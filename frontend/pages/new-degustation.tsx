@@ -47,23 +47,25 @@ const NewDegustation: NextPage = () => {
         )}
         <Save />
       </div>
-      <div className={styles.chartArea} ref={chartAreaRef}>
-        {chartWidth > 0 && aromaTree && (
-          <AromaCircle
-            selected={pickedAromas
-              .filter((n) => !draft?.tracking || draft.picks[n.id].includes(draft.current))
-              .map((n) => n.id)}
-            aromaTree={aromaTree}
-            width={chartWidth}
-            onPick={draft?.pending ? undefined : handlePickAroma}
-          />
+      <div className={styles.workspace}>
+        <div className={styles.chartArea} ref={chartAreaRef}>
+          {chartWidth > 0 && aromaTree && (
+            <AromaCircle
+              selected={pickedAromas
+                .filter((n) => !draft?.tracking || draft.picks[n.id].includes(draft.current))
+                .map((n) => n.id)}
+              aromaTree={aromaTree}
+              width={chartWidth}
+              onPick={draft?.pending ? undefined : handlePickAroma}
+            />
+          )}
+        </div>
+        {draft?.pending ? (
+          <p>Save pending. Open Save to retry.</p>
+        ) : (
+          <AromaList selected={pickedAromas} />
         )}
       </div>
-      {draft?.pending ? (
-        <p>Save pending. Open Save to retry.</p>
-      ) : (
-        <AromaList selected={pickedAromas} />
-      )}
     </div>
   );
 };

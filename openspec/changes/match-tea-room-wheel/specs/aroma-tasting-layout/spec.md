@@ -26,12 +26,12 @@ The wheel SHALL support magnifying a family and returning to the overview withou
 
 #### Scenario: Narrow screen
 - **WHEN** a taster focuses fruit on a phone, selects lemon and returns to the overview
-- **THEN** fruit labels enlarge for inspection, lemon remains selected on return, and the header and bottom chips remain usable without page scrolling
+- **THEN** fruit labels enlarge for inspection, lemon remains selected on return, and the header and selection chips remain usable without page scrolling
 
 ## MODIFIED Requirements
 
 ### Requirement: Persistent selected aromas
-The selected aroma area SHALL remain visible at the bottom of the tasting screen and allow selected aromas and inner descriptors to be removed. Each selected choice SHALL have one localized chip and a visibly heavier label with the same border as a hovered choice across all three rings in overview and zoom.
+The selected aroma area SHALL remain visible to the right of the wheel, or below it on portrait screens narrower than 600 CSS pixels, and allow selected aromas and inner descriptors to be removed. Each selected choice SHALL have one localized chip and a visibly heavier label with the same border as a hovered choice across all three rings in overview and zoom.
 
 #### Scenario: Preview and selection
 - **WHEN** a pointer hovers over an unselected choice
@@ -47,11 +47,11 @@ The selected aroma area SHALL remain visible at the bottom of the tasting screen
 
 #### Scenario: Selecting an aroma
 - **WHEN** the user selects an aroma on the wheel
-- **THEN** its chip appears in the bottom selection area and can be removed
+- **THEN** its chip appears in the selection area and can be removed
 
 #### Scenario: Selection exceeds available space
 - **WHEN** selected chips exceed the space available for the selection area
-- **THEN** the selection area stays at the bottom and all chips remain reachable through scrolling within that area without scrolling the page
+- **THEN** the selection area stays in position and all chips remain reachable through scrolling within that area without scrolling the page
 
 #### Scenario: Picking across rings
 - **WHEN** a taster clicks or taps Лимон, Солодкий and Свіжий and picks Лимон again

@@ -8,12 +8,37 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.workspace {
+  --list-width: clamp(180px, 22vw, 290px);
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: calc(100dvh - 92px + var(--list-width));
+  margin-inline: auto;
+}
+
+.workspace > p {
+  width: var(--list-width);
+}
+
 .chartArea {
+  min-width: 0;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (max-width: 599px) and (orientation: portrait) {
+  .workspace {
+    flex-direction: column;
+  }
+  .workspace > p {
+    width: 100%;
+    text-align: center;
+  }
 }
 
 @media (max-width: 599px) {

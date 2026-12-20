@@ -112,6 +112,19 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
       await expect(page.locator('svg[aria-label="Aroma wheel"]')).toHaveCount(1);
       await expect(page.locator('header')).toBeInViewport();
       const tray = page.locator('[class*="AromaList_container"]');
+      await expect
+        .poll(() =>
+          tray.evaluate((list) => {
+            const wheel = document
+              .querySelector('svg[aria-label="Aroma wheel"]')
+              .getBoundingClientRect();
+            const panel = list.getBoundingClientRect();
+            return innerWidth < 600 && innerWidth <= innerHeight
+              ? panel.top >= wheel.bottom
+              : panel.left >= wheel.right && panel.top <= wheel.top && panel.right <= innerWidth;
+          }),
+        )
+        .toBe(true);
       await expect.poll(() => tray.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
       await tray.evaluate((el) => (el.scrollTop = el.scrollHeight));
       await expect(tray.locator('button').last()).toBeInViewport();

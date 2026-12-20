@@ -58,7 +58,22 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
     .poll(() =>
       tray.evaluate(
         (el) =>
-          el.scrollHeight > el.clientHeight && el.getBoundingClientRect().bottom === innerHeight,
+          el.scrollHeight > el.clientHeight &&
+          el.getBoundingClientRect().bottom === innerHeight &&
+          el.getBoundingClientRect().top >=
+            document.querySelector('svg[aria-label="Aroma wheel"]').getBoundingClientRect().bottom,
+      ),
+    )
+    .toBe(true);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect
+    .poll(() =>
+      tray.evaluate(
+        (el) =>
+          el.scrollHeight > el.clientHeight &&
+          el.getBoundingClientRect().bottom <= innerHeight &&
+          el.getBoundingClientRect().left >=
+            document.querySelector('svg[aria-label="Aroma wheel"]').getBoundingClientRect().right,
       ),
     )
     .toBe(true);

@@ -24,3 +24,4 @@
 
 - [x] 5.1 Distinguish hover from selection through label weight across all rings. Remove blue pointer outlines while preserving keyboard focus. Verify both zoom levels, languages, touch and mouse interactions in browser tests.
 - [x] 5.2 Match selected and hover borders while preserving extra-bold selected text.
+- [x] 5.3 Position selection chips to the right of the wheel with independent scrolling and a narrow portrait fallback. Verify localized and tracked picks after resizing.
