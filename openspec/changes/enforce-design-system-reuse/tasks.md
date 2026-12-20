@@ -8,11 +8,11 @@ Complete local sections in order. A task ending in .3 publishes the output of th
 
 - [x] 1.1 Build independent source-boundary fixtures for CSS, JSX, vendor imports, fonts, SVG and bypassed controls. Verify expected violations and valid token, inherited paint and catalog data cases in isolated tests.
 - [x] 1.2 Define the visual manifest with the 19 board IDs, viewports, locales, deterministic inputs and owners from design.md. Test uniqueness, missing-case failures and coverage of the updated export.
-- [ ] 1.3 Prepare isolated regression fixtures for one changed pixel region, one missing story and one inaccessible control. Verify actionable separate reports without changing package configuration or writing baselines.
+- [x] 1.3 Prepare isolated regression fixtures for one changed pixel region, one missing story and one inaccessible control. Verify actionable separate reports without changing package configuration or writing baselines.
 
 ## 2. Verification command and regression harness
 
-- [ ] 2.0 Verify prerequisites — `add-design-system-storybook` 2.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 2.0 Verify prerequisites — `add-design-system-storybook` 2.3. Confirm the corresponding outputs and passing checks before continuing.
 - [ ] 2.1 After the tooling handoff, integrate source checks with lint and npm run verify:design. Verify an intentional violation identifies a file, line and remedy and that legitimate dynamic wheel colors pass.
 - [ ] 2.2 Connect the existing Storybook coverage report and pinned browser harness in reporting mode. Test the comparison and diff path against fixtures and confirm expected images are unchanged on failure.
 - [ ] 2.3 Document environment setup, approved baseline updates and separate authenticated checks. Verify the commands run from a clean checkout, reporting missing feature cases as outstanding until final integration.
