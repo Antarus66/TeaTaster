@@ -13,3 +13,21 @@ export function groups(draft: Draft, selected: Aroma[], lang: string) {
       .sort((a, b) => collator.compare(a.label(lang), b.label(lang)) || a.id.localeCompare(b.id)),
   }));
 }
+
+export type GroupDisclosure = {
+  expanded?: ReadonlySet<number>;
+  onToggle?: (number: number) => void;
+};
+
+export function visibleGroups(draft: Draft, selected: Aroma[], lang: string) {
+  const rows = groups(draft, selected, lang);
+  if (draft.tracking && !rows.some((row) => row.number === draft.current)) {
+    rows.push({ number: draft.current, items: [] });
+    rows.sort((a, b) => a.number - b.number);
+  }
+  return rows.map((row) => ({
+    ...row,
+    current: draft.tracking && row.number === draft.current,
+    temporary: draft.tracking && !row.items.length,
+  }));
+}

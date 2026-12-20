@@ -8,9 +8,9 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 1. Temporary group projection
 
-- [ ] 1.1 Add a display-only selection projection beside models/groups.ts. Test empty 1, empty 20 with recorded gaps, untracked state and localized numeric group order.
-- [ ] 1.2 Test removal of the final current choice, reassignment, retained occurrences elsewhere and hidden assignments on tracking toggle. Confirm Metadata.submission excludes the temporary number and measurements.
-- [ ] 1.3 Publish the temporary item type, disclosure inputs and event payloads for the phone owner with a tested six-group fixture. Verify exactly one current group and counts 4, 6, 8, 6, 4 and 3.
+- [x] 1.1 Add a display-only selection projection beside models/groups.ts. Test empty 1, empty 20 with recorded gaps, untracked state and localized numeric group order.
+- [x] 1.2 Test removal of the final current choice, reassignment, retained occurrences elsewhere and hidden assignments on tracking toggle. Confirm Metadata.submission excludes the temporary number and measurements.
+- [x] 1.3 Publish the temporary item type, disclosure inputs and event payloads for the phone owner with a tested six-group fixture. Verify exactly one current group and counts 4, 6, 8, 6, 4 and 3.
 
 ## 2. Scrollable selection tray
 
