@@ -22,7 +22,7 @@
   }
 }
 
-@media (max-width: 899px) and (orientation: landscape) {
+@media (max-width: 599px) and (orientation: landscape) {
   .page {
     padding-top: 48px;
   }
