@@ -121,4 +121,15 @@ test('all seven filters preserve the complete original picks and corrected tea',
   await page.reload();
   await expect(card).toContainText('New producer');
   await expect(card.locator('.pill')).toHaveCount(2);
+  const timestamp = await card.locator('time').getAttribute('datetime');
+  await card.getByRole('link', { name }).click();
+  await page.waitForURL('**/tastings/' + id);
+  await expect(page.locator('.record')).toHaveCount(0);
+  await expect(page.locator('time')).toHaveAttribute('datetime', timestamp);
+  await expect(page.locator('time')).toContainText(/\d{2}:\d{2}:\d{2}/);
+  const lemons = page.locator('button[aria-pressed] span').getByText('Lemon', { exact: true });
+  await expect(lemons).toHaveCount(3);
+  for (const lemon of await lemons.all()) {
+    await expect(lemon.locator('..')).toHaveCSS('background-color', 'rgb(222, 153, 130)');
+  }
 });
