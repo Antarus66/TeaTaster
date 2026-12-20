@@ -8,5 +8,5 @@
 ## 2. Assignment UI
 
 - [x] 2.1 Implement staged matrix editing and initial assignment prompts. Verify cancellation, corrections and prompting only for unassigned picks after reload.
-- [ ] 2.2 Replace global duplicate handling and derive grouped removable chips. Test locale sorting, same leaf in two groups and group-specific removal.
+- [x] 2.2 Replace global duplicate handling and derive grouped removable chips. Test locale sorting, same leaf in two groups and group-specific removal.
 - [ ] 2.3 Exercise toggling, restoration and overflow in Playwright. Verify keyboard access to column 20 and a fixed tray on narrow screens.

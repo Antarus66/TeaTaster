@@ -40,19 +40,16 @@ const NewDegustation: NextPage = () => {
     return toggle(d,n.id)
    })
   }
-  function handleUnpickAroma(n:Aroma){
-   void edit(d=>toggle(d,n.id))
-  }
 
   return (
     <div className={styles.page}>
       <div className="tastingControls">{draft&&<Tracking key={draft.revision} draft={draft} selected={pickedAromas}/>}</div>
       <div className={styles.chartArea} ref={chartAreaRef}>
         {chartWidth > 0 && aromaTree && (
-          <AromaCircle selected={pickedAromas.map(n=>n.id)} aromaTree={aromaTree} width={chartWidth} onPick={handlePickAroma}/>
+          <AromaCircle selected={pickedAromas.filter(n=>!draft?.tracking||draft.picks[n.id].includes(draft.current)).map(n=>n.id)} aromaTree={aromaTree} width={chartWidth} onPick={handlePickAroma}/>
         )}
       </div>
-      <AromaList selected={pickedAromas} onUnselect={handleUnpickAroma}/>
+      <AromaList selected={pickedAromas}/>
       <Snackbar
         open={showAlreadyPicked}
         message="This aroma is already here!"

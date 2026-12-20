@@ -45,3 +45,11 @@ test('upgrade, repeat, disable, restore and remove',()=>{
  expect(once.picks.a).toEqual([1])
  expect(toggle(once,'a').picks).toEqual({})
 })
+import {groups} from '../models/groups'
+test('localized grouping and stable occurrences',()=>{
+ const nodes=[{id:'a',label:l=>l==='ua'?'Яблуко':'Apple'},{id:'b',label:l=>l==='ua'?'Бузок':'Lilac'}]
+ const d={tracking:true,picks:{a:[3,1],b:[1]}}
+ expect(groups(d,nodes,'en').map(g=>g.items)).toEqual([nodes,[nodes[0]]])
+ expect(groups(d,nodes,'ua')[0].items).toEqual([...nodes].reverse())
+ expect(groups(toggle(d,'a',1),nodes,'ua').map(g=>g.items)).toEqual([[nodes[1]],[nodes[0]]])
+})
