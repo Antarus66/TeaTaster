@@ -1,0 +1,22 @@
+import uuid
+from django.test import TestCase
+from django.contrib.auth.models import User
+from django.db import IntegrityError,transaction
+from django.utils.timezone import now
+from .models import Tasting,ObservationGroup,Pick,Tea,TeaType,CatalogNode
+from .catalog import seed,publish
+
+
+class Constraints(TestCase):
+    def test_group_and_pick(self):
+        user=User.objects.create_user("test")
+        tea=Tea.objects.create(name="Test",owner=user,type=TeaType.objects.first())
+        tasting=Tasting.objects.create(owner=user,tea=tea,wheel=seed(),draft_id=uuid.uuid4(),tracking=True,started_at=now())
+        group=ObservationGroup.objects.create(tasting=tasting,key=1)
+        for key in (-1,1,21):
+            with self.assertRaises(IntegrityError),transaction.atomic():
+                ObservationGroup.objects.create(tasting=tasting,key=key)
+        leaf=CatalogNode.objects.filter(kind="leaf").first()
+        Pick.objects.create(group=group,node=leaf)
+        with self.assertRaises(IntegrityError),transaction.atomic():
+            Pick.objects.create(group=group,node=leaf)
