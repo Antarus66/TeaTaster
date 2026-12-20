@@ -1,68 +1,70 @@
-const {test,expect}=require('@playwright/test')
-const {fixture,write}=require('./fixture')
-test.skip(!process.env.MOCK_OAUTH)
-async function share(page,path){
- await page.goto(path)
- await page.getByText('Share',{exact:true}).click()
- await expect(page.getByRole('dialog')).toContainText('notes')
- await page.getByText('Get permanent link').click()
- const url=await page.getByLabel('Public URL').inputValue()
- await page.getByText('Copy link').click()
- await expect(page.getByRole('status')).toBeVisible()
- await page.getByText('Close',{exact:true}).click()
- return url
+const { test, expect } = require('@playwright/test');
+const { fixture, write } = require('./fixture');
+test.skip(!process.env.MOCK_OAUTH);
+async function share(page, path) {
+  await page.goto(path);
+  await page.getByText('Share', { exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('notes');
+  await page.getByText('Get permanent link').click();
+  const url = await page.getByLabel('Public URL').inputValue();
+  await page.getByText('Copy link').click();
+  await expect(page.getByRole('status')).toBeVisible();
+  await page.getByText('Close', { exact: true }).click();
+  return url;
 }
-test('permanent URL survives reopening',async({page})=>{
- const {path}=await fixture(page)
- const url=await share(page,path)
- expect(await share(page,path)).toEqual(url)
-})
-test('anonymous historical result follows live tea corrections',async({page,browser})=>{
- const {path,name,get,id}=await fixture(page)
- const url=await share(page,path)
- const saved=await get('tastings/'+id+'/')
- await write(page,'teas/'+saved.tea.id+'/',{producer:'Corrected'},'PATCH')
- const guest=await browser.newPage()
- const calls=[]
- guest.on('request',r=>{if(r.url().includes('/api/'))calls.push(r.url())})
- await guest.route('**/wheels/current/',r=>r.fulfill({json:{root:{children:[]}}}))
- const res=await guest.goto(url)
- expect(res.headers()['referrer-policy']).toBe('no-referrer')
- await expect(guest.getByRole('heading',{name})).toBeVisible()
- await expect(guest.getByText(/Corrected/)).toBeVisible()
- await expect(guest.getByText('Plum')).toBeVisible()
- await expect(guest.locator('[data-ring]')).toHaveCount(142)
- await guest.getByRole('button',{name:'Infusion 1'}).click()
- await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon')
- expect(calls.every(path=>path.includes('/public/tastings/'))).toBe(true)
- await expect(guest.getByText(/Sign in|Share|Edit metadata|Move to trash|My teas/)).toHaveCount(0)
- await guest.close()
-})
-test('a separate visitor sees trash, restoration, and purge',async({page,browser})=>{
- const {path,name}=await fixture(page)
- const url=await share(page,path)
- const guest=await browser.newPage()
- async function verify(available){
-  await guest.goto(url)
-  if(available)await expect(guest.getByRole('heading',{name})).toBeVisible()
-  else await expect(guest.getByText('Unavailable')).toBeVisible()
- }
- async function trash(){
-  await page.getByText('Move to trash').click()
-  await page.getByText('Trash',{exact:true}).click()
-  await expect(page.getByText(new RegExp(name))).toBeVisible()
- }
- await verify(true)
- await trash()
- await verify(false)
- await page.locator('article').filter({hasText:name}).getByText('Restore').click()
- await expect(page.getByText(new RegExp(name))).toHaveCount(0)
- await verify(true)
- await page.goto(path)
- await trash()
- await page.getByText('Empty trash').click()
- await page.getByText('Delete permanently').click()
- await expect(page.getByText('Trash is empty.')).toBeVisible()
- await verify(false)
- await guest.close()
-})
+test('permanent URL survives reopening', async ({ page }) => {
+  const { path } = await fixture(page);
+  const url = await share(page, path);
+  expect(await share(page, path)).toEqual(url);
+});
+test('anonymous historical result follows live tea corrections', async ({ page, browser }) => {
+  const { path, name, get, id } = await fixture(page);
+  const url = await share(page, path);
+  const saved = await get('tastings/' + id + '/');
+  await write(page, 'teas/' + saved.tea.id + '/', { producer: 'Corrected' }, 'PATCH');
+  const guest = await browser.newPage();
+  const calls = [];
+  guest.on('request', (r) => {
+    if (r.url().includes('/api/')) calls.push(r.url());
+  });
+  await guest.route('**/wheels/current/', (r) => r.fulfill({ json: { root: { children: [] } } }));
+  const res = await guest.goto(url);
+  expect(res.headers()['referrer-policy']).toBe('no-referrer');
+  await expect(guest.getByRole('heading', { name })).toBeVisible();
+  await expect(guest.getByText(/Corrected/)).toBeVisible();
+  await expect(guest.getByText('Plum')).toBeVisible();
+  await expect(guest.locator('[data-ring]')).toHaveCount(142);
+  await guest.getByRole('button', { name: 'Infusion 1' }).click();
+  await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon');
+  expect(calls.every((path) => path.includes('/public/tastings/'))).toBe(true);
+  await expect(guest.getByText(/Sign in|Share|Edit metadata|Move to trash|My teas/)).toHaveCount(0);
+  await guest.close();
+});
+test('a separate visitor sees trash, restoration, and purge', async ({ page, browser }) => {
+  const { path, name } = await fixture(page);
+  const url = await share(page, path);
+  const guest = await browser.newPage();
+  async function verify(available) {
+    await guest.goto(url);
+    if (available) await expect(guest.getByRole('heading', { name })).toBeVisible();
+    else await expect(guest.getByText('Unavailable')).toBeVisible();
+  }
+  async function trash() {
+    await page.getByText('Move to trash').click();
+    await page.getByText('Trash', { exact: true }).click();
+    await expect(page.getByText(new RegExp(name))).toBeVisible();
+  }
+  await verify(true);
+  await trash();
+  await verify(false);
+  await page.locator('article').filter({ hasText: name }).getByText('Restore').click();
+  await expect(page.getByText(new RegExp(name))).toHaveCount(0);
+  await verify(true);
+  await page.goto(path);
+  await trash();
+  await page.getByText('Empty trash').click();
+  await page.getByText('Delete permanently').click();
+  await expect(page.getByText('Trash is empty.')).toBeVisible();
+  await verify(false);
+  await guest.close();
+});

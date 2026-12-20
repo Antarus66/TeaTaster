@@ -1,1 +1,1 @@
-module.exports = {reactStrictMode:true, output:'standalone', devIndicators:false}
+module.exports = { reactStrictMode: true, output: 'standalone', devIndicators: false };

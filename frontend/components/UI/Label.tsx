@@ -9,11 +9,17 @@ interface AromaListItemProps {
 }
 
 const Label: React.FC<AromaListItemProps> = ({
-  backgroundColor = 'lightgray', onClick, className, children,
+  backgroundColor = 'lightgray',
+  onClick,
+  className,
+  children,
 }) => (
-  <button type="button" className={`${styles.item} ${className}`}
-       style={{ backgroundColor }}
-       onClick={onClick}>
+  <button
+    type="button"
+    className={`${styles.item} ${className}`}
+    style={{ backgroundColor }}
+    onClick={onClick}
+  >
     {children}
   </button>
 );

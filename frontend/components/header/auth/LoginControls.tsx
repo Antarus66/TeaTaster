@@ -1,14 +1,12 @@
-import {useSession} from '../../session';
-import {
-  Avatar, Button, IconButton, Tooltip,
-} from '@mui/material';
+import { useSession } from '../../session';
+import { Avatar, Button, IconButton, Tooltip } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import ProfileMenu from './ProfileMenu';
 import ProfileCard from './ProfileCard';
 
-const LoginControls: React.FC<{className: string}> = ({ className }) => {
-  const {user,login,failed,refresh} = useSession();
+const LoginControls: React.FC<{ className: string }> = ({ className }) => {
+  const { user, login, failed, refresh } = useSession();
   const { t } = useTranslation();
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
 
@@ -25,7 +23,7 @@ const LoginControls: React.FC<{className: string}> = ({ className }) => {
   };
 
   if (failed) return <Button onClick={refresh}>Retry session</Button>;
-  if(user===undefined) return null;
+  if (user === undefined) return null;
   if (user) {
     const name = user.name || (t('navbar.noname') as string);
     const avatarImage = user.image || undefined;
@@ -37,14 +35,20 @@ const LoginControls: React.FC<{className: string}> = ({ className }) => {
             <Avatar alt={name} src={avatarImage} />
           </IconButton>
         </Tooltip>
-        <ProfileMenu anchorEl={anchorElUser}
-                     onClose={handleCloseProfileMenu}
-                     UserCard={<ProfileCard user={user}/>} />
+        <ProfileMenu
+          anchorEl={anchorElUser}
+          onClose={handleCloseProfileMenu}
+          UserCard={<ProfileCard user={user} />}
+        />
       </>
     );
   }
 
-  return <Button color="inherit" onClick={handleSignin}>{ t('navbar.signin') }</Button>;
+  return (
+    <Button color="inherit" onClick={handleSignin}>
+      {t('navbar.signin')}
+    </Button>
+  );
 };
 
 export default LoginControls;

@@ -4,7 +4,7 @@ import styles from './ProfileCard.module.css';
 import User from './User';
 
 interface ProfileCardProps {
-  user: User
+  user: User;
 }
 
 const ProfileCard: React.FC<ProfileCardProps> = ({ user }) => {

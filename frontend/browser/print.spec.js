@@ -1,93 +1,116 @@
-const {test,expect}=require('@playwright/test')
-test('printed labels fit in both weights and languages',async({page},info)=>{
- await page.setViewportSize({width:1150,height:1130})
- await page.goto('/new-degustation')
- const svg=page.locator('svg[aria-label="Aroma wheel"]')
- await expect(svg.locator('[data-ring]')).toHaveCount(142)
- for(const lang of ['en','ua']){
-  if(lang==='ua'){
-   await page.getByLabel('Switch language').click()
-   await page.getByRole('menuitem',{name:'UA'}).click()
-   await expect(page.getByRole('menuitem',{name:'UA'})).toHaveCount(0)
-  }
-  await page.locator("#basic-menu").waitFor({state:"hidden"})
-  await svg.screenshot({path:info.outputPath(lang+'.png')})
-  for(const weight of ['500','800']){
-   const conflicts=await svg.evaluate((el,w)=>{
-    // Separating-axis test on oriented text rectangles in screen coordinates.
-    const labels=[...el.querySelectorAll('text')].map(t=>{
-     t.style.fontWeight=w
-     const {x,y,width,height}=t.getBBox()
-     const points=[[x,y],[x+width,y],[x+width,y+height],[x,y+height]].map(([a,b])=>new DOMPoint(a,b).matrixTransform(t.getScreenCTM()))
-     return {points,name:t.textContent}
-    })
-    const conflicts=[]
-    for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
-     const separate=[a,b].some(({points:p})=>[0,1].some(k=>{
-      const dx=p[k+1].x-p[k].x,dy=p[k+1].y-p[k].y
-      const project=({x,y})=>dx*x+dy*y
-      const u=a.points.map(project),v=b.points.map(project)
-      return Math.max(...u)<=Math.min(...v)||Math.max(...v)<=Math.min(...u)
-     }))
-     if(!separate)conflicts.push([a.name,b.name])
+const { test, expect } = require('@playwright/test');
+test('printed labels fit in both weights and languages', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1150, height: 1130 });
+  await page.goto('/new-degustation');
+  const svg = page.locator('svg[aria-label="Aroma wheel"]');
+  await expect(svg.locator('[data-ring]')).toHaveCount(142);
+  for (const lang of ['en', 'ua']) {
+    if (lang === 'ua') {
+      await page.getByLabel('Switch language').click();
+      await page.getByRole('menuitem', { name: 'UA' }).click();
+      await expect(page.getByRole('menuitem', { name: 'UA' })).toHaveCount(0);
     }
-    return conflicts
-   },weight)
-   await svg.locator("text").evaluateAll(nodes=>nodes.forEach(n=>n.style.removeProperty("font-weight")))
-   expect.soft(conflicts).toEqual([])
+    await page.locator('#basic-menu').waitFor({ state: 'hidden' });
+    await svg.screenshot({ path: info.outputPath(lang + '.png') });
+    for (const weight of ['500', '800']) {
+      const conflicts = await svg.evaluate((el, w) => {
+        // Separating-axis test on oriented text rectangles in screen coordinates.
+        const labels = [...el.querySelectorAll('text')].map((t) => {
+          t.style.fontWeight = w;
+          const { x, y, width, height } = t.getBBox();
+          const points = [
+            [x, y],
+            [x + width, y],
+            [x + width, y + height],
+            [x, y + height],
+          ].map(([a, b]) => new DOMPoint(a, b).matrixTransform(t.getScreenCTM()));
+          return { points, name: t.textContent };
+        });
+        const conflicts = [];
+        for (const [i, a] of labels.entries())
+          for (const b of labels.slice(i + 1)) {
+            const separate = [a, b].some(({ points: p }) =>
+              [0, 1].some((k) => {
+                const dx = p[k + 1].x - p[k].x,
+                  dy = p[k + 1].y - p[k].y;
+                const project = ({ x, y }) => dx * x + dy * y;
+                const u = a.points.map(project),
+                  v = b.points.map(project);
+                return Math.max(...u) <= Math.min(...v) || Math.max(...v) <= Math.min(...u);
+              }),
+            );
+            if (!separate) conflicts.push([a.name, b.name]);
+          }
+        return conflicts;
+      }, weight);
+      await svg
+        .locator('text')
+        .evaluateAll((nodes) => nodes.forEach((n) => n.style.removeProperty('font-weight')));
+      expect.soft(conflicts).toEqual([]);
+    }
   }
- }
-})
-test('paper stays behind all controls',async({page},info)=>{
- await page.goto('/new-degustation')
- await expect(page.locator('[data-ring]')).toHaveCount(142)
- const paper=page.locator('[class*="new-degustation_page"]')
- for(const pseudo of ['::before','::after']){
-  expect(await paper.evaluate((el,p)=>getComputedStyle(el,p).pointerEvents,pseudo)).toBe('none')
- }
- await page.screenshot({path:info.outputPath('paper.png')})
- await page.getByLabel('Switch language').click()
- await expect(page.getByRole('menuitem',{name:'UA'})).toBeVisible()
-})
-test.describe('touch',()=>{
- test.use({hasTouch:true,viewport:{width:375,height:720}})
- test('focus, adjacent taps and resize',async({page})=>{
-  await page.goto('/new-degustation')
-  const svg=page.locator('svg[aria-label="Aroma wheel"]')
-  await svg.getByLabel('Fruits',{exact:true}).press('Enter')
-  await svg.locator('[data-category]').filter({hasText:'Sour'}).press('Enter')
-  for(const name of ['Lemon','Lime']){
-   const label=svg.getByLabel(name,{exact:true}).first().locator('text')
-   const box=await label.boundingBox()
-   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
+});
+test('paper stays behind all controls', async ({ page }, info) => {
+  await page.goto('/new-degustation');
+  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  const paper = page.locator('[class*="new-degustation_page"]');
+  for (const pseudo of ['::before', '::after']) {
+    expect(await paper.evaluate((el, p) => getComputedStyle(el, p).pointerEvents, pseudo)).toBe(
+      'none',
+    );
   }
-  await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2)
-  await page.getByLabel('Overview').tap()
-  await page.setViewportSize({width:720,height:375})
-  await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2)
- })
-})
-test('all choices fit with scrolling tray',async({page},info)=>{
- await page.goto('/new-degustation')
- await expect(page.locator('[data-ring]')).toHaveCount(142)
- await page.locator('[data-ring]').evaluateAll(nodes=>nodes.forEach(n=>n.dispatchEvent(new MouseEvent('click',{bubbles:true}))))
- await expect(page.locator('[aria-pressed=true]')).toHaveCount(142)
- for(const lang of ['en','ua']){
-  if(lang==='ua'){
-   await page.getByLabel('Switch language').click()
-   await page.getByRole('menuitem',{name:'UA'}).click()
-   await page.locator('#basic-menu').waitFor({state:'hidden'})
+  await page.screenshot({ path: info.outputPath('paper.png') });
+  await page.getByLabel('Switch language').click();
+  await expect(page.getByRole('menuitem', { name: 'UA' })).toBeVisible();
+});
+test.describe('touch', () => {
+  test.use({ hasTouch: true, viewport: { width: 375, height: 720 } });
+  test('focus, adjacent taps and resize', async ({ page }) => {
+    await page.goto('/new-degustation');
+    const svg = page.locator('svg[aria-label="Aroma wheel"]');
+    await svg.getByLabel('Fruits', { exact: true }).press('Enter');
+    await svg.locator('[data-category]').filter({ hasText: 'Sour' }).press('Enter');
+    for (const name of ['Lemon', 'Lime']) {
+      const label = svg.getByLabel(name, { exact: true }).first().locator('text');
+      const box = await label.boundingBox();
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    }
+    await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2);
+    await page.getByLabel('Overview').tap();
+    await page.setViewportSize({ width: 720, height: 375 });
+    await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2);
+  });
+});
+test('all choices fit with scrolling tray', async ({ page }, info) => {
+  await page.goto('/new-degustation');
+  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await page
+    .locator('[data-ring]')
+    .evaluateAll((nodes) =>
+      nodes.forEach((n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))),
+    );
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(142);
+  for (const lang of ['en', 'ua']) {
+    if (lang === 'ua') {
+      await page.getByLabel('Switch language').click();
+      await page.getByRole('menuitem', { name: 'UA' }).click();
+      await page.locator('#basic-menu').waitFor({ state: 'hidden' });
+    }
+    for (const [width, height] of [
+      [1440, 900],
+      [900, 1200],
+      [375, 720],
+      [720, 375],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(page.locator('svg[aria-label="Aroma wheel"]')).toHaveCount(1);
+      await expect(page.locator('header')).toBeInViewport();
+      const tray = page.locator('[class*="AromaList_container"]');
+      await expect.poll(() => tray.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+      await tray.evaluate((el) => (el.scrollTop = el.scrollHeight));
+      await expect(tray.locator('button').last()).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+      await page.screenshot({ path: info.outputPath(lang + width + '.png') });
+    }
   }
-  for(const [width,height] of [[1440,900],[900,1200],[375,720],[720,375]]){
-   await page.setViewportSize({width,height})
-   await expect(page.locator('svg[aria-label="Aroma wheel"]')).toHaveCount(1)
-   await expect(page.locator('header')).toBeInViewport()
-   const tray=page.locator('[class*="AromaList_container"]')
-   await expect.poll(()=>tray.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true)
-   await tray.evaluate(el=>el.scrollTop=el.scrollHeight)
-   await expect(tray.locator('button').last()).toBeInViewport()
-   expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height)
-   await page.screenshot({path:info.outputPath(lang+width+'.png')})
-  }
- }
-})
+});

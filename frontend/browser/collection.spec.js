@@ -1,21 +1,21 @@
-const {test,expect}=require('@playwright/test')
-const {login}=require('./login')
-test('manage a tea independently',async({page})=>{
- test.skip(!process.env.MOCK_OAUTH)
- await page.goto('/')
- await login(page)
- await page.getByText('My teas').click()
- await expect(page.getByRole('heading',{name:'My teas'})).toBeVisible()
- const name='Jasmine '+Date.now()
- await page.getByLabel('Tea name').fill(name)
- await page.getByLabel('Tea type').selectOption({label:'Green'})
- await page.getByText('Add tea').click()
- const card=page.locator('article').filter({hasText:name})
- await card.getByText('Edit').click()
- await page.getByLabel('Producer').fill('Mountain Farm')
- await page.getByText('Update tea').click()
- await expect(card).toContainText('Mountain Farm')
- await page.reload()
- await card.getByText('Archive').click()
- await expect(card).toHaveCount(0)
-})
+const { test, expect } = require('@playwright/test');
+const { login } = require('./login');
+test('manage a tea independently', async ({ page }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await page.goto('/');
+  await login(page);
+  await page.getByText('My teas').click();
+  await expect(page.getByRole('heading', { name: 'My teas' })).toBeVisible();
+  const name = 'Jasmine ' + Date.now();
+  await page.getByLabel('Tea name').fill(name);
+  await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+  await page.getByText('Add tea').click();
+  const card = page.locator('article').filter({ hasText: name });
+  await card.getByText('Edit').click();
+  await page.getByLabel('Producer').fill('Mountain Farm');
+  await page.getByText('Update tea').click();
+  await expect(card).toContainText('Mountain Farm');
+  await page.reload();
+  await card.getByText('Archive').click();
+  await expect(card).toHaveCount(0);
+});

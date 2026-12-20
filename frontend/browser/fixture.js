@@ -1,25 +1,35 @@
-const {login}=require('./login')
-async function write(page,path,data={},method='POST'){
- const session=await (await page.request.get('/api/v1/session/')).json()
- const res=await page.request.fetch('/api/v1/'+path,{method,headers:{'X-CSRFToken':session.csrf},data})
- if(!res.ok())throw Error(await res.text())
- return res.status()===204?null:res.json()
+const { login } = require('./login');
+async function write(page, path, data = {}, method = 'POST') {
+  const session = await (await page.request.get('/api/v1/session/')).json();
+  const res = await page.request.fetch('/api/v1/' + path, {
+    method,
+    headers: { 'X-CSRFToken': session.csrf },
+    data,
+  });
+  if (!res.ok()) throw Error(await res.text());
+  return res.status() === 204 ? null : res.json();
 }
-async function fixture(page,provider='github'){
- await page.goto('/')
- await login(page,provider)
- const get=async path=>(await page.request.get('/api/v1/'+path)).json()
- const wheel=await get('wheels/current/')
- const nodes=parent=>parent.children.flatMap(n=>n.children?nodes(n):[n])
- const leaf=name=>nodes(wheel.root).find(n=>n.en===name).id
- const name='Mist '+Date.now()
- const {id}=await write(page,'tastings/',{
-  inline:{name,type:(await get('tea-types/'))[0].id,producer:'Farm'},
-  wheel:wheel.id,draft_id:require('node:crypto').randomUUID(),started_at:new Date().toISOString(),
-  notes:'Plum',rating:3,tracking:true,groups:[
-   {number:1,picks:[leaf('Lemon')],temperature:80},
-   {number:3,picks:[leaf('Lemon'),leaf('Rose')]}]
- })
- return {id,name,get,wheel,path:'/tastings/'+id}
+async function fixture(page, provider = 'github') {
+  await page.goto('/');
+  await login(page, provider);
+  const get = async (path) => (await page.request.get('/api/v1/' + path)).json();
+  const wheel = await get('wheels/current/');
+  const nodes = (parent) => parent.children.flatMap((n) => (n.children ? nodes(n) : [n]));
+  const leaf = (name) => nodes(wheel.root).find((n) => n.en === name).id;
+  const name = 'Mist ' + Date.now();
+  const { id } = await write(page, 'tastings/', {
+    inline: { name, type: (await get('tea-types/'))[0].id, producer: 'Farm' },
+    wheel: wheel.id,
+    draft_id: require('node:crypto').randomUUID(),
+    started_at: new Date().toISOString(),
+    notes: 'Plum',
+    rating: 3,
+    tracking: true,
+    groups: [
+      { number: 1, picks: [leaf('Lemon')], temperature: 80 },
+      { number: 3, picks: [leaf('Lemon'), leaf('Rose')] },
+    ],
+  });
+  return { id, name, get, wheel, path: '/tastings/' + id };
 }
-module.exports={fixture,write}
+module.exports = { fixture, write };

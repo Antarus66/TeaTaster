@@ -1,22 +1,22 @@
-import Save from '../components/Save'
-import Tracking from '../components/Tracking'
-import {toggle} from '../models/drafts'
+import Save from '../components/Save';
+import Tracking from '../components/Tracking';
+import { toggle } from '../models/drafts';
 import { NextPage } from 'next';
 import dynamic from 'next/dynamic';
-import {
-  useEffect, useMemo, useRef, useState,
-} from 'react';
-import {useDraft} from '../components/Drafts'
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDraft } from '../components/Drafts';
 import AromaList from '../components/degustation/aroma-list/AromaList';
 import { Aroma, AromaTree } from '../models/aroma/AromaTree';
 import styles from './new-degustation.module.css';
 
-const AromaCircle = dynamic(() => import('../components/degustation/aroma-circle/AromaCircle'), { ssr: false });
+const AromaCircle = dynamic(() => import('../components/degustation/aroma-circle/AromaCircle'), {
+  ssr: false,
+});
 
 const NewDegustation: NextPage = () => {
   const chartAreaRef = useRef<HTMLDivElement>(null);
   const [chartWidth, setChartWidth] = useState(0);
-  const {draft,edit}=useDraft()
+  const { draft, edit } = useDraft();
 
   useEffect(() => {
     const area = chartAreaRef.current;
@@ -30,24 +30,40 @@ const NewDegustation: NextPage = () => {
     return () => observer.disconnect();
   }, []);
 
-  const wheel=draft?.wheel
-  const aromaTree=useMemo(()=>wheel&&new AromaTree(wheel.root),[wheel])
-  const pickedAromas=aromaTree?.leaves().filter(n=>draft?.picks[n.id])||[]
-  function handlePickAroma(n:Aroma){
-   void edit(d=>{
-    return toggle(d,n.id)
-   })
+  const wheel = draft?.wheel;
+  const aromaTree = useMemo(() => wheel && new AromaTree(wheel.root), [wheel]);
+  const pickedAromas = aromaTree?.leaves().filter((n) => draft?.picks[n.id]) || [];
+  function handlePickAroma(n: Aroma) {
+    void edit((d) => {
+      return toggle(d, n.id);
+    });
   }
 
   return (
     <div className={styles.page}>
-      <div className="tastingControls">{draft&&!draft.pending&&<Tracking key={draft.revision} draft={draft} selected={pickedAromas}/>}<Save/></div>
+      <div className="tastingControls">
+        {draft && !draft.pending && (
+          <Tracking key={draft.revision} draft={draft} selected={pickedAromas} />
+        )}
+        <Save />
+      </div>
       <div className={styles.chartArea} ref={chartAreaRef}>
         {chartWidth > 0 && aromaTree && (
-          <AromaCircle selected={pickedAromas.filter(n=>!draft?.tracking||draft.picks[n.id].includes(draft.current)).map(n=>n.id)} aromaTree={aromaTree} width={chartWidth} onPick={draft?.pending?undefined:handlePickAroma}/>
+          <AromaCircle
+            selected={pickedAromas
+              .filter((n) => !draft?.tracking || draft.picks[n.id].includes(draft.current))
+              .map((n) => n.id)}
+            aromaTree={aromaTree}
+            width={chartWidth}
+            onPick={draft?.pending ? undefined : handlePickAroma}
+          />
         )}
       </div>
-      {draft?.pending?<p>Save pending. Open Save to retry.</p>:<AromaList selected={pickedAromas}/>}
+      {draft?.pending ? (
+        <p>Save pending. Open Save to retry.</p>
+      ) : (
+        <AromaList selected={pickedAromas} />
+      )}
     </div>
   );
 };

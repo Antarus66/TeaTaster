@@ -1,18 +1,18 @@
 import React from 'react';
 import { Menu, MenuItem, Typography } from '@mui/material';
-import {useSession} from '../../session';
+import { useSession } from '../../session';
 import { useTranslation } from 'react-i18next';
 
 interface ProfileMenuProps {
-  anchorEl: Element | null,
-  onClose: (e: React.MouseEvent<HTMLElement>) => void,
-  UserCard: React.ReactNode,
+  anchorEl: Element | null;
+  onClose: (e: React.MouseEvent<HTMLElement>) => void;
+  UserCard: React.ReactNode;
 }
 
 const ProfileMenu: React.FC<ProfileMenuProps> = ({ anchorEl, onClose, UserCard }) => {
   const { t } = useTranslation();
 
-  const {logout}=useSession();
+  const { logout } = useSession();
   const handleSignout = (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault();
     logout();
@@ -38,7 +38,9 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ anchorEl, onClose, UserCard }
     >
       {UserCard}
       <MenuItem>
-        <Typography textAlign="center" onClick={handleSignout}>{t('navbar.signout')}</Typography>
+        <Typography textAlign="center" onClick={handleSignout}>
+          {t('navbar.signout')}
+        </Typography>
       </MenuItem>
     </Menu>
   );

@@ -1,68 +1,82 @@
-const {test,expect}=require('@playwright/test')
-test.use({viewport:{width:375,height:720}})
-test('staged matrix, cancel, corrections and re-enable',async({page})=>{
- await page.goto('/new-degustation')
- const track=page.getByText('Track infusions')
- const lemon=page.getByLabel('Lemon',{exact:true})
- await lemon.press('Enter')
- await track.click()
- await page.getByLabel('Lemon 3',{exact:true}).check()
- await page.getByText('Cancel').click()
- await expect(page.getByLabel('Track infusions')).not.toBeChecked()
- await track.click()
- await expect(page.getByLabel('Lemon 3',{exact:true})).not.toBeChecked()
- await page.getByLabel('Lemon 1',{exact:true}).check()
- await page.getByText('Confirm').click()
- await page.getByText('Edit infusions').click()
- await page.getByLabel('Lemon 3',{exact:true}).check()
- await page.getByText('Confirm').click()
- await track.click()
- await page.getByLabel('Raspberry',{exact:true}).press('Enter')
- await expect(page.locator('[aria-pressed=true]')).toHaveCount(2)
- await page.reload()
- await track.click()
- await expect(page.getByRole('dialog')).not.toContainText('Lemon')
- await page.getByLabel('Raspberry 19').focus()
- await page.keyboard.press('Tab')
- await page.keyboard.press('Space')
- await expect(page.getByLabel('Raspberry 20')).toBeChecked()
- await page.getByText('Confirm').click()
- await page.getByText('Edit infusions').click()
- for(const name of ['Raspberry 20','Lemon 1','Lemon 3'])await expect(page.getByLabel(name,{exact:true})).toBeChecked()
-})
-test('repeat, toggle and remove a different infusion in a fixed tray',async({page})=>{
- await page.goto('/new-degustation')
- await page.getByText('Track infusions').click()
- const pick=()=>page.getByLabel('Lemon',{exact:true}).press('Enter')
- await pick()
- const input=page.getByLabel('Infusion number')
- await input.fill('3')
- await input.press('Enter')
- await pick()
- await expect(page.getByText('#3 Lemon')).toBeVisible()
- await pick()
- await expect(page.getByText('#3 Lemon')).toHaveCount(0)
- await pick()
- await page.getByText('#1 Lemon').click()
- await expect(page.getByText('#3 Lemon')).toBeVisible()
- await page.locator('[data-ring]').evaluateAll(nodes=>nodes.slice(15,55).forEach(n=>n.dispatchEvent(new MouseEvent('click',{bubbles:true}))))
- const tray=page.getByLabel('Selections')
- await expect.poll(()=>tray.evaluate(el=>el.scrollHeight>el.clientHeight&&el.getBoundingClientRect().bottom===innerHeight)).toBe(true)
- expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(720)
-})
-test('live markers follow number without losing focus',async({page})=>{
- await page.goto('/new-degustation')
- await page.getByText('Track infusions').click()
- const svg=page.locator('svg[aria-label="Aroma wheel"]')
- await svg.getByLabel('Fruits',{exact:true}).press('Enter')
- const transform=await svg.locator(':scope > g').getAttribute('transform')
- const lemon=svg.getByLabel('Lemon')
- await lemon.press('Enter')
- await expect(lemon).toHaveAttribute('data-selected','true')
- await page.getByLabel('Next infusion').click()
- await expect(lemon).toHaveAttribute('data-selected','false')
- await page.getByLabel('Previous infusion').click()
- await page.getByText('#1 Lemon').click()
- await expect(lemon).toHaveAttribute('data-selected','false')
- await expect(svg.locator(':scope > g')).toHaveAttribute('transform',transform)
-})
+const { test, expect } = require('@playwright/test');
+test.use({ viewport: { width: 375, height: 720 } });
+test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
+  await page.goto('/new-degustation');
+  const track = page.getByText('Track infusions');
+  const lemon = page.getByLabel('Lemon', { exact: true });
+  await lemon.press('Enter');
+  await track.click();
+  await page.getByLabel('Lemon 3', { exact: true }).check();
+  await page.getByText('Cancel').click();
+  await expect(page.getByLabel('Track infusions')).not.toBeChecked();
+  await track.click();
+  await expect(page.getByLabel('Lemon 3', { exact: true })).not.toBeChecked();
+  await page.getByLabel('Lemon 1', { exact: true }).check();
+  await page.getByText('Confirm').click();
+  await page.getByText('Edit infusions').click();
+  await page.getByLabel('Lemon 3', { exact: true }).check();
+  await page.getByText('Confirm').click();
+  await track.click();
+  await page.getByLabel('Raspberry', { exact: true }).press('Enter');
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(2);
+  await page.reload();
+  await track.click();
+  await expect(page.getByRole('dialog')).not.toContainText('Lemon');
+  await page.getByLabel('Raspberry 19').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  await expect(page.getByLabel('Raspberry 20')).toBeChecked();
+  await page.getByText('Confirm').click();
+  await page.getByText('Edit infusions').click();
+  for (const name of ['Raspberry 20', 'Lemon 1', 'Lemon 3'])
+    await expect(page.getByLabel(name, { exact: true })).toBeChecked();
+});
+test('repeat, toggle and remove a different infusion in a fixed tray', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await page.getByText('Track infusions').click();
+  const pick = () => page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await pick();
+  const input = page.getByLabel('Infusion number');
+  await input.fill('3');
+  await input.press('Enter');
+  await pick();
+  await expect(page.getByText('#3 Lemon')).toBeVisible();
+  await pick();
+  await expect(page.getByText('#3 Lemon')).toHaveCount(0);
+  await pick();
+  await page.getByText('#1 Lemon').click();
+  await expect(page.getByText('#3 Lemon')).toBeVisible();
+  await page
+    .locator('[data-ring]')
+    .evaluateAll((nodes) =>
+      nodes
+        .slice(15, 55)
+        .forEach((n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))),
+    );
+  const tray = page.getByLabel('Selections');
+  await expect
+    .poll(() =>
+      tray.evaluate(
+        (el) =>
+          el.scrollHeight > el.clientHeight && el.getBoundingClientRect().bottom === innerHeight,
+      ),
+    )
+    .toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(720);
+});
+test('live markers follow number without losing focus', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await page.getByText('Track infusions').click();
+  const svg = page.locator('svg[aria-label="Aroma wheel"]');
+  await svg.getByLabel('Fruits', { exact: true }).press('Enter');
+  const transform = await svg.locator(':scope > g').getAttribute('transform');
+  const lemon = svg.getByLabel('Lemon');
+  await lemon.press('Enter');
+  await expect(lemon).toHaveAttribute('data-selected', 'true');
+  await page.getByLabel('Next infusion').click();
+  await expect(lemon).toHaveAttribute('data-selected', 'false');
+  await page.getByLabel('Previous infusion').click();
+  await page.getByText('#1 Lemon').click();
+  await expect(lemon).toHaveAttribute('data-selected', 'false');
+  await expect(svg.locator(':scope > g')).toHaveAttribute('transform', transform);
+});

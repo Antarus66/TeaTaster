@@ -28,8 +28,9 @@
   }
 }
 
-.page::before, .page::after {
-  content: "";
+.page::before,
+.page::after {
+  content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -39,7 +40,12 @@
 .page::before {
   background:
     radial-gradient(ellipse 75px 88px at 96% 17%, #8f4e1010 66%, #ac681529 69%, transparent 76%),
-    radial-gradient(ellipse 72px 87px at 96.2% 17.3%, transparent 64%, #eeeae0 72%, transparent 74%),
+    radial-gradient(
+      ellipse 72px 87px at 96.2% 17.3%,
+      transparent 64%,
+      #eeeae0 72%,
+      transparent 74%
+    ),
     radial-gradient(circle 7px at 88% 11%, #9a5b2230 70%, transparent),
     radial-gradient(circle 3px at 87% 12%, #9a5b2240 70%, transparent),
     radial-gradient(ellipse 6px 9px at 4% 68%, #a9661c24 70%, transparent),
@@ -48,7 +54,9 @@
 }
 .page::after {
   background: url('/grain.svg');
-  opacity: .14;
+  opacity: 0.14;
   mix-blend-mode: multiply;
 }
-.page {isolation:isolate}
+.page {
+  isolation: isolate;
+}

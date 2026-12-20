@@ -1,16 +1,21 @@
+from django.conf import settings
 from django.contrib import admin
 from django.db import DatabaseError, connection
 from django.db.migrations.executor import MigrationExecutor
 from django.http import JsonResponse
 from django.urls import path
-
-
-from django.conf import settings
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
+from django.utils.module_loading import import_string
 from drf_spectacular.utils import extend_schema
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularRedocView,
+    SpectacularSwaggerView,
+)
+from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
-from rest_framework import serializers
+from tea import identity, sharing, tastings, teas, trash
+from tea.wheels import wheel
 
 
 class Readiness(serializers.Serializer):
@@ -43,47 +48,46 @@ if settings.DEBUG:
         path("api/v1/redoc/", SpectacularRedocView.as_view(url_name="schema")),
     ]
 
-from tea import identity
-from django.utils.module_loading import import_string
 
 urlpatterns.append(path("accounts/<str:provider>/login/", identity.login))
 for provider in settings.PROVIDERS:
-    urlpatterns.append(path(
-        f"accounts/{provider}/login/callback/",
-        import_string(f"allauth.socialaccount.providers.{provider}.views.oauth2_callback"),
-        name=f"{provider}_callback",
-    ))
+    urlpatterns.append(
+        path(
+            f"accounts/{provider}/login/callback/",
+            import_string(
+                f"allauth.socialaccount.providers.{provider}.views.oauth2_callback"
+            ),
+            name=f"{provider}_callback",
+        )
+    )
 
 urlpatterns += [
     path("api/v1/session/", identity.session),
     path("api/v1/logout/", identity.sign_out),
 ]
 
-from tea.wheels import wheel
 urlpatterns += [
-    path("api/v1/wheels/current/",wheel),
-    path("api/v1/wheels/<int:pk>/",wheel),
+    path("api/v1/wheels/current/", wheel),
+    path("api/v1/wheels/<int:pk>/", wheel),
 ]
 
-from tea import teas
 urlpatterns += [
-    path("api/v1/tea-types/",teas.Types.as_view()),
-    path("api/v1/teas/",teas.Collection.as_view()),
-    path("api/v1/teas/<int:pk>/",teas.TeaDetail.as_view()),
+    path("api/v1/tea-types/", teas.Types.as_view()),
+    path("api/v1/teas/", teas.Collection.as_view()),
+    path("api/v1/teas/<int:pk>/", teas.TeaDetail.as_view()),
 ]
 
-from tea import tastings
-urlpatterns.append(path("api/v1/tastings/",tastings.Tastings.as_view()))
-urlpatterns.append(path("api/v1/tastings/<int:pk>/",tastings.Detail.as_view()))
+urlpatterns.append(path("api/v1/tastings/", tastings.Tastings.as_view()))
+urlpatterns.append(path("api/v1/tastings/<int:pk>/", tastings.Detail.as_view()))
 
-from tea import trash
 urlpatterns += [
-    path("api/v1/trash/",trash.Trash.as_view()),
-    path("api/v1/trash/empty/",trash.Empty.as_view()),
-    path("api/v1/tastings/<int:pk>/trash/",trash.Move.as_view()),
-    path("api/v1/tastings/<int:pk>/restore/",trash.Move.as_view(restore=True)),
+    path("api/v1/trash/", trash.Trash.as_view()),
+    path("api/v1/trash/empty/", trash.Empty.as_view()),
+    path("api/v1/tastings/<int:pk>/trash/", trash.Move.as_view()),
+    path("api/v1/tastings/<int:pk>/restore/", trash.Move.as_view(restore=True)),
 ]
 
-from tea import sharing
-urlpatterns.append(path("api/v1/tastings/<int:pk>/share/",sharing.Share.as_view()))
-urlpatterns.append(path("api/v1/public/tastings/<str:token>/",sharing.Public.as_view()))
+urlpatterns.append(path("api/v1/tastings/<int:pk>/share/", sharing.Share.as_view()))
+urlpatterns.append(
+    path("api/v1/public/tastings/<str:token>/", sharing.Public.as_view())
+)

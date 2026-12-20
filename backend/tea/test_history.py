@@ -1,83 +1,106 @@
-from django.test import TestCase
+from concurrent.futures import ThreadPoolExecutor
+
 from django.contrib.auth.models import User
+from django.db import connections, transaction
+from django.test import TestCase, TransactionTestCase
 from rest_framework.test import APIClient
-from .test_tastings import payload,url
-from .models import Tasting
+
+from .models import ObservationGroup, Pick, Tasting, Tea, WheelVersion
+from .test_tastings import payload, url
 
 
 class TimelineTests(TestCase):
     def setUp(self):
-        self.client=APIClient()
-        self.user=User.objects.create_user("test")
+        self.client = APIClient()
+        self.user = User.objects.create_user("test")
         self.client.force_authenticate(self.user)
 
     def test_pagination(self):
-        data=payload()
+        data = payload()
         for i in range(21):
-            data["draft_id"]=str(__import__("uuid").uuid4())
-            self.client.post(url,data,format="json")
-        first=self.client.get(url).json()
-        self.assertEqual(len(first["results"]),20)
-        self.assertEqual(first["results"][0]["id"],Tasting.objects.last().id)
-        self.assertEqual(self.client.get(url,{"page":2}).json()["results"][0]["id"],Tasting.objects.first().id)
+            data["draft_id"] = str(__import__("uuid").uuid4())
+            self.client.post(url, data, format="json")
+        first = self.client.get(url).json()
+        self.assertEqual(len(first["results"]), 20)
+        self.assertEqual(first["results"][0]["id"], Tasting.objects.last().id)
+        self.assertEqual(
+            self.client.get(url, {"page": 2}).json()["results"][0]["id"],
+            Tasting.objects.first().id,
+        )
         self.client.force_authenticate(User.objects.create_user("other"))
-        self.assertEqual(self.client.get(url).json()["total"],0)
+        self.assertEqual(self.client.get(url).json()["total"], 0)
 
     def test_retired_and_local_date(self):
         from .catalog import publish
         from .models import CatalogNode
-        data=payload()
-        data.update(rating=4,started_at="2026-03-29T21:59:59Z")
-        data["inline"]["producer"]="Farm"
-        self.client.post(url,data,format="json")
-        leaf=CatalogNode.objects.get(seed="lemon")
-        leaf.retired=True
-        publish(leaf,data["wheel"])
-        filters=dict(name="TEA",producer="fa",type=data["inline"]["type"],rating=4,aroma=str(leaf.pk),
-                     start="2026-03-29",end="2026-03-29",zone="Europe/Prague")
-        result=self.client.get(url,filters).json()
-        self.assertEqual(result["total"],1)
-        self.assertEqual(result["aromas"][0]["en"],"Lemon")
-        self.assertEqual(self.client.get(url,{**filters,"rating":2}).json()["total"],0)
-        Tasting.objects.update(started_at="2026-03-29T22:00:00Z")
-        self.assertEqual(self.client.get(url,filters).json()["total"],0)
-        self.client.force_authenticate(User.objects.create_user("other"))
-        self.assertEqual(self.client.get(url).json()["aromas"],[])
 
-from django.test import TransactionTestCase
-from django.db import transaction,connections
-from concurrent.futures import ThreadPoolExecutor
-from .models import Tea,WheelVersion,ObservationGroup,Pick
+        data = payload()
+        data.update(rating=4, started_at="2026-03-29T21:59:59Z")
+        data["inline"]["producer"] = "Farm"
+        self.client.post(url, data, format="json")
+        leaf = CatalogNode.objects.get(seed="lemon")
+        leaf.retired = True
+        publish(leaf, data["wheel"])
+        filters = dict(
+            name="TEA",
+            producer="fa",
+            type=data["inline"]["type"],
+            rating=4,
+            aroma=str(leaf.pk),
+            start="2026-03-29",
+            end="2026-03-29",
+            zone="Europe/Prague",
+        )
+        result = self.client.get(url, filters).json()
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["aromas"][0]["en"], "Lemon")
+        self.assertEqual(
+            self.client.get(url, {**filters, "rating": 2}).json()["total"], 0
+        )
+        Tasting.objects.update(started_at="2026-03-29T22:00:00Z")
+        self.assertEqual(self.client.get(url, filters).json()["total"], 0)
+        self.client.force_authenticate(User.objects.create_user("other"))
+        self.assertEqual(self.client.get(url).json()["aromas"], [])
 
 
 class TrashTests(TransactionTestCase):
     def test_scoped_purge(self):
-        client=APIClient()
-        owner=User.objects.create_user("test")
-        other=User.objects.create_user("other")
-        ids=[]
-        for user in [owner,owner,owner,other]:
+        client = APIClient()
+        owner = User.objects.create_user("test")
+        other = User.objects.create_user("other")
+        ids = []
+        for user in [owner, owner, owner, other]:
             client.force_authenticate(user)
-            pk=client.post(url,payload(),format="json").json()["id"]
+            pk = client.post(url, payload(), format="json").json()["id"]
             ids.append(pk)
-            self.assertEqual(client.post(f"{url}{pk}/trash/").status_code,204)
+            self.assertEqual(client.post(f"{url}{pk}/trash/").status_code, 204)
         client.force_authenticate(owner)
-        self.assertEqual(client.post(f"{url}{ids[3]}/restore/").status_code,404)
+        self.assertEqual(client.post(f"{url}{ids[3]}/restore/").status_code, 404)
+
         def empty():
             try:
-                worker=APIClient()
+                worker = APIClient()
                 worker.force_authenticate(owner)
-                return worker.post("/api/v1/trash/empty/",{"ids":[ids[0],ids[1],ids[3]]},format="json").status_code
+                return worker.post(
+                    "/api/v1/trash/empty/",
+                    {"ids": [ids[0], ids[1], ids[3]]},
+                    format="json",
+                ).status_code
             finally:
                 connections.close_all()
+
         with ThreadPoolExecutor(1) as pool:
             with transaction.atomic():
-                self.assertEqual(client.post(f"{url}{ids[0]}/restore/").status_code,204)
-                future=pool.submit(empty)
-            self.assertEqual(future.result(),204)
-        self.assertEqual(set(Tasting.objects.values_list("id",flat=True)),set(ids)-{ids[1]})
-        self.assertEqual(client.get("/api/v1/trash/").json()[0]["id"],ids[2])
-        self.assertEqual(Tea.objects.count(),4)
-        self.assertEqual(WheelVersion.objects.count(),1)
-        self.assertEqual(Pick.objects.count(),6)
-        self.assertEqual(ObservationGroup.objects.count(),6)
+                self.assertEqual(
+                    client.post(f"{url}{ids[0]}/restore/").status_code, 204
+                )
+                future = pool.submit(empty)
+            self.assertEqual(future.result(), 204)
+        self.assertEqual(
+            set(Tasting.objects.values_list("id", flat=True)), set(ids) - {ids[1]}
+        )
+        self.assertEqual(client.get("/api/v1/trash/").json()[0]["id"], ids[2])
+        self.assertEqual(Tea.objects.count(), 4)
+        self.assertEqual(WheelVersion.objects.count(), 1)
+        self.assertEqual(Pick.objects.count(), 6)
+        self.assertEqual(ObservationGroup.objects.count(), 6)

@@ -1,8 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  IconButton, Menu, MenuItem, Tooltip,
-} from '@mui/material';
+import { IconButton, Menu, MenuItem, Tooltip } from '@mui/material';
 import LanguageIcon from '@mui/icons-material/Language';
 
 const LangControls: React.FC = () => {
@@ -24,17 +22,15 @@ const LangControls: React.FC = () => {
 
   const languageList = [...i18n.languages].sort();
   const languageOptions = languageList.map((lang) => (
-    <MenuItem key={lang} onClick={getChangeLanguage(lang)}>{ lang.toUpperCase() }</MenuItem>
+    <MenuItem key={lang} onClick={getChangeLanguage(lang)}>
+      {lang.toUpperCase()}
+    </MenuItem>
   ));
 
   return (
     <>
       <Tooltip title={t('navbar.change-language') as string}>
-        <IconButton
-          size="large"
-          color="inherit"
-          onClick={openMenu}
-        >
+        <IconButton size="large" color="inherit" onClick={openMenu}>
           <LanguageIcon />
         </IconButton>
       </Tooltip>
@@ -47,7 +43,7 @@ const LangControls: React.FC = () => {
           'aria-labelledby': 'basic-button',
         }}
       >
-        { languageOptions }
+        {languageOptions}
       </Menu>
     </>
   );

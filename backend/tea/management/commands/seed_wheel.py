@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand
-from tea.catalog import seed, print_edition
+from tea.catalog import print_edition, seed
 
 
 class Command(BaseCommand):
