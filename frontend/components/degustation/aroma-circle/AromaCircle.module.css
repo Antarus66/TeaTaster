@@ -5,6 +5,7 @@
 }
 .chartAnchor svg {
   display: block;
+  -webkit-tap-highlight-color: transparent;
   fill: currentColor;
   font-family: 'Arial Narrow', Arial, sans-serif;
   text-transform: uppercase;
@@ -15,12 +16,35 @@
 .chartAnchor [data-ring] {
   cursor: pointer;
 }
-.chartAnchor g:focus-visible {
+.emphasis {
+  display: none;
+}
+.chartAnchor [data-selected='true'] > .emphasis {
+  display: inline;
+}
+/* Arial can map 800 and 900 to the same face. Reinforce the glyphs without moving them. */
+.chartAnchor [data-selected='true'] > text {
+  stroke: currentColor;
+  stroke-width: 0.045em;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .chartAnchor [aria-pressed='false']:hover > .emphasis {
+    display: inline;
+  }
+  .chartAnchor [aria-pressed='false']:hover > text {
+    font-weight: 800;
+  }
+}
+.chartAnchor g:focus {
   outline: none;
 }
 .chartAnchor g:focus-visible > path:first-child {
   stroke: #572408;
   stroke-width: 4;
+}
+.chartAnchor g:focus-visible > text {
+  text-decoration: underline;
 }
 .chartAnchor [data-category] {
   cursor: zoom-in;

@@ -22,4 +22,4 @@
 
 ## 5. Selection feedback
 
-- [ ] 5.1 Distinguish hover from selected labels and borders across all rings. Remove blue pointer outlines while preserving keyboard focus. Verify both zoom levels, languages, touch and mouse interactions in browser tests.
+- [x] 5.1 Distinguish hover from selected labels and borders across all rings. Remove blue pointer outlines while preserving keyboard focus. Verify both zoom levels, languages, touch and mouse interactions in browser tests.

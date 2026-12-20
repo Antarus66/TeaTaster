@@ -85,8 +85,51 @@ test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ p
   await lemon.press('Enter');
   await expect(page.locator('svg [aria-pressed=true]')).toHaveCount(3);
   await expect(lemon).toHaveAttribute('transform', transform);
-  await expect(lemon.locator('text')).toHaveAttribute('font-weight', '800');
+  await expect(lemon.locator('text')).toHaveAttribute('font-weight', '900');
   await page.locator('button').filter({ hasText: 'Lemon' }).click();
   await expect(lemon).toHaveAttribute('aria-pressed', 'false');
   await expect(lemon.locator('text')).toHaveAttribute('font-weight', '500');
+});
+
+test('hover previews picks and selection stays stronger across rings and zoom', async ({
+  page,
+}, info) => {
+  await page.goto('/new-degustation');
+  const svg = page.locator('svg[aria-label="Aroma wheel"]');
+  for (const name of ['Sweet', 'Fresh', 'Lemon']) {
+    const choice = svg.locator('[data-ring]').filter({ hasText: new RegExp('^' + name + '$') });
+    const label = choice.locator('text');
+    const highlight = choice.locator('path[pointer-events="none"]');
+    const box = await label.boundingBox();
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await expect(label).toHaveCSS('font-weight', '800');
+    await expect(highlight).toHaveCSS('stroke-width', '3px');
+    await expect(highlight).toBeVisible();
+    await expect(choice).toHaveAttribute('aria-pressed', 'false');
+    await page.mouse.move(1, 1);
+    await expect(highlight).toBeHidden();
+    await expect(label).toHaveCSS('font-weight', '500');
+    await page.mouse.click(x, y);
+    await expect(label).toHaveCSS('font-weight', '900');
+    await expect(highlight).toHaveCSS('stroke-width', '6px');
+    await expect(choice).toHaveCSS('outline-style', 'none');
+    await page.mouse.move(1, 1);
+    await expect(highlight).toBeVisible();
+  }
+  await svg.screenshot({ path: info.outputPath('overview.png') });
+  await page.keyboard.press('Tab');
+  await expect(svg.locator('g:focus-visible > text')).toHaveCSS(
+    'text-decoration-line',
+    'underline',
+  );
+  const fruits = svg.getByLabel('Fruits', { exact: true });
+  const box = await fruits.locator('text').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByLabel('Overview')).toBeVisible();
+  await expect(fruits).toHaveCSS('outline-style', 'none');
+  const lemon = svg.getByLabel('Lemon', { exact: true });
+  await expect(lemon.locator('text')).toHaveCSS('font-weight', '900');
+  await svg.screenshot({ path: info.outputPath('zoom.png') });
 });

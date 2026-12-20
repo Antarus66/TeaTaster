@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-test('printed labels fit in both weights and languages', async ({ page }, info) => {
+test('printed labels fit in all weights and languages', async ({ page }, info) => {
   await page.setViewportSize({ width: 1150, height: 1130 });
   await page.goto('/new-degustation');
   const svg = page.locator('svg[aria-label="Aroma wheel"]');
@@ -12,7 +12,7 @@ test('printed labels fit in both weights and languages', async ({ page }, info) 
     }
     await page.locator('#basic-menu').waitFor({ state: 'hidden' });
     await svg.screenshot({ path: info.outputPath(lang + '.png') });
-    for (const weight of ['500', '800']) {
+    for (const weight of ['500', '800', '900']) {
       const conflicts = await svg.evaluate((el, w) => {
         // Separating-axis test on oriented text rectangles in screen coordinates.
         const labels = [...el.querySelectorAll('text')].map((t) => {
@@ -74,6 +74,12 @@ test.describe('touch', () => {
       const label = svg.getByLabel(name, { exact: true }).first().locator('text');
       const box = await label.boundingBox();
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(label).toHaveCSS('font-weight', '900');
+      await expect(label).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
+      await expect(svg.getByLabel(name, { exact: true }).first()).toHaveCSS(
+        'outline-style',
+        'none',
+      );
     }
     await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2);
     await page.getByLabel('Overview').tap();

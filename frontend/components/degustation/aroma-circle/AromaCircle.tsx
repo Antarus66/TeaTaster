@@ -111,16 +111,15 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
             [370, 430].map((r) => (
               <path key={r} d={band(1, spacing - 1, r, r + 2)} fill="currentColor" />
             ))}
-          {active && (
-            <path
-              d={band(-spacing / 2, spacing / 2, inside, outside)}
-              stroke="#533015"
-              strokeWidth="3"
-              fill="#eebb47"
-              fillOpacity=".32"
-              pointerEvents="none"
-            />
-          )}
+          <path
+            className={styles.emphasis}
+            d={band(-spacing / 2, spacing / 2, inside, outside)}
+            stroke="#533015"
+            strokeWidth={active ? 6 : 3}
+            fill="#eebb47"
+            fillOpacity=".32"
+            pointerEvents="none"
+          />
           <text
             transform={
               tangent
@@ -130,7 +129,7 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
             textAnchor={tangent ? 'middle' : flip ? 'end' : 'start'}
             dominantBaseline="central"
             fontSize={size}
-            fontWeight={active ? 800 : 500}
+            fontWeight={active ? 900 : 500}
             textLength={length}
             lengthAdjust="spacingAndGlyphs"
           >
