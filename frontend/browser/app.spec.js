@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test')
 test.beforeEach(async({page})=>{
- await page.route('**/api/auth/session',route=>route.fulfill({json:{}}))
+ await page.route('**/api/v1/session/',route=>route.fulfill({json:{user:null,csrf:'test'}}))
 })
 test('guest starts',async({page})=>{
  await page.goto('/')
@@ -9,7 +9,7 @@ test('guest starts',async({page})=>{
  await expect(page.getByText('Sign in')).toBeVisible()
 })
 test('profile menu',async({page})=>{
- await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{name:'Pat',email:'pat@example.org'}}}))
+ await page.route('**/api/v1/session/',route=>route.fulfill({json:{user:{name:'Pat',email:'pat@example.org'}}}))
  await page.goto('/')
  await page.getByLabel('Profile menu').click()
  await expect(page.getByText('Pat',{exact:true})).toBeVisible()
@@ -41,4 +41,10 @@ test('one chart through resizes',async({page})=>{
   await expect.poll(()=>svg.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(Math.min(width,height))
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height)
  }
+})
+test('failed identity lookup is not a guest',async({page})=>{
+ await page.route('**/api/v1/session/',route=>route.abort())
+ await page.goto('/')
+ await expect(page.getByText('Retry session')).toBeVisible()
+ await expect(page.getByText('Sign in')).toHaveCount(0)
 })

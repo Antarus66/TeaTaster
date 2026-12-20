@@ -1,4 +1,4 @@
-import { signIn, signOut, useSession } from 'next-auth/react';
+import {useSession} from '../../session';
 import {
   Avatar, Button, IconButton, Tooltip,
 } from '@mui/material';
@@ -8,7 +8,7 @@ import ProfileMenu from './ProfileMenu';
 import ProfileCard from './ProfileCard';
 
 const LoginControls: React.FC<{className: string}> = ({ className }) => {
-  const { data: session } = useSession();
+  const {user,login,failed,refresh} = useSession();
   const { t } = useTranslation();
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
 
@@ -21,12 +21,14 @@ const LoginControls: React.FC<{className: string}> = ({ className }) => {
   };
 
   const handleSignin = (event: React.MouseEvent<HTMLElement>) => {
-    signIn();
+    login();
   };
 
-  if (session && session.user) {
-    const name = session.user.name || (t('navbar.noname') as string);
-    const avatarImage = session.user.image || undefined;
+  if (failed) return <Button onClick={refresh}>Retry session</Button>;
+  if(user===undefined) return null;
+  if (user) {
+    const name = user.name || (t('navbar.noname') as string);
+    const avatarImage = user.image || undefined;
 
     return (
       <>
@@ -37,7 +39,7 @@ const LoginControls: React.FC<{className: string}> = ({ className }) => {
         </Tooltip>
         <ProfileMenu anchorEl={anchorElUser}
                      onClose={handleCloseProfileMenu}
-                     UserCard={<ProfileCard user={session.user}/>} />
+                     UserCard={<ProfileCard user={user}/>} />
       </>
     );
   }

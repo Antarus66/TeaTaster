@@ -8,5 +8,5 @@
 
 ## 2. Browser cutover
 
-- [ ] 2.1 Replace SessionProvider, header login and logout handlers with Django session state. Test signed-out, authenticated and failed lookup rendering.
+- [x] 2.1 Replace SessionProvider, header login and logout handlers with Django session state. Test signed-out, authenticated and failed lookup rendering.
 - [ ] 2.2 Route provider callbacks, remove legacy NextAuth handlers and dependencies and update environment examples. Run browser sign-in, return and sign-out for all provider fixtures and verify the production build.

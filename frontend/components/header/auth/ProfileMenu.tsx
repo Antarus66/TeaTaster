@@ -1,6 +1,6 @@
 import React from 'react';
 import { Menu, MenuItem, Typography } from '@mui/material';
-import { signOut } from 'next-auth/react';
+import {useSession} from '../../session';
 import { useTranslation } from 'react-i18next';
 
 interface ProfileMenuProps {
@@ -12,9 +12,10 @@ interface ProfileMenuProps {
 const ProfileMenu: React.FC<ProfileMenuProps> = ({ anchorEl, onClose, UserCard }) => {
   const { t } = useTranslation();
 
+  const {logout}=useSession();
   const handleSignout = (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault();
-    signOut();
+    logout();
     onClose(event);
   };
 
