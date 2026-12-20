@@ -14,10 +14,10 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 2. Shared shell, portals and templates
 
-- [ ] 2.0 Verify prerequisites — `define-design-tokens` 2.3, `build-atomic-components` 2.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 2.1 Use the interfaces handed off at 1.3 to migrate shared header, drawer, language and profile, guest preview and listing templates to the library. Verify desktop geometry, first pick, conditional email, Escape, return focus and guest access with route tests.
-- [ ] 2.2 Move account, retry, draft conflict, Share dialog, matrix, tea management, Trash and confirmation views to shared components. Include isolated examples and tests for cancellation, inline editing, archive, restore and purge.
-- [ ] 2.3 Publish shared panel layouts, metadata controls, wheel wrapper and toolbar without changing saved artwork. Verify the live reference dimensions, portal theme and public header bypass with responsive and print tests.
+- [x] 2.0 Verify prerequisites — `define-design-tokens` 2.3, `build-atomic-components` 2.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 2.1 Use the interfaces handed off at 1.3 to migrate shared header, drawer, language and profile, guest preview and listing templates to the library. Verify desktop geometry, first pick, conditional email, Escape, return focus and guest access with route tests.
+- [x] 2.2 Move account, retry, draft conflict, Share dialog, matrix, tea management, Trash and confirmation views to shared components. Include isolated examples and tests for cancellation, inline editing, archive, restore and purge.
+- [x] 2.3 Publish shared panel layouts, metadata controls, wheel wrapper and toolbar without changing saved artwork. Verify the live reference dimensions, portal theme and public header bypass with responsive and print tests.
 
 ## 3. Legacy cleanup and route checks
 

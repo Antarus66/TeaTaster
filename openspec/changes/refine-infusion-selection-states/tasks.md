@@ -14,10 +14,10 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 2. Scrollable selection tray
 
-- [ ] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 2.1 Render current empty guidance in AromaList through the shared group components. Verify the prompt appears only for tracked empty numbers and is replaced on first pick without a duplicate heading.
-- [ ] 2.2 Bind removable chips, optional phone disclosures and keyboard focus recovery. Test duplicate IDs across groups, inactive removal and translated reordering with preserved assignments.
-- [ ] 2.3 Constrain the tray, keep controls outside the scrolling region and reveal a newly active heading. Verify scroll position stays local, the last chip is reachable and the current marker follows the selected number.
+- [x] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 2.1 Render current empty guidance in AromaList through the shared group components. Verify the prompt appears only for tracked empty numbers and is replaced on first pick without a duplicate heading.
+- [x] 2.2 Bind removable chips, optional phone disclosures and keyboard focus recovery. Test duplicate IDs across groups, inactive removal and translated reordering with preserved assignments.
+- [x] 2.3 Constrain the tray, keep controls outside the scrolling region and reveal a newly active heading. Verify scroll position stays local, the last chip is reachable and the current marker follows the selected number.
 
 ## 3. Density and removal checks
 

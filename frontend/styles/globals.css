@@ -715,3 +715,6 @@ button:hover:not(:disabled),
     min-height: 38px;
   }
 }
+.tray .disclose {width:100%;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:6px;min-height:36px}
+.folded {margin-bottom:10px}
+.tray .group p {color:var(--tt-color-muted);margin:0}

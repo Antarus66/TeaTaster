@@ -16,7 +16,7 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 - [x] 2.1 Update existing resources for guest guidance, editor, tracking, review, sharing and recovery using the glossary. Verify no old infusion term remains in application copy and no user or wheel data changed.
 - [x] 2.2 Add tests for 0, 1, 2, 5, 11, 21 and 22 choices and localized group summaries. Run tests/language.test.js and confirm both languages preserve placeholders and avoid English fallback in Ukrainian.
-- [ ] 2.3 Update language.spec.js selectors and document the persisted language and formatter distinction. Verify language preference, blocked storage and switching back to English using the existing routes. Hand off expected translated control names to the feature test owners.
+- [x] 2.3 Update language.spec.js selectors and document the persisted language and formatter distinction. Verify language preference, blocked storage and switching back to English using the existing routes. Hand off expected translated control names to the feature test owners.
 
 ## 3. Bilingual integration checks
 
