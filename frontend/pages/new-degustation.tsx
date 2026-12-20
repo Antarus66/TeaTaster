@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import {
   useEffect, useMemo, useRef, useState,
 } from 'react';
-import { Snackbar } from '@mui/material';
 import {useDraft} from '../components/Drafts'
 import AromaList from '../components/degustation/aroma-list/AromaList';
 import { Aroma, AromaTree } from '../models/aroma/AromaTree';
@@ -17,7 +16,6 @@ const NewDegustation: NextPage = () => {
   const chartAreaRef = useRef<HTMLDivElement>(null);
   const [chartWidth, setChartWidth] = useState(0);
   const {draft,edit}=useDraft()
-  const [showAlreadyPicked, setShowAlreadyPicked] = useState<boolean>(false);
 
   useEffect(() => {
     const area = chartAreaRef.current;
@@ -36,7 +34,6 @@ const NewDegustation: NextPage = () => {
   const pickedAromas=aromaTree?.leaves().filter(n=>draft?.picks[n.id])||[]
   function handlePickAroma(n:Aroma){
    void edit(d=>{
-    if(d.picks[n.id] && !d.tracking){setShowAlreadyPicked(true);return d}
     return toggle(d,n.id)
    })
   }
@@ -50,12 +47,6 @@ const NewDegustation: NextPage = () => {
         )}
       </div>
       <AromaList selected={pickedAromas}/>
-      <Snackbar
-        open={showAlreadyPicked}
-        message="This aroma is already here!"
-        autoHideDuration={1000}
-        onClose={() => setShowAlreadyPicked(false)}
-      />
     </div>
   );
 };

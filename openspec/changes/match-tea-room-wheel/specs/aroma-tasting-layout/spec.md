@@ -43,7 +43,7 @@ The selected aroma area SHALL remain visible at the bottom of the tasting screen
 
 #### Scenario: Picking across rings
 - **WHEN** a taster clicks or taps Лимон, Солодкий and Свіжий and picks Лимон again
-- **THEN** exactly those three labels remain bold in place and the area contains one chip per choice
+- **THEN** Лимон returns to normal and its chip disappears while Солодкий and Свіжий remain bold with one chip each
 
 #### Scenario: Changing language and size
 - **WHEN** the taster switches between Ukrainian and English and resizes the window
