@@ -19,10 +19,10 @@ Complete local sections in order. A task ending in .3 publishes the output of th
 
 ## 3. Final integrated release checks
 
-- [ ] 3.0 Verify prerequisites — `define-design-tokens` 3.3, `build-atomic-components` 3.3, `add-design-system-storybook` 3.3, `migrate-frontend-to-design-system` 3.3, `redesign-tasting-review` 3.3, `redesign-mobile-tasting` 3.3, `redesign-history-filters` 3.3, `refine-history-cards-and-empty-results` 3.3, `refine-infusion-selection-states` 3.3, `align-ukrainian-tasting-copy` 3.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 3.1 Reconcile every board against the implemented stories and browser views. Check intended adaptations explicitly, record the approved reference comparison and version the deterministic baselines. Verify all 19 cases have reviewed evidence.
-- [ ] 3.2 Enable strict reuse and story coverage checks, then run npm run verify:design, npm run lint, npm run typecheck, npm test, npm run build and npm run build-storybook. Require passing reports with no outstanding bypasses or missing examples.
-- [ ] 3.3 Run browser journeys against the disposable authenticated stack plus the additional size, keyboard, touch and bilingual checks. Confirm all required comparisons and journeys passed, list skipped or device-only checks separately and preserve failure evidence before sign-off.
+- [x] 3.0 Verify prerequisites — `define-design-tokens` 3.3, `build-atomic-components` 3.3, `add-design-system-storybook` 3.3, `migrate-frontend-to-design-system` 3.3, `redesign-tasting-review` 3.3, `redesign-mobile-tasting` 3.3, `redesign-history-filters` 3.3, `refine-history-cards-and-empty-results` 3.3, `refine-infusion-selection-states` 3.3, `align-ukrainian-tasting-copy` 3.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 3.1 Reconcile every board against the implemented stories and browser views. Check intended adaptations explicitly, record the approved reference comparison and version the deterministic baselines. Verify all 19 cases have reviewed evidence.
+- [x] 3.2 Enable strict reuse and story coverage checks, then run npm run verify:design, npm run lint, npm run typecheck, npm test, npm run build and npm run build-storybook. Require passing reports with no outstanding bypasses or missing examples.
+- [x] 3.3 Run browser journeys against the disposable authenticated stack plus the additional size, keyboard, touch and bilingual checks. Confirm all required comparisons and journeys passed, list skipped or device-only checks separately and preserve failure evidence before sign-off.
 
 ## Read-only scheduling check
 
@@ -73,3 +73,9 @@ for name in names:
         print("WAIT" if missing else "NEXT", *task, *("needs " + " ".join(k) for k in missing))
 PY
 ```
+
+## Integrated verification
+
+On 20 December 2026 the final Node 24 run passed lint, type checking, 48 frontend unit tests, the production build, static Storybook build, 79 catalog checks and all 19 reference comparisons. The clean checkout also completed installation, design verification and production build. See frontend/verification/README.md for fixture adaptations and rendering bounds.
+
+The disposable Compose project passed 66 browser journeys with mock OAuth and a temporary publication account. No browser tests were skipped. Django passed 24 tests, migration drift and schema validation. Touch and reduced keyboard space used Chromium emulation. No physical keyboard on a phone or external OAuth service was exercised.
