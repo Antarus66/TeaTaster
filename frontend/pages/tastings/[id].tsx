@@ -1,3 +1,4 @@
+import {useDraft} from '../../components/Drafts'
 import {MetadataForm,Metadata,parameters} from '../../components/Metadata'
 import {useRouter} from 'next/router'
 import {useEffect,useState} from 'react'
@@ -11,12 +12,14 @@ export default function Detail(){
 }
 
 function Private({id}:{id:number}){
+ const {start,ready}=useDraft()
  const [editing,edit]=useState(false)
  const [result,set]=useState<Saved>()
  const [error,warn]=useState('')
  useEffect(()=>{api<Saved>('tastings/'+id+'/').then(set).catch(e=>warn(e.message))},[id])
  if(!result)return <main>{error||'Loading…'}</main>
  return <main>
+ {!result.tea.archived_at&&<button disabled={!ready} onClick={()=>start(result.tea.id)}>Taste again</button>}
  <button onClick={()=>edit(!editing)}>Edit metadata</button>
  {editing&&<Correction result={result} done={updated=>{set(updated);edit(false)}}/>}
  <Result result={result}/></main>

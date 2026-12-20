@@ -6,7 +6,7 @@ import {Draft,claim,fresh,key,locked,replace,Stale,validateWheel} from '../model
 import {Wheel} from '../models/aroma/RawAromaTree'
 
 type State={
- ready:boolean,draft?:Draft,start:()=>void,edit:(change:(d:Draft)=>Draft)=>Promise<boolean>,
+ ready:boolean,draft?:Draft,start:(tea?:number)=>void,edit:(change:(d:Draft)=>Draft)=>Promise<boolean>,
  acknowledge:(id:string,revision:number,result:number)=>Promise<void>,resume:()=>void
 }
 const Context=createContext<State>({acknowledge:async()=>{},ready:false,start:()=>{},edit:async()=>false,resume:()=>{}})
@@ -25,6 +25,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  const disk=useRef<Draft[]>([])
  const queue=useRef(Promise.resolve(true))
  const [error,warn]=useState('')
+ const requestedTea=useRef<number|undefined>(undefined)
  const [confirm,ask]=useState(false)
  const [busy,working]=useState(false)
  const initializing=useRef(false)
@@ -78,7 +79,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
   if(result===d)return Promise.resolve(true)
   return persist([{...result,revision:d.revision+1}])
  }
- function resume(){ask(false);void router.push('/new-degustation')}
+ function resume(){requestedTea.current=undefined;ask(false);void router.push('/new-degustation')}
  async function begin(){
   if(initializing.current||!owner)return
   initializing.current=true
@@ -89,7 +90,8 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
    const wheel=await api<Wheel>('wheels/current/')
    validateWheel(wheel)
    if(previous!==memory.current)throw Error()
-   const draft=fresh(owner,wheel,started)
+   const draft={...fresh(owner,wheel,started),tea:requestedTea.current}
+   requestedTea.current=undefined
    const saved=await persist([draft])
    if(saved&&router.pathname!=='/new-degustation')resume()
   }catch{warn('Unable to start. Check connection and retry.')}
@@ -102,7 +104,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  },[router.pathname,records,error])
  const ready=!!records&&!busy
  const draft=records?.length===1?records[0]:undefined
- return <Context.Provider value={{draft,ready,acknowledge,start:()=>draft?ask(true):void begin(),edit,resume}}>
+ return <Context.Provider value={{draft,ready,acknowledge,start:tea=>{requestedTea.current=tea;if(draft)ask(true);else void begin()},edit,resume}}>
  {children}
  <Dialog open={!!records&&records.length>1}>
  <DialogTitle>Choose a tasting to keep. Other drafts will be discarded.</DialogTitle>
@@ -110,7 +112,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  Keep {i===0?'account':'guest'} tasting · {record.started} · {Object.keys(record.picks).length} picks
  </Button>)}
  </Dialog>
- <Dialog open={confirm} onClose={()=>ask(false)}>
+ <Dialog open={confirm} onClose={()=>{requestedTea.current=undefined;ask(false)}}>
  <DialogTitle>Continue the current tasting?</DialogTitle>
  <Button onClick={resume}>Resume</Button>
  <Button onClick={begin}>Discard and start new</Button>
