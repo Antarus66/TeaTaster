@@ -92,3 +92,27 @@ class AdminTests(TestCase):
             node.refresh_from_db()
             for key,value in change.items():
                 self.assertEqual(getattr(node,"parent_id" if key=="parent" else key),value)
+
+
+class WheelTests(TestCase):
+    def test_reads(self):
+        base=seed()
+        url="/api/v1/wheels/"
+        def current():
+            return self.client.get(url+"current/").json()
+        old=current()
+        leaf=CatalogNode.objects.get(seed="lemon")
+        branch=CatalogNode.objects.get(seed="berries")
+        leaf.parent=branch
+        leaf.ua="Новий"
+        v=publish(leaf,base.pk)
+        self.assertIn("Новий",str(current()))
+        branch.retired=True
+        v=publish(branch,v.pk)
+        self.assertNotIn(str(leaf.pk),str(current()))
+        leaf.retired=True
+        v=publish(leaf,v.pk)
+        branch.retired=False
+        publish(branch,v.pk)
+        self.assertNotIn(str(leaf.pk),str(current()))
+        self.assertEqual(self.client.get(url+str(base.pk)+"/").json(),old)

@@ -58,3 +58,9 @@ urlpatterns += [
     path("api/v1/session/", identity.session),
     path("api/v1/logout/", identity.sign_out),
 ]
+
+from tea.wheels import wheel
+urlpatterns += [
+    path("api/v1/wheels/current/",wheel),
+    path("api/v1/wheels/<int:pk>/",wheel),
+]
