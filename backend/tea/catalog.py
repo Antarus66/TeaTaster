@@ -43,3 +43,25 @@ def seed():
             insert(item,node)
     insert(read("aroma-schema"))
     return snapshot(head)
+
+from django.core.exceptions import ValidationError
+
+
+def lock_head(expected):
+    head=Head.objects.select_for_update().get(pk=1)
+    if head.current_id != expected:
+        raise ValidationError("Catalog changed. Reload before editing.")
+    return head
+
+
+@transaction.atomic
+def publish(node,expected):
+    head=lock_head(expected)
+    node.full_clean()
+    siblings=list(CatalogNode.objects.filter(parent=node.parent).exclude(pk=node.pk).order_by("position","id"))
+    siblings.insert(node.position,node)
+    for position,item in enumerate(siblings):
+        item.position=position
+    node.save()
+    CatalogNode.objects.bulk_update(siblings,["position"])
+    return snapshot(head)

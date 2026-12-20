@@ -40,3 +40,31 @@ class SeedTests(TestCase):
                 self.assertEqual((keys[current["id"]],current["en"],current["ua"]),(key,en[key],ua[key]))
                 compare(child,current)
         compare(read("aroma-schema"),version.root)
+
+from concurrent.futures import ThreadPoolExecutor
+from django.test import TransactionTestCase
+from django.db import connections
+from .catalog import publish, seed
+
+
+class PublicationTests(TransactionTestCase):
+    def test_race_and_rollback(self):
+        from unittest.mock import patch
+        base=seed().pk
+        def edit(label):
+            try:
+                node=CatalogNode.objects.get(seed="lemon")
+                node.en=label
+                publish(node,base)
+                return True
+            except ValidationError:
+                return False
+            finally:
+                connections.close_all()
+
+        with patch("tea.catalog.snapshot",side_effect=RuntimeError):
+            self.assertRaises(RuntimeError,edit,"Rollback")
+        self.assertNotEqual(CatalogNode.objects.get(seed="lemon").en,"Rollback")
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(pool.map(edit,["A","B"])),1)
+        self.assertEqual(WheelVersion.objects.count(),2)
