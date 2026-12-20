@@ -22,3 +22,48 @@ def login(request, provider):
     if not service.app.client_id or not service.app.secret:
         return redirect("/?signin=retry")
     return service.redirect(request, process="login", next_url=destination)
+
+from django.contrib.auth import logout
+from django.middleware.csrf import get_token
+from django.views.decorators.cache import never_cache
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from .models import Identity
+
+
+class Account(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    image = serializers.CharField(allow_null=True)
+    role = serializers.ChoiceField(["admin","member"])
+
+
+class Session(serializers.Serializer):
+    user = Account(allow_null=True)
+    csrf = serializers.CharField()
+
+
+@extend_schema(responses=Session)
+@never_cache
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def session(request):
+    user = request.user
+    data = None
+    if user.is_authenticated:
+        social = user.socialaccount_set.first()
+        data = {"id":str(Identity.objects.get_or_create(user=user)[0].pk),
+                "name":user.get_full_name() or user.username,
+                "image":social.get_avatar_url() if social else None,
+                "role":"admin" if user.is_staff and user.is_superuser else "member"}
+    return Response({"user":data, "csrf":get_token(request)})
+
+
+@extend_schema(request=None, responses={204:None})
+@api_view(["POST"])
+def sign_out(request):
+    logout(request)
+    return Response(status=204)

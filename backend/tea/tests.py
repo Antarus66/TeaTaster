@@ -40,3 +40,18 @@ class SocialTests(TestCase):
                 self.client.logout()
             self.assertEqual(len(ids),1)
         self.assertEqual(User.objects.count(),3)
+
+
+class SessionTests(TestCase):
+    def test_csrf_logout(self):
+        from django.test import Client
+        client=Client(enforce_csrf_checks=True)
+        client.force_login(User.objects.create_user("test"))
+        data=client.get("/api/v1/session/").json()
+        self.assertEqual(data["user"]["role"],"member")
+        self.assertEqual(client.post("/api/v1/logout/").status_code,403)
+        key=client.session.session_key
+        self.assertEqual(client.post("/api/v1/logout/",HTTP_X_CSRFTOKEN=data["csrf"]).status_code,204)
+        client.cookies["sessionid"]=key
+        self.assertIsNone(client.get("/api/v1/session/").json()["user"])
+        self.assertEqual(client.post("/api/v1/logout/").status_code,403)

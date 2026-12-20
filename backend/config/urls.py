@@ -53,3 +53,8 @@ for provider in settings.PROVIDERS:
         import_string(f"allauth.socialaccount.providers.{provider}.views.oauth2_callback"),
         name=f"{provider}_callback",
     ))
+
+urlpatterns += [
+    path("api/v1/session/", identity.session),
+    path("api/v1/logout/", identity.sign_out),
+]
