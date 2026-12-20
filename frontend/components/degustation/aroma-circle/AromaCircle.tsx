@@ -15,7 +15,7 @@ interface AromaCircleProps {
 const AromaCircle: React.FC<AromaCircleProps> = ({ width, onPick, aromaTree }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstanceRef = useRef<ReturnType<typeof Sunburst> | null>(null);
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
 
   const createChart = React.useCallback((
     anchor: HTMLDivElement,
@@ -29,7 +29,7 @@ const AromaCircle: React.FC<AromaCircleProps> = ({ width, onPick, aromaTree }) =
       .labelOrientation('radial')
       // @ts-ignore - the callback returns instance of the passed tree node
       .color(findNodeColor)
-      .label((node: Node) => t(`aromas.${node.name}`))
+      .label((node: Node) => (node as unknown as Aroma).label(i18n.language))
       .maxLevels(2)
       // @ts-ignore - forcing the same segments size for leafs
       .size((node: Node): number | null => (node.children?.length ? null : 1))
@@ -51,7 +51,7 @@ const AromaCircle: React.FC<AromaCircleProps> = ({ width, onPick, aromaTree }) =
 
       onPick(node);
     }
-  }, [aromaTree, onPick, t, width]);
+  }, [aromaTree, onPick, i18n.language, width]);
   useEffect(() => {
     if (chartRef.current !== null) {
       chartRef.current.innerHTML = '';

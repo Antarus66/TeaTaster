@@ -13,9 +13,9 @@ interface AromaListItemProps {
 const AromaListItem: React.FC<AromaListItemProps> = ({
   aroma, onClick, className,
 }) => {
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
   const color = aroma.getColor();
-  const name = t(`aromas.${aroma.name}`);
+  const name = aroma.label(i18n.language);
   const labelClasses = [styles.item, className].join(' ');
 
   return <Label className={labelClasses} backgroundColor={color} onClick={onClick}>{name}</Label>;

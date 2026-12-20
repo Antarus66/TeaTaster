@@ -1,72 +1,22 @@
-import { v4 as uuidv4 } from 'uuid';
-import { RawAromaTree } from './RawAromaTree';
-import { Composite, CompositeLeaf, isComposite } from './Composite';
+import {RawAromaTree,RawAroma} from './RawAromaTree'
 
-/**
- * Aroma data schema usIng inside the app
- */
-export class AromaTree implements Composite<Aroma> {
-  id: string;
-
-  children: (AromaTree | Aroma)[];
-
-  parent: AromaTree | null;
-
-  name: string;
-
-  color: string | undefined;
-
-  static defaultColor = 'lightgrey';
-
-  constructor(
-    {
-      id,
-      name,
-      children,
-      color,
-    }: RawAromaTree,
-    parent?: AromaTree,
-  ) {
-    this.id = id || uuidv4();
-    this.children = children.map((child) => {
-      if (isComposite(child)) {
-        return new AromaTree(child as RawAromaTree, this);
-      }
-
-      return new Aroma(
-        child.id || uuidv4(),
-        child.name,
-        this,
-      );
-    });
-
-    this.parent = parent || null;
-    this.color = color;
-    this.name = name;
-  }
-
-  getColor(): string {
-    if (this.color) {
-      return this.color;
-    }
-
-    if (this.parent) {
-      return this.parent.getColor();
-    }
-
-    return AromaTree.defaultColor;
-  }
+export class Aroma {
+  constructor(public raw:RawAroma,public parent:AromaTree){}
+  get id(){return this.raw.id}
+  get name(){return this.raw.en}
+  label(lang:string){return lang==='ua'?this.raw.ua:this.raw.en}
+  getColor():string{return this.raw.color||this.parent.getColor()}
 }
 
-export class Aroma implements CompositeLeaf {
-  // A shorthand class fields syntax is used
-  constructor(
-    public id: string,
-    public name: string,
-    public parent: AromaTree,
-  ) {}
-
-  getColor(): string {
-    return this.parent.getColor();
+export class AromaTree {
+  children:(Aroma|AromaTree)[]
+  constructor(public raw:RawAromaTree|RawAroma,public parent?:AromaTree){
+    this.children=(raw.children||[]).map(child=>child.kind==='category'?new AromaTree(child,this):new Aroma(child,this))
   }
+  get id(){return 'id' in this.raw?this.raw.id:'root'}
+  get name(){return this.label('en')}
+  label(lang:string){return 'en' in this.raw?(lang==='ua'?this.raw.ua:this.raw.en):''}
+  get color(){return this.raw.color}
+  getColor():string{return this.color||this.parent?.getColor()||'white'}
+  leaves():Aroma[]{return this.children.flatMap(n=>n instanceof Aroma?[n]:n.leaves())}
 }

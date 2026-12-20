@@ -48,3 +48,13 @@ test('failed identity lookup is not a guest',async({page})=>{
  await expect(page.getByText('Retry session')).toBeVisible()
  await expect(page.getByText('Sign in')).toHaveCount(0)
 })
+test('nested category and stable identity',async({page})=>{
+ const getWheel=async()=> (await page.request.get('/api/v1/wheels/current/')).json()
+ const before=await getWheel()
+ await page.goto('/new-degustation')
+ await page.reload()
+ expect(await getWheel()).toEqual(before)
+ const arc=name=>page.locator('g.slice').filter({hasText:name}).first().locator('.main-arc')
+ for(const caption of ['Fruits','Sour','Lemon'])await arc(caption).dispatchEvent('click',{timeout:3000})
+ await expect(page.getByRole('button',{name:'Lemon'})).toBeVisible()
+})

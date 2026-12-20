@@ -1,16 +1,10 @@
-import { RawComposite } from './Composite';
-
-/**
- * Saveable aroma data schema
- */
-export interface RawAroma {
-  id?: string; // it might be available in the future if load from db
-  name: string;
+export type RawAroma = {
+ id:string
+ en:string
+ ua:string
+ color:string
+ kind:'leaf'|'category'
+ children?:RawAroma[]
 }
-
-export interface RawAromaTree extends RawComposite<RawAroma> {
-  id?: string; // it might be available in the future if load from db
-  name: string;
-  color: string | undefined;
-  children: Array<RawAromaTree | RawAroma>;
-}
+export type RawAromaTree={children:RawAroma[],color:string}
+export type Wheel={id:number,published:string,revision:number,root:RawAromaTree}

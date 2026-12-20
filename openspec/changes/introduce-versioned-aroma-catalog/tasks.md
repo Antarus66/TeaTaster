@@ -13,4 +13,4 @@
 ## 3. Wheel consumers
 
 - [x] 3.1 Expose current and version-specific reads with schema examples. Test historical retrieval after moves, translation edits and nested retirement.
-- [ ] 3.2 Adapt AromaTree, chart and chips to stable IDs and snapshot labels. Run browser checks for both languages, zoom at added depths and stable identity across reloads.
+- [x] 3.2 Adapt AromaTree, chart and chips to stable IDs and snapshot labels. Run browser checks for both languages, zoom at added depths and stable identity across reloads.

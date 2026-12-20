@@ -5,10 +5,10 @@ import {
 } from 'react';
 import { Snackbar } from '@mui/material';
 // import data from '../components/degustation/diagram/d3-data.json';
-import aromaSchema from '../aroma-schema.json';
+import {api} from '../components/session'
 import AromaList from '../components/degustation/aroma-list/AromaList';
 import { Aroma, AromaTree } from '../models/aroma/AromaTree';
-import { RawAromaTree } from '../models/aroma/RawAromaTree';
+import { Wheel } from '../models/aroma/RawAromaTree';
 import styles from './new-degustation.module.css';
 
 const AromaCircle = dynamic(() => import('../components/degustation/aroma-circle/AromaCircle'), { ssr: false });
@@ -31,10 +31,10 @@ const NewDegustation: NextPage = () => {
     return () => observer.disconnect();
   }, []);
 
-  const aromaTree = useMemo(
-    () => new AromaTree(aromaSchema as RawAromaTree),
-    [],
-  );
+  const [wheel,setWheel]=useState<Wheel>()
+  const [error,setError]=useState(false)
+  useEffect(()=>{api<Wheel>('wheels/current/').then(setWheel).catch(()=>setError(true))},[])
+  const aromaTree=useMemo(()=>wheel&&new AromaTree(wheel.root),[wheel])
 
   const handlePickAroma = useCallback((newAroma: Aroma) => {
     setPickedAromas((prevList) => {
@@ -56,7 +56,8 @@ const NewDegustation: NextPage = () => {
   return (
     <div className={styles.page}>
       <div className={styles.chartArea} ref={chartAreaRef}>
-        {chartWidth > 0 && (
+        {error && <button onClick={()=>location.reload()}>Retry wheel</button>}
+        {chartWidth > 0 && aromaTree && (
           <AromaCircle aromaTree={aromaTree} width={chartWidth} onPick={handlePickAroma}/>
         )}
       </div>
