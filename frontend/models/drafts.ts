@@ -39,3 +39,19 @@ export function load():Store{
 export function write(store:Store){
  localStorage.setItem(key,JSON.stringify(store))
 }
+
+export class Stale extends Error {}
+export function locked<T>(operation:(store:Store)=>T){
+ return navigator.locks.request(key,()=>operation(load()))
+}
+export function compareAndSwap(store:Store,owner:string,expected:Draft[],next:Draft[]){
+ const records=store.slots[owner]||[]
+ if(records.length!==expected.length||records.some((d,i)=>d.id!==expected[i].id||d.revision!==expected[i].revision)){
+  throw new Stale('Draft changed in another tab')
+ }
+ store.slots[owner]=next
+ write(store)
+}
+export function replace(owner:string,expected:Draft[],next:Draft[]){
+ return locked(store=>compareAndSwap(store,owner,expected,next))
+}

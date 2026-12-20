@@ -21,3 +21,13 @@ test('preserves unreadable or newer records',()=>{
  vi.spyOn(Storage.prototype,'getItem').mockImplementation(()=>{throw Error('denied')})
  expect(load).toThrow()
 })
+import {compareAndSwap,Stale} from '../models/drafts'
+test('stale tab cannot edit or replace newer work',()=>{
+ const edit={...draft,revision:2,picks:['a']}
+ compareAndSwap(load(),'guest',[],[draft])
+ const other=load().slots.guest
+ compareAndSwap(load(),'guest',[draft],[edit])
+ expect(()=>compareAndSwap(load(),'guest',other,[])).toThrow(Stale)
+ expect(()=>compareAndSwap(load(),'guest',other,[draft])).toThrow(Stale)
+ expect(load().slots.guest).toEqual([edit])
+})
