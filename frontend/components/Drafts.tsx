@@ -30,11 +30,11 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  const [busy,working]=useState(false)
  const initializing=useRef(false)
  function display(list:Draft[]){memory.current=list;set(list)}
- const load=useCallback(async()=>{
+ const load=useCallback(async(transfer=true)=>{
   if(!owner)return
   try{
    const expected=memory.current
-   const list=await locked(store=>claim(store,owner))
+   const list=await locked(store=>transfer?claim(store,owner):store.slots[owner]||[])
    if(memory.current!==expected)return
    disk.current=list
    display(list)
@@ -44,7 +44,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  useEffect(()=>{
   queueMicrotask(load)
   function changed(e:StorageEvent){
-   if(e.key===key&&memory.current===disk.current)void load()
+   if(e.key===key&&memory.current===disk.current)void load(false)
   }
   window.addEventListener('storage',changed)
   return ()=>window.removeEventListener('storage',changed)
@@ -126,6 +126,6 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  </Dialog>
  {error&&<div role="alert" className="notice">{error}
  <button onClick={()=>memory.current!==disk.current?void persist(memory.current):void load()}>Retry</button>
- <button onClick={load}>Reload saved</button></div>}
+ <button onClick={()=>void load()}>Reload saved</button></div>}
  </Context.Provider>
 }

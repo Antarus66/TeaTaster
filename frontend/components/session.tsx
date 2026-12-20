@@ -1,5 +1,5 @@
 import {useRouter} from 'next/router'
-import {createContext, useCallback, useContext, useEffect, useState, ReactNode} from 'react'
+import {createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {Dialog, DialogTitle, Button} from '@mui/material'
 
@@ -30,17 +30,34 @@ export function SessionProvider({children}:{children:ReactNode}){
  const [failed,fail]=useState(false)
  const [open,show]=useState(false)
  const {t}=useTranslation()
+ const sequence=useRef(0)
  const refresh=useCallback(()=>{
-  api<Session>('session/').then(data=>{set(data);fail(false)}).catch(()=>{fail(true)})
+  const request=++sequence.current
+  api<Session>('session/').then(data=>{
+   if(request!==sequence.current)return
+   set(data);fail(false)
+  }).catch(()=>{if(request===sequence.current)fail(true)})
  },[])
  useEffect(()=>{
   refresh()
   if(location.search.includes('signin=retry'))queueMicrotask(()=>show(true))
+  const channel=new BroadcastChannel('tea.session')
+  channel.postMessage('check')
+  channel.onmessage=refresh
   window.addEventListener('focus',refresh)
-  return ()=>window.removeEventListener('focus',refresh)
+  return ()=>{channel.close();window.removeEventListener('focus',refresh)}
  },[refresh])
  async function logout(){
-  try{await api('logout/',{}); set(undefined); await router.replace('/'); refresh()}
+  try{
+   await api('logout/',{})
+   sequence.current++
+   set(undefined)
+   const channel=new BroadcastChannel('tea.session')
+   channel.postMessage('logout')
+   channel.close()
+   await router.replace('/')
+   refresh()
+  }
   catch{refresh()}
  }
  return <Context.Provider value={{user:session?.user,failed,refresh,login:()=>show(true),logout}}>
