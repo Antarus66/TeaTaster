@@ -35,3 +35,11 @@ BASE_URL=http://localhost:8080 npm run browser
 Register one callback per provider on the gateway origin. Use
 `/accounts/github/login/callback/`, `/accounts/google/login/callback/` and
 `/accounts/facebook/login/callback/`. Set the corresponding ID and secret before starting. Sessions from the former NextAuth service require fresh login.
+
+For browser tests with simulated provider responses, use a separate disposable project on loopback. Never deploy this test override. From the repository root run
+
+```sh
+PORT=8321 docker compose -p teatest -f compose.yaml -f compose.test.yaml up -d --build
+cd frontend
+MOCK_OAUTH=1 BASE_URL=http://127.0.0.1:8321 npm run browser
+```

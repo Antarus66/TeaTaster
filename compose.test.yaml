@@ -1,0 +1,4 @@
+services:
+  api:
+    command: gunicorn mock_wsgi -b 0.0.0.0:8000
+    volumes: ["./testing/mock_wsgi.py:/app/mock_wsgi.py:ro"]

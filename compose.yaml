@@ -16,6 +16,12 @@ services:
     environment: &backend
       <<: *env
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-only}
+      GITHUB_ID: ${GITHUB_ID:-}
+      GITHUB_SECRET: ${GITHUB_SECRET:-}
+      GOOGLE_ID: ${GOOGLE_ID:-}
+      GOOGLE_SECRET: ${GOOGLE_SECRET:-}
+      FACEBOOK_ID: ${FACEBOOK_ID:-}
+      FACEBOOK_SECRET: ${FACEBOOK_SECRET:-}
       DEBUG: ${DEBUG:-1}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
     depends_on:
