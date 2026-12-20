@@ -1,3 +1,4 @@
+import {useRouter} from 'next/router'
 import {createContext, useCallback, useContext, useEffect, useState, ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {Dialog, DialogTitle, Button} from '@mui/material'
@@ -24,21 +25,22 @@ const Context=createContext<{
 export const useSession=()=>useContext(Context)
 
 export function SessionProvider({children}:{children:ReactNode}){
+ const router=useRouter()
  const [session,set]=useState<Session>()
  const [failed,fail]=useState(false)
  const [open,show]=useState(false)
  const {t}=useTranslation()
  const refresh=useCallback(()=>{
-  api<Session>('session/').then(data=>{set(data);fail(false)}).catch(()=>{set(undefined);fail(true)})
+  api<Session>('session/').then(data=>{set(data);fail(false)}).catch(()=>{fail(true)})
  },[])
  useEffect(()=>{
   refresh()
-  if(location.search.includes('signin=retry'))show(true)
+  if(location.search.includes('signin=retry'))queueMicrotask(()=>show(true))
   window.addEventListener('focus',refresh)
   return ()=>window.removeEventListener('focus',refresh)
  },[refresh])
  async function logout(){
-  try{await api('logout/',{}); location.assign('/')}
+  try{await api('logout/',{}); set(undefined); await router.replace('/'); refresh()}
   catch{refresh()}
  }
  return <Context.Provider value={{user:session?.user,failed,refresh,login:()=>show(true),logout}}>

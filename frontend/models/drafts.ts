@@ -55,3 +55,14 @@ export function compareAndSwap(store:Store,owner:string,expected:Draft[],next:Dr
 export function replace(owner:string,expected:Draft[],next:Draft[]){
  return locked(store=>compareAndSwap(store,owner,expected,next))
 }
+
+export function claim(store:Store,owner:string){
+ const guest=store.slots.guest||[]
+ const existing=store.slots[owner]||[]
+ if(owner==='guest'||!guest.length)return existing
+ const combined=[...existing,...guest.map(d=>({...d,owner,revision:d.revision+1}))]
+ delete store.slots.guest
+ store.slots[owner]=combined
+ write(store)
+ return combined
+}

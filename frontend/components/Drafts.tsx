@@ -2,7 +2,7 @@ import {createContext,ReactNode,useCallback,useContext,useEffect,useRef,useState
 import {useRouter} from 'next/router'
 import {Dialog,DialogTitle,Button} from '@mui/material'
 import {api,useSession} from './session'
-import {Draft,fresh,key,locked,replace,Stale,validateWheel} from '../models/drafts'
+import {Draft,claim,fresh,key,locked,replace,Stale,validateWheel} from '../models/drafts'
 import {Wheel} from '../models/aroma/RawAromaTree'
 
 type State={
@@ -32,7 +32,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  const load=useCallback(async()=>{
   if(!owner)return
   try{
-   const list=await locked(store=>store.slots[owner]||[])
+   const list=await locked(store=>claim(store,owner))
    disk.current=list
    display(list)
    warn('')
@@ -95,6 +95,12 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  const draft=records?.length===1?records[0]:undefined
  return <Context.Provider value={{draft,ready,start:()=>draft?ask(true):void begin(),edit,resume}}>
  {children}
+ <Dialog open={!!records&&records.length>1}>
+ <DialogTitle>Choose a tasting to keep. Other drafts will be discarded.</DialogTitle>
+ {records?.map((record,i)=><Button key={record.id} onClick={()=>persist([record])}>
+ Keep {i===0?'account':'guest'} tasting · {record.started} · {record.picks.length} picks
+ </Button>)}
+ </Dialog>
  <Dialog open={confirm} onClose={()=>ask(false)}>
  <DialogTitle>Continue the current tasting?</DialogTitle>
  <Button onClick={resume}>Resume</Button>
