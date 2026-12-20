@@ -8,9 +8,9 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 1. Staged filter model
 
-- [ ] 1.1 Extract tentative filter state and option helpers without changing the route. Add tests for the seven existing query keys, stable IDs and historical aroma options.
-- [ ] 1.2 Implement clear, discard, trim and Apply transitions. Test that staged changes leave the applied query and page untouched and that Apply removes blank fields together.
-- [ ] 1.3 Validate inclusive calendar bounds and reversed dates. Verify local calendar strings and the viewer zone against the existing API query contract and date-boundary fixtures.
+- [x] 1.1 Extract tentative filter state and option helpers without changing the route. Add tests for the seven existing query keys, stable IDs and historical aroma options.
+- [x] 1.2 Implement clear, discard, trim and Apply transitions. Test that staged changes leave the applied query and page untouched and that Apply removes blank fields together.
+- [x] 1.3 Validate inclusive calendar bounds and reversed dates. Verify local calendar strings and the viewer zone against the existing API query contract and date-boundary fixtures.
 
 ## 2. Filter editor and sheet
 
