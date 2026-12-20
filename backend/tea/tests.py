@@ -1,0 +1,42 @@
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlparse
+from django.test import TestCase, override_settings
+from django.conf import settings
+from django.contrib.auth.models import User
+
+PROVIDERS = {name: {"APP":{"client_id":"test","secret":"test"}} for name in settings.PROVIDERS}
+
+
+def profile(adapter, request, app, token, **kwargs):
+    return adapter.get_provider().sociallogin_from_response(request, {
+        "id":"42", "sub":"42", "login":"pat", "name":"Pat Green",
+        "first_name":"Pat", "last_name":"Green", "email":"pat@example.org",
+    })
+
+
+@override_settings(SOCIALACCOUNT_PROVIDERS=PROVIDERS)
+class SocialTests(TestCase):
+    def test_callbacks(self):
+        for provider in PROVIDERS:
+            path = f"/accounts/{provider}/login/"
+            def callback(**query):
+                response = self.client.post(path, {"next":"/new-degustation"})
+                state = parse_qs(urlparse(response.url).query)["state"][0]
+                return self.client.get(path+"callback/", {"state":state, **query})
+            self.assertRedirects(callback(error="access_denied"), "/?signin=retry", fetch_redirect_response=False)
+            self.assertNotIn("_auth_user_id", self.client.session)
+            self.assertRedirects(self.client.get(path+"callback/", {"state":"invalid","code":"abc"}),
+                                 "/?signin=retry", fetch_redirect_response=False)
+            ids = set()
+            for _ in range(2):
+                with patch("allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token",
+                           return_value={"access_token":"fake"}):
+                    from allauth.socialaccount.adapter import get_adapter
+                    adapter = get_adapter().get_provider(None,provider).get_oauth2_adapter(None)
+                    with patch.object(type(adapter),"complete_login",profile):
+                        response = callback(code="abc")
+                self.assertRedirects(response, "/new-degustation", fetch_redirect_response=False)
+                ids.add(self.client.session["_auth_user_id"])
+                self.client.logout()
+            self.assertEqual(len(ids),1)
+        self.assertEqual(User.objects.count(),3)

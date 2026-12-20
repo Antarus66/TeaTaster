@@ -130,3 +130,20 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_DIST": "SIDECAR", "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR", "COMPONENT_SPLIT_REQUEST": True,
 }
+
+PROVIDERS = ("github", "google", "facebook")
+INSTALLED_APPS += ["tea", "allauth", "allauth.account", "allauth.socialaccount",
+                   *["allauth.socialaccount.providers." + name for name in PROVIDERS]]
+MIDDLEWARE.append("allauth.account.middleware.AccountMiddleware")
+AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend",
+                           "allauth.account.auth_backends.AuthenticationBackend"]
+SOCIALACCOUNT_PROVIDERS = {
+    name: {"APP": {"client_id": os.getenv(name.upper()+"_ID", ""),
+                   "secret": os.getenv(name.upper()+"_SECRET", "")}}
+    for name in PROVIDERS
+}
+SOCIALACCOUNT_ADAPTER = "tea.identity.Adapter"
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+ACCOUNT_UNIQUE_EMAIL = False
+ACCOUNT_EMAIL_VERIFICATION = "none"
+LOGIN_REDIRECT_URL = "/"

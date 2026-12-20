@@ -42,3 +42,14 @@ if settings.DEBUG:
         path("api/v1/swagger/", SpectacularSwaggerView.as_view(url_name="schema")),
         path("api/v1/redoc/", SpectacularRedocView.as_view(url_name="schema")),
     ]
+
+from tea import identity
+from django.utils.module_loading import import_string
+
+urlpatterns.append(path("accounts/<str:provider>/login/", identity.login))
+for provider in settings.PROVIDERS:
+    urlpatterns.append(path(
+        f"accounts/{provider}/login/callback/",
+        import_string(f"allauth.socialaccount.providers.{provider}.views.oauth2_callback"),
+        name=f"{provider}_callback",
+    ))

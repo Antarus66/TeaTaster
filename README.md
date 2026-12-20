@@ -31,3 +31,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 npx playwright install chromium --only-shell
 BASE_URL=http://localhost:8080 npm run browser
 ```
+
+Register one callback per provider on the gateway origin. Use
+`/accounts/github/login/callback/`, `/accounts/google/login/callback/` and
+`/accounts/facebook/login/callback/`. Set the corresponding ID and secret before starting. Sessions from the former NextAuth service require fresh login.
