@@ -46,3 +46,13 @@ it('preserves every choice from three groups on a single summary', () => {
     expect(container.textContent).not.toBe('');
   }
 });
+it('offers distinct recovery and draft-aware start callbacks', () => {
+  const clear = vi.fn(),
+    start = vi.fn();
+  const { container } = render(
+    <HistoryResults data={{ total: 0, results: [] }} filtered clear={clear} start={start} />,
+  );
+  for (const button of container.querySelectorAll('button')) fireEvent.click(button);
+  expect(clear).toHaveBeenCalledOnce();
+  expect(start).toHaveBeenCalledOnce();
+});

@@ -14,10 +14,10 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 2. History results and member heading
 
-- [ ] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 2.1 Implement the extracted member heading and narrow action layout. Test conditional Resume and both Start affordances with and without a guarded draft.
-- [ ] 2.2 Compose the history results and read-only record variant with the compact date and link sizes. Test all chips wrap, offer no actions, and add no per-card requests.
-- [ ] 2.3 Add the centered no-match panel and connect clear and draft-aware start callbacks. Verify reset, cancellation and pending or failed search behavior using the shared result contract.
+- [x] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 2.1 Implement the extracted member heading and narrow action layout. Test conditional Resume and both Start affordances with and without a guarded draft.
+- [x] 2.2 Compose the history results and read-only record variant with the compact date and link sizes. Test all chips wrap, offer no actions, and add no per-card requests.
+- [x] 2.3 Add the centered no-match panel and connect clear and draft-aware start callbacks. Verify reset, cancellation and pending or failed search behavior using the shared result contract.
 
 ## 3. Card stories and recovery checks
 

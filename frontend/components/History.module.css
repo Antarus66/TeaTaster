@@ -1,0 +1,45 @@
+.zero {
+  padding-block: var(--tt-space-24);
+}
+.zero p {
+  margin: 8px 0 20px;
+}
+.zero .actions {
+  justify-content: center;
+}
+.card > div:last-child {
+  justify-content: flex-start;
+  gap: var(--tt-space-6);
+}
+.compact {
+  display: none;
+}
+@media (max-width: 570px) {
+  .header h1 {
+    font-size: var(--tt-type-phone-page);
+  }
+  .header {
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .header + :global(.filters) {
+    margin-bottom: 12px;
+    padding-block: 8px;
+  }
+  .compact {
+    display: inline;
+  }
+  .full {
+    display: none;
+  }
+  .card:global(.record) {
+    padding: 12px 14px;
+  }
+  .card:global(.record) a {
+    font-size: var(--tt-type-phone-card);
+    min-width: 0;
+  }
+  .card time {
+    font-size: var(--tt-type-caption);
+  }
+}

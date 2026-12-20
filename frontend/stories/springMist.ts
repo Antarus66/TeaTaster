@@ -50,5 +50,9 @@ export const comparison: Display = {
   ...spring,
   groups: occurrences,
   notes: '',
-  wheel: { revision: 2, published: spring.started_at, root: { color: schema.color, children: choices.map((c) => ({ ...c, kind: 'leaf' as const })) } },
+  wheel: {
+    revision: 2,
+    published: spring.started_at,
+    root: { color: schema.color, children: choices.map((c) => ({ ...c, kind: 'leaf' as const })) },
+  },
 };

@@ -1,11 +1,27 @@
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import type { TimelineData } from './Timeline';
+import { tastingDate } from '../i18n/format';
+import {
+  ActionRow,
+  Alert,
+  Button,
+  ChipList,
+  EmptyState,
+  FlavorChip,
+  RecordCard,
+  Text,
+} from '../design-system';
+import styles from './History.module.css';
+
 export default function HistoryResults({
   data,
   error,
   filtered,
   pending,
+  clear,
+  start,
 }: {
   data?: TimelineData;
   error: boolean;
@@ -16,45 +32,59 @@ export default function HistoryResults({
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'ua' ? 'ua' : 'en';
-  const format = new Intl.DateTimeFormat(lang === 'ua' ? 'uk-UA' : 'en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  if (pending) return <p role="status">{t('ui.loading')}</p>;
+  if (error) return <Alert>{t('ui.fetchError')}</Alert>;
+  if (!data?.total)
+    return filtered ? (
+      <div className={styles.zero}>
+        <EmptyState
+          title={t('ui.noResults')}
+          actions={
+            <ActionRow className={styles.actions}>
+              <Button variant="primary" onClick={clear}>
+                {t('ui.clearAll')}
+              </Button>
+              <Button onClick={start}>{t('degustation.start-degustation')}</Button>
+            </ActionRow>
+          }
+        >
+          <p>
+            <Text tone="muted">{t('ui.noResultsHelp')}</Text>
+          </p>
+        </EmptyState>
+      </div>
+    ) : (
+      <p>{t('degustation.no-degustations')}</p>
+    );
   return (
     <>
-      {' '}
-      {pending ? (
-        <p role="status">{t('ui.loading')}</p>
-      ) : error ? (
-        <p role="alert">{t('ui.fetchError')}</p>
-      ) : data?.total === 0 ? (
-        <p>{t(filtered ? 'ui.noResults' : 'degustation.no-degustations')}</p>
-      ) : (
-        data?.results.map((r) => (
-          <article key={r.id} className="record">
-            <div>
-              <Link href={'/tastings/' + r.id}>{r.tea.name}</Link>
-              <time>{format.format(new Date(r.started_at))}</time>
-            </div>
-            <div>
-              <span>{[r.tea.type_name, r.tea.producer].filter(Boolean).join(' · ')}</span>
-              {r.rating && (
-                <span role="img" aria-label={t('ui.rating') + ' ' + r.rating}>
-                  {'★'.repeat(r.rating)}
-                </span>
-              )}
-            </div>
-            <section className="chips">
-              {r.choices.map((c) => (
-                <span className="pill" key={c.id} style={{ backgroundColor: c.color }}>
-                  {c[lang]}
-                </span>
-              ))}
-            </section>
-          </article>
-        ))
-      )}
+      {data.results.map((r) => (
+        <RecordCard key={r.id} className={'record ' + styles.card}>
+          <div>
+            <Link href={'/tastings/' + r.id}>{r.tea.name}</Link>
+            <time dateTime={r.started_at}>{tastingDate(r.started_at, lang)}</time>
+          </div>
+          <div>
+            <span>{[r.tea.type_name, r.tea.producer].filter(Boolean).join(' · ')}</span>
+            {!!r.rating && (
+              <span role="img" aria-label={t('ui.ratingOf', { value: r.rating })}>
+                {'★'.repeat(r.rating)}
+              </span>
+            )}
+          </div>
+          <ChipList className="chips">
+            {r.choices.map((c) => (
+              <FlavorChip
+                key={c.id}
+                variant="history"
+                label={c[lang]}
+                color={c.color}
+                className="pill"
+              />
+            ))}
+          </ChipList>
+        </RecordCard>
+      ))}
     </>
   );
 }
