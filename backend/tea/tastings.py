@@ -97,35 +97,6 @@ class Receipt(s.ModelSerializer):
         fields=("id","draft_id")
 
 
-class Tastings(APIView):
-    @extend_schema(request=Submission,responses={200:Receipt,201:Receipt})
-    @transaction.atomic
-    def post(self,request):
-        owner=User.objects.select_for_update().get(pk=request.user.pk)
-        fingerprint=hashlib.sha256(json.dumps(request.data,sort_keys=True,separators=(",",":")).encode()).hexdigest()
-        draft=s.UUIDField().run_validation(request.data.get("draft_id") if isinstance(request.data,dict) else None)
-        existing=Tasting.objects.filter(owner=owner,draft_id=draft).first()
-        if existing:
-            if existing.fingerprint!=fingerprint:
-                raise Conflict("Draft already saved with different content")
-            return Response(Receipt(existing).data)
-        serializer=Submission(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        data=serializer.validated_data
-        if "inline" in data:
-            tea=Tea.objects.create(owner=owner,**data.pop("inline"))
-        else:
-            tea=Tea.objects.select_for_update().filter(owner=owner,pk=data.pop("tea"),archived_at=None).first()
-            if tea is None:
-                raise s.ValidationError("Tea unavailable. Choose another tea.")
-        groups=data.pop("groups")
-        result=Tasting.objects.create(owner=owner,tea=tea,wheel_id=data.pop("wheel"),fingerprint=fingerprint,**data)
-        for group in groups:
-            ids=group.pop("picks")
-            row=ObservationGroup.objects.create(tasting=result,key=group.pop("number",0),**group)
-            Pick.objects.bulk_create([Pick(group=row,node_id=i) for i in ids])
-        return Response(Receipt(result).data,status=201)
-
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiExample
 from .identity import owned
@@ -158,7 +129,7 @@ class Result(Summary):
 
 
 def active(request):
-    return owned(request,Tasting.objects.all())
+    return owned(request,Tasting.objects.filter(deleted_at=None))
 
 
 class Detail(APIView):
@@ -185,3 +156,52 @@ class Detail(APIView):
             setattr(row,field,value)
         row.save(update_fields=list(data))
         return Response(Result(row).data)
+
+
+class Filters(s.Serializer):
+    page=s.IntegerField(min_value=1,required=False)
+
+
+class Timeline(s.Serializer):
+    total=s.IntegerField()
+    results=Summary(many=True)
+
+
+class Tastings(APIView):
+    @extend_schema(parameters=[Filters],responses=Timeline)
+    def get(self,request):
+        filters=Filters(data=request.query_params)
+        filters.is_valid(raise_exception=True)
+        args=filters.validated_data
+        rows=active(request).select_related("tea__type").order_by("-started_at","-id")
+        offset=(args.get("page",1)-1)*20
+        return Response({"total":rows.count(),"results":Summary(rows[offset:offset+20],many=True).data})
+
+    @extend_schema(request=Submission,responses={200:Receipt,201:Receipt})
+    @transaction.atomic
+    def post(self,request):
+        owner=User.objects.select_for_update().get(pk=request.user.pk)
+        fingerprint=hashlib.sha256(json.dumps(request.data,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+        draft=s.UUIDField().run_validation(request.data.get("draft_id") if isinstance(request.data,dict) else None)
+        existing=Tasting.objects.filter(owner=owner,draft_id=draft).first()
+        if existing:
+            if existing.fingerprint!=fingerprint:
+                raise Conflict("Draft already saved with different content")
+            return Response(Receipt(existing).data)
+        serializer=Submission(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data=serializer.validated_data
+        if "inline" in data:
+            tea=Tea.objects.create(owner=owner,**data.pop("inline"))
+        else:
+            tea=Tea.objects.select_for_update().filter(owner=owner,pk=data.pop("tea"),archived_at=None).first()
+            if tea is None:
+                raise s.ValidationError("Tea unavailable. Choose another tea.")
+        groups=data.pop("groups")
+        result=Tasting.objects.create(owner=owner,tea=tea,wheel_id=data.pop("wheel"),fingerprint=fingerprint,**data)
+        for group in groups:
+            ids=group.pop("picks")
+            row=ObservationGroup.objects.create(tasting=result,key=group.pop("number",0),**group)
+            Pick.objects.bulk_create([Pick(group=row,node_id=i) for i in ids])
+        return Response(Receipt(result).data,status=201)
+

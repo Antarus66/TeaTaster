@@ -79,12 +79,14 @@ class Tasting(models.Model):
     tea=models.ForeignKey(Tea,on_delete=models.PROTECT)
     wheel=models.ForeignKey(WheelVersion,on_delete=models.PROTECT)
     started_at=models.DateTimeField()
+    deleted_at=models.DateTimeField(null=True)
     saved_at=models.DateTimeField(auto_now_add=True)
     tracking=models.BooleanField()
     rating=models.PositiveSmallIntegerField(null=True)
     notes=models.TextField(blank=True)
 
     class Meta:
+        indexes=[models.Index(fields=["owner","deleted_at","-started_at","-id"])]
         constraints=[
             models.UniqueConstraint(fields=["owner","draft_id"],name="one_save"),
             models.CheckConstraint(condition=models.Q(rating__range=(1,5)),name="stars"),
@@ -112,4 +114,5 @@ class Pick(models.Model):
     node=models.ForeignKey(CatalogNode,on_delete=models.PROTECT)
 
     class Meta:
+        indexes=[models.Index(fields=["node","group"])]
         constraints=[models.UniqueConstraint(fields=["group","node"],name="one_pick")]
