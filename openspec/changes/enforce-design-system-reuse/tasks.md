@@ -6,8 +6,8 @@ Complete local sections in order. A task ending in .3 publishes the output of th
 
 ## 1. Verification rules and board inventory
 
-- [ ] 1.1 Build independent source-boundary fixtures for CSS, JSX, vendor imports, fonts, SVG and bypassed controls. Verify expected violations and valid token, inherited paint and catalog data cases in isolated tests.
-- [ ] 1.2 Define the visual manifest with the 19 board IDs, viewports, locales, deterministic inputs and owners from design.md. Test uniqueness, missing-case failures and coverage of the updated export.
+- [x] 1.1 Build independent source-boundary fixtures for CSS, JSX, vendor imports, fonts, SVG and bypassed controls. Verify expected violations and valid token, inherited paint and catalog data cases in isolated tests.
+- [x] 1.2 Define the visual manifest with the 19 board IDs, viewports, locales, deterministic inputs and owners from design.md. Test uniqueness, missing-case failures and coverage of the updated export.
 - [ ] 1.3 Prepare isolated regression fixtures for one changed pixel region, one missing story and one inaccessible control. Verify actionable separate reports without changing package configuration or writing baselines.
 
 ## 2. Verification command and regression harness
