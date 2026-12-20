@@ -8,7 +8,7 @@
 ## 2. Publication
 
 - [x] 2.1 Implement transactional publication with expected head revision. Test rollback and conflicting updates with separate PostgreSQL connections.
-- [ ] 2.2 Add administrator operations for bilingual create, rename, reparent, reorder, color, retire and restore. Verify one version per successful edit and denied member access.
+- [x] 2.2 Add administrator operations for bilingual create, rename, reparent, reorder, color, retire and restore. Verify one version per successful edit and denied member access.
 
 ## 3. Wheel consumers
 
