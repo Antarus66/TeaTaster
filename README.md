@@ -16,20 +16,18 @@ can feel while tasting a Chinese tea.
 - Interactive Aroma diagram
 - List of picked aromas below
 
-## Technologies and approaches
+## Development
 
-Typescript, React.js, Next.js, Material UI, CSS Modules, auth-next for OAuth2, i18next, Docker, a D3-based plugin for diagram.
+Copy `.env.example` to `.env` and set your own secrets. Run `docker compose up --build` at the repository root. Open http://localhost:8080. The migration job runs after PostgreSQL becomes healthy. Recreate with `docker compose down && docker compose up -d` to retain the named volume. Use `docker compose exec api python manage.py createsuperuser` for /admin/. This loopback stack uses development defaults. Outside development require HTTPS, DEBUG=0 and explicit hosts and secrets.
 
-## Getting Started
+Check /api/v1/ready/ for database and migration readiness. Development serves /api/v1/schema/, /api/v1/swagger/ and /api/v1/redoc/.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
+```sh
+docker compose exec api python manage.py test
+docker compose exec api python manage.py spectacular --validate --fail-on-warn
+cd frontend # Node 24
+npm ci
+npm run lint && npm run typecheck && npm test && npm run build
+npx playwright install chromium --only-shell
+BASE_URL=http://localhost:8080 npm run browser
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-Run `npm test` for component tests and `npm run build && npm run browser` after `npx playwright install chromium --only-shell` for production Playwright tests. Set BASE_URL to test an existing server.

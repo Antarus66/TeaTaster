@@ -9,4 +9,4 @@
 
 - [x] 2.1 Wire database health, dedicated migration job, durable volume, app services and same-origin routing. Test readiness before and after a database outage.
 - [x] 2.2 Publish OpenAPI, Swagger UI and ReDoc. Validate the generated schema and load both views against the running stack.
-- [ ] 2.3 Update example configuration, root startup and test instructions. Rehearse docker compose up --build on a clean checkout and confirm a fixture survives recreation with the same volume.
+- [x] 2.3 Update example configuration, root startup and test instructions. Rehearse docker compose up --build on a clean checkout and confirm a fixture survives recreation with the same volume.
