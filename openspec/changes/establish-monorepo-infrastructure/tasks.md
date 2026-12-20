@@ -2,7 +2,7 @@
 
 ## 1. Repository layout
 
-- [ ] 1.1 Move the complete Next.js build context into frontend/ and update ignore rules. Build from the new path and rerun frontend tests.
+- [x] 1.1 Move the complete Next.js build context into frontend/ and update ignore rules. Build from the new path and rerun frontend tests.
 - [ ] 1.2 Create backend/ with locked Python dependencies and environment-based settings. Run Django checks and migrate a clean PostgreSQL test database.
 
 ## 2. Compose stack
