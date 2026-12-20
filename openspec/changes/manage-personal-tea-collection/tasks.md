@@ -8,4 +8,4 @@
 ## 2. Personal collection
 
 - [x] 2.1 Build the dedicated page and reusable tea form. Component-test minimal input, optional details and server validation errors.
-- [ ] 2.2 Connect navigation and archive actions. Run a browser create, edit, reload and archive cycle before any tasting exists.
+- [x] 2.2 Connect navigation and archive actions. Run a browser create, edit, reload and archive cycle before any tasting exists.

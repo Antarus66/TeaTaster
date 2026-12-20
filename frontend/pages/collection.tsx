@@ -35,6 +35,10 @@ function Library(){
  {teas.map(t=><article key={t.id}>
  <strong>{t.name}</strong> · {t.type_name} {t.producer} {t.year}
  <button onClick={()=>edit(t)}>Edit</button>
+ <button onClick={async()=>{
+  try{await api('teas/'+t.id+'/',{archive:true},'PATCH');edit();load()}
+  catch(e){warn((e as Error).message)}
+ }}>Archive</button>
  </article>)}
  </main>
 }
