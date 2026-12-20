@@ -1,20 +1,14 @@
 # Tea Taster
 
-This is a simple pet-project for learning React.js.
+Explore a bilingual English and Ukrainian aroma wheel, record a tasting and compare infusions. Start as a guest and sign in with GitHub, Google or Facebook when you want to save.
 
-![Tea taster screenshot](tea-taster-screenshot.png "Tea taster screenshot")
+## Tasting
 
-
-A project represents an aroma circle for Tea Ceremony. The circle is displayed as an interactive
-zoomable React SVG wheel with D3 arc geometry and bilingual concentric rings where a user can navigate through aroma categories and pick aromas he
-can feel while tasting a Chinese tea.
-
-## Features
-
-- Authentication with OAuth2 via Github, Google, Facebook
-- i18n with EN and UA locales
-- Interactive Aroma diagram
-- List of picked aromas below
+- Select an aroma or descriptor. Select it again to remove it. Select a family to zoom in.
+- Turn on infusion tracking to record picks separately for infusions 1–20. Turning it off keeps the assignments locally. Saving with tracking off records one unnumbered set.
+- Choose a tea from your collection or create one when saving. Add optional brewing measurements, notes and a rating.
+- Filter your history, review the original wheel, correct metadata or start another tasting with the same tea.
+- Saved tastings are private by default. Anyone with a share link can read the shared result. Moving the tasting to trash disables the link and restoring it reactivates the same link.
 
 ## Development
 
