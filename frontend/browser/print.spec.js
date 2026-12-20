@@ -38,3 +38,14 @@ test('printed labels fit in both weights and languages',async({page},info)=>{
   }
  }
 })
+test('paper stays behind all controls',async({page},info)=>{
+ await page.goto('/new-degustation')
+ await expect(page.locator('[data-ring]')).toHaveCount(142)
+ const paper=page.locator('[class*="new-degustation_page"]')
+ for(const pseudo of ['::before','::after']){
+  expect(await paper.evaluate((el,p)=>getComputedStyle(el,p).pointerEvents,pseudo)).toBe('none')
+ }
+ await page.screenshot({path:info.outputPath('paper.png')})
+ await page.getByLabel('Switch language').click()
+ await expect(page.getByRole('menuitem',{name:'UA'})).toBeVisible()
+})
