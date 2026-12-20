@@ -2,6 +2,7 @@ import React from 'react';
 import styles from './Label.module.css';
 
 interface AromaListItemProps {
+  children?: React.ReactNode;
   backgroundColor?: string;
   onClick: () => void;
   className?: string;

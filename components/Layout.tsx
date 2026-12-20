@@ -3,7 +3,7 @@ import { Container } from '@mui/material';
 import Header from './header/Header';
 
 export interface LayoutProps {
-  example?: null
+  children?: React.ReactNode
 }
 
 const Layout: React.FC<LayoutProps> = (props) => (
