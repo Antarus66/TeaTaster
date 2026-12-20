@@ -25,7 +25,7 @@ const NewDegustation: NextPage = () => {
 
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setChartWidth(Math.max(0, Math.floor(Math.min(width, height) - 50)));
+      setChartWidth(Math.max(0, Math.floor(Math.min(width, height))));
     });
     observer.observe(area);
     return () => observer.disconnect();

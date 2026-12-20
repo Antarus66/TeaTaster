@@ -7,4 +7,4 @@ class Command(BaseCommand):
 
     def handle(self, **options):
         seed()
-        self.stdout.write(str(print_edition().pk))
+        print_edition()

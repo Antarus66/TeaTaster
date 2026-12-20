@@ -254,19 +254,19 @@
       "color": "#b3caae",
       "children": [
         {
-          "name": "earthy",
+          "name": "herbaceous",
           "children": [
             {
-              "name": "sand"
+              "name": "straw"
             },
             {
-              "name": "raw-earth"
+              "name": "leaves"
             },
             {
-              "name": "lime"
+              "name": "bamboo"
             },
             {
-              "name": "dust"
+              "name": "mown-grass"
             }
           ]
         },
@@ -274,36 +274,36 @@
           "name": "forest",
           "children": [
             {
-              "name": "coal"
-            },
-            {
-              "name": "ash"
-            },
-            {
-              "name": "fireplace"
+              "name": "mushrooms"
             },
             {
               "name": "moss"
             },
             {
-              "name": "mushrooms"
+              "name": "fireplace"
+            },
+            {
+              "name": "ash"
+            },
+            {
+              "name": "coal"
             }
           ]
         },
         {
-          "name": "herbaceous",
+          "name": "earthy",
           "children": [
             {
-              "name": "mown-grass"
+              "name": "dust"
             },
             {
-              "name": "bamboo"
+              "name": "lime"
             },
             {
-              "name": "leaves"
+              "name": "raw-earth"
             },
             {
-              "name": "straw"
+              "name": "sand"
             }
           ]
         }
@@ -314,37 +314,37 @@
       "color": "#dab794",
       "children": [
         {
-          "name": "paper"
-        },
-        {
-          "name": "tar"
-        },
-        {
-          "name": "resin"
-        },
-        {
-          "name": "needle"
-        },
-        {
-          "name": "eucalyptus"
-        },
-        {
-          "name": "sandal"
-        },
-        {
-          "name": "steamed-bath"
-        },
-        {
-          "name": "oak-barrel"
-        },
-        {
-          "name": "wet-wood"
+          "name": "fresh-log"
         },
         {
           "name": "heated-wood"
         },
         {
-          "name": "fresh-log"
+          "name": "wet-wood"
+        },
+        {
+          "name": "oak-barrel"
+        },
+        {
+          "name": "steamed-bath"
+        },
+        {
+          "name": "sandal"
+        },
+        {
+          "name": "eucalyptus"
+        },
+        {
+          "name": "needle"
+        },
+        {
+          "name": "resin"
+        },
+        {
+          "name": "tar"
+        },
+        {
+          "name": "paper"
         }
       ]
     },
@@ -353,19 +353,19 @@
       "color": "#afd2d0",
       "children": [
         {
-          "name": "wind"
-        },
-        {
-          "name": "wet-asphalt"
-        },
-        {
-          "name": "snow-peak"
+          "name": "forest-fog"
         },
         {
           "name": "field-fog"
         },
         {
-          "name": "forest-fog"
+          "name": "snow-peak"
+        },
+        {
+          "name": "wet-asphalt"
+        },
+        {
+          "name": "wind"
         }
       ]
     },
@@ -374,13 +374,13 @@
       "color": "#91b9cd",
       "children": [
         {
-          "name": "fish"
+          "name": "salt"
         },
         {
           "name": "algae"
         },
         {
-          "name": "salt"
+          "name": "fish"
         }
       ]
     },
@@ -389,19 +389,19 @@
       "color": "#cdb783",
       "children": [
         {
-          "name": "skin"
-        },
-        {
-          "name": "barn"
-        },
-        {
-          "name": "mildew"
+          "name": "metal"
         },
         {
           "name": "fermentation"
         },
         {
-          "name": "metal"
+          "name": "mildew"
+        },
+        {
+          "name": "barn"
+        },
+        {
+          "name": "skin"
         }
       ]
     },
@@ -410,19 +410,19 @@
       "color": "#deb75f",
       "children": [
         {
-          "name": "soap"
-        },
-        {
-          "name": "alcohol"
-        },
-        {
-          "name": "rubber"
+          "name": "machine-oil"
         },
         {
           "name": "meds"
         },
         {
-          "name": "machine-oil"
+          "name": "rubber"
+        },
+        {
+          "name": "alcohol"
+        },
+        {
+          "name": "soap"
         }
       ]
     },
@@ -431,42 +431,33 @@
       "color": "#e1aa87",
       "children": [
         {
-          "name": "saccharine",
+          "name": "dark-honey"
+        },
+        {
+          "name": "light-honey"
+        },
+        {
+          "name": "bread",
           "children": [
             {
-              "name": "malt"
+              "name": "sponge-cake"
             },
             {
-              "name": "caramel"
+              "name": "brown-bread"
             },
             {
-              "name": "salted-caramel"
-            },
-            {
-              "name": "burnt-sugar"
-            },
-            {
-              "name": "rice-porridge"
+              "name": "bread-crust"
             }
           ]
         },
         {
-          "name": "lactic",
+          "name": "cocoa",
           "children": [
             {
-              "name": "butter"
+              "name": "dark chocolate"
             },
             {
-              "name": "cream"
-            },
-            {
-              "name": "ice-cream"
-            },
-            {
-              "name": "boiled-milk"
-            },
-            {
-              "name": "ran-over-milk"
+              "name": "milk chocolate"
             }
           ]
         },
@@ -474,35 +465,44 @@
           "name": "coffee"
         },
         {
-          "name": "cocoa",
+          "name": "lactic",
           "children": [
             {
-              "name": "milk chocolate"
+              "name": "ran-over-milk"
             },
             {
-              "name": "dark chocolate"
+              "name": "boiled-milk"
+            },
+            {
+              "name": "ice-cream"
+            },
+            {
+              "name": "cream"
+            },
+            {
+              "name": "butter"
             }
           ]
         },
         {
-          "name": "bread",
+          "name": "saccharine",
           "children": [
             {
-              "name": "bread-crust"
+              "name": "rice-porridge"
             },
             {
-              "name": "brown-bread"
+              "name": "burnt-sugar"
             },
             {
-              "name": "sponge-cake"
+              "name": "salted-caramel"
+            },
+            {
+              "name": "caramel"
+            },
+            {
+              "name": "malt"
             }
           ]
-        },
-        {
-          "name": "light-honey"
-        },
-        {
-          "name": "dark-honey"
         }
       ]
     },

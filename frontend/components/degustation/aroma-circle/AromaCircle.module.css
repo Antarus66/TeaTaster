@@ -1,17 +1,4 @@
-.chartAnchor {
-  margin: auto;
-  padding: 25px;
-}
-
-.chartAnchor svg {
-  overflow: visible;
-}
-
-.chartAnchor :global(.text-contour) {
-  display: none;
-}
-
-.chartAnchor :global(.text-stroke) {
-  fill: white;
-  font-size: 14px;
-}
+.chartAnchor {position:relative;color:#241b19;flex:none}
+.chartAnchor svg {display:block;fill:currentColor;font-family:"Arial Narrow",Arial,sans-serif;text-transform:uppercase}
+.chartAnchor text {pointer-events:none}
+.chartAnchor [data-ring]{cursor:pointer}

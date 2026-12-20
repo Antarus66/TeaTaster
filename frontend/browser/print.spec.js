@@ -1,0 +1,40 @@
+const {test,expect}=require('@playwright/test')
+test('printed labels fit in both weights and languages',async({page},info)=>{
+ await page.setViewportSize({width:1150,height:1130})
+ await page.goto('/new-degustation')
+ const svg=page.locator('svg[aria-label="Aroma wheel"]')
+ await expect(svg.locator('[data-ring]')).toHaveCount(142)
+ for(const lang of ['en','ua']){
+  if(lang==='ua'){
+   await page.getByLabel('Switch language').click()
+   await page.getByRole('menuitem',{name:'UA'}).click()
+   await expect(page.getByRole('menuitem',{name:'UA'})).toHaveCount(0)
+  }
+  await page.locator("#basic-menu").waitFor({state:"hidden"})
+  await svg.screenshot({path:info.outputPath(lang+'.png')})
+  for(const weight of ['500','800']){
+   const conflicts=await svg.evaluate((el,w)=>{
+    // Separating-axis test on oriented text rectangles in screen coordinates.
+    const labels=[...el.querySelectorAll('text')].map(t=>{
+     t.style.fontWeight=w
+     const {x,y,width,height}=t.getBBox()
+     const points=[[x,y],[x+width,y],[x+width,y+height],[x,y+height]].map(([a,b])=>new DOMPoint(a,b).matrixTransform(t.getScreenCTM()))
+     return {points,name:t.textContent}
+    })
+    const conflicts=[]
+    for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
+     const separate=[a,b].some(({points:p})=>[0,1].some(k=>{
+      const dx=p[k+1].x-p[k].x,dy=p[k+1].y-p[k].y
+      const project=({x,y})=>dx*x+dy*y
+      const u=a.points.map(project),v=b.points.map(project)
+      return Math.max(...u)<=Math.min(...v)||Math.max(...v)<=Math.min(...u)
+     }))
+     if(!separate)conflicts.push([a.name,b.name])
+    }
+    return conflicts
+   },weight)
+   await svg.locator("text").evaluateAll(nodes=>nodes.forEach(n=>n.style.removeProperty("font-weight")))
+   expect.soft(conflicts).toEqual([])
+  }
+ }
+})

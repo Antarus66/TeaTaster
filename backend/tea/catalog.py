@@ -5,7 +5,7 @@ from django.db import transaction
 from .models import CatalogNode,Head,WheelVersion
 
 
-def snapshot(head):
+def snapshot(head,revision=None):
     children=defaultdict(list)
     for node in CatalogNode.objects.filter(retired=False).order_by("position","id"):
         children[node.parent_id].append(node)
@@ -20,7 +20,7 @@ def snapshot(head):
             result.append(item)
         return result
 
-    head.current=WheelVersion.objects.create(root={"color":"white","children":branch(None)})
+    head.current=WheelVersion.objects.create(revision=revision or (head.current.revision if head.current else 1),root={"color":"white","children":branch(None)})
     head.save()
     return head.current
 
@@ -85,4 +85,13 @@ def print_edition():
         parent=CatalogNode.objects.create(**root,position=position,kind="category",ring=branch["ring"])
         for i,leaf in enumerate(leaves):
             CatalogNode.objects.create(**leaf,parent=parent,position=i,kind="leaf")
-    return snapshot(head)
+    # The left half of the source catalog was transcribed counterclockwise.
+    def reverse(item):
+        children=item.get("children",[])
+        for index,child in enumerate(children):
+            CatalogNode.objects.filter(seed=child["name"],parent__seed=item["name"],
+                                       position=index).update(position=len(children)-index-1)
+            reverse(child)
+    for family in read("aroma-schema")["children"][7:]:
+        reverse(family)
+    return snapshot(head,revision=2)
