@@ -8,9 +8,9 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 1. Review selection model
 
-- [ ] 1.1 Build immutable tracked and untracked fixtures with the saved wheel, duplicate labels, retired colors, repeated Lemon, sparse numbers and partial readings. Verify the fixtures against the private and public result shapes.
-- [ ] 1.2 Implement a pure per-ID index, ordered card model, repeat list and selected highlight set. Add unit tests for All, infusion 3, identical translated labels and a missing wheel.
-- [ ] 1.3 Project brewing summaries, optional metadata and absence states. Verify the two spring examples and untracked records produce correct values and units without mutating input data.
+- [x] 1.1 Build immutable tracked and untracked fixtures with the saved wheel, duplicate labels, retired colors, repeated Lemon, sparse numbers and partial readings. Verify the fixtures against the private and public result shapes.
+- [x] 1.2 Implement a pure per-ID index, ordered card model, repeat list and selected highlight set. Add unit tests for All, infusion 3, identical translated labels and a missing wheel.
+- [x] 1.3 Project brewing summaries, optional metadata and absence states. Verify the two spring examples and untracked records produce correct values and units without mutating input data.
 
 ## 2. Private and public review views
 
