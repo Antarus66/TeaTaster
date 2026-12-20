@@ -26,6 +26,11 @@ test('unavailable tea stays visible as a conflict',async({page})=>{
  await page.route('**/teas/',r=>r.fulfill({json:[]}))
  await page.getByText('Save',{exact:true}).click()
  await expect(page.getByText(/Tea unavailable/)).toBeVisible()
+ await expect(page.getByLabel('Personal tea')).toHaveValue('9')
+ await page.getByLabel('Personal tea').selectOption('')
+ await expect(page.getByLabel('Tea name')).toBeVisible()
+ await page.getByText('Confirm save').click()
+ await expect(page.getByLabel('Tea name')).toBeFocused()
 })
 test('lost response retries the original body once and clears matching draft',async({page})=>{
  await page.goto('/new-degustation')

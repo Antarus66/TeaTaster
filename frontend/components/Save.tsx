@@ -42,7 +42,9 @@ export default function Save(){
    if(e instanceof Failure&&e.status===400){
     await edit(d=>({...d,pending:undefined}))
     warn(e.message)
-   }else if(e instanceof Failure&&e.status===403)refresh()
+    if(draft.tea)api<Tea[]>("teas/").then(list).catch(e=>warn(e.message))
+   }else if(e instanceof Failure&&e.status===409)warn("A different tasting was already saved for this draft. Your local copy has been kept.")
+   else if(e instanceof Failure&&e.status===403)refresh()
    else warn('Save not confirmed. Retry the original request.')
   }finally{busy(false)}
  }
@@ -52,11 +54,13 @@ export default function Save(){
  <Dialog open={open} onClose={()=>!sending&&show(false)} fullWidth>
  <DialogTitle>Save tasting</DialogTitle>
  <DialogContent>
+ <form id="save-tasting" onSubmit={event=>{event.preventDefault();if(user&&!sending)void send()}}>
  {user&&<>
  <fieldset disabled={!!draft.pending}><div className="fields"><label>Personal tea<select value={draft.tea||''} onChange={e=>{
   const tea=Number(e.target.value)||undefined
   void edit(d=>({...d,tea}))
  }}>
+ {unavailable&&<option value={draft.tea} disabled>Archived or unavailable</option>}
  <option value="">Create tea</option>
  {teas.map(t=><option key={t.id} value={t.id}>{t.name} · {t.type_name} {t.producer} {t.year}</option>)}
  </select></label></div>
@@ -65,9 +69,9 @@ export default function Save(){
  <MetadataForm value={draft} keys={numbers(draft)} change={m=>void edit(d=>({...d,...m}))}/>
  </fieldset></>}
  {error&&<p role="alert">{error}</p>}
- </DialogContent>
+ </form></DialogContent>
  <DialogActions>
- {user&&<button disabled={sending||(!draft.pending&&!!unavailable)} onClick={send}>{draft.pending?'Retry save':'Confirm save'}</button>}<button disabled={sending} onClick={()=>show(false)}>Cancel</button></DialogActions>
+ {user&&<button disabled={sending||(!draft.pending&&!!unavailable)} type="submit" form="save-tasting">{draft.pending?'Retry save':'Confirm save'}</button>}<button disabled={sending} onClick={()=>show(false)}>Cancel</button></DialogActions>
  </Dialog>
  </>
 }
