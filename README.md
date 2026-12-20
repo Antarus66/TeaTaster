@@ -27,7 +27,16 @@ git archive --format=zip --output=Tea-Taster-design-handoff.zip HEAD:design-hand
 
 ## Development
 
-Copy `.env.example` to `.env` and set your own secrets. Run `docker compose up --build` at the repository root. Open http://localhost:8080. The migration job runs after PostgreSQL becomes healthy. Recreate with `docker compose down && docker compose up -d` to retain the named volume. Use `docker compose exec api python manage.py createsuperuser` for /admin/. This loopback stack uses development defaults. Outside development require HTTPS, DEBUG=0 and explicit hosts and secrets.
+Copy `.env.example` to `.env` and set your own secrets. Run `docker compose up -d --build` at the repository root. Open http://localhost:8080. The migration job runs after PostgreSQL becomes healthy. Recreate with `docker compose down && docker compose up -d` to retain the named volume. Use `docker compose exec api python manage.py createsuperuser` for /admin/. This loopback stack uses development defaults. Outside development require HTTPS, DEBUG=0 and explicit hosts and secrets.
+
+### Live reload
+
+The default Compose override, GitHub callback stack and isolated browser-test stack all use live reload. After upgrading an existing stack, run `docker compose up -d --build` and `docker compose restart gateway` once to load the new Nginx configuration. Refresh any tabs opened before the upgrade.
+
+- Next.js watches components, pages, styles, the design system, models, translations and public files. Fast Refresh updates compatible edits in open tabs. Some changes trigger a full page reload. Refresh manually for static assets.
+- Gunicorn reloads imported Python modules in `backend/config` and `backend/tea`. Make a new request to see the result. Run `docker compose exec api python manage.py migrate` for schema changes. Rebuild for dependencies, image configuration and files outside the mounts.
+- To check reload, open the home page and temporarily add `:root { --reload-check: active; }` to `frontend/styles/globals.css`. Check the variable in browser developer tools without refreshing. Save a comment in `backend/config/urls.py`, check `docker compose logs --tail=20 api` for worker reloads and verify `curl -fsS http://localhost:8080/api/v1/ready/`. Undo both edits.
+- For a deployment build use `docker compose -f compose.yaml up -d --build` with production settings. This skips development overrides and source mounts. Setting `DEBUG=0` alone does not select a deployment build.
 
 Check /api/v1/ready/ for database and migration readiness. Development serves /api/v1/schema/, /api/v1/swagger/ and /api/v1/redoc/.
 

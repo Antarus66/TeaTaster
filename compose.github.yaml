@@ -1,6 +1,9 @@
 # Optional loopback compatibility for the former NextAuth GitHub OAuth app.
 services:
+  web:
+    extends: {file: compose.override.yml, service: web}
   api:
+    extends: {file: compose.override.yml, service: api}
     environment:
       LOCAL_GITHUB_CALLBACK: "1"
   gateway:

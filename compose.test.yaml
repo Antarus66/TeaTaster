@@ -1,4 +1,7 @@
 services:
+  web:
+    extends: {file: compose.override.yml, service: web}
   api:
+    extends: {file: compose.override.yml, service: api}
     command: gunicorn mock_wsgi -b 0.0.0.0:8000
     volumes: ["./testing/mock_wsgi.py:/app/mock_wsgi.py:ro"]
