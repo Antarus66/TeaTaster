@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment: &env
+      POSTGRES_DB: tea
+      POSTGRES_USER: tea
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tea-local}
+    volumes: [tea-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U tea -d tea"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    build: backend
+    environment: &backend
+      <<: *env
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-only}
+      DEBUG: ${DEBUG:-1}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+    depends_on:
+      db: {condition: service_healthy}
+    command: python manage.py migrate --noinput
+  api:
+    build: backend
+    environment: *backend
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready/')"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+  web:
+    build: frontend
+  gateway:
+    image: nginx:alpine
+    ports: ["127.0.0.1:${PORT:-8080}:80"]
+    volumes: ["./gateway.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_started}
+volumes:
+  tea-data:
