@@ -1,6 +1,11 @@
 schema: spec-driven
 skillsScope: project
 
+context: |
+  For every UI change, follow the repository root AGENTS.md. Plan reuse or extension
+  of the shared design system before dependent screen work. Include matching
+  Storybook coverage and frontend design verification in the same change.
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.

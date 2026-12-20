@@ -1,0 +1,35 @@
+# Tea Taster agent instructions
+
+## Design system first
+
+These rules apply across the repository to every user-visible UI change, including
+small fixes, copy, interaction states, overlays and responsive layouts.
+
+1. **Start in the design system.** Inspect the [component API](frontend/design-system/Components.md),
+   [tokens](frontend/design-system/tokens/README.md) and existing Storybook examples.
+   Reuse the smallest suitable component or composition. When a token, control,
+   variant or shared behavior is missing, implement it in `frontend/design-system/`
+   before using it in a feature. Compose atoms into molecules, organisms and templates.
+2. **Keep styling shared.** Use semantic tokens and the shared theme for interface
+   colors, fonts, spacing and states. Avoid page-specific copies, hardcoded theme
+   values and direct vendor controls outside the system. Keep route-specific layout
+   and data handling in the feature. Preserve versioned wheel and flavor colors.
+   After editing token definitions, run `npm run tokens` and include the generated CSS.
+3. **Keep Storybook in sync in the same change.** Add or update a typed
+   `*.stories.tsx` example for every new or changed visual component, variant or
+   state. Update the Foundations overview for token changes and the affected
+   composition or page stories for screen changes. Use production components,
+   the real theme and deterministic local fixtures. If an existing story already
+   renders the exact change, verify it and name it in the handoff. Remove obsolete
+   examples when removing UI. Cover applicable interactions, focus, errors,
+   empty states, desktop and phone layouts, and English and Ukrainian text.
+4. **Verify before completion.** From `frontend/`, inspect the affected stories
+   with `npm run storybook` and run `npm run verify:design`. Run the relevant
+   browser journeys for integrated behavior. Follow the [verification guide](frontend/verification/README.md)
+   when reviewing visual differences. Never replace baselines solely to pass tests.
+   Report the stories checked, results and any gaps. UI work is incomplete until
+   Storybook reflects it.
+
+For OpenSpec changes, include design system reuse or extension, [Storybook coverage](frontend/stories/README.md)
+and verification in the plan and acceptance criteria. Keep shared component work
+ahead of dependent screen changes, including when work runs in parallel.
