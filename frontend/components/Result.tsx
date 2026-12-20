@@ -8,7 +8,7 @@ import {Tea} from './TeaForm'
 type Group=Metrics&{number?:number,picks:string[]}
 export type Summary={id:number,tea:Tea,started_at:string,rating:number|null,tracking:boolean}
 export type Saved=Summary&{groups:Group[],notes:string,wheel:Wheel,saved_at:string}
-export type Display=Omit<Saved,'id'|'saved_at'|'tea'>&{tea:Pick<Tea,'name'|'producer'|'year'|'type_name'>}
+export type Display=Omit<Saved,'id'|'saved_at'|'tea'|'wheel'>&{wheel:Omit<Wheel,'id'>,tea:Pick<Tea,'name'|'producer'|'year'|'type_name'>}
 
 export function Result({result}:{result:Display}){
  const {i18n}=useTranslation()

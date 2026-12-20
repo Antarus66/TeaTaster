@@ -41,3 +41,4 @@ main h1 {overflow-wrap:anywhere}
 .welcome h1 {margin:0 0 22px;letter-spacing:-.03em;font-size:clamp(30px,5vw,50px)}
 main article a {background:transparent;color:#34533f;text-decoration:underline;font-weight:600}
 @media(max-width:600px){.welcome{background:#f1ede2}}
+.shared {padding:20px;max-width:900px}

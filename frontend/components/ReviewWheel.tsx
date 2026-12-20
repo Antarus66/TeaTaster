@@ -4,14 +4,14 @@ import {Wheel} from '../models/aroma/RawAromaTree'
 import {validateWheel} from '../models/drafts'
 import AromaCircle from './degustation/aroma-circle/AromaCircle'
 
-export function adapt(wheel:Wheel){
+export function adapt(wheel:Omit<Wheel,"id">){
  try{
   validateWheel(wheel)
   return new AromaTree(wheel.root)
  }catch{return null}
 }
 
-export default function ReviewWheel({wheel,selected}:{wheel:Wheel,selected:string[]}){
+export default function ReviewWheel({wheel,selected}:{wheel:Omit<Wheel,"id">,selected:string[]}){
  const tree=useMemo(()=>adapt(wheel),[wheel])
  const area=useRef<HTMLDivElement>(null)
  const [width,size]=useState(0)

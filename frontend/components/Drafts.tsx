@@ -88,7 +88,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
   ask(false);working(true)
   try{
    const wheel=await api<Wheel>('wheels/current/')
-   validateWheel(wheel)
+   validateWheel(wheel,true)
    if(previous!==memory.current)throw Error()
    const draft={...fresh(owner,wheel,started),tea:requestedTea.current}
    requestedTea.current=undefined

@@ -8,5 +8,5 @@
 ## 2. Public viewing
 
 - [x] 2.1 Add explicit sharing disclosure and copy action. Verify the owner can retrieve the same URL after reopening the session.
-- [ ] 2.2 Render the public result with the historical wheel and filters. Test an anonymous browser against an edited catalog and verify no account controls or private data in the result.
+- [x] 2.2 Render the public result with the historical wheel and filters. Test an anonymous browser against an edited catalog and verify no account controls or private data in the result.
 - [ ] 2.3 Exercise trash, restore and permanent deletion from an owner browser. Reopen the link in a separate guest browser after each transition and verify availability.

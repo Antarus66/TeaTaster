@@ -6,7 +6,7 @@ export type Store={schema:number,slots:Record<string,Draft[]>}
 export function fresh(owner:string,wheel:Wheel,started:string):Draft{
  return {id:crypto.randomUUID(),owner,started,wheel,picks:{},tracking:false,current:1,revision:1}
 }
-export function validateWheel(wheel:Wheel){
+export function validateWheel(wheel:Omit<Wheel,"id">,requireId=false){
  const leaves=new Set<string>(),ids=new Set<string>()
  function check(items:RawAroma[]){
   if(!Array.isArray(items))throw Error('Missing tree')
@@ -18,7 +18,7 @@ export function validateWheel(wheel:Wheel){
    else throw Error('Unknown node')
   }
  }
- if(!wheel.id||![1,2].includes(wheel.revision))throw Error('Unsupported wheel')
+ if((requireId&&!("id" in wheel&&wheel.id))||![1,2].includes(wheel.revision))throw Error('Unsupported wheel')
  check(wheel.root.children)
  return leaves
 }
@@ -35,7 +35,7 @@ export function load():Store{
     d.tracking=false
     d.current=1
    }
-   const leaves=validateWheel(d.wheel)
+   const leaves=validateWheel(d.wheel,true)
    if(!d.id||!Number.isInteger(d.revision)||owner!==d.owner||!Number.isFinite(Date.parse(d.started))||
     typeof d.tracking!=='boolean'||!validNumber(d.current)||Array.isArray(d.picks)||typeof d.picks!=='object'||
     Object.entries(d.picks).some(([id,nums])=>!leaves.has(id)||!Array.isArray(nums)||nums.some(n=>!validNumber(n))||
