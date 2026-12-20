@@ -32,3 +32,13 @@ test('zoom, pick, translate and remove',async({page})=>{
  await chip.click()
  await expect(chip).toHaveCount(0)
 })
+test('one chart through resizes',async({page})=>{
+ await page.goto('/new-degustation')
+ for(const [width,height] of [[1280,800],[360,740],[740,360],[390,844]]){
+  await page.setViewportSize({width,height})
+  const svg=page.locator('.sunburst-viz svg')
+  await expect(svg).toHaveCount(1)
+  await expect.poll(()=>svg.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(Math.min(width,height))
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height)
+ }
+})
