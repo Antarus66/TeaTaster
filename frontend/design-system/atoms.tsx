@@ -1,12 +1,13 @@
-import React, { type ComponentPropsWithRef as Props } from 'react';
-import type * as C from './contracts';
-import s from './components.module.css';
+import { tokens } from "./tokens";
+import React, { type ComponentPropsWithRef as Props } from "react";
+import type * as C from "./contracts";
+import s from "./components.module.css";
 export function classes(...names: (string | undefined | false)[]) {
-  return names.filter(Boolean).join(' ');
+  return names.filter(Boolean).join(" ");
 }
 export function Button({
-  variant = 'secondary',
-  type = 'button',
+  variant = "secondary",
+  type = "button",
   className,
   busy,
   disabled,
@@ -28,17 +29,17 @@ export function IconButton(props: C.IconButtonProps) {
 export function Link({ className, ...props }: C.LinkProps) {
   return <a className={classes(s.link, className)} {...props} />;
 }
-export function Text({ tone = 'body', className, ...props }: C.TextProps) {
+export function Text({ tone = "body", className, ...props }: C.TextProps) {
   return <span className={classes(s.body, s[tone], className)} {...props} />;
 }
 export function Heading({
   level = 2,
-  size = level === 1 ? 'page' : 'panel',
+  size = level === 1 ? "page" : "panel",
   className,
   ...props
 }: C.HeadingProps) {
-  return React.createElement('h' + level, {
-    className: classes(s.heading, s['size_' + size], className),
+  return React.createElement("h" + level, {
+    className: classes(s.heading, s["size_" + size], className),
     ...props,
   });
 }
@@ -46,7 +47,13 @@ export function Input({ className, ...props }: C.InputProps) {
   return <input className={classes(s.field, className)} {...props} />;
 }
 export function Checkbox({ className, ...props }: C.CheckboxProps) {
-  return <input className={classes(s.checkbox, className)} {...props} type="checkbox" />;
+  return (
+    <input
+      className={classes(s.checkbox, className)}
+      {...props}
+      type="checkbox"
+    />
+  );
 }
 export function Textarea({ className, ...props }: C.TextareaProps) {
   return <textarea className={classes(s.field, className)} {...props} />;
@@ -57,30 +64,62 @@ export function Select({ className, ...props }: C.SelectProps) {
 export function Avatar({ alt, className, src, ...props }: C.AvatarProps) {
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt={alt} src={src} className={classes(s.avatar, className)} {...props} />
+    <img
+      alt={alt}
+      src={src}
+      className={classes(s.avatar, className)}
+      {...props}
+    />
   ) : (
     <span className={classes(s.avatar, className)} role="img" aria-label={alt}>
       {alt.slice(0, 1)}
     </span>
   );
 }
-export function Icon(props: Props<'span'>) {
+export function Icon(props: Props<"span">) {
   return <span aria-hidden="true" {...props} />;
 }
 export function Star({ filled }: C.StarProps) {
-  return <Icon className={filled ? s.star : s.muted}>{filled ? '★' : '☆'}</Icon>;
+  return (
+    <Icon className={filled ? s.star : s.muted}>{filled ? "★" : "☆"}</Icon>
+  );
 }
-export function Divider({ className, ...props }: Props<'hr'>) {
+export function Divider({ className, ...props }: Props<"hr">) {
   return <hr className={classes(s.divider, className)} {...props} />;
 }
-export function Surface({ className, ...props }: Props<'div'>) {
+export function Surface({ className, ...props }: Props<"div">) {
   return <div className={classes(s.surface, className)} {...props} />;
 }
-export function Chip({ color, variant = 'review', className, style, ...props }: C.ChipProps) {
+// Preserve catalog paint. Pick the foreground using WCAG relative luminance.
+function chipText(color?: string) {
+  if (!color || !/^#[0-9a-f]{6}$/i.test(color)) return undefined;
+  const luminance = (hex: string) =>
+    [1, 3, 5].reduce((sum, i, index) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return (
+        sum +
+        [0.2126, 0.7152, 0.0722][index] *
+          (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+      );
+    }, 0);
+  const background = luminance(color) + 0.05;
+  if (background / (luminance(tokens.color.chipInk) + 0.05) >= 4.5)
+    return undefined;
+  return 1.05 / background >= 4.5
+    ? tokens.color.inverse
+    : tokens.color.highContrast;
+}
+export function Chip({
+  color,
+  variant = "review",
+  className,
+  style,
+  ...props
+}: C.ChipProps) {
   return (
     <span
       className={classes(s.chip, s[variant], className)}
-      style={{ backgroundColor: color, ...style }}
+      style={{ backgroundColor: color, color: chipText(color), ...style }}
       {...props}
     />
   );

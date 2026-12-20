@@ -332,13 +332,6 @@ button:hover:not(:disabled),
   gap: 6px;
   padding: 3px;
 }
-.filters .pill {
-  flex: none;
-  border-color: var(--tt-color-line);
-  font-size: var(--tt-type-body);
-  white-space: nowrap;
-  max-width: none;
-}
 .filterForm {
   width: min(320px, calc(100vw - 32px));
   padding: 16px;
@@ -375,30 +368,6 @@ button:hover:not(:disabled),
 }
 .chips {
   gap: 6px;
-}
-.pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 26px;
-  padding: 1px 4px 1px 10px;
-  border: 1px solid var(--tt-color-chip-line);
-  color: var(--tt-color-chip-ink);
-  border-radius: 7px;
-  gap: 2px;
-  font-size: var(--tt-type-caption);
-  background: var(--tt-color-field);
-  max-width: 100%;
-}
-.pill button {
-  flex: none;
-  width: 20px;
-  height: 22px;
-  font-size: var(--tt-type-prominent);
-}
-.record .pill {
-  min-height: 22px;
-  padding: 1px 8px;
-  font-size: var(--tt-type-history);
 }
 .library {
   overflow: hidden;
@@ -704,10 +673,6 @@ button:hover:not(:disabled),
   }
 }
 @media (pointer: coarse) {
-  .pill button {
-    width: 30px;
-    height: 30px;
-  }
   .actions .btn,
   .steps button,
   .stars .square,

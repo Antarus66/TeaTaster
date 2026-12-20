@@ -11,6 +11,8 @@ export const tokens = {
     ink: '#2b241d',
     soft: '#504738',
     muted: '#6b5f4e',
+    highContrast: '#000000',
+    inverse: '#ffffff',
     chipInk: '#211a15',
     green: '#34533f',
     onGreen: '#ffffff',
