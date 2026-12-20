@@ -1,19 +1,39 @@
-import { useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import Popover from '@mui/material/Popover';
+import {
+  Button,
+  Dialog,
+  IconButton,
+  Heading,
+  FormField,
+  Input,
+  Select,
+  FilterChip,
+  ActionRow,
+} from '../design-system';
 import type { Kind } from './TeaForm';
 import type { TimelineData } from './Timeline';
-const criteria = {
-  name: 'teaName',
-  producer: 'producer',
-  type: 'type',
-  aroma: 'aroma',
-  start: 'from',
-  end: 'through',
-  rating: 'rating',
-};
-type Key = keyof typeof criteria;
-export type Filters = Partial<Record<Key, string>>;
+import {
+  applyFilters,
+  filterOptions,
+  criteria,
+  keys,
+  removeFilter,
+  type Filters,
+  type Key,
+} from './historyFilterModel';
+import styles from './HistoryFilters.module.css';
+
+export type { Filters } from './historyFilterModel';
+const phone = '(max-width: 600px)';
+const compactKeys: Key[] = ['name', 'producer', 'type', 'rating', 'start', 'end', 'aroma'];
+const prompts = { type: 'allTypes', aroma: 'allAromas', rating: 'allRatings' };
+function subscribe(notify: () => void) {
+  const media = window.matchMedia?.(phone);
+  media?.addEventListener('change', notify);
+  return () => media?.removeEventListener('change', notify);
+}
+
 export default function HistoryFilters({
   query,
   types,
@@ -26,120 +46,158 @@ export default function HistoryFilters({
   onApply: (q: Filters) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const [anchor, open] = useState<HTMLElement | null>(null),
-    [key, choose] = useState<Key>('name'),
-    [value, edit] = useState('');
-  const lang = i18n.language === 'ua' ? 'ua' : 'en';
-  const format = new Intl.DateTimeFormat(lang === 'ua' ? 'uk-UA' : 'en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-  const options: Partial<Record<Key, [string, string][]>> = {
-    type: types.map((o) => [String(o.id), o.name]),
-    rating: [1, 2, 3, 4, 5].map((n) => [String(n), String(n)]),
-    aroma: data?.aromas.map((a) => [a.id, a[lang]]) || [],
-  };
+  const compact = useSyncExternalStore(
+    subscribe,
+    () => !!window.matchMedia?.(phone).matches,
+    () => false,
+  );
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [draft, setDraft] = useState<Filters | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const options = filterOptions(types, data?.aromas ?? [], i18n.language);
   const label = (k: Key) => t('ui.' + criteria[k]);
   const date = (k: Key) => k === 'start' || k === 'end';
-  const keys = Object.keys(query) as Key[];
-  function select(k: Key) {
-    choose(k);
-    edit(query[k] || '');
+  const applied = keys.filter((k) => query[k]);
+  function close() {
+    setDraft(null);
+    setInvalid(false);
+    if (!compact) trigger.current?.focus();
   }
-  function update(q: Filters) {
-    open(null);
-    onApply(q);
+  function commit(next: Filters) {
+    close();
+    onApply(next);
   }
+  function display(k: Key) {
+    const v = query[k]!;
+    if (date(k))
+      return new Intl.DateTimeFormat(i18n.language === 'ua' ? 'uk-UA' : 'en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date(v + 'T12:00'));
+    return k in options
+      ? (options[k as keyof typeof options].find((o) => o.value === v)?.label ?? v)
+      : v;
+  }
+  const editor = draft && (
+    <form
+      className={styles.form}
+      aria-label={t('ui.filters')}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !compact) close();
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const next = applyFilters(draft);
+        if (next) commit(next);
+        else {
+          setInvalid(true);
+          e.currentTarget.querySelector<HTMLInputElement>('[name=end]')?.focus();
+        }
+      }}
+    >
+      {compact && (
+        <header className={styles.top}>
+          <Heading size="sheet">{t('ui.filters')}</Heading>
+          <IconButton aria-label={t('ui.closeFilters')} onClick={close}>
+            ×
+          </IconButton>
+        </header>
+      )}
+      <div className={styles.grid}>
+        {(compact ? compactKeys : keys).map((k) => {
+          const field = {
+            name: k,
+            value: draft[k] ?? '',
+            onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+              setDraft({ ...draft, [k]: e.target.value });
+              if (date(k)) setInvalid(false);
+            },
+          };
+          return (
+            <FormField
+              key={k}
+              label={label(k)}
+              error={invalid && k === 'end' ? t('ui.invalidDates') : undefined}
+              className={['name', 'producer', 'aroma'].includes(k) ? styles.wide : undefined}
+            >
+              {k === 'aroma' || k === 'type' || k === 'rating' ? (
+                <Select {...field}>
+                  <option value="">{t('ui.' + prompts[k])}</option>
+                  {options[k].map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+              ) : (
+                <Input {...field} type={date(k) ? 'date' : 'text'} />
+              )}
+            </FormField>
+          );
+        })}
+      </div>
+      <ActionRow className={styles.buttons}>
+        <Button variant="primary" type="submit">
+          {t('ui.applyFilter')}
+        </Button>
+        <Button
+          onClick={() => {
+            setInvalid(false);
+            setDraft({});
+          }}
+        >
+          {t('ui.clearFields')}
+        </Button>
+      </ActionRow>
+    </form>
+  );
   return (
     <>
-      <div className="filters">
-        <button
-          className="btn"
-          onClick={(e) => {
-            select('name');
-            open(e.currentTarget);
-          }}
+      <div className={'filters ' + styles.bar}>
+        <Button
+          ref={trigger}
+          aria-expanded={!!draft}
+          onClick={() => (draft ? close() : setDraft({ ...query }))}
         >
           {t('ui.filters')}
-        </button>
-        <div>
-          {keys.map((k) => (
-            <span className="pill" key={k}>
-              {label(k)} ·{' '}
-              {date(k)
-                ? format.format(new Date(query[k] + 'T12:00'))
-                : options[k]?.find(([id]) => id === query[k])?.[1] || query[k]}
-              <button
-                aria-label={t('ui.remove', { label: label(k) })}
-                onClick={() => {
-                  const q = { ...query };
-                  delete q[k];
-                  update(q);
-                }}
-              >
-                ×
-              </button>
-            </span>
+        </Button>
+        <div className={styles.labels}>
+          {applied.map((k) => (
+            <FilterChip
+              key={k}
+              className="pill"
+              criterion={label(k)}
+              value={display(k)}
+              removeLabel={t('ui.remove', { label: label(k) })}
+              onRemove={() => commit(removeFilter(query, k))}
+            />
           ))}
         </div>
-        {!!keys.length && (
-          <button className="quiet" onClick={() => update({})}>
+        {!!applied.length && (
+          <Button variant="quiet" onClick={() => commit({})}>
             {t('ui.clearAll')}
-          </button>
+          </Button>
         )}
       </div>
-      <Popover
-        open={!!anchor}
-        anchorEl={anchor}
-        onClose={() => open(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-      >
-        <form
-          className="filterForm"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (value.trim()) update({ ...query, [key]: value.trim() });
+      {compact ? (
+        <Dialog
+          open={!!draft}
+          disableRestoreFocus
+          onTransitionExited={() => trigger.current?.focus()}
+          onClose={close}
+          aria-label={t('ui.filters')}
+          maxWidth={false}
+          slotProps={{
+            container: { className: styles.bottom },
+            paper: { className: styles.sheet },
           }}
         >
-          <label>
-            {t('ui.criterion')}
-            <select value={key} onChange={(e) => select(e.target.value as Key)}>
-              {(Object.keys(criteria) as Key[]).map((k) => (
-                <option key={k} value={k}>
-                  {label(k)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {label(key)}
-            {options[key] ? (
-              <select required value={value} onChange={(e) => edit(e.target.value)}>
-                <option value="">—</option>
-                {options[key].map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                required
-                type={date(key) ? 'date' : 'text'}
-                value={value}
-                onChange={(e) => edit(e.target.value)}
-              />
-            )}
-          </label>
-          <div className="actions">
-            <button className="btn primary">{t('ui.applyFilter')}</button>
-            <button type="button" className="btn" onClick={() => open(null)}>
-              {t('ui.cancel')}
-            </button>
-          </div>
-        </form>
-      </Popover>
+          {editor}
+        </Dialog>
+      ) : (
+        editor
+      )}
     </>
   );
 }

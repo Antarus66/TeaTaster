@@ -14,10 +14,10 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 2. Filter editor and sheet
 
-- [ ] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 2.1 Build the seven-field panel with labels, prefill, paired dates and actions in the extracted filter module. Verify keyboard form order, dismissal and localized validation with component tests.
-- [ ] 2.2 Add the phone sheet with focus management, scroll containment and reflow across the breakpoint. Test backdrop, Escape, Close and rotation with unsaved edits.
-- [ ] 2.3 Connect the single commit callback and applied bar and update browser/filters.js to use field names. Verify combined Apply sends one resulting search, resets paging and preserves unrelated criteria on individual removal.
+- [x] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 2.1 Build the seven-field panel with labels, prefill, paired dates and actions in the extracted filter module. Verify keyboard form order, dismissal and localized validation with component tests.
+- [x] 2.2 Add the phone sheet with focus management, scroll containment and reflow across the breakpoint. Test backdrop, Escape, Close and rotation with unsaved edits.
+- [x] 2.3 Connect the single commit callback and applied bar and update browser/filters.js to use field names. Verify combined Apply sends one resulting search, resets paging and preserves unrelated criteria on individual removal.
 
 ## 3. Filter stories and browser checks
 
