@@ -1,3 +1,4 @@
+import { Button } from '../design-system';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HistoryFilters, { type Filters } from './HistoryFilters';
@@ -63,7 +64,7 @@ export default function Timeline({ start }: { start: () => void }) {
       />
       {!pending && !error && data && data.total > 20 && (
         <div className="actions">
-          <button
+          <Button
             className="btn"
             disabled={page === 1}
             onClick={() => {
@@ -72,9 +73,9 @@ export default function Timeline({ start }: { start: () => void }) {
             }}
           >
             {t('ui.previous')}
-          </button>
+          </Button>
           {page}
-          <button
+          <Button
             className="btn"
             disabled={page * 20 >= data.total}
             onClick={() => {
@@ -83,7 +84,7 @@ export default function Timeline({ start }: { start: () => void }) {
             }}
           >
             {t('ui.next')}
-          </button>
+          </Button>
         </div>
       )}
     </>

@@ -1,5 +1,6 @@
+import { MenuItem } from '../../../design-system/overlays';
+import { Menu } from '../../../design-system';
 import React from 'react';
-import { Menu, MenuItem, Typography } from '@mui/material';
 import { useSession } from '../../session';
 import { useTranslation } from 'react-i18next';
 
@@ -41,7 +42,7 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ anchorEl, onClose, UserCard }
     >
       {UserCard}
       <MenuItem onClick={handleSignout}>
-        <Typography fontSize={13}>{t('navbar.signout')}</Typography>
+        <span>{t('navbar.signout')}</span>
       </MenuItem>
     </Menu>
   );

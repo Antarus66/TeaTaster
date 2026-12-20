@@ -1,3 +1,4 @@
+import { Button } from '../../../design-system';
 import React, { useMemo, useRef, useState } from 'react';
 import { arc } from 'd3';
 import { useTranslation } from 'react-i18next';
@@ -142,9 +143,9 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
           <path
             className={styles.emphasis}
             d={band(-spacing / 2, spacing / 2, inside, outside)}
-            stroke="#533015"
+            stroke="var(--tt-wheel-border)"
             strokeWidth="3"
-            fill="#eebb47"
+            fill="var(--tt-wheel-highlight)"
             fillOpacity=".32"
             pointerEvents="none"
           />
@@ -219,7 +220,7 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
       >
         <g transform={`scale(${view.scale}) translate(${-view.x} ${-view.y})`}>
           {character.length > 0 && (
-            <path fill="#d6a8ad" opacity=".58" d={band(180, 360, 122, 326)} />
+            <path fill="var(--tt-wheel-blush)" opacity=".58" d={band(180, 360, 122, 326)} />
           )}
           {[...spans]
             .sort((a, b) => a.depth - b.depth)
@@ -302,21 +303,21 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
       )}
       {(!preview || view.scale > 1) && (
         <div className={styles.tools}>
-          <button
+          <Button
             aria-label={t('ui.zoomIn')}
             disabled={view.scale === 10}
             onClick={() => zoom(view.scale * 1.6)}
           >
             +
-          </button>
+          </Button>
           {view.scale > 1 && (
             <>
-              <button aria-label={t('ui.zoomOut')} onClick={() => zoom(view.scale / 1.6)}>
+              <Button aria-label={t('ui.zoomOut')} onClick={() => zoom(view.scale / 1.6)}>
                 −
-              </button>
-              <button aria-label={t('ui.overview')} onClick={() => zoom(1)}>
+              </Button>
+              <Button aria-label={t('ui.overview')} onClick={() => zoom(1)}>
                 ⟲
-              </button>
+              </Button>
             </>
           )}
         </div>

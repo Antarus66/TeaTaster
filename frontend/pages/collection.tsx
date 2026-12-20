@@ -1,3 +1,4 @@
+import { Button, Input, Select, ListingLayout } from '../design-system';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { api, useSession } from '../components/session';
@@ -5,7 +6,7 @@ import { Tea, Kind } from '../components/TeaForm';
 export default function Collection() {
   const { user } = useSession(),
     { t } = useTranslation();
-  return user ? <Library key={user.id} /> : <main>{t('ui.teaLogin')}</main>;
+  return user ? <Library key={user.id} /> : <ListingLayout>{t('ui.teaLogin')}</ListingLayout>;
 }
 function Library() {
   const { t } = useTranslation();
@@ -82,28 +83,28 @@ function Library() {
         <div className="teaRow">
           <label>
             {t('ui.name')}
-            <input name="name" required maxLength={160} pattern=".*\S.*" defaultValue={tea?.name} />
+            <Input name="name" required maxLength={160} pattern=".*\S.*" defaultValue={tea?.name} />
           </label>
           <label>
             {t('ui.type')}
-            <select name="type" required defaultValue={tea?.type || ''}>
+            <Select name="type" required defaultValue={tea?.type || ''}>
               <option value="">{t('ui.selectType')}</option>
               {types.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             {t('ui.producer')}
-            <input name="producer" maxLength={160} defaultValue={tea?.producer} />
+            <Input name="producer" maxLength={160} defaultValue={tea?.producer} />
           </label>
           <div className="actions">
-            <button disabled={busy} className="btn primary">
+            <Button type="submit" disabled={busy} variant="primary" className="btn primary">
               {t('ui.save')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               className="btn"
               disabled={busy}
@@ -113,7 +114,7 @@ function Library() {
               }}
             >
               {t('ui.cancel')}
-            </button>
+            </Button>
           </div>
         </div>
         {tea && <small>{t('ui.teaScope')}</small>}
@@ -128,41 +129,43 @@ function Library() {
         {v.producer ? <span data-label={t('ui.producer')}>{v.producer}</span> : <span />}
         {!readOnly && (
           <div className="actions">
-            <button
+            <Button
               disabled={busy || editing !== undefined}
               className="btn"
               onClick={() => edit(v.id)}
             >
               {t('ui.edit')}
-            </button>
-            <button
+            </Button>
+            <Button
               disabled={busy}
+              variant="quiet"
               className="quiet"
               onClick={() => send(v.id, { archive: true }, true)}
             >
               {t('ui.archive')}
-            </button>
+            </Button>
           </div>
         )}
       </div>
     );
   }
   return (
-    <main className="paper listing">
+    <ListingLayout className="paper listing">
       <div className="title">
         <h1>{t('ui.myTeas')}</h1>
-        <button
+        <Button
+          variant="primary"
           className="btn primary"
           disabled={busy || editing !== undefined}
           onClick={() => edit(0)}
         >
           {t('ui.addTea')}
-        </button>
+        </Button>
       </div>
       {error && (
         <p role="alert">
           {t('ui.invalidData')}{' '}
-          <button
+          <Button
             className="btn"
             onClick={() => {
               warn(false);
@@ -170,7 +173,7 @@ function Library() {
             }}
           >
             {t('ui.retry')}
-          </button>
+          </Button>
         </p>
       )}
       <section className="library">
@@ -182,18 +185,23 @@ function Library() {
         {editing === 0 && editor()}
         {teas.map((v) => (v.id === editing ? editor(v) : row(v)))}
         <footer>
-          <button className="quiet" aria-expanded={expanded} onClick={() => expand(!expanded)}>
+          <Button
+            variant="quiet"
+            className="quiet"
+            aria-expanded={expanded}
+            onClick={() => expand(!expanded)}
+          >
             {t(expanded ? 'ui.hideArchive' : 'ui.showArchive')}
-          </button>
+          </Button>
           <small>{t('ui.archiveHelp')}</small>
         </footer>
         {expanded &&
           (failed ? (
             <p role="alert">
               {t('ui.fetchError')}{' '}
-              <button className="btn" onClick={() => refresh((n) => n + 1)}>
+              <Button className="btn" onClick={() => refresh((n) => n + 1)}>
                 {t('ui.retry')}
-              </button>
+              </Button>
             </p>
           ) : archive?.length ? (
             archive.map((v) => row(v, true))
@@ -201,6 +209,6 @@ function Library() {
             <p>{t(archive ? 'ui.noArchive' : 'ui.loading')}</p>
           ))}
       </section>
-    </main>
+    </ListingLayout>
   );
 }

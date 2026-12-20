@@ -1,3 +1,4 @@
+import { Input, Select } from '../design-system';
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 export type Kind = { id: number; name: string };
@@ -28,7 +29,7 @@ export function TeaForm({
     <div className="fields">
       <label>
         {t('ui.teaName')}
-        <input
+        <Input
           required
           maxLength={160}
           value={value.name}
@@ -37,7 +38,7 @@ export function TeaForm({
       </label>
       <label>
         {t('ui.teaType')}
-        <select
+        <Select
           required
           value={value.type}
           onChange={(e) => change({ ...value, type: e.target.value })}
@@ -48,11 +49,11 @@ export function TeaForm({
               {k.name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         {t('ui.producer')}
-        <input
+        <Input
           maxLength={160}
           value={value.producer}
           onChange={(e) => change({ ...value, producer: e.target.value })}
@@ -60,7 +61,7 @@ export function TeaForm({
       </label>
       <label>
         {t('ui.year')}
-        <input
+        <Input
           type="number"
           min={1}
           max={9999}

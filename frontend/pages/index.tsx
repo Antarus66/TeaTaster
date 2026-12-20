@@ -1,3 +1,4 @@
+import { Button } from '../design-system';
 import MemberHeading from '../components/MemberHeading';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,17 +58,17 @@ export default function Home() {
   const actions = (
     <div className="actions">
       {draft && (
-        <button className="btn" onClick={resume}>
+        <Button className="btn" onClick={resume}>
           {t('ui.resume')}
-        </button>
+        </Button>
       )}
-      <button className="btn primary" disabled={!ready} onClick={() => start()}>
+      <Button variant="primary" className="btn primary" disabled={!ready} onClick={() => start()}>
         {t('degustation.start-degustation')}
-      </button>
+      </Button>
       {!user && (
-        <button className="quiet" onClick={login}>
+        <Button variant="quiet" className="quiet" onClick={login}>
           {t('ui.keep')}
-        </button>
+        </Button>
       )}
     </div>
   );

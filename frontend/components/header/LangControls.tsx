@@ -1,8 +1,8 @@
+import { MenuTrigger, LanguageIcon, Tooltip, MenuItem } from '../../design-system/overlays';
+import { Menu } from '../../design-system';
 import { languages, selectLanguage } from '../../i18n/i18n';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconButton, Menu, MenuItem, Tooltip } from '@mui/material';
-import LanguageIcon from '@mui/icons-material/Language';
 
 const LangControls: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -30,14 +30,14 @@ const LangControls: React.FC = () => {
   return (
     <>
       <Tooltip title={t('navbar.change-language') as string}>
-        <IconButton
+        <MenuTrigger
           size="small"
           aria-label={t('navbar.change-language')}
           color="inherit"
           onClick={openMenu}
         >
           <LanguageIcon fontSize="small" />
-        </IconButton>
+        </MenuTrigger>
       </Tooltip>
       <Menu
         id="basic-menu"

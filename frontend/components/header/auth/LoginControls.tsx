@@ -1,5 +1,6 @@
+import { MenuTrigger, ProfileAvatar } from '../../../design-system/overlays';
+import { Button } from '../../../design-system';
 import { useSession } from '../../session';
-import { Avatar, IconButton } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import ProfileMenu from './ProfileMenu';
@@ -24,9 +25,9 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
 
   if (failed)
     return (
-      <button className="btn" onClick={refresh}>
+      <Button className="btn" onClick={refresh}>
         {t('ui.retrySession')}
-      </button>
+      </Button>
     );
   if (user === undefined) return null;
   if (user) {
@@ -35,15 +36,19 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
 
     return (
       <>
-        <IconButton
+        <MenuTrigger
           className={className}
           aria-label={t('navbar.profile-menu')}
           aria-expanded={!!anchorElUser}
           onClick={handleOpenProfileMenu}
           sx={{ p: 0 }}
         >
-          <Avatar sx={{ width: 32, height: 32, bgcolor: '#8c8678' }} alt={name} src={avatarImage} />
-        </IconButton>
+          <ProfileAvatar
+            sx={{ width: 32, height: 32, bgcolor: 'var(--tt-color-avatar)' }}
+            alt={name}
+            src={avatarImage}
+          />
+        </MenuTrigger>
 
         <ProfileMenu
           anchorEl={anchorElUser}
@@ -55,9 +60,9 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
   }
 
   return (
-    <button className="btn" color="inherit" onClick={handleSignin}>
+    <Button className="btn" color="inherit" onClick={handleSignin}>
       {t('navbar.signin')}
-    </button>
+    </Button>
   );
 };
 

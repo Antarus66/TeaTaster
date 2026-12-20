@@ -1,6 +1,7 @@
+import { DialogTitle, DialogContent, DialogActions } from '../design-system/overlays';
+import { Button, Input, Dialog } from '../design-system';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import { api } from './session';
 
 export default function Share({ id }: { id: number }) {
@@ -18,7 +19,7 @@ export default function Share({ id }: { id: number }) {
   }
   return (
     <>
-      <button onClick={() => show(true)}>{t('ui.share')}</button>
+      <Button onClick={() => show(true)}>{t('ui.share')}</Button>
       <Dialog open={open} onClose={() => show(false)}>
         <DialogTitle>{t('ui.linkTitle')}</DialogTitle>
         <DialogContent>
@@ -27,7 +28,7 @@ export default function Share({ id }: { id: number }) {
             <div className="fields">
               <label>
                 {t('ui.url')}
-                <input readOnly value={url} onFocus={(e) => e.target.select()} />
+                <Input readOnly value={url} onFocus={(e) => e.target.select()} />
               </label>
             </div>
           )}
@@ -35,7 +36,7 @@ export default function Share({ id }: { id: number }) {
         </DialogContent>
         <DialogActions>
           {url ? (
-            <button
+            <Button
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(url);
@@ -46,11 +47,11 @@ export default function Share({ id }: { id: number }) {
               }}
             >
               {t('ui.copy')}
-            </button>
+            </Button>
           ) : (
-            <button onClick={issue}>{t('ui.getLink')}</button>
+            <Button onClick={issue}>{t('ui.getLink')}</Button>
           )}
-          <button onClick={() => show(false)}>{t('ui.close')}</button>
+          <Button onClick={() => show(false)}>{t('ui.close')}</Button>
         </DialogActions>
       </Dialog>
     </>
