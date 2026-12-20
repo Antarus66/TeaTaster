@@ -5,6 +5,7 @@ test('manage a tea independently',async({page})=>{
  await page.goto('/')
  await login(page)
  await page.getByText('My teas').click()
+ await expect(page.getByRole('heading',{name:'My teas'})).toBeVisible()
  const name='Jasmine '+Date.now()
  await page.getByLabel('Tea name').fill(name)
  await page.getByLabel('Tea type').selectOption({label:'Green'})
