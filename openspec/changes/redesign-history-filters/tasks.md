@@ -21,7 +21,7 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 3. Filter stories and browser checks
 
-- [ ] 3.0 Verify prerequisites — `add-design-system-storybook` 2.3, `migrate-frontend-to-design-system` 2.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 3.1 Publish board 11 and 15 stories, applied and overflowing labels, invalid dates and pending edits. Verify field placement on desktop, keyboard access at 320 px and dismissal on phones.
-- [ ] 3.2 Run the filter journeys with all seven criteria, retired choices, changed language, rapid requests and more than 20 results. Confirm a superseded response cannot replace the applied query.
-- [ ] 3.3 Run browser checks for applying, canceling, staged Clear and immediate Clear all on desktop and phone. Confirm focus returns, applied values survive rotation and the single-line bar keeps its end actions visible.
+- [x] 3.0 Verify prerequisites — `add-design-system-storybook` 2.3, `migrate-frontend-to-design-system` 2.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 3.1 Publish board 11 and 15 stories, applied and overflowing labels, invalid dates and pending edits. Verify field placement on desktop, keyboard access at 320 px and dismissal on phones.
+- [x] 3.2 Run the filter journeys with all seven criteria, retired choices, changed language, rapid requests and more than 20 results. Confirm a superseded response cannot replace the applied query.
+- [x] 3.3 Run browser checks for applying, canceling, staged Clear and immediate Clear all on desktop and phone. Confirm focus returns, applied values survive rotation and the single-line bar keeps its end actions visible.
