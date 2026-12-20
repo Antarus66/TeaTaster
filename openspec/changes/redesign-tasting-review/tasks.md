@@ -21,7 +21,7 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 3. Review stories and browser checks
 
-- [ ] 3.0 Verify prerequisites — `add-design-system-storybook` 2.3, `migrate-frontend-to-design-system` 2.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 3.1 Publish review stories for boards 4, 8 and the detailed half of 19 plus untracked, partial, missing, public and narrow variants. Verify the pressed card and visible brewing rows agree with highlighted IDs.
-- [ ] 3.2 Run browser/review.spec.js, share.spec.js and the owner review journeys against the disposable stack. Compare saved records and draft storage before and after read-only exploration and check both locales.
-- [ ] 3.3 Check 1440 × 900 panel and wheel bounds, 390 × 844 and 320 × 568 reflow, landscape rotation, focus and retained zoom. Confirm linked cards preserve occurrences and the pinned catalog with the story and browser reports.
+- [x] 3.0 Verify prerequisites — `add-design-system-storybook` 2.3, `migrate-frontend-to-design-system` 2.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 3.1 Publish review stories for boards 4, 8 and the detailed half of 19 plus untracked, partial, missing, public and narrow variants. Verify the pressed card and visible brewing rows agree with highlighted IDs.
+- [x] 3.2 Run browser/review.spec.js, share.spec.js and the owner review journeys against the disposable stack. Compare saved records and draft storage before and after read-only exploration and check both locales.
+- [x] 3.3 Check 1440 × 900 panel and wheel bounds, 390 × 844 and 320 × 568 reflow, landscape rotation, focus and retained zoom. Confirm linked cards preserve occurrences and the pinned catalog with the story and browser reports.

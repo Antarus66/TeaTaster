@@ -37,7 +37,7 @@ test('failed edits retain values and cancel returns to the same selection', asyn
     .mockResolvedValueOnce(comparison)
     .mockRejectedValueOnce(new Error('Could not save'));
   render(<Detail />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Infusion 3' }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Infusion 3\b/ }));
   fireEvent.click(byName('Edit metadata'));
   const notes = screen.getByRole('textbox');
   fireEvent.change(notes, { target: { value: 'Retain this note' } });
@@ -48,7 +48,7 @@ test('failed edits retain values and cancel returns to the same selection', asyn
   expect(notes.value).toBe('Retain this note');
   expect(api.mock.calls[1][1].groups.map((g) => g.number)).toEqual([1, 2, 3]);
   fireEvent.click(byName('Cancel'));
-  expect(byName('Infusion 3').getAttribute('aria-pressed')).toBe('true');
+  expect(byName(/^Infusion 3\b/).getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(byName('Taste again'));
   expect(start).toHaveBeenCalledWith(comparison.tea.id);
 });

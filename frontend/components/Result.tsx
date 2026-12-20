@@ -153,12 +153,11 @@ export function Result({
         >
           <Button
             className={styles.card}
-            aria-label={t('ui.allInfusions')}
             aria-pressed={!active}
             onClick={() => choose(0)}
           >
             <span className={styles.title}>
-              <strong>{t('ui.allInfusions')}</strong>
+              <strong>{t('ui.allInfusions')}</strong>{' '}
               <Text tone="muted">
                 {countLabel(groups.length, language, 'infusionCount')}
               </Text>
@@ -176,12 +175,11 @@ export function Result({
             <Button
               className={styles.card}
               key={g.number}
-              aria-label={infusion(g.number)}
               aria-pressed={active === g.number}
               onClick={() => choose(g.number)}
             >
               <span className={styles.title}>
-                <strong>{infusion(g.number)}</strong>
+                <strong>{infusion(g.number)}</strong>{' '}
                 <Text tone="muted">{countLabel(g.picks.length, language)}</Text>
               </span>
               {chips(g.picks)}
