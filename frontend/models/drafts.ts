@@ -1,7 +1,7 @@
 import type {Details} from '../components/TeaForm'
 import {Wheel,RawAroma} from './aroma/RawAromaTree'
 export const key='tea.drafts'
-export type Draft=import('../components/Metadata').Metadata&{tea?:number,inline?:Details,id:string,owner:string,started:string,wheel:Wheel,picks:Record<string,number[]>,tracking:boolean,current:number,revision:number}
+export type Draft=import('../components/Metadata').Metadata&{pending?:ReturnType<typeof import("../components/Metadata").submission>,tea?:number,inline?:Details,id:string,owner:string,started:string,wheel:Wheel,picks:Record<string,number[]>,tracking:boolean,current:number,revision:number}
 export type Store={schema:number,slots:Record<string,Draft[]>}
 export function fresh(owner:string,wheel:Wheel,started:string):Draft{
  return {id:crypto.randomUUID(),owner,started,wheel,picks:{},tracking:false,current:1,revision:1}

@@ -7,9 +7,9 @@ import {Wheel} from '../models/aroma/RawAromaTree'
 
 type State={
  ready:boolean,draft?:Draft,start:()=>void,edit:(change:(d:Draft)=>Draft)=>Promise<boolean>,
- resume:()=>void
+ acknowledge:(id:string,revision:number,result:number)=>Promise<void>,resume:()=>void
 }
-const Context=createContext<State>({ready:false,start:()=>{},edit:async()=>false,resume:()=>{}})
+const Context=createContext<State>({acknowledge:async()=>{},ready:false,start:()=>{},edit:async()=>false,resume:()=>{}})
 export const useDraft=()=>useContext(Context)
 
 export function Drafts({children}:{children:ReactNode}){
@@ -62,6 +62,15 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
   queue.current=pending
   return pending
  }
+ async function acknowledge(id:string,revision:number,result:number){
+  const current=memory.current
+  if(current[0]?.id!==id||current[0].revision!==revision)throw new Stale()
+  await replace(owner,current,[])
+  disk.current=memory.current=[]
+  set(undefined)
+  await router.replace('/?saved='+result)
+  await load()
+ }
  function edit(change:(draft:Draft)=>Draft){
   const [d]=memory.current
   if(!d||memory.current.length!==1)return Promise.resolve(false)
@@ -93,7 +102,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  },[router.pathname,records,error])
  const ready=!!records&&!busy
  const draft=records?.length===1?records[0]:undefined
- return <Context.Provider value={{draft,ready,start:()=>draft?ask(true):void begin(),edit,resume}}>
+ return <Context.Provider value={{draft,ready,acknowledge,start:()=>draft?ask(true):void begin(),edit,resume}}>
  {children}
  <Dialog open={!!records&&records.length>1}>
  <DialogTitle>Choose a tasting to keep. Other drafts will be discarded.</DialogTitle>

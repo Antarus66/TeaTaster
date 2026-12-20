@@ -41,13 +41,13 @@ const NewDegustation: NextPage = () => {
 
   return (
     <div className={styles.page}>
-      <div className="tastingControls">{draft&&<Tracking key={draft.revision} draft={draft} selected={pickedAromas}/>}<Save/></div>
+      <div className="tastingControls">{draft&&!draft.pending&&<Tracking key={draft.revision} draft={draft} selected={pickedAromas}/>}<Save/></div>
       <div className={styles.chartArea} ref={chartAreaRef}>
         {chartWidth > 0 && aromaTree && (
-          <AromaCircle selected={pickedAromas.filter(n=>!draft?.tracking||draft.picks[n.id].includes(draft.current)).map(n=>n.id)} aromaTree={aromaTree} width={chartWidth} onPick={handlePickAroma}/>
+          <AromaCircle selected={pickedAromas.filter(n=>!draft?.tracking||draft.picks[n.id].includes(draft.current)).map(n=>n.id)} aromaTree={aromaTree} width={chartWidth} onPick={draft?.pending?undefined:handlePickAroma}/>
         )}
       </div>
-      <AromaList selected={pickedAromas}/>
+      {draft?.pending?<p>Save pending. Open Save to retry.</p>:<AromaList selected={pickedAromas}/>}
     </div>
   );
 };

@@ -1,13 +1,14 @@
-import {MetadataForm,numbers} from './Metadata'
+import {MetadataForm,numbers,submission} from './Metadata'
 import {useEffect,useState} from 'react'
 import {Dialog,DialogTitle,DialogContent,DialogActions} from '@mui/material'
 import {useDraft} from './Drafts'
-import {api,useSession} from './session'
+import {api,useSession,Failure} from './session'
 import {empty,TeaForm,Tea,Kind} from './TeaForm'
 
 export default function Save(){
- const {user,login}=useSession()
- const {draft,edit}=useDraft()
+ const {user,login,refresh}=useSession()
+ const {draft,edit,acknowledge}=useDraft()
+ const [sending,busy]=useState(false)
  const [open,show]=useState(false)
  const [error,warn]=useState('')
  const [teas,list]=useState<Tea[]>([])
@@ -26,14 +27,33 @@ export default function Save(){
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[id,user])
  if(!draft)return null
+ const send=async()=>{
+  if(!navigator.onLine){warn('Saving requires a connection.');return}
+  busy(true);warn('')
+  try{
+   const pending=draft.pending||submission(draft)
+   if(!draft.pending&&!await edit(d=>({...d,pending})))throw Error('Local write failed')
+   const session=await api<{user:{id:string}|null}>('session/')
+   if(session.user?.id!==draft.owner){refresh();throw Error('Sign in again to save')}
+   const receipt=await api<{draft_id:string,id:number}>('tastings/',pending)
+   if(receipt.draft_id!==draft.id||!receipt.id)throw Error('Unexpected receipt')
+   await acknowledge(draft.id,draft.revision+(draft.pending?0:1),receipt.id)
+  }catch(e){
+   if(e instanceof Failure&&e.status===400){
+    await edit(d=>({...d,pending:undefined}))
+    warn(e.message)
+   }else if(e instanceof Failure&&e.status===403)refresh()
+   else warn('Save not confirmed. Retry the original request.')
+  }finally{busy(false)}
+ }
  const unavailable=draft.tea&&!teas.some(t=>t.id===draft.tea)
  return <>
  <button onClick={start} disabled={!Object.keys(draft.picks).length}>Save</button>
- <Dialog open={open} onClose={()=>show(false)} fullWidth>
+ <Dialog open={open} onClose={()=>!sending&&show(false)} fullWidth>
  <DialogTitle>Save tasting</DialogTitle>
  <DialogContent>
  {user&&<>
- <div className="fields"><label>Personal tea<select value={draft.tea||''} onChange={e=>{
+ <fieldset disabled={!!draft.pending}><div className="fields"><label>Personal tea<select value={draft.tea||''} onChange={e=>{
   const tea=Number(e.target.value)||undefined
   void edit(d=>({...d,tea}))
  }}>
@@ -43,10 +63,11 @@ export default function Save(){
  {unavailable&&<p role="alert">Tea unavailable. Choose another tea.</p>}
  {!draft.tea&&<TeaForm types={types} value={draft.inline||empty} change={inline=>void edit(d=>({...d,inline}))}/>}
  <MetadataForm value={draft} keys={numbers(draft)} change={m=>void edit(d=>({...d,...m}))}/>
- </>}
+ </fieldset></>}
  {error&&<p role="alert">{error}</p>}
  </DialogContent>
- <DialogActions><button onClick={()=>show(false)}>Cancel</button></DialogActions>
+ <DialogActions>
+ {user&&<button disabled={sending||(!draft.pending&&!!unavailable)} onClick={send}>{draft.pending?'Retry save':'Confirm save'}</button>}<button disabled={sending} onClick={()=>show(false)}>Cancel</button></DialogActions>
  </Dialog>
  </>
 }
