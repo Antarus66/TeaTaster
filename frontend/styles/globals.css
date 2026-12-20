@@ -26,3 +26,12 @@ button:disabled {cursor:default}
 .matrix thead th {top:0;z-index:1}
 .matrix thead th:first-child {z-index:2}
 .matrix input {width:20px;height:20px;accent-color:#385e44}
+main {padding:82px 0 42px;max-width:860px;margin:auto;color:#322b24}
+main h1,main h2 {font-family:Georgia,serif;font-weight:500}
+main form,main article {border:1px solid #dfd6c6;background:#fcfaf6;border-radius:14px;padding:18px;margin:12px 0;overflow-wrap:anywhere}
+.fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:10px 0}
+.fields label {display:grid;gap:4px;font-size:14px;color:#504738}
+.fields input,.fields select,.fields textarea {min-width:0;width:100%;border:1px solid #afa593;border-radius:6px;padding:9px;font:inherit;background:white}
+main button,main a,.action {display:inline-block;margin:4px;padding:9px 13px;border-radius:8px;color:white;background:#34533f;border:none;font:inherit}
+main button:disabled,.action:disabled {opacity:.55}
+[role=alert] {color:#96331e}
