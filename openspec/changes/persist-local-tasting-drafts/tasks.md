@@ -2,7 +2,7 @@
 
 ## 1. Draft persistence
 
-- [ ] 1.1 Implement the versioned local envelope and plain tree serializer. Test reload, corrupt records, unavailable storage and quota failures.
+- [x] 1.1 Implement the versioned local envelope and plain tree serializer. Test reload, corrupt records, unavailable storage and quota failures.
 - [ ] 1.2 Implement revision checks and guarded replacement. Simulate competing tabs and assert stale edits never overwrite newer work.
 
 ## 2. Lifecycle
