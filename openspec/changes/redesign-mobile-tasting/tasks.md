@@ -21,7 +21,9 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 3. Phone stories and recovery checks
 
-- [ ] 3.0 Verify prerequisites — `add-design-system-storybook` 2.3, `migrate-frontend-to-design-system` 2.3, `refine-infusion-selection-states` 2.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 3.1 Publish English and Ukrainian phone stories matching boards 12 and 13, including collapsed, expanded, pending and guest states. Measure the short-content reference wheel and 44 px actions.
-- [ ] 3.2 Run tracking, save and draft journeys with touch and keyboard through 320 × 568, 390 × 844, tablets and short landscape. Verify the last pick and any relevant error remain reachable without document scrolling.
-- [ ] 3.3 Exercise a reduced viewport and rotation during input, zoom and pending retry. Confirm retained work, no duplicate writes and unchanged desktop geometry. Record whether a real software keyboard was tested.
+- [x] 3.0 Verify prerequisites — `add-design-system-storybook` 2.3, `migrate-frontend-to-design-system` 2.3, `refine-infusion-selection-states` 2.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 3.1 Publish English and Ukrainian phone stories matching boards 12 and 13, including collapsed, expanded, pending and guest states. Measure the short-content reference wheel and 44 px actions.
+- [x] 3.2 Run tracking, save and draft journeys with touch and keyboard through 320 × 568, 390 × 844, tablets and short landscape. Verify the last pick and any relevant error remain reachable without document scrolling.
+- [x] 3.3 Exercise a reduced viewport and rotation during input, zoom and pending retry. Confirm retained work, no duplicate writes and unchanged desktop geometry. Record whether a real software keyboard was tested.
+
+Chromium verification used mocked requests and touch emulation. Reducing the viewport to 320 × 330 while a field was focused simulated keyboard space. No physical device or real software keyboard was tested. The English and Ukrainian 390 × 844 stories showed a 358 px wheel and 44 px summary and save actions. At 1440 × 900 the Ukrainian validation story retained the 840 px wheel and 36 px save action.

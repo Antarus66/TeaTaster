@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, Checkbox, Dialog, InfusionSelector } from '../design-system';
 import { shortcuts } from '../models/phone';
 import styles from './Phone.module.css';
-import { DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { DialogTitle, DialogContent, DialogActions } from '../design-system/overlays';
 import { useTranslation } from 'react-i18next';
 import { Draft } from '../models/drafts';
 import { Aroma } from '../models/aroma/AromaTree';
