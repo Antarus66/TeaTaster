@@ -8,7 +8,7 @@ import LangControls from './LangControls';
 import styles from './Header.module.css';
 
 const Header = () => (
-    <AppBar position="sticky">
+    <AppBar position="fixed" color="transparent" elevation={0} sx={{ color: 'text.primary' }}>
       <Toolbar>
         <Link href="/">
           <IconButton

@@ -14,6 +14,7 @@ interface AromaCircleProps {
 
 const AromaCircle: React.FC<AromaCircleProps> = ({ width, onPick, aromaTree }) => {
   const chartRef = useRef<HTMLDivElement>(null);
+  const chartInstanceRef = useRef<ReturnType<typeof Sunburst> | null>(null);
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -21,12 +22,17 @@ const AromaCircle: React.FC<AromaCircleProps> = ({ width, onPick, aromaTree }) =
       chartRef.current.innerHTML = '';
       createChart(chartRef.current);
     }
-  });
+  }, [onPick, aromaTree, t]);
+
+  useEffect(() => {
+    chartInstanceRef.current?.width(width).height(width);
+  }, [width]);
 
   function createChart(
     anchor: HTMLDivElement,
   ) {
     const myChart = Sunburst();
+    chartInstanceRef.current = myChart;
 
     myChart.data(aromaTree)
       .excludeRoot(true)

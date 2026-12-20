@@ -1,22 +1,39 @@
 import { NextPage } from 'next';
 import dynamic from 'next/dynamic';
-import { useCallback, useMemo, useState } from 'react';
+import {
+  useCallback, useEffect, useMemo, useRef, useState,
+} from 'react';
 import { Snackbar } from '@mui/material';
 // import data from '../components/degustation/diagram/d3-data.json';
 import aromaSchema from '../aroma-schema.json';
 import AromaList from '../components/degustation/aroma-list/AromaList';
 import { Aroma, AromaTree } from '../models/aroma/AromaTree';
 import { RawAromaTree } from '../models/aroma/RawAromaTree';
+import styles from './new-degustation.module.css';
 
 const AromaCircle = dynamic(() => import('../components/degustation/aroma-circle/AromaCircle'), { ssr: false });
 
 const NewDegustation: NextPage = () => {
+  const chartAreaRef = useRef<HTMLDivElement>(null);
+  const [chartWidth, setChartWidth] = useState(0);
   const [pickedAromas, setPickedAromas] = useState<Aroma[]>([]);
   const [showAlreadyPicked, setShowAlreadyPicked] = useState<boolean>(false);
 
+  useEffect(() => {
+    const area = chartAreaRef.current;
+    if (!area) return undefined;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setChartWidth(Math.max(0, Math.floor(Math.min(width, height) - 50)));
+    });
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, []);
+
   const aromaTree = useMemo(
     () => new AromaTree(aromaSchema as RawAromaTree),
-    [aromaSchema],
+    [],
   );
 
   const handlePickAroma = useCallback((newAroma: Aroma) => {
@@ -37,8 +54,12 @@ const NewDegustation: NextPage = () => {
   };
 
   return (
-    <>
-      <AromaCircle aromaTree={aromaTree} width={700} onPick={handlePickAroma}/>
+    <div className={styles.page}>
+      <div className={styles.chartArea} ref={chartAreaRef}>
+        {chartWidth > 0 && (
+          <AromaCircle aromaTree={aromaTree} width={chartWidth} onPick={handlePickAroma}/>
+        )}
+      </div>
       <AromaList selected={pickedAromas} onUnselect={handleUnpickAroma}/>
       <Snackbar
         open={showAlreadyPicked}
@@ -46,7 +67,7 @@ const NewDegustation: NextPage = () => {
         autoHideDuration={1000}
         onClose={() => setShowAlreadyPicked(false)}
       />
-    </>
+    </div>
   );
 };
 

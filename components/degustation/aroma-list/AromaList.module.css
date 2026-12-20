@@ -1,7 +1,12 @@
 .container {
-  width: 600px;
-  margin: auto;
+  width: 100%;
+  max-width: 600px;
+  max-height: 30%;
+  flex: 0 1 auto;
+  overflow-y: auto;
+  margin: 0 auto;
   text-align: center;
+  overscroll-behavior: contain;
 }
 
 .aromaItem {
