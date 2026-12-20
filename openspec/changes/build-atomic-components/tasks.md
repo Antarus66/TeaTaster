@@ -14,10 +14,10 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 2. Tested atoms, molecules and layout primitives
 
-- [ ] 2.0 Verify prerequisites — `define-design-tokens` 1.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 2.1 Build the atom set and theme-backed overlay adapters with component tests for keyboard focus, disabled controls, form association, labels, accessible names and non-submit defaults.
-- [ ] 2.2 Implement FormField, Rating, NumberStepper, chip variants, ChipList, InfusionSelector, InfusionGroup, BrewingFields and BrewingSummary. Test clearing stars, bounds, visible units, long labels and occurrence-specific events.
-- [ ] 2.3 Release working surfaces, actions, records, alerts, empty states, menus, dialogs and layout primitives with the core exports. Run their isolated render and event tests and verify the inventory can be imported without a session.
+- [x] 2.0 Verify prerequisites — `define-design-tokens` 1.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 2.1 Build the atom set and theme-backed overlay adapters with component tests for keyboard focus, disabled controls, form association, labels, accessible names and non-submit defaults.
+- [x] 2.2 Implement FormField, Rating, NumberStepper, chip variants, ChipList, InfusionSelector, InfusionGroup, BrewingFields and BrewingSummary. Test clearing stars, bounds, visible units, long labels and occurrence-specific events.
+- [x] 2.3 Release working surfaces, actions, records, alerts, empty states, menus, dialogs and layout primitives with the core exports. Run their isolated render and event tests and verify the inventory can be imported without a session.
 
 ## 3. Composition and interaction checks
 
