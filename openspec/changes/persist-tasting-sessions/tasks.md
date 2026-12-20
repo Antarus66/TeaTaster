@@ -10,5 +10,5 @@
 ## 2. Save flow
 
 - [x] 2.1 Route guest Save through authentication and reuse the tea form or active tea picker. Browser-test cancellation after login and archived tea conflicts.
-- [ ] 2.2 Add optional stars, notes and mode-specific parameter fields to Save. Component-test local restoration and inspect payloads for exclusion of hidden values.
+- [x] 2.2 Add optional stars, notes and mode-specific parameter fields to Save. Component-test local restoration and inspect payloads for exclusion of hidden values.
 - [ ] 2.3 Wire submission, failure recovery and matched draft clearing. Simulate a lost response and verify one session and one inline tea after retry.

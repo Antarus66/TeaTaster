@@ -1,3 +1,4 @@
+import {MetadataForm,numbers} from './Metadata'
 import {useEffect,useState} from 'react'
 import {Dialog,DialogTitle,DialogContent,DialogActions} from '@mui/material'
 import {useDraft} from './Drafts'
@@ -41,6 +42,7 @@ export default function Save(){
  </select></label></div>
  {unavailable&&<p role="alert">Tea unavailable. Choose another tea.</p>}
  {!draft.tea&&<TeaForm types={types} value={draft.inline||empty} change={inline=>void edit(d=>({...d,inline}))}/>}
+ <MetadataForm value={draft} keys={numbers(draft)} change={m=>void edit(d=>({...d,...m}))}/>
  </>}
  {error&&<p role="alert">{error}</p>}
  </DialogContent>
