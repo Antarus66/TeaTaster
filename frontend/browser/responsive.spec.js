@@ -1,5 +1,5 @@
-const { test, expect } = require("@playwright/test");
-const { filter } = require("./filters");
+const { test, expect } = require('@playwright/test');
+const { filter } = require('./filters');
 const sizes = [
   [1440, 900],
   [1920, 1080],
@@ -22,33 +22,29 @@ async function fit(page, width, height, workspace = false) {
   await page.setViewportSize({ width, height });
   await page.evaluate(
     () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      ),
+      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
   );
   const overflow = await page.evaluate(() => ({
     x: document.documentElement.scrollWidth - innerWidth,
     y: document.documentElement.scrollHeight - innerHeight,
     outside: Array.from(
       document.querySelectorAll(
-        "button, input, select, textarea, .pill, .panel, .record, .teaRow, .preview, .hint, .drawer, .account, svg[data-aroma-wheel]",
+        'button, input, select, textarea, .pill, .panel, .record, .teaRow, .preview, .hint, .drawer, .account, svg[data-aroma-wheel]',
       ),
     )
       .filter((n) => {
         const r = n.getBoundingClientRect();
         return (
           r.width &&
-          !n.closest(
-            ".filters>div,[aria-hidden=true] .drawer,.MuiModal-hidden",
-          ) &&
+          !n.closest('.filters>div,[aria-hidden=true] .drawer,.MuiModal-hidden') &&
           (r.left < -1 || r.right > innerWidth + 1)
         );
       })
       .map((n) => n.outerHTML.slice(0, 100)),
   }));
-  expect(overflow.x, width + " document width").toBe(0);
-  if (workspace) expect(overflow.y, height + " workspace height").toBe(0);
-  expect(overflow.outside, "outside " + width).toEqual([]);
+  expect(overflow.x, width + ' document width').toBe(0);
+  if (workspace) expect(overflow.y, height + ' workspace height').toBe(0);
+  expect(overflow.outside, 'outside ' + width).toEqual([]);
 }
 async function box(locator, expected) {
   await expect
@@ -60,390 +56,322 @@ async function box(locator, expected) {
 }
 async function member(page) {
   const flavors = [
-    "Lemon",
-    "Rose",
-    "Fresh",
-    "Sweet",
-    "Osmanthus",
-    "Light honey",
-    "Velvety",
-    "Dark honey",
-    "Roasted chestnut",
-    "Cardamom",
-    "Rich",
-    "Astringent",
+    'Lemon',
+    'Rose',
+    'Fresh',
+    'Sweet',
+    'Osmanthus',
+    'Light honey',
+    'Velvety',
+    'Dark honey',
+    'Roasted chestnut',
+    'Cardamom',
+    'Rich',
+    'Astringent',
   ];
   const colors = [
-    "#de9982",
-    "#d8c8bd",
-    "white",
-    "white",
-    "#d8c8bd",
-    "#e1aa87",
-    "white",
-    "#e1aa87",
-    "#e9d99e",
-    "#dfb661",
-    "white",
-    "white",
+    '#de9982',
+    '#d8c8bd',
+    'white',
+    'white',
+    '#d8c8bd',
+    '#e1aa87',
+    'white',
+    '#e1aa87',
+    '#e9d99e',
+    '#dfb661',
+    'white',
+    'white',
   ];
   const aromas = flavors.map((en, i) => ({
     id: String(i),
     en,
-    ua: "Довга назва аромату " + i,
+    ua: 'Довга назва аромату ' + i,
     color: colors[i],
   }));
-  const teas = [
-    "Spring Mist",
-    "Jasmine Pearl",
-    "Tieguanyin Autumn",
-    "Dancong Honey Orchid",
-  ].map((name, i) => ({
-    id: i + 1,
-    name,
-    type_name: i === 1 ? "Green" : "Oolong",
-    type: i === 1 ? 2 : 1,
-    producer: [
-      "Cloud Ridge",
-      "Green River Garden",
-      "Stone Terrace",
-      "Phoenix Hill",
-    ][i],
-  }));
+  const teas = ['Spring Mist', 'Jasmine Pearl', 'Tieguanyin Autumn', 'Dancong Honey Orchid'].map(
+    (name, i) => ({
+      id: i + 1,
+      name,
+      type_name: i === 1 ? 'Green' : 'Oolong',
+      type: i === 1 ? 2 : 1,
+      producer: ['Cloud Ridge', 'Green River Garden', 'Stone Terrace', 'Phoenix Hill'][i],
+    }),
+  );
   const cards = [0, 2, 3].map((k, i) => ({
     id: i + 1,
     tea: teas[k],
     rating: [4, 5, 3][i],
-    started_at: ["2026-12-20", "2026-12-02", "2026-11-14"][i] + "T12:00:00Z",
+    started_at: ['2026-12-20', '2026-12-02', '2026-11-14'][i] + 'T12:00:00Z',
     choices: [
       [0, 1, 2, 3],
       [4, 5, 2, 6, 3],
       [7, 8, 9, 10, 11],
     ][i].map((j) => aromas[j]),
   }));
-  const stub = (path, json) =>
-    page.route("**/api/v1/" + path, (r) => r.fulfill({ json }));
-  await stub("session/", {
-    user: { id: "test", name: "[Account name]", email: "[email, if shared]" },
+  const stub = (path, json) => page.route('**/api/v1/' + path, (r) => r.fulfill({ json }));
+  await stub('session/', {
+    user: { id: 'test', name: '[Account name]', email: '[email, if shared]' },
   });
-  await stub("tea-types/", [
-    { id: 1, name: "Oolong" },
-    { id: 2, name: "Green" },
+  await stub('tea-types/', [
+    { id: 1, name: 'Oolong' },
+    { id: 2, name: 'Green' },
   ]);
-  await stub("teas/", teas);
-  await stub("tastings/?*", { results: cards, aromas, total: 3 });
+  await stub('teas/', teas);
+  await stub('tastings/?*', { results: cards, aromas, total: 3 });
 }
 async function locale(page) {
-  await page.getByLabel("Switch language").click();
-  await page.getByRole("menuitem", { name: "UA" }).click();
-  await page.locator("#basic-menu").waitFor({ state: "hidden" });
+  await page.getByLabel('Switch language').click();
+  await page.getByRole('menuitem', { name: 'UA' }).click();
+  await page.locator('#basic-menu').waitFor({ state: 'hidden' });
 }
-test("history, drawer, profile and editor match the desktop frames and reflow", async ({
+test('history, drawer, profile and editor match the desktop frames and reflow', async ({
   page,
 }, info) => {
   await member(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/new-degustation");
-  await page.locator("[data-ring]").first().waitFor();
-  await page.goto("/");
-  await filter(page, "type", "1");
-  await filter(page, "start", "2026-11-01");
-  const save = (name) =>
-    page.screenshot({ path: info.outputPath(name + ".png") });
-  await box(page.locator(".record").first(), { x: 280, width: 880, y: 201 });
-  await box(page.locator(".record .pill").first(), { height: 22 });
-  await expect(page.locator(".record time").first()).toHaveText("20 Dec 2026");
-  await box(page.locator(".title"), { y: 76 });
-  await expect(page.locator(".record").last()).toBeInViewport({ ratio: 1 });
-  await expect(page.locator(".record").first()).toHaveCSS(
-    "margin-bottom",
-    "10px",
-  );
-  await expect(page.locator(".chips").first()).toHaveCSS("gap", "6px");
-  await save("history");
-  const menu = page.locator("header").getByLabel("Open menu");
+  await page.goto('/new-degustation');
+  await page.locator('[data-ring]').first().waitFor();
+  await page.goto('/');
+  await filter(page, 'type', '1');
+  await filter(page, 'start', '2026-11-01');
+  const save = (name) => page.screenshot({ path: info.outputPath(name + '.png') });
+  await box(page.locator('.record').first(), { x: 280, width: 880, y: 201 });
+  await box(page.locator('.record .pill').first(), { height: 22 });
+  await expect(page.locator('.record time').first()).toHaveText('20 Dec 2026');
+  await box(page.locator('.title'), { y: 76 });
+  await expect(page.locator('.record').last()).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.record').first()).toHaveCSS('margin-bottom', '10px');
+  await expect(page.locator('.chips').first()).toHaveCSS('gap', '6px');
+  await save('history');
+  const menu = page.locator('header').getByLabel('Open menu');
   await menu.click();
-  await box(page.locator(".drawer"), { width: 300, x: 0, height: 900 });
-  await expect(page.locator("nav [aria-current]")).toHaveText(
-    "Tasting history",
-  );
-  await save("drawer");
-  await page.keyboard.press("Escape");
+  await box(page.locator('.drawer'), { width: 300, x: 0, height: 900 });
+  await expect(page.locator('nav [aria-current]')).toHaveText('Tasting history');
+  await save('drawer');
+  await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
-  const profile = page.getByLabel("Profile menu");
+  const profile = page.getByLabel('Profile menu');
   await profile.click();
-  await box(page.locator(".account"), { width: 248, x: 1176, y: 52 });
-  await expect(profile).toHaveAttribute("aria-expanded", "true");
-  await expect(profile).not.toHaveCSS("box-shadow", "none");
-  await expect(page.locator("#menu-appbar .MuiBackdrop-root")).toHaveCSS(
-    "background-color",
-    "rgba(0, 0, 0, 0)",
+  await box(page.locator('.account'), { width: 248, x: 1176, y: 52 });
+  await expect(profile).toHaveAttribute('aria-expanded', 'true');
+  await expect(profile).not.toHaveCSS('box-shadow', 'none');
+  await expect(page.locator('#menu-appbar .MuiBackdrop-root')).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
   );
-  await save("profile");
+  await save('profile');
   await fit(page, 320, 568);
   await page.mouse.click(10, 300);
-  await expect(profile).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator(".filters .pill")).toHaveCount(2);
+  await expect(profile).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.filters .pill')).toHaveCount(2);
   await locale(page);
   for (const [w, h] of sizes) {
     await fit(page, w, h);
-    await expect(page.locator(".filters>button").last()).toBeInViewport();
+    await expect(page.locator('.filters>button').last()).toBeInViewport();
   }
-  await save("history-small");
-  await page.goto("/collection");
-  await page.getByLabel("Змінити мову").click();
-  await page.getByRole("menuitem", { name: "EN" }).click();
+  await save('history-small');
+  await page.goto('/collection');
+  await page.getByLabel('Змінити мову').click();
+  await page.getByRole('menuitem', { name: 'EN' }).click();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByText("Edit", { exact: true }).nth(1).click();
-  await box(page.locator(".library"), { x: 280, width: 880 });
-  await box(page.locator(".title"), { y: 76 });
-  await expect(page.locator(".title")).toHaveCSS("margin-bottom", "16px");
-  await save("collection");
-  await page.getByLabel("Producer").fill("Long".repeat(38));
+  await page.getByText('Edit', { exact: true }).nth(1).click();
+  await box(page.locator('.library'), { x: 280, width: 880 });
+  await box(page.locator('.title'), { y: 76 });
+  await expect(page.locator('.title')).toHaveCSS('margin-bottom', '16px');
+  await save('collection');
+  await page.getByLabel('Producer').fill('Long'.repeat(38));
   await locale(page);
   for (const [w, h] of sizes) await fit(page, w, h);
-  await expect(page.locator(".editor input").last()).toHaveValue(
-    "Long".repeat(38),
-  );
-  await save("collection-small");
+  await expect(page.locator('.editor input').last()).toHaveValue('Long'.repeat(38));
+  await save('collection-small');
 });
-test("guest preview and workspace resize without data loss", async ({
-  page,
-}, info) => {
+test('guest preview and workspace resize without data loss', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await box(page.locator("header"), { height: 48 });
-  await box(page.locator("svg[data-aroma-wheel]"), {
-    x: 632,
-    y: 92,
-    width: 764,
-    height: 764,
-  });
-  await box(page.locator(".guest section"), { x: 72, width: 460 });
-  await page.getByLabel("Lemon", { exact: true }).focus();
-  await page.screenshot({ path: info.outputPath("guest.png") });
+  await page.goto('/');
+  await box(page.locator('header'), { height: 48 });
+  await box(page.locator('svg[data-aroma-wheel]'), { x: 632, y: 92, width: 764, height: 764 });
+  await box(page.locator('.guest section'), { x: 72, width: 460 });
+  await page.getByLabel('Lemon', { exact: true }).focus();
+  await page.screenshot({ path: info.outputPath('guest.png') });
   await locale(page);
   for (const [w, h] of sizes) await fit(page, w, h);
-  await page.getByLabel("Лимон", { exact: true }).press("Enter");
+  await page.getByLabel('Лимон', { exact: true }).press('Enter');
   await page.waitForURL(/new-degustation/);
-  await expect(page.locator(".tray .pill")).toHaveCount(1);
+  await expect(page.locator('.tray .pill')).toHaveCount(1);
   for (const [w, h] of sizes) await fit(page, w, h, true);
 });
-test("tracked workspace, validation, hidden groups and keyboard recovery", async ({
+test('tracked workspace, validation, hidden groups and keyboard recovery', async ({
   page,
 }, info) => {
   await member(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/new-degustation");
-  const svg = page.locator("svg[data-aroma-wheel]");
-  const pick = (name) => svg.getByLabel(name, { exact: true }).press("Enter");
+  await page.goto('/new-degustation');
+  const svg = page.locator('svg[data-aroma-wheel]');
+  const pick = (name) => svg.getByLabel(name, { exact: true }).press('Enter');
   await box(svg, { x: 300, y: 54, width: 840, height: 840 });
-  await page.getByLabel("Track infusions").click();
-  await pick("Lemon");
-  await pick("Rose");
-  await page.getByLabel("Next infusion").click();
-  await pick("Fresh");
-  await pick("Lemon");
-  await page.getByLabel("Rating 4").press("Space");
-  await page.getByLabel("Notes").fill("Light floral start, sweet finish.");
-  const fields = page.locator("fieldset input[type=number]");
-  for (const [i, n] of [95, 120, 5, 25].entries())
-    await fields.nth(i).fill(String(n));
-  const save = page.getByText("Save tasting", { exact: true });
+  await page.getByLabel('Track infusions').click();
+  await pick('Lemon');
+  await pick('Rose');
+  await page.getByLabel('Next infusion').click();
+  await pick('Fresh');
+  await pick('Lemon');
+  await page.getByRole('button', { name: 'Rating 4' }).press('Space');
+  await page.getByLabel('Notes').fill('Light floral start, sweet finish.');
+  const fields = page.locator('fieldset input[type=number]');
+  for (const [i, n] of [95, 120, 5, 25].entries()) await fields.nth(i).fill(String(n));
+  const save = page.getByText('Save tasting', { exact: true });
   await save.click();
-  await expect(page.locator("#tea-choice")).toHaveAttribute(
-    "aria-invalid",
-    "true",
-  );
+  await expect(page.locator('#tea-choice')).toHaveAttribute('aria-invalid', 'true');
   await box(svg, { x: 300, y: 54, width: 840, height: 840 });
-  await box(page.locator(".details"), {
-    x: 14,
-    y: 54,
-    width: 270,
-    height: 840,
-  });
-  await box(page.locator(".picks"), {
-    x: 1156,
-    y: 54,
-    width: 270,
-    height: 840,
-  });
-  await expect(page.locator(".tray .chips").first()).toHaveCSS("gap", "6px");
-  await expect(page.locator(".saveForm fieldset fieldset .fields")).toHaveCSS(
-    "gap",
-    "10px",
-  );
+  await box(page.locator('.details'), { x: 14, y: 54, width: 270, height: 840 });
+  await box(page.locator('.picks'), { x: 1156, y: 54, width: 270, height: 840 });
+  await expect(page.locator('.tray .chips').first()).toHaveCSS('gap', '6px');
+  await expect(page.locator('.saveForm fieldset fieldset .fields')).toHaveCSS('gap', '10px');
   await box(save, { height: 36, width: 240 });
-  await box(page.locator(".tray .pill").first(), { height: 26 });
-  await page.screenshot({ path: info.outputPath("workspace.png") });
+  await box(page.locator('.tray .pill').first(), { height: 26 });
+  await page.screenshot({ path: info.outputPath('workspace.png') });
   for (const [w, h] of [
     [768, 1024],
     [390, 844],
   ]) {
     await fit(page, w, h, true);
-    await page.screenshot({ path: info.outputPath("workspace-" + w + ".png") });
-    await page.locator(".switch").click();
-    await page.screenshot({ path: info.outputPath("details-" + w + ".png") });
-    await page.locator(".switch").click();
+    await page.screenshot({ path: info.outputPath('workspace-' + w + '.png') });
+    await page.locator('.switch').click();
+    await page.screenshot({ path: info.outputPath('details-' + w + '.png') });
+    await page.locator('.switch').click();
   }
   await fit(page, 1440, 900, true);
-  await page.getByLabel("Rating 4").press("Space");
-  await expect(page.locator(".stars [aria-pressed=true]")).toHaveCount(0);
-  await page.locator("#tea-choice").selectOption("1");
-  await fields.first().fill("-2");
-  await page.getByLabel("Previous infusion").click();
-  await expect(fields.first()).toHaveValue("");
+  await page.getByRole('button', { name: 'Rating 4' }).press('Space');
+  await expect(page.locator('.stars [aria-pressed=true]')).toHaveCount(0);
+  await page.locator('#tea-choice').selectOption('1');
+  await fields.first().fill('-2');
+  await page.getByLabel('Previous infusion').click();
+  await expect(fields.first()).toHaveValue('');
   await save.click();
-  await expect(fields.first()).toHaveValue("-2");
+  await expect(fields.first()).toHaveValue('-2');
   await expect(fields.first()).toBeFocused();
-  await fields.first().fill("95");
-  await page.getByLabel("Remove Lemon · Infusion 1", { exact: true }).click();
-  await expect(svg.getByLabel("Lemon", { exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await fields.first().fill('95');
+  await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
+  await expect(svg.getByLabel('Lemon', { exact: true })).toHaveAttribute('aria-pressed', 'true');
   await locale(page);
   for (const [w, h] of sizes) {
     await fit(page, w, h, true);
-    if (await page.locator(".switch").isVisible()) {
-      await page.locator(".switch").click();
+    if (await page.locator('.switch').isVisible()) {
+      await page.locator('.switch').click();
       await fit(page, w, h, true);
-      await expect(fields.first()).toHaveValue("95");
-      await expect(page.locator("textarea")).toHaveValue(
-        "Light floral start, sweet finish.",
-      );
-      await page.locator(".saveForm footer button").scrollIntoViewIfNeeded();
-      await expect(page.locator(".saveForm footer button")).toBeInViewport();
-      await page.locator(".switch").click();
+      await expect(fields.first()).toHaveValue('95');
+      await expect(page.locator('textarea')).toHaveValue('Light floral start, sweet finish.');
+      await page.locator('.saveForm footer button').scrollIntoViewIfNeeded();
+      await expect(page.locator('.saveForm footer button')).toBeInViewport();
+      await page.locator('.switch').click();
     }
-    await expect(page.locator(".tray .pill")).toHaveCount(3);
+    await expect(page.locator('.tray .pill')).toHaveCount(3);
   }
-  await page.locator(".switch").click();
-  await page.locator("textarea").focus();
+  await page.locator('.switch').click();
+  await page.locator('textarea').focus();
   await fit(page, 320, 330, true);
-  await page.locator("textarea").scrollIntoViewIfNeeded();
-  await expect(page.locator("textarea")).toBeInViewport();
+  await page.locator('textarea').scrollIntoViewIfNeeded();
+  await expect(page.locator('textarea')).toBeInViewport();
 });
 
-test("history paging, loading failure, empty results and filter retention", async ({
-  page,
-}) => {
+test('history paging, loading failure, empty results and filter retention', async ({ page }) => {
   await member(page);
-  let state = "paged";
-  await page.route("**/api/v1/tastings/?*", (route) => {
+  let state = 'paged';
+  await page.route('**/api/v1/tastings/?*', (route) => {
     const params = new URL(route.request().url()).searchParams;
-    const number = params.get("page");
-    if (state === "failed") return route.abort();
+    const number = params.get('page');
+    if (state === 'failed') return route.abort();
     const results =
-      state === "empty"
+      state === 'empty'
         ? []
         : [
             {
               id: 1,
-              started_at: "2026-03-29T22:00:00Z",
-              tea: { name: "Page " + number, type_name: "Green" },
+              started_at: '2026-03-29T22:00:00Z',
+              tea: { name: 'Page ' + number, type_name: 'Green' },
               choices: [],
             },
           ];
-    return route.fulfill({
-      json: { total: results.length ? 21 : 0, results, aromas: [] },
-    });
+    return route.fulfill({ json: { total: results.length ? 21 : 0, results, aromas: [] } });
   });
-  await page.goto("/");
-  await filter(page, "name", "Spring");
-  await page.getByText("Next", { exact: true }).click();
-  await expect(page.getByText("Page 2")).toBeVisible();
-  await expect(page.locator(".record [role=img]")).toHaveCount(0);
+  await page.goto('/');
+  await filter(page, 'name', 'Spring');
+  await page.getByText('Next', { exact: true }).click();
+  await expect(page.getByText('Page 2')).toBeVisible();
+  await expect(page.locator('.record [role=img]')).toHaveCount(0);
   await locale(page);
-  await expect(page.getByText("Page 2")).toBeVisible();
-  await expect(page.locator(".filters")).toContainText("Spring");
-  await page.locator(".filters .pill button").click();
-  await expect(page.getByText("Page 1")).toBeVisible();
-  state = "empty";
+  await expect(page.getByText('Page 2')).toBeVisible();
+  await expect(page.locator('.filters')).toContainText('Spring');
+  await page.locator('.filters .pill button').click();
+  await expect(page.getByText('Page 1')).toBeVisible();
+  state = 'empty';
   await page.reload();
-  await expect(page.locator(".listing p")).toBeVisible();
-  await expect(page.locator(".listing [role=alert]")).toHaveCount(0);
-  state = "failed";
+  await expect(page.locator('.listing p')).toBeVisible();
+  await expect(page.locator('.listing [role=alert]')).toHaveCount(0);
+  state = 'failed';
   await page.reload();
-  await expect(page.locator(".listing [role=alert]")).toBeVisible();
+  await expect(page.locator('.listing [role=alert]')).toBeVisible();
 });
-test.describe("phone interaction", () => {
-  test.use({
-    hasTouch: true,
-    viewport: { width: 320, height: 568 },
-    isMobile: true,
-  });
-  test("guest tap, groups, matrix, last chip, drawer and rotation", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const lemon = page
-      .locator("[data-ring]")
-      .and(page.getByLabel("Lemon", { exact: true }));
+test.describe('phone interaction', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 568 }, isMobile: true });
+  test('guest tap, groups, matrix, last chip, drawer and rotation', async ({ page }) => {
+    await page.goto('/');
+    const lemon = page.locator('[data-ring]').and(page.getByLabel('Lemon', { exact: true }));
     await lemon.scrollIntoViewIfNeeded();
-    const b = await lemon.locator("text").boundingBox();
+    const b = await lemon.locator('text').boundingBox();
     await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
     await page.waitForURL(/new-degustation/);
-    await expect(lemon).toHaveAttribute("aria-pressed", "true");
-    await page.getByText("Track infusions").tap();
-    await page.getByLabel("Lemon 20", { exact: true }).check();
-    await page.getByText("Confirm", { exact: true }).tap();
-    await page.locator(".tray .disclose").tap();
-    await page.getByLabel("Remove Lemon · Infusion 20", { exact: true }).tap();
+    await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+    await page.getByText('Track infusions').tap();
+    await page.getByLabel('Lemon 20', { exact: true }).check();
+    await page.getByText('Confirm', { exact: true }).tap();
+    await page.locator('.tray .disclose').tap();
+    await page.getByLabel('Remove Lemon · Infusion 20', { exact: true }).tap();
     await page
-      .locator("[data-ring]")
+      .locator('[data-ring]')
       .evaluateAll((nodes) =>
         nodes
           .slice(0, 40)
-          .forEach((n) =>
-            n.dispatchEvent(new MouseEvent("click", { bubbles: true })),
-          ),
+          .forEach((n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))),
       );
-    await expect(page.locator(".tray button")).toHaveCount(40);
-    const last = page.locator(".tray button").last();
+    await expect(page.locator('.tray button')).toHaveCount(40);
+    const last = page.locator('.tray button').last();
     await last.tap();
-    await expect(page.locator(".tray button")).toHaveCount(39);
-    await page.locator(".switch").tap();
-    await expect(page.getByText("Sign in to save")).toBeVisible();
+    await expect(page.locator('.tray button')).toHaveCount(39);
+    await page.locator('.switch').tap();
+    await expect(page.getByText('Sign in to save')).toBeVisible();
     await fit(page, 740, 360, true);
-    await page.locator(".switch").tap();
-    await page.getByLabel("Open menu").tap();
-    await page.getByLabel("Close", { exact: true }).tap();
-    await expect(page.locator(".tray button")).toHaveCount(39);
+    await page.locator('.switch').tap();
+    await page.getByLabel('Open menu').tap();
+    await page.getByLabel('Close', { exact: true }).tap();
+    await expect(page.locator('.tray button')).toHaveCount(39);
   });
 });
 
-test("short screens keep long profile details and all drawer destinations accessible", async ({
+test('short screens keep long profile details and all drawer destinations accessible', async ({
   page,
 }) => {
   await member(page);
-  const name = "Олександр".repeat(24);
-  await page.route("**/api/v1/session/", (r) =>
-    r.fulfill({
-      json: {
-        user: { id: "test", name, email: "a".repeat(120) + "@example.test" },
-      },
-    }),
+  const name = 'Олександр'.repeat(24);
+  await page.route('**/api/v1/session/', (r) =>
+    r.fulfill({ json: { user: { id: 'test', name, email: 'a'.repeat(120) + '@example.test' } } }),
   );
   await page.setViewportSize({ width: 320, height: 230 });
-  await page.goto("/");
-  const profile = page.getByLabel("Profile menu");
+  await page.goto('/');
+  const profile = page.getByLabel('Profile menu');
   await profile.click();
   await expect(page.getByText(name)).toBeVisible();
-  expect(
-    await page
-      .locator(".account")
-      .evaluate((el) => el.scrollWidth - el.clientWidth),
-  ).toBe(0);
-  const logout = page.getByRole("menuitem", { name: "Sign out" });
+  expect(await page.locator('.account').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  const logout = page.getByRole('menuitem', { name: 'Sign out' });
   await logout.focus();
   await expect(logout).toBeInViewport();
-  await expect(profile).toHaveAttribute("aria-expanded", "true");
-  await page.keyboard.press("Escape");
+  await expect(profile).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
   await expect(profile).toBeFocused();
   await page.setViewportSize({ width: 320, height: 180 });
-  await page.getByLabel("Open menu").click();
-  const trash = page.getByRole("link", { name: "Trash" });
+  await page.getByLabel('Open menu').click();
+  const trash = page.getByRole('link', { name: 'Trash' });
   await trash.scrollIntoViewIfNeeded();
   await expect(trash).toBeInViewport({ ratio: 1 });
 });

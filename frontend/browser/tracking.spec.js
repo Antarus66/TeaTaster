@@ -16,6 +16,7 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await page.getByText('Edit infusions').click();
   await page.getByLabel('Lemon 3', { exact: true }).check();
   await page.getByText('Confirm').click();
+  await page.getByText('Infusion', { exact: true }).click();
   await track.click();
   await page.getByLabel('Raspberry', { exact: true }).press('Enter');
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(2);
@@ -36,6 +37,7 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
   await page.getByText('Track infusions').click();
   const pick = () => page.getByLabel('Lemon', { exact: true }).press('Enter');
   await pick();
+  await page.getByText('Infusion', { exact: true }).click();
   const input = page.getByLabel('Infusion number');
   await input.fill('3');
   await input.press('Enter');
@@ -44,6 +46,7 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
   await pick();
   await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toHaveCount(0);
   await pick();
+  await page.locator('.tray .disclose').click();
   await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
   await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
   await page
@@ -88,6 +91,7 @@ test('live markers follow number without losing focus', async ({ page }) => {
   const lemon = svg.getByLabel('Lemon');
   await lemon.press('Enter');
   await expect(lemon).toHaveAttribute('data-selected', 'true');
+  await page.getByText('Infusion', { exact: true }).click();
   await page.getByLabel('Next infusion').click();
   await expect(lemon).toHaveAttribute('data-selected', 'false');
   await page.getByLabel('Previous infusion').click();
