@@ -35,3 +35,18 @@ class CatalogAdmin(admin.ModelAdmin):
 
     def save_model(self,request,obj,form,change):
         publish(obj,form.cleaned_data["revision"])
+
+from .models import TeaType,Tea
+admin.site.register(TeaType)
+
+
+@admin.register(Tea)
+class TeaAdmin(admin.ModelAdmin):
+    list_display=("name","type","owner","producer","year","archived_at")
+    readonly_fields=("owner",)
+
+    def has_add_permission(self,request):
+        return False
+
+    def has_delete_permission(self,request,obj=None):
+        return False
