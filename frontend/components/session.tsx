@@ -103,16 +103,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       <Dialog open={open} onClose={() => show(false)}>
         <DialogTitle>{t('navbar.signin')}</DialogTitle>
         {session &&
-          ['github', 'google', 'facebook'].map((provider) => (
-            <form key={provider} action={'/accounts/' + provider + '/login/'} method="post">
+          ['GitHub', 'Google', 'Facebook'].map((provider) => (
+            <form
+              key={provider}
+              action={'/accounts/' + provider.toLowerCase() + '/login/'}
+              method="post"
+            >
               <input type="hidden" name="csrfmiddlewaretoken" value={session.csrf} />
               <input type="hidden" name="next" value={open ? location.pathname : '/'} />
               <Button type="submit" fullWidth>
-                {provider}
+                {t('ui.provider', { provider })}
               </Button>
             </form>
           ))}
-        <Button onClick={() => show(false)}>Cancel</Button>
+        <Button onClick={() => show(false)}>{t('ui.cancel')}</Button>
       </Dialog>
     </Context.Provider>
   );

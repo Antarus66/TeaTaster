@@ -1,3 +1,4 @@
+import '../i18n/i18n';
 import React from 'react';
 import { test, expect, vi } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';

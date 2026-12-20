@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 test('printed labels fit in all weights and languages', async ({ page }, info) => {
   await page.setViewportSize({ width: 1150, height: 1130 });
   await page.goto('/new-degustation');
-  const svg = page.locator('svg[aria-label="Aroma wheel"]');
+  const svg = page.locator('svg[data-aroma-wheel]');
   await expect(svg.locator('[data-ring]')).toHaveCount(142);
   for (const lang of ['en', 'ua']) {
     if (lang === 'ua') {
@@ -67,7 +67,7 @@ test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 720 } });
   test('focus, adjacent taps and resize', async ({ page }) => {
     await page.goto('/new-degustation');
-    const svg = page.locator('svg[aria-label="Aroma wheel"]');
+    const svg = page.locator('svg[data-aroma-wheel]');
     await svg.getByLabel('Fruits', { exact: true }).press('Enter');
     await svg.locator('[data-category]').filter({ hasText: 'Sour' }).press('Enter');
     for (const name of ['Lemon', 'Lime']) {
@@ -109,14 +109,14 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
       [720, 375],
     ]) {
       await page.setViewportSize({ width, height });
-      await expect(page.locator('svg[aria-label="Aroma wheel"]')).toHaveCount(1);
+      await expect(page.locator('svg[data-aroma-wheel]')).toHaveCount(1);
       await expect(page.locator('header')).toBeInViewport();
       const tray = page.locator('[class*="AromaList_container"]');
       await expect
         .poll(() =>
           tray.evaluate((list) => {
             const wheel = document
-              .querySelector('svg[aria-label="Aroma wheel"]')
+              .querySelector('svg[data-aroma-wheel]')
               .getBoundingClientRect();
             const panel = list.getBoundingClientRect();
             return innerWidth < 600 && innerWidth <= innerHeight

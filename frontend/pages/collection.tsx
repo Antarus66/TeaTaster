@@ -1,12 +1,15 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { api, useSession } from '../components/session';
 import { TeaForm, Tea, Kind, Details, empty, fields } from '../components/TeaForm';
 
 export default function Collection() {
+  const { t } = useTranslation();
   const { user } = useSession();
-  return user ? <Library key={user.id} /> : <main>Sign in to view your teas.</main>;
+  return user ? <Library key={user.id} /> : <main>{t('ui.teaLogin')}</main>;
 }
 function Library() {
+  const { t } = useTranslation();
   const [teas, list] = useState<Tea[]>([]);
   const [types, options] = useState<Kind[]>([]);
   const [value, set] = useState<Details>(empty);
@@ -37,30 +40,30 @@ function Library() {
   }
   return (
     <main>
-      <h1>My teas</h1>
+      <h1>{t('ui.myTeas')}</h1>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
       >
-        {id && <p>Changes apply to every tasting, including shared results.</p>}
+        {id && <p>{t('ui.teaScope')}</p>}
         <TeaForm types={types} value={value} change={set} error={error} />
-        <button>{id ? 'Update tea' : 'Add tea'}</button>
+        <button>{id ? t('ui.updateTea') : t('ui.addTea')}</button>
         {id && (
           <button type="button" onClick={() => edit()}>
-            Cancel
+            {t('ui.cancel')}
           </button>
         )}
       </form>
-      {teas.map((t) => (
-        <article key={t.id}>
-          <strong>{t.name}</strong> · {t.type_name} {t.producer} {t.year}
-          <button onClick={() => edit(t)}>Edit</button>
+      {teas.map((tea) => (
+        <article key={tea.id}>
+          <strong>{tea.name}</strong> · {tea.type_name} {tea.producer} {tea.year}
+          <button onClick={() => edit(tea)}>{t('ui.edit')}</button>
           <button
             onClick={async () => {
               try {
-                await api('teas/' + t.id + '/', { archive: true }, 'PATCH');
+                await api('teas/' + tea.id + '/', { archive: true }, 'PATCH');
                 edit();
                 load();
               } catch (e) {
@@ -68,7 +71,7 @@ function Library() {
               }
             }}
           >
-            Archive
+            {t('ui.archive')}
           </button>
         </article>
       ))}

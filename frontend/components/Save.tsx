@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { MetadataForm, numbers, submission } from './Metadata';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
@@ -6,6 +7,7 @@ import { api, useSession, Failure } from './session';
 import { empty, TeaForm, Tea, Kind } from './TeaForm';
 
 export default function Save() {
+  const { t } = useTranslation();
   const { user, login, refresh } = useSession();
   const { draft, edit, acknowledge } = useDraft();
   const [sending, busy] = useState(false);
@@ -81,10 +83,10 @@ export default function Save() {
   return (
     <>
       <button onClick={start} disabled={!Object.keys(draft.picks).length}>
-        Save
+        {t('ui.save')}
       </button>
       <Dialog open={open} onClose={() => !sending && show(false)} fullWidth>
-        <DialogTitle>Save tasting</DialogTitle>
+        <DialogTitle>{t('ui.saveTasting')}</DialogTitle>
         <DialogContent>
           <form
             id="save-tasting"
@@ -98,7 +100,7 @@ export default function Save() {
                 <fieldset disabled={!!draft.pending}>
                   <div className="fields">
                     <label>
-                      Personal tea
+                      {t('ui.personalTea')}
                       <select
                         value={draft.tea || ''}
                         onChange={(e) => {
@@ -108,10 +110,10 @@ export default function Save() {
                       >
                         {unavailable && (
                           <option value={draft.tea} disabled>
-                            Archived or unavailable
+                            {t('ui.archived')}
                           </option>
                         )}
-                        <option value="">Create tea</option>
+                        <option value="">{t('ui.createTea')}</option>
                         {teas.map((t) => (
                           <option key={t.id} value={t.id}>
                             {t.name} · {t.type_name} {t.producer} {t.year}
@@ -120,7 +122,7 @@ export default function Save() {
                       </select>
                     </label>
                   </div>
-                  {unavailable && <p role="alert">Tea unavailable. Choose another tea.</p>}
+                  {unavailable && <p role="alert">{t('ui.chooseAnother')}</p>}
                   {!draft.tea && (
                     <TeaForm
                       types={types}
@@ -146,11 +148,11 @@ export default function Save() {
               type="submit"
               form="save-tasting"
             >
-              {draft.pending ? 'Retry save' : 'Confirm save'}
+              {draft.pending ? t('ui.retrySave') : t('ui.confirmSave')}
             </button>
           )}
           <button disabled={sending} onClick={() => show(false)}>
-            Cancel
+            {t('ui.cancel')}
           </button>
         </DialogActions>
       </Dialog>

@@ -22,7 +22,7 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
     login();
   };
 
-  if (failed) return <Button onClick={refresh}>Retry session</Button>;
+  if (failed) return <Button onClick={refresh}>{t('ui.retrySession')}</Button>;
   if (user === undefined) return null;
   if (user) {
     const name = user.name || (t('navbar.noname') as string);

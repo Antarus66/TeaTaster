@@ -10,7 +10,7 @@ const numbers = Array.from({ length: 20 }, (_, i) => i + 1);
 
 export default function Tracking({ draft, selected }: { draft: Draft; selected: Aroma[] }) {
   const { edit } = useDraft();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [stage, set] = useState<Draft['picks']>();
   const rows = selected.filter((n) => draft.tracking || !draft.picks[n.id].length);
   function change() {
@@ -21,24 +21,24 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
     <>
       <label>
         <input type="checkbox" checked={draft.tracking} onChange={change} />
-        Track infusions
+        {t('ui.track')}
       </label>
       {draft.tracking && (
         <>
           <Counter value={draft.current} set={(current) => void edit((d) => ({ ...d, current }))} />
           <button disabled={!selected.length} onClick={() => set(draft.picks)}>
-            Edit infusions
+            {t('ui.editInfusions')}
           </button>
         </>
       )}
       {stage && (
         <Dialog open onClose={() => set(undefined)} maxWidth="lg">
-          <DialogTitle>Assign infusions</DialogTitle>
+          <DialogTitle>{t('ui.assign')}</DialogTitle>
           <DialogContent>
             <table className="matrix">
               <thead>
                 <tr>
-                  <th>Aroma</th>
+                  <th>{t('ui.aroma')}</th>
                   {numbers.map((n) => (
                     <th key={n}>{n}</th>
                   ))}
@@ -54,7 +54,7 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
                       <th>
                         {label}
                         <button
-                          aria-label={'Remove ' + label}
+                          aria-label={t('ui.remove', { label })}
                           onClick={() => {
                             const copy = { ...stage };
                             delete copy[n.id];
@@ -88,7 +88,7 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
             </table>
           </DialogContent>
           <DialogActions>
-            <button onClick={() => set(undefined)}>Cancel</button>
+            <button onClick={() => set(undefined)}>{t('ui.cancel')}</button>
             <button
               disabled={Object.values(stage).some((v) => !v.length)}
               onClick={() => {
@@ -100,7 +100,7 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
                 set(undefined);
               }}
             >
-              Confirm
+              {t('ui.confirm')}
             </button>
           </DialogActions>
         </Dialog>

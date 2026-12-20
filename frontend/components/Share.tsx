@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import { api } from './session';
 
 export default function Share({ id }: { id: number }) {
+  const { t } = useTranslation();
   const [open, show] = useState(false);
   const [url, set] = useState('');
   const [message, tell] = useState('');
@@ -16,17 +18,15 @@ export default function Share({ id }: { id: number }) {
   }
   return (
     <>
-      <button onClick={() => show(true)}>Share</button>
+      <button onClick={() => show(true)}>{t('ui.share')}</button>
       <Dialog open={open} onClose={() => show(false)}>
-        <DialogTitle>Permanent public link</DialogTitle>
+        <DialogTitle>{t('ui.linkTitle')}</DialogTitle>
         <DialogContent>
-          Anyone with this link can read the tea details, start time, rating, notes, brewing values,
-          infusion assignments and original wheel. Corrections will be visible. The link never
-          expires. Moving this tasting to trash suspends access until restoration.
+          {t('ui.shareNotice')}
           {url && (
             <div className="fields">
               <label>
-                Public URL
+                {t('ui.url')}
                 <input readOnly value={url} onFocus={(e) => e.target.select()} />
               </label>
             </div>
@@ -39,18 +39,18 @@ export default function Share({ id }: { id: number }) {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(url);
-                  tell('Copied');
+                  tell(t('ui.copied'));
                 } catch {
-                  tell('Select and copy the URL above.');
+                  tell(t('ui.manualCopy'));
                 }
               }}
             >
-              Copy link
+              {t('ui.copy')}
             </button>
           ) : (
-            <button onClick={issue}>Get permanent link</button>
+            <button onClick={issue}>{t('ui.getLink')}</button>
           )}
-          <button onClick={() => show(false)}>Close</button>
+          <button onClick={() => show(false)}>{t('ui.close')}</button>
         </DialogActions>
       </Dialog>
     </>

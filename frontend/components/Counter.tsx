@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { validNumber } from '../models/drafts';
 
 export default function Counter({ value, set }: { value: number; set: (n: number) => void }) {
+  const { t } = useTranslation();
   const [input, type] = useState<string>();
   function commit() {
     if (input && validNumber(Number(input))) set(Number(input));
@@ -9,11 +11,15 @@ export default function Counter({ value, set }: { value: number; set: (n: number
   }
   return (
     <span>
-      <button aria-label="Previous infusion" disabled={value === 1} onClick={() => set(value - 1)}>
+      <button
+        aria-label={t('ui.prevInfusion')}
+        disabled={value === 1}
+        onClick={() => set(value - 1)}
+      >
         −
       </button>
       <input
-        aria-label="Infusion number"
+        aria-label={t('ui.number')}
         type="number"
         min={1}
         max={20}
@@ -26,7 +32,11 @@ export default function Counter({ value, set }: { value: number; set: (n: number
           if (e.key === 'Enter') e.currentTarget.blur();
         }}
       />
-      <button aria-label="Next infusion" disabled={value === 20} onClick={() => set(value + 1)}>
+      <button
+        aria-label={t('ui.nextInfusion')}
+        disabled={value === 20}
+        onClick={() => set(value + 1)}
+      >
         +
       </button>
     </span>

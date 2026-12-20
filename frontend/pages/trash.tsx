@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogTitle, DialogActions } from '@mui/material';
 import Link from 'next/link';
@@ -5,11 +6,13 @@ import { Summary } from '../components/Result';
 import { api, useSession } from '../components/session';
 
 export default function Trash() {
+  const { t } = useTranslation();
   const { user } = useSession();
-  return user ? <Bin key={user.id} /> : <main>Sign in to review trash.</main>;
+  return user ? <Bin key={user.id} /> : <main>{t('ui.trashLogin')}</main>;
 }
 
 function Bin() {
+  const { t } = useTranslation();
   const [items, set] = useState<Summary[]>([]);
   const [ids, confirm] = useState<number[]>([]);
   const [error, warn] = useState('');
@@ -30,25 +33,27 @@ function Bin() {
   }
   return (
     <main>
-      <Link href="/">History</Link>
-      <h1>Trash</h1>
+      <Link href="/">{t('ui.history')}</Link>
+      <h1>{t('ui.trash')}</h1>
       {error && <p role="alert">{error}</p>}
       {items.length ? (
-        <button onClick={() => confirm(items.map((i) => i.id))}>Empty trash</button>
+        <button onClick={() => confirm(items.map((i) => i.id))}>{t('ui.emptyTrash')}</button>
       ) : (
-        <p>Trash is empty.</p>
+        <p>{t('ui.empty')}</p>
       )}
       {items.map((i) => (
         <article key={i.id}>
           {i.tea.name} · {new Date(i.started_at).toLocaleString()}
-          <button onClick={() => update('tastings/' + i.id + '/restore/')}>Restore</button>
+          <button onClick={() => update('tastings/' + i.id + '/restore/')}>
+            {t('ui.restore')}
+          </button>
         </article>
       ))}
       <Dialog open={!!ids.length} onClose={() => confirm([])}>
-        <DialogTitle>Permanently delete {ids.length} tastings and their shared links?</DialogTitle>
+        <DialogTitle>{t('ui.deletePrompt', { total: ids.length })}</DialogTitle>
         <DialogActions>
-          <button onClick={() => confirm([])}>Cancel</button>
-          <button onClick={() => update('trash/empty/', { ids })}>Delete permanently</button>
+          <button onClick={() => confirm([])}>{t('ui.cancel')}</button>
+          <button onClick={() => update('trash/empty/', { ids })}>{t('ui.delete')}</button>
         </DialogActions>
       </Dialog>
     </main>

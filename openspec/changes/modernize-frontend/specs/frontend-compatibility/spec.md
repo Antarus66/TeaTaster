@@ -27,3 +27,14 @@ The application SHALL retain active selections when switching between English an
 #### Scenario: Small viewport
 - **WHEN** the window narrows with multiple selected chips
 - **THEN** the chart fits and the chip area scrolls within the viewport
+
+### Requirement: Bilingual controls and language preference
+The application SHALL translate button text, menu actions and accessible control names into English and Ukrainian on guest, account and public result screens. The selected language SHALL be stored in this browser when local storage is available.
+
+#### Scenario: Returning visitor
+- **WHEN** a visitor selects Ukrainian or English and reloads the page or opens another page in the same browser profile
+- **THEN** the controls use the selected language, including after switching back to English
+
+#### Scenario: Unavailable browser storage
+- **WHEN** the stored language is invalid or preference storage is blocked
+- **THEN** the interface defaults to English and still allows language changes on the current page

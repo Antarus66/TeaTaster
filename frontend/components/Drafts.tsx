@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   createContext,
   ReactNode,
@@ -41,6 +42,7 @@ export function Drafts({ children }: { children: ReactNode }) {
 }
 
 function Workspace({ children, owner }: { children: ReactNode; owner: string }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const [records, set] = useState<Draft[]>();
   const memory = useRef<Draft[]>([]);
@@ -177,11 +179,11 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     >
       {children}
       <Dialog open={!!records && records.length > 1}>
-        <DialogTitle>Choose a tasting to keep. Other drafts will be discarded.</DialogTitle>
+        <DialogTitle>{t('ui.chooseDraft')}</DialogTitle>
         {records?.map((record, i) => (
           <Button key={record.id} onClick={() => persist([record])}>
-            Keep {i === 0 ? 'account' : 'guest'} tasting · {record.started} ·{' '}
-            {Object.keys(record.picks).length} picks
+            {i === 0 ? t('ui.keepAccount') : t('ui.keepGuest')} · {record.started} ·{' '}
+            {t('ui.picks', { total: Object.keys(record.picks).length })}
           </Button>
         ))}
       </Dialog>
@@ -192,9 +194,9 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
           ask(false);
         }}
       >
-        <DialogTitle>Continue the current tasting?</DialogTitle>
-        <Button onClick={resume}>Resume</Button>
-        <Button onClick={begin}>Discard and start new</Button>
+        <DialogTitle>{t('ui.continue')}</DialogTitle>
+        <Button onClick={resume}>{t('ui.resume')}</Button>
+        <Button onClick={begin}>{t('ui.discard')}</Button>
       </Dialog>
       {error && (
         <div role="alert" className="notice">
@@ -204,9 +206,9 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
               memory.current !== disk.current ? void persist(memory.current) : void load()
             }
           >
-            Retry
+            {t('ui.retry')}
           </button>
-          <button onClick={() => void load()}>Reload saved</button>
+          <button onClick={() => void load()}>{t('ui.reload')}</button>
         </div>
       )}
     </Context.Provider>

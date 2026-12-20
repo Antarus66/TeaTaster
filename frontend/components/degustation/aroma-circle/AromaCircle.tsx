@@ -39,7 +39,7 @@ type Props = {
   selected?: string[];
 };
 export default function AromaCircle({ width, aromaTree, onPick, selected = [] }: Props) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { outer, taste, character, spans, levels } = useMemo(() => layout(aromaTree), [aromaTree]);
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; origin: typeof view; moved: boolean } | null>(null);
@@ -83,7 +83,7 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
           data-ring={ring}
           transform={`rotate(${angle})`}
           role={onPick ? 'button' : 'img'}
-          aria-label={onPick ? label : label + (active ? ', selected' : '')}
+          aria-label={!onPick && active ? t('ui.selected', { label }) : label}
           tabIndex={onPick ? 0 : undefined}
           aria-pressed={onPick ? active : undefined}
           onKeyDown={(event) => {
@@ -145,7 +145,8 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
         width={width}
         height={width}
         viewBox="-1060 -1060 2120 2120"
-        aria-label="Aroma wheel"
+        data-aroma-wheel=""
+        aria-label={t('ui.wheel')}
         style={{ touchAction: 'none', cursor: view.scale > 1 ? 'grab' : undefined }}
         onPointerDown={(e) => {
           drag.current = { x: e.clientX, y: e.clientY, origin: view, moved: false };
@@ -239,7 +240,7 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
       </svg>
       <div className={styles.tools}>
         <button
-          aria-label="Zoom in"
+          aria-label={t('ui.zoomIn')}
           disabled={view.scale === 10}
           onClick={() => zoom(view.scale * 1.6)}
         >
@@ -247,10 +248,10 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
         </button>
         {view.scale > 1 && (
           <>
-            <button aria-label="Zoom out" onClick={() => zoom(view.scale / 1.6)}>
+            <button aria-label={t('ui.zoomOut')} onClick={() => zoom(view.scale / 1.6)}>
               −
             </button>
-            <button aria-label="Overview" onClick={() => zoom(1)}>
+            <button aria-label={t('ui.overview')} onClick={() => zoom(1)}>
               ⟲
             </button>
           </>

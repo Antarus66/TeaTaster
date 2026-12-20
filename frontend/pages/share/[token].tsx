@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { api } from '../../components/session';
@@ -10,6 +11,7 @@ export default function Shared() {
 }
 
 function Public({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [result, set] = useState<Display | null>();
   useEffect(() => {
     let request = 0;
@@ -34,7 +36,13 @@ function Public({ token }: { token: string }) {
   return (
     <main className="shared">
       <LangControls />
-      {result ? <Result result={result} /> : result === null ? <p>Unavailable</p> : <p>Loading…</p>}
+      {result ? (
+        <Result result={result} />
+      ) : result === null ? (
+        <p>{t('ui.unavailable')}</p>
+      ) : (
+        <p>{t('ui.loading')}</p>
+      )}
     </main>
   );
 }

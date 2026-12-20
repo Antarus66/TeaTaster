@@ -8,13 +8,13 @@ import { useDraft } from '../../Drafts';
 
 export default function AromaList({ selected }: { selected: Aroma[] }) {
   const { draft, edit } = useDraft();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
-    <div className={styles.container} aria-label="Selections">
+    <div className={styles.container} aria-label={t('ui.selections')}>
       {draft &&
         groups(draft, selected, i18n.language).map(({ number, items }) => (
           <div key={number}>
-            {number > 0 && <strong>Infusion {number}</strong>}
+            {number > 0 && <strong>{t('ui.infusion', { number })}</strong>}
             {items.map((n) => (
               <AromaListItem
                 key={n.id}

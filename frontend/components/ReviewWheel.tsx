@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AromaTree } from '../models/aroma/AromaTree';
 import { Wheel } from '../models/aroma/RawAromaTree';
@@ -20,6 +21,7 @@ export default function ReviewWheel({
   wheel: Omit<Wheel, 'id'>;
   selected: string[];
 }) {
+  const { t } = useTranslation();
   const tree = useMemo(() => adapt(wheel), [wheel]);
   const area = useRef<HTMLDivElement>(null);
   const [width, size] = useState(0);
@@ -33,7 +35,7 @@ export default function ReviewWheel({
     <div ref={area} style={{ maxWidth: '82vh', margin: 'auto' }}>
       {!tree ? (
         <p role="alert">
-          Original wheel unavailable. <button onClick={() => location.reload()}>Retry</button>
+          {t('ui.wheelMissing')} <button onClick={() => location.reload()}>{t('ui.retry')}</button>
         </p>
       ) : (
         width > 0 && <AromaCircle width={width} aromaTree={tree} selected={selected} />

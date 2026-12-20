@@ -20,7 +20,7 @@ export type Display = Omit<Saved, 'id' | 'saved_at' | 'tea' | 'wheel'> & {
 };
 
 export function Result({ result }: { result: Display }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [number, choose] = useState(0);
   const { tea, groups, wheel } = result;
   const shown = groups.filter((g) => !number || g.number === number);
@@ -34,13 +34,15 @@ export function Result({ result }: { result: Display }) {
           .filter(Boolean)
           .join(' · ')}
       </p>
-      {result.rating && <p aria-label={'Rating ' + result.rating}>{'★'.repeat(result.rating)}</p>}
+      {result.rating && (
+        <p aria-label={t('ui.rating') + ' ' + result.rating}>{'★'.repeat(result.rating)}</p>
+      )}
       <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{result.notes}</p>
       {result.tracking && (
-        <div role="group" aria-label="Filter infusions">
+        <div role="group" aria-label={t('ui.filterInfusions')}>
           {[0, ...groups.map((g) => g.number!)].map((n) => (
             <button key={n} aria-pressed={number === n} onClick={() => choose(n)}>
-              {n ? 'Infusion ' + n : 'All infusions'}
+              {n ? t('ui.infusion', { number: n }) : t('ui.allInfusions')}
             </button>
           ))}
         </div>
@@ -48,7 +50,7 @@ export function Result({ result }: { result: Display }) {
       <ReviewWheel wheel={wheel} selected={selected} />
       {shown.map((g) => (
         <article key={g.number || 0}>
-          {g.number && <strong>Infusion {g.number}</strong>}
+          {g.number && <strong>{t('ui.infusion', { number: g.number })}</strong>}
           <p>
             {leaves
               .filter((n) => g.picks.includes(n.id))
@@ -60,7 +62,7 @@ export function Result({ result }: { result: Display }) {
             return (
               v != null && (
                 <div key={field}>
-                  {label} {v}
+                  {t(label)} {v}
                 </div>
               )
             );

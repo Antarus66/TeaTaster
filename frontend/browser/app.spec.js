@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 test('guest starts', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Start a degustation').click();
-  await expect(page.locator('svg[aria-label="Aroma wheel"]')).toHaveCount(1);
+  await expect(page.locator('svg[data-aroma-wheel]')).toHaveCount(1);
   await expect(page.getByText('Sign in')).toBeVisible();
 });
 test('profile menu', async ({ page }) => {
@@ -22,7 +22,7 @@ test('profile menu', async ({ page }) => {
 test('zoom, pick, translate and remove', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.reload();
-  const svg = page.locator('svg[aria-label="Aroma wheel"]');
+  const svg = page.locator('svg[data-aroma-wheel]');
   await expect(svg).toHaveCount(1);
   await svg.getByLabel('Berries', { exact: true }).press('Enter');
   await svg.getByLabel('Raspberry', { exact: true }).press('Enter');
@@ -43,7 +43,7 @@ test('one chart through resizes', async ({ page }) => {
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height });
-    const svg = page.locator('svg[aria-label="Aroma wheel"]');
+    const svg = page.locator('svg[data-aroma-wheel]');
     await expect(svg).toHaveCount(1);
     await expect
       .poll(() => svg.evaluate((el) => el.getBoundingClientRect().width))
@@ -95,7 +95,7 @@ test('hover previews picks and selection stays stronger across rings and zoom', 
   page,
 }, info) => {
   await page.goto('/new-degustation');
-  const svg = page.locator('svg[aria-label="Aroma wheel"]');
+  const svg = page.locator('svg[data-aroma-wheel]');
   for (const name of ['Sweet', 'Fresh', 'Lemon']) {
     const choice = svg.locator('[data-ring]').filter({ hasText: new RegExp('^' + name + '$') });
     const label = choice.locator('text');

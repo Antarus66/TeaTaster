@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Share from '../../components/Share';
 import { useDraft } from '../../components/Drafts';
 import { MetadataForm, Metadata, parameters } from '../../components/Metadata';
@@ -7,16 +8,18 @@ import { api, useSession } from '../../components/session';
 import { Result, Saved } from '../../components/Result';
 
 export default function Detail() {
+  const { t } = useTranslation();
   const { query } = useRouter();
   const { user } = useSession();
   return user && query.id ? (
     <Private key={String(query.id) + user.id} id={Number(query.id)} />
   ) : (
-    <main>Sign in to review a tasting.</main>
+    <main>{t('ui.detailLogin')}</main>
   );
 }
 
 function Private({ id }: { id: number }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const { start, ready } = useDraft();
   const [editing, edit] = useState(false);
@@ -27,15 +30,15 @@ function Private({ id }: { id: number }) {
       .then(set)
       .catch((e) => warn(e.message));
   }, [id]);
-  if (!result) return <main>{error || 'Loading…'}</main>;
+  if (!result) return <main>{error || t('ui.loading')}</main>;
   return (
     <main>
       {!result.tea.archived_at && (
         <button disabled={!ready} onClick={() => start(result.tea.id)}>
-          Taste again
+          {t('ui.again')}
         </button>
       )}
-      <button onClick={() => edit(!editing)}>Edit metadata</button>
+      <button onClick={() => edit(!editing)}>{t('ui.editDetails')}</button>
       {editing && (
         <Correction
           result={result}
@@ -55,7 +58,7 @@ function Private({ id }: { id: number }) {
           }
         }}
       >
-        Move to trash
+        {t('ui.moveTrash')}
       </button>
       {error && <p role="alert">{error}</p>}
       <Share id={id} /> <Result result={result} />
@@ -64,6 +67,7 @@ function Private({ id }: { id: number }) {
 }
 
 function Correction({ result, done }: { result: Saved; done: (r: Saved) => void }) {
+  const { t } = useTranslation();
   const [value, set] = useState<Metadata>({
     rating: result.rating,
     notes: result.notes,
@@ -84,7 +88,7 @@ function Correction({ result, done }: { result: Saved; done: (r: Saved) => void 
     >
       <MetadataForm value={value} keys={keys} change={set} />
       {error && <p role="alert">{error}</p>}
-      <button>Apply corrections</button>
+      <button>{t('ui.apply')}</button>
     </form>
   );
 }

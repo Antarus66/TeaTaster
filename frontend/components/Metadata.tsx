@@ -1,12 +1,13 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { fields, empty } from './TeaForm';
 import type { Draft } from '../models/drafts';
 
 export const units = {
-  temperature: 'Temperature (°C)',
-  volume: 'Water (ml)',
-  weight: 'Tea (g)',
-  seconds: 'Duration (s)',
+  temperature: 'ui.temperature',
+  volume: 'ui.volume',
+  weight: 'ui.weight',
+  seconds: 'ui.seconds',
 };
 export type Metrics = Partial<Record<keyof typeof units, string | number | null>>;
 export type Metadata = {
@@ -58,16 +59,17 @@ export function MetadataForm({
   keys: number[];
   change: (v: Metadata) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="fields">
         <label>
-          Rating
+          {t('ui.rating')}
           <select
             value={value.rating || ''}
             onChange={(e) => change({ ...value, rating: Number(e.target.value) || null })}
           >
-            <option value="">Unrated</option>
+            <option value="">{t('ui.unrated')}</option>
             {[1, 2, 3, 4, 5].map((n) => (
               <option key={n} value={n}>
                 {'★'.repeat(n)}
@@ -76,7 +78,7 @@ export function MetadataForm({
           </select>
         </label>
         <label>
-          Notes
+          {t('ui.notes')}
           <textarea
             value={value.notes || ''}
             onChange={(e) => change({ ...value, notes: e.target.value })}
@@ -85,11 +87,11 @@ export function MetadataForm({
       </div>
       {keys.map((k) => (
         <fieldset key={k}>
-          <legend>{k ? 'Infusion ' + k : 'Brewing'}</legend>
+          <legend>{k ? t('ui.infusion', { number: k }) : t('ui.brewing')}</legend>
           <div className="fields">
             {Object.entries(units).map(([field, label]) => (
               <label key={field}>
-                {label}
+                {t(label)}
                 <input
                   type="number"
                   step="any"

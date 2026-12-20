@@ -13,13 +13,13 @@ export default function Home() {
   return (
     <main>
       <section className="welcome">
-        <h1>{user ? 'Tasting history' : 'Tea Taster'}</h1>
-        {draft && <button onClick={resume}>Resume</button>}
+        <h1>{user ? t('ui.tastings') : 'Tea Taster'}</h1>
+        {draft && <button onClick={resume}>{t('ui.resume')}</button>}
         <button disabled={!ready} onClick={() => start()}>
           {t('degustation.start-degustation')}
         </button>
       </section>
-      {user && <Link href="/trash">Trash</Link>}
+      {user && <Link href="/trash">{t('ui.trash')}</Link>}
       {user && <Timeline key={user.id} />}
     </main>
   );
@@ -36,7 +36,7 @@ function Timeline() {
   const [types, list] = useState<Kind[]>([]);
   const [data, set] = useState<TimelineData>();
   const [error, warn] = useState('');
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   useEffect(() => {
     api<Kind[]>('tea-types/')
       .then(list)
@@ -74,17 +74,17 @@ function Timeline() {
       >
         <div className="fields">
           <label>
-            Tea name
+            {t('ui.teaName')}
             <input name="name" />
           </label>
           <label>
-            Producer
+            {t('ui.producer')}
             <input name="producer" />
           </label>
           <label>
-            Type
+            {t('ui.type')}
             <select name="type">
-              <option value="">All types</option>
+              <option value="">{t('ui.allTypes')}</option>
               {types.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -93,9 +93,9 @@ function Timeline() {
             </select>
           </label>
           <label>
-            Aroma
+            {t('ui.aroma')}
             <select name="aroma">
-              <option value="">All aromas</option>
+              <option value="">{t('ui.allAromas')}</option>
               {data?.aromas.map((a) => (
                 <option key={a.id} value={a.id}>
                   {i18n.language === 'ua' ? a.ua : a.en}
@@ -104,24 +104,24 @@ function Timeline() {
             </select>
           </label>
           <label>
-            From
+            {t('ui.from')}
             <input type="date" name="start" />
           </label>
           <label>
-            Through
+            {t('ui.through')}
             <input type="date" name="end" />
           </label>
           <label>
-            Rating
+            {t('ui.rating')}
             <select name="rating">
-              <option value="">All ratings</option>
+              <option value="">{t('ui.allRatings')}</option>
               {[1, 2, 3, 4, 5].map((n) => (
                 <option key={n}>{n}</option>
               ))}
             </select>
           </label>
         </div>
-        <button>Filter</button>
+        <button>{t('ui.filter')}</button>
         <button
           type="reset"
           onClick={() => {
@@ -129,11 +129,11 @@ function Timeline() {
             go(1);
           }}
         >
-          Clear filters
+          {t('ui.clear')}
         </button>
       </form>
       {error && <p role="alert">{error}</p>}
-      {data?.total === 0 && <p>No tastings found.</p>}
+      {data?.total === 0 && <p>{t('ui.noResults')}</p>}
       {data?.results.map((r) => (
         <article key={r.id}>
           <Link href={'/tastings/' + r.id}>{r.tea.name}</Link>{' '}
@@ -144,11 +144,11 @@ function Timeline() {
       {data && data.total > 20 && (
         <>
           <button disabled={page === 1} onClick={() => go(page - 1)}>
-            Previous
+            {t('ui.previous')}
           </button>
           {page}
           <button disabled={page * 20 >= data.total} onClick={() => go(page + 1)}>
-            Next
+            {t('ui.next')}
           </button>
         </>
       )}

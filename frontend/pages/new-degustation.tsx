@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Save from '../components/Save';
 import Tracking from '../components/Tracking';
 import { toggle } from '../models/drafts';
@@ -14,6 +15,7 @@ const AromaCircle = dynamic(() => import('../components/degustation/aroma-circle
 });
 
 const NewDegustation: NextPage = () => {
+  const { t } = useTranslation();
   const chartAreaRef = useRef<HTMLDivElement>(null);
   const [chartWidth, setChartWidth] = useState(0);
   const { draft, edit } = useDraft();
@@ -60,11 +62,7 @@ const NewDegustation: NextPage = () => {
             />
           )}
         </div>
-        {draft?.pending ? (
-          <p>Save pending. Open Save to retry.</p>
-        ) : (
-          <AromaList selected={pickedAromas} />
-        )}
+        {draft?.pending ? <p>{t('ui.pending')}</p> : <AromaList selected={pickedAromas} />}
       </div>
     </div>
   );

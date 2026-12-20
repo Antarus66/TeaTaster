@@ -1,3 +1,4 @@
+import { languages, selectLanguage } from '../../i18n/i18n';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Menu, MenuItem, Tooltip } from '@mui/material';
@@ -15,14 +16,13 @@ const LangControls: React.FC = () => {
     setAnchorEl(null);
   };
 
-  const getChangeLanguage = (language: string) => () => {
+  const getChangeLanguage = (language: (typeof languages)[number]) => () => {
     closeMenu();
-    i18n.changeLanguage(language);
+    selectLanguage(language);
   };
 
-  const languageList = [...i18n.languages].sort();
-  const languageOptions = languageList.map((lang) => (
-    <MenuItem key={lang} onClick={getChangeLanguage(lang)}>
+  const languageOptions = languages.map((lang) => (
+    <MenuItem selected={lang === i18n.language} key={lang} onClick={getChangeLanguage(lang)}>
       {lang.toUpperCase()}
     </MenuItem>
   ));
@@ -40,7 +40,7 @@ const LangControls: React.FC = () => {
         open={Boolean(anchorEl)}
         onClose={closeMenu}
         MenuListProps={{
-          'aria-labelledby': 'basic-button',
+          'aria-label': t('navbar.change-language'),
         }}
       >
         {languageOptions}
