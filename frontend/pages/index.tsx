@@ -16,6 +16,7 @@ export default function Home(){
  {draft&&<button onClick={resume}>Resume</button>}
  <button disabled={!ready} onClick={()=>start()}>{t('degustation.start-degustation')}</button>
  </section>
+ {user&&<Link href="/trash">Trash</Link>}
  {user&&<Timeline key={user.id}/>}
  </main>
 }

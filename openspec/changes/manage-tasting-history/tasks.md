@@ -13,4 +13,4 @@
 ## 3. Trash
 
 - [x] 3.1 Implement scoped trash, restore and permanent purge with cascade rules. Test concurrent restoration, protected references and another owner's records.
-- [ ] 3.2 Build trash and confirmation UI. Exercise cancel, restore and confirmed emptying in a browser and verify the resulting timeline.
+- [x] 3.2 Build trash and confirmation UI. Exercise cancel, restore and confirmed emptying in a browser and verify the resulting timeline.

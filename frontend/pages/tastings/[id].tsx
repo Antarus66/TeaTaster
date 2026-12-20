@@ -12,6 +12,7 @@ export default function Detail(){
 }
 
 function Private({id}:{id:number}){
+ const router=useRouter()
  const {start,ready}=useDraft()
  const [editing,edit]=useState(false)
  const [result,set]=useState<Saved>()
@@ -22,6 +23,11 @@ function Private({id}:{id:number}){
  {!result.tea.archived_at&&<button disabled={!ready} onClick={()=>start(result.tea.id)}>Taste again</button>}
  <button onClick={()=>edit(!editing)}>Edit metadata</button>
  {editing&&<Correction result={result} done={updated=>{set(updated);edit(false)}}/>}
+ <button onClick={async()=>{
+  try{await api('tastings/'+id+'/trash/',{});await router.push('/')}
+  catch(e){warn((e as Error).message)}
+ }}>Move to trash</button>
+ {error&&<p role="alert">{error}</p>}
  <Result result={result}/></main>
 }
 
