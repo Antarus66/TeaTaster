@@ -5,6 +5,21 @@ from django.http import JsonResponse
 from django.urls import path
 
 
+from django.conf import settings
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
+from drf_spectacular.utils import extend_schema
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework import serializers
+
+
+class Readiness(serializers.Serializer):
+    ready = serializers.BooleanField()
+
+
+@extend_schema(responses={200: Readiness, 503: Readiness}, auth=[])
+@api_view(["GET"])
+@permission_classes([AllowAny])
 def ready(request):
     try:
         executor = MigrationExecutor(connection)
@@ -20,3 +35,10 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/ready/", ready),
 ]
+
+if settings.DEBUG:
+    urlpatterns += [
+        path("api/v1/schema/", SpectacularAPIView.as_view(), name="schema"),
+        path("api/v1/swagger/", SpectacularSwaggerView.as_view(url_name="schema")),
+        path("api/v1/redoc/", SpectacularRedocView.as_view(url_name="schema")),
+    ]
