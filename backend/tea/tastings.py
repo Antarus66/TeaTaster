@@ -158,24 +158,69 @@ class Detail(APIView):
         return Response(Result(row).data)
 
 
+from datetime import timedelta,datetime,time
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from django.db.models import Exists,OuterRef
+
+
 class Filters(s.Serializer):
+    name=s.CharField(required=False)
+    producer=s.CharField(required=False)
+    type=s.IntegerField(required=False,min_value=1)
+    rating=s.IntegerField(required=False,min_value=1,max_value=5)
+    aroma=s.UUIDField(required=False)
+    start=s.DateField(required=False)
+    end=s.DateField(required=False)
+    zone=s.CharField(default="UTC")
     page=s.IntegerField(min_value=1,required=False)
 
 
+class Choice(s.Serializer):
+    id=s.UUIDField()
+    en=s.CharField()
+    ua=s.CharField()
+
+
 class Timeline(s.Serializer):
+    aromas=Choice(many=True)
     total=s.IntegerField()
     results=Summary(many=True)
 
 
 class Tastings(APIView):
-    @extend_schema(parameters=[Filters],responses=Timeline)
+    @extend_schema(operation_id="timeline",parameters=[Filters],responses=Timeline)
     def get(self,request):
         filters=Filters(data=request.query_params)
         filters.is_valid(raise_exception=True)
         args=filters.validated_data
         rows=active(request).select_related("tea__type").order_by("-started_at","-id")
+        # Resolve names from versions actually used by this owner.
+        choices={}
+        memberships=Pick.objects.filter(group__tasting__in=rows).values_list(
+            "group__tasting__wheel_id","node_id").distinct()
+        by_version={}
+        for version,node in memberships:
+            by_version.setdefault(version,set()).add(str(node))
+        for version in WheelVersion.objects.filter(pk__in=by_version).order_by("pk"):
+            for node in leaves(version.root):
+                if node["id"] in by_version[version.pk]:
+                    choices[node["id"]]={k:node[k] for k in ("id","en","ua")}
+        for key,field in (("name","tea__name__icontains"),("producer","tea__producer__icontains"),
+                          ("type","tea__type_id"),("rating","rating")):
+            if key in args:
+                rows=rows.filter(**{field:args[key]})
+        if "aroma" in args:
+            rows=rows.filter(Exists(Pick.objects.filter(group__tasting_id=OuterRef("pk"),node_id=args["aroma"])))
+        try:
+            zone=ZoneInfo(args["zone"])
+            if "start" in args:
+                rows=rows.filter(started_at__gte=datetime.combine(args["start"],time.min,zone))
+            if "end" in args:
+                rows=rows.filter(started_at__lt=datetime.combine(args["end"]+timedelta(days=1),time.min,zone))
+        except (ValueError,ZoneInfoNotFoundError,OverflowError):
+            raise s.ValidationError("Invalid local date or zone")
         offset=(args.get("page",1)-1)*20
-        return Response({"total":rows.count(),"results":Summary(rows[offset:offset+20],many=True).data})
+        return Response({"aromas":list(choices.values()),"total":rows.count(),"results":Summary(rows[offset:offset+20],many=True).data})
 
     @extend_schema(request=Submission,responses={200:Receipt,201:Receipt})
     @transaction.atomic

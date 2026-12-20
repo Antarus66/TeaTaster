@@ -3,7 +3,7 @@
 ## 1. History queries
 
 - [x] 1.1 Add deletion state, owner/time and membership indexes and schema for paginated queries. Test deterministic newest-first results and owner isolation.
-- [ ] 1.2 Implement the six combinable filters and owned historical aroma choices. Test retired aromas, repeated occurrences, local date boundaries and empty results.
+- [x] 1.2 Implement the six combinable filters and owned historical aroma choices. Test retired aromas, repeated occurrences, local date boundaries and empty results.
 
 ## 2. Owner actions
 
