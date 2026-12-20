@@ -127,6 +127,20 @@
   background: var(--tt-color-field);
   padding-inline: var(--tt-space-8);
 }
+@media (forced-colors: none) {
+  select.field:not([multiple]):is(:not([size]), [size="0"], [size="1"]) {
+    appearance: none;
+    padding-right: var(--tt-space-24);
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      right var(--tt-space-14) center,
+      right var(--tt-space-10) center;
+    background-size: var(--tt-space-4) var(--tt-space-4);
+    background-repeat: no-repeat;
+  }
+}
 .field[aria-invalid="true"] {
   border-color: var(--tt-color-error);
 }
