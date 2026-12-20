@@ -45,3 +45,7 @@ MOCK_OAUTH=1 BASE_URL=http://127.0.0.1:8321 npm run browser
 ```
 
 The migration job runs `python manage.py seed_wheel` from frozen backend/tea/seed files. Repeating it preserves existing IDs and subsequent edits.
+
+## Local recovery
+
+A started tasting stays in localStorage on this browser until saved or explicitly replaced. Browser tools and other people using this browser profile can read local data, including notes. Signing out hides account drafts in the app. Clearing browser data removes them. Use HTTPS or localhost with Web Locks and available storage. If a write fails, keep the page open, free space and retry. A loaded wheel works offline. Initial loading, login and database saves need a connection. There is no background synchronization.
