@@ -22,6 +22,6 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 ## 3. Card stories and recovery checks
 
 - [x] 3.0 Verify prerequisites — `add-design-system-storybook` 2.3, `migrate-frontend-to-design-system` 2.3, `redesign-tasting-review` 2.3, `redesign-history-filters` 2.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 3.1 Publish boards 2, 14 and 17 and compose board 19 using the production card and review groups. Check 15 distinct chips on the record and both Lemon occurrences in detail.
-- [ ] 3.2 Update scoped no-results and card assertions in history.spec.js. Run combined filter, correction, replacement and paging journeys against the disposable stack, verifying date precision and colors on both routes.
-- [ ] 3.3 Measure the 880 px desktop column, 390 px compact cards and 320 px reflow with long Ukrainian content. Verify keyboard recovery, accessible ratings, optional fields and no horizontal document scroll.
+- [x] 3.1 Publish boards 2, 14 and 17 and compose board 19 using the production card and review groups. Check 15 distinct chips on the record and both Lemon occurrences in detail.
+- [x] 3.2 Update scoped no-results and card assertions in history.spec.js. Run combined filter, correction, replacement and paging journeys against the disposable stack, verifying date precision and colors on both routes.
+- [x] 3.3 Measure the 880 px desktop column, 390 px compact cards and 320 px reflow with long Ukrainian content. Verify keyboard recovery, accessible ratings, optional fields and no horizontal document scroll.

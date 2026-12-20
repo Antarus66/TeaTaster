@@ -13,9 +13,9 @@ Complete local sections in order. A task ending in .3 publishes the output of th
 ## 2. Verification command and regression harness
 
 - [x] 2.0 Verify prerequisites — `add-design-system-storybook` 2.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 2.1 After the tooling handoff, integrate source checks with lint and npm run verify:design. Verify an intentional violation identifies a file, line and remedy and that legitimate dynamic wheel colors pass.
-- [ ] 2.2 Connect the existing Storybook coverage report and pinned browser harness in reporting mode. Test the comparison and diff path against fixtures and confirm expected images are unchanged on failure.
-- [ ] 2.3 Document environment setup, approved baseline updates and separate authenticated checks. Verify the commands run from a clean checkout, reporting missing feature cases as outstanding until final integration.
+- [x] 2.1 After the tooling handoff, integrate source checks with lint and npm run verify:design. Verify an intentional violation identifies a file, line and remedy and that legitimate dynamic wheel colors pass.
+- [x] 2.2 Connect the existing Storybook coverage report and pinned browser harness in reporting mode. Test the comparison and diff path against fixtures and confirm expected images are unchanged on failure.
+- [x] 2.3 Document environment setup, approved baseline updates and separate authenticated checks. Verify the commands run from a clean checkout, reporting missing feature cases as outstanding until final integration.
 
 ## 3. Final integrated release checks
 

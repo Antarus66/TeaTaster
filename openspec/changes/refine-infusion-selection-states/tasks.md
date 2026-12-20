@@ -22,6 +22,6 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 ## 3. Density and removal checks
 
 - [x] 3.0 Verify prerequisites — `add-design-system-storybook` 2.3, `migrate-frontend-to-design-system` 2.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 3.1 Publish board 10, board 16 and overflow stories. Check empty guidance, localized counts, current emphasis, disabled empty Save and the populated active state.
-- [ ] 3.2 Run desktop tracking, print and responsive tray scenarios at both reference and short heights. Verify fixed SVG bounds, accessible last-chip removal, matrix edits and preserved highlights.
-- [ ] 3.3 Exercise long translated labels, all rings and infusion 20 with keyboard and touch. Confirm unchanged payload keys and correct scroll and focus behavior after deleting a group.
+- [x] 3.1 Publish board 10, board 16 and overflow stories. Check empty guidance, localized counts, current emphasis, disabled empty Save and the populated active state.
+- [x] 3.2 Run desktop tracking, print and responsive tray scenarios at both reference and short heights. Verify fixed SVG bounds, accessible last-chip removal, matrix edits and preserved highlights.
+- [x] 3.3 Exercise long translated labels, all rings and infusion 20 with keyboard and touch. Confirm unchanged payload keys and correct scroll and focus behavior after deleting a group.
