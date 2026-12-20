@@ -14,10 +14,10 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 2. Themed previews, story discovery and tooling handoff
 
-- [ ] 2.0 Verify prerequisites — `define-design-tokens` 1.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 2.1 Apply the theme, generated CSS, locale and viewport decorators with deterministic fixtures. Verify the same example switches between English desktop and Ukrainian phone without database or draft access.
-- [ ] 2.2 Add coverage checks against indexed production references and interaction and accessibility checks. Verify deliberately missing story and inaccessible control fixtures fail by name and corrected fixtures pass.
-- [ ] 2.3 Publish tested story helpers, conventions and discovery patterns, remove temporary examples and wire token generation into the build scripts. Verify the standalone foundations preview and hand package.json and lockfile ownership to verification.
+- [x] 2.0 Verify prerequisites — `define-design-tokens` 1.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 2.1 Apply the theme, generated CSS, locale and viewport decorators with deterministic fixtures. Verify the same example switches between English desktop and Ukrainian phone without database or draft access.
+- [x] 2.2 Add coverage checks against indexed production references and interaction and accessibility checks. Verify deliberately missing story and inaccessible control fixtures fail by name and corrected fixtures pass.
+- [x] 2.3 Publish tested story helpers, conventions and discovery patterns, remove temporary examples and wire token generation into the build scripts. Verify the standalone foundations preview and hand package.json and lockfile ownership to verification.
 
 ## 3. Core stories and coverage checks
 
