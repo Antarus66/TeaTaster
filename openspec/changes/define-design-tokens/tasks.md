@@ -8,9 +8,9 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 1. Theme and token exports
 
-- [ ] 1.1 Define typed semantic palette, opacity, focus and elevation values in design-system/tokens. Add a table test covering all 18 interface swatches, scrim, chip line and profile shadow.
-- [ ] 1.2 Define type roles, sizes, line heights, spacing, radii, hit areas and wheel-specific constants. Verify the reference role values and separate printed font in Vitest.
-- [ ] 1.3 Publish stable token, CSS and theme entry points with a documented generation command. Verify deterministic output twice, shared values in CSS and the theme, and standalone imports from an isolated component.
+- [x] 1.1 Define typed semantic palette, opacity, focus and elevation values in design-system/tokens. Add a table test covering all 18 interface swatches, scrim, chip line and profile shadow.
+- [x] 1.2 Define type roles, sizes, line heights, spacing, radii, hit areas and wheel-specific constants. Verify the reference role values and separate printed font in Vitest.
+- [x] 1.3 Publish stable token, CSS and theme entry points with a documented generation command. Verify deterministic output twice, shared values in CSS and the theme, and standalone imports from an isolated component.
 
 ## 2. Theme provider in both route branches
 
