@@ -3,7 +3,7 @@
 ## 1. Selection model
 
 - [x] 1.1 Migrate flat drafts to disabled tracking and add the membership reducer. Test repeated picks, last removal and hidden assignment recovery.
-- [ ] 1.2 Build the editable counter with increment and decrement controls. Component-test gaps, limits 1 and 20, and invalid input.
+- [x] 1.2 Build the editable counter with increment and decrement controls. Component-test gaps, limits 1 and 20, and invalid input.
 
 ## 2. Assignment UI
 
