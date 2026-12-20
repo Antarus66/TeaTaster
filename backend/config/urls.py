@@ -75,3 +75,11 @@ urlpatterns += [
 from tea import tastings
 urlpatterns.append(path("api/v1/tastings/",tastings.Tastings.as_view()))
 urlpatterns.append(path("api/v1/tastings/<int:pk>/",tastings.Detail.as_view()))
+
+from tea import trash
+urlpatterns += [
+    path("api/v1/trash/",trash.Trash.as_view()),
+    path("api/v1/trash/empty/",trash.Empty.as_view()),
+    path("api/v1/tastings/<int:pk>/trash/",trash.Move.as_view()),
+    path("api/v1/tastings/<int:pk>/restore/",trash.Move.as_view(restore=True)),
+]
