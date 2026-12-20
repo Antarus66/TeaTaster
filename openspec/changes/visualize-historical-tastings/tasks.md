@@ -8,4 +8,4 @@
 ## 2. Historical review
 
 - [x] 2.1 Build the saved detail view and All infusions control. Component-test unions, gaps and untracked results.
-- [ ] 2.2 Run the historical fixture through the production browser after catalog edits. Verify navigation, resizing and filtering never modify the saved result or local draft.
+- [x] 2.2 Run the historical fixture through the production browser after catalog edits. Verify navigation, resizing and filtering never modify the saved result or local draft.
