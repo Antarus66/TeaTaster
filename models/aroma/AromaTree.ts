@@ -60,7 +60,6 @@ export class AromaTree implements Composite<Aroma> {
 
 export class Aroma implements CompositeLeaf {
   // A shorthand class fields syntax is used
-  // eslint-disable-next-line no-useless-constructor
   constructor(
     public id: string,
     public name: string,

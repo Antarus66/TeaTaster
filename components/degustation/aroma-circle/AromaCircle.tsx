@@ -17,20 +17,9 @@ const AromaCircle: React.FC<AromaCircleProps> = ({ width, onPick, aromaTree }) =
   const chartInstanceRef = useRef<ReturnType<typeof Sunburst> | null>(null);
   const { t } = useTranslation();
 
-  useEffect(() => {
-    if (chartRef.current !== null) {
-      chartRef.current.innerHTML = '';
-      createChart(chartRef.current);
-    }
-  }, [onPick, aromaTree, t]);
-
-  useEffect(() => {
-    chartInstanceRef.current?.width(width).height(width);
-  }, [width]);
-
-  function createChart(
+  const createChart = React.useCallback((
     anchor: HTMLDivElement,
-  ) {
+  ) => {
     const myChart = Sunburst();
     chartInstanceRef.current = myChart;
 
@@ -62,7 +51,17 @@ const AromaCircle: React.FC<AromaCircleProps> = ({ width, onPick, aromaTree }) =
 
       onPick(node);
     }
-  }
+  }, [aromaTree, onPick, t, width]);
+  useEffect(() => {
+    if (chartRef.current !== null) {
+      chartRef.current.innerHTML = '';
+      createChart(chartRef.current);
+    }
+  }, [createChart]);
+
+  useEffect(() => {
+    chartInstanceRef.current?.width(width).height(width);
+  }, [width]);
 
   const paddingsWidth = 50;
   const containerWidth = width + paddingsWidth;
