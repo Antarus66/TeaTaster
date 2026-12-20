@@ -2,6 +2,14 @@
 
 Explore a bilingual English and Ukrainian aroma wheel, record a tasting and compare infusions. Start as a guest and sign in with GitHub, Google or Facebook when you want to save.
 
+## Design handoff
+
+The [design brief and UI inventory](design-handoff/Tea-Taster.md) opens with the requested redesign, followed by the current screens and feature specifications. Keep the Markdown and its `screens/` folder together. To export the committed package from the repository root, run
+
+```sh
+git archive --format=zip --output=Tea-Taster-design-handoff.zip HEAD:design-handoff
+```
+
 ## Tasting
 
 - Select an aroma or descriptor. Select it again to remove it. Select a family to zoom in.
