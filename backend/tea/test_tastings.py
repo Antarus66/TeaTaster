@@ -28,7 +28,7 @@ def payload():
     version=seed()
     leaf=CatalogNode.objects.get(seed="lemon")
     return dict(draft_id=str(uuid.uuid4()),started_at=now().isoformat(),wheel=version.pk,
-        inline={"name":"Tea","type":TeaType.objects.first().pk},tracking=True,
+        inline={"name":"Tea","type":TeaType.objects.get_or_create(name="Green")[0].pk},tracking=True,
         groups=[{"number":i,"picks":[str(leaf.id)],"temperature":82} for i in (1,5)])
 
 

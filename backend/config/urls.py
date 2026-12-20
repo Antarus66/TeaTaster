@@ -86,3 +86,4 @@ urlpatterns += [
 
 from tea import sharing
 urlpatterns.append(path("api/v1/tastings/<int:pk>/share/",sharing.Share.as_view()))
+urlpatterns.append(path("api/v1/public/tastings/<str:token>/",sharing.Public.as_view()))

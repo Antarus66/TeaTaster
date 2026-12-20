@@ -31,3 +31,26 @@ class Sharing(TransactionTestCase):
             links=list(pool.map(issue,range(2)))
         self.assertEqual(links,[issue(None)]*2)
         self.assertEqual(ShareLink.objects.count(),1)
+
+    def test_public_lifecycle(self):
+        token=self.client.post(self.path+"share/").json()["path"].split("/")[-1]
+        path="/api/v1/public/tastings/"+token+"/"
+        anon=APIClient()
+        unknown=anon.get("/api/v1/public/tastings/unknown/")
+        res=anon.get(path)
+        self.assertIn("no-store",res["Cache-Control"])
+        data=res.json()
+        self.assertEqual(set(data),{"tea","started_at","rating","notes","tracking","groups","wheel"})
+        self.assertEqual(set(data["tea"]),{"name","type_name","producer","year"})
+        self.assertEqual(set(data["wheel"]),{"root","revision"})
+        self.assertEqual(set(data["groups"][0]),{"picks","temperature","volume","weight","seconds","number"})
+        self.assertEqual(anon.patch(path).status_code,405)
+        self.client.post(self.path+"trash/")
+        self.assertEqual(anon.get(path).json(),unknown.json())
+        self.assertEqual(self.client.post(self.path+"share/").status_code,404)
+        self.client.post(self.path+"restore/")
+        self.assertEqual(anon.get(path).json(),data)
+        self.client.post(self.path+"trash/")
+        self.client.post("/api/v1/trash/empty/",{"ids":[self.id]},format="json")
+        self.assertEqual(anon.get(path).json(),unknown.json())
+        self.assertFalse(ShareLink.objects.exists())

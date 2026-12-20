@@ -147,3 +147,12 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
 ACCOUNT_UNIQUE_EMAIL = False
 ACCOUNT_EMAIL_VERIFICATION = "none"
 LOGIN_REDIRECT_URL = "/"
+
+# Avoid recording bearer links in Django's request error logs.
+LOGGING = {
+    "version":1,"disable_existing_loggers":False,
+    "filters":{"private":{"()":"config.redaction.PrivatePaths"}},
+    "handlers":{"safe":{"class":"logging.StreamHandler","filters":["private"]}},
+    "loggers":{name:{"handlers":["safe"],"propagate":False,"level":"WARNING"}
+               for name in ("django.request","django.server","django.security")},
+}
