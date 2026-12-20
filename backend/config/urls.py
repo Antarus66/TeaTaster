@@ -64,3 +64,10 @@ urlpatterns += [
     path("api/v1/wheels/current/",wheel),
     path("api/v1/wheels/<int:pk>/",wheel),
 ]
+
+from tea import teas
+urlpatterns += [
+    path("api/v1/tea-types/",teas.Types.as_view()),
+    path("api/v1/teas/",teas.Collection.as_view()),
+    path("api/v1/teas/<int:pk>/",teas.TeaDetail.as_view()),
+]

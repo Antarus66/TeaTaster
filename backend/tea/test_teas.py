@@ -23,3 +23,20 @@ class TeaTests(TestCase):
         self.client.force_login(User.objects.create_superuser("admin"))
         self.client.post(path,{"name":"Other"})
         self.assertTrue(TeaType.objects.filter(name="Other").exists())
+
+    def test_collection(self):
+        url="/api/v1/teas/"
+        for data in [{"name":"  ","type":self.kind.id},{"type":999999,"name":"x"},{"name":"x"}]:
+            self.assertEqual(self.client.post(url,data).status_code,400)
+        self.assertFalse(Tea.objects.exists())
+        response=self.client.post(url,{"name":"Tea","type":self.kind.pk})
+        self.assertEqual(response.status_code,201)
+        path=url+str(response.json()["id"])+"/"
+        self.client.force_login(User.objects.create_user("other"))
+        self.assertEqual(self.client.get(url).json(),[])
+        self.assertEqual(self.client.get(path).status_code,404)
+        self.assertEqual(self.client.patch(path,{"name":"bad"},content_type="application/json").status_code,404)
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.patch(path,{"producer":"Farm","archive":True},content_type="application/json").status_code,200)
+        self.assertEqual(self.client.get(url).json(),[])
+        self.assertEqual(self.client.get(path).json()["producer"],"Farm")
