@@ -2,7 +2,7 @@
 
 ## 1. Catalog data
 
-- [ ] 1.1 Migrate nodes, immutable snapshots and head. Test unique identities, protected snapshots, valid parent types and cycle rejection.
+- [x] 1.1 Migrate nodes, immutable snapshots and head. Test unique identities, protected snapshots, valid parent types and cycle rejection.
 - [ ] 1.2 Implement and document idempotent seed import from frozen schema and locale inputs. Run twice and compare all 146 named nodes, sibling order, colors and both labels.
 
 ## 2. Publication
