@@ -1,0 +1,158 @@
+{
+  "colors": {
+    "berries": "#c6a5af",
+    "fruits": "#de9982",
+    "vegetables": "#e9d99e",
+    "nuts/seeds": "#cf9f81",
+    "spices": "#dfb661",
+    "alco": "#bd665d",
+    "flowers": "#d8c8bd",
+    "plant": "#b3caae",
+    "tree": "#dab794",
+    "air": "#afd2d0",
+    "sea": "#91b9cd",
+    "oxide": "#cdb783",
+    "chemical": "#deb75f",
+    "sweets": "#e1aa87"
+  },
+  "ua": {
+    "plant": "Рослинні / похідні",
+    "herbaceous": "Трав’янисті",
+    "sun-dried-tomato": "В’ялений томат",
+    "gooseberry": "Аґрус",
+    "straw": "Сіно / солома",
+    "nuts/seeds": "Горіхи / насіння"
+  },
+  "branches": [
+    {
+      "ring": "taste",
+      "nodes": [
+        {
+          "seed": "taste",
+          "en": "Taste and texture",
+          "ua": "Смак і текстура"
+        },
+        {
+          "seed": "taste-sweet",
+          "en": "Sweet",
+          "ua": "Солодкий"
+        },
+        {
+          "seed": "taste-astringent",
+          "en": "Astringent",
+          "ua": "Терпкий"
+        },
+        {
+          "seed": "taste-salty",
+          "en": "Salty",
+          "ua": "Солоний"
+        },
+        {
+          "seed": "taste-viscous",
+          "en": "Viscous",
+          "ua": "В’язкий"
+        },
+        {
+          "seed": "taste-bitter",
+          "en": "Bitter",
+          "ua": "Гіркий"
+        },
+        {
+          "seed": "taste-buttery",
+          "en": "Buttery",
+          "ua": "Маслянистий"
+        },
+        {
+          "seed": "taste-sour",
+          "en": "Sour",
+          "ua": "Кислий"
+        },
+        {
+          "seed": "taste-velvety",
+          "en": "Velvety",
+          "ua": "Оксамитовий"
+        },
+        {
+          "seed": "taste-umami",
+          "en": "Umami",
+          "ua": "Умамі"
+        },
+        {
+          "seed": "taste-rough",
+          "en": "Rough",
+          "ua": "Шорсткий"
+        }
+      ]
+    },
+    {
+      "ring": "character",
+      "nodes": [
+        {
+          "seed": "character",
+          "en": "Character",
+          "ua": "Характер"
+        },
+        {
+          "seed": "character-lifeless",
+          "en": "Lifeless",
+          "ua": "Безжиттєвий"
+        },
+        {
+          "seed": "character-flat",
+          "en": "Flat",
+          "ua": "Плоский"
+        },
+        {
+          "seed": "character-mediocre",
+          "en": "Mediocre",
+          "ua": "Посередній"
+        },
+        {
+          "seed": "character-empty",
+          "en": "Empty",
+          "ua": "Пустий"
+        },
+        {
+          "seed": "character-dry",
+          "en": "Dry",
+          "ua": "Сухий"
+        },
+        {
+          "seed": "character-rich",
+          "en": "Rich",
+          "ua": "Насичений"
+        },
+        {
+          "seed": "character-lively",
+          "en": "Lively",
+          "ua": "Живий"
+        },
+        {
+          "seed": "character-bright",
+          "en": "Bright",
+          "ua": "Яскравий"
+        },
+        {
+          "seed": "character-distinctive",
+          "en": "Distinctive",
+          "ua": "Характерний"
+        },
+        {
+          "seed": "character-full",
+          "en": "Full",
+          "ua": "Наповнений"
+        },
+        {
+          "seed": "character-fresh",
+          "en": "Fresh",
+          "ua": "Свіжий"
+        },
+        {
+          "seed": "character-refined",
+          "en": "Refined",
+          "ua": "Витончений"
+        }
+      ]
+    }
+  ]
+}

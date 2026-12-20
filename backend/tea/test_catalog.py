@@ -116,3 +116,16 @@ class WheelTests(TestCase):
         publish(branch,v.pk)
         self.assertNotIn(str(leaf.pk),str(current()))
         self.assertEqual(self.client.get(url+str(base.pk)+"/").json(),old)
+
+
+class PrintTests(TestCase):
+    def test_expansion(self):
+        from .catalog import print_edition
+        old=seed()
+        version=print_edition()
+        self.assertEqual(version,print_edition())
+        self.assertEqual(len(old.root["children"]),14)
+        self.assertEqual(len(version.root["children"]),16)
+        leaves=CatalogNode.objects.filter(kind="leaf")
+        self.assertEqual(len(set(leaves.values_list("id",flat=True))),142)
+        self.assertTrue(all(n.en and n.ua for n in leaves))

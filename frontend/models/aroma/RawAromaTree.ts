@@ -1,5 +1,6 @@
 export type RawAroma = {
  id:string
+ ring?:"taste"|"character"
  en:string
  ua:string
  color:string

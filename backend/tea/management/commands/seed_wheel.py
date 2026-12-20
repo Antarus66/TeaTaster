@@ -1,9 +1,10 @@
 from django.core.management.base import BaseCommand
-from tea.catalog import seed
+from tea.catalog import seed, print_edition
 
 
 class Command(BaseCommand):
     help = "Initialize the original wheel once."
 
     def handle(self, **options):
-        self.stdout.write(str(seed().pk))
+        seed()
+        self.stdout.write(str(print_edition().pk))

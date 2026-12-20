@@ -4,7 +4,7 @@
   "children": [
     {
       "name": "berries",
-      "color": "#bc80bd",
+      "color": "#c6a5af",
       "children": [
         {
           "name": "raspberry"
@@ -34,7 +34,7 @@
     },
     {
       "name": "fruits",
-      "color": "#eb6094",
+      "color": "#de9982",
       "children": [
         {
           "name": "sour",
@@ -100,7 +100,7 @@
     },
     {
       "name": "vegetables",
-      "color": "#ebdc75",
+      "color": "#e9d99e",
       "children": [
         {
           "name": "raw",
@@ -140,7 +140,7 @@
     },
     {
       "name": "nuts/seeds",
-      "color": "#c97d77",
+      "color": "#cf9f81",
       "children": [
         {
           "name": "Walnut"
@@ -170,7 +170,7 @@
     },
     {
       "name": "spices",
-      "color": "#e7b75f",
+      "color": "#dfb661",
       "children": [
         {
           "name": "vanilla"
@@ -203,7 +203,7 @@
     },
     {
       "name": "alco",
-      "color": "#a15656",
+      "color": "#bd665d",
       "children": [
         {
           "name": "madeira"
@@ -218,7 +218,7 @@
     },
     {
       "name": "flowers",
-      "color": "#bebada",
+      "color": "#d8c8bd",
       "children": [
         {
           "name": "rose"
@@ -251,22 +251,22 @@
     },
     {
       "name": "plant",
-      "color": "#a2d9a3",
+      "color": "#b3caae",
       "children": [
         {
           "name": "earthy",
           "children": [
             {
-              "name":  "sand"
+              "name": "sand"
             },
             {
-              "name":  "raw-earth"
+              "name": "raw-earth"
             },
             {
-              "name":  "lime"
+              "name": "lime"
             },
             {
-              "name":  "dust"
+              "name": "dust"
             }
           ]
         },
@@ -274,19 +274,19 @@
           "name": "forest",
           "children": [
             {
-              "name":  "coal"
+              "name": "coal"
             },
             {
-              "name":  "ash"
+              "name": "ash"
             },
             {
-              "name":  "fireplace"
+              "name": "fireplace"
             },
             {
-              "name":  "moss"
+              "name": "moss"
             },
             {
-              "name":  "mushrooms"
+              "name": "mushrooms"
             }
           ]
         },
@@ -294,16 +294,16 @@
           "name": "herbaceous",
           "children": [
             {
-              "name":  "mown-grass"
+              "name": "mown-grass"
             },
             {
-              "name":  "bamboo"
+              "name": "bamboo"
             },
             {
-              "name":  "leaves"
+              "name": "leaves"
             },
             {
-              "name":  "straw"
+              "name": "straw"
             }
           ]
         }
@@ -311,7 +311,7 @@
     },
     {
       "name": "tree",
-      "color": "#ad8f81",
+      "color": "#dab794",
       "children": [
         {
           "name": "paper"
@@ -350,7 +350,7 @@
     },
     {
       "name": "air",
-      "color": "#89c4cb",
+      "color": "#afd2d0",
       "children": [
         {
           "name": "wind"
@@ -371,7 +371,7 @@
     },
     {
       "name": "sea",
-      "color": "#4da3b1",
+      "color": "#91b9cd",
       "children": [
         {
           "name": "fish"
@@ -386,7 +386,7 @@
     },
     {
       "name": "oxide",
-      "color": "#cb9b43",
+      "color": "#cdb783",
       "children": [
         {
           "name": "skin"
@@ -407,7 +407,7 @@
     },
     {
       "name": "chemical",
-      "color": "#f78951",
+      "color": "#deb75f",
       "children": [
         {
           "name": "soap"
@@ -428,7 +428,7 @@
     },
     {
       "name": "sweets",
-      "color": "#e35449",
+      "color": "#e1aa87",
       "children": [
         {
           "name": "saccharine",
@@ -503,6 +503,84 @@
         },
         {
           "name": "dark-honey"
+        }
+      ]
+    },
+    {
+      "name": "taste",
+      "ring": "taste",
+      "children": [
+        {
+          "name": "taste-sweet"
+        },
+        {
+          "name": "taste-astringent"
+        },
+        {
+          "name": "taste-salty"
+        },
+        {
+          "name": "taste-viscous"
+        },
+        {
+          "name": "taste-bitter"
+        },
+        {
+          "name": "taste-buttery"
+        },
+        {
+          "name": "taste-sour"
+        },
+        {
+          "name": "taste-velvety"
+        },
+        {
+          "name": "taste-umami"
+        },
+        {
+          "name": "taste-rough"
+        }
+      ]
+    },
+    {
+      "name": "character",
+      "ring": "character",
+      "children": [
+        {
+          "name": "character-lifeless"
+        },
+        {
+          "name": "character-flat"
+        },
+        {
+          "name": "character-mediocre"
+        },
+        {
+          "name": "character-empty"
+        },
+        {
+          "name": "character-dry"
+        },
+        {
+          "name": "character-rich"
+        },
+        {
+          "name": "character-lively"
+        },
+        {
+          "name": "character-bright"
+        },
+        {
+          "name": "character-distinctive"
+        },
+        {
+          "name": "character-full"
+        },
+        {
+          "name": "character-fresh"
+        },
+        {
+          "name": "character-refined"
         }
       ]
     }

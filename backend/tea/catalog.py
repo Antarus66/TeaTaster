@@ -14,6 +14,7 @@ def snapshot(head):
         result=[]
         for n in children[parent]:
             item={"id":str(n.pk),"kind":n.kind,"en":n.en,"ua":n.ua,"color":n.color}
+            if n.ring: item["ring"]=n.ring
             if n.kind=="category":
                 item["children"]=branch(n.pk)
             result.append(item)
@@ -64,4 +65,24 @@ def publish(node,expected):
         item.position=position
     node.save()
     CatalogNode.objects.bulk_update(siblings,["position"])
+    return snapshot(head)
+
+
+@transaction.atomic
+def print_edition():
+    head=Head.objects.select_for_update().get(pk=1)
+    if CatalogNode.objects.filter(seed="taste").exists():
+        return head.current
+    data=read("print")
+    original=read("ua")["aromas"]
+    for raw in read("aroma-schema")["children"]:
+        key=raw["name"]
+        CatalogNode.objects.filter(seed=key,color=raw["color"]).update(color=data["colors"][key])
+    for key,label in data["ua"].items():
+        CatalogNode.objects.filter(seed=key,ua=original[key]).update(ua=label)
+    for position,branch in enumerate(data["branches"],14):
+        root,*leaves=branch["nodes"]
+        parent=CatalogNode.objects.create(**root,position=position,kind="category",ring=branch["ring"])
+        for i,leaf in enumerate(leaves):
+            CatalogNode.objects.create(**leaf,parent=parent,position=i,kind="leaf")
     return snapshot(head)

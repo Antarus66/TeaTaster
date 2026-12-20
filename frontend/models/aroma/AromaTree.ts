@@ -13,6 +13,7 @@ export class AromaTree {
   constructor(public raw:RawAromaTree|RawAroma,public parent?:AromaTree){
     this.children=(raw.children||[]).map(child=>child.kind==='category'?new AromaTree(child,this):new Aroma(child,this))
   }
+  get ring(){return "ring" in this.raw ? this.raw.ring : undefined}
   get id(){return 'id' in this.raw?this.raw.id:'root'}
   get name(){return this.label('en')}
   label(lang:string){return 'en' in this.raw?(lang==='ua'?this.raw.ua:this.raw.en):''}

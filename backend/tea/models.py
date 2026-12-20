@@ -21,6 +21,7 @@ class CatalogNode(models.Model):
     ua = models.CharField(max_length=100)
     color = models.CharField(max_length=7, blank=True, validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$")])
     retired = models.BooleanField(default=False)
+    ring = models.CharField(max_length=10,blank=True,editable=False)
 
     def __str__(self):
         return self.en
