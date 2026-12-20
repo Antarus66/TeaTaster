@@ -6,13 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint --quiet --no-error-on-unmatched-pattern --fix true --ext .js,.ts,.tsx \"components/**\",\"pages/**\""
+    "lint": "eslint --quiet --no-error-on-unmatched-pattern --fix true --ext .js,.ts,.tsx \"components/**\",\"pages/**\"",
+    "test": "vitest run tests --environment jsdom --threads false",
+    "browser": "playwright test"
   },
   "dependencies": {
     "@emotion/react": "^11.7.1",
     "@emotion/styled": "^11.6.0",
     "@mui/icons-material": "^5.3.0",
     "@mui/material": "^5.3.0",
+    "@react-buddy/ide-toolbox-next": "^2.4.1",
+    "@react-buddy/palette-mui": "^5.0.1",
     "@types/d3": "^7.1.0",
     "d3": "^7.3.0",
     "d3-color": "^3.0.1",
@@ -23,11 +27,11 @@
     "react-dom": "17.0.2",
     "react-i18next": "^11.15.3",
     "sunburst-chart": "^1.15.2",
-    "uuid": "^8.3.2",
-    "@react-buddy/ide-toolbox-next": "^2.4.1",
-    "@react-buddy/palette-mui": "^5.0.1"
+    "uuid": "^8.3.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@testing-library/react": "^12.1.5",
     "@types/node": "17.0.9",
     "@types/react": "17.0.38",
     "@types/uuid": "^8.3.4",
@@ -41,6 +45,8 @@
     "eslint-plugin-react": "^7.28.0",
     "eslint-plugin-react-hooks": "^4.3.0",
     "eslint-plugin-sonarjs": "^0.11.0",
-    "typescript": "4.5.4"
+    "jsdom": "^22.1.0",
+    "typescript": "4.5.4",
+    "vitest": "^0.34.6"
   }
 }

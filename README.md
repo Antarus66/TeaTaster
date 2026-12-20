@@ -31,3 +31,5 @@ yarn dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+Run `npm test` for component tests and `npm run build && npm run browser` after `npx playwright install chromium --only-shell` for production Playwright tests. Set BASE_URL to test an existing server.

@@ -2,7 +2,7 @@
 
 ## 1. Baseline
 
-- [ ] 1.1 Add component and Playwright scripts and document their invocation. Run them on the current app with a controlled session fixture.
+- [x] 1.1 Add component and Playwright scripts and document their invocation. Run them on the current app with a controlled session fixture.
 - [ ] 1.2 Capture both locales, guest and profile controls, chart zoom, leaf selection and removal in passing regression tests.
 
 ## 2. Runtime upgrade
