@@ -46,3 +46,39 @@ class Validation(TestCase):
                         {"number":21},{"number":0},{"picks":[]},{"weight":-1},{"session":1},
                         {"picks":[str(leaf.parent_id)]},{"picks":[str(uuid.uuid4())]}]]:
             self.assertFalse(Submission(data={**data,**bad}).is_valid(),bad)
+
+from rest_framework.test import APIClient
+from django.test import TransactionTestCase
+from django.db import connections
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
+
+url="/api/v1/tastings/"
+
+
+class Save(TransactionTestCase):
+    def test_race(self):
+        user=User.objects.create_user("test")
+        data=payload()
+        def send(body):
+            try:
+                client=APIClient()
+                client.force_authenticate(user)
+                return client.post(url,body,format="json").status_code
+            finally:
+                connections.close_all()
+        with patch.object(Pick.objects,"bulk_create",side_effect=RuntimeError):
+            self.assertRaises(RuntimeError,send,data)
+        self.assertFalse(Tea.objects.exists())
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sorted(pool.map(send,[data,data])),[200,201])
+        self.assertEqual(send({**data,"rating":4}),409)
+        self.assertEqual(Tea.objects.count(),1)
+        self.assertEqual(Tasting.objects.count(),1)
+        self.assertEqual(Pick.objects.count(),2)
+        del data["inline"]
+        data.update(draft_id=str(uuid.uuid4()),tea=Tea.objects.get().pk)
+        Tea.objects.update(archived_at=now())
+        self.assertEqual(send(data),400)
+        Tea.objects.update(archived_at=None,owner=User.objects.create_user("other"))
+        self.assertEqual(send(data),400)

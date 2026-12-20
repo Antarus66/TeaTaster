@@ -75,3 +75,53 @@ class Submission(Metadata):
         if any(str(i) not in allowed for g in data["groups"] for i in g["picks"]):
             raise s.ValidationError("Pick outside this wheel")
         return data
+
+import hashlib
+import json
+from django.contrib.auth.models import User
+from django.db import transaction
+from drf_spectacular.utils import extend_schema
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.exceptions import APIException
+from .models import Tea,Tasting,ObservationGroup,Pick
+
+
+class Conflict(APIException):
+    status_code=409
+
+
+class Receipt(s.ModelSerializer):
+    class Meta:
+        model=Tasting
+        fields=("id","draft_id")
+
+
+class Tastings(APIView):
+    @extend_schema(request=Submission,responses={200:Receipt,201:Receipt})
+    @transaction.atomic
+    def post(self,request):
+        owner=User.objects.select_for_update().get(pk=request.user.pk)
+        fingerprint=hashlib.sha256(json.dumps(request.data,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+        draft=s.UUIDField().run_validation(request.data.get("draft_id") if isinstance(request.data,dict) else None)
+        existing=Tasting.objects.filter(owner=owner,draft_id=draft).first()
+        if existing:
+            if existing.fingerprint!=fingerprint:
+                raise Conflict("Draft already saved with different content")
+            return Response(Receipt(existing).data)
+        serializer=Submission(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data=serializer.validated_data
+        if "inline" in data:
+            tea=Tea.objects.create(owner=owner,**data.pop("inline"))
+        else:
+            tea=Tea.objects.select_for_update().filter(owner=owner,pk=data.pop("tea"),archived_at=None).first()
+            if tea is None:
+                raise s.ValidationError("Tea unavailable. Choose another tea.")
+        groups=data.pop("groups")
+        result=Tasting.objects.create(owner=owner,tea=tea,wheel_id=data.pop("wheel"),fingerprint=fingerprint,**data)
+        for group in groups:
+            ids=group.pop("picks")
+            row=ObservationGroup.objects.create(tasting=result,key=group.pop("number",0),**group)
+            Pick.objects.bulk_create([Pick(group=row,node_id=i) for i in ids])
+        return Response(Receipt(result).data,status=201)
