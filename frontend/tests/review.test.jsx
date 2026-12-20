@@ -10,3 +10,19 @@ test('earlier schema retains both names and unpicked leaves after reorganization
  expect(adapt(old).leaves().map(n=>n.name)).toEqual(['Rose','Tea'])
  expect(adapt(null)).toBeNull()
 })
+import {render,screen,fireEvent} from '@testing-library/react'
+import {Result} from '../components/Result'
+import '../i18n/i18n'
+test('filter gaps and hide numbered controls for untracked',()=>{
+ global.ResizeObserver=class{observe(){} disconnect(){}}
+ const wheel={revision:2,id:2,root:{children:[leaf,{...leaf,id:'b',en:'Tea'}]}}
+ const result={wheel,tracking:true,tea:{name:'Example'},groups:[{number:1,picks:['a']},{number:3,picks:['a','b']}]}
+ const {rerender}=render(<Result result={result}/>)
+ expect(screen.getByText('Rose · Tea')).toBeTruthy()
+ expect(screen.queryByText('Infusion 2')).toBeNull()
+ fireEvent.click(screen.getByRole('button',{name:'Infusion 1'}))
+ expect(screen.queryByText('Rose · Tea')).toBeNull()
+ rerender(<Result key="flat" result={{...result,tracking:false,groups:[{picks:['b']}]}}/>)
+ expect(screen.queryByText('All infusions')).toBeNull()
+ expect(screen.getByText('Tea')).toBeTruthy()
+})

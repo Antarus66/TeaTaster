@@ -35,3 +35,5 @@ main form,main article {border:1px solid #dfd6c6;background:#fcfaf6;border-radiu
 main button,main a,.action {display:inline-block;margin:4px;padding:9px 13px;border-radius:8px;color:white;background:#34533f;border:none;font:inherit}
 main button:disabled,.action:disabled {opacity:.55}
 [role=alert] {color:#96331e}
+main button[aria-pressed=true] {background:#865224;box-shadow:0 0 0 2px #dfc5a2}
+main h1 {overflow-wrap:anywhere}
