@@ -48,7 +48,7 @@ Owners SHALL be able to move sessions to private trash, restore them and permane
 - **THEN** the confirmed trashed sessions and dependent observations are permanently removed while active sessions, teas, wheels and other users' data survive
 
 ### Requirement: History first on member home
-The member home SHALL place a compact Tasting history heading, conditional Resume and primary Start a degustation above one filter bar and the most recent records. The timeline SHALL retain newest-first ordering, owner isolation and pagination.
+The member home SHALL place a compact Tasting history heading, conditional Resume and primary Start a degustation action (Start on phones) above one filter bar and the most recent records. The timeline SHALL retain newest-first ordering, owner isolation and pagination.
 
 #### Scenario: Scan recent records
 - **WHEN** a member with results opens home at 1440 × 900 or 390 × 844
@@ -69,6 +69,12 @@ The member home SHALL place a compact Tasting history heading, conditional Resum
 - **WHEN** an owner has no active records
 - **THEN** the page shows an empty state and keeps Start and any available Resume accessible
 - **AND** a failed timeline request is reported separately from an empty result
+
+#### Scenario: Phone history frame
+- **WHEN** a member without a draft opens history at 390 × 844
+- **THEN** the 24 px page heading and compact Start action share a row within 16 px insets
+- **AND** the collapsed bar uses 12 px vertical margins followed by cards with 12 px vertical and 14 px horizontal padding and 10 px gaps
+- **AND** the 17 px linked name sits opposite the 12 px local date with optional metadata, rating and wrapping read-only chips below
 
 ### Requirement: Single-line filter bar
 The timeline SHALL provide a Filters action to edit all seven criteria together. Applying valid values SHALL close the editor and display each active criterion and value as a removable label. Only the active labels SHALL scroll horizontally. Filters and, when applicable, Clear all SHALL stay reachable.
@@ -185,3 +191,25 @@ The history editor SHALL keep tentative values separate from the applied filters
 #### Scenario: Invalid bounds
 - **WHEN** the owner applies a From date later than Through
 - **THEN** an associated localized error keeps the editor open with the previous results unchanged
+
+### Requirement: No matching tastings
+An empty successful filtered search SHALL keep the applied bar, explain how to recover and present Clear all as the primary recovery action alongside Start a degustation.
+
+#### Scenario: Recover without losing the draft
+- **WHEN** a filter combination yields zero results
+- **THEN** the user sees the centered heading “No tastings match these filters” and guidance to remove one filter or clear all, localized for their language
+- **AND** clearing the filters from the message restores the unfiltered first page without changing a draft
+- **AND** Start uses the same replacement prompt as the heading action when a draft exists
+
+#### Scenario: Distinguish loading and failure
+- **WHEN** a filtered request is pending or fails
+- **THEN** a loading or failure indication is separate from the successful zero-result state
+- **AND** an unfiltered empty history offers Start without a filter recovery prompt
+
+### Requirement: Card and detail continuity
+History SHALL carry the same choice identities and saved colors into detail while presenting different levels of aggregation and timestamp precision.
+
+#### Scenario: Same tea across three infusions
+- **WHEN** Lemon occurs in infusions 1 and 3 of a tasting with choices in all three rings
+- **THEN** its history card displays Lemon once with every distinct choice and the localized date only
+- **AND** following the tea link reveals a localized timestamp through seconds and Lemon in both original groups, each with the card's saved background color
