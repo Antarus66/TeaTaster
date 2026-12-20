@@ -14,12 +14,12 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 2. Theme provider in both route branches
 
-- [ ] 2.1 Install root styles and a shared theme above the public route split in pages/_app.tsx. Add a render test proving the public branch loads the theme without session or draft providers.
-- [ ] 2.2 Connect portal styles and default focus and disabled values. Test computed values on a page, dialog and menu with keyboard focus.
-- [ ] 2.3 Verify a direct load and client navigation in the production build, checking first paint, hydration and public network isolation. Publish the verified provider entry for the shell migration.
+- [x] 2.1 Install root styles and a shared theme above the public route split in pages/_app.tsx. Add a render test proving the public branch loads the theme without session or draft providers.
+- [x] 2.2 Connect portal styles and default focus and disabled values. Test computed values on a page, dialog and menu with keyboard focus.
+- [x] 2.3 Verify a direct load and client navigation in the production build, checking first paint, hydration and public network isolation. Publish the verified provider entry for the shell migration.
 
 ## 3. Token and rendering checks
 
-- [ ] 3.1 Compare board 9 values with computed styles on desktop and phone using the palette and type assertions. Confirm responsive title roles resolve independently.
-- [ ] 3.2 Run wheel layout and historical color tests against inherited colors, changed families and white inner rings. Confirm no wheel snapshots or catalog data changed.
-- [ ] 3.3 Run npm run typecheck, npm test and npm run build on the token integration and record passing checks and any rendering environment limits.
+- [x] 3.1 Compare board 9 values with computed styles on desktop and phone using the palette and type assertions. Confirm responsive title roles resolve independently.
+- [x] 3.2 Run wheel layout and historical color tests against inherited colors, changed families and white inner rings. Confirm no wheel snapshots or catalog data changed.
+- [x] 3.3 Run npm run typecheck, npm test and npm run build on the token integration and record passing checks and any rendering environment limits.

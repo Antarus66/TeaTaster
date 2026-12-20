@@ -1,5 +1,7 @@
 import { Drafts } from '../components/Drafts';
+import '../design-system/tokens/tokens.css';
 import '../styles/globals.css';
+import { TeaThemeProvider } from '../design-system/theme';
 import type { AppProps } from 'next/app';
 import { SessionProvider } from '../components/session';
 import { useEffect } from 'react';
@@ -8,15 +10,19 @@ import Layout from '../components/Layout';
 
 function MyApp({ Component, pageProps, router }: AppProps) {
   useEffect(restoreLanguage, []);
-  if (router.pathname === '/share/[token]') return <Component {...pageProps} />;
+  const page = <Component {...pageProps} />;
   return (
-    <SessionProvider>
-      <Drafts>
-        <Layout>
-          <Component {...pageProps} />
-        </Layout>
-      </Drafts>
-    </SessionProvider>
+    <TeaThemeProvider>
+      {router.pathname === '/share/[token]' ? (
+        page
+      ) : (
+        <SessionProvider>
+          <Drafts>
+            <Layout>{page}</Layout>
+          </Drafts>
+        </SessionProvider>
+      )}
+    </TeaThemeProvider>
   );
 }
 
