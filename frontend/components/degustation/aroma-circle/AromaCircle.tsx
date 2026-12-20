@@ -7,6 +7,9 @@ import { layout } from '../../../models/aroma/layout';
 import styles from './AromaCircle.module.css';
 
 const rad = Math.PI / 180;
+const outerDividerWidth = 2;
+const rimRadius = 965;
+const tipLengths = [90, 57, 77, 46, 68, 86, 53, 74, 50, 83, 62, 88, 59, 75];
 function band(start: number, end: number, innerRadius: number, outerRadius: number) {
   return (
     arc()({
@@ -17,29 +20,7 @@ function band(start: number, end: number, innerRadius: number, outerRadius: numb
     }) || ''
   );
 }
-function Emblem() {
-  return (
-    <g stroke="currentColor" strokeWidth="4" fill="none">
-      <rect x="-68" y="-68" width="136" height="136" rx="13" />
-      <path d="M-39 -14 Q-52 -40 -65 -28 Q-49 -14 -45 1 L-35 9 M37 -28 C70 -42 72 7 42 5" />
-      <ellipse cy="-5" rx="44" ry="31" />
-      <path d="M-36 -26 Q0 -53 36 -26 Q0 -19 -36 -26 M-9 10 L0 -5 L10 10 M-13 3 H13 M0 -5 V15" />
-      <circle cy="-44" r="5" />
-      <text
-        stroke="none"
-        fill="currentColor"
-        y="52"
-        fontSize="19"
-        fontWeight="900"
-        textAnchor="middle"
-        textLength="110"
-        lengthAdjust="spacingAndGlyphs"
-      >
-        TEA ROOM
-      </text>
-    </g>
-  );
-}
+
 type Props = {
   width: number;
   aromaTree: AromaTree;
@@ -224,8 +205,9 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
           )}
           {[...spans]
             .sort((a, b) => a.depth - b.depth)
-            .map(({ node, start, end, depth }) => {
+            .map(({ node, start, end, depth }, index) => {
               const angle = (start + end) / 2;
+              const dividerEnd = depth ? 665 : rimRadius + tipLengths[index % tipLengths.length];
               const inner = depth ? 530 + ((depth - 1) * 135) / levels : 450;
               const outerRadius = depth ? inner + 135 / levels : 530;
               const label = node.label(i18n.language);
@@ -253,9 +235,9 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
                   <path d={band(start, end, inner, inner + 2)} fill="currentColor" />
                   <path
                     transform={`rotate(${start})`}
-                    d={`M0 -${inner} V-${depth ? 665 : 1055}`}
+                    d={`M0 -${inner} V-${dividerEnd}`}
                     stroke="currentColor"
-                    strokeWidth={depth ? 1 : 2}
+                    strokeWidth={depth ? 1 : outerDividerWidth}
                   />
                   <text
                     transform={`rotate(${angle}) translate(0 -${(inner + outerRadius) / 2})`}
@@ -278,15 +260,21 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
           {choices(taste, 'taste')}
           {choices(character, 'character')}
           <circle
-            r="965"
+            r={rimRadius}
             fill="none"
             stroke="currentColor"
             strokeWidth="1.6"
             strokeDasharray="5 2"
             pointerEvents="none"
           />
-          <g onClick={() => zoom(1)}>
-            <Emblem />
+          <g aria-hidden="true" onClick={() => zoom(1)}>
+            <rect x="-68" y="-68" width="136" height="136" fill="transparent" />
+            <path
+              d="M-10 50 L13 -65 M-48 40 L32 -27 M-42 -5 L64 8 M-49 -36 L32 24 M-12 -32 L21 56"
+              stroke="currentColor"
+              strokeWidth={outerDividerWidth}
+              strokeLinecap="round"
+            />
           </g>
         </g>
       </svg>
