@@ -9,3 +9,11 @@ test('chip removal',()=>{
  fireEvent.click(screen.getByText('Tea'))
  expect(remove).toHaveBeenCalledOnce()
 })
+import LangControls from '../components/header/LangControls'
+import i18n from '../i18n/i18n'
+test('language menu changes locale',async()=>{
+ render(<LangControls/>)
+ fireEvent.click(screen.getByLabelText('Switch language'))
+ fireEvent.click(await screen.findByText('UA'))
+ expect(i18n.language).toBe('ua')
+})
