@@ -26,9 +26,7 @@ const NewDegustation: NextPage = () => {
 
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      // Mirror the space above the workspace below the wheel to center it in the viewport.
-      const availableHeight = height - area.getBoundingClientRect().top;
-      setChartWidth(Math.max(0, Math.floor(Math.min(width, availableHeight))));
+      setChartWidth(Math.max(0, Math.floor(Math.min(width, height))));
     });
     observer.observe(area);
     return () => observer.disconnect();
@@ -45,12 +43,6 @@ const NewDegustation: NextPage = () => {
 
   return (
     <div className={styles.page}>
-      <div className="tastingControls">
-        {draft && !draft.pending && (
-          <Tracking key={draft.revision} draft={draft} selected={pickedAromas} />
-        )}
-        <Save />
-      </div>
       <div
         className={styles.workspace}
         ref={chartAreaRef}
@@ -68,7 +60,15 @@ const NewDegustation: NextPage = () => {
             />
           )}
         </div>
-        {draft?.pending ? <p>{t('ui.pending')}</p> : <AromaList selected={pickedAromas} />}
+        <aside className={styles.side}>
+          <div className="tastingControls">
+            {draft && !draft.pending && (
+              <Tracking key={draft.revision} draft={draft} selected={pickedAromas} />
+            )}
+            <Save />
+          </div>
+          {draft?.pending ? <p>{t('ui.pending')}</p> : <AromaList selected={pickedAromas} />}
+        </aside>
       </div>
     </div>
   );

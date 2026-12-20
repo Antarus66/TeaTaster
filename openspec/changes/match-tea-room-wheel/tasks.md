@@ -26,3 +26,4 @@
 - [x] 5.2 Match selected and hover borders while preserving extra-bold selected text.
 - [x] 5.3 Position selection chips to the right of the wheel with independent scrolling and a narrow portrait fallback. Verify localized and tracked picks after resizing.
 - [x] 5.4 Center the wheel independently of selections and wrap chips in rows at the right midpoint. Check position and size before and after adding and removing chips.
+- [x] 5.5 Move infusion controls above the chips and maximize the centered SVG with symmetric header-height margins. Verify both tracking states on large screens and check narrow layouts.

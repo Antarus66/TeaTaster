@@ -49,6 +49,11 @@ The selected aroma area SHALL remain visible to the right of the wheel, or below
 - **WHEN** the user selects an aroma on the wheel
 - **THEN** its chip appears in the selection area and can be removed
 
+#### Scenario: Full-height wheel and infusion controls
+- **WHEN** the viewport has room for a right panel
+- **THEN** the tracking and save controls appear above the chip rows on the right
+- **AND** the centered SVG fills the height between the header and an equal bottom margin whenever width permits, regardless of tracking state
+
 #### Scenario: Stable centered wheel
 - **WHEN** a taster adds or removes choices
 - **THEN** the wheel stays centered on both viewport axes and keeps its diameter
