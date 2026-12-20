@@ -14,3 +14,4 @@ a {
 * {
   box-sizing: border-box;
 }
+.notice {position:fixed;top:65px;left:5%;right:5%;background:#fff8df;border:1px solid #986b38;padding:10px;z-index:1400}

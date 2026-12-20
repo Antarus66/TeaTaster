@@ -7,6 +7,6 @@
 
 ## 2. Lifecycle
 
-- [ ] 2.1 Wire Start, direct navigation, automatic resume and explicit replacement. Verify timestamps and wheel IDs through refresh, discard and failed initialization.
+- [x] 2.1 Wire Start, direct navigation, automatic resume and explicit replacement. Verify timestamps and wheel IDs through refresh, discard and failed initialization.
 - [ ] 2.2 Handle guest claim, conflicting drafts, logout and return. Test cancelled OAuth and two accounts in the same browser without exposing another draft.
 - [ ] 2.3 Document storage limits and exercise network disconnection in Playwright. Confirm local edits survive reconnection without a tasting write.

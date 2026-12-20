@@ -1,0 +1,107 @@
+import {createContext,ReactNode,useCallback,useContext,useEffect,useRef,useState} from 'react'
+import {useRouter} from 'next/router'
+import {Dialog,DialogTitle,Button} from '@mui/material'
+import {api,useSession} from './session'
+import {Draft,fresh,key,locked,replace,Stale,validateWheel} from '../models/drafts'
+import {Wheel} from '../models/aroma/RawAromaTree'
+
+type State={
+ ready:boolean,draft?:Draft,start:()=>void,edit:(change:(d:Draft)=>Draft)=>Promise<boolean>,
+ resume:()=>void
+}
+const Context=createContext<State>({ready:false,start:()=>{},edit:async()=>false,resume:()=>{}})
+export const useDraft=()=>useContext(Context)
+
+export function Drafts({children}:{children:ReactNode}){
+ const {user}=useSession()
+ const owner=user===undefined?'':user?.id||'guest'
+ return <Workspace key={owner} owner={owner}>{children}</Workspace>
+}
+
+function Workspace({children,owner}:{children:ReactNode,owner:string}){
+ const router=useRouter()
+ const [records,set]=useState<Draft[]>()
+ const memory=useRef<Draft[]>([])
+ const disk=useRef<Draft[]>([])
+ const queue=useRef(Promise.resolve(true))
+ const [error,warn]=useState('')
+ const [confirm,ask]=useState(false)
+ const [busy,working]=useState(false)
+ const initializing=useRef(false)
+ function display(list:Draft[]){memory.current=list;set(list)}
+ const load=useCallback(async()=>{
+  if(!owner)return
+  try{
+   const list=await locked(store=>store.slots[owner]||[])
+   disk.current=list
+   display(list)
+   warn('')
+  }catch{warn('Local drafts unavailable or unreadable. Check browser storage.')}
+ },[owner])
+ useEffect(()=>{
+  queueMicrotask(load)
+  function changed(e:StorageEvent){
+   if(e.key===key&&memory.current===disk.current)void load()
+  }
+  window.addEventListener('storage',changed)
+  return ()=>window.removeEventListener('storage',changed)
+ },[load])
+ function persist(list:Draft[]){
+  display(list)
+  const pending=queue.current.then(async()=>{
+   try{
+    await replace(owner,disk.current,list)
+    disk.current=list
+    warn('')
+    return true
+   }catch(e){
+    warn(e instanceof Stale?'Changed in another tab. Reload to see saved work.':'Could not save locally. Free storage and retry.')
+    return false
+   }
+  })
+  queue.current=pending
+  return pending
+ }
+ function edit(change:(draft:Draft)=>Draft){
+  const [d]=memory.current
+  if(!d||memory.current.length!==1)return Promise.resolve(false)
+  const result=change(d)
+  if(result===d)return Promise.resolve(true)
+  return persist([{...result,revision:d.revision+1}])
+ }
+ function resume(){ask(false);void router.push('/new-degustation')}
+ async function begin(){
+  if(initializing.current||!owner)return
+  initializing.current=true
+  const started=new Date().toISOString()
+  const previous=memory.current
+  ask(false);working(true)
+  try{
+   const wheel=await api<Wheel>('wheels/current/')
+   validateWheel(wheel)
+   if(previous!==memory.current)throw Error()
+   const draft=fresh(owner,wheel,started)
+   const saved=await persist([draft])
+   if(saved&&router.pathname!=='/new-degustation')resume()
+  }catch{warn('Unable to start. Check connection and retry.')}
+  finally{initializing.current=false;working(false)}
+ }
+ useEffect(()=>{
+  if(router.pathname==='/new-degustation'&&records?.length===0&&!error)queueMicrotask(begin)
+  // Only initialize when this route receives an empty, verified slot.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[router.pathname,records,error])
+ const ready=!!records&&!busy
+ const draft=records?.length===1?records[0]:undefined
+ return <Context.Provider value={{draft,ready,start:()=>draft?ask(true):void begin(),edit,resume}}>
+ {children}
+ <Dialog open={confirm} onClose={()=>ask(false)}>
+ <DialogTitle>Continue the current tasting?</DialogTitle>
+ <Button onClick={resume}>Resume</Button>
+ <Button onClick={begin}>Discard and start new</Button>
+ </Dialog>
+ {error&&<div role="alert" className="notice">{error}
+ <button onClick={()=>memory.current!==disk.current?void persist(memory.current):void load()}>Retry</button>
+ <button onClick={load}>Reload saved</button></div>}
+ </Context.Provider>
+}

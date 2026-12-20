@@ -1,3 +1,4 @@
+import {Drafts} from '../components/Drafts'
 import '../styles/globals.css';
 import type { AppProps } from 'next/app';
 import { SessionProvider } from '../components/session';
@@ -7,9 +8,9 @@ import Layout from '../components/Layout';
 function MyApp({ Component, pageProps }: AppProps) {
   return (
     <SessionProvider>
-      <Layout>
+      <Drafts><Layout>
           <Component { ...pageProps } />
-      </Layout>
+      </Layout></Drafts>
     </SessionProvider>
   );
 }
