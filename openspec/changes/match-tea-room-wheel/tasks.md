@@ -1,0 +1,21 @@
+# Tasks
+
+## 1. Wheel data and geometry
+
+- [ ] 1.1 Add ring metadata to the raw and runtime tree models, the two inner branches, print palette and English and Ukrainian translations. Check all 142 choices for unique identities, both labels and correspondence to the photo.
+- [ ] 1.2 Implement ordered layout projection. Test the 14 sector starts against [design.md](design.md), the 120 equal outer slots, both inner counts and contiguous subgroup spans including mixed-depth sweets.
+
+## 2. Printed wheel and paper
+
+- [ ] 2.1 Replace the sunburst renderer with React SVG and D3 geometry. Draw rules, labels, center emblem and tinted bands. Compare the Ukrainian overview with the card at equal diameter and check both locales for collisions at normal and bold weights.
+- [ ] 2.2 Add the aged ivory surface, grain and tea marks in tasting-page styles. Check that the paper remains continuous behind the wheel and stains leave controls clickable.
+- [ ] 2.3 Remove unused chart dependencies and update the lockfile and README diagram description. Confirm no sunburst imports remain and run the production build.
+
+## 3. Interaction
+
+- [ ] 3.1 Connect every choice to page picks and derive bold weight and pressed state from selected IDs. Add browser coverage for pointer and keyboard selection across rings, duplicate picks, chip removal, locale changes and fixed label positions.
+- [ ] 3.2 Implement family and subgroup focus, bounded magnification, pan and reset. Test adjacent touch targets, return to overview and selection retention after resize.
+
+## 4. Integrated review
+
+- [ ] 4.1 Run the production page at desktop and phone sizes in portrait and landscape. Capture both languages, compare the Ukrainian wheel against the reference, and confirm one wheel, accessible header, scrolling chip area and no document scrolling with all choices picked.
