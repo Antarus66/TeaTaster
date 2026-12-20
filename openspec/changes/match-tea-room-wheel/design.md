@@ -35,7 +35,7 @@ Walk the outer tree depth first in sibling order. Allocate 360° divided by leaf
 
 Use the palette as family color data for the current wheel and chips. Preserve supplied colors for any future pinned versions. Review Ukrainian captions against the card, including «Рослинні / похідні» and «Трав’янисті», retaining existing keys.
 
-Use radius 1000 with a margin for extended family rules. Place the framed teapot and TEA ROOM lettering inside radius 100, character spokes at 130–325 with blush on the left, broken concentric rules and tangential taste labels at 370–450, family captions at 450–530, tracked subgroup captions at 530–665 and leaf text at 665–925. Inset the rim at 980. Flip left-side leaf text for reading. Fit both font weights in advance with a condensed Cyrillic-capable sans, using fixed anchors and no truncation.
+Use radius 1000 with a margin for extended family rules. Place the framed teapot and TEA ROOM lettering inside radius 100, character spokes at 130–325 with blush on the left, broken concentric rules and tangential taste labels at 370–450, family captions at 450–530, tracked subgroup captions at 530–665 and leaf text at 665–925. Inset the rim at 980. Flip left-side leaf text for reading. Fit all three font weights in advance with a condensed Cyrillic-capable sans, using fixed anchors and no truncation.
 
 ### Give inner choices their own identities
 
@@ -48,7 +48,7 @@ Keep the metadata through RawAromaTree and AromaTree. Treat ring membership as w
 
 ### Derive emphasis from page state
 
-Pass picked IDs from new-degustation to the wheel. Route each transparent wedge and its label through the same pick handler. Use normal and bold weights (e.g. 500 and 800), keyboard activation, visible focus and pressed state. A second click toggles the pick off. Chip removal also clears that pick. Local DOM toggles would drift after removal or translation.
+Pass picked IDs from new-degustation to the wheel. Route each transparent wedge and its label through the same pick handler. Use 500 for idle choices. On hover use 800, the existing translucent gold fill and a 3-unit brown border. Selected choices retain gold with 900 weight, reinforced glyphs and a 6-unit border even on hover. Suppress native blue outlines and tap highlights within the wheel while providing a visible keyboard focus cue. Preserve keyboard activation and pressed state. A second click toggles the pick off. Chip removal also clears that pick. Local DOM toggles would drift after removal or translation.
 
 Keep focus separate from picks. Family and subgroup captions magnify the corresponding sector within the chart area. Provide an accessible return to overview via the emblem or a visible reset in focus mode. Offer bounded zoom and pan for small inner targets. Keep the existing ResizeObserver and reserve space for header and chips.
 

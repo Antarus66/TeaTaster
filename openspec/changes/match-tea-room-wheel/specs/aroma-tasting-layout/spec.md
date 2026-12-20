@@ -31,7 +31,19 @@ The wheel SHALL support magnifying a family and returning to the overview withou
 ## MODIFIED Requirements
 
 ### Requirement: Persistent selected aromas
-The selected aroma area SHALL remain visible at the bottom of the tasting screen and allow selected aromas and inner descriptors to be removed. Each selected choice SHALL have one localized chip and a visibly heavier label on the wheel while selected.
+The selected aroma area SHALL remain visible at the bottom of the tasting screen and allow selected aromas and inner descriptors to be removed. Each selected choice SHALL have one localized chip and a visibly heavier label and stronger border than a hovered choice across all three rings in overview and zoom.
+
+#### Scenario: Preview and selection
+- **WHEN** a pointer hovers over an unselected choice
+- **THEN** the choice shows a bold label, gold tint and thin brown border without changing picks
+- **AND** moving away clears the preview
+- **WHEN** the choice is selected
+- **THEN** its label becomes extra bold and the border doubles in thickness, including while hovered
+
+#### Scenario: Wheel focus
+- **WHEN** a taster clicks or taps a choice or zooms into a family
+- **THEN** no blue focus rectangle or tap highlight appears
+- **AND** keyboard navigation retains a visible focus indicator
 
 #### Scenario: Selecting an aroma
 - **WHEN** the user selects an aroma on the wheel

@@ -19,3 +19,7 @@
 ## 4. Integrated review
 
 - [x] 4.1 Run the production page at desktop and phone sizes in portrait and landscape. Capture both languages, compare the Ukrainian wheel against the reference, and confirm one wheel, accessible header, scrolling chip area and no document scrolling with all choices picked.
+
+## 5. Selection feedback
+
+- [ ] 5.1 Distinguish hover from selected labels and borders across all rings. Remove blue pointer outlines while preserving keyboard focus. Verify both zoom levels, languages, touch and mouse interactions in browser tests.
