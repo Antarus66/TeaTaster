@@ -15,3 +15,14 @@ a {
   box-sizing: border-box;
 }
 .notice {position:fixed;top:65px;left:5%;right:5%;background:#fff8df;border:1px solid #986b38;padding:10px;z-index:1400}
+.tastingControls {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:14px}
+.tastingControls input[type=number]{width:46px;padding:4px}
+button {cursor:pointer}
+button:disabled {cursor:default}
+.tastingControls button,.matrix button,.MuiDialogActions-root button {padding:6px 9px;border:1px solid #aa9b80;border-radius:8px;background:#fffbf2}
+.matrix {border-spacing:0}
+.matrix th,.matrix td {padding:6px;border-bottom:1px solid #ded5c1}
+.matrix th {position:sticky;left:0;background:#f8f3e7;white-space:nowrap}
+.matrix thead th {top:0;z-index:1}
+.matrix thead th:first-child {z-index:2}
+.matrix input {width:20px;height:20px;accent-color:#385e44}
