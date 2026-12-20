@@ -83,3 +83,6 @@ urlpatterns += [
     path("api/v1/tastings/<int:pk>/trash/",trash.Move.as_view()),
     path("api/v1/tastings/<int:pk>/restore/",trash.Move.as_view(restore=True)),
 ]
+
+from tea import sharing
+urlpatterns.append(path("api/v1/tastings/<int:pk>/share/",sharing.Share.as_view()))

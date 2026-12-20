@@ -2,7 +2,7 @@
 
 ## 1. Link service
 
-- [ ] 1.1 Create a unique one-to-one token record and owner-only issuance endpoint. Verify repeat and concurrent requests return one permanent link.
+- [x] 1.1 Create a unique one-to-one token record and owner-only issuance endpoint. Verify repeat and concurrent requests return one permanent link.
 - [ ] 1.2 Implement the public read serializer, cache policy and token redaction. Test allowed fields, denied writes, unknown tokens and absence of owner or private IDs.
 
 ## 2. Public viewing

@@ -116,3 +116,13 @@ class Pick(models.Model):
     class Meta:
         indexes=[models.Index(fields=["node","group"])]
         constraints=[models.UniqueConstraint(fields=["group","node"],name="one_pick")]
+
+
+def share_token():
+    import secrets
+    return secrets.token_urlsafe(32)
+
+
+class ShareLink(models.Model):
+    tasting=models.OneToOneField(Tasting,on_delete=models.CASCADE)
+    token=models.CharField(max_length=64,unique=True,default=share_token,editable=False)
