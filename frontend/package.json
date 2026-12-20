@@ -12,7 +12,10 @@
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev --host 127.0.0.1 --port 6024 --disable-telemetry",
     "build-storybook": "storybook build --disable-telemetry",
-    "test:storybook": "playwright test --config .storybook/playwright.config.mjs"
+    "test:storybook": "playwright test --config .storybook/playwright.config.mjs",
+    "tokens": "node design-system/tokens/generate.mjs",
+    "prebuild": "npm run tokens -- --check",
+    "prebuild-storybook": "npm run tokens -- --check"
   },
   "dependencies": {
     "@emotion/react": "^11",
