@@ -1,0 +1,119 @@
+import type {
+  ComponentPropsWithRef as Props,
+  ReactElement,
+  ReactNode,
+} from 'react';
+export type ButtonProps = Props<'button'> & {
+  variant?: 'primary' | 'secondary' | 'quiet' | 'icon';
+  busy?: boolean;
+};
+export type IconButtonProps = Omit<ButtonProps, 'variant'> & {
+  'aria-label': string;
+};
+export type LinkProps = Props<'a'>;
+export type TextProps = Props<'span'> & {
+  tone?: 'body' | 'caption' | 'muted' | 'lead' | 'error';
+};
+export type HeadingProps = Props<'h2'> & {
+  level?: 1 | 2 | 3 | 4;
+  size?:
+    | 'display'
+    | 'page'
+    | 'review'
+    | 'phonePage'
+    | 'empty'
+    | 'card'
+    | 'phoneCard'
+    | 'sheet'
+    | 'brand'
+    | 'panel'
+    | 'brewing';
+};
+export type InputProps = Props<'input'>;
+export type CheckboxProps = Omit<InputProps, 'type'>;
+export type SelectProps = Props<'select'>;
+export type TextareaProps = Props<'textarea'>;
+export type AvatarProps = Props<'img'> & { alt: string };
+export type StarProps = { filled: boolean };
+export type ChipProps = Props<'span'> & {
+  variant?: 'live' | 'history' | 'review' | 'filter';
+  color?: string;
+};
+export type FlavorChipProps = {
+  label: string;
+  color: string;
+  className?: string;
+} & (
+  | { variant: 'history' | 'review'; onRemove?: never; removeLabel?: never }
+  | {
+      variant: 'live';
+      id: string;
+      infusion?: number;
+      removeLabel: string;
+      onRemove: (id: string, infusion?: number) => void;
+    }
+);
+export type FilterChipProps = {
+  criterion: string;
+  value: string;
+  removeLabel: string;
+  onRemove: (criterion: string) => void;
+  className?: string;
+};
+export type RatingProps = {
+  value: number | null;
+  label: string;
+  className?: string;
+  unratedLabel?: string;
+} & (
+  | { readOnly?: true; onChange?: never }
+  | { readOnly?: false; onChange: (value: number | null) => void }
+);
+export type NumberStepperProps = {
+  value: number;
+  label: string;
+  previousLabel: string;
+  nextLabel: string;
+  onChange: (value: number) => void;
+};
+export type FormFieldProps = {
+  label: ReactNode;
+  error?: ReactNode;
+  children: ReactElement<InputProps | SelectProps | TextareaProps>;
+  className?: string;
+};
+export type InfusionSelectorProps = {
+  numbers: number[];
+  current: number;
+  label: string;
+  onChange: (value: number) => void;
+};
+export type InfusionGroupProps = {
+  heading: ReactNode;
+  children: ReactNode;
+  current?: boolean;
+  className?: string;
+};
+export type Measurement = {
+  key: string;
+  label: string;
+  value: string | number;
+  unit: string;
+};
+export type BrewingFieldsProps = {
+  title: string;
+  fields: Measurement[];
+  onChange: (key: string, value: string) => void;
+};
+export type BrewingSummaryProps = { fields: Measurement[]; empty: ReactNode };
+export type MessageProps = {
+  title: ReactNode;
+  children?: ReactNode;
+  actions?: ReactNode;
+};
+export type WorkspaceLayoutProps = {
+  left: ReactNode;
+  children: ReactNode;
+  right: ReactNode;
+  className?: string;
+};

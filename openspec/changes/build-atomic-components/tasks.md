@@ -8,9 +8,9 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 1. Public component contracts
 
-- [ ] 1.1 Define typed variants and public exports for the atoms listed in design.md. Verify type fixtures reject incomplete icon names, invalid variants and conflicting control states.
-- [ ] 1.2 Specify controlled props and callback payloads for fields, ratings, steppers, infusion groups, brewing and chips. Verify type fixtures disallow removal on read-only chips and require identity for live events.
-- [ ] 1.3 Define composition slots, documented examples and a public inventory for the catalog. Check the contracts compile without page, API or draft providers.
+- [x] 1.1 Define typed variants and public exports for the atoms listed in design.md. Verify type fixtures reject incomplete icon names, invalid variants and conflicting control states.
+- [x] 1.2 Specify controlled props and callback payloads for fields, ratings, steppers, infusion groups, brewing and chips. Verify type fixtures disallow removal on read-only chips and require identity for live events.
+- [x] 1.3 Define composition slots, documented examples and a public inventory for the catalog. Check the contracts compile without page, API or draft providers.
 
 ## 2. Tested atoms, molecules and layout primitives
 
