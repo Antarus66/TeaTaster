@@ -26,7 +26,7 @@ services:
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
     depends_on:
       db: {condition: service_healthy}
-    command: python manage.py migrate --noinput
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed_wheel"
   api:
     build: backend
     environment: *backend

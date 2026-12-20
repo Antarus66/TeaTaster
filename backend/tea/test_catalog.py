@@ -23,3 +23,20 @@ class TreeTests(TestCase):
                 operation()
 
 
+class SeedTests(TestCase):
+    def test_seed(self):
+        from .catalog import read,seed
+        version=seed()
+        self.assertEqual(seed(),version)
+        self.assertEqual(WheelVersion.objects.count(),1)
+        en,ua=[read(k)["aromas"] for k in ("en","ua")]
+        keys={str(n.id):n.seed for n in CatalogNode.objects.all()}
+        self.assertEqual(len(keys),146)
+
+        def compare(raw,node):
+            self.assertEqual(raw.get("color",""),node["color"])
+            for child,current in zip(raw.get("children",[]),node.get("children",[]),strict=True):
+                key=child["name"]
+                self.assertEqual((keys[current["id"]],current["en"],current["ua"]),(key,en[key],ua[key]))
+                compare(child,current)
+        compare(read("aroma-schema"),version.root)

@@ -43,3 +43,5 @@ PORT=8321 docker compose -p teatest -f compose.yaml -f compose.test.yaml up -d -
 cd frontend
 MOCK_OAUTH=1 BASE_URL=http://127.0.0.1:8321 npm run browser
 ```
+
+The migration job runs `python manage.py seed_wheel` from frozen backend/tea/seed files. Repeating it preserves existing IDs and subsequent edits.
