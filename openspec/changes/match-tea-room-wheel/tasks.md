@@ -3,7 +3,7 @@
 ## 1. Wheel data and geometry
 
 - [x] 1.1 Add ring metadata to the raw and runtime tree models, the two inner branches, print palette and English and Ukrainian translations. Check all 142 choices for unique identities, both labels and correspondence to the photo.
-- [ ] 1.2 Implement ordered layout projection. Test the 14 sector starts against [design.md](design.md), the 120 equal outer slots, both inner counts and contiguous subgroup spans including mixed-depth sweets.
+- [x] 1.2 Implement ordered layout projection. Test the 14 sector starts against [design.md](design.md), the 120 equal outer slots, both inner counts and contiguous subgroup spans including mixed-depth sweets.
 
 ## 2. Printed wheel and paper
 
