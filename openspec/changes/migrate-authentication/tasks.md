@@ -4,7 +4,7 @@
 
 - [x] 1.1 Install and configure the three Django social providers and document callback paths. Test successful, repeated and cancelled logins with mocked provider exchanges.
 - [x] 1.2 Expose session lookup and protected sign-out. Verify cookie session invalidation and rejected unsafe requests missing CSRF tokens.
-- [ ] 1.3 Configure administrator access and reusable owner filtering. Run API and Django Admin permission tests for all three roles.
+- [x] 1.3 Configure administrator access and reusable owner filtering. Run API and Django Admin permission tests for all three roles.
 
 ## 2. Browser cutover
 

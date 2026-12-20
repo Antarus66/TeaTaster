@@ -55,3 +55,22 @@ class SessionTests(TestCase):
         client.cookies["sessionid"]=key
         self.assertIsNone(client.get("/api/v1/session/").json()["user"])
         self.assertEqual(client.post("/api/v1/logout/").status_code,403)
+
+
+class AccessTests(TestCase):
+    def test_roles(self):
+        from .identity import owned
+        from .models import Identity
+        from types import SimpleNamespace
+        from django.contrib.auth.models import AnonymousUser
+        member=User.objects.create_user("member")
+        admin=User.objects.create_superuser("admin")
+        for user in (member,admin):
+            Identity.objects.create(user=user)
+        for user in (AnonymousUser(),member,admin):
+            self.client.logout()
+            if user.is_authenticated:
+                self.client.force_login(user)
+            self.assertEqual(self.client.get("/admin/auth/user/").status_code,200 if user==admin else 302)
+            rows=owned(SimpleNamespace(user=user),Identity.objects.all(),"user")
+            self.assertEqual([r.user for r in rows],[user] if user.is_authenticated else [])
