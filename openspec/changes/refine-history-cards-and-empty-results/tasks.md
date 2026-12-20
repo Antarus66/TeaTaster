@@ -8,9 +8,9 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 1. Card and recovery fixtures
 
-- [ ] 1.1 Create the board 19 same-tea data with three recorded groups and a repeat in 1 and 3. Test that 16 occurrences yield 15 distinct IDs without conflating equal labels.
-- [ ] 1.2 Prepare card inputs for long names, all rings, missing producer and rating, localized dates near midnight and version-specific colors. Verify the display projection consumes only timeline summaries.
-- [ ] 1.3 Define the result-state selection and recovery callbacks. Test loading, failed, unfiltered empty, filtered zero and populated states independently and document expected actions in fixtures.
+- [x] 1.1 Create the board 19 same-tea data with three recorded groups and a repeat in 1 and 3. Test that 16 occurrences yield 15 distinct IDs without conflating equal labels.
+- [x] 1.2 Prepare card inputs for long names, all rings, missing producer and rating, localized dates near midnight and version-specific colors. Verify the display projection consumes only timeline summaries.
+- [x] 1.3 Define the result-state selection and recovery callbacks. Test loading, failed, unfiltered empty, filtered zero and populated states independently and document expected actions in fixtures.
 
 ## 2. History results and member heading
 
