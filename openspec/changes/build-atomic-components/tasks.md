@@ -21,6 +21,6 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 3. Composition and interaction checks
 
-- [ ] 3.1 Exercise nested panels, cards and dialogs with keyboard navigation, validation and dismissal. Verify focus restoration and that pressed cards contain no secondary focus targets.
-- [ ] 3.2 Measure face dimensions, nonoverlapping touch targets and text wrapping using the compact control and chip examples in both languages. Verify adjacent actions remain individually operable.
-- [ ] 3.3 Run npm run typecheck and the component suite. Compare documented examples to the public export set and confirm consumers require only the theme and locale.
+- [x] 3.1 Exercise nested panels, cards and dialogs with keyboard navigation, validation and dismissal. Verify focus restoration and that pressed cards contain no secondary focus targets.
+- [x] 3.2 Measure face dimensions, nonoverlapping touch targets and text wrapping using the compact control and chip examples in both languages. Verify adjacent actions remain individually operable.
+- [x] 3.3 Run npm run typecheck and the component suite. Compare documented examples to the public export set and confirm consumers require only the theme and locale.
