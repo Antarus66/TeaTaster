@@ -1,0 +1,105 @@
+const { test, expect } = require('@playwright/test');
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+async function workspace(page, member = true) {
+  const submissions = [];
+  await page.route('**/api/v1/**', (r) => {
+    const path = new URL(r.request().url()).pathname;
+    if (path.endsWith('/session/'))
+      return r.fulfill({ json: { user: member ? { id: 'p', name: 'Pat' } : null } });
+    if (path.endsWith('/wheels/current/'))
+      return r.fulfill({
+        json: {
+          id: 1,
+          revision: 2,
+          root: { children: [{ kind: 'leaf', id: 'a', en: 'Lemon', ua: 'Лимон' }] },
+        },
+      });
+    if (path.endsWith('/tastings/') && r.request().method() === 'POST') {
+      submissions.push(r.request().postDataJSON());
+      return r.abort();
+    }
+    return r.fulfill({ json: [{ id: 1, name: 'Spring Mist', type_name: 'Oolong' }] });
+  });
+  await page.goto('/new-degustation');
+  await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
+  return submissions;
+}
+test('phone footer reveals invalid fields and preserves one wheel and save payload', async ({
+  page,
+}) => {
+  const requests = await workspace(page);
+  const summary = page.locator('.switch'),
+    save = page.getByText('Save tasting', { exact: true });
+  await expect(summary).toHaveCSS('height', '44px');
+  await expect(save).toHaveCSS('height', '44px');
+  await expect(save).toBeDisabled();
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await save.tap();
+  await expect(page.locator('#tea-choice')).toBeFocused();
+  await page.getByText('New tea', { exact: true }).tap();
+  await summary.tap();
+  await save.tap();
+  await expect(page.getByLabel('Tea name')).toBeFocused();
+  await page.getByText('Cancel', { exact: true }).tap();
+  await page.locator('#tea-choice').selectOption('1');
+  await page.getByLabel('Notes').fill('Plum');
+  await summary.tap();
+  await expect(summary).toContainText('Spring Mist');
+  await page.locator('[data-aroma-wheel]').evaluate((e) => (e.dataset.same = 'yes'));
+  for (const [width, height] of [
+    [320, 568],
+    [740, 360],
+    [768, 1024],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('[data-same=yes]')).toHaveCount(1);
+    await expect(page.locator('textarea')).toHaveValue('Plum');
+  }
+  await save.evaluate((e) => {
+    e.click();
+    e.click();
+  });
+  const retry = page.getByText('Retry save', { exact: true });
+  await expect(page.getByText(/Save not confirmed/)).toBeVisible();
+  expect(requests).toHaveLength(1);
+  await page.reload();
+  await retry.tap();
+  await expect.poll(() => requests.length).toBe(2);
+  expect(requests[0]).toEqual(requests[1]);
+});
+test('phone tracking shortcuts preserve assignments and matrix cancellation', async ({ page }) => {
+  await workspace(page, false);
+  await expect(page.getByText('Sign in to save')).toBeVisible();
+  await page.getByText('Track infusions').tap();
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await page.getByLabel('Add infusion').tap();
+  const current = page.getByRole('button', { name: '2', exact: true });
+  await expect(current).toHaveAttribute('aria-pressed', 'true');
+  await page.getByText('Edit infusions').tap();
+  await page.getByLabel('Lemon 20', { exact: true }).check();
+  await page.getByText('Cancel', { exact: true }).tap();
+  await page.getByText('Infusion', { exact: true }).tap();
+  const input = page.getByRole('spinbutton');
+  await input.fill('20');
+  await input.press('Enter');
+  await expect(page.getByLabel('Add infusion')).toBeDisabled();
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0].picks),
+  ).toEqual({ a: [1] });
+});
+test('invalid measurement returns to the original infusion', async ({ page }) => {
+  const requests = await workspace(page);
+  await page.getByText('Track infusions').tap();
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await page.locator('.switch').tap();
+  await page.locator('#tea-choice').selectOption('1');
+  const temperature = page.locator('.saveForm input[type=number]').first();
+  await temperature.fill('-1');
+  await page.locator('.switch').tap();
+  await page.getByLabel('Add infusion').tap();
+  await page.getByText('Save tasting', { exact: true }).tap();
+  await expect(temperature).toBeFocused();
+  await expect(temperature).toHaveValue('-1');
+  expect(requests).toEqual([]);
+});

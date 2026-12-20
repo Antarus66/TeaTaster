@@ -1,3 +1,6 @@
+import { Button, Heading } from '../design-system';
+import { phoneWheel, showDetails, toggleGroup } from '../models/phone';
+import styles from '../components/Phone.module.css';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 import { useMemo, useState, useEffect, useRef } from 'react';
@@ -24,6 +27,11 @@ export default function Workspace() {
     }
   });
   const details = detailsId === draftId;
+  const [dimensions, measure] = useState({ width: 0, height: 0 });
+  const [disclosures, setOpen] = useState<{ id: string | undefined; groups: Set<number> }>();
+  const expanded = disclosures?.id === draftId ? disclosures?.groups : new Set<number>();
+  const [selection, setTea] = useState<{ id: string; name: string }>();
+  const phone = dimensions.width > 0 && dimensions.width <= 570;
   function switchPane() {
     setDetailsId(details ? null : (draftId ?? null));
     try {
@@ -36,28 +44,50 @@ export default function Workspace() {
   const area = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const viewport = window.visualViewport;
-    if (!viewport) return;
+
     function resize() {
-      if (!viewport || !area.current) return;
+      if (!area.current) return;
+      measure({ width: window.innerWidth, height: viewport?.height ?? window.innerHeight });
+      if (!viewport) return;
       if (viewport.scale === 1)
         area.current.style.setProperty('--visible-height', viewport.height + 'px');
       else area.current.style.removeProperty('--visible-height');
       if (document.activeElement?.matches('input, textarea, select'))
         document.activeElement.scrollIntoView({ block: 'nearest' });
     }
-    viewport.addEventListener('resize', resize);
+    window.addEventListener('resize', resize);
+    viewport?.addEventListener('resize', resize);
     resize();
-    return () => viewport.removeEventListener('resize', resize);
+    return () => {
+      window.removeEventListener('resize', resize);
+      viewport?.removeEventListener('resize', resize);
+    };
   }, []);
   const wheel = draft?.wheel;
   const tree = useMemo(() => wheel && new AromaTree(wheel.root), [wheel]);
   const picks = tree?.leaves().filter((n) => draft?.picks[n.id]) || [];
-  const active = details || !!draft?.pending;
+  const active = showDetails(draftId, detailsId, !!draft?.pending);
+  const diameter = phoneWheel(dimensions.width, dimensions.height, active);
+  const disclosure = phone
+    ? {
+        expanded: expanded ?? new Set<number>(),
+        onToggle: (number: number) =>
+          setOpen({ id: draftId, groups: toggleGroup(expanded ?? new Set(), number) }),
+      }
+    : {};
+  const reveal = () => {
+    if (!active) setDetailsId(draftId ?? null);
+  };
   return (
-    <div ref={area} className="workspace" data-details={active}>
-      <section className="panel details" aria-label={t('ui.details')}>
-        <h2>{t('ui.details')}</h2>
-        {draft && <Save key={draft.id} />}
+    <div
+      ref={area}
+      className={`workspace ${styles.workspace}`}
+      style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
+      data-details={active}
+    >
+      <section className={`panel details ${styles.details}`} aria-label={t('ui.details')}>
+        <Heading>{t('ui.details')}</Heading>
+        {draft && <Save key={draft.id} phone={phone} reveal={reveal} setTea={setTea} />}
       </section>
       <div className="circle" ref={ref}>
         {size > 0 && tree && draft && (
@@ -73,20 +103,30 @@ export default function Workspace() {
           />
         )}
       </div>
-      <button
-        className="btn switch"
+      <Button
+        className={`btn switch ${styles.summary}`}
         disabled={!!draft?.pending}
         aria-expanded={active}
         onClick={switchPane}
       >
-        {t(active ? 'ui.selections' : 'ui.details')}
-      </button>
-      <section className="panel picks">
-        <h2>{t('ui.infusions')}</h2>
+        {phone ? (
+          <>
+            <span>
+              <b>{t(active ? 'ui.selections' : 'ui.shortDetails')}</b> ·{' '}
+              {(selection?.id === draftId && selection?.name) || t('ui.selectTea')}
+            </span>
+            <span aria-hidden>{active ? '⌃' : '⌄'}</span>
+          </>
+        ) : (
+          t(active ? 'ui.selections' : 'ui.details')
+        )}
+      </Button>
+      <section className={`panel picks ${styles.picks}`}>
+        <Heading>{t('ui.infusions')}</Heading>
         {draft && !draft.pending && (
           <>
-            <Tracking draft={draft} selected={picks} />
-            <AromaList selected={picks} />
+            <Tracking key={draft.id} phone={phone} draft={draft} selected={picks} />
+            <AromaList selected={picks} {...disclosure} />
           </>
         )}
         {draft?.pending && <p>{t('ui.pending')}</p>}

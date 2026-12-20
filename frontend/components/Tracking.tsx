@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { Button, Checkbox, Dialog, InfusionSelector } from '../design-system';
+import { shortcuts } from '../models/phone';
+import styles from './Phone.module.css';
+import { DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Draft } from '../models/drafts';
 import { Aroma } from '../models/aroma/AromaTree';
@@ -8,10 +11,27 @@ import Counter from './Counter';
 
 const numbers = Array.from({ length: 20 }, (_, i) => i + 1);
 
-export default function Tracking({ draft, selected }: { draft: Draft; selected: Aroma[] }) {
+export default function Tracking({
+  draft,
+  selected,
+  phone = false,
+}: {
+  phone?: boolean;
+  draft: Draft;
+  selected: Aroma[];
+}) {
   const { edit } = useDraft();
   const { t, i18n } = useTranslation();
   const [stage, set] = useState<Draft['picks']>();
+  const [full, show] = useState(false);
+  const compact = phone && draft.tracking;
+  const { numbers: choices, next } = shortcuts(draft.current);
+  const select = (current: number) => void edit((d) => ({ ...d, current }));
+  const matrix = (
+    <Button disabled={!selected.length} onClick={() => set(draft.picks)}>
+      {t('ui.editInfusions')}
+    </Button>
+  );
   const rows = selected.filter((n) => draft.tracking || !draft.picks[n.id].length);
   function change() {
     if (!draft.tracking && rows.length) set(draft.picks);
@@ -19,22 +39,48 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
   }
   return (
     <>
-      <label>
-        <input type="checkbox" checked={draft.tracking} onChange={change} />
-        {t('ui.track')}
-      </label>
-      {draft.tracking && (
+      {compact && (
+        <div className={styles.shortcuts}>
+          <Button variant="quiet" aria-expanded={full} onClick={() => show(!full)}>
+            {t('ui.shortInfusion')}
+          </Button>
+          <InfusionSelector
+            label={t('ui.currentNumber')}
+            numbers={choices}
+            current={draft.current}
+            onChange={select}
+          />
+          <Button
+            aria-label={t('ui.addInfusion')}
+            disabled={draft.current >= 20}
+            onClick={() => select(next)}
+          >
+            +
+          </Button>
+          {matrix}
+        </div>
+      )}
+      {(!compact || full) && (
         <>
-          <span>{t('ui.currentNumber')}</span>
-          <div className="steps">
-            <Counter
-              value={draft.current}
-              set={(current) => void edit((d) => ({ ...d, current }))}
+          <label>
+            <Checkbox
+              checked={draft.tracking}
+              onChange={() => {
+                show(false);
+                change();
+              }}
             />
-            <button disabled={!selected.length} onClick={() => set(draft.picks)}>
-              {t('ui.editInfusions')}
-            </button>
-          </div>
+            {t('ui.track')}
+          </label>
+          {draft.tracking && (
+            <>
+              <span>{t('ui.currentNumber')}</span>
+              <div className="steps">
+                <Counter value={draft.current} set={select} />
+                {!compact && matrix}
+              </div>
+            </>
+          )}
         </>
       )}
       {stage && (
@@ -59,7 +105,7 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
                     <tr key={n.id}>
                       <th>
                         {label}
-                        <button
+                        <Button
                           aria-label={t('ui.remove', { label })}
                           onClick={() => {
                             const copy = { ...stage };
@@ -68,12 +114,11 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
                           }}
                         >
                           ×
-                        </button>
+                        </Button>
                       </th>
                       {numbers.map((i) => (
                         <td key={i}>
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             checked={values.includes(i)}
                             aria-label={label + ' ' + i}
                             onChange={() =>
@@ -94,8 +139,8 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
             </table>
           </DialogContent>
           <DialogActions>
-            <button onClick={() => set(undefined)}>{t('ui.cancel')}</button>
-            <button
+            <Button onClick={() => set(undefined)}>{t('ui.cancel')}</Button>
+            <Button
               disabled={Object.values(stage).some((v) => !v.length)}
               onClick={() => {
                 void edit((d) =>
@@ -107,7 +152,7 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
               }}
             >
               {t('ui.confirm')}
-            </button>
+            </Button>
           </DialogActions>
         </Dialog>
       )}
