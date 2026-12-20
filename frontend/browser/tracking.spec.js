@@ -19,6 +19,7 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await page.getByText('Infusion', { exact: true }).click();
   await track.click();
   await page.getByLabel('Raspberry', { exact: true }).press('Enter');
+  await expect(page.getByLabel('Remove Raspberry', { exact: true })).toBeVisible();
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(2);
   await page.reload();
   await track.click();

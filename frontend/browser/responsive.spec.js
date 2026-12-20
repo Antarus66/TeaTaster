@@ -262,10 +262,12 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
       await fit(page, w, h, true);
       await expect(fields.first()).toHaveValue('95');
       await expect(page.locator('textarea')).toHaveValue('Light floral start, sweet finish.');
-      await page.locator('.saveForm footer button').scrollIntoViewIfNeeded();
-      await expect(page.locator('.saveForm footer button')).toBeInViewport();
+      await page.locator('button[form=save-tasting]').scrollIntoViewIfNeeded();
+      await expect(page.locator('button[form=save-tasting]')).toBeInViewport();
       await page.locator('.switch').click();
     }
+    const hidden = page.locator('.tray .disclose[aria-expanded=false]');
+    if (await hidden.isVisible()) await hidden.click();
     await expect(page.locator('.tray .pill')).toHaveCount(3);
   }
   await page.locator('.switch').click();
