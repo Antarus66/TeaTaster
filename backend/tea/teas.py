@@ -8,7 +8,7 @@ class Strict:
     def to_internal_value(self,data):
         allowed={name for name,field in self.fields.items() if not field.read_only}
         if not isinstance(data,dict) or set(data)-allowed:
-            raise serializers.ValidationError("Unexpected fields")
+            raise serializers.ValidationError({"detail":"Unexpected fields"})
         return super().to_internal_value(data)
 
 

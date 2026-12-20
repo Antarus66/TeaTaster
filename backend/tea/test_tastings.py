@@ -82,3 +82,23 @@ class Save(TransactionTestCase):
         self.assertEqual(send(data),400)
         Tea.objects.update(archived_at=None,owner=User.objects.create_user("other"))
         self.assertEqual(send(data),400)
+
+
+class DetailTests(TestCase):
+    def test_patch(self):
+        client=APIClient()
+        client.force_authenticate(User.objects.create_user("test"))
+        data=payload()
+        path=url+str(client.post(url,data,format="json").json()["id"])+"/"
+        original=client.get(path).json()
+        for change in ({"started_at":now().isoformat()},{"groups":[{"number":1,"picks":[]}]},
+                       {"wheel":2},{"groups":[{"number":1,"weight":2},{"number":2,"weight":4}]}):
+            self.assertEqual(client.patch(path,{"rating":3,**change},format="json").status_code,400)
+            self.assertEqual(client.get(path).json(),original)
+        Tea.objects.update(producer="Farm")
+        updated=client.patch(path,{"rating":5,"notes":"New","groups":[{"number":5,"weight":2}]},format="json").json()
+        self.assertEqual(updated["tea"]["producer"],"Farm")
+        self.assertEqual(updated["groups"][1]["weight"],2)
+        self.assertEqual(updated["started_at"],original["started_at"])
+        client.force_authenticate(User.objects.create_user("other"))
+        self.assertEqual(client.get(path).status_code,404)

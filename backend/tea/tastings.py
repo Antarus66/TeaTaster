@@ -125,3 +125,63 @@ class Tastings(APIView):
             row=ObservationGroup.objects.create(tasting=result,key=group.pop("number",0),**group)
             Pick.objects.bulk_create([Pick(group=row,node_id=i) for i in ids])
         return Response(Receipt(result).data,status=201)
+
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiExample
+from .identity import owned
+from .wheels import Wheel
+
+
+class GroupData(Observation):
+    def to_representation(self,instance):
+        result={field:getattr(instance,field) for field in ("temperature","volume","weight","seconds")}
+        if instance.key:
+            result["number"]=instance.key
+        result["picks"]=[str(p.node_id) for p in instance.picks.all()]
+        return result
+
+
+class Summary(s.ModelSerializer):
+    tea=TeaFields()
+
+    class Meta:
+        model=Tasting
+        fields=("id","tea","started_at","rating","tracking")
+
+
+class Result(Summary):
+    groups=GroupData(many=True)
+    wheel=Wheel()
+
+    class Meta(Summary.Meta):
+        fields=Summary.Meta.fields+("notes","saved_at","groups","wheel")
+
+
+def active(request):
+    return owned(request,Tasting.objects.all())
+
+
+class Detail(APIView):
+    @extend_schema(responses=Result)
+    def get(self,request,pk):
+        row=get_object_or_404(active(request).select_related("tea__type","wheel").prefetch_related("groups__picks"),pk=pk)
+        return Response(Result(row).data)
+
+    @extend_schema(request=Metadata,responses=Result,examples=[
+        OpenApiExample("Correction",value={"rating":5,"groups":[{"number":3,"temperature":92}]},request_only=True)])
+    @transaction.atomic
+    def patch(self,request,pk):
+        row=get_object_or_404(active(request).select_for_update(),pk=pk)
+        serializer=Metadata(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data=serializer.validated_data
+        seen=set()
+        for params in data.pop("groups",[]):
+            key=params.pop("number",0)
+            if key in seen or not params or not row.groups.filter(key=key).update(**params):
+                raise s.ValidationError("Expected distinct existing groups and measurements")
+            seen.add(key)
+        for field,value in data.items():
+            setattr(row,field,value)
+        row.save(update_fields=list(data))
+        return Response(Result(row).data)

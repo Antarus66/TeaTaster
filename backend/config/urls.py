@@ -74,3 +74,4 @@ urlpatterns += [
 
 from tea import tastings
 urlpatterns.append(path("api/v1/tastings/",tastings.Tastings.as_view()))
+urlpatterns.append(path("api/v1/tastings/<int:pk>/",tastings.Detail.as_view()))
