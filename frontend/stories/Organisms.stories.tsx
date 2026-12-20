@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import MenuItem from '@mui/material/MenuItem';
+import { MenuItem, DialogTitle, DialogContent, DialogActions } from '../design-system/overlays';
 import * as D from '../design-system';
 import { ChipList, Rating, BrewingSummary } from './Molecules.stories';
 const meta = { title: 'Organisms' };
@@ -55,10 +55,11 @@ export function Dialog() {
     <>
       <D.Button onClick={() => set(true)}>{t('ui.confirmSave')}</D.Button>
       <D.Dialog open={open} aria-labelledby="confirm-title" onClose={() => set(false)}>
-        <D.Panel>
-          <D.Heading id="confirm-title">{t('ui.confirmSave')}</D.Heading>
+        <DialogTitle id="confirm-title">{t('ui.confirmSave')}</DialogTitle>
+        <DialogContent>{t('ui.details')}</DialogContent>
+        <DialogActions>
           <D.Button onClick={() => set(false)}>{t('ui.cancel')}</D.Button>
-        </D.Panel>
+        </DialogActions>
       </D.Dialog>
     </>
   );

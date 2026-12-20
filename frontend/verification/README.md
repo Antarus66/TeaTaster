@@ -1,0 +1,64 @@
+# Checking the Tea Taster design
+
+Use Node 24, the committed lockfile and Playwright's own Chromium. From frontend run
+
+```sh
+npm ci
+npx playwright install chromium
+npm run verify:design
+npm run build
+```
+
+The design command checks source boundaries, types, unit fixtures and generated
+tokens. It builds the static [catalog](../stories/README.md), checks public
+component and overlay exports, runs interaction and axe checks with network
+access blocked, then compares the [19 board fixtures](boards.mjs). Run
+`npm run test:storybook` or `npm run test:boards` separately after building
+Storybook to diagnose a specific failure.
+
+## Reviewing the visuals
+
+These references were reviewed against *Tea Taster · Tasting workspace and
+history (1).html*. They capture production components with deterministic local
+data. They measure regressions against the implementation. They are not raw
+screenshots extracted from the supplied file. No download is needed at runtime.
+
+| Boards | What to check |
+| --- | --- |
+| 1, 10, 16, 18 | Tracked desktop workspace, validation in both locales, empty state and six crowded groups. Empty Save remains disabled. |
+| 2, 3, 7, 14, 17 | History, drawer, undimmed profile, compact history, Black and Lemon recovery. |
+| 4, 8 | Spring Mist, second infusion versus all, no measurements versus brewing summary. Owner controls depend on access. |
+| 5, 6 | Guest Lemon hint and inline tea correction with archive controls. |
+| 9 | Token specimens and live examples on a 1440 × 3200 page. |
+| 11, 15 | Inline staged editor and phone sheet. Access to Clear all is retained. |
+| 12, 13 | English and Ukrainian 390 × 844 tasting with a 358 px interactive wheel and 44 px actions. Tracking remains available. |
+| 19 | A single read-only chip per choice alongside the review projection. Lemon occurs twice in the three detail groups. |
+
+The full wheel uses production SVG geometry and version-specific colors.
+The comparison and filter examples isolate the relevant controls. Fixtures
+use invented account data. Clock, time zone, languages, dimensions and scale
+are fixed by the Playwright configuration and board suite. Font rendering
+depends on the OS. Use macOS 27.2.1 arm64 with the system fonts and bundled
+Chromium revision 1260 for these captures. Other hosts may rasterize differently.
+
+Compare decoded pixels exactly except for observed desktop rounding in the
+infusion number control (up to 40 edge pixels differing by one channel level)
+and a single edge pixel near the validation message (up to seven levels).
+See pixels.mjs for the bounds. A mismatch keeps expected, actual and diff
+images in test-results/boards. Preserve those files before rerunning.
+
+For a proposed visual change, rebuild Storybook and run
+`TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under
+test-results/boards. Check the affected images against the design, inspect
+dimensions, translation, contrast, keyboard behavior and stored choice IDs,
+then copy only reviewed images into references and rerun verification.
+Never treat candidate generation as a successful comparison.
+
+## Integration checks
+
+Follow the [disposable Compose setup](../../README.md) with mock OAuth.
+Supply TEST_ADMIN_PASSWORD for the local browser-admin fixture before running
+`MOCK_OAUTH=1 BASE_URL=http://127.0.0.1:8321 npm run browser` with the actual
+gateway port. The publication test changes the disposable catalog. Record
+skips separately. Touch and reduced viewport checks simulate input conditions.
+Physical device keyboard behavior still requires a device.

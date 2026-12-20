@@ -258,7 +258,8 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   for (const [w, h] of sizes) {
     await fit(page, w, h, true);
     if (await page.locator('.switch').isVisible()) {
-      await page.locator('.switch').click();
+      if ((await page.locator('.switch').getAttribute('aria-expanded')) !== 'true')
+        await page.locator('.switch').click();
       await fit(page, w, h, true);
       await expect(fields.first()).toHaveValue('95');
       await expect(page.locator('textarea')).toHaveValue('Light floral start, sweet finish.');

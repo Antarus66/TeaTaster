@@ -65,7 +65,8 @@ function verify(index: number, ids: string[]): Story['play'] {
         details!.getAttribute('aria-controls')!,
       );
       await expect(rows!.querySelectorAll('strong')).toHaveLength(index ? 0 : cards.length - 1);
-      if (ids.length < 4) await expect(rows).toHaveTextContent('85 °C');
+      if (index === 2) await expect(rows).not.toHaveTextContent('85 °C');
+      else if (ids.length < 4) await expect(rows).toHaveTextContent('85 °C');
       await expect(cards[index]).toHaveAttribute('aria-pressed', 'true');
       const highlighted = canvasElement.querySelectorAll('[data-selected=true]');
       await expect(Array.from(highlighted, (el) => el.getAttribute('data-id')).sort()).toEqual(
@@ -75,7 +76,7 @@ function verify(index: number, ids: string[]): Story['play'] {
     });
   };
 }
-export const OneInfusion: Story = { play: verify(1, ['0', '1']) };
+export const OneInfusion: Story = { play: verify(2, ['0', '2']) };
 export const AllInfusions: Story = { play: verify(0, ['0', '1', '2']) };
 export const SameTea: Story = {
   args: { result: { ...comparison, wheel } },

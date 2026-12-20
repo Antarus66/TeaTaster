@@ -1,7 +1,8 @@
+import { serveCatalog } from './static.mjs';
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
-import { readFileSync, existsSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { missingStories } from './coverage.mjs';
 
 const root = resolve('storybook-static');
@@ -12,6 +13,10 @@ const entries = Object.values(JSON.parse(readFileSync(resolve(root, 'index.json'
 test('public visual exports have indexed component stories', () => {
   expect(entries.length).toBeGreaterThan(0);
   expect(missingStories(entries), 'Missing production references').toEqual([]);
+  expect(
+    missingStories(entries, resolve('design-system/overlays.tsx')),
+    'Missing overlay references',
+  ).toEqual([]);
 });
 
 async function violations(page) {
@@ -31,16 +36,7 @@ test('guardrails detect missing components and unnamed controls', async ({ page 
   expect(await violations(page)).toEqual([]);
 });
 
-test.beforeEach(async ({ page }) => {
-  await page.route('**/*', (route) => {
-    const url = new URL(route.request().url());
-    const path = resolve(root, '.' + decodeURIComponent(url.pathname));
-    return url.origin === 'http://catalog.local' && path.startsWith(root + sep) && existsSync(path)
-      ? route.fulfill({ path })
-      : route.abort();
-  });
-});
-
+test.beforeEach(serveCatalog);
 for (const story of entries) {
   test(story.title + ' / ' + story.name, async ({ page }) => {
     const errors = [];

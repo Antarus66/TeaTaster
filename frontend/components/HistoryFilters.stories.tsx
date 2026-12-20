@@ -31,7 +31,11 @@ type Story = StoryObj<typeof Fixture>;
 const open: Story['play'] = async ({ canvasElement }) => {
   fireEvent.click(within(canvasElement).getByRole('button', { expanded: false }));
 };
-export const Board11: Story = { globals: { viewport: { value: 'desktop' } }, play: open };
+export const Board11: Story = {
+  args: { initial: { type: '2', start: '2025-01-01' } },
+  globals: { viewport: { value: 'desktop' } },
+  play: open,
+};
 export const Board15: Story = { globals: { viewport: { value: 'phone' } }, play: open };
 export const Applied: Story = { args: { initial: { type: '2', rating: '4' } } };
 export const Overflow: Story = {

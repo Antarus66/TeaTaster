@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint components pages models i18n tests browser",
+    "lint": "eslint components pages models i18n tests browser design-system stories && node verification/boundaries.mjs",
     "test": "vitest run tests --environment jsdom",
     "browser": "playwright test",
     "typecheck": "tsc --noEmit",
@@ -15,7 +15,9 @@
     "test:storybook": "playwright test --config .storybook/playwright.config.mjs",
     "tokens": "node design-system/tokens/generate.mjs",
     "prebuild": "npm run tokens -- --check",
-    "prebuild-storybook": "npm run tokens -- --check"
+    "prebuild-storybook": "npm run tokens -- --check",
+    "test:boards": "playwright test --config verification/playwright.config.mjs",
+    "verify:design": "npm run lint && npm run typecheck && npm test && npm run build-storybook && npm run test:storybook && TEA_CANDIDATES=0 npm run test:boards"
   },
   "dependencies": {
     "@emotion/react": "^11",
