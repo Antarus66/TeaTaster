@@ -22,15 +22,33 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   edited.root.children[0].en = 'Changed';
   edited.root.children.pop();
   await page.route('**/wheels/current/', (r) => r.fulfill({ json: edited }));
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(path);
   const svg = page.locator('svg[data-aroma-wheel]');
   await expect(svg.locator('[data-ring]')).toHaveCount(142);
   await expect(svg.locator('[data-selected=true]')).toHaveCount(2);
+  expect(await svg.boundingBox()).toMatchObject({ width: 840, height: 840 });
   await page.getByRole('button', { name: 'Infusion 1' }).click();
   await expect(svg.locator('[data-selected=true]')).toHaveText('Lemon');
   await svg.getByLabel('Fruits', { exact: true }).press('Enter');
   await svg.locator('[data-selected=true]').dispatchEvent('click');
-  await page.setViewportSize({ width: 390, height: 750 });
+  const view = svg.locator('g[transform^="scale"]').first();
+  const zoom = await view.getAttribute('transform');
+  expect(zoom).not.toContain('scale(1)');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(async () => (await svg.boundingBox()).width).toBeLessThan(width);
+    await expect(view).toHaveAttribute('transform', zoom);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  const toggle = page.getByRole('button', { name: /Tasting details/ });
+  await toggle.press('Enter');
+  await expect(toggle).toBeFocused();
+  await expect(page.getByText('Plum')).toBeVisible();
   await page.getByLabel('Switch language').click();
   await page.getByRole('menuitem', { name: 'UA' }).click();
   await expect(svg.locator('[data-selected=true]')).toHaveText('Лимон');
@@ -38,4 +56,21 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   await expect(svg.locator('[data-selected=true]')).toHaveCount(2);
   expect(await local()).toBe(draft);
   expect(await saved()).toEqual(before);
+});
+
+test('owner can correct a filtered result without changing any infusion assignment', async ({
+  page,
+}) => {
+  const { path, get, id } = await fixture(page);
+  const saved = () => get('tastings/' + id + '/');
+  const before = await saved();
+  await page.goto(path);
+  const filter = page.getByRole('button', { name: 'Infusion 1' });
+  await filter.click();
+  await page.getByText('Edit metadata').click();
+  await page.getByRole('combobox', { name: 'Rating' }).selectOption('5');
+  await page.getByText('Apply corrections').click();
+  await expect(page.getByText('Edit metadata')).toBeVisible();
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
+  expect(await saved()).toMatchObject({ rating: 5, groups: before.groups });
 });

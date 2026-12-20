@@ -62,13 +62,13 @@ test('filter gaps and hide numbered controls for untracked', () => {
   const { rerender } = render(<Result result={result} />);
   expect(screen.getAllByText('Rose')).toHaveLength(3);
   expect(
-    screen.getByRole('button', { name: 'All infusions', pressed: true }),
+    screen.getByRole('button', { name: /^All infusions\b/, pressed: true }),
   ).toBeTruthy();
   expect(screen.queryByText('Infusion 2')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Infusion 1' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Infusion 1\b/ }));
   expect(screen.getAllByText('Rose')).toHaveLength(3);
   expect(
-    screen.getByRole('button', { name: 'Infusion 1', pressed: true }),
+    screen.getByRole('button', { name: /^Infusion 1\b/, pressed: true }),
   ).toBeTruthy();
   expect(screen.queryByText('×')).toBeNull();
   rerender(
