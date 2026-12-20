@@ -45,13 +45,14 @@ export default function AromaCircle({width,aromaTree,onPick,selected=[]}:Props){
    const flip=!tangent&&angle>180
    const size=Math.min(22,spacing*rad*inside*.81)
    const length=Math.min(label.length*size*(ring==='character'?.85:.59),tangent?spacing*rad*385-20:ring==='outer'?247:177)
-   return <g key={n.id} data-id={n.id} data-ring={ring} transform={`rotate(${angle})`}
+   return <g key={n.id} data-selected={active} data-id={n.id} data-ring={ring} transform={`rotate(${angle})`}
      role={onPick?"button":"img"} aria-label={onPick?label:label+(active?", selected":"")} tabIndex={onPick?0:undefined} aria-pressed={onPick?active:undefined}
      onKeyDown={event=>{if(["Enter"," "].includes(event.key)){event.preventDefault();onPick?.(n)}}}
      onClick={()=>onPick?.(n)}>
     <path d={band(-spacing/2,spacing/2,inside,outside)} fill={ring==='outer'?n.getColor():'transparent'} fillOpacity=".86"/>
     {ring==='outer'&&<path d="M0 -663 V-930" transform={`rotate(${-spacing/2})`} stroke="currentColor" strokeWidth="1.45"/>}
     {tangent&&[370,430].map(r=><path key={r} d={band(1,spacing-1,r,r+2)} fill="currentColor"/>)}
+    {active&&<path d={band(-spacing/2,spacing/2,inside,outside)} stroke="#533015" strokeWidth="3" fill="#eebb47" fillOpacity=".32" pointerEvents="none"/>}
     <text transform={tangent?'translate(0 -400)':`rotate(-90) translate(${inside+12} 0) rotate(${flip?180:0})`}
      textAnchor={tangent?'middle':flip?'end':'start'} dominantBaseline="central"
      fontSize={size} fontWeight={active?800:500} textLength={length} lengthAdjust="spacingAndGlyphs">{label}</text>
