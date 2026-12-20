@@ -1,0 +1,95 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Responsive page layout
+Guest home, member history, the tasting workspace, My teas and their menus SHALL adapt to available space in English and Ukrainian. Desktop measurements apply to the 1440 × 900 CSS pixel reference at default zoom. Other sizes SHALL reflow without horizontal document scrolling, clipped actions or overlapping targets.
+
+#### Scenario: Desktop header
+- **WHEN** a user opens any of these pages at the reference size
+- **THEN** a 48 px header with a bottom rule places the menu button and brand at the left and the globe and account control at the right, with 16 px outer insets
+
+#### Scenario: Reflow and zoom
+- **WHEN** a user resizes between 320 and 1920 CSS pixels wide, rotates a device or zooms a 1440 × 900 browser window to 200%
+- **THEN** the header controls, page content and open editors remain reachable by keyboard and touch, with visible focus and no loss of entered values or selections
+- **AND** wide filter labels and the infusion matrix scroll within their own regions while surrounding content fits the viewport width
+
+#### Scenario: Short viewport and on-screen keyboard
+- **WHEN** an on-screen keyboard reduces the available height during entry
+- **THEN** the active field and any associated error can be brought into view, and submit, cancel or retry actions remain reachable by scrolling the page or the active panel as appropriate
+
+### Requirement: Guest home
+The guest home at `/` SHALL introduce tasting with a start action, a sign-in path for keeping history, three numbered steps and an interactive preview of the current wheel.
+
+#### Scenario: First visit
+- **WHEN** a guest opens home at 1440 × 900
+- **THEN** the left column shows “Name what you taste.”, explains that choosing a flavor starts the clock without an account, and offers Start a degustation and Sign in to keep your history
+- **AND** the steps cover the three kinds of choices, following infusions and signing in to save
+- **AND** a complete circular wheel occupies the right side, with a localized hint naming the hovered or keyboard-focused flavor and explaining how to start
+- **AND** the 460 px introduction and 764 px square wheel are vertically centered below the header, with 72 px to the left of the introduction and 44 px to the right of the wheel
+
+#### Scenario: Returning guest
+- **WHEN** a guest with a draft opens home
+- **THEN** Resume is available alongside Start and opens the unchanged draft
+- **AND** either sign-in action opens the existing provider chooser without starting a tasting
+
+#### Scenario: Narrow guest home
+- **WHEN** the guest visits at 320 × 568, 390 × 844 or 768 × 1024 in Ukrainian
+- **THEN** the introduction and actions stack above the wheel, with wrapping actions and a circular preview sized to the available width
+- **AND** the hint stays inside the viewport and leaves its flavor selectable
+- **AND** the actions, steps and full wheel fit a vertically scrollable page without horizontal page scrolling
+- **AND** touch users can choose a flavor without first hovering
+
+### Requirement: Shared navigation drawer
+Pages using the app header SHALL show a menu button and Tea Taster home link on the left and language and account controls on the right. The menu SHALL open a full-height left drawer above a dimmed page.
+
+#### Scenario: Member destinations
+- **WHEN** a member opens the drawer on home
+- **THEN** it shows Close, the brand, Tasting history marked current and a Library section containing My teas and Trash
+- **AND** the destinations navigate to `/`, `/collection` and `/trash` respectively, closing the drawer and indicating the current destination where applicable
+- **AND** no standalone My teas link in the header or standalone Trash action on home duplicates them
+
+#### Scenario: Drawer size and overflow
+- **WHEN** a member opens the drawer at 1440 × 900
+- **THEN** it occupies the left 300 px from top to bottom and the rest of the page is dimmed
+- **WHEN** the viewport narrows or becomes shorter than the contents
+- **THEN** the drawer fits within the visible width and scrolls vertically as needed to reach Close and every destination
+
+#### Scenario: Guest and unresolved sessions
+- **WHEN** a guest opens the drawer
+- **THEN** Home and Start are available without private library destinations
+- **WHEN** session lookup is pending or fails
+- **THEN** private destinations and guest start actions stay unavailable until resolved, with Retry session on failure
+
+#### Scenario: Keyboard and touch navigation
+- **WHEN** a user opens the drawer over a filtered list or edited tasting
+- **THEN** focus moves inside and the underlying page is inert
+- **WHEN** the user presses Escape, activates Close or taps the backdrop
+- **THEN** the drawer closes, focus returns to its trigger and the page retains its filters, scroll position and edits
+
+### Requirement: Header account controls
+The header SHALL retain the language chooser and offer guests Sign in or members a circular profile trigger with an anchored account popover.
+
+#### Scenario: Open profile
+- **WHEN** a member opens Profile
+- **THEN** a compact popover below the right side of the header shows the avatar or fallback, account name, email only if supplied and a separate full-width Sign out action
+- **AND** no placeholder email or empty email line is shown
+- **AND** the trigger shows a contrasting outline around the avatar for as long as the popover is open, including after focus moves to Sign out
+- **AND** the trigger exposes its expanded state and the underlying page remains undimmed
+
+#### Scenario: Profile placement
+- **WHEN** the profile is open at 1440 × 900
+- **THEN** the 248 px wide popover sits 4 px below the header and 16 px from the right edge, aligned with the avatar
+- **WHEN** the viewport shrinks or the account name or supplied email is long
+- **THEN** the popover stays within the visible area, wraps long text and allows vertical scrolling to Sign out if needed
+
+#### Scenario: Close or sign out
+- **WHEN** the member dismisses the popover with Escape or an outside click
+- **THEN** it closes without changing the session or underlying page, clears its expanded state and removes the open outline while retaining visible keyboard focus where applicable
+- **WHEN** the member activates Sign out by pointer or keyboard
+- **THEN** the session ends, home shows guest controls and account drafts and private results are hidden
+
+#### Scenario: Bilingual controls
+- **WHEN** the user changes language on any redesigned page
+- **THEN** page copy, hints, validation, actions, accessible names and menu states use the selected language without resetting the current work
+- **AND** controls have visible keyboard focus and individually operable touch targets

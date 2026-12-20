@@ -34,7 +34,7 @@ test('admin publication during a guest tasting preserves the historical public r
   await input.press('Enter');
   await expect(input).toHaveValue('3');
   await pick();
-  await expect(page.getByText('#3 Lemon')).toBeVisible();
+  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
   await page.getByText('Track infusions').click();
   await expect(page.getByText('Edit infusions')).toHaveCount(0);
   try {
@@ -44,14 +44,20 @@ test('admin publication during a guest tasting preserves the historical public r
     expect(JSON.stringify(await current())).not.toContain(lemon.id);
     await page.reload();
     await page.getByText('Track infusions').click();
-    for (const n of [1, 3]) await expect(page.getByText('#' + n + ' Lemon')).toBeVisible();
-    await page.getByText('Save', { exact: true }).click();
+    for (const n of [1, 3])
+      await expect(page.getByLabel('Remove Lemon · Infusion ' + n, { exact: true })).toBeVisible();
+    await page.getByText('Sign in to save').click();
     await login(page, 'github', false, true);
+    await page.getByText('New tea').click();
     await page.getByLabel('Tea name').fill('Spring');
     await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+    await input.fill('1');
+    await input.press('Enter');
     await page.getByLabel('Temperature (°C)').first().fill('83');
+    await input.fill('3');
+    await input.press('Enter');
     await page.getByLabel('Temperature (°C)').last().fill('90');
-    await page.getByText('Confirm save').click();
+    await page.getByText('Save tasting').click();
     await expect(page).toHaveURL(/saved=/);
     const id = new URL(page.url()).searchParams.get('saved');
     const result = await (await page.request.get('/api/v1/tastings/' + id + '/')).json();

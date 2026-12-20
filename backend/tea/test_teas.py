@@ -57,3 +57,16 @@ class TeaTests(TestCase):
         )
         self.assertEqual(self.client.get(url).json(), [])
         self.assertEqual(self.client.get(path).json()["producer"], "Farm")
+
+    def test_archive_list(self):
+        path = "/api/v1/teas/?archived=true"
+        self.assertEqual(self.client.get(path).json(), [])
+        for name in ("Zulu", "Anna"):
+            tea = Tea.objects.create(name=name, type=self.kind, owner=self.member)
+            self.client.patch(f"/api/v1/teas/{tea.pk}/", {"archive": True}, content_type="application/json")
+        Tea.objects.create(name="Active", type=self.kind, owner=self.member)
+        self.assertEqual([t['name'] for t in self.client.get(path).json()], ["Anna", "Zulu"])
+        self.client.force_login(User.objects.create_user("other"))
+        self.assertEqual(self.client.get(path).json(), [])
+        self.client.logout()
+        self.assertIn(self.client.get(path).status_code, [401, 403])

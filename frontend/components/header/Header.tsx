@@ -1,38 +1,87 @@
+import { useState } from 'react';
+import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '../session';
-import { AppBar, IconButton, Toolbar, Typography } from '@mui/material';
-import GrassIcon from '@mui/icons-material/Grass';
 import Link from 'next/link';
+import Drawer from '@mui/material/Drawer';
+import MenuIcon from '@mui/icons-material/Menu';
+import { useSession } from '../session';
+import { useDraft } from '../Drafts';
 import LoginControls from './auth/LoginControls';
 import LangControls from './LangControls';
-import styles from './Header.module.css';
 
-const Header = () => {
-  const { t } = useTranslation();
-  const { user } = useSession();
-  return (
-    <AppBar position="fixed" color="transparent" elevation={0} sx={{ color: 'text.primary' }}>
-      <Toolbar>
-        <Link href="/">
-          <IconButton
-            size="large"
-            edge="start"
-            color="inherit"
-            aria-label={t('ui.home')}
-            sx={{ mr: 2 }}
-          >
-            <GrassIcon />
-          </IconButton>
-        </Link>
-        <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontSize: { xs: 15, sm: 20 } }}>
-          Tea Taster
-        </Typography>
-        {user && <Link href="/collection">{t('ui.myTeas')}</Link>}
-        <LangControls />
-        <LoginControls className={styles.loginControls} />
-      </Toolbar>
-    </AppBar>
+export default function Header() {
+  const { t } = useTranslation(),
+    { user, failed } = useSession(),
+    { ready, start } = useDraft(),
+    router = useRouter();
+  const [open, set] = useState(false);
+  const link = (href: string, label: string) => (
+    <Link
+      href={href}
+      aria-current={router.pathname === href ? 'page' : undefined}
+      onClick={() => set(false)}
+    >
+      {label}
+    </Link>
   );
-};
-
-export default Header;
+  return (
+    <header className="bar">
+      <button
+        className="btn square"
+        aria-expanded={open}
+        aria-label={t('ui.menu')}
+        onClick={() => set(true)}
+      >
+        <MenuIcon fontSize="small" />
+      </button>
+      <Link className="brand" href="/">
+        Tea Taster
+      </Link>
+      <LangControls />
+      <LoginControls className="profile" />
+      <Drawer
+        open={open}
+        onClose={() => set(false)}
+        slotProps={{
+          paper: { className: 'drawer' },
+          backdrop: { sx: { backgroundColor: 'rgba(43,36,29,.4)' } },
+        }}
+      >
+        <nav aria-label={t('ui.menu')}>
+          <div className="bar">
+            <button
+              autoFocus
+              className="btn square"
+              aria-label={t('ui.close')}
+              onClick={() => set(false)}
+            >
+              ×
+            </button>
+            <span className="brand">Tea Taster</span>
+          </div>
+          {link('/', t(user ? 'ui.tastings' : 'ui.home'))}
+          {user && !failed ? (
+            <>
+              <small>{t('ui.library')}</small>
+              {link('/collection', t('ui.myTeas'))}
+              {link('/trash', t('ui.trash'))}
+            </>
+          ) : (
+            user === null &&
+            !failed && (
+              <button
+                disabled={!ready}
+                onClick={() => {
+                  set(false);
+                  start();
+                }}
+              >
+                {t('degustation.start-degustation')}
+              </button>
+            )
+          )}
+        </nav>
+      </Drawer>
+    </header>
+  );
+}

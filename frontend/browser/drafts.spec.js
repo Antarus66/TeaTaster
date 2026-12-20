@@ -7,6 +7,7 @@ test('guarded Start, direct resume and failed initialization', async ({ page }) 
   const start = page.getByText('Start a degustation');
   const before = Date.now();
   await start.click();
+  await page.waitForURL(/new-degustation/);
   await pick(page);
   await expect.poll(async () => Object.keys((await active(page)).picks).length).toBe(1);
   const original = await active(page);
@@ -28,6 +29,7 @@ test('guarded Start, direct resume and failed initialization', async ({ page }) 
   await page.reload();
   await start.click();
   await page.getByText('Discard and start new').click();
+  await page.waitForURL(/new-degustation/);
   await expect(page.locator('[data-ring]')).toHaveCount(142);
   expect((await active(page)).id).not.toBe(original.id);
 });
@@ -37,7 +39,7 @@ test('cancel, claim, switch accounts and resolve guest collision', async ({ page
   const logout = async () => {
     await page.getByLabel('Profile menu').click();
     await page.getByText('Sign out').click();
-    await expect(page.getByText('Sign in')).toBeVisible();
+    await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
   };
   await page.goto('/new-degustation');
   await pick(page);
@@ -72,12 +74,10 @@ test('offline navigation and local recovery without posting', async ({ page, con
   await context.setOffline(true);
   await page.getByLabel('Fruits', { exact: true }).press('Enter');
   await pick(page);
-  await page.locator('button').filter({ hasText: 'Lemon' }).click();
+  await page.getByLabel('Remove Lemon').click();
   await pick(page);
   await expect.poll(async () => Object.keys((await active(page)).picks).length).toBe(1);
-  await page.getByText('Save', { exact: true }).click();
-  await expect(page.getByText(/Saving requires a connection/)).toBeVisible();
-  await page.getByText('Cancel').click();
+  await expect(page.getByText('Sign in to save')).toBeVisible();
   await context.setOffline(false);
   await page.reload();
   await expect(page.locator('[aria-pressed=true]')).toHaveText('Lemon');
@@ -122,7 +122,7 @@ test('sign out hides account picks in another open tab', async ({ page, context 
   await second.goto('/');
   await second.getByLabel('Profile menu').click();
   await second.getByText('Sign out').click();
-  await expect(page.getByText('Sign in')).toBeVisible();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(0);
   await second.close();
 });
@@ -142,4 +142,60 @@ test('a stale tab cannot overwrite a newer revision', async ({ page, context }) 
   await second.getByText('Reload saved').click();
   await expect(second.locator('[aria-pressed=true]')).toHaveText('Lemon');
   await second.close();
+});
+test('preview exploration, duplicate activation, resume, stale preview and replacement', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const lemon = page.getByLabel('Lemon', { exact: true });
+  await lemon.focus();
+  await expect(page.locator('.hint')).toContainText('Lemon');
+  expect(await active(page)).toBeFalsy();
+  const before = Date.now();
+  await lemon.evaluate((el) => {
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+  await page.waitForURL(/new-degustation/);
+  const old = await active(page);
+  expect(Date.parse(old.started)).toBeGreaterThanOrEqual(before);
+  expect(Object.keys(old.picks)).toHaveLength(1);
+  await page.reload();
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/');
+  const fresh = page.getByLabel('Fresh', { exact: true });
+  await fresh.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await active(page)).toEqual(old);
+  await fresh.press('Enter');
+  await page.getByRole('dialog').getByText('Resume').click();
+  await page.waitForURL(/new-degustation/);
+  expect(await active(page)).toEqual(old);
+  await page.goto('/');
+  await fresh.press('Enter');
+  await page.route('**/wheels/current/', (r) =>
+    r.fulfill({
+      json: {
+        ...old.wheel,
+        root: {
+          ...old.wheel.root,
+          children: old.wheel.root.children.filter((x) => x.ring !== 'character'),
+        },
+      },
+    }),
+  );
+  await page.getByText('Discard and start new').click();
+  await expect(page.locator('.notice')).toContainText('Unable to start');
+  expect(await active(page)).toEqual(old);
+  await page.unroute('**/wheels/current/');
+  await page.reload();
+  await page
+    .locator('[data-ring=taste]')
+    .and(page.getByLabel('Sweet', { exact: true }))
+    .press('Enter');
+  await page.getByText('Discard and start new').click();
+  await page.waitForURL(/new-degustation/);
+  await expect(page.locator('[data-selected=true]')).toHaveText('Sweet');
+  expect((await active(page)).id).not.toEqual(old.id);
 });

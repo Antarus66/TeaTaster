@@ -12,9 +12,14 @@ git archive --format=zip --output=Tea-Taster-design-handoff.zip HEAD:design-hand
 
 ## Tasting
 
+- On guest home, choose a flavor to start with that first pick or use **Start a degustation** for an empty wheel. Resume keeps the original time and picks. Selecting a family only zooms.
+- On wide screens, edit **Tasting details** on the left and manage infusions on the right. On smaller screens, switch between **Tasting details** and **Selections** below or beside the wheel. The active infusion controls which brewing values you see.
+- Sign in to enter details. Select an active tea or use **New tea**. Select the same star again to clear the rating. **Save tasting** writes to your account. If confirmation is lost, **Retry save** resends the original request.
+- Signed-in home shows your newest tastings first. Use **Filters** to add or replace a criterion, × to remove one, or **Clear all**. Each card shows the local start date and distinct flavors in their original colors. Open the tea link for the time, individual infusions and corrections.
+- Open the header menu for **My teas** and **Trash**. Edit a tea in its row to update past and shared results. **Show archived teas** lists teas that remain in earlier results and are unavailable for new tastings. Archiving leaves stored harvest years intact.
+
 - Select an aroma or descriptor. Select it again to remove it. Select a family to zoom in.
 - Turn on infusion tracking to record picks separately for infusions 1–20. Turning it off keeps the assignments locally. Saving with tracking off records one unnumbered set.
-- Choose a tea from your collection or create one when saving. Add optional brewing measurements, notes and a rating.
 - Filter your history, review the original wheel, correct metadata or start another tasting with the same tea.
 - Saved tastings are private by default. Anyone with a share link can read the shared result. Moving the tasting to trash disables the link and restoring it reactivates the same link.
 

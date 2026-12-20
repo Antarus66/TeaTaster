@@ -25,10 +25,16 @@ export default function Tracking({ draft, selected }: { draft: Draft; selected: 
       </label>
       {draft.tracking && (
         <>
-          <Counter value={draft.current} set={(current) => void edit((d) => ({ ...d, current }))} />
-          <button disabled={!selected.length} onClick={() => set(draft.picks)}>
-            {t('ui.editInfusions')}
-          </button>
+          <span>{t('ui.currentNumber')}</span>
+          <div className="steps">
+            <Counter
+              value={draft.current}
+              set={(current) => void edit((d) => ({ ...d, current }))}
+            />
+            <button disabled={!selected.length} onClick={() => set(draft.picks)}>
+              {t('ui.editInfusions')}
+            </button>
+          </div>
         </>
       )}
       {stage && (

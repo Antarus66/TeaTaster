@@ -21,11 +21,14 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ anchorEl, onClose, UserCard }
 
   return (
     <Menu
-      sx={{ mt: '45px' }}
+      slotProps={{
+        paper: { className: 'account' },
+        list: { disablePadding: true },
+      }}
       id="menu-appbar"
       anchorEl={anchorEl}
       anchorOrigin={{
-        vertical: 'top',
+        vertical: 'bottom',
         horizontal: 'right',
       }}
       keepMounted
@@ -37,10 +40,8 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ anchorEl, onClose, UserCard }
       onClose={onClose}
     >
       {UserCard}
-      <MenuItem>
-        <Typography textAlign="center" onClick={handleSignout}>
-          {t('navbar.signout')}
-        </Typography>
+      <MenuItem onClick={handleSignout}>
+        <Typography fontSize={13}>{t('navbar.signout')}</Typography>
       </MenuItem>
     </Menu>
   );

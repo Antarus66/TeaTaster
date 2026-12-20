@@ -202,10 +202,35 @@ class Choice(s.Serializer):
     ua = s.CharField()
 
 
+class CardChoice(Choice):
+    color = s.CharField()
+
+
+class Card(Summary):
+    choices = CardChoice(many=True, read_only=True)
+
+    class Meta(Summary.Meta):
+        fields = Summary.Meta.fields + ("choices",)
+
+
+def colored_leaves(root, inherited="white"):
+    color = root.get("color") or inherited
+    for node in root["children"]:
+        if node["kind"] == "leaf":
+            yield {
+                "id": node["id"],
+                "en": node["en"],
+                "ua": node["ua"],
+                "color": node.get("color") or color,
+            }
+        else:
+            yield from colored_leaves(node, color)
+
+
 class Timeline(s.Serializer):
     aromas = Choice(many=True)
     total = s.IntegerField()
-    results = Summary(many=True)
+    results = Card(many=True)
 
 
 class Tastings(APIView):
@@ -227,9 +252,11 @@ class Tastings(APIView):
         by_version = {}
         for version, node in memberships:
             by_version.setdefault(version, set()).add(str(node))
+        colors = {}
         for version in WheelVersion.objects.filter(pk__in=by_version).order_by("pk"):
-            for node in leaves(version.root):
+            for node in colored_leaves(version.root):
                 if node["id"] in by_version[version.pk]:
+                    colors[version.pk, node["id"]] = node
                     choices[node["id"]] = {k: node[k] for k in ("id", "en", "ua")}
         for key, field in (
             ("name", "tea__name__icontains"),
@@ -262,11 +289,22 @@ class Tastings(APIView):
         except (ValueError, ZoneInfoNotFoundError, OverflowError):
             raise s.ValidationError("Invalid local date or zone")
         offset = (args.get("page", 1) - 1) * 20
+        page = list(rows[offset : offset + 20])
+        card_picks = {row.pk: {} for row in page}
+        for tasting_id, node in Pick.objects.filter(
+            group__tasting__in=page
+        ).order_by("pk").values_list("group__tasting_id", "node_id"):
+            card_picks[tasting_id][str(node)] = None
+        for row in page:
+            row.choices = [
+                colors[row.wheel_id, node] for node in card_picks[row.pk]
+                if (row.wheel_id, node) in colors
+            ]
         return Response(
             {
                 "aromas": list(choices.values()),
                 "total": rows.count(),
-                "results": Summary(rows[offset : offset + 20], many=True).data,
+                "results": Card(page, many=True).data,
             }
         )
 

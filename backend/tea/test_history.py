@@ -15,6 +15,42 @@ class TimelineTests(TestCase):
         self.user = User.objects.create_user("test")
         self.client.force_authenticate(self.user)
 
+    def test_card_choices(self):
+        from .catalog import print_edition, publish, seed
+        from .models import CatalogNode
+        from django.test.utils import CaptureQueriesContext
+        from django.db import connection
+
+        seed()
+        print_edition()
+        data = payload()
+        nodes = CatalogNode.objects.in_bulk(field_name="id")
+        ids = {n.seed: str(n.pk) for n in nodes.values()}
+        data["groups"][0]["picks"].extend(ids[k] for k in ("lime", "lime-fruit", "taste-sweet"))
+        pk = self.client.post(url, data, format="json").json()["id"]
+        with CaptureQueriesContext(connection) as one:
+            self.client.get(url)
+        self.client.post(url, payload(), format="json")
+        with CaptureQueriesContext(connection) as two:
+            self.client.get(url)
+        self.assertEqual(len(one), len(two))
+        lemon = CatalogNode.objects.get(seed="lemon")
+        lemon.en = "New"
+        lemon.color = "#010203"
+        publish(lemon, data["wheel"])
+        self.client.post(url, payload(), format="json")
+        rows = self.client.get(url, {"aroma": ids["lemon"]}).json()["results"]
+        self.assertEqual(rows[0]["choices"][0]["en"], "New")
+        self.assertEqual(rows[0]["choices"][0]["color"], "#010203")
+        self.assertEqual(len(rows[2]["choices"]), 4)
+        picks = {c["id"]: c for c in rows[2]["choices"]}
+        self.assertEqual(picks[ids["lemon"]]["color"], "#de9982")
+        self.assertEqual(picks[ids["taste-sweet"]]["color"], "white")
+        self.assertEqual(picks[ids["lemon"]]["en"], "Lemon")
+        self.assertNotIn("choices", self.client.get(f"{url}{pk}/").json())
+        self.client.post(f"{url}{pk}/trash/")
+        self.assertNotIn("choices", self.client.get("/api/v1/trash/").json()[0])
+
     def test_pagination(self):
         data = payload()
         for i in range(21):
@@ -53,6 +89,7 @@ class TimelineTests(TestCase):
         )
         result = self.client.get(url, filters).json()
         self.assertEqual(result["total"], 1)
+        self.assertEqual(result["results"][0]["choices"][0]["en"], "Lemon")
         self.assertEqual(result["aromas"][0]["en"], "Lemon")
         self.assertEqual(
             self.client.get(url, {**filters, "rating": 2}).json()["total"], 0

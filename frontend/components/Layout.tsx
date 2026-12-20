@@ -1,5 +1,5 @@
 import React from 'react';
-import { Container } from '@mui/material';
+import { useRouter } from 'next/router';
 import Header from './header/Header';
 
 export interface LayoutProps {
@@ -9,7 +9,11 @@ export interface LayoutProps {
 const Layout: React.FC<LayoutProps> = (props) => (
   <>
     <Header />
-    <Container maxWidth="lg">{props.children}</Container>
+    {['/', '/new-degustation', '/collection'].includes(useRouter().pathname) ? (
+      props.children
+    ) : (
+      <div className="legacy">{props.children}</div>
+    )}
   </>
 );
 

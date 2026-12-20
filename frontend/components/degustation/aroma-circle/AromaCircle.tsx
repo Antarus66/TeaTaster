@@ -7,7 +7,14 @@ import styles from './AromaCircle.module.css';
 
 const rad = Math.PI / 180;
 function band(start: number, end: number, innerRadius: number, outerRadius: number) {
-  return arc()({ startAngle: start * rad, endAngle: end * rad, innerRadius, outerRadius }) || '';
+  return (
+    arc()({
+      startAngle: start * rad,
+      endAngle: end * rad,
+      innerRadius,
+      outerRadius,
+    }) || ''
+  );
 }
 function Emblem() {
   return (
@@ -36,13 +43,30 @@ type Props = {
   width: number;
   aromaTree: AromaTree;
   onPick?: (a: Aroma) => void;
+  preview?: boolean;
   selected?: string[];
 };
-export default function AromaCircle({ width, aromaTree, onPick, selected = [] }: Props) {
+export default function AromaCircle({ width, aromaTree, onPick, preview, selected = [] }: Props) {
   const { t, i18n } = useTranslation();
   const { outer, taste, character, spans, levels } = useMemo(() => layout(aromaTree), [aromaTree]);
+  const [hint, show] = useState<{ node: Aroma; x: number; y: number }>();
+  function point(node: Aroma, el: SVGGElement) {
+    const box = el.getBoundingClientRect(),
+      wheel = el.ownerSVGElement!.getBoundingClientRect();
+    show({
+      node,
+      x: Math.max(0, Math.min(width - Math.min(width, 210), box.x - wheel.x)),
+      y: Math.max(0, box.y - wheel.y - 36),
+    });
+  }
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
-  const drag = useRef<{ x: number; y: number; origin: typeof view; moved: boolean } | null>(null);
+  const drag = useRef<{
+    x: number;
+    y: number;
+    origin: typeof view;
+    moved: boolean;
+    touchTarget?: Element | null;
+  } | null>(null);
   function zoom(target: number, x = view.x, y = view.y) {
     const scale = Math.max(1, Math.min(10, target));
     const bound = 1060 * (1 - 1 / scale);
@@ -79,6 +103,10 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
         <g
           key={n.id}
           data-selected={active}
+          onMouseEnter={preview ? (e) => point(n, e.currentTarget) : undefined}
+          onFocus={preview ? (e) => point(n, e.currentTarget) : undefined}
+          onBlur={preview ? () => show(undefined) : undefined}
+          onMouseLeave={preview ? () => show(undefined) : undefined}
           data-id={n.id}
           data-ring={ring}
           transform={`rotate(${angle})`}
@@ -147,9 +175,24 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
         viewBox="-1060 -1060 2120 2120"
         data-aroma-wheel=""
         aria-label={t('ui.wheel')}
-        style={{ touchAction: 'none', cursor: view.scale > 1 ? 'grab' : undefined }}
+        style={{
+          touchAction: preview && view.scale === 1 ? 'pan-y' : 'none',
+          cursor: view.scale > 1 ? 'grab' : undefined,
+        }}
         onPointerDown={(e) => {
-          drag.current = { x: e.clientX, y: e.clientY, origin: view, moved: false };
+          drag.current = {
+            x: e.clientX,
+            y: e.clientY,
+            origin: view,
+            moved: false,
+            // Mobile browsers can retarget a click to a neighboring narrow sector.
+            touchTarget:
+              e.pointerType === 'touch'
+                ? document
+                    .elementFromPoint(e.clientX, e.clientY)
+                    ?.closest('[data-ring],[data-category]')
+                : undefined,
+          };
         }}
         onPointerMove={(e) => {
           const d = drag.current;
@@ -163,7 +206,15 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
           zoom(view.scale, d.origin.x - dx * ratio, d.origin.y - dy * ratio);
         }}
         onClickCapture={(e) => {
-          if (drag.current?.moved && e.detail) e.stopPropagation();
+          const gesture = drag.current;
+          drag.current = null;
+          if (!gesture || !e.detail) return;
+          if (gesture.moved) return e.stopPropagation();
+          const target = gesture.touchTarget;
+          if (target && e.currentTarget.contains(target) && !target.contains(e.target as Node)) {
+            e.stopPropagation();
+            target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          }
         }}
       >
         <g transform={`scale(${view.scale}) translate(${-view.x} ${-view.y})`}>
@@ -238,25 +289,38 @@ export default function AromaCircle({ width, aromaTree, onPick, selected = [] }:
           </g>
         </g>
       </svg>
-      <div className={styles.tools}>
-        <button
-          aria-label={t('ui.zoomIn')}
-          disabled={view.scale === 10}
-          onClick={() => zoom(view.scale * 1.6)}
+      {hint && (
+        <span
+          className="hint"
+          style={{
+            left: Math.min(hint.x, Math.max(0, width - 210)),
+            top: Math.min(hint.y, Math.max(0, width - 42)),
+          }}
         >
-          +
-        </button>
-        {view.scale > 1 && (
-          <>
-            <button aria-label={t('ui.zoomOut')} onClick={() => zoom(view.scale / 1.6)}>
-              −
-            </button>
-            <button aria-label={t('ui.overview')} onClick={() => zoom(1)}>
-              ⟲
-            </button>
-          </>
-        )}
-      </div>
+          {hint.node.label(i18n.language)} · {t('ui.tap')}
+        </span>
+      )}
+      {(!preview || view.scale > 1) && (
+        <div className={styles.tools}>
+          <button
+            aria-label={t('ui.zoomIn')}
+            disabled={view.scale === 10}
+            onClick={() => zoom(view.scale * 1.6)}
+          >
+            +
+          </button>
+          {view.scale > 1 && (
+            <>
+              <button aria-label={t('ui.zoomOut')} onClick={() => zoom(view.scale / 1.6)}>
+                −
+              </button>
+              <button aria-label={t('ui.overview')} onClick={() => zoom(1)}>
+                ⟲
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

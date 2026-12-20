@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { MetadataForm, numbers, submission } from './Metadata';
 import { useEffect, useState } from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { validNumber } from '../models/drafts';
 import { useDraft } from './Drafts';
 import { api, useSession, Failure } from './session';
 import { empty, TeaForm, Tea, Kind } from './TeaForm';
@@ -11,41 +11,75 @@ export default function Save() {
   const { user, login, refresh } = useSession();
   const { draft, edit, acknowledge } = useDraft();
   const [sending, busy] = useState(false);
-  const [open, show] = useState(false);
+  const [creating, create] = useState(!!draft?.inline && !draft.tea);
+  const [attempt, retry] = useState(0);
+  const [loaded, loadedSet] = useState(false);
+  const [failed, fail] = useState(false);
+  const [missing, invalid] = useState(false);
   const [error, warn] = useState('');
   const [teas, list] = useState<Tea[]>([]);
   const [types, options] = useState<Kind[]>([]);
-  const id = draft?.id;
-  function start() {
-    if (!navigator.onLine) {
-      warn('Saving requires a connection.');
-      show(true);
-      return;
-    }
-    if (!user) {
-      sessionStorage.setItem('saveAfterLogin', id!);
-      login();
-      return;
-    }
-    sessionStorage.removeItem('saveAfterLogin');
-    show(true);
-    warn('');
-    api<Tea[]>('teas/')
-      .then(list)
-      .catch((e) => warn(e.message));
-    api<Kind[]>('tea-types/')
-      .then(options)
-      .catch((e) => warn(e.message));
-  }
+  const owner = user?.id;
   useEffect(() => {
-    if (user && id && sessionStorage.getItem('saveAfterLogin') === id) queueMicrotask(start);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, user]);
+    if (!owner) return;
+    let current = true;
+    Promise.all([api<Tea[]>('teas/'), api<Kind[]>('tea-types/')])
+      .then(([a, b]) => {
+        if (current) {
+          list(a);
+          options(b);
+          loadedSet(true);
+          fail(false);
+        }
+      })
+      .catch(() => {
+        if (current) fail(true);
+      });
+    return () => {
+      current = false;
+    };
+  }, [owner, attempt]);
   if (!draft) return null;
+  if (!user)
+    return (
+      <>
+        <button
+          className="btn primary"
+          onClick={() => (navigator.onLine ? login() : warn('ui.offline'))}
+        >
+          {t('ui.loginSave')}
+        </button>
+        {error && <div role="alert">{t(error)}</div>}
+        <small>{t('ui.local')}</small>
+      </>
+    );
+  const unavailable = draft.tea && loaded && !teas.some((v) => v.id === draft.tea);
+  const locked = sending || !!draft.pending;
   const send = async () => {
     if (!navigator.onLine) {
-      warn('Saving requires a connection.');
+      warn('ui.offline');
       return;
+    }
+    if (!draft.pending) {
+      if (!draft.tea && !creating) {
+        invalid(true);
+        document.getElementById('tea-choice')?.focus();
+        return;
+      }
+      for (const k of numbers(draft)) {
+        if (
+          Object.values(draft.brewing?.[k] || {}).some(
+            (v) => v != null && v !== '' && (!Number.isFinite(Number(v)) || Number(v) <= 0),
+          )
+        ) {
+          if (validNumber(k)) await edit((d) => ({ ...d, current: k }));
+          requestAnimationFrame(() =>
+            document.querySelector<HTMLInputElement>('.saveForm input:invalid')?.focus(),
+          );
+          warn('ui.invalidMeasurement');
+          return;
+        }
+      }
     }
     busy(true);
     warn('');
@@ -64,98 +98,118 @@ export default function Save() {
     } catch (e) {
       if (e instanceof Failure && e.status === 400) {
         await edit((d) => ({ ...d, pending: undefined }));
-        warn(e.message);
-        if (draft.tea)
-          api<Tea[]>('teas/')
-            .then(list)
-            .catch((e) => warn(e.message));
-      } else if (e instanceof Failure && e.status === 409)
-        warn(
-          'A different tasting was already saved for this draft. Your local copy has been kept.',
-        );
+        warn('ui.invalidData');
+        retry((n) => n + 1);
+      } else if (e instanceof Failure && e.status === 409) warn('ui.conflict');
       else if (e instanceof Failure && e.status === 403) refresh();
-      else warn('Save not confirmed. Retry the original request.');
+      else warn('ui.uncertain');
     } finally {
       busy(false);
     }
   };
-  const unavailable = draft.tea && !teas.some((t) => t.id === draft.tea);
   return (
-    <>
-      <button onClick={start} disabled={!Object.keys(draft.picks).length}>
-        {t('ui.save')}
-      </button>
-      <Dialog open={open} onClose={() => !sending && show(false)} fullWidth>
-        <DialogTitle>{t('ui.saveTasting')}</DialogTitle>
-        <DialogContent>
-          <form
-            id="save-tasting"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (user && !sending) void send();
+    <form
+      className="saveForm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!sending) void send();
+      }}
+    >
+      <fieldset disabled={locked}>
+        <div>
+          <label>
+            {t('ui.tea')}
+            <select
+              id="tea-choice"
+              disabled={!loaded}
+              aria-invalid={missing || !!unavailable}
+              aria-describedby={missing || unavailable ? 'tea-error' : undefined}
+              value={draft.tea || ''}
+              onChange={(e) => {
+                const tea = Number(e.target.value) || undefined;
+                invalid(false);
+                create(false);
+                void edit((d) => ({
+                  ...d,
+                  tea,
+                  inline: tea ? d.inline : undefined,
+                }));
+              }}
+            >
+              <option value="">{t('ui.selectTea')}</option>
+              {draft.tea && !teas.some((v) => v.id === draft.tea) && (
+                <option disabled value={draft.tea}>
+                  #{draft.tea} · {t(loaded ? 'ui.archived' : 'ui.loading')}
+                </option>
+              )}
+              {teas.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {[v.name, v.type_name, v.producer, v.year].filter(Boolean).join(' · ')}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(missing || unavailable) && (
+            <div id="tea-error" role="alert">
+              {t(unavailable ? 'ui.chooseAnother' : 'ui.chooseTea')}
+            </div>
+          )}
+          {failed && (
+            <div role="alert">
+              {t('ui.fetchError')}{' '}
+              <button type="button" className="btn" onClick={() => retry((n) => n + 1)}>
+                {t('ui.retry')}
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            className="quiet"
+            aria-expanded={creating}
+            onClick={() => {
+              invalid(false);
+              create(!creating);
+              void edit((d) => ({
+                ...d,
+                tea: undefined,
+                inline: creating ? undefined : d.inline || empty,
+              }));
             }}
           >
-            {user && (
-              <>
-                <fieldset disabled={!!draft.pending}>
-                  <div className="fields">
-                    <label>
-                      {t('ui.personalTea')}
-                      <select
-                        value={draft.tea || ''}
-                        onChange={(e) => {
-                          const tea = Number(e.target.value) || undefined;
-                          void edit((d) => ({ ...d, tea }));
-                        }}
-                      >
-                        {unavailable && (
-                          <option value={draft.tea} disabled>
-                            {t('ui.archived')}
-                          </option>
-                        )}
-                        <option value="">{t('ui.createTea')}</option>
-                        {teas.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.name} · {t.type_name} {t.producer} {t.year}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-                  {unavailable && <p role="alert">{t('ui.chooseAnother')}</p>}
-                  {!draft.tea && (
-                    <TeaForm
-                      types={types}
-                      value={draft.inline || empty}
-                      change={(inline) => void edit((d) => ({ ...d, inline }))}
-                    />
-                  )}
-                  <MetadataForm
-                    value={draft}
-                    keys={numbers(draft)}
-                    change={(m) => void edit((d) => ({ ...d, ...m }))}
-                  />
-                </fieldset>
-              </>
-            )}
-            {error && <p role="alert">{error}</p>}
-          </form>
-        </DialogContent>
-        <DialogActions>
-          {user && (
-            <button
-              disabled={sending || (!draft.pending && !!unavailable)}
-              type="submit"
-              form="save-tasting"
-            >
-              {draft.pending ? t('ui.retrySave') : t('ui.confirmSave')}
-            </button>
-          )}
-          <button disabled={sending} onClick={() => show(false)}>
-            {t('ui.cancel')}
+            {t(creating ? 'ui.cancel' : 'ui.newTea')}
           </button>
-        </DialogActions>
-      </Dialog>
-    </>
+          {creating && (
+            <TeaForm
+              types={types}
+              value={draft.inline || empty}
+              change={(inline) => void edit((d) => ({ ...d, inline }))}
+            />
+          )}
+        </div>
+        <MetadataForm
+          live
+          value={{
+            rating: draft.rating,
+            notes: draft.notes,
+            brewing: draft.brewing,
+          }}
+          keys={[draft.tracking ? draft.current : 0]}
+          change={(m) => void edit((d) => ({ ...d, ...m }))}
+        />
+      </fieldset>
+      <footer>
+        {draft.pending && <span role="status">{t('ui.pending')}</span>}
+        {error && <div role="alert">{t(error)}</div>}
+        <button
+          className="btn primary"
+          disabled={
+            sending || (!draft.pending && (!Object.keys(draft.picks).length || !!unavailable))
+          }
+        >
+          {t(draft.pending ? 'ui.retrySave' : 'ui.saveTasting')}
+        </button>
+        <small>{t('ui.local')}</small>
+      </footer>
+    </form>
   );
 }

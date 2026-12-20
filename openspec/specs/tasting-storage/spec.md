@@ -7,10 +7,10 @@ Authenticated explicit save and immutable observations.
 ## Requirements
 
 ### Requirement: Explicit save
-Only an authenticated owner explicitly confirming Save SHALL create a tasting. One tasting represents one tea in one brewing session. Guests SHALL sign in before entering metadata.
+Only an authenticated owner explicitly activating Save tasting SHALL create a tasting. One tasting represents one tea in one brewing session. Guests SHALL sign in before entering metadata.
 
 #### Scenario: Guest cancels after login
-- **WHEN** a guest presses Save, authenticates and closes the form
+- **WHEN** a guest signs in from Tasting details, resolves any draft conflict and leaves without saving
 - **THEN** the account retains its local draft and history gains no record
 
 #### Scenario: Select tea
@@ -20,6 +20,20 @@ Only an authenticated owner explicitly confirming Save SHALL create a tasting. O
 #### Scenario: Missing data
 - **WHEN** a request lacks a valid owned tea or inline tea details, or has no aromas
 - **THEN** validation preserves the draft and creates no records
+
+#### Scenario: Guest details
+- **WHEN** a guest opens the tasting workspace
+- **THEN** Tasting details offers sign-in and explains local draft retention without collecting private metadata
+- **AND** the guest can pick, track and resume after cancelling sign-in
+- **WHEN** sign-in succeeds
+- **THEN** the chosen account draft appears with the inline form and no automatic submission
+
+#### Scenario: Save from the workspace
+- **WHEN** a member edits details before or after selecting flavors
+- **THEN** the draft updates locally with the wheel available and the form ends with Save tasting and a reminder that work stays on this device until saved
+- **AND** no Save dialog or second confirmation is required and saving is unavailable without picks
+- **WHEN** a valid save receives a matching receipt
+- **THEN** only that draft is cleared and the owner returns to history
 
 ### Requirement: Versioned observations
 A saved session SHALL use the original start time and only leaf identities available in its pinned version.
@@ -33,7 +47,7 @@ A saved session SHALL use the original start time and only leaf identities avail
 - **THEN** the entire save is rejected
 
 ### Requirement: Mode-specific parameters
-Only the Save form SHALL collect optional temperature in °C, water volume in ml, tea weight in g and steeping duration in seconds, per recorded infusion when tracked or once per session otherwise. Notes and a 1–5 star rating SHALL be optional.
+The inline Tasting details form SHALL collect optional temperature in °C, water volume in ml, tea weight in g and steeping duration in seconds, per recorded infusion when tracked or once per session otherwise. Notes and a 1–5 star rating SHALL be optional.
 
 #### Scenario: Tracked save
 - **WHEN** the taster assigns Honey to 1 and 5 and supplies separate temperatures
@@ -50,6 +64,16 @@ Only the Save form SHALL collect optional temperature in °C, water volume in ml
 #### Scenario: Invalid input
 - **WHEN** a tracked aroma has no assignment, an infusion falls outside 1–20 or a rating falls outside 1–5
 - **THEN** the form reports errors and the server refuses the save
+
+#### Scenario: Current brewing fields
+- **WHEN** an owner tracks infusions and enters 95 °C for 2, switches to 5 and enters 80 °C
+- **THEN** one set of four fields is shown at a time under a heading naming the current infusion, with units visible and two columns where space permits
+- **AND** returning to 2 restores 95 °C, while rating and notes are common to the tasting
+- **AND** only infusions with picks are submitted, even if an empty number has local measurements
+
+#### Scenario: Return to an invalid measurement
+- **WHEN** a recorded infusion outside the visible group contains an invalid quantity
+- **THEN** Save identifies that infusion and makes the field reachable for correction without losing the other entries or creating a tasting
 
 ### Requirement: Atomic submission
 A repeated submission of the same draft SHALL produce at most one tasting and at most one associated inline tea.
@@ -68,3 +92,54 @@ Owners SHALL be able to correct notes, rating and brewing values while the origi
 #### Scenario: Rewrite attempt
 - **WHEN** a client submits a new start time or different observations with an edit
 - **THEN** the edit is rejected atomically
+
+### Requirement: Inline tasting details
+A member SHALL be able to select an active personal tea or choose New tea, then set an optional one-to-five star rating and multiline notes above the brewing section. The inline form SHALL retain its values across draft recovery.
+
+#### Scenario: Desktop details and save footer
+- **WHEN** a member views the tracked form at 1440 × 900 in English with an empty tea selector and a validation error
+- **THEN** the inline message sits below the selector, followed by New tea, five rating controls, notes and the current brewing heading
+- **AND** temperature and water occupy the first row and tea weight and duration the second, with 10 px gaps
+- **AND** a divider, full-width 36 px high Save tasting action and local draft notice sit at the bottom of the panel when the content fits
+
+#### Scenario: Reflow during entry
+- **WHEN** a member edits details with a narrow panel, long translated labels or an on-screen keyboard
+- **THEN** brewing fields stack when two columns cannot fit, keeping each label and unit with its value
+- **AND** the panel can scroll to every field, validation message, Save or retry action without the footer covering the form
+- **AND** resizing or switching back to picks retains entered data without submitting it
+
+#### Scenario: No tea selected
+- **WHEN** an owner starts without a preselected tea
+- **THEN** the selector shows Select a tea and New tea is a separate action
+- **WHEN** the owner tries to save picks with neither an existing nor a new tea
+- **THEN** the selector is marked invalid with an associated message to choose a tea before saving and the draft stays editable
+
+#### Scenario: New tea
+- **WHEN** the owner chooses New tea
+- **THEN** name and predefined type are required, producer and harvest year are optional, and the owner can return to existing teas
+- **AND** the new tea is created only with the successful tasting submission
+
+#### Scenario: Unavailable tea
+- **WHEN** a resumed or preselected tea is confirmed unavailable
+- **THEN** the selection remains identifiable with an explanation and a replacement path before a new submission
+- **AND** a failure to load options offers retry without clearing the selection or marking it archived
+
+#### Scenario: Optional rating
+- **WHEN** the user chooses the fourth of five keyboard-accessible stars
+- **THEN** four stars are filled, the selected value is announced and the user can change or clear it back to unrated without submitting
+
+### Requirement: In-place save recovery
+Save status, errors and retry SHALL appear within Tasting details. An unconfirmed submission SHALL remain recoverable with its exact original payload.
+
+#### Scenario: Offline and validation failures
+- **WHEN** the device is offline before submission or the server rejects invalid fields
+- **THEN** an inline explanation appears, the draft remains available for correction or retry and no background submission occurs
+
+#### Scenario: Pending or lost response
+- **WHEN** a save is sending or its outcome is unknown after a lost response or reload
+- **THEN** the pending state is visible and edits to metadata, assignments and picks and duplicate submissions are blocked
+- **AND** once the request is no longer in flight the owner can explicitly retry the same payload from the panel
+
+#### Scenario: Conflicting save
+- **WHEN** the service reports that the draft was saved with different content
+- **THEN** the app explains the conflict and retains the local copy without silently overwriting either version

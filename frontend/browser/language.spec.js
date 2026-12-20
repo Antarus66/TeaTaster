@@ -27,14 +27,14 @@ test('language persists through reload, another tab and switching back', async (
   await button(page, 'Редагувати проливи').click();
   await expect(button(page, 'Прибрати Лимон')).toBeVisible();
   await button(page, 'Підтвердити').click();
-  await expect(button(page, 'Зберегти')).toBeEnabled();
+  await expect(button(page, 'Увійдіть для збереження')).toBeEnabled();
   const next = await context.newPage();
   await next.goto('/');
   await expect(button(next, 'Продовжити')).toBeVisible();
   await choose(next, 'EN');
   await page.reload();
   await expect(button(page, 'Edit infusions')).toBeVisible();
-  await expect(button(page, 'Save')).toBeEnabled();
+  await expect(button(page, 'Sign in to save')).toBeEnabled();
 });
 
 test('an invalid preference or denied storage does not prevent language switching', async ({
@@ -60,13 +60,14 @@ test('account, saved tasting, sharing and public controls follow the saved langu
   test.skip(!process.env.MOCK_OAUTH);
   const { path } = await fixture(page);
   await choose(page, 'UA');
-  await expect(button(page, 'Очистити фільтри')).toBeVisible();
+  await expect(button(page, 'Фільтри')).toBeVisible();
+  await page.getByLabel('Відкрити меню').click();
   await page.getByRole('link', { name: 'Мої чаї' }).click();
   await expect(button(page, 'Додати чай')).toBeVisible();
   await page.goto('/new-degustation');
   await button(page, 'Лимон').press('Enter');
-  await button(page, 'Зберегти').click();
-  await expect(button(page, 'Підтвердити збереження')).toBeVisible();
+
+  await expect(button(page, 'Зберегти дегустацію')).toBeVisible();
   await page.goto(path);
   await expect(button(page, 'Редагувати дані')).toBeVisible();
   await button(page, 'Поділитися').click();

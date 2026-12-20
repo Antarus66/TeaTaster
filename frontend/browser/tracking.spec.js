@@ -40,12 +40,12 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
   await input.fill('3');
   await input.press('Enter');
   await pick();
-  await expect(page.getByText('#3 Lemon')).toBeVisible();
+  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
   await pick();
-  await expect(page.getByText('#3 Lemon')).toHaveCount(0);
+  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toHaveCount(0);
   await pick();
-  await page.getByText('#1 Lemon').click();
-  await expect(page.getByText('#3 Lemon')).toBeVisible();
+  await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
+  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
   await page
     .locator('[data-ring]')
     .evaluateAll((nodes) =>
@@ -53,13 +53,13 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
         .slice(15, 55)
         .forEach((n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))),
     );
-  const tray = page.getByLabel('Selections');
+  const tray = page.locator('.tray');
   await expect
     .poll(() =>
       tray.evaluate(
         (el) =>
           el.scrollHeight > el.clientHeight &&
-          el.getBoundingClientRect().bottom === innerHeight &&
+          el.getBoundingClientRect().bottom <= innerHeight &&
           el.getBoundingClientRect().top >=
             document.querySelector('svg[aria-label="Aroma wheel"]').getBoundingClientRect().bottom,
       ),
@@ -91,7 +91,7 @@ test('live markers follow number without losing focus', async ({ page }) => {
   await page.getByLabel('Next infusion').click();
   await expect(lemon).toHaveAttribute('data-selected', 'false');
   await page.getByLabel('Previous infusion').click();
-  await page.getByText('#1 Lemon').click();
+  await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
   await expect(lemon).toHaveAttribute('data-selected', 'false');
   await expect(svg.locator(':scope > g')).toHaveAttribute('transform', transform);
 });

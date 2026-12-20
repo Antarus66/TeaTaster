@@ -1,4 +1,5 @@
 import { Avatar } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import styles from './ProfileCard.module.css';
 import User from './User';
@@ -8,15 +9,16 @@ interface ProfileCardProps {
 }
 
 const ProfileCard: React.FC<ProfileCardProps> = ({ user }) => {
-  const name = user.name || 'Noname';
+  const { t } = useTranslation();
+  const name = user.name || t('navbar.noname');
   const image = user.image || undefined; // The MUI Avatar doesn't accept null
 
   return (
     <div className={styles.profileCard}>
-      <Avatar className={styles.avatar} alt={name} src={image} />
+      <Avatar sx={{ width: 36, height: 36, bgcolor: '#8c8678' }} alt={name} src={image} />
       <div className={styles.userInfo}>
         <div className={styles.name}>{name}</div>
-        <div className={styles.email}>{user.email}</div>
+        {user.email && <div className={styles.email}>{user.email}</div>}
       </div>
     </div>
   );

@@ -1,0 +1,93 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: History first on member home
+The member home SHALL place a compact Tasting history heading, conditional Resume and primary Start a degustation above one filter bar and the most recent records. The timeline SHALL retain newest-first ordering, owner isolation and pagination.
+
+#### Scenario: Scan recent records
+- **WHEN** a member with results opens home at 1440 × 900 or 390 × 844
+- **THEN** the first linked tea and date are visible without scrolling past a welcome banner or expanded form
+- **AND** Resume appears only for an available draft and Start retains the existing replacement prompt
+
+#### Scenario: Desktop history frame
+- **WHEN** a member views three short records, an available draft and two applied filters at 1440 × 900
+- **THEN** an 880 px centered column starts 28 px below the header, with the title on the left and Resume followed by Start on the right
+- **AND** the ruled filter bar has 16 px above and below it and the three cards fit in view with 10 px gaps
+
+#### Scenario: Narrow history and long labels
+- **WHEN** the viewport narrows below the desktop column width with long tea names, producers and Ukrainian actions
+- **THEN** the column fits the page with side margins, heading actions wrap as needed and card text can wrap or stack without covering the date or rating
+- **AND** the applied filters, current page and records survive rotation
+
+#### Scenario: Empty history
+- **WHEN** an owner has no active records
+- **THEN** the page shows an empty state and keeps Start and any available Resume accessible
+- **AND** a failed timeline request is reported separately from an empty result
+
+### Requirement: Single-line filter bar
+The timeline SHALL provide a Filters action to choose a criterion and enter a value. Applying a valid value SHALL close the editor and display a removable criterion and value on the bar. Only the active labels SHALL scroll horizontally. Filters and, when applicable, Clear all SHALL stay reachable.
+
+#### Scenario: Initial state and criteria
+- **WHEN** the timeline is unfiltered
+- **THEN** only Filters appears in the bar with no exposed fields or clearing action
+- **WHEN** the user opens Filters
+- **THEN** tea name, producer, type, selected aroma, From, Through and rating are available with their existing text, choice or date inputs
+
+#### Scenario: Combine and revise
+- **WHEN** an owner applies Type Oolong and From 1 Nov 2026
+- **THEN** both labeled values appear and page one shows records matching both
+- **AND** each applied label includes a visible × with an accessible removal name, between Filters on the left and Clear all on the right
+- **AND** replacing a criterion updates only its value, cancelling preserves the applied query and removing one label retains the other criteria
+- **AND** name and producer remain case-insensitive substring matches, type and aroma use IDs, rating matches exactly and both local calendar bounds are inclusive
+
+#### Scenario: Overflow and no matches
+- **WHEN** a phone user applies enough criteria to overflow the row and no records match
+- **THEN** the bar remains one line and every label and removal action can be reached by touch and keyboard
+- **AND** the no-results message leaves the applied filters available for correction
+- **AND** at 320 px wide the two end actions stay visible while the labels scroll, and the criterion editor fits the available width with its controls reachable
+- **WHEN** the owner clears all or removes the final criterion
+- **THEN** the unfiltered first page returns and Clear all disappears
+
+#### Scenario: Paging and translation
+- **WHEN** more than 20 results match and the owner changes pages and language
+- **THEN** the same criteria remain applied, historical choices including retired ones remain selectable, and translated labels represent the same IDs
+- **AND** any subsequent change to applied criteria returns to page one
+
+### Requirement: Tasting cards
+On wide screens each card SHALL show an underlined tea link opposite the local start date, with type and optional producer opposite an optional accessible star rating. Beneath this information all distinct saved choices SHALL appear as smaller read-only labeled chips that wrap across lines.
+
+#### Scenario: History chip layout
+- **WHEN** a user views short English chip labels at 1440 × 900
+- **THEN** the chips are 22 px high with 6 px gaps and their labels are visible
+- **AND** changing the available width reflows the same choices without losing labels, identities or colors
+
+#### Scenario: Date and detail
+- **WHEN** a session crosses a calendar boundary between UTC and the viewer's time zone
+- **THEN** the card shows only the localized calendar date consistent with the date filter, without a clock time
+- **AND** following the name opens its original detail with date and time and all recorded occurrences intact
+
+#### Scenario: Complete flavor list
+- **WHEN** a tasting includes Lemon in two infusions, taste and texture descriptors, character descriptors and two distinct choices with the same translated name
+- **THEN** the card shows Lemon once, includes all three rings and keeps the two distinct IDs separate
+- **AND** even on a phone all labels wrap without truncation, removal controls, a hidden remainder or horizontal scrolling
+- **AND** activating chips neither filters results nor changes any draft or record
+
+#### Scenario: Optional data and correction
+- **WHEN** a tea lacks a producer or a tasting is unrated
+- **THEN** the corresponding value and unused separators are omitted
+- **WHEN** the owner updates the tea or corrects the rating
+- **THEN** the card reflects the correction while saved flavor identities remain unchanged
+
+### Requirement: Versioned choices in timeline results
+The private timeline SHALL supply each result's distinct selected leaf IDs, English and Ukrainian labels and resolved chip colors from that result's saved wheel. The page SHALL be renderable without fetching individual details or complete wheels.
+
+#### Scenario: Catalog drift
+- **WHEN** two records use the same ID before and after a rename, move or color change
+- **THEN** each card displays the label and exact live chip background from its own version, even after retirement
+- **AND** color resolution uses the leaf's own color, then its nearest colored ancestor through the root, then white
+
+#### Scenario: Per-record isolation
+- **WHEN** the owner filters by one historical choice
+- **THEN** each matching result still includes every choice of that tasting, independently of the timeline's list of available filter options
+- **AND** no picks from other records, trash or other owners are added to that result

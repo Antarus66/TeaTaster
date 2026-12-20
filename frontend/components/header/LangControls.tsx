@@ -30,8 +30,13 @@ const LangControls: React.FC = () => {
   return (
     <>
       <Tooltip title={t('navbar.change-language') as string}>
-        <IconButton size="large" color="inherit" onClick={openMenu}>
-          <LanguageIcon />
+        <IconButton
+          size="small"
+          aria-label={t('navbar.change-language')}
+          color="inherit"
+          onClick={openMenu}
+        >
+          <LanguageIcon fontSize="small" />
         </IconButton>
       </Tooltip>
       <Menu

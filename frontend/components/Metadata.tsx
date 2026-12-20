@@ -51,10 +51,12 @@ export function submission(d: Draft) {
   };
 }
 export function MetadataForm({
+  live = false,
   value,
   keys,
   change,
 }: {
+  live?: boolean;
   value: Metadata;
   keys: number[];
   change: (v: Metadata) => void;
@@ -63,20 +65,40 @@ export function MetadataForm({
   return (
     <>
       <div className="fields">
-        <label>
-          {t('ui.rating')}
-          <select
-            value={value.rating || ''}
-            onChange={(e) => change({ ...value, rating: Number(e.target.value) || null })}
-          >
-            <option value="">{t('ui.unrated')}</option>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <option key={n} value={n}>
-                {'★'.repeat(n)}
-              </option>
-            ))}
-          </select>
-        </label>
+        {live ? (
+          <div role="group" aria-label={t('ui.rating')}>
+            <span>{t('ui.rating')}</span>
+            <div className="stars">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  type="button"
+                  className="btn square"
+                  key={n}
+                  aria-label={t('ui.rating') + ' ' + n}
+                  aria-pressed={value.rating === n}
+                  onClick={() => change({ ...value, rating: n === value.rating ? null : n })}
+                >
+                  {n <= (value.rating || 0) ? '★' : '☆'}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <label>
+            {t('ui.rating')}
+            <select
+              value={value.rating || ''}
+              onChange={(e) => change({ ...value, rating: Number(e.target.value) || null })}
+            >
+              <option value="">{t('ui.unrated')}</option>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>
+                  {'★'.repeat(n)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           {t('ui.notes')}
           <textarea
@@ -87,7 +109,10 @@ export function MetadataForm({
       </div>
       {keys.map((k) => (
         <fieldset key={k}>
-          <legend>{k ? t('ui.infusion', { number: k }) : t('ui.brewing')}</legend>
+          <legend>
+            {live && k ? t('ui.brewing') + ' · ' : ''}
+            {k ? t('ui.infusion', { number: k }) : t('ui.brewing')}
+          </legend>
           <div className="fields">
             {Object.entries(units).map(([field, label]) => (
               <label key={field}>

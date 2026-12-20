@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from django.utils import timezone
 from rest_framework import generics, serializers
 
@@ -50,14 +51,15 @@ class Types(generics.ListAPIView):
 
 class Collection(generics.ListCreateAPIView):
     serializer_class = TeaFields
-    queryset = (
-        Tea.objects.select_related("type")
-        .filter(archived_at=None)
-        .order_by("name", "id")
-    )
+    queryset = Tea.objects.select_related("type").order_by("name", "id")
+
+    @extend_schema(parameters=[OpenApiParameter("archived", bool, description="True lists only archived teas. Defaults to active teas.")])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
-        return owned(self.request, self.queryset)
+        archived = self.request.query_params.get("archived") == "true"
+        return owned(self.request, self.queryset).filter(archived_at__isnull=not archived)
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)

@@ -17,7 +17,7 @@ import { Wheel } from '../models/aroma/RawAromaTree';
 type State = {
   ready: boolean;
   draft?: Draft;
-  start: (tea?: number) => void;
+  start: (tea?: number, leaf?: string) => void;
   edit: (change: (d: Draft) => Draft) => Promise<boolean>;
   acknowledge: (id: string, revision: number, result: number) => Promise<void>;
   resume: () => void;
@@ -49,6 +49,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
   const disk = useRef<Draft[]>([]);
   const queue = useRef(Promise.resolve(true));
   const [error, warn] = useState('');
+  const firstLeaf = useRef<string | undefined>(undefined);
   const requestedTea = useRef<number | undefined>(undefined);
   const [confirm, ask] = useState(false);
   const [busy, working] = useState(false);
@@ -70,7 +71,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         display(list);
         warn('');
       } catch {
-        warn('Local drafts unavailable or unreadable. Check browser storage.');
+        warn('ui.draftError');
       }
     },
     [owner],
@@ -97,11 +98,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         return true;
       } catch (e) {
         if (memory.current === list) set(list);
-        warn(
-          e instanceof Stale
-            ? 'Changed in another tab. Reload to see saved work.'
-            : 'Could not save locally. Free storage and retry.',
-        );
+        warn(e instanceof Stale ? 'ui.stale' : 'ui.storageError');
         return false;
       }
     });
@@ -124,11 +121,12 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     if (result === d) return Promise.resolve(true);
     return persist(
       [{ ...result, revision: d.revision + 1 }],
-      result.picks === d.picks && result.tracking === d.tracking && result.current === d.current,
+      result.picks === d.picks && result.tracking === d.tracking,
     );
   }
   function resume() {
     requestedTea.current = undefined;
+    firstLeaf.current = undefined;
     ask(false);
     void router.push('/new-degustation');
   }
@@ -141,14 +139,21 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     working(true);
     try {
       const wheel = await api<Wheel>('wheels/current/');
-      validateWheel(wheel, true);
+      const ids = validateWheel(wheel, true);
+      const leaf = firstLeaf.current;
+      if (leaf && !ids.has(leaf)) throw Error();
       if (previous !== memory.current) throw Error();
-      const draft = { ...fresh(owner, wheel, started), tea: requestedTea.current };
+      const draft = {
+        ...fresh(owner, wheel, started),
+        tea: requestedTea.current,
+      };
+      if (leaf) draft.picks[leaf] = [];
       requestedTea.current = undefined;
+      firstLeaf.current = undefined;
       const saved = await persist([draft]);
       if (saved && router.pathname !== '/new-degustation') resume();
     } catch {
-      warn('Unable to start. Check connection and retry.');
+      warn('ui.startError');
     } finally {
       initializing.current = false;
       working(false);
@@ -168,7 +173,9 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         draft,
         ready,
         acknowledge,
-        start: (tea) => {
+        start: (tea, leaf) => {
+          if (!ready || initializing.current) return;
+          firstLeaf.current = leaf;
           requestedTea.current = tea;
           if (draft) ask(true);
           else void begin();
@@ -191,6 +198,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         open={confirm}
         onClose={() => {
           requestedTea.current = undefined;
+          firstLeaf.current = undefined;
           ask(false);
         }}
       >
@@ -200,7 +208,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       </Dialog>
       {error && (
         <div role="alert" className="notice">
-          {error}
+          {t(error)}
           <button
             onClick={() =>
               memory.current !== disk.current ? void persist(memory.current) : void load()

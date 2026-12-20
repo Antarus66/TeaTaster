@@ -8,7 +8,7 @@ test('guest starts', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Start a degustation').click();
   await expect(page.locator('svg[data-aroma-wheel]')).toHaveCount(1);
-  await expect(page.getByText('Sign in')).toBeVisible();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
 });
 test('profile menu', async ({ page }) => {
   await page.route('**/api/v1/session/', (route) =>
@@ -26,11 +26,11 @@ test('zoom, pick, translate and remove', async ({ page }) => {
   await expect(svg).toHaveCount(1);
   await svg.getByLabel('Berries', { exact: true }).press('Enter');
   await svg.getByLabel('Raspberry', { exact: true }).press('Enter');
-  await expect(page.locator('button').filter({ hasText: 'Raspberry' })).toBeVisible();
+  await expect(page.getByLabel('Remove Raspberry')).toBeVisible();
   await page.getByLabel('Switch language').click();
   await page.getByRole('menuitem', { name: 'UA' }).click();
   await expect(svg.getByText('Малина', { exact: true }).first()).toBeAttached();
-  const chip = page.locator('button').filter({ hasText: 'Малина' });
+  const chip = page.getByLabel('Прибрати Малина');
   await chip.click();
   await expect(chip).toHaveCount(0);
 });
@@ -57,7 +57,7 @@ test('failed identity lookup is not a guest', async ({ page }) => {
   await page.route('**/api/v1/session/', (route) => route.abort());
   await page.goto('/');
   await expect(page.getByText('Retry session')).toBeVisible();
-  await expect(page.getByText('Sign in')).toHaveCount(0);
+  await expect(page.getByText('Sign in', { exact: true })).toHaveCount(0);
 });
 test('nested category and stable identity', async ({ page }) => {
   const getWheel = async () => (await page.request.get('/api/v1/wheels/current/')).json();
@@ -70,7 +70,7 @@ test('nested category and stable identity', async ({ page }) => {
       .locator('svg [data-category],svg [data-ring=outer]')
       .filter({ hasText: new RegExp('^' + caption + '$') })
       .press('Enter');
-  await expect(page.locator('button').filter({ hasText: 'Lemon' })).toBeVisible();
+  await expect(page.getByLabel('Remove Lemon')).toBeVisible();
 });
 test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ page }) => {
   await page.goto('/new-degustation');
@@ -86,7 +86,7 @@ test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ p
   await expect(page.locator('svg [aria-pressed=true]')).toHaveCount(3);
   await expect(lemon).toHaveAttribute('transform', transform);
   await expect(lemon.locator('text')).toHaveAttribute('font-weight', '900');
-  await page.locator('button').filter({ hasText: 'Lemon' }).click();
+  await page.getByLabel('Remove Lemon').click();
   await expect(lemon).toHaveAttribute('aria-pressed', 'false');
   await expect(lemon.locator('text')).toHaveAttribute('font-weight', '500');
 });

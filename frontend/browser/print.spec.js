@@ -53,12 +53,8 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
 test('paper stays behind all controls', async ({ page }, info) => {
   await page.goto('/new-degustation');
   await expect(page.locator('[data-ring]')).toHaveCount(142);
-  const paper = page.locator('[class*="new-degustation_page"]');
-  for (const pseudo of ['::before', '::after']) {
-    expect(await paper.evaluate((el, p) => getComputedStyle(el, p).pointerEvents, pseudo)).toBe(
-      'none',
-    );
-  }
+  await expect(page.locator('.workspace')).toHaveCSS('background-image', 'none');
+  await expect(page.locator('.panel')).toHaveCount(2);
   await page.screenshot({ path: info.outputPath('paper.png') });
   await page.getByLabel('Switch language').click();
   await expect(page.getByRole('menuitem', { name: 'UA' })).toBeVisible();
@@ -111,24 +107,26 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
       await page.setViewportSize({ width, height });
       await expect(page.locator('svg[data-aroma-wheel]')).toHaveCount(1);
       await expect(page.locator('header')).toBeInViewport();
-      const tray = page.locator('[class*="AromaList_container"]');
+      const tray = page.locator('.tray');
       await expect
         .poll(() =>
           tray.evaluate((list) => {
             const wheel = document.querySelector('svg[data-aroma-wheel]').getBoundingClientRect();
             const panel = list.getBoundingClientRect();
-            const controls = document.querySelector('.tastingControls').getBoundingClientRect();
+            const controls = document.querySelector('.picks>label').getBoundingClientRect();
             if (
               controls.bottom > panel.top ||
               controls.top < document.querySelector('header').getBoundingClientRect().bottom
             )
               return false;
             if (
-              Math.abs(wheel.x + wheel.width / 2 - innerWidth / 2) > 1 ||
-              Math.abs(wheel.y + wheel.height / 2 - innerHeight / 2) > 1
+              wheel.left < 0 ||
+              wheel.right > innerWidth ||
+              wheel.top < 48 ||
+              wheel.bottom > innerHeight
             )
               return false;
-            return innerWidth < 600 && innerWidth <= innerHeight
+            return innerWidth <= innerHeight
               ? controls.top >= wheel.bottom
               : panel.left >= wheel.right &&
                   controls.left >= wheel.right &&
@@ -145,18 +143,18 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
   }
 });
 
-test('wheel stays centered while chips wrap around the right midpoint', async ({ page }, info) => {
+test('wheel stays centered while chips wrap around the top right', async ({ page }, info) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/new-degustation');
   const wheel = page.locator('svg[data-aroma-wheel]');
-  const tray = page.getByLabel('Selections');
+  const tray = page.locator('.tray');
   await expect(wheel).toBeVisible();
   const original = await wheel.boundingBox();
   const header = await page.locator('header').boundingBox();
-  expect(original.y).toBeCloseTo(header.height);
-  expect(original.height).toBeCloseTo(800 - 2 * header.height);
+  expect(original.y).toBeCloseTo((800 + header.height - original.height) / 2);
+  expect(original.height).toBeCloseTo(Math.min(800 - header.height - 12, 1280 - 600));
   expect(original.x + original.width / 2).toBeCloseTo(640);
-  expect(original.y + original.height / 2).toBeCloseTo(400);
+  expect(original.y + original.height / 2).toBeCloseTo(424);
   for (const name of ['Lemon', 'Cherry', 'Sweet', 'Fresh', 'Lime', 'Raspberry', 'Cranberries']) {
     await wheel
       .locator('[data-ring]')
@@ -173,7 +171,7 @@ test('wheel stays centered while chips wrap around the right midpoint', async ({
   expect(new Set(rows).size).toBeLessThan(7);
   const panel = await tray.boundingBox();
   expect(panel.x).toBeGreaterThanOrEqual(original.x + original.width);
-  expect(panel.y + panel.height / 2).toBeCloseTo(400);
+  expect(panel.y).toBeLessThan(200);
   const tracking = await page.getByText('Track infusions').boundingBox();
   expect(tracking.x).toBeGreaterThanOrEqual(panel.x);
   expect(tracking.y + tracking.height).toBeLessThanOrEqual(panel.y);
@@ -196,12 +194,12 @@ test('infusion controls stay above the picks without reducing full-height SVG', 
   await expect(wheel).toBeVisible();
   const original = await wheel.boundingBox();
   const header = await page.locator('header').boundingBox();
-  expect(original.height).toBe(1080 - 2 * header.height);
-  expect(original.y).toBe(header.height);
+  expect(original.height).toBe(1080 - header.height - 12);
+  expect(original.y).toBe(header.height + 6);
   await page.getByText('Відстежувати проливи').click();
   await expect(page.getByLabel('Номер проливу')).toBeVisible();
   await wheel.getByLabel('Лимон', { exact: true }).press('Enter');
-  const chip = page.getByText('#1 Лимон');
+  const chip = page.getByLabel('Прибрати Лимон · Пролив 1', { exact: true });
   await expect(chip).toBeInViewport();
   const toggle = await page.getByText('Відстежувати проливи').boundingBox();
   expect(toggle.x).toBeGreaterThanOrEqual(original.x + original.width);
