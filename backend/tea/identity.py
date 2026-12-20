@@ -1,5 +1,6 @@
 from allauth.core.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter, get_adapter
+from allauth.socialaccount.providers.github.views import GitHubOAuth2Adapter
 from django.conf import settings
 from django.contrib.auth import logout
 from django.http import Http404
@@ -16,6 +17,15 @@ from rest_framework.response import Response
 from .models import Identity
 
 
+class LocalGitHubAdapter(GitHubOAuth2Adapter):
+    """Use the same redirect URI at authorization and token exchange."""
+
+    def get_callback_url(self, request, app):
+        if settings.LOCAL_GITHUB_CALLBACK and request.get_host() == "localhost:8080":
+            return "http://localhost:3000/api/auth/callback/github"
+        return super().get_callback_url(request, app)
+
+
 class Adapter(DefaultSocialAccountAdapter):
     def on_authentication_error(self, request, provider, **kwargs):
         raise ImmediateHttpResponse(redirect("/?signin=retry"))
@@ -29,6 +39,8 @@ def login(request, provider):
     if destination not in ("/new-degustation", "/collection", "/"):
         destination = "/"
     service = get_adapter().get_provider(request, provider)
+    if provider == "github" and settings.LOCAL_GITHUB_CALLBACK:
+        service.oauth2_adapter_class = LocalGitHubAdapter
     if not service.app.client_id or not service.app.secret:
         return redirect("/?signin=retry")
     return service.redirect(request, process="login", next_url=destination)

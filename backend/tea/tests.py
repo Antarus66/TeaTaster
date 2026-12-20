@@ -28,6 +28,17 @@ def profile(adapter, request, app, token, **kwargs):
 
 @override_settings(SOCIALACCOUNT_PROVIDERS=PROVIDERS)
 class SocialTests(TestCase):
+    @override_settings(LOCAL_GITHUB_CALLBACK=True)
+    def test_local_github_redirect(self):
+        for host, expected in [
+            ("localhost:8080", "http://localhost:3000/api/auth/callback/github"),
+            ("testserver", "http://testserver/accounts/github/login/callback/"),
+        ]:
+            response = self.client.post("/accounts/github/login/", HTTP_HOST=host)
+            query = parse_qs(urlparse(response.url).query)
+            self.assertEqual(query["redirect_uri"], [expected])
+            self.assertTrue(query["state"])
+
     def test_callbacks(self):
         for provider in PROVIDERS:
             path = f"/accounts/{provider}/login/"

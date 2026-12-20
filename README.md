@@ -45,3 +45,7 @@ The migration job runs `python manage.py seed_wheel` from frozen backend/tea/see
 A started tasting stays in localStorage on this browser until saved or explicitly replaced. Browser tools and other people using this browser profile can read local data, including notes. Signing out hides account drafts in the app. Clearing browser data removes them. Use HTTPS or localhost with Web Locks and available storage. If a write fails, keep the page open, free space and retry. A loaded wheel works offline. Initial loading, login and database saves need a connection. There is no background synchronization.
 
 For the publication journey, create a superuser named `browser-admin` only in the disposable test project and supply its password to Playwright through `TEST_ADMIN_PASSWORD`. This extra journey renames and retires Lemon, restores it, and leaves the immutable test versions in that database. The test override substitutes provider responses only. Login redirects, callback state, Django sessions, owner checks and CSRF run through the gateway.
+
+### Existing local GitHub OAuth app
+
+If GitHub still lists `http://localhost:3000/api/auth/callback/github` for the previous NextAuth app, use `docker compose -f compose.yaml -f compose.github.yaml up -d --build` with development settings and open `http://localhost:8080`. The additional loopback listener forwards only the GitHub callback to Django. Keep port 3000 available. Use the standard Compose configuration once the provider is registered for the new URL.

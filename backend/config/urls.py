@@ -1,3 +1,4 @@
+from allauth.socialaccount.providers.oauth2.views import OAuth2CallbackView
 from django.conf import settings
 from django.contrib import admin
 from django.db import DatabaseError, connection
@@ -54,7 +55,9 @@ for provider in settings.PROVIDERS:
     urlpatterns.append(
         path(
             f"accounts/{provider}/login/callback/",
-            import_string(
+            OAuth2CallbackView.adapter_view(identity.LocalGitHubAdapter)
+            if provider == "github" and settings.LOCAL_GITHUB_CALLBACK
+            else import_string(
                 f"allauth.socialaccount.providers.{provider}.views.oauth2_callback"
             ),
             name=f"{provider}_callback",

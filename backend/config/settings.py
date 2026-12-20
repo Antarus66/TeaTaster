@@ -140,6 +140,7 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
 }
 
+LOCAL_GITHUB_CALLBACK = DEBUG and os.getenv("LOCAL_GITHUB_CALLBACK") == "1"
 PROVIDERS = ("github", "google", "facebook")
 INSTALLED_APPS += [
     "tea",

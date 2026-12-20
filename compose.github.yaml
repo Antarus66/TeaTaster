@@ -1,0 +1,8 @@
+# Optional loopback compatibility for the former NextAuth GitHub OAuth app.
+services:
+  api:
+    environment:
+      LOCAL_GITHUB_CALLBACK: "1"
+  gateway:
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["./github-local.conf:/etc/nginx/conf.d/github-local.conf:ro"]
