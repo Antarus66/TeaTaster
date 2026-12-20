@@ -7,7 +7,7 @@
 
 ## 2. Owner actions
 
-- [ ] 2.1 Replace the home placeholder with timeline, filters and detail links. Browser-test guest entry and authenticated navigation, metadata edits and clearing filters.
+- [x] 2.1 Replace the home placeholder with timeline, filters and detail links. Browser-test guest entry and authenticated navigation, metadata edits and clearing filters.
 - [ ] 2.2 Connect Taste again to guarded Start. Verify a fresh timestamp, latest wheel, empty observations, tea preselection and archived-tea behavior.
 
 ## 3. Trash
