@@ -21,10 +21,10 @@ test('language persists through reload, another tab and switching back', async (
   await expect(button(page, 'Увійти через GitHub')).toBeVisible();
   await button(page, 'Скасувати').click();
   await button(page, 'Почати дегустацію').click();
-  await page.getByLabel('Відстежувати проливи').click();
-  await expect(page.getByLabel('Відстежувати проливи')).toBeChecked();
+  await page.getByLabel('Відстежувати настої').click();
+  await expect(page.getByLabel('Відстежувати настої')).toBeChecked();
   await button(page, 'Лимон').press('Enter');
-  await button(page, 'Редагувати проливи').click();
+  await button(page, 'Редагувати настої').click();
   await expect(button(page, 'Прибрати Лимон')).toBeVisible();
   await button(page, 'Підтвердити').click();
   await expect(button(page, 'Увійдіть для збереження')).toBeEnabled();
@@ -75,7 +75,7 @@ test('account, saved tasting, sharing and public controls follow the saved langu
   const url = await page.getByLabel('Публічне посилання', { exact: true }).inputValue();
   await expect(button(page, 'Скопіювати посилання')).toBeVisible();
   await page.goto(url);
-  await expect(button(page, 'Усі проливи')).toBeVisible();
+  await expect(button(page, 'Усі настої')).toBeVisible();
   await choose(page, 'EN');
   await page.reload();
   await expect(button(page, 'All infusions')).toBeVisible();
