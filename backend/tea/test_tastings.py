@@ -20,3 +20,29 @@ class Constraints(TestCase):
         Pick.objects.create(group=group,node=leaf)
         with self.assertRaises(IntegrityError),transaction.atomic():
             Pick.objects.create(group=group,node=leaf)
+
+from .tastings import Submission
+
+
+def payload():
+    version=seed()
+    leaf=CatalogNode.objects.get(seed="lemon")
+    return dict(draft_id=str(uuid.uuid4()),started_at=now().isoformat(),wheel=version.pk,
+        inline={"name":"Tea","type":TeaType.objects.first().pk},tracking=True,
+        groups=[{"number":i,"picks":[str(leaf.id)],"temperature":82} for i in (1,5)])
+
+
+class Validation(TestCase):
+    def test_strict(self):
+        data=payload()
+        leaf=CatalogNode.objects.get(seed="lemon")
+        leaf.retired=True
+        publish(leaf,data["wheel"])
+        self.assertTrue(Submission(data=data).is_valid())
+        group=data["groups"][0]
+        for bad in [{"rating":0},{"rating":6},{"rating":2.5},{"tea":4},{"groups":[]},{"tracking":False},
+                    {"groups":[group,group]},{"groups":[{"picks":group["picks"]}]}]+[
+                        {"groups":[{**group,**item}]} for item in [
+                        {"number":21},{"number":0},{"picks":[]},{"weight":-1},{"session":1},
+                        {"picks":[str(leaf.parent_id)]},{"picks":[str(uuid.uuid4())]}]]:
+            self.assertFalse(Submission(data={**data,**bad}).is_valid(),bad)
