@@ -49,3 +49,21 @@ test('paper stays behind all controls',async({page},info)=>{
  await page.getByLabel('Switch language').click()
  await expect(page.getByRole('menuitem',{name:'UA'})).toBeVisible()
 })
+test.describe('touch',()=>{
+ test.use({hasTouch:true,viewport:{width:375,height:720}})
+ test('focus, adjacent taps and resize',async({page})=>{
+  await page.goto('/new-degustation')
+  const svg=page.locator('svg[aria-label="Aroma wheel"]')
+  await svg.getByLabel('Fruits',{exact:true}).press('Enter')
+  await svg.locator('[data-category]').filter({hasText:'Sour'}).press('Enter')
+  for(const name of ['Lemon','Lime']){
+   const label=svg.getByLabel(name,{exact:true}).first().locator('text')
+   const box=await label.boundingBox()
+   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
+  }
+  await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2)
+  await page.getByLabel('Overview').tap()
+  await page.setViewportSize({width:720,height:375})
+  await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2)
+ })
+})

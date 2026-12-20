@@ -4,3 +4,6 @@
 .chartAnchor [data-ring]{cursor:pointer}
 .chartAnchor g:focus-visible {outline:none}
 .chartAnchor g:focus-visible > path:first-child {stroke:#572408;stroke-width:4}
+.chartAnchor [data-category] {cursor:zoom-in}
+.tools {position:absolute;bottom:0;right:0;display:grid;gap:3px}
+.tools button {border-radius:50%;border:1px solid #735b3d;color:#423423;background:#faf6ed;width:34px;height:34px;font-size:21px;cursor:pointer}

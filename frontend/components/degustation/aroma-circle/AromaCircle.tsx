@@ -1,4 +1,4 @@
-import React,{useMemo} from 'react'
+import React,{useMemo,useRef,useState} from 'react'
 import {arc} from 'd3'
 import {useTranslation} from 'react-i18next'
 import {Aroma,AromaTree} from '../../../models/aroma/AromaTree'
@@ -23,6 +23,17 @@ type Props={width:number,aromaTree:AromaTree,onPick?:(a:Aroma)=>void,selected?:s
 export default function AromaCircle({width,aromaTree,onPick,selected=[]}:Props){
  const {i18n}=useTranslation()
  const {outer,taste,character,spans,levels}=useMemo(()=>layout(aromaTree),[aromaTree])
+ const [view,setView]=useState({scale:1,x:0,y:0})
+ const drag=useRef<{x:number,y:number,origin:typeof view,moved:boolean}|null>(null)
+ function zoom(target:number,x=view.x,y=view.y){
+  const scale=Math.max(1,Math.min(10,target))
+  const bound=1060*(1-1/scale)
+  const clamp=(v:number)=>Math.max(-bound,Math.min(bound,v))
+  setView({scale,x:clamp(x),y:clamp(y)})
+ }
+ function focus(angle:number,span:number){
+  zoom(Math.max(2.2,Math.min(5,135/span)),680*Math.sin(angle*rad),-680*Math.cos(angle*rad))
+ }
  function choices(nodes:Aroma[],ring:'outer'|'taste'|'character'){
   const spacing=360/nodes.length
   const [inside,outside,offset]=ring==='outer'?[665,980,spacing/2]:ring==='taste'?[360,447,0]:[115,333,spacing/2]
@@ -48,8 +59,21 @@ export default function AromaCircle({width,aromaTree,onPick,selected=[]}:Props){
   })
  }
  return <div className={styles.chartAnchor} style={{width,height:width}}>
- <svg width={width} height={width} viewBox="-1060 -1060 2120 2120" aria-label="Aroma wheel">
- <g>
+ <svg width={width} height={width} viewBox="-1060 -1060 2120 2120" aria-label="Aroma wheel"
+ style={{touchAction:'none',cursor:view.scale>1?'grab':undefined}}
+ onPointerDown={e=>{drag.current={x:e.clientX,y:e.clientY,origin:view,moved:false}}}
+ onPointerMove={e=>{
+  const d=drag.current
+  if(!d||!e.buttons||view.scale===1)return
+  const dx=e.clientX-d.x,dy=e.clientY-d.y
+  if(Math.hypot(dx,dy)<4&&!d.moved)return
+  d.moved=true
+  e.currentTarget.setPointerCapture(e.pointerId)
+  const ratio=2120/width/view.scale
+  zoom(view.scale,d.origin.x-dx*ratio,d.origin.y-dy*ratio)
+ }}
+ onClickCapture={e=>{if(drag.current?.moved&&e.detail)e.stopPropagation()}}>
+ <g transform={`scale(${view.scale}) translate(${-view.x} ${-view.y})`}>
  {character.length>0&&<path fill="#d6a8ad" opacity=".58" d={band(180,360,122,326)}/>}
  {[...spans].sort((a,b)=>a.depth-b.depth).map(({node,start,end,depth})=>{
   const angle=(start+end)/2
@@ -57,7 +81,9 @@ export default function AromaCircle({width,aromaTree,onPick,selected=[]}:Props){
   const outerRadius=depth?inner+135/levels:530
   const label=node.label(i18n.language)
   const size=Math.min(depth?18:22,(outerRadius-inner)*.6)
-  return <g key={node.id} data-category={node.id}>
+  return <g key={node.id} data-category={node.id} role="button" aria-label={label} tabIndex={0}
+    onClick={()=>focus(angle,end-start)}
+    onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();focus(angle,end-start)}}}>
    <path d={band(start,end,inner,665)} fill={node.getColor()} fillOpacity={depth&&!node.color?0:.86}/>
    <path d={band(start,end,inner,inner+2)} fill="currentColor"/>
    <path transform={`rotate(${start})`} d={`M0 -${inner} V-${depth?665:1055}`} stroke="currentColor" strokeWidth={depth?1:2}/>
@@ -70,8 +96,15 @@ export default function AromaCircle({width,aromaTree,onPick,selected=[]}:Props){
  {choices(taste,'taste')}
  {choices(character,'character')}
  <circle r="965" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="5 2" pointerEvents="none"/>
- <Emblem/>
+ <g onClick={()=>zoom(1)}><Emblem/></g>
  </g>
  </svg>
+ <div className={styles.tools}>
+ <button aria-label="Zoom in" disabled={view.scale===10} onClick={()=>zoom(view.scale*1.6)}>+</button>
+ {view.scale>1&&<>
+ <button aria-label="Zoom out" onClick={()=>zoom(view.scale/1.6)}>−</button>
+ <button aria-label="Overview" onClick={()=>zoom(1)}>⟲</button>
+ </>}
+ </div>
  </div>
 }
