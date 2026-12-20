@@ -1,3 +1,4 @@
+import Save from '../components/Save'
 import Tracking from '../components/Tracking'
 import {toggle} from '../models/drafts'
 import { NextPage } from 'next';
@@ -40,7 +41,7 @@ const NewDegustation: NextPage = () => {
 
   return (
     <div className={styles.page}>
-      <div className="tastingControls">{draft&&<Tracking key={draft.revision} draft={draft} selected={pickedAromas}/>}</div>
+      <div className="tastingControls">{draft&&<Tracking key={draft.revision} draft={draft} selected={pickedAromas}/>}<Save/></div>
       <div className={styles.chartArea} ref={chartAreaRef}>
         {chartWidth > 0 && aromaTree && (
           <AromaCircle selected={pickedAromas.filter(n=>!draft?.tracking||draft.picks[n.id].includes(draft.current)).map(n=>n.id)} aromaTree={aromaTree} width={chartWidth} onPick={handlePickAroma}/>
