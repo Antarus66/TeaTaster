@@ -38,3 +38,31 @@ test('anonymous historical result follows live tea corrections',async({page,brow
  await expect(guest.getByText(/Sign in|Share|Edit metadata|Move to trash|My teas/)).toHaveCount(0)
  await guest.close()
 })
+test('a separate visitor sees trash, restoration, and purge',async({page,browser})=>{
+ const {path,name}=await fixture(page)
+ const url=await share(page,path)
+ const guest=await browser.newPage()
+ async function verify(available){
+  await guest.goto(url)
+  if(available)await expect(guest.getByRole('heading',{name})).toBeVisible()
+  else await expect(guest.getByText('Unavailable')).toBeVisible()
+ }
+ async function trash(){
+  await page.getByText('Move to trash').click()
+  await page.getByText('Trash',{exact:true}).click()
+  await expect(page.getByText(new RegExp(name))).toBeVisible()
+ }
+ await verify(true)
+ await trash()
+ await verify(false)
+ await page.locator('article').filter({hasText:name}).getByText('Restore').click()
+ await expect(page.getByText(new RegExp(name))).toHaveCount(0)
+ await verify(true)
+ await page.goto(path)
+ await trash()
+ await page.getByText('Empty trash').click()
+ await page.getByText('Delete permanently').click()
+ await expect(page.getByText('Trash is empty.')).toBeVisible()
+ await verify(false)
+ await guest.close()
+})
