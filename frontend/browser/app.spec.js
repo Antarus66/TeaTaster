@@ -113,9 +113,10 @@ test('hover previews picks and selection stays stronger across rings and zoom', 
     await expect(label).toHaveCSS('font-weight', '500');
     await page.mouse.click(x, y);
     await expect(label).toHaveCSS('font-weight', '900');
-    await expect(highlight).toHaveCSS('stroke-width', '6px');
+    await expect(highlight).toHaveCSS('stroke-width', '3px');
     await expect(choice).toHaveCSS('outline-style', 'none');
     await page.mouse.move(1, 1);
+    await expect(highlight).toHaveCSS('stroke-width', '3px');
     await expect(highlight).toBeVisible();
   }
   await svg.screenshot({ path: info.outputPath('overview.png') });

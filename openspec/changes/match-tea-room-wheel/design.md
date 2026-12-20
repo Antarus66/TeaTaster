@@ -48,7 +48,7 @@ Keep the metadata through RawAromaTree and AromaTree. Treat ring membership as w
 
 ### Derive emphasis from page state
 
-Pass picked IDs from new-degustation to the wheel. Route each transparent wedge and its label through the same pick handler. Use 500 for idle choices. On hover use 800, the existing translucent gold fill and a 3-unit brown border. Selected choices retain gold with 900 weight, reinforced glyphs and a 6-unit border even on hover. Suppress native blue outlines and tap highlights within the wheel while providing a visible keyboard focus cue. Preserve keyboard activation and pressed state. A second click toggles the pick off. Chip removal also clears that pick. Local DOM toggles would drift after removal or translation.
+Pass picked IDs from new-degustation to the wheel. Route each transparent wedge and its label through the same pick handler. Use 500 for idle choices. On hover use 800, the existing translucent gold fill and a 3-unit brown border. Selected choices retain gold with 900 weight, reinforced glyphs and the same 3-unit border whether hovered or not. Suppress native blue outlines and tap highlights within the wheel while providing a visible keyboard focus cue. Preserve keyboard activation and pressed state. A second click toggles the pick off. Chip removal also clears that pick. Local DOM toggles would drift after removal or translation.
 
 Keep focus separate from picks. Family and subgroup captions magnify the corresponding sector within the chart area. Provide an accessible return to overview via the emblem or a visible reset in focus mode. Offer bounded zoom and pan for small inner targets. Keep the existing ResizeObserver and reserve space for header and chips.
 
