@@ -52,7 +52,9 @@ export default function Save({
       current = false;
     };
   }, [owner, attempt, request]);
-  const teaName = teas.find((v) => v.id === draft?.tea)?.name ?? draft?.inline?.name ?? '';
+  const teaName = draft?.tea
+    ? (teas.find((v) => v.id === draft.tea)?.name ?? '')
+    : (draft?.inline?.name ?? '');
   const id = draft?.id;
   useEffect(() => {
     if (id) setTea?.({ id, name: teaName });
@@ -109,8 +111,21 @@ export default function Save({
     warn('');
     try {
       const pending = draft.pending || submission(draft);
-      if (!draft.pending && !(await edit((d) => ({ ...d, pending }))))
-        throw Error('Local write failed');
+      if (!draft.pending) {
+        // The wheel publishes picks after persistence. Never attach a payload
+        // validated against an older render to a newer in-memory revision.
+        let matched = false;
+        const persisted = await edit((current) => {
+          if (current.id !== draft.id || current.revision !== draft.revision) return current;
+          matched = true;
+          return { ...current, pending };
+        });
+        if (!matched) {
+          warn('ui.changedBeforeSave');
+          return;
+        }
+        if (!persisted) throw Error('Local write failed');
+      }
       const session = await request<{ user: { id: string } | null }>('session/');
       if (session.user?.id !== draft.owner) {
         refresh();

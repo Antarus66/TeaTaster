@@ -148,6 +148,7 @@
     "hideArchive": "Hide archived teas",
     "archiveHelp": "Archiving removes a tea from new tastings. Past tastings stay readable.",
     "noArchive": "No archived teas.",
+    "changedBeforeSave": "Selections changed. Check your picks and save again.",
     "stale": "Changed in another tab. Reload to see saved work.",
     "storageError": "Could not save locally. Free storage and retry.",
     "startError": "Unable to start. Check connection and retry.",

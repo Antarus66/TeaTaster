@@ -176,3 +176,41 @@ test('invalid measurement returns to the original infusion', async ({ page }) =>
 
   expect(requests).toEqual([]);
 });
+
+test('Save cannot submit an earlier pick while a removal waits for local storage', async ({
+  page,
+}) => {
+  const requests = await workspace(page);
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  const save = page.getByText('Save tasting', { exact: true });
+  await expect(save).toBeEnabled();
+  await page.locator('.switch').tap();
+  await page.locator('#tea-choice').selectOption('1');
+  await page.locator('.switch').tap();
+  await page.evaluate(
+    () =>
+      new Promise((ready) => {
+        void navigator.locks.request(
+          'tea.drafts',
+          () =>
+            new Promise((release) => {
+              window.releaseDraft = release;
+              ready();
+            }),
+        );
+      }),
+  );
+  try {
+    await page.getByLabel('Remove Lemon', { exact: true }).tap();
+    await save.tap();
+    await expect(page.getByText(/Selections changed/)).toBeVisible();
+  } finally {
+    await page.evaluate(() => window.releaseDraft());
+  }
+  await expect(save).toBeDisabled();
+  expect(requests).toEqual([]);
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await save.tap();
+  await expect.poll(() => requests.length).toBe(1);
+  expect(requests[0].groups[0].picks).toEqual(['a']);
+});
