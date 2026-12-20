@@ -14,10 +14,10 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 2. Private and public review views
 
-- [ ] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 2.1 Compose Result and ReviewWheel against the layout slots from the migration handoff using the responsive grid and one fitted historical renderer. Add tests for default All, individual selection, persistent cards, read-only chips and missing-wheel retry.
-- [ ] 2.2 Connect private actions and inline corrections to the full group set. Verify filtered editing, cancellation, failure, archived tea, draft replacement and sharing with scoped owner tests.
-- [ ] 2.3 Connect the public route with the language-only header and focus revalidation. Verify public-only requests, no mutation controls, trash and restoration, and publish both integrated views with localized compact and desktop states.
+- [x] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 2.1 Compose Result and ReviewWheel against the layout slots from the migration handoff using the responsive grid and one fitted historical renderer. Add tests for default All, individual selection, persistent cards, read-only chips and missing-wheel retry.
+- [x] 2.2 Connect private actions and inline corrections to the full group set. Verify filtered editing, cancellation, failure, archived tea, draft replacement and sharing with scoped owner tests.
+- [x] 2.3 Connect the public route with the language-only header and focus revalidation. Verify public-only requests, no mutation controls, trash and restoration, and publish both integrated views with localized compact and desktop states.
 
 ## 3. Review stories and browser checks
 

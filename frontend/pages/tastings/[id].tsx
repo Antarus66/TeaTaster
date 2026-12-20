@@ -1,3 +1,4 @@
+import { Button, Alert, ListingLayout, ActionRow } from '../../design-system';
 import { useTranslation } from 'react-i18next';
 import Share from '../../components/Share';
 import { useDraft } from '../../components/Drafts';
@@ -14,7 +15,7 @@ export default function Detail() {
   return user && query.id ? (
     <Private key={String(query.id) + user.id} id={Number(query.id)} />
   ) : (
-    <main>{t('ui.detailLogin')}</main>
+    <ListingLayout>{t('ui.detailLogin')}</ListingLayout>
   );
 }
 
@@ -30,43 +31,59 @@ function Private({ id }: { id: number }) {
       .then(set)
       .catch((e) => warn(e.message));
   }, [id]);
-  if (!result) return <main>{error || t('ui.loading')}</main>;
+  if (!result) return <ListingLayout>{error || t('ui.loading')}</ListingLayout>;
   return (
-    <main>
-      {!result.tea.archived_at && (
-        <button disabled={!ready} onClick={() => start(result.tea.id)}>
-          {t('ui.again')}
-        </button>
-      )}
-      <button onClick={() => edit(!editing)}>{t('ui.editDetails')}</button>
-      {editing && (
-        <Correction
-          result={result}
-          done={(updated) => {
-            set(updated);
-            edit(false);
-          }}
-        />
-      )}
-      <button
-        onClick={async () => {
-          try {
-            await api('tastings/' + id + '/trash/', {});
-            await router.push('/');
-          } catch (e) {
-            warn((e as Error).message);
-          }
-        }}
-      >
-        {t('ui.moveTrash')}
-      </button>
-      {error && <p role="alert">{error}</p>}
-      <Share id={id} /> <Result result={result} />
-    </main>
+    <Result
+      result={result}
+      actions={
+        <>
+          {!result.tea.archived_at && (
+            <Button disabled={!ready} onClick={() => start(result.tea.id)}>
+              {t('ui.again')}
+            </Button>
+          )}
+          {!editing && (
+            <Button onClick={() => edit(true)}>{t('ui.editDetails')}</Button>
+          )}
+          {editing && (
+            <Correction
+              result={result}
+              cancel={() => edit(false)}
+              done={(updated) => {
+                set(updated);
+                edit(false);
+              }}
+            />
+          )}
+          <Button
+            onClick={async () => {
+              try {
+                await api('tastings/' + id + '/trash/', {});
+                await router.push('/');
+              } catch (e) {
+                warn((e as Error).message);
+              }
+            }}
+          >
+            {t('ui.moveTrash')}
+          </Button>
+          {error && <Alert>{error}</Alert>}
+          <Share id={id} />
+        </>
+      }
+    />
   );
 }
 
-function Correction({ result, done }: { result: Saved; done: (r: Saved) => void }) {
+function Correction({
+  result,
+  done,
+  cancel,
+}: {
+  cancel: () => void;
+  result: Saved;
+  done: (r: Saved) => void;
+}) {
   const { t } = useTranslation();
   const [value, set] = useState<Metadata>({
     rating: result.rating,
@@ -74,21 +91,44 @@ function Correction({ result, done }: { result: Saved; done: (r: Saved) => void 
     brewing: Object.fromEntries(result.groups.map((g) => [g.number || 0, g])),
   });
   const [error, warn] = useState('');
+  const [busy, setBusy] = useState(false);
   const keys = result.groups.map((g) => g.number || 0);
   return (
     <form
+      style={{ width: '100%' }}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (busy) return;
+        setBusy(true);
         try {
-          done(await api<Saved>('tastings/' + result.id + '/', parameters(value, keys), 'PATCH'));
+          done(
+            await api<Saved>(
+              'tastings/' + result.id + '/',
+              parameters(value, keys),
+              'PATCH',
+            ),
+          );
         } catch (e) {
           warn((e as Error).message);
+          setBusy(false);
         }
       }}
     >
-      <MetadataForm value={value} keys={keys} change={set} />
-      {error && <p role="alert">{error}</p>}
-      <button>{t('ui.apply')}</button>
+      <fieldset
+        disabled={busy}
+        style={{ padding: 0, margin: 0, border: 0, minWidth: 0 }}
+      >
+        <MetadataForm value={value} keys={keys} change={set} />
+      </fieldset>
+      {error && <Alert>{error}</Alert>}
+      <ActionRow>
+        <Button variant="primary" type="submit" busy={busy}>
+          {t('ui.apply')}
+        </Button>
+        <Button disabled={busy} onClick={cancel}>
+          {t('ui.cancel')}
+        </Button>
+      </ActionRow>
     </form>
   );
 }

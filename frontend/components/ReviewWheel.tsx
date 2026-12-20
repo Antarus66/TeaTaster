@@ -1,44 +1,30 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AromaTree } from '../models/aroma/AromaTree';
-import { Wheel } from '../models/aroma/RawAromaTree';
-import { validateWheel } from '../models/drafts';
+import type { AromaTree } from '../models/aroma/AromaTree';
 import AromaCircle from './degustation/aroma-circle/AromaCircle';
-
-export function adapt(wheel: Omit<Wheel, 'id'>) {
-  try {
-    validateWheel(wheel);
-    return new AromaTree(wheel.root);
-  } catch {
-    return null;
-  }
-}
+import { Alert, Button } from '../design-system';
+import { useSquare } from './useSquare';
+import styles from './Review.module.css';
 
 export default function ReviewWheel({
-  wheel,
+  tree,
   selected,
 }: {
-  wheel: Omit<Wheel, 'id'>;
+  tree: AromaTree | null;
   selected: string[];
 }) {
   const { t } = useTranslation();
-  const tree = useMemo(() => adapt(wheel), [wheel]);
-  const area = useRef<HTMLDivElement>(null);
-  const [width, size] = useState(0);
-  useEffect(() => {
-    if (!area.current) return;
-    const observer = new ResizeObserver(([entry]) => size(entry.contentRect.width));
-    observer.observe(area.current);
-    return () => observer.disconnect();
-  }, []);
+  const { ref, size } = useSquare();
   return (
-    <div ref={area} style={{ maxWidth: '82vh', margin: 'auto' }}>
+    <div ref={ref} className={styles.circle}>
       {!tree ? (
-        <p role="alert">
-          {t('ui.wheelMissing')} <button onClick={() => location.reload()}>{t('ui.retry')}</button>
-        </p>
+        <Alert>
+          {t('ui.wheelMissing')}{' '}
+          <Button onClick={() => location.reload()}>{t('ui.retry')}</Button>
+        </Alert>
       ) : (
-        width > 0 && <AromaCircle width={width} aromaTree={tree} selected={selected} />
+        size > 0 && (
+          <AromaCircle width={size} aromaTree={tree} selected={selected} />
+        )
       )}
     </div>
   );
