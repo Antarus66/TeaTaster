@@ -1,0 +1,42 @@
+import type { RawAroma } from '../models/aroma/RawAromaTree';
+import schema from '../aroma-schema.json';
+import en from '../i18n/locales/en.json';
+import ua from '../i18n/locales/ua.json';
+import { comparison } from './springMist';
+
+// Preserve the IDs of the shared timeline fixture while rendering all three rings.
+export const selected = [
+  'lemon',
+  'rose',
+  'character-fresh',
+  'taste-sweet',
+  'jasmine',
+  'fig',
+  'cherry',
+  'taste-velvety',
+  'character-bright',
+  'light-honey',
+  'dark-honey',
+  'cardamom',
+  'roasted-chestnut',
+  'character-rich',
+  'taste-astringent',
+];
+type Node = { name: string; color?: string; ring?: string; children?: Node[] };
+function historicalNode(node: Node): RawAroma {
+  const name = node.name as keyof typeof en.aromas;
+  const index = selected.indexOf(name);
+  return {
+    id: index < 0 ? name : String(index),
+    kind: node.children ? 'category' : 'leaf',
+    color: node.color ?? '',
+    ring: node.ring === 'taste' || node.ring === 'character' ? node.ring : undefined,
+    en: en.aromas[name],
+    ua: ua.aromas[name],
+    children: node.children?.map(historicalNode),
+  };
+}
+export const historicalWheel = {
+  ...comparison.wheel,
+  root: { color: schema.color, children: schema.children.map(historicalNode) },
+};

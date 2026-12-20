@@ -1,0 +1,205 @@
+import React, { useId, useState, type ComponentPropsWithRef as Props } from 'react';
+import { Button, IconButton, Chip, Input, Star, Heading, classes } from './atoms';
+import type * as C from './contracts';
+import s from './components.module.css';
+
+export function FormField({ label, error, children, className }: C.FormFieldProps) {
+  const uid = useId(),
+    id = children.props.id ?? uid,
+    errorId = uid + '-error';
+  return (
+    <div className={classes(s.formField, className)}>
+      <label htmlFor={id}>{label}</label>
+      {React.cloneElement(children, {
+        id,
+        ...(error
+          ? {
+              'aria-invalid': true,
+              'aria-describedby': classes(children.props['aria-describedby'], errorId),
+            }
+          : {}),
+      })}
+      {error && (
+        <span className={s.error} id={errorId} role="alert">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}
+export function FlavorChip(p: C.FlavorChipProps) {
+  return (
+    <Chip className={p.className} color={p.color} variant={p.variant}>
+      <span>{p.label}</span>
+      {p.variant === 'live' && (
+        <IconButton
+          className={s.remove}
+          aria-label={p.removeLabel}
+          onClick={() => p.onRemove(p.id, p.infusion)}
+        >
+          ×
+        </IconButton>
+      )}
+    </Chip>
+  );
+}
+export function FilterChip({
+  criterion,
+  value,
+  removeLabel,
+  onRemove,
+  className,
+}: C.FilterChipProps) {
+  return (
+    <Chip variant="filter" className={className}>
+      {criterion} · {value}
+      <IconButton className={s.remove} aria-label={removeLabel} onClick={() => onRemove(criterion)}>
+        ×
+      </IconButton>
+    </Chip>
+  );
+}
+export function ChipList({ className, ...props }: Props<'div'>) {
+  return <div className={classes(s.row, s.chips, className)} {...props} />;
+}
+export function Rating({ label, value, onChange, className, unratedLabel }: C.RatingProps) {
+  const name = label + ' ' + (value ? value + '/5' : (unratedLabel ?? '—'));
+  return (
+    <span
+      className={classes(s.rating, className)}
+      role={onChange ? 'group' : 'img'}
+      aria-label={name}
+    >
+      {[1, 2, 3, 4, 5].map((n) =>
+        onChange ? (
+          <IconButton
+            key={n}
+            aria-label={label + ' ' + n}
+            aria-pressed={n === value}
+            onClick={() => onChange(n === value ? null : n)}
+          >
+            <Star filled={n <= (value ?? 0)} />
+          </IconButton>
+        ) : (
+          <Star key={n} filled={n <= (value ?? 0)} />
+        ),
+      )}
+      {onChange && (
+        <span className={s.sr} aria-live="polite">
+          {name}
+        </span>
+      )}
+    </span>
+  );
+}
+export function NumberStepper({
+  value,
+  label,
+  previousLabel,
+  nextLabel,
+  onChange,
+}: C.NumberStepperProps) {
+  const [raw, set] = useState<string>();
+  function commit() {
+    const n = Number(raw);
+    if (Number.isInteger(n) && n >= 1 && n <= 20 && n !== value) onChange(n);
+    set(undefined);
+  }
+  return (
+    <span className={s.stepper}>
+      <IconButton
+        aria-label={previousLabel}
+        disabled={value <= 1}
+        onClick={() => onChange(value - 1)}
+      >
+        −
+      </IconButton>
+      <Input
+        type="number"
+        aria-label={label}
+        min={1}
+        max={20}
+        step={1}
+        value={raw ?? value}
+        onChange={(e) => set(e.target.value)}
+        onBlur={commit}
+        onFocus={(e) => e.target.select()}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+        }}
+      />
+      <IconButton aria-label={nextLabel} disabled={value >= 20} onClick={() => onChange(value + 1)}>
+        +
+      </IconButton>
+    </span>
+  );
+}
+export function InfusionSelector({ numbers, label, current, onChange }: C.InfusionSelectorProps) {
+  return (
+    <div role="group" aria-label={label} className={s.row}>
+      {numbers.map((n) => (
+        <Button key={n} aria-pressed={n === current} onClick={() => onChange(n)}>
+          {n}
+        </Button>
+      ))}
+    </div>
+  );
+}
+export function InfusionGroup({ heading, current, children, className }: C.InfusionGroupProps) {
+  return (
+    <section className={classes(s.group, className)} aria-current={current}>
+      {heading}
+      {children}
+    </section>
+  );
+}
+export function BrewingFields({ title, fields, onChange }: C.BrewingFieldsProps) {
+  return (
+    <fieldset className={s.fields}>
+      <legend>{title}</legend>
+      {fields.map((f) => (
+        <FormField key={f.key} label={f.label + ', ' + f.unit}>
+          <Input
+            type="number"
+            step="any"
+            name={f.key}
+            value={f.value}
+            onChange={(e) => onChange(f.key, e.target.value)}
+          />
+        </FormField>
+      ))}
+    </fieldset>
+  );
+}
+export function BrewingSummary({ fields, empty }: C.BrewingSummaryProps) {
+  const values = fields.filter((f) => f.value !== '' && f.value != null);
+  return values.length ? (
+    <dl className={s.summary}>
+      {values.map((f) => (
+        <React.Fragment key={f.key}>
+          <dt>{f.label}</dt>
+          <dd>
+            {f.value} {f.unit}
+          </dd>
+        </React.Fragment>
+      ))}
+    </dl>
+  ) : (
+    <span className={s.muted}>{empty}</span>
+  );
+}
+export function EmptyState({ title, children, actions }: C.MessageProps) {
+  return (
+    <section className={s.empty}>
+      <Heading size="empty">{title}</Heading>
+      {children}
+      {actions}
+    </section>
+  );
+}
+export function Alert({ className, ...props }: Props<'div'>) {
+  return <div role="alert" className={classes(s.error, className)} {...props} />;
+}

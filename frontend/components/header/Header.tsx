@@ -1,9 +1,9 @@
+import { MenuIcon, Drawer } from '../../design-system/overlays';
+import { Button } from '../../design-system';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
-import Drawer from '@mui/material/Drawer';
-import MenuIcon from '@mui/icons-material/Menu';
 import { useSession } from '../session';
 import { useDraft } from '../Drafts';
 import LoginControls from './auth/LoginControls';
@@ -26,14 +26,14 @@ export default function Header() {
   );
   return (
     <header className="bar">
-      <button
+      <Button
         className="btn square"
         aria-expanded={open}
         aria-label={t('ui.menu')}
         onClick={() => set(true)}
       >
         <MenuIcon fontSize="small" />
-      </button>
+      </Button>
       <Link className="brand" href="/">
         Tea Taster
       </Link>
@@ -44,19 +44,19 @@ export default function Header() {
         onClose={() => set(false)}
         slotProps={{
           paper: { className: 'drawer' },
-          backdrop: { sx: { backgroundColor: 'rgba(43,36,29,.4)' } },
+          backdrop: { sx: { backgroundColor: 'var(--tt-color-scrim)' } },
         }}
       >
         <nav aria-label={t('ui.menu')}>
           <div className="bar">
-            <button
+            <Button
               autoFocus
               className="btn square"
               aria-label={t('ui.close')}
               onClick={() => set(false)}
             >
               ×
-            </button>
+            </Button>
             <span className="brand">Tea Taster</span>
           </div>
           {link('/', t(user ? 'ui.tastings' : 'ui.home'))}
@@ -69,7 +69,7 @@ export default function Header() {
           ) : (
             user === null &&
             !failed && (
-              <button
+              <Button
                 disabled={!ready}
                 onClick={() => {
                   set(false);
@@ -77,7 +77,7 @@ export default function Header() {
                 }}
               >
                 {t('degustation.start-degustation')}
-              </button>
+              </Button>
             )
           )}
         </nav>

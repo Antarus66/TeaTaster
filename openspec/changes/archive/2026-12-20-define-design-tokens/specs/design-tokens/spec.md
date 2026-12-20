@@ -1,0 +1,37 @@
+# Spec Delta
+
+## Purpose
+
+Gives application and component catalog consumers a common set of visual values while preserving historical wheel data.
+
+## ADDED Requirements
+
+### Requirement: Semantic theme
+The design system SHALL publish a single named set of surface, text, action, state, border, focus, spacing, shape, shadow, sizing and typography values for application and catalog consumers.
+
+#### Scenario: Consistent color resolution
+- **WHEN** a consumer renders a page with a panel, input, active selection and primary button
+- **THEN** the page uses paper #f5f1e6, panel #fbf8f1, field #ffffff, body ink #2b241d and action #34533f
+- **AND** the selected surface, border and text use #e3eee6, #8fb5a0 and #2f5a49 in the page and in an overlay
+
+#### Scenario: Typography and geometry
+- **WHEN** consumers request desktop display, page, card, panel, body and caption styles
+- **THEN** headings resolve to Georgia with serif fallback at weight 500 and sizes 48, 28, 19 and 16 px respectively
+- **AND** body and captions use system sans at 13 px with 1.4 line height and 12 px respectively
+- **AND** the control, chip and panel radii resolve to 6, 7 and 10 px respectively
+
+#### Scenario: Shared state values
+- **WHEN** the default focus or disabled visual style is requested
+- **THEN** focus uses a 2 px #3f6b57 outline with 2 px offset and disabled controls use 55 percent opacity
+
+### Requirement: Wheel color provenance
+The system SHALL expose the printed wheel style separately from interface type and permit a choice to supply its version-specific color to every flavor presentation.
+
+#### Scenario: Historical palette
+- **WHEN** the same choice has different colors on two wheel versions
+- **THEN** the corresponding chips retain each supplied value even when the interface theme changes
+- **AND** a choice without any color of its own or its ancestors resolves to white
+
+#### Scenario: Preserved artwork
+- **WHEN** the shared theme loads
+- **THEN** the wheel retains its printed lettering, original sector colors, dividers and emblem

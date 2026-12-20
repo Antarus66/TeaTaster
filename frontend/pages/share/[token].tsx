@@ -1,3 +1,4 @@
+import { ListingLayout, Heading } from '../../design-system';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
@@ -7,7 +8,9 @@ import LangControls from '../../components/header/LangControls';
 
 export default function Shared() {
   const { query } = useRouter();
-  return typeof query.token === 'string' ? <Public key={query.token} token={query.token} /> : null;
+  return typeof query.token === 'string' ? (
+    <Public key={query.token} token={query.token} />
+  ) : null;
 }
 
 function Public({ token }: { token: string }) {
@@ -34,15 +37,20 @@ function Public({ token }: { token: string }) {
     };
   }, [token]);
   return (
-    <main className="shared">
-      <LangControls />
+    <>
+      <header className="bar">
+        <Heading size="brand" className="brand">
+          Tea Taster
+        </Heading>
+        <LangControls />
+      </header>
       {result ? (
         <Result result={result} />
       ) : result === null ? (
-        <p>{t('ui.unavailable')}</p>
+        <ListingLayout>{t('ui.unavailable')}</ListingLayout>
       ) : (
-        <p>{t('ui.loading')}</p>
+        <ListingLayout>{t('ui.loading')}</ListingLayout>
       )}
-    </main>
+    </>
   );
 }

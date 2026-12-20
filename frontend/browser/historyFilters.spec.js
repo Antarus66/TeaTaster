@@ -1,0 +1,140 @@
+const { test, expect } = require('@playwright/test');
+const { filter } = require('./filters');
+
+test('staged dates and options survive rotation, apply once and preserve criteria', async ({
+  page,
+}) => {
+  const requests = [];
+  await page.route('**/api/v1/session/', (r) =>
+    r.fulfill({ json: { user: { id: 'test', name: 'Owner' } } }),
+  );
+  await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [{ id: 2, name: 'Green' }] }));
+  await page.route('**/api/v1/tastings/?*', (r) => {
+    requests.push(new URL(r.request().url()).searchParams);
+    return r.fulfill({
+      json: { total: 22, results: [], aromas: [{ id: 'retired', en: 'Retired', ua: 'Знятий' }] },
+    });
+  });
+  await page.goto('/');
+  const toggle = page.locator('.filters>button').first();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect.poll(() => requests.length).toBe(2);
+  await toggle.click();
+  const form = page.getByRole('form');
+  await form.locator('[name=name]').fill(' Mist ');
+  await form.locator('[name=aroma]').selectOption('retired');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(form.locator('[name=name]')).toHaveValue(' Mist ');
+  await form.locator('[name=type]').selectOption('2');
+  await form.getByText('Apply').click();
+  await expect(toggle).toBeFocused();
+  await expect.poll(() => requests.length).toBe(3);
+  expect(Object.fromEntries(requests[2])).toMatchObject({
+    name: 'Mist',
+    type: '2',
+    aroma: 'retired',
+    page: '1',
+  });
+  await toggle.click();
+  await form.getByText('Clear', { exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('.filters .pill')).toHaveCount(3);
+  await toggle.click();
+  await page.mouse.click(10, 8);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await filter(page, 'rating', '3');
+  await page.locator('.filters .pill button').last().click();
+  await expect(page.locator('.filters .pill')).toHaveCount(3);
+  await page.locator('.filters>button').last().click();
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('.filters .pill')).toHaveCount(0);
+});
+
+test('all seven criteria remain stable across locale changes and stale results', async ({
+  page,
+}) => {
+  const requests = [];
+  let release;
+  const delayed = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/v1/session/', (r) =>
+    r.fulfill({ json: { user: { id: 'test', name: 'Owner' } } }),
+  );
+  await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [{ id: 2, name: 'Green' }] }));
+  await page.route('**/api/v1/tastings/?*', async (r) => {
+    const query = Object.fromEntries(new URL(r.request().url()).searchParams);
+    requests.push(query);
+    if (query.name === 'Old') await delayed;
+    await r.fulfill({
+      json: {
+        total: query.name === 'Old' ? 0 : 22,
+        results: [],
+        aromas: [{ id: 'retired', en: 'Retired', ua: 'Знятий' }],
+      },
+    });
+  });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
+  await filter(page, 'name', 'Old');
+  await expect.poll(() => requests.length).toBe(2);
+  const bar = page.locator('.filters'),
+    toggle = bar.locator('> button').first(),
+    clear = bar.locator('> button').last();
+  await toggle.click();
+  const form = page.getByRole('form');
+  const all = {
+    name: 'Mist',
+    producer: 'Alpine',
+    aroma: 'retired',
+    type: '2',
+    rating: '4',
+    start: '2025-03-30',
+    end: '2025-03-30',
+  };
+  for (const [name, value] of Object.entries(all)) {
+    const field = form.locator('[name=' + name + ']');
+    if (['rating', 'type', 'aroma'].includes(name)) await field.selectOption(value);
+    else await field.fill(value);
+  }
+  const positions = await form
+    .locator('input,select')
+    .evaluateAll((fields) => fields.map((f) => f.getBoundingClientRect().top));
+  expect(new Set(positions.slice(0, 4)).size).toBe(1);
+  expect(positions[4]).toBeGreaterThan(positions[0]);
+  await form.getByText('Apply').click();
+  await expect(toggle).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
+  expect(requests[2]).toMatchObject({ ...all, page: '1' });
+  const stale = page.waitForResponse((r) => r.url().includes('name=Old'));
+  release();
+  await (await stale).finished();
+  await page.getByLabel('Switch language').click();
+  await page.getByRole('menuitem', { name: 'UA' }).click();
+  await expect(bar).toContainText('Знятий');
+  await expect(page.locator('.actions button').last()).toBeVisible();
+  expect(requests).toHaveLength(3);
+  await toggle.click();
+  await form.locator('[name=name]').fill('Discard');
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(bar).toContainText('Mist');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(bar.locator('.pill')).toHaveCount(7);
+  await expect(toggle).toBeInViewport({ ratio: 1 });
+  await expect(clear).toBeInViewport({ ratio: 1 });
+  const ys = await bar
+    .locator('.pill')
+    .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().top));
+  expect(new Set(ys).size).toBe(1);
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(form.locator('[name=aroma]')).toHaveValue('retired');
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await clear.click();
+  await expect(bar.locator('.pill')).toHaveCount(0);
+});

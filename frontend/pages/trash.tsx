@@ -1,6 +1,7 @@
+import { DialogTitle, DialogActions } from '../design-system/overlays';
+import { Button, Heading, RecordCard, ListingLayout, Dialog } from '../design-system';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
-import { Dialog, DialogTitle, DialogActions } from '@mui/material';
 import Link from 'next/link';
 import { Summary } from '../components/Result';
 import { api, useSession } from '../components/session';
@@ -8,7 +9,11 @@ import { api, useSession } from '../components/session';
 export default function Trash() {
   const { t } = useTranslation();
   const { user } = useSession();
-  return user ? <Bin key={user.id} /> : <main>{t('ui.trashLogin')}</main>;
+  return user ? (
+    <Bin key={user.id} />
+  ) : (
+    <ListingLayout className="paper listing">{t('ui.trashLogin')}</ListingLayout>
+  );
 }
 
 function Bin() {
@@ -32,30 +37,32 @@ function Bin() {
     }
   }
   return (
-    <main>
+    <ListingLayout className="paper listing">
       <Link href="/">{t('ui.history')}</Link>
-      <h1>{t('ui.trash')}</h1>
+      <Heading size="page" level={1}>
+        {t('ui.trash')}
+      </Heading>
       {error && <p role="alert">{error}</p>}
       {items.length ? (
-        <button onClick={() => confirm(items.map((i) => i.id))}>{t('ui.emptyTrash')}</button>
+        <Button onClick={() => confirm(items.map((i) => i.id))}>{t('ui.emptyTrash')}</Button>
       ) : (
         <p>{t('ui.empty')}</p>
       )}
       {items.map((i) => (
-        <article key={i.id}>
+        <RecordCard className="record" key={i.id}>
           {i.tea.name} · {new Date(i.started_at).toLocaleString()}
-          <button onClick={() => update('tastings/' + i.id + '/restore/')}>
+          <Button onClick={() => update('tastings/' + i.id + '/restore/')}>
             {t('ui.restore')}
-          </button>
-        </article>
+          </Button>
+        </RecordCard>
       ))}
       <Dialog open={!!ids.length} onClose={() => confirm([])}>
         <DialogTitle>{t('ui.deletePrompt', { total: ids.length })}</DialogTitle>
         <DialogActions>
-          <button onClick={() => confirm([])}>{t('ui.cancel')}</button>
-          <button onClick={() => update('trash/empty/', { ids })}>{t('ui.delete')}</button>
+          <Button onClick={() => confirm([])}>{t('ui.cancel')}</Button>
+          <Button onClick={() => update('trash/empty/', { ids })}>{t('ui.delete')}</Button>
         </DialogActions>
       </Dialog>
-    </main>
+    </ListingLayout>
   );
 }

@@ -48,7 +48,7 @@ Owners SHALL be able to move sessions to private trash, restore them and permane
 - **THEN** the confirmed trashed sessions and dependent observations are permanently removed while active sessions, teas, wheels and other users' data survive
 
 ### Requirement: History first on member home
-The member home SHALL place a compact Tasting history heading, conditional Resume and primary Start a degustation above one filter bar and the most recent records. The timeline SHALL retain newest-first ordering, owner isolation and pagination.
+The member home SHALL place a compact Tasting history heading, conditional Resume and primary Start a degustation action (Start on phones) above one filter bar and the most recent records. The timeline SHALL retain newest-first ordering, owner isolation and pagination.
 
 #### Scenario: Scan recent records
 - **WHEN** a member with results opens home at 1440 × 900 or 390 × 844
@@ -70,14 +70,20 @@ The member home SHALL place a compact Tasting history heading, conditional Resum
 - **THEN** the page shows an empty state and keeps Start and any available Resume accessible
 - **AND** a failed timeline request is reported separately from an empty result
 
+#### Scenario: Phone history frame
+- **WHEN** a member without a draft opens history at 390 × 844
+- **THEN** the 24 px page heading and compact Start action share a row within 16 px insets
+- **AND** the collapsed bar uses 12 px vertical margins followed by cards with 12 px vertical and 14 px horizontal padding and 10 px gaps
+- **AND** the 17 px linked name sits opposite the 12 px local date with optional metadata, rating and wrapping read-only chips below
+
 ### Requirement: Single-line filter bar
-The timeline SHALL provide a Filters action to choose a criterion and enter a value. Applying a valid value SHALL close the editor and display a removable criterion and value on the bar. Only the active labels SHALL scroll horizontally. Filters and, when applicable, Clear all SHALL stay reachable.
+The timeline SHALL provide a Filters action to edit all seven criteria together. Applying valid values SHALL close the editor and display each active criterion and value as a removable label. Only the active labels SHALL scroll horizontally. Filters and, when applicable, Clear all SHALL stay reachable.
 
 #### Scenario: Initial state and criteria
 - **WHEN** the timeline is unfiltered
 - **THEN** only Filters appears in the bar with no exposed fields or clearing action
 - **WHEN** the user opens Filters
-- **THEN** tea name, producer, type, selected aroma, From, Through and rating are available with their existing text, choice or date inputs
+- **THEN** tea name, producer, type, selected aroma, From, Through and rating appear together with their existing text, choice or date inputs prefilled from the applied query
 
 #### Scenario: Combine and revise
 - **WHEN** an owner applies Type Oolong and From 1 Nov 2026
@@ -90,7 +96,7 @@ The timeline SHALL provide a Filters action to choose a criterion and enter a va
 - **WHEN** a phone user applies enough criteria to overflow the row and no records match
 - **THEN** the bar remains one line and every label and removal action can be reached by touch and keyboard
 - **AND** the no-results message leaves the applied filters available for correction
-- **AND** at 320 px wide the two end actions stay visible while the labels scroll, and the criterion editor fits the available width with its controls reachable
+- **AND** at 320 px wide the two end actions stay visible while the labels scroll, and the combined editor fits the available width with its controls reachable
 - **WHEN** the owner clears all or removes the final criterion
 - **THEN** the unfiltered first page returns and Clear all disappears
 
@@ -136,3 +142,74 @@ The private timeline SHALL supply each result's distinct selected leaf IDs, Engl
 - **WHEN** the owner filters by one historical choice
 - **THEN** each matching result still includes every choice of that tasting, independently of the timeline's list of available filter options
 - **AND** no picks from other records, trash or other owners are added to that result
+
+### Requirement: Owner review actions
+Private review SHALL keep Taste again for an active tea, Edit metadata, Share and Move to trash in an accessible owner action area. These controls SHALL remain available independently of the infusion selection.
+
+#### Scenario: Correct a filtered result
+- **WHEN** an owner filters to infusion 3 and edits their rating, notes and brewing values
+- **THEN** the editor exposes every recorded brewing group, including those outside the filter
+- **AND** applying changes updates the review while retaining the filter, original timestamp, wheel, picks and assignments
+- **AND** returning to history shows the corrected rating
+
+#### Scenario: Cancel or fail
+- **WHEN** a correction fails
+- **THEN** the editor retains the entered values and shows an accessible error
+- **WHEN** the owner cancels
+- **THEN** the saved values remain displayed and the same infusion remains selected
+
+#### Scenario: Retain owner safeguards
+- **WHEN** the tea is archived
+- **THEN** Taste again is unavailable while sharing, editing and moving to trash remain reachable
+- **WHEN** Taste again is invoked on an active tea while another draft exists
+- **THEN** the usual draft replacement choice appears before any replacement
+- **AND** selecting a review card alone never starts a draft or issues a link
+
+### Requirement: Staged history filter editing
+The history editor SHALL keep tentative values separate from the applied filters, results and page until the owner applies changes. Clear within the editor SHALL reset the tentative values. Clear all on the bar SHALL immediately remove all applied filters.
+
+#### Scenario: Wide editor
+- **WHEN** an owner opens Filters at 1440 × 900
+- **THEN** a bordered inline panel below the bar pushes records down and shows Tea name, Producer, Type and Aroma on the first row and From, Through and Rating on the second
+- **AND** Apply and Clear appear below the fields
+- **WHEN** the owner changes several fields and applies
+- **THEN** trimmed nonempty values replace the applied query together, blank criteria drop out and the first page loads once for the resulting filter set
+
+#### Scenario: Dismiss or reset
+- **WHEN** an owner changes fields or chooses Clear and then dismisses with Escape or the Filters toggle
+- **THEN** the applied filters, page and results remain unchanged and focus returns to Filters
+- **WHEN** the owner reopens the editor, clears and applies
+- **THEN** the editor closes and the unfiltered first page appears
+
+#### Scenario: Phone sheet and reflow
+- **WHEN** a user opens Filters at 390 × 844
+- **THEN** a bottom sheet dims the page, moves focus inside and provides a heading, Close, full-width name and producer fields, paired Type and Rating, paired dates, full-width Aroma, Apply and Clear
+- **AND** the sheet scrolls as needed with the keyboard open, keeps focus inside and supports dismissal by Close, backdrop or Escape without applying
+- **WHEN** a user rotates across the inline layout boundary with pending edits
+- **THEN** the same values remain editable and no duplicate editor, stale backdrop or premature search remains
+
+#### Scenario: Invalid bounds
+- **WHEN** the owner applies a From date later than Through
+- **THEN** an associated localized error keeps the editor open with the previous results unchanged
+
+### Requirement: No matching tastings
+An empty successful filtered search SHALL keep the applied bar, explain how to recover and present Clear all as the primary recovery action alongside Start a degustation.
+
+#### Scenario: Recover without losing the draft
+- **WHEN** a filter combination yields zero results
+- **THEN** the user sees the centered heading “No tastings match these filters” and guidance to remove one filter or clear all, localized for their language
+- **AND** clearing the filters from the message restores the unfiltered first page without changing a draft
+- **AND** Start uses the same replacement prompt as the heading action when a draft exists
+
+#### Scenario: Distinguish loading and failure
+- **WHEN** a filtered request is pending or fails
+- **THEN** a loading or failure indication is separate from the successful zero-result state
+- **AND** an unfiltered empty history offers Start without a filter recovery prompt
+
+### Requirement: Card and detail continuity
+History SHALL carry the same choice identities and saved colors into detail while presenting different levels of aggregation and timestamp precision.
+
+#### Scenario: Same tea across three infusions
+- **WHEN** Lemon occurs in infusions 1 and 3 of a tasting with choices in all three rings
+- **THEN** its history card displays Lemon once with every distinct choice and the localized date only
+- **AND** following the tea link reveals a localized timestamp through seconds and Lemon in both original groups, each with the card's saved background color

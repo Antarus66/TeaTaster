@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import { serveCatalog } from '../.storybook/static.mjs';
+import { boards } from './boards.mjs';
+import { compare } from './pixels.mjs';
+const { entries } = JSON.parse(readFileSync('storybook-static/index.json'));
+test.beforeEach(serveCatalog);
+for (const { id, name, story, viewport, locale } of boards) {
+  test([id, name, locale, viewport.width, viewport.height].join(' '), async ({ page }, info) => {
+    expect(entries[story]?.type, story).toBe('story');
+    await page.setViewportSize(viewport);
+    await page.clock.setFixedTime(new Date('2026-12-20T14:00:00Z'));
+    await page.goto(
+      'http://catalog.local/iframe.html?viewMode=story&id=' + story + '&globals=locale:' + locale,
+    );
+    await expect(page.locator('#storybook-root')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale === 'ua' ? 'uk' : 'en');
+    if ([1, 4, 5, 8, 10, 12, 13, 16, 18].includes(id))
+      await expect(page.locator('[data-ring]')).toHaveCount(142);
+    if (id === 3) await expect(page.locator('nav')).toBeVisible();
+    if (id === 7) await expect(page.getByText('Pat', { exact: true })).toBeVisible();
+    if (id === 4)
+      await expect(page.locator('button[aria-pressed=true]').first()).toContainText('Infusion 2');
+    if ([11, 15].includes(id)) await expect(page.getByRole('form')).toBeVisible();
+    if (id === 5) await expect(page.locator('.hint')).toContainText('Lemon');
+    if (id === 6) await expect(page.locator('.editor')).toBeVisible();
+    if (id === 7) await expect(page.getByText('pat@example.invalid')).toBeVisible();
+    if ([2, 3, 11, 14, 17].includes(id))
+      await expect(page.locator('.filters .pill')).toHaveCount(id === 14 ? 1 : 2);
+    if (id === 18 || id === 1) await expect(page.getByRole('alert').first()).toBeVisible();
+    if (id === 19) await expect(page.locator('.record .pill')).toHaveCount(15);
+    if (id === 10) await expect(page.locator('[form=save-tasting]')).toBeDisabled();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))));
+    });
+    await expect(page.locator('.sb-show-errordisplay')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+    const png = await page.screenshot({
+      animations: 'disabled',
+      caret: 'hide',
+      fullPage: false,
+    });
+    const file = id + '-' + name + '.png';
+    if (process.env.TEA_CANDIDATES === '1') await writeFile(info.outputPath(file), png);
+    else
+      await compare(
+        'verification/references/' + file,
+        png,
+        (n) => info.outputPath(n),
+        [1, 10, 16, 18].includes(id),
+      );
+  });
+}

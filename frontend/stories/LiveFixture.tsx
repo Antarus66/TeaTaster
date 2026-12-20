@@ -1,0 +1,104 @@
+import { useState } from 'react';
+import { LiveWorkspace } from '../pages/new-degustation';
+import { DraftContext } from '../components/Drafts';
+import { SessionContext } from '../components/session';
+import Layout from '../components/Layout';
+import type { Draft } from '../models/drafts';
+import type { RawAroma } from '../models/aroma/RawAromaTree';
+import schema from '../aroma-schema.json';
+import en from '../i18n/locales/en.json';
+import ua from '../i18n/locales/ua.json';
+import { spring } from './springMist';
+
+type Node = { name: string; color?: string; ring?: string; children?: Node[] };
+function adapt(node: Node, color: string): RawAroma {
+  const key = node.name as keyof typeof en.aromas;
+  return {
+    id: key,
+    kind: node.children ? 'category' : 'leaf',
+    color: node.color ?? color,
+    en: en.aromas[key],
+    ua: ua.aromas[key],
+    ring: node.ring === 'taste' || node.ring === 'character' ? node.ring : undefined,
+    children: node.children?.map((child) => adapt(child, node.color ?? color)),
+  };
+}
+const user = {
+  id: 'member',
+  name: 'Pat',
+  role: 'member' as const,
+  image: null,
+};
+export const liveDraft: Draft = {
+  id: 'local-example',
+  owner: user.id,
+  revision: 1,
+  started: spring.started_at,
+  wheel: {
+    id: 1,
+    revision: 2,
+    published: spring.started_at,
+    root: {
+      color: schema.color,
+      children: schema.children.map((node) => adapt(node, schema.color)),
+    },
+  },
+  tracking: true,
+  current: 2,
+  picks: {
+    lemon: [1, 2],
+    rose: [1],
+    'character-fresh': [1],
+    'taste-sweet': [1],
+    jasmine: [2],
+    'light-honey': [2],
+    'taste-velvety': [2],
+  },
+  tea: spring.tea.id,
+  rating: spring.rating,
+};
+async function request<T>(path: string): Promise<T> {
+  if (path === 'teas/') return [spring.tea] as T;
+  if (path === 'tea-types/') return [{ id: spring.tea.type, name: spring.tea.type_name }] as T;
+  if (path === 'session/') return { user } as T;
+  throw new Error('Offline preview');
+}
+const noop = () => {};
+export function LiveFixture({
+  draft: initial,
+  expanded = false,
+}: {
+  draft: Draft;
+  expanded?: boolean;
+}) {
+  const [draft, setDraft] = useState(initial);
+  return (
+    <SessionContext.Provider
+      value={{
+        user: draft.owner === 'guest' ? null : user,
+        failed: false,
+        login: noop,
+        logout: noop,
+        refresh: noop,
+      }}
+    >
+      <DraftContext.Provider
+        value={{
+          draft,
+          ready: true,
+          resume: noop,
+          start: noop,
+          acknowledge: async () => {},
+          edit: async (change) => {
+            setDraft(change);
+            return true;
+          },
+        }}
+      >
+        <Layout>
+          <LiveWorkspace request={request} initialDetails={expanded ? draft.id : null} />
+        </Layout>
+      </DraftContext.Provider>
+    </SessionContext.Provider>
+  );
+}

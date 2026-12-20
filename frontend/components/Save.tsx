@@ -1,15 +1,28 @@
+import { Button, Select } from '../design-system';
+import styles from './Phone.module.css';
 import { useTranslation } from 'react-i18next';
 import { MetadataForm, numbers, submission } from './Metadata';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { validNumber } from '../models/drafts';
 import { useDraft } from './Drafts';
 import { api, useSession, Failure } from './session';
 import { empty, TeaForm, Tea, Kind } from './TeaForm';
 
-export default function Save() {
+export default function Save({
+  request = api,
+  phone = false,
+  reveal,
+  setTea,
+}: {
+  request?: typeof api;
+  phone?: boolean;
+  reveal?: () => void;
+  setTea?: (selection: { id: string; name: string }) => void;
+}) {
   const { t } = useTranslation();
   const { user, login, refresh } = useSession();
   const { draft, edit, acknowledge } = useDraft();
+  const submitting = useRef(false);
   const [sending, busy] = useState(false);
   const [creating, create] = useState(!!draft?.inline && !draft.tea);
   const [attempt, retry] = useState(0);
@@ -23,7 +36,7 @@ export default function Save() {
   useEffect(() => {
     if (!owner) return;
     let current = true;
-    Promise.all([api<Tea[]>('teas/'), api<Kind[]>('tea-types/')])
+    Promise.all([request<Tea[]>('teas/'), request<Kind[]>('tea-types/')])
       .then(([a, b]) => {
         if (current) {
           list(a);
@@ -38,19 +51,30 @@ export default function Save() {
     return () => {
       current = false;
     };
-  }, [owner, attempt]);
+  }, [owner, attempt, request]);
+  const teaName = draft?.tea
+    ? (teas.find((v) => v.id === draft.tea)?.name ?? '')
+    : (draft?.inline?.name ?? '');
+  const id = draft?.id;
+  useEffect(() => {
+    if (id) setTea?.({ id, name: teaName });
+  }, [id, teaName, setTea]);
   if (!draft) return null;
   if (!user)
     return (
       <>
-        <button
-          className="btn primary"
-          onClick={() => (navigator.onLine ? login() : warn('ui.offline'))}
-        >
-          {t('ui.loginSave')}
-        </button>
-        {error && <div role="alert">{t(error)}</div>}
-        <small>{t('ui.local')}</small>
+        {phone && <p className={styles.guest}>{t('ui.local')}</p>}
+        <footer className={styles.footer}>
+          <Button
+            className="btn primary"
+            variant="primary"
+            onClick={() => (navigator.onLine ? login() : warn('ui.offline'))}
+          >
+            {t('ui.loginSave')}
+          </Button>
+          {error && <div role="alert">{t(error)}</div>}
+          <small>{t(phone ? 'ui.shortLocal' : 'ui.local')}</small>
+        </footer>
       </>
     );
   const unavailable = draft.tea && loaded && !teas.some((v) => v.id === draft.tea);
@@ -63,7 +87,8 @@ export default function Save() {
     if (!draft.pending) {
       if (!draft.tea && !creating) {
         invalid(true);
-        document.getElementById('tea-choice')?.focus();
+        reveal?.();
+        requestAnimationFrame(() => document.getElementById('tea-choice')?.focus());
         return;
       }
       for (const k of numbers(draft)) {
@@ -72,6 +97,7 @@ export default function Save() {
             (v) => v != null && v !== '' && (!Number.isFinite(Number(v)) || Number(v) <= 0),
           )
         ) {
+          reveal?.();
           if (validNumber(k)) await edit((d) => ({ ...d, current: k }));
           requestAnimationFrame(() =>
             document.querySelector<HTMLInputElement>('.saveForm input:invalid')?.focus(),
@@ -85,14 +111,27 @@ export default function Save() {
     warn('');
     try {
       const pending = draft.pending || submission(draft);
-      if (!draft.pending && !(await edit((d) => ({ ...d, pending }))))
-        throw Error('Local write failed');
-      const session = await api<{ user: { id: string } | null }>('session/');
+      if (!draft.pending) {
+        // The wheel publishes picks after persistence. Never attach a payload
+        // validated against an older render to a newer in-memory revision.
+        let matched = false;
+        const persisted = await edit((current) => {
+          if (current.id !== draft.id || current.revision !== draft.revision) return current;
+          matched = true;
+          return { ...current, pending };
+        });
+        if (!matched) {
+          warn('ui.changedBeforeSave');
+          return;
+        }
+        if (!persisted) throw Error('Local write failed');
+      }
+      const session = await request<{ user: { id: string } | null }>('session/');
       if (session.user?.id !== draft.owner) {
         refresh();
         throw Error('Sign in again to save');
       }
-      const receipt = await api<{ draft_id: string; id: number }>('tastings/', pending);
+      const receipt = await request<{ draft_id: string; id: number }>('tastings/', pending);
       if (receipt.draft_id !== draft.id || !receipt.id) throw Error('Unexpected receipt');
       await acknowledge(draft.id, draft.revision + (draft.pending ? 0 : 1), receipt.id);
     } catch (e) {
@@ -109,17 +148,34 @@ export default function Save() {
   };
   return (
     <form
-      className="saveForm"
+      id="save-tasting"
+      className={`saveForm ${styles.form}`}
+      onInvalidCapture={(event) => {
+        if (!phone) return;
+        event.preventDefault();
+        const field = event.target as HTMLInputElement;
+        if (field !== event.currentTarget.querySelector(':invalid:not(fieldset)')) return;
+        reveal?.();
+        warn('ui.invalidData');
+        requestAnimationFrame(() => {
+          field.focus();
+          field.scrollIntoView({ block: 'nearest' });
+        });
+      }}
       onSubmit={(e) => {
         e.preventDefault();
-        if (!sending) void send();
+        if (submitting.current || sending) return;
+        submitting.current = true;
+        void send().finally(() => {
+          submitting.current = false;
+        });
       }}
     >
       <fieldset disabled={locked}>
         <div>
           <label>
             {t('ui.tea')}
-            <select
+            <Select
               id="tea-choice"
               disabled={!loaded}
               aria-invalid={missing || !!unavailable}
@@ -147,7 +203,7 @@ export default function Save() {
                   {[v.name, v.type_name, v.producer, v.year].filter(Boolean).join(' · ')}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           {(missing || unavailable) && (
             <div id="tea-error" role="alert">
@@ -157,14 +213,15 @@ export default function Save() {
           {failed && (
             <div role="alert">
               {t('ui.fetchError')}{' '}
-              <button type="button" className="btn" onClick={() => retry((n) => n + 1)}>
+              <Button type="button" className="btn" onClick={() => retry((n) => n + 1)}>
                 {t('ui.retry')}
-              </button>
+              </Button>
             </div>
           )}
-          <button
+          <Button
             type="button"
             className="quiet"
+            variant="quiet"
             aria-expanded={creating}
             onClick={() => {
               invalid(false);
@@ -177,7 +234,7 @@ export default function Save() {
             }}
           >
             {t(creating ? 'ui.cancel' : 'ui.newTea')}
-          </button>
+          </Button>
           {creating && (
             <TeaForm
               types={types}
@@ -197,18 +254,21 @@ export default function Save() {
           change={(m) => void edit((d) => ({ ...d, ...m }))}
         />
       </fieldset>
-      <footer>
+      <footer className={styles.footer}>
         {draft.pending && <span role="status">{t('ui.pending')}</span>}
         {error && <div role="alert">{t(error)}</div>}
-        <button
+        <Button
           className="btn primary"
+          variant="primary"
+          type="submit"
+          form="save-tasting"
           disabled={
             sending || (!draft.pending && (!Object.keys(draft.picks).length || !!unavailable))
           }
         >
           {t(draft.pending ? 'ui.retrySave' : 'ui.saveTasting')}
-        </button>
-        <small>{t('ui.local')}</small>
+        </Button>
+        <small>{t(phone ? 'ui.shortLocal' : 'ui.local')}</small>
       </footer>
     </form>
   );

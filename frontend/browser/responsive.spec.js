@@ -216,7 +216,7 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await page.getByLabel('Next infusion').click();
   await pick('Fresh');
   await pick('Lemon');
-  await page.getByLabel('Rating 4').press('Space');
+  await page.getByRole('button', { name: 'Rating 4' }).press('Space');
   await page.getByLabel('Notes').fill('Light floral start, sweet finish.');
   const fields = page.locator('fieldset input[type=number]');
   for (const [i, n] of [95, 120, 5, 25].entries()) await fields.nth(i).fill(String(n));
@@ -242,7 +242,7 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
     await page.locator('.switch').click();
   }
   await fit(page, 1440, 900, true);
-  await page.getByLabel('Rating 4').press('Space');
+  await page.getByRole('button', { name: 'Rating 4' }).press('Space');
   await expect(page.locator('.stars [aria-pressed=true]')).toHaveCount(0);
   await page.locator('#tea-choice').selectOption('1');
   await fields.first().fill('-2');
@@ -258,14 +258,17 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   for (const [w, h] of sizes) {
     await fit(page, w, h, true);
     if (await page.locator('.switch').isVisible()) {
-      await page.locator('.switch').click();
+      if ((await page.locator('.switch').getAttribute('aria-expanded')) !== 'true')
+        await page.locator('.switch').click();
       await fit(page, w, h, true);
       await expect(fields.first()).toHaveValue('95');
       await expect(page.locator('textarea')).toHaveValue('Light floral start, sweet finish.');
-      await page.locator('.saveForm footer button').scrollIntoViewIfNeeded();
-      await expect(page.locator('.saveForm footer button')).toBeInViewport();
+      await page.locator('button[form=save-tasting]').scrollIntoViewIfNeeded();
+      await expect(page.locator('button[form=save-tasting]')).toBeInViewport();
       await page.locator('.switch').click();
     }
+    const hidden = page.locator('.tray .disclose[aria-expanded=false]');
+    if (await hidden.isVisible()) await hidden.click();
     await expect(page.locator('.tray .pill')).toHaveCount(3);
   }
   await page.locator('.switch').click();
@@ -326,6 +329,7 @@ test.describe('phone interaction', () => {
     await page.getByText('Track infusions').tap();
     await page.getByLabel('Lemon 20', { exact: true }).check();
     await page.getByText('Confirm', { exact: true }).tap();
+    await page.locator('.tray .disclose').tap();
     await page.getByLabel('Remove Lemon · Infusion 20', { exact: true }).tap();
     await page
       .locator('[data-ring]')

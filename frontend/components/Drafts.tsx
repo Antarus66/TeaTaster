@@ -1,3 +1,5 @@
+import { DialogTitle } from '../design-system/overlays';
+import { Button, Dialog } from '../design-system';
 import { useTranslation } from 'react-i18next';
 import {
   createContext,
@@ -9,7 +11,6 @@ import {
   useState,
 } from 'react';
 import { useRouter } from 'next/router';
-import { Dialog, DialogTitle, Button } from '@mui/material';
 import { api, useSession } from './session';
 import { Draft, claim, fresh, key, locked, replace, Stale, validateWheel } from '../models/drafts';
 import { Wheel } from '../models/aroma/RawAromaTree';
@@ -209,16 +210,18 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       {error && (
         <div role="alert" className="notice">
           {t(error)}
-          <button
+          <Button
             onClick={() =>
               memory.current !== disk.current ? void persist(memory.current) : void load()
             }
           >
             {t('ui.retry')}
-          </button>
-          <button onClick={() => void load()}>{t('ui.reload')}</button>
+          </Button>
+          <Button onClick={() => void load()}>{t('ui.reload')}</Button>
         </div>
       )}
     </Context.Provider>
   );
 }
+
+export { Context as DraftContext };

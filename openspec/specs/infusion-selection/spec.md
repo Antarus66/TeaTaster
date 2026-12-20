@@ -55,12 +55,12 @@ Disabling tracking SHALL show each selected aroma once and retain hidden assignm
 - **THEN** Honey stays removed
 
 ### Requirement: Infusion panel
-The panel SHALL group Track infusions, the current number and its previous and next actions, and Edit infusions above the selections. In tracking mode each recorded infusion SHALL have a distinct group with its number and localized pick count. The current group SHALL be identified by text and visual emphasis.
+The panel SHALL provide tracking, current number navigation and Edit infusions above the selections. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group with its number and localized pick count. The current group SHALL be identified by text and visual emphasis.
 
 #### Scenario: Responsive tracking controls
 - **WHEN** a taster tracks infusions at 1440 × 900 in English
 - **THEN** Current infusion labels a row with minus, the editable number, plus and Edit infusions in that order, above the separated group list
-- **WHEN** translated labels or reduced width prevent that row from fitting
+- **WHEN** translated labels or reduced width prevent that row from fitting in the full controls
 - **THEN** the number and both stepping controls stay together and Edit infusions can wrap below them
 - **AND** the assignment matrix scrolls inside its available area so infusion 20, Cancel and Confirm remain reachable without scrolling the document
 
@@ -71,16 +71,29 @@ The panel SHALL group Track infusions, the current number and its previous and n
 #### Scenario: Track and compare
 - **WHEN** the user records Lemon and Rose in 1, then Fresh and Lemon in 2
 - **THEN** groups 1 and 2 appear in ascending order with two picks each, localized alphabetical order within each group and a current marker on 2
-- **AND** the current input, wheel highlights and brewing context all refer to 2
+- **AND** the current number, wheel highlights and brewing context all refer to 2
 - **WHEN** the user switches back to 1
 - **THEN** the marker, highlights and brewing context follow 1 without changing either count
 
 #### Scenario: Empty number and corrections
 - **WHEN** a user moves to an empty infusion 20
-- **THEN** the current input shows 20, no other group is marked current and the switch creates no recorded infusion
+- **THEN** the current number shows 20, no other group is marked current and the switch creates no recorded infusion
 - **WHEN** the user confirms reassignment in Edit infusions
-- **THEN** group counts, ordering, highlights and the current marker reflect the revised assignments, omitting empty groups
+- **THEN** group counts, ordering, highlights and the current marker reflect the revised assignments, omitting empty recorded groups while allowing temporary guidance for the current number
 - **AND** cancelling an edit preserves the previous state
+
+#### Scenario: Phone shortcuts
+- **WHEN** a tracked phone draft has picks in 1 and 2 with 2 active
+- **THEN** shortcuts for 1, 2 and 3, an add action and Edit infusions are reachable with 2 visibly and programmatically selected
+- **AND** choosing 3 or advancing from 2 activates 3 without creating any assignment
+- **AND** full controls provide tracking off, decrement, increment and direct entry of a valid number from 1 through 20, with no advance past 20
+
+#### Scenario: Compact groups
+- **WHEN** the current group changes on a phone
+- **THEN** its chips or empty guidance are expanded and inactive groups initially show a collapsible heading with number and count
+- **WHEN** a user expands another group and removes a chip
+- **THEN** only that occurrence is removed without changing the current number or its brewing context
+- **AND** keyboard and touch users can reach all recorded groups, including gaps and number 20
 
 ### Requirement: Live choice chips
 Live chips SHALL show the localized name against the resolved original wheel color with a distinct remove control. The group heading supplies the infusion number without repeating it on every chip.
@@ -101,3 +114,38 @@ Live chips SHALL show the localized name against the resolved original wheel col
 #### Scenario: Language switch
 - **WHEN** a taster switches to Ukrainian with picks from all three rings
 - **THEN** chip labels, remove actions and counts change language, chips wrap as needed and their identities and background colors remain unchanged
+
+### Requirement: Empty current infusion guidance
+Tracking SHALL show a distinct temporary group for the current number when it has no picks. Only recorded assignments SHALL count as saved groups.
+
+#### Scenario: First and skipped infusions
+- **WHEN** a taster enables tracking with no picks
+- **THEN** infusion 1 shows current emphasis, a localized no-picks count and guidance to tap a flavor on the wheel
+- **AND** Save remains disabled
+- **WHEN** the taster selects an empty number 20
+- **THEN** only 20 carries the empty placeholder and no intermediate numbered records are created
+
+#### Scenario: Remove the final occurrence
+- **WHEN** the last active pick is removed and a different infusion retains the same choice
+- **THEN** the active group becomes the instructional placeholder, the other occurrence remains and the active wheel highlight clears
+- **AND** the submitted tasting excludes the empty number and its local measurements
+- **WHEN** a new pick is made in that number
+- **THEN** the placeholder is replaced by the counted group in numeric order
+
+#### Scenario: Correct assignments
+- **WHEN** the taster confirms a correction leaving the current number empty
+- **THEN** recorded groups omit empty numbers and a separate temporary prompt identifies the current number
+- **AND** disabling tracking hides numbered headings and this prompt
+
+### Requirement: Crowded selection tray
+The workspace SHALL keep controls and wheel geometry stable while the selection tray grows, wraps and scrolls independently.
+
+#### Scenario: Crowded reference
+- **WHEN** a 1440 × 900 workspace has six groups with 4, 6, 8, 6, 4 and 3 picks respectively and number 3 is current
+- **THEN** only group 3 carries the current label and celadon emphasis
+- **AND** the last chip is reachable by scrolling the tray without moving the header, wheel, details panel or tracking controls
+- **AND** selecting a number outside the visible region brings its heading into view
+
+#### Scenario: Translation and overflow
+- **WHEN** long labels wrap or a user changes language with many selections
+- **THEN** localized counts, identity, wheel colors and per-occurrence removal controls remain visible or reachable without horizontal document scrolling

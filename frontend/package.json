@@ -6,10 +6,18 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint components pages models i18n tests browser",
+    "lint": "eslint components pages models i18n tests browser design-system stories && node verification/boundaries.mjs",
     "test": "vitest run tests --environment jsdom",
     "browser": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "storybook": "storybook dev --host 127.0.0.1 --port 6024 --disable-telemetry",
+    "build-storybook": "storybook build --disable-telemetry",
+    "test:storybook": "playwright test --config .storybook/playwright.config.mjs",
+    "tokens": "node design-system/tokens/generate.mjs",
+    "prebuild": "npm run tokens -- --check",
+    "prebuild-storybook": "npm run tokens -- --check",
+    "test:boards": "playwright test --config verification/playwright.config.mjs",
+    "verify:design": "npm run lint && npm run typecheck && npm test && npm run build-storybook && npm run test:storybook && TEA_CANDIDATES=0 npm run test:boards"
   },
   "dependencies": {
     "@emotion/react": "^11",
@@ -24,7 +32,9 @@
     "react-i18next": "^16"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.56",
+    "@storybook/nextjs-vite": "11.0.7",
     "@testing-library/dom": "^10",
     "@testing-library/react": "^16",
     "@types/d3": "^7",
@@ -35,7 +45,10 @@
     "eslint-config-next": "16.5.3",
     "jsdom": "^27",
     "prettier": "^3",
+    "sharp": "0.35.6",
+    "storybook": "11.0.7",
     "typescript": "~5.9.3",
+    "vite": "8.4.4",
     "vitest": "^4"
   }
 }

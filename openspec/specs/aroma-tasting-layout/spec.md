@@ -94,8 +94,8 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 
 #### Scenario: Narrow portrait workspace
 - **WHEN** a taster uses a 320 × 568 or 390 × 844 phone
-- **THEN** the wheel, tracking controls and scrollable picks below the wheel are usable with Details collapsed
-- **AND** expanding Details in place exposes a scrollable form without a Save overlay or document scrolling
+- **THEN** a collapsed Details summary above the wheel shows the chosen tea or a localized selection prompt, with tracking controls and scrollable picks below the wheel
+- **AND** expanding Details in place exposes a scrollable form for members or sign-in guidance for guests without a Save overlay or document scrolling
 - **AND** returning to picks preserves form edits, wheel view, current infusion and selections
 
 #### Scenario: Tablet and intermediate widths
@@ -108,3 +108,13 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **WHEN** a taster rotates to 740 × 360 or resizes across layouts
 - **THEN** at 740 × 360 the wheel and a vertically scrollable control region sit side by side below the header
 - **AND** throughout resizing the wheel fits its region and the user can reach Details, tracking and every pick without overlapping controls, document scrolling or lost edits
+
+#### Scenario: Phone reference
+- **WHEN** a signed-in taster opens a tracked session at 390 × 844 with Details collapsed at default zoom
+- **THEN** a 48 px header, 16 px side insets, 44 px Details control and 358 px square wheel precede the infusion shortcuts, grouped picks and bottom Save area
+- **AND** English and Ukrainian labels fit or wrap without obscuring choices or actions
+
+#### Scenario: Reduced usable height
+- **WHEN** the available height shrinks for a keyboard, long labels or a 320 × 568 phone
+- **THEN** the wheel can shrink and the active content region can scroll to expose the focused field, error and footer
+- **AND** the final chip remains operable after closing Details without overlapping the footer

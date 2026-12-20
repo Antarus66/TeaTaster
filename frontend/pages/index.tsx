@@ -1,3 +1,5 @@
+import { Button } from '../design-system';
+import MemberHeading from '../components/MemberHeading';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
@@ -56,27 +58,24 @@ export default function Home() {
   const actions = (
     <div className="actions">
       {draft && (
-        <button className="btn" onClick={resume}>
+        <Button className="btn" onClick={resume}>
           {t('ui.resume')}
-        </button>
+        </Button>
       )}
-      <button className="btn primary" disabled={!ready} onClick={() => start()}>
+      <Button variant="primary" className="btn primary" disabled={!ready} onClick={() => start()}>
         {t('degustation.start-degustation')}
-      </button>
+      </Button>
       {!user && (
-        <button className="quiet" onClick={login}>
+        <Button variant="quiet" className="quiet" onClick={login}>
           {t('ui.keep')}
-        </button>
+        </Button>
       )}
     </div>
   );
   return user ? (
     <main className="paper listing">
-      <div className="title">
-        <h1>{t('ui.tastings')}</h1>
-        {actions}
-      </div>
-      <Timeline key={user.id} />
+      <MemberHeading resume={draft ? resume : undefined} start={() => start()} ready={ready} />
+      <Timeline key={user.id} start={() => start()} />
     </main>
   ) : (
     <main className="paper guest">

@@ -1,3 +1,5 @@
+import { DialogTitle } from '../design-system/overlays';
+import { Button, Input, Dialog } from '../design-system';
 import { useRouter } from 'next/router';
 import {
   createContext,
@@ -9,7 +11,6 @@ import {
   ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dialog, DialogTitle, Button } from '@mui/material';
 
 export class Failure extends Error {
   constructor(
@@ -109,9 +110,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               action={'/accounts/' + provider.toLowerCase() + '/login/'}
               method="post"
             >
-              <input type="hidden" name="csrfmiddlewaretoken" value={session.csrf} />
-              <input type="hidden" name="next" value={open ? location.pathname : '/'} />
-              <Button type="submit" fullWidth>
+              <Input type="hidden" name="csrfmiddlewaretoken" value={session.csrf} />
+              <Input type="hidden" name="next" value={open ? location.pathname : '/'} />
+              <Button type="submit" style={{ width: '100%' }}>
                 {t('ui.provider', { provider })}
               </Button>
             </form>
@@ -121,3 +122,5 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     </Context.Provider>
   );
 }
+
+export { Context as SessionContext };

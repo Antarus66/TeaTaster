@@ -1,4 +1,4 @@
-import { Avatar } from '@mui/material';
+import { ProfileAvatar } from '../../../design-system/overlays';
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 import styles from './ProfileCard.module.css';
@@ -15,7 +15,11 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user }) => {
 
   return (
     <div className={styles.profileCard}>
-      <Avatar sx={{ width: 36, height: 36, bgcolor: '#8c8678' }} alt={name} src={image} />
+      <ProfileAvatar
+        sx={{ width: 36, height: 36, bgcolor: 'var(--tt-color-avatar)' }}
+        alt={name}
+        src={image}
+      />
       <div className={styles.userInfo}>
         <div className={styles.name}>{name}</div>
         {user.email && <div className={styles.email}>{user.email}</div>}

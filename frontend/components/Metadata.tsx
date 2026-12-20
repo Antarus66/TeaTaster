@@ -1,3 +1,4 @@
+import { Input, Select, Textarea, Rating } from '../design-system';
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { fields, empty } from './TeaForm';
@@ -66,27 +67,20 @@ export function MetadataForm({
     <>
       <div className="fields">
         {live ? (
-          <div role="group" aria-label={t('ui.rating')}>
+          <div>
             <span>{t('ui.rating')}</span>
-            <div className="stars">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  type="button"
-                  className="btn square"
-                  key={n}
-                  aria-label={t('ui.rating') + ' ' + n}
-                  aria-pressed={value.rating === n}
-                  onClick={() => change({ ...value, rating: n === value.rating ? null : n })}
-                >
-                  {n <= (value.rating || 0) ? '★' : '☆'}
-                </button>
-              ))}
-            </div>
+            <Rating
+              label={t('ui.rating')}
+              unratedLabel={t('ui.unrated')}
+              className="stars"
+              value={value.rating ?? null}
+              onChange={(rating) => change({ ...value, rating })}
+            />
           </div>
         ) : (
           <label>
             {t('ui.rating')}
-            <select
+            <Select
               value={value.rating || ''}
               onChange={(e) => change({ ...value, rating: Number(e.target.value) || null })}
             >
@@ -96,12 +90,12 @@ export function MetadataForm({
                   {'★'.repeat(n)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         <label>
           {t('ui.notes')}
-          <textarea
+          <Textarea
             value={value.notes || ''}
             onChange={(e) => change({ ...value, notes: e.target.value })}
           />
@@ -117,7 +111,7 @@ export function MetadataForm({
             {Object.entries(units).map(([field, label]) => (
               <label key={field}>
                 {t(label)}
-                <input
+                <Input
                   type="number"
                   step="any"
                   min="0.000001"

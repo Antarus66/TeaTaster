@@ -1,6 +1,6 @@
 .profileCard {
   padding: 14px 16px;
-  border-bottom: 1px solid #e0d7c4;
+  border-bottom: 1px solid var(--tt-color-card-rule);
   overflow-wrap: anywhere;
   display: flex;
 }
@@ -13,11 +13,11 @@
 }
 
 .name {
-  font-size: 13px;
+  font-size: var(--tt-type-body);
   font-weight: bold;
 }
 
 .email {
-  font-size: 12px;
-  color: gray;
+  font-size: var(--tt-type-caption);
+  color: var(--tt-color-muted);
 }

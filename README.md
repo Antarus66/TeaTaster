@@ -41,6 +41,11 @@ npx playwright install chromium --only-shell
 BASE_URL=http://localhost:8080 npm run browser
 ```
 
+From `frontend/`, run `npm run storybook` to browse the [component catalog](frontend/stories/README.md)
+at [localhost:6024](http://127.0.0.1:6024). See the [design system](frontend/design-system/Components.md)
+for composition examples and the [verification guide](frontend/verification/README.md)
+for `npm run verify:design`, the 19 visual references and the separate browser journeys.
+
 Register one callback per provider on the gateway origin. Use
 `/accounts/github/login/callback/`, `/accounts/google/login/callback/` and
 `/accounts/facebook/login/callback/`. Set the corresponding ID and secret before starting. Sessions from the former NextAuth service require fresh login.

@@ -10,13 +10,13 @@ test('timeline filters and metadata', async ({ page }) => {
   await page.getByText('Edit metadata').click();
   await page.getByRole('combobox', { name: 'Rating' }).selectOption('5');
   await page.getByText('Apply corrections').click();
-  await expect(page.getByText('★★★★★', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Rating 5/ })).toBeVisible();
   await page.goto('/');
   await filter(page, 'name', name);
   await filter(page, 'rating', '3');
 
-  await expect(page.getByText('No tastings found.')).toBeVisible();
-  await page.getByText('Clear all').click();
+  await expect(page.getByText('No tastings match these filters')).toBeVisible();
+  await page.locator('.filters').getByText('Clear all').click();
   await expect(page.getByRole('link', { name })).toBeVisible();
 });
 test('Taste again only carries the active tea', async ({ page }) => {
@@ -101,21 +101,35 @@ test('all seven filters preserve the complete original picks and corrected tea',
   const strip = page.locator('.filters>div');
   expect(await strip.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
   await expect(card.locator('.pill')).toHaveCount(2);
-  await expect(card.getByText('Lemon')).toHaveCSS('background-color', 'rgb(222, 153, 130)');
+  await expect(card.locator('.pill').filter({ hasText: 'Lemon' })).toHaveCSS(
+    'background-color',
+    'rgb(222, 153, 130)',
+  );
   await expect(card.locator('button')).toHaveCount(0);
   await expect(card.locator('time')).not.toContainText(':');
   expect(calls).toEqual([]);
   await filter(page, 'rating', '5');
-  await expect(page.getByText('No tastings found.')).toBeVisible();
+  await expect(page.getByText('No tastings match these filters')).toBeVisible();
   await page.getByLabel('Remove Rating').click();
   await expect(card).toBeVisible();
   await page.getByText('Filters', { exact: true }).click();
-  await page.getByText('Cancel').click();
+  await page.keyboard.press('Escape');
   await expect(page.locator('.filters .pill')).toHaveCount(6);
-  await page.getByText('Clear all').click();
+  await page.locator('.filters').getByText('Clear all').click();
   await expect(page.locator('.filters .pill')).toHaveCount(0);
   await write(page, 'teas/' + saved.tea.id + '/', { producer: 'New producer' }, 'PATCH');
   await page.reload();
   await expect(card).toContainText('New producer');
   await expect(card.locator('.pill')).toHaveCount(2);
+  const timestamp = await card.locator('time').getAttribute('datetime');
+  await card.getByRole('link', { name }).click();
+  await page.waitForURL('**/tastings/' + id);
+  await expect(page.locator('.record')).toHaveCount(0);
+  await expect(page.locator('time')).toHaveAttribute('datetime', timestamp);
+  await expect(page.locator('time')).toContainText(/\d{2}:\d{2}:\d{2}/);
+  const lemons = page.locator('button[aria-pressed] span').getByText('Lemon', { exact: true });
+  await expect(lemons).toHaveCount(3);
+  for (const lemon of await lemons.all()) {
+    await expect(lemon.locator('..')).toHaveCSS('background-color', 'rgb(222, 153, 130)');
+  }
 });

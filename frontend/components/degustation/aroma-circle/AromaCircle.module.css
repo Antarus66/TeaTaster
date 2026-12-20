@@ -1,13 +1,13 @@
 .chartAnchor {
   position: relative;
-  color: #241b19;
+  color: var(--tt-wheel-ink);
   flex: none;
 }
 .chartAnchor svg {
   display: block;
   -webkit-tap-highlight-color: transparent;
   fill: currentColor;
-  font-family: 'Arial Narrow', Arial, sans-serif;
+  font-family: var(--tt-font-wheel);
   text-transform: uppercase;
 }
 .chartAnchor text {
@@ -40,7 +40,7 @@
   outline: none;
 }
 .chartAnchor g:focus-visible > path:first-child {
-  stroke: #572408;
+  stroke: var(--tt-wheel-focus);
   stroke-width: 4;
 }
 .chartAnchor g:focus-visible > text {
@@ -58,11 +58,11 @@
 }
 .tools button {
   border-radius: 50%;
-  border: 1px solid #735b3d;
-  color: #423423;
-  background: #faf6ed;
+  border: 1px solid var(--tt-color-control-line);
+  color: var(--tt-color-ink);
+  background: var(--tt-color-panel);
   width: 34px;
   height: 34px;
-  font-size: 21px;
+  font-size: var(--tt-type-empty);
   cursor: pointer;
 }

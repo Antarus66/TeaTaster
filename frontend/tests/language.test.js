@@ -13,3 +13,21 @@ test('both languages supply every control label and preserve its placeholders', 
     }
   }
 });
+
+import { countLabel, tastingDate } from '../i18n/format';
+test('uses Ukrainian plural rules with persisted ua and local review seconds', () => {
+  expect([0, 1, 2, 5, 11, 21, 22].map((n) => countLabel(n, 'ua'))).toEqual([
+    '0 виборів',
+    '1 вибір',
+    '2 вибори',
+    '5 виборів',
+    '11 виборів',
+    '21 вибір',
+    '22 вибори',
+  ]);
+  expect(countLabel(2, 'ua', 'infusionCount')).toBe('2 настої');
+  expect(countLabel(1, 'en')).toBe('1 pick');
+  const value = '2026-12-20T00:01:49';
+  expect(tastingDate(value, 'ua', true)).toContain('00:01:49');
+  expect(tastingDate(value, 'en')).toBe('20 Dec 2026');
+});

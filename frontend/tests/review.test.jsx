@@ -1,6 +1,6 @@
 import React from 'react';
 import { test, expect } from 'vitest';
-import { adapt } from '../components/ReviewWheel';
+import { adapt } from '../models/review';
 const leaf = { kind: 'leaf', id: 'a', en: 'Rose', ua: 'Троянда' };
 test('earlier schema retains both names and unpicked leaves after reorganization', () => {
   const old = {
@@ -44,10 +44,15 @@ test('filter gaps and hide numbered controls for untracked', () => {
     observe() {}
     disconnect() {}
   };
-  const wheel = { revision: 2, id: 2, root: { children: [leaf, { ...leaf, id: 'b', en: 'Tea' }] } };
+  const wheel = {
+    revision: 2,
+    id: 2,
+    root: { children: [leaf, { ...leaf, id: 'b', en: 'Tea' }] },
+  };
   const result = {
     wheel,
     tracking: true,
+    started_at: '2026-12-20T12:15:49Z',
     tea: { name: 'Example' },
     groups: [
       { number: 1, picks: ['a'] },
@@ -55,13 +60,25 @@ test('filter gaps and hide numbered controls for untracked', () => {
     ],
   };
   const { rerender } = render(<Result result={result} />);
-  expect(screen.getByText('Rose · Tea')).toBeTruthy();
+  expect(screen.getAllByText('Rose')).toHaveLength(3);
+  expect(
+    screen.getByRole('button', { name: /^All infusions\b/, pressed: true }),
+  ).toBeTruthy();
   expect(screen.queryByText('Infusion 2')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Infusion 1' }));
-  expect(screen.queryByText('Rose · Tea')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /^Infusion 1\b/ }));
+  expect(screen.getAllByText('Rose')).toHaveLength(3);
+  expect(
+    screen.getByRole('button', { name: /^Infusion 1\b/, pressed: true }),
+  ).toBeTruthy();
+  expect(screen.queryByText('×')).toBeNull();
   rerender(
-    <Result key="flat" result={{ ...result, tracking: false, groups: [{ picks: ['b'] }] }} />,
+    <Result
+      key="flat"
+      result={{ ...result, tracking: false, groups: [{ picks: ['b'] }] }}
+    />,
   );
   expect(screen.queryByText('All infusions')).toBeNull();
   expect(screen.getByText('Tea')).toBeTruthy();
+  rerender(<Result result={{ ...result, wheel: null }} />);
+  expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
 });

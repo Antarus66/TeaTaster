@@ -1,0 +1,31 @@
+import React from 'react';
+import { Button } from '../design-system';
+import styles from './History.module.css';
+import { useTranslation } from 'react-i18next';
+export default function MemberHeading({
+  resume,
+  start,
+  ready,
+}: {
+  resume?: () => void;
+  start: () => void;
+  ready: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className={'title ' + styles.header}>
+      <h1>{t('ui.tastings')}</h1>
+      <div className="actions">
+        {resume && (
+          <Button className="btn" onClick={resume}>
+            {t('ui.resume')}
+          </Button>
+        )}
+        <Button variant="primary" disabled={!ready} className="btn primary" onClick={start}>
+          <span className={styles.full}>{t('degustation.start-degustation')}</span>
+          <span className={styles.compact}>{t('ui.shortStart')}</span>
+        </Button>
+      </div>
+    </div>
+  );
+}
