@@ -4,7 +4,7 @@ import Tracking from '../components/Tracking';
 import { toggle } from '../models/drafts';
 import { NextPage } from 'next';
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { useDraft } from '../components/Drafts';
 import AromaList from '../components/degustation/aroma-list/AromaList';
 import { Aroma, AromaTree } from '../models/aroma/AromaTree';
@@ -26,7 +26,9 @@ const NewDegustation: NextPage = () => {
 
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setChartWidth(Math.max(0, Math.floor(Math.min(width, height))));
+      // Mirror the space above the workspace below the wheel to center it in the viewport.
+      const availableHeight = height - area.getBoundingClientRect().top;
+      setChartWidth(Math.max(0, Math.floor(Math.min(width, availableHeight))));
     });
     observer.observe(area);
     return () => observer.disconnect();
@@ -49,8 +51,12 @@ const NewDegustation: NextPage = () => {
         )}
         <Save />
       </div>
-      <div className={styles.workspace}>
-        <div className={styles.chartArea} ref={chartAreaRef}>
+      <div
+        className={styles.workspace}
+        ref={chartAreaRef}
+        style={{ '--diameter': chartWidth + 'px' } as CSSProperties}
+      >
+        <div className={styles.chartArea}>
           {chartWidth > 0 && aromaTree && (
             <AromaCircle
               selected={pickedAromas

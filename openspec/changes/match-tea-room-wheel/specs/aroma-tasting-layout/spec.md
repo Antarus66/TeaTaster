@@ -49,6 +49,11 @@ The selected aroma area SHALL remain visible to the right of the wheel, or below
 - **WHEN** the user selects an aroma on the wheel
 - **THEN** its chip appears in the selection area and can be removed
 
+#### Scenario: Stable centered wheel
+- **WHEN** a taster adds or removes choices
+- **THEN** the wheel stays centered on both viewport axes and keeps its diameter
+- **AND** chips wrap into rows aligned with the vertical midpoint to the right of the wheel, with the narrow portrait layout retaining its rows below the wheel
+
 #### Scenario: Selection exceeds available space
 - **WHEN** selected chips exceed the space available for the selection area
 - **THEN** the selection area stays in position and all chips remain reachable through scrolling within that area without scrolling the page

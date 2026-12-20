@@ -9,33 +9,36 @@
 }
 
 .workspace {
-  --list-width: clamp(180px, 22vw, 290px);
-  display: flex;
   flex: 1 1 0;
   min-height: 0;
-  width: 100%;
-  max-width: calc(100dvh - 92px + var(--list-width));
-  margin-inline: auto;
-}
-
-.workspace > p {
-  width: var(--list-width);
+  padding-inline: clamp(136px, 21vw, 260px);
 }
 
 .chartArea {
-  min-width: 0;
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: var(--diameter);
+  height: var(--diameter);
+}
+
+.workspace > :last-child {
+  position: fixed;
+  left: calc(50% + var(--diameter) / 2);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(320px, (100% - var(--diameter)) / 2);
+  max-height: calc(100% - 130px);
+  margin: 0;
 }
 
 @media (max-width: 599px) and (orientation: portrait) {
   .workspace {
-    flex-direction: column;
+    padding-inline: 0;
   }
-  .workspace > p {
+  .workspace > :last-child {
+    inset: calc(50% + var(--diameter) / 2) 0 env(safe-area-inset-bottom, 0px);
+    transform: none;
     width: 100%;
     text-align: center;
   }

@@ -115,13 +115,18 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
       await expect
         .poll(() =>
           tray.evaluate((list) => {
-            const wheel = document
-              .querySelector('svg[data-aroma-wheel]')
-              .getBoundingClientRect();
+            const wheel = document.querySelector('svg[data-aroma-wheel]').getBoundingClientRect();
             const panel = list.getBoundingClientRect();
+            if (
+              Math.abs(wheel.x + wheel.width / 2 - innerWidth / 2) > 1 ||
+              Math.abs(wheel.y + wheel.height / 2 - innerHeight / 2) > 1
+            )
+              return false;
             return innerWidth < 600 && innerWidth <= innerHeight
               ? panel.top >= wheel.bottom
-              : panel.left >= wheel.right && panel.top <= wheel.top && panel.right <= innerWidth;
+              : panel.left >= wheel.right &&
+                  Math.abs(panel.y + panel.height / 2 - innerHeight / 2) < 1 &&
+                  panel.right <= innerWidth;
           }),
         )
         .toBe(true);
@@ -132,4 +137,38 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
       await page.screenshot({ path: info.outputPath(lang + width + '.png') });
     }
   }
+});
+
+test('wheel stays centered while chips wrap around the right midpoint', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/new-degustation');
+  const wheel = page.locator('svg[data-aroma-wheel]');
+  const tray = page.getByLabel('Selections');
+  await expect(wheel).toBeVisible();
+  const original = await wheel.boundingBox();
+  expect(original.x + original.width / 2).toBeCloseTo(640);
+  expect(original.y + original.height / 2).toBeCloseTo(400);
+  for (const name of ['Lemon', 'Cherry', 'Sweet', 'Fresh', 'Lime', 'Raspberry', 'Cranberries']) {
+    await wheel
+      .locator('[data-ring]')
+      .and(page.getByLabel(name, { exact: true }))
+      .first()
+      .press('Enter');
+  }
+  const chips = tray.getByRole('button');
+  await expect(chips).toHaveCount(7);
+  const rows = await chips.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().top),
+  );
+  expect(new Set(rows).size).toBeGreaterThan(1);
+  expect(new Set(rows).size).toBeLessThan(7);
+  const panel = await tray.boundingBox();
+  expect(panel.x).toBeGreaterThanOrEqual(original.x + original.width);
+  expect(panel.y + panel.height / 2).toBeCloseTo(400);
+  await page.mouse.click(10, 400);
+  await page.screenshot({ path: info.outputPath('centered.png') });
+  expect(await wheel.boundingBox()).toEqual(original);
+  await chips.first().click();
+  await expect(chips).toHaveCount(6);
+  expect(await wheel.boundingBox()).toEqual(original);
 });
