@@ -8,9 +8,9 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 1. Route and view boundaries
 
-- [ ] 1.1 Extract HistoryFilters, HistoryResults and MemberHeading from Timeline and the member branch of index while retaining the applied query and fetch owner. Add tests for callback contracts, initial rendering and query retention.
-- [ ] 1.2 Separate shared metadata, layout slots and overlay interfaces from route-specific result, phone and tray presentation. Verify the existing app still renders private and public results, desktop controls and draft recovery.
-- [ ] 1.3 Document the file ownership boundaries from design.md in a frontend integration note with controlled inputs and example fixtures. Run focused history, review and live rendering tests before handing off feature modules.
+- [x] 1.1 Extract HistoryFilters, HistoryResults and MemberHeading from Timeline and the member branch of index while retaining the applied query and fetch owner. Add tests for callback contracts, initial rendering and query retention.
+- [x] 1.2 Separate shared metadata, layout slots and overlay interfaces from route-specific result, phone and tray presentation. Verify the existing app still renders private and public results, desktop controls and draft recovery.
+- [x] 1.3 Document the file ownership boundaries from design.md in a frontend integration note with controlled inputs and example fixtures. Run focused history, review and live rendering tests before handing off feature modules.
 
 ## 2. Shared shell, portals and templates
 

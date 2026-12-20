@@ -1,3 +1,4 @@
+import MemberHeading from '../components/MemberHeading';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
@@ -72,11 +73,8 @@ export default function Home() {
   );
   return user ? (
     <main className="paper listing">
-      <div className="title">
-        <h1>{t('ui.tastings')}</h1>
-        {actions}
-      </div>
-      <Timeline key={user.id} />
+      <MemberHeading resume={draft ? resume : undefined} start={() => start()} ready={ready} />
+      <Timeline key={user.id} start={() => start()} />
     </main>
   ) : (
     <main className="paper guest">
