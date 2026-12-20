@@ -8,9 +8,9 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 1. Storybook setup and scripts
 
-- [ ] 1.1 Add compatible Storybook development dependencies, lockfile, router integration and dev, build and test scripts. Verify npm ci and a minimal isolated preview launch.
-- [ ] 1.2 Configure frontend/.storybook discovery outside pages, static output exclusions and separate test discovery. Verify the Next production build and Vitest do not execute stories.
-- [ ] 1.3 Document the local and static commands and test an isolated disposable example without network credentials. Verify the Storybook build output stays outside source control and the Next bundle.
+- [x] 1.1 Add compatible Storybook development dependencies, lockfile, router integration and dev, build and test scripts. Verify npm ci and a minimal isolated preview launch.
+- [x] 1.2 Configure frontend/.storybook discovery outside pages, static output exclusions and separate test discovery. Verify the Next production build and Vitest do not execute stories.
+- [x] 1.3 Document the local and static commands and test an isolated disposable example without network credentials. Verify the Storybook build output stays outside source control and the Next bundle.
 
 ## 2. Themed previews, story discovery and tooling handoff
 
