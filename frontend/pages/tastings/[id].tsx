@@ -1,3 +1,4 @@
+import Share from '../../components/Share'
 import {useDraft} from '../../components/Drafts'
 import {MetadataForm,Metadata,parameters} from '../../components/Metadata'
 import {useRouter} from 'next/router'
@@ -28,7 +29,7 @@ function Private({id}:{id:number}){
   catch(e){warn((e as Error).message)}
  }}>Move to trash</button>
  {error&&<p role="alert">{error}</p>}
- <Result result={result}/></main>
+ <Share id={id}/> <Result result={result}/></main>
 }
 
 function Correction({result,done}:{result:Saved,done:(r:Saved)=>void}){
