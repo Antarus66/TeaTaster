@@ -23,11 +23,25 @@ test('preserves unreadable or newer records',()=>{
 })
 import {compareAndSwap,Stale} from '../models/drafts'
 test('stale tab cannot edit or replace newer work',()=>{
- const edit={...draft,revision:2,picks:['a']}
+ const edit={...draft,revision:2,picks:{a:[]}}
  compareAndSwap(load(),'guest',[],[draft])
  const other=load().slots.guest
  compareAndSwap(load(),'guest',[draft],[edit])
  expect(()=>compareAndSwap(load(),'guest',other,[])).toThrow(Stale)
  expect(()=>compareAndSwap(load(),'guest',other,[draft])).toThrow(Stale)
  expect(load().slots.guest).toEqual([edit])
+})
+import {toggle} from '../models/drafts'
+test('upgrade, repeat, disable, restore and remove',()=>{
+ write({schema:1,slots:{guest:[{...draft,picks:['a']}]}})
+ const old=load().slots.guest[0]
+ expect(old.tracking).toBe(false)
+ expect(old.picks.a).toEqual([])
+ const both=toggle(toggle({...old,tracking:true},'a'),'a',3)
+ expect(both.picks.a).toEqual([1,3])
+ const off={...both,tracking:false}
+ expect(toggle(off,'a').picks).toEqual({})
+ const once=toggle({...off,tracking:true},'a',3)
+ expect(once.picks.a).toEqual([1])
+ expect(toggle(once,'a').picks).toEqual({})
 })

@@ -98,7 +98,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  <Dialog open={!!records&&records.length>1}>
  <DialogTitle>Choose a tasting to keep. Other drafts will be discarded.</DialogTitle>
  {records?.map((record,i)=><Button key={record.id} onClick={()=>persist([record])}>
- Keep {i===0?'account':'guest'} tasting · {record.started} · {record.picks.length} picks
+ Keep {i===0?'account':'guest'} tasting · {record.started} · {Object.keys(record.picks).length} picks
  </Button>)}
  </Dialog>
  <Dialog open={confirm} onClose={()=>ask(false)}>

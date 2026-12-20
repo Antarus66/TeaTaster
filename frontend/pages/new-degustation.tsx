@@ -1,3 +1,4 @@
+import {toggle} from '../models/drafts'
 import { NextPage } from 'next';
 import dynamic from 'next/dynamic';
 import {
@@ -31,15 +32,15 @@ const NewDegustation: NextPage = () => {
 
   const wheel=draft?.wheel
   const aromaTree=useMemo(()=>wheel&&new AromaTree(wheel.root),[wheel])
-  const pickedAromas=aromaTree?.leaves().filter(n=>draft?.picks.includes(n.id))||[]
+  const pickedAromas=aromaTree?.leaves().filter(n=>draft?.picks[n.id])||[]
   function handlePickAroma(n:Aroma){
    void edit(d=>{
-    if(d.picks.includes(n.id)){setShowAlreadyPicked(true);return d}
-    return {...d,picks:[...d.picks,n.id]}
+    if(d.picks[n.id] && !d.tracking){setShowAlreadyPicked(true);return d}
+    return toggle(d,n.id)
    })
   }
   function handleUnpickAroma(n:Aroma){
-   void edit(d=>({...d,picks:d.picks.filter(id=>id!==n.id)}))
+   void edit(d=>toggle(d,n.id))
   }
 
   return (
