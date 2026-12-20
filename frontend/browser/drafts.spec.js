@@ -88,3 +88,12 @@ test('write failure keeps picks for retry',async({page})=>{
  await page.getByText('Retry',{exact:true}).click()
  await expect.poll(async()=>Object.keys((await active(page)).picks).length).toBe(1)
 })
+test('an immediate reload keeps the last visible selection',async({page})=>{
+ await page.goto('/new-degustation')
+ await expect(page.locator('[data-ring]')).toHaveCount(142)
+ await page.evaluate(()=>{void navigator.locks.request('tea.drafts',()=>new Promise(r=>setTimeout(r,150)))})
+ await pick(page)
+ await expect(page.locator('[aria-pressed=true]')).toHaveCount(1)
+ await page.reload()
+ await expect(page.locator('[aria-pressed=true]')).toHaveCount(1)
+})

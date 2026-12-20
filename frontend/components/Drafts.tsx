@@ -33,7 +33,9 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
  const load=useCallback(async()=>{
   if(!owner)return
   try{
+   const expected=memory.current
    const list=await locked(store=>claim(store,owner))
+   if(memory.current!==expected)return
    disk.current=list
    display(list)
    warn('')
@@ -47,15 +49,20 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
   window.addEventListener('storage',changed)
   return ()=>window.removeEventListener('storage',changed)
  },[load])
- function persist(list:Draft[]){
-  display(list)
+ function persist(list:Draft[],optimistic=false){
+  // Keep rapid edits ordered. Publish wheel changes only after the write,
+  // but keep controlled form inputs responsive while a lock is pending.
+  memory.current=list
+  if(optimistic)set(list)
   const pending=queue.current.then(async()=>{
    try{
     await replace(owner,disk.current,list)
     disk.current=list
+    if(memory.current===list)set(list)
     warn('')
     return true
    }catch(e){
+    if(memory.current===list)set(list)
     warn(e instanceof Stale?'Changed in another tab. Reload to see saved work.':'Could not save locally. Free storage and retry.')
     return false
    }
@@ -77,7 +84,7 @@ function Workspace({children,owner}:{children:ReactNode,owner:string}){
   if(!d||memory.current.length!==1)return Promise.resolve(false)
   const result=change(d)
   if(result===d)return Promise.resolve(true)
-  return persist([{...result,revision:d.revision+1}])
+  return persist([{...result,revision:d.revision+1}],result.picks===d.picks&&result.tracking===d.tracking&&result.current===d.current)
  }
  function resume(){requestedTea.current=undefined;ask(false);void router.push('/new-degustation')}
  async function begin(){
