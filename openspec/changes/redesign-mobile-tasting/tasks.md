@@ -8,16 +8,16 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 1. Phone state and sizing model
 
-- [ ] 1.1 Define the bounded shortcut window and next-number behavior in a pure helper. Test the 1–3 example, direct jumps, gaps and the upper bound without adding assignments.
-- [ ] 1.2 Model per-draft details visibility and expansion of inactive groups. Test that changing groups expands the current one and that inspecting another group preserves the active number.
-- [ ] 1.3 Define compact sizing, active panel and validation-focus behavior with fixtures for guests, pending drafts and keyboard resize. Verify transitions at 390 × 844, 320 × 568 and 740 × 360 without any API dependency.
+- [x] 1.1 Define the bounded shortcut window and next-number behavior in a pure helper. Test the 1–3 example, direct jumps, gaps and the upper bound without adding assignments.
+- [x] 1.2 Model per-draft details visibility and expansion of inactive groups. Test that changing groups expands the current one and that inspecting another group preserves the active number.
+- [x] 1.3 Define compact sizing, active panel and validation-focus behavior with fixtures for guests, pending drafts and keyboard resize. Verify transitions at 390 × 844, 320 × 568 and 740 × 360 without any API dependency.
 
 ## 2. Responsive workspace and save integration
 
-- [ ] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `refine-infusion-selection-states` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 2.1 Compose the live route with a Details summary, measured wheel, shortcut row and footer. Verify a single mounted chart and preserved edits on details expansion and rotation in component tests.
-- [ ] 2.2 Wire Tracking, Counter and the tray interface to controlled disclosures, the full stepper, tracking toggle and matrix. Test inactive removal, jump to 20, assignment cancellation and no phantom groups.
-- [ ] 2.3 Connect one Save form and associated footer to validation, pending, retry and guest sign-in. Test invalid hidden fields, off-screen measurements, empty picks, double activation and the exact uncertain payload before handing off phone integration.
+- [x] 2.0 Verify prerequisites — `build-atomic-components` 2.3, `migrate-frontend-to-design-system` 1.3, `refine-infusion-selection-states` 1.3, `align-ukrainian-tasting-copy` 1.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 2.1 Compose the live route with a Details summary, measured wheel, shortcut row and footer. Verify a single mounted chart and preserved edits on details expansion and rotation in component tests.
+- [x] 2.2 Wire Tracking, Counter and the tray interface to controlled disclosures, the full stepper, tracking toggle and matrix. Test inactive removal, jump to 20, assignment cancellation and no phantom groups.
+- [x] 2.3 Connect one Save form and associated footer to validation, pending, retry and guest sign-in. Test invalid hidden fields, off-screen measurements, empty picks, double activation and the exact uncertain payload before handing off phone integration.
 
 ## 3. Phone stories and recovery checks
 

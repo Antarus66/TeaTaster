@@ -1,0 +1,75 @@
+.shortcuts {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-4);
+  flex-wrap: wrap;
+}
+.workspace .shortcuts button {
+  padding-inline: var(--tt-space-4);
+}
+.shortcuts > div {
+  gap: var(--tt-space-4);
+}
+@media (max-width: 570px) {
+  .workspace.workspace {
+    padding: var(--tt-space-10) var(--tt-space-16) var(--tt-space-12);
+    gap: var(--tt-space-10);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(32px, 46%) minmax(0, 1fr) auto;
+  }
+  .workspace .summary.summary {
+    grid-area: 1/1;
+    min-height: var(--tt-size-target);
+    display: flex;
+    gap: var(--tt-space-6);
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .workspace .summary span:first-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .workspace :global(.circle) {
+    grid-area: 2/1;
+  }
+  .workspace.workspace[data-details] .details.details,
+  .workspace .form.form {
+    display: contents;
+  }
+  .workspace .picks.picks,
+  .workspace .form > fieldset {
+    grid-area: 3/1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .workspace .picks.picks {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  .workspace .details > h2,
+  .workspace .picks > h2,
+  .workspace[data-details='false'] .form > fieldset {
+    display: none;
+  }
+  .workspace.workspace .footer.footer {
+    grid-area: 4/1;
+    display: grid;
+    gap: var(--tt-space-6);
+    padding: 0;
+    border: none;
+    margin: 0;
+    overflow: auto;
+    max-height: 30dvh;
+  }
+  .workspace.workspace .footer.footer button {
+    min-height: var(--tt-size-phone-save);
+    font-size: var(--tt-type-prominent);
+  }
+  .workspace .footer small {
+    color: var(--tt-color-muted);
+    font-size: var(--tt-type-caption);
+  }
+}
