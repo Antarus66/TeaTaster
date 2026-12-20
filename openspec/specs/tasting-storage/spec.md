@@ -30,10 +30,27 @@ Only an authenticated owner explicitly activating Save tasting SHALL create a ta
 
 #### Scenario: Save from the workspace
 - **WHEN** a member edits details before or after selecting flavors
-- **THEN** the draft updates locally with the wheel available and the form ends with Save tasting and a reminder that work stays on this device until saved
+- **THEN** the draft updates locally with the wheel available and the form provides a single Save tasting footer and a reminder that work stays on this device until saved
 - **AND** no Save dialog or second confirmation is required and saving is unavailable without picks
 - **WHEN** a valid save receives a matching receipt
 - **THEN** only that draft is cleared and the owner returns to history
+
+#### Scenario: Phone action while Details is collapsed
+- **WHEN** a signed-in taster views picks at 390 × 844
+- **THEN** a full-width 44 px Save tasting action and short local-draft notice remain visible below the selection region
+- **AND** expanding Details uses the same form state and single submission action
+- **WHEN** the user submits with missing tea or invalid measurements
+- **THEN** Details opens to the relevant field and infusion with an associated error and retained edits
+- **AND** a valid submission sends the draft once even if the device rotates
+
+#### Scenario: Pending phone save
+- **WHEN** an unconfirmed submission is resumed on a phone
+- **THEN** the save status and explicit retry are reachable, duplicate in-flight submissions and edits are blocked and retry uses the original payload
+- **AND** resizing or toggling Details never triggers a retry
+
+#### Scenario: Guest footer
+- **WHEN** a signed-out user views picks with Details collapsed
+- **THEN** the footer offers sign-in and local retention guidance without a save or metadata entry path
 
 ### Requirement: Versioned observations
 A saved session SHALL use the original start time and only leaf identities available in its pinned version.
