@@ -22,7 +22,7 @@ async function violations(page) {
 }
 
 test('guardrails detect missing components and unnamed controls', async ({ page }) => {
-  expect(missingStories([], resolve('design-system/theme.tsx'))).toContain('TeaThemeProvider');
+  expect(missingStories([])).toContain('Button');
   await page.setContent(
     '<html lang="en"><title>Control</title><body><button></button></body></html>',
   );
@@ -66,4 +66,35 @@ test('same fixture switches from English desktop to Ukrainian phone', async ({ p
     await expect(page.getByText(label, { exact: true })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('tea.drafts'))).toBeNull();
   }
+});
+
+test('board 9 fits, fields edit, removals reset, and Escape restores focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 3200 });
+  await page.goto(
+    'http://catalog.local/iframe.html?viewMode=story&id=foundations-tokens--overview',
+  );
+  const board = page.getByRole('main');
+  await expect(board).toBeVisible();
+  expect(await board.boundingBox()).toMatchObject({ width: 1440, height: 3200 });
+  const field = page.getByLabel('Tea name');
+  await field.fill('Lishan');
+  await expect(field).toHaveValue('Lishan');
+  await page.getByRole('button', { name: 'Remove Berries' }).click();
+  await page.getByRole('button', { name: 'Restore' }).click();
+  await expect(page.getByRole('button', { name: 'Remove Berries' })).toBeVisible();
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  await menu.click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+});
+test('keyboard focus and pointer hover use production states', async ({ page }) => {
+  await page.goto('http://catalog.local/iframe.html?viewMode=story&id=atoms--button');
+  const save = page.getByRole('button', { name: 'Save' }).first();
+  await expect(save).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(save).toBeFocused();
+  await expect(save).toHaveCSS('outline-style', 'solid');
+  await save.hover();
+  await expect(save).not.toHaveCSS('box-shadow', 'none');
 });

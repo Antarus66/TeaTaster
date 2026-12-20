@@ -21,7 +21,7 @@ Use the [read-only scheduling check](../enforce-design-system-reuse/tasks.md#rea
 
 ## 3. Core stories and coverage checks
 
-- [ ] 3.0 Verify prerequisites — `build-atomic-components` 2.3. Confirm the corresponding outputs and passing checks before continuing.
-- [ ] 3.1 Create production stories for every base export with applicable default, selected, focused, hovered, disabled, busy, error, empty and dense states. Confirm the core inventory passes the coverage check.
-- [ ] 3.2 Compose the board 9 overview with actual token specimens and control examples. Verify the 1440 × 3200 composition and interaction tests for field editing, removal and menu dismissal.
-- [ ] 3.3 Run npm run build-storybook and npm run test:storybook against the core inventory, serve the output with no API and verify story URLs, assets, controls, translations and production build separation.
+- [x] 3.0 Verify prerequisites — `build-atomic-components` 2.3. Confirm the corresponding outputs and passing checks before continuing.
+- [x] 3.1 Create production stories for every base export with applicable default, selected, focused, hovered, disabled, busy, error, empty and dense states. Confirm the core inventory passes the coverage check.
+- [x] 3.2 Compose the board 9 overview with actual token specimens and control examples. Verify the 1440 × 3200 composition and interaction tests for field editing, removal and menu dismissal.
+- [x] 3.3 Run npm run build-storybook and npm run test:storybook against the core inventory, serve the output with no API and verify story URLs, assets, controls, translations and production build separation.

@@ -1,0 +1,159 @@
+import { tokens } from '../design-system/tokens';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import * as D from '../design-system';
+import schema from '../aroma-schema.json';
+
+const meta = { title: 'Molecules' };
+export default meta;
+export function FormField() {
+  const { t } = useTranslation();
+  return (
+    <D.ActionRow>
+      <D.FormField label={t('ui.teaName')}>
+        <D.Input defaultValue="Tie Guan Yin" />
+      </D.FormField>
+      <D.FormField label={t('ui.temperature')} error={t('ui.invalidMeasurement')}>
+        <D.Input defaultValue="-1" />
+      </D.FormField>
+      <D.FormField label={t('ui.notes')}>
+        <D.Textarea disabled />
+      </D.FormField>
+    </D.ActionRow>
+  );
+}
+export function Rating() {
+  const { t } = useTranslation(),
+    [rating, setRating] = useState<number | null>(3);
+  return (
+    <D.ActionRow>
+      <D.Rating label={t('ui.rating')} value={rating} onChange={setRating} />
+      <D.Rating label={t('ui.rating')} value={5} />
+      <D.Rating label={t('ui.rating')} value={null} unratedLabel={t('ui.unrated')} />
+    </D.ActionRow>
+  );
+}
+export function NumberStepper() {
+  const { t } = useTranslation(),
+    [value, set] = useState(1);
+  return (
+    <D.NumberStepper
+      value={value}
+      onChange={set}
+      previousLabel={t('ui.prevInfusion')}
+      nextLabel={t('ui.nextInfusion')}
+      label={t('ui.number')}
+    />
+  );
+}
+export function FlavorChip() {
+  const { t } = useTranslation(),
+    [shown, set] = useState(true);
+  const label = t('aromas.berries'),
+    color = schema.children[0].color;
+  return (
+    <D.ChipList>
+      {shown ? (
+        <D.FlavorChip
+          label={label}
+          color={color ?? tokens.color.field}
+          variant="live"
+          id="berries"
+          onRemove={() => set(false)}
+          removeLabel={t('ui.remove', { label })}
+        />
+      ) : (
+        <D.Button onClick={() => set(true)}>{t('ui.restore')}</D.Button>
+      )}
+      <D.FlavorChip label={label} color={color ?? tokens.color.field} variant="review" />
+      <D.FlavorChip label={label} color={color ?? tokens.color.field} variant="history" />
+    </D.ChipList>
+  );
+}
+export function FilterChip() {
+  const { t } = useTranslation(),
+    [shown, set] = useState(true);
+  return shown ? (
+    <D.FilterChip
+      criterion={t('ui.type')}
+      value="Oolong"
+      removeLabel={t('ui.remove', { label: 'Oolong' })}
+      onRemove={() => set(false)}
+    />
+  ) : (
+    <D.Button onClick={() => set(true)}>{t('ui.restore')}</D.Button>
+  );
+}
+export function ChipList() {
+  const { t } = useTranslation();
+  return (
+    <D.ChipList>
+      {schema.children.slice(0, 5).map(({ name, color }) => (
+        <D.FlavorChip
+          key={name}
+          label={t('aromas.' + name)}
+          color={color ?? tokens.color.field}
+          variant="history"
+        />
+      ))}
+    </D.ChipList>
+  );
+}
+export function InfusionSelector() {
+  const { t } = useTranslation(),
+    [current, set] = useState(2);
+  return (
+    <D.InfusionSelector
+      numbers={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+      label={t('ui.number')}
+      current={current}
+      onChange={set}
+    />
+  );
+}
+export function InfusionGroup() {
+  const { t } = useTranslation();
+  return (
+    <D.InfusionGroup heading={t('ui.infusion', { number: 2 })} current>
+      <FlavorChip />
+    </D.InfusionGroup>
+  );
+}
+function useMeasurements() {
+  const { t } = useTranslation(),
+    [values, set] = useState<Record<string, string>>({
+      temperature: '85',
+      weight: '5',
+      volume: '100',
+      seconds: '25',
+    });
+  const fields = Object.entries(values).map(([key, value], i) => ({
+    key,
+    value,
+    label: t('ui.' + key),
+    unit: ['°C', 'g', 'ml', 's'][i],
+  }));
+  return { fields, onChange: (key: string, value: string) => set({ ...values, [key]: value }) };
+}
+export function BrewingFields() {
+  const { t } = useTranslation();
+  return <D.BrewingFields title={t('ui.brewing')} {...useMeasurements()} />;
+}
+export function BrewingSummary() {
+  const { t } = useTranslation(),
+    { fields } = useMeasurements();
+  return (
+    <>
+      <D.BrewingSummary fields={fields} empty="—" />
+      <D.BrewingSummary fields={[]} empty={t('ui.unavailable')} />
+    </>
+  );
+}
+export function EmptyState() {
+  const { t } = useTranslation();
+  return <D.EmptyState title={t('ui.noResults')} actions={<D.Button>{t('ui.clear')}</D.Button>} />;
+}
+export function Alert() {
+  const { t } = useTranslation();
+  return <D.Alert>{t('ui.fetchError')}</D.Alert>;
+}
