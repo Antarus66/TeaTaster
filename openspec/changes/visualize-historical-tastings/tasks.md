@@ -2,7 +2,7 @@
 
 ## 1. Wheel adapter
 
-- [ ] 1.1 Adapt saved snapshot formats and share the live renderer with read-only detail. Test renamed, moved, retired and unselected nodes in both languages.
+- [x] 1.1 Adapt saved snapshot formats and share the live renderer with read-only detail. Test renamed, moved, retired and unselected nodes in both languages.
 - [ ] 1.2 Add selection markers and accessible selected labels. Verify picks, chip removal and current-infusion changes update markers without losing focus.
 
 ## 2. Historical review

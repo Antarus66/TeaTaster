@@ -46,7 +46,7 @@ export default function AromaCircle({width,aromaTree,onPick,selected=[]}:Props){
    const size=Math.min(22,spacing*rad*inside*.81)
    const length=Math.min(label.length*size*(ring==='character'?.85:.59),tangent?spacing*rad*385-20:ring==='outer'?247:177)
    return <g key={n.id} data-id={n.id} data-ring={ring} transform={`rotate(${angle})`}
-     role="button" aria-label={label} tabIndex={0} aria-pressed={active}
+     role={onPick?"button":"img"} aria-label={onPick?label:label+(active?", selected":"")} tabIndex={onPick?0:undefined} aria-pressed={onPick?active:undefined}
      onKeyDown={event=>{if(["Enter"," "].includes(event.key)){event.preventDefault();onPick?.(n)}}}
      onClick={()=>onPick?.(n)}>
     <path d={band(-spacing/2,spacing/2,inside,outside)} fill={ring==='outer'?n.getColor():'transparent'} fillOpacity=".86"/>
