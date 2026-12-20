@@ -58,7 +58,7 @@ const NewDegustation: NextPage = () => {
       <div className={styles.chartArea} ref={chartAreaRef}>
         {error && <button onClick={()=>location.reload()}>Retry wheel</button>}
         {chartWidth > 0 && aromaTree && (
-          <AromaCircle aromaTree={aromaTree} width={chartWidth} onPick={handlePickAroma}/>
+          <AromaCircle selected={pickedAromas.map(n=>n.id)} aromaTree={aromaTree} width={chartWidth} onPick={handlePickAroma}/>
         )}
       </div>
       <AromaList selected={pickedAromas} onUnselect={handleUnpickAroma}/>

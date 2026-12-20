@@ -13,7 +13,7 @@
 
 ## 3. Interaction
 
-- [ ] 3.1 Connect every choice to page picks and derive bold weight and pressed state from selected IDs. Add browser coverage for pointer and keyboard selection across rings, duplicate picks, chip removal, locale changes and fixed label positions.
+- [x] 3.1 Connect every choice to page picks and derive bold weight and pressed state from selected IDs. Add browser coverage for pointer and keyboard selection across rings, duplicate picks, chip removal, locale changes and fixed label positions.
 - [ ] 3.2 Implement family and subgroup focus, bounded magnification, pan and reset. Test adjacent touch targets, return to overview and selection retention after resize.
 
 ## 4. Integrated review

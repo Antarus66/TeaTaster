@@ -2,3 +2,5 @@
 .chartAnchor svg {display:block;fill:currentColor;font-family:"Arial Narrow",Arial,sans-serif;text-transform:uppercase}
 .chartAnchor text {pointer-events:none}
 .chartAnchor [data-ring]{cursor:pointer}
+.chartAnchor g:focus-visible {outline:none}
+.chartAnchor g:focus-visible > path:first-child {stroke:#572408;stroke-width:4}
