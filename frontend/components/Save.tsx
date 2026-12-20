@@ -9,10 +9,12 @@ import { api, useSession, Failure } from './session';
 import { empty, TeaForm, Tea, Kind } from './TeaForm';
 
 export default function Save({
+  request = api,
   phone = false,
   reveal,
   setTea,
 }: {
+  request?: typeof api;
   phone?: boolean;
   reveal?: () => void;
   setTea?: (selection: { id: string; name: string }) => void;
@@ -34,7 +36,7 @@ export default function Save({
   useEffect(() => {
     if (!owner) return;
     let current = true;
-    Promise.all([api<Tea[]>('teas/'), api<Kind[]>('tea-types/')])
+    Promise.all([request<Tea[]>('teas/'), request<Kind[]>('tea-types/')])
       .then(([a, b]) => {
         if (current) {
           list(a);
@@ -49,7 +51,7 @@ export default function Save({
     return () => {
       current = false;
     };
-  }, [owner, attempt]);
+  }, [owner, attempt, request]);
   const teaName = teas.find((v) => v.id === draft?.tea)?.name ?? draft?.inline?.name ?? '';
   const id = draft?.id;
   useEffect(() => {
@@ -58,17 +60,20 @@ export default function Save({
   if (!draft) return null;
   if (!user)
     return (
-      <footer className={styles.footer}>
-        <Button
-          className="btn primary"
-          variant="primary"
-          onClick={() => (navigator.onLine ? login() : warn('ui.offline'))}
-        >
-          {t('ui.loginSave')}
-        </Button>
-        {error && <div role="alert">{t(error)}</div>}
-        <small>{t(phone ? 'ui.shortLocal' : 'ui.local')}</small>
-      </footer>
+      <>
+        {phone && <p className={styles.guest}>{t('ui.local')}</p>}
+        <footer className={styles.footer}>
+          <Button
+            className="btn primary"
+            variant="primary"
+            onClick={() => (navigator.onLine ? login() : warn('ui.offline'))}
+          >
+            {t('ui.loginSave')}
+          </Button>
+          {error && <div role="alert">{t(error)}</div>}
+          <small>{t(phone ? 'ui.shortLocal' : 'ui.local')}</small>
+        </footer>
+      </>
     );
   const unavailable = draft.tea && loaded && !teas.some((v) => v.id === draft.tea);
   const locked = sending || !!draft.pending;
@@ -106,12 +111,12 @@ export default function Save({
       const pending = draft.pending || submission(draft);
       if (!draft.pending && !(await edit((d) => ({ ...d, pending }))))
         throw Error('Local write failed');
-      const session = await api<{ user: { id: string } | null }>('session/');
+      const session = await request<{ user: { id: string } | null }>('session/');
       if (session.user?.id !== draft.owner) {
         refresh();
         throw Error('Sign in again to save');
       }
-      const receipt = await api<{ draft_id: string; id: number }>('tastings/', pending);
+      const receipt = await request<{ draft_id: string; id: number }>('tastings/', pending);
       if (receipt.draft_id !== draft.id || !receipt.id) throw Error('Unexpected receipt');
       await acknowledge(draft.id, draft.revision + (draft.pending ? 0 : 1), receipt.id);
     } catch (e) {

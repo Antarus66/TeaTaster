@@ -8,6 +8,7 @@ import { useDraft } from '../components/Drafts';
 import { useSquare } from '../components/useSquare';
 import { AromaTree } from '../models/aroma/AromaTree';
 import { toggle } from '../models/drafts';
+import type { api } from '../components/session';
 import Save from '../components/Save';
 import Tracking from '../components/Tracking';
 import AromaList from '../components/degustation/aroma-list/AromaList';
@@ -15,31 +16,55 @@ const Circle = dynamic(() => import('../components/degustation/aroma-circle/Arom
   ssr: false,
 });
 export default function Workspace() {
-  const { t } = useTranslation(),
-    { draft, edit } = useDraft(),
-    { ref, size } = useSquare();
-  const draftId = draft?.id;
-  const [detailsId, setDetailsId] = useState(() => {
+  const [initialDetails] = useState(() => {
     try {
       return typeof window === 'undefined' ? null : sessionStorage.getItem('tea.details');
     } catch {
       return null;
     }
   });
+  return (
+    <LiveWorkspace
+      initialDetails={initialDetails}
+      remember={(id) => {
+        try {
+          if (id) sessionStorage.setItem('tea.details', id);
+          else sessionStorage.removeItem('tea.details');
+        } catch {
+          // A reload will return to the selections pane.
+        }
+      }}
+    />
+  );
+}
+
+export function LiveWorkspace({
+  initialDetails = null,
+  remember,
+  request,
+}: {
+  initialDetails?: string | null;
+  remember?: (id: string | null) => void;
+  request?: typeof api;
+}) {
+  const { t } = useTranslation(),
+    { draft, edit } = useDraft(),
+    { ref, size } = useSquare();
+  const draftId = draft?.id;
+  const [detailsId, setDetailsId] = useState(initialDetails);
   const details = detailsId === draftId;
   const [dimensions, measure] = useState({ width: 0, height: 0 });
-  const [disclosures, setOpen] = useState<{ id: string | undefined; groups: Set<number> }>();
+  const [disclosures, setOpen] = useState<{
+    id: string | undefined;
+    groups: Set<number>;
+  }>();
   const expanded = disclosures?.id === draftId ? disclosures?.groups : new Set<number>();
   const [selection, setTea] = useState<{ id: string; name: string }>();
   const phone = dimensions.width > 0 && dimensions.width <= 570;
   function switchPane() {
-    setDetailsId(details ? null : (draftId ?? null));
-    try {
-      if (details) sessionStorage.removeItem('tea.details');
-      else if (draftId) sessionStorage.setItem('tea.details', draftId);
-    } catch {
-      // A reload will return to the selections pane.
-    }
+    const next = details ? null : (draftId ?? null);
+    setDetailsId(next);
+    remember?.(next);
   }
   const area = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -47,13 +72,14 @@ export default function Workspace() {
 
     function resize() {
       if (!area.current) return;
-      measure({ width: window.innerWidth, height: viewport?.height ?? window.innerHeight });
+      measure({
+        width: window.innerWidth,
+        height: viewport?.height ?? window.innerHeight,
+      });
       if (!viewport) return;
       if (viewport.scale === 1)
         area.current.style.setProperty('--visible-height', viewport.height + 'px');
       else area.current.style.removeProperty('--visible-height');
-      if (document.activeElement?.matches('input, textarea, select'))
-        document.activeElement.scrollIntoView({ block: 'nearest' });
     }
     window.addEventListener('resize', resize);
     viewport?.addEventListener('resize', resize);
@@ -63,6 +89,12 @@ export default function Workspace() {
       viewport?.removeEventListener('resize', resize);
     };
   }, []);
+  // The new grid rows must be in the DOM before scrolling the focused field.
+  useEffect(() => {
+    const field = document.activeElement;
+    if (field?.matches('input, textarea, select') && area.current?.contains(field))
+      field.scrollIntoView({ block: 'center' });
+  }, [dimensions]);
   const wheel = draft?.wheel;
   const tree = useMemo(() => wheel && new AromaTree(wheel.root), [wheel]);
   const picks = tree?.leaves().filter((n) => draft?.picks[n.id]) || [];
@@ -72,7 +104,10 @@ export default function Workspace() {
     ? {
         expanded: expanded ?? new Set<number>(),
         onToggle: (number: number) =>
-          setOpen({ id: draftId, groups: toggleGroup(expanded ?? new Set(), number) }),
+          setOpen({
+            id: draftId,
+            groups: toggleGroup(expanded ?? new Set(), number),
+          }),
       }
     : {};
   const reveal = () => {
@@ -84,10 +119,13 @@ export default function Workspace() {
       className={`workspace ${styles.workspace}`}
       style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
       data-details={active}
+      data-compact-wheel={diameter !== undefined && diameter < 112}
     >
       <section className={`panel details ${styles.details}`} aria-label={t('ui.details')}>
         <Heading>{t('ui.details')}</Heading>
-        {draft && <Save key={draft.id} phone={phone} reveal={reveal} setTea={setTea} />}
+        {draft && (
+          <Save request={request} key={draft.id} phone={phone} reveal={reveal} setTea={setTea} />
+        )}
       </section>
       <div className="circle" ref={ref}>
         {size > 0 && tree && draft && (

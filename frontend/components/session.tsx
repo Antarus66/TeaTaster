@@ -122,3 +122,5 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     </Context.Provider>
   );
 }
+
+export { Context as SessionContext };

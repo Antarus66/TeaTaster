@@ -18,7 +18,7 @@ test('inactive inspection is independent of the current draft and pending state'
 });
 test('wheel shrinks to expose focused editor without disappearing', () => {
   expect(phoneWheel(390, 844, false)).toBe(358);
-  expect(phoneWheel(320, 568, false)).toBe(239);
-  expect(phoneWheel(320, 330, true)).toBe(95);
+  expect(phoneWheel(320, 568, false)).toBe(209);
+  expect(phoneWheel(320, 330, true)).toBe(43);
   expect(phoneWheel(740, 360, false)).toBeUndefined();
 });

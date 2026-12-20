@@ -1,24 +1,34 @@
 const { test, expect } = require('@playwright/test');
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test.use({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+});
 async function workspace(page, member = true) {
   const submissions = [];
   await page.route('**/api/v1/**', (r) => {
     const path = new URL(r.request().url()).pathname;
     if (path.endsWith('/session/'))
-      return r.fulfill({ json: { user: member ? { id: 'p', name: 'Pat' } : null } });
+      return r.fulfill({
+        json: { user: member ? { id: 'p', name: 'Pat' } : null },
+      });
     if (path.endsWith('/wheels/current/'))
       return r.fulfill({
         json: {
           id: 1,
           revision: 2,
-          root: { children: [{ kind: 'leaf', id: 'a', en: 'Lemon', ua: 'Лимон' }] },
+          root: {
+            children: [{ kind: 'leaf', id: 'a', en: 'Lemon', ua: 'Лимон' }],
+          },
         },
       });
     if (path.endsWith('/tastings/') && r.request().method() === 'POST') {
       submissions.push(r.request().postDataJSON());
       return r.abort();
     }
-    return r.fulfill({ json: [{ id: 1, name: 'Spring Mist', type_name: 'Oolong' }] });
+    return r.fulfill({
+      json: [{ id: 1, name: 'Spring Mist', type_name: 'Oolong' }],
+    });
   });
   await page.goto('/new-degustation');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
@@ -42,7 +52,23 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
   await expect(page.getByLabel('Tea name')).toBeFocused();
   await page.getByText('Cancel', { exact: true }).tap();
   await page.locator('#tea-choice').selectOption('1');
-  await page.getByLabel('Notes').fill('Plum');
+  await page.getByLabel('Zoom in').tap();
+  const notes = page.getByLabel('Notes');
+  await notes.fill('Plum');
+  // Simulate reduced usable height while typing, then rotate.
+  for (const [width, height] of [
+    [320, 330],
+    [740, 360],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(notes).toBeFocused();
+    await expect(notes).toBeInViewport();
+    await expect(page.getByLabel('Zoom out')).toBeInViewport();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight))
+      .toBe(0);
+  }
   await summary.tap();
   await expect(summary).toContainText('Spring Mist');
   await page.locator('[data-aroma-wheel]').evaluate((e) => (e.dataset.same = 'yes'));
@@ -64,6 +90,15 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
   await expect(page.getByText(/Save not confirmed/)).toBeVisible();
   expect(requests).toHaveLength(1);
   await page.reload();
+  for (const [width, height] of [
+    [740, 360],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await retry.scrollIntoViewIfNeeded();
+    await expect(retry).toBeInViewport();
+    expect(requests).toHaveLength(1);
+  }
   await retry.tap();
   await expect.poll(() => requests.length).toBe(2);
   expect(requests[0]).toEqual(requests[1]);
@@ -71,6 +106,10 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
 test('phone tracking shortcuts preserve assignments and matrix cancellation', async ({ page }) => {
   await workspace(page, false);
   await expect(page.getByText('Sign in to save')).toBeVisible();
+  await page.locator('.switch').tap();
+  await expect(page.getByText(/Nothing reaches your account/)).toBeInViewport();
+  await expect(page.locator('#tea-choice')).toHaveCount(0);
+  await page.locator('.switch').tap();
   await page.getByText('Track infusions').tap();
   await page.getByLabel('Lemon', { exact: true }).press('Enter');
   await page.getByLabel('Add infusion').tap();
@@ -87,6 +126,25 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   expect(
     await page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0].picks),
   ).toEqual({ a: [1] });
+  const first = page.locator('.tray .disclose');
+  await expect(first).toHaveAttribute('aria-expanded', 'false');
+  await first.press('Enter');
+  const remove = page.getByLabel('Remove Lemon · Infusion 1');
+  for (const [width, height] of [
+    [320, 568],
+    [740, 360],
+    [768, 1024],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await remove.scrollIntoViewIfNeeded();
+    await expect(remove).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+  }
+  await remove.tap();
+  await expect(first).toHaveCount(0);
+  await expect(input).toHaveValue('20');
+  await expect(page.locator('.tray [aria-current=true]')).toHaveCount(1);
 });
 test('invalid measurement returns to the original infusion', async ({ page }) => {
   const requests = await workspace(page);
@@ -101,5 +159,20 @@ test('invalid measurement returns to the original infusion', async ({ page }) =>
   await page.getByText('Save tasting', { exact: true }).tap();
   await expect(temperature).toBeFocused();
   await expect(temperature).toHaveValue('-1');
+  for (const [width, height] of [
+    [320, 568],
+    [740, 360],
+    [768, 1024],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const message = page.locator('footer [role=alert]');
+    await message.scrollIntoViewIfNeeded();
+    await expect(message).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '840px');
+
   expect(requests).toEqual([]);
 });

@@ -1,3 +1,7 @@
+/* Keep visually hidden labels anchored to the scrolling form. */
+.workspace .form > fieldset {
+  position: relative;
+}
 .shortcuts {
   display: flex;
   align-items: center;
@@ -39,6 +43,7 @@
     display: contents;
   }
   .workspace .picks.picks,
+  .workspace .guest,
   .workspace .form > fieldset {
     grid-area: 3/1;
     min-height: 0;
@@ -51,6 +56,7 @@
   }
   .workspace .details > h2,
   .workspace .picks > h2,
+  .workspace[data-details='false'] .guest,
   .workspace[data-details='false'] .form > fieldset {
     display: none;
   }
@@ -62,11 +68,15 @@
     border: none;
     margin: 0;
     overflow: auto;
-    max-height: 30dvh;
+    max-height: calc(var(--visible-height, 100dvh) * 0.3);
   }
   .workspace.workspace .footer.footer button {
     min-height: var(--tt-size-phone-save);
     font-size: var(--tt-type-prominent);
+  }
+  .workspace[data-compact-wheel='true'] :global(.circle) > div > div:last-child {
+    display: flex;
+    right: min(calc(100% + var(--tt-space-4)), calc(50vw + 50% - 112px));
   }
   .workspace .footer small {
     color: var(--tt-color-muted);

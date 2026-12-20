@@ -223,3 +223,5 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     </Context.Provider>
   );
 }
+
+export { Context as DraftContext };
