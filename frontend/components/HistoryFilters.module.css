@@ -19,7 +19,7 @@
   overflow-x: auto;
   min-width: 0;
   gap: var(--tt-space-6);
-  padding: var(--tt-space-4);
+  padding: 0 var(--tt-space-4);
 }
 .labels:empty {
   padding: 0;

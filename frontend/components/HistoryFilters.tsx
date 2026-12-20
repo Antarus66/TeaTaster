@@ -61,7 +61,7 @@ export default function HistoryFilters({
   function close() {
     setDraft(null);
     setInvalid(false);
-    if (!compact) trigger.current?.focus();
+    if (!compact || !draft) trigger.current?.focus();
   }
   function commit(next: Filters) {
     close();
