@@ -6,7 +6,7 @@ This is a simple pet-project for learning React.js.
 
 
 A project represents an aroma circle for Tea Ceremony. The circle is displayed as an interactive
-zoomable sunburst diagram where a user can navigate through aroma categories and pick aromas he
+zoomable React SVG wheel with D3 arc geometry and bilingual concentric rings where a user can navigate through aroma categories and pick aromas he
 can feel while tasting a Chinese tea.
 
 ## Features

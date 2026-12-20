@@ -9,7 +9,7 @@
 
 - [x] 2.1 Replace the sunburst renderer with React SVG and D3 geometry. Draw rules, labels, center emblem and tinted bands. Compare the Ukrainian overview with the card at equal diameter and check both locales for collisions at normal and bold weights.
 - [x] 2.2 Add the aged ivory surface, grain and tea marks in tasting-page styles. Check that the paper remains continuous behind the wheel and stains leave controls clickable.
-- [ ] 2.3 Remove unused chart dependencies and update the lockfile and README diagram description. Confirm no sunburst imports remain and run the production build.
+- [x] 2.3 Remove unused chart dependencies and update the lockfile and README diagram description. Confirm no sunburst imports remain and run the production build.
 
 ## 3. Interaction
 
