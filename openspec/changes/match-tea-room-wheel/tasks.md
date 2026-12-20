@@ -18,4 +18,4 @@
 
 ## 4. Integrated review
 
-- [ ] 4.1 Run the production page at desktop and phone sizes in portrait and landscape. Capture both languages, compare the Ukrainian wheel against the reference, and confirm one wheel, accessible header, scrolling chip area and no document scrolling with all choices picked.
+- [x] 4.1 Run the production page at desktop and phone sizes in portrait and landscape. Capture both languages, compare the Ukrainian wheel against the reference, and confirm one wheel, accessible header, scrolling chip area and no document scrolling with all choices picked.

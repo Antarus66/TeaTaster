@@ -67,3 +67,27 @@ test.describe('touch',()=>{
   await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2)
  })
 })
+test('all choices fit with scrolling tray',async({page},info)=>{
+ await page.goto('/new-degustation')
+ await expect(page.locator('[data-ring]')).toHaveCount(142)
+ await page.locator('[data-ring]').evaluateAll(nodes=>nodes.forEach(n=>n.dispatchEvent(new MouseEvent('click',{bubbles:true}))))
+ await expect(page.locator('[aria-pressed=true]')).toHaveCount(142)
+ for(const lang of ['en','ua']){
+  if(lang==='ua'){
+   await page.getByLabel('Switch language').click()
+   await page.getByRole('menuitem',{name:'UA'}).click()
+   await page.locator('#basic-menu').waitFor({state:'hidden'})
+  }
+  for(const [width,height] of [[1440,900],[900,1200],[375,720],[720,375]]){
+   await page.setViewportSize({width,height})
+   await expect(page.locator('svg[aria-label="Aroma wheel"]')).toHaveCount(1)
+   await expect(page.locator('header')).toBeInViewport()
+   const tray=page.locator('[class*="AromaList_container"]')
+   await expect.poll(()=>tray.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true)
+   await tray.evaluate(el=>el.scrollTop=el.scrollHeight)
+   await expect(tray.locator('button').last()).toBeInViewport()
+   expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height)
+   await page.screenshot({path:info.outputPath(lang+width+'.png')})
+  }
+ }
+})
