@@ -19,3 +19,4 @@ export {
 export * from './molecules';
 export * from './layout';
 export * from './ReviewControls';
+export { ArcLabel } from './ArcLabel';

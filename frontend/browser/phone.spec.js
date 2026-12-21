@@ -214,3 +214,13 @@ test('Save cannot submit an earlier pick while a removal waits for local storage
   await expect.poll(() => requests.length).toBe(1);
   expect(requests[0].groups[0].picks).toEqual(['a']);
 });
+
+test('tapping a curved taste word toggles its sector', async ({ page }) => {
+  await page.goto('/new-degustation');
+  const taste = page.locator('[data-ring="taste"]').filter({hasText: 'Buttery'});
+  const box = await taste.locator('textPath').boundingBox();
+  for (const pressed of ['true', 'false']) {
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(taste).toHaveAttribute('aria-pressed', pressed);
+  }
+});

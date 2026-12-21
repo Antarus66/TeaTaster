@@ -35,6 +35,8 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   await expect(page.getByText(/80 °C/)).toHaveCount(1);
   await expect(page.getByText(/No measurements|No readings/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'All infusions', exact: true })).toBeVisible();
+  const family = svg.locator('[data-category] textPath').first();
+  await expect(family).toHaveText('Berries');
   const view = svg.locator('g[transform^="scale"]');
   for (const [width, height] of [
     [320, 568],
@@ -52,6 +54,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   await expect(page.getByText('Plum')).toBeVisible();
   await page.getByLabel('Switch language').click();
   await page.getByRole('menuitem', { name: 'UA' }).click();
+  await expect(family).toHaveText('Ягоди');
   await expect(svg.locator('[data-selected=true]')).toHaveText('Лимон');
   await page.getByRole('button', { name: 'Пролив 3' }).click();
   await expect(svg.locator('[data-selected=true]')).toHaveCount(2);

@@ -24,3 +24,9 @@ Use a read-only review chip inside selectable cards. Dialog and Menu accept Mate
 
 Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. Omit glyph for existing compact chip children. NavigationItem supplies a decorative History or Leaf icon beside a link label.
 Pair the circular ArchiveButton with a controlled ArchiveDrawer. Use a trailing RestoreButton (ArchiveRestore glyph) in each recoverable TeaRow with a localized action and item name. The caller owns open state, loading, retries and mutations. TeaRow takes name, details and optional actions. ReviewRow owns pressed styling and accepts chips and a ReadingLine. Pass only recorded fields in display order. An empty array renders nothing.
+
+Use `ArcLabel` inside an SVG centered at the origin. Pass the localized `label`,
+`radius`, fitted arc `length` and font `size` in SVG units, plus numeric `weight`.
+The label is centered at twelve o’clock. Set `rotation` in clockwise degrees
+when the parent does not rotate. Set `reverse` for lower arcs. The parent
+provides font, fill, accessible name and interaction.

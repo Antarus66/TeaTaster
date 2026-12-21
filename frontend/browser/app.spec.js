@@ -103,6 +103,15 @@ test('hover previews picks and selection stays stronger across rings after a fam
   for (const name of ['Sweet', 'Fresh', 'Lemon']) {
     const choice = svg.locator('[data-ring]').filter({ hasText: new RegExp('^' + name + '$') });
     const label = choice.locator('text');
+    if (name === 'Sweet') {
+      const arc = label.locator('textPath');
+      await expect(arc).toHaveText(name);
+      expect(await arc.evaluate(t => t.getRotationOfChar(0) < t.getRotationOfChar(4))).toBe(true);
+      await choice.press('Enter');
+      await expect(choice).toHaveAttribute('aria-pressed', 'true');
+      await expect(label).toHaveCSS('text-decoration-line', 'underline');
+      await choice.press('Space');
+    }
     const highlight = choice.locator('path[pointer-events="none"]');
     const box = await label.boundingBox();
     const x = box.x + box.width / 2,

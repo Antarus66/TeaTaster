@@ -36,6 +36,8 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.locator('[data-ring]')).toHaveCount(142);
   await guest.getByRole('button', { name: 'Infusion 1' }).click();
   await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon');
+  await expect(guest.locator('[data-category] textPath').first()).toHaveText('Berries');
+  await expect(guest.locator('[data-ring="taste"][role="button"]')).toHaveCount(0);
   expect(calls.every((path) => path.includes('/public/tastings/'))).toBe(true);
   await expect(guest.getByText(/Sign in|Share|Edit metadata|Move to trash|My teas/)).toHaveCount(0);
   await guest.close();

@@ -3,6 +3,8 @@ import { arc } from 'd3';
 import { useTranslation } from 'react-i18next';
 import { Aroma, AromaTree } from '../../../models/aroma/AromaTree';
 import { layout } from '../../../models/aroma/layout';
+import { ArcLabel } from '../../../design-system';
+import { categoryLabel, lowerHalf } from './labels';
 import styles from './AromaCircle.module.css';
 
 const rad = Math.PI / 180;
@@ -109,21 +111,28 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
             fillOpacity=".32"
             pointerEvents="none"
           />
-          <text
-            transform={
-              tangent
-                ? 'translate(0 -400)'
-                : `rotate(-90) translate(${inside + 12} 0) rotate(${flip ? 180 : 0})`
-            }
-            textAnchor={tangent ? 'middle' : flip ? 'end' : 'start'}
-            dominantBaseline="central"
-            fontSize={size}
-            fontWeight={active ? 900 : 500}
-            textLength={length}
-            lengthAdjust="spacingAndGlyphs"
-          >
-            {label}
-          </text>
+          {tangent ? (
+            <ArcLabel
+              label={label}
+              radius={400}
+              reverse={lowerHalf(angle)}
+              length={length}
+              size={size}
+              weight={active ? 900 : 500}
+            />
+          ) : (
+            <text
+              transform={`rotate(-90) translate(${inside + 12} 0) rotate(${flip ? 180 : 0})`}
+              textAnchor={flip ? 'end' : 'start'}
+              dominantBaseline="central"
+              fontSize={size}
+              fontWeight={active ? 900 : 500}
+              textLength={length}
+              lengthAdjust="spacingAndGlyphs"
+            >
+              {label}
+            </text>
+          )}
         </g>
       );
     });
@@ -170,7 +179,6 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
               const inner = depth ? 530 + ((depth - 1) * 135) / levels : 450;
               const outerRadius = depth ? inner + 135 / levels : 530;
               const label = node.label(i18n.language);
-              const size = Math.min(depth ? 18 : 22, (outerRadius - inner) * 0.6);
               return (
                 <g key={node.id} data-category={node.id} role="img" aria-label={label}>
                   <path
@@ -185,20 +193,12 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
                     stroke="currentColor"
                     strokeWidth={depth ? 1 : outerDividerWidth}
                   />
-                  <text
-                    transform={`rotate(${angle}) translate(0 -${(inner + outerRadius) / 2})`}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fontSize={size}
-                    fontWeight="650"
-                    lengthAdjust="spacingAndGlyphs"
-                    textLength={Math.min(
-                      label.length * size * (depth ? 0.95 : 0.61),
-                      (end - start) * rad * inner * 0.88,
-                    )}
-                  >
-                    {label}
-                  </text>
+                  <ArcLabel
+                    label={label}
+                    rotation={angle}
+                    reverse={lowerHalf(angle)}
+                    {...categoryLabel(inner, outerRadius, end - start, depth, label)}
+                  />
                 </g>
               );
             })}

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, waitFor } from 'storybook/test';
 import { submission } from '../components/Metadata';
 import { liveDraft, LiveFixture } from './LiveFixture';
 
@@ -31,5 +32,26 @@ export const DesktopValidation: Story = {
   play: async ({ canvas }) => {
     (await canvas.findByRole('button', { name: /Зберегти дегустацію/ })).click();
     await canvas.findByRole('alert');
+  },
+};
+
+export const CurvedLabels: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ canvasElement }) => {
+    await waitFor(async () => {
+      const captions = (weight: number) =>
+        canvasElement.querySelectorAll(`[data-category] text[font-weight="${weight}"] textPath`);
+      await expect(captions(400)).toHaveLength(14);
+      await expect(captions(650)).toHaveLength(12);
+      await expect(canvasElement.querySelectorAll('[data-ring="taste"] textPath')).toHaveLength(10);
+      await expect(
+        canvasElement.querySelectorAll('[data-ring="outer"] text, [data-ring="character"] text'),
+      ).toHaveLength(132);
+      await expect(
+        canvasElement.querySelectorAll(
+          '[data-ring="outer"] textPath, [data-ring="character"] textPath',
+        ),
+      ).toHaveLength(0);
+    });
   },
 };

@@ -74,6 +74,7 @@ function verify(index: number, ids: string[]): Story['play'] {
         [...ids].sort(),
       );
       await expect(canvasElement.querySelectorAll('[data-ring]')).toHaveLength(142);
+      await expect(canvasElement.querySelectorAll('textPath')).toHaveLength(36);
     });
   };
 }
