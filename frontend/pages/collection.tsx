@@ -1,4 +1,14 @@
-import { Button, Input, Select, ListingLayout } from '../design-system';
+import {
+  ArchiveButton,
+  ArchiveDrawer,
+  RestoreButton,
+  TeaRow,
+  IconButton,
+  Button,
+  Input,
+  Select,
+  ListingLayout,
+} from '../design-system';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { api, useSession } from '../components/session';
@@ -18,6 +28,7 @@ function Library() {
     [revision, refresh] = useState(0),
     [expanded, expand] = useState(false),
     [archive, setArchive] = useState<Tea[]>(),
+    [restoreError, setRestoreError] = useState(false),
     [failed, fail] = useState(false);
   useEffect(() => {
     let active = true;
@@ -52,15 +63,19 @@ function Library() {
       active = false;
     };
   }, [expanded, revision]);
-  async function send(id: number, data: object, archiving = false) {
+  async function send(id: number, data: object) {
+    const restoring = 'archive' in data && data.archive === false;
+    setRestoreError(false);
     setBusy(true);
     warn(false);
     try {
       await api(id ? 'teas/' + id + '/' : 'teas/', data, id ? 'PATCH' : 'POST');
-      if (!archiving) edit(undefined);
+      if (!('archive' in data)) edit(undefined);
+      if (restoring) setArchive((rows) => rows?.filter((row) => row.id !== id));
       refresh((n) => n + 1);
     } catch {
-      warn(true);
+      if (restoring) setRestoreError(true);
+      else warn(true);
     } finally {
       setBusy(false);
     }
@@ -121,32 +136,36 @@ function Library() {
       </form>
     );
   }
-  function row(v: Tea, readOnly = false) {
+  function row(v: Tea, archived = false) {
     return (
-      <div key={v.id} className="teaRow">
-        <strong>{v.name}</strong>
-        <span data-label={t('ui.type')}>{v.type_name}</span>
-        {v.producer ? <span data-label={t('ui.producer')}>{v.producer}</span> : <span />}
-        {!readOnly && (
-          <div className="actions">
-            <Button
+      <TeaRow
+        key={v.id}
+        name={v.name}
+        details={[v.type_name, v.producer].filter(Boolean).join(' · ')}
+      >
+        {archived ? (
+          <RestoreButton
+            label={t('ui.restore') + ' ' + v.name}
+            disabled={busy}
+            onRestore={() => send(v.id, { archive: false })}
+          />
+        ) : (
+          <div className="teaActions">
+            <IconButton
               disabled={busy || editing !== undefined}
-              className="btn"
+              glyph="Pencil"
+              aria-label={t('ui.edit') + ' ' + v.name}
               onClick={() => edit(v.id)}
-            >
-              {t('ui.edit')}
-            </Button>
-            <Button
+            />
+            <IconButton
               disabled={busy}
-              variant="quiet"
-              className="quiet"
-              onClick={() => send(v.id, { archive: true }, true)}
-            >
-              {t('ui.archive')}
-            </Button>
+              glyph="Trash2"
+              aria-label={t('ui.archive') + ' ' + v.name}
+              onClick={() => send(v.id, { archive: true })}
+            />
           </div>
         )}
-      </div>
+      </TeaRow>
     );
   }
   return (
@@ -177,24 +196,27 @@ function Library() {
         </p>
       )}
       <section className="library">
-        <div className="teaRow headings">
-          <span>{t('ui.tea')}</span>
-          <span>{t('ui.type')}</span>
-          <span>{t('ui.producer')}</span>
-        </div>
         {editing === 0 && editor()}
         {teas.map((v) => (v.id === editing ? editor(v) : row(v)))}
-        <footer>
-          <Button
-            variant="quiet"
-            className="quiet"
-            aria-expanded={expanded}
-            onClick={() => expand(!expanded)}
-          >
-            {t(expanded ? 'ui.hideArchive' : 'ui.showArchive')}
-          </Button>
-          <small>{t('ui.archiveHelp')}</small>
-        </footer>
+      </section>
+      <ArchiveButton
+        open={expanded}
+        label={t('ui.showArchive')}
+        onOpen={() => {
+          setRestoreError(false);
+          setArchive(undefined);
+          fail(false);
+          expand(true);
+        }}
+      />
+      <ArchiveDrawer
+        open={expanded}
+        onClose={() => expand(false)}
+        title={t('ui.archivedTeas')}
+        closeLabel={t('ui.close')}
+      >
+        <small>{t('ui.archiveHelp')}</small>
+        {restoreError && <p role="alert">{t('ui.restoreError')}</p>}
         {expanded &&
           (failed ? (
             <p role="alert">
@@ -208,7 +230,7 @@ function Library() {
           ) : (
             <p>{t(archive ? 'ui.noArchive' : 'ui.loading')}</p>
           ))}
-      </section>
+      </ArchiveDrawer>
     </ListingLayout>
   );
 }

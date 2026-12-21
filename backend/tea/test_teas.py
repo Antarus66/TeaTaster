@@ -70,3 +70,24 @@ class TeaTests(TestCase):
         self.assertEqual(self.client.get(path).json(), [])
         self.client.logout()
         self.assertIn(self.client.get(path).status_code, [401, 403])
+
+    def test_only_owner_can_restore_without_changing_details(self):
+        tea = Tea.objects.create(name="Jasmine", owner=self.member, type=self.kind, year=2025)
+        url = "/api/v1/teas/"
+        path = f"{url}{tea.pk}/"
+
+        def patch(**fields):
+            return self.client.patch(path, fields, content_type="application/json")
+
+        self.assertEqual(patch(archive=True).status_code, 200)
+        self.assertIsNotNone(patch(producer="Farm").json()["archived_at"])
+        self.client.force_login(User.objects.create_user("other"))
+        self.assertEqual(patch(archive=False).status_code, 404)
+        self.client.logout()
+        self.assertIn(patch(archive=False).status_code, [401, 403])
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.get(url).json(), [])
+        self.assertIsNone(patch(archive=False).json()["archived_at"])
+        self.assertEqual(self.client.get(url + "?archived=true").json(), [])
+        restored, = self.client.get(url).json()
+        self.assertEqual((restored["id"], restored["year"], restored["producer"]), (tea.pk, 2025, "Farm"))

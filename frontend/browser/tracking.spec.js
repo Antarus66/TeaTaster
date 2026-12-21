@@ -87,8 +87,8 @@ test('live markers follow number without losing focus', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.getByText('Track infusions').click();
   const svg = page.locator('svg[aria-label="Aroma wheel"]');
-  await svg.getByLabel('Fruits', { exact: true }).press('Enter');
-  const transform = await svg.locator(':scope > g').getAttribute('transform');
+  await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
+  await expect(svg.locator('[data-category][tabindex]')).toHaveCount(0);
   const lemon = svg.getByLabel('Lemon');
   await lemon.press('Enter');
   await expect(lemon).toHaveAttribute('data-selected', 'true');
@@ -98,5 +98,5 @@ test('live markers follow number without losing focus', async ({ page }) => {
   await page.getByLabel('Previous infusion').click();
   await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
   await expect(lemon).toHaveAttribute('data-selected', 'false');
-  await expect(svg.locator(':scope > g')).toHaveAttribute('transform', transform);
+  await expect(svg.locator(':scope > g')).not.toHaveAttribute('transform', /scale/);
 });

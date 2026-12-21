@@ -33,11 +33,20 @@ test('unavailable tea stays visible as a conflict', async ({ page }) => {
   await page.reload();
   await page.locator('#tea-choice').selectOption('9');
 
-  await page.route('**/teas/', (r) => r.abort(), { times: 1 });
+  await page.waitForFunction(() =>
+    Object.values(JSON.parse(localStorage['tea.drafts']).slots)
+      .flat()
+      .some((draft) => draft.tea === 9),
+  );
+
+  // Keep the outage active across development remounts until the user retries.
+  const unavailable = (route) => route.abort();
+  await page.route('**/teas/', unavailable);
   await page.reload();
   await expect(page.getByText('Retry', { exact: true })).toBeVisible();
   await expect(page.locator('#tea-choice')).toHaveValue('9');
   await expect(page.getByText(/Tea unavailable/)).toHaveCount(0);
+  await page.unroute('**/teas/', unavailable);
   await page.getByText('Retry', { exact: true }).click();
   await expect(page.locator('#tea-choice')).toBeEnabled();
   await expect(page.locator('#tea-choice')).toHaveValue('9');

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { fireEvent, within } from 'storybook/test';
+import { expect, fireEvent, within } from 'storybook/test';
 import { Heading, ListingLayout } from '../design-system';
 import HistoryFilters, { type Filters } from './HistoryFilters';
 
@@ -29,7 +29,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof Fixture>;
 const open: Story['play'] = async ({ canvasElement }) => {
-  fireEvent.click(within(canvasElement).getByRole('button', { expanded: false }));
+  const trigger = within(canvasElement).getByRole('button', {
+    expanded: false,
+    name: /Filters|Фільтри/,
+  });
+  await expect(trigger.querySelector('svg')).toBeTruthy();
+  fireEvent.click(trigger);
 };
 export const Board11: Story = {
   args: { initial: { type: '2', start: '2025-01-01' } },

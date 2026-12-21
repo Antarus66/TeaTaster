@@ -44,6 +44,10 @@ for (const story of entries) {
     await page.goto('http://catalog.local/iframe.html?viewMode=story&id=' + story.id);
     await expect(page.locator('#storybook-root')).toBeVisible();
     await expect(page.locator('.sb-show-errordisplay')).toHaveCount(0);
+    // Measure contrast after the profile's entrance fade has completed.
+    if (story.id === 'pages-history--profile') {
+      await expect(page.locator('.account')).toHaveCSS('opacity', '1');
+    }
     expect(await violations(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -76,9 +80,9 @@ test('board 9 fits, fields edit, removals reset, and Escape restores focus', asy
   await field.fill('Lishan');
   await expect(field).toHaveValue('Lishan');
   await page.getByRole('button', { name: 'Remove Berries' }).click();
-  await page.getByRole('button', { name: 'Restore' }).click();
+  await page.getByRole('button', { name: 'Restore', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remove Berries' })).toBeVisible();
-  const menu = page.getByRole('button', { name: 'Open menu' });
+  const menu = page.getByRole('button', { name: 'Open menu', expanded: false });
   await menu.click();
   await expect(page.getByRole('menu')).toBeVisible();
   await page.keyboard.press('Escape');

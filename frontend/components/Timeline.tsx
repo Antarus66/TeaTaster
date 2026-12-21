@@ -1,3 +1,5 @@
+import TastingBin from './TastingBin';
+import { useRouter } from 'next/router';
 import { Button } from '../design-system';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +16,8 @@ export type TimelineData = {
 };
 export default function Timeline({ start }: { start: () => void }) {
   const { t } = useTranslation();
+  const router = useRouter();
+  const [revision, refresh] = useState(0);
   const [pending, wait] = useState(true);
   const [query, apply] = useState<Filters>({}),
     [page, go] = useState(1),
@@ -27,25 +31,29 @@ export default function Timeline({ start }: { start: () => void }) {
       page: String(page),
       zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
-    Promise.all([api<TimelineData>('tastings/?' + params), api<Kind[]>('tea-types/')])
-      .then(([rows, kinds]) => {
-        if (active) {
-          set(rows);
-          list(kinds);
-          warn(false);
-          wait(false);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          warn(true);
-          wait(false);
-        }
-      });
+    // Skip a superseded effect before dispatching its requests (including Strict Mode remounts).
+    queueMicrotask(() => {
+      if (!active) return;
+      Promise.all([api<TimelineData>('tastings/?' + params), api<Kind[]>('tea-types/')])
+        .then(([rows, kinds]) => {
+          if (active) {
+            set(rows);
+            list(kinds);
+            warn(false);
+            wait(false);
+          }
+        })
+        .catch(() => {
+          if (active) {
+            warn(true);
+            wait(false);
+          }
+        });
+    });
     return () => {
       active = false;
     };
-  }, [page, query]);
+  }, [page, query, revision]);
   function update(q: Filters) {
     apply(q);
     go(1);
@@ -87,6 +95,13 @@ export default function Timeline({ start }: { start: () => void }) {
           </Button>
         </div>
       )}
+      <TastingBin
+        initiallyOpen={router.pathname === '/trash'}
+        onClose={() => {
+          if (router.pathname === '/trash') void router.replace('/');
+        }}
+        onRestore={() => refresh((n) => n + 1)}
+      />
     </>
   );
 }

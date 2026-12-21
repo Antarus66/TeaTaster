@@ -346,3 +346,16 @@
     height: var(--tt-size-target);
   }
 }
+.button.glyph {
+  display: grid;
+  place-items: center;
+  width: var(--tt-size-target);
+  height: var(--tt-size-target);
+  flex: none;
+  border-radius: var(--tt-radius-round);
+}
+.button.glyph:enabled:hover {
+  background: var(--tt-color-tint);
+  color: var(--tt-color-selected-ink);
+  box-shadow: none;
+}

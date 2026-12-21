@@ -51,15 +51,14 @@ test('a separate visitor sees trash, restoration, and purge', async ({ page, bro
   }
   async function trash() {
     await page.getByText('Move to trash').click();
-    await page.getByLabel('Open menu').click();
-    await page.getByRole('link', { name: 'Trash' }).click();
-    await expect(page.getByText(new RegExp(name))).toBeVisible();
+    await page.getByRole('button', { name: 'View deleted tastings' }).click();
+    await expect(page.getByRole('dialog').getByText(new RegExp(name))).toBeVisible();
   }
   await verify(true);
   await trash();
   await verify(false);
-  await page.locator('article').filter({ hasText: name }).getByText('Restore').click();
-  await expect(page.getByText(new RegExp(name))).toHaveCount(0);
+  await page.locator('article').filter({ hasText: name }).getByRole('button', { name: /^Restore / }).click();
+  await expect(page.getByRole('dialog').getByText(new RegExp(name))).toHaveCount(0);
   await verify(true);
   await page.goto(path);
   await trash();

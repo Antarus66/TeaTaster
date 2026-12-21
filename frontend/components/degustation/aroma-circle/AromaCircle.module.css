@@ -13,7 +13,7 @@
 .chartAnchor text {
   pointer-events: none;
 }
-.chartAnchor [data-ring] {
+.chartAnchor [data-ring][role='button'] {
   cursor: pointer;
 }
 .emphasis {
@@ -45,24 +45,4 @@
 }
 .chartAnchor g:focus-visible > text {
   text-decoration: underline;
-}
-.chartAnchor [data-category] {
-  cursor: zoom-in;
-}
-.tools {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  display: grid;
-  gap: 3px;
-}
-.tools button {
-  border-radius: 50%;
-  border: 1px solid var(--tt-color-control-line);
-  color: var(--tt-color-ink);
-  background: var(--tt-color-panel);
-  width: 34px;
-  height: 34px;
-  font-size: var(--tt-type-empty);
-  cursor: pointer;
 }

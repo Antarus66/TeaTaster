@@ -72,7 +72,7 @@ test('offline navigation and local recovery without posting', async ({ page, con
   await page.goto('/new-degustation');
   await expect(page.locator('[data-ring]')).toHaveCount(142);
   await context.setOffline(true);
-  await page.getByLabel('Fruits', { exact: true }).press('Enter');
+  await page.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
   await pick(page);
   await page.getByLabel('Remove Lemon').click();
   await pick(page);

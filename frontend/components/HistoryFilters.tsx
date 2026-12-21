@@ -99,9 +99,7 @@ export default function HistoryFilters({
       {compact && (
         <header className={styles.top}>
           <Heading size="sheet">{t('ui.filters')}</Heading>
-          <IconButton aria-label={t('ui.closeFilters')} onClick={close}>
-            ×
-          </IconButton>
+          <IconButton glyph="X" aria-label={t('ui.closeFilters')} onClick={close} />
         </header>
       )}
       <div className={styles.grid}>
@@ -155,13 +153,13 @@ export default function HistoryFilters({
   return (
     <>
       <div className={'filters ' + styles.bar}>
-        <Button
+        <IconButton
+          glyph="Funnel"
+          aria-label={t('ui.filters')}
           ref={trigger}
           aria-expanded={!!draft}
           onClick={() => (draft ? close() : setDraft({ ...query }))}
-        >
-          {t('ui.filters')}
-        </Button>
+        />
         <div className={styles.labels}>
           {applied.map((k) => (
             <FilterChip

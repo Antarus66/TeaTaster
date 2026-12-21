@@ -7,7 +7,9 @@ export type ButtonProps = Props<'button'> & {
   variant?: 'primary' | 'secondary' | 'quiet' | 'icon';
   busy?: boolean;
 };
+export type Glyph = 'Menu' | 'X' | 'History' | 'Leaf' | 'Funnel' | 'Pencil' | 'Trash2' | 'ArchiveRestore';
 export type IconButtonProps = Omit<ButtonProps, 'variant'> & {
+  glyph?: Glyph;
   'aria-label': string;
 };
 export type LinkProps = Props<'a'>;

@@ -14,7 +14,7 @@ The tasting screen SHALL fit the visible viewport without document scrolling and
 - **THEN** the page fits the viewport without document scrolling and the aroma wheel remains within its available area
 
 ### Requirement: Persistent selected aromas
-Selections SHALL stay reachable beside the wheel on wide screens and below it on narrow portrait screens. Each choice SHALL have a localized removable chip per visible occurrence. Selected labels on the active wheel SHALL remain heavier with the hover border across all three rings in overview and zoom.
+Selections SHALL stay reachable beside the wheel on wide screens and below it on narrow portrait screens. Each choice SHALL have a localized removable chip per visible occurrence. Selected labels on the active wheel SHALL remain heavier with the hover border across all three rings in the fitted overview.
 
 #### Scenario: Preview and selection
 - **WHEN** a pointer hovers over an unselected choice
@@ -24,7 +24,7 @@ Selections SHALL stay reachable beside the wheel on wide screens and below it on
 - **THEN** its label becomes extra bold and the border keeps the hover thickness even after the pointer moves away
 
 #### Scenario: Wheel focus
-- **WHEN** a taster clicks or taps a choice or zooms into a family
+- **WHEN** a taster clicks or taps a choice
 - **THEN** no blue focus rectangle or tap highlight appears
 - **AND** keyboard navigation retains a visible focus indicator
 
@@ -71,11 +71,16 @@ The tasting screen SHALL reproduce the face of the card in `examples/tea-room-ar
 - **THEN** caramel, coffee and dark chocolate are directly selectable at the same radial depth and the sugar and cocoa subgroup captions span their respective leaves
 
 ### Requirement: Wheel navigation
-The wheel SHALL support magnifying a family and returning to the overview without selecting groups or losing picks.
+Guest, live and saved wheels SHALL fit the complete circle to their region without application zoom, pan, reset or family magnification. Native browser zoom SHALL remain available.
 
 #### Scenario: Narrow screen
-- **WHEN** a taster focuses fruit on a phone, selects lemon and returns to the overview
-- **THEN** fruit labels enlarge for inspection, lemon remains selected on return, and the header and selection chips remain usable without page scrolling
+- **WHEN** a taster taps the fruit family on a phone and then selects lemon
+- **THEN** the family neither moves the wheel nor changes picks, lemon becomes selected and the header and selection chips remain usable without page scrolling
+
+#### Scenario: Fixed wheel interaction
+- **WHEN** a user navigates by keyboard, drags the wheel or uses a scroll gesture
+- **THEN** no application transform occurs and no zoom or reset actions are reachable
+- **AND** live leaf selection and visible keyboard focus remain available
 
 ### Requirement: Tasting workspace regions
 The tasting screen SHALL reserve space for a compact, ruled header and arrange Tasting details, the original interactive circle and Infusions and selections on a plain warm background. Side panels SHALL be visually bounded and balanced around the wheel.
@@ -84,7 +89,7 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **WHEN** the workspace opens at 1440 × 900 CSS pixels
 - **THEN** below the 48 px header, two 270 px wide panels flank an 840 × 840 px wheel centered at (720, 474)
 - **AND** 14 px outer side margins, 16 px column gaps and 6 px above and below the three regions keep the panels and wheel aligned
-- **AND** the wheel retains its printed face, zoom, return, selection and keyboard controls
+- **AND** the wheel retains its printed face, selection and keyboard controls
 - **AND** the page fits the viewport without document scrolling
 
 #### Scenario: Long form and long selection list
@@ -102,7 +107,7 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **WHEN** a taster opens a draft at 768 × 1024 or 1024 × 768
 - **THEN** the wheel remains circular and centered in its own region with the controls below it in portrait or beside it in landscape
 - **AND** where three readable columns do not fit, one control region switches between selections and inline Details without covering the wheel
-- **AND** switching regions or rotating preserves the current infusion, pending state, edits, picks and zoom
+- **AND** switching regions or rotating preserves the current infusion, pending state, edits and picks
 
 #### Scenario: Short landscape and resizing
 - **WHEN** a taster rotates to 740 × 360 or resizes across layouts
@@ -110,7 +115,7 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **AND** throughout resizing the wheel fits its region and the user can reach Details, tracking and every pick without overlapping controls, document scrolling or lost edits
 
 #### Scenario: Phone reference
-- **WHEN** a signed-in taster opens a tracked session at 390 × 844 with Details collapsed at default zoom
+- **WHEN** a signed-in taster opens a tracked session at 390 × 844 with Details collapsed at default browser zoom
 - **THEN** a 48 px header, 16 px side insets, 44 px Details control and 358 px square wheel precede the infusion shortcuts, grouped picks and bottom Save area
 - **AND** English and Ukrainian labels fit or wrap without obscuring choices or actions
 

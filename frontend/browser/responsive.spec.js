@@ -136,7 +136,7 @@ test('history, drawer, profile and editor match the desktop frames and reflow', 
   await filter(page, 'type', '1');
   await filter(page, 'start', '2026-11-01');
   const save = (name) => page.screenshot({ path: info.outputPath(name + '.png') });
-  await box(page.locator('.record').first(), { x: 280, width: 880, y: 201 });
+  await box(page.locator('.record').first(), { x: 280, width: 880, y: 193 });
   await box(page.locator('.record .pill').first(), { height: 22 });
   await expect(page.locator('.record time').first()).toHaveText('20 Dec 2026');
   await box(page.locator('.title'), { y: 76 });
@@ -175,7 +175,10 @@ test('history, drawer, profile and editor match the desktop frames and reflow', 
   await page.getByLabel('Змінити мову').click();
   await page.getByRole('menuitem', { name: 'EN' }).click();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByText('Edit', { exact: true }).nth(1).click();
+  await page
+    .getByRole('button', { name: /^Edit / })
+    .nth(1)
+    .click();
   await box(page.locator('.library'), { x: 280, width: 880 });
   await box(page.locator('.title'), { y: 76 });
   await expect(page.locator('.title')).toHaveCSS('margin-bottom', '16px');
@@ -374,7 +377,9 @@ test('short screens keep long profile details and all drawer destinations access
   await expect(profile).toBeFocused();
   await page.setViewportSize({ width: 320, height: 180 });
   await page.getByLabel('Open menu').click();
-  const trash = page.getByRole('link', { name: 'Trash' });
-  await trash.scrollIntoViewIfNeeded();
-  await expect(trash).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('nav > a')).toHaveCount(2);
+  await expect(page.locator('nav')).not.toContainText(/Trash|Library/);
+  const teas = page.getByRole('link', { name: 'My teas' });
+  await teas.scrollIntoViewIfNeeded();
+  await expect(teas).toBeInViewport({ ratio: 1 });
 });

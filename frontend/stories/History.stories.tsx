@@ -13,7 +13,7 @@ import { tastingDate } from '../i18n/format';
 import { FlavorChip, ChipList, Heading, Panel, Text } from '../design-system';
 import Home from '../pages';
 import Collection from '../pages/collection';
-import Trash from '../pages/trash';
+import TastingBin from '../components/TastingBin';
 import { spring, comparison, choices } from './springMist';
 import { liveDraft } from './LiveFixture';
 import { historicalWheel } from './historicalWheel';
@@ -87,7 +87,7 @@ function History({
             </Text>
             {model.groups.map((group) => (
               <div key={group.number}>
-                <strong>{t('ui.infusion', { number: group.number })}</strong>
+                <Text>{t('ui.infusion', { number: group.number })}</Text>
                 <ChipList>
                   {group.picks.map((id) => {
                     const pick = model.choices.get(id)!;
@@ -106,6 +106,7 @@ function History({
   return (
     <>
       <main className="paper listing">
+        <TastingBin onRestore={noop} />
         <MemberHeading start={noop} ready resume={noop} />
         <HistoryFilters query={query} types={types} data={data} onApply={apply} />
         <HistoryResults
@@ -123,17 +124,33 @@ function History({
 const meta = {
   title: 'Pages/History',
   parameters: { layout: 'fullscreen' },
-  beforeEach: () => {
+  beforeEach: ({ parameters }) => {
     const original = window.fetch;
+    const archivedTea = { ...spring.tea, id: 9001, name: 'Osmanthus' };
+    const teas = data.results.map((r) => ({ ...r.tea, id: r.id }));
     const responses: Record<string, unknown> = {
       'wheels/current/': liveDraft.wheel,
-      'teas/': data.results.map((r) => ({ ...r.tea, id: r.id })),
+      'teas/': teas,
       'tea-types/': types,
       'trash/': [spring],
+      'teas/?archived=true': [archivedTea],
     };
     window.fetch = async (input, init) => {
       if (typeof input !== 'string' || !input.startsWith('/api/v1/')) return original(input, init);
       const key = input.slice(8);
+      if (key === 'trash/' || key === 'teas/?archived=true') {
+        if (parameters.archiveState === 'empty') return Response.json([]);
+        if (parameters.archiveState === 'error') return new Response(null, { status: 503 });
+        if (parameters.archiveState === 'loading') return new Promise<Response>(() => {});
+      }
+      if (key === 'teas/9001/' && init?.method === 'PATCH') {
+        if (parameters.archiveState === 'restoreError') return new Response(null, { status: 503 });
+        responses['teas/?archived=true'] = [];
+        responses['teas/'] = [...teas, archivedTea];
+        return Response.json(archivedTea);
+      }
+      if (key === 'trash/empty/' || key === 'tastings/1/restore/')
+        return new Response(null, { status: 204 });
       return key in responses ? Response.json(responses[key]) : new Response(null, { status: 404 });
     };
     return () => {
@@ -191,19 +208,51 @@ export const Comparison: Story = {
 export const Guest: Story = {
   render: () => <Home />,
   play: async ({ canvas }) => {
-    (await canvas.findByLabelText('Lemon')).focus();
+    (await canvas.findByLabelText(/^(Lemon|Лимон)$/)).focus();
   },
 };
 export const Library: Story = {
   render: () => <Collection />,
   play: async ({ canvas }) => {
-    await userEvent.click((await canvas.findAllByRole('button', { name: 'Edit' }))[0]);
+    await userEvent.click(
+      (await canvas.findAllByRole('button', { name: /^(Edit|Редагувати) / }))[0],
+    );
   },
 };
-export const Bin: Story = { render: () => <Trash /> };
+export const Bin: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: /View deleted tastings|Переглянути видалені/ }),
+    );
+  },
+};
+export const TeaList: Story = { render: () => <Collection /> };
+export const TeaArchive: Story = {
+  render: () => <Collection />,
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Show archived teas|Показати архівні/ }),
+    );
+  },
+};
+export const TeaRestoreFailure: Story = {
+  ...TeaArchive,
+  parameters: { archiveState: 'restoreError' },
+  play: async (context) => {
+    await TeaArchive.play!(context);
+    const drawer = within(document.body);
+    await userEvent.click(await drawer.findByRole('button', { name: /^(Restore|Відновити) Osmanthus/ }));
+    await expect(await drawer.findByRole('alert')).toBeVisible();
+  },
+};
+export const TeaArchiveFailure: Story = { ...TeaArchive, parameters: { archiveState: 'error' } };
+export const TeaArchiveEmpty: Story = { ...TeaArchive, parameters: { archiveState: 'empty' } };
+export const BinLoading: Story = { ...Bin, parameters: { archiveState: 'loading' } };
+export const BinFailure: Story = { ...Bin, parameters: { archiveState: 'error' } };
+export const BinEmpty: Story = { ...Bin, parameters: { archiveState: 'empty' } };
 export const Drawer: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByLabelText('Open menu'));
+    await userEvent.click(within(canvasElement).getByLabelText(/Open menu|Відкрити меню/));
   },
 };
 export const Profile: Story = {

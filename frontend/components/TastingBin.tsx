@@ -1,0 +1,126 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArchiveButton, ArchiveDrawer, Button, Dialog, RestoreButton, TeaRow, Text } from '../design-system';
+import { DialogActions, DialogTitle } from '../design-system/overlays';
+import type { Summary } from './Result';
+import { api } from './session';
+import { tastingDate } from '../i18n/format';
+
+export default function TastingBin({
+  initiallyOpen = false,
+  onRestore,
+  onClose,
+}: {
+  initiallyOpen?: boolean;
+  onRestore: () => void;
+  onClose?: () => void;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(initiallyOpen);
+  return (
+    <>
+      <ArchiveButton open={open} label={t('ui.viewTrash')} onOpen={() => setOpen(true)} />
+      <ArchiveDrawer
+        open={open}
+        title={t('ui.deletedTastings')}
+        closeLabel={t('ui.close')}
+        onClose={() => {
+          setOpen(false);
+          onClose?.();
+        }}
+      >
+        {open && <DeletedTastings onRestore={onRestore} />}
+      </ArchiveDrawer>
+    </>
+  );
+}
+function DeletedTastings({ onRestore }: { onRestore: () => void }) {
+  const { t, i18n } = useTranslation();
+  const [items, set] = useState<Summary[]>();
+  const [ids, confirm] = useState<number[]>([]);
+  const [error, warn] = useState(false);
+  const [busy, wait] = useState(false);
+  const [revision, reload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    api<Summary[]>('trash/')
+      .then((rows) => {
+        if (active) set(rows);
+      })
+      .catch(() => {
+        if (active) warn(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [revision]);
+  async function update(restore?: number) {
+    wait(true);
+    warn(false);
+    try {
+      if (restore !== undefined) {
+        await api('tastings/' + restore + '/restore/', {});
+        onRestore();
+      } else await api('trash/empty/', { ids });
+      set((rows) =>
+        rows?.filter((row) => (restore !== undefined ? row.id !== restore : !ids.includes(row.id))),
+      );
+    } catch {
+      warn(true);
+    } finally {
+      confirm([]);
+      wait(false);
+    }
+  }
+  return (
+    <>
+      {error && (
+        <div role="alert">
+          {t('ui.fetchError')}{' '}
+          <Button
+            onClick={() => {
+              warn(false);
+              reload((n) => n + 1);
+            }}
+          >
+            {t('ui.retry')}
+          </Button>
+        </div>
+      )}
+      {!items ? (
+        !error && <Text>{t('ui.loading')}</Text>
+      ) : items.length ? (
+        <Button disabled={busy} onClick={() => confirm(items.map((i) => i.id))}>
+          {t('ui.emptyTrash')}
+        </Button>
+      ) : (
+        <Text>{t('ui.empty')}</Text>
+      )}
+      {items?.map((i) => (
+        <TeaRow key={i.id} name={i.tea.name} details={tastingDate(i.started_at, i18n.language, true)}>
+          <RestoreButton
+            label={t('ui.restore') + ' ' + i.tea.name + ' · ' + tastingDate(i.started_at, i18n.language, true)}
+            disabled={busy}
+            onRestore={() => update(i.id)}
+          />
+        </TeaRow>
+      ))}
+      <Dialog
+        open={!!ids.length}
+        onClose={() => {
+          if (!busy) confirm([]);
+        }}
+      >
+        <DialogTitle>{t('ui.deletePrompt', { total: ids.length })}</DialogTitle>
+        <DialogActions>
+          <Button disabled={busy} onClick={() => confirm([])}>
+            {t('ui.cancel')}
+          </Button>
+          <Button disabled={busy} onClick={() => update()}>
+            {t('ui.delete')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}

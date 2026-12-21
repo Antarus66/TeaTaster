@@ -1,5 +1,5 @@
-import { MenuIcon, Drawer } from '../../design-system/overlays';
-import { Button } from '../../design-system';
+import { Drawer } from '../../design-system/overlays';
+import { Button, IconButton, NavigationItem } from '../../design-system';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
@@ -15,28 +15,31 @@ export default function Header() {
     { ready, start } = useDraft(),
     router = useRouter();
   const [open, set] = useState(false);
+  const brand = (
+    <Link className="brand" href="/" onClick={() => set(false)}>
+      Tea Taster
+    </Link>
+  );
   const link = (href: string, label: string) => (
     <Link
       href={href}
-      aria-current={router.pathname === href ? 'page' : undefined}
+      aria-current={
+        (router.pathname === '/trash' ? '/' : router.pathname) === href ? 'page' : undefined
+      }
       onClick={() => set(false)}
     >
-      {label}
+      {user ? <NavigationItem icon={href === '/' ? 'History' : 'Leaf'} label={label} /> : label}
     </Link>
   );
   return (
     <header className="bar">
-      <Button
-        className="btn square"
+      <IconButton
+        glyph="Menu"
         aria-expanded={open}
         aria-label={t('ui.menu')}
         onClick={() => set(true)}
-      >
-        <MenuIcon fontSize="small" />
-      </Button>
-      <Link className="brand" href="/">
-        Tea Taster
-      </Link>
+      />
+      {brand}
       <LangControls />
       <LoginControls className="profile" />
       <Drawer
@@ -49,37 +52,24 @@ export default function Header() {
       >
         <nav aria-label={t('ui.menu')}>
           <div className="bar">
-            <Button
-              autoFocus
-              className="btn square"
-              aria-label={t('ui.close')}
-              onClick={() => set(false)}
-            >
-              ×
-            </Button>
-            <span className="brand">Tea Taster</span>
+            <IconButton autoFocus glyph="X" aria-label={t('ui.close')} onClick={() => set(false)} />
+            {brand}
           </div>
           {link('/', t(user ? 'ui.tastings' : 'ui.home'))}
-          {user && !failed ? (
-            <>
-              <small>{t('ui.library')}</small>
-              {link('/collection', t('ui.myTeas'))}
-              {link('/trash', t('ui.trash'))}
-            </>
-          ) : (
-            user === null &&
-            !failed && (
-              <Button
-                disabled={!ready}
-                onClick={() => {
-                  set(false);
-                  start();
-                }}
-              >
-                {t('degustation.start-degustation')}
-              </Button>
-            )
-          )}
+          {user && !failed
+            ? link('/collection', t('ui.myTeas'))
+            : user === null &&
+              !failed && (
+                <Button
+                  disabled={!ready}
+                  onClick={() => {
+                    set(false);
+                    start();
+                  }}
+                >
+                  {t('degustation.start-degustation')}
+                </Button>
+              )}
         </nav>
       </Drawer>
     </header>

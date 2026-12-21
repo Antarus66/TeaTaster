@@ -1,4 +1,3 @@
-import { Button } from '../../../design-system';
 import React, { useMemo, useRef, useState } from 'react';
 import { arc } from 'd3';
 import { useTranslation } from 'react-i18next';
@@ -41,27 +40,7 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
       y: Math.max(0, box.y - wheel.y - 36),
     });
   }
-  const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
-  const drag = useRef<{
-    x: number;
-    y: number;
-    origin: typeof view;
-    moved: boolean;
-    touchTarget?: Element | null;
-  } | null>(null);
-  function zoom(target: number, x = view.x, y = view.y) {
-    const scale = Math.max(1, Math.min(10, target));
-    const bound = 1060 * (1 - 1 / scale);
-    const clamp = (v: number) => Math.max(-bound, Math.min(bound, v));
-    setView({ scale, x: clamp(x), y: clamp(y) });
-  }
-  function focus(angle: number, span: number) {
-    zoom(
-      Math.max(2.2, Math.min(5, 135 / span)),
-      680 * Math.sin(angle * rad),
-      -680 * Math.cos(angle * rad),
-    );
-  }
+  const touchTarget = useRef<Element | null>(null);
   function choices(nodes: Aroma[], ring: 'outer' | 'taste' | 'character') {
     const spacing = 360 / nodes.length;
     const [inside, outside, offset] =
@@ -157,49 +136,29 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
         viewBox="-1060 -1060 2120 2120"
         data-aroma-wheel=""
         aria-label={t('ui.wheel')}
-        style={{
-          touchAction: preview && view.scale === 1 ? 'pan-y' : 'none',
-          cursor: view.scale > 1 ? 'grab' : undefined,
-        }}
         onPointerDown={(e) => {
-          drag.current = {
-            x: e.clientX,
-            y: e.clientY,
-            origin: view,
-            moved: false,
-            // Mobile browsers can retarget a click to a neighboring narrow sector.
-            touchTarget:
-              e.pointerType === 'touch'
-                ? document
-                    .elementFromPoint(e.clientX, e.clientY)
-                    ?.closest('[data-ring],[data-category]')
-                : undefined,
-          };
+          // A phone can retarget taps between adjacent narrow leaves.
+          touchTarget.current =
+            e.pointerType === 'touch'
+              ? (document
+                  .elementFromPoint(e.clientX, e.clientY)
+                  ?.closest('[data-ring],[data-category]') ?? null)
+              : null;
         }}
-        onPointerMove={(e) => {
-          const d = drag.current;
-          if (!d || !e.buttons || view.scale === 1) return;
-          const dx = e.clientX - d.x,
-            dy = e.clientY - d.y;
-          if (Math.hypot(dx, dy) < 4 && !d.moved) return;
-          d.moved = true;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          const ratio = 2120 / width / view.scale;
-          zoom(view.scale, d.origin.x - dx * ratio, d.origin.y - dy * ratio);
+        onPointerCancel={() => {
+          touchTarget.current = null;
         }}
         onClickCapture={(e) => {
-          const gesture = drag.current;
-          drag.current = null;
-          if (!gesture || !e.detail) return;
-          if (gesture.moved) return e.stopPropagation();
-          const target = gesture.touchTarget;
+          const target = touchTarget.current;
+          touchTarget.current = null;
+          if (!e.detail) return;
           if (target && e.currentTarget.contains(target) && !target.contains(e.target as Node)) {
             e.stopPropagation();
             target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           }
         }}
       >
-        <g transform={`scale(${view.scale}) translate(${-view.x} ${-view.y})`}>
+        <g>
           {character.length > 0 && (
             <path fill="var(--tt-wheel-blush)" opacity=".58" d={band(180, 360, 122, 326)} />
           )}
@@ -213,20 +172,7 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
               const label = node.label(i18n.language);
               const size = Math.min(depth ? 18 : 22, (outerRadius - inner) * 0.6);
               return (
-                <g
-                  key={node.id}
-                  data-category={node.id}
-                  role="button"
-                  aria-label={label}
-                  tabIndex={0}
-                  onClick={() => focus(angle, end - start)}
-                  onKeyDown={(e) => {
-                    if (['Enter', ' '].includes(e.key)) {
-                      e.preventDefault();
-                      focus(angle, end - start);
-                    }
-                  }}
-                >
+                <g key={node.id} data-category={node.id} role="img" aria-label={label}>
                   <path
                     d={band(start, end, inner, 665)}
                     fill={node.getColor()}
@@ -267,7 +213,7 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
             strokeDasharray="5 2"
             pointerEvents="none"
           />
-          <g aria-hidden="true" onClick={() => zoom(1)}>
+          <g aria-hidden="true">
             <rect x="-68" y="-68" width="136" height="136" fill="transparent" />
             <path
               d="M-10 50 L13 -65 M-48 40 L32 -27 M-42 -5 L64 8 M-49 -36 L32 24 M-12 -32 L21 56"
@@ -288,27 +234,6 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
         >
           {hint.node.label(i18n.language)} · {t('ui.tap')}
         </span>
-      )}
-      {(!preview || view.scale > 1) && (
-        <div className={styles.tools}>
-          <Button
-            aria-label={t('ui.zoomIn')}
-            disabled={view.scale === 10}
-            onClick={() => zoom(view.scale * 1.6)}
-          >
-            +
-          </Button>
-          {view.scale > 1 && (
-            <>
-              <Button aria-label={t('ui.zoomOut')} onClick={() => zoom(view.scale / 1.6)}>
-                −
-              </Button>
-              <Button aria-label={t('ui.overview')} onClick={() => zoom(1)}>
-                ⟲
-              </Button>
-            </>
-          )}
-        </div>
       )}
     </div>
   );

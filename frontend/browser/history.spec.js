@@ -52,22 +52,21 @@ test('cancel purge, restore, then empty confirmed trash', async ({ page }) => {
   async function trash() {
     await page.goto(path);
     await page.getByText('Move to trash').click();
-    await page.getByLabel('Open menu').click();
-    await page.getByRole('link', { name: 'Trash' }).click();
-    await expect(page.getByText(new RegExp(name))).toBeVisible();
+    await page.getByRole('button', { name: 'View deleted tastings' }).click();
+    await expect(page.getByRole('dialog').getByText(new RegExp(name))).toBeVisible();
     await page.getByText('Empty trash').click();
   }
   await trash();
   await page.getByText('Cancel').click();
-  await page.locator('article').filter({ hasText: name }).getByText('Restore').click();
-  await expect(page.getByText(new RegExp(name))).toHaveCount(0);
-  await page.getByText('History', { exact: true }).click();
+  await page.locator('article').filter({ hasText: name }).getByRole('button', { name: /^Restore / }).click();
+  await expect(page.getByRole('dialog').getByText(new RegExp(name))).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('link', { name })).toBeVisible();
   await trash();
   await page.getByText('Delete permanently').click();
   await expect(page.getByText('Trash is empty.')).toBeVisible();
-  await page.getByText('History', { exact: true }).click();
-  await expect(page.getByText('Filters')).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name })).toHaveCount(0);
 });
 test('all seven filters preserve the complete original picks and corrected tea', async ({
@@ -112,7 +111,7 @@ test('all seven filters preserve the complete original picks and corrected tea',
   await expect(page.getByText('No tastings match these filters')).toBeVisible();
   await page.getByLabel('Remove Rating').click();
   await expect(card).toBeVisible();
-  await page.getByText('Filters', { exact: true }).click();
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.keyboard.press('Escape');
   await expect(page.locator('.filters .pill')).toHaveCount(6);
   await page.locator('.filters').getByText('Clear all').click();
@@ -128,8 +127,30 @@ test('all seven filters preserve the complete original picks and corrected tea',
   await expect(page.locator('time')).toHaveAttribute('datetime', timestamp);
   await expect(page.locator('time')).toContainText(/\d{2}:\d{2}:\d{2}/);
   const lemons = page.locator('button[aria-pressed] span').getByText('Lemon', { exact: true });
-  await expect(lemons).toHaveCount(3);
+  await expect(lemons).toHaveCount(2);
   for (const lemon of await lemons.all()) {
     await expect(lemon.locator('..')).toHaveCSS('background-color', 'rgb(222, 153, 130)');
   }
+});
+
+test('trash bookmark, retry, drawer focus and filter retention', async ({ page }) => {
+  await fixture(page);
+  await page.route('**/api/v1/trash/', (route) => route.abort());
+  await page.goto('/trash');
+  const drawer = page.getByRole('dialog', { name: 'Deleted tastings' });
+  await expect(drawer.getByRole('alert')).toBeVisible();
+  await page.unroute('**/api/v1/trash/');
+  await drawer.getByRole('button', { name: 'Retry' }).click();
+  await expect(drawer.getByRole('alert')).toHaveCount(0);
+  await expect(drawer.getByText(/Trash is empty|Empty trash/)).toBeVisible();
+  await expect.poll(() => drawer.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/$/);
+  await filter(page, 'name', 'No matches here');
+  const bin = page.getByRole('button', { name: 'View deleted tastings' });
+  await bin.click();
+  await expect(drawer).toBeVisible();
+  await page.mouse.click(10, 300);
+  await expect(bin).toBeFocused();
+  await expect(page.locator('.filters')).toContainText('No matches here');
 });

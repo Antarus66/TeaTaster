@@ -39,8 +39,8 @@ class TeaUpdate(TeaFields):
         fields = TeaFields.Meta.fields + ("archive",)
 
     def update(self, instance, validated_data):
-        if validated_data.pop("archive", False):
-            validated_data["archived_at"] = timezone.now()
+        if "archive" in validated_data:
+            validated_data["archived_at"] = timezone.now() if validated_data.pop("archive") else None
         return super().update(instance, validated_data)
 
 

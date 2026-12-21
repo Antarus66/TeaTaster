@@ -64,9 +64,10 @@ function verify(index: number, ids: string[]): Story['play'] {
       const rows = canvasElement.ownerDocument.getElementById(
         details!.getAttribute('aria-controls')!,
       );
-      await expect(rows!.querySelectorAll('strong')).toHaveLength(index ? 0 : cards.length - 1);
-      if (index === 2) await expect(rows).not.toHaveTextContent('85 °C');
-      else if (ids.length < 4) await expect(rows).toHaveTextContent('85 °C');
+      await expect(rows).not.toHaveTextContent('85 °C');
+      if (ids.length < 4) await expect(cards[1]).toHaveTextContent('85 °C');
+      await expect(cards[2]).not.toHaveTextContent('85 °C');
+      await expect(cards[0].children).toHaveLength(1);
       await expect(cards[index]).toHaveAttribute('aria-pressed', 'true');
       const highlighted = canvasElement.querySelectorAll('[data-selected=true]');
       await expect(Array.from(highlighted, (el) => el.getAttribute('data-id')).sort()).toEqual(
@@ -105,3 +106,22 @@ export const MissingWheel: Story = {
   args: { result: { ...spring, wheel: { ...wheel, revision: 0 } } },
 };
 export const Narrow: Story = { globals: { viewport: { value: 'phone', isRotated: false } } };
+export const NoMeasurements: Story = { args: { result: { ...comparison, wheel } } };
+export const PublicPartial: Story = { args: { ...Partial.args, shared: true } };
+
+export const SavedInfusions: Story = {
+  args: {
+    result: {
+      ...comparison,
+      wheel,
+      groups: comparison.groups.map((g, i) => ({
+        ...g,
+        ...(i === 0
+          ? { temperature: 90, volume: 150, weight: 5, seconds: 30 }
+          : i === 2
+            ? { temperature: 95, seconds: 45 }
+            : {}),
+      })),
+    },
+  },
+};

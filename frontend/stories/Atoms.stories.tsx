@@ -23,9 +23,14 @@ Button.argTypes = {
 export function IconButton() {
   const { t } = useTranslation();
   return (
-    <D.IconButton aria-label={t('ui.close')}>
-      <D.Icon>×</D.Icon>
-    </D.IconButton>
+    <D.ActionRow>
+      <D.IconButton glyph="X" aria-label={t('ui.close')} />
+      <D.IconButton glyph="Menu" aria-label={t('ui.menu')} />
+      <D.IconButton glyph="Funnel" aria-label={t('ui.filters')} />
+      <D.IconButton glyph="Pencil" aria-label={t('ui.edit')} />
+      <D.IconButton glyph="ArchiveRestore" aria-label={t('ui.restore') + ' Spring Mist'} />
+      <D.IconButton glyph="Trash2" disabled aria-label={t('ui.archive')} />
+    </D.ActionRow>
   );
 }
 export function Link() {

@@ -60,24 +60,33 @@ test('filter gaps and hide numbered controls for untracked', () => {
     ],
   };
   const { rerender } = render(<Result result={result} />);
-  expect(screen.getAllByText('Rose')).toHaveLength(3);
-  expect(
-    screen.getByRole('button', { name: /^All infusions\b/, pressed: true }),
-  ).toBeTruthy();
+  expect(screen.getAllByText('Rose')).toHaveLength(2);
+  expect(screen.getByRole('button', { name: 'All infusions', pressed: true })).toBeTruthy();
   expect(screen.queryByText('Infusion 2')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /^Infusion 1\b/ }));
-  expect(screen.getAllByText('Rose')).toHaveLength(3);
-  expect(
-    screen.getByRole('button', { name: /^Infusion 1\b/, pressed: true }),
-  ).toBeTruthy();
+  expect(screen.getAllByText('Rose')).toHaveLength(2);
+  expect(screen.getByRole('button', { name: /^Infusion 1\b/, pressed: true })).toBeTruthy();
+  expect(screen.queryByText(/Brewing|No measurements|No readings/)).toBeNull();
+  rerender(
+    <Result
+      result={{
+        ...result,
+        groups: [{ ...result.groups[0], temperature: 90, seconds: 30 }, result.groups[1]],
+      }}
+    />,
+  );
+  const measured = screen.getByRole('button', { name: /^Infusion 1/ });
+  expect(measured.textContent).toMatch(/90 °C · .*30 s$/);
+  expect(screen.getByRole('button', { name: /^Infusion 3/ }).textContent).not.toContain('·');
   expect(screen.queryByText('×')).toBeNull();
   rerender(
     <Result
       key="flat"
-      result={{ ...result, tracking: false, groups: [{ picks: ['b'] }] }}
+      result={{ ...result, tracking: false, groups: [{ picks: ['b'], volume: 150 }] }}
     />,
   );
   expect(screen.queryByText('All infusions')).toBeNull();
+  expect(screen.getAllByText(/150 ml/)).toHaveLength(1);
   expect(screen.getByText('Tea')).toBeTruthy();
   rerender(<Result result={{ ...result, wheel: null }} />);
   expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();

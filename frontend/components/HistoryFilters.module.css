@@ -7,7 +7,7 @@
 }
 .bar {
   border-block: 1px solid var(--tt-color-rule);
-  padding: var(--tt-space-10) 0;
+  padding: 0;
   margin-bottom: var(--tt-space-16);
 }
 .bar > button,
@@ -64,7 +64,6 @@
 }
 @media (max-width: 600px) {
   .bar {
-    padding: var(--tt-space-8) 0;
     margin-bottom: var(--tt-space-12);
   }
   .form {

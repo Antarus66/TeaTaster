@@ -1,7 +1,10 @@
+import { ArchiveRestore, Funnel, History, Leaf, Menu, Pencil, Trash2, X } from "lucide-react";
+import { Tooltip } from "./overlays";
 import { tokens } from "./tokens";
 import React, { type ComponentPropsWithRef as Props } from "react";
 import type * as C from "./contracts";
 import s from "./components.module.css";
+const glyphs = { ArchiveRestore, Funnel, History, Leaf, Menu, Pencil, Trash2, X };
 export function classes(...names: (string | undefined | false)[]) {
   return names.filter(Boolean).join(" ");
 }
@@ -23,8 +26,41 @@ export function Button({
     />
   );
 }
-export function IconButton(props: C.IconButtonProps) {
-  return <Button {...props} variant="icon" />;
+export function IconButton({ glyph, className, ...props }: C.IconButtonProps) {
+  // Opening a drawer focuses Close before the user has asked for a hint.
+  const [initialFocus, setInitialFocus] = React.useState(!!props.autoFocus);
+  if (!glyph) return <Button {...props} className={className} variant="icon" />;
+  const button = (
+    <Button
+      {...props}
+      className={classes(s.glyph, className)}
+      variant="icon"
+      onBlur={(event) => {
+        if (initialFocus) setInitialFocus(false);
+        props.onBlur?.(event);
+      }}
+    >
+      <Icon glyph={glyph} />
+    </Button>
+  );
+  return props.disabled || props.busy ? (
+    button
+  ) : (
+    <Tooltip
+      disableFocusListener={initialFocus}
+      title={props["aria-label"]}
+      slotProps={{
+        popper: {
+          popperOptions: { strategy: "fixed" },
+          modifiers: [
+            { name: "preventOverflow", options: { tether: false, padding: 8 } },
+          ],
+        },
+      }}
+    >
+      {button}
+    </Tooltip>
+  );
 }
 export function Link({ className, ...props }: C.LinkProps) {
   return <a className={classes(s.link, className)} {...props} />;
@@ -76,7 +112,11 @@ export function Avatar({ alt, className, src, ...props }: C.AvatarProps) {
     </span>
   );
 }
-export function Icon(props: Props<"span">) {
+export function Icon({ glyph, ...props }: Props<"span"> & { glyph?: C.Glyph }) {
+  if (glyph) {
+    const Shape = glyphs[glyph];
+    return <Shape aria-hidden="true" size={20} strokeWidth={1.75} />;
+  }
   return <span aria-hidden="true" {...props} />;
 }
 export function Star({ filled }: C.StarProps) {

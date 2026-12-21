@@ -26,7 +26,8 @@ export type Display = Omit<Saved, 'id' | 'saved_at' | 'tea' | 'wheel'> & {
 
 import {
   ActionRow,
-  BrewingSummary,
+  ReviewRow,
+  ReadingLine,
   Button,
   Divider,
   FlavorChip,
@@ -36,17 +37,11 @@ import {
   Text,
   WorkspaceLayout,
 } from '../design-system';
-import { countLabel, tastingDate } from '../i18n/format';
+import { tastingDate } from '../i18n/format';
 import { projectReview, selectReview } from '../models/review';
 import styles from './Review.module.css';
 
-export function Result({
-  result,
-  actions,
-}: {
-  result: Display;
-  actions?: ReactNode;
-}) {
+export function Result({ result, actions }: { result: Display; actions?: ReactNode }) {
   const {
     t,
     i18n: { language },
@@ -58,22 +53,15 @@ export function Result({
     () => projectReview(result, language, (key) => t(key)),
     [result, language, t],
   );
-  const { active, shown, selected } = selectReview(model, number);
-  const { groups, choices, facts, repeats } = model;
+  const { active, selected } = selectReview(model, number);
+  const { groups, choices, facts } = model;
   const infusion = (number: number) => t('ui.infusion', { number });
   const chips = (picks: string[]) => (
     <span className={styles.chips}>
       {picks.map((id) => {
         const item = choices.get(id);
         return (
-          item && (
-            <FlavorChip
-              key={id}
-              variant="review"
-              label={item.label}
-              color={item.color}
-            />
-          )
+          item && <FlavorChip key={id} variant="review" label={item.label} color={item.color} />
         );
       })}
     </span>
@@ -117,17 +105,6 @@ export function Result({
             <div className={styles.notes}>{result.notes}</div>
           </div>
         )}
-        <Divider />
-        <Heading size="brewing">
-          {t('ui.brewing')}
-          {active ? ' · ' + infusion(active) : ''}
-        </Heading>
-        {shown.map((g) => (
-          <div key={g.number}>
-            {!!g.number && !active && <strong>{infusion(g.number)}</strong>}
-            <BrewingSummary fields={g.fields} empty={t('ui.noReadings')} />
-          </div>
-        ))}
         {actions && (
           <>
             <Divider />
@@ -140,58 +117,31 @@ export function Result({
   const cards = (
     <Panel className={styles.right}>
       <div>
-        <Heading>
-          {t(result.tracking ? 'ui.reviewTitle' : 'ui.selections')}
-        </Heading>
-        {result.tracking && <Text tone="muted">{t('ui.reviewHint')}</Text>}
+        <Heading>{t(result.tracking ? 'ui.reviewTitle' : 'ui.selections')}</Heading>
       </div>
       {result.tracking ? (
-        <div
-          role="group"
-          aria-label={t('ui.filterInfusions')}
-          className={styles.cards}
-        >
-          <Button
-            className={styles.card}
-            aria-pressed={!active}
-            onClick={() => choose(0)}
-          >
-            <span className={styles.title}>
-              <strong>{t('ui.allInfusions')}</strong>{' '}
-              <Text tone="muted">
-                {countLabel(groups.length, language, 'infusionCount')}
-              </Text>
-            </span>
-            {chips([...choices.keys()])}
-            {repeats.map(({ id, numbers, label }) => (
-              <Text key={id} tone="muted">
-                {groups.length === 2 && numbers[0] === 1 && numbers[1] === 2
-                  ? t('ui.both', { label })
-                  : t('ui.repeats', { label, numbers: numbers.join(', ') })}
-              </Text>
-            ))}
-          </Button>
-          {groups.map((g) => (
-            <Button
-              className={styles.card}
-              key={g.number}
-              aria-pressed={active === g.number}
-              onClick={() => choose(g.number)}
-            >
-              <span className={styles.title}>
-                <strong>{infusion(g.number)}</strong>{' '}
-                <Text tone="muted">{countLabel(g.picks.length, language)}</Text>
-              </span>
-              {chips(g.picks)}
-              <Text tone="muted">
-                {g.fields.map((f) => f.value + ' ' + f.unit).join(' · ') ||
-                  t('ui.shortNoReadings')}
-              </Text>
-            </Button>
-          ))}
+        <div role="group" aria-label={t('ui.filterInfusions')} className={styles.cards}>
+          <ReviewRow label={t('ui.allInfusions')} active={!active} onSelect={() => choose(0)} />
+          {groups.map(
+            ({ number, picks, fields }) =>
+              number !== undefined && (
+                <ReviewRow
+                  key={number}
+                  label={infusion(number)}
+                  active={active === number}
+                  onSelect={() => choose(number)}
+                >
+                  {chips(picks)}
+                  <ReadingLine fields={fields} />
+                </ReviewRow>
+              ),
+          )}
         </div>
       ) : (
-        chips([...choices.keys()])
+        <>
+          {chips([...choices.keys()])}
+          <ReadingLine fields={groups[0]?.fields ?? []} />
+        </>
       )}
     </Panel>
   );

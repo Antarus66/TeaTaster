@@ -52,7 +52,7 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
   await expect(page.getByLabel('Tea name')).toBeFocused();
   await page.getByText('Cancel', { exact: true }).tap();
   await page.locator('#tea-choice').selectOption('1');
-  await page.getByLabel('Zoom in').tap();
+  await expect(page.getByLabel(/Zoom in|Zoom out/)).toHaveCount(0);
   const notes = page.getByLabel('Notes');
   await notes.fill('Plum');
   // Simulate reduced usable height while typing, then rotate.
@@ -64,7 +64,7 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
     await page.setViewportSize({ width, height });
     await expect(notes).toBeFocused();
     await expect(notes).toBeInViewport();
-    await expect(page.getByLabel('Zoom out')).toBeInViewport();
+    await expect(page.locator('svg[data-aroma-wheel]')).toBeInViewport();
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight))
       .toBe(0);

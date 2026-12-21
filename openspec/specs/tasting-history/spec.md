@@ -33,11 +33,18 @@ Taste again SHALL start an empty draft with the same active tea preselected, a n
 - **THEN** the original result remains readable and the action to reuse the archived tea is unavailable
 
 ### Requirement: Recoverable deletion
-Owners SHALL be able to move sessions to private trash, restore them and permanently empty their own trash after confirmation.
+Owners SHALL reach deleted tastings through a raised circular bottom-right bin named View deleted tastings on history. Owners SHALL be able to move sessions to private trash, restore them and permanently empty their own trash after confirmation.
+
+#### Scenario: Access from history
+- **WHEN** a member opens the history bin or follows an existing /trash bookmark
+- **THEN** a right drawer on history lists only that member’s deleted tastings with an icon-only Restore action on each row and confirmed emptying available for nonempty trash
+- **AND** opening the drawer works even with no matching active results
+- **WHEN** a restore or purge fails
+- **THEN** the failure is reported without falsely removing recoverable items
 
 #### Scenario: Undo deletion
 - **WHEN** an owner trashes a session then restores it
-- **THEN** the session disappears from active results and returns with its original timestamp, observations and wheel
+- **THEN** the session disappears from active results and returns to matching history results with its original timestamp, observations and wheel
 
 #### Scenario: Cancel emptying
 - **WHEN** an owner dismisses the confirmation
@@ -77,11 +84,11 @@ The member home SHALL place a compact Tasting history heading, conditional Resum
 - **AND** the 17 px linked name sits opposite the 12 px local date with optional metadata, rating and wrapping read-only chips below
 
 ### Requirement: Single-line filter bar
-The timeline SHALL provide a Filters action to edit all seven criteria together. Applying valid values SHALL close the editor and display each active criterion and value as a removable label. Only the active labels SHALL scroll horizontally. Filters and, when applicable, Clear all SHALL stay reachable.
+The timeline SHALL provide an icon-only funnel named Filters to edit all seven criteria together. Applying valid values SHALL close the editor and display each active criterion and value as a removable label. Only the active labels SHALL scroll horizontally. Filters and, when applicable, Clear all SHALL stay reachable.
 
 #### Scenario: Initial state and criteria
 - **WHEN** the timeline is unfiltered
-- **THEN** only Filters appears in the bar with no exposed fields or clearing action
+- **THEN** only the funnel appears in the bar with no exposed fields or clearing action
 - **WHEN** the user opens Filters
 - **THEN** tea name, producer, type, selected aroma, From, Through and rating appear together with their existing text, choice or date inputs prefilled from the applied query
 

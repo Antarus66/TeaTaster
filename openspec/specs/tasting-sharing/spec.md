@@ -40,11 +40,11 @@ Public availability SHALL follow the session's deletion state.
 - **THEN** the old URL produces the same unavailable response as an unknown token
 
 ### Requirement: Public review presentation
-A public tasting link SHALL provide the same historical selection, brewing summaries, responsive layout and zoom as private review with a language control and no private chrome or mutation actions.
+A public tasting link SHALL provide the same count-free infusion rows, optional inline readings, responsive layout and fitted wheel as private review with a language control and no private chrome or mutation actions.
 
 #### Scenario: Anonymous or signed-in visitor
-- **WHEN** a visitor opens a public tasting, selects an infusion, changes language and zooms a family
-- **THEN** the displayed chips, highlights, tea details and measurements reflect only that public result
+- **WHEN** a visitor opens a public tasting, selects an infusion, changes language and rotates the screen
+- **THEN** the displayed chips, highlights, tea details and measurements reflect only that public result, without zoom actions, repeated measurements or missing-value placeholders
 - **AND** the page makes no session, private tasting, current wheel or draft requests, exposes no owner identity and leaves local drafts untouched
 - **AND** navigation to private records, editing, sharing, trash and Taste again are absent
 

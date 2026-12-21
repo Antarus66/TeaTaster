@@ -21,7 +21,7 @@ The production application SHALL serve the home and tasting routes through direc
 The application SHALL retain active selections when switching between English and Ukrainian or resizing the chart.
 
 #### Scenario: Locale switch
-- **WHEN** a taster zooms a category, picks a leaf and changes language
+- **WHEN** a taster picks a leaf and changes language
 - **THEN** the wheel and chip show translated labels for the same selection and the chip can still be removed
 
 #### Scenario: Small viewport
@@ -82,9 +82,10 @@ Pages using the app header SHALL show a menu button and Tea Taster home link on 
 
 #### Scenario: Member destinations
 - **WHEN** a member opens the drawer on home
-- **THEN** it shows Close, the brand, Tasting history marked current and a Library section containing My teas and Trash
-- **AND** the destinations navigate to `/`, `/collection` and `/trash` respectively, closing the drawer and indicating the current destination where applicable
-- **AND** no standalone My teas link in the header or standalone Trash action on home duplicates them
+- **THEN** a leading X close action and a Tea Taster home link sit above exactly two destination rows, Tasting history with a history icon and My teas with a leaf icon
+- **AND** the brand closes the drawer and follows the same home link as the navbar
+- **AND** the destinations navigate to `/` and `/collection` respectively, closing the drawer and marking the current destination with a tinted rounded row and accessible current state
+- **AND** the header has a hamburger icon and no duplicate My teas link, and the drawer omits Library and Trash
 
 #### Scenario: Drawer size and overflow
 - **WHEN** a member opens the drawer at 1440 × 900
@@ -137,7 +138,7 @@ Every browser application screen and overlay SHALL use the same design-system co
 #### Scenario: Common shell
 - **WHEN** a signed-in user moves from history to My teas, a tasting, its review and Trash
 - **THEN** the brand, headings, actions, links, fields, panels and status messages use the same visual roles throughout
-- **AND** history, My teas and Trash share the centered 880 px desktop list treatment with responsive side margins
+- **AND** history and My teas share the centered 880 px desktop list treatment with responsive side margins and expose their archives in right drawers
 - **AND** the guest entrance and full-width workspace retain their distinct proportions
 
 #### Scenario: Overlay and recovery parity
@@ -148,12 +149,12 @@ Every browser application screen and overlay SHALL use the same design-system co
 
 #### Scenario: Public and unavailable results
 - **WHEN** a visitor opens a public link with a loading, available or unavailable result
-- **THEN** the language selector, content, status and wheel controls have the same appearance as their private counterparts
+- **THEN** the language selector, content, status and wheel have the same appearance as their private counterparts
 - **AND** no member navigation or account controls appear
 
 #### Scenario: Preserve the wheel
 - **WHEN** a user compares a live selection with its saved history and review
-- **THEN** flavor colors follow the corresponding version, original wheel lettering remains intact and zoom controls use shared action styling
+- **THEN** flavor colors follow the corresponding version, original wheel lettering remains intact and the entire wheel stays visible without magnification controls
 
 ### Requirement: Ukrainian infusion terminology
 The Ukrainian interface SHALL use «настій» and its grammatical forms consistently in live tasting, review, editing, sharing, onboarding, errors and accessible names. Catalog labels and user-authored text SHALL retain their saved values.
@@ -176,5 +177,21 @@ The Ukrainian interface SHALL use «настій» and its grammatical forms con
 
 #### Scenario: Retain context
 - **WHEN** a user switches languages during an edit or filtered review
-- **THEN** selected IDs, stored names, input values, active group, zoom, applied filters, tentative filter edits and current page remain intact where applicable
+- **THEN** selected IDs, stored names, input values, active group, applied filters, tentative filter edits and current page remain intact where applicable
 - **AND** English can be restored without a reload or unintended submission
+
+### Requirement: List archive drawers
+Each member list SHALL provide the same circular fixed bottom-right bin opening a labeled right-side drawer for that list, including when the active list is empty. Opening it SHALL leave all records unchanged.
+
+#### Scenario: Reach and dismiss
+- **WHEN** a member uses a list on desktop or a narrow phone
+- **THEN** the last record and its actions can scroll clear of the bin, and the open drawer fits the viewport with independent scrolling
+- **AND** focus stays inside the drawer while the background is inert
+- **WHEN** the user closes with X, Escape or the backdrop
+- **THEN** focus returns to the bin and the current list, filters, scroll position and unsaved edits are preserved
+
+#### Scenario: Private data and failures
+- **WHEN** an archive request fails
+- **THEN** the drawer offers retry and distinguishes failure from loading or an empty archive
+- **WHEN** the owner signs out or changes accounts
+- **THEN** previous archive contents disappear and late responses cannot reveal them

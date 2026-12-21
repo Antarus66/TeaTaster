@@ -19,12 +19,12 @@ test('profile menu', async ({ page }) => {
   await expect(page.getByText('Pat', { exact: true })).toBeVisible();
   await expect(page.getByText('Sign out')).toBeVisible();
 });
-test('zoom, pick, translate and remove', async ({ page }) => {
+test('fixed wheel, pick, translate and remove', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.reload();
   const svg = page.locator('svg[data-aroma-wheel]');
   await expect(svg).toHaveCount(1);
-  await svg.getByLabel('Berries', { exact: true }).press('Enter');
+  await svg.getByLabel('Berries', { exact: true }).dispatchEvent('click');
   await svg.getByLabel('Raspberry', { exact: true }).press('Enter');
   await expect(page.getByLabel('Remove Raspberry')).toBeVisible();
   await page.getByLabel('Switch language').click();
@@ -65,11 +65,15 @@ test('nested category and stable identity', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.reload();
   expect(await getWheel()).toEqual(before);
-  for (const caption of ['Fruits', 'Sour', 'Lemon'])
-    await page
-      .locator('svg [data-category],svg [data-ring=outer]')
-      .filter({ hasText: new RegExp('^' + caption + '$') })
-      .press('Enter');
+  for (const caption of ['Fruits', 'Sour']) {
+    const category = page
+      .locator('svg [data-category]')
+      .filter({ hasText: new RegExp('^' + caption + '$') });
+    await expect(category).not.toHaveAttribute('tabindex', '0');
+    await category.dispatchEvent('click');
+    await expect(page.locator('[data-selected=true]')).toHaveCount(0);
+  }
+  await page.locator('svg [data-ring=outer]').filter({ hasText: 'Lemon' }).press('Enter');
   await expect(page.getByLabel('Remove Lemon')).toBeVisible();
 });
 test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ page }) => {
@@ -91,7 +95,7 @@ test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ p
   await expect(lemon.locator('text')).toHaveAttribute('font-weight', '500');
 });
 
-test('hover previews picks and selection stays stronger across rings and zoom', async ({
+test('hover previews picks and selection stays stronger across rings after a family tap', async ({
   page,
 }, info) => {
   await page.goto('/new-degustation');
@@ -128,9 +132,9 @@ test('hover previews picks and selection stays stronger across rings and zoom', 
   const fruits = svg.getByLabel('Fruits', { exact: true });
   const box = await fruits.locator('text').boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.getByLabel('Overview')).toBeVisible();
+  await expect(page.getByLabel('Overview')).toHaveCount(0);
   await expect(fruits).toHaveCSS('outline-style', 'none');
   const lemon = svg.getByLabel('Lemon', { exact: true });
   await expect(lemon.locator('text')).toHaveCSS('font-weight', '900');
-  await svg.screenshot({ path: info.outputPath('zoom.png') });
+  await svg.screenshot({ path: info.outputPath('fixed.png') });
 });

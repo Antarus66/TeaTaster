@@ -51,7 +51,7 @@ The application SHALL expose at most one active draft per user in the browser an
 Activating a selectable flavor on guest home SHALL start one local tasting with that choice already selected. The start SHALL use the same draft ownership, current wheel validation, replacement and recovery rules as Start a degustation.
 
 #### Scenario: Exploring before a start
-- **WHEN** a guest loads home, inspects a hint, focuses a family, zooms or changes language
+- **WHEN** a guest loads home, inspects a hint, touches a family label or changes language
 - **THEN** no draft is created or changed and the tasting clock has not started
 - **WHEN** the guest uses Start a degustation with no existing draft
 - **THEN** the workspace opens with a new empty draft timed from that action

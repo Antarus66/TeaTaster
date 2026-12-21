@@ -30,11 +30,12 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   expect(await svg.boundingBox()).toMatchObject({ width: 840, height: 840 });
   await page.getByRole('button', { name: 'Infusion 1' }).click();
   await expect(svg.locator('[data-selected=true]')).toHaveText('Lemon');
-  await svg.getByLabel('Fruits', { exact: true }).press('Enter');
+  await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
   await svg.locator('[data-selected=true]').dispatchEvent('click');
-  const view = svg.locator('g[transform^="scale"]').first();
-  const zoom = await view.getAttribute('transform');
-  expect(zoom).not.toContain('scale(1)');
+  await expect(page.getByText(/80 °C/)).toHaveCount(1);
+  await expect(page.getByText(/No measurements|No readings/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'All infusions', exact: true })).toBeVisible();
+  const view = svg.locator('g[transform^="scale"]');
   for (const [width, height] of [
     [320, 568],
     [844, 390],
@@ -42,7 +43,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   ]) {
     await page.setViewportSize({ width, height });
     await expect.poll(async () => (await svg.boundingBox()).width).toBeLessThan(width);
-    await expect(view).toHaveAttribute('transform', zoom);
+    await expect(view).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
   const toggle = page.getByRole('button', { name: /Tasting details/ });

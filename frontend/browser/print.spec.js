@@ -64,8 +64,8 @@ test.describe('touch', () => {
   test('focus, adjacent taps and resize', async ({ page }) => {
     await page.goto('/new-degustation');
     const svg = page.locator('svg[data-aroma-wheel]');
-    await svg.getByLabel('Fruits', { exact: true }).press('Enter');
-    await svg.locator('[data-category]').filter({ hasText: 'Sour' }).press('Enter');
+    await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
+    await expect(svg.locator('[data-category][role=button]')).toHaveCount(0);
     for (const name of ['Lemon', 'Lime']) {
       const label = svg.getByLabel(name, { exact: true }).first().locator('text');
       const box = await label.boundingBox();
@@ -78,7 +78,7 @@ test.describe('touch', () => {
       );
     }
     await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2);
-    await page.getByLabel('Overview').tap();
+    await expect(page.getByLabel('Overview')).toHaveCount(0);
     await page.setViewportSize({ width: 720, height: 375 });
     await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2);
   });

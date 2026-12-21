@@ -5,13 +5,11 @@
 .review .left,
 .review .right,
 .detail,
-.cards,
-.card.card {
+.cards {
   grid-template-columns: minmax(0, 1fr);
 }
 .detail,
-.cards,
-.card.card {
+.cards {
   display: grid;
   gap: var(--tt-space-14);
 }
@@ -40,31 +38,10 @@
 .cards {
   gap: var(--tt-space-10);
 }
-.review .card {
-  border: 1px solid var(--tt-color-card-rule);
-  background: var(--tt-color-panel);
-  color: var(--tt-color-ink);
-  padding: var(--tt-space-10);
-  gap: var(--tt-space-8);
-  text-align: left;
-  border-radius: var(--tt-radius-group);
-  margin: 0;
-}
-.review .card[aria-pressed='true'] {
-  border-color: var(--tt-color-line);
-  background: var(--tt-color-tint);
-  color: var(--tt-color-selected-ink);
-  box-shadow: none;
-}
-.chips,
-.title {
+.chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--tt-space-6);
-}
-.title {
-  justify-content: space-between;
-  align-items: baseline;
 }
 @media (max-width: 1120px) {
   .left .toggle {

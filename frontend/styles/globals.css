@@ -132,8 +132,7 @@ button:hover:not(:disabled),
 .steps span,
 .stars,
 .chips,
-.record > div,
-.library footer {
+.record > div {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -148,7 +147,7 @@ button:hover:not(:disabled),
 .paper h1,
 .panel h2,
 .record a,
-.library strong,
+
 .saveForm legend {
   font: var(--tt-weight-heading) var(--tt-type-brand)/var(--tt-line-height-body)
     var(--tt-font-heading);
@@ -186,18 +185,17 @@ button:hover:not(:disabled),
   box-shadow: none;
 }
 .drawer nav > a,
-.drawer nav > button,
-.drawer nav > small {
+.drawer nav > button {
   display: flex;
   align-items: center;
   min-height: 44px;
   padding: 0 20px;
   font-size: var(--tt-type-prominent);
 }
-.drawer nav > small {
-  padding: 18px 20px 6px;
-  color: var(--tt-color-muted);
-  font-size: var(--tt-type-caption);
+.drawer nav > a {
+  margin: var(--tt-space-10);
+  border-radius: var(--tt-radius-group);
+  padding: 0 var(--tt-space-18);
 }
 .drawer nav > a[aria-current='page'],
 .group[aria-current='true'],
@@ -295,13 +293,12 @@ button:hover:not(:disabled),
 .listing {
   width: min(880px, calc(100% - 32px));
   margin: auto;
-  padding: 28px 0 40px;
+  padding: var(--tt-size-inset) 0 calc(2 * var(--tt-size-target) + env(safe-area-inset-bottom));
 }
 .title,
 .actions,
 .chips,
-.steps,
-.library footer {
+.steps {
   flex-wrap: wrap;
 }
 .title,
@@ -316,22 +313,6 @@ button:hover:not(:disabled),
 .title h1 {
   font-size: var(--tt-type-page);
 }
-.filters {
-  padding: 10px 0;
-  border-block: 1px solid var(--tt-color-rule);
-  margin-bottom: 16px;
-}
-.filters > button {
-  flex: none;
-}
-.filters > div {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  overflow: auto;
-  gap: 6px;
-  padding: 3px;
-}
 .filterForm {
   width: min(320px, calc(100vw - 32px));
   padding: 16px;
@@ -339,7 +320,6 @@ button:hover:not(:disabled),
   gap: 12px;
 }
 .record,
-.library,
 .panel {
   background: var(--tt-color-panel);
   border: 1px solid var(--tt-color-card-rule);
@@ -379,16 +359,11 @@ button:hover:not(:disabled),
   align-items: center;
   padding: 10px 18px;
 }
-.teaRow + .teaRow,
-.library footer,
-.editor + .teaRow {
-  border-top: 1px solid var(--tt-color-card-rule);
-}
 .teaRow .actions {
   justify-content: flex-end;
   gap: 6px;
 }
-.library strong,
+
 .panel h2 {
   font-size: var(--tt-type-panel);
 }
@@ -404,14 +379,10 @@ button:hover:not(:disabled),
   display: block;
   margin-top: 8px;
 }
-.library footer {
-  padding: 12px 18px;
-  gap: 12px;
+.teaActions {
+  display: flex;
+  flex: none;
 }
-.library > p {
-  margin: 12px 18px;
-}
-.headings,
 .panel small,
 .library small {
   font-size: var(--tt-type-caption);
@@ -651,13 +622,6 @@ button:hover:not(:disabled),
   .teaRow .actions {
     justify-content: start;
   }
-  .teaRow [data-label]:before {
-    content: attr(data-label) ' · ';
-    color: var(--tt-color-muted);
-  }
-  .headings {
-    display: none;
-  }
   .listing {
     padding-top: 16px;
   }
@@ -683,3 +647,11 @@ button:hover:not(:disabled),
 .tray .disclose {width:100%;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:6px;min-height:36px}
 .folded {margin-bottom:10px}
 .tray .group p {color:var(--tt-color-muted);margin:0}
+
+@media (max-width: 1040px) {
+  .paper.listing {
+    max-height: calc(100dvh - var(--tt-size-header) - var(--tt-size-target) - 2 * var(--tt-space-18) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    padding-bottom: var(--tt-space-8);
+  }
+}
