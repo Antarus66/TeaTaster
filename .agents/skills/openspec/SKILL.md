@@ -18,7 +18,7 @@ Use the reference or workflow skill that matches the request.
 
 - `openspec/specs/` says how the system behaves today.
 - `openspec/changes/<name>/` holds one planned change: its proposal, spec updates, design and tasks.
-- A change usually goes: explore (optional), propose, apply, verify (optional), archive. Archiving updates the specs and moves the change to `openspec/changes/archive/`.
+- A change usually goes: explore (required for UI changes via [Storybook design selection](../openspec-design/SKILL.md)), propose, apply, verify (optional), archive. Archiving updates the specs and moves the change to `openspec/changes/archive/`.
 
 **Project check:** General help, setup, and troubleshooting (`references/answers.md`) do not require a project root. For project-specific requests, check the root before answering, deciding whether OpenSpec applies, or choosing a workflow: run `openspec list --json` (with `--store <id>` when a store is selected). Read the JSON even if the command exits non-zero.
 

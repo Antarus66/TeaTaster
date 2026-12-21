@@ -1,0 +1,39 @@
+---
+name: openspec-design
+description: Explore Tea Taster UI changes with switchable Storybook prototypes and require the user's choice before OpenSpec Propose. Use for visual or interaction design, including direct UI proposal requests. Skip changes without visible UI impact.
+---
+
+# Choose a design in Explore
+
+Use [$prototype](../prototype/SKILL.md) and its [UI branch](../prototype/UI.md).
+For Tea Taster, Storybook replaces the app route and switcher. OpenSpec owns
+the handoff. Do not edit production code, create branches, commit or promote
+a prototype as part of this skill.
+
+1. Identify the design question and affected screen. Check for an explicit user
+   selection for this exact scope and revision in the conversation or an existing
+   decision record. Reuse it if current. If evidence is missing, show existing
+   options again or create them below. Respect read-only requests and leave
+   the decision pending if you cannot show the options.
+2. Follow [AGENTS.md](../../../AGENTS.md) and the [catalog guide](../../../frontend/stories/README.md).
+   Inspect the nearest page story, component API and tokens. Limit source edits
+   to an isolated `frontend/stories/<Topic>Prototype.stories.tsx` and its local
+   prototype fixtures. Compose existing shared components with the real theme,
+   identical deterministic data and in-memory interactions. Flag missing shared
+   controls for planning and disclose approximations.
+3. Default to three named story exports A/B/C under `Pages/Prototypes/<Topic>`.
+   Vary hierarchy, layout or interaction meaningfully within scope. Use the
+   sidebar to switch. Run `npm run storybook` from `frontend/`, inspect each
+   option at phone and desktop sizes in English and Ukrainian, exercise the
+   key interaction and follow repository verification rules. Report any gaps.
+4. Share verified direct story links from the running catalog, a visual preview
+   and one tradeoff per option. Keep the catalog available for review. Ask the
+   user to pick one. A recommendation, silence or viewing a story cannot select
+   it. For a hybrid or revision, render the updated option and get a fresh pick.
+   Keep the proposal blocked while the choice is unresolved.
+5. Echo the chosen story ID, revision and defining behavior in chat. Selection
+   alone does not request a proposal. If Propose was requested, resume it with
+   this choice. Otherwise stay in Explore. Carry only the winner into the
+   proposal, describing it independently of the temporary story. Include
+   responsive behavior, shared component work, permanent stories, verification
+   and eventual prototype cleanup in the relevant planning artifacts.

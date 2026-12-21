@@ -33,3 +33,12 @@ small fixes, copy, interaction states, overlays and responsive layouts.
 For OpenSpec changes, include design system reuse or extension, [Storybook coverage](frontend/stories/README.md)
 and verification in the plan and acceptance criteria. Keep shared component work
 ahead of dependent screen changes, including when work runs in parallel.
+
+## Choose UI designs before OpenSpec Propose
+
+During Explore, use [openspec-design](.agents/skills/openspec-design/SKILL.md)
+for visible UI or interaction changes. Explore may create and verify disposable
+Storybook prototypes only, alongside its normal planning permissions. Require
+the user's explicit choice of a rendered option before starting Propose or
+scaffolding a UI change, including direct proposal requests. Propose only the
+chosen design. Changes without UI impact follow the usual OpenSpec flow.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenSpec Design"
+  short_description: "Compare Storybook options before a UI proposal"
+  default_prompt: "Use $openspec-design to explore this UI in Storybook and wait for my choice before proposing."

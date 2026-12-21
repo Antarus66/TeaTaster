@@ -11,6 +11,8 @@ metadata:
 
 Propose a new change - create the change and generate all artifacts in one step.
 
+**Tea Taster UI prerequisite:** Before starting this workflow, check the selection under [$openspec-design](../openspec-design/SKILL.md). For UI changes without a current explicit user pick, defer Propose and switch to [$openspec-explore](../openspec-explore/SKILL.md) for Storybook review. This also applies if UI scope emerges during discovery. Do not scaffold or write artifacts until selected. Resume with only the chosen option and include its story ID and defining behavior in the proposal.
+
 **Planning boundary**: This workflow creates planning artifacts only. The user request that selected or triggered this workflow authorizes planning only, even if it asks to build or fix something. Do not edit project code. After the planning artifacts are complete, stop. Do not start implementation in the same response, even if the initial request asks for it. Wait for a new user request after the artifacts are presented; then start the apply workflow.
 
 I'll create a change with the artifacts your schema defines. With the default spec-driven schema that is:
