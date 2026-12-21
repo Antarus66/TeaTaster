@@ -24,10 +24,10 @@ test('language persists through reload, another tab and switching back', async (
   await expect(button(page, 'Увійти через GitHub')).toBeVisible();
   await button(page, 'Скасувати').click();
   await button(page, 'Почати дегустацію').click();
-  await page.getByLabel('Відстежувати настої').click();
-  await expect(page.getByLabel('Відстежувати настої')).toBeChecked();
+  await page.getByLabel('Відстежувати проливи').click();
+  await expect(page.getByLabel('Відстежувати проливи')).toBeChecked();
   await button(page, 'Лимон').press('Enter');
-  await button(page, 'Редагувати настої').click();
+  await button(page, 'Редагувати проливи').click();
   await expect(button(page, 'Прибрати Лимон')).toBeVisible();
   await button(page, 'Підтвердити').click();
   await expect(button(page, 'Увійдіть для збереження')).toBeEnabled();
@@ -80,10 +80,10 @@ test('account, saved tasting, sharing and public controls follow the saved langu
   await expect(button(page, 'Скопіювати посилання')).toBeVisible();
   await page.goto(url);
   const card = (name) => page.getByRole('button', { name });
-  await expect(card(/^Усі настої/)).toBeVisible();
+  await expect(card(/^Усі проливи/)).toBeVisible();
   await expect(page.getByRole('heading', { name })).toBeVisible();
   await expect(page.locator('time')).toContainText(/\d{2}:\d{2}:\d{2}/);
-  await card(/^Настій 1/).click();
+  await card(/^Пролив 1/).click();
   const selected = page.locator('[data-selected=true]');
   await expect(selected).toHaveAttribute('data-id', saved.groups[0].picks[0]);
   await expect(selected).toHaveText('Лимон');
@@ -157,7 +157,7 @@ test('staged matrix assignments survive a locale rerender and draft reload', asy
   await expect.poll(async () => (await guest()).picks).toEqual({ [lemon]: [1, 2] });
   const stored = await guest();
   await page.reload();
-  await expect(button(page, 'Редагувати настої')).toBeVisible();
+  await expect(button(page, 'Редагувати проливи')).toBeVisible();
   await choose(page, 'EN');
   await button(page, 'Edit infusions').click();
   await expect(page.getByLabel('Lemon 2', { exact: true })).toBeChecked();

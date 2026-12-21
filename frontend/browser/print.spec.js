@@ -196,12 +196,12 @@ test('infusion controls stay above the picks without reducing full-height SVG', 
   const header = await page.locator('header').boundingBox();
   expect(original.height).toBe(1080 - header.height - 12);
   expect(original.y).toBe(header.height + 6);
-  await page.getByText('Відстежувати настої').click();
-  await expect(page.getByLabel('Номер настою')).toBeVisible();
+  await page.getByText('Відстежувати проливи').click();
+  await expect(page.getByLabel('Номер проливу')).toBeVisible();
   await wheel.getByLabel('Лимон', { exact: true }).press('Enter');
-  const chip = page.getByLabel('Прибрати Лимон · Настій 1', { exact: true });
+  const chip = page.getByLabel('Прибрати Лимон · Пролив 1', { exact: true });
   await expect(chip).toBeInViewport();
-  const toggle = await page.getByText('Відстежувати настої').boundingBox();
+  const toggle = await page.getByText('Відстежувати проливи').boundingBox();
   expect(toggle.x).toBeGreaterThanOrEqual(original.x + original.width);
   expect(toggle.y + toggle.height).toBeLessThan((await chip.boundingBox()).y);
   expect(await wheel.boundingBox()).toEqual(original);

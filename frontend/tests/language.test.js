@@ -25,7 +25,9 @@ test('uses Ukrainian plural rules with persisted ua and local review seconds', (
     '21 вибір',
     '22 вибори',
   ]);
-  expect(countLabel(2, 'ua', 'infusionCount')).toBe('2 настої');
+  expect(countLabel(1, 'ua', 'infusionCount')).toBe('1 пролив');
+  expect(countLabel(2, 'ua', 'infusionCount')).toBe('2 проливи');
+  expect(countLabel(5, 'ua', 'infusionCount')).toBe('5 проливів');
   expect(countLabel(1, 'en')).toBe('1 pick');
   const value = '2026-12-20T00:01:49';
   expect(tastingDate(value, 'ua', true)).toContain('00:01:49');
