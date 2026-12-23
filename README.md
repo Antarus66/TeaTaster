@@ -2,7 +2,23 @@
 
 Explore a bilingual English and Ukrainian aroma wheel, record a tasting and compare infusions. Start as a guest and sign in with GitHub, Google or Facebook when you want to save.
 
-![Tea Taster home page with the aroma wheel](tea-taster-screenshot.png)
+![Tea Taster guest home page with the aroma wheel and Start a degustation button](docs/screenshots/home.webp)
+
+## Three views of a tasting
+
+This sample tasting follows Spring Mist oolong through six infusions.
+
+### Full wheel
+
+![Full wheel with the brewing details and selected flavors for the third infusion](docs/screenshots/full-wheel.webp)
+
+### Taste profile
+
+![Taste profile for the third infusion beside a table comparing aromas across all six infusions](docs/screenshots/taste-profile.webp)
+
+### Taste evolution 3D
+
+![Six stacked profiles showing how the aromas shift from jasmine and lemon to dark honey and sandal](docs/screenshots/taste-evolution-3d.webp)
 
 ## Design handoff
 
