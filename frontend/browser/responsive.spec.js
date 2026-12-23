@@ -330,7 +330,16 @@ test.describe('phone interaction', () => {
     await page.waitForURL(/new-degustation/);
     await expect(lemon).toHaveAttribute('aria-pressed', 'true');
     await page.getByText('Track infusions').tap();
-    await page.getByLabel('Lemon 20', { exact: true }).check();
+    const matrix = page.getByRole('dialog');
+    await matrix.getByRole('button', { name: '16–20', exact: true }).tap();
+    const lastCell = matrix.getByLabel('Lemon 20', { exact: true });
+    await expect(lastCell).toBeInViewport();
+    await lastCell.tap();
+    await fit(page, 740, 360, true);
+    await expect(lastCell).toBeChecked();
+    await expect(matrix.getByRole('button', { name: 'Cancel' })).toBeInViewport();
+    await expect(matrix.getByRole('button', { name: 'Confirm' })).toBeInViewport();
+    await fit(page, 320, 568, true);
     await page.getByText('Confirm', { exact: true }).tap();
     await page.locator('.tray .disclose').tap();
     await page.getByLabel('Remove Lemon · Infusion 20', { exact: true }).tap();

@@ -23,16 +23,84 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(2);
   await page.reload();
   await track.click();
-  await expect(page.getByRole('dialog')).not.toContainText('Lemon');
+  const matrix = page.getByRole('dialog');
+  const first = matrix.getByRole('button', { name: '1–5', exact: true });
+  const last = matrix.getByRole('button', { name: '16–20', exact: true });
+  await expect(matrix).not.toContainText('Lemon');
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(matrix.getByRole('checkbox')).toHaveCount(5);
+  await expect(matrix.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+  await last.press('Enter');
   await page.getByLabel('Raspberry 19').focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Space');
   await expect(page.getByLabel('Raspberry 20')).toBeChecked();
   await page.getByText('Confirm').click();
   await page.getByText('Edit infusions').click();
-  for (const name of ['Raspberry 20', 'Lemon 1', 'Lemon 3'])
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await last.click();
+  await expect(page.getByLabel('Raspberry 20')).toBeChecked();
+  await first.click();
+  for (const name of ['Lemon 1', 'Lemon 3'])
     await expect(page.getByLabel(name, { exact: true })).toBeChecked();
 });
+
+test('matrix removal across ranges is reversible until confirmation', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/new-degustation');
+  const tracking = page.getByLabel('Track infusions');
+  await tracking.click();
+  await expect(tracking).toBeChecked();
+  for (const name of ['Lemon', 'Raspberry']) {
+    const leaf = page.getByLabel(name, { exact: true });
+    await leaf.press('Enter');
+    await expect(leaf).toHaveAttribute('aria-pressed', 'true');
+  }
+  const edit = page.getByRole('button', { name: 'Edit infusions' });
+  const matrix = page.getByRole('dialog', { name: 'Assign infusions' });
+  const last = matrix.getByRole('button', { name: '16–20', exact: true });
+  const confirm = matrix.getByRole('button', { name: 'Confirm' });
+  const remove = matrix.getByRole('button', { name: 'Remove Lemon from all infusions' });
+  const lemon = matrix.getByLabel('Lemon 17', { exact: true });
+  const raspberry = matrix.getByLabel('Raspberry 20', { exact: true });
+  await edit.click();
+  await last.click();
+  await lemon.hover();
+  await expect(lemon).toHaveCSS('cursor', 'pointer');
+  await expect(lemon).not.toBeChecked();
+  await lemon.check();
+  await confirm.click();
+
+  await edit.click();
+  await last.click();
+  await expect(lemon).toBeChecked();
+  await expect(last).toHaveAccessibleDescription('Has picks');
+  await remove.click();
+  await expect(last).toHaveAccessibleDescription('');
+  await expect(
+    matrix.getByRole('button', { name: 'Remove Raspberry from all infusions' }),
+  ).toBeFocused();
+  await raspberry.check();
+  await page.keyboard.press('Escape');
+  await expect(edit).toBeFocused();
+
+  await edit.click();
+  await last.click();
+  await expect(lemon).toBeChecked();
+  await expect(raspberry).not.toBeChecked();
+  await raspberry.check();
+  await remove.click();
+  await confirm.click();
+  await expect(edit).toBeVisible();
+  await page.reload();
+  await edit.click();
+  await expect(matrix.getByLabel('Raspberry 1', { exact: true })).toBeChecked();
+  await expect(matrix).not.toContainText('Lemon');
+  await last.click();
+  await expect(raspberry).toBeChecked();
+  await expect(lemon).toHaveCount(0);
+});
+
 test('repeat, toggle and remove a different infusion in a fixed tray', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.getByText('Track infusions').click();
