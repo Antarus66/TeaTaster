@@ -110,6 +110,15 @@ test('empty and untracked trays keep their selection and removal behavior', asyn
   await expect(tray.locator('button:focus')).toHaveCount(1);
 });
 
+test('the landscape collapses without adding scroll distance above Save', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 725 });
+  await openTasting(page, 'live-tasting--hanging-scrolls');
+  await page.evaluate(() => document.fonts.ready);
+  const details = page.locator('.details');
+  expect(await details.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+  await expect(page.getByRole('button', { name: 'Save tasting' })).toBeInViewport({ ratio: 1 });
+});
+
 test('both crowded panels scroll independently of the wheel and tracking controls', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openTasting(page, 'selections--overflow');

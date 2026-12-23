@@ -95,7 +95,7 @@ export function LiveFixture({
           },
         }}
       >
-        <Layout>
+        <Layout tasting>
           <LiveWorkspace request={request} initialDetails={expanded ? draft.id : null} />
         </Layout>
       </DraftContext.Provider>

@@ -155,11 +155,16 @@ section.ruled > :nth-child(2) {
     opacity: 0.78;
     mask-image: linear-gradient(transparent, var(--tt-color-ink) 24% 85%, transparent);
   }
+  /* Keep a single gap above Save when the artwork collapses. */
+  .panel .form {
+    row-gap: 0;
+  }
   .form::after {
     margin-inline: calc(-1 * var(--tt-space-14));
   }
-  .form footer {
+  .panel .form footer {
     order: 1;
+    margin-top: var(--tt-space-14);
   }
   .tray::after {
     background-image: url('./paper/valley.svg');
@@ -186,8 +191,9 @@ section.ruled > :nth-child(2) {
     box-shadow: none;
     background: transparent;
   }
-  button.summary {
+  button.summary[aria-expanded] {
     border-block: 0;
+    border-radius: 2px;
     box-shadow: none;
   }
   .panel :is(.tray, .form > fieldset, .guest) {
@@ -208,6 +214,9 @@ section.ruled > :nth-child(2) {
     padding-block: 2px;
     gap: var(--tt-space-4);
   }
+  section.ruled[aria-current='true'] {
+    padding-block: var(--tt-space-4);
+  }
   .ruled > :first-child,
   .folded > button {
     font-size: var(--tt-type-body);
@@ -221,5 +230,19 @@ section.ruled > :nth-child(2) {
   section.panel .form :is(input, select) {
     border-block-width: 1px;
     min-height: var(--tt-size-target);
+  }
+}
+
+@media (pointer: coarse) {
+  button.summary[aria-expanded],
+  .panel .folded > button,
+  .panel .ruled > button,
+  .panel .form :is(select, input:not([type='checkbox']), button),
+  .panel footer button,
+  .panel .steps :is(button, input[type='number']) {
+    min-height: var(--tt-size-target);
+  }
+  .panel .steps button {
+    min-width: var(--tt-size-target);
   }
 }

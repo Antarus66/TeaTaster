@@ -63,6 +63,9 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height });
+    for (const control of [summary, save, page.locator('#tea-choice')]) {
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
     await expect(notes).toBeFocused();
     await expect(notes).toHaveValue('Plum');
     await expect(notes).toBeInViewport();
@@ -125,6 +128,10 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   await page.getByText('Cancel', { exact: true }).tap();
   await page.getByText('Infusion', { exact: true }).tap();
   const input = page.getByRole('spinbutton');
+  for (const control of await page.locator('.steps button, .steps input').all()) {
+    const box = await control.boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
   await input.fill('20');
   await input.press('Enter');
   await expect(page.getByLabel('Add infusion')).toBeDisabled();
