@@ -2,7 +2,7 @@
 
 ## 1. Shared typography
 
-- [ ] 1.1 Add licensed local 500 WOFF2 assets and shared declarations for Shippori Mincho Latin and Lora Latin and Cyrillic. Document sources and licenses. Confirm application and static catalog load fonts without external requests.
+- [x] 1.1 Add licensed local 500 WOFF2 assets and shared declarations for Shippori Mincho Latin and Lora Latin and Cyrillic. Document sources and licenses. Confirm application and static catalog load fonts without external requests.
 - [ ] 1.2 Add the wordmark token, update heading and theme mappings, and preserve body and wheel roles. From frontend run `npm run tokens`, include generated CSS and verify `npm run tokens -- --check`. Update Foundations and assert the families, weights and unchanged scale.
 - [ ] 1.3 Map shared Heading, dialog, panel, card and tea title components to their roles. Document usage in Components.md. Add typed stories with rendered-font checks for both languages, mixed-script names and blocked-font fallback. Check focus and disabled controls.
 

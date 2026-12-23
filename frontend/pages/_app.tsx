@@ -1,4 +1,5 @@
 import { Drafts } from '../components/Drafts';
+import '../design-system/tokens/fonts/fonts.css';
 import '../design-system/tokens/tokens.css';
 import '../styles/globals.css';
 import { TeaThemeProvider } from '../design-system/theme';
