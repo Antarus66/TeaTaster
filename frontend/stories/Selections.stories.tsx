@@ -21,6 +21,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const RepeatedChoice: Story = {
+  args: { draft: { ...liveDraft, picks: { lemon: [1, 2], rose: [1] } } },
+};
+export const Unnumbered: Story = {
+  args: { draft: { ...liveDraft, tracking: false, picks: { lemon: [] } } },
+};
 export const Workspace: Story = {
   args: { draft: { ...liveDraft, tea: undefined } },
   play: async ({ canvas }) => {

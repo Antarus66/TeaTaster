@@ -10,8 +10,7 @@
   padding: 0;
   margin-bottom: var(--tt-space-16);
 }
-.bar > button,
-.labels > span {
+.bar > button {
   flex: none;
 }
 .labels {
@@ -19,14 +18,12 @@
   overflow-x: auto;
   min-width: 0;
   gap: var(--tt-space-6);
-  padding: 0 var(--tt-space-4);
+  /* Leave room for keyboard focus inside the scrollable strip. */
+  padding: var(--tt-space-4);
+  scroll-padding-inline: var(--tt-space-4);
 }
 .labels:empty {
   padding: 0;
-}
-.labels > span {
-  white-space: nowrap;
-  max-width: none;
 }
 .form {
   background: var(--tt-color-panel);

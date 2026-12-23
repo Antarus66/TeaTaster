@@ -96,7 +96,7 @@ The panel SHALL provide tracking, current number navigation and Edit infusions a
 - **AND** keyboard and touch users can reach all recorded groups, including gaps and number 20
 
 ### Requirement: Live choice chips
-Live chips SHALL show the localized name against the resolved original wheel color with a distinct remove control. The group heading supplies the infusion number without repeating it on every chip.
+Live chips SHALL show the localized name against the resolved original wheel color with a centered trailing ×. The entire chip SHALL remove only its own occurrence. The group heading supplies the infusion number without repeating it on every chip.
 
 #### Scenario: Compact groups
 - **WHEN** a taster views the two example groups at 1440 × 900
@@ -107,14 +107,20 @@ Live chips SHALL show the localized name against the resolved original wheel col
 
 #### Scenario: Remove one occurrence
 - **WHEN** Lemon is present in 1 and 2 with 2 current
-- **THEN** each Lemon has a keyboard and touch accessible remove action naming the choice and its infusion
-- **WHEN** the taster removes Lemon from 1
+- **THEN** each Lemon is a single keyboard and touch accessible button with a localized title and accessible name such as “Remove Lemon · Infusion 1”
+- **WHEN** the taster clicks the Lemon label in 1
 - **THEN** only group 1 loses a pick and Lemon remains highlighted in 2
 - **AND** group 1 disappears if it is now empty
 
 #### Scenario: Language switch
 - **WHEN** a taster switches to Ukrainian with picks from all three rings
-- **THEN** chip labels, remove actions and infusion headings change language, chips wrap as needed and their identities and background colors remain unchanged
+- **THEN** chip labels, removal titles, accessible names and infusion headings change language, chips wrap as needed and their identities and background colors remain unchanged
+
+#### Scenario: Unnumbered choice
+- **WHEN** tracking is off and the user selects Lemon
+- **THEN** the chip has a localized title and accessible name such as “Remove Lemon” without an infusion number
+- **WHEN** the user taps its padding or cross
+- **THEN** Lemon disappears from the selection tray and its wheel highlight clears while other choices remain
 
 ### Requirement: Empty current infusion guidance
 Tracking SHALL show a distinct temporary group for the current number when it has no picks. Only recorded assignments SHALL count as saved groups.

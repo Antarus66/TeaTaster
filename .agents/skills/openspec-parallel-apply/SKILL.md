@@ -40,8 +40,13 @@ Use real subagents for independent work. Keep the user in this conversation.
    from the inventory. Honor blocked states and lifecycle errors. Route
    all_done changes to verification, checking that the code exists on the base.
    Resume partial work only from a base containing its implementation.
-4. Build a dependency graph and conflict table. Separate required ordering from
-   potential overlap. Check shared APIs, schemas, migrations, UI components,
+4. Build a dependency graph and conflict table. Start with the **Parallel
+   implementation** note under Impact from [Propose](../openspec-propose/SKILL.md),
+   the design contracts and task ordering. Recheck them against the current
+   base and all active plans. Derive missing details for older plans and
+   report any changed assumptions. Independent task groups stay with their
+   change's worker. Separate required ordering from potential overlap.
+   Check shared APIs, schemas, migrations, UI components,
    routes, lockfiles, runtime resources and requirements. For Tea Taster inspect
    token and component consumers, shared page styles and browser fixtures.
    Apply roadmap ordering to the changes it covers. Resolve cycles or missing

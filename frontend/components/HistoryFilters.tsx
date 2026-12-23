@@ -161,16 +161,20 @@ export default function HistoryFilters({
           onClick={() => (draft ? close() : setDraft({ ...query }))}
         />
         <div className={styles.labels}>
-          {applied.map((k) => (
-            <FilterChip
-              key={k}
-              className="pill"
-              criterion={label(k)}
-              value={display(k)}
-              removeLabel={t('ui.remove', { label: label(k) })}
-              onRemove={() => commit(removeFilter(query, k))}
-            />
-          ))}
+          {applied.map((k) => {
+            const criterion = label(k);
+            const value = display(k);
+            return (
+              <FilterChip
+                key={k}
+                className="pill"
+                criterion={criterion}
+                value={value}
+                removeLabel={t('ui.remove', { label: criterion + ' · ' + value })}
+                onRemove={() => commit(removeFilter(query, k))}
+              />
+            );
+          })}
         </div>
         {!!applied.length && (
           <Button variant="quiet" onClick={() => commit({})}>
