@@ -7,7 +7,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { useDraft } from '../components/Drafts';
 import { useSquare } from '../components/useSquare';
 import { AromaTree, type Aroma } from '../models/aroma/AromaTree';
-import { toggle, type Draft } from '../models/drafts';
+import { toggle, setIntensity, type Draft } from '../models/drafts';
 import type { api } from '../components/session';
 import Save from '../components/Save';
 import Tracking, { AssignmentDialog } from '../components/Tracking';
@@ -102,6 +102,7 @@ export function LiveWorkspace({
   const wheel = draft?.wheel;
   const tree = useMemo(() => wheel && new AromaTree(wheel.root), [wheel]);
   const picks = tree?.leaves().filter((n) => draft?.picks[n.id]) || [];
+  const group = draft?.tracking ? draft.current : 0;
   const active = showDetails(draftId, detailsId, !!draft?.pending);
   const diameter = phoneWheel(dimensions.width, dimensions.height, active);
   const disclosure = phone
@@ -169,8 +170,22 @@ export function LiveWorkspace({
       <div className="circle" ref={ref}>
         {size > 0 && tree && draft && (
           <Circle
+            key={draft.id + ':' + group + ':' + !!draft.pending}
             width={size}
             aromaTree={tree}
+            intensity={
+              draft.pending
+                ? undefined
+                : {
+                    values: draft.intensities?.[group],
+                    change: (id, value) =>
+                      void edit((d) =>
+                        d.id === draft.id && (d.tracking ? d.current : 0) === group
+                          ? setIntensity(d, id, value)
+                          : d,
+                      ),
+                  }
+            }
             selected={picks
               .filter((n) => !draft.tracking || draft.picks[n.id].includes(draft.current))
               .map((n) => n.id)}

@@ -7,6 +7,7 @@ import { tokens } from '../../../design-system/tokens';
 import { ArcLabel } from '../../../design-system';
 import { categoryLabel, lowerHalf } from './labels';
 import styles from './AromaCircle.module.css';
+import { useIntensity, type Editor } from './useIntensity';
 
 const rad = Math.PI / 180;
 const outerDividerWidth = 2;
@@ -29,10 +30,19 @@ type Props = {
   onPick?: (a: Aroma) => void;
   preview?: boolean;
   selected?: string[];
+  intensity?: Editor;
 };
-export default function AromaCircle({ width, aromaTree, onPick, preview, selected = [] }: Props) {
+export default function AromaCircle({
+  width,
+  aromaTree,
+  onPick,
+  preview,
+  selected = [],
+  intensity,
+}: Props) {
   const { t, i18n } = useTranslation();
   const { outer, taste, character, spans, levels } = useMemo(() => layout(aromaTree), [aromaTree]);
+  const editor = useIntensity(outer, intensity);
   const [hint, show] = useState<{ node: Aroma; x: number; y: number }>();
   function point(node: Aroma, el: SVGGElement) {
     const box = el.getBoundingClientRect(),
@@ -140,7 +150,12 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
     });
   }
   return (
-    <div className={styles.chartAnchor} style={{ width, height: width }}>
+    <div
+      className={styles.chartAnchor}
+      data-editable={!!intensity}
+      style={{ width, height: width }}
+      {...editor.handlers}
+    >
       <svg
         width={width}
         height={width}
@@ -226,6 +241,7 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
           </g>
         </g>
       </svg>
+      {editor.overlay}
       {hint && (
         <span
           className="hint"

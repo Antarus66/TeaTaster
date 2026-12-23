@@ -4,6 +4,23 @@ import { afterEach, expect, vi, test } from 'vitest';
 import '../i18n/i18n';
 import { SelectionTray } from '../components/degustation/aroma-list/AromaList';
 afterEach(cleanup);
+test('each occurrence announces its own intensity and the plain chip stays removable', () => {
+  const items = [{ id: 'lemon', label: () => 'Lemon', getColor: () => 'yellow' }];
+  const rows = [4, 2, undefined].map((value, i) => ({
+    number: i + 1,
+    items,
+    intensities: { lemon: value },
+  }));
+  const remove = vi.fn();
+  render(<SelectionTray rows={rows} remove={remove} />);
+  expect(screen.getAllByRole('button')).toHaveLength(3);
+  screen
+    .getByRole('button', { name: 'Remove Lemon · Infusion 1 · Intensity 4 of 5 · Leading note' })
+    .click();
+  expect(remove).toHaveBeenCalledWith('lemon', 1);
+  expect(screen.getByRole('button', { name: /Infusion 2 · Intensity 2/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Remove Lemon · Infusion 3' })).toBeTruthy();
+});
 test('removing a repeated choice returns focus to the next surviving action', async () => {
   const lemon = { id: 'lemon', label: () => 'Lemon', getColor: () => 'yellow' };
   const rows = [1, 2].map((number) => ({ number, items: [lemon], current: number === 2 }));

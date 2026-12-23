@@ -5,7 +5,11 @@ import { Wheel } from '../models/aroma/RawAromaTree';
 import { Metrics } from './Metadata';
 import { Tea } from './TeaForm';
 
-type Group = Metrics & { number?: number; picks: string[] };
+type Group = Metrics & {
+  number?: number;
+  picks: string[];
+  intensities?: Record<string, Intensity>;
+};
 export type Summary = {
   id: number;
   tea: Tea;
@@ -33,11 +37,14 @@ import {
   ScrollSummary,
   Landscape,
   FlavorChip,
+  ChipList,
+  type Intensity,
   Heading,
   Rating,
   Text,
 } from '../design-system';
 import { tastingDate } from '../i18n/format';
+import { intensityLabel } from '../i18n/intensity';
 import { projectReview, selectReview } from '../models/review';
 import styles from './Review.module.css';
 
@@ -89,15 +96,23 @@ export function Result({
   const { active, selected } = selectReview(model, number);
   const { groups, choices, facts } = model;
   const infusion = (number: number) => t('ui.infusion', { number });
-  const chips = (picks: string[]) => (
-    <span className={styles.chips}>
+  const chips = (picks: string[], strengths?: Group['intensities']) => (
+    <ChipList inline className={styles.chips}>
       {picks.map((id) => {
         const item = choices.get(id);
         return (
-          item && <FlavorChip key={id} variant="review" label={item.label} color={item.color} />
+          item && (
+            <FlavorChip
+              key={id}
+              variant="review"
+              label={item.label}
+              color={item.color}
+              intensity={intensityLabel(t, strengths?.[id])}
+            />
+          )
         );
       })}
-    </span>
+    </ChipList>
   );
   const footer =
     actions || (!phone && primary) ? (
@@ -167,7 +182,7 @@ export function Result({
               onSelect={() => choose(0)}
             />
             {groups.map(
-              ({ number, picks, fields }) =>
+              ({ number, picks, fields, intensities }) =>
                 number !== undefined && (
                   <ReviewRow
                     centered
@@ -176,7 +191,7 @@ export function Result({
                     active={active === number}
                     onSelect={() => choose(number)}
                   >
-                    {chips(picks)}
+                    {chips(picks, intensities)}
                     <ReadingLine fields={fields} />
                   </ReviewRow>
                 ),
@@ -184,7 +199,7 @@ export function Result({
           </div>
         ) : (
           <div className={styles.flat}>
-            {chips(groups[0]?.picks ?? [])}
+            {chips(groups[0]?.picks ?? [], groups[0]?.intensities)}
             <ReadingLine fields={groups[0]?.fields ?? []} />
           </div>
         )}

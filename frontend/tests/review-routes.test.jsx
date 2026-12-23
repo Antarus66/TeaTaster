@@ -32,6 +32,19 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 const byName = (name) => screen.getByRole('button', { name });
+test('public session strengths are informative and require only the public request', async () => {
+  const id = comparison.groups[0].picks[0];
+  api.mockResolvedValueOnce({
+    ...comparison,
+    tracking: false,
+    groups: [{ picks: [id], intensities: { [id]: 5 } }],
+  });
+  render(<Shared />);
+  const badge = await screen.findByText('5');
+  expect(badge.closest('button')).toBeNull();
+  expect(screen.queryByRole('slider')).toBeNull();
+  expect(api.mock.calls.map(([url]) => url)).toEqual(['public/tastings/sample/']);
+});
 test('failed edits retain values and cancel returns to the same selection', async () => {
   api.mockResolvedValueOnce(comparison).mockRejectedValueOnce(new Error('Could not save'));
   render(<Detail />);

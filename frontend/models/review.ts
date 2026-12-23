@@ -41,7 +41,7 @@ export function projectReview(result: Display, language: string, label: (key: st
         numbers.push(number);
         used.set(id, numbers);
       }
-      return { number, picks, fields: readings(group, label) };
+      return { number, picks, intensities: group.intensities, fields: readings(group, label) };
     });
   const choices = new Map(
     Array.from(used).flatMap(([id, numbers]) => {

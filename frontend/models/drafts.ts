@@ -1,4 +1,5 @@
 import type { Details } from '../components/TeaForm';
+import type { Intensity } from '../design-system/contracts';
 import { Wheel, RawAroma } from './aroma/RawAromaTree';
 export const key = 'tea.drafts';
 export type Draft = import('../components/Metadata').Metadata & {
@@ -10,6 +11,8 @@ export type Draft = import('../components/Metadata').Metadata & {
   started: string;
   wheel: Wheel;
   picks: Record<string, number[]>;
+  // Schema 3. Zero identifies the untracked session. Strengths themselves are 1–5.
+  intensities?: Record<number, Record<string, Intensity>>;
   tracking: boolean;
   current: number;
   revision: number;
@@ -27,17 +30,19 @@ export function fresh(owner: string, wheel: Wheel, started: string): Draft {
     revision: 1,
   };
 }
-export function validateWheel(wheel: Omit<Wheel, 'id'>, requireId = false) {
+export function validateWheel(wheel: Omit<Wheel, 'id'>, requireId = false, outer?: Set<string>) {
   const leaves = new Set<string>(),
     ids = new Set<string>();
-  function check(items: RawAroma[]) {
+  function check(items: RawAroma[], eligible = true) {
     if (!Array.isArray(items)) throw Error('Missing tree');
     for (const n of items) {
       if (!n.id || ids.has(n.id) || !n.en || !n.ua) throw Error('Invalid wheel');
       ids.add(n.id);
-      if (n.kind === 'category') check(n.children!);
-      else if (n.kind === 'leaf') leaves.add(n.id);
-      else throw Error('Unknown node');
+      if (n.kind === 'category') check(n.children!, eligible && !n.ring);
+      else if (n.kind === 'leaf') {
+        leaves.add(n.id);
+        if (eligible) outer?.add(n.id);
+      } else throw Error('Unknown node');
     }
   }
   if ((requireId && !('id' in wheel && wheel.id)) || ![1, 2].includes(wheel.revision))
@@ -45,12 +50,31 @@ export function validateWheel(wheel: Omit<Wheel, 'id'>, requireId = false) {
   check(wheel.root.children);
   return leaves;
 }
+function validStrengths(draft: Draft, outer: Set<string>) {
+  const map = draft.intensities;
+  if (map === undefined) return true;
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return false;
+  return Object.entries(map).every(([key, group]) => {
+    const n = Number(key);
+    if (String(n) !== key || (n !== 0 && !validNumber(n))) return false;
+    if (!group || typeof group !== 'object' || Array.isArray(group)) return false;
+    return Object.entries(group).every(
+      ([id, value]) =>
+        outer.has(id) &&
+        Object.hasOwn(draft.picks, id) &&
+        (!n || draft.picks[id].includes(n)) &&
+        Number.isInteger(value) &&
+        value >= 1 &&
+        value <= 5,
+    );
+  });
+}
 export function load(): Store {
   const raw = localStorage.getItem(key);
-  if (raw === null) return { schema: 2, slots: {} };
+  if (raw === null) return { schema: 3, slots: {} };
   const store: Store = JSON.parse(raw);
   if (
-    ![1, 2].includes(store.schema) ||
+    ![1, 2, 3].includes(store.schema) ||
     !store.slots ||
     Array.isArray(store.slots) ||
     typeof store.slots !== 'object'
@@ -64,7 +88,8 @@ export function load(): Store {
         d.tracking = false;
         d.current = 1;
       }
-      const leaves = validateWheel(d.wheel, true);
+      const outer = new Set<string>();
+      const leaves = validateWheel(d.wheel, true, outer);
       if (
         !d.id ||
         !Number.isInteger(d.revision) ||
@@ -81,12 +106,13 @@ export function load(): Store {
             nums.some((n) => !validNumber(n)) ||
             (d.tracking && !nums.length) ||
             new Set(nums).size !== nums.length,
-        )
+        ) ||
+        !validStrengths(d, outer)
       )
         throw Error('Invalid draft');
     }
   }
-  store.schema = 2;
+  store.schema = 3;
   return store;
 }
 export function write(store: Store) {
@@ -127,6 +153,7 @@ export function validNumber(n: number) {
   return Number.isInteger(n) && n >= 1 && n <= 20;
 }
 export function toggle(d: Draft, id: string, number = d.current): Draft {
+  if (d.pending) return d;
   const picks = { ...d.picks };
   const old = picks[id] || [];
   if (!d.tracking) {
@@ -136,5 +163,36 @@ export function toggle(d: Draft, id: string, number = d.current): Draft {
     picks[id] = old.filter((n) => n !== number);
     if (!picks[id].length) delete picks[id];
   } else picks[id] = [...old, number].sort((a, b) => a - b);
-  return { ...d, picks };
+  return withPicks(d, picks);
+}
+
+// Preserve session strengths while numbered assignments are hidden, and vice versa.
+export function withPicks(d: Draft, picks: Draft['picks']): Draft {
+  if (!d.intensities) return { ...d, picks };
+  const intensities: NonNullable<Draft['intensities']> = {};
+  for (const [key, values] of Object.entries(d.intensities)) {
+    const n = Number(key);
+    for (const [id, value] of Object.entries(values)) {
+      if (picks[id] && (!n || picks[id].includes(n))) (intensities[n] ??= {})[id] = value;
+    }
+  }
+  return { ...d, picks, intensities };
+}
+
+export function setIntensity(d: Draft, id: string, value?: Intensity): Draft {
+  if (d.pending) return d;
+  const n = d.tracking ? d.current : 0;
+  if (value === d.intensities?.[n]?.[id]) return d;
+  const outer = new Set<string>();
+  validateWheel(d.wheel, true, outer);
+  if (!outer.has(id)) return d;
+  const selected = n ? d.picks[id]?.includes(n) : !!d.picks[id];
+  const next = selected ? d : toggle(d, id);
+  const intensities = { ...next.intensities };
+  const group = { ...intensities[n] };
+  if (value) group[id] = value;
+  else delete group[id];
+  if (Object.keys(group).length) intensities[n] = group;
+  else delete intensities[n];
+  return { ...next, intensities };
 }

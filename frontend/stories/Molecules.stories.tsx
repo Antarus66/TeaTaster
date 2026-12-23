@@ -4,9 +4,64 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as D from '../design-system';
 import schema from '../aroma-schema.json';
+import { intensityLabel, strengthLabels } from '../i18n/intensity';
 
 const meta = { title: 'Molecules' } satisfies Meta;
 export default meta;
+export function IntensitySlider() {
+  const { t } = useTranslation();
+  const [value, set] = useState<D.Intensity>();
+  const label = t('aromas.lemon');
+  const color = schema.children[0].color ?? tokens.color.field;
+  return (
+    <div style={{ display: 'grid', gap: 'var(--tt-space-16)' }}>
+      <D.IntensitySlider
+        label={t('ui.intensityFor', { aroma: label })}
+        labels={strengthLabels(t)}
+        value={value}
+        onChange={set}
+        onCancel={() => {}}
+      />
+      <D.ChipList>
+        <D.FlavorChip
+          variant="review"
+          color={color}
+          label={label}
+          intensity={intensityLabel(t, value)}
+        />
+      </D.ChipList>
+    </div>
+  );
+}
+export function AromaStrengths() {
+  const { t } = useTranslation();
+  const [hidden, hide] = useState<number[]>([]);
+  return (
+    <D.ChipList style={{ maxWidth: 'var(--tt-size-panel)' }}>
+      {([1, 2, 3, 4, 5, undefined] as const).map((value, i) => {
+        const label = t(i === 3 ? 'aromas.roasted-sesame-seeds' : 'aromas.rose');
+        const color = schema.children[i].color ?? tokens.color.field;
+        if (hidden.includes(i)) return null;
+        return (
+          <D.FlavorChip
+            key={i}
+            variant="live"
+            id={String(i)}
+            infusion={i + 1}
+            color={color}
+            label={label}
+            intensity={intensityLabel(t, value)}
+            removeLabel={t('ui.remove', {
+              label: label + ' · ' + t('ui.infusion', { number: i + 1 }),
+            })}
+            onRemove={() => hide([...hidden, i])}
+          />
+        );
+      })}
+      {!!hidden.length && <D.Button onClick={() => hide([])}>{t('ui.restore')}</D.Button>}
+    </D.ChipList>
+  );
+}
 export function FormField() {
   const { t } = useTranslation();
   return (

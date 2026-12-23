@@ -66,13 +66,28 @@ function RemovableChip({
   );
 }
 export function FlavorChip(p: C.FlavorChipProps) {
-  if (p.variant === 'live') {
-    return <RemovableChip {...p} onRemove={() => p.onRemove(p.id, p.infusion)} />;
-  }
+  const strength = p.intensity;
+  const label = p.label + (strength ? ' · ' + strength.label : '');
+  const chip =
+    p.variant === 'live' ? (
+      <RemovableChip
+        {...p}
+        removeLabel={strength ? p.removeLabel + ' · ' + strength.label : p.removeLabel}
+        onRemove={() => p.onRemove(p.id, p.infusion)}
+      />
+    ) : (
+      <Chip className={p.className} color={p.color} variant={p.variant}>
+        <span>{p.label}</span>
+      </Chip>
+    );
+  if (!strength) return chip;
   return (
-    <Chip className={p.className} color={p.color} variant={p.variant}>
-      <span>{p.label}</span>
-    </Chip>
+    <span className={s.rated} {...(p.variant === 'review' && { role: 'img', 'aria-label': label })}>
+      {chip}
+      <span className={s.strength} data-intensity={strength.value} aria-hidden title={label}>
+        {strength.value}
+      </span>
+    </span>
   );
 }
 export function FilterChip({
@@ -92,8 +107,34 @@ export function FilterChip({
     />
   );
 }
-export function ChipList({ className, ...props }: Props<'div'>) {
-  return <div className={classes(s.row, s.chips, className)} {...props} />;
+export function ChipList({
+  className,
+  inline,
+  onPointerDownCapture,
+  onClickCapture,
+  ...props
+}: Props<'div'> & { inline?: boolean }) {
+  const digit = React.useRef(false);
+  const names = classes(s.row, s.chips, className);
+  if (inline) return <span className={names} {...props} />;
+  return (
+    <div
+      {...props}
+      className={names}
+      onPointerDownCapture={(e) => {
+        // A touch on the marker can be retargeted to the nearest button.
+        digit.current = !!document
+          .elementFromPoint?.(e.clientX, e.clientY)
+          ?.closest('[data-intensity]');
+        onPointerDownCapture?.(e);
+      }}
+      onClickCapture={(e) => {
+        if (digit.current && e.detail) e.stopPropagation();
+        digit.current = false;
+        onClickCapture?.(e);
+      }}
+    />
+  );
 }
 export function Rating({ spaced, density, label, value, onChange, className, unratedLabel }: C.RatingProps) {
   const name = label + ' ' + (value ? value + '/5' : (unratedLabel ?? '—'));

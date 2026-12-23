@@ -36,6 +36,28 @@ class Sharing(TransactionTestCase):
         self.assertEqual(links, [issue(None)] * 2)
         self.assertEqual(ShareLink.objects.count(), 1)
 
+    def test_public_strengths_are_scoped_to_the_saved_group(self):
+        body = payload()
+        lemon = body["groups"][0]["picks"][0]
+        for group, value in zip(body["groups"], (4, 2)):
+            group["intensities"] = {lemon: value}
+        pk = self.client.post(url, body, format="json").json()["id"]
+        private = f"{url}{pk}/"
+        token = self.client.post(private + "share/").json()["path"].split("/")[-1]
+        path = f"/api/v1/public/tastings/{token}/"
+        anon = APIClient()
+        public = anon.get(path).json()
+        self.assertEqual(public["groups"], self.client.get(private).json()["groups"])
+        self.assertEqual([g["intensities"] for g in public["groups"]], [{lemon: 4}, {lemon: 2}])
+        self.assertNotIn("draft_id", public)
+        self.client.post(private + "trash/")
+        self.assertEqual(anon.get(path).status_code, 404)
+        self.client.post(private + "restore/")
+        self.assertEqual(anon.get(path).json(), public)
+        self.client.post(private + "trash/")
+        self.client.post("/api/v1/trash/empty/", {"ids": [pk]}, format="json")
+        self.assertEqual(anon.get(path).status_code, 404)
+
     def test_public_lifecycle(self):
         token = self.client.post(self.path + "share/").json()["path"].split("/")[-1]
         path = "/api/v1/public/tastings/" + token + "/"

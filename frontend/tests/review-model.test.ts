@@ -70,6 +70,26 @@ const flat = freeze<Display>({
 });
 const project = (data: Display, lang = 'en') =>
   projectReview(data, lang, (key) => i18n.t(key, { lng: lang }));
+test('strengths stay on the original occurrence through sorting and filtering', () => {
+  const rated: Display = {
+    ...spring,
+    groups: [
+      { ...spring.groups[0], intensities: { lemon: 2 } },
+      { ...spring.groups[1], intensities: { lemon: 4 } },
+    ],
+  };
+  for (const language of ['en', 'ua']) {
+    const model = project(rated, language);
+    expect(selectReview(model, 0).shown.map((g) => g.intensities?.lemon)).toEqual([4, 2]);
+    expect(selectReview(model, 2).shown[0].intensities).toEqual({ lemon: 2 });
+    expect(model.choices.get('lemon')).not.toHaveProperty('intensity');
+  }
+  expect(
+    project({ ...flat, groups: [{ picks: ['lemon'], intensities: { lemon: 1 } }] }).groups[0]
+      .intensities,
+  ).toEqual({ lemon: 1 });
+  expect(project(spring).groups[0].intensities).toBeUndefined();
+});
 test('public and private fixtures retain pinned wheel and available readings', () => {
   const model = project(spring);
   expect(model.facts).toBe('Oolong · Cloud Ridge · 2026');

@@ -38,3 +38,13 @@ test('crowded tray keeps one active number', () => {
   expect(groups.map((g) => g.items.length)).toEqual(counts);
   expect(groups.filter((g) => g.current).map((g) => g.number)).toEqual([3]);
 });
+test('projects strengths in the matching group or session only', () => {
+  const d = {
+    tracking: true,
+    current: 3,
+    picks: { a: [1, 2] },
+    intensities: { 0: { a: 3 }, 1: { a: 4 }, 2: { a: 2 } },
+  };
+  expect(rows(d).map((row) => row.intensities)).toEqual([{ a: 4 }, { a: 2 }, undefined]);
+  expect(rows({ ...d, tracking: false })[0].intensities).toEqual({ a: 3 });
+});

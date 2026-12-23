@@ -2,7 +2,29 @@ import '../i18n/i18n';
 import React from 'react';
 import { test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MetadataForm, numbers, submission } from '../components/Metadata';
+import { MetadataForm, numbers, submission, parameters } from '../components/Metadata';
+test('submission projects only active strengths, while corrections omit observations', () => {
+  const draft = {
+    tea: 1,
+    wheel: { id: 2 },
+    tracking: true,
+    picks: { a: [1, 2], b: [2] },
+    intensities: { 0: { a: 3 }, 1: { a: 4 }, 2: { a: 2 } },
+  };
+  const tracked = submission(draft);
+  expect(tracked.groups).toMatchObject([
+    { number: 1, picks: ['a'], intensities: { a: 4 } },
+    { number: 2, picks: ['a', 'b'], intensities: { a: 2 } },
+  ]);
+  const untracked = submission({ ...draft, tracking: false });
+  expect(untracked.groups).toHaveLength(1);
+  expect(untracked.groups[0]).toMatchObject({ picks: ['a', 'b'], intensities: { a: 3 } });
+  expect(untracked.groups[0]).not.toHaveProperty('number');
+  expect(submission({ ...draft, intensities: { 2: {} } }).groups[1]).not.toHaveProperty(
+    'intensities',
+  );
+  expect(parameters(draft, [1, 2]).groups[0]).not.toHaveProperty('intensities');
+});
 test('restore only active measurements and build mode-specific payloads', () => {
   const d = {
     tea: 2,

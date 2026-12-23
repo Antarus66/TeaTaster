@@ -122,7 +122,9 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     if (result === d) return Promise.resolve(true);
     return persist(
       [{ ...result, revision: d.revision + 1 }],
-      result.picks === d.picks && result.tracking === d.tracking,
+      result.picks === d.picks &&
+        result.tracking === d.tracking &&
+        result.intensities === d.intensities,
     );
   }
   function resume() {

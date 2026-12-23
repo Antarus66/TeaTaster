@@ -44,19 +44,27 @@ export type ChipProps = Props<'span'> & {
   variant?: 'live' | 'history' | 'review' | 'filter';
   color?: string;
 };
+export type Intensity = 1 | 2 | 3 | 4 | 5;
+export type SliderPosition = 0 | Intensity;
+export type IntensityHandle = {
+  at: (x: number, y: number) => SliderPosition | undefined;
+  focus: () => void;
+};
+type Strength = { intensity?: { value: Intensity; label: string } };
 export type FlavorChipProps = {
   label: string;
   color: string;
   className?: string;
 } & (
-  | { variant: 'history' | 'review'; onRemove?: never; removeLabel?: never }
-  | {
+  | { variant: 'history'; onRemove?: never; removeLabel?: never; intensity?: never }
+  | (Strength & { variant: 'review'; onRemove?: never; removeLabel?: never })
+  | (Strength & {
       variant: 'live';
       id: string;
       infusion?: number;
       removeLabel: string;
       onRemove: (id: string, infusion?: number) => void;
-    }
+    })
 );
 export type FilterChipProps = {
   criterion: string;

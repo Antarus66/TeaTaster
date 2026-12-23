@@ -22,6 +22,17 @@ Live FlavorChip and FilterChip each render one non-submit button. The whole chip
 
 Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
 
+## Aroma intensity
+
+Use `IntensitySlider` with a localized `label`, six `labels` indexed 0–5, optional
+`value` and `preview`, and `onChange` and `onCancel`. Its ref exposes `at(x, y)`
+for a captured pointer and `focus()` for keyboard handoff. The initial 4 is
+tentative. Only confirmation emits a value. Position 0 emits undefined.
+Pass `intensity={{ value, label }}` to a live or review FlavorChip only
+for a recorded strength. Include the localized strength and phrase in
+that label. ChipList reserves marker clearance automatically and supports
+`inline` inside a read-only review row.
+
 ## Assignment controls
 
 Use `CheckboxCell` with the same props as Checkbox, including a localized

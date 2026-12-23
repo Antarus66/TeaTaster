@@ -131,11 +131,15 @@ class Pick(models.Model):
         ObservationGroup, on_delete=models.CASCADE, related_name="picks"
     )
     node = models.ForeignKey(CatalogNode, on_delete=models.PROTECT)
+    intensity = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         indexes = [models.Index(fields=["node", "group"])]
         constraints = [
-            models.UniqueConstraint(fields=["group", "node"], name="one_pick")
+            models.UniqueConstraint(fields=["group", "node"], name="one_pick"),
+            models.CheckConstraint(
+                condition=models.Q(intensity__range=(1, 5)), name="pick_intensity_bounds"
+            ),
         ]
 
 

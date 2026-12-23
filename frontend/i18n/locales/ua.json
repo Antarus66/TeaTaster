@@ -12,6 +12,16 @@
     "start-degustation": "Почати дегустацію"
   },
   "ui": {
+    "intensityHint": "Утримуйте аромат на колі, щоб задати інтенсивність.",
+    "intensityFor": "Інтенсивність · {{aroma}}",
+    "intensityValue": "Інтенсивність {{value}} з 5 · {{phrase}}",
+    "intensityReset": "{{aroma}} · Інтенсивність знято",
+    "strength0": "Не вказано",
+    "strength1": "Ледь відчутний",
+    "strength2": "Легкий відтінок",
+    "strength3": "Виразна нота",
+    "strength4": "Провідна нота",
+    "strength5": "Домінує в настої",
     "provider": "Увійти через {{provider}}",
     "resume": "Продовжити",
     "discard": "Відкинути й почати нову",

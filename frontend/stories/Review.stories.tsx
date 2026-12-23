@@ -216,6 +216,28 @@ export const TwentyGroups: Story = {
 };
 
 export const SavedWorkspace: Story = { args: { result: saved } };
+const rated: Display = {
+  ...saved,
+  groups: [
+    { number: 1, picks: ['lemon', 'rose'], intensities: { lemon: 4, rose: 3 } },
+    {
+      number: 2,
+      picks: ['lemon', 'jasmine', 'light-honey'],
+      intensities: { lemon: 2, jasmine: 5 },
+    },
+  ],
+};
+export const AromaIntensity: Story = { args: { result: rated } };
+export const SharedIntensity: Story = { args: { result: rated, shared: true } };
+export const SessionIntensity: Story = {
+  args: {
+    result: {
+      ...saved,
+      tracking: false,
+      groups: [{ picks: ['lemon', 'rose'], intensities: { lemon: 3 } }],
+    },
+  },
+};
 export const FilterAndReset: Story = {
   args: { result: saved },
   play: async ({ canvasElement }) => {
@@ -225,11 +247,14 @@ export const FilterAndReset: Story = {
         e.getAttribute('data-id'),
       ).sort();
     await waitFor(() => expect(ids()).toEqual(Object.keys(liveDraft.picks).sort()));
+    const rose = canvasElement.querySelector('[data-id="rose"] path');
+    await expect(rose?.getAttribute('d')).toMatch(/A995,995/);
     const content = Array.from(rows, (row) => row.textContent);
     await userEvent.click(rows[2]);
     await waitFor(() =>
       expect(ids()).toEqual(['jasmine', 'lemon', 'light-honey', 'taste-velvety']),
     );
+    await expect(rose?.getAttribute('d')).toMatch(/A980,980/);
     await userEvent.click(rows[0]);
     await waitFor(() => expect(ids()).toHaveLength(7));
     await expect(Array.from(rows, (row) => row.textContent)).toEqual(content);

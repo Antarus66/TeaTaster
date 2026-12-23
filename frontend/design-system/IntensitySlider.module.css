@@ -1,0 +1,86 @@
+.panel {
+  width: min(286px, calc(100vw - 2 * var(--tt-space-8)));
+  padding: var(--tt-space-10);
+  box-shadow: var(--tt-state-shadow);
+  user-select: none;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  height: var(--tt-size-target);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--tt-space-4);
+}
+.track > span {
+  font-size: var(--tt-type-caption);
+}
+.rail {
+  position: absolute;
+  inset-inline: var(--tt-size-control);
+  height: var(--tt-space-4);
+  border-radius: var(--tt-radius-control);
+  background: var(--tt-color-rule);
+}
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tt-color-green);
+}
+.tick,
+.thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: var(--tt-radius-round);
+}
+.tick {
+  height: var(--tt-space-6);
+  width: var(--tt-space-6);
+  background: var(--tt-color-control-line);
+}
+.tick[data-filled='true'],
+.thumb {
+  background: var(--tt-color-green);
+}
+.thumb {
+  display: grid;
+  place-items: center;
+  width: var(--tt-space-24);
+  height: var(--tt-space-24);
+  font-size: var(--tt-type-caption);
+  font-weight: var(--tt-weight-strong);
+  color: var(--tt-color-on-green);
+  box-shadow:
+    0 0 0 2px var(--tt-color-panel),
+    0 0 0 4px var(--tt-color-tint);
+}
+.track:has(:focus-visible) .thumb {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: var(--tt-space-4);
+}
+.track .input {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  touch-action: none;
+}
+.panel .caption {
+  display: block;
+  color: var(--tt-color-green);
+  font-weight: var(--tt-weight-heading);
+}
+@media (forced-colors: active) {
+  .track .input {
+    opacity: 1;
+  }
+  .rail {
+    visibility: hidden;
+  }
+}

@@ -6,6 +6,69 @@ const wheel = {
   root: { children: [{ id: 'a', kind: 'leaf', en: 'Tea', ua: 'Чай' }] },
 };
 const draft = fresh('guest', wheel, new Date().toISOString());
+test('upgrades unscored drafts without altering a pending request', () => {
+  for (const schema of [1, 2]) {
+    const pending = { groups: [{ picks: ['a'] }] };
+    write({
+      schema,
+      slots: { guest: [{ ...draft, picks: schema === 1 ? ['a'] : { a: [] }, pending }] },
+    });
+    const restored = load();
+    expect(restored.schema).toBe(3);
+    expect(restored.slots.guest[0]).toEqual({ ...draft, picks: { a: [] }, pending });
+    expect(JSON.parse(localStorage.getItem(key)).schema).toBe(schema);
+  }
+});
+test('a pending request with strengths stays locked and exactly replayable', () => {
+  const pending = { draft_id: draft.id, groups: [{ picks: ['a'], intensities: { a: 3 } }] };
+  const saved = { ...setIntensity(draft, 'a', 3), pending };
+  write({ schema: 3, slots: { guest: [saved] } });
+  const restored = load().slots.guest[0];
+  expect(setIntensity(restored, 'a', 2)).toBe(restored);
+  expect(toggle(restored, 'a')).toBe(restored);
+  expect(JSON.stringify(restored.pending)).toBe(JSON.stringify(pending));
+  expect(setIntensity({ ...restored, pending: undefined }, 'a', 4).intensities[0].a).toBe(4);
+});
+test('validates visible and hidden strengths against the draft wheel', () => {
+  const inner = { ...wheel.root.children[0], id: 'sweet' };
+  const pinned = {
+    ...wheel,
+    root: {
+      children: [
+        ...wheel.root.children,
+        {
+          kind: 'category',
+          ring: 'taste',
+          id: 'taste',
+          en: 'Taste',
+          ua: 'Смак',
+          children: [inner],
+        },
+      ],
+    },
+  };
+  const d = {
+    ...draft,
+    wheel: pinned,
+    picks: { a: [1, 5], sweet: [1] },
+    intensities: { 0: { a: 3 }, 1: { a: 4 }, 5: { a: 1 } },
+  };
+  write({ schema: 3, slots: { guest: [d] } });
+  expect(load().slots.guest[0]).toEqual(d);
+  for (const intensities of [
+    null,
+    [],
+    { 1: [] },
+    { '01': { a: 1 } },
+    { 2: { a: 1 } },
+    { 1: { b: 1 } },
+    { 1: { sweet: 2 } },
+    ...[0, 6, 2.1, true, null, '2'].map((a) => ({ 1: { a } })),
+  ]) {
+    write({ schema: 3, slots: { guest: [{ ...d, intensities }] } });
+    expect(load).toThrow();
+  }
+});
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
@@ -42,7 +105,53 @@ test('stale tab cannot edit or replace newer work', () => {
   expect(() => compareAndSwap(load(), 'guest', other, [draft])).toThrow(Stale);
   expect(load().slots.guest).toEqual([edit]);
 });
-import { toggle } from '../models/drafts';
+import { toggle, setIntensity, withPicks, claim } from '../models/drafts';
+test('quota, stale writes and claim preserve the same pick and its strength', () => {
+  const live = setIntensity(draft, 'a', 5);
+  const writeFail = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw Error('quota');
+  });
+  expect(() => compareAndSwap(load(), 'guest', [], [live])).toThrow('quota');
+  writeFail.mockRestore();
+  expect(live.picks).toEqual({ a: [] });
+  expect(live.intensities).toEqual({ 0: { a: 5 } });
+  compareAndSwap(load(), 'guest', [], [live]);
+  const newer = { ...setIntensity(live, 'a', 3), revision: 2 };
+  compareAndSwap(load(), 'guest', [live], [newer]);
+  expect(() => compareAndSwap(load(), 'guest', [live], [draft])).toThrow(Stale);
+  const account = fresh('member', wheel, draft.started);
+  compareAndSwap(load(), 'member', [], [account]);
+  const [existing, transferred] = claim(load(), 'member');
+  expect(existing.intensities).toBeUndefined();
+  expect(transferred).toMatchObject({
+    owner: 'member',
+    picks: { a: [] },
+    intensities: { 0: { a: 3 } },
+  });
+  expect(claim(load(), 'guest')).toEqual([]);
+  expect(fresh('member', wheel, draft.started).intensities).toBeUndefined();
+});
+test('only explicit edits assign strengths and resets never remove a pick', () => {
+  expect(setIntensity(draft, 'a', undefined)).toBe(draft);
+  const d = toggle(draft, 'a');
+  expect(d.intensities).toBeUndefined();
+  const session = setIntensity(d, 'a', 3);
+  const assigned = withPicks({ ...session, tracking: true }, { a: [1] });
+  expect(assigned.intensities).toEqual({ 0: { a: 3 } });
+  const first = setIntensity(assigned, 'a', 4);
+  const both = setIntensity({ ...first, current: 2 }, 'a', 2);
+  expect(both.intensities).toEqual({ 0: { a: 3 }, 1: { a: 4 }, 2: { a: 2 } });
+  expect(both.picks.a).toEqual([1, 2]);
+  expect(setIntensity(both, 'a', 2)).toBe(both);
+  const cleared = setIntensity(both, 'a');
+  expect(cleared.intensities).toEqual({ 0: { a: 3 }, 1: { a: 4 } });
+  expect(cleared.picks).toEqual(both.picks);
+  const once = toggle(both, 'a', 1);
+  expect(toggle(once, 'a', 1).intensities).toEqual({ 0: { a: 3 }, 2: { a: 2 } });
+  expect(toggle(once, 'a').intensities).toEqual({});
+  expect(toggle({ ...both, tracking: false }, 'a').intensities).toEqual({});
+  expect(setIntensity(both, 'missing', 3)).toBe(both);
+});
 test('upgrade, repeat, disable, restore and remove', () => {
   write({ schema: 1, slots: { guest: [{ ...draft, picks: ['a'] }] } });
   const old = load().slots.guest[0];

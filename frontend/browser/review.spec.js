@@ -5,7 +5,7 @@ test.skip(!process.env.MOCK_OAUTH);
 test('historical wheel ignores drift, filters without mutation and survives resize', async ({
   page,
 }) => {
-  const { path, get, id, wheel } = await fixture(page);
+  const { path, get, id, wheel } = await fixture(page, 'github', true);
   const saved = () => get('tastings/' + id + '/');
   const before = await saved();
   await page.goto('/new-degustation');
@@ -26,10 +26,13 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(path);
   const svg = page.locator('svg[data-aroma-wheel]');
+  const levels = page.locator('.tray [data-intensity]');
+  await expect(levels).toHaveText(['4', '2']);
+  await expect(page.getByRole('slider')).toHaveCount(0);
   await expect(svg.locator('[data-ring]')).toHaveCount(142);
   await expect(svg.locator('[data-selected=true]')).toHaveCount(2);
   expect(await svg.boundingBox()).toMatchObject({ width: 840, height: 840 });
-  await page.getByRole('button', { name: 'Infusion 1' }).click();
+  await levels.first().click();
   await expectWheelPaper(svg);
   await expect(svg.locator('[data-selected=true]')).toHaveText('Lemon');
   await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
@@ -60,6 +63,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   await expect(svg.locator('[data-selected=true]')).toHaveText('Лимон');
   await page.locator('.workspace .switch').press('Enter');
   await page.getByRole('button', { name: 'Пролив 3' }).click();
+  await expect(levels).toHaveText(['4', '2']);
   await expect(svg.locator('[data-selected=true]')).toHaveCount(2);
   expect(await local()).toBe(draft);
   expect(await saved()).toEqual(before);

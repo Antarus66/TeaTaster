@@ -81,6 +81,23 @@ test('filter gaps and hide numbered controls for untracked', () => {
   expect(screen.queryByText('×')).toBeNull();
   expect(screen.queryByRole('textbox')).toBeNull();
   expect(screen.queryByRole('combobox')).toBeNull();
+  rerender(
+    <Result
+      result={{
+        ...result,
+        groups: [
+          { ...result.groups[0], intensities: { a: 4 } },
+          { ...result.groups[1], intensities: { a: 2 } },
+        ],
+      }}
+    />,
+  );
+  const ratedRow = screen.getByRole('button', { name: /Infusion 3.*Rose · Intensity 2 of 5/ });
+  fireEvent.click(screen.getByText('2'));
+  expect(ratedRow.getAttribute('aria-pressed')).toBe('true');
+  expect(ratedRow.querySelector('button,input,[tabindex]')).toBeNull();
+  expect(screen.getByRole('button', { name: /Infusion 1.*Intensity 4 of 5/ })).toBeTruthy();
+  expect(screen.queryByRole('slider')).toBeNull();
   rerender(<Result result={result} actions={<span>Secondary</span>} primary={<span>Primary</span>} />);
   expect(screen.getAllByText('Primary')).toHaveLength(1);
   rerender(<Result result={result} actions="Secondary" />);

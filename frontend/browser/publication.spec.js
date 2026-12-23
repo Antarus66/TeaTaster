@@ -27,14 +27,17 @@ test('admin publication during a guest tasting preserves the historical public r
   await admin.getByRole('button', { name: 'Log in' }).click();
   await page.goto('/new-degustation');
   await page.getByText('Track infusions').click();
-  const pick = () => page.getByLabel('Lemon', { exact: true }).press('Enter');
-  await pick();
+  await expect(page.getByLabel('Track infusions')).toBeChecked();
+  const lemonLeaf = page.getByLabel('Lemon', { exact: true });
+  const levels = page.locator('.tray [data-intensity]');
+  await lemonLeaf.press('4');
+  await expect(levels).toHaveText('4');
   const input = page.getByLabel('Infusion number');
   await input.fill('3');
   await input.press('Enter');
-  await expect(input).toHaveValue('3');
-  await pick();
-  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
+  await expect(page.getByText('Infusion 3 · current', { exact: true })).toBeVisible();
+  await lemonLeaf.press('2');
+  await expect(levels).toHaveText(['4', '2']);
   await page.getByText('Track infusions').click();
   await expect(page.getByText('Edit infusions')).toHaveCount(0);
   try {
@@ -44,8 +47,9 @@ test('admin publication during a guest tasting preserves the historical public r
     expect(JSON.stringify(await current())).not.toContain(lemon.id);
     await page.reload();
     await page.getByText('Track infusions').click();
+    await expect(levels).toHaveText(['4', '2']);
     for (const n of [1, 3])
-      await expect(page.getByLabel('Remove Lemon · Infusion ' + n, { exact: true })).toBeVisible();
+      await expect(page.getByLabel('Remove Lemon · Infusion ' + n)).toBeVisible();
     await page.getByText('Sign in to save').click();
     await login(page, 'github', false, true);
     await page.getByText('New tea').click();
@@ -62,6 +66,7 @@ test('admin publication during a guest tasting preserves the historical public r
     const id = new URL(page.url()).searchParams.get('saved');
     const result = await (await page.request.get('/api/v1/tastings/' + id + '/')).json();
     expect(result.wheel).toEqual(before);
+    expect(result.groups.map((g) => g.intensities[lemon.id])).toEqual([4, 2]);
     expect(result.groups.map((g) => [g.number, g.temperature])).toEqual([
       [1, 83],
       [3, 90],
@@ -71,6 +76,7 @@ test('admin publication during a guest tasting preserves the historical public r
     await guest.goto(link.path);
     await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon');
     await expect(guest.locator('[data-ring]')).toHaveCount(142);
+    await expect(guest.locator('.tray [data-intensity]')).toHaveText(['4', '2']);
     await guest.close();
   } finally {
     await edit('Lemon', false);

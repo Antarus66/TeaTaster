@@ -1,6 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, ChipList, FlavorChip, InfusionGroup, ScrollTray } from '../../../design-system';
+import {
+  Button,
+  ChipList,
+  FlavorChip,
+  InfusionGroup,
+  ScrollTray,
+  Text,
+} from '../../../design-system';
+import { intensityLabel } from '../../../i18n/intensity';
 import type { Aroma } from '../../../models/aroma/AromaTree';
 import { visibleGroups, type GroupDisclosure } from '../../../models/groups';
 import { toggle } from '../../../models/drafts';
@@ -45,7 +53,7 @@ export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: 
       tabIndex={-1}
       aria-label={t('ui.selections')}
     >
-      {rows.map(({ number, items, current, temporary }) => {
+      {rows.map(({ number, items, current, temporary, intensities }) => {
         const name = t('ui.infusion', { number });
         const label = current ? `${name} · ${t('ui.current')}` : name;
         const collapsible = !!(number && !current && expanded && onToggle);
@@ -61,6 +69,7 @@ export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: 
                   variant="live"
                   label={text}
                   id={n.id}
+                  intensity={intensityLabel(t, intensities?.[n.id])}
                   infusion={number}
                   color={n.getColor()}
                   removeLabel={t('ui.remove', { label: text }) + (number ? ' · ' + name : '')}
@@ -97,6 +106,12 @@ export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: 
           </InfusionGroup>
         );
       })}
+      <Text
+        tone="caption"
+        style={{ display: 'block', marginBlock: 'var(--tt-space-8)', textAlign: 'center' }}
+      >
+        {t('ui.intensityHint')}
+      </Text>
     </ScrollTray>
   );
 }

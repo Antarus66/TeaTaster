@@ -4,7 +4,7 @@ import { shortcuts } from '../models/phone';
 import styles from './Phone.module.css';
 import AssignInfusions from './AssignInfusions';
 import { useTranslation } from 'react-i18next';
-import { Draft } from '../models/drafts';
+import { Draft, withPicks } from '../models/drafts';
 import { Aroma } from '../models/aroma/AromaTree';
 import { useDraft } from './Drafts';
 import Counter from './Counter';
@@ -95,7 +95,9 @@ export function AssignmentDialog({
       onCancel={onClose}
       onConfirm={(picks) => {
         void edit((d) =>
-          d.id === draft.id && d.revision === draft.revision ? { ...d, picks, tracking: true } : d,
+          !d.pending && d.id === draft.id && d.revision === draft.revision
+            ? { ...withPicks(d, picks), tracking: true }
+            : d,
         );
         onClose();
       }}

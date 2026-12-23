@@ -36,6 +36,15 @@ export const HangingScrolls: Story = {
     });
   },
 };
+export const AromaIntensity: Story = {
+  args: {
+    draft: {
+      ...liveDraft,
+      picks: { lemon: [1, 2], rose: [1], jasmine: [2], 'light-honey': [2] },
+      intensities: { 1: { lemon: 4, rose: 3 }, 2: { lemon: 2, jasmine: 5 } },
+    },
+  },
+};
 export const English: Story = { globals: { ...phone, locale: 'en' } };
 export const Ukrainian: Story = { globals: { ...phone, locale: 'ua' } };
 export const Expanded: Story = { globals: phone, args: { draft: measured, expanded: true } };

@@ -74,6 +74,9 @@ test('one staged map spans ranges without navigating the tasting or changing its
   fireEvent.click(button('Confirm'));
   expect(edit).toHaveBeenCalledOnce();
   const update = edit.mock.calls[0][0];
+  expect(update({ ...draft, intensities: { 0: { lemon: 5 } } }).intensities).toEqual({
+    0: { lemon: 5 },
+  });
   expect(update(draft)).toEqual({
     ...draft,
     tracking: true,
@@ -118,6 +121,9 @@ test('re-enabling tracking keeps restored assignments when the final editable ro
     tracking: true,
     picks: { lemon: [1, 20] },
   });
+  const rated = { ...draft, intensities: { 0: { rose: 5 }, 1: { lemon: 3 } } };
+  expect(edit.mock.calls[0][0](rated).intensities).toEqual({ 1: { lemon: 3 } });
+  expect(rated.intensities[0].rose).toBe(5);
 });
 
 test('the bin clears the entire aroma across ranges and moves focus to an adjacent row', async () => {

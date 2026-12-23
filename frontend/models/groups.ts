@@ -8,6 +8,7 @@ export function groups(draft: Draft, selected: Aroma[], lang: string) {
     : [0];
   return numbers.map((number) => ({
     number,
+    intensities: draft.intensities?.[number],
     items: selected
       .filter((n) => !number || draft.picks[n.id].includes(number))
       .sort((a, b) => collator.compare(a.label(lang), b.label(lang)) || a.id.localeCompare(b.id)),
@@ -22,7 +23,7 @@ export type GroupDisclosure = {
 export function visibleGroups(draft: Draft, selected: Aroma[], lang: string) {
   const rows = groups(draft, selected, lang);
   if (draft.tracking && !rows.some((row) => row.number === draft.current)) {
-    rows.push({ number: draft.current, items: [] });
+    rows.push({ number: draft.current, items: [], intensities: undefined });
     rows.sort((a, b) => a.number - b.number);
   }
   return rows.map((row) => ({

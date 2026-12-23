@@ -12,6 +12,16 @@
     "start-degustation": "Start a degustation"
   },
   "ui": {
+    "intensityHint": "Hold an aroma on the wheel to set its intensity.",
+    "intensityFor": "Intensity · {{aroma}}",
+    "intensityValue": "Intensity {{value}} of 5 · {{phrase}}",
+    "intensityReset": "{{aroma}} · Intensity cleared",
+    "strength0": "Not set",
+    "strength1": "Barely perceptible",
+    "strength2": "Subtle hint",
+    "strength3": "Distinct note",
+    "strength4": "Leading note",
+    "strength5": "Dominates the infusion",
     "provider": "Sign in with {{provider}}",
     "resume": "Resume",
     "discard": "Discard and start new",

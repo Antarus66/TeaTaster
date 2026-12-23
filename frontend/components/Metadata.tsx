@@ -45,10 +45,18 @@ export function submission(d: Draft) {
     wheel: d.wheel.id,
     tracking: d.tracking,
     ...(d.tea ? { tea: d.tea } : { inline: fields(d.inline || empty) }),
-    groups: data.groups.map((g) => ({
-      ...g,
-      picks: Object.keys(d.picks).filter((id) => !g.number || d.picks[id].includes(g.number)),
-    })),
+    groups: data.groups.map((g) => {
+      const picks = Object.keys(d.picks).filter(
+        (id) => !g.number || d.picks[id].includes(g.number),
+      );
+      const values = d.intensities?.[g.number ?? 0];
+      const strengths = picks.flatMap((id) => (values?.[id] ? [[id, values[id]] as const] : []));
+      return {
+        ...g,
+        picks,
+        ...(strengths.length ? { intensities: Object.fromEntries(strengths) } : {}),
+      };
+    }),
   };
 }
 export function MetadataForm({

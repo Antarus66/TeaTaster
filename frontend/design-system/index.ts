@@ -17,6 +17,7 @@ export {
   Chip,
 } from './atoms';
 export * from './molecules';
+export { IntensitySlider } from './IntensitySlider';
 export * from './layout';
 export * from './ReviewControls';
 export { ArcLabel } from './ArcLabel';

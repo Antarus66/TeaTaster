@@ -4,6 +4,44 @@ import { render, cleanup, screen, fireEvent, waitFor } from '@testing-library/re
 import * as UI from '../design-system';
 import { readFileSync } from 'node:fs';
 afterEach(cleanup);
+test('strength is announced once and its marker never removes an occurrence', () => {
+  const remove = vi.fn();
+  const intensity = { value: 4, label: 'Intensity 4 of 5 · Leading note' };
+  render(
+    <UI.ChipList>
+      <UI.FlavorChip
+        variant="live"
+        id="r"
+        infusion={1}
+        label="Rose"
+        color="pink"
+        removeLabel="Remove Rose · Infusion 1"
+        intensity={intensity}
+        onRemove={remove}
+      />
+      <UI.FlavorChip variant="review" label="Rose" color="pink" intensity={intensity} />
+      <UI.FlavorChip variant="history" label="Rose" color="pink" />
+    </UI.ChipList>,
+  );
+  const button = screen.getByRole('button', {
+    name: 'Remove Rose · Infusion 1 · ' + intensity.label,
+  });
+  expect(screen.getByRole('img', { name: 'Rose · ' + intensity.label }).tabIndex).toBe(-1);
+  const markers = screen.getAllByText('4');
+  expect(markers).toHaveLength(2);
+  markers[0].click();
+  const hit = document.elementFromPoint;
+  try {
+    document.elementFromPoint = () => markers[0];
+    fireEvent.pointerDown(button);
+    fireEvent.click(button, { detail: 1 });
+  } finally {
+    document.elementFromPoint = hit;
+  }
+  expect(remove).not.toHaveBeenCalled();
+  button.click();
+  expect(remove).toHaveBeenCalledExactlyOnceWith('r', 1);
+});
 test('inventory remains discoverable without route providers', () => {
   const docs = readFileSync('design-system/Components.md', 'utf8');
   for (const name of Object.keys(UI)) expect(docs).toMatch(new RegExp('\\b' + name + '\\b'));
@@ -194,4 +232,42 @@ test('compact fields keep independent labels, defaults and measurement semantics
   expect(volume.min).toBe('0.000001');
   fireEvent.change(volume, { target: { value: '125' } });
   expect(change).toHaveBeenCalledWith('volume', '125');
+});
+
+test('slider previews four when unset and commits only an explicit selection', () => {
+  const change = vi.fn(),
+    cancel = vi.fn(),
+    submit = vi.fn((e) => e.preventDefault());
+  const labels = ['Unset', 'Faint', 'Hint', 'Distinct', 'Leading', 'Dominant'];
+  const show = (value) => (
+    <form onSubmit={submit}>
+      <UI.IntensitySlider
+        label="Intensity · Rose"
+        value={value}
+        labels={labels}
+        onChange={change}
+        onCancel={cancel}
+      />
+    </form>
+  );
+  const { rerender } = render(show(undefined));
+  const input = screen.getByRole('slider', { name: 'Intensity · Rose' });
+  input.focus();
+  expect(document.activeElement).toBe(input);
+  expect(input.value).toBe('4');
+  fireEvent.keyDown(input, { key: 'Escape' });
+  expect(cancel).toHaveBeenCalledOnce();
+  expect(change).not.toHaveBeenCalled();
+  rerender(show(2));
+  for (const [i, label] of labels.entries()) {
+    fireEvent.change(input, { target: { value: String(i) } });
+    expect(input.getAttribute('aria-valuetext')).toBe(i + ' · ' + label);
+    expect(screen.getByText(label)).toBeTruthy();
+  }
+  expect(change).not.toHaveBeenCalled();
+  fireEvent.keyDown(input, { key: 'Enter' });
+  fireEvent.keyDown(input, { key: ' ' });
+  fireEvent.keyDown(input, { key: '0' });
+  expect(change.mock.calls).toEqual([[5], [2], [undefined]]);
+  expect(submit).not.toHaveBeenCalled();
 });

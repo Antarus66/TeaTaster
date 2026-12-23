@@ -20,12 +20,12 @@ from .teas import Strict, TeaFields
 from .wheels import Wheel
 
 
-def leaves(root):
+def leaves(root, outer=True):
     for node in root["children"]:
         if node["kind"] == "leaf":
-            yield node
+            yield node["id"], outer
         else:
-            yield from leaves(node)
+            yield from leaves(node, outer and not node.get("ring"))
 
 
 class Integer(s.IntegerField):
@@ -52,6 +52,21 @@ class Parameters(Strict, s.Serializer):
 
 class Observation(Parameters):
     picks = s.ListField(child=s.UUIDField(), allow_empty=False)
+    intensities = s.DictField(
+        required=False,
+        child=Integer(min_value=1, max_value=5),
+        help_text="Optional outer aroma strengths (1–5) keyed by picked UUID in this group. Omit unset values.",
+    )
+
+    def validate_intensities(self, value):
+        result = {}
+        key_field = s.UUIDField()
+        for key, strength in value.items():
+            node = key_field.run_validation(key)
+            if node in result:
+                raise s.ValidationError("Repeated intensity")
+            result[node] = strength
+        return result
 
     def validate_picks(self, value):
         if len(set(value)) != len(value):
@@ -90,9 +105,17 @@ class Submission(Metadata):
             not data["tracking"] and keys != [None]
         ):
             raise s.ValidationError("Invalid infusion assignments")
-        allowed = {n["id"] for n in leaves(version.root)}
-        if any(str(i) not in allowed for g in data["groups"] for i in g["picks"]):
-            raise s.ValidationError("Pick outside this wheel")
+        # Ring membership belongs to the saved wheel, not today's editable catalog.
+        eligible = dict(leaves(version.root))
+        for group in data["groups"]:
+            picked = set(group["picks"])
+            if any(str(i) not in eligible for i in picked):
+                raise s.ValidationError("Pick outside this wheel")
+            if any(
+                node not in picked or not eligible[str(node)]
+                for node in group.get("intensities", {})
+            ):
+                raise s.ValidationError("Intensity requires an outer aroma in this group")
         return data
 
 
@@ -114,7 +137,13 @@ class GroupData(Observation):
         }
         if instance.key:
             result["number"] = instance.key
-        result["picks"] = [str(p.node_id) for p in instance.picks.all()]
+        picks = instance.picks.all()
+        result["picks"] = [str(p.node_id) for p in picks]
+        strengths = {
+            str(p.node_id): p.intensity for p in picks if p.intensity is not None
+        }
+        if strengths:
+            result["intensities"] = strengths
         return result
 
 
@@ -346,8 +375,11 @@ class Tastings(APIView):
         )
         for group in groups:
             ids = group.pop("picks")
+            strengths = group.pop("intensities", {})
             row = ObservationGroup.objects.create(
                 tasting=result, key=group.pop("number", 0), **group
             )
-            Pick.objects.bulk_create([Pick(group=row, node_id=i) for i in ids])
+            Pick.objects.bulk_create(
+                [Pick(group=row, node_id=i, intensity=strengths.get(i)) for i in ids]
+            )
         return Response(Receipt(result).data, status=201)
