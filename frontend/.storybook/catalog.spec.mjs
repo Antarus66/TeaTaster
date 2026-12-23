@@ -119,6 +119,33 @@ test('empty and untracked trays keep their selection and removal behavior', asyn
   await expect(tray.locator('button:focus')).toHaveCount(1);
 });
 
+test('wide details balance the tracking divider and leave Save unruled', async ({ page }) => {
+  await openTasting(page, 'live-tasting--hanging-scrolls');
+  await page.evaluate(() => document.fonts.ready);
+  const details = page.locator('.details');
+  for (const height of [900, 781, 780]) {
+    await page.setViewportSize({ width: 1440, height });
+    const spacing = await details.evaluate((panel) => {
+      const notes = panel.querySelector('textarea').getBoundingClientRect();
+      const label = panel.querySelector('input[type=checkbox]').closest('label');
+      const divider = label.parentElement;
+      const top = divider.getBoundingClientRect().top;
+      return {
+        above: top - notes.bottom,
+        rule: getComputedStyle(divider).borderTopWidth,
+        below: label.getBoundingClientRect().top - top - divider.clientTop,
+      };
+    });
+    expect(spacing).toEqual(
+      height === 780
+        ? { above: 8, rule: '1px', below: 6 }
+        : { above: 18, rule: '1px', below: 18 },
+    );
+    await expect(details.locator('footer')).toHaveCSS('border-top-width', '0px');
+    await expect(details.locator('footer button')).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('the landscape collapses without adding scroll distance above Save', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 725 });
   await openTasting(page, 'live-tasting--hanging-scrolls');
