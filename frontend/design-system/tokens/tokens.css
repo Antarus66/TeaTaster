@@ -30,7 +30,8 @@
   --tt-font-wordmark: "Shippori Mincho", Georgia, "Times New Roman", serif;
   --tt-font-heading: Lora, Georgia, "Times New Roman", serif;
   --tt-font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --tt-font-wheel: "Fira Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --tt-font-wheel: "Source Sans 3", Arial, sans-serif;
+  --tt-font-wheel-category: Lora, Georgia, "Times New Roman", serif;
   --tt-type-display: 48px;
   --tt-type-page: 28px;
   --tt-type-review: 26px;
@@ -55,8 +56,13 @@
   --tt-weight-body: 400;
   --tt-weight-heading: 500;
   --tt-weight-strong: 700;
+  --tt-weight-wheel-category: 400;
+  --tt-weight-wheel-choice: 450;
+  --tt-weight-wheel-hover: 585;
+  --tt-weight-wheel-selected: 720;
   --tt-tracking-display: -0.02em;
   --tt-tracking-star: 2px;
+  --tt-tracking-wheel-choice: 0.035em;
   --tt-space-4: 4px;
   --tt-space-6: 6px;
   --tt-space-8: 8px;
