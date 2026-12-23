@@ -34,10 +34,10 @@ Start immediately. Own `models/profile/contracts.ts`, the shared deterministic f
 
 Start immediately. Own new `design-system/` controls, public exports, tokens, component documentation, `i18n/` changes and dedicated control stories. Use controlled values and callbacks so these components can be checked without the profile model.
 
-- [ ] 2.1 Implement both tab placements with shared actions and theme. Verify tab/panel associations, roving focus, arrows, Home, End, touch and non-submit behavior in tests and typed stories.
-- [ ] 2.2 Compose trace selection, numeric selection, playback and camera actions. Exercise pressed, disabled, hover, keyboard focus and long translated states. Verify only the intended action fires.
-- [ ] 2.3 Supply English and Ukrainian labels and accessible descriptions for the views, controls, empty and recovery states. Reuse shared infusion resources and recorded intensity phrases. Verify a missing value is described as unset with display level 4, while an explicit 4 uses the recorded phrase.
-- [ ] 2.4 Update Components.md and typed control examples. Run component, type and catalog checks including axe. If tokens change, run `npm run tokens`, include generated CSS, update Foundations and verify the token check.
+- [x] 2.1 Implement both tab placements with shared actions and theme. Verify tab/panel associations, roving focus, arrows, Home, End, touch and non-submit behavior in tests and typed stories.
+- [x] 2.2 Compose trace selection, numeric selection, playback and camera actions. Exercise pressed, disabled, hover, keyboard focus and long translated states. Verify only the intended action fires.
+- [x] 2.3 Supply English and Ukrainian labels and accessible descriptions for the views, controls, empty and recovery states. Reuse shared infusion resources and recorded intensity phrases. Verify a missing value is described as unset with display level 4, while an explicit 4 uses the recorded phrase.
+- [x] 2.4 Update Components.md and typed control examples. Run component, type and catalog checks including axe. If tokens change, run `npm run tokens`, include generated CSS, update Foundations and verify the token check.
 
 ## 3. Geometry
 

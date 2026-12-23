@@ -126,3 +126,43 @@ Use `<BrewingFields inline min={0.000001} … />` for one measurement per row an
 right-aligned values. Pass an empty unit when the localized label already includes it.
 
 The application and catalog load the shared paper texture from `paper/page.css` through global styles. Every page inherits the same canvas, including loading and error states. Keep card, field and dialog fills on their existing semantic roles.
+
+## Tasting views and projection controls
+
+See **Molecules / Profile controls** for independent, controlled examples. Use a
+stable base ID from `useId()` for each `Tabs` and `TabPanel` pair. Supply the same
+current string value to both. The panel forwards native div attributes and its
+ref, and stays mounted when the value changes. The selected tab is the only
+tab stop in its group. Left and Right wrap, and Home and End select the ends.
+Header tabs use the optional wheel, plan and tower icons. Use
+`placement="panel"` for the underlined scroll tabs.
+
+```tsx
+<Tabs id={id} placement="panel" label={t('profile.panel')} value={tab} onChange={setTab}
+  items={[
+    { value: 'table', label: t('profile.table') },
+    { value: 'infusions', label: t('ui.reviewTitle') },
+  ]} />
+<TabPanel id={id} value={tab}>{content}</TabPanel>
+```
+
+- `TraceSelect` takes a localized prompt in `label`, an ordered array of
+  `{ id, label }` options, a `value` ID, a `summary` and `onChange(id)`. The empty
+  string restores the prompt. With no options the select is disabled.
+- Use `ProfileNumber` for a column or a positioned `variant="level"` button.
+  Pass the actual `number`, localized `label`, `active` and `onClick`. Optional
+  `highlighted` emphasizes a traced level independently of its pressed state.
+- Use `ProfileAroma` for a row name or a populated `variant="cell"`. Pass
+  `active`, `color` from the pinned wheel and `onClick`. For cells pass
+  `occurrenceLabel(t, name, number, recorded)` as the label. Omit the number for
+  session observations. An unset strength has its own inspection text. Leave
+  empty table cells inert.
+- `PlaybackControls` takes `labels={playbackLabels(t)}`, `all`, `playing`,
+  `onAll` and `onToggle`. Omit the controls for unnumbered sessions.
+- `CameraControls` takes `labels={cameraLabels(t)}`, `onZoomIn`, `onZoomOut` and
+  `onReset`. Pass `summary` for the plan or `names` and optional `infusions`
+  as independent `{ checked, onChange }` toggles for the tower. Apply
+  `zoomInDisabled` and `zoomOutDisabled` at the zoom limits.
+
+The projection actions accept `disabled`. Localized helpers come from
+`i18n/profile`. Selection, playback timing and camera movement belong to the caller.

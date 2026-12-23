@@ -23,3 +23,11 @@ export * from './ReviewControls';
 export { ArcLabel } from './ArcLabel';
 export { Landscape } from './Landscape';
 export { ScrollPanel, ScrollForm, ScrollTray, ScrollSummary, ScrollToolbar } from './ScrollPanel';
+export { Tabs, TabPanel } from './Tabs';
+export {
+  CameraControls,
+  PlaybackControls,
+  ProfileAroma,
+  ProfileNumber,
+  TraceSelect,
+} from './ProfileControls';
