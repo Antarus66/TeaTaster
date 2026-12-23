@@ -8,10 +8,10 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { useDraft } from '../components/Drafts';
 import { useSquare } from '../components/useSquare';
 import { AromaTree } from '../models/aroma/AromaTree';
-import { toggle } from '../models/drafts';
+import { toggle, type Draft } from '../models/drafts';
 import type { api } from '../components/session';
 import Save from '../components/Save';
-import Tracking from '../components/Tracking';
+import Tracking, { AssignmentDialog } from '../components/Tracking';
 import AromaList from '../components/degustation/aroma-list/AromaList';
 const Circle = dynamic(() => import('../components/degustation/aroma-circle/AromaCircle'), {
   ssr: false,
@@ -52,9 +52,10 @@ export function LiveWorkspace({
     { draft, edit } = useDraft(),
     { ref, size } = useSquare();
   const draftId = draft?.id;
+  const [assigning, setAssigning] = useState<Draft>();
   const [detailsId, setDetailsId] = useState(initialDetails);
   const details = detailsId === draftId;
-  const [dimensions, measure] = useState({ width: 0, height: 0 });
+  const [dimensions, measure] = useState({ width: 0, height: 0, wide: false });
   const [disclosures, setOpen] = useState<{
     id: string | undefined;
     groups: Set<number>;
@@ -75,6 +76,7 @@ export function LiveWorkspace({
       if (!area.current) return;
       measure({
         width: window.innerWidth,
+        wide: window.matchMedia('(min-width: 1121px) and (min-height: 491px)').matches,
         height: viewport?.height ?? window.innerHeight,
       });
       if (!viewport) return;
@@ -111,6 +113,11 @@ export function LiveWorkspace({
           }),
       }
     : {};
+  const tracking = draft && !draft.pending && (
+    <div className={scroll.tracking}>
+      <Tracking key={draft.id} phone={phone} draft={draft} onAssign={() => setAssigning(draft)} />
+    </div>
+  );
   const reveal = () => {
     if (!active) setDetailsId(draftId ?? null);
   };
@@ -129,7 +136,14 @@ export function LiveWorkspace({
       >
         <Heading>{t('ui.details')}</Heading>
         {draft && (
-          <Save request={request} key={draft.id} phone={phone} reveal={reveal} setTea={setTea} />
+          <Save
+            tracking={dimensions.wide && tracking}
+            request={request}
+            key={draft.id}
+            phone={phone}
+            reveal={reveal}
+            setTea={setTea}
+          />
         )}
       </Panel>
       <span aria-hidden className={`${scroll.rollers} ${styles.leftRollers}`} />
@@ -166,16 +180,23 @@ export function LiveWorkspace({
         )}
       </Button>
       <Panel variant="scroll" className={`panel picks ${styles.picks}`}>
-        <Heading>{t('ui.infusions')}</Heading>
+        <Heading>{t('ui.selections')}</Heading>
         {draft && !draft.pending && (
           <>
-            <Tracking key={draft.id} phone={phone} draft={draft} selected={picks} />
+            {!dimensions.wide && tracking}
             <AromaList selected={picks} {...disclosure} />
           </>
         )}
         {draft?.pending && <p>{t('ui.pending')}</p>}
       </Panel>
       <span aria-hidden className={`${scroll.rollers} ${styles.rightRollers}`} />
+      {assigning && assigning.id === draftId && !draft?.pending && (
+        <AssignmentDialog
+          draft={assigning}
+          selected={picks}
+          onClose={() => setAssigning(undefined)}
+        />
+      )}
     </div>
   );
 }

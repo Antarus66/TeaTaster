@@ -13,9 +13,10 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await expect(page.getByLabel('Lemon 3', { exact: true })).not.toBeChecked();
   await page.getByLabel('Lemon 1', { exact: true }).check();
   await page.getByText('Confirm').click();
-  await page.getByText('Edit infusions').click();
-  await page.getByLabel('Lemon 3', { exact: true }).check();
-  await page.getByText('Confirm').click();
+  await expect(page.getByText('Edit infusions')).toHaveCount(0);
+  await page.getByRole('button', { name: '3', exact: true }).click();
+  await lemon.press('Enter');
+  await expect(page.getByLabel('Remove Lemon · Infusion 3')).toBeVisible();
   await page.getByText('Infusion', { exact: true }).click();
   await track.click();
   await page.getByLabel('Raspberry', { exact: true }).press('Enter');
@@ -29,9 +30,10 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await page.keyboard.press('Space');
   await expect(page.getByLabel('Raspberry 20')).toBeChecked();
   await page.getByText('Confirm').click();
-  await page.getByText('Edit infusions').click();
-  for (const name of ['Raspberry 20', 'Lemon 1', 'Lemon 3'])
-    await expect(page.getByLabel(name, { exact: true })).toBeChecked();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  for (const disclosure of await page.locator('.tray .disclose').all()) await disclosure.click();
+  for (const name of ['Raspberry · Infusion 20', 'Lemon · Infusion 1', 'Lemon · Infusion 3'])
+    await expect(page.getByLabel('Remove ' + name, { exact: true })).toBeVisible();
 });
 test('repeat, toggle and remove a different infusion in a fixed tray', async ({ page }) => {
   await page.goto('/new-degustation');

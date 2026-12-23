@@ -221,7 +221,11 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await pick('Lemon');
   await page.getByRole('button', { name: 'Rating 4' }).press('Space');
   await page.getByLabel('Notes').fill('Light floral start, sweet finish.');
-  const fields = page.locator('fieldset input[type=number]');
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Track infusions')).toBeFocused();
+  await page.getByLabel('Infusion number').press('Enter');
+  await expect(page.locator('#tea-error')).toHaveCount(0);
+  const fields = page.locator('.saveForm fieldset fieldset input[type=number]');
   for (const [i, n] of [95, 120, 5, 25].entries()) await fields.nth(i).fill(String(n));
   const save = page.getByText('Save tasting', { exact: true });
   await save.click();
@@ -230,7 +234,12 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await box(page.locator('.details'), { x: 14, y: 54, width: 270, height: 840 });
   await box(page.locator('.picks'), { x: 1156, y: 54, width: 270, height: 840 });
   await expect(page.locator('.tray .chips').first()).toHaveCSS('gap', '6px');
-  await expect(page.locator('.saveForm fieldset fieldset .fields')).toHaveCSS('gap', '10px');
+  await expect(page.locator('.saveForm fieldset fieldset')).toHaveCSS('gap', '6px');
+  await box(fields.first(), { height: 28 });
+  await box(page.locator('#tea-choice'), { height: 28 });
+  await box(page.locator('textarea'), { height: 48 });
+  await expect(page.locator('.picks input')).toHaveCount(0);
+  await expect(page.locator('.details .steps')).toHaveCount(1);
   await box(save, { height: 36, width: 240 });
   await box(page.locator('.tray .pill').first(), { height: 26 });
   await page.screenshot({ path: info.outputPath('workspace.png') });
@@ -241,6 +250,8 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
     [390, 844],
   ]) {
     await fit(page, w, h, true);
+    await expect(page.locator('.picks .steps, .picks [aria-pressed=true]').first()).toHaveCount(1);
+    await expect(page.locator('.details .steps')).toHaveCount(0);
     // Validation opened Details before rotation.
     await page.locator('#tea-error').scrollIntoViewIfNeeded();
     await expect(page.locator('#tea-error')).toBeInViewport();
@@ -344,6 +355,11 @@ test.describe('phone interaction', () => {
     await expect(lemon).toHaveAttribute('aria-pressed', 'true');
     await page.getByText('Track infusions').tap();
     await page.getByLabel('Lemon 20', { exact: true }).check();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator('.details input[type=checkbox]')).toHaveCount(1);
+    await expect(page.getByLabel('Lemon 20', { exact: true })).toBeChecked();
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(page.locator('.picks input[type=checkbox]')).toHaveCount(1);
     await page.getByText('Confirm', { exact: true }).tap();
     await page.locator('.tray .disclose').tap();
     await page.getByLabel('Remove Lemon · Infusion 20', { exact: true }).tap();

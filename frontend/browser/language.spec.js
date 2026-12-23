@@ -24,10 +24,9 @@ test('language persists through reload, another tab and switching back', async (
   await expect(button(page, 'Увійти через GitHub')).toBeVisible();
   await button(page, 'Скасувати').click();
   await button(page, 'Почати дегустацію').click();
-  await page.getByLabel('Відстежувати проливи').click();
-  await expect(page.getByLabel('Відстежувати проливи')).toBeChecked();
   await button(page, 'Лимон').press('Enter');
-  await button(page, 'Редагувати проливи').click();
+  await page.getByLabel('Відстежувати проливи').click();
+  await page.getByLabel('Лимон 1', { exact: true }).check();
   await expect(button(page, 'Прибрати Лимон')).toBeVisible();
   await button(page, 'Підтвердити').click();
   await expect(button(page, 'Увійдіть для збереження')).toBeEnabled();
@@ -36,7 +35,8 @@ test('language persists through reload, another tab and switching back', async (
   await expect(button(next, 'Продовжити')).toBeVisible();
   await choose(next, 'EN');
   await page.reload();
-  await expect(button(page, 'Edit infusions')).toBeVisible();
+  await expect(button(page, 'Edit infusions')).toHaveCount(0);
+  await expect(page.getByLabel('Track infusions')).toBeChecked();
   await expect(button(page, 'Sign in to save')).toBeEnabled();
 });
 
@@ -139,10 +139,9 @@ test('staged matrix assignments survive a locale rerender and draft reload', asy
   page,
 }) => {
   await page.goto('/new-degustation');
-  await page.getByLabel('Track infusions').click();
-  await expect(page.getByLabel('Track infusions')).toBeChecked();
   await button(page, 'Lemon').press('Enter');
-  await button(page, 'Edit infusions').click();
+  await page.getByLabel('Track infusions').click();
+  await page.getByLabel('Lemon 1', { exact: true }).check();
   const guest = () =>
     page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0]);
   const before = await guest();
@@ -157,10 +156,10 @@ test('staged matrix assignments survive a locale rerender and draft reload', asy
   await expect.poll(async () => (await guest()).picks).toEqual({ [lemon]: [1, 2] });
   const stored = await guest();
   await page.reload();
-  await expect(button(page, 'Редагувати проливи')).toBeVisible();
+  await expect(page.getByLabel('Відстежувати проливи')).toBeChecked();
+  await expect(button(page, 'Редагувати проливи')).toHaveCount(0);
   await choose(page, 'EN');
-  await button(page, 'Edit infusions').click();
-  await expect(page.getByLabel('Lemon 2', { exact: true })).toBeChecked();
+  await expect(button(page, 'Remove Lemon · Infusion 2')).toBeVisible();
   expect(await guest()).toEqual(stored);
 });
 

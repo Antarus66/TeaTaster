@@ -18,11 +18,13 @@ export function TeaForm({
   types,
   change,
   error,
+  density,
 }: {
   value: Details;
   types: Kind[];
   change: (v: Details) => void;
   error?: string;
+  density?: 'compact';
 }) {
   const { t } = useTranslation();
   return (
@@ -30,6 +32,7 @@ export function TeaForm({
       <label>
         {t('ui.teaName')}
         <Input
+          density={density}
           required
           maxLength={160}
           value={value.name}
@@ -39,6 +42,7 @@ export function TeaForm({
       <label>
         {t('ui.teaType')}
         <Select
+          density={density}
           required
           value={value.type}
           onChange={(e) => change({ ...value, type: e.target.value })}
@@ -54,6 +58,7 @@ export function TeaForm({
       <label>
         {t('ui.producer')}
         <Input
+          density={density}
           maxLength={160}
           value={value.producer}
           onChange={(e) => change({ ...value, producer: e.target.value })}
@@ -62,6 +67,7 @@ export function TeaForm({
       <label>
         {t('ui.year')}
         <Input
+          density={density}
           type="number"
           min={1}
           max={9999}

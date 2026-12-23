@@ -118,14 +118,18 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   await expect(page.getByText(/Nothing reaches your account/)).toBeInViewport();
   await expect(page.locator('#tea-choice')).toHaveCount(0);
   await page.locator('.switch').tap();
-  await page.getByText('Track infusions').tap();
   await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await page.getByText('Track infusions').tap();
+  await page.getByLabel('Lemon 20', { exact: true }).check();
+  await page.getByText('Cancel', { exact: true }).tap();
+  await page.getByText('Track infusions').tap();
+  await expect(page.getByLabel('Lemon 20', { exact: true })).not.toBeChecked();
+  await page.getByLabel('Lemon 1', { exact: true }).check();
+  await page.getByText('Confirm', { exact: true }).tap();
   await page.getByLabel('Add infusion').tap();
   const current = page.getByRole('button', { name: '2', exact: true });
   await expect(current).toHaveAttribute('aria-pressed', 'true');
-  await page.getByText('Edit infusions').tap();
-  await page.getByLabel('Lemon 20', { exact: true }).check();
-  await page.getByText('Cancel', { exact: true }).tap();
+  await expect(page.getByText('Edit infusions')).toHaveCount(0);
   await page.getByText('Infusion', { exact: true }).tap();
   const input = page.getByRole('spinbutton');
   for (const control of await page.locator('.steps button, .steps input').all()) {
