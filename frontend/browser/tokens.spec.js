@@ -40,6 +40,7 @@ test('theme survives portals, keyboard focus and client navigation', async ({
   await page.goto('/');
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveCSS('font-family', /^Lora,/);
+  await expect(page.locator('header .brand')).toHaveCSS('font-weight', '700');
   await expect(page.locator('header .brand')).toHaveCSS(
     'font-family',
     /^"Shippori Mincho",/,

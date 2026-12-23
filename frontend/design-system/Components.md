@@ -53,7 +53,7 @@ pale green background. Occupancy dots remain independent of selection.
 
 Use `<Heading size="brand">Tea Taster</Heading>` in compact headers and
 `<Heading size="display" wordmark>Tea Taster</Heading>` for the large wordmark.
-Brand links use the same `--tt-font-wordmark` role at `--tt-weight-heading`.
+Header and drawer links use `--tt-font-wordmark` at `--tt-weight-strong`.
 Reserve Shippori Mincho for the product name.
 
 Ordinary headings, including display headings, use Lora at weight 500.
