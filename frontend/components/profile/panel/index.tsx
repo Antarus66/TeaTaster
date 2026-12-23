@@ -2,13 +2,13 @@ import { useId, useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Heading,
-  PlaybackControls,
+  AllControl,
   ScrollPanel,
   TabPanel,
   Tabs,
   TraceSelect,
 } from '../../../design-system';
-import { profileIntensity, playbackLabels } from '../../../i18n/profile';
+import { profileIntensity } from '../../../i18n/profile';
 import { locale } from '../../../i18n/format';
 import { layout } from '../../../models/aroma/layout';
 import type {
@@ -61,7 +61,7 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
   );
   const { rows, byId, names } = useMemo(() => choices(data, language), [data, language]);
   const { tracking, groups } = data;
-  const { panel, selection, playing } = state;
+  const { panel, selection } = state;
   const number = 'number' in selection ? selection.number : undefined;
   const aroma = 'id' in selection ? byId.get(selection.id) : undefined;
   const current = groups.find((group) => group.number === number);
@@ -124,13 +124,11 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
           onChange={(panel) => dispatch({ type: 'panel', panel })}
         />
         {tracking && (
-          <PlaybackControls
-            labels={playbackLabels(t)}
+          <AllControl
+            label={t('profile.all')}
             all={selection.kind === 'all'}
-            playing={playing}
             disabled={!groups.length}
             onAll={() => select({ kind: 'all' })}
-            onToggle={() => dispatch({ type: playing ? 'pause' : 'play' })}
           />
         )}
       </div>

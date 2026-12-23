@@ -191,7 +191,7 @@ function openProfile(tower = false, all = false): NonNullable<Story['play']> {
       expect(canvasElement.querySelector('[data-aroma-wheel]')).toBeVisible(),
     );
     await userEvent.click(
-      canvas.getByRole('tab', { name: tower ? '3D' : /Taste profile|Профіль смаку/ }),
+      canvas.getByRole('tab', { name: tower ? /^(Taste evolution 3D|Розвиток смаку 3D)$/ : /Taste profile|Профіль смаку/ }),
     );
     if (all) await userEvent.click(await canvas.findByRole('button', { name: /^(All|Усі)$/ }));
     await waitFor(

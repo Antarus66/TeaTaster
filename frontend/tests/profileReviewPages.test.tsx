@@ -75,7 +75,7 @@ it('keeps an untracked public tasting read-only and unnumbered in both projectio
       result={{ ...historical, tracking: false, groups: [{ picks: ['retired'] }] }}
     />,
   );
-  for (const name of ['Taste profile', '3D']) {
+  for (const name of ['Taste profile', 'Taste evolution 3D']) {
     inspect(name);
     expect(
       screen.getByRole('button', { name: 'Retired plum · Intensity unset, shown at 4 of 5' }),
@@ -90,7 +90,7 @@ it('keeps pending and archived owner restrictions after inspecting the profile',
   const actions = { again: vi.fn(), trash: vi.fn(), update: vi.fn() };
   const result = { ...historical, id: 2 };
   const { rerender } = render(<OwnerReview result={result} ready={false} {...actions} />);
-  inspect('3D');
+  inspect('Taste evolution 3D');
   inspect('Full wheel');
   expect(screen.getByRole('button', { name: 'Taste again' }).hasAttribute('disabled')).toBe(
     true,

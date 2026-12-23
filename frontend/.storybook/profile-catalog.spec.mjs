@@ -22,7 +22,7 @@ test('direct tower transition and reversal keep one interactive surface', async 
   const wheel = page.locator('[data-editable=true]');
   await expect(wheel).toBeVisible();
   const stage = page.locator('[data-ready]');
-  await tab(page, '3D').click();
+  await tab(page, 'Taste evolution 3D').click();
   await expect(wheel).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Remove / })).toHaveCount(0);
   await expect(stage).toHaveAttribute('data-ready', 'moving');
@@ -34,7 +34,7 @@ test('direct tower transition and reversal keep one interactive surface', async 
   await tab(page, 'Taste profile').click();
   await expect(stage).toHaveAttribute('data-ready', '2d');
   await expect(stage).toHaveAttribute('data-lift', /^0(\.0+)?$/);
-  await tab(page, '3D').click();
+  await tab(page, 'Taste evolution 3D').click();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(stage).toHaveAttribute('data-ready', '3d');
   await expect(page.getByRole('checkbox', { name: 'Names' })).toBeChecked();
@@ -74,7 +74,11 @@ for (const locale of ['en', 'ua']) {
       for (const [width, height] of [
         [320, 568],
         [390, 844],
+        [470, 600],
+        [471, 600],
         [740, 360],
+        [760, 520],
+        [761, 520],
         [768, 1024],
         [1024, 768],
         [1440, 900],
@@ -88,8 +92,19 @@ for (const locale of ['en', 'ua']) {
             ]),
           )
           .toEqual([width, height]);
+        const offsets = await page.locator('header [role=tab]').evaluateAll((buttons) =>
+          buttons.map((button) => {
+            const range = document.createRange();
+            range.selectNodeContents(document.createTreeWalker(button, NodeFilter.SHOW_TEXT).nextNode());
+            const text = range.getBoundingClientRect();
+            const tab = button.getBoundingClientRect();
+            return Math.abs(text.left + text.width / 2 - tab.left - tab.width / 2);
+          }),
+        );
+        expect(offsets).toHaveLength(3);
+        expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
         for (const el of [
-          page.getByRole('tab', { name: '3D', exact: true }),
+          page.getByRole('tab', { name: locale === 'ua' ? 'Розвиток смаку 3D' : 'Taste evolution 3D', exact: true }),
           page.getByRole('button', { name: /Reset view|Початковий вигляд/ }),
           page.locator('[data-ready="3d"]'),
         ]) {

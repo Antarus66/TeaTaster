@@ -56,7 +56,7 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   await expect(page.getByRole('status')).toContainText('Leading note');
   await table.getByRole('button', { name: /^Lemon · Infusion 3 · Intensity unset/ }).click();
   await expect(page.getByRole('status')).toContainText('shown at 4 of 5');
-  await tab(page, '3D').click();
+  await tab(page, 'Taste evolution 3D').click();
   await expect(page.locator('table td [aria-pressed=true]')).toHaveAttribute(
     'aria-label',
     /Infusion 3.*unset/,
@@ -96,7 +96,7 @@ test('missing historical wheel can retry without losing details, readings or arc
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(tab(page, 'Taste profile')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Taste again' })).toHaveCount(0);
-  await tab(page, '3D').click();
+  await tab(page, 'Taste evolution 3D').click();
   await page.locator('[data-level="3"]').click();
   await tab(page, 'Full wheel').click();
   await page.getByRole('button', { name: 'Edit metadata' }).click();
@@ -111,7 +111,7 @@ test('missing historical wheel can retry without losing details, readings or arc
 
 for (const signedIn of [false, true]) {
   test(
-    'public playback is revoked and restored without private access · ' +
+    'public profile access is revoked and restored without private access · ' +
       (signedIn ? 'member' : 'anonymous'),
     async ({ page, browser }) => {
       const { path, read, tea } = await record(page);
@@ -138,22 +138,6 @@ for (const signedIn of [false, true]) {
             return original.call(this, key, ...args);
           };
         }
-        window.playback = new Set();
-        const schedule = window.setTimeout,
-          cancel = window.clearTimeout;
-        window.setTimeout = (fn, delay, ...args) => {
-          if (delay !== 1750) return schedule(fn, delay, ...args);
-          const id = schedule(() => {
-            window.playback.delete(id);
-            fn(...args);
-          }, delay);
-          window.playback.add(id);
-          return id;
-        };
-        window.clearTimeout = (id) => {
-          window.playback.delete(id);
-          cancel(id);
-        };
       });
       try {
         await visitor.goto(url);
@@ -180,15 +164,18 @@ for (const signedIn of [false, true]) {
         } else {
           await tab(visitor, 'Taste profile').click();
         }
-        await tab(visitor, '3D').click();
+        await tab(visitor, signedIn ? 'Taste evolution 3D' : 'Розвиток смаку 3D').click();
         await expect(visitor.locator('[data-ready="3d"]')).toHaveAttribute(
           'data-labels',
           /^[1-9]/,
         );
-        await visitor
-          .getByRole('button', { name: signedIn ? 'Play' : 'Пуск', exact: true })
-          .click();
-        await expect.poll(() => visitor.evaluate(() => window.playback.size)).toBe(1);
+        await expect(visitor.getByRole('button', { name: /^(Play|Pause|Пуск|Пауза)$/ })).toHaveCount(0);
+        const first = visitor.getByRole('table').getByRole('button', {
+          name: signedIn ? 'Infusion 1' : 'Пролив 1',
+          exact: true,
+        });
+        await first.click();
+        await expect(first).toHaveAttribute('aria-pressed', 'true');
         await write(page, path + 'trash/');
         await visitor.evaluate(() => window.dispatchEvent(new Event('focus')));
         await expect(
@@ -200,7 +187,6 @@ for (const signedIn of [false, true]) {
           ),
         ).toHaveCount(0);
         await expect(visitor.getByText(tea.name)).toHaveCount(0);
-        await expect.poll(() => visitor.evaluate(() => window.playback.size)).toBe(0);
         await write(page, path + 'restore/');
         await visitor.evaluate(() => window.dispatchEvent(new Event('pageshow')));
         await expect(visitor.getByRole('tab', { selected: true })).toHaveText(

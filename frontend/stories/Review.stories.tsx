@@ -277,7 +277,7 @@ function projection(view: '2d' | '3d', third = false): Story['play'] {
     }
     await userEvent.click(
       await canvas.findByRole('tab', {
-        name: view === '2d' ? /Taste profile|Профіль смаку/ : '3D',
+        name: view === '2d' ? /Taste profile|Профіль смаку/ : /^(Taste evolution 3D|Розвиток смаку 3D)$/,
       }),
     );
     if (third) {

@@ -38,7 +38,15 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await expect(page.getByLabel('Raspberry 20')).toBeChecked();
   await page.getByText('Confirm').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  for (const disclosure of await page.locator('.tray .disclose').all()) await disclosure.click();
+  for (const number of [1, 20]) {
+    const disclosure = page.locator('.tray').getByRole('button', {
+      name: 'Infusion ' + number,
+      exact: true,
+    });
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'false');
+    await disclosure.click();
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
+  }
   for (const name of ['Raspberry · Infusion 20', 'Lemon · Infusion 1', 'Lemon · Infusion 3'])
     await expect(page.getByLabel('Remove ' + name, { exact: true })).toBeVisible();
 });

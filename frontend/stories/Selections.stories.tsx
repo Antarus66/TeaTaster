@@ -80,7 +80,7 @@ export const UntrackedTower: Story = {
     draft: { ...liveDraft, tracking: false, intensities: { 0: { lemon: 3 }, 1: { lemon: 5 } } },
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('tab', { name: '3D' }));
+    await userEvent.click(await canvas.findByRole('tab', { name: /^(Taste evolution 3D|Розвиток смаку 3D)$/ }));
     await canvas.findByRole('button', { name: /Lemon.*Intensity 3|Лимон.*Інтенсивність 3/ });
   },
 };

@@ -1,4 +1,4 @@
-import { Minus, Move, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { Minus, Move, Plus, RotateCcw } from 'lucide-react';
 import { Button, Checkbox, IconButton, Select, Text, classes } from './atoms';
 import type { ButtonProps } from './contracts';
 import s from './ProfileControls.module.css';
@@ -122,35 +122,6 @@ export function AllControl({
     <div className={s.selection}>
       <Button className={s.action} aria-pressed={all} disabled={disabled} onClick={onAll}>
         {label}
-      </Button>
-    </div>
-  );
-}
-
-export function PlaybackControls({
-  all,
-  playing,
-  labels,
-  onAll,
-  onToggle,
-  disabled,
-}: {
-  all: boolean;
-  playing: boolean;
-  labels: { all: string; play: string; pause: string };
-  onAll: () => void;
-  onToggle: () => void;
-  disabled?: boolean;
-}) {
-  const Glyph = playing ? Pause : Play;
-  return (
-    <div className={s.selection}>
-      <Button className={s.action} aria-pressed={all} disabled={disabled} onClick={onAll}>
-        {labels.all}
-      </Button>
-      <Button className={s.action} aria-pressed={playing} disabled={disabled} onClick={onToggle}>
-        <Glyph size={13} aria-hidden="true" />
-        {playing ? labels.pause : labels.play}
       </Button>
     </div>
   );

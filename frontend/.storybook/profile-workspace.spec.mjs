@@ -8,6 +8,8 @@ async function open(page, access) {
     'http://catalog.local/iframe.html?viewMode=story&id=templates-profile-workspace--' + access,
   );
   await expect(page.locator('header [role=tab]')).toHaveCount(3);
+  await expect(page.locator('header')).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
+  await expect(page.locator('header [role=tab] svg:visible')).toHaveCount(3);
   await expect(page.locator('[data-aroma-wheel]')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -130,7 +132,7 @@ test.describe('Profile workspace on a phone', () => {
     await tabs.last().tap();
     await expect(tabs.last()).toBeFocused();
     await expect(page.locator('.switch')).toBeHidden();
-    await expect(page.getByRole('tabpanel', { name: '3D' })).toBeVisible();
+    await expect(page.getByRole('tabpanel', { name: 'Розвиток смаку 3D' })).toBeVisible();
     const scene = page.getByRole('heading', { name: /3D/ });
     const panel = page.getByRole('region', { name: 'Spring Mist' });
     expect((await scene.boundingBox()).y).toBeLessThan((await panel.boundingBox()).y);

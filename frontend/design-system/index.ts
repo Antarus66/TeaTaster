@@ -27,7 +27,6 @@ export { Tabs, TabPanel } from './Tabs';
 export {
   CameraControls,
   AllControl,
-  PlaybackControls,
   ProfileAroma,
   ProfileNumber,
   TraceSelect,

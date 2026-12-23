@@ -8,9 +8,9 @@ const pick = (page, name) => page.locator('[data-ring=outer][aria-label="' + nam
 
 async function inspect(page, tracking) {
   await tab(page, 'Taste profile').click();
+  await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
   if (tracking) await page.getByRole('button', { name: 'All', exact: true }).click();
   else {
-    await expect(page.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0);
     await expect(page.getByText('0', { exact: true })).toHaveCount(0);
   }
   const plan = page.locator('[data-ready="2d"]');
@@ -33,7 +33,8 @@ async function inspect(page, tracking) {
   const snapshot = () =>
     page.locator('[data-ready] canvas').evaluate((canvas) => canvas.toDataURL());
   const flat = await snapshot();
-  await tab(page, '3D').click();
+  await tab(page, 'Taste evolution 3D').click();
+  await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
   await expect(page.locator('[data-ready="3d"]')).toHaveAttribute(
     'data-points',
     tracking ? '7' : '6',

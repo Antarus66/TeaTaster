@@ -26,13 +26,8 @@ function Example({
   const [state, set] = useState({ ...profileState, ...initial });
   // Show the requested intent without starting a timer or importing a route.
   const dispatch: PanelProps['dispatch'] = (event) => {
-    if (event.type === 'select') set({ ...state, playing: false, selection: event.selection });
+    if (event.type === 'select') set({ ...state, selection: event.selection });
     if (event.type === 'panel') set({ ...state, panel: event.panel });
-    if (event.type === 'pause') set({ ...state, playing: false });
-    if (event.type === 'play') {
-      const first = data.groups[0]?.number;
-      if (first) set({ ...state, playing: true, selection: { kind: 'group', number: first } });
-    }
   };
   const groups = data.groups.map((group) => ({
     ...group,

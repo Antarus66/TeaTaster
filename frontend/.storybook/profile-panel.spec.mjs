@@ -67,19 +67,16 @@ test('Profile panel exposes the recorded and unset cell hints from the keyboard'
   await cell.press('Space');
   await expect(cell).toBeFocused();
   await expect(page.getByRole('status')).toContainText('Intensity 4 of 5 · Leading note');
-  await page.getByRole('button', { name: 'Play' }).press('Enter');
-  await expect(page.getByRole('button', { name: 'Pause' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
+  await expect(page.locator('button').filter({ hasText: /^(Play|Pause)$/ })).toHaveCount(0);
+  const all = page.getByRole('button', { name: 'All', exact: true });
+  await all.press('Enter');
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
   await tray
     .getByRole('button', { name: /Light honey · Infusion 2 · Intensity unset/ })
     .press('Enter');
   await expect(page.getByRole('status')).toContainText('shown at 4 of 5');
-  await expect(page.getByRole('button', { name: 'Play' })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
+  await expect(all).toHaveAttribute('aria-pressed', 'false');
 });
 
 test.describe('Profile panel on touch screens', () => {

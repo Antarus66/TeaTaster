@@ -67,7 +67,7 @@ test('column, aroma, trace and cell emit distinct intents without editing the da
   expect(JSON.stringify(data.groups)).toBe(before);
 });
 
-test('both tabs reflect the traced aroma and exact infusion while playback remains controlled', () => {
+test('both tabs reflect the traced aroma and exact infusion with manual controls only', () => {
   const { dispatch, update } = inspect(profileFixtures.sparse, {
     selection: { kind: 'aroma', id: '4' },
   });
@@ -75,22 +75,18 @@ test('both tabs reflect the traced aroma and exact infusion while playback remai
   expect(headers()).toEqual(['Aroma', '1', '3', '20']);
   expect(screen.getByRole('combobox').getAttribute('title')).toBe('Jasmine');
   fireEvent.click(screen.getByRole('tab', { name: 'Infusions' }));
-  update({ panel: 'infusions', selection: { kind: 'group', number: 3 }, playing: true });
+  update({ panel: 'infusions', selection: { kind: 'group', number: 3 } });
   const row = screen.getByRole('button', {
     name: /^Infusion 3.*Temperature.*89 °C.*150 ml.*4 g.*25 s.*Jasmine.*Bright/,
   });
   expect(row.getAttribute('aria-pressed')).toBe('true');
   expect(status()).toContain('Infusion 3 · 89 °C · 150 ml · 4 g · 25 s');
-  fireEvent.click(button('Pause'));
-  update({ panel: 'infusions', selection: { kind: 'group', number: 3 } });
   fireEvent.click(button('All'));
-  fireEvent.click(button('Play'));
+  expect(screen.queryByRole('button', { name: /^(Play|Pause)$/ })).toBeNull();
   fireEvent.click(button(/^Infusion 20/));
   expect(dispatch.mock.calls.map(([event]) => event)).toEqual([
     { type: 'panel', panel: 'infusions' },
-    { type: 'pause' },
     { type: 'select', selection: { kind: 'all' } },
-    { type: 'play' },
     { type: 'select', selection: { kind: 'group', number: 20 } },
   ]);
 });
@@ -146,7 +142,7 @@ test('an empty working number does not create an observation or playback sequenc
   expect(status()).toContain('Infusion 6');
   expect(screen.getByRole('combobox').hasAttribute('disabled')).toBe(true);
   expect(screen.queryAllByRole('rowheader')).toHaveLength(0);
-  fireEvent.click(button('Play'));
+  expect(screen.queryByRole('button', { name: /^(Play|Pause)$/ })).toBeNull();
   expect(dispatch).not.toHaveBeenCalled();
   expect(screen.getByText('Select an aroma on the full wheel to start your profile.')).toBeTruthy();
 });

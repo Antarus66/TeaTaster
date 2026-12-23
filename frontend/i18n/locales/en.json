@@ -31,8 +31,6 @@
     "review": "Tasting review",
     "table": "Table",
     "all": "All",
-    "play": "Play",
-    "pause": "Pause",
     "trace": "Trace an aroma",
     "guidance": "Select an aroma to trace it, or a number to isolate one infusion.",
     "sessionGuidance": "Select an aroma to inspect its intensity.",

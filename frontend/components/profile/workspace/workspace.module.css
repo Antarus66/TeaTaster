@@ -1,3 +1,7 @@
+:global(.bar):has(> .slot:not(:empty)) {
+  border-bottom-color: transparent;
+}
+
 /* The shared header uses a Heading where the private header uses a link. */
 :global(.bar) > :global(.brand):has(+ .slot) {
   font-weight: var(--tt-weight-strong);

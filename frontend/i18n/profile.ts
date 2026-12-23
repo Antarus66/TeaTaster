@@ -28,7 +28,3 @@ export function cameraLabels(t: TFunction) {
     infusions: t('ui.reviewTitle'),
   };
 }
-
-export function playbackLabels(t: TFunction) {
-  return { all: t('profile.all'), play: t('profile.play'), pause: t('profile.pause') };
-}

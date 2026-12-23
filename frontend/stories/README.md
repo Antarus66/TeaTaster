@@ -30,12 +30,12 @@ Use **Pages / Review / Saved Workspace** for Spring Mist with the live tasting w
 
 These six permanent stories open the same Spring Mist tasting on a pinned wheel with six infusions. Use the language and viewport menus to compare the desktop and phone layouts in English and Ukrainian.
 
-| Page | Full wheel | Taste profile · infusion 3 | 3D · all infusions |
+| Page | Full wheel | Taste profile · infusion 3 | Taste evolution 3D · all infusions |
 | --- | --- | --- | --- |
 | Live tasting | [Spring Wheel](http://127.0.0.1:6024/?path=/story/pages-live-tasting--spring-wheel) | [Spring Profile](http://127.0.0.1:6024/?path=/story/pages-live-tasting--spring-profile) | [Spring Tower](http://127.0.0.1:6024/?path=/story/pages-live-tasting--spring-tower) |
 | Review | [Spring Wheel](http://127.0.0.1:6024/?path=/story/pages-review--spring-wheel) | [Spring Profile](http://127.0.0.1:6024/?path=/story/pages-review--spring-profile) | [Spring Tower](http://127.0.0.1:6024/?path=/story/pages-review--spring-tower) |
 
-The plan shows eight measured points. The tower shows 42 occurrences across 20 aromas. Trace **Light honey**, select a single table cell, switch projections and inspect the same observation. Select infusion 6 and return to Full wheel to check the selected group after the badges wrap. On the live page, playing the sequence alone leaves the working infusion unchanged.
+The plan shows eight measured points. The tower shows 42 occurrences across 20 aromas. Trace **Light honey**, select a single table cell, switch projections and inspect the same observation. Select infusion 6 and return to Full wheel to check the selected group after the badges wrap. Check that infusion 1 lies on the wheel. Choose **All** and verify that the working infusion stays unchanged when you return to the wheel.
 
 - **Pages / Selections** covers Profile Strengths and Untracked Tower. Compare Mixed Strengths and Session Strength on the editing wheel. In Profile Strengths, Fig has an explicit 4 and Light honey is unset. Their radii match and their descriptions differ.
 - **Pages / Live tasting** covers Empty Profile, Sparse Profile, Guest Profile, Pending Profile and Phone Tower. In Sparse Profile, select the second infusion for the two-aroma return.

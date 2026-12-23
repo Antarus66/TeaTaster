@@ -83,7 +83,7 @@ it('cancels the editor at once and only remounts it after the scene has settled'
   const { onCurrent, settle } = setup();
   const notes = screen.getByLabelText('Notes');
   fireEvent.change(notes, { target: { value: 'Jasmine' } });
-  fireEvent.click(screen.getByRole('tab', { name: '3D' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Taste evolution 3D' }));
   expect(screen.queryByText('Editor')).toBeNull();
   expect(notes.closest('[inert]')).toBeTruthy();
   fireEvent.click(screen.getByText('Select six'));
@@ -117,7 +117,7 @@ it('removes stale scene and header controls on identity change or a missing whee
   replace('two');
   expect(screen.queryByText('Projection')).toBeNull();
   expect(screen.getByText('Editor')).toBeTruthy();
-  fireEvent.click(screen.getByRole('tab', { name: '3D' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Taste evolution 3D' }));
   replace('two', profileFixtures.unavailable);
   expect(screen.queryByRole('tablist')).toBeNull();
   expect(screen.queryByText('Projection')).toBeNull();

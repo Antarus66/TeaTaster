@@ -51,7 +51,7 @@ test('held pointer and unconfirmed slider release cannot edit a profile, includi
   }
   await leaf(page).press('0');
   await expect(page.locator('.tray [data-intensity]')).toHaveCount(0);
-  await tab(page, '3D').click();
+  await tab(page, 'Taste evolution 3D').click();
   await expect(
     page.getByRole('button', { name: /Lemon.*Intensity unset/ }).first(),
   ).toBeVisible();
@@ -84,12 +84,14 @@ test('returning applies only an explicit group once and reveals its wrapped chip
   const group = (n) =>
     page.getByRole('table').getByRole('button', { name: 'Infusion ' + n, exact: true });
   await expect(group(3)).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect(group(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
+  const all = page.getByRole('button', { name: 'All', exact: true });
+  await all.click();
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
   await tab(page, 'Full wheel').click();
   await expect(leaf(page)).toBeVisible();
   expect(await draft(page)).toEqual(original);
-  await tab(page, '3D').click();
+  await tab(page, 'Taste evolution 3D').click();
   await expect(page.locator('[data-ready="3d"]')).toBeVisible();
   await page.locator('[data-level="6"]').click();
   await expect(group(6)).toHaveAttribute('aria-pressed', 'true');
@@ -124,7 +126,7 @@ test('a pending save stays locked and a rejection returns to the intact form', a
   });
   await page.getByRole('button', { name: 'Save tasting' }).click();
   await expect(page.getByLabel('Tea name')).toBeDisabled();
-  await tab(page, '3D').click();
+  await tab(page, 'Taste evolution 3D').click();
   await expect(page.locator('[data-ready="3d"]')).toBeVisible();
   const pending = (await draft(page)).pending;
   await tab(page, 'Taste profile').click();
@@ -155,7 +157,7 @@ test.describe('phone profile', () => {
     await page.getByRole('menuitem', { name: 'UA' }).tap();
     await tab(page, 'Профіль смаку').tap();
     await expect(page.locator('[data-ready="2d"]')).toBeVisible();
-    await tab(page, '3D').tap();
+    await tab(page, 'Розвиток смаку 3D').tap();
     await expect(page.getByRole('checkbox', { name: 'Назви' })).toBeChecked();
     await tab(page, 'Повне коло').tap();
     await expect(page.locator('.tray [aria-current=true]')).toContainText('Пролив 1');

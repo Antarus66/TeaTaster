@@ -37,12 +37,12 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 The paper background is shared across all routes. Boards 4 and 8 use the saved tasting scrolls with owner actions and centered infusion rows. Board 9 includes the spaced rating and board 19 orders the review choices by translated label.
 
 Boards 1, 4, 8, 10, 12, 13, 16 and 18 include the three tasting views with
-Full wheel selected. At 1440 × 900 the tabs fit within the 48 px header.
+Full wheel selected. Check the baseline under the tabs and the borderless header. At 1440 × 900 the tabs fit within the 48 px header.
 At 390 × 844 they occupy the next row and the wheel retains its 358 px
 diameter. The guest home preview on board 5 has no tasting tabs.
 
 Use the [six Spring Mist stories](../stories/README.md#tasting-profiles) for
-the plan and tower. Check infusion 3, then All, both languages, label toggles,
+the plan and tower. Check infusion 1 on the wheel, manual selection of 3, then All, both languages, label toggles,
 keyboard rotation, zoom and a mid-transition reversal. Use Profile Strengths
 to compare explicit 4 with unset. The catalog tests check the fitted wheel,
 touch gestures, narrow screens and the fallback if the canvas is unavailable.
