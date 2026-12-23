@@ -26,6 +26,7 @@ export { ScrollPanel, ScrollForm, ScrollTray, ScrollSummary, ScrollToolbar } fro
 export { Tabs, TabPanel } from './Tabs';
 export {
   CameraControls,
+  AllControl,
   PlaybackControls,
   ProfileAroma,
   ProfileNumber,

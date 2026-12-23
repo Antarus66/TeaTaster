@@ -136,7 +136,8 @@ stable base ID from `useId()` for each `Tabs` and `TabPanel` pair. Supply the sa
 current string value to both. The panel forwards native div attributes and its
 ref, and stays mounted when the value changes. The selected tab is the only
 tab stop in its group. Left and Right wrap, and Home and End select the ends.
-Header tabs use the optional wheel, plan and tower icons. Use
+Header tabs centre each label independently of the wheel, plan and tower icons.
+At 470 px and below, the icons sit above the labels. Use
 `placement="panel"` for the underlined scroll tabs.
 
 ```tsx
@@ -159,12 +160,12 @@ Header tabs use the optional wheel, plan and tower icons. Use
   `occurrenceLabel(t, name, number, recorded)` as the label. Omit the number for
   session observations. An unset strength has its own inspection text. Leave
   empty table cells inert.
-- `PlaybackControls` takes `labels={playbackLabels(t)}`, `all`, `playing`,
-  `onAll` and `onToggle`. Omit the controls for unnumbered sessions.
+- `AllControl` takes `label={t('profile.all')}`, `all` and `onAll`. Set `all` when
+  no infusion or aroma is selected. Omit it for unnumbered sessions.
 - `CameraControls` takes `labels={cameraLabels(t)}`, `onZoomIn`, `onZoomOut` and
   `onReset`. Pass `summary` for the plan or `names` and optional `infusions`
   as independent `{ checked, onChange }` toggles for the tower. Apply
   `zoomInDisabled` and `zoomOutDisabled` at the zoom limits.
 
 The projection actions accept `disabled`. Localized helpers come from
-`i18n/profile`. Selection, playback timing and camera movement belong to the caller.
+`i18n/profile`. Selection and camera movement belong to the caller.

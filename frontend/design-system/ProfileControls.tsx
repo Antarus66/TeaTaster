@@ -107,6 +107,26 @@ export function TraceSelect({
   );
 }
 
+export function AllControl({
+  all,
+  label,
+  onAll,
+  disabled,
+}: {
+  all: boolean;
+  label: string;
+  onAll: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className={s.selection}>
+      <Button className={s.action} aria-pressed={all} disabled={disabled} onClick={onAll}>
+        {label}
+      </Button>
+    </div>
+  );
+}
+
 export function PlaybackControls({
   all,
   playing,
@@ -124,7 +144,7 @@ export function PlaybackControls({
 }) {
   const Glyph = playing ? Pause : Play;
   return (
-    <div className={s.playback}>
+    <div className={s.selection}>
       <Button className={s.action} aria-pressed={all} disabled={disabled} onClick={onAll}>
         {labels.all}
       </Button>
