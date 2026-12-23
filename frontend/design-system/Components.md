@@ -20,6 +20,20 @@ Import the following visual exports from `design-system` after loading the root 
 
 Use a read-only review chip inside selectable cards. Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
 
+## Typography
+
+Use `<Heading size="brand">Tea Taster</Heading>` in compact headers and
+`<Heading size="display" wordmark>Tea Taster</Heading>` for the large wordmark.
+Brand links use the same `--tt-font-wordmark` role at `--tt-weight-heading`.
+Reserve Shippori Mincho for the product name.
+
+Ordinary headings, including display headings, use Lora at weight 500.
+Choose the semantic level separately from the size. Use `size="card"` for
+a tea title and `size="panel"` for section headings. TeaRow titles and
+DialogTitle inherit the same typeface through shared styles and the theme.
+Keep labels, controls, measurements and notes in system sans. The wheel
+retains its own lettering.
+
 ## Navigation and saved results
 
 Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. Omit glyph for existing compact chip children. NavigationItem supplies a decorative History or Leaf icon beside a link label.

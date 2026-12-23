@@ -43,8 +43,17 @@ test("board 9 interface palette and states", () => {
 });
 test("type and dimensions", () => {
   expect(tokens.font.wheel).toContain("Arial Narrow");
-  expect(tokens.font.heading).toContain("Georgia");
+  expect(tokens.font.wordmark).toBe('"Shippori Mincho", Georgia, "Times New Roman", serif');
+  expect(tokens.font.heading).toBe('Lora, Georgia, "Times New Roman", serif');
+  expect(tokens.font.body).toBe('system-ui, -apple-system, "Segoe UI", sans-serif');
+  expect(tokens.weight.heading).toBe(500);
+  const title = { fontFamily: tokens.font.heading, fontWeight: 500 };
+  expect(theme.typography.h1).toMatchObject(title);
+  expect(theme.typography.h2).toMatchObject(title);
+  expect(theme.components.MuiDialogTitle.styleOverrides.root).toMatchObject(title);
   expect(tokens.type).toMatchObject({
+    display: "48px",
+    brand: "17px",
     page: "28px",
     phonePage: "24px",
     panel: "16px",

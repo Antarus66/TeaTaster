@@ -18,6 +18,7 @@ export type TextProps = Props<'span'> & {
 };
 export type HeadingProps = Props<'h2'> & {
   level?: 1 | 2 | 3 | 4;
+  wordmark?: boolean;
   size?:
     | 'display'
     | 'page'
