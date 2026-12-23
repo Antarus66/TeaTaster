@@ -89,8 +89,8 @@ Requires groups 1 and 2. Own `components/profile/panel/`, panel tests and `stori
 
 Requires groups 1, 2 and 4. Own `components/profile/workspace/`, `components/Layout.tsx`, `components/header/Header.tsx`, common workspace styles and shell stories and tests. Accept scene, panel and Full wheel content through typed slots. The public page remains with group 11.
 
-- [ ] 9.1 Connect the controller and shared tabs to private and language-only header slots. Verify placement with fixture children, the bold wordmark, unchanged non-tasting routes, account controls, focus management and native browser zoom.
-- [ ] 9.2 Compose responsive panels and scene space. Verify 840 px and 358 px fitted wheels at reference sizes, Details retention, a single interactive pane, inert hidden controls and scroll-to-selection after the right panel settles. Publish a typed shell example usable by both routes.
+- [x] 9.1 Connect the controller and shared tabs to private and language-only header slots. Verify placement with fixture children, the bold wordmark, unchanged non-tasting routes, account controls, focus management and native browser zoom.
+- [x] 9.2 Compose responsive panels and scene space. Verify 840 px and 358 px fitted wheels at reference sizes, Details retention, a single interactive pane, inert hidden controls and scroll-to-selection after the right panel settles. Publish a typed shell example usable by both routes.
 
 ## 10. Current tasting integration
 
