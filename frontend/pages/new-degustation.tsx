@@ -10,6 +10,10 @@ import { AromaTree, type Aroma } from '../models/aroma/AromaTree';
 import { toggle, setIntensity, type Draft } from '../models/drafts';
 import type { api } from '../components/session';
 import Save from '../components/Save';
+import ProfileWorkspace from '../components/profile/workspace';
+import ProfileScene from '../components/profile/scene';
+import ProfilePanel from '../components/profile/panel';
+import { liveProfile } from '../models/profile/live';
 import Tracking, { AssignmentDialog } from '../components/Tracking';
 import AromaList from '../components/degustation/aroma-list/AromaList';
 const Circle = dynamic(() => import('../components/degustation/aroma-circle/AromaCircle'), {
@@ -47,7 +51,10 @@ export function LiveWorkspace({
   remember?: (id: string | null) => void;
   request?: typeof api;
 }) {
-  const { t } = useTranslation(),
+  const {
+      t,
+      i18n: { language },
+    } = useTranslation(),
     { draft, edit } = useDraft(),
     { ref, size } = useSquare();
   const draftId = draft?.id;
@@ -60,7 +67,7 @@ export function LiveWorkspace({
     groups: Set<number>;
   }>();
   const expanded = disclosures?.id === draftId ? disclosures?.groups : new Set<number>();
-  const [selection, setTea] = useState<{ id: string; name: string }>();
+  const [selection, setTea] = useState<{ id: string; name: string; facts?: string }>();
   const phone = dimensions.width > 0 && dimensions.width <= 570;
 
   const showArt = dimensions.width > 570;
@@ -101,6 +108,14 @@ export function LiveWorkspace({
   }, [dimensions]);
   const wheel = draft?.wheel;
   const tree = useMemo(() => wheel && new AromaTree(wheel.root), [wheel]);
+  const profile = useMemo(
+    () =>
+      draft && tree
+        ? liveProfile(draft, tree, language, (key) => t(key))
+        : { tree: null, tracking: false, groups: [] },
+    [draft, tree, language, t],
+  );
+  const tea = selection?.id === draftId ? selection : undefined;
   const picks = tree?.leaves().filter((n) => draft?.picks[n.id]) || [];
   const group = draft?.tracking ? draft.current : 0;
   const active = showDetails(draftId, detailsId, !!draft?.pending);
@@ -139,103 +154,135 @@ export function LiveWorkspace({
     </ScrollToolbar>
   );
   const reveal = () => {
-    if (!active) setDetailsId(draftId ?? null);
+    setDetailsId(draftId ?? null);
   };
   return (
-    <div
-      ref={area}
-      className={`workspace ${styles.workspace}`}
-      style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
-      data-details={active}
-      data-compact-wheel={diameter !== undefined && diameter < 112}
+    <ProfileWorkspace
+      identity={draft ? draft.owner + ':' + draft.id : ''}
+      mode="live"
+      data={profile}
+      current={group || undefined}
+      pending={!!draft?.pending}
+      title={tea?.name || t('ui.selectTea')}
+      facts={tea?.facts}
+      Scene={ProfileScene}
+      Panel={ProfilePanel}
+      onCurrent={(current) => {
+        if (!draft || draft.pending || !draft.tracking || draft.current === current) return;
+        setDetailsId(null);
+        remember?.(null);
+        void edit((d) =>
+          d.id === draft.id &&
+          d.owner === draft.owner &&
+          d.tracking &&
+          !d.pending &&
+          d.current !== current
+            ? { ...d, current }
+            : d,
+        );
+      }}
     >
-      <ScrollPanel
-        title={t('ui.details')}
-        className={`panel details ${styles.details}`}
-        hideTitle={phone}
-        compact={phone}
-      >
-        {draft && (
-          <Save
-            decoration={showArt && <Landscape scene="hills" />}
-            tracking={dimensions.wide && tracking}
-            request={request}
-            key={draft.id}
-            phone={phone}
-            reveal={reveal}
-            setTea={setTea}
-          />
-        )}
-      </ScrollPanel>
-      <div className="circle" ref={ref}>
-        {size > 0 && tree && draft && (
-          <Circle
-            key={draft.id + ':' + group + ':' + !!draft.pending}
-            width={size}
-            aromaTree={tree}
-            intensity={
-              draft.pending
-                ? undefined
-                : {
-                    values: draft.intensities?.[group],
-                    change: (id, value) =>
-                      void edit((d) =>
-                        d.id === draft.id && (d.tracking ? d.current : 0) === group
-                          ? setIntensity(d, id, value)
-                          : d,
-                      ),
-                  }
-            }
-            selected={picks
-              .filter((n) => !draft.tracking || draft.picks[n.id].includes(draft.current))
-              .map((n) => n.id)}
-            onPick={
-              draft.pending ? undefined : (n) => void edit((d) => (d.pending ? d : toggle(d, n.id)))
-            }
-          />
-        )}
-      </div>
-      <ScrollSummary
-        className={`btn switch ${styles.summary}`}
-        disabled={!!draft?.pending}
-        aria-expanded={active}
-        onClick={switchPane}
-      >
-        {phone ? (
-          <>
-            <span>
-              <b>{t(active ? 'ui.selections' : 'ui.shortDetails')}</b> ·{' '}
-              {(selection?.id === draftId && selection?.name) || t('ui.selectTea')}
-            </span>
-            <span aria-hidden>{active ? '⌃' : '⌄'}</span>
-          </>
-        ) : (
-          t(active ? 'ui.selections' : 'ui.details')
-        )}
-      </ScrollSummary>
-      <ScrollPanel
-        title={t('ui.selections')}
-        className={`panel picks ${styles.picks}`}
-        hideTitle={phone}
-        compact={phone}
-        toolbar={!dimensions.wide && tracking}
-      >
-        {draft && !draft.pending && (
-          <AromaList
-            selected={picks}
-            decoration={showArt && <Landscape scene="valley" />}
-            {...disclosure}
-          />
-        )}
-        {draft?.pending && <p>{t('ui.pending')}</p>}
-      </ScrollPanel>
-      {assigning && assigning.draft.id === draftId && !draft?.pending && (
-        <AssignmentDialog
-          draft={assigning.draft}
-          selected={assigning.picks}
-          onClose={closeAssignment}
-        />
+      {(editable) => (
+        <div
+          ref={area}
+          className={`workspace ${styles.workspace}`}
+          style={
+            phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined
+          }
+          data-details={active}
+          data-compact-wheel={diameter !== undefined && diameter < 112}
+        >
+          <ScrollPanel
+            title={t('ui.details')}
+            className={`panel details ${styles.details}`}
+            hideTitle={phone}
+            compact={phone}
+          >
+            {draft && (
+              <Save
+                decoration={showArt && <Landscape scene="hills" />}
+                tracking={dimensions.wide && tracking}
+                request={request}
+                key={draft.id}
+                phone={phone}
+                reveal={reveal}
+                setTea={setTea}
+              />
+            )}
+          </ScrollPanel>
+          <div className="circle" ref={ref}>
+            {editable && size > 0 && tree && draft && (
+              <Circle
+                key={draft.id + ':' + group + ':' + !!draft.pending}
+                width={size}
+                aromaTree={tree}
+                intensity={
+                  draft.pending
+                    ? undefined
+                    : {
+                        values: draft.intensities?.[group],
+                        change: (id, value) =>
+                          void edit((d) =>
+                            d.id === draft.id && (d.tracking ? d.current : 0) === group
+                              ? setIntensity(d, id, value)
+                              : d,
+                          ),
+                      }
+                }
+                selected={picks
+                  .filter((n) => !draft.tracking || draft.picks[n.id].includes(draft.current))
+                  .map((n) => n.id)}
+                onPick={
+                  draft.pending
+                    ? undefined
+                    : (n) => void edit((d) => (d.pending ? d : toggle(d, n.id)))
+                }
+              />
+            )}
+          </div>
+          <ScrollSummary
+            className={`btn switch ${styles.summary}`}
+            disabled={!!draft?.pending}
+            aria-expanded={active}
+            onClick={switchPane}
+          >
+            {phone ? (
+              <>
+                <span>
+                  <b>{t(active ? 'ui.selections' : 'ui.shortDetails')}</b> ·{' '}
+                  {tea?.name || t('ui.selectTea')}
+                </span>
+                <span aria-hidden>{active ? '⌃' : '⌄'}</span>
+              </>
+            ) : (
+              t(active ? 'ui.selections' : 'ui.details')
+            )}
+          </ScrollSummary>
+          <ScrollPanel
+            title={t('ui.selections')}
+            className={`panel picks ${styles.picks}`}
+            hideTitle={phone}
+            compact={phone}
+            toolbar={!dimensions.wide && tracking}
+          >
+            {draft && !draft.pending && (
+              <AromaList
+                selected={picks}
+                decoration={showArt && <Landscape scene="valley" />}
+                {...disclosure}
+              />
+            )}
+            {draft?.pending && <p>{t('ui.pending')}</p>}
+          </ScrollPanel>
+          {assigning && assigning.draft.id === draftId && !draft?.pending && (
+            <AssignmentDialog
+              draft={assigning.draft}
+              selected={assigning.picks}
+              onClose={closeAssignment}
+            />
+          )}
+        </div>
       )}
-    </div>
+    </ProfileWorkspace>
   );
 }

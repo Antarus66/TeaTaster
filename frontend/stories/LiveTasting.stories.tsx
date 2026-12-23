@@ -1,3 +1,4 @@
+import { profileDraft, sparseProfile } from './profileFixtures';
 import { verifyWheelPaper } from './verifyWheelPaper';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor } from 'storybook/test';
@@ -32,7 +33,9 @@ export const HangingScrolls: Story = {
     await waitFor(async () => {
       const expected = window.innerWidth > 570 ? ['hills', 'valley'] : [];
       const art = canvasElement.querySelectorAll('[data-landscape]');
-      await expect(Array.from(art, (el) => el.getAttribute('data-landscape'))).toEqual(expected);
+      await expect(Array.from(art, (el) => el.getAttribute('data-landscape'))).toEqual(
+        expected,
+      );
     });
   },
 };
@@ -116,9 +119,13 @@ export const CurvedLabels: Story = {
       await expect(
         canvasElement.querySelectorAll('[data-category] text[font-weight="400"] textPath'),
       ).toHaveLength(26);
-      await expect(canvasElement.querySelectorAll('[data-ring="taste"] textPath')).toHaveLength(10);
+      await expect(canvasElement.querySelectorAll('[data-ring="taste"] textPath')).toHaveLength(
+        10,
+      );
       await expect(
-        canvasElement.querySelectorAll('[data-ring="outer"] text, [data-ring="character"] text'),
+        canvasElement.querySelectorAll(
+          '[data-ring="outer"] text, [data-ring="character"] text',
+        ),
       ).toHaveLength(132);
       await expect(
         canvasElement.querySelectorAll(
@@ -145,10 +152,14 @@ export const WheelTypography: Story = {
 export const AdjacentSelections: Story = {
   args: { draft: { ...liveDraft, tracking: false, picks: { lemon: [] } } },
   play: async ({ canvasElement, userEvent }) => {
-    await waitFor(() => expect(canvasElement.querySelector('[data-id="lime-fruit"]')).toBeTruthy());
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-id="lime-fruit"]')).toBeTruthy(),
+    );
     const neighbor = canvasElement.querySelector<SVGGElement>('[data-id="lime-fruit"]')!;
     const path = neighbor.querySelector('path');
-    await expect(canvasElement.querySelector('[data-id="lemon"] path')?.getAttribute('d')).toMatch(/A995,995/);
+    await expect(
+      canvasElement.querySelector('[data-id="lemon"] path')?.getAttribute('d'),
+    ).toMatch(/A995,995/);
     await userEvent.hover(neighbor);
     neighbor.focus();
     await expect(path?.getAttribute('d')).toMatch(/A980,980/);
@@ -159,4 +170,53 @@ export const AdjacentSelections: Story = {
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(path?.getAttribute('d')).toMatch(/A995,995/));
   },
+};
+
+// The same pinned six infusions are used by the owner and shared review stories.
+const springProfile = profileDraft();
+function openProfile(tower = false, all = false): NonNullable<Story['play']> {
+  return async ({ canvas, canvasElement, userEvent }) => {
+    await canvas.findByRole('tab', { name: /Full wheel|Повне коло/ });
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-aroma-wheel]')).toBeVisible(),
+    );
+    await userEvent.click(
+      canvas.getByRole('tab', { name: tower ? '3D' : /Taste profile|Профіль смаку/ }),
+    );
+    if (all) await userEvent.click(await canvas.findByRole('button', { name: /^(All|Усі)$/ }));
+    await waitFor(
+      () =>
+        expect(
+          canvasElement.querySelector(tower ? '[data-ready="3d"]' : '[data-ready="2d"]'),
+        ).toBeVisible(),
+      { timeout: 6000 },
+    );
+  };
+}
+export const SpringWheel: Story = { args: { draft: springProfile } };
+export const SpringProfile: Story = { args: { draft: springProfile }, play: openProfile() };
+export const SpringTower: Story = {
+  args: { draft: springProfile },
+  play: openProfile(true, true),
+};
+export const EmptyProfile: Story = {
+  args: { draft: { ...springProfile, picks: {}, brewing: {}, current: 1, tea: undefined } },
+  play: openProfile(),
+};
+export const SparseProfile: Story = {
+  args: { draft: profileDraft(sparseProfile) },
+  play: openProfile(),
+};
+export const PhoneTower: Story = {
+  args: { draft: springProfile },
+  globals: { ...phone, locale: 'ua' },
+  play: openProfile(true, true),
+};
+export const GuestProfile: Story = {
+  args: { draft: { ...springProfile, owner: 'guest', tea: undefined } },
+  play: openProfile(),
+};
+export const PendingProfile: Story = {
+  args: { draft: { ...springProfile, pending: submission(springProfile) } },
+  play: openProfile(true),
 };

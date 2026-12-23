@@ -1,0 +1,148 @@
+import { test, expect } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
+import { serveCatalog } from './static.mjs';
+
+test.beforeEach(serveCatalog);
+
+async function open(page, id, locale = 'en') {
+  await page.goto(
+    'http://catalog.local/iframe.html?viewMode=story&id=pages-' +
+      id +
+      '&globals=locale:' +
+      locale,
+  );
+  await expect(page.getByRole('tab', { name: /Full wheel|Повне коло/ })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+const tab = (page, name) => page.getByRole('tab', { name, exact: true });
+
+test('direct tower transition and reversal keep one interactive surface', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'live-tasting--spring-wheel');
+  const wheel = page.locator('[data-editable=true]');
+  await expect(wheel).toBeVisible();
+  const stage = page.locator('[data-ready]');
+  await tab(page, '3D').click();
+  await expect(wheel).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Remove / })).toHaveCount(0);
+  await expect(stage).toHaveAttribute('data-ready', 'moving');
+  await expect
+    .poll(async () => Number(await stage.getAttribute('data-lift')))
+    .toBeGreaterThan(0);
+  await tab(page, 'Full wheel').click();
+  await expect(stage).toHaveAttribute('data-ready', 'moving');
+  await tab(page, 'Taste profile').click();
+  await expect(stage).toHaveAttribute('data-ready', '2d');
+  await expect(stage).toHaveAttribute('data-lift', /^0(\.0+)?$/);
+  await tab(page, '3D').click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(stage).toHaveAttribute('data-ready', '3d');
+  await expect(page.getByRole('checkbox', { name: 'Names' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Infusions' })).toBeChecked();
+  await tab(page, 'Full wheel').click();
+  await expect(wheel).toBeVisible();
+  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await expect(page.getByRole('table')).toHaveCount(0);
+});
+
+test('unavailable canvas leaves the tracing table and the original wheel operable', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'live-tasting--spring-wheel');
+  await expect(page.locator('[data-aroma-wheel]')).toBeVisible();
+  await page.evaluate(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === '2d' ? null : get.call(this, type, ...args);
+    };
+  });
+  await tab(page, 'Taste profile').click();
+  await expect(page.getByText(/The profile could not be displayed/)).toBeVisible();
+  await expect(page.getByRole('table')).toBeVisible();
+  await tab(page, 'Full wheel').click();
+  await expect(page.locator('[data-editable=true]')).toBeVisible();
+});
+
+for (const locale of ['en', 'ua']) {
+  test(
+    'tower remains accessible at phone, landscape and tablet sizes in ' + locale,
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, 'live-tasting--spring-tower', locale);
+      await expect(page.locator('[data-ready="3d"]')).toBeVisible();
+      for (const [width, height] of [
+        [320, 568],
+        [390, 844],
+        [740, 360],
+        [768, 1024],
+        [1024, 768],
+        [1440, 900],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await expect
+          .poll(() =>
+            page.evaluate(() => [
+              document.documentElement.scrollWidth,
+              document.documentElement.scrollHeight,
+            ]),
+          )
+          .toEqual([width, height]);
+        for (const el of [
+          page.getByRole('tab', { name: '3D', exact: true }),
+          page.getByRole('button', { name: /Reset view|Початковий вигляд/ }),
+          page.locator('[data-ready="3d"]'),
+        ]) {
+          await expect(el).toBeInViewport({ ratio: 0.99 });
+        }
+        await expect(page.getByRole('table')).toBeVisible();
+      }
+      const violations = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(violations.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual(
+        [],
+      );
+    },
+  );
+}
+test.describe('native gestures', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce',
+  });
+  test('a pinch zooms the browser while one finger only turns the tower', async ({
+    page,
+    context,
+  }) => {
+    await open(page, 'live-tasting--spring-tower');
+    const stage = page.locator('[data-ready="3d"]');
+    const canvas = stage.locator('canvas');
+    await expect(canvas).toBeVisible();
+    const client = await context.newCDPSession(page);
+    const { x: left, y: top, width, height } = await canvas.boundingBox();
+    const x = Math.round(left + width / 2),
+      y = Math.round(top + height / 2);
+    const before = await stage.getAttribute('data-angle');
+    await client.send('Input.synthesizePinchGesture', {
+      x,
+      y,
+      scaleFactor: 1.75,
+      gestureSourceType: 'touch',
+    });
+    await expect.poll(() => page.evaluate(() => visualViewport.scale)).toBeGreaterThan(1.1);
+    await expect(stage).toHaveAttribute('data-angle', before);
+    await expect(stage).toHaveAttribute('data-zoom', '1.00');
+    await client.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+    await expect.poll(() => page.evaluate(() => visualViewport.scale)).toBe(1);
+    const drag = (type, touchPoints) =>
+      client.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await drag('touchStart', [{ x, y }]);
+    await drag('touchMove', [{ x: x + 68, y: y + 11 }]);
+    await drag('touchEnd', []);
+    await expect(stage).not.toHaveAttribute('data-angle', before);
+    await expect(stage).toHaveAttribute('data-zoom', '1.00');
+  });
+});

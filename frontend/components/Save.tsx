@@ -3,6 +3,7 @@ import styles from './Phone.module.css';
 import { useTranslation } from 'react-i18next';
 import { MetadataForm, numbers, submission } from './Metadata';
 import { useEffect, useRef, useState } from 'react';
+import { useRequestFullWheel } from './profile/workspace';
 import { validNumber } from '../models/drafts';
 import { useDraft } from './Drafts';
 import { api, useSession, Failure } from './session';
@@ -21,9 +22,10 @@ export default function Save({
   tracking?: React.ReactNode;
   decoration?: React.ReactNode;
   reveal?: () => void;
-  setTea?: (selection: { id: string; name: string }) => void;
+  setTea?: (selection: { id: string; name: string; facts?: string }) => void;
 }) {
   const { t } = useTranslation();
+  const requestFullWheel = useRequestFullWheel();
   const { user, login, refresh } = useSession();
   const { draft, edit, acknowledge } = useDraft();
   const submitting = useRef(false);
@@ -34,6 +36,13 @@ export default function Save({
   const [failed, fail] = useState(false);
   const [missing, invalid] = useState(false);
   const [error, warn] = useState('');
+  const alert = useRef<HTMLDivElement>(null);
+  const revealError = useRef(false);
+  useEffect(() => {
+    if (!error || !revealError.current) return;
+    revealError.current = false;
+    alert.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [error]);
   const [teas, list] = useState<Tea[]>([]);
   const [types, options] = useState<Kind[]>([]);
   const owner = user?.id;
@@ -56,13 +65,16 @@ export default function Save({
       current = false;
     };
   }, [owner, attempt, request]);
-  const teaName = draft?.tea
-    ? (teas.find((v) => v.id === draft.tea)?.name ?? '')
-    : (draft?.inline?.name ?? '');
+  const savedTea = teas.find((v) => v.id === draft?.tea);
+  const tea = draft?.tea ? savedTea : draft?.inline;
+  const teaName = tea?.name ?? '';
+  const typeName =
+    savedTea?.type_name ?? types.find((type) => type.id === Number(tea?.type))?.name;
+  const facts = [typeName, tea?.year].filter(Boolean).join(' · ');
   const id = draft?.id;
   useEffect(() => {
-    if (id) setTea?.({ id, name: teaName });
-  }, [id, teaName, setTea]);
+    if (id) setTea?.({ id, name: teaName, facts });
+  }, [id, teaName, facts, setTea]);
   if (!draft) return null;
   if (!user)
     return (
@@ -118,6 +130,7 @@ export default function Save({
     }
     busy(true);
     warn('');
+    const pendingRevision = draft.revision + (draft.pending ? 0 : 1);
     try {
       const pending = draft.pending || submission(draft);
       if (!draft.pending) {
@@ -125,11 +138,19 @@ export default function Save({
         // validated against an older render to a newer in-memory revision.
         let matched = false;
         const persisted = await edit((current) => {
-          if (current.id !== draft.id || current.revision !== draft.revision) return current;
+          if (
+            current.owner !== draft.owner ||
+            current.id !== draft.id ||
+            current.revision !== draft.revision
+          )
+            return current;
           matched = true;
           return { ...current, pending };
         });
         if (!matched) {
+          requestFullWheel();
+          reveal?.();
+          revealError.current = true;
           warn('ui.changedBeforeSave');
           return;
         }
@@ -142,10 +163,21 @@ export default function Save({
       }
       const receipt = await request<{ draft_id: string; id: number }>('tastings/', pending);
       if (receipt.draft_id !== draft.id || !receipt.id) throw Error('Unexpected receipt');
-      await acknowledge(draft.id, draft.revision + (draft.pending ? 0 : 1), receipt.id);
+      await acknowledge(draft.id, pendingRevision, receipt.id);
     } catch (e) {
+      requestFullWheel();
+      revealError.current = true;
       if (e instanceof Failure && e.status === 400) {
-        await edit((d) => ({ ...d, pending: undefined }));
+        // Keep the rejection visible when the pending lock releases on a compact screen.
+        reveal?.();
+        await edit((d) =>
+          d.owner === draft.owner &&
+          d.id === draft.id &&
+          d.revision === pendingRevision &&
+          d.pending
+            ? { ...d, pending: undefined }
+            : d,
+        );
         warn('ui.invalidData');
         retry((n) => n + 1);
       } else if (e instanceof Failure && e.status === 409) warn('ui.conflict');
@@ -163,7 +195,11 @@ export default function Save({
       footer={
         <footer className={styles.footer}>
           {draft.pending && <span role="status">{t('ui.pending')}</span>}
-          {error && <div role="alert">{t(error)}</div>}
+          {error && (
+            <div ref={alert} role="alert">
+              {t(error)}
+            </div>
+          )}
           <Button
             className="btn primary"
             variant="primary"

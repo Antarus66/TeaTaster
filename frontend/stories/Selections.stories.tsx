@@ -25,7 +25,9 @@ export const RepeatedChoice: Story = {
   args: { draft: { ...liveDraft, picks: { lemon: [1, 2], rose: [1] } } },
 };
 export const MixedStrengths: Story = {
-  args: { draft: { ...liveDraft, intensities: { 1: { lemon: 4 }, 2: { lemon: 2, jasmine: 5 } } } },
+  args: {
+    draft: { ...liveDraft, intensities: { 1: { lemon: 4 }, 2: { lemon: 2, jasmine: 5 } } },
+  },
 };
 export const SessionStrength: Story = {
   args: {
@@ -53,4 +55,32 @@ export const Crowded: Story = {
 };
 export const Overflow: Story = {
   args: { draft: { ...liveDraft, current: 20, picks: crowded(Array(20).fill(10)) } },
+};
+
+export const ProfileStrengths: Story = {
+  args: {
+    draft: {
+      ...liveDraft,
+      current: 1,
+      picks: { lemon: [1], rose: [1], jasmine: [1], fig: [1], cherry: [1], 'light-honey': [1] },
+      intensities: { 1: { lemon: 1, rose: 2, jasmine: 3, fig: 4, cherry: 5 } },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole('tab', { name: /Taste profile|Профіль смаку/ }),
+    );
+    await canvas.findByRole('button', {
+      name: /Light honey.*Intensity unset|Світлий мед.*Інтенсивність не вказано/,
+    });
+  },
+};
+export const UntrackedTower: Story = {
+  args: {
+    draft: { ...liveDraft, tracking: false, intensities: { 0: { lemon: 3 }, 1: { lemon: 5 } } },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: '3D' }));
+    await canvas.findByRole('button', { name: /Lemon.*Intensity 3|Лимон.*Інтенсивність 3/ });
+  },
 };

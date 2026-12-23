@@ -96,9 +96,9 @@ Requires groups 1, 2 and 4. Own `components/profile/workspace/`, `components/Lay
 
 Requires groups 5, 7, 8 and 9. Own `pages/new-degustation.tsx`, live integration, LiveTasting and Selections stories and live-specific browser cases. This group can run beside group 11.
 
-- [ ] 10.1 Mount the shared views in LiveWorkspace. Keep the existing editable tray, hint, slider, assignment dialog, Details and save paths. Test ordinary toggles, held gestures, keyboard entry, clear, extended-tip removal and preservation of unsaved form values.
-- [ ] 10.2 Cancel tentative editor state on departure. Verify a held or open slider cannot commit after switching views, the portal closes and returning never resurrects it. Check manual number selection updates the same eligible draft once, playback leaves it unchanged and infusion 6 stays visible after wrapping.
-- [ ] 10.3 Add permanent page stories and focused browser checks for guest, member, empty, pending, rejected save, offline tab switching, phone shortcuts, keyboard and touch in both locales. Compare against the merged intensity and wheel examples.
+- [x] 10.1 Mount the shared views in LiveWorkspace. Keep the existing editable tray, hint, slider, assignment dialog, Details and save paths. Test ordinary toggles, held gestures, keyboard entry, clear, extended-tip removal and preservation of unsaved form values.
+- [x] 10.2 Cancel tentative editor state on departure. Verify a held or open slider cannot commit after switching views, the portal closes and returning never resurrects it. Check manual number selection updates the same eligible draft once, playback leaves it unchanged and infusion 6 stays visible after wrapping.
+- [x] 10.3 Add permanent page stories and focused browser checks for guest, member, empty, pending, rejected save, offline tab switching, phone shortcuts, keyboard and touch in both locales. Compare against the merged intensity and wheel examples.
 
 ## 11. Saved and public integration
 
