@@ -1,0 +1,271 @@
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import '../i18n/i18n';
+import { AromaTree } from '../models/aroma/AromaTree';
+import AromaCircle from '../components/degustation/aroma-circle/AromaCircle';
+import { profileFixtures, profileState } from '../stories/profileFixtures';
+import { profileGeometry, wheelSize } from '../models/profile/geometry';
+import {
+  initialCamera,
+  projection,
+  hitTest,
+  stops,
+  type Mark,
+} from '../components/profile/scene/projection';
+import { levels } from '../components/profile/scene/annotations';
+import { paint } from '../components/profile/scene/paint';
+import { tokens } from '../design-system/tokens';
+
+import ProfileScene from '../components/profile/scene';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const viewport = { width: 1020, height: 796, left: 14, top: 54 };
+const wheel = { width: 840, height: 840, left: 300, top: 54 };
+const at = (time: number) => projection(viewport, wheel, initialCamera, time, profileState, 480, 6);
+
+it('fits the wheel first, moves points from their spokes, and projects all heights exactly onto the same plan', () => {
+  const start = at(stops.wheel);
+  expect(start.cx + viewport.left).toBe(720);
+  expect(start.cy + viewport.top).toBe(474);
+  expect(start.scale * wheelSize).toBeCloseTo(840, 10);
+  const mid = at(stops.profile / 2);
+  expect(mid.unfold).toBe(0.5);
+  expect(mid.lift).toBe(0);
+  const flat = at(stops.profile);
+  const { planes } = profileGeometry(profileFixtures.spring);
+  for (const point of planes.flatMap((p) => p.points)) {
+    const origin = start.mark(point);
+    expect(Math.hypot(origin.x - start.cx, origin.y - start.cy) / start.scale).toBeCloseTo(246);
+    const projected = flat.mark(point);
+    expect(projected).toEqual({
+      x: flat.cx + flat.scale * point.x,
+      y: flat.cy + flat.scale * point.z,
+    });
+    expect(flat.project({ ...point, y: 0 })).toEqual(projected);
+  }
+  expect(at((stops.profile + stops.tower) / 2).lift).toBe(0.5);
+  expect(at(stops.tower).lift).toBe(1);
+});
+
+it('applies the SVG ground matrix to canvas points for every pose, aspect and camera zoom', () => {
+  for (const time of [0, 325, 960, 1490, 2150, 2410]) {
+    for (const bounds of [viewport, { ...viewport, width: 350, height: 302 }]) {
+      const frame = projection(
+        bounds,
+        wheel,
+        { tilt: 1.04, azimuth: 1.7, zoom: 1.3 },
+        time,
+        profileState,
+        480,
+        6,
+      );
+      const [a, b, c, d, tx, ty] = frame.matrix;
+      const x = 127,
+        z = -30;
+      const p = frame.project({ x, y: 0, z });
+      expect(p.x).toBeCloseTo(((a * x + c * z) * 1060) / wheelSize + tx + bounds.width / 2, 9);
+      expect(p.y).toBeCloseTo(((b * x + d * z) * 1060) / wheelSize + ty + bounds.height / 2, 9);
+    }
+  }
+});
+
+it('keeps projected tips independent of level and uses the complete alternate layout and label fitting', () => {
+  const { tree, groups } = profileFixtures.levels;
+  const { container, rerender } = render(
+    <AromaCircle width={1060} aromaTree={tree!} projection selected={[...groups[0].picks]} />,
+  );
+  const svg = container.querySelector('svg')!;
+  expect(svg.querySelectorAll('[data-ring=outer]')).toHaveLength(120);
+  expect(svg.querySelector('circle')?.getAttribute('r')).toBe('965');
+  expect(svg.querySelectorAll('[data-family] text[font-size="28"]')).toHaveLength(14);
+  for (const id of ['0', '6', '9']) {
+    const node = svg.querySelector('[data-id="' + id + '"]')!;
+    const paths = node.querySelectorAll('path');
+    expect(paths[0].getAttribute('d')).toMatch(/A995,995/);
+    expect(paths[0].getAttribute('d')).toBe(paths[2].getAttribute('d'));
+    expect(paths[0].getAttribute('fill-opacity')).toBe('.86');
+    expect(node.querySelector('text')?.getAttribute('font-weight')).toBe('700');
+  }
+  expect(svg.querySelector('[data-selected=false] path')?.getAttribute('d')).toMatch(/A980,980/);
+  const alternate = new AromaTree({
+    color: tokens.color.muted,
+    children: Array.from({ length: 220 }, (_, i) => ({
+      id: String(i),
+      kind: 'leaf',
+      color: tokens.color.green,
+      en: 'Long translated name',
+      ua: 'Яскравий',
+    })),
+  });
+  rerender(<AromaCircle width={1060} aromaTree={alternate} projection selected={['10']} />);
+  expect(svg.querySelectorAll('[data-ring=outer]')).toHaveLength(220);
+  expect(svg.querySelector('text')?.getAttribute('textLength')).toBe('247');
+  expect(Number(svg.querySelector('text')?.getAttribute('font-size'))).toBeLessThan(22);
+  expect(svg.querySelectorAll('[role=button]')).toHaveLength(0);
+});
+
+it('uses CSS-pixel distances on the boundary and prioritizes a focused occurrence only on ties', () => {
+  const [lemon] = profileGeometry(profileFixtures.levels).planes[0].points;
+  const a: Mark = { x: 60, y: 30, point: lemon, name: 'Lemon', color: tokens.color.paper };
+  const b: Mark = { ...a, point: { ...lemon, number: 2 } };
+  const selection = { kind: 'cell', number: 1, id: lemon.id } as const;
+  for (const [tower, touch, r] of [
+    [true, true, 24],
+    [false, true, 24],
+    [true, false, 20],
+    [false, false, 22],
+  ] as const) {
+    expect(hitTest([a, b], { x: 60 + r, y: 30 }, selection, tower, touch)).toBe(a);
+    expect(hitTest([b, a], { x: 60 + r, y: 30 }, selection, tower, touch)).toBe(a);
+    expect(hitTest([a, b], { x: 60 + r + 0.01, y: 30 }, selection, tower, touch)).toBeUndefined();
+    expect(hitTest([{ ...a, x: 59 }, b], { x: 60 + r, y: 30 }, selection, tower, touch)).toBe(b);
+  }
+});
+
+it('draws the original tints, folded clips, intervening wash and name-only leaders', () => {
+  const model = profileGeometry(profileFixtures.spring);
+  const labels = new Map(
+    model.outer.map((leaf) => [leaf.id, { name: leaf.name, color: leaf.getColor() }]),
+  );
+  const fills: string[] = [];
+  const clip = vi.fn(),
+    fillText = vi.fn();
+  const ctx = new Proxy(
+    {
+      fill() {
+        fills.push(ctx.fillStyle as string);
+      },
+      clip,
+      fillText,
+      measureText: () => ({ width: 55 }),
+    },
+    { get: (obj, key) => Reflect.get(obj, key) ?? (() => {}) },
+  ) as unknown as CanvasRenderingContext2D;
+  const tower = at(stops.tower);
+  const marks = paint(ctx, tower, model, profileState, labels, []);
+  expect(clip).toHaveBeenCalledTimes(6);
+  expect(fills).toContain(labels.get('9')!.color);
+  expect(fills.length).toBeGreaterThan(model.washes.flatMap((w) => w.tints).length);
+  expect(marks).toHaveLength(42);
+  expect(fillText.mock.calls.map(([name]) => name).sort()).toEqual(
+    [...new Set(marks.map((m) => m.name))].sort(),
+  );
+  expect(marks.filter((m) => m.label)).toHaveLength(20);
+  fillText.mockClear();
+  paint(ctx, tower, model, { ...profileState, names: false }, labels, []);
+  expect(fillText).not.toHaveBeenCalled();
+  const flat = paint(
+    ctx,
+    at(stops.profile),
+    model,
+    { ...profileState, selection: { kind: 'group', number: 3 } },
+    labels,
+    [],
+  );
+  expect(flat).toHaveLength(8);
+  expect(flat.every((m) => m.point.number === 3)).toBe(true);
+});
+
+it('keeps the original sparse heights and all twenty narrow-screen number targets reachable', () => {
+  const { planes } = profileGeometry(profileFixtures.sparse);
+  expect(levels(at(stops.tower), planes, true).map((slot) => slot.number)).toEqual([1, 3, 20]);
+  const frame = projection(
+    { ...viewport, width: 288, height: 206 },
+    wheel,
+    initialCamera,
+    stops.tower,
+    profileState,
+    480,
+    20,
+  );
+  const slots = levels(frame, profileGeometry(profileFixtures.many).planes, true);
+  expect(slots).toHaveLength(20);
+  for (const slot of slots) {
+    expect(slot.size).toBeGreaterThanOrEqual(24);
+    expect(slot.x + slot.size / 2).toBeLessThanOrEqual(frame.width);
+    expect(slot.y - slot.size / 2).toBeGreaterThanOrEqual(0);
+    expect(slot.y + slot.size / 2).toBeLessThanOrEqual(frame.height);
+    expect(
+      slots.every(
+        (item) => item === slot || Math.hypot(slot.x - item.x, slot.y - item.y) >= slot.size - 1e-8,
+      ),
+    ).toBe(true);
+  }
+});
+
+it('releases pending pointer capture, observers, media listeners and animation frames on exit', () => {
+  const remove = vi.fn(),
+    stop = vi.fn(),
+    cancel = vi.fn();
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: remove,
+  }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect = stop;
+    },
+  );
+  vi.stubGlobal('requestAnimationFrame', () => 87);
+  vi.stubGlobal('cancelAnimationFrame', cancel);
+  const detach = vi.spyOn(window, 'removeEventListener');
+  const ctx = new Proxy(
+    { measureText: () => ({ width: 45 }) },
+    {
+      get: (obj, key) => Reflect.get(obj, key) ?? (() => {}),
+    },
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(14, 54, 1020, 796),
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+    ctx as unknown as CanvasRenderingContext2D,
+  );
+  const dispatch = vi.fn();
+  const scene = (view: 'tower' | 'profile' | 'wheel') => (
+    <ProfileScene
+      data={profileFixtures.rated}
+      state={{ ...profileState, view }}
+      dispatch={dispatch}
+    />
+  );
+  const { container, rerender, unmount } = render(scene('tower'));
+  const canvas = container.querySelector('canvas')!;
+  canvas.setPointerCapture = vi.fn();
+  canvas.hasPointerCapture = () => true;
+  canvas.releasePointerCapture = vi.fn();
+  fireEvent.pointerDown(canvas, {
+    pointerId: 5,
+    pointerType: 'touch',
+    button: 0,
+    clientX: 21,
+    clientY: 100,
+  });
+  expect(canvas.setPointerCapture).toHaveBeenCalledWith(5);
+  fireEvent.pointerCancel(canvas, { pointerId: 5 });
+  fireEvent.pointerUp(canvas, { pointerId: 5 });
+  expect(canvas.releasePointerCapture).toHaveBeenCalledWith(5);
+  fireEvent.pointerDown(canvas, {
+    pointerId: 6,
+    pointerType: 'touch',
+    button: 0,
+    clientX: 21,
+    clientY: 100,
+  });
+  rerender(scene('wheel'));
+  expect(canvas.releasePointerCapture).toHaveBeenCalledWith(6);
+  expect(dispatch).not.toHaveBeenCalled();
+  unmount();
+  expect(stop).toHaveBeenCalled();
+  expect(remove).toHaveBeenCalledWith('change', expect.any(Function));
+  expect(detach).toHaveBeenCalledWith('resize', expect.any(Function));
+  expect(cancel).toHaveBeenCalledWith(87);
+});

@@ -1,0 +1,72 @@
+.scene {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--tt-size-target);
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage {
+  isolation: isolate;
+  position: relative;
+  min-height: 0;
+  overflow: clip;
+}
+.stage[data-ready='moving']:not([data-unfold='1.000']) {
+  overflow: visible;
+}
+.disk {
+  position: absolute;
+  top: calc(50% - 530px);
+  left: calc(50% - 530px);
+  width: 1060px;
+  height: 1060px;
+  pointer-events: none;
+  transform-origin: center;
+}
+.stage canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y pinch-zoom;
+}
+.stage[data-ready='3d'] canvas {
+  touch-action: pinch-zoom;
+}
+.stage canvas:focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: calc(-1 * var(--tt-state-focus-offset));
+}
+.stage button.level {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.hint,
+.empty {
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid var(--tt-color-control-line);
+  border-radius: var(--tt-radius-control);
+  background: var(--tt-color-panel);
+  color: var(--tt-color-ink);
+  padding: var(--tt-space-6) var(--tt-space-10);
+  box-shadow: var(--tt-state-shadow);
+  font-size: var(--tt-type-body);
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  max-width: min(calc(100% - var(--tt-space-16)), 36ch);
+}
+.empty {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.fallback {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  height: 100%;
+  gap: var(--tt-space-8);
+}

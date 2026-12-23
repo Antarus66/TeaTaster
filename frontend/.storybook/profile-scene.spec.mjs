@@ -1,0 +1,166 @@
+import { test, expect } from '@playwright/test';
+import { serveCatalog } from './static.mjs';
+
+test.beforeEach(serveCatalog);
+
+async function open(page, story) {
+  await page.goto(
+    'http://catalog.local/iframe.html?viewMode=story&id=organisms-profile-scene--' + story,
+  );
+  await page.locator('[role=tabpanel]').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test('the projected wheel keeps fitted text, tips and a clear centre even with the tile missing', async ({
+  page,
+}) => {
+  let failed = false;
+  await page.route(/paper-fibre.*png/, (route) => {
+    failed = true;
+    return route.abort();
+  });
+  await open(page, 'levels');
+  const stage = page.locator('[data-ready="2d"]');
+  await expect(stage).toHaveAttribute('data-points', '6');
+  await expect(stage.locator('[data-ring=outer]')).toHaveCount(120);
+  await expect(stage.locator('[data-family] text[font-size="28"]')).toHaveCount(14);
+  await expect(stage.locator('[data-ring=outer] text[font-size="22"]')).toHaveCount(120);
+  const selected = stage.locator('[data-id="0"]');
+  await expect(selected.locator('text')).toHaveCSS('font-weight', '700');
+  await expect(selected.locator('path').first()).toHaveCSS('fill-opacity', '0.86');
+  await expect(selected.locator('path').last()).toHaveCSS('fill-opacity', '0');
+  await expect(stage.locator('[data-selected=false] > path').first()).toHaveCSS(
+    'fill-opacity',
+    '0.18',
+  );
+  const grain = await stage.locator('[data-projection]').evaluate((el) => {
+    const mask = getComputedStyle(el, '::after');
+    return [mask.maskImage, mask.pointerEvents, mask.mixBlendMode];
+  });
+  expect(grain[0]).toContain('55.28%');
+  expect(grain[0]).toContain('92.45%');
+  expect(grain.slice(1)).toEqual(['none', 'luminosity']);
+  await expect.poll(() => failed).toBe(true);
+});
+
+test('both label sets toggle independently, and orbit, zoom and reset preserve selection', async ({
+  page,
+}) => {
+  await open(page, 'tower');
+  const scene = page.locator('[data-ready="3d"]');
+  await expect(scene).toHaveAttribute('data-labels', '20');
+  await expect(scene.locator('[data-level]')).toHaveCount(6);
+  await page.getByLabel('Names', { exact: true }).uncheck();
+  await expect(scene).toHaveAttribute('data-labels', '0');
+  await expect(scene.locator('[data-level]')).toHaveCount(6);
+  await page.getByLabel('Infusions', { exact: true }).uncheck();
+  await page.getByLabel('Names', { exact: true }).check();
+  await expect(scene).toHaveAttribute('data-labels', '20');
+  await expect(scene.locator('[data-level]')).toHaveCount(0);
+  await page.getByLabel('Infusions', { exact: true }).check();
+  const level = scene.locator('[data-level="3"]');
+  await level.press('Enter');
+  await expect(level).toHaveAttribute('aria-pressed', 'true');
+  const canvas = scene.locator('canvas');
+  await canvas.press('ArrowRight');
+  await expect(scene).toHaveAttribute('data-angle', '-0.45');
+  await canvas.press('=');
+  await expect(scene).toHaveAttribute('data-zoom', '1.18');
+  await canvas.press('Home');
+  await expect(scene).toHaveAttribute('data-angle', '-0.66');
+  await expect(scene).toHaveAttribute('data-zoom', '1.00');
+  await expect(level).toHaveAttribute('aria-pressed', 'true');
+  const bounds = await canvas.boundingBox();
+  const x = bounds.x + bounds.width / 2,
+    y = bounds.y + bounds.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 110, y + 45);
+  await expect(scene).toHaveAttribute('data-angle', '0.55');
+  await page.mouse.move(x, y);
+  await page.mouse.up();
+  await expect(level).toHaveAttribute('aria-pressed', 'true');
+  await expect(scene.locator('output')).toHaveCount(0);
+});
+
+test('a direct sweep reverses from the visible pose, and a motion preference change stops it', async ({
+  page,
+}) => {
+  await open(page, 'transition');
+  const tabs = page.getByRole('tab');
+  await tabs.nth(2).click();
+  const stage = page.locator('[data-ready]');
+  await expect(stage).toHaveAttribute('data-ready', 'moving');
+  await expect.poll(async () => Number(await stage.getAttribute('data-lift'))).toBeGreaterThan(0.1);
+  await expect(stage).toHaveAttribute('data-unfold', '1.000');
+  await expect(stage).toHaveAttribute('data-ready', '3d');
+  await stage.locator('canvas').press('ArrowRight');
+  await tabs.first().click();
+  await expect.poll(async () => Number(await stage.getAttribute('data-lift'))).toBeLessThan(0.9);
+  // Change direction in the same frame and read the first displayed pose.
+  const [before, after] = await page.evaluate(async () => {
+    const surface = document.querySelector('[data-ready]');
+    const before = surface.dataset.lift;
+    document.querySelectorAll('[role=tab]')[2].click();
+    await Promise.resolve();
+    return [before, surface.dataset.lift];
+  });
+  expect(Number(before)).toBeGreaterThan(0);
+  expect(after).toBe(before);
+  await expect(stage).toHaveAttribute('data-ready', '3d');
+  await expect(stage).toHaveAttribute('data-angle', '-0.45');
+  await tabs.first().click();
+  await expect(stage).toHaveAttribute('data-ready', 'moving');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(stage).toHaveCount(0);
+  await tabs.nth(1).click();
+  await expect(stage).toHaveAttribute('data-ready', '2d');
+  await expect(stage).toHaveAttribute('data-lift', '0.000');
+  await expect(page.locator('[data-level]')).toHaveCount(0);
+});
+
+test.describe('phone', () => {
+  test.use({ hasTouch: true, deviceScaleFactor: 2 });
+  test('a touch hint remains bounded and is dismissed on resize and view change', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 460 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, 'third-infusion');
+    const stage = page.locator('[data-ready="2d"]');
+    await expect(stage).toHaveAttribute('data-points', '8');
+    const canvas = stage.locator('canvas');
+    const bounds = await canvas.boundingBox();
+    // Raspberry is the first sector. Its Spring Mist score is unset.
+    const angle = Math.PI / 120;
+    const r = (171 * 0.8 * Math.min(bounds.width, bounds.height)) / 674;
+    const x = bounds.width / 2 + r * Math.sin(angle),
+      y = bounds.height / 2 - r * Math.cos(angle);
+    await canvas.tap({ position: { x, y } });
+    const hint = page.locator('output');
+    await expect(hint).toContainText('Raspberry');
+    await expect(hint).toContainText('Intensity unset, shown at 4 of 5');
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 320, height: 400 });
+    await expect(hint).toHaveCount(0);
+    await page.getByRole('tab').last().tap();
+    await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-labels', '1');
+    await page.locator('[data-level="6"]').tap();
+    await expect(page.locator('[data-level="6"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(hint).toHaveCount(0);
+  });
+});
+
+test('an unavailable drawing is recoverable and the full wheel stays available', async ({
+  page,
+}) => {
+  await open(page, 'tower');
+  await page.locator('canvas').evaluate((el) => el.dispatchEvent(new Event('contextlost')));
+  await expect(page.getByRole('alert')).toContainText('The profile could not be displayed');
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-points', '42');
+  await page.locator('canvas').evaluate((el) => el.dispatchEvent(new Event('contextlost')));
+  await page.getByRole('tab').first().click();
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('[data-aroma-wheel]')).toBeVisible();
+});

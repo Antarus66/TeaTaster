@@ -1,0 +1,163 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, waitFor } from 'storybook/test';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { TabPanel, Tabs } from '../design-system';
+import ProfileScene from '../components/profile/scene';
+import AromaCircle from '../components/degustation/aroma-circle/AromaCircle';
+import type { ProfileEvent, ProfileState, Selection, View } from '../models/profile/contracts';
+import { profileFixtures, profileState } from './profileFixtures';
+
+type Example = {
+  fixture: keyof typeof profileFixtures;
+  view: View;
+  selection?: Selection;
+  names?: boolean;
+  infusions?: boolean;
+};
+
+function SceneExample({
+  fixture,
+  view,
+  selection = { kind: 'all' },
+  names = true,
+  infusions = true,
+}: Example) {
+  const { t } = useTranslation();
+  const id = useId();
+  const data = profileFixtures[fixture];
+  const [state, set] = useState<ProfileState>({
+    ...profileState,
+    view,
+    selection,
+    names,
+    infusions,
+  });
+  const [rest, setRest] = useState<View | undefined>(view);
+  const el = useRef<HTMLDivElement>(null);
+  const [wheelRect, resize] = useState<DOMRectReadOnly>();
+  useLayoutEffect(() => {
+    const panel = el.current!;
+    const observer = new ResizeObserver(() => {
+      const { left, top, width, height } = panel.getBoundingClientRect();
+      const size = Math.min(width, height);
+      resize(new DOMRectReadOnly(left + (width - size) / 2, top + (height - size) / 2, size, size));
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
+  const dispatch = (event: ProfileEvent) => {
+    if (event.type === 'view') {
+      setRest(undefined);
+      set({ ...state, view: event.view });
+    }
+    if (event.type === 'names' || event.type === 'infusions')
+      set({ ...state, [event.type]: !state[event.type] });
+    if (event.type === 'select') {
+      const current = state.selection;
+      const next = event.selection;
+      const same =
+        (next.kind === 'aroma' && current.kind === 'aroma' && current.id === next.id) ||
+        (next.kind === 'group' && current.kind === 'group' && current.number === next.number);
+      set({ ...state, selection: same ? { kind: 'all' } : next });
+    }
+  };
+  return (
+    <main
+      style={{
+        display: 'grid',
+        gridTemplateRows: 'auto minmax(0,1fr)',
+        gridTemplateColumns: 'minmax(0,1fr)',
+        width: 'min(100%,1024px)',
+        height: 'min(100dvh,900px)',
+        marginInline: 'auto',
+        boxSizing: 'border-box',
+        padding: 'var(--tt-space-8)',
+        justifyItems: 'center',
+      }}
+    >
+      <Tabs<View>
+        id={id}
+        placement="header"
+        label={t('profile.view')}
+        value={state.view}
+        onChange={(view) => dispatch({ type: 'view', view })}
+        items={[
+          { value: 'wheel', icon: 'wheel', label: t('profile.wheel') },
+          { value: 'profile', icon: 'plan', label: t('profile.plan') },
+          { value: 'tower', icon: 'tower', label: t('profile.tower') },
+        ]}
+      />
+      <TabPanel
+        ref={el}
+        id={id}
+        value={state.view}
+        tabIndex={-1}
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'grid',
+          placeItems: 'center',
+          gridTemplateColumns: 'minmax(0,1fr)',
+          gridTemplateRows: 'minmax(0,1fr)',
+        }}
+      >
+        {data.tree && state.view === 'wheel' && rest === 'wheel' && wheelRect && (
+          <AromaCircle
+            width={wheelRect.width}
+            aromaTree={data.tree}
+            selected={data.groups.flatMap((g) => [...g.picks])}
+          />
+        )}
+        <ProfileScene
+          data={data}
+          state={state}
+          dispatch={dispatch}
+          onRest={setRest}
+          wheelRect={wheelRect}
+        />
+      </TabPanel>
+    </main>
+  );
+}
+
+const meta = {
+  title: 'Organisms/Profile scene',
+  component: SceneExample,
+  parameters: { layout: 'fullscreen' },
+  args: { fixture: 'spring', view: 'tower' },
+} satisfies Meta<typeof SceneExample>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+const phone = { viewport: { value: 'phone' }, locale: 'ua' };
+
+export const Tower: Story = {};
+export const ThirdInfusion: Story = {
+  args: { view: 'profile', selection: { kind: 'group', number: 3 } },
+};
+export const Levels: Story = {
+  args: { fixture: 'levels', view: 'profile' },
+  play: async ({ canvasElement }) => {
+    await waitFor(async () => {
+      const stage = canvasElement.querySelector('[data-ready="2d"]');
+      await expect(stage?.querySelectorAll('[data-ring="outer"]')).toHaveLength(120);
+      await expect(stage).toHaveAttribute('data-points', '6');
+      for (const id of ['0', '6', '9']) {
+        await expect(stage?.querySelector('[data-id="' + id + '"] path')).toHaveAttribute(
+          'd',
+          /A995,995/,
+        );
+      }
+    });
+  },
+};
+export const Trace: Story = { args: { fixture: 'rated', selection: { kind: 'aroma', id: '0' } } };
+export const NamesOnly: Story = { args: { infusions: false } };
+export const InfusionsOnly: Story = { args: { names: false } };
+export const Sparse: Story = { args: { fixture: 'sparse' } };
+export const Session: Story = { args: { fixture: 'session' } };
+export const Empty: Story = { args: { fixture: 'inner', view: 'profile' } };
+export const MissingWheel: Story = { args: { fixture: 'unavailable' } };
+export const Twenty: Story = { globals: phone, args: { fixture: 'many' } };
+export const Phone: Story = { globals: phone };
+export const Transition: Story = { args: { view: 'wheel' } };

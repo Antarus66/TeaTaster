@@ -1,0 +1,49 @@
+import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { mix } from '../../../models/profile/geometry/folds';
+import type { SceneProps } from '../../../models/profile/contracts';
+import { clamp, ease, stops } from './projection';
+
+// One clock for both legs. Reversals start from the last committed pose, even
+// before the first frame or while zoom is returning to its default.
+export function useMotion({ state: { view }, onRest }: SceneProps, unavailable: boolean) {
+  const end = stops[view];
+  const [pose, setPose] = useState({ time: end, zoom: 1 });
+  const current = useRef(pose);
+  const rest = useEffectEvent(() => onRest?.(view));
+  useLayoutEffect(() => {
+    current.current = pose;
+  }, [pose]);
+  useLayoutEffect(() => {
+    const from = current.current;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const start = performance.now();
+    const duration = Math.abs(end - from.time);
+    let frame = 0;
+    function finish() {
+      if (frame) cancelAnimationFrame(frame);
+      setPose({ time: end, zoom: 1 });
+      rest();
+      reduced?.removeEventListener('change', finish);
+    }
+    function step(now: number) {
+      const t = clamp((now - start) / duration);
+      if (t >= 1) return finish();
+      setPose({ time: mix(from.time, end, t), zoom: mix(from.zoom, 1, ease(t)) });
+      frame = requestAnimationFrame(step);
+    }
+    if (reduced?.matches || unavailable || duration === 0) finish();
+    else {
+      reduced?.addEventListener('change', finish);
+      frame = requestAnimationFrame(step);
+    }
+    return () => {
+      reduced?.removeEventListener('change', finish);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [end, unavailable]);
+  return {
+    ...pose,
+    moving: pose.time !== end,
+    zoomTo: (zoom: number) => setPose({ time: end, zoom }),
+  };
+}

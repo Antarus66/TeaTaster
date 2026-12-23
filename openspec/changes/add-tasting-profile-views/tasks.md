@@ -74,9 +74,9 @@ Requires group 1. Own `models/profile/review.ts` and review adapter tests. Work 
 
 Requires groups 2 and 3. Own `components/profile/scene/`, projection-specific wheel presentation, scene tests and `stories/ProfileScene.stories.tsx`. Coordinate any unavoidable changes in `components/degustation/aroma-circle/` here. Drive the scene with fixture state.
 
-- [ ] 7.1 Compose the pinned SVG and orthographic drawing with the [merged disk behavior](design.md#carry-the-current-wheel-into-the-projection). Test 120 sectors and an alternate version, 965/980/995 radii, continuous selected tips at levels 1 and 5, fitted labels, dimming, masked grain, texture failure and permanent colour and wash.
-- [ ] 7.2 Add names, levels, hit testing, camera and hint controls. Test both 3D toggles on by default, names alone, independent switches, 22/20/24 CSS pixel hit radii, coincident points, orbit, focus, reset and drag cancellation on phone and desktop.
-- [ ] 7.3 Exercise wheel → plan → tower transitions with typed production stories and rendering tests. Verify direct and reversed movement, reduced motion, final coordinates, resizing, failure recovery and disposal of listeners, pointer capture and animation work.
+- [x] 7.1 Compose the pinned SVG and orthographic drawing with the [merged disk behavior](design.md#carry-the-current-wheel-into-the-projection). Test 120 sectors and an alternate version, 965/980/995 radii, continuous selected tips at levels 1 and 5, fitted labels, dimming, masked grain, texture failure and permanent colour and wash.
+- [x] 7.2 Add names, levels, hit testing, camera and hint controls. Test both 3D toggles on by default, names alone, independent switches, 22/20/24 CSS pixel hit radii, coincident points, orbit, focus, reset and drag cancellation on phone and desktop.
+- [x] 7.3 Exercise wheel → plan → tower transitions with typed production stories and rendering tests. Verify direct and reversed movement, reduced motion, final coordinates, resizing, failure recovery and disposal of listeners, pointer capture and animation work.
 
 ## 8. Tracing panel
 
