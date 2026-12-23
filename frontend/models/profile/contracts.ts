@@ -1,6 +1,6 @@
-import type { ComponentType, ReactNode } from "react";
-import type { Intensity, Measurement } from "../../design-system/contracts";
-import type { AromaTree } from "../aroma/AromaTree";
+import type { ComponentType, ReactNode } from 'react';
+import type { Intensity, Measurement } from '../../design-system/contracts';
+import type { AromaTree } from '../aroma/AromaTree';
 
 // The untracked session has no number. A zero is never a view identity.
 export type ProfileGroup = Readonly<{
@@ -25,13 +25,13 @@ export type ProfilePoint = Readonly<{
   y: number;
   z: number;
 }>;
-export type View = "wheel" | "profile" | "tower";
-export type PanelTab = "table" | "infusions";
+export type View = 'wheel' | 'profile' | 'tower';
+export type PanelTab = 'table' | 'infusions';
 export type Selection =
-  | { readonly kind: "all" }
-  | { readonly kind: "group"; readonly number: number }
-  | { readonly kind: "aroma"; readonly id: string }
-  | { readonly kind: "cell"; readonly id: string; readonly number?: number };
+  | { readonly kind: 'all' }
+  | { readonly kind: 'group'; readonly number: number }
+  | { readonly kind: 'aroma'; readonly id: string }
+  | { readonly kind: 'cell'; readonly id: string; readonly number?: number };
 
 export type ProfileState = Readonly<{
   view: View;
@@ -42,10 +42,10 @@ export type ProfileState = Readonly<{
   infusions: boolean;
 }>;
 export type ProfileEvent =
-  | { type: "view"; view: View }
-  | { type: "panel"; panel: PanelTab }
-  | { type: "select"; selection: Selection }
-  | { type: "play" | "pause" | "names" | "infusions" };
+  | { type: 'view'; view: View }
+  | { type: 'panel'; panel: PanelTab }
+  | { type: 'select'; selection: Selection }
+  | { type: 'play' | 'pause' | 'names' | 'infusions' };
 
 export type ProfileProps = Readonly<{
   data: ProfileData;
@@ -54,6 +54,7 @@ export type ProfileProps = Readonly<{
 }>;
 export type PanelProps = ProfileProps &
   Readonly<{
+    mode: ProfileRoute['mode'];
     title: string;
     facts?: string;
   }>;
@@ -66,13 +67,13 @@ export type SceneProps = ProfileProps &
 
 export type ProfileRoute =
   | {
-      mode: "live";
+      mode: 'live';
       pending: boolean;
       onCurrent: (number: number) => void;
       onFilter?: never;
     }
   | {
-      mode: "review";
+      mode: 'review';
       onFilter: (number?: number) => void;
       onCurrent?: never;
       pending?: never;

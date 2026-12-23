@@ -1,8 +1,8 @@
-import type { AromaTree } from "../aroma/AromaTree";
-import type { Draft } from "../drafts";
-import { groups } from "../groups";
-import { readings } from "../review";
-import type { ProfileData } from "./contracts";
+import type { AromaTree } from '../aroma/AromaTree';
+import type { Draft } from '../drafts';
+import { groups } from '../groups';
+import { readings } from '../review';
+import type { ProfileData } from './contracts';
 
 // The route supplies its current number separately, even if it is still empty.
 export function liveProfile(
@@ -11,9 +11,7 @@ export function liveProfile(
   language: string,
   label: (key: string) => string,
 ): ProfileData {
-  const selected = tree
-    .leaves()
-    .filter((leaf) => Object.hasOwn(draft.picks, leaf.id));
+  const selected = tree.leaves().filter((leaf) => Object.hasOwn(draft.picks, leaf.id));
   const rows = groups(draft, selected, language);
   return {
     tree,
