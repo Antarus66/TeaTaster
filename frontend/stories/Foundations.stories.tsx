@@ -58,6 +58,22 @@ import * as A from './Atoms.stories';
 import * as M from './Molecules.stories';
 import * as O from './Organisms.stories';
 
+function WheelLettering() {
+  const { t } = useTranslation();
+  return (
+    <div style={{ textTransform: 'uppercase' }}>
+      <div style={{ fontFamily: tokens.font.wheelCategory, fontWeight: tokens.weight.wheelCategory }}>
+        Lora · {t('aromas.fruits')}
+      </div>
+      <div style={{ fontFamily: tokens.font.wheel, letterSpacing: tokens.tracking.wheelChoice, fontWeight: tokens.weight.wheelChoice }}>
+        Source Sans 3 · {t('aromas.lemon')} ·{' '}
+        <span style={{ fontWeight: tokens.weight.wheelHover }}>{t('aromas.rose')}</span> ·{' '}
+        <span style={{ fontWeight: tokens.weight.wheelSelected }}>{t('aromas.jasmine')}</span>
+      </div>
+    </div>
+  );
+}
+
 export const Typography: StoryObj<typeof meta> = {
   render: function TypographySample() {
     const { t, i18n } = useTranslation();
@@ -74,6 +90,7 @@ export const Typography: StoryObj<typeof meta> = {
           <D.Heading level={3} size="card">
             Ґґ Єє Іі Її · Spring Mist
           </D.Heading>
+          <WheelLettering />
           <D.Heading level={3}>{t('ui.notes')}</D.Heading>
           <D.Text>{t('ui.details')} · 85 °C</D.Text>
           <D.ActionRow>
@@ -137,9 +154,7 @@ export function Overview() {
       <div style={grid}>
         <D.Panel style={{ gap: tokens.space[6] }}>
           <A.Heading />
-          <D.Text style={{ fontFamily: tokens.font.wheel, textTransform: 'uppercase' }}>
-            Fira Sans Condensed · {t('aromas.lemon')} · {t('aromas.jasmine')}
-          </D.Text>
+          <WheelLettering />
         </D.Panel>
         <D.Panel style={{ gap: tokens.space[6] }}>
           {Object.entries(tokens.type).map(([key, value]) => (

@@ -50,8 +50,10 @@ Choose the semantic level separately from the size. Use `size="card"` for
 a tea title and `size="panel"` for section headings. TeaRow titles and
 DialogTitle inherit the same typeface through shared styles and the theme.
 Keep labels, controls, measurements and notes in system sans. Use
-`--tt-font-wheel` (Fira Sans Condensed) for all wheel lettering, including
-curved labels. Inherit it from the SVG so selection and hover weights still apply.
+`--tt-font-wheel-category` (Lora 400) for family and subgroup arcs.
+Use `--tt-font-wheel` (Source Sans 3) with `--tt-tracking-wheel-choice` for
+aroma, character and taste choices. Use the wheel choice, hover and selected
+weights (450, 585 and 720). Selection keeps the sector border without outlining letters.
 
 ## Navigation and saved results
 

@@ -35,7 +35,8 @@ export const tokens = {
     wordmark: '"Shippori Mincho", Georgia, "Times New Roman", serif',
     heading: 'Lora, Georgia, "Times New Roman", serif',
     body: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-    wheel: '"Fira Sans Condensed", "Arial Narrow", Arial, sans-serif',
+    wheel: '"Source Sans 3", Arial, sans-serif',
+    wheelCategory: '"Lora Wheel", Georgia, "Times New Roman", serif',
   },
   type: {
     display: '48px',
@@ -57,8 +58,16 @@ export const tokens = {
     history: '11.5px',
   },
   lineHeight: { body: 1.4, display: 1.08, lead: 1.55, review: 1.15 },
-  weight: { body: 400, heading: 500, strong: 700 },
-  tracking: { display: '-0.02em', star: '2px' },
+  weight: {
+    body: 400,
+    heading: 500,
+    strong: 700,
+    wheelCategory: 400,
+    wheelChoice: 450,
+    wheelHover: 585,
+    wheelSelected: 720,
+  },
+  tracking: { display: '-0.02em', star: '2px', wheelChoice: '0.035em' },
   space: {
     4: '4px',
     6: '6px',

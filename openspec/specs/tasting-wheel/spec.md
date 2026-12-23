@@ -80,7 +80,7 @@ A tracked review SHALL keep All infusions and each recorded infusion visible as 
 - **AND** all three rings use their saved labels and colors, with no removal controls
 
 ### Requirement: Concentric wheel labels
-Live, saved and shared wheels SHALL center each family, subgroup and taste or texture label on a circular arc concentric with its band. Letters SHALL follow the local tangent. Labels centered in the lower semicircle SHALL read upright from left to right. Family and subgroup names SHALL use weight 400 and retain uppercase lettering and existing sizes, with larger family names. Other labels SHALL retain their sizes and weights.
+Live, saved and shared wheels SHALL center each family, subgroup and taste or texture label on a circular arc concentric with its band. Letters SHALL follow the local tangent. Labels centered in the lower semicircle SHALL read upright from left to right. Family and subgroup names SHALL use weight 400 and retain uppercase lettering and existing sizes, with larger family names. Choices SHALL retain their sizes and use the shared choice weights and spacing.
 
 #### Scenario: Reading around the wheel
 - **WHEN** a viewer compares captions at the top, sides and bottom
@@ -106,3 +106,12 @@ Live, saved and shared wheels SHALL center each family, subgroup and taste or te
 - **WHEN** a viewer opens a live, saved or shared wheel containing Sweets and its subgroups
 - **THEN** Sweets, Bread, Cocoa, Lactic and Saccharine all render at weight 400, as do the other families and subgroups
 - **AND** the existing fitted lengths, positions, colors and selection emphasis remain unchanged
+
+#### Scenario: Room for radial aromas
+- **WHEN** the same outer aroma is shown at rest, on hover and selected
+- **THEN** its fitted length stays fixed at 0.68 times 22 wheel units per localized character up to 247 wheel units
+- **AND** the complete label stays within its sector while neighboring words, dividers and hit targets remain stationary
+
+#### Scenario: Consistent choice emphasis
+- **WHEN** a viewer compares taste, character and aroma choices
+- **THEN** each uses 0.035em letter spacing and weight 450 at rest, 585 during unselected pointer preview and 720 when selected
