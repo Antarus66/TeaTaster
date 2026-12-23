@@ -280,3 +280,19 @@ section.ruled > :nth-child(2) {
     min-width: var(--tt-size-target);
   }
 }
+
+/* Let the stepper fit a short desktop before the form needs to scroll. */
+@media (min-width: 1121px) and (min-height: 491px) and (max-height: 780px) {
+  section.panel:has(.form) {
+    padding-block: var(--tt-space-6);
+    gap: var(--tt-space-8);
+  }
+  .form .tracking {
+    margin-top: 0;
+    padding-top: var(--tt-space-6);
+  }
+  .panel .form footer {
+    margin-top: var(--tt-space-6);
+    padding-top: var(--tt-space-6);
+  }
+}

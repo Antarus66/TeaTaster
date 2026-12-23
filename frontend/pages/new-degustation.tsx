@@ -113,8 +113,21 @@ export function LiveWorkspace({
           }),
       }
     : {};
+  const trackingRef = useRef<HTMLDivElement>(null);
+  function closeAssignment() {
+    setAssigning(undefined);
+    // Rotation can unmount the element to which Dialog normally returns focus.
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      const target = trackingRef.current?.querySelector<HTMLElement>(
+        'input[type=checkbox], button',
+      );
+      if (target?.getClientRects().length) target.focus();
+      else area.current?.querySelector<HTMLButtonElement>('.switch')?.focus();
+    });
+  }
   const tracking = draft && !draft.pending && (
-    <div className={scroll.tracking}>
+    <div ref={trackingRef} className={scroll.tracking}>
       <Tracking key={draft.id} phone={phone} draft={draft} onAssign={() => setAssigning(draft)} />
     </div>
   );
@@ -191,11 +204,7 @@ export function LiveWorkspace({
       </Panel>
       <span aria-hidden className={`${scroll.rollers} ${styles.rightRollers}`} />
       {assigning && assigning.id === draftId && !draft?.pending && (
-        <AssignmentDialog
-          draft={assigning}
-          selected={picks}
-          onClose={() => setAssigning(undefined)}
-        />
+        <AssignmentDialog draft={assigning} selected={picks} onClose={closeAssignment} />
       )}
     </div>
   );
