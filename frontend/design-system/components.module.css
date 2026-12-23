@@ -72,6 +72,9 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+.wordmark {
+  font-family: var(--tt-font-wordmark);
+}
 .size_display {
   font-size: var(--tt-type-display);
 }
