@@ -25,3 +25,21 @@ requests and checks rendered examples with axe. Run `npm run tokens` after
 editing token values and commit the regenerated stylesheet with its source.
 
 Use **Pages / Review / Saved Workspace** for Spring Mist with the live tasting wheel. Select infusion 2, reset to All infusions and switch Details on a phone. Compare Archived, Public, Untracked, Twenty Groups and Missing Wheel. In Correction Failure, open Edit metadata and apply to inspect the retained form. The catalog uses local fixtures. Real link creation, repeat tasting and trash are covered by browser journeys. **Foundations / Paper / Page Background** shows the shared canvas behind both surfaces.
+
+## Tasting profiles
+
+These six permanent stories open the same Spring Mist tasting on a pinned wheel with six infusions. Use the language and viewport menus to compare the desktop and phone layouts in English and Ukrainian.
+
+| Page | Full wheel | Taste profile · infusion 3 | 3D · all infusions |
+| --- | --- | --- | --- |
+| Live tasting | [Spring Wheel](http://127.0.0.1:6024/?path=/story/pages-live-tasting--spring-wheel) | [Spring Profile](http://127.0.0.1:6024/?path=/story/pages-live-tasting--spring-profile) | [Spring Tower](http://127.0.0.1:6024/?path=/story/pages-live-tasting--spring-tower) |
+| Review | [Spring Wheel](http://127.0.0.1:6024/?path=/story/pages-review--spring-wheel) | [Spring Profile](http://127.0.0.1:6024/?path=/story/pages-review--spring-profile) | [Spring Tower](http://127.0.0.1:6024/?path=/story/pages-review--spring-tower) |
+
+The plan shows eight measured points. The tower shows 42 occurrences across 20 aromas. Trace **Light honey**, select a single table cell, switch projections and inspect the same observation. Select infusion 6 and return to Full wheel to check the selected group after the badges wrap. On the live page, playing the sequence alone leaves the working infusion unchanged.
+
+- **Pages / Selections** covers Profile Strengths and Untracked Tower. Compare Mixed Strengths and Session Strength on the editing wheel. In Profile Strengths, Fig has an explicit 4 and Light honey is unset. Their radii match and their descriptions differ.
+- **Pages / Live tasting** covers Empty Profile, Sparse Profile, Guest Profile, Pending Profile and Phone Tower. In Sparse Profile, select the second infusion for the two-aroma return.
+- **Pages / Review** covers Long Tower, Shared Profile, Shared Tower, Pending Draft and Shared Missing Wheel. Public Loading and Public Unavailable show access changes.
+- **Molecules / Profile controls**, **Organisms / Profile scene**, **Organisms / Profile panel** and **Templates / Profile workspace** isolate the controls, drawing, scrolling and layout. Try Sparse for gaps, Long Name for the compact scroll and Transition for reversible motion.
+
+The catalog tests exercise camera controls, reduced motion, accessibility, touch and drawing failure. The [browser journeys](../verification/README.md) additionally check draft persistence, saved geometry and public access with the disposable server.

@@ -1,0 +1,125 @@
+const { test, expect } = require('@playwright/test');
+const { login } = require('./login');
+test.skip(!process.env.MOCK_OAUTH);
+test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+
+const tab = (page, name) => page.getByRole('tab', { name, exact: true });
+const pick = (page, name) => page.locator('[data-ring=outer][aria-label="' + name + '"]');
+
+async function inspect(page, tracking) {
+  await tab(page, 'Taste profile').click();
+  if (tracking) await page.getByRole('button', { name: 'All', exact: true }).click();
+  else {
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0);
+    await expect(page.getByText('0', { exact: true })).toHaveCount(0);
+  }
+  const plan = page.locator('[data-ready="2d"]');
+  await expect(plan).toHaveAttribute('data-points', tracking ? '7' : '6');
+  const table = page.getByRole('table');
+  await expect(table).toBeVisible();
+  const names = await table
+    .locator('button[aria-label*="Intensity"]')
+    .evaluateAll((cells) => cells.map((c) => c.getAttribute('aria-label')).sort());
+  expect(names).toHaveLength(tracking ? 7 : 6);
+  expect(names.filter((n) => n.includes('Intensity unset'))).toHaveLength(tracking ? 2 : 6);
+  if (tracking) {
+    for (const n of [1, 2, 3, 4, 5])
+      expect(names.some((name) => name.includes('Intensity ' + n + ' of 5'))).toBeTruthy();
+    await expect(table.getByRole('button', { name: 'Infusion 2', exact: true })).toHaveCount(0);
+  }
+  await page.evaluate(() => document.fonts.ready);
+  // Compare actual rendered marks at the same viewport and camera, independently
+  // of private header and footer actions or the presentation of the tea name.
+  const snapshot = () =>
+    page.locator('[data-ready] canvas').evaluate((canvas) => canvas.toDataURL());
+  const flat = await snapshot();
+  await tab(page, '3D').click();
+  await expect(page.locator('[data-ready="3d"]')).toHaveAttribute(
+    'data-points',
+    tracking ? '7' : '6',
+  );
+  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toBeChecked();
+  const tower = await snapshot();
+  expect(flat === tower).toBe(false);
+  await tab(page, 'Full wheel').click();
+  return { flat, tower, names };
+}
+
+for (const tracking of [true, false]) {
+  test(
+    'the same tea keeps its measured profile through save, reopen and sharing · ' +
+      (tracking ? 'tracked' : 'session'),
+    async ({ page, browser }) => {
+      test.setTimeout(60000);
+      await page.goto('/new-degustation');
+      await login(page);
+      const toggle = page.getByLabel('Track infusions');
+      await toggle.click();
+      await expect(toggle).toBeChecked();
+      const aromas = ['Lemon', 'Rose', 'Jasmine', 'Fig', 'Light honey', 'Dark honey'];
+      for (const [index, aroma] of aromas.entries()) {
+        await pick(page, aroma).press(String(Math.min(index + 1, 5)));
+        await expect(page.locator('.tray [data-intensity]')).toHaveCount(index + 1);
+      }
+      await pick(page, 'Dark honey').press('0');
+      await expect(page.locator('.tray [data-intensity]')).toHaveCount(5);
+      const ids = await Promise.all(
+        aromas.map((name) => pick(page, name).getAttribute('data-id')),
+      );
+      if (tracking) {
+        const step = page.getByLabel('Infusion number');
+        await step.fill('3');
+        await step.press('Enter');
+        await expect(step).toHaveValue('3');
+        await expect(page.locator('.tray [aria-current=true]')).toContainText('Infusion 3');
+        await pick(page, 'Lemon').press('Enter');
+        await expect(
+          page.getByLabel('Remove Lemon · Infusion 3', { exact: true }),
+        ).toBeVisible();
+      } else {
+        await toggle.click();
+        await expect(toggle).not.toBeChecked();
+        await expect(page.locator('.tray [data-intensity]')).toHaveCount(0);
+      }
+      await page.getByText('New tea', { exact: true }).click();
+      await page.getByLabel('Tea name').fill('Profile ' + Date.now());
+      await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+      const before = await inspect(page, tracking);
+      const sent = page.waitForRequest(
+        (r) => r.method() === 'POST' && r.url().endsWith('/api/v1/tastings/'),
+      );
+      await page.getByText('Save tasting', { exact: true }).click();
+      const { groups } = (await sent).postDataJSON();
+      expect(groups.map((g) => g.number)).toEqual(tracking ? [1, 3] : [undefined]);
+      expect(groups[0].intensities).toEqual(
+        tracking ? Object.fromEntries(ids.slice(0, 5).map((id, i) => [id, i + 1])) : undefined,
+      );
+      if (tracking) expect(groups[1].intensities).toBeUndefined();
+      await expect(page).toHaveURL(/saved=/);
+      const id = new URL(page.url()).searchParams.get('saved');
+      const compare = async (viewer) => {
+        const views = await inspect(viewer, tracking);
+        expect(views.names).toEqual(before.names);
+        expect(views.flat === before.flat, 'plan pixels match').toBe(true);
+        expect(views.tower === before.tower, 'tower pixels match').toBe(true);
+      };
+      await page.goto('/tastings/' + id);
+      await compare(page);
+      await page.reload();
+      await compare(page);
+      await page.getByText('Share', { exact: true }).click();
+      await page.getByText('Get permanent link').click();
+      const url = await page.getByLabel('Public URL').inputValue();
+      const guest = await browser.newPage({
+        viewport: { width: 1440, height: 900 },
+        reducedMotion: 'reduce',
+      });
+      try {
+        await guest.goto(url);
+        await compare(guest);
+      } finally {
+        await guest.close();
+      }
+    },
+  );
+}

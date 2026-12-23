@@ -26,6 +26,16 @@ git archive --format=zip --output=Tea-Taster-design-handoff.zip HEAD:design-hand
 - Filter your history, review the original wheel and the readings beneath each infusion, correct metadata or start another tasting with the same tea.
 - Saved tastings are private by default. Anyone with a share link can read the shared result. Moving the tasting to trash disables the link and restoring it reactivates the same link.
 
+## Exploring a tasting
+
+Open **Taste profile** or **3D** in a current tasting, saved result or shared link. Both use the wheel from the tasting. The plan looks down on the same points that form the tower. Each layer represents an infusion. Skipped numbers leave a gap.
+
+- The distance from the centre shows aroma intensity from 1 to 5. An unrated aroma appears at the same distance as a 4. Its inspection text says that the intensity is unset, and its badge stays plain.
+- In **Table**, select an aroma to follow it across infusions or select a coloured cell to inspect a single occurrence. **Infusions** lists the picks and available brewing measurements. Select a number to focus on one infusion. Choose **All** to clear the selection.
+- **Play** follows the recorded infusions in order. **Pause** holds the current frame. During a live tasting, returning to **Full wheel** restores the last number you chose manually. Playing the sequence leaves the editing number alone.
+- Drag the tower or focus it and use the arrow keys to rotate. Use **+** and **−** to zoom, and **Home** to reset the camera. You can hide the aroma names and infusion numbers independently.
+- **Full wheel** keeps the familiar selection badges. In a current tasting, hold an outer aroma to rate it or focus it and press **1–5**. Press **0** to clear its intensity and keep the pick. Saved and shared observations are read-only.
+
 ## Development
 
 Copy `.env.example` to `.env` and set your own secrets. Run `docker compose up -d --build` at the repository root. Open http://localhost:8080. The migration job runs after PostgreSQL becomes healthy. Recreate with `docker compose down && docker compose up -d` to retain the named volume. Use `docker compose exec api python manage.py createsuperuser` for /admin/. This loopback stack uses development defaults. Outside development require HTTPS, DEBUG=0 and explicit hosts and secrets.
