@@ -8,14 +8,16 @@
 
 .frame > .sheet {
   --inset: var(--scroll-inset, var(--tt-space-16));
+  --inset-block: var(--scroll-inset, var(--tt-space-18));
   --gap: var(--scroll-gap, var(--tt-space-12));
   gap: var(--gap);
-  padding: var(--scroll-inset, var(--tt-space-18)) var(--inset);
+  padding: var(--inset-block) var(--inset);
   scrollbar-width: thin;
 }
 
 .frame[data-compact='true'] > .sheet {
   --inset: var(--tt-space-12);
+  --inset-block: var(--inset);
   --gap: var(--tt-space-8);
   padding: var(--inset);
   border: none;
@@ -73,6 +75,27 @@
 }
 .form > .closing {
   margin-inline: calc(-1 * var(--inset));
+}
+
+@media (min-width: 571px) {
+  /* The tray clips its contents. Extend its scroll area and restore the row inset. */
+  .sheet > .tray:has(> .closing) {
+    margin-inline: calc(-1 * var(--inset));
+    margin-block-end: calc(-1 * var(--inset-block));
+    padding-inline: var(--inset);
+    border-top-color: transparent;
+    background: linear-gradient(var(--tt-color-control-line), var(--tt-color-control-line))
+      center top / calc(100% - 2 * var(--inset)) 1px no-repeat border-box;
+    --landscape-fade: linear-gradient(
+      transparent,
+      var(--tt-color-ink) 24% max(85%, calc(100% - var(--tt-space-24))),
+      transparent
+    );
+  }
+
+  .sheet > .tray > .closing {
+    margin-inline: calc(-1 * var(--inset));
+  }
 }
 
 @media (max-width: 570px) {

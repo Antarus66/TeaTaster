@@ -32,10 +32,20 @@ export const HangingScrolls: Story = {
   play: async ({ canvasElement }) => {
     await waitFor(async () => {
       const expected = window.innerWidth > 570 ? ['hills', 'valley'] : [];
-      const art = canvasElement.querySelectorAll('[data-landscape]');
-      await expect(Array.from(art, (el) => el.getAttribute('data-landscape'))).toEqual(
-        expected,
-      );
+      const art = canvasElement.querySelectorAll<HTMLElement>('[data-landscape]');
+      await expect(Array.from(art, (el) => el.getAttribute('data-landscape'))).toEqual(expected);
+
+      for (const landscape of art) {
+        const bounds = landscape.getBoundingClientRect();
+        if (!bounds.height) continue;
+        const paper = landscape.closest<HTMLElement>('section[aria-label]')!;
+        const left = paper.getBoundingClientRect().left + paper.clientLeft;
+        await expect(bounds.left).toBeCloseTo(left, 0);
+        await expect(bounds.right).toBeCloseTo(left + paper.clientWidth, 0);
+        await expect(getComputedStyle(landscape).getPropertyValue('--landscape-fade').trim()).toMatch(
+          /^linear-gradient\(\s*transparent,[\s\S]*,\s*transparent\s*\)$/,
+        );
+      }
     });
   },
 };
