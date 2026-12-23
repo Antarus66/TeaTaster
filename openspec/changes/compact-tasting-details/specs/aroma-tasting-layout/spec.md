@@ -48,7 +48,7 @@ Selections SHALL stay reachable beside the wheel on wide screens and below it on
 - **THEN** the highlight immediately reflects the remaining active selections, including a retained active occurrence if another group's chip was removed
 
 ### Requirement: Tasting workspace regions
-The tasting screen SHALL reserve space for a compact, ruled header and arrange Tasting details, the original interactive circle and Selections on a warm background. Side panels SHALL be visually bounded and balanced around the wheel.
+The tasting screen SHALL reserve space for a compact, ruled header and arrange Tasting details, the original interactive circle and Selections on warm paper with a subtle fiber texture. The live workspace SHALL balance two hanging scrolls around the wheel when three columns fit and simplify the treatment as space narrows.
 
 #### Scenario: Desktop reference
 - **WHEN** the workspace opens at 1440 × 900 CSS pixels
@@ -56,6 +56,25 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **AND** 14 px outer side margins, 16 px column gaps and 6 px above and below the three regions keep the panels and wheel aligned
 - **AND** the wheel retains its printed face, selection and keyboard controls
 - **AND** the page fits the viewport without document scrolling
+
+#### Scenario: Paired hanging scrolls
+- **WHEN** a guest or member opens the live workspace in the three-column layout
+- **THEN** the ruled header and area around the wheel share a faint, stationary paper grain
+- **AND** each lighter paper panel has its own slim top and bottom rollers, muted green woven bands, shaded edges and centered serif title above a leaf divider
+- **AND** the left panel presents sign-in guidance or lightly filled tasting fields, and tracking sits in the left panel above member brewing fields or beside guest guidance, and the right presents selections only
+- **AND** the rollers stop short of the wheel and the decoration leaves all labels, focus indicators, pointer and touch targets unobstructed
+
+#### Scenario: Reading and changing an infusion
+- **WHEN** a taster switches between numbered infusions in English or Ukrainian
+- **THEN** fine horizontal rules separate the groups and each centered heading sits above its centered, wrapping choices
+- **AND** the current label and celadon emphasis follow the active infusion, including its empty guidance when it has no choices
+- **AND** the wheel and chips retain their versioned colors and all choices remain selectable and removable in their existing contexts
+
+#### Scenario: Ink landscapes yield to content
+- **WHEN** the two scrolls have spare space
+- **THEN** a faint mountain wash with a muted sun appears above the member Save area and a second valley with birds appears below the picks
+- **WHEN** the form expands, an error appears or selections fill the available space
+- **THEN** each landscape shrinks or disappears independently without covering content, adding scroll distance or displacing actions
 
 #### Scenario: Long form and long selection list
 - **WHEN** the inline tea form, errors and several infusion groups exceed the available height
@@ -67,11 +86,13 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **THEN** a collapsed Details summary above the wheel shows the chosen tea or a localized selection prompt, with tracking controls and scrollable picks below the wheel
 - **AND** expanding Details in place exposes a scrollable form for members or sign-in guidance for guests without a Save overlay or document scrolling
 - **AND** returning to picks preserves form edits, wheel view, current infusion and selections
+- **AND** slim muted green side edges frame the paper summary and horizontal green rules frame the active content without rollers, woven bands or landscapes
 
 #### Scenario: Tablet and intermediate widths
 - **WHEN** a taster opens a draft at 768 × 1024 or 1024 × 768
 - **THEN** the wheel remains circular and centered in its own region with the controls below it in portrait or beside it in landscape
 - **AND** where three readable columns do not fit, one control region switches between selections and inline Details without covering the wheel
+- **AND** only the visible control region carries a scroll frame, with its ornament confined to that region in both orientations
 - **AND** switching regions or rotating preserves the current infusion, pending state, edits and picks
 
 #### Scenario: Short landscape and resizing

@@ -19,7 +19,7 @@ The assignment matrix SHALL expose aromas as rows and infusion numbers as column
 - **THEN** confirming updates the grouped chips and local draft together and cancelling preserves the previous assignments
 
 ### Requirement: Infusion panel
-The workspace SHALL provide tracking and current number navigation in the left panel when three columns fit and with selections in the switchable layout. It SHALL omit the manual Edit infusions action at every width. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group with its number and localized pick count. The current group SHALL be identified by text and visual emphasis.
+The workspace SHALL provide tracking and current number navigation in the left panel when three columns fit and with selections in the switchable layout. It SHALL omit the manual Edit infusions action at every width. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
 
 #### Scenario: Responsive tracking controls
 - **WHEN** a taster tracks infusions at 1440 × 900 in English
@@ -37,13 +37,13 @@ The workspace SHALL provide tracking and current number navigation in the left p
 - **THEN** groups 1 and 2 appear in ascending order with two picks each, localized alphabetical order within each group and a current marker on 2
 - **AND** the current number, wheel highlights and brewing context all refer to 2
 - **WHEN** the user switches back to 1
-- **THEN** the marker, highlights and brewing context follow 1 without changing either count
+- **THEN** the marker, highlights and brewing context follow 1 without changing either group’s picks
 
 #### Scenario: Empty number and corrections
 - **WHEN** a user moves to an empty infusion 20
 - **THEN** the current number shows 20, no other group is marked current and the switch creates no recorded infusion
 - **WHEN** the user corrects a pick by removing its old occurrence and selecting it on the wheel at the intended number
-- **THEN** group counts, ordering, highlights and the current marker reflect the revised assignments, omitting empty recorded groups while allowing temporary guidance for the current number
+- **THEN** group contents, ordering, highlights and the current marker reflect the revised assignments, omitting empty recorded groups while allowing temporary guidance for the current number
 - **AND** other occurrences of that choice remain intact
 
 #### Scenario: Phone shortcuts
@@ -54,7 +54,7 @@ The workspace SHALL provide tracking and current number navigation in the left p
 
 #### Scenario: Compact groups
 - **WHEN** the current group changes on a phone
-- **THEN** its chips or empty guidance are expanded and inactive groups initially show a collapsible heading with number and count
+- **THEN** its chips or empty guidance are expanded and inactive groups initially show a collapsible heading with just the localized infusion number
 - **WHEN** a user expands another group and removes a chip
 - **THEN** only that occurrence is removed without changing the current number or its brewing context
 - **AND** keyboard and touch users can reach all recorded groups, including gaps and number 20
@@ -64,7 +64,7 @@ Tracking SHALL show a distinct temporary group for the current number when it ha
 
 #### Scenario: First and skipped infusions
 - **WHEN** a taster enables tracking with no picks
-- **THEN** infusion 1 shows current emphasis, a localized no-picks count and guidance to tap a flavor on the wheel
+- **THEN** infusion 1 shows current emphasis and localized guidance to tap a flavor on the wheel
 - **AND** Save remains disabled
 - **WHEN** the taster selects an empty number 20
 - **THEN** only 20 carries the empty placeholder and no intermediate numbered records are created
@@ -74,7 +74,7 @@ Tracking SHALL show a distinct temporary group for the current number when it ha
 - **THEN** the active group becomes the instructional placeholder, the other occurrence remains and the active wheel highlight clears
 - **AND** the submitted tasting excludes the empty number and its local measurements
 - **WHEN** a new pick is made in that number
-- **THEN** the placeholder is replaced by the counted group in numeric order
+- **THEN** the placeholder is replaced by the recorded group in numeric order
 
 #### Scenario: Correct assignments
 - **WHEN** the taster corrects a selection leaving the current number empty
