@@ -1,0 +1,9 @@
+.footer {
+  margin-top: auto;
+  flex-shrink: 0;
+  border-top: 1px solid var(--tt-color-control-line);
+  padding-top: var(--tt-space-10);
+  display: grid;
+  gap: var(--tt-space-8);
+  text-align: center;
+}

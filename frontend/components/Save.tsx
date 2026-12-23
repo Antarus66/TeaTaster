@@ -26,7 +26,7 @@ export default function Save({
 }) {
   const { t } = useTranslation();
   const requestFullWheel = useRequestFullWheel();
-  const { user, login, refresh } = useSession();
+  const { user, refresh } = useSession();
   const { draft, edit, acknowledge } = useDraft();
   const submitting = useRef(false);
   const [sending, busy] = useState(false);
@@ -75,29 +75,7 @@ export default function Save({
   useEffect(() => {
     if (id) setTea?.({ id, name: teaName, facts });
   }, [id, teaName, facts, setTea]);
-  if (!draft) return null;
-  if (!user)
-    return (
-      <>
-        {tracking}
-        {phone && (
-          <p className={styles.guest} data-scroll-guest>
-            {t('ui.local')}
-          </p>
-        )}
-        <footer className={styles.footer}>
-          <Button
-            className="btn primary"
-            variant="primary"
-            onClick={() => (navigator.onLine ? login() : warn('ui.offline'))}
-          >
-            {t('ui.loginSave')}
-          </Button>
-          {error && <div role="alert">{t(error)}</div>}
-          <small>{t(phone ? 'ui.shortLocal' : 'ui.local')}</small>
-        </footer>
-      </>
-    );
+  if (!draft || !user) return null;
   const unavailable = draft.tea && loaded && !teas.some((v) => v.id === draft.tea);
   const locked = sending || !!draft.pending;
   const send = async () => {

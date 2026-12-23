@@ -27,7 +27,7 @@ test('theme survives portals, keyboard focus and client navigation', async ({
   await page.route('**/api/v1/**', (route) =>
     route.fulfill({
       json: route.request().url().endsWith('/session/')
-        ? { user: null, csrf: '' }
+        ? { user: null, csrf: 'fixture' }
         : {
             id: 1,
             revision: 2,

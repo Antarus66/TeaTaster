@@ -356,7 +356,7 @@ Add tea works independently of a tasting. Active cards sorted by name show bold 
 
 ### 4.6 Save, validation and retry
 
-`Save`, `TeaForm`, `MetadataForm`. Guest Save returns through sign-in to the form. Sign-in alone never submits. Personal tea selects one active record or Create tea inline. An archived or missing selection remains visible with an error and blocks confirmation until replaced. Cancel preserves the draft.
+`Save`, `TeaForm`, `MetadataForm`. The guest chooses a provider in the Details footer or the header sign-in dialog and returns to the form. Sign-in alone never submits. Personal tea selects one active record or Create tea inline. An archived or missing selection remains visible with an error and blocks confirmation until replaced. Cancel preserves the draft.
 
 | Field | Behavior |
 |---|---|

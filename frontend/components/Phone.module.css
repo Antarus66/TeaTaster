@@ -44,7 +44,6 @@
     display: contents;
   }
   .workspace .picks.picks,
-  .workspace .guest,
   .workspace .form > fieldset {
     grid-area: 3/1;
     min-height: 0;
@@ -56,7 +55,11 @@
     border: none;
     background: transparent;
   }
-  .workspace[data-details='false'] .guest,
+  .workspace .details > section:has(> .guestFooter) {
+    display: flex;
+    grid-area: 3 / 1 / 5 / 2;
+  }
+  .workspace[data-details='false'] .details > section:has(> .guestFooter),
   .workspace[data-details='false'] .form > fieldset {
     display: none;
   }

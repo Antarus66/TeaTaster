@@ -171,7 +171,7 @@ section.ruled > :nth-child(2) {
     border-radius: 2px;
     box-shadow: none;
   }
-  .panel :is(.tray, .form > fieldset, [data-scroll-guest]) {
+  .panel :is(.tray, .form > fieldset) {
     background: var(--paper), var(--tt-color-panel);
     border-block: var(--tt-space-4) solid var(--silk);
     padding: var(--tt-space-6);
@@ -180,8 +180,7 @@ section.ruled > :nth-child(2) {
     border-width: 2px;
     padding-block: 0;
   }
-  .panel :global(.folded),
-  .panel [data-scroll-guest] {
+  .panel :global(.folded) {
     margin: 0;
   }
   section.ruled {

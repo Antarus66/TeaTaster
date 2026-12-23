@@ -1,5 +1,5 @@
-import { DialogTitle } from '../design-system/overlays';
-import { Button, Input, Dialog } from '../design-system';
+import { Input, type SignInProvider } from '../design-system';
+import { SignInContext, SignInDialog } from './SignIn';
 import { useRouter } from 'next/router';
 import {
   createContext,
@@ -10,7 +10,6 @@ import {
   useState,
   ReactNode,
 } from 'react';
-import { useTranslation } from 'react-i18next';
 
 export class Failure extends Error {
   constructor(
@@ -56,7 +55,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, set] = useState<Session>();
   const [failed, fail] = useState(false);
   const [open, show] = useState(false);
-  const { t } = useTranslation();
+  const providerForm = useRef<HTMLFormElement>(null);
+  const returnPath = useRef<HTMLInputElement>(null);
   const sequence = useRef(0);
   const refresh = useCallback(() => {
     const request = ++sequence.current;
@@ -72,7 +72,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     refresh();
-    if (location.search.includes('signin=retry')) queueMicrotask(() => show(true));
+    if (new URLSearchParams(location.search).get('signin') === 'retry')
+      queueMicrotask(() => show(true));
     const channel = new BroadcastChannel('tea.session');
     channel.postMessage('check');
     channel.onmessage = refresh;
@@ -96,29 +97,37 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       refresh();
     }
   }
+  function start(provider: SignInProvider) {
+    const form = providerForm.current;
+    if (!session?.csrf || failed || !form || !returnPath.current) return;
+    form.action = '/accounts/' + provider + '/login/';
+    returnPath.current.value = location.pathname;
+    form.requestSubmit();
+  }
   return (
     <Context.Provider
-      value={{ user: session?.user, failed, refresh, login: () => show(true), logout }}
+      value={{
+        user: session?.user,
+        failed,
+        refresh,
+        login: () => show(true),
+        logout,
+      }}
     >
-      {children}
-      <Dialog open={open} onClose={() => show(false)}>
-        <DialogTitle>{t('navbar.signin')}</DialogTitle>
-        {session &&
-          ['GitHub', 'Google', 'Facebook'].map((provider) => (
-            <form
-              key={provider}
-              action={'/accounts/' + provider.toLowerCase() + '/login/'}
-              method="post"
-            >
-              <Input type="hidden" name="csrfmiddlewaretoken" value={session.csrf} />
-              <Input type="hidden" name="next" value={open ? location.pathname : '/'} />
-              <Button type="submit" style={{ width: '100%' }}>
-                {t('ui.provider', { provider })}
-              </Button>
-            </form>
-          ))}
-        <Button onClick={() => show(false)}>{t('ui.cancel')}</Button>
-      </Dialog>
+      <SignInContext.Provider
+        value={{
+          status: failed || (session && !session.csrf) ? 'failed' : session ? 'ready' : 'loading',
+          start,
+          retry: refresh,
+        }}
+      >
+        {children}
+        <form ref={providerForm} method="post" hidden>
+          <Input type="hidden" name="csrfmiddlewaretoken" value={session?.csrf ?? ''} />
+          <Input type="hidden" name="next" ref={returnPath} />
+        </form>
+        <SignInDialog open={open} onClose={() => show(false)} />
+      </SignInContext.Provider>
     </Context.Provider>
   );
 }

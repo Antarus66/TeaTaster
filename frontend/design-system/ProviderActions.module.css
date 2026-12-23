@@ -1,0 +1,27 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tt-space-8);
+  justify-content: center;
+}
+
+.row .provider {
+  min-height: var(--tt-size-target);
+  min-width: var(--tt-size-target);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tt-color-green);
+  border: 0;
+  border-radius: var(--tt-radius-round);
+}
+
+.row .provider:enabled:hover {
+  color: var(--tt-color-selected-ink);
+  box-shadow: none;
+}
+
+.provider svg {
+  width: 22px;
+  height: 22px;
+}

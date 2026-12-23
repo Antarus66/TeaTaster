@@ -1,7 +1,7 @@
 import { profileDraft, sparseProfile } from './profileFixtures';
 import { verifyWheelPaper } from './verifyWheelPaper';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, waitFor } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { submission } from '../components/Metadata';
 import { liveDraft, LiveFixture } from './LiveFixture';
 
@@ -99,10 +99,95 @@ export const ChangeInfusion: Story = {
     });
   },
 };
+const guestDraft = {
+  ...liveDraft,
+  owner: 'guest',
+  tea: undefined,
+  rating: undefined,
+};
 export const Guest: Story = {
   globals: phone,
-  args: {
-    draft: { ...liveDraft, owner: 'guest', tea: undefined, rating: undefined },
+  args: { draft: guestDraft },
+};
+export const GuestDetails: Story = {
+  args: { draft: guestDraft, expanded: true, onProvider: fn() },
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ args, canvas, userEvent }) => {
+    const details = canvas.getByRole('region', {
+      name: /Tasting details|Деталі дегустації/,
+    });
+    const footer = within(details).getByRole('group', {
+      name: /Sign in to keep|Увійдіть/,
+    });
+    const github = await within(footer).findByRole('button', {
+      name: /Sign in with GitHub|Увійти через GitHub/,
+    });
+    github.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onProvider).toHaveBeenCalledWith('github');
+    await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
+  },
+};
+export const GuestDetailsUkrainian: Story = {
+  ...GuestDetails,
+  globals: { ...phone, locale: 'ua' },
+  play: async ({ args, canvas, userEvent }) => {
+    const toggle = canvas.getByRole('button', {
+      expanded: true,
+      name: /Вибрані аромати/,
+    });
+    const google = () => canvas.queryByRole('button', { name: 'Увійти через Google' });
+    await expect(google()).toBeVisible();
+    await userEvent.click(toggle);
+    await expect(google()).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { expanded: false, name: /Деталі/ }));
+    await userEvent.click(google()!);
+    await expect(args.onProvider).toHaveBeenCalledWith('google');
+  },
+};
+export const GuestSignIn: Story = {
+  args: { draft: guestDraft, expanded: true, onProvider: fn() },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: /^(Sign in|Увійти)$/ });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = await body.findByRole('dialog', {
+      name: /^(Sign in|Увійти)$/,
+    });
+    await expect(within(dialog).getByRole('button', { name: /Close|Закрити/ })).toHaveFocus();
+    await expect(
+      within(dialog)
+        .getAllByRole('button')
+        .slice(1)
+        .map((button) => button.getAttribute('aria-label')?.split(' ').at(-1)),
+    ).toEqual(['Google', 'Facebook', 'GitHub']);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(async () => await expect(dialog).not.toBeInTheDocument());
+    await expect(trigger).toHaveFocus();
+  },
+};
+export const GuestSignInUkrainian: Story = {
+  ...GuestSignIn,
+  globals: { ...phone, locale: 'ua' },
+};
+export const GuestSignInSessionFailure: Story = {
+  args: { draft: guestDraft, expanded: true, sessionFailed: true },
+  play: async ({ canvas, userEvent }) => {
+    const footer = canvas.getByRole('group', {
+      name: /Sign in to keep|Увійдіть/,
+    });
+    await expect(within(footer).getByRole('alert')).toBeVisible();
+    await userEvent.click(
+      within(footer).getByRole('button', {
+        name: /Retry session|Повторити вхід/,
+      }),
+    );
+    await expect(
+      within(footer).getByRole('button', {
+        name: /Sign in with Google|Увійти через Google/,
+      }),
+    ).toBeVisible();
   },
 };
 export const Pending: Story = {

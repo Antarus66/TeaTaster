@@ -1,4 +1,11 @@
-import { Landscape, ScrollPanel, ScrollSummary, ScrollToolbar } from '../design-system';
+import {
+  Heading,
+  Landscape,
+  ScrollPanel,
+  ScrollSummary,
+  ScrollToolbar,
+  Text,
+} from '../design-system';
 import { phoneWheel, showDetails, toggleGroup } from '../models/phone';
 import styles from '../components/Phone.module.css';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +15,9 @@ import { useDraft } from '../components/Drafts';
 import { useSquare } from '../components/useSquare';
 import { AromaTree, type Aroma } from '../models/aroma/AromaTree';
 import { toggle, setIntensity, type Draft } from '../models/drafts';
-import type { api } from '../components/session';
+import { useSession, type api } from '../components/session';
+import { SignInOptions } from '../components/SignIn';
+import signInStyles from '../components/SignIn.module.css';
 import Save from '../components/Save';
 import ProfileWorkspace from '../components/profile/workspace';
 import ProfileScene from '../components/profile/scene';
@@ -57,6 +66,8 @@ export function LiveWorkspace({
     } = useTranslation(),
     { draft, edit } = useDraft(),
     { ref, size } = useSquare();
+  const { user } = useSession();
+  const guest = !!draft && !user;
   const draftId = draft?.id;
   const [assigning, setAssigning] = useState<{ draft: Draft; picks: Aroma[] }>();
   const [detailsId, setDetailsId] = useState(initialDetails);
@@ -197,8 +208,29 @@ export function LiveWorkspace({
             className={`panel details ${styles.details}`}
             hideTitle={phone}
             compact={phone}
+            toolbar={guest && dimensions.wide && tracking}
+            decoration={guest && showArt && <Landscape scene="hills" />}
+            footer={
+              guest && (
+                <footer
+                  className={`${styles.guestFooter} ${signInStyles.footer}`}
+                  role="group"
+                  aria-label={t('ui.keep')}
+                >
+                  <Heading level={3} size="brewing">
+                    {t('ui.keep')}
+                  </Heading>
+                  <SignInOptions />
+                </footer>
+              )
+            }
           >
-            {draft && (
+            {guest && (
+              <Text tone="muted">
+                {t('ui.shortLocal')}
+              </Text>
+            )}
+            {draft && user && (
               <Save
                 decoration={showArt && <Landscape scene="hills" />}
                 tracking={dimensions.wide && tracking}

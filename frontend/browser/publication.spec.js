@@ -50,8 +50,7 @@ test('admin publication during a guest tasting preserves the historical public r
     await expect(levels).toHaveText(['4', '2']);
     for (const n of [1, 3])
       await expect(page.getByLabel('Remove Lemon · Infusion ' + n)).toBeVisible();
-    await page.getByText('Sign in to save').click();
-    await login(page, 'github', false, true);
+    await login(page, 'github', false, 'details');
     await page.getByText('New tea').click();
     await page.getByLabel('Tea name').fill('Spring');
     await page.getByLabel('Tea type').selectOption({ label: 'Green' });

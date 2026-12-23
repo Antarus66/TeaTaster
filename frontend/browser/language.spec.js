@@ -22,7 +22,7 @@ test('language persists through reload, another tab and switching back', async (
   await page.reload();
   await button(page, 'Увійти').click();
   await expect(button(page, 'Увійти через GitHub')).toBeVisible();
-  await button(page, 'Скасувати').click();
+  await button(page, 'Закрити').click();
   await button(page, 'Почати дегустацію').click();
   await expect(page.getByLabel('Відстежувати проливи')).toBeVisible();
   await button(page, 'Лимон').press('Enter');
@@ -32,7 +32,7 @@ test('language persists through reload, another tab and switching back', async (
     page.getByRole('dialog').getByRole('button', { name: /Лимон.*настоїв/ }),
   ).toBeVisible();
   await button(page, 'Підтвердити').click();
-  await expect(button(page, 'Увійдіть для збереження')).toBeEnabled();
+  await expect(button(page, 'Увійти через Google')).toBeEnabled();
   const next = await context.newPage();
   await next.goto('/');
   await expect(button(next, 'Продовжити')).toBeVisible();
@@ -40,7 +40,7 @@ test('language persists through reload, another tab and switching back', async (
   await page.reload();
   await expect(button(page, 'Edit infusions')).toHaveCount(0);
   await expect(page.getByLabel('Track infusions')).toBeChecked();
-  await expect(button(page, 'Sign in to save')).toBeEnabled();
+  await expect(button(page, 'Sign in with Google')).toBeEnabled();
 });
 
 test('an invalid preference or denied storage does not prevent language switching', async ({

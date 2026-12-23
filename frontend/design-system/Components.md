@@ -116,7 +116,7 @@ Choose one static illustration in code from `hills`, `valley`, `sail`, `bridge`,
 `pagoda`, `bamboo`, `terraces`, `pine`, `village` and `plum`. See **Atoms / Landscape**
 for standalone use and **Organisms / Ink landscapes** for the developer gallery.
 Only Storybook lets you switch scenes. The tasting workspace uses `hills` above
-member Save and `valley` below the choices. Phones omit both.
+member Save or the guest provider footer, and `valley` below the choices. Phones omit both.
 
 ## Compact entry
 
@@ -169,3 +169,15 @@ At 470 px and below, the icons sit above the labels. Use
 
 The projection actions accept `disabled`. Localized helpers come from
 `i18n/profile`. Selection and camera movement belong to the caller.
+
+## Paper dialogs and sign-in actions
+
+Use `PaperDialog` with `open`, `onClose`, a localized `title` and `closeLabel`.
+Pass optional `description` and `decoration`, such as `<Landscape scene="plum" />`.
+The shared modal manages keyboard focus, dismissal and focus return. Decorative
+ink is hidden from assistive technology and yields on short viewports.
+
+`ProviderActions` presents Google, Facebook and GitHub in visual and keyboard
+order. Pass `label={(provider) => t('ui.provider', { provider })}` and
+`onSelect` for the provider ID. Only the provider mark is visible at rest. Each icon button has a 44 px target,
+a visible keyboard focus ring and a tooltip on hover and keyboard focus. The caller owns provider initiation and recovery.

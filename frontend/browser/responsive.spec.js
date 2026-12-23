@@ -398,7 +398,7 @@ test.describe('phone interaction', () => {
     await last.tap();
     await expect(page.locator('.tray button')).toHaveCount(39);
     await page.locator('.switch').tap();
-    await expect(page.getByText('Sign in to save')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
     await fit(page, 740, 360, true);
     await page.locator('.switch').tap();
     await page.getByLabel('Open menu').tap();

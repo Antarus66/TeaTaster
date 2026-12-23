@@ -31,3 +31,5 @@ export {
   ProfileNumber,
   TraceSelect,
 } from './ProfileControls';
+export { PaperDialog } from './PaperDialog';
+export { ProviderActions, type SignInProvider } from './ProviderActions';

@@ -82,8 +82,10 @@ async function openTasting(page, story) {
 test('phone guest and pending drafts retain their distinct footer actions', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openTasting(page, 'live-tasting--guest');
-  await expect(page.getByRole('button', { name: 'Sign in to save' })).toBeInViewport();
+  const provider = page.getByRole('button', { name: 'Sign in with Google' });
+  await expect(provider).toBeHidden();
   await page.locator('.switch').click();
+  await expect(provider).toBeInViewport();
   await expect(page.locator('#tea-choice')).toHaveCount(0);
   await expect(page.locator('.tray')).toBeHidden();
 

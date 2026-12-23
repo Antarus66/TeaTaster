@@ -10,7 +10,7 @@ async function workspace(page, member = true) {
     const path = new URL(r.request().url()).pathname;
     if (path.endsWith('/session/'))
       return r.fulfill({
-        json: { user: member ? { id: 'p', name: 'Pat' } : null },
+        json: { user: member ? { id: 'p', name: 'Pat' } : null, csrf: 'fixture' },
       });
     if (path.endsWith('/wheels/current/'))
       return r.fulfill({
@@ -113,9 +113,11 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
 });
 test('phone tracking shortcuts preserve assignments and matrix cancellation', async ({ page }) => {
   await workspace(page, false);
-  await expect(page.getByText('Sign in to save')).toBeVisible();
+  const provider = page.getByRole('button', { name: 'Sign in with Google' });
+  await expect(provider).toBeHidden();
   await page.locator('.switch').tap();
-  await expect(page.getByText(/Nothing reaches your account/)).toBeInViewport();
+  await expect(provider).toBeInViewport();
+  await expect(page.getByText('The draft stays on this device.')).toBeInViewport();
   await expect(page.locator('#tea-choice')).toHaveCount(0);
   await page.locator('.switch').tap();
   await page.getByLabel('Lemon', { exact: true }).press('Enter');

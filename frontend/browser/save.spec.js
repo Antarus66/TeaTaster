@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { login } = require('./login');
 test.skip(!process.env.MOCK_OAUTH);
-test('guest Save leads to account draft even on cancel', async ({ page }) => {
+test('guest provider sign-in claims the draft before Save', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   let posts = 0;
   page.on('request', (req) => {
@@ -10,8 +10,7 @@ test('guest Save leads to account draft even on cancel', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.getByLabel('Lemon').press('Enter');
   await page.locator('.switch').click();
-  await page.getByText('Sign in to save').click();
-  await login(page, 'github', false, true);
+  await login(page, 'github', false, 'details');
   await expect(page.locator('#tea-choice')).toBeVisible();
 
   await page.reload();

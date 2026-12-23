@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { LiveWorkspace } from '../pages/new-degustation';
 import { DraftContext } from '../components/Drafts';
 import { SessionContext } from '../components/session';
+import { SignInContext, SignInDialog } from '../components/SignIn';
+import type { SignInProvider } from '../design-system';
 import Layout from '../components/Layout';
 import type { Draft } from '../models/drafts';
 import type { RawAroma } from '../models/aroma/RawAromaTree';
@@ -67,38 +69,54 @@ const noop = () => {};
 export function LiveFixture({
   draft: initial,
   expanded = false,
+  sessionFailed = false,
+  onProvider = noop,
 }: {
   draft: Draft;
   expanded?: boolean;
+  sessionFailed?: boolean;
+  onProvider?: (provider: SignInProvider) => void;
 }) {
   const [draft, setDraft] = useState(initial);
+  const [open, show] = useState(false);
+  const [failed, setFailed] = useState(sessionFailed);
+  const refresh = () => setFailed(false);
   return (
     <SessionContext.Provider
       value={{
         user: draft.owner === 'guest' ? null : user,
-        failed: false,
-        login: noop,
+        failed,
+        login: () => show(true),
         logout: noop,
-        refresh: noop,
+        refresh,
       }}
     >
-      <DraftContext.Provider
+      <SignInContext.Provider
         value={{
-          draft,
-          ready: true,
-          resume: noop,
-          start: noop,
-          acknowledge: async () => {},
-          edit: async (change) => {
-            setDraft(change);
-            return true;
-          },
+          status: failed ? 'failed' : 'ready',
+          start: onProvider,
+          retry: refresh,
         }}
       >
-        <Layout tasting>
-          <LiveWorkspace request={request} initialDetails={expanded ? draft.id : null} />
-        </Layout>
-      </DraftContext.Provider>
+        <DraftContext.Provider
+          value={{
+            draft,
+            ready: true,
+            resume: noop,
+            start: noop,
+            acknowledge: async () => {},
+            edit: async (change) => {
+              setDraft(change);
+              return true;
+            },
+          }}
+        >
+          <Layout tasting>
+            <LiveWorkspace request={request} initialDetails={expanded ? draft.id : null} />
+          </Layout>
+        </DraftContext.Provider>
+        <SignInDialog open={open} onClose={() => show(false)} />
+      </SignInContext.Provider>
     </SessionContext.Provider>
   );
 }

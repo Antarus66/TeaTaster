@@ -44,7 +44,7 @@ test('cancel, claim, switch accounts and resolve guest collision', async ({ page
   await page.goto('/new-degustation');
   await pick(page);
   await login(page, 'github', true);
-  await page.getByText('Cancel').click();
+  await page.getByRole('dialog', { name: 'Sign in' }).getByRole('button', { name: 'Close' }).click();
   await page.getByText('Resume').click();
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
   await login(page);
@@ -77,7 +77,9 @@ test('offline navigation and local recovery without posting', async ({ page, con
   await page.getByLabel('Remove Lemon').click();
   await pick(page);
   await expect.poll(async () => Object.keys((await active(page)).picks).length).toBe(1);
-  await expect(page.getByText('Sign in to save')).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  const footer = page.getByRole('group', { name: 'Sign in to keep your history' });
+  await expect(footer.getByRole('alert')).toHaveText('Sign-in requires a connection.');
   await context.setOffline(false);
   await page.reload();
   await expect(page.locator('[aria-pressed=true]')).toHaveText('Lemon');
