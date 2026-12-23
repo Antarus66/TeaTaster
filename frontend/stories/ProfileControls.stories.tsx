@@ -3,8 +3,8 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { expect, userEvent } from 'storybook/test';
 import {
+  AllControl,
   CameraControls,
-  PlaybackControls,
   ProfileAroma,
   ProfileNumber,
   TabPanel,
@@ -12,7 +12,7 @@ import {
   Text,
   TraceSelect,
 } from '../design-system';
-import { cameraLabels, occurrenceLabel, playbackLabels } from '../i18n/profile';
+import { cameraLabels, occurrenceLabel } from '../i18n/profile';
 import { choices } from './springMist';
 
 const meta = { title: 'Molecules/Profile controls' } satisfies Meta;
@@ -84,8 +84,8 @@ export const TabsAndPanels: Story = {
 };
 export const PhoneTabs: Story = { globals: phone, render: () => <TabGroups /> };
 
-type Demo = { long?: boolean; empty?: boolean; playing?: boolean };
-function Inspector({ long, empty, playing = false }: Demo) {
+type Demo = { long?: boolean; empty?: boolean };
+function Inspector({ long, empty }: Demo) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'ua' ? 'ua' : 'en';
   const options = [choices[0], choices[9], choices[12]].map((choice) => ({
@@ -98,12 +98,10 @@ function Inspector({ long, empty, playing = false }: Demo) {
   const aroma = options[0];
   const numbers = long ? Array.from({ length: 20 }, (_, i) => i + 1) : [1, 3];
   const [trace, setTrace] = useState(long ? aroma.id : '');
-  const [number, select] = useState<number | undefined>(playing ? 1 : undefined);
-  const [running, play] = useState(playing);
-  function show(id = '', n?: number, run = false) {
+  const [number, select] = useState<number | undefined>();
+  function show(id = '', n?: number) {
     setTrace(id);
     select(n);
-    play(run);
   }
   const summary = number
     ? t('ui.infusion', { number })
@@ -119,13 +117,11 @@ function Inspector({ long, empty, playing = false }: Demo) {
         onChange={(id) => show(id)}
         summary={summary}
       />
-      <PlaybackControls
-        all={!trace && !number && !running}
-        labels={playbackLabels(t)}
+      <AllControl
+        all={!trace && !number}
+        label={t('profile.all')}
         disabled={empty}
-        playing={running}
         onAll={() => show()}
-        onToggle={() => show('', number ?? 1, !running)}
       />
       {empty ? (
         <Text>{t('profile.start')}</Text>
@@ -193,8 +189,7 @@ function Inspector({ long, empty, playing = false }: Demo) {
   );
 }
 
-export const TraceAndPlayback: Story = { render: () => <Inspector /> };
-export const Playing: Story = { render: () => <Inspector playing /> };
+export const ManualSelection: Story = { render: () => <Inspector /> };
 export const LongTrace: Story = { globals: phone, render: () => <Inspector long /> };
 export const Empty: Story = { render: () => <Inspector empty /> };
 

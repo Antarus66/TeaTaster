@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
+  AllControl,
   CameraControls,
-  PlaybackControls,
   ProfileAroma,
   ProfileNumber,
   TabPanel,
@@ -11,7 +11,7 @@ import {
   TraceSelect,
 } from '../design-system';
 import i18n from '../i18n/i18n';
-import { cameraLabels, occurrenceLabel, playbackLabels } from '../i18n/profile';
+import { cameraLabels, occurrenceLabel } from '../i18n/profile';
 import en from '../i18n/locales/en.json';
 import ua from '../i18n/locales/ua.json';
 
@@ -115,12 +115,10 @@ test('trace and occurrence actions preserve the selected identity until the call
         onClick={() => act('cell')}
         disabled={disabled}
       />
-      <PlaybackControls
-        labels={playbackLabels(t)}
+      <AllControl
+        label={t('profile.all')}
         all={false}
-        playing
         onAll={() => act('all')}
-        onToggle={() => act('pause')}
         disabled={disabled}
       />
     </form>
@@ -129,16 +127,16 @@ test('trace and occurrence actions preserve the selected identity until the call
   const select = screen.getByRole('combobox', { name: 'Trace' });
   fireEvent.change(select, { target: { value: 'b' } });
   expect(select.value).toBe('a');
-  const actions = ['Infusion 20', 'Lemon', label, 'All', 'Pause'].map((name) =>
+  const actions = ['Infusion 20', 'Lemon', label, 'All'].map((name) =>
     screen.getByRole('button', { name }),
   );
-  expect(screen.getAllByRole('button', { pressed: true })).toEqual([actions[0], actions[4]]);
+  expect(screen.getAllByRole('button', { pressed: true })).toEqual([actions[0]]);
   actions.forEach((action) => fireEvent.click(action));
   rerender(controls(true));
   expect(select.disabled).toBe(true);
   fireEvent.change(select, { target: { value: 'b' } });
   actions.forEach((action) => fireEvent.click(action));
-  expect(act.mock.calls.flat()).toEqual(['b', 'level', 'row', 'cell', 'all', 'pause']);
+  expect(act.mock.calls.flat()).toEqual(['b', 'level', 'row', 'cell', 'all']);
 });
 
 test('a zoom limit and independent checked toggles only send eligible camera actions', () => {
@@ -194,9 +192,11 @@ test.each([
   },
 );
 
-test('both dictionaries cover the view, camera, playback and recovery labels', () => {
+test('both dictionaries cover the view, camera, selection and recovery labels', () => {
+  expect(en.profile.tower).toBe('Taste evolution 3D');
+  expect(ua.profile.tower).toBe('Розвиток смаку 3D');
   expect(Object.keys(en.profile).sort()).toEqual(Object.keys(ua.profile).sort());
   for (const [key, value] of Object.entries(ua.profile)) {
-    if (key !== 'tower') expect(value, key).toMatch(/[а-яіїєґ]/i);
+    expect(value, key).toMatch(/[а-яіїєґ]/i);
   }
 });
