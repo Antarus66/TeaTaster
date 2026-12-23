@@ -11,7 +11,6 @@ export const profileState: ProfileState = {
   view: 'profile',
   panel: 'table',
   selection: { kind: 'all' },
-  playing: false,
   names: true,
   infusions: true,
 };
