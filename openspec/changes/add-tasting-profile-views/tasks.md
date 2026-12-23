@@ -60,15 +60,15 @@ Requires group 1. Own `models/profile/interaction/` and controller tests. Simula
 
 Requires group 1. Own `models/profile/live.ts` and live adapter tests. Read existing group and draft APIs without editing their source or the live page.
 
-- [ ] 5.1 Normalize committed `groups` output, same-key measurements and the empty current selection. Compare recorded groups with `submission` in tests. Verify hidden numbered strengths stay hidden with tracking off, group 0 never becomes a label and temporary rows stay outside playback.
-- [ ] 5.2 Test the adapter against ordinary picks, explicit 4, clear, removal from one group, assignment changes, restored schema 1–3 drafts and locked pending submissions. Assert the adapter leaves pick maps, strength maps and frozen requests unchanged.
+- [x] 5.1 Normalize committed `groups` output, same-key measurements and the empty current selection. Compare recorded groups with `submission` in tests. Verify hidden numbered strengths stay hidden with tracking off, group 0 never becomes a label and temporary rows stay outside playback.
+- [x] 5.2 Test the adapter against ordinary picks, explicit 4, clear, removal from one group, assignment changes, restored schema 1–3 drafts and locked pending submissions. Assert the adapter leaves pick maps, strength maps and frozen requests unchanged.
 
 ## 6. Review observations
 
 Requires group 1. Own `models/profile/review.ts` and review adapter tests. Work against projected saved groups independently of the live adapter and review page.
 
-- [ ] 6.1 Normalize all `projectReview` groups, original IDs, sparse intensity maps and readings. Verify the same fixture expectations as group 5 for owner and public records, including the exclusion of hidden values, different Lemon strengths, a plain Light honey and a session without a number.
-- [ ] 6.2 Test historical rename and retirement, tied translated labels, old records without maps, sparse groups and missing trees. Check filters leave the original group data intact and no live catalog or draft lookup is made.
+- [x] 6.1 Normalize all `projectReview` groups, original IDs, sparse intensity maps and readings. Verify the same fixture expectations as group 5 for owner and public records, including the exclusion of hidden values, different Lemon strengths, a plain Light honey and a session without a number.
+- [x] 6.2 Test historical rename and retirement, tied translated labels, old records without maps, sparse groups and missing trees. Check filters leave the original group data intact and no live catalog or draft lookup is made.
 
 ## 7. Projection scene
 

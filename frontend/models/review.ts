@@ -14,7 +14,7 @@ export function adapt(wheel: Display['wheel']) {
   }
 }
 
-function readings(group: Metrics, label: (key: string) => string): Measurement[] {
+export function readings(group: Metrics, label: (key: string) => string): Measurement[] {
   const keys = ['temperature', 'volume', 'weight', 'seconds'] as const;
   return keys.flatMap((key) => {
     const value = group[key];
