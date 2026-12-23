@@ -5,10 +5,13 @@ import { useRouter } from 'next/router';
 import { api } from '../../components/session';
 import { Result, Display } from '../../components/Result';
 import LangControls from '../../components/header/LangControls';
+import { ProfileHeaderScope, ProfileHeaderSlot } from '../../components/profile/workspace';
 
 export default function Shared() {
   const { query } = useRouter();
-  return typeof query.token === 'string' ? <Public key={query.token} token={query.token} /> : null;
+  return typeof query.token === 'string' ? (
+    <Public key={query.token} token={query.token} />
+  ) : null;
 }
 
 function Public({ token }: { token: string }) {
@@ -29,6 +32,7 @@ function Public({ token }: { token: string }) {
     window.addEventListener('pageshow', load);
     window.addEventListener('focus', load);
     return () => {
+      request++;
       window.removeEventListener('pageshow', load);
       window.removeEventListener('focus', load);
     };
@@ -39,20 +43,23 @@ function Public({ token }: { token: string }) {
 export function PublicReview({ result }: { result?: Display | null }) {
   const { t } = useTranslation();
   return (
-    <Surface variant="paper">
-      <header className="bar">
-        <Heading size="brand" className="brand">
-          Tea Taster
-        </Heading>
-        <LangControls />
-      </header>
-      {result ? (
-        <Result result={result} />
-      ) : result === null ? (
-        <ListingLayout>{t('ui.unavailable')}</ListingLayout>
-      ) : (
-        <ListingLayout>{t('ui.loading')}</ListingLayout>
-      )}
-    </Surface>
+    <ProfileHeaderScope>
+      <Surface variant="paper">
+        <header className="bar">
+          <Heading size="brand" className="brand">
+            Tea Taster
+          </Heading>
+          <ProfileHeaderSlot />
+          <LangControls />
+        </header>
+        {result ? (
+          <Result result={result} />
+        ) : result === null ? (
+          <ListingLayout>{t('ui.unavailable')}</ListingLayout>
+        ) : (
+          <ListingLayout>{t('ui.loading')}</ListingLayout>
+        )}
+      </Surface>
+    </ProfileHeaderScope>
   );
 }

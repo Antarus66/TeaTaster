@@ -104,9 +104,9 @@ Requires groups 5, 7, 8 and 9. Own `pages/new-degustation.tsx`, live integration
 
 Requires groups 6, 7, 8 and 9. Own `components/Result.tsx`, `components/ReviewWheel.tsx`, `pages/share/[token].tsx`, review and share stories and their browser tests. Keep owner and public work together because both use Result.
 
-- [ ] 11.1 Compose the same views in Result. Test read-only badges, All, group 20, available readings, historical catalog changes, missing wheel recovery, archived tea restrictions and metadata correction. Verify no intensity editor, draft writes or observation changes.
-- [ ] 11.2 Connect public tabs using only the public data. Exercise anonymous and signed-in visitors with private requests and local drafts monitored. Verify revocation during playback clears the scene, labels, hints, table and timers and restoration follows revalidation.
-- [ ] 11.3 Add permanent review stories and focused browser journeys for all three views, narrow and wide layouts, both locales, overlapping points and disabled, loading and retry states. Verify filters and restored rows with the real controls.
+- [x] 11.1 Compose the same views in Result. Test read-only badges, All, group 20, available readings, historical catalog changes, missing wheel recovery, archived tea restrictions and metadata correction. Verify no intensity editor, draft writes or observation changes.
+- [x] 11.2 Connect public tabs using only the public data. Exercise anonymous and signed-in visitors with private requests and local drafts monitored. Verify revocation during playback clears the scene, labels, hints, table and timers and restoration follows revalidation.
+- [x] 11.3 Add permanent review stories and focused browser journeys for all three views, narrow and wide layouts, both locales, overlapping points and disabled, loading and retry states. Verify filters and restored rows with the real controls.
 
 ## 12. Combined verification and retirement
 

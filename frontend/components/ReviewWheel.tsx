@@ -8,9 +8,11 @@ import styles from './Review.module.css';
 export default function ReviewWheel({
   tree,
   selected,
+  active = true,
 }: {
   tree: AromaTree | null;
   selected: string[];
+  active?: boolean;
 }) {
   const { t } = useTranslation();
   const { ref, size } = useSquare();
@@ -22,9 +24,7 @@ export default function ReviewWheel({
           <Button onClick={() => location.reload()}>{t('ui.retry')}</Button>
         </Alert>
       ) : (
-        size > 0 && (
-          <AromaCircle width={size} aromaTree={tree} selected={selected} />
-        )
+        active && size > 0 && <AromaCircle width={size} aromaTree={tree} selected={selected} />
       )}
     </div>
   );
