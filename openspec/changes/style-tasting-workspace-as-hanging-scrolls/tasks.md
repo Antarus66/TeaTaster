@@ -3,7 +3,7 @@
 ## 1. Shared paper and scroll components
 
 - [x] 1.1 Add deterministic local fiber, weave, leaf and landscape assets and opt-in paper surface styling in `frontend/design-system/`. Document the surface and show it alongside the unchanged default in a typed Foundations story. For token changes run `npm run tokens`, include generated CSS and verify `npm run tokens -- --check`. Check the paper at actual size with external requests blocked.
-- [ ] 1.2 Compose the hanging-scroll Panel, compact paper treatment and ruled InfusionGroup from shared controls and semantic roles. Document the variants in Components.md and add typed stories for mounted and compact examples. Verify centered titles, keyboard focus, readable errors, active and empty states, long labels and collapsing landscapes in both languages.
+- [x] 1.2 Compose the hanging-scroll Panel, compact paper treatment and ruled InfusionGroup from shared controls and semantic roles. Document the variants in Components.md and add typed stories for mounted and compact examples. Verify centered titles, keyboard focus, readable errors, active and empty states, long labels and collapsing landscapes in both languages.
 
 ## 2. Live tasting integration
 

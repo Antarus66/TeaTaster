@@ -91,6 +91,7 @@ export type InfusionSelectorProps = {
   onChange: (value: number) => void;
 };
 export type InfusionGroupProps = {
+  variant?: 'ruled';
   heading: ReactNode;
   children: ReactNode;
   current?: boolean;
