@@ -19,7 +19,13 @@ function MyApp({ Component, pageProps, router }: AppProps) {
       ) : (
         <SessionProvider>
           <Drafts>
-            <Layout tasting={router.pathname === '/new-degustation'}>{page}</Layout>
+            <Layout
+              tasting={
+                router.pathname === '/new-degustation' || router.pathname === '/tastings/[id]'
+              }
+            >
+              {page}
+            </Layout>
           </Drafts>
         </SessionProvider>
       )}

@@ -1,3 +1,4 @@
+import { locale } from '../i18n/format';
 import type { Display } from '../components/Result';
 import type { Metrics } from '../components/Metadata';
 import type { Measurement } from '../design-system/contracts';
@@ -13,10 +14,7 @@ export function adapt(wheel: Display['wheel']) {
   }
 }
 
-function readings(
-  group: Metrics,
-  label: (key: string) => string,
-): Measurement[] {
+function readings(group: Metrics, label: (key: string) => string): Measurement[] {
   const keys = ['temperature', 'volume', 'weight', 'seconds'] as const;
   return keys.flatMap((key) => {
     const value = group[key];
@@ -29,11 +27,7 @@ function readings(
   });
 }
 
-export function projectReview(
-  result: Display,
-  language: string,
-  label: (key: string) => string,
-) {
+export function projectReview(result: Display, language: string, label: (key: string) => string) {
   const tree = adapt(result.wheel);
   const leaves = new Map(tree?.leaves().map((leaf) => [leaf.id, leaf]));
   const used = new Map<string, number[]>();
@@ -67,25 +61,26 @@ export function projectReview(
         : [];
     }),
   );
+  const collator = new Intl.Collator(locale(language));
+  for (const group of groups) {
+    group.picks.sort(
+      (a, b) =>
+        collator.compare(choices.get(a)?.label ?? '', choices.get(b)?.label ?? '') ||
+        a.localeCompare(b),
+    );
+  }
   const { type_name, producer, year } = result.tea;
   return {
     tree,
     groups,
     choices,
     facts: [type_name, producer, year].filter(Boolean).join(' · '),
-    repeats: Array.from(choices.values()).filter(
-      (choice) => choice.numbers.length > 1,
-    ),
+    repeats: Array.from(choices.values()).filter((choice) => choice.numbers.length > 1),
   };
 }
 
-export function selectReview(
-  model: ReturnType<typeof projectReview>,
-  number: number,
-) {
-  const current = number
-    ? model.groups.find((g) => g.number === number)
-    : undefined;
+export function selectReview(model: ReturnType<typeof projectReview>, number: number) {
+  const current = number ? model.groups.find((g) => g.number === number) : undefined;
   return {
     active: current?.number ?? 0,
     shown: current ? [current] : model.groups,

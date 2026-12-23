@@ -48,7 +48,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
     await expect(view).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
-  const toggle = page.getByRole('button', { name: /Tasting details/ });
+  const toggle = page.getByRole('button', { name: /^(Details|Selections)/ });
   await toggle.press('Enter');
   await expect(toggle).toBeFocused();
   await expect(page.getByText('Plum')).toBeVisible();
@@ -56,6 +56,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   await page.getByRole('menuitem', { name: 'UA' }).click();
   await expect(family).toHaveText('Ягоди');
   await expect(svg.locator('[data-selected=true]')).toHaveText('Лимон');
+  await page.locator('.workspace .switch').press('Enter');
   await page.getByRole('button', { name: 'Пролив 3' }).click();
   await expect(svg.locator('[data-selected=true]')).toHaveCount(2);
   expect(await local()).toBe(draft);
@@ -71,13 +72,71 @@ test('owner can correct a filtered result without changing any infusion assignme
   await page.goto(path);
   const filter = page.getByRole('button', { name: 'Infusion 1' });
   await filter.click();
-  await page.getByText('Edit metadata').click();
+  await page.getByRole('button', { name: 'Edit metadata' }).click();
   const legend = page.locator('form legend').first();
   await expect(legend).toHaveCSS('font-family', /^Lora,/);
   await expect(legend).toHaveCSS('font-weight', '500');
   await page.getByRole('combobox', { name: 'Rating' }).selectOption('5');
   await page.getByText('Apply corrections').click();
-  await expect(page.getByText('Edit metadata')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit metadata' })).toBeVisible();
   await expect(filter).toHaveAttribute('aria-pressed', 'true');
   expect(await saved()).toMatchObject({ rating: 5, groups: before.groups });
+});
+
+test('owner can inspect a saved tasting on paper through phone and tablet rotation', async ({
+  page,
+}) => {
+  const { path } = await fixture(page);
+  for (const route of ['/', '/collection', '/trash', '/new-degustation', path]) {
+    await page.goto(route);
+    await expect(page.locator('body:not(:has(#__next > [data-paper])), #__next > [data-paper]')).not.toHaveCSS('background-image', 'none');
+  }
+  await page.getByRole('button', { name: /^Infusion 3/ }).press('Space');
+  for (const [width, height] of [
+    [768, 1024],
+    [1024, 768],
+    [740, 360],
+    [320, 568],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const toggle = page.locator('.workspace .switch');
+    await expect(toggle).toBeVisible();
+    await expect(page.locator('.picks [aria-pressed=true]')).toContainText('Infusion 3');
+    await toggle.click();
+    await expect(page.getByRole('button', { name: 'Taste again' })).toBeVisible();
+    const edit = page.getByRole('button', { name: 'Edit metadata' });
+    await edit.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(edit).toBeFocused();
+    await toggle.click();
+    await expect(page.locator('.picks [aria-pressed=true]')).toContainText('Infusion 3');
+    expect(
+      await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.scrollHeight,
+      ]),
+    ).toEqual([width, height]);
+  }
+});
+
+test('admin login and missing pages load the same paper tile as the application', async ({
+  page,
+}) => {
+  for (const route of ['/admin/login/', '/missing-page-for-paper-check', '/']) {
+    await page.goto(route);
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const tile = new Image();
+          const background = getComputedStyle(document.body).backgroundImage;
+          if (!background.includes('paper-fibre')) return null;
+          tile.src = background.slice(5, -2);
+          await tile.decode();
+          return [tile.naturalWidth, tile.naturalHeight];
+        }),
+      )
+      .toEqual([512, 512]);
+  }
 });

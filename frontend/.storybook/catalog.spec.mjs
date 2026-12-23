@@ -412,3 +412,27 @@ test.describe('developer landscape gallery', () => {
     }
   }
 });
+
+test('saved review keeps the same paper and highlights on phone and desktop', async ({page})=>{
+  for (const locale of ['en','ua']) {
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('http://catalog.local/iframe.html?viewMode=story&id=pages-review--saved-workspace&globals=locale:'+locale);
+    const wheel = page.locator('svg[data-aroma-wheel]');
+    await expect(wheel).toHaveCSS('width','840px');
+    await expect(page.locator('#storybook-root > [data-paper]')).not.toHaveCSS('background-image','none');
+    const rows = page.locator('.picks [aria-pressed]');
+    await expect(rows).toHaveCount(3);
+    await rows.nth(2).press('Enter');
+    await expect(wheel.locator('[data-selected=true]')).toHaveCount(4);
+    await page.setViewportSize({width:390,height:844});
+    await expect(wheel).toHaveCSS('width','358px');
+    const toggle=page.locator('.workspace .switch');
+    await toggle.click();
+    await expect(page.locator('.details time')).toBeVisible();
+    await expect(page.locator('main > footer button')).toBeInViewport();
+    await toggle.click();
+    await expect(rows.nth(2)).toHaveAttribute('aria-pressed','true');
+    await rows.first().press('Space');
+    await expect(wheel.locator('[data-selected=true]')).toHaveCount(7);
+  }
+});

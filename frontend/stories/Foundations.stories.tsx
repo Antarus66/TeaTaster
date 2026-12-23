@@ -144,7 +144,6 @@ export function Overview() {
         justifyContent: 'space-between',
         gap: tokens.space[12],
         padding: tokens.size.inset,
-        background: tokens.color.paper,
       }}
     >
       <D.Heading level={1} size="display">

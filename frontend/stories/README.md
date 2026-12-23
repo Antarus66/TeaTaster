@@ -23,3 +23,5 @@ Rebuild before testing changes. The Playwright catalog suite reads the static
 index, resolves component symbols through TypeScript, denies external network
 requests and checks rendered examples with axe. Run `npm run tokens` after
 editing token values and commit the regenerated stylesheet with its source.
+
+Use **Pages / Review / Saved Workspace** for Spring Mist with the live tasting wheel. Select infusion 2, reset to All infusions and switch Details on a phone. Compare Archived, Public, Untracked, Twenty Groups and Missing Wheel. In Correction Failure, open Edit metadata and apply to inspect the retained form. The catalog uses local fixtures. Real link creation, repeat tasting and trash are covered by browser journeys. **Foundations / Paper / Page Background** shows the shared canvas behind both surfaces.

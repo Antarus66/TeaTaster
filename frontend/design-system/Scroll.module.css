@@ -2,7 +2,7 @@
 .panel,
 .summary {
   --silk: color-mix(in srgb, var(--tt-color-green) 61%, var(--tt-color-rule));
-  --paper: url('./paper/fibre.png');
+  --paper: var(--tt-paper-texture);
 }
 
 :where(.panel) {
@@ -120,7 +120,7 @@ section.ruled {
   margin-bottom: var(--tt-space-12);
 }
 section.ruled[aria-current='true'] {
-  background: url('./paper/fibre.png'), var(--tt-color-tint);
+  background: var(--tt-paper-texture), var(--tt-color-tint);
 }
 .ruled > :first-child,
 .tray :global(.folded) > button,

@@ -1,4 +1,4 @@
-import { ListingLayout, Heading } from '../../design-system';
+import { ListingLayout, Heading, Surface } from '../../design-system';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
@@ -8,13 +8,10 @@ import LangControls from '../../components/header/LangControls';
 
 export default function Shared() {
   const { query } = useRouter();
-  return typeof query.token === 'string' ? (
-    <Public key={query.token} token={query.token} />
-  ) : null;
+  return typeof query.token === 'string' ? <Public key={query.token} token={query.token} /> : null;
 }
 
 function Public({ token }: { token: string }) {
-  const { t } = useTranslation();
   const [result, set] = useState<Display | null>();
   useEffect(() => {
     let request = 0;
@@ -36,8 +33,13 @@ function Public({ token }: { token: string }) {
       window.removeEventListener('focus', load);
     };
   }, [token]);
+  return <PublicReview result={result} />;
+}
+
+export function PublicReview({ result }: { result?: Display | null }) {
+  const { t } = useTranslation();
   return (
-    <>
+    <Surface variant="paper">
       <header className="bar">
         <Heading size="brand" className="brand">
           Tea Taster
@@ -51,6 +53,6 @@ function Public({ token }: { token: string }) {
       ) : (
         <ListingLayout>{t('ui.loading')}</ListingLayout>
       )}
-    </>
+    </Surface>
   );
 }

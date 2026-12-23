@@ -95,11 +95,11 @@ export function FilterChip({
 export function ChipList({ className, ...props }: Props<'div'>) {
   return <div className={classes(s.row, s.chips, className)} {...props} />;
 }
-export function Rating({ density, label, value, onChange, className, unratedLabel }: C.RatingProps) {
+export function Rating({ spaced, density, label, value, onChange, className, unratedLabel }: C.RatingProps) {
   const name = label + ' ' + (value ? value + '/5' : (unratedLabel ?? '—'));
   return (
     <span
-      className={classes(s.rating, density && s.compact, className)}
+      className={classes(s.rating, spaced && s.spaced, density && s.compact, className)}
       role={onChange ? 'group' : 'img'}
       aria-label={name}
     >

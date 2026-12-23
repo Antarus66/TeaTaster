@@ -33,18 +33,14 @@ afterEach(() => {
 });
 const byName = (name) => screen.getByRole('button', { name });
 test('failed edits retain values and cancel returns to the same selection', async () => {
-  api
-    .mockResolvedValueOnce(comparison)
-    .mockRejectedValueOnce(new Error('Could not save'));
+  api.mockResolvedValueOnce(comparison).mockRejectedValueOnce(new Error('Could not save'));
   render(<Detail />);
   fireEvent.click(await screen.findByRole('button', { name: /^Infusion 3\b/ }));
   fireEvent.click(byName('Edit metadata'));
   const notes = screen.getByRole('textbox');
   fireEvent.change(notes, { target: { value: 'Retain this note' } });
   fireEvent.click(byName('Apply corrections'));
-  expect((await screen.findByRole('alert')).textContent).toContain(
-    'Could not save',
-  );
+  expect((await screen.findByRole('alert')).textContent).toContain('Could not save');
   expect(notes.value).toBe('Retain this note');
   expect(api.mock.calls[1][1].groups.map((g) => g.number)).toEqual([1, 2, 3]);
   fireEvent.click(byName('Cancel'));
@@ -70,14 +66,38 @@ test('public review rechecks the link on focus and never requests private data',
     .mockResolvedValueOnce(comparison);
   render(<Shared />);
   expect(await screen.findByText('Spring Mist')).toBeTruthy();
-  expect(
-    screen.queryByText(/Share|Edit metadata|Move to trash|Taste again/),
-  ).toBeNull();
+  expect(screen.queryByText(/Share|Edit metadata|Move to trash|Taste again/)).toBeNull();
   fireEvent(window, new Event('focus'));
   expect(await screen.findByText('Unavailable')).toBeTruthy();
   fireEvent(window, new Event('focus'));
   expect(await screen.findByText('Spring Mist')).toBeTruthy();
-  expect(api.mock.calls.map(([url]) => url)).toEqual(
-    Array(3).fill('public/tastings/sample/'),
-  );
+  expect(api.mock.calls.map(([url]) => url)).toEqual(Array(3).fill('public/tastings/sample/'));
+});
+
+test('failure leaves trash and all infusion choices available', async () => {
+  api.mockResolvedValueOnce(comparison).mockRejectedValueOnce(new Error('Cannot trash'));
+  render(<Detail />);
+  fireEvent.click(await screen.findByRole('button', { name: /^Infusion 3/ }));
+  fireEvent.click(byName('Move to trash'));
+  expect((await screen.findByRole('alert')).textContent).toContain('Cannot trash');
+  expect(byName(/^Infusion 3/).getAttribute('aria-pressed')).toBe('true');
+  expect(byName('Move to trash').disabled).toBe(false);
+  expect(start).not.toHaveBeenCalled();
+});
+
+test('public untracked view rechecks the same token on page restoration', async () => {
+  api
+    .mockResolvedValueOnce({
+      ...comparison,
+      tracking: false,
+      groups: [{ picks: ['0'], seconds: 20 }],
+    })
+    .mockRejectedValueOnce(new Error('Gone'));
+  render(<Shared />);
+  expect(await screen.findByText(/20 s/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Move to trash' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'All infusions' })).toBeNull();
+  fireEvent(window, new Event('pageshow'));
+  expect(await screen.findByText('Unavailable')).toBeTruthy();
+  expect(api.mock.calls.map(([url]) => url)).toEqual(Array(2).fill('public/tastings/sample/'));
 });

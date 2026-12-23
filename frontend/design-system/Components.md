@@ -58,7 +58,7 @@ weights (450, 525 and 700). Selection keeps the sector border without outlining 
 ## Navigation and saved results
 
 Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. NavigationItem supplies a decorative History or Leaf icon beside a link label.
-Pair the circular ArchiveButton with a controlled ArchiveDrawer. Use a trailing RestoreButton (ArchiveRestore glyph) in each recoverable TeaRow with a localized action and item name. The caller owns open state, loading, retries and mutations. TeaRow takes name, details and optional actions. ReviewRow owns pressed styling and accepts chips and a ReadingLine. Pass only recorded fields in display order. An empty array renders nothing.
+Pair the circular ArchiveButton with a controlled ArchiveDrawer. Use a trailing RestoreButton (ArchiveRestore glyph) in each recoverable TeaRow with a localized action and item name. The caller owns open state, loading, retries and mutations. TeaRow takes name, details and optional actions. Use `centered` on ReviewRow for saved infusion titles and `spaced` on read-only Rating for saved stars. ReviewRow owns pressed styling and accepts chips and a ReadingLine. Pass only recorded fields in display order. An empty array renders nothing.
 
 Use `ArcLabel` inside an SVG centered at the origin. Pass the localized `label`,
 `radius`, fitted arc `length` and font `size` in SVG units, plus numeric `weight`.
@@ -113,3 +113,5 @@ phone targets remain at least 44 px. Leave density unset for standard forms.
 Pass an adjacent action to FormField via `action={<Button variant="quiet">…</Button>}`.
 Use `<BrewingFields inline min={0.000001} … />` for one measurement per row and
 right-aligned values. Pass an empty unit when the localized label already includes it.
+
+The application and catalog load the shared paper texture from `paper/page.css` through global styles. Every page inherits the same canvas, including loading and error states. Keep card, field and dialog fills on their existing semantic roles.

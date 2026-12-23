@@ -34,6 +34,8 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 | 12, 13 | English and Ukrainian 390 × 844 tasting with a 358 px interactive wheel and 44 px actions. Numbered shortcuts remain available without a manual assignment action. |
 | 19 | A single read-only chip per choice alongside the review projection. Lemon occurs twice in the three detail groups. |
 
+The paper background is shared across all routes. Boards 4 and 8 use the saved tasting scrolls with owner actions and centered infusion rows. Board 9 includes the spaced rating and board 19 orders the review choices by translated label.
+
 The typography revision uses local Shippori Mincho 500 for the wordmark and
 Lora 500 for headings. Board 5 wraps the English headline and board 9 shows
 the shared heading specimens. Check the rendered fonts before reviewing layout.

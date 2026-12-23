@@ -184,7 +184,7 @@
   border-radius: var(--tt-radius-panel);
 }
 .paper {
-  background: var(--tt-color-paper) url("./paper/fibre.png") repeat;
+  background: var(--tt-color-paper) var(--tt-paper-texture) repeat;
 }
 .paper > header {
   border-color: var(--tt-color-control-line);
@@ -540,4 +540,10 @@ textarea.field.compact {
     min-height: var(--tt-size-target);
     min-width: var(--tt-size-target);
   }
+}
+
+.rating.spaced {
+  font-size: var(--tt-type-panel);
+  gap: var(--tt-space-10);
+  margin-inline-start: var(--tt-space-6);
 }

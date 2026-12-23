@@ -3,8 +3,7 @@ import type { Display, Saved } from '../components/Result';
 import { projectReview, selectReview } from '../models/review';
 import i18n from '../i18n/i18n';
 function freeze<T extends object>(value: T): T {
-  for (const child of Object.values(value))
-    if (child && typeof child === 'object') freeze(child);
+  for (const child of Object.values(value)) if (child && typeof child === 'object') freeze(child);
   return Object.freeze(value);
 }
 const spring = freeze<Display>({
@@ -61,10 +60,7 @@ const gaps = freeze<Saved>({
   saved_at: spring.started_at,
   tea: { ...spring.tea, id: 2, type: 4, archived_at: null },
   wheel: { ...spring.wheel, id: 5, published: spring.started_at },
-  groups: [
-    spring.groups[1],
-    { number: 3, picks: ['lemon', 'fresh'], seconds: 10 },
-  ],
+  groups: [spring.groups[1], { number: 3, picks: ['lemon', 'fresh'], seconds: 10 }],
 });
 const flat = freeze<Display>({
   ...spring,
@@ -85,16 +81,14 @@ test('public and private fixtures retain pinned wheel and available readings', (
     [30, 's'],
   ]);
   expect(selectReview(model, 2).shown[0].fields).toEqual([]);
-  expect(selectReview(project(gaps), 3).selected).toEqual(['lemon', 'fresh']);
+  expect(selectReview(project(gaps), 3).selected).toEqual(['fresh', 'lemon']);
   expect(project(gaps).repeats.map((c) => c.numbers)).toEqual([[1, 3]]);
   expect(selectReview(project(gaps), 2).active).toBe(0);
 });
 test('untracked and sparse historical data preserve distinct translated choices', () => {
   const model = project(flat, 'ua');
   expect(model.facts).toBe('Oolong');
-  expect(model.groups[0].fields).toEqual([
-    { key: 'seconds', label: 'Час', unit: 'с', value: 20 },
-  ]);
+  expect(model.groups[0].fields).toEqual([{ key: 'seconds', label: 'Час', unit: 'с', value: 20 }]);
   expect([...model.choices.values()].map((c) => [c.label, c.color])).toEqual([
     ['Лимон', '#de9982'],
     ['Лимон', 'olive'],
@@ -109,4 +103,19 @@ test('untracked and sparse historical data preserve distinct translated choices'
       },
     }).tree,
   ).toBeNull();
+});
+
+test('localized chip order preserves IDs and all sparse rows', () => {
+  const saved = freeze({
+    ...spring,
+    groups: [...spring.groups, { number: 20, picks: ['old', 'lemon', 'fresh'] }],
+  });
+  const en = project(saved);
+  expect(en.groups.map((g) => g.number)).toEqual([1, 2, 20]);
+  expect(selectReview(en, 20).selected).toEqual(['fresh', 'lemon', 'old']);
+  expect(selectReview(project(saved, 'ua'), 20).selected).toEqual(['lemon', 'old', 'fresh']);
+  expect(project({ ...flat, groups: [{ picks: ['old', 'lemon'] }] }, 'ua').groups[0].picks).toEqual(
+    ['lemon', 'old'],
+  );
+  expect(en.groups).toHaveLength(3);
 });

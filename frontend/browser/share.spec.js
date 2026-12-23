@@ -38,6 +38,12 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon');
   await expect(guest.locator('[data-category] textPath').first()).toHaveText('Berries');
   await expect(guest.locator('[data-ring="taste"][role="button"]')).toHaveCount(0);
+  await guest.setViewportSize({width:390,height:844});
+  await guest.locator('.switch').click();
+  await expect(guest.getByRole('heading',{name})).toBeVisible();
+  await expect(guest.locator('body:not(:has(#__next > [data-paper])), #__next > [data-paper]')).not.toHaveCSS('background-image','none');
+  await guest.locator('.switch').click();
+  await expect(guest.locator('.picks [aria-pressed=true]')).toContainText('Infusion 1');
   expect(calls.every((path) => path.includes('/public/tastings/'))).toBe(true);
   await expect(guest.getByText(/Sign in|Share|Edit metadata|Move to trash|My teas/)).toHaveCount(0);
   await guest.close();
@@ -52,7 +58,7 @@ test('a separate visitor sees trash, restoration, and purge', async ({ page, bro
     else await expect(guest.getByText('Unavailable')).toBeVisible();
   }
   async function trash() {
-    await page.getByText('Move to trash').click();
+    await page.getByRole('button', { name: 'Move to trash' }).click();
     await page.getByRole('button', { name: 'View deleted tastings' }).click();
     await expect(page.getByRole('dialog').getByText(new RegExp(name))).toBeVisible();
   }

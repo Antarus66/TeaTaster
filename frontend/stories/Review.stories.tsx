@@ -1,8 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
-import { Result, type Display } from '../components/Result';
-import { Button, Heading } from '../design-system';
+import { type Display } from '../components/Result';
+import { useEffect, useState } from 'react';
+import { SessionContext } from '../components/session';
+import Layout from '../components/Layout';
+import OwnerReview from '../components/OwnerReview';
+import { PublicReview } from '../pages/share/[token]';
+import { submission } from '../components/Metadata';
+import { liveDraft } from './LiveFixture';
+import language from '../i18n/i18n';
 import { comparison } from './springMist';
 import { historicalWheel as wheel, selected } from './historicalWheel';
 const spring: Display = {
@@ -10,39 +17,85 @@ const spring: Display = {
   wheel,
   notes: 'Citrus on the first pour. A clean, lingering finish.',
   groups: [
-    { number: 1, picks: ['0', '1'], temperature: 85, volume: 150, weight: 4, seconds: 30 },
+    {
+      number: 1,
+      picks: ['0', '1'],
+      temperature: 85,
+      volume: 150,
+      weight: 4,
+      seconds: 30,
+    },
     { number: 2, picks: ['0', '2'] },
   ],
 };
 
-function Review({ result, shared }: { result: Display; shared?: boolean }) {
+const saved: Display = {
+  ...spring,
+  wheel: liveDraft.wheel,
+  groups: submission({
+    ...liveDraft,
+    brewing: {
+      1: { temperature: 80, seconds: 20 },
+      2: { temperature: 85, volume: 150, weight: 4, seconds: 30 },
+    },
+  }).groups,
+};
+const noop = () => {};
+function Review({
+  result,
+  shared,
+  archived,
+  fail,
+}: {
+  result: Display;
+  shared?: boolean;
+  archived?: boolean;
+  fail?: boolean;
+}) {
   const { t, i18n } = useTranslation();
+  const [record, set] = useState(result);
+  useEffect(() => {
+    const change = (lng: string) => void i18n.changeLanguage(lng);
+    language.on('languageChanged', change);
+    return () => {
+      language.off('languageChanged', change);
+    };
+  }, [i18n]);
+  if (shared) return <PublicReview result={result} />;
   return (
-    <>
-      <header className="bar">
-        <Heading size="brand" className="brand">
-          Tea Taster
-        </Heading>
-        <Button
-          aria-label={i18n.language.toUpperCase() + ' · ' + t('navbar.change-language')}
-          onClick={() => i18n.changeLanguage(i18n.language === 'en' ? 'ua' : 'en')}
-        >
-          {i18n.language.toUpperCase()}
-        </Button>
-      </header>
-      <Result
-        result={result}
-        actions={
-          shared ? null : (
-            <>
-              {['again', 'editDetails', 'moveTrash', 'share'].map((key) => (
-                <Button key={key}>{t('ui.' + key)}</Button>
-              ))}
-            </>
-          )
-        }
-      />
-    </>
+    <SessionContext.Provider
+      value={{
+        user: { id: '1', name: 'Pat', role: 'member', image: null },
+        failed: false,
+        login: noop,
+        logout: noop,
+        refresh: noop,
+      }}
+    >
+      <Layout tasting>
+        <OwnerReview
+          result={{
+            ...record,
+            id: 1,
+            tea: { ...record.tea, archived_at: archived ? '2026-12-21' : null },
+          }}
+          ready
+          again={noop}
+          trash={async () => {
+            throw new Error(t('ui.fetchError'));
+          }}
+          update={async (body) => {
+            if (fail) throw new Error(t('ui.fetchError'));
+            set({
+              ...record,
+              notes: body.notes,
+              rating: body.rating,
+              groups: record.groups.map((g, i) => ({ ...g, ...body.groups[i] })),
+            });
+          }}
+        />
+      </Layout>
+    </SessionContext.Provider>
   );
 }
 
@@ -57,14 +110,10 @@ type Story = StoryObj<typeof meta>;
 
 function verify(index: number, ids: string[]): Story['play'] {
   return async ({ canvasElement }) => {
-    const cards = canvasElement.querySelectorAll('button[aria-pressed]');
+    const cards = canvasElement.querySelectorAll('.picks button[aria-pressed]');
     if (index) await userEvent.click(cards[index]);
     await waitFor(async () => {
-      const details = canvasElement.querySelector('[aria-controls][aria-expanded]');
-      const rows = canvasElement.ownerDocument.getElementById(
-        details!.getAttribute('aria-controls')!,
-      );
-      await expect(rows).not.toHaveTextContent('85 °C');
+      await expect(canvasElement.querySelector('.details')).not.toHaveTextContent('85 °C');
       if (ids.length < 4) await expect(cards[1]).toHaveTextContent('85 °C');
       await expect(cards[2]).not.toHaveTextContent('85 °C');
       await expect(cards[0].children).toHaveLength(1);
@@ -90,7 +139,11 @@ export const SameTea: Story = {
 export const Public: Story = { args: { shared: true } };
 export const Untracked: Story = {
   args: {
-    result: { ...spring, tracking: false, groups: [{ picks: ['0', '1', '2'], seconds: 30 }] },
+    result: {
+      ...spring,
+      tracking: false,
+      groups: [{ picks: ['0', '1', '2'], seconds: 30 }],
+    },
   },
 };
 export const Partial: Story = {
@@ -106,8 +159,12 @@ export const Partial: Story = {
 export const MissingWheel: Story = {
   args: { result: { ...spring, wheel: { ...wheel, revision: 0 } } },
 };
-export const Narrow: Story = { globals: { viewport: { value: 'phone', isRotated: false } } };
-export const NoMeasurements: Story = { args: { result: { ...comparison, wheel } } };
+export const Narrow: Story = {
+  globals: { viewport: { value: 'phone', isRotated: false } },
+};
+export const NoMeasurements: Story = {
+  args: { result: { ...comparison, wheel } },
+};
 export const PublicPartial: Story = { args: { ...Partial.args, shared: true } };
 
 export const SavedInfusions: Story = {
@@ -132,8 +189,49 @@ export const LongSharedTitle: Story = {
     shared: true,
     result: {
       ...spring,
-      tea: { ...spring.tea, name: 'Spring Mist · Весняний туман із гірської чайної плантації' },
+      tea: {
+        ...spring.tea,
+        name: 'Spring Mist · Весняний туман із гірської чайної плантації',
+      },
     },
   },
   globals: { viewport: { value: 'phone' } },
 };
+
+export const TwentyGroups: Story = {
+  args: {
+    result: {
+      ...spring,
+      notes: 'Long note\n'.repeat(60),
+      groups: Array.from({ length: 20 }, (_, i) => ({
+        ...spring.groups[i % 2],
+        number: i + 1,
+      })),
+    },
+  },
+};
+
+export const SavedWorkspace: Story = { args: { result: saved } };
+export const FilterAndReset: Story = {
+  args: { result: saved },
+  play: async ({ canvasElement }) => {
+    const rows = canvasElement.querySelectorAll('.picks button[aria-pressed]');
+    const ids = () =>
+      Array.from(canvasElement.querySelectorAll('[data-selected=true]'), (e) =>
+        e.getAttribute('data-id'),
+      ).sort();
+    await waitFor(() => expect(ids()).toEqual(Object.keys(liveDraft.picks).sort()));
+    const content = Array.from(rows, (row) => row.textContent);
+    await userEvent.click(rows[2]);
+    await waitFor(() =>
+      expect(ids()).toEqual(['jasmine', 'lemon', 'light-honey', 'taste-velvety']),
+    );
+    await userEvent.click(rows[0]);
+    await waitFor(() => expect(ids()).toHaveLength(7));
+    await expect(Array.from(rows, (row) => row.textContent)).toEqual(content);
+  },
+};
+export const Archived: Story = { args: { result: saved, archived: true } };
+export const CorrectionFailure: Story = { args: { result: saved, fail: true } };
+export const PublicLoading: Story = { render: () => <PublicReview /> };
+export const PublicUnavailable: Story = { render: () => <PublicReview result={null} /> };

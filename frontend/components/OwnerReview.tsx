@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, IconButton, Alert, ActionRow, Dialog } from '../design-system';
+import { DialogContent, DialogTitle } from '../design-system/overlays';
+import { MetadataForm, type Metadata, parameters } from './Metadata';
+import { Result, type Display } from './Result';
+import Share from './Share';
+import styles from './Review.module.css';
+
+type OwnerProps = {
+  result: Display & { id: number; tea: { archived_at?: string | null } };
+  ready: boolean;
+  again: () => void;
+  trash: () => Promise<void>;
+  update: (body: ReturnType<typeof parameters>) => Promise<void>;
+};
+export default function OwnerReview({ result, ready, again, trash, update }: OwnerProps) {
+  const { t } = useTranslation();
+  const [editing, edit] = useState(false);
+  const [error, warn] = useState('');
+  const [moving, move] = useState(false);
+  async function remove() {
+    move(true);
+    try {
+      await trash();
+    } catch (e) {
+      warn((e as Error).message);
+      move(false);
+    }
+  }
+  function close() {
+    edit(false);
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body)
+        document.querySelector<HTMLElement>('.workspace .switch')?.focus();
+    });
+  }
+  return (
+    <>
+      <Result
+        result={result}
+        primary={
+          !result.tea.archived_at && (
+            <Button variant="primary" className={styles.again} disabled={!ready} onClick={again}>
+              {t('ui.again')}
+            </Button>
+          )
+        }
+        actions={
+          <>
+            <ActionRow className={styles.actions}>
+              <Button variant="quiet" onClick={() => edit(true)}>
+                {t('ui.editDetails')}
+              </Button>
+              <Share id={result.id} />
+              <IconButton
+                glyph="Trash2"
+                aria-label={t('ui.moveTrash')}
+                disabled={moving}
+                onClick={remove}
+              />
+            </ActionRow>
+            {error && <Alert>{error}</Alert>}
+          </>
+        }
+      />
+      {editing && <Correction result={result} update={update} cancel={close} done={close} />}
+    </>
+  );
+}
+
+function Correction({
+  result,
+  update,
+  done,
+  cancel,
+}: {
+  cancel: () => void;
+  result: Display;
+  done: () => void;
+  update: OwnerProps['update'];
+}) {
+  const { t } = useTranslation();
+  const [value, set] = useState<Metadata>({
+    rating: result.rating,
+    notes: result.notes,
+    brewing: Object.fromEntries(result.groups.map((g) => [g.number || 0, g])),
+  });
+  const [error, warn] = useState('');
+  const [busy, setBusy] = useState(false);
+  const keys = result.groups.map((g) => g.number || 0);
+  return (
+    <Dialog
+      open
+      aria-labelledby="edit-title"
+      onClose={() => {
+        if (!busy) cancel();
+      }}
+    >
+      <DialogTitle id="edit-title">{t('ui.editDetails')}</DialogTitle>
+      <DialogContent>
+        <form
+          style={{ width: '100%' }}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (busy) return;
+            setBusy(true);
+            try {
+              await update(parameters(value, keys));
+              done();
+            } catch (e) {
+              warn((e as Error).message);
+              setBusy(false);
+            }
+          }}
+        >
+          <fieldset disabled={busy} style={{ padding: 0, margin: 0, border: 0, minWidth: 0 }}>
+            <MetadataForm value={value} keys={keys} change={set} />
+          </fieldset>
+          {error && <Alert>{error}</Alert>}
+          <ActionRow>
+            <Button variant="primary" type="submit" busy={busy}>
+              {t('ui.apply')}
+            </Button>
+            <Button disabled={busy} onClick={cancel}>
+              {t('ui.cancel')}
+            </Button>
+          </ActionRow>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

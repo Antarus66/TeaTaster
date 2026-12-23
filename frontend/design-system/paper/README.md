@@ -1,5 +1,7 @@
 # Paper surface
 
+The shared page background loads the tile in `frontend/public/paper-fibre.png`. Django admin uses the same public asset over its own light or dark theme via the gateway.
+
 Wrap the header and content in one `<Surface variant="paper">` to carry the
 grain across both regions. The variant paints a repeating 512 × 512 transparent
 tile over `--tt-color-paper` and colors a direct child header's rule with

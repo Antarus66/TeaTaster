@@ -31,10 +31,17 @@ for (const { id, name, story, viewport, locale } of boards) {
     if (id === 18 || id === 1) await expect(page.getByRole('alert').first()).toBeVisible();
     if (id === 19) await expect(page.locator('.record .pill')).toHaveCount(15);
     if (id === 10) await expect(page.locator('[form=save-tasting]')).toBeDisabled();
-    await page.evaluate(async () => {
-      await document.fonts.ready;
+    const paper = await page.evaluate(async () => {
+      const surface = document.querySelector('#storybook-root > [data-paper]') ?? document.body;
+      const background = getComputedStyle(surface).backgroundImage;
+      if (!background.startsWith('url("')) throw new Error('Missing page paper');
+      const tile = new Image();
+      tile.src = background.slice(5, -2);
+      await Promise.all([document.fonts.ready, tile.decode()]);
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))));
+      return [tile.naturalWidth, tile.naturalHeight];
     });
+    expect(paper).toEqual([512, 512]);
     await expect(page.locator('.sb-show-errordisplay')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
     const png = await page.screenshot({

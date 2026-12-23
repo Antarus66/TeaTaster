@@ -19,7 +19,7 @@ export default function Share({ id }: { id: number }) {
   }
   return (
     <>
-      <Button onClick={() => show(true)}>{t('ui.share')}</Button>
+      <Button variant="quiet" onClick={() => show(true)}>{t('ui.share')}</Button>
       <Dialog open={open} onClose={() => show(false)}>
         <DialogTitle>{t('ui.linkTitle')}</DialogTitle>
         <DialogContent>

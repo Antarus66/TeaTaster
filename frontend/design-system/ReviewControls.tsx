@@ -122,16 +122,18 @@ export function ReadingLine({ fields }: { fields: Measurement[] }) {
 export function ReviewRow({
   label,
   active,
+  centered,
   onSelect,
   children,
 }: {
   label: string;
   active: boolean;
+  centered?: boolean;
   onSelect: () => void;
   children?: ReactNode;
 }) {
   return (
-    <Button className={s.review} aria-pressed={active} onClick={onSelect}>
+    <Button className={classes(s.review, centered && s.centered)} aria-pressed={active} onClick={onSelect}>
       <span>{label}</span> {children}
     </Button>
   );

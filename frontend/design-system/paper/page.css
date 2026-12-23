@@ -1,0 +1,15 @@
+/* Keep the built-in error pages on the same palette as the app. */
+html body {
+  --tt-paper-texture: url('../../public/paper-fibre.png');
+  background: var(--tt-color-paper);
+  color: var(--tt-color-ink);
+}
+
+/* Full-page paper surfaces already paint the tile. Use one layer per page. */
+html body:has(:is(#__next, #storybook-root) > :first-child:not([data-paper])) {
+  background-image: var(--tt-paper-texture);
+}
+
+:is(#__next, #storybook-root) > [data-paper] {
+  min-height: 100dvh;
+}

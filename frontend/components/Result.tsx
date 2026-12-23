@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactNode, useId } from 'react';
+import { useState, useMemo, type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReviewWheel from './ReviewWheel';
 import { Wheel } from '../models/aroma/RawAromaTree';
@@ -28,27 +28,60 @@ import {
   ActionRow,
   ReviewRow,
   ReadingLine,
-  Button,
-  Divider,
+  ScrollPanel,
+  ScrollTray,
+  ScrollSummary,
+  Landscape,
   FlavorChip,
   Heading,
-  Panel,
   Rating,
   Text,
-  WorkspaceLayout,
 } from '../design-system';
 import { tastingDate } from '../i18n/format';
 import { projectReview, selectReview } from '../models/review';
 import styles from './Review.module.css';
 
-export function Result({ result, actions }: { result: Display; actions?: ReactNode }) {
+import phoneStyles from './Phone.module.css';
+import { phoneWheel } from '../models/phone';
+
+function useReviewSize() {
+  const [size, set] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const view = window.visualViewport;
+    const resize = () =>
+      set({
+        width: window.innerWidth,
+        height: view?.scale === 1 ? view.height : window.innerHeight,
+      });
+    resize();
+    window.addEventListener('resize', resize);
+    view?.addEventListener('resize', resize);
+    return () => {
+      window.removeEventListener('resize', resize);
+      view?.removeEventListener('resize', resize);
+    };
+  }, []);
+  return size;
+}
+
+export function Result({
+  result,
+  actions,
+  primary,
+}: {
+  result: Display;
+  actions?: ReactNode;
+  primary?: ReactNode;
+}) {
+  const { width, height } = useReviewSize();
+  const phone = width > 0 && width <= 570;
   const {
     t,
     i18n: { language },
   } = useTranslation();
   const [number, choose] = useState(0);
   const [expanded, toggle] = useState(false);
-  const detailId = useId();
+
   const model = useMemo(
     () => projectReview(result, language, (key) => t(key)),
     [result, language, t],
@@ -66,38 +99,41 @@ export function Result({ result, actions }: { result: Display; actions?: ReactNo
       })}
     </span>
   );
+  const footer =
+    actions || (!phone && primary) ? (
+      <footer className={styles.stack}>
+        {actions}
+        {!phone && primary}
+      </footer>
+    ) : undefined;
   const details = (
-    <Panel className={styles.left} aria-label={t('ui.details')}>
-      <div>
-        <Heading level={1} size="review">
-          {result.tea.name}
-        </Heading>
-        {facts && <Text tone="muted">{facts}</Text>}
-      </div>
-      <Button
-        className={styles.toggle}
-        aria-expanded={expanded}
-        aria-controls={detailId}
-        onClick={() => toggle(!expanded)}
-      >
-        {t('ui.details')} <span aria-hidden>{expanded ? '−' : '+'}</span>
-      </Button>
-      <div id={detailId} className={styles.detail} data-expanded={expanded}>
+    <ScrollPanel
+      title={t('ui.details')}
+      compact={phone}
+      hideTitle={phone}
+      className="panel details"
+      decoration={!phone && <Landscape scene="hills" />}
+      footer={footer}
+    >
+      <div className={styles.info}>
         <div>
-          <Text tone="caption">{t('ui.started')}</Text>
-          <div>
-            <time dateTime={result.started_at}>
-              {tastingDate(result.started_at, language, true)}
-            </time>
-          </div>
+          <Heading level={1} size="card">
+            {result.tea.name}
+          </Heading>
+          {facts && (
+            <div>
+              <Text tone="muted">{facts}</Text>
+            </div>
+          )}
+          <time dateTime={result.started_at}>
+            <Text tone="caption">{tastingDate(result.started_at, language, true)}</Text>
+          </time>
         </div>
         {!!result.rating && (
-          <div>
+          <ActionRow>
             <Text tone="caption">{t('ui.rating')}</Text>
-            <div>
-              <Rating readOnly value={result.rating} label={t('ui.rating')} />
-            </div>
-          </div>
+            <Rating spaced readOnly value={result.rating} label={t('ui.rating')} />
+          </ActionRow>
         )}
         {result.notes && (
           <div>
@@ -105,49 +141,89 @@ export function Result({ result, actions }: { result: Display; actions?: ReactNo
             <div className={styles.notes}>{result.notes}</div>
           </div>
         )}
-        {actions && (
-          <>
-            <Divider />
-            <ActionRow>{actions}</ActionRow>
-          </>
-        )}
       </div>
-    </Panel>
+    </ScrollPanel>
   );
   const cards = (
-    <Panel className={styles.right}>
-      <div>
-        <Heading>{t(result.tracking ? 'ui.reviewTitle' : 'ui.selections')}</Heading>
-      </div>
-      {result.tracking ? (
-        <div role="group" aria-label={t('ui.filterInfusions')} className={styles.cards}>
-          <ReviewRow label={t('ui.allInfusions')} active={!active} onSelect={() => choose(0)} />
-          {groups.map(
-            ({ number, picks, fields }) =>
-              number !== undefined && (
-                <ReviewRow
-                  key={number}
-                  label={infusion(number)}
-                  active={active === number}
-                  onSelect={() => choose(number)}
-                >
-                  {chips(picks)}
-                  <ReadingLine fields={fields} />
-                </ReviewRow>
-              ),
-          )}
-        </div>
-      ) : (
-        <>
-          {chips([...choices.keys()])}
-          <ReadingLine fields={groups[0]?.fields ?? []} />
-        </>
-      )}
-    </Panel>
+    <ScrollPanel
+      title={t('ui.selections')}
+      compact={phone}
+      hideTitle={phone}
+      className={`panel picks ${phoneStyles.picks}`}
+    >
+      <ScrollTray
+        className="tray"
+        role="region"
+        aria-label={t('ui.selections')}
+        tabIndex={0}
+        decoration={!phone && <Landscape scene="valley" />}
+      >
+        {result.tracking ? (
+          <div role="group" aria-label={t('ui.filterInfusions')} className={styles.stack}>
+            <ReviewRow
+              centered
+              label={t('ui.allInfusions')}
+              active={!active}
+              onSelect={() => choose(0)}
+            />
+            {groups.map(
+              ({ number, picks, fields }) =>
+                number !== undefined && (
+                  <ReviewRow
+                    centered
+                    key={number}
+                    label={infusion(number)}
+                    active={active === number}
+                    onSelect={() => choose(number)}
+                  >
+                    {chips(picks)}
+                    <ReadingLine fields={fields} />
+                  </ReviewRow>
+                ),
+            )}
+          </div>
+        ) : (
+          <div className={styles.flat}>
+            {chips(groups[0]?.picks ?? [])}
+            <ReadingLine fields={groups[0]?.fields ?? []} />
+          </div>
+        )}
+      </ScrollTray>
+    </ScrollPanel>
   );
   return (
-    <WorkspaceLayout className={styles.review} left={details} right={cards}>
-      <ReviewWheel tree={model.tree} selected={selected} />
-    </WorkspaceLayout>
+    <main
+      className={`workspace ${phoneStyles.workspace}`}
+      data-details={expanded}
+      style={{
+        height: height ? height - 48 : undefined,
+        gridTemplateRows: phone
+          ? `auto ${phoneWheel(width, height, expanded)}px minmax(0,1fr)${primary ? ' auto' : ''}`
+          : undefined,
+      }}
+    >
+      {details}
+      <div className={`circle ${styles.frame}`}>
+        <ReviewWheel tree={model.tree} selected={selected} />
+      </div>
+      <ScrollSummary
+        className={`btn switch ${phoneStyles.summary}`}
+        aria-expanded={expanded}
+        onClick={() => toggle(!expanded)}
+      >
+        {phone ? (
+          <>
+            <span>
+              <b>{t(expanded ? 'ui.selections' : 'ui.shortDetails')}</b> · {result.tea.name}
+            </span>
+            <span aria-hidden>{expanded ? '⌃' : '⌄'}</span>
+          </>
+        ) : (
+          t(expanded ? 'ui.selections' : 'ui.details')
+        )}
+      </ScrollSummary>
+      {cards}
+      {phone && primary && <footer className={phoneStyles.footer}>{primary}</footer>}
+    </main>
   );
 }

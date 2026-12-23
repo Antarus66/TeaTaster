@@ -89,13 +89,16 @@ export function Tea() {
     </TeaRow>
   );
 }
-export function Infusions() {
+export const Centered: Story = { render: () => <Rows centered /> };
+export function Infusions() { return <Rows />; }
+function Rows({ centered = false }: { centered?: boolean }) {
   const { t, i18n } = useTranslation();
   const [selected, pick] = useState(0);
   return (
     <>
       {[0, 1, 3].map((n) => (
         <ReviewRow
+          centered={centered}
           key={n}
           label={n ? t('ui.infusion', { number: n }) : t('ui.allInfusions')}
           active={selected === n}

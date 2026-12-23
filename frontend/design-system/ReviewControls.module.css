@@ -74,3 +74,13 @@ button.review.review[aria-pressed='true'] {
   height: 1px;
   overflow: hidden;
 }
+
+button.review.centered {
+  text-align: center;
+}
+.centered > span:first-child {
+  font: var(--tt-weight-heading) var(--tt-type-brewing)/var(--tt-line-height-body) var(--tt-font-heading);
+}
+.readings {
+  position: relative;
+}

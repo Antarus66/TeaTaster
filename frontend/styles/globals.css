@@ -1,3 +1,5 @@
+@import '../design-system/paper/page.css';
+
 html,
 body {
   padding: 0;
@@ -54,10 +56,6 @@ button:disabled {
 }
 [role='alert'] {
   color: var(--tt-color-error);
-}
-body {
-  background: var(--tt-color-paper);
-  color: var(--tt-color-ink);
 }
 .paper,
 .workspace,

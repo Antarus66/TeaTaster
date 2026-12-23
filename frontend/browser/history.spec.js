@@ -51,7 +51,7 @@ test('cancel purge, restore, then empty confirmed trash', async ({ page }) => {
   const { path, name } = await fixture(page);
   async function trash() {
     await page.goto(path);
-    await page.getByText('Move to trash').click();
+    await page.getByRole('button', { name: 'Move to trash' }).click();
     await page.getByRole('button', { name: 'View deleted tastings' }).click();
     await expect(page.getByRole('dialog').getByText(new RegExp(name))).toBeVisible();
     await page.getByText('Empty trash').click();

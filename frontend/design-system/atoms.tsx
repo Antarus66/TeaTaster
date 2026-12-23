@@ -134,7 +134,7 @@ export function Surface({
   ...props
 }: Props<"div"> & { variant?: "paper" }) {
   const surface = variant === "paper" ? s.paper : s.surface;
-  return <div className={classes(surface, className)} {...props} />;
+  return <div data-paper={variant === "paper" ? "" : undefined} className={classes(surface, className)} {...props} />;
 }
 // Preserve catalog paint. Pick the foreground using WCAG relative luminance.
 function chipText(color?: string) {

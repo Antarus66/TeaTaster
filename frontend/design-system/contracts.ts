@@ -71,8 +71,8 @@ export type RatingProps = FieldDensity & {
   className?: string;
   unratedLabel?: string;
 } & (
-  | { readOnly?: true; onChange?: never }
-  | { readOnly?: false; onChange: (value: number | null) => void }
+  | { readOnly?: true; onChange?: never; spaced?: boolean }
+  | { readOnly?: false; spaced?: never; onChange: (value: number | null) => void }
 );
 export type NumberStepperProps = {
   value: number;

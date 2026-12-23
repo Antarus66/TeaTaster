@@ -79,6 +79,13 @@ test('filter gaps and hide numbered controls for untracked', () => {
   expect(measured.textContent).toMatch(/90 °C · .*30 s$/);
   expect(screen.getByRole('button', { name: /^Infusion 3/ }).textContent).not.toContain('·');
   expect(screen.queryByText('×')).toBeNull();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('combobox')).toBeNull();
+  rerender(<Result result={result} actions={<span>Secondary</span>} primary={<span>Primary</span>} />);
+  expect(screen.getAllByText('Primary')).toHaveLength(1);
+  rerender(<Result result={result} actions="Secondary" />);
+  expect(screen.queryByText('Primary')).toBeNull();
+  expect(screen.getByText('Secondary')).toBeTruthy();
   rerender(
     <Result
       key="flat"

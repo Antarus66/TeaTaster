@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    html body, html body.login { background-image: url("/paper-fibre.png"); }
+  </style>
+{% endblock %}
