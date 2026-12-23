@@ -34,13 +34,13 @@ Selections SHALL stay reachable beside the wheel on wide screens and below it on
 
 #### Scenario: Full-height wheel and infusion controls
 - **WHEN** three columns fit
-- **THEN** the tracking controls sit at the top of the right panel above the picks and the left panel contains Save for members or sign-in for guests
+- **THEN** the left panel contains tracking above brewing and Save for members, or tracking and sign-in guidance for guests. The right panel contains only Selections with localized groups, chips and empty guidance
 - **AND** the circle uses the smaller available dimension of the center area without clipping its outer labels
 
 #### Scenario: Stable centered wheel
 - **WHEN** a taster adds or removes choices, switches infusion, edits fields or triggers validation at a fixed desktop viewport
 - **THEN** the wheel keeps its center and diameter within the area below the header
-- **AND** the right panel keeps its controls above top-aligned wrapping rows, independent of pick count
+- **AND** the right panel keeps wrapping rows aligned at the top below its heading, independent of pick count
 
 #### Scenario: Selection exceeds available space
 - **WHEN** selected chips exceed the space available for the selection area
@@ -88,7 +88,7 @@ Guest, live and saved wheels SHALL fit the complete circle to their region witho
 - **AND** live leaf selection and visible keyboard focus remain available
 
 ### Requirement: Tasting workspace regions
-The tasting screen SHALL reserve space for a compact, ruled header and arrange Tasting details, the original interactive circle and Infusions and selections on warm paper with a subtle fiber texture. The live workspace SHALL balance two hanging scrolls around the wheel when three columns fit and simplify the treatment as space narrows.
+The tasting screen SHALL reserve space for a compact, ruled header and arrange Tasting details, the original interactive circle and Selections on warm paper with a subtle fiber texture. The live workspace SHALL balance two hanging scrolls around the wheel when three columns fit and simplify the treatment as space narrows.
 
 #### Scenario: Desktop reference
 - **WHEN** the workspace opens at 1440 × 900 CSS pixels
@@ -101,7 +101,7 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **WHEN** a guest or member opens the live workspace in the three-column layout
 - **THEN** the ruled header and area around the wheel share a faint, stationary paper grain
 - **AND** each lighter paper panel has its own slim top and bottom rollers, muted green woven bands, shaded edges and centered serif title above a leaf divider
-- **AND** the left panel presents sign-in guidance or lightly filled tasting fields, and the right keeps tracking above the selections
+- **AND** the left panel presents sign-in guidance or lightly filled tasting fields, and tracking sits in the left panel above member brewing fields or beside guest guidance, and the right presents selections only
 - **AND** the rollers stop short of the wheel and the decoration leaves all labels, focus indicators, pointer and touch targets unobstructed
 
 #### Scenario: Reading and changing an infusion
@@ -119,7 +119,7 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 #### Scenario: Long form and long selection list
 - **WHEN** the inline tea form, errors and several infusion groups exceed the available height
 - **THEN** details and the picks list scroll independently with every field, the Save area and the last chip reachable
-- **AND** scrolling either leaves the wheel, header and tracking controls in place
+- **AND** scrolling either leaves the wheel and header in place. Tracking scrolls with the left panel independently of the picks
 
 #### Scenario: Narrow portrait workspace
 - **WHEN** a taster uses a 320 × 568 or 390 × 844 phone
@@ -149,3 +149,21 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **WHEN** the available height shrinks for a keyboard, long labels or a 320 × 568 phone
 - **THEN** the wheel can shrink and the active content region can scroll to expose the focused field, error and footer
 - **AND** the final chip remains operable after closing Details without overlapping the footer
+
+### Requirement: Compact live tasting details
+The live member form SHALL group tea, rating and notes above the wide layout's infusion controls and present each brewing measurement as an editable value beside its localized label and unit. Compact sizing SHALL retain visible focus, errors and usable touch targets.
+
+#### Scenario: Desktop entry
+- **WHEN** a member uses a fine pointer at 1440 × 900
+- **THEN** New tea shares the Tea label row, the full-width select and numeric fields have 28 px faces with 12 px text, rating stars sit beside their label and resizable Notes starts at 48 px
+- **AND** 8 px form gaps separate fields, a rule separates Notes from tracking, and the brewing heading reflects the current infusion when tracked
+- **AND** temperature, water, tea weight and duration appear in that order with right-aligned underlined values, 6 px row gaps and a reachable Save footer
+
+#### Scenario: Touch and translation
+- **WHEN** the user opens Details on a phone or operates a touch screen in English or Ukrainian
+- **THEN** brewing values retain their aligned column with outlined inputs and interactive targets of at least 44 × 44 CSS pixels remain separate
+- **AND** the user can scroll to the final field, see errors, return to selections and retain edits
+
+#### Scenario: Inline creation and validation
+- **WHEN** a taster expands New tea, cancels it or tries to save without a required tea
+- **THEN** the inline fields, cancellation action and relevant validation messages remain reachable without obscuring the tea choice or displacing the wheel

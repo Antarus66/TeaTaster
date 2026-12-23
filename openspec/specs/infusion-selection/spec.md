@@ -33,7 +33,7 @@ A leaf click SHALL toggle membership in the active infusion or the unique unnumb
 - **THEN** each group reorders by localized label and retains all assignments
 
 ### Requirement: Matrix editor
-The assignment matrix SHALL expose aromas as rows and infusion numbers as columns and support many selections per row and column. It SHALL show five consecutive infusion numbers at a time, retain tentative edits across all four ranges and apply them together only on confirmation.
+The assignment matrix SHALL expose aromas as rows and infusion numbers as columns and support many selections per row and column. It SHALL show five consecutive numbers at a time and retain tentative edits across all four ranges until confirmation. It SHALL open only when enabling or resuming tracking with unassigned aromas.
 
 #### Scenario: First enable
 - **WHEN** tracking is enabled with existing unnumbered picks
@@ -41,7 +41,7 @@ The assignment matrix SHALL expose aromas as rows and infusion numbers as column
 - **AND** when tracking resumes with previously assigned aromas, only unassigned aromas require editing and the earlier assignments survive confirmation
 
 #### Scenario: Correction
-- **WHEN** the user opens Edit infusions and moves Honey from 3 to 2
+- **WHEN** the user moves a tentative Honey assignment from 3 to 2 in the automatic prompt
 - **THEN** confirming updates the grouped chips and local draft together and cancelling preserves the previous assignments
 
 #### Scenario: Navigate between ranges
@@ -91,13 +91,13 @@ Disabling tracking SHALL show each selected aroma once and retain hidden assignm
 - **THEN** Honey stays removed
 
 ### Requirement: Infusion panel
-The panel SHALL provide tracking, current number navigation and Edit infusions above the selections. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
+Tracking and number controls SHALL appear on the left in three columns and with selections otherwise. All layouts SHALL omit Edit infusions. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
 
 #### Scenario: Responsive tracking controls
 - **WHEN** a taster tracks infusions at 1440 × 900 in English
-- **THEN** Current infusion labels a row with minus, the editable number, plus and Edit infusions in that order, above the separated group list
+- **THEN** Current infusion labels a row with minus, the editable number, and plus in that order above brewing on the left, while Selections on the right contains no tracking controls
 - **WHEN** translated labels or reduced width prevent that row from fitting in the full controls
-- **THEN** the number and both stepping controls stay together and Edit infusions can wrap below them
+- **THEN** the number and both stepping controls stay together and the translated label can wrap
 - **AND** the assignment matrix scrolls inside its available area so infusion 20, Cancel and Confirm remain reachable without scrolling the document
 
 #### Scenario: Tracking off
@@ -114,13 +114,13 @@ The panel SHALL provide tracking, current number navigation and Edit infusions a
 #### Scenario: Empty number and corrections
 - **WHEN** a user moves to an empty infusion 20
 - **THEN** the current number shows 20, no other group is marked current and the switch creates no recorded infusion
-- **WHEN** the user confirms reassignment in Edit infusions
+- **WHEN** the user corrects a pick by removing its old occurrence and selecting it on the wheel at the intended number
 - **THEN** group contents, ordering, highlights and the current marker reflect the revised assignments, omitting empty recorded groups while allowing temporary guidance for the current number
-- **AND** cancelling an edit preserves the previous state
+- **AND** other occurrences of that choice remain intact
 
 #### Scenario: Phone shortcuts
 - **WHEN** a tracked phone draft has picks in 1 and 2 with 2 active
-- **THEN** shortcuts for 1, 2 and 3, an add action and Edit infusions are reachable with 2 visibly and programmatically selected
+- **THEN** shortcuts for 1, 2 and 3 and an add action are reachable with 2 visibly and programmatically selected
 - **AND** choosing 3 or advancing from 2 activates 3 without creating any assignment
 - **AND** full controls provide tracking off, decrement, increment and direct entry of a valid number from 1 through 20, with no advance past 20
 
@@ -176,7 +176,7 @@ Tracking SHALL show a distinct temporary group for the current number when it ha
 - **THEN** the placeholder is replaced by the recorded group in numeric order
 
 #### Scenario: Correct assignments
-- **WHEN** the taster confirms a correction leaving the current number empty
+- **WHEN** the taster corrects a selection leaving the current number empty
 - **THEN** recorded groups omit empty numbers and a separate temporary prompt identifies the current number
 - **AND** disabling tracking hides numbered headings and this prompt
 
