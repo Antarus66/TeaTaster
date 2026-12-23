@@ -180,6 +180,12 @@
   border: 1px solid var(--tt-color-rule);
   border-radius: var(--tt-radius-panel);
 }
+.paper {
+  background: var(--tt-color-paper) url("./paper/fibre.png") repeat;
+}
+.paper > header {
+  border-color: var(--tt-color-control-line);
+}
 .chip {
   display: inline-flex;
   align-items: center;
