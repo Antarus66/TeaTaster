@@ -55,7 +55,7 @@ Disabling tracking SHALL show each selected aroma once and retain hidden assignm
 - **THEN** Honey stays removed
 
 ### Requirement: Infusion panel
-The panel SHALL provide tracking, current number navigation and Edit infusions above the selections. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group with its number and localized pick count. The current group SHALL be identified by text and visual emphasis.
+The panel SHALL provide tracking, current number navigation and Edit infusions above the selections. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
 
 #### Scenario: Responsive tracking controls
 - **WHEN** a taster tracks infusions at 1440 × 900 in English
@@ -73,13 +73,13 @@ The panel SHALL provide tracking, current number navigation and Edit infusions a
 - **THEN** groups 1 and 2 appear in ascending order with two picks each, localized alphabetical order within each group and a current marker on 2
 - **AND** the current number, wheel highlights and brewing context all refer to 2
 - **WHEN** the user switches back to 1
-- **THEN** the marker, highlights and brewing context follow 1 without changing either count
+- **THEN** the marker, highlights and brewing context follow 1 without changing either group’s picks
 
 #### Scenario: Empty number and corrections
 - **WHEN** a user moves to an empty infusion 20
 - **THEN** the current number shows 20, no other group is marked current and the switch creates no recorded infusion
 - **WHEN** the user confirms reassignment in Edit infusions
-- **THEN** group counts, ordering, highlights and the current marker reflect the revised assignments, omitting empty recorded groups while allowing temporary guidance for the current number
+- **THEN** group contents, ordering, highlights and the current marker reflect the revised assignments, omitting empty recorded groups while allowing temporary guidance for the current number
 - **AND** cancelling an edit preserves the previous state
 
 #### Scenario: Phone shortcuts
@@ -90,7 +90,7 @@ The panel SHALL provide tracking, current number navigation and Edit infusions a
 
 #### Scenario: Compact groups
 - **WHEN** the current group changes on a phone
-- **THEN** its chips or empty guidance are expanded and inactive groups initially show a collapsible heading with number and count
+- **THEN** its chips or empty guidance are expanded and inactive groups initially show a collapsible heading with just the localized infusion number
 - **WHEN** a user expands another group and removes a chip
 - **THEN** only that occurrence is removed without changing the current number or its brewing context
 - **AND** keyboard and touch users can reach all recorded groups, including gaps and number 20
@@ -109,18 +109,19 @@ Live chips SHALL show the localized name against the resolved original wheel col
 - **WHEN** Lemon is present in 1 and 2 with 2 current
 - **THEN** each Lemon has a keyboard and touch accessible remove action naming the choice and its infusion
 - **WHEN** the taster removes Lemon from 1
-- **THEN** only group 1 loses a pick, its count updates or the empty group disappears, and Lemon remains highlighted in 2
+- **THEN** only group 1 loses a pick and Lemon remains highlighted in 2
+- **AND** group 1 disappears if it is now empty
 
 #### Scenario: Language switch
 - **WHEN** a taster switches to Ukrainian with picks from all three rings
-- **THEN** chip labels, remove actions and counts change language, chips wrap as needed and their identities and background colors remain unchanged
+- **THEN** chip labels, remove actions and infusion headings change language, chips wrap as needed and their identities and background colors remain unchanged
 
 ### Requirement: Empty current infusion guidance
 Tracking SHALL show a distinct temporary group for the current number when it has no picks. Only recorded assignments SHALL count as saved groups.
 
 #### Scenario: First and skipped infusions
 - **WHEN** a taster enables tracking with no picks
-- **THEN** infusion 1 shows current emphasis, a localized no-picks count and guidance to tap a flavor on the wheel
+- **THEN** infusion 1 shows current emphasis and localized guidance to tap a flavor on the wheel
 - **AND** Save remains disabled
 - **WHEN** the taster selects an empty number 20
 - **THEN** only 20 carries the empty placeholder and no intermediate numbered records are created
@@ -130,7 +131,7 @@ Tracking SHALL show a distinct temporary group for the current number when it ha
 - **THEN** the active group becomes the instructional placeholder, the other occurrence remains and the active wheel highlight clears
 - **AND** the submitted tasting excludes the empty number and its local measurements
 - **WHEN** a new pick is made in that number
-- **THEN** the placeholder is replaced by the counted group in numeric order
+- **THEN** the placeholder is replaced by the recorded group in numeric order
 
 #### Scenario: Correct assignments
 - **WHEN** the taster confirms a correction leaving the current number empty
@@ -148,4 +149,4 @@ The workspace SHALL keep controls and wheel geometry stable while the selection 
 
 #### Scenario: Translation and overflow
 - **WHEN** long labels wrap or a user changes language with many selections
-- **THEN** localized counts, identity, wheel colors and per-occurrence removal controls remain visible or reachable without horizontal document scrolling
+- **THEN** localized infusion headings, chip labels, wheel colors and per-occurrence removal controls remain visible or reachable without horizontal document scrolling

@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { countLabel } from '../i18n/format';
 import { choices } from '../stories/springMist';
 import {
   Button,
@@ -23,7 +22,6 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
   const [value, setValue] = useState('-1');
   const infusion = t('ui.infusion', { number: 2 });
   const locale = i18n.language === 'ua' ? 'ua' : 'en';
-  const count = picks.length ? countLabel(picks.length, locale) : t('ui.noPicks');
   return (
     <div style={{ maxWidth: tokens.size.panel, display: 'grid', gap: tokens.space[12] }}>
       <Button className={scroll.summary} aria-expanded={form} onClick={() => showForm(!form)}>
@@ -69,11 +67,7 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
                   ))}
                 </ChipList>
               </InfusionGroup>
-              <InfusionGroup
-                variant="ruled"
-                heading={[infusion, t('ui.current'), count].join(' · ')}
-                current
-              >
+              <InfusionGroup variant="ruled" heading={`${infusion} · ${t('ui.current')}`} current>
                 {picks.length ? (
                   <ChipList>
                     {picks.map((id) => {
