@@ -82,3 +82,46 @@
 .chartAnchor g:focus-visible > text {
   text-decoration: underline;
 }
+
+/* The read-only disk shares the wheel's paths and ink. As the centre recedes,
+   retire the blush mask and move the inner grain edge from 450 to 586. */
+.chartAnchor[data-projection='true']::after {
+  --grain-edge: calc(55.28% - 12.83% * var(--inner-opacity));
+  --outer-grain: radial-gradient(
+    circle closest-side,
+    transparent var(--grain-edge),
+    currentColor var(--grain-edge) 92.45%,
+    transparent 92.45%
+  );
+}
+.chartAnchor[data-projection='true']:has([data-ring='character'])::after {
+  mask-image: var(--outer-grain),
+    radial-gradient(
+      ellipse 100% 50% at right center,
+      transparent 11.51%,
+      currentColor 11.51% calc(11.51% + 19.24% * var(--inner-opacity)),
+      transparent calc(11.51% + 19.24% * var(--inner-opacity))
+    );
+}
+.families {
+  opacity: var(--unfold);
+}
+.chartAnchor[data-projection='true'] svg > g:first-child > :is(
+  [data-category], [data-ring='taste'], [data-ring='character'], g[aria-hidden], path
+) {
+  opacity: var(--inner-opacity);
+}
+.chartAnchor[data-projection='true'] [data-ring='outer'][data-selected='false'] > path:first-child {
+  fill-opacity: calc(.86 - .68 * var(--unfold));
+}
+.chartAnchor[data-projection='true'] [data-ring='outer'][data-selected='false'] > text {
+  opacity: calc(1 - .46 * var(--unfold));
+}
+.chartAnchor[data-projection='true'] [data-ring='outer'] > path:nth-child(2) {
+  opacity: calc(1 - .66 * var(--unfold));
+}
+/* Keep the continuous selected border. Let the original tint read against
+   the measured faces as the editor's amber overprint recedes. */
+.chartAnchor[data-projection='true'] [data-ring='outer'] > .emphasis {
+  fill-opacity: calc(.32 * (1 - var(--unfold)));
+}

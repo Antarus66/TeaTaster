@@ -31,6 +31,7 @@ type Props = {
   aromaTree: AromaTree;
   onPick?: (a: Aroma) => void;
   preview?: boolean;
+  projection?: boolean;
   selected?: string[];
   intensity?: Editor;
 };
@@ -39,6 +40,7 @@ export default function AromaCircle({
   aromaTree,
   onPick,
   preview,
+  projection,
   selected = [],
   intensity,
 }: Props) {
@@ -157,6 +159,7 @@ export default function AromaCircle({
     <div
       className={styles.chartAnchor}
       data-editable={!!intensity}
+      data-projection={projection}
       style={{ width, height: width }}
       {...editor.handlers}
     >
@@ -244,6 +247,33 @@ export default function AromaCircle({
             />
           </g>
         </g>
+        {projection && (
+          <g className={styles.families}>
+            {spans.filter((span) => !span.depth).map(({ node, start, end }) => {
+              const angle = (start + end) / 2;
+              const label = node.label(i18n.language);
+              const active = node.leaves().some((leaf) => selected.includes(leaf.id));
+              return (
+                <g key={node.id} data-family={node.id}>
+                  <path
+                    d={band(start, end, 586, 665)}
+                    fill={node.getColor()}
+                    fillOpacity={active ? 0.86 : 0.33}
+                    stroke="currentColor"
+                    strokeOpacity=".64"
+                    strokeWidth="1.5"
+                  />
+                  <ArcLabel
+                    label={label}
+                    rotation={angle}
+                    reverse={lowerHalf(angle)}
+                    {...categoryLabel(586, 665, end - start, 0, label)}
+                  />
+                </g>
+              );
+            })}
+          </g>
+        )}
       </svg>
       {editor.overlay}
       {hint && (
