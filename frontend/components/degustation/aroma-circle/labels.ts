@@ -19,7 +19,7 @@ export function categoryLabel(
   return {
     radius,
     size: depth ? size : 28,
-    weight: depth ? 650 : 400,
+    weight: 400,
     length: depth ? fitted : Math.min(fitted * 1.35, arc * radius * 0.88),
   };
 }
