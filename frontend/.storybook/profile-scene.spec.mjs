@@ -43,6 +43,35 @@ test('the projected wheel keeps fitted text, tips and a clear centre even with t
   await expect.poll(() => failed).toBe(true);
 });
 
+test('the first infusion stays on the wheel through orbit and zoom', async ({ page }) => {
+  await open(page, 'first-infusion');
+  const stage = page.locator('[data-ready="3d"]');
+  const canvas = stage.locator('canvas');
+  const first = stage.locator('[data-level="1"]');
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  for (const key of [null, 'ArrowRight', '=']) {
+    if (key) await canvas.press(key);
+    // Locate the level-one Lemon on the transformed disk independently of the canvas.
+    const position = await stage.evaluate((el) => {
+      const disk = el.querySelector('[style*="matrix("]');
+      const matrix = new DOMMatrix(getComputedStyle(disk).transform);
+      const sectors = [...el.querySelectorAll('[data-ring=outer]')];
+      const slot = sectors.findIndex((sector) => sector.dataset.id === '0');
+      const angle = ((slot + 0.5) * 2 * Math.PI) / sectors.length;
+      const radius = (171 / 5) * (1060 / 674);
+      const point = matrix.transformPoint({
+        x: radius * Math.sin(angle),
+        y: -radius * Math.cos(angle),
+      });
+      return { x: el.clientWidth / 2 + point.x, y: el.clientHeight / 2 + point.y };
+    });
+    await canvas.hover({ position });
+    await expect(stage.locator('output')).toContainText('Lemon');
+    await expect(stage.locator('output')).toContainText('Intensity 1 of 5');
+  }
+});
+
 test('both label sets toggle independently, and orbit, zoom and reset preserve selection', async ({
   page,
 }) => {
