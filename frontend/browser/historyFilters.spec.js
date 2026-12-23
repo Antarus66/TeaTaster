@@ -45,7 +45,13 @@ test('staged dates and options survive rotation, apply once and preserve criteri
   await page.mouse.click(10, 8);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await filter(page, 'rating', '3');
-  await page.locator('.filters .pill button').last().click();
+  await expect.poll(() => requests.length).toBe(4);
+  const rating = page.getByRole('button', { name: 'Remove Rating · 3' });
+  await expect(rating).toHaveAttribute('title', 'Remove Rating · 3');
+  await rating.getByText('Rating · 3').click();
+  await expect(toggle).toBeFocused();
+  await expect.poll(() => requests.length).toBe(5);
+  expect(Object.fromEntries(requests[4])).toEqual(Object.fromEntries(requests[2]));
   await expect(page.locator('.filters .pill')).toHaveCount(3);
   await page.locator('.filters>button').last().click();
   await expect(toggle).toBeFocused();
@@ -114,6 +120,10 @@ test('all seven criteria remain stable across locale changes and stale results',
   await page.getByLabel('Switch language').click();
   await page.getByRole('menuitem', { name: 'UA' }).click();
   await expect(bar).toContainText('Знятий');
+  await expect(bar.getByRole('button', { name: 'Прибрати Оцінка · 4' })).toHaveAttribute(
+    'title',
+    'Прибрати Оцінка · 4',
+  );
   await expect(page.locator('.actions button').last()).toBeVisible();
   expect(requests).toHaveLength(3);
   await toggle.click();

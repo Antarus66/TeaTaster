@@ -236,12 +236,25 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await page.screenshot({ path: info.outputPath('workspace.png') });
   for (const [w, h] of [
     [768, 1024],
+    [1024, 768],
+    [740, 360],
     [390, 844],
   ]) {
     await fit(page, w, h, true);
-    await page.screenshot({ path: info.outputPath('workspace-' + w + '.png') });
-    await page.locator('.switch').click();
+    // Validation opened Details before rotation.
+    await page.locator('#tea-error').scrollIntoViewIfNeeded();
+    await expect(page.locator('#tea-error')).toBeInViewport();
+    await expect(page.locator('textarea')).toHaveValue('Light floral start, sweet finish.');
+    await expect(fields.first()).toHaveValue('95');
     await page.screenshot({ path: info.outputPath('details-' + w + '.png') });
+    await page.locator('.switch').click();
+    await expect(page.locator('.tray [aria-current=true]')).toContainText('Infusion 2');
+    if (w === 390) await box(svg, { x: 16, width: 358, height: 358 });
+    const wheel = await svg.boundingBox();
+    const picks = await page.locator('.picks').boundingBox();
+    if (w < h) expect(picks.y).toBeGreaterThanOrEqual(wheel.y + wheel.height);
+    else expect(picks.x).toBeGreaterThanOrEqual(wheel.x + wheel.width);
+    await page.screenshot({ path: info.outputPath('workspace-' + w + '.png') });
     await page.locator('.switch').click();
   }
   await fit(page, 1440, 900, true);
@@ -309,7 +322,7 @@ test('history paging, loading failure, empty results and filter retention', asyn
   await locale(page);
   await expect(page.getByText('Page 2')).toBeVisible();
   await expect(page.locator('.filters')).toContainText('Spring');
-  await page.locator('.filters .pill button').click();
+  await page.getByRole('button', { name: 'Прибрати Назва чаю · Spring' }).click();
   await expect(page.getByText('Page 1')).toBeVisible();
   state = 'empty';
   await page.reload();
@@ -330,7 +343,18 @@ test.describe('phone interaction', () => {
     await page.waitForURL(/new-degustation/);
     await expect(lemon).toHaveAttribute('aria-pressed', 'true');
     await page.getByText('Track infusions').tap();
-    await page.getByLabel('Lemon 20', { exact: true }).check();
+    const matrix = page.getByRole('dialog');
+    await expect(matrix.getByRole('columnheader')).toHaveCount(7);
+    await matrix.getByRole('button', { name: '16–20', exact: true }).tap();
+    const lastCell = matrix.getByLabel('Lemon 20', { exact: true });
+    await expect(lastCell).toBeInViewport();
+    await lastCell.tap();
+    await fit(page, 740, 360, true);
+    await expect(lastCell).toBeChecked();
+    await box(matrix.getByRole('button', { name: 'Confirm' }), { height: 44 });
+    await expect(matrix.getByRole('button', { name: 'Cancel' })).toBeInViewport();
+    await expect(matrix.getByRole('button', { name: 'Confirm' })).toBeInViewport();
+    await fit(page, 320, 568, true);
     await page.getByText('Confirm', { exact: true }).tap();
     await page.locator('.tray .disclose').tap();
     await page.getByLabel('Remove Lemon · Infusion 20', { exact: true }).tap();

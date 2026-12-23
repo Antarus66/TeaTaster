@@ -33,15 +33,51 @@ A leaf click SHALL toggle membership in the active infusion or the unique unnumb
 - **THEN** each group reorders by localized label and retains all assignments
 
 ### Requirement: Matrix editor
-The assignment matrix SHALL expose aromas as rows and infusion numbers as columns and support many selections per row and column.
+The assignment matrix SHALL expose aromas as rows and infusion numbers as columns and support many selections per row and column. It SHALL show five consecutive infusion numbers at a time, retain tentative edits across all four ranges and apply them together only on confirmation.
 
 #### Scenario: First enable
 - **WHEN** tracking is enabled with existing unnumbered picks
 - **THEN** the user is prompted to assign each pick to one or more infusions
+- **AND** when tracking resumes with previously assigned aromas, only unassigned aromas require editing and the earlier assignments survive confirmation
 
 #### Scenario: Correction
 - **WHEN** the user opens Edit infusions and moves Honey from 3 to 2
 - **THEN** confirming updates the grouped chips and local draft together and cancelling preserves the previous assignments
+
+#### Scenario: Navigate between ranges
+- **WHEN** the populated editor first opens
+- **THEN** the 1–5, 6–10, 11–15 and 16–20 buttons show 1–5 selected, with exactly those five numbered columns visible
+- **AND** the active range has visual and programmatic selection, and each range with assignments among the editable aromas has a dot and an accessible indication
+- **WHEN** a taster checks Lemon in 1, switches to 16–20, checks Lemon and Rose in 20 and returns to 1–5
+- **THEN** Lemon remains checked in 1, both affected ranges show assignments and the active tasting infusion and saved draft remain unchanged
+- **AND** clearing the last assignment in a range removes its dot immediately, even when the aroma remains assigned elsewhere
+
+#### Scenario: Operate a cell
+- **WHEN** a taster hovers over an enabled square checkbox or its clickable label
+- **THEN** the whole cell target shows a hand cursor and subtle tint without changing membership
+- **WHEN** a taster clicks, taps or presses Space on the focused checkbox
+- **THEN** only that aroma and infusion pair toggles, with an accessible name containing both the localized aroma and number, visible keyboard focus and a separate target of at least 44 × 44 CSS pixels
+
+#### Scenario: Keep an aroma or remove it
+- **WHEN** the last assignment for a retained aroma is cleared across all ranges
+- **THEN** the row remains, localized guidance identifies the missing assignment and Confirm stays disabled until every retained aroma has an assignment
+- **WHEN** the taster hovers over or keyboard-focuses the trailing 16 px trash icon
+- **THEN** a localized tooltip and accessible name identify the aroma and explain removal from all infusions
+- **WHEN** the taster activates its independent 44 × 44 CSS pixel target
+- **THEN** the entire row and its assignments across all ranges disappear from the tentative edit, other aromas stay intact and focus moves to the next removal control or the preceding one if needed
+- **AND** after the last editable row is removed, an accurate localized empty message appears, Cancel receives focus and Confirm can commit removal while preserving any hidden assignments for other aromas
+
+#### Scenario: Dismiss or commit across ranges
+- **WHEN** a taster removes an aroma assigned in 2 and 17 and checks a different aroma in 20
+- **THEN** Cancel, Escape or backdrop dismissal discards both edits, preserves the prior tracking state and restores focus to the invoking control when available
+- **AND** confirming those edits instead removes the first aroma everywhere, retains the second in 20 and preserves unrelated assignments after reload
+
+#### Scenario: Narrow and translated layouts
+- **WHEN** the matrix opens at 1440 × 900 in English
+- **THEN** each row shows a wheel-color swatch, localized aroma name, five aligned square checkboxes and a muted trash icon on one line for short names
+- **WHEN** the taster switches to Ukrainian or resizes to 390 × 844 or 320 × 568
+- **THEN** labels and actions follow the language, rows sort by localized name, and the range, staged identities and original wheel colors persist
+- **AND** at both phone sizes the name and swatch sit above the five cells and trailing action, long names wrap, and rows scroll vertically inside the dialog with numbers, ranges, Cancel and Confirm reachable without horizontal or document scrolling
 
 ### Requirement: Reversible toggle
 Disabling tracking SHALL show each selected aroma once and retain hidden assignments in the local draft.
@@ -55,7 +91,7 @@ Disabling tracking SHALL show each selected aroma once and retain hidden assignm
 - **THEN** Honey stays removed
 
 ### Requirement: Infusion panel
-The panel SHALL provide tracking, current number navigation and Edit infusions above the selections. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group with its number and localized pick count. The current group SHALL be identified by text and visual emphasis.
+The panel SHALL provide tracking, current number navigation and Edit infusions above the selections. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
 
 #### Scenario: Responsive tracking controls
 - **WHEN** a taster tracks infusions at 1440 × 900 in English
@@ -73,13 +109,13 @@ The panel SHALL provide tracking, current number navigation and Edit infusions a
 - **THEN** groups 1 and 2 appear in ascending order with two picks each, localized alphabetical order within each group and a current marker on 2
 - **AND** the current number, wheel highlights and brewing context all refer to 2
 - **WHEN** the user switches back to 1
-- **THEN** the marker, highlights and brewing context follow 1 without changing either count
+- **THEN** the marker, highlights and brewing context follow 1 without changing either group’s picks
 
 #### Scenario: Empty number and corrections
 - **WHEN** a user moves to an empty infusion 20
 - **THEN** the current number shows 20, no other group is marked current and the switch creates no recorded infusion
 - **WHEN** the user confirms reassignment in Edit infusions
-- **THEN** group counts, ordering, highlights and the current marker reflect the revised assignments, omitting empty recorded groups while allowing temporary guidance for the current number
+- **THEN** group contents, ordering, highlights and the current marker reflect the revised assignments, omitting empty recorded groups while allowing temporary guidance for the current number
 - **AND** cancelling an edit preserves the previous state
 
 #### Scenario: Phone shortcuts
@@ -90,13 +126,13 @@ The panel SHALL provide tracking, current number navigation and Edit infusions a
 
 #### Scenario: Compact groups
 - **WHEN** the current group changes on a phone
-- **THEN** its chips or empty guidance are expanded and inactive groups initially show a collapsible heading with number and count
+- **THEN** its chips or empty guidance are expanded and inactive groups initially show a collapsible heading with just the localized infusion number
 - **WHEN** a user expands another group and removes a chip
 - **THEN** only that occurrence is removed without changing the current number or its brewing context
 - **AND** keyboard and touch users can reach all recorded groups, including gaps and number 20
 
 ### Requirement: Live choice chips
-Live chips SHALL show the localized name against the resolved original wheel color with a distinct remove control. The group heading supplies the infusion number without repeating it on every chip.
+Live chips SHALL show the localized name against the resolved original wheel color with a centered trailing ×. The entire chip SHALL remove only its own occurrence. The group heading supplies the infusion number without repeating it on every chip.
 
 #### Scenario: Compact groups
 - **WHEN** a taster views the two example groups at 1440 × 900
@@ -107,20 +143,27 @@ Live chips SHALL show the localized name against the resolved original wheel col
 
 #### Scenario: Remove one occurrence
 - **WHEN** Lemon is present in 1 and 2 with 2 current
-- **THEN** each Lemon has a keyboard and touch accessible remove action naming the choice and its infusion
-- **WHEN** the taster removes Lemon from 1
-- **THEN** only group 1 loses a pick, its count updates or the empty group disappears, and Lemon remains highlighted in 2
+- **THEN** each Lemon is a single keyboard and touch accessible button with a localized title and accessible name such as “Remove Lemon · Infusion 1”
+- **WHEN** the taster clicks the Lemon label in 1
+- **THEN** only group 1 loses a pick and Lemon remains highlighted in 2
+- **AND** group 1 disappears if it is now empty
 
 #### Scenario: Language switch
 - **WHEN** a taster switches to Ukrainian with picks from all three rings
-- **THEN** chip labels, remove actions and counts change language, chips wrap as needed and their identities and background colors remain unchanged
+- **THEN** chip labels, removal titles, accessible names and infusion headings change language, chips wrap as needed and their identities and background colors remain unchanged
+
+#### Scenario: Unnumbered choice
+- **WHEN** tracking is off and the user selects Lemon
+- **THEN** the chip has a localized title and accessible name such as “Remove Lemon” without an infusion number
+- **WHEN** the user taps its padding or cross
+- **THEN** Lemon disappears from the selection tray and its wheel highlight clears while other choices remain
 
 ### Requirement: Empty current infusion guidance
 Tracking SHALL show a distinct temporary group for the current number when it has no picks. Only recorded assignments SHALL count as saved groups.
 
 #### Scenario: First and skipped infusions
 - **WHEN** a taster enables tracking with no picks
-- **THEN** infusion 1 shows current emphasis, a localized no-picks count and guidance to tap a flavor on the wheel
+- **THEN** infusion 1 shows current emphasis and localized guidance to tap a flavor on the wheel
 - **AND** Save remains disabled
 - **WHEN** the taster selects an empty number 20
 - **THEN** only 20 carries the empty placeholder and no intermediate numbered records are created
@@ -130,7 +173,7 @@ Tracking SHALL show a distinct temporary group for the current number when it ha
 - **THEN** the active group becomes the instructional placeholder, the other occurrence remains and the active wheel highlight clears
 - **AND** the submitted tasting excludes the empty number and its local measurements
 - **WHEN** a new pick is made in that number
-- **THEN** the placeholder is replaced by the counted group in numeric order
+- **THEN** the placeholder is replaced by the recorded group in numeric order
 
 #### Scenario: Correct assignments
 - **WHEN** the taster confirms a correction leaving the current number empty
@@ -148,4 +191,4 @@ The workspace SHALL keep controls and wheel geometry stable while the selection 
 
 #### Scenario: Translation and overflow
 - **WHEN** long labels wrap or a user changes language with many selections
-- **THEN** localized counts, identity, wheel colors and per-occurrence removal controls remain visible or reachable without horizontal document scrolling
+- **THEN** localized infusion headings, chip labels, wheel colors and per-occurrence removal controls remain visible or reachable without horizontal document scrolling

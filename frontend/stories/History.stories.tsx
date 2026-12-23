@@ -194,6 +194,17 @@ export const Phone: Story = {
   globals: { viewport: { value: 'phone' } },
 };
 export const NoResults: Story = { render: () => <History empty /> };
+export const RemoveLastFilter: Story = {
+  render: () => <History compact />,
+  play: async ({ canvas, canvasElement }) => {
+    const chip = canvas.getByRole('button', { name: /^(Remove Type|Прибрати Тип) · Oolong$/ });
+    chip.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(chip).not.toBeInTheDocument();
+    await expect(canvasElement.querySelector('.filters .pill')).toBeNull();
+    await expect(canvasElement.querySelector('.record .pill')).toBeTruthy();
+  },
+};
 export const Loading: Story = { render: () => <History pending /> };
 export const Failure: Story = { render: () => <History error /> };
 export const Comparison: Story = {

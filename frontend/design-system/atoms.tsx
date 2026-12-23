@@ -26,14 +26,14 @@ export function Button({
     />
   );
 }
-export function IconButton({ glyph, className, ...props }: C.IconButtonProps) {
+export function IconButton({ glyph, compact, className, ...props }: C.IconButtonProps) {
   // Opening a drawer focuses Close before the user has asked for a hint.
   const [initialFocus, setInitialFocus] = React.useState(!!props.autoFocus);
   if (!glyph) return <Button {...props} className={className} variant="icon" />;
   const button = (
     <Button
       {...props}
-      className={classes(s.glyph, className)}
+      className={classes(s.glyph, compact && s.compact, className)}
       variant="icon"
       onBlur={(event) => {
         if (initialFocus) setInitialFocus(false);
@@ -128,8 +128,13 @@ export function Star({ filled }: C.StarProps) {
 export function Divider({ className, ...props }: Props<"hr">) {
   return <hr className={classes(s.divider, className)} {...props} />;
 }
-export function Surface({ className, ...props }: Props<"div">) {
-  return <div className={classes(s.surface, className)} {...props} />;
+export function Surface({
+  variant,
+  className,
+  ...props
+}: Props<"div"> & { variant?: "paper" }) {
+  const surface = variant === "paper" ? s.paper : s.surface;
+  return <div className={classes(surface, className)} {...props} />;
 }
 // Preserve catalog paint. Pick the foreground using WCAG relative luminance.
 function chipText(color?: string) {

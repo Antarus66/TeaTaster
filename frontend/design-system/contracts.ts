@@ -10,6 +10,7 @@ export type ButtonProps = Props<'button'> & {
 export type Glyph = 'Menu' | 'X' | 'History' | 'Leaf' | 'Funnel' | 'Pencil' | 'Trash2' | 'ArchiveRestore';
 export type IconButtonProps = Omit<ButtonProps, 'variant'> & {
   glyph?: Glyph;
+  compact?: boolean;
   'aria-label': string;
 };
 export type LinkProps = Props<'a'>;
@@ -91,7 +92,15 @@ export type InfusionSelectorProps = {
   label: string;
   onChange: (value: number) => void;
 };
+export type InfusionRangesProps = {
+  start: number;
+  onChange: (start: number) => void;
+  occupied: readonly boolean[];
+  label: string;
+  occupiedLabel: string;
+};
 export type InfusionGroupProps = {
+  variant?: 'ruled';
   heading: ReactNode;
   children: ReactNode;
   current?: boolean;

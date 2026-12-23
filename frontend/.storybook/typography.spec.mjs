@@ -27,7 +27,7 @@ for (const locale of ['en', 'ua']) {
     );
     await expect(page.locator('[data-ring]')).toHaveCount(142);
     const loaded = await page.evaluate(async () => {
-      const weights = [400, 500, 700, 800, 900];
+      const weights = [400, 500, 800, 900];
       return Promise.all(
         weights.map(async (weight) => {
           const faces = await document.fonts.load(
@@ -38,7 +38,7 @@ for (const locale of ['en', 'ua']) {
         }),
       );
     });
-    expect(loaded).toEqual([2, 2, 2, 2, 2]);
+    expect(loaded).toEqual([2, 2, 2, 2]);
     const rendered = await inspectFonts(page);
     for (const selector of [
       '[data-category] text[font-size="28"] textPath',

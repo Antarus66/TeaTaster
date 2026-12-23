@@ -18,7 +18,23 @@ Import the following visual exports from `design-system` after loading the root 
 </Panel>
 ```
 
-Use a read-only review chip inside selectable cards. Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
+Live FlavorChip and FilterChip each render one non-submit button. The whole chip removes the choice or filter, and the trailing X is decorative. Supply the localized removal action in `removeLabel` for both the title and accessible name. Include the displayed criterion and value for filters (for example, “Remove Type · Oolong”). The filter callback receives only the criterion. Use the read-only review and history variants inside selectable cards.
+
+Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
+
+## Assignment controls
+
+Use `CheckboxCell` with the same props as Checkbox, including a localized
+accessible name containing the aroma and number. Its label provides at least
+44 × 44 px around the 18 px native checkbox. Pair it with a separate
+`<IconButton glyph="Trash2" compact />` and supply an accessible name explaining
+the removal scope. The compact action keeps the 44 px target and uses a muted
+16 px glyph with destructive hover feedback.
+
+`InfusionRanges` receives a localized group `label`, an offset `start` of 0, 5,
+10 or 15, and four `occupied` flags in that order. Each occupied range displays
+a dot with the localized `occupiedLabel` as its accessible description.
+`onChange` returns the new offset. The parent owns selection and occupancy.
 
 ## Typography
 
@@ -37,7 +53,7 @@ curved labels. Inherit it from the SVG so selection and hover weights still appl
 
 ## Navigation and saved results
 
-Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. Omit glyph for existing compact chip children. NavigationItem supplies a decorative History or Leaf icon beside a link label.
+Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. NavigationItem supplies a decorative History or Leaf icon beside a link label.
 Pair the circular ArchiveButton with a controlled ArchiveDrawer. Use a trailing RestoreButton (ArchiveRestore glyph) in each recoverable TeaRow with a localized action and item name. The caller owns open state, loading, retries and mutations. TeaRow takes name, details and optional actions. ReviewRow owns pressed styling and accepts chips and a ReadingLine. Pass only recorded fields in display order. An empty array renders nothing.
 
 Use `ArcLabel` inside an SVG centered at the origin. Pass the localized `label`,
@@ -45,3 +61,20 @@ Use `ArcLabel` inside an SVG centered at the origin. Pass the localized `label`,
 The label is centered at twelve o’clock. Set `rotation` in clockwise degrees
 when the parent does not rotate. Set `reverse` for lower arcs. The parent
 provides font, fill, accessible name and interaction.
+
+## Hanging scrolls
+
+Use `<Panel variant="scroll">` with a direct `Heading` and a form or tray.
+Import `Scroll.module.css` for the slots. Place a decorative
+`<span aria-hidden className={scroll.rollers} />` in the same positioned grid cell
+as the panel so the rollers stay fixed while its contents scroll. The caller
+owns the grid and which panels are visible. Leave 8 px clearance at the sides.
+
+Apply `scroll.form` to a column form with a fieldset and footer, or `scroll.tray`
+to a scrollable selection list. Each uses remaining space for ink landscape art.
+Use `<InfusionGroup variant="ruled">` with a heading and one ChipList or empty
+message. The current group keeps its tint. Use `scroll.steps` on number controls
+and `scroll.folded` on the wrapper of a collapsed disclosure button. At phone
+widths the summary button (`scroll.summary`), form fieldset, guest guidance
+(`scroll.guest`) and tray use narrow green edges and omit the rollers and art.
+See Organisms / Scroll for the interactive examples.

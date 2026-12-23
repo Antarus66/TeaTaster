@@ -1,10 +1,11 @@
+import type { Meta } from '@storybook/nextjs-vite';
 import { tokens } from '../design-system/tokens';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as D from '../design-system';
 import schema from '../aroma-schema.json';
 
-const meta = { title: 'Molecules' };
+const meta = { title: 'Molecules' } satisfies Meta;
 export default meta;
 export function FormField() {
   const { t } = useTranslation();
@@ -70,6 +71,30 @@ export function FlavorChip() {
     </D.ChipList>
   );
 }
+export function WrappedFlavorChip() {
+  const { t } = useTranslation();
+  const [shown, set] = useState(true);
+  const label = t('aromas.roasted-sesame-seeds');
+  const family = schema.children.find((node) =>
+    node.children.some((item) => item.name === 'roasted-sesame-seeds'),
+  );
+  return (
+    <D.ChipList style={{ width: '10em' }}>
+      {shown ? (
+        <D.FlavorChip
+          variant="live"
+          id="roasted-sesame-seeds"
+          label={label}
+          color={family?.color ?? tokens.color.field}
+          removeLabel={t('ui.remove', { label })}
+          onRemove={() => set(false)}
+        />
+      ) : (
+        <D.Button onClick={() => set(true)}>{t('ui.restore')}</D.Button>
+      )}
+    </D.ChipList>
+  );
+}
 export function FilterChip() {
   const { t } = useTranslation(),
     [shown, set] = useState(true);
@@ -77,7 +102,7 @@ export function FilterChip() {
     <D.FilterChip
       criterion={t('ui.type')}
       value="Oolong"
-      removeLabel={t('ui.remove', { label: 'Oolong' })}
+      removeLabel={t('ui.remove', { label: t('ui.type') + ' · Oolong' })}
       onRemove={() => set(false)}
     />
   ) : (
