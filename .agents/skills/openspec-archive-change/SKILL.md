@@ -116,6 +116,18 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
    **If `totalTasks` is zero:** Proceed without a task-related warning.
 
+   **Tea Taster prototype check before sync or move.** Skip for changes without
+   a selected prototype. For each recorded decision, even with all tasks checked
+   or an incomplete-task warning accepted, inspect the design and Apply evidence.
+   Verify successful comparison and final catalog checks, retained screenshots
+   and permanent stories. Check recorded temporary paths in the owning checkout
+   and integration tree, including untracked files, and check temporary IDs
+   against the current catalog. Ignore unrelated prototypes and shared assets.
+   If remnants, ambiguous ownership or missing evidence prevent confirmation,
+   stop before sync or archive. Report exact paths or gaps and return cleanup
+   to Apply. For a prematurely checked cleanup task, identify the checkbox to
+   reopen in the owning checkout before rerunning Apply. Never delete at Archive.
+
 4. **Assess delta spec sync state**
 
    If `lifecycleError` is present: report its `issues` and `fix`, and stop before syncing specs or moving the change. Archiving never reaches `lifecycle.completed` on a broken config.

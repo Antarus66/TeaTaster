@@ -31,9 +31,16 @@ a prototype as part of this skill.
    user to pick one. A recommendation, silence or viewing a story cannot select
    it. For a hybrid or revision, render the updated option and get a fresh pick.
    Keep the proposal blocked while the choice is unresolved.
-5. Echo the chosen story ID, revision and defining behavior in chat. Selection
-   alone does not request a proposal. If Propose was requested, resume it with
-   this choice. Otherwise stay in Explore. Carry only the winner into the
-   proposal, describing it independently of the temporary story. Include
-   responsive behavior, shared component work, permanent stories, verification
-   and eventual prototype cleanup in the relevant planning artifacts.
+5. Keep all candidates while a choice or revision is pending. On an explicit
+   pick, echo the story ID, revision, defining behavior and prototype paths.
+   Immediately prune this review's rejected exports and branches, even if the
+   user stays in Explore. Check references and local edits first. Remove only
+   helpers, artwork and fixtures exclusive to discarded options. Never sweep
+   by filename. Preserve shared files, unrelated work and ambiguous edits.
+   In read-only mode leave everything intact. Report any deferred cleanup.
+6. Keep the chosen title, export and dependencies stable. Check the Storybook
+   index for just that option within this review, reopen its original URL and
+   exercise the key interaction. Resolve regressions before handoff. Keep the
+   winner available until [Apply](../openspec-apply-change/SKILL.md) verifies
+   its production replacement. Selection alone leaves the user in Explore.
+   Resume [Propose](../openspec-propose/SKILL.md) only if requested.

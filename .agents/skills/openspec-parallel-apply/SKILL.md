@@ -96,7 +96,9 @@ Send each worker this assignment with all placeholders filled in:
 > Use explicit working directories for every command and absolute edit paths.
 > Read local instructions and follow the sibling openspec-apply-change skill
 > for this exact change, including lifecycle handling and task tracking.
-> Respect the design and existing conventions. Implement remaining tasks,
+> Leave selected prototypes intact. Reserve their final comparison, cleanup
+> and cleanup checkbox for the coordinator. Report IDs, paths and gaps.
+> Respect the design and existing conventions. Implement other remaining tasks,
 > add tests, confirm checkboxes against actual results and review the diff.
 > Run affected tests, lint, type checks, builds and openspec validate <change>.
 > Escalate conflicts or missing decisions to the coordinator. Continue independent
@@ -130,6 +132,14 @@ Continue independent work while resolving blockers. Report progress concisely.
    Run `openspec validate --all`. Distinguish baseline failures, regressions,
    skipped checks and unavailable credentials. Fix batch regressions and retest.
    Keep insufficiently verified changes open.
+
+4. For selected prototypes, the coordinator alone runs the final
+   [Apply cleanup task](../openspec-apply-change/SKILL.md) once on integration
+   and reports comparison, removals and final catalog checks. Check the original
+   source location too. An empty worker or integration checkout proves nothing
+   about untracked prototypes. If removal requires writing outside authorized
+   batch worktrees, preserve the original, report the path and leave cleanup
+   and archive pending for Apply in the owning checkout.
 
 ## Archive and hand off
 

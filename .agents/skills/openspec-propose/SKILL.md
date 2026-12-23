@@ -168,6 +168,23 @@ After completing all artifacts, summarize:
 - What's ready: "All artifacts needed for implementation are ready."
 - Prompt: "The plan is ready for review. When you’re ready, ask me to apply it."
 
+**Tea Taster selected prototype handoff**
+
+For each selected UI prototype, preserve the decision independently of the
+running catalog. Leave any outstanding prototype edits to Design or Apply.
+
+- In the proposal record the selected story ID, approved revision and defining behavior.
+- The handoff across Design and Apply requires `design.md`. Describe layout,
+  responsive behavior, interactions and states. Link phone and desktop screenshots
+  of that revision using relative paths inside the change. Record the source
+  checkout, temporary story and exclusive fixture/helper paths, any outstanding
+  cleanup and the intended permanent coverage. Resolve missing evidence before
+  claiming readiness. Exclude rejected designs.
+- In tasks order shared design system reuse or extensions before screen work.
+  Require permanent production stories, comparison with the winner, repository
+  verification, then an explicit final task for [Apply](../openspec-apply-change/SKILL.md)
+  to remove the temporary files, recheck the catalog and record results.
+
 **Artifact Creation Guidelines**
 
 - Follow the `instruction` field from `openspec instructions` for each artifact type - it is the authoritative guidance, even for familiar artifact names

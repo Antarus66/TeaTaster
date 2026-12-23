@@ -112,6 +112,31 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
 6. **Implement tasks (loop until done or blocked)**
 
+   **Tea Taster prototype cleanup.** For a selected UI prototype, follow the
+   decision in the design and reserve the final cleanup task for the integration
+   owner in parallel runs. Workers leave it unchecked and report the handoff.
+
+   - Build production components and permanent stories independently. Before
+     removal, compare them with the approved live revision at phone and desktop
+     sizes in English and Ukrainian. Exercise key states and interactions.
+     From `frontend/`, run `npm run storybook`, applicable browser journeys and
+     `npm run verify:design`. Keep the winner and cleanup pending on any gap.
+   - If the winner is missing, check the recorded source checkout. Recover the
+     approved revision or return to Design for a fresh pick if unrecoverable.
+     On retry after documented removal, verify the recorded comparison and
+     repeat outstanding checks without recreating the prototype.
+   - After successful comparison and verification, check references, ownership
+     and local edits. Remove only this decision's temporary stories and exclusive
+     dependencies, including deferred rejects. Preserve shared assets, screenshots,
+     permanent stories and unrelated work. Leave uncertain files intact and
+     report the blocker. Record comparison results and removed paths alongside
+     the task before rechecking.
+   - Confirm temporary IDs are absent from the refreshed Storybook index, reopen
+     permanent stories and rerun `npm run verify:design`. Record permanent IDs,
+     checkout, checks and outcomes in the task file before checking off cleanup.
+     Report results and gaps. If a checked task needs repair, reopen that task
+     and refresh Apply instructions before retrying.
+
    For each pending task:
    - Show which task is being worked on
    - Make the code changes required
