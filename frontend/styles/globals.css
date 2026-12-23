@@ -29,34 +29,6 @@ button {
 button:disabled {
   cursor: default;
 }
-.matrix {
-  border-spacing: 0;
-}
-.matrix th,
-.matrix td {
-  padding: 6px;
-  border-bottom: 1px solid var(--tt-color-card-rule);
-}
-.matrix th {
-  max-width: min(38vw, 180px);
-  overflow-wrap: anywhere;
-  position: sticky;
-  left: 0;
-  background: var(--tt-color-paper);
-  white-space: normal;
-}
-.matrix thead th {
-  top: 0;
-  z-index: 1;
-}
-.matrix thead th:first-child {
-  z-index: 2;
-}
-.matrix input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--tt-color-green);
-}
 .fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));

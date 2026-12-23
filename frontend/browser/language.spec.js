@@ -28,7 +28,8 @@ test('language persists through reload, another tab and switching back', async (
   await expect(page.getByLabel('Відстежувати проливи')).toBeChecked();
   await button(page, 'Лимон').press('Enter');
   await button(page, 'Редагувати проливи').click();
-  await expect(button(page, 'Прибрати Лимон')).toBeVisible();
+  const matrix = page.getByRole('dialog', { name: 'Призначити настої' });
+  await expect(matrix.getByRole('button', { name: /Лимон.*настоїв/ })).toBeVisible();
   await button(page, 'Підтвердити').click();
   await expect(button(page, 'Увійдіть для збереження')).toBeEnabled();
   const next = await context.newPage();
@@ -148,19 +149,26 @@ test('staged matrix assignments survive a locale rerender and draft reload', asy
   const before = await guest();
   const [lemon] = Object.keys(before.picks);
   await page.getByLabel('Lemon 2', { exact: true }).check();
+  await button(page, '16–20').click();
+  await page.getByLabel('Lemon 20', { exact: true }).check();
   // The dialog traps focus, so drive the locale control directly to test a live rerender.
   await page.getByLabel('Switch language').dispatchEvent('click');
   await page.getByRole('menuitem', { name: 'UA' }).click();
+  await expect(button(page, '16–20')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Лимон 20', { exact: true })).toBeChecked();
+  await button(page, '1–5').click();
   await expect(page.getByLabel('Лимон 2', { exact: true })).toBeChecked();
   expect(await guest()).toEqual(before);
   await button(page, 'Підтвердити').click();
-  await expect.poll(async () => (await guest()).picks).toEqual({ [lemon]: [1, 2] });
+  await expect.poll(async () => (await guest()).picks).toEqual({ [lemon]: [1, 2, 20] });
   const stored = await guest();
   await page.reload();
   await expect(button(page, 'Редагувати проливи')).toBeVisible();
   await choose(page, 'EN');
   await button(page, 'Edit infusions').click();
   await expect(page.getByLabel('Lemon 2', { exact: true })).toBeChecked();
+  await button(page, '16–20').click();
+  await expect(page.getByLabel('Lemon 20', { exact: true })).toBeChecked();
   expect(await guest()).toEqual(stored);
 });
 

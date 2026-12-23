@@ -48,6 +48,12 @@ for (const story of entries) {
     if (story.id === 'pages-history--profile') {
       await expect(page.locator('.account')).toHaveCSS('opacity', '1');
     }
+    // The assignment stories open a dialog from their play function.
+    if (story.id.startsWith('pages-live-tasting-assign-infusions--')) {
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('..')).toHaveCSS('opacity', '1');
+    }
     expect(await violations(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
