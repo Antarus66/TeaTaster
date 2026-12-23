@@ -23,18 +23,29 @@ export function useReveal(panel: PanelTab, selection: Selection, language: strin
       const target = tray?.querySelector<HTMLElement>('[data-reveal="true"]');
       if (!tray || !target) return;
       const bounds = tray.getBoundingClientRect();
+      // On short screens long tea facts can fill the entire outer scroll.
+      // Reveal the tray as well, without changing browser zoom or page scroll.
+      const sheet = tray.parentElement;
+      if (sheet && sheet.scrollHeight > sheet.clientHeight) {
+        const top = sheet.getBoundingClientRect().top + sheet.clientTop;
+        if (bounds.top < top || bounds.height > sheet.clientHeight)
+          sheet.scrollTop += bounds.top - top;
+        else if (bounds.bottom > top + sheet.clientHeight)
+          sheet.scrollTop += Math.ceil(bounds.bottom - top - sheet.clientHeight);
+      }
+      const viewport = tray.getBoundingClientRect();
       const cell = (target.closest('th,td') ?? target).getBoundingClientRect();
       const header = tray.querySelector('thead');
       const left = bounds.left + (header?.querySelector('th')?.offsetWidth ?? 0);
-      const top = bounds.top + (header?.offsetHeight ?? 0);
+      const top = viewport.top + (header?.offsetHeight ?? 0);
       if (cell.left < left) tray.scrollLeft -= Math.ceil(left - cell.left);
       else if (cell.right > bounds.left + tray.clientWidth)
         tray.scrollLeft += Math.ceil(cell.right - bounds.left - tray.clientWidth);
       if (!target.closest('thead')) {
-        if (cell.top < top || cell.height > bounds.top + tray.clientHeight - top)
+        if (cell.top < top || cell.height > viewport.top + tray.clientHeight - top)
           tray.scrollTop += cell.top - top;
-        else if (cell.bottom > bounds.top + tray.clientHeight)
-          tray.scrollTop += Math.ceil(cell.bottom - bounds.top - tray.clientHeight);
+        else if (cell.bottom > viewport.top + tray.clientHeight)
+          tray.scrollTop += Math.ceil(cell.bottom - viewport.top - tray.clientHeight);
       }
     }
     const summary = tray.nextElementSibling;

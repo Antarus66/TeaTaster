@@ -7,13 +7,20 @@ import { readings } from '../models/review';
 import { profileFixtures, profileState } from './profileFixtures';
 
 type ExampleProps = {
+  title?: string;
   fixture?: keyof typeof profileFixtures;
   initial?: Partial<ProfileState>;
   mode?: PanelProps['mode'];
   size?: 'short' | 'phone';
 };
 
-function Example({ fixture = 'spring', initial, mode = 'live', size }: ExampleProps) {
+function Example({
+  fixture = 'spring',
+  initial,
+  mode = 'live',
+  size,
+  title = 'Spring Mist',
+}: ExampleProps) {
   const { t, i18n } = useTranslation();
   const data = profileFixtures[fixture];
   const [state, set] = useState({ ...profileState, ...initial });
@@ -29,7 +36,10 @@ function Example({ fixture = 'spring', initial, mode = 'live', size }: ExamplePr
   };
   const groups = data.groups.map((group) => ({
     ...group,
-    fields: readings(Object.fromEntries(group.fields.map((field) => [field.key, field.value])), t),
+    fields: readings(
+      Object.fromEntries(group.fields.map((field) => [field.key, field.value])),
+      t,
+    ),
   }));
   return (
     <div
@@ -49,7 +59,7 @@ function Example({ fixture = 'spring', initial, mode = 'live', size }: ExamplePr
       }}
     >
       <ProfilePanel
-        title="Spring Mist"
+        title={title}
         facts={i18n.language === 'ua' ? 'Улун · 2026' : 'Oolong · 2026'}
         state={state}
         mode={mode}
@@ -74,7 +84,9 @@ export const Infusions: Story = {
     initial: { panel: 'infusions', selection: { kind: 'group', number: 3 } },
   },
 };
-export const TracedAroma: Story = { args: { initial: { selection: { kind: 'aroma', id: '4' } } } };
+export const TracedAroma: Story = {
+  args: { initial: { selection: { kind: 'aroma', id: '4' } } },
+};
 export const RecordedAndUnset: Story = {
   args: { fixture: 'rated', initial: { selection: { kind: 'cell', id: '9', number: 2 } } },
 };
@@ -92,5 +104,18 @@ export const Phone: Story = {
 };
 export const Narrow: Story = {
   globals: phone,
-  args: { fixture: 'many', size: 'short', initial: { selection: { kind: 'group', number: 20 } } },
+  args: {
+    fixture: 'many',
+    size: 'short',
+    initial: { selection: { kind: 'group', number: 20 } },
+  },
+};
+export const LongName: Story = {
+  globals: phone,
+  args: {
+    title: 'Весняний туман над гірським садом '.repeat(4).trim(),
+    fixture: 'many',
+    size: 'short',
+    initial: { selection: { kind: 'group', number: 20 } },
+  },
 };

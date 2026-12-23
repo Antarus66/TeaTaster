@@ -137,9 +137,9 @@ function Stage({
       language: i18n.language,
       names: state.names,
       infusions: state.infusions,
-      tree: data.tree,
+      data,
     }),
-    [view, bounds, i18n.language, state.names, state.infusions, data.tree],
+    [view, bounds, i18n.language, state.names, state.infusions, data],
   );
   if (hint && hint.context !== context) show(undefined);
   else if (hint && hint.selection !== selection) {

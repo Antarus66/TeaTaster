@@ -108,6 +108,15 @@ it('returns a selected group or All to the review filter only', () => {
   expect(onFilter).toHaveBeenLastCalledWith(undefined);
 });
 
+it('retains the inspected occurrence’s number on the read-only wheel', () => {
+  const onFilter = vi.fn();
+  const { view, select } = open({ mode: 'review', onFilter }, fixtures.rated, 1);
+  view('profile');
+  select({ kind: 'cell', id: '0', number: 2 });
+  view('wheel');
+  expect(onFilter).toHaveBeenCalledExactlyOnceWith(2);
+});
+
 it('plays only recorded groups every 1.75 seconds, then returns to All without editing', () => {
   vi.useFakeTimers();
   const onCurrent = vi.fn();
@@ -206,5 +215,45 @@ it('reveals an asynchronous failure without applying a manual change to the draf
   select(group(20));
   act(recover);
   expect(state()).toMatchObject({ view: 'wheel', selection: group(3) });
+  expect(onCurrent).not.toHaveBeenCalled();
+});
+
+it('drops a removed occurrence without losing a valid trace on a refreshed draft', () => {
+  const { view, select, update, state } = open(
+    { mode: 'live', onCurrent: vi.fn(), pending: false },
+    fixtures.rated,
+    1,
+  );
+  view('profile');
+  select({ kind: 'cell', id: '0', number: 1 });
+  const changed = {
+    ...fixtures.rated,
+    groups: [{ number: 1, picks: ['1'], fields: [] }, fixtures.rated.groups[1]],
+  };
+  update({ data: changed });
+  expect(state().selection).toEqual(all);
+  select(lemon);
+  update({ data: fixtures.rated });
+  expect(state().selection).toEqual(lemon);
+  update({ data: fixtures.empty });
+  expect(state().selection).toEqual(all);
+});
+
+it('forgets manual numbers and stops playback when tracking changes in another window', () => {
+  vi.useFakeTimers();
+  const onCurrent = vi.fn();
+  const { view, select, send, update, state } = open({
+    mode: 'live',
+    pending: false,
+    onCurrent,
+  });
+  view('tower');
+  select(group(20));
+  send({ type: 'play' });
+  update({ data: fixtures.session });
+  expect(state()).toMatchObject({ playing: false, selection: all });
+  expect(vi.getTimerCount()).toBe(0);
+  update({ data: fixtures.sparse });
+  view('wheel');
   expect(onCurrent).not.toHaveBeenCalled();
 });

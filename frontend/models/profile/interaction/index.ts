@@ -46,14 +46,45 @@ function repeated(a: Selection, b: Selection) {
   }
 }
 
+// A draft may be replaced in another window while the inspector is open.
+// Only the live working number can be intentionally empty.
+function reconcile(inspection: Inspection, route: Input) {
+  const { data, identity } = route;
+  if (identity !== inspection.identity || (!data.tree && inspection.view !== 'wheel'))
+    return initial(identity);
+  if (inspection.view === 'wheel') return inspection;
+  const { selection, playing, manual } = inspection;
+  const exists = (n: number) => data.tracking && data.groups.some((g) => g.number === n);
+  const valid =
+    selection.kind === 'all' ||
+    (selection.kind === 'group'
+      ? exists(selection.number) ||
+        (!playing &&
+          route.mode === 'live' &&
+          data.tracking &&
+          route.current === selection.number)
+      : data.groups.some(
+          (g) =>
+            (selection.kind === 'aroma' || g.number === selection.number) &&
+            g.picks.includes(selection.id),
+        ));
+  const keepManual = manual === undefined || (exists(manual) && !route.pending);
+  if (valid && keepManual) return inspection;
+  return {
+    ...inspection,
+    selection: valid ? selection : all,
+    playing: valid && playing,
+    manual: keepManual ? manual : undefined,
+  };
+}
+
 export function useProfileController(
   route: Input,
 ): ProfileProps & { requestFullWheel: () => void } {
   const { identity, data } = route;
   const [inspection, set] = useState(() => initial(identity));
-  if (identity !== inspection.identity || (!data.tree && inspection.view !== 'wheel')) {
-    set(initial(identity));
-  }
+  const checked = reconcile(inspection, route);
+  if (checked !== inspection) set(checked);
 
   // An asynchronous save failure must reveal the form without applying a pending choice.
   const requestFullWheel = useCallback(() => {
@@ -68,7 +99,7 @@ export function useProfileController(
   const state =
     inspection.view === 'wheel' ? { ...inspection, selection: group(current) } : inspection;
   const { selection, playing } = state;
-  const number = selection.kind === 'group' ? selection.number : undefined;
+  const number = 'number' in selection ? selection.number : undefined;
   const numbers = data.tracking
     ? data.groups.flatMap(({ number }) => (number ? [number] : []))
     : [];

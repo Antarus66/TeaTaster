@@ -47,7 +47,9 @@ test('Profile panel keeps the name column and infusion headings visible while sc
   await end.press('Space');
   await expect(end).toBeFocused();
   const finalOption = page.getByRole('option').last();
-  await page.getByRole('combobox').selectOption({ value: await finalOption.getAttribute('value') });
+  await page
+    .getByRole('combobox')
+    .selectOption({ value: await finalOption.getAttribute('value') });
   await expect(last.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
   await expect(last).toBeInViewport(inView);
   const mark = tray.locator('tbody tr').last().locator('td button').first();
@@ -66,16 +68,33 @@ test('Profile panel exposes the recorded and unset cell hints from the keyboard'
   await expect(cell).toBeFocused();
   await expect(page.getByRole('status')).toContainText('Intensity 4 of 5 · Leading note');
   await page.getByRole('button', { name: 'Play' }).press('Enter');
-  await expect(page.getByRole('button', { name: 'Pause' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await tray
     .getByRole('button', { name: /Light honey · Infusion 2 · Intensity unset/ })
     .press('Enter');
   await expect(page.getByRole('status')).toContainText('shown at 4 of 5');
-  await expect(page.getByRole('button', { name: 'Play' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'Play' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
 });
 
 test.describe('Profile panel on touch screens', () => {
   test.use({ hasTouch: true });
+  test('a tall tea heading leaves the selected group visible in its outer scroll', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    const tray = await panel(page, 'long-name');
+    await expect(tray.getByRole('button', { name: 'Пролив 20', exact: true })).toBeInViewport(
+      inView,
+    );
+    await page.getByRole('heading', { name: /Весняний/ }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('heading', { name: /Весняний/ })).toBeInViewport();
+  });
   for (const [width, height] of [
     [320, 568],
     [740, 360],
