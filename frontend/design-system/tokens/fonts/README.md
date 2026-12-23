@@ -13,7 +13,7 @@ These normal-style WOFF2 subsets are unmodified files from the
 | Lora | Latin, Cyrillic | [@fontsource/lora 5.3.1](https://www.npmjs.com/package/@fontsource/lora/v/5.3.1) | [SIL OFL 1.1](lora-LICENSE.txt) |
 | Source Sans 3 | Latin, Cyrillic | [@fontsource-variable/source-sans-3 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-sans-3/v/5.3.2) | [SIL OFL 1.1](source-sans-3-LICENSE.txt) |
 
-Headings and the wordmark keep the static Lora and Shippori Mincho 500 files.
+Headings use Lora 500. The wordmark uses Shippori Mincho 500, with 700 for the header and drawer links.
 Source Sans 3 covers 200–900. Wheel families and subgroups use 400,
 with choice weights 450 at rest, 525 on hover and 700 when selected.
 
