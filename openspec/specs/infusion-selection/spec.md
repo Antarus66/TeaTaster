@@ -52,6 +52,24 @@ The assignment matrix SHALL expose aromas as rows and infusion numbers as column
 - **THEN** Lemon remains checked in 1, both affected ranges show assignments and the active tasting infusion and saved draft remain unchanged
 - **AND** clearing the last assignment in a range removes its dot immediately, even when the aroma remains assigned elsewhere
 
+#### Scenario: Compact range navigation
+- **WHEN** a populated dialog opens at 1440 × 900 in English or Ukrainian
+- **THEN** all four ranges appear together to the right of the title with no full-width background strip
+- **AND** the current range has a small pale green rounded background and bold dark green numbers, while the other ranges use muted text on the dialog surface
+- **WHEN** the dialog is viewed at 390 × 844 or 320 × 568
+- **THEN** the four ranges form one centered row below the title without clipping, overlapping or requiring horizontal scrolling
+- **AND** at every size each range has a separate target at least 44 × 44 CSS pixels, visible keyboard focus and direct activation by click, tap, Enter or Space
+
+#### Scenario: Incomplete assignments
+- **WHEN** one or more retained aromas have no assignment in any of the four ranges
+- **THEN** each affected row conveys its missing assignment to screen readers without displaying a per-row instruction
+- **AND** the footer shows “Choose an infusion for each aroma.” once in English or “Оберіть настій для кожного аромату.” once in Ukrainian, in the same muted color as the local draft notice
+- **AND** the hint sits alongside Cancel and Confirm on desktop and above the actions on narrow phones, with Confirm disabled
+- **WHEN** the last unassigned aroma receives a selection in 16–20 and the taster returns to 1–5
+- **THEN** the footer hint and missing-assignment cues stay absent and Confirm remains enabled
+- **WHEN** the taster clears that last selection
+- **THEN** the single hint returns and Confirm becomes disabled until that aroma is reassigned or removed
+
 #### Scenario: Operate a cell
 - **WHEN** a taster hovers over an enabled square checkbox or its clickable label
 - **THEN** the whole cell target shows a hand cursor and subtle tint without changing membership
@@ -60,7 +78,7 @@ The assignment matrix SHALL expose aromas as rows and infusion numbers as column
 
 #### Scenario: Keep an aroma or remove it
 - **WHEN** the last assignment for a retained aroma is cleared across all ranges
-- **THEN** the row remains, localized guidance identifies the missing assignment and Confirm stays disabled until every retained aroma has an assignment
+- **THEN** the row remains, localized accessible guidance identifies the missing assignment and Confirm stays disabled until every retained aroma has an assignment
 - **WHEN** the taster hovers over or keyboard-focuses the trailing 16 px trash icon
 - **THEN** a localized tooltip and accessible name identify the aroma and explain removal from all infusions
 - **WHEN** the taster activates its independent 44 × 44 CSS pixel target

@@ -36,6 +36,30 @@ const openEditor: Story['play'] = async ({ canvas, canvasElement }) => {
 
 export const Editing: Story = { play: openEditor };
 
+export const Partial: Story = {
+  args: {
+    draft: {
+      ...draft,
+      picks: { jasmine: [], lemon: [], 'light-honey': [], raspberry: [], rose: [] },
+    },
+  },
+  play: async (context) => {
+    await openEditor(context);
+    const dialog = within(within(context.canvasElement.ownerDocument.body).getByRole('dialog'));
+    for (const name of [
+      /^(Jasmine|Жасмин) [12]$/,
+      /^(Light honey|Світлий мед) [23]$/,
+      /^(Raspberry|Малина) 3$/,
+    ]) {
+      for (const box of dialog.getAllByRole('checkbox', { name })) box.click();
+    }
+    dialog.getByRole('button', { name: '16–20' }).click();
+    (await dialog.findByRole('checkbox', { name: /^(Raspberry|Малина) 17$/ })).click();
+    dialog.getByRole('button', { name: '1–5' }).click();
+    await dialog.findByRole('button', { name: '1–5', pressed: true });
+  },
+};
+
 export const FirstEnable: Story = {
   args: { draft: { ...draft, tracking: false, picks: { lemon: [], rose: [] } } },
   play: async ({ canvas, canvasElement }) => {

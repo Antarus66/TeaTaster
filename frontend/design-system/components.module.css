@@ -438,29 +438,47 @@
 .ranges {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: var(--tt-color-paper);
-  border-radius: var(--tt-radius-group);
+  width: min(100%, 256px);
 }
 .ranges .button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--tt-space-6);
+  position: relative;
+  isolation: isolate;
+  gap: var(--tt-space-4);
   min-height: var(--tt-size-target);
   min-width: var(--tt-size-target);
+  border: none;
   color: var(--tt-color-muted);
+  font-weight: var(--tt-weight-heading);
+}
+.ranges .button::before {
+  content: "";
+  position: absolute;
+  inset: var(--tt-space-8) 2px;
+  border-radius: var(--tt-radius-sheet);
+  z-index: -1;
+}
+.ranges .button:enabled:hover {
+  box-shadow: none;
+}
+.ranges .button:hover::before {
+  background: var(--tt-color-paper);
 }
 .ranges .button[aria-pressed="true"] {
-  color: var(--tt-color-on-green);
-  background: var(--tt-color-green);
+  color: var(--tt-color-green);
   font-weight: var(--tt-weight-strong);
+}
+.ranges .button[aria-pressed="true"]::before {
+  background: var(--tt-color-tint);
 }
 .ranges .button[aria-describedby]::after {
   content: "";
-  width: var(--tt-space-6);
-  height: var(--tt-space-6);
+  width: var(--tt-space-4);
+  height: var(--tt-space-4);
   border-radius: var(--tt-radius-round);
-  background: currentColor;
+  background: var(--tt-color-focus);
 }
 
 .labelRow {

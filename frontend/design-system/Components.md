@@ -35,6 +35,8 @@ the removal scope. The compact action keeps the 44 px target and uses a muted
 10 or 15, and four `occupied` flags in that order. Each occupied range displays
 a dot with the localized `occupiedLabel` as its accessible description.
 `onChange` returns the new offset. The parent owns selection and occupancy.
+Each range keeps a 44 px minimum target. The selected range has a compact
+pale green background. Occupancy dots remain independent of selection.
 
 ## Typography
 

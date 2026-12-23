@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, CheckboxCell, Dialog, IconButton, InfusionRanges, Text } from '../design-system';
 import { DialogActions, DialogContent, DialogTitle } from '../design-system/overlays';
@@ -21,6 +21,7 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
   } = useTranslation();
   const [picks, setPicks] = useState(initial);
   const [start, setStart] = useState(0);
+  const guidance = useId();
   const cancel = useRef<HTMLButtonElement>(null);
   const bins = useRef(new Map<string, HTMLButtonElement>());
   const numbers = Array.from({ length: 5 }, (_, i) => start + i + 1);
@@ -60,76 +61,78 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
       maxWidth={false}
       slotProps={{ paper: { className: styles.dialog } }}
     >
-      <DialogTitle className={styles.title}>{t('ui.assign')}</DialogTitle>
+      <div className={styles.header}>
+        <DialogTitle className={styles.title}>{t('ui.assign')}</DialogTitle>
+        {!!rows.length && (
+          <InfusionRanges
+            start={start}
+            onChange={setStart}
+            occupied={occupied}
+            label={t('ui.infusionRanges')}
+            occupiedLabel={t('ui.rangeHasPicks')}
+          />
+        )}
+      </div>
       {rows.length ? (
-        <>
-          <div className={styles.ranges}>
-            <InfusionRanges
-              start={start}
-              onChange={setStart}
-              occupied={occupied}
-              label={t('ui.infusionRanges')}
-              occupiedLabel={t('ui.rangeHasPicks')}
-            />
-          </div>
-          <DialogContent className={styles.content}>
-            <table className={styles.matrix} aria-label={t('ui.assign')}>
-              <thead>
-                <tr>
-                  <th scope="col">{t('ui.aroma')}</th>
-                  {numbers.map((n) => (
-                    <th scope="col" key={n}>
-                      {n}
+        <DialogContent className={styles.content}>
+          <span id={guidance} hidden>
+            {t('ui.chooseInfusion')}
+          </span>
+          <table className={styles.matrix} aria-label={t('ui.assign')}>
+            <thead>
+              <tr>
+                <th scope="col">{t('ui.aroma')}</th>
+                {numbers.map((n) => (
+                  <th scope="col" key={n}>
+                    {n}
+                  </th>
+                ))}
+                <th scope="col" aria-label={t('ui.aromaActions')} />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((aroma, index) => {
+                const { id } = aroma;
+                const label = aroma.label(language);
+                return (
+                  <tr key={id}>
+                    <th scope="row" aria-describedby={picks[id].length ? undefined : guidance}>
+                      <span className={styles.name}>
+                        <span
+                          aria-hidden
+                          className={styles.swatch}
+                          style={{ backgroundColor: aroma.getColor() }}
+                        />
+                        {label}
+                      </span>
                     </th>
-                  ))}
-                  <th scope="col" aria-label={t('ui.aromaActions')} />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((aroma, index) => {
-                  const { id } = aroma;
-                  const label = aroma.label(language);
-                  return (
-                    <tr key={id}>
-                      <th scope="row">
-                        <span className={styles.name}>
-                          <span
-                            aria-hidden
-                            className={styles.swatch}
-                            style={{ backgroundColor: aroma.getColor() }}
-                          />
-                          {label}
-                        </span>
-                        {!picks[id].length && <Text tone="error">{t('ui.chooseInfusion')}</Text>}
-                      </th>
-                      {numbers.map((n) => (
-                        <td key={n}>
-                          <CheckboxCell
-                            aria-label={label + ' ' + n}
-                            checked={picks[id].includes(n)}
-                            onChange={() => toggle(id, n)}
-                          />
-                        </td>
-                      ))}
-                      <td>
-                        <IconButton
-                          glyph="Trash2"
-                          compact
-                          ref={(button) => {
-                            if (button) bins.current.set(id, button);
-                            else bins.current.delete(id);
-                          }}
-                          aria-label={t('ui.removeFromInfusions', { label })}
-                          onClick={() => remove(index)}
+                    {numbers.map((n) => (
+                      <td key={n}>
+                        <CheckboxCell
+                          aria-label={label + ' ' + n}
+                          checked={picks[id].includes(n)}
+                          onChange={() => toggle(id, n)}
                         />
                       </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </DialogContent>
-        </>
+                    ))}
+                    <td>
+                      <IconButton
+                        glyph="Trash2"
+                        compact
+                        ref={(button) => {
+                          if (button) bins.current.set(id, button);
+                          else bins.current.delete(id);
+                        }}
+                        aria-label={t('ui.removeFromInfusions', { label })}
+                        onClick={() => remove(index)}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </DialogContent>
       ) : (
         <DialogContent role="status">
           {t(Object.keys(picks).length ? 'ui.removeUnassigned' : 'ui.removeAllAromas')}
@@ -137,7 +140,7 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
       )}
       <DialogActions className={styles.actions} disableSpacing>
         {incomplete && (
-          <Text tone="error" role="status">
+          <Text tone="muted" role="status">
             {t('ui.assignEach')}
           </Text>
         )}

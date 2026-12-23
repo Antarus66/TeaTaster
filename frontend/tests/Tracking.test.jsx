@@ -97,7 +97,18 @@ test('re-enabling tracking keeps restored assignments when the final editable ro
   expect(button('Confirm').disabled).toBe(false);
   fireEvent.click(cell('Rose 2'));
   expect(button('Confirm').disabled).toBe(true);
-  expect(screen.getByText('Choose an infusion')).toBeTruthy();
+  expect(
+    screen.getByRole('rowheader', { name: 'Rose', description: 'Choose an infusion' }),
+  ).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toBe('Choose an infusion for each aroma.');
+  fireEvent.click(button('16–20'));
+  fireEvent.click(cell('Rose 20'));
+  fireEvent.click(button('1–5'));
+  expect(screen.queryByRole('status')).toBeNull();
+  expect(button('Confirm').disabled).toBe(false);
+  fireEvent.click(button('16–20'));
+  fireEvent.click(cell('Rose 20'));
+  expect(button('Confirm').disabled).toBe(true);
   fireEvent.click(remove('Rose'));
   await waitFor(() => expect(document.activeElement).toBe(button('Cancel')));
   expect(screen.getByText(/Earlier assignments will be kept/)).toBeTruthy();

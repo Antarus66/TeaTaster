@@ -1,3 +1,4 @@
+import { expect, userEvent } from 'storybook/test';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useTranslation } from 'react-i18next';
@@ -53,4 +54,15 @@ function Ranges() {
 }
 
 export const CellsAndRemoval: Story = { render: () => <Cells /> };
-export const RangeButtons: Story = { render: () => <Ranges /> };
+export const RangeButtons: Story = {
+  render: () => <Ranges />,
+  play: async ({ canvas }) => {
+    const first = canvas.getByRole('button', { name: '1–5' });
+    const last = canvas.getByRole('button', { name: '16–20' });
+    await userEvent.click(last);
+    await expect(last).toHaveAttribute('aria-pressed', 'true');
+    first.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByRole('button', { pressed: true })).toBe(first);
+  },
+};
