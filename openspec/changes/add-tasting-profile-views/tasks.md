@@ -27,8 +27,8 @@ Use controlled fixtures at each boundary. In particular, groups 7, 8 and 9 can d
 
 Start immediately. Own `models/profile/contracts.ts`, the shared deterministic fixtures in `stories/profileFixtures.ts` and their contract tests. Coordinate any later interface changes here.
 
-- [ ] 1.1 Publish the [read-only interfaces](design.md#separate-recorded-values-from-plotting-defaults) for group identity, optional recorded intensity, projected points, scene, panel, controller events and route callbacks. Import the existing Intensity type. Type-check a session, numbered group, unset occurrence and read-only route with no mutation callback.
-- [ ] 1.2 Supply fixtures for the pinned reference wheel, Spring Mist, mixed and missing scores, inner-only, empty, untracked, sparse, twenty-group and unavailable cases. Document expected points and prove the fixtures agree with the merged AromaIntensity and SessionStrength examples using contract tests.
+- [x] 1.1 Publish the [read-only interfaces](design.md#separate-recorded-values-from-plotting-defaults) for group identity, optional recorded intensity, projected points, scene, panel, controller events and route callbacks. Import the existing Intensity type. Type-check a session, numbered group, unset occurrence and read-only route with no mutation callback.
+- [x] 1.2 Supply fixtures for the pinned reference wheel, Spring Mist, mixed and missing scores, inner-only, empty, untracked, sparse, twenty-group and unavailable cases. Document expected points and prove the fixtures agree with the merged AromaIntensity and SessionStrength examples using contract tests.
 
 ## 2. Shared controls and language
 
