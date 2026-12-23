@@ -141,3 +141,22 @@ export const WheelTypography: Story = {
     });
   },
 };
+
+export const AdjacentSelections: Story = {
+  args: { draft: { ...liveDraft, tracking: false, picks: { lemon: [] } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await waitFor(() => expect(canvasElement.querySelector('[data-id="lime-fruit"]')).toBeTruthy());
+    const neighbor = canvasElement.querySelector<SVGGElement>('[data-id="lime-fruit"]')!;
+    const path = neighbor.querySelector('path');
+    await expect(canvasElement.querySelector('[data-id="lemon"] path')?.getAttribute('d')).toMatch(/A995,995/);
+    await userEvent.hover(neighbor);
+    neighbor.focus();
+    await expect(path?.getAttribute('d')).toMatch(/A980,980/);
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(path?.getAttribute('d')).toMatch(/A995,995/));
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(path?.getAttribute('d')).toMatch(/A980,980/));
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(path?.getAttribute('d')).toMatch(/A995,995/));
+  },
+};

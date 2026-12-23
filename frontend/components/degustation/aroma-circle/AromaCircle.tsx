@@ -12,6 +12,8 @@ import { useIntensity, type Editor } from './useIntensity';
 const rad = Math.PI / 180;
 const outerDividerWidth = 2;
 const rimRadius = 965;
+const leafRadius = 980;
+const selectedRadius = leafRadius + (leafRadius - rimRadius);
 const tipLengths = [90, 57, 77, 46, 68, 86, 53, 74, 50, 83, 62, 88, 59, 75];
 function band(start: number, end: number, innerRadius: number, outerRadius: number) {
   return (
@@ -58,7 +60,7 @@ export default function AromaCircle({
     const spacing = 360 / nodes.length;
     const [inside, outside, offset] =
       ring === 'outer'
-        ? [665, 980, spacing / 2]
+        ? [665, leafRadius, spacing / 2]
         : ring === 'taste'
           ? [360, 447, 0]
           : [115, 333, spacing / 2];
@@ -66,6 +68,8 @@ export default function AromaCircle({
       const angle = i * spacing + offset;
       const label = n.label(i18n.language);
       const active = selected.includes(n.id);
+      const radius = active && ring === 'outer' ? selectedRadius : outside;
+      const sector = band(-spacing / 2, spacing / 2, inside, radius);
       const tangent = ring === 'taste';
       const flip = !tangent && angle > 180;
       const size = Math.min(22, spacing * rad * inside * 0.81);
@@ -98,7 +102,7 @@ export default function AromaCircle({
           onClick={() => onPick?.(n)}
         >
           <path
-            d={band(-spacing / 2, spacing / 2, inside, outside)}
+            d={sector}
             fill={ring === 'outer' ? n.getColor() : 'transparent'}
             fillOpacity=".86"
           />
@@ -116,7 +120,7 @@ export default function AromaCircle({
             ))}
           <path
             className={styles.emphasis}
-            d={band(-spacing / 2, spacing / 2, inside, outside)}
+            d={sector}
             stroke="var(--tt-wheel-border)"
             strokeWidth="3"
             fill="var(--tt-wheel-highlight)"

@@ -148,3 +148,29 @@ test('hover previews picks and selection stays stronger across rings after a fam
   await expect(lemon.locator('text')).toHaveCSS('font-weight', '700');
   await svg.screenshot({ path: info.outputPath('fixed.png') });
 });
+
+for (const touch of [false, true]) {
+  test.describe(touch ? 'phone wheel' : 'desktop wheel', () => {
+    test.use({ hasTouch: touch, viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 } });
+    test('selected fill and outline extend together and the tip toggles the pick', async ({ page }) => {
+      await page.goto('/new-degustation');
+      const wheel = page.locator('[data-aroma-wheel]');
+      const lemon = wheel.getByLabel('Lemon', { exact: true });
+      const fill = lemon.locator('path').first();
+      const outline = lemon.locator('path[pointer-events="none"]');
+      await expect(wheel.locator('circle[stroke-dasharray]')).toHaveAttribute('r', '965');
+      await expect(fill).toHaveAttribute('d', /A980,980/);
+      await lemon.press('Enter');
+      await expect(fill).toHaveAttribute('d', /A995,995/);
+      await expect(outline).toHaveAttribute('d', await fill.getAttribute('d'));
+      const { x, y } = await lemon.evaluate((sector) => {
+        const point = new DOMPoint(0, -987).matrixTransform(sector.getScreenCTM());
+        return { x: point.x, y: point.y };
+      });
+      if (touch) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      await expect(lemon).toHaveAttribute('aria-pressed', 'false');
+      await expect(fill).toHaveAttribute('d', /A980,980/);
+    });
+  });
+}
