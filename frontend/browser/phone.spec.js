@@ -32,6 +32,7 @@ async function workspace(page, member = true) {
   });
   await page.goto('/new-degustation');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
+  await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('height', '358px');
   return submissions;
 }
 test('phone footer reveals invalid fields and preserves one wheel and save payload', async ({
@@ -63,6 +64,7 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
   ]) {
     await page.setViewportSize({ width, height });
     await expect(notes).toBeFocused();
+    await expect(notes).toHaveValue('Plum');
     await expect(notes).toBeInViewport();
     await expect(page.locator('svg[data-aroma-wheel]')).toBeInViewport();
     await expect
@@ -81,7 +83,10 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
     await page.setViewportSize({ width, height });
     await expect(page.locator('[data-same=yes]')).toHaveCount(1);
     await expect(page.locator('textarea')).toHaveValue('Plum');
+    await expect(page.getByLabel('Lemon', { exact: true })).toHaveAttribute('aria-pressed', 'true');
   }
+  await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
+  await expect(save).toBeInViewport({ ratio: 1 });
   await save.evaluate((e) => {
     e.click();
     e.click();
@@ -128,18 +133,28 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   ).toEqual({ a: [1] });
   const first = page.locator('.tray .disclose');
   await expect(first).toHaveAttribute('aria-expanded', 'false');
+  expect((await first.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await first.press('Enter');
   const remove = page.getByLabel('Remove Lemon · Infusion 1');
   for (const [width, height] of [
     [320, 568],
     [740, 360],
     [768, 1024],
+    [1024, 768],
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height });
     await remove.scrollIntoViewIfNeeded();
     await expect(remove).toBeInViewport();
-    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+    const target = await remove.boundingBox();
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
+    expect(
+      await page.evaluate(() => [
+        document.documentElement.scrollWidth - innerWidth,
+        document.documentElement.scrollHeight - innerHeight,
+      ]),
+    ).toEqual([0, 0]);
   }
   await remove.tap();
   await expect(first).toHaveCount(0);
