@@ -1,0 +1,126 @@
+/* The shared header uses a Heading where the private header uses a link. */
+:global(.bar) > :global(.brand):has(+ .slot) {
+  font-weight: var(--tt-weight-strong);
+  margin-inline-end: auto;
+}
+
+.slot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+}
+.slot:empty {
+  display: none;
+}
+
+.view {
+  --trace-width: clamp(336px, 25.5vw, 434px);
+  position: relative;
+  min-width: 0;
+  overflow: clip;
+}
+.view:not([data-view='wheel']) .full {
+  visibility: hidden;
+}
+.projection {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--trace-width);
+  padding: var(--tt-space-6) var(--tt-space-14);
+  gap: var(--tt-space-16);
+}
+.scene,
+.panel {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+.panel {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+@media (max-width: 1180px) {
+  .view {
+    --trace-width: 318px;
+  }
+}
+
+@media (min-width: 1121px) and (min-height: 491px) and (prefers-reduced-motion: no-preference) {
+  .full :global(.details) {
+    visibility: visible;
+    transition:
+      transform 740ms cubic-bezier(0.45, 0, 0.2, 1),
+      opacity 420ms,
+      visibility 0s;
+  }
+  .view:not([data-view='wheel']) .full :global(.details) {
+    transform: translateX(-100%);
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, 0s, 740ms;
+  }
+  .full :global(.picks) {
+    width: 270px;
+    justify-self: end;
+    transition: width 780ms cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  .view:not([data-view='wheel']) .full :global(.picks) {
+    width: var(--trace-width);
+  }
+  .panel {
+    width: var(--trace-width);
+    justify-self: end;
+    transition: width 780ms cubic-bezier(0.45, 0, 0.2, 1);
+    @starting-style {
+      width: 270px;
+    }
+  }
+}
+
+@media (max-width: 1120px), (max-height: 490px) {
+  .projection {
+    padding: var(--tt-space-8) var(--tt-space-12);
+    gap: var(--tt-space-12);
+  }
+}
+@media (max-width: 760px) {
+  .view {
+    --trace-width: clamp(288px, 50vw, 318px);
+  }
+  .slot {
+    top: 48px;
+    width: calc(100% - var(--tt-space-24));
+  }
+  .view[data-tabs='true'] {
+    margin-top: 48px;
+  }
+  .view[data-tabs='true'] .full :global(.workspace) {
+    max-height: calc(var(--visible-height, 100dvh) - 96px);
+  }
+}
+
+@media (max-width: 570px) {
+  /* Preserve the wheel diameter when the tabs wrap. Reserve the form's last
+     reachable row even with the software keyboard open and a long error. */
+  .view[data-tabs='true'] .full :global(.workspace) footer {
+    max-height: max(
+      var(--tt-size-phone-save),
+      calc(var(--visible-height, 100dvh) * 0.3 - 48px)
+    );
+  }
+}
+
+@media (max-width: 1120px) and (orientation: portrait), (max-width: 559px) {
+  .projection {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, min(100vw + var(--tt-size-target), 56%)) minmax(0, 1fr);
+    gap: var(--tt-space-8);
+    padding: var(--tt-space-8) var(--tt-space-12) var(--tt-space-12);
+  }
+  .panel {
+    margin-inline: var(--tt-space-4);
+  }
+}

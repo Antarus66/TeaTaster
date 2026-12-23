@@ -1,0 +1,98 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useState,
+} from 'react';
+import { useTranslation } from 'react-i18next';
+import { TabPanel, Tabs } from '../../../design-system';
+import type { View, WorkspaceProps } from '../../../models/profile/contracts';
+import { useProfileController } from '../../../models/profile/interaction';
+import { HeaderTabs } from './header';
+import { useRevealGroup, useWheelBounds } from './layout';
+import styles from './workspace.module.css';
+
+export { ProfileHeaderScope, ProfileHeaderSlot } from './header';
+
+const Recovery = createContext<() => void>(() => {});
+export const useRequestFullWheel = () => useContext(Recovery);
+
+export default function ProfileWorkspace(props: WorkspaceProps) {
+  const { identity, mode, current, Scene, Panel, title, facts, children } = props;
+  const { requestFullWheel, ...profile } = useProfileController(props);
+  const { data, state, dispatch } = profile;
+  const { t, i18n } = useTranslation();
+  const id = useId();
+  const wheel = state.view === 'wheel';
+  const [projecting, setProjecting] = useState<string>();
+  if (projecting !== undefined && (projecting !== identity || !data.tree)) {
+    setProjecting(undefined);
+  }
+  // Release the editor immediately on departure. Wait for the reverse animation
+  // to settle before restoring it, even when the user interrupts the transition.
+  const active = wheel && projecting === undefined;
+  const onRest = useCallback((view: View) => {
+    if (view === 'wheel') setProjecting(undefined);
+  }, []);
+  useLayoutEffect(() => {
+    // Recovery can switch views without a pointer or keyboard event on the tabs.
+    if (wheel && !active)
+      document.getElementById(id + '-tab-wheel')?.focus({ preventScroll: true });
+  }, [wheel, active, id]);
+  const { full, wheelRect } = useWheelBounds();
+  useRevealGroup(full, active, current, i18n.language);
+
+  return (
+    <>
+      {data.tree ? (
+        <HeaderTabs>
+          <Tabs<View>
+            id={id}
+            label={t('profile.view')}
+            placement="header"
+            items={[
+              { value: 'wheel', label: t('profile.wheel'), icon: 'wheel' },
+              { value: 'profile', label: t('profile.plan'), icon: 'plan' },
+              { value: 'tower', label: t('profile.tower'), icon: 'tower' },
+            ]}
+            value={state.view}
+            onChange={(view) => {
+              if (view !== 'wheel') setProjecting(identity);
+              dispatch({ type: 'view', view });
+            }}
+          />
+        </HeaderTabs>
+      ) : (
+        <span hidden id={id + '-tab-wheel'}>
+          {t('profile.wheel')}
+        </span>
+      )}
+      <TabPanel
+        id={id}
+        value={state.view}
+        tabIndex={-1}
+        className={styles.view}
+        data-view={state.view}
+        data-tabs={!!data.tree}
+      >
+        <div ref={full} className={styles.full} inert={!active} aria-hidden={!active}>
+          <Recovery.Provider value={requestFullWheel}>{children(active)}</Recovery.Provider>
+        </div>
+        {data.tree && (
+          <div className={styles.projection} inert={wheel} aria-hidden={wheel}>
+            <div className={styles.scene}>
+              <Scene key={identity} {...profile} wheelRect={wheelRect} onRest={onRest} />
+            </div>
+            {!wheel && (
+              <div className={styles.panel}>
+                <Panel {...profile} mode={mode} title={title} facts={facts} />
+              </div>
+            )}
+          </div>
+        )}
+      </TabPanel>
+    </>
+  );
+}

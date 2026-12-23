@@ -8,6 +8,7 @@ import { useSession } from '../session';
 import { useDraft } from '../Drafts';
 import LoginControls from './auth/LoginControls';
 import LangControls from './LangControls';
+import { ProfileHeaderSlot } from '../profile/workspace/header';
 
 export default function Header() {
   const { t } = useTranslation(),
@@ -40,6 +41,7 @@ export default function Header() {
         onClick={() => set(true)}
       />
       {brand}
+      <ProfileHeaderSlot />
       <LangControls />
       <LoginControls className="profile" />
       <Drawer
