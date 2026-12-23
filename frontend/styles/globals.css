@@ -425,21 +425,13 @@ button:hover:not(:disabled),
 .saveForm .fields {
   display: grid;
   grid-template-columns: 100%;
-  gap: 14px;
+  gap: var(--tt-space-8);
   margin: 0;
-}
-.saveForm fieldset fieldset .fields {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
-  gap: 10px;
 }
 .saveForm legend {
   font-size: var(--tt-type-prominent);
   margin-bottom: 8px;
   padding: 0;
-}
-.saveForm textarea {
-  height: 76px;
-  resize: vertical;
 }
 .saveForm .quiet {
   margin: 6px 0;

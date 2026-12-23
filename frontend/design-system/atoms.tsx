@@ -79,8 +79,8 @@ export function Heading({
     ...props,
   });
 }
-export function Input({ className, ...props }: C.InputProps) {
-  return <input className={classes(s.field, className)} {...props} />;
+export function Input({ density, className, ...props }: C.InputProps) {
+  return <input data-density={density} className={classes(s.field, density && s.compact, className)} {...props} />;
 }
 export function Checkbox({ className, ...props }: C.CheckboxProps) {
   return (
@@ -91,11 +91,11 @@ export function Checkbox({ className, ...props }: C.CheckboxProps) {
     />
   );
 }
-export function Textarea({ className, ...props }: C.TextareaProps) {
-  return <textarea className={classes(s.field, className)} {...props} />;
+export function Textarea({ density, className, ...props }: C.TextareaProps) {
+  return <textarea data-density={density} className={classes(s.field, density && s.compact, className)} {...props} />;
 }
-export function Select({ className, ...props }: C.SelectProps) {
-  return <select className={classes(s.field, className)} {...props} />;
+export function Select({ density, className, ...props }: C.SelectProps) {
+  return <select data-density={density} className={classes(s.field, density && s.compact, className)} {...props} />;
 }
 export function Avatar({ alt, className, src, ...props }: C.AvatarProps) {
   return src ? (

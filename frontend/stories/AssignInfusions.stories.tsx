@@ -5,14 +5,10 @@ import { liveDraft, LiveFixture } from './LiveFixture';
 
 const draft = {
   ...liveDraft,
-  picks: {
-    jasmine: [1, 2],
-    lemon: [1, 2, 4],
-    'light-honey': [2, 3],
-    raspberry: [3, 4],
-    rose: [1],
-    'salted-caramel': [4, 5],
-  },
+  tracking: false,
+  picks: Object.fromEntries(
+    ['jasmine', 'lemon', 'light-honey', 'raspberry', 'rose', 'salted-caramel'].map((id) => [id, []]),
+  ),
 };
 
 const meta = {
@@ -28,7 +24,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const openEditor: Story['play'] = async ({ canvas, canvasElement }) => {
-  const edit = await canvas.findByRole('button', { name: /Edit infusions|Редагувати/ });
+  const edit = await canvas.findByRole('checkbox', { name: /Track infusions|Відстежувати/ });
   edit.focus();
   edit.click();
   const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog');
@@ -49,7 +45,7 @@ export const FirstEnable: Story = {
 };
 
 export const Empty: Story = {
-  args: { draft: { ...draft, picks: { lemon: [2, 17] } } },
+  args: { draft: { ...draft, picks: { lemon: [] } } },
   play: async (context) => {
     await openEditor(context);
     const dialog = within(context.canvasElement.ownerDocument.body).getByRole('dialog');
@@ -65,7 +61,7 @@ export const Crowded: Story = {
   args: {
     draft: {
       ...draft,
-      picks: Object.fromEntries(leaves.map(({ id }, index) => [id, [1 + (index % 20)]])),
+      picks: Object.fromEntries(leaves.map(({ id }) => [id, []])),
     },
   },
   play: openEditor,

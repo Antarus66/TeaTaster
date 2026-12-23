@@ -1,4 +1,4 @@
-import { Button, Select } from '../design-system';
+import { Button, FormField, Select } from '../design-system';
 import scroll from '../design-system/Scroll.module.css';
 import styles from './Phone.module.css';
 import { useTranslation } from 'react-i18next';
@@ -12,11 +12,13 @@ import { empty, TeaForm, Tea, Kind } from './TeaForm';
 export default function Save({
   request = api,
   phone = false,
+  tracking,
   reveal,
   setTea,
 }: {
   request?: typeof api;
   phone?: boolean;
+  tracking?: React.ReactNode;
   reveal?: () => void;
   setTea?: (selection: { id: string; name: string }) => void;
 }) {
@@ -64,6 +66,7 @@ export default function Save({
   if (!user)
     return (
       <>
+        {tracking}
         {phone && <p className={`${styles.guest} ${scroll.guest}`}>{t('ui.local')}</p>}
         <footer className={styles.footer}>
           <Button
@@ -174,9 +177,30 @@ export default function Save({
     >
       <fieldset disabled={locked}>
         <div>
-          <label>
-            {t('ui.tea')}
+          <FormField
+            label={t('ui.tea')}
+            action={
+              <Button
+                type="button"
+                className="quiet"
+                variant="quiet"
+                aria-expanded={creating}
+                onClick={() => {
+                  invalid(false);
+                  create(!creating);
+                  void edit((d) => ({
+                    ...d,
+                    tea: undefined,
+                    inline: creating ? undefined : d.inline || empty,
+                  }));
+                }}
+              >
+                {t(creating ? 'ui.cancel' : 'ui.newTea')}
+              </Button>
+            }
+          >
             <Select
+              density="compact"
               id="tea-choice"
               disabled={!loaded}
               aria-invalid={missing || !!unavailable}
@@ -205,7 +229,7 @@ export default function Save({
                 </option>
               ))}
             </Select>
-          </label>
+          </FormField>
           {(missing || unavailable) && (
             <div id="tea-error" role="alert">
               {t(unavailable ? 'ui.chooseAnother' : 'ui.chooseTea')}
@@ -219,25 +243,9 @@ export default function Save({
               </Button>
             </div>
           )}
-          <Button
-            type="button"
-            className="quiet"
-            variant="quiet"
-            aria-expanded={creating}
-            onClick={() => {
-              invalid(false);
-              create(!creating);
-              void edit((d) => ({
-                ...d,
-                tea: undefined,
-                inline: creating ? undefined : d.inline || empty,
-              }));
-            }}
-          >
-            {t(creating ? 'ui.cancel' : 'ui.newTea')}
-          </Button>
           {creating && (
             <TeaForm
+              density="compact"
               types={types}
               value={draft.inline || empty}
               change={(inline) => void edit((d) => ({ ...d, inline }))}
@@ -246,6 +254,7 @@ export default function Save({
         </div>
         <MetadataForm
           live
+          tracking={tracking}
           value={{
             rating: draft.rating,
             notes: draft.notes,

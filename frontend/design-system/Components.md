@@ -63,3 +63,12 @@ and `scroll.folded` on the wrapper of a collapsed disclosure button. At phone
 widths the summary button (`scroll.summary`), form fieldset, guest guidance
 (`scroll.guest`) and tray use narrow green edges and omit the rollers and art.
 See Organisms / Scroll for the interactive examples.
+
+## Compact entry
+
+Use `density="compact"` on Input, Select, Textarea and Rating for 28 px controls
+and a vertically resizable 48 px note on wide fine-pointer screens. Touch and
+phone targets remain at least 44 px. Leave density unset for standard forms.
+Pass an adjacent action to FormField via `action={<Button variant="quiet">…</Button>}`.
+Use `<BrewingFields inline min={0.000001} … />` for one measurement per row and
+right-aligned values. Pass an empty unit when the localized label already includes it.

@@ -1,4 +1,4 @@
-import { Input, Select, Textarea, Rating } from '../design-system';
+import { BrewingFields, Input, Select, Textarea, Rating } from '../design-system';
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { fields, empty } from './TeaForm';
@@ -53,16 +53,27 @@ export function submission(d: Draft) {
 }
 export function MetadataForm({
   live = false,
+  tracking,
   value,
   keys,
   change,
 }: {
   live?: boolean;
+  tracking?: React.ReactNode;
   value: Metadata;
   keys: number[];
   change: (v: Metadata) => void;
 }) {
   const { t } = useTranslation();
+  function measure(k: number, field: string, reading: string) {
+    change({
+      ...value,
+      brewing: {
+        ...value.brewing,
+        [k]: { ...value.brewing?.[k], [field]: reading },
+      },
+    });
+  }
   return (
     <>
       <div className="fields">
@@ -70,6 +81,7 @@ export function MetadataForm({
           <div>
             <span>{t('ui.rating')}</span>
             <Rating
+              density="compact"
               label={t('ui.rating')}
               unratedLabel={t('ui.unrated')}
               className="stars"
@@ -96,41 +108,48 @@ export function MetadataForm({
         <label>
           {t('ui.notes')}
           <Textarea
+            density={live ? 'compact' : undefined}
             value={value.notes || ''}
             onChange={(e) => change({ ...value, notes: e.target.value })}
           />
         </label>
       </div>
-      {keys.map((k) => (
-        <fieldset key={k}>
-          <legend>
-            {live && k ? t('ui.brewing') + ' · ' : ''}
-            {k ? t('ui.infusion', { number: k }) : t('ui.brewing')}
-          </legend>
-          <div className="fields">
-            {Object.entries(units).map(([field, label]) => (
-              <label key={field}>
-                {t(label)}
-                <Input
-                  type="number"
-                  step="any"
-                  min="0.000001"
-                  value={value.brewing?.[k]?.[field as keyof Metrics] ?? ''}
-                  onChange={(e) =>
-                    change({
-                      ...value,
-                      brewing: {
-                        ...value.brewing,
-                        [k]: { ...value.brewing?.[k], [field]: e.target.value },
-                      },
-                    })
-                  }
-                />
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
+      {tracking}
+      {keys.map((k) =>
+        live ? (
+          <BrewingFields
+            key={k}
+            inline
+            min={0.000001}
+            title={k ? t('ui.brewing') + ' · ' + t('ui.infusion', { number: k }) : t('ui.brewing')}
+            fields={Object.entries(units).map(([key, label]) => ({
+              key,
+              label: t(label),
+              unit: '',
+              value: value.brewing?.[k]?.[key as keyof Metrics] ?? '',
+            }))}
+            onChange={(field, reading) => measure(k, field, reading)}
+          />
+        ) : (
+          <fieldset key={k}>
+            <legend>{k ? t('ui.infusion', { number: k }) : t('ui.brewing')}</legend>
+            <div className="fields">
+              {Object.entries(units).map(([field, label]) => (
+                <label key={field}>
+                  {t(label)}
+                  <Input
+                    type="number"
+                    step="any"
+                    min="0.000001"
+                    value={value.brewing?.[k]?.[field as keyof Metrics] ?? ''}
+                    onChange={(e) => measure(k, field, e.target.value)}
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ),
+      )}
     </>
   );
 }

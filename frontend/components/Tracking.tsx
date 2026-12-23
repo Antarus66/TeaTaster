@@ -10,30 +10,25 @@ import { Aroma } from '../models/aroma/AromaTree';
 import { useDraft } from './Drafts';
 import Counter from './Counter';
 
+
 export default function Tracking({
   draft,
-  selected,
+  onAssign,
   phone = false,
 }: {
   phone?: boolean;
   draft: Draft;
-  selected: Aroma[];
+  onAssign: () => void;
 }) {
   const { edit } = useDraft();
   const { t } = useTranslation();
-  const [session, setSession] = useState<{ draft: Draft; aromas: Aroma[] }>();
   const [full, show] = useState(false);
   const compact = phone && draft.tracking;
   const { numbers: choices, next } = shortcuts(draft.current);
   const select = (current: number) => void edit((d) => ({ ...d, current }));
-  const matrix = (
-    <Button disabled={!selected.length} onClick={() => setSession({ draft, aromas: selected })}>
-      {t('ui.editInfusions')}
-    </Button>
-  );
-  const rows = selected.filter((n) => draft.tracking || !draft.picks[n.id].length);
   function change() {
-    if (!draft.tracking && rows.length) setSession({ draft, aromas: rows });
+    if (!draft.tracking && Object.values(draft.picks).some((numbers) => !numbers.length))
+      onAssign();
     else void edit((d) => ({ ...d, tracking: !d.tracking }));
   }
   return (
@@ -56,7 +51,6 @@ export default function Tracking({
           >
             +
           </Button>
-          {matrix}
         </div>
       )}
       {(!compact || full) && (
@@ -76,27 +70,39 @@ export default function Tracking({
               <span>{t('ui.currentNumber')}</span>
               <div className={`steps ${scroll.steps}`}>
                 <Counter value={draft.current} set={select} />
-                {!compact && matrix}
               </div>
             </>
           )}
         </>
       )}
-      {session && (
-        <AssignInfusions
-          aromas={session.aromas}
-          initial={session.draft.picks}
-          onCancel={() => setSession(undefined)}
-          onConfirm={(picks) => {
-            void edit((d) =>
-              d.id === session.draft.id && d.revision === session.draft.revision
-                ? { ...d, picks, tracking: true }
-                : d,
-            );
-            setSession(undefined);
-          }}
-        />
-      )}
     </>
+  );
+}
+
+// Keep the staged draft mounted when the controls move between panels.
+export function AssignmentDialog({
+  draft,
+  selected,
+  onClose,
+}: {
+  draft: Draft;
+  selected: Aroma[];
+  onClose: () => void;
+}) {
+  const { edit } = useDraft();
+  return (
+    <AssignInfusions
+      aromas={selected.filter((node) => draft.picks[node.id]?.length === 0)}
+      initial={draft.picks}
+      onCancel={onClose}
+      onConfirm={(picks) => {
+        void edit((d) =>
+          d.id === draft.id && d.revision === draft.revision
+            ? { ...d, picks, tracking: true }
+            : d,
+        );
+        onClose();
+      }}
+    />
   );
 }

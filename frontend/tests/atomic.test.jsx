@@ -172,3 +172,26 @@ test('pressed card in dialog restores focus after dismissal', async () => {
   fireEvent.keyDown(card, { key: 'Escape' });
   await waitFor(() => expect(document.activeElement).toBe(trigger));
 });
+
+test('compact fields keep independent labels, defaults and measurement semantics', () => {
+  const change = vi.fn();
+  render(
+    <>
+      <UI.Input aria-label="Regular" />
+      <UI.FormField label="Tea" action={<UI.Button>New tea</UI.Button>}>
+        <UI.Select density="compact"><option>Oolong</option></UI.Select>
+      </UI.FormField>
+      <UI.BrewingFields inline min={0.000001} title="Brewing"
+        fields={[{ key: 'volume', value: '150', label: 'Water (ml)', unit: '' }]}
+        onChange={change} />
+    </>,
+  );
+  expect(screen.getByLabelText('Regular').className).not.toContain('compact');
+  expect(screen.getByLabelText('Tea').className).toContain('compact');
+  expect(screen.getByText('New tea').type).toBe('button');
+  const volume = screen.getByLabelText('Water (ml)');
+  expect(volume.className).toContain('compact');
+  expect(volume.min).toBe('0.000001');
+  fireEvent.change(volume, { target: { value: '125' } });
+  expect(change).toHaveBeenCalledWith('volume', '125');
+});

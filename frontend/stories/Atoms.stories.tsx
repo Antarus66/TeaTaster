@@ -151,3 +151,16 @@ export function Chip() {
     </D.ActionRow>
   );
 }
+
+export function CompactFields() {
+  const { t } = useTranslation();
+  return (
+    <D.Panel>
+      <D.Select density="compact" aria-label={t('ui.tea')}>
+        <option>Spring Mist · Oolong · Cloud Ridge · 2026</option>
+      </D.Select>
+      <D.Input density="compact" aria-label={t('ui.temperature')} type="number" defaultValue="85" />
+      <D.Textarea density="compact" aria-label={t('ui.notes')} disabled />
+    </D.Panel>
+  );
+}

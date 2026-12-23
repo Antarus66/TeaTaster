@@ -120,6 +120,7 @@ test('disabled save excludes hidden assignments and measurements after reload', 
   await page.getByLabel('Temperature (°C)').fill('82');
 
   await track.click();
+  await expect(page.getByLabel('Track infusions')).not.toBeChecked();
   await expect(page.getByText('Edit infusions')).toHaveCount(0);
   await page.reload();
 
@@ -135,6 +136,7 @@ test('disabled save excludes hidden assignments and measurements after reload', 
   await expect(page.getByLabel('Temperature (°C)')).toHaveValue('82');
 
   await track.click();
+  await expect(page.getByLabel('Track infusions')).not.toBeChecked();
   await expect(page.getByText('Edit infusions')).toHaveCount(0);
 
   await page.getByText('Save tasting').click();

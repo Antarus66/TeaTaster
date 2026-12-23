@@ -125,6 +125,7 @@ export function Overview() {
         <D.Heading size="page">Atoms</D.Heading>
         <A.Button variant="primary" />
         <A.Checkbox />
+        <A.CompactFields />
         <A.Chip />
         <D.ActionRow>
           <A.IconButton />

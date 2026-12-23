@@ -32,10 +32,11 @@ export type HeadingProps = Props<'h2'> & {
     | 'panel'
     | 'brewing';
 };
-export type InputProps = Props<'input'>;
-export type CheckboxProps = Omit<InputProps, 'type'>;
-export type SelectProps = Props<'select'>;
-export type TextareaProps = Props<'textarea'>;
+type FieldDensity = { density?: 'compact' };
+export type InputProps = Props<'input'> & FieldDensity;
+export type CheckboxProps = Omit<Props<'input'>, 'type'>;
+export type SelectProps = Props<'select'> & FieldDensity;
+export type TextareaProps = Props<'textarea'> & FieldDensity;
 export type AvatarProps = Props<'img'> & { alt: string };
 export type StarProps = { filled: boolean };
 export type ChipProps = Props<'span'> & {
@@ -63,7 +64,7 @@ export type FilterChipProps = {
   onRemove: (criterion: string) => void;
   className?: string;
 };
-export type RatingProps = {
+export type RatingProps = FieldDensity & {
   value: number | null;
   label: string;
   className?: string;
@@ -80,6 +81,7 @@ export type NumberStepperProps = {
   onChange: (value: number) => void;
 };
 export type FormFieldProps = {
+  action?: ReactNode;
   label: ReactNode;
   error?: ReactNode;
   children: ReactElement<InputProps | SelectProps | TextareaProps>;
@@ -112,6 +114,8 @@ export type Measurement = {
   unit: string;
 };
 export type BrewingFieldsProps = {
+  inline?: boolean;
+  min?: number;
   title: string;
   fields: Measurement[];
   onChange: (key: string, value: string) => void;
