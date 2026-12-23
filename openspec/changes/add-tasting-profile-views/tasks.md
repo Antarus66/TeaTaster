@@ -82,8 +82,8 @@ Requires groups 2 and 3. Own `components/profile/scene/`, projection-specific wh
 
 Requires groups 1 and 2. Own `components/profile/panel/`, panel tests and `stories/ProfilePanel.stories.tsx`. Use sample state and event assertions without importing the scene or controller implementation.
 
-- [ ] 8.1 Build the Table and Infusions scroll, trace selector, summary, populated cells and playback actions. Test localized order, occurrence identity, unset versus explicit hints, keyboard and touch actions and absence of edit controls.
-- [ ] 8.2 Cover narrow, empty, untracked, inner-only, sparse and twenty-group fixtures in permanent stories. Verify sticky labels, synchronized selection, no invented rows or number zero, measurement formatting and access to the last row and column.
+- [x] 8.1 Build the Table and Infusions scroll, trace selector, summary, populated cells and playback actions. Test localized order, occurrence identity, unset versus explicit hints, keyboard and touch actions and absence of edit controls.
+- [x] 8.2 Cover narrow, empty, untracked, inner-only, sparse and twenty-group fixtures in permanent stories. Verify sticky labels, synchronized selection, no invented rows or number zero, measurement formatting and access to the last row and column.
 
 ## 9. Workspace shell
 

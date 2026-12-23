@@ -1,0 +1,153 @@
+import { useId, useMemo, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  Heading,
+  PlaybackControls,
+  ScrollPanel,
+  TabPanel,
+  Tabs,
+  TraceSelect,
+} from '../../../design-system';
+import { profileIntensity, playbackLabels } from '../../../i18n/profile';
+import { locale } from '../../../i18n/format';
+import { layout } from '../../../models/aroma/layout';
+import type {
+  PanelProps,
+  PanelTab,
+  ProfileData,
+  ProfileGroup,
+  Selection,
+} from '../../../models/profile/contracts';
+import { Infusions, Table, useReveal } from './Rows';
+import s from './Panel.module.css';
+
+const compact =
+  '(max-width: 760px), (max-width: 1120px) and (orientation: portrait), (max-height: 490px)';
+function subscribe(onResize: () => void) {
+  const media = window.matchMedia?.(compact);
+  media?.addEventListener('change', onResize);
+  return () => media?.removeEventListener('change', onResize);
+}
+
+function choices({ tree, groups }: ProfileData, language: string) {
+  const picked = new Set(groups.flatMap((group) => group.picks));
+  const order = new Intl.Collator(locale(language));
+  const { outer, taste, character } = tree ? layout(tree) : { outer: [], taste: [], character: [] };
+  const labels = [...outer, ...taste, ...character]
+    .filter((leaf) => picked.has(leaf.id))
+    .map((leaf) => ({ id: leaf.id, color: leaf.getColor(), label: leaf.label(language) }));
+  const byId = new Map(labels.map((item) => [item.id, item]));
+  const rows = outer
+    .flatMap((leaf) => byId.get(leaf.id) ?? [])
+    .sort((a, b) => order.compare(a.label, b.label) || a.id.localeCompare(b.id));
+  const names = (group: ProfileGroup) =>
+    group.picks
+      .map((id) => byId.get(id)?.label)
+      .filter(Boolean)
+      .join(' · ');
+  return { rows, byId, names };
+}
+
+export default function ProfilePanel({ data, state, dispatch, mode, title, facts }: PanelProps) {
+  const {
+    t,
+    i18n: { language },
+  } = useTranslation();
+  const id = useId();
+  const small = useSyncExternalStore(
+    subscribe,
+    () => !!window.matchMedia?.(compact).matches,
+    () => false,
+  );
+  const { rows, byId, names } = useMemo(() => choices(data, language), [data, language]);
+  const { tracking, groups } = data;
+  const { panel, selection, playing } = state;
+  const number = 'number' in selection ? selection.number : undefined;
+  const aroma = 'id' in selection ? byId.get(selection.id) : undefined;
+  const current = groups.find((group) => group.number === number);
+  const matches = aroma
+    ? groups.filter((group) => group.picks.includes(aroma.id)).map((group) => group.number)
+    : [];
+  const groupName = number ? t('ui.infusion', { number }) : '';
+  const context = tracking ? t('profile.panel') : t('ui.selections');
+  const empty = t(mode === 'live' ? 'profile.start' : 'profile.empty');
+  const tray = useReveal(panel, selection, language);
+  const select = (selection: Selection) => dispatch({ type: 'select', selection });
+  const props = { groups, selection, select };
+  const noAromas = !groups.length || (panel === 'table' && !rows.length);
+  let summary = tracking ? t('ui.allInfusions') : t('ui.allAromas');
+  let detail = t(tracking ? 'profile.guidance' : 'profile.sessionGuidance');
+  if (aroma) {
+    summary = [aroma.label, groupName].filter(Boolean).join(' · ');
+    detail =
+      selection.kind === 'cell' || !tracking
+        ? profileIntensity(t, current?.intensities?.[aroma.id])
+        : t('ui.reviewTitle') + ' ' + matches.join(', ');
+  } else if (number || current) {
+    const readings = current?.fields.map((field) => field.value + ' ' + field.unit).join(' · ');
+    summary = [groupName || summary, readings].filter(Boolean).join(' · ');
+    detail = (current && names(current)) || empty;
+  } else if (!rows.length) {
+    detail = t('profile.empty');
+  }
+  return (
+    <ScrollPanel title={context} hideTitle compact={small} className={s.scroll}>
+      <div className={s.intro}>
+        <div className={s.facts}>
+          {t(mode === 'live' ? 'profile.current' : 'profile.review')}
+          {facts && (
+            <>
+              <span aria-hidden="true" />
+              {facts}
+            </>
+          )}
+        </div>
+        <Heading level={1}>{title || t('ui.selectTea')}</Heading>
+        <TraceSelect
+          label={t('profile.trace')}
+          options={rows}
+          value={aroma?.id ?? ''}
+          summary={groupName || (aroma && tracking ? matches.join(' · ') : t('ui.allAromas'))}
+          onChange={(id) => select(id ? { kind: 'aroma', id } : { kind: 'all' })}
+        />
+      </div>
+      <div className={s.bar}>
+        <Tabs<PanelTab>
+          id={id}
+          placement="panel"
+          label={context}
+          value={panel}
+          items={[
+            { value: 'table', label: t('profile.table') },
+            { value: 'infusions', label: t('ui.reviewTitle') },
+          ]}
+          onChange={(panel) => dispatch({ type: 'panel', panel })}
+        />
+        {tracking && (
+          <PlaybackControls
+            labels={playbackLabels(t)}
+            all={selection.kind === 'all'}
+            playing={playing}
+            disabled={!groups.length}
+            onAll={() => select({ kind: 'all' })}
+            onToggle={() => dispatch({ type: playing ? 'pause' : 'play' })}
+          />
+        )}
+      </div>
+      <TabPanel id={id} value={panel} ref={tray} className={s.tray}>
+        {panel === 'table' ? (
+          <Table {...props} rows={rows} label={context} />
+        ) : (
+          <div>
+            <Infusions {...props} rows={rows} names={names} />
+          </div>
+        )}
+        {noAromas && <p className={s.empty}>{empty}</p>}
+      </TabPanel>
+      <div className={s.readout} role="status" tabIndex={0} aria-atomic="true">
+        <strong>{summary}</strong>
+        {!(noAromas && detail === empty) && detail}
+      </div>
+    </ScrollPanel>
+  );
+}
