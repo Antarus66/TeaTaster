@@ -121,7 +121,7 @@ button:hover:not(:disabled),
   margin: 0;
 }
 .brand {
-  font: var(--tt-weight-heading) var(--tt-type-brand)/var(--tt-line-height-body)
+  font: var(--tt-weight-strong) var(--tt-type-brand)/var(--tt-line-height-body)
     var(--tt-font-wordmark);
   margin: 0;
   margin-right: auto;

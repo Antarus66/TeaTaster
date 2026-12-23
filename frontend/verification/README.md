@@ -36,8 +36,8 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 
 The paper background is shared across all routes. Boards 4 and 8 use the saved tasting scrolls with owner actions and centered infusion rows. Board 9 includes the spaced rating and board 19 orders the review choices by translated label.
 
-The typography revision uses local Shippori Mincho 500 for the wordmark and
-Lora 500 for headings. Board 5 wraps the English headline and board 9 shows
+The wordmark uses local Shippori Mincho 700 in the header and drawer, 500 elsewhere, and
+headings use Lora 500. Board 5 wraps the English headline and board 9 shows
 the shared heading specimens. Check the rendered fonts before reviewing layout.
 
 All wheel labels use local Source Sans 3. Uppercase families and subgroups keep
