@@ -22,9 +22,6 @@
 .chartAnchor [data-selected='true'] > .emphasis {
   display: inline;
 }
-.chartAnchor [data-category] text {
-  font-family: var(--tt-font-wheel-category);
-}
 .chartAnchor [data-ring] text {
   letter-spacing: var(--tt-tracking-wheel-choice);
 }

@@ -114,4 +114,4 @@ Live, saved and shared wheels SHALL center each family, subgroup and taste or te
 
 #### Scenario: Consistent choice emphasis
 - **WHEN** a viewer compares taste, character and aroma choices
-- **THEN** each uses 0.035em letter spacing and weight 450 at rest, 585 during unselected pointer preview and 720 when selected
+- **THEN** each uses 0.035em letter spacing and weight 450 at rest, 525 during unselected pointer preview and 700 when selected

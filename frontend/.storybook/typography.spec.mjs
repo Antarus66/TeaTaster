@@ -27,11 +27,11 @@ for (const locale of ['en', 'ua']) {
     );
     await expect(page.locator('[data-ring]')).toHaveCount(142);
     const loaded = await page.evaluate(async () => {
-      const weights = [400, 450, 585, 720];
+      const weights = [400, 450, 525, 700];
       return Promise.all(
         weights.map(async (weight) => {
           const faces = await document.fonts.load(
-            weight + ' 16px "' + (weight === 400 ? 'Lora Wheel' : 'Source Sans 3') + '"',
+            weight + ' 16px "Source Sans 3"',
             'Tea Ґґ Єє Іі Її',
           );
           return faces.length;
@@ -48,13 +48,12 @@ for (const locale of ['en', 'ua']) {
       '[data-ring="outer"] text',
       '[data-selected="true"] text',
     ]) {
+      await expect(page.locator(selector).first()).toHaveCSS('text-transform', 'uppercase');
       const fonts = await rendered(selector);
       expect(fonts.length, selector).toBeGreaterThan(0);
       for (const font of fonts) {
         expect(font.isCustomFont, selector).toBe(true);
-        expect(font.familyName, selector).toContain(
-          selector.startsWith('[data-category]') ? 'Lora' : 'Source Sans 3',
-        );
+        expect(font.familyName, selector).toContain('Source Sans 3');
       }
     }
   });

@@ -18,10 +18,10 @@ Selections SHALL stay reachable beside the wheel on wide screens and below it on
 
 #### Scenario: Preview and selection
 - **WHEN** a pointer hovers over an unselected choice
-- **THEN** the choice shows a weight 585 label, gold tint and thin brown border without changing picks
+- **THEN** the choice shows a weight 525 label, gold tint and thin brown border without changing picks
 - **AND** moving away clears the preview and restores weight 450
 - **WHEN** the choice is selected
-- **THEN** its label uses weight 720 without a letter outline and the border keeps the hover thickness even after the pointer moves away
+- **THEN** its label uses weight 700 without a letter outline and the border keeps the hover thickness even after the pointer moves away
 
 #### Scenario: Wheel focus
 - **WHEN** a taster clicks or taps a choice
@@ -60,7 +60,7 @@ Selections SHALL stay reachable beside the wheel on wide screens and below it on
 
 #### Scenario: Selection takes precedence
 - **WHEN** a pointer moves over an already selected choice on any ring
-- **THEN** it retains weight 720 and the same sector highlight
+- **THEN** it retains weight 700 and the same sector highlight
 - **AND** clearing the selection restores the hover weight while hovered and the normal weight after leaving
 
 ### Requirement: Printed wheel overview

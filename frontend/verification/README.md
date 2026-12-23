@@ -38,8 +38,9 @@ The typography revision uses local Shippori Mincho 500 for the wordmark and
 Lora 500 for headings. Board 5 wraps the English headline and board 9 shows
 the shared heading specimens. Check the rendered fonts before reviewing layout.
 
-Wheel categories use local Lora 400. Source Sans 3 choices use weights 450,
-585 and 720 without a glyph outline. Check both languages. Compare the
+All wheel labels use local Source Sans 3. Uppercase families and subgroups keep
+their distinct sizes at weight 400. Choices use weights 450,
+525 and 700 without a glyph outline. Check both languages. Compare the
 lettering with the approved wheel sample and check the affected rings at
 normal, hover and selected weights. The Foundations overview includes the wheel font.
 

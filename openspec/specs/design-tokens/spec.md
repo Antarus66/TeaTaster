@@ -45,11 +45,11 @@ The system SHALL expose the printed wheel style separately from interface type a
 
 #### Scenario: Preserved artwork
 - **WHEN** the shared theme loads
-- **THEN** the wheel uses uppercase Lora 400 for families and subgroups and uppercase Source Sans 3 for individual choices and retains its original sector colors, dividers and emblem
+- **THEN** the wheel uses uppercase Source Sans 3 for all labels and retains its original sector colors, dividers and emblem
 
 #### Scenario: Local wheel typography
 - **WHEN** a wheel loads in English or Ukrainian in the application or offline catalog with third-party requests blocked
-- **THEN** locally supplied Lora renders families and subgroups and locally supplied Source Sans 3 renders taste, character and outer aroma labels
+- **THEN** locally supplied Source Sans 3 renders family, subgroup, taste, character and outer aroma labels
 - **AND** the wordmark, interface headings, controls and flavor chips retain their existing typography
 
 #### Scenario: Font failure

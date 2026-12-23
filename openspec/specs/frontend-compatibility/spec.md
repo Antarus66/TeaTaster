@@ -154,11 +154,12 @@ Every browser application screen and overlay SHALL use the same design-system co
 
 #### Scenario: Preserve the wheel
 - **WHEN** a user compares a live selection with its saved history and review
-- **THEN** flavor colors follow the corresponding version, all wheel labels use the shared category and choice typefaces according to their roles and the entire wheel stays visible without magnification controls
+- **THEN** flavor colors follow the corresponding version, all wheel labels use the shared wheel typeface and the entire wheel stays visible without magnification controls
 
 #### Scenario: Consistent labels across wheel views
 - **WHEN** a user views the guest, live, saved or public wheel at desktop or phone size in either supported language
-- **THEN** families and subgroups use Lora 400 and choices use Source Sans 3 at 450 normally, 585 on interactive unselected hover and 720 when selected, preserving sizes, orientation and arc fitting
+- **THEN** all wheel labels use Source Sans 3, with uppercase families and subgroups at weight 400 and larger family names
+- **AND** choices use weight 450 at rest, 525 on unselected hover and 700 when selected, preserving sizes, orientation and arc fitting
 - **AND** changing language preserves choice IDs, selection emphasis, keyboard focus behavior and read-only restrictions
 
 ### Requirement: Ukrainian infusion terminology

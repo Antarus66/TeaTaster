@@ -89,7 +89,7 @@ test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ p
   await lemon.press('Enter');
   await expect(page.locator('svg [aria-pressed=true]')).toHaveCount(3);
   await expect(lemon).toHaveAttribute('transform', transform);
-  await expect(lemon.locator('text')).toHaveAttribute('font-weight', '720');
+  await expect(lemon.locator('text')).toHaveAttribute('font-weight', '700');
   await page.getByLabel('Remove Lemon').click();
   await expect(lemon).toHaveAttribute('aria-pressed', 'false');
   await expect(lemon.locator('text')).toHaveAttribute('font-weight', '450');
@@ -117,7 +117,7 @@ test('hover previews picks and selection stays stronger across rings after a fam
     const x = box.x + box.width / 2,
       y = box.y + box.height / 2;
     await page.mouse.move(x, y);
-    await expect(label).toHaveCSS('font-weight', '585');
+    await expect(label).toHaveCSS('font-weight', '525');
     await expect(highlight).toHaveCSS('stroke-width', '3px');
     await expect(highlight).toBeVisible();
     await expect(choice).toHaveAttribute('aria-pressed', 'false');
@@ -125,7 +125,7 @@ test('hover previews picks and selection stays stronger across rings after a fam
     await expect(highlight).toBeHidden();
     await expect(label).toHaveCSS('font-weight', '450');
     await page.mouse.click(x, y);
-    await expect(label).toHaveCSS('font-weight', '720');
+    await expect(label).toHaveCSS('font-weight', '700');
     await expect(label).toHaveCSS('stroke', 'none');
     await expect(highlight).toHaveCSS('stroke-width', '3px');
     await expect(choice).toHaveCSS('outline-style', 'none');
@@ -145,6 +145,6 @@ test('hover previews picks and selection stays stronger across rings after a fam
   await expect(page.getByLabel('Overview')).toHaveCount(0);
   await expect(fruits).toHaveCSS('outline-style', 'none');
   const lemon = svg.getByLabel('Lemon', { exact: true });
-  await expect(lemon.locator('text')).toHaveCSS('font-weight', '720');
+  await expect(lemon.locator('text')).toHaveCSS('font-weight', '700');
   await svg.screenshot({ path: info.outputPath('fixed.png') });
 });

@@ -61,12 +61,12 @@ import * as O from './Organisms.stories';
 function WheelLettering() {
   const { t } = useTranslation();
   return (
-    <div style={{ textTransform: 'uppercase' }}>
-      <div style={{ fontFamily: tokens.font.wheelCategory, fontWeight: tokens.weight.wheelCategory }}>
-        Lora · {t('aromas.fruits')}
+    <div style={{ fontFamily: tokens.font.wheel, textTransform: 'uppercase' }}>
+      <div style={{ fontWeight: tokens.weight.wheelCategory }}>
+        Source Sans 3 · {t('aromas.fruits')}
       </div>
-      <div style={{ fontFamily: tokens.font.wheel, letterSpacing: tokens.tracking.wheelChoice, fontWeight: tokens.weight.wheelChoice }}>
-        Source Sans 3 · {t('aromas.lemon')} ·{' '}
+      <div style={{ letterSpacing: tokens.tracking.wheelChoice, fontWeight: tokens.weight.wheelChoice }}>
+        {t('aromas.lemon')} ·{' '}
         <span style={{ fontWeight: tokens.weight.wheelHover }}>{t('aromas.rose')}</span> ·{' '}
         <span style={{ fontWeight: tokens.weight.wheelSelected }}>{t('aromas.jasmine')}</span>
       </div>

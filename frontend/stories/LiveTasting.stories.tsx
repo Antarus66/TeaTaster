@@ -123,7 +123,7 @@ export const WheelTypography: Story = {
     await waitFor(async () => {
       const lemon = canvasElement.querySelector('[data-id="lemon"] text');
       await expect(lemon).toHaveAttribute('textLength', String(5 * 22 * 0.68));
-      await expect(lemon).toHaveStyle({ fontWeight: '720', stroke: 'none' });
+      await expect(lemon).toHaveStyle({ fontWeight: '700', stroke: 'none' });
       await expect(canvasElement.querySelectorAll('[data-ring]')).toHaveLength(142);
     });
   },

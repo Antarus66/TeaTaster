@@ -13,7 +13,7 @@ function Sample({ narrow }: { narrow: boolean }) {
       role="img"
       aria-label={label}
       fill="var(--tt-wheel-ink)"
-      style={{ fontFamily: 'var(--tt-font-wheel-category)' }}
+      style={{ fontFamily: 'var(--tt-font-wheel)' }}
     >
       <ArcLabel {...props} reverse={false} />
       <ArcLabel {...props} reverse rotation={180} />
