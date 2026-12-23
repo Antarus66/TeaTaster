@@ -15,7 +15,7 @@
 ## 3. Verification and cleanup
 
 - [x] 3.1 From `frontend/`, run `npm run storybook` and compare the permanent stories with approved A and the two linked captures at 1440 × 900 and 390 × 844. Also inspect 320 × 568 and short landscape in both languages. Verify focus, non-overlapping targets and reachable actions without document scrolling. Run `npm run verify:design` and the relevant browser journeys, review differences per `verification/README.md` and record results and gaps.
-- [ ] 3.2 After the production replacement passes comparison and verification, check references and local edits, then remove only `frontend/stories/AssignInfusionsPrototype.stories.tsx`. Preserve shared fixtures and the change screenshots. Rebuild and recheck the catalog with `npm run verify:design`, verify the temporary ID is gone and permanent stories still work, and record the cleanup and results.
+- [x] 3.2 After the production replacement passes comparison and verification, check references and local edits, then remove only `frontend/stories/AssignInfusionsPrototype.stories.tsx`. Preserve shared fixtures and the change screenshots. Rebuild and recheck the catalog with `npm run verify:design`, verify the temporary ID is gone and permanent stories still work, and record the cleanup and results.
 
 ### Verification record
 
@@ -25,6 +25,8 @@ Checked the production stories with `npm run storybook` in `/Users/Andrii/Code/P
 - Checked `pages-live-tasting-assign-infusions--editing`, `--first-enable`, `--empty` and `--crowded` plus `molecules-assignment-controls--cells-and-removal` and `--range-buttons`. Verified keyboard focus, pointer, tooltips, stable selections, dismissal, validation, non-overlapping targets and reachable actions without document scrolling. All 142 aroma names sorted by locale and fit at 436 px.
 - `npm run verify:design` passed lint, type checking, 57 unit tests, 107 catalog checks and 19 board checks. The production build passed. All 69 browser journeys passed and the eight affected journeys passed again after the header and touch adjustments. All 25 Django tests, migration checks and schema validation passed. No baselines changed.
 
-### Cleanup handoff for 3.2
+### Cleanup verification for 3.2
 
-The integration catalog contains the six permanent stories above and omits `pages-prototypes-assign-infusions--a`. No prototype files were removed. The reviewed source is still untracked at `/Users/Andrii/Code/Pet/tea-taster/frontend/stories/AssignInfusionsPrototype.stories.tsx` (SHA-256 `fbb38b6ef7dddbb16b8eb9a5afa29b5bf1cc38cdff6126d6e7432fb6963f5455`). Parallel Apply limits writes to the batch worktrees. After integration in the owning checkout, recheck local edits and references, finish 3.2 there and repeat catalog verification before archive. Preserve LiveFixture and both captures.
+After integrating the updated tasting workspace, compared the permanent Editing story with approved A again in both languages and all four viewport sizes. The English desktop and both portrait phone dialogs matched pixel for pixel. All eight affected browser journeys passed again. Verified the original story against SHA-256 `fbb38b6ef7dddbb16b8eb9a5afa29b5bf1cc38cdff6126d6e7432fb6963f5455` and removed only `frontend/stories/AssignInfusionsPrototype.stories.tsx` from `/Users/Andrii/Code/Pet/tea-taster`. Retained LiveFixture and both screenshots.
+
+Reopened all six permanent stories listed above in English and Ukrainian on the integration checkout. The refreshed development catalogs in both checkouts and the rebuilt integration catalog omit `pages-prototypes-assign-infusions--a`. The rebuilt integration catalog contains all six permanent stories. Post-cleanup `npm run verify:design` passed lint, type checking, 59 unit tests, 125 catalog checks and 19 board checks.
