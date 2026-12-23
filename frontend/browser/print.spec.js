@@ -13,6 +13,12 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
     await page.locator('#basic-menu').waitFor({ state: 'hidden' });
     await svg.screenshot({ path: info.outputPath(lang + '.png') });
     for (const weight of ['500', '800', '900']) {
+      await page.evaluate(
+        async ({weight, text}) => {
+          await document.fonts.load(weight + ' 16px "Fira Sans Condensed"', text);
+        },
+        { weight, text: lang === 'ua' ? 'Ягоди' : 'Berries' },
+      );
       const conflicts = await svg.evaluate((el, w) => {
         // Separating-axis test on oriented text rectangles in screen coordinates.
         const labels = [...el.querySelectorAll('text')].map((t) => {

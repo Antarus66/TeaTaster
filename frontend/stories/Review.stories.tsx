@@ -126,3 +126,14 @@ export const SavedInfusions: Story = {
     },
   },
 };
+
+export const LongSharedTitle: Story = {
+  args: {
+    shared: true,
+    result: {
+      ...spring,
+      tea: { ...spring.tea, name: 'Spring Mist · Весняний туман із гірської чайної плантації' },
+    },
+  },
+  globals: { viewport: { value: 'phone' } },
+};

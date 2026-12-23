@@ -27,9 +27,10 @@
   --tt-state-focus-offset: 2px;
   --tt-state-disabled: 0.55;
   --tt-state-shadow: 0 6px 20px rgba(43,36,29,.12);
-  --tt-font-heading: Georgia, "Times New Roman", serif;
+  --tt-font-wordmark: "Shippori Mincho", Georgia, "Times New Roman", serif;
+  --tt-font-heading: Lora, Georgia, "Times New Roman", serif;
   --tt-font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --tt-font-wheel: "Arial Narrow", Arial, sans-serif;
+  --tt-font-wheel: "Fira Sans Condensed", "Arial Narrow", Arial, sans-serif;
   --tt-type-display: 48px;
   --tt-type-page: 28px;
   --tt-type-review: 26px;

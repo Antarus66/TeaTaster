@@ -1,8 +1,9 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useTranslation } from 'react-i18next';
 import { tokens } from '../design-system/tokens';
 import schema from '../aroma-schema.json';
 
-const meta = { title: 'Foundations/Tokens' };
+const meta = { title: 'Foundations/Tokens' } satisfies Meta;
 export default meta;
 const wheelColors = {
   ...Object.fromEntries(schema.children.map((f) => [f.name, f.color || tokens.color.field])),
@@ -38,14 +39,16 @@ export function Palette() {
   return (
     <section
       style={{
+        display: 'grid',
+        gap: tokens.space[14],
         fontFamily: tokens.font.body,
         fontSize: tokens.type.caption,
         color: tokens.color.ink,
       }}
     >
-      <h2>{t('ui.details')}</h2>
+      <D.Heading>{t('ui.details')}</D.Heading>
       <Samples values={tokens.color} />
-      <h2>{t('ui.wheel')}</h2>
+      <D.Heading>{t('ui.wheel')}</D.Heading>
       <Samples values={wheelColors} />
     </section>
   );
@@ -54,6 +57,34 @@ import * as D from '../design-system';
 import * as A from './Atoms.stories';
 import * as M from './Molecules.stories';
 import * as O from './Organisms.stories';
+
+export const Typography: StoryObj<typeof meta> = {
+  render: function TypographySample() {
+    const { t, i18n } = useTranslation();
+    return (
+      <D.ListingLayout>
+        <D.Heading level={1} size="display" wordmark>
+          Tea Taster
+        </D.Heading>
+        <D.Panel>
+          <D.Heading size="brand">Tea Taster</D.Heading>
+          <D.Heading size="page">
+            {i18n.language === 'ua' ? 'Весняний туман' : 'Spring Mist'}
+          </D.Heading>
+          <D.Heading level={3} size="card">
+            Ґґ Єє Іі Її · Spring Mist
+          </D.Heading>
+          <D.Heading level={3}>{t('ui.notes')}</D.Heading>
+          <D.Text>{t('ui.details')} · 85 °C</D.Text>
+          <D.ActionRow>
+            <D.Button>{t('ui.cancel')}</D.Button>
+            <D.Button disabled>{t('ui.save')}</D.Button>
+          </D.ActionRow>
+        </D.Panel>
+      </D.ListingLayout>
+    );
+  },
+};
 
 function Scale({ name, values }: { name: string; values: Record<string, string> }) {
   return (
@@ -100,12 +131,15 @@ export function Overview() {
       }}
     >
       <D.Heading level={1} size="display">
-        Tea Taster · {t('ui.overview')}
+        <span style={{ fontFamily: tokens.font.wordmark }}>Tea Taster</span> · {t('ui.overview')}
       </D.Heading>
       <Palette />
       <div style={grid}>
         <D.Panel style={{ gap: tokens.space[6] }}>
           <A.Heading />
+          <D.Text style={{ fontFamily: tokens.font.wheel, textTransform: 'uppercase' }}>
+            Fira Sans Condensed · {t('aromas.lemon')} · {t('aromas.jasmine')}
+          </D.Text>
         </D.Panel>
         <D.Panel style={{ gap: tokens.space[6] }}>
           {Object.entries(tokens.type).map(([key, value]) => (

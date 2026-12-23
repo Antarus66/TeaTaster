@@ -36,6 +36,21 @@ the removal scope. The compact action keeps the 44 px target and uses a muted
 a dot with the localized `occupiedLabel` as its accessible description.
 `onChange` returns the new offset. The parent owns selection and occupancy.
 
+## Typography
+
+Use `<Heading size="brand">Tea Taster</Heading>` in compact headers and
+`<Heading size="display" wordmark>Tea Taster</Heading>` for the large wordmark.
+Brand links use the same `--tt-font-wordmark` role at `--tt-weight-heading`.
+Reserve Shippori Mincho for the product name.
+
+Ordinary headings, including display headings, use Lora at weight 500.
+Choose the semantic level separately from the size. Use `size="card"` for
+a tea title and `size="panel"` for section headings. TeaRow titles and
+DialogTitle inherit the same typeface through shared styles and the theme.
+Keep labels, controls, measurements and notes in system sans. Use
+`--tt-font-wheel` (Fira Sans Condensed) for all wheel lettering, including
+curved labels. Inherit it from the SVG so selection and hover weights still apply.
+
 ## Navigation and saved results
 
 Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. NavigationItem supplies a decorative History or Leaf icon beside a link label.

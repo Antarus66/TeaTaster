@@ -69,7 +69,7 @@ export function Heading() {
         ] as const
       ).map((size) => (
         <D.Heading size={size} key={size}>
-          {t('ui.tastings')} · {size}
+          {size === 'brand' ? 'Tea Taster' : t('ui.tastings') + ' · ' + size}
         </D.Heading>
       ))}
     </>

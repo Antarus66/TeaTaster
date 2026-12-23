@@ -34,6 +34,14 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 | 12, 13 | English and Ukrainian 390 × 844 tasting with a 358 px interactive wheel and 44 px actions. Numbered shortcuts remain available without a manual assignment action. |
 | 19 | A single read-only chip per choice alongside the review projection. Lemon occurs twice in the three detail groups. |
 
+The typography revision uses local Shippori Mincho 500 for the wordmark and
+Lora 500 for headings. Board 5 wraps the English headline and board 9 shows
+the shared heading specimens. Check the rendered fonts before reviewing layout.
+
+Wheel labels use local Fira Sans Condensed in both languages. Compare the
+lettering with the approved wheel sample and check the affected rings at
+normal, hover and selected weights. The Foundations overview includes the wheel font.
+
 The full wheel uses production SVG geometry and version-specific colors.
 The comparison and filter examples isolate the relevant controls. Fixtures
 use invented account data. Clock, time zone, languages, dimensions and scale
