@@ -107,8 +107,10 @@ fills spare space above the footer and vanishes when the scroll fills up. Use
 `ScrollToolbar` for stacked controls and `ScrollSummary` for an external disclosure.
 When a form or list owns its own remaining space, pass the decoration to
 `ScrollForm` (with the submit footer in its `footer` slot) or `ScrollTray` instead.
-Both forward native attributes and refs. Use `InfusionGroup variant="ruled"`
-for centered groups with the current group highlighted.
+On desktop, both extend the artwork to the paper edges and fade it to
+transparent at the bottom. Both forward native attributes and refs. Use
+`InfusionGroup variant="ruled"` for centered groups with the current group
+highlighted.
 
 Choose one static illustration in code from `hills`, `valley`, `sail`, `bridge`,
 `pagoda`, `bamboo`, `terraces`, `pine`, `village` and `plum`. See **Atoms / Landscape**

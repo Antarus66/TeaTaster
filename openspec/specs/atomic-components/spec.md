@@ -121,6 +121,11 @@ When given a landscape, a hanging scroll SHALL place it in spare space below the
 - **THEN** the mountains and sun sit above Save and the bird valley sits below the choices without a scene selector
 - **AND** switching infusions, removing a flavor or opening validation preserves wheel geometry and the current responsive control arrangement
 
+#### Scenario: Desktop tasting landscapes reach the paper edges
+- **WHEN** a desktop tasting workspace or saved tasting review shows landscapes in its hanging scrolls
+- **THEN** each landscape spans the width of the paper and fades smoothly to transparency at its lower edge
+- **AND** the panel heading, selection rows and form controls retain their content insets
+
 ### Requirement: Optional intensity indicator
 The shared live and review flavor chips SHALL show a single digit from 1 to 5 in an 18 px pale green circle with a fine green outline at the upper right when an intensity is supplied. The digit SHALL use bold dark green caption text. Chips without a value SHALL keep their plain appearance.
 
