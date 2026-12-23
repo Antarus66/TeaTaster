@@ -143,17 +143,17 @@ button:hover:not(:disabled),
   padding: 0 16px;
   border-bottom: 1px solid var(--tt-color-rule);
 }
-.brand,
 .paper h1,
 .panel h2,
-.record a,
-
-.saveForm legend {
+.record a {
   font: var(--tt-weight-heading) var(--tt-type-brand)/var(--tt-line-height-body)
     var(--tt-font-heading);
   margin: 0;
 }
 .brand {
+  font: var(--tt-weight-heading) var(--tt-type-brand)/var(--tt-line-height-body)
+    var(--tt-font-wordmark);
+  margin: 0;
   margin-right: auto;
 }
 .bar .profile[aria-expanded='true'] {
@@ -255,7 +255,7 @@ button:hover:not(:disabled),
   content: counter(list-item);
   position: absolute;
   left: 0;
-  font: var(--tt-type-brand) var(--tt-font-heading);
+  font: var(--tt-weight-heading) var(--tt-type-brand) var(--tt-font-heading);
 }
 .guest li div,
 .guest li:before,
@@ -460,9 +460,14 @@ button:hover:not(:disabled),
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
   gap: 10px;
 }
+legend {
+  font-family: var(--tt-font-heading);
+  font-weight: var(--tt-weight-heading);
+}
 .saveForm legend {
   font-size: var(--tt-type-prominent);
-  margin-bottom: 8px;
+  line-height: var(--tt-line-height-body);
+  margin: 0 0 8px;
   padding: 0;
 }
 .saveForm textarea {
