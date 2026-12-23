@@ -331,12 +331,14 @@ test.describe('phone interaction', () => {
     await expect(lemon).toHaveAttribute('aria-pressed', 'true');
     await page.getByText('Track infusions').tap();
     const matrix = page.getByRole('dialog');
+    await expect(matrix.getByRole('columnheader')).toHaveCount(7);
     await matrix.getByRole('button', { name: '16–20', exact: true }).tap();
     const lastCell = matrix.getByLabel('Lemon 20', { exact: true });
     await expect(lastCell).toBeInViewport();
     await lastCell.tap();
     await fit(page, 740, 360, true);
     await expect(lastCell).toBeChecked();
+    await box(matrix.getByRole('button', { name: 'Confirm' }), { height: 44 });
     await expect(matrix.getByRole('button', { name: 'Cancel' })).toBeInViewport();
     await expect(matrix.getByRole('button', { name: 'Confirm' })).toBeInViewport();
     await fit(page, 320, 568, true);

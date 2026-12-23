@@ -7,6 +7,7 @@
   margin: var(--tt-space-12);
   border-radius: var(--tt-radius-sheet);
   box-shadow: var(--tt-state-shadow);
+  outline: none;
   font-variant-numeric: tabular-nums;
 }
 .dialog .title {
@@ -34,7 +35,7 @@
 }
 .matrix th:first-child {
   text-align: left;
-  width: min(40%, calc(100% - 6 * var(--tt-size-target)));
+  width: 40%;
 }
 .matrix th:last-child {
   width: var(--tt-size-target);
@@ -79,6 +80,14 @@
   margin-right: auto;
   font-size: var(--tt-type-caption);
 }
+@media (min-width: 436px) and (max-width: 500px) {
+  .matrix th:first-child {
+    width: auto;
+  }
+  .matrix thead th:not(:first-child) {
+    width: var(--tt-size-target);
+  }
+}
 @media (max-width: 540px) {
   .dialog.dialog {
     --pad: var(--tt-space-12);
@@ -89,7 +98,12 @@
   .name {
     gap: var(--tt-space-6);
   }
-  .actions button {
+  .actions span {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 540px), (pointer: coarse) {
+  .dialog .actions button {
     min-height: var(--tt-size-target);
     padding-inline: var(--tt-space-12);
     border-block: 1px solid var(--tt-color-control-line);
@@ -120,7 +134,12 @@
     place-items: center;
   }
   .matrix thead th:first-child {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .matrix tbody th:first-child {
     grid-column: 1 / -1;
@@ -133,8 +152,6 @@
     gap: var(--tt-space-4);
   }
   .matrix tbody td {
-    display: grid;
-    align-items: center;
     border: 0;
   }
 }

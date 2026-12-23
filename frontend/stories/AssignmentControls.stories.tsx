@@ -15,13 +15,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function Cells() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [removed, setRemoved] = useState(false);
   const label = t('aromas.lemon');
-  const removeLabel =
-    i18n.language === 'ua'
-      ? `Прибрати «${label}» з усіх настоїв`
-      : `Remove ${label} from all infusions`;
+  const removeLabel = t('ui.removeFromInfusions', { label });
   return removed ? (
     <Button onClick={() => setRemoved(false)}>{t('ui.restore')}</Button>
   ) : (
@@ -42,16 +39,15 @@ function Cells() {
 }
 
 function Ranges() {
-  const { i18n } = useTranslation();
-  const ua = i18n.language === 'ua';
+  const { t } = useTranslation();
   const [start, setStart] = useState(0);
   return (
     <InfusionRanges
       start={start}
       onChange={setStart}
-      label={ua ? 'Настої' : 'Infusions'}
+      label={t('ui.infusionRanges')}
       occupied={[true, false, false, true]}
-      occupiedLabel={ua ? 'Є вибір' : 'Has picks'}
+      occupiedLabel={t('ui.rangeHasPicks')}
     />
   );
 }
