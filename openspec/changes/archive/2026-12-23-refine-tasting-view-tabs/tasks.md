@@ -50,7 +50,7 @@ Requires 5 and 6. One integrator owns cross-route checks, catalog guide, reposit
 
 - [x] 7.1 Update the user and Storybook guides and remaining accessible-name assertions. Verify live, saved, reloaded and shared profile parity, including hidden assignments and missing strengths. Retain the view animation and permission regression checks.
 - [x] 7.2 Run `npm run storybook` from `frontend/` and inspect the permanent Spring Mist examples against the [12 approved captures](design.md#approved-reference). Check 1440 × 900 and 390 × 844 in English and Ukrainian, 840 and 358 px fitted wheels, 320 px, landscape, zoom and breakpoint neighbours. Verify controls stay reachable without extra height or overflow.
-- [x] 7.3 Follow the [verification guide](../../../frontend/verification/README.md). Preserve prior differences, review each affected board and update only intentional changes. Run `npm run verify:design`, `npm run build` and the live, review and parity browser journeys against the isolated test app. Record commands, story IDs, outcomes and gaps here.
+- [x] 7.3 Follow the [verification guide](../../../../frontend/verification/README.md). Preserve prior differences, review each affected board and update only intentional changes. Run `npm run verify:design`, `npm run build` and the live, review and parity browser journeys against the isolated test app. Record commands, story IDs, outcomes and gaps here.
 - [x] 7.4 After successful comparison, confirm permanent stories are indexed, remove any implementation-only temporary copies and recheck catalog separation. Preserve the external prototype collection, its shared source and all captures. Verify the approved digest and record retention here.
 
 ## Verification on 2026-12-23

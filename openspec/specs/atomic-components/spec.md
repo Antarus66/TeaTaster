@@ -176,11 +176,23 @@ The shared design system SHALL offer controlled, named tab groups suitable for t
 - **THEN** selection and focus move together within that group, wrapping at either end for arrows and reaching the first or last item for Home or End
 - **AND** touch and pointer activation select the same panel and neither group implicitly changes the other
 
+#### Scenario: Borderless tasting header
+- **WHEN** the three tasting views are available
+- **THEN** the header has no full-width border or enclosing pill and the fine baseline extends only across the three tabs
+- **AND** each tab retains its visible wheel, radar or layers icon and its label is centred within the tab independently of the icon
+- **AND** the selected tab uses stronger green lettering, a translucent green wash and a 3 px green underline at the group baseline
+- **AND** the keyboard focus indicator remains distinct from selection and each target is at least 44 px high
+
+#### Scenario: Narrow view and independent panel tabs
+- **WHEN** the viewport cannot accommodate inline icons and centred names
+- **THEN** the icons move above the complete centred names without clipping, overlap or a divider between header rows
+- **AND** choosing Table or Infusions retains the active view and the panel's own tab treatment
+
 ### Requirement: Shared projection controls
-The shared design system SHALL compose the trace selector, numeric and aroma selection controls, playback actions and camera controls from the themed control set. Callers SHALL supply localized labels, selection, availability and actions.
+The shared design system SHALL compose the trace selector, numeric and aroma selection controls, a manual All action for tracked infusions and camera controls from the themed control set. Callers SHALL supply localized labels, selection, availability and actions.
 
 #### Scenario: Inspectable states
-- **WHEN** a consumer presents an empty, traced, selected, playing, paused or disabled state
+- **WHEN** a consumer presents an empty, traced, selected or disabled state
 - **THEN** visible and accessible names and pressed or disabled states agree and a disabled action has no effect
 - **AND** the same interactions remain usable without relying on colour alone
 

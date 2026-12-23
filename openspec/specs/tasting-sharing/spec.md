@@ -63,9 +63,9 @@ A public tasting link SHALL provide the same read-only Details and Selections pa
 #### Scenario: Anonymous inspection and revocation
 - **WHEN** a visitor switches from Full wheel to Taste profile and 3D
 - **THEN** the same public observations determine angles, heights and strengths with the same level 4 fallback, filters and display defaults as private review
-- **AND** the visitor can trace, play and rotate without an account, any new private data request or any route to scoring or editing
-- **WHEN** revalidation reports the result unavailable during playback
-- **THEN** the plot, names, hints, controls and table disappear with the result, playback stops and the localized unavailable state takes their place
+- **AND** the visitor can trace, select individual infusions or All and rotate without an account, any new private data request or any route to scoring or editing
+- **WHEN** revalidation reports the result unavailable during inspection
+- **THEN** the plot, names, hints, controls and table disappear with the result and the localized unavailable state takes their place
 
 ### Requirement: Public aroma intensity
 An available public tasting SHALL expose the same saved per-occurrence intensities and read-only badges as its private result. The public response SHALL contain only the visible saved groups, with no draft information, hidden assignments or additional account data.

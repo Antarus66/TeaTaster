@@ -44,7 +44,8 @@ Guest home, member history, the tasting workspace, My teas and their menus SHALL
 
 #### Scenario: Desktop header
 - **WHEN** a user opens any of these pages at the reference size
-- **THEN** a 48 px header with a bottom rule places the menu button and brand at the left and the globe and account control at the right, with 16 px outer insets
+- **THEN** a 48 px header places the menu button and brand at the left and the globe and account control at the right, with 16 px outer insets
+- **AND** the header retains its bottom rule except when the tasting view tabs are present, in which case only the tab group has a baseline
 
 #### Scenario: Reflow and zoom
 - **WHEN** a user resizes between 320 and 1920 CSS pixels wide, rotates a device or zooms a 1440 × 900 browser window to 200%

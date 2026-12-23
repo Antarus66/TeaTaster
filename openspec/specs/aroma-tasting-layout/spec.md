@@ -93,7 +93,7 @@ The guest preview and the Full wheel view in current, saved and public tastings 
 - **AND** live leaf selection and visible keyboard focus remain available
 
 ### Requirement: Tasting workspace regions
-In Full wheel the tasting screen SHALL reserve space for a compact, ruled header and arrange Tasting details, the original interactive circle and Selections on warm paper with a subtle fiber texture. The live workspace SHALL balance two hanging scrolls around the wheel when three columns fit and simplify the treatment as space narrows.
+In Full wheel the tasting screen SHALL reserve space for a compact header that is borderless when the view tabs are present and arrange Tasting details, the original interactive circle and Selections on warm paper with a subtle fiber texture. The live workspace SHALL balance two hanging scrolls around the wheel when three columns fit and simplify the treatment as space narrows.
 
 #### Scenario: Desktop reference
 - **WHEN** the workspace opens at 1440 × 900 CSS pixels
@@ -104,7 +104,7 @@ In Full wheel the tasting screen SHALL reserve space for a compact, ruled header
 
 #### Scenario: Paired hanging scrolls
 - **WHEN** a guest or member opens the live workspace in the three-column layout
-- **THEN** the ruled header and area around the wheel share a faint, stationary paper grain
+- **THEN** the header and area around the wheel share a faint, stationary paper grain
 - **AND** each lighter paper panel has its own slim top and bottom rollers, muted green woven bands, shaded edges and centered serif title above a leaf divider
 - **AND** the left panel presents sign-in guidance or lightly filled tasting fields, and tracking sits in the left panel above member brewing fields or beside guest guidance, and the right presents Selections with its existing guidance and badges
 - **AND** the rollers stop short of the wheel and the decoration leaves all labels, focus indicators, pointer and touch targets unobstructed
@@ -158,7 +158,7 @@ In Full wheel the tasting screen SHALL reserve space for a compact, ruled header
 #### Scenario: Live view tabs and panel boundaries
 - **WHEN** a guest or member opens a current tasting
 - **THEN** Full wheel is selected in the top view tabs and keeps the existing tracking, Details, selection groups, empty guidance and live badges
-- **AND** selecting or removing a choice updates the correct occurrence and any explicit intensity indicator, with no tracing table, trace selector or playback controls
+- **AND** selecting or removing a choice updates the correct occurrence and any explicit intensity indicator, with no tracing table or trace selector
 - **WHEN** a user leaves Full wheel during an unfinished intensity gesture
 - **THEN** the tentative value is cancelled and the projection uses only committed picks and scores
 - **WHEN** the user inspects Taste profile or 3D

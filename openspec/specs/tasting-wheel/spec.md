@@ -42,7 +42,7 @@ Saved tasting review SHALL open on Full wheel and use the live tasting workspace
 - **WHEN** an owner follows a tea link from history or opens its saved result directly at 1440 × 900
 - **THEN** a 48 px header sits above two 270 px independently scrollable panels flanking an 840 px square wheel centered at (720, 474)
 - **AND** 14 px outer margins, 16 px column gaps and 6 px top and bottom insets align the hanging scrolls with the wheel
-- **AND** the ruled header and workspace share a subtle paper grain, with woven green bands, fixed rollers, centered serif titles and leaf dividers on Tasting details and Selections
+- **AND** the borderless header with its centred view tabs and workspace share a subtle paper grain, with woven green bands, fixed rollers, centered serif titles and leaf dividers on Tasting details and Selections
 - **AND** the left panel shows name, available type, producer and year, localized start date in the viewer’s time zone and time through seconds, optional accessible rating, and multiline notes, with no Brewing section or related divider
 - **AND** long text and many groups leave the complete wheel fitted and the review rows reachable
 
@@ -84,7 +84,7 @@ Saved tasting review SHALL open on Full wheel and use the live tasting workspace
 - **WHEN** a viewer opens Taste profile or 3D from a saved tasting
 - **THEN** the same view tabs, tracing panel and plot used during tasting display only the saved observations and original wheel
 - **AND** repeated aromas use their own saved intensity in each infusion, with level 4 for each missing value, even after catalog edits or retirement
-- **AND** navigating views, playing, filtering, rotating and inspecting never change a saved observation, access a live draft for data or open the intensity editor
+- **AND** navigating views, filtering, rotating and inspecting never change a saved observation, access a live draft for data or open the intensity editor
 - **WHEN** the viewer returns to Full wheel
 - **THEN** the usual read-only details, applicable owner actions and selectable review rows are available, with no simulation of resuming a saved record
 - **WHEN** the historical wheel cannot be loaded
@@ -134,7 +134,7 @@ In Full wheel a tracked review SHALL keep All infusions and each recorded infusi
 - **WHEN** the viewer switches to 3D, selects 6 and returns to Full wheel
 - **THEN** the read-only row for 6 is visible and pressed with its original badges and measurements, and the wheel highlights its choices
 - **WHEN** the viewer selects All in a projection and returns
-- **THEN** the combined row and highlights are restored, with no remaining trace or playback controls
+- **THEN** the combined row and highlights are restored, with no remaining trace or projection controls
 
 ### Requirement: Concentric wheel labels
 Live, saved and shared wheels SHALL center each family, subgroup and taste or texture label on a circular arc concentric with its band. Letters SHALL follow the local tangent. Labels centered in the lower semicircle SHALL read upright from left to right. Family and subgroup names SHALL use weight 400 and retain uppercase lettering and existing sizes, with larger family names. Choices SHALL retain their sizes and use the shared choice weights and spacing.

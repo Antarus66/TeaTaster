@@ -7,19 +7,36 @@ Show how one tea develops from infusion to infusion using a consistent, inspecta
 ## Requirements
 
 ### Requirement: Three synchronized tasting views
-A current tasting and a saved review SHALL offer Full wheel, Taste profile and 3D in that order. The first view SHALL open by default. Both projections SHALL inspect the same tasting and retain the same selected infusion, aroma trace and panel tab when switching between them.
+A current tasting, an owner review and a public review with views available SHALL offer Full wheel, Taste profile and Taste evolution 3D in that order. The corresponding Ukrainian labels SHALL be Повне коло, Профіль смаку and Розвиток смаку 3D. The first view SHALL open by default. Both projections SHALL inspect the same tasting and retain the same selected infusion, aroma trace and panel tab when switching between them.
 
 #### Scenario: Move from tasting to inspection and back
-- **WHEN** a taster opens Taste profile from infusion 3, selects infusion 5 and switches to 3D
+- **WHEN** a taster opens Taste profile from infusion 3, selects infusion 5 and switches to Taste evolution 3D
 - **THEN** the plan initially highlights 3 and the tower highlights 5 with the corresponding control visible
 - **WHEN** the taster returns to Full wheel
 - **THEN** the live wheel and visible selection group correspond to the last explicitly chosen infusion, 5
-- **AND** the trace, playback and projection controls disappear and no pick, strength, assignment or brewing field changes
+- **AND** the trace and projection controls disappear and no pick, strength, assignment or brewing field changes
 
 #### Scenario: Preserve the working infusion
-- **WHEN** a live taster starts on infusion 3, explores All, traces an aroma across infusions or plays the tasting without manually selecting another number
-- **THEN** returning to Full wheel restores infusion 3 and stops automatic changes
+- **WHEN** a live taster starts on infusion 3, explores All or traces an aroma across infusions without manually selecting another number
+- **THEN** returning to Full wheel restores infusion 3
 - **AND** changing tabs alone neither creates a draft edit nor submits a form
+
+#### Scenario: Consistent header across tasting and review
+- **WHEN** a taster or reviewer opens a view and changes the interface language
+- **THEN** the three visible tab names and their accessible names follow the selected language and the active panel is labelled by its tab
+- **AND** the current view, selections, focus within the tasting data and available actions remain consistent with the user's access
+- **AND** public review retains the language control and exposes no private controls
+
+#### Scenario: Preserve the drawing area
+- **WHEN** the three views are available on a 1440 × 900 desktop
+- **THEN** the switcher is centred in the existing 48 px borderless header and Full wheel retains its fitted 840 px diameter
+- **WHEN** the header wraps on a 390 × 844 phone
+- **THEN** the tabs occupy the existing second row with no additional toolbar and the fitted Full wheel retains its 358 px diameter
+- **AND** all three icons and complete labels remain visible at 320 px without overlap, horizontal page scrolling or obstruction of header actions
+
+#### Scenario: No available view group
+- **WHEN** a guest sees the home preview or a public tasting is loading or unavailable
+- **THEN** the header retains its normal navigation and border without an empty row or inactive view tabs
 
 ### Requirement: Stable wheel coordinates
 Each projected occurrence SHALL have its original outer sector midpoint as its angle, its effective intensity as its radial coordinate and its actual infusion number as its vertical coordinate. Taste profile SHALL show the same contours and points from directly above with no perspective, tilt or artificial offsets.
@@ -36,6 +53,18 @@ Each projected occurrence SHALL have its original outer sector midpoint as its a
 - **THEN** its three occurrences share an angle and the vertical separation from 3 to 5 is twice that from 1 to 2
 - **AND** there is no invented infusion 4, compressed gap, averaged point or connecting wash across the gap
 - **AND** 2D All retains every occurrence, including coincident points individually accessible in the table
+
+#### Scenario: First infusion shares the wheel plane
+- **WHEN** a tracked tasting is viewed in 3D
+- **THEN** the contour and aroma points of infusion 1 lie on the wheel plane at height zero, including when it is the only infusion
+- **AND** the wash toward infusion 2 starts on that contour when both groups have points
+- **AND** each recorded number n occupies height (n − 1) times a common positive step, independent of filters or tracing
+- **AND** the first contour remains visible, selectable and aligned with its inspection targets through rotation, zoom and view transitions
+
+#### Scenario: Missing first infusion
+- **WHEN** only infusions 3 and 5 are recorded
+- **THEN** their heights are two and four steps above the wheel and neither a substitute base layer nor an extra numbered control appears
+- **AND** viewing either infusion from above preserves its original angle and intensity radius
 
 ### Requirement: Five intensity levels and the level 4 fallback
 Each selected outer aroma SHALL plot at its own recorded level from 1 to 5 or at level 4 when unset. The linear radii SHALL equal 20%, 40%, 60%, 80% and 100% of one common maximum radius. Unset SHALL remain distinct from an explicit 4 in stored data, badges and accessible descriptions.
@@ -77,7 +106,7 @@ The two projections SHALL use the same deterministic Shallow folds outline for e
 - **AND** folds and intermediate shading introduce no extra scores, infusion numbers or trace targets
 
 ### Requirement: Projection tracing panel
-Only Taste profile and 3D SHALL display the wider scroll with Table and Infusions tabs, a localized aroma selector, selection summary and applicable All and playback controls. The scroll SHALL remain usable independently of the drawing.
+Only Taste profile and 3D SHALL display the wider scroll with Table and Infusions tabs, a localized aroma selector, selection summary and an All action when tracking applies. Both projections SHALL support manual inspection only, without Play, Pause or automatic infusion advancement. The scroll SHALL remain usable independently of the drawing.
 
 #### Scenario: Trace a repeated aroma
 - **WHEN** the viewer selects an aroma by its row, selector or plotted point
@@ -97,9 +126,9 @@ Only Taste profile and 3D SHALL display the wider scroll with Table and Infusion
 - **WHEN** the tasting contains recorded numbers 1, 3 and 20
 - **THEN** those numbers appear in ascending order with no zero, padded numbers, placeholders for skipped groups or synthetic observations
 - **AND** the last column and row remain reachable with their labels, recorded choices and any available brewing data
-- **WHEN** the viewer starts Play
-- **THEN** playback visits those groups in order and returns to All after the last group
-- **AND** Pause holds the current frame and manual inspection stops playback
+- **WHEN** the viewer selects 3 and waits or switches projections
+- **THEN** infusion 3 remains selected until the viewer changes selection and All restores the full progression
+- **AND** neither projection exposes a playback button, keyboard command or automatic timer
 
 ### Requirement: Incomplete and untracked tastings
 Profiles SHALL use only visible observations. Inner taste and character choices SHALL remain in the full wheel and applicable infusion summaries without acquiring an outer angle or a default strength.
