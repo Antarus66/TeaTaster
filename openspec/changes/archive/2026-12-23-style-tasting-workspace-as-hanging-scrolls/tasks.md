@@ -15,7 +15,7 @@
 
 - [x] 3.1 From `frontend/` run `npm run storybook`. Compare the production story to B revision 1 and all four [approved images](design.md#approved-reference) at their recorded sizes. Check grain, frame ends, typography, wrapping, contrast, original colors and keyboard interaction. Record the story IDs, differences and outcomes.
 - [x] 3.2 Follow `frontend/verification/README.md`. Build Storybook and inspect `TEA_CANDIDATES=1 npm run test:boards` for boards 1, 10, 12, 13, 16, 18 and any changed Foundations examples. Accept only individually reviewed intentional updates. Run `npm run verify:design`, `npm run build` and the app, tracking, responsive, phone, save and token browser journeys against the disposable mock OAuth environment. Record failures and skips separately and verify unrelated screens retain their styling.
-- [ ] 3.3 After the production replacement passes comparison and verification, Apply must check references and local edits, then remove only `frontend/stories/PaperPrototype.stories.tsx` and its exclusive `frontend/stories/PaperPrototypeArt.ts` from the source checkout. Preserve shared fixtures and the approved references. Rebuild and recheck the catalog with `npm run verify:design`, confirm the temporary story ID is absent and the permanent stories still work, and record cleanup and verification results.
+- [x] 3.3 After the production replacement passes comparison and verification, Apply must check references and local edits, then remove only `frontend/stories/PaperPrototype.stories.tsx` and its exclusive `frontend/stories/PaperPrototypeArt.ts` from the source checkout. Preserve shared fixtures and the approved references. Rebuild and recheck the catalog with `npm run verify:design`, confirm the temporary story ID is absent and the permanent stories still work, and record cleanup and verification results.
 
 ## Review of revision 1
 
@@ -60,9 +60,25 @@ passed on the disposable mock OAuth gateway, including the 29 app, tracking,
 responsive, phone, save and token checks. No skips. Django passed 25 tests,
 the migration checks and schema validation.
 
-The integration catalog contains the permanent story and no temporary ID.
-The original checkout still indexes `pages-prototypes-paper--b`. Both files
-listed in task 3.3 are untracked there and their hashes match the source
-review. Only the prototype imports its artwork helper. No files were
-removed from that checkout. Cleanup and the post-removal catalog check
-remain pending in the owning checkout.
+After approval of the scrolls, the user requested removal of pick counts.
+The headings now retain the infusion number and current marker. Reviewed
+the updated examples in English and Ukrainian on desktop and phone. Verified
+the whole-chip removal behavior from main alongside the scrolls. Reviewed
+the combined chip layout on boards 1, 12, 13, 16 and 18.
+
+Apply checked the two original files against the review hashes and confirmed
+that no other source imported the temporary artwork. Removed only
+`frontend/stories/PaperPrototype.stories.tsx` and
+`frontend/stories/PaperPrototypeArt.ts` from
+`/Users/Andrii/Code/Pet/tea-taster`. Kept both shared fixtures, the
+permanent stories and all four approved revision 1 screenshots.
+
+Both refreshed Storybook indexes and the rebuilt static catalog excluded
+`pages-prototypes-paper--b`. Reopened `pages-live-tasting--hanging-scrolls`
+in both languages and sizes and verified keyboard and touch removal.
+Rechecked `foundations-paper--surfaces`, `organisms-scroll--mounted`,
+`organisms-scroll--compact`, `pages-selections--repeated-choice`,
+`pages-selections--unnumbered` and `pages-selections--crowded`.
+Post-cleanup `npm run verify:design` passed with 53 unit tests, 119 catalog
+checks and 19 visual boards. The production build and all 68 browser journeys
+passed on the combined checkout with no skips.
