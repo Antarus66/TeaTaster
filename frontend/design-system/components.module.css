@@ -499,7 +499,7 @@ textarea.field.compact {
     padding-block: 0;
     padding-left: var(--tt-space-6);
   }
-  textarea.field.compact {
+  textarea.field.compact[data-density="compact"] {
     padding-block: var(--tt-space-6);
   }
   .rating.compact .button {

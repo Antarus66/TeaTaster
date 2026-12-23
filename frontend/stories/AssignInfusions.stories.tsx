@@ -7,7 +7,10 @@ const draft = {
   ...liveDraft,
   tracking: false,
   picks: Object.fromEntries(
-    ['jasmine', 'lemon', 'light-honey', 'raspberry', 'rose', 'salted-caramel'].map((id) => [id, []]),
+    ['jasmine', 'lemon', 'light-honey', 'raspberry', 'rose', 'salted-caramel'].map((id) => [
+      id,
+      [],
+    ]),
   ),
 };
 

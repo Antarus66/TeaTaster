@@ -29,7 +29,7 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
       </Button>
       <div style={{ position: 'relative', display: 'grid', height: crowded ? 310 : 440 }}>
         <Panel variant="scroll">
-          <Heading>{t(form ? 'ui.details' : 'ui.infusions')}</Heading>
+          <Heading>{t(form ? 'ui.details' : 'ui.selections')}</Heading>
           {form ? (
             <form
               className={`saveForm ${scroll.form}`}

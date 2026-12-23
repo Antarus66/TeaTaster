@@ -113,7 +113,9 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
           tray.evaluate((list) => {
             const wheel = document.querySelector('svg[data-aroma-wheel]').getBoundingClientRect();
             const panel = list.getBoundingClientRect();
-            const controls = document.querySelector('.workspace label:has(input[type=checkbox])').getBoundingClientRect();
+            const controls = document
+              .querySelector('.workspace label:has(input[type=checkbox])')
+              .getBoundingClientRect();
             const wide = matchMedia('(min-width: 1121px) and (min-height: 491px)').matches;
             if (
               (!wide && controls.bottom > panel.top) ||

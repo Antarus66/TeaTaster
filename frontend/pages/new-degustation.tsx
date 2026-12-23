@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { useDraft } from '../components/Drafts';
 import { useSquare } from '../components/useSquare';
-import { AromaTree } from '../models/aroma/AromaTree';
+import { AromaTree, type Aroma } from '../models/aroma/AromaTree';
 import { toggle, type Draft } from '../models/drafts';
 import type { api } from '../components/session';
 import Save from '../components/Save';
@@ -52,7 +52,7 @@ export function LiveWorkspace({
     { draft, edit } = useDraft(),
     { ref, size } = useSquare();
   const draftId = draft?.id;
-  const [assigning, setAssigning] = useState<Draft>();
+  const [assigning, setAssigning] = useState<{ draft: Draft; picks: Aroma[] }>();
   const [detailsId, setDetailsId] = useState(initialDetails);
   const details = detailsId === draftId;
   const [dimensions, measure] = useState({ width: 0, height: 0, wide: false });
@@ -113,9 +113,27 @@ export function LiveWorkspace({
           }),
       }
     : {};
+  const trackingRef = useRef<HTMLDivElement>(null);
+  function closeAssignment() {
+    setAssigning(undefined);
+    // Rotation can unmount the element to which Dialog normally returns focus.
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      const target = trackingRef.current?.querySelector<HTMLElement>(
+        'input[type=checkbox], button',
+      );
+      if (target?.getClientRects().length) target.focus();
+      else area.current?.querySelector<HTMLButtonElement>('.switch')?.focus();
+    });
+  }
   const tracking = draft && !draft.pending && (
-    <div className={scroll.tracking}>
-      <Tracking key={draft.id} phone={phone} draft={draft} onAssign={() => setAssigning(draft)} />
+    <div ref={trackingRef} className={scroll.tracking}>
+      <Tracking
+        key={draft.id}
+        phone={phone}
+        draft={draft}
+        onAssign={() => setAssigning({ draft, picks })}
+      />
     </div>
   );
   const reveal = () => {
@@ -190,11 +208,11 @@ export function LiveWorkspace({
         {draft?.pending && <p>{t('ui.pending')}</p>}
       </Panel>
       <span aria-hidden className={`${scroll.rollers} ${styles.rightRollers}`} />
-      {assigning && assigning.id === draftId && !draft?.pending && (
+      {assigning && assigning.draft.id === draftId && !draft?.pending && (
         <AssignmentDialog
-          draft={assigning}
-          selected={picks}
-          onClose={() => setAssigning(undefined)}
+          draft={assigning.draft}
+          selected={assigning.picks}
+          onClose={closeAssignment}
         />
       )}
     </div>

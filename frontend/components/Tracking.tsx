@@ -10,7 +10,6 @@ import { Aroma } from '../models/aroma/AromaTree';
 import { useDraft } from './Drafts';
 import Counter from './Counter';
 
-
 export default function Tracking({
   draft,
   onAssign,
@@ -97,9 +96,7 @@ export function AssignmentDialog({
       onCancel={onClose}
       onConfirm={(picks) => {
         void edit((d) =>
-          d.id === draft.id && d.revision === draft.revision
-            ? { ...d, picks, tracking: true }
-            : d,
+          d.id === draft.id && d.revision === draft.revision ? { ...d, picks, tracking: true } : d,
         );
         onClose();
       }}

@@ -28,7 +28,9 @@ test('language persists through reload, another tab and switching back', async (
   await button(page, 'Лимон').press('Enter');
   await page.getByLabel('Відстежувати проливи').click();
   await page.getByLabel('Лимон 1', { exact: true }).check();
-  await expect(page.getByRole('dialog').getByRole('button', { name: /Лимон.*настоїв/ })).toBeVisible();
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: /Лимон.*настоїв/ }),
+  ).toBeVisible();
   await button(page, 'Підтвердити').click();
   await expect(button(page, 'Увійдіть для збереження')).toBeEnabled();
   const next = await context.newPage();
@@ -136,15 +138,12 @@ test('tentative fields and applied history criteria retain their IDs and page', 
   });
 });
 
-test('staged matrix assignments survive a locale rerender and draft reload', async ({
-  page,
-}) => {
+test('staged matrix assignments survive a locale rerender and draft reload', async ({ page }) => {
   await page.goto('/new-degustation');
   await button(page, 'Lemon').press('Enter');
   await page.getByLabel('Track infusions').click();
   await page.getByLabel('Lemon 1', { exact: true }).check();
-  const guest = () =>
-    page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0]);
+  const guest = () => page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0]);
   const before = await guest();
   const [lemon] = Object.keys(before.picks);
   await page.getByLabel('Lemon 2', { exact: true }).check();

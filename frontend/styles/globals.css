@@ -463,20 +463,11 @@ button:hover:not(:disabled),
 .picks {
   gap: 12px;
 }
-.picks > label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .picks input[type='checkbox'] {
   width: 16px;
   height: 16px;
   margin: 0;
   accent-color: var(--tt-color-green);
-}
-.picks > span {
-  font-size: var(--tt-type-caption);
-  margin-bottom: -6px;
 }
 .steps,
 .steps span {

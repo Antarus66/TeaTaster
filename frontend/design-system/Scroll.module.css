@@ -88,7 +88,7 @@ section.ruled,
   border-radius: 2px;
 }
 .panel :is(.form, .steps) :is(input:not([type='checkbox']), textarea, select) {
-  background: color-mix(in srgb, var(--tt-color-field) 48%, transparent);
+  background-color: color-mix(in srgb, var(--tt-color-field) 48%, transparent);
   text-overflow: ellipsis;
 }
 section.panel .form select:where(:not([data-density])) {
@@ -278,5 +278,21 @@ section.ruled > :nth-child(2) {
   .tracking input[type='number'] {
     min-height: var(--tt-size-target);
     min-width: var(--tt-size-target);
+  }
+}
+
+/* Let the stepper fit a short desktop before the form needs to scroll. */
+@media (min-width: 1121px) and (min-height: 491px) and (max-height: 780px) {
+  section.panel:has(.form) {
+    padding-block: var(--tt-space-6);
+    gap: var(--tt-space-8);
+  }
+  .form .tracking {
+    margin-top: 0;
+    padding-top: var(--tt-space-6);
+  }
+  .panel .form footer {
+    margin-top: var(--tt-space-6);
+    padding-top: var(--tt-space-6);
   }
 }

@@ -125,7 +125,29 @@ test('the landscape collapses without adding scroll distance above Save', async 
   await expect(page.getByRole('button', { name: 'Save tasting' })).toBeInViewport({ ratio: 1 });
 });
 
-test('both crowded panels scroll independently of the wheel and tracking controls', async ({ page }) => {
+test('assignment survives rotation and returns focus to the relocated control', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openTasting(page, 'selections--unnumbered');
+  const track = page.getByLabel('Track infusions');
+  await track.click();
+  const cell = page.getByLabel('Lemon 3', { exact: true });
+  await cell.check();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.picks input[type=checkbox]')).toHaveCount(1);
+  await expect(cell).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(track).toBeFocused();
+  await track.click();
+  await expect(cell).not.toBeChecked();
+  await cell.check();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('.details input[type=checkbox]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(track).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Remove Lemon · Infusion 3' })).toBeVisible();
+});
+
+test('both crowded panels scroll independently with tracking in Details', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openTasting(page, 'selections--overflow');
   const wheel = page.locator('[data-aroma-wheel]');
@@ -134,13 +156,14 @@ test('both crowded panels scroll independently of the wheel and tracking control
   const last = page.locator('.tray button').last();
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport({ ratio: 1 });
+  expect(await tracking.boundingBox()).toEqual(trackingBox);
   await page.getByRole('button', { name: 'New tea' }).click();
   await page.getByRole('button', { name: 'Save tasting' }).click();
   const name = page.getByLabel('Tea name');
   await expect(name).toBeFocused();
   await expect(name).toBeInViewport({ ratio: 1 });
   await expect(last).toBeInViewport({ ratio: 1 });
-  expect(await tracking.boundingBox()).toEqual(trackingBox);
+  await expect(page.locator('.details').getByLabel('Track infusions')).toBeVisible();
   expect(await wheel.boundingBox()).toEqual({ x: 300, y: 54, width: 840, height: 840 });
 });
 

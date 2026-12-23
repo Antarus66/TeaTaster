@@ -25,13 +25,13 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 
 | Boards | What to check |
 | --- | --- |
-| 1, 10, 16, 18 | Tracked desktop workspace, validation in both locales, empty state and six crowded groups. Empty Save remains disabled. |
+| 1, 10, 16, 18 | Compact details with tracking above the inline measurements on the left, Selections on the right, validation in both locales, empty state and six crowded groups. Empty Save remains disabled. |
 | 2, 3, 7, 14, 17 | History with funnel and bin, two-link drawer, undimmed profile, compact history, Black and Lemon recovery. |
 | 4, 8 | Spring Mist, second infusion versus all, no selection totals, measurements only under the first row. Owner controls depend on access. |
 | 5, 6 | Guest Lemon hint and inline tea correction with archive controls. Board 6 uses the same raised circular bin as history. |
 | 9 | Token specimens and live examples on a 1440 × 3200 page, including the archive restore icon between Edit and Archive. |
 | 11, 15 | Inline staged editor and phone sheet. Access to Clear all is retained. |
-| 12, 13 | English and Ukrainian 390 × 844 tasting with a 358 px interactive wheel and 44 px actions. Tracking remains available. |
+| 12, 13 | English and Ukrainian 390 × 844 tasting with a 358 px interactive wheel and 44 px actions. Numbered shortcuts remain available without a manual assignment action. |
 | 19 | A single read-only chip per choice alongside the review projection. Lemon occurs twice in the three detail groups. |
 
 The full wheel uses production SVG geometry and version-specific colors.

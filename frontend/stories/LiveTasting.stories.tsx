@@ -16,18 +16,56 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 const phone = { viewport: { value: 'phone' } };
 
+const measured = {
+  ...liveDraft,
+  brewing: { 2: { temperature: 85, volume: 150, weight: 4, seconds: 30 } },
+};
+
 export const HangingScrolls: Story = {
   name: 'Hanging scrolls',
-  args: {
-    draft: {
-      ...liveDraft,
-      brewing: { 2: { temperature: 85, volume: 150, weight: 4, seconds: 30 } },
-    },
-  },
+  args: { draft: measured },
 };
 export const English: Story = { globals: { ...phone, locale: 'en' } };
 export const Ukrainian: Story = { globals: { ...phone, locale: 'ua' } };
-export const Expanded: Story = { globals: phone, args: { expanded: true } };
+export const Expanded: Story = { globals: phone, args: { draft: measured, expanded: true } };
+export const InlineTea: Story = {
+  args: {
+    draft: {
+      ...measured,
+      tea: undefined,
+      inline: { name: 'Mist', producer: '', type: '', year: '' },
+    },
+  },
+};
+export const TrackingOff: Story = {
+  args: { draft: { ...liveDraft, tracking: false, picks: { lemon: [], jasmine: [] } } },
+};
+export const ChangeInfusion: Story = {
+  args: { draft: measured },
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const previous = await canvas.findByRole('button', {
+      name: /Previous infusion|Попередній пролив/,
+    });
+    const temperature = canvasElement.querySelector('input[name=temperature]');
+    await expect(temperature).toHaveValue(85);
+    previous.focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(async () => {
+      await expect(canvasElement.querySelector('input[name=temperature]')).toHaveValue(null);
+      await expect(canvasElement.querySelector('.tray [aria-current=true]')).toHaveTextContent(
+        /(Infusion|Пролив) 1/,
+      );
+      await expect(canvasElement.querySelector('.details legend')).toHaveTextContent(
+        /(Infusion|Пролив) 1/,
+      );
+      await expect(canvasElement.querySelector('[data-id=rose]')).toHaveAttribute(
+        'data-selected',
+        'true',
+      );
+    });
+  },
+};
 export const Guest: Story = {
   globals: phone,
   args: {

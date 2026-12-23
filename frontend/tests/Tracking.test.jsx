@@ -32,7 +32,9 @@ function openEditor(picks) {
     return (
       <>
         <Tracking draft={draft} onAssign={() => setActive(true)} />
-        {active && <AssignmentDialog draft={draft} selected={selected} onClose={() => setActive(false)} />}
+        {active && (
+          <AssignmentDialog draft={draft} selected={selected} onClose={() => setActive(false)} />
+        )}
       </>
     );
   }
