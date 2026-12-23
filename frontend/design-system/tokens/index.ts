@@ -36,7 +36,7 @@ export const tokens = {
     heading: 'Lora, Georgia, "Times New Roman", serif',
     body: 'system-ui, -apple-system, "Segoe UI", sans-serif',
     wheel: '"Source Sans 3", Arial, sans-serif',
-    wheelCategory: 'Lora, Georgia, "Times New Roman", serif',
+    wheelCategory: '"Lora Wheel", Georgia, "Times New Roman", serif',
   },
   type: {
     display: '48px',

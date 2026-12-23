@@ -12,17 +12,17 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
     }
     await page.locator('#basic-menu').waitFor({ state: 'hidden' });
     await svg.screenshot({ path: info.outputPath(lang + '.png') });
-    for (const weight of ['500', '800', '900']) {
+    for (const weight of ['450', '585', '720']) {
       await page.evaluate(
         async ({weight, text}) => {
-          await document.fonts.load(weight + ' 16px "Fira Sans Condensed"', text);
+          await document.fonts.load(weight + ' 16px "Source Sans 3"', text);
         },
         { weight, text: lang === 'ua' ? 'Ягоди' : 'Berries' },
       );
       const conflicts = await svg.evaluate((el, w) => {
         // Separating-axis test on oriented text rectangles in screen coordinates.
         const labels = [...el.querySelectorAll('text')].map((t) => {
-          t.style.fontWeight = w;
+          if (t.closest('[data-ring]')) t.style.fontWeight = w;
           const { x, y, width, height } = t.getBBox();
           const points = [
             [x, y],
@@ -76,7 +76,7 @@ test.describe('touch', () => {
       const label = svg.getByLabel(name, { exact: true }).first().locator('text');
       const box = await label.boundingBox();
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-      await expect(label).toHaveCSS('font-weight', '900');
+      await expect(label).toHaveCSS('font-weight', '720');
       await expect(label).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
       await expect(svg.getByLabel(name, { exact: true }).first()).toHaveCSS(
         'outline-style',

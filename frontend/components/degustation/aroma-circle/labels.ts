@@ -1,3 +1,5 @@
+import { tokens } from '../../../design-system/tokens';
+
 const radians = Math.PI / 180;
 
 // Layout midpoints are clockwise degrees from twelve, in [0, 360).
@@ -19,7 +21,7 @@ export function categoryLabel(
   return {
     radius,
     size: depth ? size : 28,
-    weight: 400,
+    weight: tokens.weight.wheelCategory,
     length: depth ? fitted : Math.min(fitted * 1.35, arc * radius * 0.88),
   };
 }

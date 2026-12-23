@@ -43,7 +43,7 @@ test("board 9 interface palette and states", () => {
 });
 test("type and dimensions", () => {
   expect(tokens.font.wheel).toBe('"Source Sans 3", Arial, sans-serif');
-  expect(tokens.font.wheelCategory).toBe('Lora, Georgia, "Times New Roman", serif');
+  expect(tokens.font.wheelCategory).toBe('"Lora Wheel", Georgia, "Times New Roman", serif');
   expect(tokens.tracking.wheelChoice).toBe('0.035em');
   expect(tokens.weight).toMatchObject({
     wheelCategory: 400, wheelChoice: 450, wheelHover: 585, wheelSelected: 720,

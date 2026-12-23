@@ -3,6 +3,7 @@ import { arc } from 'd3';
 import { useTranslation } from 'react-i18next';
 import { Aroma, AromaTree } from '../../../models/aroma/AromaTree';
 import { layout } from '../../../models/aroma/layout';
+import { tokens } from '../../../design-system/tokens';
 import { ArcLabel } from '../../../design-system';
 import { categoryLabel, lowerHalf } from './labels';
 import styles from './AromaCircle.module.css';
@@ -58,8 +59,9 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
       const tangent = ring === 'taste';
       const flip = !tangent && angle > 180;
       const size = Math.min(22, spacing * rad * inside * 0.81);
+      const weight = active ? tokens.weight.wheelSelected : tokens.weight.wheelChoice;
       const length = Math.min(
-        label.length * size * (ring === 'character' ? 0.85 : 0.59),
+        ring === 'outer' ? label.length * 22 * 0.68 : label.length * size * (tangent ? 0.59 : 0.85),
         tangent ? spacing * rad * 385 - 20 : ring === 'outer' ? 247 : 177,
       );
       return (
@@ -118,7 +120,7 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
               reverse={lowerHalf(angle)}
               length={length}
               size={size}
-              weight={active ? 900 : 500}
+              weight={weight}
             />
           ) : (
             <text
@@ -126,7 +128,7 @@ export default function AromaCircle({ width, aromaTree, onPick, preview, selecte
               textAnchor={flip ? 'end' : 'start'}
               dominantBaseline="central"
               fontSize={size}
-              fontWeight={active ? 900 : 500}
+              fontWeight={weight}
               textLength={length}
               lengthAdjust="spacingAndGlyphs"
             >

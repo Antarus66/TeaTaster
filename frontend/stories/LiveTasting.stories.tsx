@@ -112,4 +112,12 @@ export const CurvedLabels: Story = {
 export const WheelTypography: Story = {
   globals: { viewport: { value: 'desktop' } },
   args: { draft: liveDraft },
+  play: async ({ canvasElement }) => {
+    await waitFor(async () => {
+      const lemon = canvasElement.querySelector('[data-id="lemon"] text');
+      await expect(lemon).toHaveAttribute('textLength', String(5 * 22 * 0.68));
+      await expect(lemon).toHaveStyle({ fontWeight: '720', stroke: 'none' });
+      await expect(canvasElement.querySelectorAll('[data-ring]')).toHaveLength(142);
+    });
+  },
 };

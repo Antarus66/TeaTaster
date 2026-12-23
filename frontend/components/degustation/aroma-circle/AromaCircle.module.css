@@ -22,18 +22,18 @@
 .chartAnchor [data-selected='true'] > .emphasis {
   display: inline;
 }
-/* Arial can map 800 and 900 to the same face. Reinforce the glyphs without moving them. */
-.chartAnchor [data-selected='true'] > text {
-  stroke: currentColor;
-  stroke-width: 0.045em;
-  stroke-linejoin: round;
+.chartAnchor [data-category] text {
+  font-family: var(--tt-font-wheel-category);
+}
+.chartAnchor [data-ring] text {
+  letter-spacing: var(--tt-tracking-wheel-choice);
 }
 @media (hover: hover) {
   .chartAnchor [aria-pressed='false']:hover > .emphasis {
     display: inline;
   }
   .chartAnchor [aria-pressed='false']:hover > text {
-    font-weight: 800;
+    font-weight: var(--tt-weight-wheel-hover);
   }
 }
 .chartAnchor g:focus {
