@@ -1,3 +1,4 @@
+import paper from '../design-system/paper/DeepGrain.module.css';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useTranslation } from 'react-i18next';
 import { Heading, Surface, Text } from '../design-system';
@@ -49,4 +50,13 @@ export const PageBackground: StoryObj<typeof meta> = {
     )
       throw new Error('Missing paper texture');
   },
+};
+
+export const DeepGrain: StoryObj<typeof meta> = {
+  render: () => (
+    <div
+      className={paper.deepGrain}
+      style={{ backgroundColor: tokens.wheel.blush, minHeight: tokens.size.panel }}
+    />
+  ),
 };

@@ -1,3 +1,4 @@
+import { verifyWheelPaper } from './verifyWheelPaper';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor } from 'storybook/test';
 import { submission } from '../components/Metadata';
@@ -21,6 +22,9 @@ const measured = {
   brewing: { 2: { temperature: 85, volume: 150, weight: 4, seconds: 30 } },
 };
 
+export const DeepGrain: Story = {
+  play: ({ canvasElement }) => verifyWheelPaper(canvasElement, liveDraft.wheel.root),
+};
 export const HangingScrolls: Story = {
   name: 'Hanging scrolls',
   args: { draft: measured },

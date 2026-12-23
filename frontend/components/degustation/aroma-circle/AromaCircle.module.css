@@ -1,7 +1,16 @@
 .chartAnchor {
-  position: relative;
+  composes: deepGrain from '../../../design-system/paper/DeepGrain.module.css';
   color: var(--tt-wheel-ink);
   flex: none;
+}
+/* Category and aroma bands span radii 450–980 in the 2120-unit SVG. */
+.chartAnchor::after {
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent 42.45%,
+    currentColor 42.45% 92.45%,
+    transparent 92.45%
+  );
 }
 .chartAnchor svg {
   display: block;

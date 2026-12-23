@@ -1,0 +1,16 @@
+/* The host supplies the geometry and can clip the grain with a mask on ::after. */
+.deepGrain {
+  position: relative;
+}
+
+@supports (mask-image: radial-gradient(black, transparent)) and (mix-blend-mode: luminosity) {
+  .deepGrain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--tt-paper-texture), var(--tt-paper-texture);
+    background-attachment: fixed;
+    mix-blend-mode: luminosity;
+  }
+}

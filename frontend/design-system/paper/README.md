@@ -15,6 +15,25 @@ weave and leaf divider frame the scrolls. The hills and valley belong in
 unused space above Save and below the choices. Keep all artwork decorative
 and let the base color show if a resource fails to load.
 
+## Deep grain
+
+Apply `deepGrain` from `DeepGrain.module.css` to a colored surface. It positions
+the host relatively and reserves its pointer-transparent `::after` for two
+aligned layers of the page tile. The host can mask that layer to its artwork.
+Keep the base color on the host. A missing tile leaves the artwork visible.
+See **Foundations / Paper / Deep Grain**.
+
+## Wheel paper preference
+
+The wheel uses **Deep grain** to make its colored bands feel like paper.
+Keep the versioned segment colors and fill opacity unchanged. The wheel
+masks the grain to the category and outer aroma bands. See **Pages / Live
+tasting / Deep Grain** and **Pages / Review / Public** in Storybook.
+
+If the wheel feels too textured, the preferred lighter alternative is the
+page’s own grain strength, one copy of the same tile with normal blending.
+This is a design option for later review. The page itself keeps its current grain.
+
 ## Ink landscapes
 
 The ten transparent 320 × 112 SVGs are local artwork. `hills` and `valley`

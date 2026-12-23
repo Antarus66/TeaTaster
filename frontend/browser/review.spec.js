@@ -1,3 +1,4 @@
+const { expectWheelPaper } = require('./wheelPaper');
 const { test, expect } = require('@playwright/test');
 const { fixture } = require('./fixture');
 test.skip(!process.env.MOCK_OAUTH);
@@ -29,6 +30,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   await expect(svg.locator('[data-selected=true]')).toHaveCount(2);
   expect(await svg.boundingBox()).toMatchObject({ width: 840, height: 840 });
   await page.getByRole('button', { name: 'Infusion 1' }).click();
+  await expectWheelPaper(svg);
   await expect(svg.locator('[data-selected=true]')).toHaveText('Lemon');
   await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
   await svg.locator('[data-selected=true]').dispatchEvent('click');

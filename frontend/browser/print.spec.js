@@ -1,3 +1,4 @@
+const { expectWheelPaper } = require('./wheelPaper');
 const { test, expect } = require('@playwright/test');
 test('printed labels fit in all weights and languages', async ({ page }, info) => {
   await page.setViewportSize({ width: 1150, height: 1130 });
@@ -70,6 +71,7 @@ test.describe('touch', () => {
   test('focus, adjacent taps and resize', async ({ page }) => {
     await page.goto('/new-degustation');
     const svg = page.locator('svg[data-aroma-wheel]');
+    await expectWheelPaper(svg);
     await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
     await expect(svg.locator('[data-category][role=button]')).toHaveCount(0);
     for (const name of ['Lemon', 'Lime']) {
@@ -216,4 +218,17 @@ test('infusion controls stay left of the wheel without reducing full-height SVG'
   expect((await chip.boundingBox()).x).toBeGreaterThanOrEqual(original.x + original.width);
   expect(await wheel.boundingBox()).toEqual(original);
   await page.screenshot({ path: info.outputPath('full-height.png') });
+});
+
+test('wheel choices still respond without the paper tile', async ({ page }) => {
+  await page.route('**/*paper-fibre*', (route) => route.abort());
+  await page.goto('/new-degustation');
+  const svg = page.locator('svg[data-aroma-wheel]');
+  const lemon = svg.getByLabel('Lemon', { exact: true }).first();
+  await expect(lemon).toBeVisible();
+  await expectWheelPaper(svg);
+  await lemon.press('Enter');
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await lemon.press('Space');
+  await expect(lemon).toHaveAttribute('aria-pressed', 'false');
 });

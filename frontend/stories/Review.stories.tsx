@@ -1,3 +1,4 @@
+import { verifyWheelPaper } from './verifyWheelPaper';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
@@ -136,7 +137,10 @@ export const SameTea: Story = {
     selected.map((_, i) => String(i)),
   ),
 };
-export const Public: Story = { args: { shared: true } };
+export const Public: Story = {
+  args: { shared: true },
+  play: ({ canvasElement }) => verifyWheelPaper(canvasElement, wheel.root),
+};
 export const Untracked: Story = {
   args: {
     result: {
