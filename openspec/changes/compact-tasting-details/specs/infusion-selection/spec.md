@@ -19,7 +19,7 @@ The assignment matrix SHALL expose aromas as rows and infusion numbers as column
 - **THEN** confirming updates the grouped chips and local draft together and cancelling preserves the previous assignments
 
 ### Requirement: Infusion panel
-The workspace SHALL provide tracking and current number navigation in the left panel when three columns fit and with selections in the switchable layout. It SHALL omit the manual Edit infusions action at every width. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
+Tracking and number controls SHALL appear on the left in three columns and with selections otherwise. All layouts SHALL omit Edit infusions. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
 
 #### Scenario: Responsive tracking controls
 - **WHEN** a taster tracks infusions at 1440 × 900 in English
