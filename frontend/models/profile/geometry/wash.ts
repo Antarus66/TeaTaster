@@ -1,0 +1,85 @@
+import type { Plane } from './index';
+import { mix, polar, smooth, turn, type Vertex } from './folds';
+
+type Tint = Readonly<{ id: string; opacity: number; path: readonly Vertex[] }>;
+export type Wash = Readonly<{
+  lower: number;
+  upper: number;
+  lines: readonly (readonly Vertex[])[];
+  tints: readonly Tint[];
+}>;
+
+// Intersect a ray with a sampled outline. Cubic parameters aren't angles,
+// and adaptive sampling gives each outline a different number of vertices.
+function section({ outline }: Plane) {
+  const edges = outline
+    .map((v) => ({
+      ...v,
+      angle: (Math.atan2(v.x, -v.z) + turn) % turn,
+    }))
+    .sort((a, b) => a.angle - b.angle);
+  function radius(angle: number) {
+    const theta = (angle + turn) % turn;
+    let low = 0,
+      high = edges.length;
+    while (low < high) {
+      const i = (low + high) >>> 1;
+      if (edges[i].angle < theta) low = i + 1;
+      else high = i;
+    }
+    const a = edges[low ? low - 1 : edges.length - 1];
+    const b = edges[low % edges.length];
+    const cross = (b.z - a.z) * Math.sin(theta) + (b.x - a.x) * Math.cos(theta);
+    return (a.x * b.z - a.z * b.x) / cross;
+  }
+  return { edges, radius };
+}
+
+// Pair both boundaries at identical angles. Height advances uniformly while
+// radius eases in/out, including where a repeated aroma changes strength.
+export function betweenPlanes(lower: Plane, upper: Plane): Wash {
+  const a = section(lower),
+    b = section(upper);
+  const angles = [...new Set([...a.edges, ...b.edges].map((e) => e.angle))].sort((x, y) => x - y);
+  function lane(angle: number) {
+    const start = a.radius(angle),
+      end = b.radius(angle);
+    return (t: number) =>
+      polar(angle, mix(start, end, smooth(t)), mix(lower.height, upper.height, t));
+  }
+  const lanes = angles.map(lane);
+  const lines = Array.from({ length: 17 }, (_, i) => lanes.map((at) => at((i + 1) / 18)));
+  const tints: Tint[] = [];
+  const notes = new Map([...lower.points, ...upper.points].map((p) => [p.id, p.angle]));
+  for (const [id, angle] of notes) {
+    const from = lower.points.some((p) => p.id === id);
+    const to = upper.points.some((p) => p.id === id);
+    for (const sign of [-1, 1]) {
+      // Neighbours share the gap. A one-sided appearance tapers to zero
+      // before halfway, never reaching the neighbouring outline.
+      let width = (turn * 12.5) / 360;
+      for (const other of notes.values()) {
+        if (other !== angle) width = Math.min(width, ((sign * (other - angle) + turn) % turn) / 2);
+      }
+      function strip(t: number) {
+        const extent = from && to ? 1 - 0.22 * Math.sin(Math.PI * t) : (1 - t) ** 0.65;
+        const height = from && to ? t : from ? 0.44 * t : 1 - 0.44 * t;
+        const steps = Math.max(1, Math.ceil((width * extent * 360) / turn));
+        return Array.from({ length: steps + 1 }, (_, j) =>
+          lane(angle + (sign * width * extent * j) / steps)(height),
+        );
+      }
+      let previous = strip(0);
+      for (let k = 1; k <= 10; k++) {
+        const next = strip(k / 10);
+        tints.push({
+          id,
+          opacity: (sign > 0 ? 0.36 : 0.55) * (from && to ? 1 : 1 - (k - 1) / 10),
+          path: [...previous, ...next.slice().reverse()],
+        });
+        previous = next;
+      }
+    }
+  }
+  return { lower: lower.number!, upper: upper.number!, lines, tints };
+}

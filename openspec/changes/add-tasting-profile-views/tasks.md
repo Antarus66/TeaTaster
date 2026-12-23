@@ -43,11 +43,11 @@ Start immediately. Own new `design-system/` controls, public exports, tokens, co
 
 Requires group 1. Own `models/profile/geometry/` and geometry tests. Work from normalized observations without route, drawing or controller dependencies.
 
-- [ ] 3.1 Map outer leaf IDs to the complete pinned layout. Test another leaf count and order, retired IDs, duplicate translations, the three rings and absence of points for unpicked or inner leaves.
-- [ ] 3.2 Compute radius from the recorded value or 4 for unset picks. Test all five fractions from 20% through 100%, explicit 4 versus unset, clearing, legacy maps and a repeated 5 → unset → 1. Verify filtering never rescales the profile or mutates a group.
-- [ ] 3.3 Derive height from actual infusion numbers. Assert spacing for 1, 3 and 20, a single unnumbered set, inner-only observations and agreement with the orthographic plan.
-- [ ] 3.4 Implement and document the [Shallow folds construction](design.md#preserve-one-valley-per-gap). Sample each level pair, the seam, one and two points, antipodes, the 135° third-infusion gap and sixth-infusion wide return. Check peaks, single valleys, smooth joins, centre clearance and repeatability.
-- [ ] 3.5 Produce clipped faces and adjacent-plane washes. Verify repeated notes connect, single appearances fade, gaps and empty layers break the wash and decorative samples never become observations.
+- [x] 3.1 Map outer leaf IDs to the complete pinned layout. Test another leaf count and order, retired IDs, duplicate translations, the three rings and absence of points for unpicked or inner leaves.
+- [x] 3.2 Compute radius from the recorded value or 4 for unset picks. Test all five fractions from 20% through 100%, explicit 4 versus unset, clearing, legacy maps and a repeated 5 → unset → 1. Verify filtering never rescales the profile or mutates a group.
+- [x] 3.3 Derive height from actual infusion numbers. Assert spacing for 1, 3 and 20, a single unnumbered set, inner-only observations and agreement with the orthographic plan.
+- [x] 3.4 Implement and document the [Shallow folds construction](design.md#preserve-one-valley-per-gap). Sample each level pair, the seam, one and two points, antipodes, the 135° third-infusion gap and sixth-infusion wide return. Check peaks, single valleys, smooth joins, centre clearance and repeatability.
+- [x] 3.5 Produce clipped faces and adjacent-plane washes. Verify repeated notes connect, single appearances fade, gaps and empty layers break the wash and decorative samples never become observations.
 
 ## 4. Interaction state
 
