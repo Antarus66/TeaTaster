@@ -35,7 +35,7 @@ export const tokens = {
     wordmark: '"Shippori Mincho", Georgia, "Times New Roman", serif',
     heading: 'Lora, Georgia, "Times New Roman", serif',
     body: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-    wheel: '"Arial Narrow", Arial, sans-serif',
+    wheel: '"Fira Sans Condensed", "Arial Narrow", Arial, sans-serif',
   },
   type: {
     display: '48px',

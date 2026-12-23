@@ -45,4 +45,13 @@ The system SHALL expose the printed wheel style separately from interface type a
 
 #### Scenario: Preserved artwork
 - **WHEN** the shared theme loads
-- **THEN** the wheel retains its printed lettering, original sector colors, dividers and emblem
+- **THEN** the wheel uses Fira Sans Condensed for all uppercase labels and retains its original sector colors, dividers and emblem
+
+#### Scenario: Local wheel typography
+- **WHEN** a wheel loads in English or Ukrainian in the application or offline catalog with third-party requests blocked
+- **THEN** locally supplied Fira Sans Condensed renders family, subgroup, taste, character and outer aroma labels
+- **AND** the wordmark, interface headings, controls and flavor chips retain their existing typography
+
+#### Scenario: Font failure
+- **WHEN** a wheel font file is unavailable
+- **THEN** a local sans-serif fallback keeps labels visible, fitted to their sectors and operable without changing any selection

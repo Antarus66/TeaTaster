@@ -137,6 +137,9 @@ export function Overview() {
       <div style={grid}>
         <D.Panel style={{ gap: tokens.space[6] }}>
           <A.Heading />
+          <D.Text style={{ fontFamily: tokens.font.wheel, textTransform: 'uppercase' }}>
+            Fira Sans Condensed · {t('aromas.lemon')} · {t('aromas.jasmine')}
+          </D.Text>
         </D.Panel>
         <D.Panel style={{ gap: tokens.space[6] }}>
           {Object.entries(tokens.type).map(([key, value]) => (

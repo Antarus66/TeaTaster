@@ -42,7 +42,7 @@ test("board 9 interface palette and states", () => {
   });
 });
 test("type and dimensions", () => {
-  expect(tokens.font.wheel).toContain("Arial Narrow");
+  expect(tokens.font.wheel).toBe('"Fira Sans Condensed", "Arial Narrow", Arial, sans-serif');
   expect(tokens.font.wordmark).toBe('"Shippori Mincho", Georgia, "Times New Roman", serif');
   expect(tokens.font.heading).toBe('Lora, Georgia, "Times New Roman", serif');
   expect(tokens.font.body).toBe('system-ui, -apple-system, "Segoe UI", sans-serif');

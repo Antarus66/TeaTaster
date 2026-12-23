@@ -31,8 +31,9 @@ Ordinary headings, including display headings, use Lora at weight 500.
 Choose the semantic level separately from the size. Use `size="card"` for
 a tea title and `size="panel"` for section headings. TeaRow titles and
 DialogTitle inherit the same typeface through shared styles and the theme.
-Keep labels, controls, measurements and notes in system sans. The wheel
-retains its own lettering.
+Keep labels, controls, measurements and notes in system sans. Use
+`--tt-font-wheel` (Fira Sans Condensed) for all wheel lettering, including
+curved labels. Inherit it from the SVG so selection and hover weights still apply.
 
 ## Navigation and saved results
 
