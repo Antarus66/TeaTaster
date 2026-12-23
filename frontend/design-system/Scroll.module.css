@@ -91,7 +91,7 @@ section.ruled,
   background: color-mix(in srgb, var(--tt-color-field) 48%, transparent);
   text-overflow: ellipsis;
 }
-section.panel .form select {
+section.panel .form select:where(:not([data-density])) {
   font-size: var(--tt-type-prominent);
 }
 .panel .form :global(.quiet) {

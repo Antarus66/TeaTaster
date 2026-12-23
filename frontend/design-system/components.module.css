@@ -401,3 +401,64 @@
   color: var(--tt-color-selected-ink);
   box-shadow: none;
 }
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--tt-space-4);
+}
+.labelRow .button {
+  padding: 0 var(--tt-space-4);
+  min-height: var(--tt-size-compact-control);
+  font-size: var(--tt-type-caption);
+}
+.fields.inline {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tt-space-6);
+  min-width: 0;
+}
+.inline .formField {
+  grid-template-columns: minmax(0, 1fr) 38%;
+  align-items: center;
+}
+.inline .field {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+select.field.compact {
+  text-overflow: ellipsis;
+}
+textarea.field.compact {
+  height: var(--tt-size-compact-notes);
+  resize: vertical;
+}
+@media (min-width: 1121px) and (pointer: fine) {
+  .field.compact:is(input, select, textarea) {
+    font-size: var(--tt-type-caption);
+    min-height: var(--tt-size-compact-control);
+    padding-block: 0;
+    padding-left: var(--tt-space-6);
+  }
+  textarea.field.compact {
+    padding-block: var(--tt-space-6);
+  }
+  .rating.compact .button {
+    min-height: var(--tt-size-compact-control);
+    min-width: var(--tt-size-compact-control);
+  }
+  .inline .formField input.field.compact {
+    border-width: 0 0 1px;
+    background: transparent;
+    border-radius: 0;
+  }
+}
+@media (pointer: coarse), (max-width: 570px) {
+  .field.compact:is(input, select, textarea),
+  .rating.compact .button,
+  .labelRow .button {
+    min-height: var(--tt-size-target);
+    min-width: var(--tt-size-target);
+  }
+}

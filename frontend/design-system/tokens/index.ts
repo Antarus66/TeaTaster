@@ -85,6 +85,8 @@ export const tokens = {
     inset: '28px',
     heroInset: '44px',
     control: '32px',
+    compactControl: '28px',
+    compactNotes: '48px',
     save: '36px',
     hero: '40px',
     phoneSave: '44px',

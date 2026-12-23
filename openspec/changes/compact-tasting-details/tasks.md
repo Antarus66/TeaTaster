@@ -4,8 +4,8 @@
 
 This group can start independently. Coordinate shared styles and token generation with typography and chip work.
 
-- [ ] 1.1 Add opt-in compact field and rating sizing and reusable inline brewing and label-action compositions under `frontend/design-system/`. Document the API in Components.md. If tokens change, run `npm run tokens`, include generated CSS and update Foundations. Test unchanged defaults and compact rendering.
-- [ ] 1.2 Add typed atom and molecule stories showing long bilingual labels, focus, errors, disabled states and touch sizing. Inspect with `npm run storybook` and check 28 px desktop fields and distinct 44 px touch targets before screen integration.
+- [x] 1.1 Add opt-in compact field and rating sizing and reusable inline brewing and label-action compositions under `frontend/design-system/`. Document the API in Components.md. If tokens change, run `npm run tokens`, include generated CSS and update Foundations. Test unchanged defaults and compact rendering.
+- [x] 1.2 Add typed atom and molecule stories showing long bilingual labels, focus, errors, disabled states and touch sizing. Inspect with `npm run storybook` and check 28 px desktop fields and distinct 44 px touch targets before screen integration.
 
 ## 2. Live tasting
 

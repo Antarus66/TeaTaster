@@ -4,13 +4,20 @@ import type * as C from './contracts';
 import s from './components.module.css';
 import scroll from './Scroll.module.css';
 
-export function FormField({ label, error, children, className }: C.FormFieldProps) {
+export function FormField({ action, label, error, children, className }: C.FormFieldProps) {
   const uid = useId(),
     id = children.props.id ?? uid,
     errorId = uid + '-error';
   return (
     <div className={classes(s.formField, className)}>
-      <label htmlFor={id}>{label}</label>
+      {action ? (
+        <div className={s.labelRow}>
+          <label htmlFor={id}>{label}</label>
+          {action}
+        </div>
+      ) : (
+        <label htmlFor={id}>{label}</label>
+      )}
       {React.cloneElement(children, {
         id,
         ...(error
@@ -88,11 +95,11 @@ export function FilterChip({
 export function ChipList({ className, ...props }: Props<'div'>) {
   return <div className={classes(s.row, s.chips, className)} {...props} />;
 }
-export function Rating({ label, value, onChange, className, unratedLabel }: C.RatingProps) {
+export function Rating({ density, label, value, onChange, className, unratedLabel }: C.RatingProps) {
   const name = label + ' ' + (value ? value + '/5' : (unratedLabel ?? '—'));
   return (
     <span
-      className={classes(s.rating, className)}
+      className={classes(s.rating, density && s.compact, className)}
       role={onChange ? 'group' : 'img'}
       aria-label={name}
     >
@@ -191,15 +198,17 @@ export function InfusionGroup({
     </section>
   );
 }
-export function BrewingFields({ title, fields, onChange }: C.BrewingFieldsProps) {
+export function BrewingFields({ inline, min, title, fields, onChange }: C.BrewingFieldsProps) {
   return (
-    <fieldset className={s.fields}>
+    <fieldset className={classes(s.fields, inline && s.inline)}>
       <legend>{title}</legend>
       {fields.map((f) => (
-        <FormField key={f.key} label={f.label + ', ' + f.unit}>
+        <FormField key={f.key} label={f.unit ? f.label + ', ' + f.unit : f.label}>
           <Input
             type="number"
             step="any"
+            density={inline ? 'compact' : undefined}
+            min={min}
             name={f.key}
             value={f.value}
             onChange={(e) => onChange(f.key, e.target.value)}

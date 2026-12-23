@@ -182,3 +182,30 @@ export function Alert() {
   const { t } = useTranslation();
   return <D.Alert>{t('ui.fetchError')}</D.Alert>;
 }
+
+export function CompactEntry() {
+  const { t } = useTranslation();
+  const [value, change] = useState<number | null>(4);
+  const { fields, onChange } = useMeasurements();
+  return (
+    <D.Panel style={{ maxWidth: tokens.size.panel }}>
+      <D.FormField
+        label={t('ui.tea')}
+        action={<D.Button variant="quiet">{t('ui.newTea')}</D.Button>}
+        error={t('ui.chooseTea')}
+      >
+        <D.Select density="compact" autoFocus>
+          <option>{t('ui.selectTea')}</option>
+          <option>Spring Mist · Oolong · Cloud Ridge · 2026</option>
+        </D.Select>
+      </D.FormField>
+      <D.Rating density="compact" label={t('ui.rating')} value={value} onChange={change} />
+      <D.BrewingFields
+        inline
+        title={t('ui.brewing')}
+        fields={fields.map((field) => ({ ...field, unit: '' }))}
+        onChange={onChange}
+      />
+    </D.Panel>
+  );
+}
