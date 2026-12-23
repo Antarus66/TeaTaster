@@ -359,3 +359,61 @@
   color: var(--tt-color-selected-ink);
   box-shadow: none;
 }
+.button.glyph.compact {
+  color: var(--tt-color-muted);
+}
+.compact svg {
+  width: var(--tt-space-16);
+  height: var(--tt-space-16);
+}
+.button.glyph.compact:enabled:hover {
+  background: var(--tt-color-paper);
+  color: var(--tt-color-error);
+}
+.checkboxCell {
+  display: grid;
+  place-items: center;
+  min-width: var(--tt-size-target);
+  min-height: var(--tt-size-target);
+  border-radius: var(--tt-radius-control);
+}
+.checkboxCell .checkbox {
+  min-width: 0;
+  min-height: 0;
+  width: var(--tt-space-18);
+  height: var(--tt-space-18);
+}
+.checkboxCell:has(:enabled),
+.checkboxCell .checkbox:enabled {
+  cursor: pointer;
+}
+.checkboxCell:has(:enabled):hover {
+  background: var(--tt-color-tint);
+}
+.ranges {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--tt-color-paper);
+  border-radius: var(--tt-radius-group);
+}
+.ranges .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tt-space-6);
+  min-height: var(--tt-size-target);
+  min-width: var(--tt-size-target);
+  color: var(--tt-color-muted);
+}
+.ranges .button[aria-pressed="true"] {
+  color: var(--tt-color-on-green);
+  background: var(--tt-color-green);
+  font-weight: var(--tt-weight-strong);
+}
+.ranges .button[aria-describedby]::after {
+  content: "";
+  width: var(--tt-space-6);
+  height: var(--tt-space-6);
+  border-radius: var(--tt-radius-round);
+  background: currentColor;
+}
