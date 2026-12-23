@@ -36,6 +36,17 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 
 The paper background is shared across all routes. Boards 4 and 8 use the saved tasting scrolls with owner actions and centered infusion rows. Board 9 includes the spaced rating and board 19 orders the review choices by translated label.
 
+Boards 1, 4, 8, 10, 12, 13, 16 and 18 include the three tasting views with
+Full wheel selected. At 1440 × 900 the tabs fit within the 48 px header.
+At 390 × 844 they occupy the next row and the wheel retains its 358 px
+diameter. The guest home preview on board 5 has no tasting tabs.
+
+Use the [six Spring Mist stories](../stories/README.md#tasting-profiles) for
+the plan and tower. Check infusion 3, then All, both languages, label toggles,
+keyboard rotation, zoom and a mid-transition reversal. Use Profile Strengths
+to compare explicit 4 with unset. The catalog tests check the fitted wheel,
+touch gestures, narrow screens and the fallback if the canvas is unavailable.
+
 The wordmark uses local Shippori Mincho 700 in the header and drawer, 500 elsewhere, and
 headings use Lora 500. Board 5 wraps the English headline and board 9 shows
 the shared heading specimens. Check the rendered fonts before reviewing layout.
@@ -74,3 +85,10 @@ Supply TEST_ADMIN_PASSWORD for the local browser-admin fixture before running
 gateway port. The publication test changes the disposable catalog. Record
 skips separately. Touch and reduced viewport checks simulate input conditions.
 Physical device keyboard behavior still requires a device.
+
+For focused profile checks on the same stack, run
+`npm run browser -- browser/profile-live.spec.js browser/profile-review.spec.js browser/profile-parity.spec.js`
+with the same environment. These journeys cover interrupted edits and saves,
+owner filters, anonymous and signed-in revocation, and identical canvas output
+before saving, on first review, after reload and on a shared link. Check both
+tracked and untracked payloads for accidental defaults.
