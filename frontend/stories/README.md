@@ -43,3 +43,9 @@ The plan shows eight measured points. The tower shows 42 occurrences across 20 a
 - **Molecules / Profile controls**, **Organisms / Profile scene**, **Organisms / Profile panel** and **Templates / Profile workspace** isolate the controls, drawing, scrolling and layout. Try Sparse for gaps, Long Name for the compact scroll and Transition for reversible motion.
 
 The catalog tests exercise camera controls, reduced motion, accessibility, touch and drawing failure. The [browser journeys](../verification/README.md) additionally check draft persistence, saved geometry and public access with the disposable server.
+
+## Privacy
+
+Open [Pages / Privacy / Active](http://127.0.0.1:6024/?path=/story/pages-privacy--active) at 390 × 844 and 1440 × 900 in both languages. Toggle notes, cancel and confirm revocation, issue a replacement, change the sign-out preference, cancel and confirm draft deletion. Check keyboard focus after each confirmation and Escape. The story uses the production drawer with in-memory callbacks and a simulated clipboard.
+
+Notes Visible, Private And Empty, Pending Save, Loading, Retry and Guest Draft isolate the other states. Retry restores the controls. Pending Save explains why deletion is unavailable. Use Pages / History / Drawer for the draft entry, Pages / History / Bin for purge confirmation and Pages / Review for owner actions.

@@ -111,7 +111,7 @@ test('missing historical wheel can retry without losing details, readings or arc
 
 for (const signedIn of [false, true]) {
   test(
-    'public profile access is revoked and restored without private access · ' +
+    'public profile access is permanently revoked on trash without private access · ' +
       (signedIn ? 'member' : 'anonymous'),
     async ({ page, browser }) => {
       const { path, read, tea } = await record(page);
@@ -145,7 +145,7 @@ for (const signedIn of [false, true]) {
         await expect(visitor.locator('header a, .workspace footer')).toHaveCount(0);
         await expect(
           visitor.getByRole('button', {
-            name: /Sign in|Share|Edit metadata|Move to trash|Taste again/,
+            name: /Sign in|Privacy|Edit metadata|Move to trash|Taste again/,
           }),
         ).toHaveCount(0);
         if (!signedIn) {
@@ -188,7 +188,14 @@ for (const signedIn of [false, true]) {
         ).toHaveCount(0);
         await expect(visitor.getByText(tea.name)).toHaveCount(0);
         await write(page, path + 'restore/');
-        await visitor.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+        await Promise.all([
+          visitor.waitForResponse(r => r.url().includes('/public/tastings/') && r.status() === 404),
+          visitor.evaluate(() => window.dispatchEvent(new Event('pageshow'))),
+        ]);
+        await expect(visitor.getByText(signedIn ? 'Unavailable' : 'Недоступно')).toBeVisible();
+        const replacement = await write(page, path + 'share/');
+        expect(replacement.path).not.toBe(share.path);
+        await visitor.goto(new URL(replacement.path, page.url()).href);
         await expect(visitor.getByRole('tab', { selected: true })).toHaveText(
           signedIn ? 'Full wheel' : 'Повне коло',
         );

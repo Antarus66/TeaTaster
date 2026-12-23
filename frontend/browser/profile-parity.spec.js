@@ -108,9 +108,9 @@ for (const tracking of [true, false]) {
       await compare(page);
       await page.reload();
       await compare(page);
-      await page.getByText('Share', { exact: true }).click();
-      await page.getByText('Get permanent link').click();
-      const url = await page.getByLabel('Public URL').inputValue();
+      await page.getByText('Privacy', { exact: true }).click();
+      await page.getByText('Create new link').click();
+      const url = await page.getByLabel('Public link').inputValue();
       const guest = await browser.newPage({
         viewport: { width: 1440, height: 900 },
         reducedMotion: 'reduce',

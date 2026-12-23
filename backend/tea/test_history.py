@@ -49,7 +49,7 @@ class TimelineTests(TestCase):
         self.assertEqual(picks[ids["lemon"]]["en"], "Lemon")
         self.assertNotIn("choices", self.client.get(f"{url}{pk}/").json())
         self.client.post(f"{url}{pk}/trash/")
-        self.assertNotIn("choices", self.client.get("/api/v1/trash/").json()[0])
+        self.assertNotIn("choices", self.client.get("/api/v1/trash/").json()["results"][0])
 
     def test_pagination(self):
         data = payload()
@@ -136,7 +136,7 @@ class TrashTests(TransactionTestCase):
         self.assertEqual(
             set(Tasting.objects.values_list("id", flat=True)), set(ids) - {ids[1]}
         )
-        self.assertEqual(client.get("/api/v1/trash/").json()[0]["id"], ids[2])
+        self.assertEqual(client.get("/api/v1/trash/").json()["results"][0]["id"], ids[2])
         self.assertEqual(Tea.objects.count(), 4)
         self.assertEqual(WheelVersion.objects.count(), 1)
         self.assertEqual(Pick.objects.count(), 6)

@@ -1,0 +1,29 @@
+.page {
+  display: flex;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--tt-font-body);
+  line-height: var(--tt-size-header);
+}
+
+.page h1 {
+  display: inline-block;
+  margin: 0 20px 0 0;
+  padding-right: 23px;
+  border-right: 1px solid var(--tt-color-control-line);
+  font-size: var(--tt-type-phone-page);
+  font-weight: var(--tt-weight-heading);
+  vertical-align: top;
+}
+
+.page div div {
+  display: inline-block;
+}
+
+.page h2 {
+  font-size: var(--tt-type-prominent);
+  font-weight: var(--tt-weight-body);
+  line-height: 2;
+}

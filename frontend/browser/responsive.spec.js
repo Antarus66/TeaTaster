@@ -117,7 +117,7 @@ async function member(page) {
     { id: 1, name: 'Oolong' },
     { id: 2, name: 'Green' },
   ]);
-  await stub('teas/', teas);
+  await stub('teas/', { results: teas, next: null });
   await stub('tastings/?*', { results: cards, aromas, total: 3 });
 }
 async function locale(page) {

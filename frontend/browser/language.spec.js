@@ -77,8 +77,8 @@ test('account, saved tasting, sharing and public controls follow the saved langu
   await expect(button(page, 'Зберегти дегустацію')).toBeVisible();
   await page.goto(path);
   await expect(button(page, 'Редагувати дані')).toBeVisible();
-  await button(page, 'Поділитися').click();
-  await button(page, 'Отримати постійне посилання').click();
+  await button(page, 'Приватність').click();
+  await button(page, 'Створити нове посилання').click();
   const url = await page.getByLabel('Публічне посилання', { exact: true }).inputValue();
   await expect(button(page, 'Скопіювати посилання')).toBeVisible();
   await page.goto(url);
@@ -94,7 +94,7 @@ test('account, saved tasting, sharing and public controls follow the saved langu
   await expect(card(/^Infusion 1/)).toHaveAttribute('aria-pressed', 'true');
   await expect(selected).toHaveAttribute('data-id', saved.groups[0].picks[0]);
   await expect(selected).toHaveText('Lemon');
-  await expect(page.getByText('Plum')).toBeVisible();
+  await expect(page.getByText('Plum')).toHaveCount(0);
   await page.reload();
   await expect(card(/^All infusions/)).toBeVisible();
 });

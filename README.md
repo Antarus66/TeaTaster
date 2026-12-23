@@ -24,7 +24,7 @@ git archive --format=zip --output=Tea-Taster-design-handoff.zip HEAD:design-hand
 - Select an aroma or descriptor. Select it again to remove it.
 - Turn on infusion tracking to record picks separately for infusions 1–20. Turning it off keeps the assignments locally. Saving with tracking off records one unnumbered set.
 - Filter your history, review the original wheel and the readings beneath each infusion, correct metadata or start another tasting with the same tea.
-- Saved tastings are private by default. Anyone with a share link can read the shared result. Moving the tasting to trash disables the link and restoring it reactivates the same link.
+- Saved tastings are private by default. Open **Privacy** in a saved result to create, copy or revoke a link. Anyone with it can read the tea, results and brewing details. Notes are hidden on new and migrated links until you select **Include my notes**. Changes apply to future reads. Revoking or moving to trash permanently invalidates the URL. After restore, create a new link. Previously copied content cannot be withdrawn.
 
 ## Exploring a tasting
 
@@ -47,9 +47,13 @@ The default Compose override, GitHub callback stack and isolated browser-test st
 - Next.js watches components, pages, styles, the design system, models, translations and public files. Fast Refresh updates compatible edits in open tabs. Some changes trigger a full page reload. Refresh manually for static assets.
 - Gunicorn reloads imported Python modules in `backend/config` and `backend/tea`. Make a new request to see the result. Run `docker compose exec api python manage.py migrate` for schema changes. Rebuild for dependencies, image configuration and files outside the mounts.
 - To check reload, open the home page and temporarily add `:root { --reload-check: active; }` to `frontend/styles/globals.css`. Check the variable in browser developer tools without refreshing. Save a comment in `backend/config/urls.py`, check `docker compose logs --tail=20 api` for worker reloads and verify `curl -fsS http://localhost:8080/api/v1/ready/`. Undo both edits.
-- For a deployment build use `docker compose -f compose.yaml up -d --build` with production settings. This skips development overrides and source mounts. Setting `DEBUG=0` alone does not select a deployment build.
+- Use `docker compose -f compose.yaml up -d --build` for a local built-image check. It still accepts development credentials.
 
-Check /api/v1/ready/ for database and migration readiness. Development serves /api/v1/schema/, /api/v1/swagger/ and /api/v1/redoc/.
+### Production
+
+Follow the [production runbook](deployment/README.md) with a dedicated project, private inputs and a verified backup. From the repository root run `python3 deployment/launch.py /secure/tea tea-release-main check` before building. Keep public access closed until the release checks and operator approval are recorded.
+
+In production, readiness is internal to the API container. In development, check `/api/v1/ready/` for database and migration readiness. Development also serves `/api/v1/schema/`, `/api/v1/swagger/` and `/api/v1/redoc/`.
 
 ```sh
 docker compose exec api python manage.py test
@@ -82,7 +86,7 @@ The migration job runs `python manage.py seed_wheel` from frozen backend/tea/see
 
 ## Local recovery
 
-A started tasting stays in localStorage on this browser until saved or explicitly replaced. Browser tools and other people using this browser profile can read local data, including notes. Signing out hides account drafts in the app. Clearing browser data removes them. Use HTTPS or localhost with Web Locks and available storage. If a write fails, keep the page open, free space and retry. A loaded wheel works offline. Initial loading, login and database saves need a connection. There is no background synchronization.
+Use **Open menu → Local drafts** or the **Privacy** drawer on a saved result to review or delete local work. Ordinary drafts expire on the next local recovery after 30 days without a persisted edit. Opening a draft does not renew it. Existing drafts without a timestamp receive a full window at migration. Unconfirmed saves stay locked for retry and are excluded from cleanup. Browser tools and other people using this browser profile can read local data, including notes. Sign-out normally hides account drafts. Enable **Clear my drafts on sign-out** for this account on this browser to remove eligible drafts after a successful logout. If cleanup fails, sign back in to retry manual clearing. Deleting a draft cannot be undone and leaves saved tastings intact. Clearing browser data removes them. Use HTTPS or localhost with Web Locks and available storage. If a write fails, keep the page open, free space and retry. A loaded wheel works offline. Initial loading, login and database saves need a connection. There is no background synchronization.
 
 For the publication journey, create a superuser named `browser-admin` only in the disposable test project and supply its password to Playwright through `TEST_ADMIN_PASSWORD`. This extra journey renames and retires Lemon, restores it, and leaves the immutable test versions in that database. The test override substitutes provider responses only. Login redirects, callback state, Django sessions, owner checks and CSRF run through the gateway.
 

@@ -1,0 +1,228 @@
+"""End-to-end checks for the disposable HTTPS listener, staff verifier and event sink."""
+import http.client
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import socket
+import ssl
+import subprocess
+import time
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+from csp import HEADER, check_headers, sample
+
+HOST = "tea.example.test"
+ORIGIN = "https://" + HOST
+
+
+class Document(HTMLParser):
+    def __init__(self, body):
+        super().__init__()
+        self.markers = []
+        self.styles = []
+        self.assets = []
+        self.feed(body.decode())
+        assert len(self.markers) == 1
+        self.nonce, = self.markers
+        assert self.nonce and self.styles and all(value == self.nonce for value in self.styles)
+        assert self.nonce.encode() not in body.split(b'id="__NEXT_DATA__"')[-1]
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        assert "style" not in fields
+        if tag == "noscript" and "data-n-css" in fields:
+            self.markers.append(fields["data-n-css"])
+        if tag == "style":
+            self.styles.append(fields.get("nonce"))
+        if tag == "link" and fields.get("rel") == "stylesheet":
+            self.assets.append(fields["href"])
+
+
+class Edge:
+    def __init__(self, candidate):
+        self.candidate = candidate
+        self.tls = ssl.create_default_context(cafile=str(candidate.folder / "TLS_CERT"))
+
+    def request(self, path, status, *, secure=True, headers=None, form=None):
+        port = self.candidate.config["HTTPS_PORT" if secure else "HTTP_PORT"]
+        conn = http.client.HTTPConnection(HOST, timeout=10)
+        sock = socket.create_connection(("127.0.0.1", port), timeout=10)
+        conn.sock = self.tls.wrap_socket(sock, server_hostname=HOST) if secure else sock
+        request = {"Host": HOST, "X-Forwarded-Proto": "http", "X-Forwarded-Host": "invalid.test",
+                   "X-Forwarded-For": "192.0.2.1", "X-Tea-Staff": "1",
+                   "X-Request-ID": "fixture-untrusted-id", **(headers or {})}
+        try:
+            if form is None:
+                conn.request("GET", path, headers=request)
+            else:
+                request["Content-Type"] = "application/x-www-form-urlencoded"
+                conn.request("POST", path, urlencode(form), request)
+            res = conn.getresponse()
+            body = res.read()
+            allowed = status if isinstance(status, tuple) else (status,)
+            assert res.status in allowed, (path.split("/")[1], res.status, status)
+            assert not res.getheader("X-Tea-Outcome")
+            return res.headers, body
+        finally:
+            conn.close()
+
+    def browser_headers(self, mode="report-only"):
+        for path, status, tls in [
+            ("/", 200, True), ("/collection", 308, False), ("/unknown-page", 404, True),
+            ("/share/fixture", 200, True), ("/share/fixture", 308, False),
+        ]:
+            spoof = sample()
+            headers, body = self.request(path + "?csp=off", status, secure=tls, headers={
+                HEADER: spoof, "X-Tea-CSP-Mode": "off", "Cookie": "CSP_MODE=off",
+                "Content-Security-Policy": "default-src *",
+                "Content-Security-Policy-Report-Only": "default-src *",
+            })
+            document = Document(body) if tls else None
+            nonce = document.nonce if document else None
+            assert nonce != spoof
+            check_headers(headers, mode, nonce, path.startswith("/share/"))
+            if path == "/":
+                asset, _ = self.request(document.assets[0], 200)
+                check_headers(asset, mode)
+                assert "immutable" in asset["Cache-Control"]
+
+    def basic(self):
+        self.browser_headers()
+        headers, _ = self.request("/collection", 308, secure=False)
+        assert headers["Location"] == ORIGIN + "/collection"
+        for secure in (True, False):
+            self.request("/", 421, secure=secure, headers={"Host": "another.example.test"})
+        self.request("/", 200)
+        for endpoint in ("ready", "schema", "swagger", "redoc"):
+            self.request("/api/v1/" + endpoint + "/", 404)
+        self.request("/api/v1/tastings/", 413, form={"notes": "x" * (2 * 1024 * 1024)})
+        headers, body = self.request("/api/v1/session/", 200)
+        assert "Secure" in headers["Set-Cookie"]
+        csrf = json.loads(body)["csrf"]
+        for provider in ("github", "google", "facebook"):
+            path = f"/accounts/{provider}/login/"
+            headers, _ = self.request(path, 302, headers={
+                "Cookie": "csrftoken=" + csrf, "Origin": ORIGIN,
+            }, form={"csrfmiddlewaretoken": csrf, "next": "/"})
+            redirect = parse_qs(urlsplit(headers["Location"]).query)["redirect_uri"]
+            assert redirect == [ORIGIN + path + "callback/"]
+            session = next(c for c in headers.get_all("Set-Cookie") if c.startswith("sessionid="))
+            assert "Secure" in session and "HttpOnly" in session
+        headers, _ = self.request("/accounts/github/login/callback/?code=fixture-code&state=bad", 302)
+        assert headers["Location"] == "/?signin=retry"
+
+    def session(self, user):
+        code = f"""
+from django.contrib.auth.models import User
+from django.test import Client
+client = Client()
+client.force_login(User.objects.get(username='{user}'))
+print(client.cookies['sessionid'].value)
+"""
+        value = self.candidate.compose("exec", "-T", "api", "python", "manage.py", "shell",
+                                       "-v", "0", "-c", code).decode().strip()
+        assert re.fullmatch("[a-z0-9]{32}", value)
+        return "sessionid=" + value
+
+    def admin(self):
+        operator, owner = self.session("operator"), self.session("owner")
+        for path in ("/admin", "/admin/", "/admin/login/", "/admin/tea/tasting/"):
+            self.request(path, 403, headers={"Cookie": operator + "; tea_staff=fixture-denied"})
+        admitted = "tea_staff=verified; "
+        headers, _ = self.request("/admin/tea/tasting/", 302, headers={"Cookie": admitted + owner})
+        assert headers["Location"].startswith("/admin/login/")
+        self.request("/admin/tea/tasting/", 200, headers={"Cookie": admitted + operator})
+        cookie = admitted + operator
+        headers, body = self.request("/api/v1/session/", 200, headers={"Cookie": cookie})
+        csrf = json.loads(body)["csrf"]
+        cookie += "; csrftoken=" + csrf
+        action = "/admin/tea/teatype/add/"
+        self.request(action, 403, headers={"Cookie": cookie, "Origin": ORIGIN},
+                     form={"name": "Fixture"})
+        self.request(action, 302, headers={"Cookie": cookie, "Origin": ORIGIN},
+                     form={"name": "Fixture", "csrfmiddlewaretoken": csrf, "_save": "Save"})
+        assert self.candidate.sql("SELECT count(*) FROM tea_teatype WHERE name='Fixture'") == b"1"
+        return operator, owner
+
+    def limits(self):
+        token = self.candidate.sql("SELECT token FROM tea_sharelink").decode()
+        public = "/api/v1/public/tastings/" + token + "/"
+        headers, _ = self.request("/share/" + token, 200)
+        assert "no-store" in headers["Cache-Control"] and headers["Referrer-Policy"] == "no-referrer"
+        for _ in range(2):
+            headers, _ = self.request(public, 200)
+            assert "no-store" in headers["Cache-Control"]
+        time.sleep(4.1)
+        routes = [("/accounts/google/login/", 405),
+                  ("/accounts/google/login/callback/?error=access_denied", 302),
+                  (public, 200), ("/api/v1/teas/", 403)]
+        for path, status in routes:
+            for index in range(5):
+                self.request(path, status if index < 4 else 429,
+                             headers={"X-Forwarded-For": f"192.0.2.{index}"})
+        # A second network peer can still use the same class immediately.
+        self.candidate.compose("exec", "-T", "api", "python", "-c", """
+import http.client, socket, ssl, sys
+tls = ssl.create_default_context(cadata=sys.stdin.read())
+c = http.client.HTTPConnection('tea.example.test')
+c.sock = tls.wrap_socket(socket.create_connection(('gateway', 443), timeout=5),
+                         server_hostname='tea.example.test')
+c.request('GET', '/api/v1/teas/')
+assert c.getresponse().status == 403
+""", data=(self.candidate.folder / "TLS_CERT").read_bytes())
+        self.request("/static/admin/css/base.css", 200)
+        self.candidate.compose("exec", "-T", "api", "python", "-m", "config.probe")
+        time.sleep(1.2)
+        for path, status in routes:
+            self.request(path, status)
+        return token
+
+
+def events(candidate, private):
+    logs = candidate.compose("logs", "--no-color", "--no-log-prefix", "gateway", "api",
+                             "db", "migrate", "provision").decode()
+    for value in [*private, "fixture-code", "fixture-untrusted-id", "fixture-denied",
+                  "fixture-private-notes", "fixture-bearer", "tea_staff=", "/share/",
+                  "/public/tastings/", "state=", "code="]:
+        assert value not in logs, "Private data found in diagnostics"
+    records = [json.loads(line) for line in logs.splitlines() if line.startswith('{"event":')]
+    for event in records:
+        assert set(event) == {"event", "class", "status", "request_id"}
+        assert re.fullmatch("[0-9a-f]{32}", event["request_id"])
+    assert len({r["request_id"] for r in records}) == len(records)
+    assert any(r["event"] == "denied" and r["class"] == "admin" for r in records)
+    assert any(r["event"] == "authentication_failed" and r["status"] == 302 for r in records)
+    assert {r["class"] for r in records if r["event"] == "throttled"} == {
+        "data", "callback", "login", "share"}
+    assert sum(r["event"] == "server_error" and r["class"] == "share" for r in records) == 1
+
+
+def exercise(candidate):
+    edge = Edge(candidate)
+    staff = candidate.name + "-staff"
+    command = ["docker", "run", "--rm", "-d", "--name", staff,
+               "--network", candidate.name + "_api", "--network-alias", "staff.example.test",
+               "-v", f"{Path(__file__).with_name('staff.conf').resolve()}:/etc/nginx/conf.d/default.conf:ro"]
+    for key in ("STAFF_KEY", "STAFF_CA"):
+        command.extend(["-v", f"{candidate.folder / key}:/test/{key}:ro"])
+    subprocess.run([*command, "nginx:alpine"], check=True, stdout=subprocess.DEVNULL)
+    try:
+        edge.basic()
+        operator, owner = edge.admin()
+        token = edge.limits()
+    finally:
+        subprocess.run(["docker", "rm", "-f", staff], check=True, stdout=subprocess.DEVNULL)
+    edge.request("/admin/", 500, headers={"Cookie": "tea_staff=verified; " + operator})
+    _, body = edge.request("/api/v1/session/", 200, headers={"Cookie": owner})
+    assert json.loads(body)["user"]["role"] == "member"
+    edge.request("/", 200)
+    candidate.compose("stop", "web")
+    time.sleep(1.2)
+    error, _ = edge.request("/share/fixture-bearer", (502, 504))
+    assert error.get_all("X-Frame-Options") == ["DENY"]
+    assert error.get_all("Referrer-Policy") == ["no-referrer"]
+    assert error.get_all("Cache-Control") == ["private, no-store"]
+    events(candidate, [operator.split("=")[1], owner.split("=")[1], token,
+                       (candidate.folder / "DJANGO_SECRET_KEY").read_text()])
+    print("HTTPS, forwarded headers, staff policy, limits, recovery and local events passed")

@@ -1,0 +1,16 @@
+{
+  "PUBLIC_ORIGIN": "https://tea.example.org",
+  "STAFF_HOST": "staff.example.org",
+  "CSP_MODE": "report-only",
+  "BIND_IP": "127.0.0.1",
+  "HTTP_PORT": 80,
+  "HTTPS_PORT": 443,
+  "LOGIN_RATE": 10,
+  "LOGIN_BURST": 5,
+  "CALLBACK_RATE": 20,
+  "CALLBACK_BURST": 10,
+  "SHARE_RATE": 120,
+  "SHARE_BURST": 20,
+  "DATA_RATE": 120,
+  "DATA_BURST": 30
+}

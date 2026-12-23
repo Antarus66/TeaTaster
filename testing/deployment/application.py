@@ -1,0 +1,109 @@
+"""Run via manage.py shell inside the disposable candidate. No external OAuth calls."""
+import os
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlparse
+
+from allauth.socialaccount.adapter import get_adapter
+from allauth.socialaccount.providers.oauth2.client import OAuth2Client
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.test import Client
+from tea.catalog import publish
+from tea.models import CatalogNode, Head, ShareLink, Tasting, WheelVersion
+from tea.test_tastings import payload
+from tea.tests import profile
+
+origin = os.environ["PUBLIC_ORIGIN"]
+host = urlparse(origin).hostname
+assert host == "tea.example.test"
+assert settings.ALLOWED_HOSTS == [host] and not settings.DEBUG
+assert not settings.LOCAL_GITHUB_CALLBACK
+
+
+def client():
+    return Client(enforce_csrf_checks=True, HTTP_HOST=host, HTTP_X_FORWARDED_PROTO="https")
+
+
+def write(browser, path, body, code=200):
+    response = browser.post(path, body, HTTP_ORIGIN=origin, content_type="application/json",
+                            HTTP_X_CSRFTOKEN=browser.cookies["csrftoken"].value)
+    assert response.status_code == code, response.status_code
+    return response
+
+
+def oauth(provider):
+    browser = client()
+    start = f"/accounts/{provider}/login/"
+    callback = start + "callback/"
+
+    def authorize(destination="/collection"):
+        csrf = browser.get("/api/v1/session/").json()["csrf"]
+        result = browser.post(start, {"next": destination, "csrfmiddlewaretoken": csrf},
+                              HTTP_ORIGIN=origin)
+        query = parse_qs(urlparse(result.url).query)
+        assert query["redirect_uri"] == [origin + callback]
+        return query["state"][0]
+
+    for params in [{"error": "access_denied", "state": authorize()},
+                   {"state": "invalid", "code": "fixture"}]:
+        assert browser.get(callback, params).url == "/?signin=retry"
+        assert not browser.get("/api/v1/session/").json()["user"]
+
+    def exchange(self, *args, **kwargs):
+        assert self.callback_url == origin + callback
+        return {"access_token": "fixture"}
+
+    adapter = get_adapter().get_provider(None, provider).get_oauth2_adapter(None)
+    users = set()
+    for destination, expected in [("/collection", "/collection"), ("https://other.test/", "/")]:
+        with patch.object(OAuth2Client, "get_access_token", exchange), \
+                patch.object(type(adapter), "complete_login", profile):
+            response = browser.get(callback, {"code": "fixture", "state": authorize(destination)})
+        assert response.url == expected
+        session = browser.get("/api/v1/session/").json()
+        users.add(session["user"]["id"])
+        assert browser.cookies["sessionid"]["secure"] and browser.cookies["sessionid"]["httponly"]
+        assert browser.cookies["csrftoken"]["secure"]
+        write(browser, "/api/v1/logout/", {}, 204)
+        assert browser.get("/api/v1/session/").json()["user"] is None
+    assert len(users) == 1
+
+
+def exercise_data():
+    assert WheelVersion.objects.count() == 2
+    browser = client()
+    browser.force_login(User.objects.create_user("owner"))
+    token = browser.get("/api/v1/session/").json()["csrf"]
+    path = "/api/v1/tastings/"
+    data = payload()
+    data["notes"] = "fixture-private-notes"
+    for headers in [{"HTTP_ORIGIN": origin},
+                    {"HTTP_ORIGIN": "https://untrusted.test", "HTTP_X_CSRFTOKEN": token}]:
+        assert browser.post(path, data, content_type="application/json", **headers).status_code == 403
+    assert not Tasting.objects.exists()
+    pk = write(browser, path, data, 201).json()["id"]
+    write(browser, f"{path}{pk}/share/", {})
+    lemon = CatalogNode.objects.get(seed="lemon")
+    lemon.en = "Rehearsal"
+    publish(lemon, Head.objects.get().current_id)
+    User.objects.create_superuser("operator")
+    verify_data()
+
+
+def verify_data():
+    assert User.objects.filter(username="owner").exists()
+    assert WheelVersion.objects.count() == 3
+    assert Tasting.objects.get().wheel_id != Head.objects.get().current_id
+    route = "/api/v1/public/tastings/" + ShareLink.objects.get().token + "/"
+    result = client().get(route)
+    assert result.status_code == 200 and "notes" not in result.json()
+    assert Tasting.objects.get().notes == "fixture-private-notes"
+
+
+if Tasting.objects.exists():
+    verify_data()
+else:
+    for name in settings.PROVIDERS:
+        oauth(name)
+    exercise_data()
+print("Candidate application checks passed")

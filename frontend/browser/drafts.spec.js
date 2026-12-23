@@ -201,3 +201,100 @@ test('preview exploration, duplicate activation, resume, stale preview and repla
   await expect(page.locator('[data-selected=true]')).toHaveText('Sweet');
   expect((await active(page)).id).not.toEqual(old.id);
 });
+
+test('only successful sign-out clears opted-in work and reports blocked removal', async ({ page }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await page.goto('/');
+  await login(page);
+  await page.goto('/new-degustation');
+  await pick(page);
+  await page.goto('/');
+  const slot = () => page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('tea.drafts'));
+    return Object.values(data.slots).flat().length;
+  });
+  const logout = async () => {
+    await page.getByLabel('Profile menu').click();
+    await page.getByText('Sign out').click();
+  };
+  await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('tea.drafts'));
+    const owner = Object.keys(data.slots).find(k => k !== 'guest');
+    data.clearOnExit = { [owner]: true };
+    localStorage.setItem('tea.drafts', JSON.stringify(data));
+  });
+  await page.route('**/api/v1/logout/', (route) => route.fulfill({ status: 503, json: {} }));
+  await Promise.all([page.waitForResponse('**/api/v1/logout/'), logout()]);
+  expect(await slot()).toBe(1);
+  await page.unroute('**/api/v1/logout/');
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'tea.drafts') throw Error('blocked');
+      original.call(this, key, value);
+    };
+  });
+  await logout();
+  await expect(page.getByText(/Could not verify local cleanup/)).toBeVisible();
+  expect(await slot()).toBe(1);
+  await expect(page.getByText('Resume', { exact: true })).toHaveCount(0);
+  await page.reload();
+  await login(page);
+  await expect(page.getByText('Resume', { exact: true })).toBeVisible();
+  await logout();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  expect(await slot()).toBe(0);
+});
+
+test('guest draft controls work offline without a saved result', async ({ page, context }) => {
+  await page.goto('/new-degustation');
+  await pick(page);
+  await expect.poll(async () => Object.keys((await active(page)).picks)).toHaveLength(1);
+  await page.goto('/');
+  await expect(page.getByText('Resume', { exact: true })).toBeVisible();
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Local drafts' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Local drafts' });
+  await expect(dialog).toContainText('30 days');
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0);
+  await dialog.getByText('Clear draft now').click();
+  await dialog.getByText('Cancel').click();
+  expect(await active(page)).toBeTruthy();
+  await dialog.getByText('Clear draft now').click();
+  await dialog.getByText('Delete draft').click();
+  await expect(dialog.getByText('No local drafts')).toBeFocused();
+  expect(await active(page)).toBeUndefined();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Local drafts' })).toBeFocused();
+});
+
+test('member enables cleanup before saving a first tasting', async ({ page }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await page.goto('/new-degustation');
+  await pick(page);
+  await login(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Local drafts' }).click();
+  const option = page.getByLabel('Clear my drafts on sign-out');
+  await option.click();
+  await expect(option).toBeChecked();
+  await page.reload();
+  await page.getByLabel('Profile menu').click();
+  await page.getByText('Sign out').click();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('tea.drafts')).slots).flat())).toEqual([]);
+});
+
+test('unavailable browser locks cannot prevent server logout', async ({ page }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await page.goto('/');
+  await login(page);
+  await page.evaluate(() => Object.defineProperty(navigator, 'locks', { value: undefined }));
+  await page.getByLabel('Profile menu').click();
+  await page.getByText('Sign out').click();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Could not verify local cleanup/)).toBeVisible();
+  expect((await (await page.request.get('/api/v1/session/')).json()).user).toBeNull();
+});

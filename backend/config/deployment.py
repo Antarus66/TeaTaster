@@ -1,0 +1,99 @@
+"""Shared by the host preflight and the production containers. Standard library only."""
+import ipaddress
+import re
+from pathlib import Path
+
+PROVIDERS = ("github", "google", "facebook")
+DATABASE_USERS = {"bootstrap": "tea_bootstrap", "migrate": "tea_migrate", "api": "tea_runtime"}
+DATABASE_KEYS = ("BOOTSTRAP_PASSWORD", "MIGRATE_PASSWORD", "RUNTIME_PASSWORD")
+API_KEYS = ("RUNTIME_PASSWORD", "DJANGO_SECRET_KEY") + tuple(
+    provider.upper() + suffix for provider in PROVIDERS for suffix in ("_ID", "_SECRET")
+)
+MOUNTS = {
+    "db": ("BOOTSTRAP_PASSWORD",),
+    "provision": DATABASE_KEYS,
+    "migrate": ("MIGRATE_PASSWORD",),
+    "api": API_KEYS,
+    "gateway": ("TLS_CERT", "TLS_KEY", "STAFF_CA"),
+    "web": (),
+}
+BUDGETS = tuple(
+    group + suffix
+    for group in ("LOGIN", "CALLBACK", "SHARE", "DATA")
+    for suffix in ("_RATE", "_BURST")
+)
+
+
+class InvalidSetting(ValueError):
+    """Only a known setting name may be shown in a startup diagnostic."""
+
+
+def domain(value, key):
+    labels = value.split(".")
+    if (len(labels) < 2 or len(value) > 253
+            or labels[-1] in ("localhost", "local", "internal")
+            or not re.fullmatch("[a-z]{2,63}", labels[-1])
+            or not all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                       for label in labels)):
+        raise InvalidSetting(key)
+    return value
+
+
+def production_host(values):
+    for flag in ("DEBUG", "LOCAL_GITHUB_CALLBACK"):
+        if values.get(flag, "0") != "0":
+            raise InvalidSetting(flag)
+    origin = values.get("PUBLIC_ORIGIN", "")
+    if not origin.startswith("https://"):
+        raise InvalidSetting("PUBLIC_ORIGIN")
+    host = domain(origin[8:], "PUBLIC_ORIGIN")
+    if values.get("ALLOWED_HOSTS", host) != host:
+        raise InvalidSetting("ALLOWED_HOSTS")
+    return host
+
+
+def validate_config(values):
+    host = production_host(values)
+    if domain(values.get("STAFF_HOST", ""), "STAFF_HOST") == host:
+        raise ValueError("STAFF_HOST")
+    try:
+        ipaddress.IPv4Address(values.get("BIND_IP", ""))
+    except ValueError:
+        raise ValueError("BIND_IP") from None
+    ports = ("HTTP_PORT", "HTTPS_PORT")
+    for key in ports + BUDGETS:
+        if not re.fullmatch("[1-9][0-9]{0,4}", values.get(key, "")) or int(values[key]) > 65535:
+            raise ValueError(key)
+    if values["HTTP_PORT"] == values["HTTPS_PORT"]:
+        raise ValueError("HTTPS_PORT")
+    if values.get("CSP_MODE", "report-only") not in ("report-only", "enforce"):
+        raise ValueError("CSP_MODE")
+    allowed = {*ports, *BUDGETS, "CSP_MODE", "PUBLIC_ORIGIN", "STAFF_HOST", "BIND_IP",
+               "DEBUG", "ALLOWED_HOSTS", "LOCAL_GITHUB_CALLBACK"}
+    if values.keys() - allowed:
+        raise ValueError("unexpected configuration field")
+    return host
+
+
+def credentials(keys, folder=Path("/run/secrets")):
+    result = {}
+    for key in keys:
+        try:
+            value = (folder / key).read_text().rstrip("\n")
+        except (OSError, UnicodeError):
+            raise InvalidSetting(key) from None
+        if key == "DJANGO_SECRET_KEY":
+            minimum = 50
+        elif key in DATABASE_KEYS:
+            minimum = 32
+        elif key.endswith("_ID"):
+            minimum = 1
+        else:
+            minimum = 16
+        if (len(value) < minimum or not value.isprintable() or value != value.strip()
+                or value.lower().startswith(("django-insecure-", "change-this", "local-development"))
+                or value.lower() in {"test", "example", "fixture", "placeholder"}
+                or (minimum > 1 and (len(set(value)) < 5 or value in result.values()))):
+            raise InvalidSetting(key)
+        result[key] = value
+    return result

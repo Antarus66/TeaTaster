@@ -3,6 +3,7 @@ import type { Intensity } from '../design-system/contracts';
 import { Wheel, RawAroma } from './aroma/RawAromaTree';
 export const key = 'tea.drafts';
 export type Draft = import('../components/Metadata').Metadata & {
+  editedAt?: number;
   pending?: ReturnType<typeof import('../components/Metadata').submission>;
   tea?: number;
   inline?: Details;
@@ -17,12 +18,18 @@ export type Draft = import('../components/Metadata').Metadata & {
   current: number;
   revision: number;
 };
-export type Store = { schema: number; slots: Record<string, Draft[]> };
+export type Store = {
+  schema: number;
+  slots: Record<string, Draft[]>;
+  clearOnExit?: Record<string, boolean>;
+};
+export const lifetime = 30 * 24 * 60 * 60 * 1000;
 export function fresh(owner: string, wheel: Wheel, started: string): Draft {
   return {
     id: crypto.randomUUID(),
     owner,
     started,
+    editedAt: Date.now(),
     wheel,
     picks: {},
     tracking: false,
@@ -69,17 +76,22 @@ function validStrengths(draft: Draft, outer: Set<string>) {
     );
   });
 }
-export function load(): Store {
+export function load(recover = false): Store {
   const raw = localStorage.getItem(key);
-  if (raw === null) return { schema: 3, slots: {} };
+  if (raw === null) return { schema: 4, slots: {} };
   const store: Store = JSON.parse(raw);
   if (
-    ![1, 2, 3].includes(store.schema) ||
+    ![1, 2, 3, 4].includes(store.schema) ||
+    (store.clearOnExit !== undefined && (!store.clearOnExit ||
+      typeof store.clearOnExit !== 'object' || Array.isArray(store.clearOnExit) ||
+      Object.values(store.clearOnExit).some((v) => typeof v !== 'boolean'))) ||
     !store.slots ||
     Array.isArray(store.slots) ||
     typeof store.slots !== 'object'
   )
     throw Error('Unsupported drafts');
+  const now = Date.now();
+  let changed = store.schema !== 4;
   for (const [owner, list] of Object.entries(store.slots)) {
     if (!Array.isArray(list)) throw Error('Invalid draft list');
     for (const d of list) {
@@ -88,6 +100,8 @@ export function load(): Store {
         d.tracking = false;
         d.current = 1;
       }
+      if (store.schema < 4) d.editedAt ??= now;
+      if (!Number.isSafeInteger(d.editedAt)) throw Error('Invalid edit time');
       const outer = new Set<string>();
       const leaves = validateWheel(d.wheel, true, outer);
       if (
@@ -111,8 +125,16 @@ export function load(): Store {
       )
         throw Error('Invalid draft');
     }
+    if (recover) {
+      const current = list.filter((d) => d.pending || now - d.editedAt! < lifetime);
+      if (current.length !== list.length) {
+        changed = true;
+        store.slots[owner] = current;
+      }
+    }
   }
-  store.schema = 3;
+  store.schema = 4;
+  if (recover && changed) write(store);
   return store;
 }
 export function write(store: Store) {
@@ -120,8 +142,8 @@ export function write(store: Store) {
 }
 
 export class Stale extends Error {}
-export function locked<T>(operation: (store: Store) => T) {
-  return navigator.locks.request(key, () => operation(load()));
+export async function locked<T>(operation: (store: Store) => T) {
+  return navigator.locks.request(key, () => operation(load(true)));
 }
 export function compareAndSwap(store: Store, owner: string, expected: Draft[], next: Draft[]) {
   const records = store.slots[owner] || [];
@@ -135,7 +157,38 @@ export function compareAndSwap(store: Store, owner: string, expected: Draft[], n
   write(store);
 }
 export function replace(owner: string, expected: Draft[], next: Draft[]) {
-  return locked((store) => compareAndSwap(store, owner, expected, next));
+  return locked((store) => {
+    const persisted = next.map((draft) => {
+      const original = expected.find((d) => d.id === draft.id && d.revision === draft.revision);
+      return original ? draft : { ...draft, editedAt: Date.now() };
+    });
+    compareAndSwap(store, owner, expected, persisted);
+  });
+}
+
+export function preference(owner: string, value?: boolean) {
+  return locked((store) => {
+    if (owner === 'guest') return false;
+    if (value !== undefined) {
+      (store.clearOnExit ??= {})[owner] = value;
+      write(store);
+    }
+    return store.clearOnExit?.[owner] === true;
+  });
+}
+
+// Keep the revision check inside the lock. A stale confirmation must never
+// erase a more recent edit, even if it is another revision of the same draft.
+export function clearOrdinary(owner: string, expected: Draft[]) {
+  return locked((store) => {
+    const retained = expected.filter((d) => d.pending);
+    compareAndSwap(store, owner, expected, retained);
+    return retained;
+  });
+}
+
+export function signOutSnapshot(owner: string) {
+  return locked((store) => store.clearOnExit?.[owner] === true ? store.slots[owner] || [] : []);
 }
 
 export function claim(store: Store, owner: string) {

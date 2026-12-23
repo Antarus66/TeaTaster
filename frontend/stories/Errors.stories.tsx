@@ -1,0 +1,20 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { StatusMessage } from '../design-system/StatusMessage';
+import Layout from '../components/Layout';
+
+const meta = {
+  title: 'Pages/Errors',
+  component: StatusMessage,
+  decorators: [
+    (Story) => (
+      <Layout>
+        <Story />
+      </Layout>
+    ),
+  ],
+} satisfies Meta<typeof StatusMessage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const NotFound: Story = { args: { statusCode: 404 } };
+export const ServerError: Story = { args: { statusCode: 500 } };

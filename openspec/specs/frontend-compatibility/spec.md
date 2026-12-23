@@ -143,7 +143,7 @@ Every browser application screen and overlay SHALL use the same design-system co
 - **AND** the guest entrance and full-width workspace retain their distinct proportions
 
 #### Scenario: Overlay and recovery parity
-- **WHEN** a user opens the language picker, account menu, sign-in chooser, draft conflict prompt, assignment matrix, share dialog or purge confirmation
+- **WHEN** a user opens the language picker, account menu, sign-in chooser, draft conflict prompt, assignment matrix, privacy drawer or purge confirmation
 - **THEN** the surface, controls, separators, errors and focus indicators follow the common theme
 - **AND** keyboard dismissal returns focus to the invoking control when it remains available
 - **AND** retry, cancel and destructive actions keep their existing effects and remain reachable on short screens
@@ -210,3 +210,20 @@ Each member list SHALL provide the same circular fixed bottom-right bin opening 
 - **THEN** the drawer offers retry and distinguishes failure from loading or an empty archive
 - **WHEN** the owner signs out or changes accounts
 - **THEN** previous archive contents disappear and late responses cannot reveal them
+
+### Requirement: Privacy drawer
+The system SHALL present the owner’s sharing and local recovery controls in one responsive side drawer using shared design controls in English and Ukrainian.
+
+#### Scenario: Owner manages privacy
+- **WHEN** an owner opens Privacy on a saved result at desktop or phone width
+- **THEN** the drawer shows status, note consent and either creation or copy and revoke controls above draft status, expiry, sign-out preference and applicable removal controls
+- **AND** the owner can reach each action by keyboard and touch without horizontal scrolling
+
+#### Scenario: Confirm or recover
+- **WHEN** the owner requests revocation or draft removal
+- **THEN** an inline confirmation describes the loss, cancellation preserves state and focus returns to an available control
+- **AND** pending actions prevent duplicate submissions, failure offers accessible recovery without false success, and Escape closes the drawer and restores focus
+
+#### Scenario: Draft without a saved result
+- **WHEN** a user has local work but no saved result
+- **THEN** the same draft controls are reachable without creating a remote record or exposing sharing controls, with sign-out preferences limited to members

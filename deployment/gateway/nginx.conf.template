@@ -1,0 +1,141 @@
+# This listener terminates TLS itself. Never trust a client-supplied proxy chain.
+map $host $canonical {
+    default 0;
+    ${PUBLIC_HOST} 1;
+}
+map $staff_status $staff {
+    default 0;
+    ~^2[0-9][0-9]$ 1;
+}
+
+# Empty keys bypass a zone. Keep one independent budget per workload.
+map $uri $workload {
+    default other;
+    ~^/accounts/[^/]+/login/callback/?$ callback;
+    ~^/(accounts/[^/]+/login|admin/login)/?$ login;
+    ~^/(share|api/v1/public/tastings)(/|$) share;
+    ~^/api/v1/(teas|tastings|trash)(/|$) data;
+    ~^/admin(/|$) admin;
+}
+map $workload $login_key    { default ""; login $binary_remote_addr; }
+map $workload $callback_key { default ""; callback $binary_remote_addr; }
+map $workload $share_key    { default ""; share $binary_remote_addr; }
+map $workload $data_key     { default ""; data $binary_remote_addr; }
+limit_req_zone $login_key zone=login:10m rate=${LOGIN_RATE}r/m;
+limit_req_zone $callback_key zone=callback:10m rate=${CALLBACK_RATE}r/m;
+limit_req_zone $share_key zone=share:10m rate=${SHARE_RATE}r/m;
+limit_req_zone $data_key zone=data:10m rate=${DATA_RATE}r/m;
+
+# Only bounded labels may enter the event stream. Never log the original URI.
+map $upstream_http_x_tea_outcome $application_event {
+    default "";
+    authentication_failed authentication_failed;
+    denied denied;
+}
+map $status $outcome {
+    default $application_event;
+    429 throttled;
+    ~^5 server_error;
+    401 denied;
+    403 denied;
+}
+log_format safe escape=json '{"event":"$outcome","class":"$workload","status":$status,"request_id":"$request_id"}';
+
+# Only canonical base64 for 16 bytes on the same HTML response. Nginx
+# joins repeated upstream fields with commas, which cannot match this pattern.
+map "$upstream_http_content_type|$upstream_http_x_tea_style_nonce" $style_source {
+    default "";
+    "~^text/html(?:; *charset=[uU][tT][fF]-8)?[|]([A-Za-z0-9+/]{21}[AQgw]==)$" " 'nonce-$1'";
+}
+
+map $uri $page_referrer {
+    default same-origin;
+    ~^/share/ no-referrer;
+}
+map $uri $redirect_cache {
+    default "";
+    ~^/share/ "private, no-store";
+}
+
+server {
+    listen 80 default_server;
+    access_log off;
+    include /etc/nginx/browser.conf;
+    add_header Cache-Control $redirect_cache always;
+    error_log /dev/null;
+    if ($canonical = 0) { return 421; }
+    return 308 https://${PUBLIC_HOST}$request_uri;
+}
+
+server {
+    listen 443 ssl default_server;
+    ssl_certificate /run/secrets/TLS_CERT;
+    ssl_certificate_key /run/secrets/TLS_KEY;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    if ($canonical = 0) { return 421; }
+    error_log /dev/null;
+    access_log /dev/stdout safe if=$outcome;
+    add_header Referrer-Policy same-origin always;
+    client_max_body_size 2m;
+    proxy_connect_timeout 3s;
+    limit_req_status 429;
+    limit_req zone=login burst=${LOGIN_BURST} nodelay;
+    limit_req zone=callback burst=${CALLBACK_BURST} nodelay;
+    limit_req zone=share burst=${SHARE_BURST} nodelay;
+    limit_req zone=data burst=${DATA_BURST} nodelay;
+
+    proxy_set_header Host ${PUBLIC_HOST};
+    proxy_set_header X-Forwarded-Host ${PUBLIC_HOST};
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header Forwarded "";
+    proxy_set_header X-Forwarded-Port 443;
+    proxy_set_header X-Request-ID $request_id;
+    proxy_set_header X-Tea-Staff $staff;
+    proxy_set_header X-Tea-Outcome "";
+    proxy_set_header X-Tea-Style-Nonce "";
+    proxy_set_header X-Tea-CSP-Mode "";
+    proxy_set_header Content-Security-Policy "";
+    proxy_set_header Content-Security-Policy-Report-Only "";
+    proxy_hide_header X-Tea-Style-Nonce;
+    proxy_hide_header X-Tea-Outcome;
+    proxy_set_header Cookie "sessionid=$cookie_sessionid; csrftoken=$cookie_csrftoken; messages=$cookie_messages";
+
+    location = /_staff {
+        internal;
+        resolver 127.0.0.11 valid=30s;
+        set $verifier ${STAFF_HOST};
+        proxy_pass https://$verifier/verify;
+        proxy_ssl_server_name on;
+        proxy_ssl_name ${STAFF_HOST};
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /run/secrets/STAFF_CA;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 5s;
+        proxy_method GET;
+        proxy_pass_request_headers off;
+        proxy_pass_request_body off;
+        proxy_set_header Host ${STAFF_HOST};
+        proxy_set_header Content-Length "";
+        proxy_set_header Cookie "tea_staff=$cookie_tea_staff";
+        proxy_set_header X-Request-ID $request_id;
+    }
+    location ~ ^/admin(/|$) {
+        auth_request /_staff;
+        auth_request_set $staff_status $upstream_status;
+        proxy_pass http://api:8000;
+    }
+    location ~ ^/api/v1/(ready|schema|swagger|redoc)(/|$) { return 404; }
+    location ~ ^/(api/v1|accounts|static)/ { proxy_pass http://api:8000; }
+    location ^~ /share/ {
+        add_header Cache-Control "private, no-store" always;
+        proxy_hide_header Cache-Control;
+        include /etc/nginx/browser.conf;
+        proxy_pass http://web:3000;
+    }
+    location / {
+        include /etc/nginx/browser.conf;
+        proxy_pass http://web:3000;
+    }
+}

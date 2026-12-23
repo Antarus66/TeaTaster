@@ -1,21 +1,24 @@
 const { test, expect } = require('@playwright/test');
 const { fixture, write } = require('./fixture');
 test.skip(!process.env.MOCK_OAUTH);
-async function share(page, path) {
+async function share(page, path, existing = false) {
   await page.goto(path);
-  await page.getByText('Share', { exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('notes');
-  await page.getByText('Get permanent link').click();
-  const url = await page.getByLabel('Public URL').inputValue();
-  await page.getByText('Copy link').click();
-  await expect(page.getByRole('status')).toBeVisible();
-  await page.getByText('Close', { exact: true }).click();
+  const privacy = page.getByRole('button', { name: 'Privacy' });
+  await privacy.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Include my notes');
+  if (!existing) await dialog.getByText('Create new link').click();
+  const url = await dialog.getByLabel('Public link').inputValue();
+  await dialog.getByText('Copy link').click();
+  await expect(dialog.getByText(/Copied|Select and copy/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(privacy).toBeFocused();
   return url;
 }
-test('permanent URL survives reopening', async ({ page }) => {
+test('active URL survives reopening', async ({ page }) => {
   const { path } = await fixture(page);
   const url = await share(page, path);
-  expect(await share(page, path)).toEqual(url);
+  expect(await share(page, path, true)).toEqual(url);
 });
 test('anonymous historical result follows live tea corrections', async ({ page, browser }) => {
   const { path, name, get, id } = await fixture(page, 'github', true);
@@ -40,7 +43,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   expect(res.headers()['referrer-policy']).toBe('no-referrer');
   await expect(guest.getByRole('heading', { name })).toBeVisible();
   await expect(guest.getByText(/Corrected/)).toBeVisible();
-  await expect(guest.getByText('Plum')).toBeVisible();
+  await expect(guest.getByText('Plum')).toHaveCount(0);
   await expect(guest.locator('[data-ring]')).toHaveCount(142);
   const levels = guest.locator('.tray [data-intensity]');
   await expect(levels).toHaveText(['4', '2']);
@@ -58,7 +61,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(levels).toHaveText(['4', '2']);
   expect(await guest.evaluate(() => window.draftReads)).toBe(0);
   expect(calls.every((path) => path.includes('/public/tastings/'))).toBe(true);
-  await expect(guest.getByText(/Sign in|Share|Edit metadata|Move to trash|My teas/)).toHaveCount(0);
+  await expect(guest.getByText(/Sign in|Privacy|Edit metadata|Move to trash|My teas/)).toHaveCount(0);
   await guest.close();
 });
 test('a separate visitor sees trash, restoration, and purge', async ({ page, browser }) => {
@@ -81,7 +84,7 @@ test('a separate visitor sees trash, restoration, and purge', async ({ page, bro
   await verify(false);
   await page.locator('article').filter({ hasText: name }).getByRole('button', { name: /^Restore / }).click();
   await expect(page.getByRole('dialog').getByText(new RegExp(name))).toHaveCount(0);
-  await verify(true);
+  await verify(false);
   await page.goto(path);
   await trash();
   await page.getByText('Empty trash').click();
@@ -89,4 +92,53 @@ test('a separate visitor sees trash, restoration, and purge', async ({ page, bro
   await expect(page.getByText('Trash is empty.')).toBeVisible();
   await verify(false);
   await guest.close();
+});
+
+test('owner consent, copy fallback, cancellation, revocation and replacement', async ({ page, browser }) => {
+  const { path, id, get } = await fixture(page);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async () => { throw Error('denied'); } },
+  }));
+  await page.goto(path);
+  const button = name => page.getByRole('button', { name, exact: true });
+  const endpoint = '**/api/v1/tastings/*/share/';
+  await page.route(endpoint, route => route.abort());
+  await button('Privacy').click();
+  await expect(button('Retry')).toBeVisible();
+  await page.unroute(endpoint);
+  await button('Retry').click();
+  await expect(button('Create new link')).toBeVisible();
+  expect((await get('tastings/' + id + '/share/')).path).toBeNull();
+  await button('Create new link').click();
+  const link = page.getByLabel('Public link');
+  const url = await link.inputValue();
+  await button('Copy link').click();
+  await expect(page.getByText(/Select and copy/)).toBeVisible();
+  const guest = await browser.newPage();
+  try {
+    await guest.goto(url);
+    await expect(guest.locator('[data-aroma-wheel]')).toBeVisible();
+    await expect(guest.getByText('Plum')).toHaveCount(0);
+    const notes = page.getByLabel('Include my notes');
+    await notes.click();
+    await expect(page.getByText(/Notes visible/)).toBeVisible();
+    await guest.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(guest.getByText('Plum')).toBeVisible();
+    await notes.click();
+    await expect(page.getByText(/Notes hidden/)).toBeVisible();
+    await guest.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+    await expect(guest.getByText('Plum')).toHaveCount(0);
+    await button('Revoke link').click();
+    await button('Cancel').click();
+    await expect(button('Revoke link')).toBeFocused();
+    expect(await link.inputValue()).toBe(url);
+    await button('Revoke link').click();
+    await button('Stop sharing').click();
+    await expect(button('Create new link')).toBeFocused();
+    await button('Create new link').click();
+    expect(await link.inputValue()).not.toBe(url);
+    await expect(notes).not.toBeChecked();
+    await guest.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(guest.getByText('Unavailable')).toBeVisible();
+  } finally { await guest.close(); }
 });

@@ -68,10 +68,7 @@ test('matrix removal across ranges is reversible until confirmation', async ({ p
   const raspberry = matrix.getByLabel('Raspberry 20', { exact: true });
   await tracking.click();
   const hint = matrix.getByRole('status');
-  const notice = page
-    .locator('small')
-    .filter({ hasText: 'The draft stays on this device' })
-    .first();
+  const notice = page.getByText('The draft stays on this device.', { exact: true });
   await expect(hint).toHaveCSS('color', await notice.evaluate((el) => getComputedStyle(el).color));
   await expect(matrix.getByText('Choose an infusion', { exact: true })).toBeHidden();
   await expect(matrix.getByRole('rowheader', { description: 'Choose an infusion' })).toHaveCount(2);

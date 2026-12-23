@@ -4,26 +4,34 @@ import { useTranslation } from 'react-i18next';
 import { MetadataForm, numbers, submission } from './Metadata';
 import { useEffect, useRef, useState } from 'react';
 import { useRequestFullWheel } from './profile/workspace';
+import { readList } from '../models/privateLists';
 import { validNumber } from '../models/drafts';
 import { useDraft } from './Drafts';
 import { api, useSession, Failure } from './session';
 import { empty, TeaForm, Tea, Kind } from './TeaForm';
 
-export default function Save({
-  request = api,
-  phone = false,
-  tracking,
-  decoration,
-  reveal,
-  setTea,
-}: {
+type SaveProps = {
   request?: typeof api;
   phone?: boolean;
   tracking?: React.ReactNode;
   decoration?: React.ReactNode;
   reveal?: () => void;
   setTea?: (selection: { id: string; name: string; facts?: string }) => void;
-}) {
+};
+
+export default function Save(props: SaveProps) {
+  const { user } = useSession();
+  return <OwnerSave key={user?.id} {...props} />;
+}
+
+function OwnerSave({
+  request = api,
+  phone = false,
+  tracking,
+  decoration,
+  reveal,
+  setTea,
+}: SaveProps) {
   const { t } = useTranslation();
   const requestFullWheel = useRequestFullWheel();
   const { user, refresh } = useSession();
@@ -49,7 +57,7 @@ export default function Save({
   useEffect(() => {
     if (!owner) return;
     let current = true;
-    Promise.all([request<Tea[]>('teas/'), request<Kind[]>('tea-types/')])
+    Promise.all([readList<Tea>(request, 'teas/', () => current), request<Kind[]>('tea-types/')])
       .then(([a, b]) => {
         if (current) {
           list(a);

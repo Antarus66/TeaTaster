@@ -26,7 +26,7 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 | Boards | What to check |
 | --- | --- |
 | 1, 10, 16, 18 | Compact details with tracking above the inline measurements on the left, Selections on the right, validation in both locales, empty state and six crowded groups. Empty Save remains disabled. |
-| 2, 3, 7, 14, 17 | History with funnel and bin, two-link drawer, undimmed profile, compact history, Black and Lemon recovery. |
+| 2, 3, 7, 14, 17 | History with funnel and bin, two-link drawer with Local drafts, undimmed profile, compact history, Black and Lemon recovery. |
 | 4, 8 | Spring Mist, second infusion versus all, no selection totals, measurements only under the first row. Owner controls depend on access. |
 | 5, 6 | Guest Lemon hint and inline tea correction with archive controls. Board 6 uses the same raised circular bin as history. |
 | 9 | Token specimens and live examples on a 1440 × 3200 page, including the archive restore icon between Edit and Archive. |
@@ -34,7 +34,7 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 | 12, 13 | English and Ukrainian 390 × 844 tasting with a 358 px interactive wheel and 44 px actions. Numbered shortcuts remain available without a manual assignment action. |
 | 19 | A single read-only chip per choice alongside the review projection. Lemon occurs twice in the three detail groups. |
 
-The paper background is shared across all routes. Boards 4 and 8 use the saved tasting scrolls with owner actions and centered infusion rows. Board 9 includes the spaced rating and board 19 orders the review choices by translated label.
+The paper background is shared across all routes. Boards 4 and 8 use the saved tasting scrolls with the Privacy action and centered infusion rows. Board 9 includes the spaced rating and board 19 orders the review choices by translated label.
 
 Boards 1, 4, 8, 10, 12, 13, 16 and 18 include the three tasting views with
 Full wheel selected. Check the baseline under the tabs and the borderless header. At 1440 × 900 the tabs fit within the 48 px header.

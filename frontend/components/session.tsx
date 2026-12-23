@@ -1,4 +1,6 @@
-import { Input, type SignInProvider } from '../design-system';
+import { useTranslation } from 'react-i18next';
+import { clearOrdinary, signOutSnapshot } from '../models/drafts';
+import { Alert, Input, type SignInProvider } from '../design-system';
 import { SignInContext, SignInDialog } from './SignIn';
 import { useRouter } from 'next/router';
 import {
@@ -24,12 +26,13 @@ export async function api<T>(
   path: string,
   body?: unknown,
   method = body === undefined ? 'GET' : 'POST',
+  revision?: string,
 ): Promise<T> {
   const token = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || '';
   const res = await fetch('/api/v1/' + path, {
     method,
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token, ...(revision ? { 'X-Share-Revision': revision } : {}) },
     body: JSON.stringify(body),
   });
   if (!res.ok) {
@@ -52,6 +55,8 @@ export const useSession = () => useContext(Context);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const { t } = useTranslation();
+  const [notice, notify] = useState('');
   const [session, set] = useState<Session>();
   const [failed, fail] = useState(false);
   const [open, show] = useState(false);
@@ -84,6 +89,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
   async function logout() {
+    const owner = session?.user?.id;
+    if (!owner) return;
+    notify('');
+    // A storage failure must never prevent server-side logout.
+    const expected = await signOutSnapshot(owner).catch(() => null);
     try {
       await api('logout/', {});
       sequence.current++;
@@ -91,6 +101,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const channel = new BroadcastChannel('tea.session');
       channel.postMessage('logout');
       channel.close();
+      if (!expected) notify('ui.cleanupFailed');
+      else if (expected.length) {
+        try {
+          const retained = await clearOrdinary(owner, expected);
+          if (retained.length) notify('ui.pendingRetained');
+        } catch {
+          notify('ui.cleanupFailed');
+        }
+      }
       await router.replace('/');
       refresh();
     } catch {
@@ -121,6 +140,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           retry: refresh,
         }}
       >
+        {notice && <Alert>{t(notice)}</Alert>}
         {children}
         <form ref={providerForm} method="post" hidden>
           <Input type="hidden" name="csrfmiddlewaretoken" value={session?.csrf ?? ''} />

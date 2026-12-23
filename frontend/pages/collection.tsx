@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { api, useSession } from '../components/session';
+import { readList } from '../models/privateLists';
 import { Tea, Kind } from '../components/TeaForm';
 export default function Collection() {
   const { user } = useSession(),
@@ -32,7 +33,7 @@ function Library() {
     [failed, fail] = useState(false);
   useEffect(() => {
     let active = true;
-    Promise.all([api<Tea[]>('teas/'), api<Kind[]>('tea-types/')])
+    Promise.all([readList<Tea>(api, 'teas/', () => active), api<Kind[]>('tea-types/')])
       .then(([rows, kinds]) => {
         if (active) {
           list(rows);
@@ -49,7 +50,7 @@ function Library() {
   useEffect(() => {
     if (!expanded) return;
     let active = true;
-    api<Tea[]>('teas/?archived=true')
+    readList<Tea>(api, 'teas/?archived=true', () => active)
       .then((rows) => {
         if (active) {
           setArchive(rows);

@@ -7,18 +7,33 @@ Permanent read-only links for individual tastings.
 ## Requirements
 
 ### Requirement: Owner-issued link
-A tasting SHALL be private by default. Only its owner SHALL be able to request a permanent, non-expiring public read-only URL for an active session.
+A tasting SHALL be private by default. Only its owner SHALL be able to inspect, issue, change note visibility on or revoke a non-expiring public read-only URL for an active session.
 
 #### Scenario: Repeated request
 - **WHEN** the owner requests a link twice for the same tasting
-- **THEN** both requests return the same URL with no expiration, rotation or revocation controls
+- **THEN** both requests return the same URL while the link remains active, with no change to note visibility
 
 #### Scenario: Unauthorized generation
 - **WHEN** a different member attempts to share a private session
 - **THEN** the request fails without creating or returning a link
 
+#### Scenario: Private management
+- **WHEN** an anonymous visitor or another account attempts to inspect, update or revoke the link using owner controls
+- **THEN** the service discloses no management state and makes no change
+
+#### Scenario: Concurrent operations
+- **WHEN** two requests issue a link for the same active tasting
+- **THEN** there is only one active URL
+- **AND** a stale visibility change cannot create a link or alter a replacement
+
 ### Requirement: Public result
-Anyone with the URL SHALL be able to view only the associated tea details, timestamp, tasting results, brewing values, infusion assignments and historical wheel with its filters.
+Anyone with the URL SHALL be able to view only the associated tea details, timestamp, tasting results, brewing values, infusion assignments and historical wheel with its filters. Plain tasting notes SHALL be omitted unless the owner explicitly enables them for that link.
+
+#### Scenario: Note consent
+- **WHEN** a visitor reads an existing link after migration or a newly issued link with default settings
+- **THEN** neither the response nor the page contains notes
+- **WHEN** the owner opts in and later disables notes
+- **THEN** plain notes are visible only during consent and disappear on the next successful refresh without changing the URL or private record
 
 #### Scenario: Anonymous visitor
 - **WHEN** a signed-out visitor opens a valid link
@@ -29,11 +44,17 @@ Anyone with the URL SHALL be able to view only the associated tea details, times
 - **THEN** the server refuses the write
 
 ### Requirement: Link lifecycle
-Public availability SHALL follow the session's deletion state.
+Only a current link to an active tasting SHALL resolve. Revocation and trash SHALL permanently invalidate that URL.
+
+#### Scenario: Revoke and reissue
+- **WHEN** the owner revokes a link, including a repeated revocation
+- **THEN** the old URL behaves like an unknown token and the private tasting is unchanged
+- **WHEN** the owner explicitly shares again
+- **THEN** a fresh URL is issued with notes hidden by default and the old URL stays unavailable
 
 #### Scenario: Trash and restore
 - **WHEN** the owner trashes the session then restores it
-- **THEN** the link becomes unavailable immediately and the same URL works again after restoration
+- **THEN** the link becomes unavailable immediately and restoration leaves the tasting private until the owner requests a different URL
 
 #### Scenario: Permanent deletion
 - **WHEN** the owner permanently removes the trashed tasting
@@ -49,9 +70,9 @@ A public tasting link SHALL provide the same read-only Details and Selections pa
 - **AND** navigation to private records, editing, sharing, trash and Taste again are absent
 
 #### Scenario: Previously visible result becomes unavailable
-- **WHEN** the owner trashes the result and the visitor returns via window focus or page restoration
+- **WHEN** the owner trashes the result or revokes the link, and the visitor returns via window focus or page restoration
 - **THEN** revalidation replaces the review with the localized unavailable state
-- **AND** restoration allows the same link to show the review again after revalidation
+- **AND** restoration and reissue never make the original URL available again
 
 #### Scenario: Shared layout on desktop and phone
 - **WHEN** a visitor selects a numbered row on desktop, narrows the same page to phone width and switches between Details and Selections
@@ -79,4 +100,4 @@ An available public tasting SHALL expose the same saved per-occurrence intensiti
 - **WHEN** a shared tasting is trashed or permanently deleted
 - **THEN** the public link reveals no result or intensities under the existing availability rules
 - **WHEN** a trashed tasting is restored
-- **THEN** the original link shows its original strengths again
+- **THEN** only a newly issued link can expose those strengths again

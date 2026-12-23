@@ -158,11 +158,11 @@ The private timeline SHALL supply each result's distinct selected leaf IDs, Engl
 - **AND** no picks from other records, trash or other owners are added to that result
 
 ### Requirement: Owner review actions
-Private review SHALL keep Taste again for an active tea, Edit metadata, Share and Move to trash as accessible owner actions independent of the selected infusion. Only explicit Edit metadata SHALL open a correction dialog. Browsing the saved workspace SHALL leave both the tasting and local drafts unchanged.
+Private review SHALL keep Taste again for an active tea, Edit metadata, Privacy and Move to trash as accessible owner actions independent of the selected infusion. Only explicit Edit metadata SHALL open a correction dialog. Browsing the saved workspace SHALL leave both the tasting and local drafts unchanged.
 
 #### Scenario: Actions in the saved workspace
 - **WHEN** an owner opens an active tea’s result in three columns
-- **THEN** the Details footer presents Edit metadata and Share as text actions beside a trash icon with the localized accessible name and tooltip Move to trash
+- **THEN** the Details footer presents Edit metadata and Privacy as text actions beside a trash icon with the localized accessible name and tooltip Move to trash
 - **AND** a single full-width primary Taste again action occupies the space below them where live tasting offers Save
 - **WHEN** the owner uses the 390 × 844 or 320 × 568 phone layout
 - **THEN** Taste again remains reachable as a separate full-width action at least 44 px high below the active pane in either view
@@ -193,8 +193,8 @@ Private review SHALL keep Taste again for an active tea, Edit metadata, Share an
 - **AND** selecting a review row alone never starts a draft, issues a link, edits data or moves a tasting to trash
 
 #### Scenario: Existing Share and trash actions
-- **WHEN** the owner opens Share
-- **THEN** the existing sharing disclosure and explicit link request remain available without issuing a link on open
+- **WHEN** the owner opens Privacy
+- **THEN** the drawer shows sharing above local draft controls and explains public fields without creating a link or changing any setting
 - **WHEN** the owner activates Move to trash
 - **THEN** success returns the owner to history with the result in private trash
 - **AND** a failed request keeps the review, selection and actions available with an accessible error
@@ -247,3 +247,24 @@ History SHALL carry the same choice identities and saved colors into detail whil
 - **WHEN** Lemon occurs in infusions 1 and 3 of a tasting with choices in all three rings
 - **THEN** its history card displays Lemon once with every distinct choice and the localized date only
 - **AND** following the tea link reveals a localized timestamp through seconds and Lemon in both original groups, each with the card's saved background color
+
+### Requirement: Bounded trash review and confirmed purge
+Private trash SHALL list deleted tastings in descending deletion time and descending ID order. Emptying SHALL use only the IDs in the complete list confirmed by the owner. Each `POST /api/v1/trash/empty/` SHALL accept 1 to 100 positive integer IDs and delete only matching records still trashed by that owner at execution.
+
+#### Scenario: Invalid batch
+- **WHEN** the submitted array is empty, contains invalid IDs or exceeds 100 entries before deduplication
+- **THEN** the service responds with 400 before deleting anything
+
+#### Scenario: Large confirmation
+- **WHEN** the owner confirms emptying 201 items
+- **THEN** the client submits the confirmed IDs in three bounded batches under one confirmation
+- **AND** each successful batch returns 204 while restored, newly added, already absent and other owners' records remain unaffected
+
+#### Scenario: Interrupted purge
+- **WHEN** a batch fails or its outcome is unknown
+- **THEN** the client stops further submissions, reports the failure and refreshes the bin before another confirmation
+- **AND** retrying a read never issues a deletion and no unconfirmed IDs enter a retry
+
+#### Scenario: Incomplete bin
+- **WHEN** any page of the bin fails to load
+- **THEN** the owner cannot confirm emptying a partial list and can retry the read

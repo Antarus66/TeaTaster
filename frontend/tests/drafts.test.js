@@ -14,7 +14,7 @@ test('upgrades unscored drafts without altering a pending request', () => {
       slots: { guest: [{ ...draft, picks: schema === 1 ? ['a'] : { a: [] }, pending }] },
     });
     const restored = load();
-    expect(restored.schema).toBe(3);
+    expect(restored.schema).toBe(4);
     expect(restored.slots.guest[0]).toEqual({ ...draft, picks: { a: [] }, pending });
     expect(JSON.parse(localStorage.getItem(key)).schema).toBe(schema);
   }
@@ -178,4 +178,62 @@ test('localized grouping and stable occurrences', () => {
     [nodes[1]],
     [nodes[0]],
   ]);
+});
+
+import { locked, lifetime, preference, clearOrdinary, signOutSnapshot, replace } from '../models/drafts';
+function storageClock() {
+  vi.spyOn(Date, 'now').mockReturnValue(10000000000);
+  vi.stubGlobal('navigator', { locks: { request: (_, work) => Promise.resolve().then(work) } });
+}
+afterEach(() => vi.unstubAllGlobals());
+
+test('migration grants one recovery window, reading does not renew, expiry rejects a stale writer', async () => {
+  storageClock();
+  const old = { ...draft, editedAt: undefined, started: '2000-01-01T00:00:00Z' };
+  write({ schema: 3, slots: { guest: [old] } });
+  const read = () => locked((store) => store.slots.guest);
+  const original = await read();
+  const now = Date.now();
+  expect(original[0].editedAt).toBe(now);
+  Date.now.mockReturnValue(now + lifetime - 1);
+  expect(await read()).toEqual(original);
+  Date.now.mockReturnValue(now + lifetime);
+  expect(await read()).toEqual([]);
+  expect(load().slots.guest).toEqual([]);
+  await expect(replace('guest', original, [draft])).rejects.toThrow(Stale);
+});
+
+test('only a persisted edit renews offline recovery, removal respects newer revisions', async () => {
+  storageClock();
+  const current = fresh('guest', wheel, draft.started);
+  await replace('guest', [], [current]);
+  const next = { ...current, notes: 'Offline', revision: 2 };
+  Date.now.mockReturnValue(Date.now() + 100);
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw Error('quota'); });
+  await expect(replace('guest', [current], [next])).rejects.toThrow('quota');
+  expect(load().slots.guest[0].editedAt).toBe(current.editedAt);
+  await replace('guest', [current], [next]);
+  expect(load().slots.guest[0].editedAt).toBe(Date.now());
+  await expect(clearOrdinary('guest', [current])).rejects.toThrow(Stale);
+  await clearOrdinary('guest', [next]);
+  await expect(replace('guest', [next], [current])).rejects.toThrow(Stale);
+});
+
+test('account preference, retryable failed cleanup and pending submission isolation', async () => {
+  storageClock();
+  const member = fresh('member', wheel, draft.started);
+  const pending = { ...fresh('member', wheel, draft.started), pending: { notes: 'locked' } };
+  const guest = fresh('guest', wheel, draft.started);
+  write({ schema: 4, slots: { member: [member, pending], guest: [guest] } });
+  expect(await signOutSnapshot('member')).toEqual([]);
+  await preference('member', true);
+  expect(await preference('other')).toBe(false);
+  const list = await signOutSnapshot('member');
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw Error('blocked'); });
+  await expect(clearOrdinary('member', list)).rejects.toThrow('blocked');
+  expect(load().slots.member).toEqual(list);
+  expect(await clearOrdinary('member', list)).toEqual([pending]);
+  expect(load().slots.guest).toEqual([guest]);
+  Date.now.mockReturnValue(Date.now() + lifetime);
+  expect(await signOutSnapshot('member')).toEqual([pending]);
 });

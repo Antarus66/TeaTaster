@@ -14,7 +14,7 @@ class Sharing(TransactionTestCase):
         self.owner = User.objects.create_user("test")
         self.client = APIClient()
         self.client.force_authenticate(self.owner)
-        self.id = self.client.post(url, payload(), format="json").json()["id"]
+        self.id = self.client.post(url, dict(payload(), notes="private note"), format="json").json()["id"]
         self.path = f"{url}{self.id}/"
 
     def test_issue(self):
@@ -53,7 +53,7 @@ class Sharing(TransactionTestCase):
         self.client.post(private + "trash/")
         self.assertEqual(anon.get(path).status_code, 404)
         self.client.post(private + "restore/")
-        self.assertEqual(anon.get(path).json(), public)
+        self.assertEqual(anon.get(path).status_code, 404)
         self.client.post(private + "trash/")
         self.client.post("/api/v1/trash/empty/", {"ids": [pk]}, format="json")
         self.assertEqual(anon.get(path).status_code, 404)
@@ -68,7 +68,7 @@ class Sharing(TransactionTestCase):
         data = res.json()
         self.assertEqual(
             set(data),
-            {"tea", "started_at", "rating", "notes", "tracking", "groups", "wheel"},
+            {"tea", "started_at", "rating", "tracking", "groups", "wheel"},
         )
         self.assertEqual(set(data["tea"]), {"name", "type_name", "producer", "year"})
         self.assertEqual(set(data["wheel"]), {"root", "revision"})
@@ -81,8 +81,98 @@ class Sharing(TransactionTestCase):
         self.assertEqual(anon.get(path).json(), unknown.json())
         self.assertEqual(self.client.post(self.path + "share/").status_code, 404)
         self.client.post(self.path + "restore/")
-        self.assertEqual(anon.get(path).json(), data)
+        self.assertEqual(anon.get(path).json(), unknown.json())
         self.client.post(self.path + "trash/")
         self.client.post("/api/v1/trash/empty/", {"ids": [self.id]}, format="json")
         self.assertEqual(anon.get(path).json(), unknown.json())
         self.assertFalse(ShareLink.objects.exists())
+
+    def test_management(self):
+        path = self.path + "share/"
+        initial = self.client.get(path).json()
+        self.assertIsNone(initial["path"])
+        self.assertFalse(ShareLink.objects.exists())
+        def headers(state):
+            return {"HTTP_X_SHARE_REVISION": state["revision"]}
+
+        active = self.client.post(path, **headers(initial)).json()
+        self.assertEqual(self.client.post(path).json(), active)
+        self.assertEqual(self.client.get(path).json(), active)
+        self.assertFalse(active["include_notes"])
+        public = "/api/v1/public/tastings/" + active["path"].split("/")[-1] + "/"
+        anon = APIClient()
+        csrf = APIClient(enforce_csrf_checks=True)
+        csrf.force_login(self.owner)
+        other = APIClient()
+        other.force_authenticate(User.objects.create_user("other"))
+        for client, expected in [(other, 404), (anon, 403), (csrf, 403)]:
+            for method in ["post", "patch", "delete"] + ([] if client == csrf else ["get"]):
+                result = getattr(client, method)(path, **headers(active))
+                self.assertEqual(result.status_code, expected)
+                self.assertIn("no-store", result["Cache-Control"])
+        self.assertNotIn("notes", anon.get(public).json())
+
+        def consent(state, flag):
+            return self.client.patch(path, {"include_notes": flag}, format="json", **headers(state))
+
+        self.assertEqual(consent(active, "true").status_code, 400)
+        visible = consent(active, True).json()
+        self.assertEqual(self.client.post(path).json(), visible)
+        self.assertEqual(anon.get(public).json()["notes"], "private note")
+        hidden = consent(visible, False).json()
+        self.assertNotIn("notes", anon.get(public).json())
+        self.assertEqual(consent(visible, True).status_code, 409)
+        self.assertEqual(self.client.delete(path).status_code, 409)
+        removed = self.client.delete(path, **headers(hidden)).json()
+        self.assertIsNone(removed["path"])
+        self.assertEqual(self.client.delete(path, **headers(hidden)).json(), removed)
+        self.assertEqual(self.client.post(path, **headers(initial)).status_code, 409)
+        self.assertEqual(consent(hidden, True).status_code, 409)
+        replacement = self.client.post(path, **headers(removed)).json()
+        self.assertNotEqual(replacement["path"], active["path"])
+        self.assertFalse(replacement["include_notes"])
+        self.assertEqual(self.client.delete(path, **headers(hidden)).status_code, 409)
+        self.assertEqual(self.client.get(path).json(), replacement)
+        self.assertEqual(anon.get(public).json(), anon.get("/api/v1/public/tastings/unknown/").json())
+        self.assertEqual(self.client.get(self.path).json()["notes"], "private note")
+
+    def test_trash_races_issue(self):
+        def send(action):
+            try:
+                client = APIClient()
+                client.force_authenticate(self.owner)
+                return client.post(self.path + action + "/").status_code
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(2) as pool:
+            issue, trash = pool.map(send, ("share", "trash"))
+        self.assertIn(issue, (200, 404))
+        self.assertEqual(trash, 204)
+        self.assertFalse(ShareLink.objects.exists())
+        self.assertEqual(send("restore"), 204)
+        self.assertIsNone(self.client.get(self.path + "share/").json()["path"])
+
+    def test_grant_migration(self):
+        from django.db import connection
+        from django.db.migrations.executor import MigrationExecutor
+        from django.utils.timezone import now
+        other = self.client.post(url, payload(), format="json").json()["id"]
+        target = [("tea", "0009_share_privacy")]
+        try:
+            old = MigrationExecutor(connection).migrate([("tea", "0008_pick_intensity")]).apps
+            old.get_model("tea", "Tasting").objects.filter(pk=other).update(deleted_at=now())
+            links = old.get_model("tea", "ShareLink").objects
+            token = links.create(tasting_id=self.id).token
+            links.create(tasting_id=other)
+        finally:
+            MigrationExecutor(connection).migrate(target)
+        self.assertEqual(ShareLink.objects.get().token, token)
+        self.assertFalse(ShareLink.objects.get().include_notes)
+
+    def test_log_filter_with_share_paths(self):
+        import logging
+        from config.redaction import PrivatePaths
+        for path in ("/share/fixture", "/api/v1/public/tastings/fixture/"):
+            record = logging.LogRecord("django.request", 30, "", 1, "Missing: %s", (path,), None)
+            self.assertFalse(PrivatePaths().filter(record))

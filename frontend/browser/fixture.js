@@ -34,4 +34,16 @@ async function fixture(page, provider = 'github', rated = false) {
   });
   return { id, name, get, wheel, path: '/tastings/' + id };
 }
-module.exports = { fixture, write };
+async function allTeas(page) {
+  const rows = [];
+  let cursor = null;
+  do {
+    const response = await page.request.get('/api/v1/teas/', { params: cursor ? { cursor } : {} });
+    if (!response.ok()) throw Error('Could not read teas');
+    const data = await response.json();
+    rows.push(...data.results);
+    cursor = data.next;
+  } while (cursor);
+  return rows;
+}
+module.exports = { fixture, write, allTeas };

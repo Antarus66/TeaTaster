@@ -38,7 +38,7 @@ class TeaTests(TestCase):
         self.assertEqual(response.status_code, 201)
         path = url + str(response.json()["id"]) + "/"
         self.client.force_login(User.objects.create_user("other"))
-        self.assertEqual(self.client.get(url).json(), [])
+        self.assertEqual(self.client.get(url).json(), {"results": [], "next": None})
         self.assertEqual(self.client.get(path).status_code, 404)
         self.assertEqual(
             self.client.patch(
@@ -55,19 +55,19 @@ class TeaTests(TestCase):
             ).status_code,
             200,
         )
-        self.assertEqual(self.client.get(url).json(), [])
+        self.assertEqual(self.client.get(url).json(), {"results": [], "next": None})
         self.assertEqual(self.client.get(path).json()["producer"], "Farm")
 
     def test_archive_list(self):
         path = "/api/v1/teas/?archived=true"
-        self.assertEqual(self.client.get(path).json(), [])
+        self.assertEqual(self.client.get(path).json(), {"results": [], "next": None})
         for name in ("Zulu", "Anna"):
             tea = Tea.objects.create(name=name, type=self.kind, owner=self.member)
             self.client.patch(f"/api/v1/teas/{tea.pk}/", {"archive": True}, content_type="application/json")
         Tea.objects.create(name="Active", type=self.kind, owner=self.member)
-        self.assertEqual([t['name'] for t in self.client.get(path).json()], ["Anna", "Zulu"])
+        self.assertEqual([t['name'] for t in self.client.get(path).json()["results"]], ["Anna", "Zulu"])
         self.client.force_login(User.objects.create_user("other"))
-        self.assertEqual(self.client.get(path).json(), [])
+        self.assertEqual(self.client.get(path).json(), {"results": [], "next": None})
         self.client.logout()
         self.assertIn(self.client.get(path).status_code, [401, 403])
 
@@ -86,8 +86,8 @@ class TeaTests(TestCase):
         self.client.logout()
         self.assertIn(patch(archive=False).status_code, [401, 403])
         self.client.force_login(self.member)
-        self.assertEqual(self.client.get(url).json(), [])
+        self.assertEqual(self.client.get(url).json(), {"results": [], "next": None})
         self.assertIsNone(patch(archive=False).json()["archived_at"])
-        self.assertEqual(self.client.get(url + "?archived=true").json(), [])
-        restored, = self.client.get(url).json()
+        self.assertEqual(self.client.get(url + "?archived=true").json(), {"results": [], "next": None})
+        restored, = self.client.get(url).json()["results"]
         self.assertEqual((restored["id"], restored["year"], restored["producer"]), (tea.pk, 2025, "Farm"))

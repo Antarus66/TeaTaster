@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { allTeas } = require('./fixture');
 const { login } = require('./login');
 test.skip(!process.env.MOCK_OAUTH);
 test('guest provider sign-in claims the draft before Save', async ({ page }) => {
@@ -26,7 +27,7 @@ test('unavailable tea stays visible as a conflict', async ({ page }) => {
   await page.getByLabel('Lemon').press('Enter');
   await expect(page.getByLabel('Remove Lemon')).toBeVisible();
   await page.route('**/teas/', (r) =>
-    r.fulfill({ json: [{ id: 9, name: 'Old', type_name: 'Black' }] }),
+    r.fulfill({ json: { results: [{ id: 9, name: 'Old', type_name: 'Black' }], next: null } }),
   );
 
   await page.reload();
@@ -49,7 +50,7 @@ test('unavailable tea stays visible as a conflict', async ({ page }) => {
   await page.getByText('Retry', { exact: true }).click();
   await expect(page.locator('#tea-choice')).toBeEnabled();
   await expect(page.locator('#tea-choice')).toHaveValue('9');
-  await page.route('**/teas/', (r) => r.fulfill({ json: [] }));
+  await page.route('**/teas/', (r) => r.fulfill({ json: { results: [], next: null } }));
 
   await page.reload();
   await expect(page.getByText(/Tea unavailable/)).toBeVisible();
@@ -99,7 +100,7 @@ test('lost response retries the original body once and clears matching draft', a
   expect(responses[1]).toEqual(responses[0]);
   expect(bodies[0].groups[0]).not.toHaveProperty('number');
   expect(
-    (await (await page.request.get('/api/v1/teas/')).json()).filter((t) => t.name === name),
+    (await allTeas(page)).filter((t) => t.name === name),
   ).toHaveLength(1);
   expect(
     await page.evaluate(() => Object.values(JSON.parse(localStorage['tea.drafts']).slots).flat()),

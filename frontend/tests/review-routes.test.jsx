@@ -69,7 +69,7 @@ test('archived teas keep sharing and editing', async () => {
   render(<Detail />);
   expect(await screen.findByText('Spring Mist')).toBeTruthy();
   expect(screen.queryByText('Taste again')).toBeNull();
-  expect(byName('Share')).toBeTruthy();
+  expect(byName('Privacy')).toBeTruthy();
   expect(byName('Edit metadata')).toBeTruthy();
 });
 test('public review rechecks the link on focus and never requests private data', async () => {

@@ -84,6 +84,7 @@ class Tea(models.Model):
 
 
 class Tasting(models.Model):
+    share_revision = models.UUIDField(default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     draft_id = models.UUIDField()
     fingerprint = models.CharField(max_length=64)
@@ -150,6 +151,7 @@ def share_token():
 
 
 class ShareLink(models.Model):
+    include_notes = models.BooleanField(default=False)
     tasting = models.OneToOneField(Tasting, on_delete=models.CASCADE)
     token = models.CharField(
         max_length=64, unique=True, default=share_token, editable=False

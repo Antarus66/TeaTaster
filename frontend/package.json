@@ -20,12 +20,13 @@
     "verify:design": "npm run lint && npm run typecheck && npm test && npm run build-storybook && npm run test:storybook && TEA_CANDIDATES=0 npm run test:boards"
   },
   "dependencies": {
+    "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11",
     "@emotion/styled": "^11",
     "@mui/icons-material": "^7",
     "@mui/material": "^7",
     "d3": "^7",
-    "i18next": "^25",
+    "i18next": "^26.7.2",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "react": "^19",

@@ -12,12 +12,13 @@ import {
 } from 'react';
 import { useRouter } from 'next/router';
 import { api, useSession } from './session';
-import { Draft, claim, fresh, key, locked, replace, Stale, validateWheel } from '../models/drafts';
+import { Draft, claim, clearOrdinary, fresh, key, locked, replace, Stale, validateWheel } from '../models/drafts';
 import { Wheel } from '../models/aroma/RawAromaTree';
 
 type State = {
   ready: boolean;
   draft?: Draft;
+  clear?: (draft: Draft) => Promise<void>;
   start: (tea?: number, leaf?: string) => void;
   edit: (change: (d: Draft) => Draft) => Promise<boolean>;
   acknowledge: (id: string, revision: number, result: number) => Promise<void>;
@@ -55,6 +56,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
   const [confirm, ask] = useState(false);
   const [busy, working] = useState(false);
   const initializing = useRef(false);
+  const hadDraft = useRef(false);
   function display(list: Draft[]) {
     memory.current = list;
     set(list);
@@ -127,6 +129,14 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         result.intensities === d.intensities,
     );
   }
+  async function clear(expected: Draft) {
+    await queue.current;
+    if (expected.pending || memory.current[0] !== expected || memory.current !== disk.current)
+      throw new Stale();
+    await clearOrdinary(owner, [expected]);
+    disk.current = [];
+    display(disk.current);
+  }
   function resume() {
     requestedTea.current = undefined;
     firstLeaf.current = undefined;
@@ -163,8 +173,12 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     }
   }
   useEffect(() => {
-    if (router.pathname === '/new-degustation' && records?.length === 0 && !error)
-      queueMicrotask(begin);
+    if (router.pathname === '/new-degustation' && records?.length === 0 && !error) {
+      // A removal in this tab or another tab must not silently start a new draft.
+      if (hadDraft.current) void router.replace('/');
+      else queueMicrotask(begin);
+    }
+    if (records) hadDraft.current = records.length > 0;
     // Only initialize when this route receives an empty, verified slot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.pathname, records, error]);
@@ -176,6 +190,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         draft,
         ready,
         acknowledge,
+        clear,
         start: (tea, leaf) => {
           if (!ready || initializing.current) return;
           firstLeaf.current = leaf;

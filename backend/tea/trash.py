@@ -1,25 +1,28 @@
+import uuid
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils.timezone import now
 from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .identity import owned
-from .models import Tasting
+from .pages import CURSOR, INVALID, page, page_schema
+from .models import ShareLink, Tasting
 from .tastings import Summary
 
 
 class Trash(APIView):
-    @extend_schema(responses=Summary(many=True))
+    @extend_schema(parameters=[CURSOR], responses={200: page_schema("TrashPage", Summary), 400: INVALID})
     def get(self, request):
         rows = (
             owned(request, Tasting.objects.exclude(deleted_at=None))
             .select_related("tea__type")
-            .order_by("-deleted_at")
         )
-        return Response(Summary(rows, many=True).data)
+        return page(request, rows, Summary, order="-deleted_at", scope="trash")
 
 
 class Move(APIView):
@@ -34,18 +37,33 @@ class Move(APIView):
             deleted_at__isnull=not self.restore,
         )
         row.deleted_at = None if self.restore else now()
-        row.save(update_fields=["deleted_at"])
+        if not self.restore:
+            ShareLink.objects.filter(tasting=row).delete()
+            row.share_revision = uuid.uuid4()
+        row.save(update_fields=["deleted_at", "share_revision"])
         return Response(status=204)
 
 
+class PurgeIDs(serializers.ListField):
+    def to_internal_value(self, data):
+        # Reject oversized input before DRF validates every individual element.
+        if isinstance(data, list):
+            if len(data) > self.max_length:
+                raise serializers.ValidationError(f"At most {self.max_length} IDs are allowed.")
+            if any(type(pk) is not int for pk in data):
+                raise serializers.ValidationError("Expected integer IDs.")
+        return super().to_internal_value(data)
+
+
 class Confirmation(serializers.Serializer):
-    ids = serializers.ListField(
-        child=serializers.IntegerField(min_value=1), allow_empty=False
+    ids = PurgeIDs(
+        child=serializers.IntegerField(min_value=1, max_value=2**63 - 1),
+        allow_empty=False, min_length=1, max_length=100
     )
 
 
 class Empty(APIView):
-    @extend_schema(request=Confirmation, responses={204: None})
+    @extend_schema(request=Confirmation, responses={204: None, 400: OpenApiTypes.OBJECT})
     @transaction.atomic
     def post(self, request):
         data = Confirmation(data=request.data)

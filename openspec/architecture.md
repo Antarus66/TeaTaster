@@ -53,14 +53,14 @@ erDiagram
 - **Version format.** Each version has an ID, publication time, data schema revision and nested root. A node carries its ID, category or leaf kind, both labels, color and ordered children where applicable. The synthetic root has no display name. An adapter translates older data revisions into the latest renderer. Stored content contains no markup or executable code.
 - **Tea.** Enforce matching owners between tea and tasting. Required fields are name and predefined type. Archiving hides a tea from active choices while preserving its historical references.
 - **Session.** Each tasting has a unique owner and draft ID pair, one tea, one wheel version and one tracking mode. A group holds a unique set of leaf IDs plus optional temperature (°C), water volume (ml), tea weight (g) and steeping duration (seconds). Tracked sessions have one group per used number from 1 through 20, allowing gaps. Untracked sessions have one unnumbered group. Scope aroma search by stable identity and resolve labels from each version.
-- **Sharing.** One optional permanent token per tasting grants read-only access to the result. Inspect current deletion state on each read. A trash operation suspends the URL, restoration reactivates it, and permanent deletion removes the link and dependent observations.
+- **Sharing.** One optional current token per active tasting grants read-only access to the result. Revoke and trash permanently invalidate it. Restore leaves the tasting private. Reissue creates a fresh link with notes hidden by default.
 
 ## Draft and save protocol
 
 1. **Start.** Capture the click instant and request the current wheel. Persist the complete response, UTC start time and a new client draft ID together. Use the version returned for this Start request even if publication races with it. Resume automatically on ordinary return. An explicit second Start offers Resume or Discard and start new.
 2. **Pick.** Write every edit locally. The active page can continue offline with its cached wheel. Keep one active draft per browser identity. Use a schema revision for local format migration and a separate write revision to detect stale tabs. Preserve work and report failed storage writes.
 3. **Track.** Start disabled. Keep a map of leaf IDs to infusion numbers, current number and separate session and per-infusion measurement fields. Re-enable restores assignments and prompts for every unassigned pick in the matrix. Explicit removal clears that selection. Group tracked chips by number, then sort by the current language.
-4. **Authenticate.** A guest starts sign-in by choosing a provider in tasting Details or from the header chooser. Bind the draft immediately on success, even if the form is cancelled. Only display an account draft to its verified owner. Logout hides it. Browser storage remains accessible through local browser tools. A fresh offline launch and cross-device draft sync are outside the scope.
+4. **Authenticate.** A guest starts sign-in by choosing a provider in tasting Details or from the header chooser. Bind the draft immediately on success, even if the form is cancelled. Only display an account draft to its verified owner. Logout hides it and optionally clears ordinary drafts for the departing account. Schema 4 expires ordinary drafts after 30 days since the last local edit. Cleanup preserves unconfirmed saves. Browser storage remains accessible through local browser tools. A fresh offline launch and cross-device draft sync are outside the scope.
 5. **Confirm.** Pick an active personal tea or create one inline. Collect optional brewing values, notes and a 1–5 star rating here. Send the original timestamp, pinned version ID, draft ID, tea choice, metadata and visible groups. Exclude hidden values and all infusion numbers when disabled.
 6. **Commit.** Derive owner from the session. Validate at least one picked leaf against the server's pinned snapshot, the tea, ranges and mode. Atomically persist the inline tea if needed, session, groups and picks. Replaying a confirmed draft with the same request returns its result. A differing retry is a conflict. After an uncertain response retain the submitted payload for retry. Clear local state only after matching acknowledgment.
 7. **Review.** Fetch the saved session and its pinned tree. A missing version is a recoverable display error. Substituting today's catalog would misrepresent the tasting. Only metadata edits are allowed. The historical wheel supports zoom, highlighting and filters.
@@ -78,10 +78,10 @@ Paths below share /api/v1/. Generate documentation from the backend contract as 
 | GET or PATCH tastings/{id}/ | Owner detail or allowed metadata edits |
 | POST tastings/{id}/trash/, POST tastings/{id}/restore/ | Owner lifecycle transitions |
 | GET trash/, POST trash/empty/ | Review and permanently remove confirmed trashed sessions |
-| POST tastings/{id}/share/ | Owner requests the stable link |
+| GET, POST, PATCH, DELETE tastings/{id}/share/ | Owner inspects, issues, changes note consent or revokes the grant |
 | GET public/tastings/{token}/ | Public allowlisted result with the original tree |
 
-Administrators use Django Admin for user, catalog and tea type management and inspection of all private records. Ordinary collection and tasting API operations always use owner scope. Public output includes tasting notes and excludes owner identity. Display the shared fields before link creation.
+Administrators use Django Admin for user, catalog and tea type management and inspection of all private records. Ordinary collection and tasting API operations always use owner scope. Public output excludes owner identity and omits notes unless the owner explicitly includes them for the current link. Display the shared fields before link creation.
 
 ## Design assumptions to verify during review
 
@@ -89,4 +89,4 @@ Administrators use Django Admin for user, catalog and tea type management and in
 - An aroma needs at least one assignment for a tracked save. Removing its last occurrence removes the pick. Deleting an aroma while tracking is off clears its hidden assignments.
 - Taste again is available for active teas. Archived teas remain visible in past results.
 - Metadata corrections cover notes, rating and brewing measurements. Tea corrections go through the collection. Updating a tea also changes existing public results.
-- A permanent link exposes the saved notes as part of the result. The public page omits personal profile data.
+- A revocable link omits notes until the owner opts in for that grant. The public page omits personal profile data.

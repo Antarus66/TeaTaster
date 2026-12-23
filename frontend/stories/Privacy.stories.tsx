@@ -1,0 +1,83 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '../design-system';
+import { Result } from '../components/Result';
+import Layout from '../components/Layout';
+import { SessionContext } from '../components/session';
+import { PrivacyDrawer, type Grant } from '../components/Privacy';
+import { profileResult } from './profileFixtures';
+
+const noop = () => {};
+type State = 'active' | 'private' | 'pending' | 'loading' | 'error' | 'guest' | 'visible';
+function PrivacyExample({ state }: { state: State }) {
+  const { t } = useTranslation();
+  const [open, show] = useState(true);
+  const [draft, setDraft] = useState(state !== 'private');
+  const guest = state === 'guest';
+  const user = guest ? null : { id: '1', name: 'Pat', role: 'member' as const, image: null };
+  const failed = useRef(state === 'error');
+  const forget = useRef(false);
+  const grant = useRef<Grant>({
+    revision: '1',
+    path: state === 'private' ? null : '/share/mist-1',
+    include_notes: state === 'visible',
+  });
+  return (
+    <SessionContext.Provider
+      value={{ user, failed: false, refresh: noop, logout: noop, login: noop }}
+    >
+      <Layout tasting>
+        <Result
+          result={profileResult}
+          actions={
+            <Button onClick={() => show(true)}>{t(guest ? 'ui.localDrafts' : 'ui.privacy')}</Button>
+          }
+        />
+      </Layout>
+      {open && (
+        <PrivacyDrawer
+          close={() => show(false)}
+          tea={profileResult.tea.name}
+          draft={state === 'pending' ? 'pending' : draft ? 'available' : 'empty'}
+          onExit={guest ? undefined : async (value) => (forget.current = value ?? forget.current)}
+          clear={async () => setDraft(false)}
+          copy={async () => {}}
+          manage={
+            guest
+              ? undefined
+              : async (method, _, include) => {
+                  if (state === 'loading') return new Promise<Grant>(() => {});
+                  if (failed.current) {
+                    failed.current = false;
+                    throw Error();
+                  }
+                  if (method === 'DELETE')
+                    grant.current = { ...grant.current, path: null, include_notes: false };
+                  if (method === 'POST')
+                    grant.current = { ...grant.current, path: '/share/mist-2' };
+                  if (method === 'PATCH')
+                    grant.current = { ...grant.current, include_notes: !!include };
+                  return grant.current;
+                }
+          }
+        />
+      )}
+    </SessionContext.Provider>
+  );
+}
+
+const meta = {
+  title: 'Pages/Privacy',
+  component: PrivacyExample,
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta<typeof PrivacyExample>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Active: Story = { args: { state: 'active' } };
+export const NotesVisible: Story = { args: { state: 'visible' } };
+export const PrivateAndEmpty: Story = { args: { state: 'private' } };
+export const PendingSave: Story = { args: { state: 'pending' } };
+export const Loading: Story = { args: { state: 'loading' } };
+export const Retry: Story = { args: { state: 'error' } };
+export const GuestDraft: Story = { args: { state: 'guest' } };

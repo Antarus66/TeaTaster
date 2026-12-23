@@ -26,9 +26,11 @@ async function workspace(page, member = true) {
       submissions.push(r.request().postDataJSON());
       return r.abort();
     }
-    return r.fulfill({
-      json: [{ id: 1, name: 'Spring Mist', type_name: 'Oolong' }],
-    });
+    if (path.endsWith('/teas/'))
+      return r.fulfill({
+        json: { results: [{ id: 1, name: 'Spring Mist', type_name: 'Oolong' }], next: null },
+      });
+    return r.fulfill({ json: [{ id: 1, name: 'Oolong' }] });
   });
   await page.goto('/new-degustation');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
@@ -98,6 +100,14 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
   await expect(page.getByText(/Save not confirmed/)).toBeVisible();
   expect(requests).toHaveLength(1);
   await page.reload();
+  await page.getByRole('button', { name: 'Open menu' }).tap();
+  await page.getByRole('button', { name: 'Local drafts' }).tap();
+  const privacy = page.getByRole('dialog', { name: 'Local drafts' });
+  await expect(privacy).toContainText('unconfirmed save');
+  await expect(privacy.getByText('Clear draft now')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(privacy).toHaveCount(0);
+  await page.keyboard.press('Escape');
   for (const [width, height] of [
     [740, 360],
     [320, 568],

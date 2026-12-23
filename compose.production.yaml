@@ -1,0 +1,111 @@
+# Use deployment/launch.py with an explicit project and input directory.
+x-backend: &backend
+  image: ${COMPOSE_PROJECT_NAME}-api
+  pull_policy: never
+  networks: [database]
+x-settings: &settings
+  DJANGO_SETTINGS_MODULE: config.production
+  PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?}
+  DEBUG: "0"
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tea
+      POSTGRES_USER: tea_bootstrap
+      POSTGRES_PASSWORD_FILE: /run/secrets/BOOTSTRAP_PASSWORD
+    command: ["postgres", "-c", "log_statement=none", "-c", "log_min_error_statement=panic", "-c", "log_min_messages=panic"]
+    secrets: [BOOTSTRAP_PASSWORD]
+    networks: [database]
+    volumes: [tea-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tea_bootstrap", "-d", "tea"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  provision:
+    <<: *backend
+    command: ["python", "-m", "config.database", "provision"]
+    secrets: [BOOTSTRAP_PASSWORD, MIGRATE_PASSWORD, RUNTIME_PASSWORD]
+    depends_on:
+      db: {condition: service_healthy}
+  migrate:
+    <<: *backend
+    environment:
+      <<: *settings
+      TEA_JOB: migrate
+    command: ["python", "-m", "config.database", "migrate"]
+    secrets: [MIGRATE_PASSWORD]
+    depends_on:
+      provision: {condition: service_completed_successfully}
+  api:
+    <<: *backend
+    build: backend
+    environment:
+      <<: *settings
+      TEA_JOB: api
+    command: ["python", "-m", "config.database", "serve"]
+    secrets: [RUNTIME_PASSWORD, DJANGO_SECRET_KEY, GITHUB_ID, GITHUB_SECRET, GOOGLE_ID, GOOGLE_SECRET, FACEBOOK_ID, FACEBOOK_SECRET]
+    networks: [database, api]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-m", "config.probe"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  web:
+    build: frontend
+    # Keep raw Next.js exception output out of the request event stream.
+    logging: {driver: none}
+    networks: [web]
+  gateway:
+    build: deployment/gateway
+    ports:
+      - "${BIND_IP:?}:${HTTP_PORT:?}:80"
+      - "${BIND_IP:?}:${HTTPS_PORT:?}:443"
+    networks: [api, web]
+    secrets: [TLS_CERT, TLS_KEY, STAFF_CA]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?}
+      STAFF_HOST: ${STAFF_HOST:?}
+      CSP_MODE: ${CSP_MODE:-report-only}
+      LOGIN_RATE: ${LOGIN_RATE:?}
+      LOGIN_BURST: ${LOGIN_BURST:?}
+      CALLBACK_RATE: ${CALLBACK_RATE:?}
+      CALLBACK_BURST: ${CALLBACK_BURST:?}
+      SHARE_RATE: ${SHARE_RATE:?}
+      SHARE_BURST: ${SHARE_BURST:?}
+      DATA_RATE: ${DATA_RATE:?}
+      DATA_BURST: ${DATA_BURST:?}
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_started}
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t -q && kill -0 1"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+
+networks:
+  database:
+    internal: true
+  api:
+  web:
+volumes:
+  tea-data:
+secrets:
+  BOOTSTRAP_PASSWORD: {file: "${INPUT_DIR:?}/BOOTSTRAP_PASSWORD"}
+  MIGRATE_PASSWORD: {file: "${INPUT_DIR:?}/MIGRATE_PASSWORD"}
+  RUNTIME_PASSWORD: {file: "${INPUT_DIR:?}/RUNTIME_PASSWORD"}
+  DJANGO_SECRET_KEY: {file: "${INPUT_DIR:?}/DJANGO_SECRET_KEY"}
+  GITHUB_ID: {file: "${INPUT_DIR:?}/GITHUB_ID"}
+  GITHUB_SECRET: {file: "${INPUT_DIR:?}/GITHUB_SECRET"}
+  GOOGLE_ID: {file: "${INPUT_DIR:?}/GOOGLE_ID"}
+  GOOGLE_SECRET: {file: "${INPUT_DIR:?}/GOOGLE_SECRET"}
+  FACEBOOK_ID: {file: "${INPUT_DIR:?}/FACEBOOK_ID"}
+  FACEBOOK_SECRET: {file: "${INPUT_DIR:?}/FACEBOOK_SECRET"}
+  TLS_CERT: {file: "${INPUT_DIR:?}/TLS_CERT"}
+  TLS_KEY: {file: "${INPUT_DIR:?}/TLS_KEY"}
+  STAFF_CA: {file: "${INPUT_DIR:?}/STAFF_CA"}

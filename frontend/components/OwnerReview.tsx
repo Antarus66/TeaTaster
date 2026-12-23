@@ -4,7 +4,7 @@ import { Button, IconButton, Alert, ActionRow, Dialog } from '../design-system';
 import { DialogContent, DialogTitle } from '../design-system/overlays';
 import { MetadataForm, type Metadata, parameters } from './Metadata';
 import { Result, type Display } from './Result';
-import Share from './Share';
+import Privacy from './Privacy';
 import styles from './Review.module.css';
 
 type OwnerProps = {
@@ -52,7 +52,7 @@ export default function OwnerReview({ result, ready, again, trash, update }: Own
               <Button variant="quiet" onClick={() => edit(true)}>
                 {t('ui.editDetails')}
               </Button>
-              <Share id={result.id} />
+              <Privacy id={result.id} tea={result.tea.name} />
               <IconButton
                 glyph="Trash2"
                 aria-label={t('ui.moveTrash')}

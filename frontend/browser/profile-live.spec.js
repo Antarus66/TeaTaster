@@ -100,8 +100,12 @@ test('returning applies only an explicit group once and reveals its wrapped chip
   await expect(leaf(page)).toBeVisible();
   await expect(page.getByLabel('Infusion number')).toHaveValue('6');
   await expect(page.locator('.tray [aria-current=true] > :first-child')).toBeInViewport();
-  expect(await draft(page)).toEqual({
+  await expect.poll(async () => (await draft(page)).current).toBe(6);
+  const updated = await draft(page);
+  expect(updated.editedAt).toBeGreaterThan(original.editedAt);
+  expect(updated).toEqual({
     ...original,
+    editedAt: updated.editedAt,
     current: 6,
     revision: original.revision + 1,
   });

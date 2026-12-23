@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { login } = require('./login');
-const { write } = require('./fixture');
+const { write, allTeas } = require('./fixture');
 test('manage a tea independently', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
   await page.goto('/');
@@ -15,7 +15,7 @@ test('manage a tea independently', async ({ page }) => {
   const row = page.getByRole('article').filter({ hasText: name });
   await expect(row).toBeVisible();
   const teas = async () =>
-    (await (await page.request.get('/api/v1/teas/')).json()).find((x) => x.name === name);
+    (await allTeas(page)).find((x) => x.name === name);
   const id = (await teas()).id;
   await write(page, 'teas/' + id + '/', { year: 2025 }, 'PATCH');
   await page.reload();

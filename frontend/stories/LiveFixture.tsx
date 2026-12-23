@@ -60,7 +60,7 @@ export const liveDraft: Draft = {
   rating: spring.rating,
 };
 async function request<T>(path: string): Promise<T> {
-  if (path === 'teas/') return [spring.tea] as T;
+  if (path === 'teas/') return { results: [spring.tea], next: null } as T;
   if (path === 'tea-types/') return [{ id: spring.tea.type, name: spring.tea.type_name }] as T;
   if (path === 'session/') return { user } as T;
   throw new Error('Offline preview');

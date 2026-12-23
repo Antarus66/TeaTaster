@@ -139,7 +139,7 @@ const meta = {
       if (typeof input !== 'string' || !input.startsWith('/api/v1/')) return original(input, init);
       const key = input.slice(8);
       if (key === 'trash/' || key === 'teas/?archived=true') {
-        if (parameters.archiveState === 'empty') return Response.json([]);
+        if (parameters.archiveState === 'empty') return Response.json({ results: [], next: null });
         if (parameters.archiveState === 'error') return new Response(null, { status: 503 });
         if (parameters.archiveState === 'loading') return new Promise<Response>(() => {});
       }
@@ -151,6 +151,8 @@ const meta = {
       }
       if (key === 'trash/empty/' || key === 'tastings/1/restore/')
         return new Response(null, { status: 204 });
+      if (key === 'teas/' || key === 'trash/' || key === 'teas/?archived=true')
+        return Response.json({ results: responses[key], next: null });
       return key in responses ? Response.json(responses[key]) : new Response(null, { status: 404 });
     };
     return () => {

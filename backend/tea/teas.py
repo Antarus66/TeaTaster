@@ -3,6 +3,7 @@ from django.utils import timezone
 from rest_framework import generics, serializers
 
 from .identity import owned
+from .pages import CURSOR, INVALID, page, page_schema
 from .models import Tea, TeaType
 
 
@@ -53,9 +54,13 @@ class Collection(generics.ListCreateAPIView):
     serializer_class = TeaFields
     queryset = Tea.objects.select_related("type").order_by("name", "id")
 
-    @extend_schema(parameters=[OpenApiParameter("archived", bool, description="True lists only archived teas. Defaults to active teas.")])
+    @extend_schema(
+        parameters=[CURSOR, OpenApiParameter("archived", bool, description="True lists only archived teas. Defaults to active teas.")],
+        responses={200: page_schema("TeaPage", TeaFields), 400: INVALID},
+    )
     def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
+        scope = "archived" if request.query_params.get("archived") == "true" else "active"
+        return page(request, self.get_queryset(), TeaFields, order="name", scope=scope)
 
     def get_queryset(self):
         archived = self.request.query_params.get("archived") == "true"

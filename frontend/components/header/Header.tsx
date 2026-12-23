@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import { useSession } from '../session';
+import Privacy from '../Privacy';
 import { useDraft } from '../Drafts';
 import LoginControls from './auth/LoginControls';
 import LangControls from './LangControls';
@@ -72,6 +73,7 @@ export default function Header() {
                   {t('degustation.start-degustation')}
                 </Button>
               )}
+          {user !== undefined && !failed && <Privacy />}
         </nav>
       </Drawer>
     </header>

@@ -23,7 +23,7 @@ export type Summary = {
 };
 export type Saved = Summary & {
   groups: Group[];
-  notes: string;
+  notes?: string;
   wheel: Wheel;
   saved_at: string;
 };

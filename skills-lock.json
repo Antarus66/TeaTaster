@@ -1,10 +1,24 @@
 {
   "skills": {
+    "owasp-security-check": {
+      "commit": "40e21b46189d5c7de6610b68a25280af863f8775",
+      "computedHash": "a1439994acc9dfc5e0af601ef66c86dc7f763803c51c97c7d763a2d7fb28f37c",
+      "skillPath": "skills/owasp-security-check/SKILL.md",
+      "source": "sergiodxa/agent-skills",
+      "sourceType": "github"
+    },
     "prototype": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "computedHash": "3401d13909707b567ebffae8759651699929ab1a4a771b71a2de9730712c6361",
       "skillPath": "skills/engineering/prototype/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "security-best-practices": {
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "computedHash": "f3a018deca655724357a5576d36026b78f174a97094d42d3ef5f7ff08c9c1f27",
+      "skillPath": "skills/.curated/security-best-practices/SKILL.md",
+      "source": "openai/skills",
       "sourceType": "github"
     },
     "shader-dev": {

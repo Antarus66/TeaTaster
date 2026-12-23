@@ -2,18 +2,18 @@ import { Drafts } from '../components/Drafts';
 import '../design-system/tokens/fonts/fonts.css';
 import '../design-system/tokens/tokens.css';
 import '../styles/globals.css';
-import { TeaThemeProvider } from '../design-system/theme';
-import type { AppProps } from 'next/app';
+import { DocumentTheme } from '../design-system/DocumentTheme';
+import App, { type AppContext, type AppProps } from 'next/app';
 import { SessionProvider } from '../components/session';
 import { useEffect } from 'react';
 import { restoreLanguage } from '../i18n/i18n';
 import Layout from '../components/Layout';
 
-function MyApp({ Component, pageProps, router }: AppProps) {
+function MyApp({ Component, pageProps, router, styleNonce }: AppProps & { styleNonce?: string }) {
   useEffect(restoreLanguage, []);
   const page = <Component {...pageProps} />;
   return (
-    <TeaThemeProvider>
+    <DocumentTheme nonce={styleNonce}>
       {router.pathname === '/share/[token]' ? (
         page
       ) : (
@@ -29,8 +29,11 @@ function MyApp({ Component, pageProps, router }: AppProps) {
           </Drafts>
         </SessionProvider>
       )}
-    </TeaThemeProvider>
+    </DocumentTheme>
   );
 }
+
+// Opt out of automatic static HTML. Each Pages Router document needs a fresh nonce.
+MyApp.getInitialProps = (context: AppContext) => App.getInitialProps(context);
 
 export default MyApp;

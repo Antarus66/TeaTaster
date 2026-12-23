@@ -1,8 +1,10 @@
+import uuid
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers as s
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -10,20 +12,82 @@ from rest_framework.views import APIView
 
 from .models import ShareLink, Tasting, Tea, WheelVersion
 from .tastings import GroupData, active
+from .teas import Strict
 
 
 class LinkData(s.Serializer):
-    path = s.CharField()
+    path = s.CharField(allow_null=True)
+    revision = s.UUIDField()
+    include_notes = s.BooleanField()
+
+
+class Consent(Strict, s.Serializer):
+    include_notes = s.BooleanField()
+
+    def to_internal_value(self, data):
+        if not isinstance(data, dict) or type(data.get("include_notes")) is not bool:
+            raise s.ValidationError({"include_notes": "Expected a boolean"})
+        return super().to_internal_value(data)
+
+
+def revision_header(required=True):
+    return OpenApiParameter("X-Share-Revision", uuid.UUID, OpenApiParameter.HEADER, required=required)
+
+
+def state(row, link):
+    return Response({
+        "path": "/share/" + link.token if link else None,
+        "revision": str(row.share_revision),
+        "include_notes": bool(link and link.include_notes),
+    })
 
 
 @method_decorator(never_cache, name="dispatch")
 class Share(APIView):
-    @extend_schema(request=None, responses=LinkData)
-    @transaction.atomic
+    @extend_schema(responses=LinkData)
+    def get(self, request, pk):
+        row = get_object_or_404(active(request).select_related("sharelink"), pk=pk)
+        return state(row, getattr(row, "sharelink", None))
+
+    @extend_schema(request=None, parameters=[revision_header(False)], responses={200: LinkData, 409: None})
     def post(self, request, pk):
+        return self.change(request, pk)
+
+    @extend_schema(request=Consent, parameters=[revision_header()], responses={200: LinkData, 409: None})
+    def patch(self, request, pk):
+        return self.change(request, pk)
+
+    @extend_schema(parameters=[revision_header()], responses={200: LinkData, 409: None})
+    def delete(self, request, pk):
+        return self.change(request, pk)
+
+    @transaction.atomic
+    def change(self, request, pk):
         row = get_object_or_404(active(request).select_for_update(), pk=pk)
-        link, _ = ShareLink.objects.get_or_create(tasting=row)
-        return Response({"path": "/share/" + link.token})
+        link = ShareLink.objects.filter(tasting=row).first()
+        revision = request.headers.get("X-Share-Revision")
+        if request.method == "DELETE" and not link:
+            return state(row, None)
+        # Existing POST clients may request a path without sending a revision.
+        if revision != str(row.share_revision) and not (request.method == "POST" and revision is None):
+            return Response({"detail": "Refresh sharing state"}, status=409)
+        if request.method == "POST":
+            if link:
+                return state(row, link)
+            link = ShareLink.objects.create(tasting=row)
+        elif request.method == "PATCH":
+            if not link:
+                return Response({"detail": "Refresh sharing state"}, status=409)
+            consent = Consent(data=request.data)
+            consent.is_valid(raise_exception=True)
+            link.include_notes = consent.validated_data["include_notes"]
+            link.save(update_fields=["include_notes"])
+        else:
+            link.delete()
+            link = None
+        row.share_revision = uuid.uuid4()
+        row.save(update_fields=["share_revision"])
+        return state(row, link)
 
 
 class PublicTea(s.ModelSerializer):
@@ -41,6 +105,14 @@ class PublicWheel(s.ModelSerializer):
 
 
 class PublicResult(s.ModelSerializer):
+    notes = s.CharField(required=False, allow_blank=True, allow_null=True)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if not instance.sharelink.include_notes:
+            data.pop("notes", None)
+        return data
+
     tea = PublicTea()
     wheel = PublicWheel()
     groups = GroupData(many=True)
@@ -59,7 +131,7 @@ class Public(APIView):
     def get(self, request, token):
         row = (
             Tasting.objects.filter(sharelink__token=token, deleted_at=None)
-            .select_related("tea__type", "wheel")
+            .select_related("tea__type", "wheel", "sharelink")
             .prefetch_related("groups__picks")
             .first()
         )
