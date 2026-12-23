@@ -1,5 +1,5 @@
 import React, { useId, useState, type ComponentPropsWithRef as Props } from 'react';
-import { Button, IconButton, Chip, Input, Star, Heading, classes } from './atoms';
+import { Button, Checkbox, IconButton, Chip, Input, Star, Heading, classes } from './atoms';
 import type * as C from './contracts';
 import s from './components.module.css';
 
@@ -135,6 +135,40 @@ export function NumberStepper({
         +
       </IconButton>
     </span>
+  );
+}
+export function CheckboxCell(props: C.CheckboxProps) {
+  return (
+    <label className={s.checkboxCell}>
+      <Checkbox {...props} />
+    </label>
+  );
+}
+export function InfusionRanges({
+  start,
+  onChange,
+  occupied,
+  label,
+  occupiedLabel,
+}: C.InfusionRangesProps) {
+  const description = useId();
+  return (
+    <div role="group" aria-label={label} className={s.ranges}>
+      <span hidden id={description}>
+        {occupiedLabel}
+      </span>
+      {[0, 5, 10, 15].map((offset, index) => (
+        <Button
+          variant="icon"
+          key={offset}
+          aria-pressed={offset === start}
+          aria-describedby={occupied[index] ? description : undefined}
+          onClick={() => onChange(offset)}
+        >
+          {offset + 1}–{offset + 5}
+        </Button>
+      ))}
+    </div>
   );
 }
 export function InfusionSelector({ numbers, label, current, onChange }: C.InfusionSelectorProps) {

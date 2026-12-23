@@ -20,6 +20,20 @@ Import the following visual exports from `design-system` after loading the root 
 
 Use a read-only review chip inside selectable cards. Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
 
+## Assignment controls
+
+Use `CheckboxCell` with the same props as Checkbox, including a localized
+accessible name containing the aroma and number. Its label provides at least
+44 × 44 px around the 18 px native checkbox. Pair it with a separate
+`<IconButton glyph="Trash2" compact />` and supply an accessible name explaining
+the removal scope. The compact action keeps the 44 px target and uses a muted
+16 px glyph with destructive hover feedback.
+
+`InfusionRanges` receives a localized group `label`, an offset `start` of 0, 5,
+10 or 15, and four `occupied` flags in that order. Each occupied range displays
+a dot with the localized `occupiedLabel` as its accessible description.
+`onChange` returns the new offset. The parent owns selection and occupancy.
+
 ## Navigation and saved results
 
 Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. Omit glyph for existing compact chip children. NavigationItem supplies a decorative History or Leaf icon beside a link label.
