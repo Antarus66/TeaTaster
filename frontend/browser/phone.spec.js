@@ -116,8 +116,15 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   const current = page.getByRole('button', { name: '2', exact: true });
   await expect(current).toHaveAttribute('aria-pressed', 'true');
   await page.getByText('Edit infusions').tap();
-  await page.getByLabel('Lemon 20', { exact: true }).check();
+  const matrix = page.getByRole('dialog');
+  await matrix.getByRole('button', { name: '16–20', exact: true }).tap();
+  const last = matrix.getByLabel('Lemon 20', { exact: true });
+  await last.tap();
+  await expect(last).toBeChecked();
+  await matrix.getByRole('button', { name: '1–5', exact: true }).tap();
+  await expect(matrix.getByLabel('Lemon 1', { exact: true })).toBeChecked();
   await page.getByText('Cancel', { exact: true }).tap();
+  await expect(current).toHaveAttribute('aria-pressed', 'true');
   await page.getByText('Infusion', { exact: true }).tap();
   const input = page.getByRole('spinbutton');
   await input.fill('20');

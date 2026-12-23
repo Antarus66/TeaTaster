@@ -122,7 +122,7 @@
   .matrix thead th:first-child {
     display: none;
   }
-  .matrix tbody th {
+  .matrix tbody th:first-child {
     grid-column: 1 / -1;
     width: 100%;
     height: auto;
@@ -133,6 +133,8 @@
     gap: var(--tt-space-4);
   }
   .matrix tbody td {
+    display: grid;
+    align-items: center;
     border: 0;
   }
 }
