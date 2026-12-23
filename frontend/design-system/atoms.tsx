@@ -26,14 +26,14 @@ export function Button({
     />
   );
 }
-export function IconButton({ glyph, className, ...props }: C.IconButtonProps) {
+export function IconButton({ glyph, compact, className, ...props }: C.IconButtonProps) {
   // Opening a drawer focuses Close before the user has asked for a hint.
   const [initialFocus, setInitialFocus] = React.useState(!!props.autoFocus);
   if (!glyph) return <Button {...props} className={className} variant="icon" />;
   const button = (
     <Button
       {...props}
-      className={classes(s.glyph, className)}
+      className={classes(s.glyph, compact && s.compact, className)}
       variant="icon"
       onBlur={(event) => {
         if (initialFocus) setInitialFocus(false);
