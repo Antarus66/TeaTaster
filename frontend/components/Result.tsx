@@ -1,6 +1,10 @@
 import { useState, useMemo, type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReviewWheel from './ReviewWheel';
+import ProfileWorkspace from './profile/workspace';
+import ProfileScene from './profile/scene';
+import ProfilePanel from './profile/panel';
+import { reviewProfile } from '../models/profile/review';
 import { Wheel } from '../models/aroma/RawAromaTree';
 import { Metrics } from './Metadata';
 import { Tea } from './TeaForm';
@@ -76,7 +80,7 @@ export function Result({
   actions,
   primary,
 }: {
-  result: Display;
+  result: Display & { id?: number };
   actions?: ReactNode;
   primary?: ReactNode;
 }) {
@@ -92,6 +96,10 @@ export function Result({
   const model = useMemo(
     () => projectReview(result, language, (key) => t(key)),
     [result, language, t],
+  );
+  const profile = useMemo(
+    () => reviewProfile(model, result.tracking),
+    [model, result.tracking],
   );
   const { active, selected } = selectReview(model, number);
   const { groups, choices, facts } = model;
@@ -207,38 +215,55 @@ export function Result({
     </ScrollPanel>
   );
   return (
-    <main
-      className={`workspace ${phoneStyles.workspace}`}
-      data-details={expanded}
-      style={{
-        height: height ? height - 48 : undefined,
-        gridTemplateRows: phone
-          ? `auto ${phoneWheel(width, height, expanded)}px minmax(0,1fr)${primary ? ' auto' : ''}`
-          : undefined,
+    <ProfileWorkspace
+      identity={String(result.id ?? result.started_at)}
+      data={profile}
+      title={result.tea.name}
+      facts={[result.tea.type_name, result.tea.year].filter(Boolean).join(' · ')}
+      mode="review"
+      current={active || undefined}
+      onFilter={(next) => {
+        choose(next ?? 0);
+        toggle(false);
       }}
+      Scene={ProfileScene}
+      Panel={ProfilePanel}
     >
-      {details}
-      <div className={`circle ${styles.frame}`}>
-        <ReviewWheel tree={model.tree} selected={selected} />
-      </div>
-      <ScrollSummary
-        className={`btn switch ${phoneStyles.summary}`}
-        aria-expanded={expanded}
-        onClick={() => toggle(!expanded)}
-      >
-        {phone ? (
-          <>
-            <span>
-              <b>{t(expanded ? 'ui.selections' : 'ui.shortDetails')}</b> · {result.tea.name}
-            </span>
-            <span aria-hidden>{expanded ? '⌃' : '⌄'}</span>
-          </>
-        ) : (
-          t(expanded ? 'ui.selections' : 'ui.details')
-        )}
-      </ScrollSummary>
-      {cards}
-      {phone && primary && <footer className={phoneStyles.footer}>{primary}</footer>}
-    </main>
+      {(showWheel) => (
+        <main
+          className={`workspace ${phoneStyles.workspace}`}
+          data-details={expanded}
+          style={{
+            height: height ? height - 48 : undefined,
+            gridTemplateRows: phone
+              ? `auto ${phoneWheel(width, height, expanded)}px minmax(0,1fr)${primary ? ' auto' : ''}`
+              : undefined,
+          }}
+        >
+          {details}
+          <div className={`circle ${styles.frame}`}>
+            <ReviewWheel tree={model.tree} selected={selected} active={showWheel} />
+          </div>
+          <ScrollSummary
+            className={`btn switch ${phoneStyles.summary}`}
+            aria-expanded={expanded}
+            onClick={() => toggle(!expanded)}
+          >
+            {phone ? (
+              <>
+                <span>
+                  <b>{t(expanded ? 'ui.selections' : 'ui.shortDetails')}</b> · {result.tea.name}
+                </span>
+                <span aria-hidden>{expanded ? '⌃' : '⌄'}</span>
+              </>
+            ) : (
+              t(expanded ? 'ui.selections' : 'ui.details')
+            )}
+          </ScrollSummary>
+          {cards}
+          {phone && primary && <footer className={phoneStyles.footer}>{primary}</footer>}
+        </main>
+      )}
+    </ProfileWorkspace>
   );
 }

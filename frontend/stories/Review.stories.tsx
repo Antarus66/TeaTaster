@@ -12,6 +12,7 @@ import { submission } from '../components/Metadata';
 import { liveDraft } from './LiveFixture';
 import language from '../i18n/i18n';
 import { comparison } from './springMist';
+import { profileResult, longProfile } from './profileFixtures';
 import { historicalWheel as wheel, selected } from './historicalWheel';
 const spring: Display = {
   ...comparison,
@@ -46,11 +47,13 @@ function Review({
   result,
   shared,
   archived,
+  ready = true,
   fail,
 }: {
   result: Display;
   shared?: boolean;
   archived?: boolean;
+  ready?: boolean;
   fail?: boolean;
 }) {
   const { t, i18n } = useTranslation();
@@ -80,7 +83,7 @@ function Review({
             id: 1,
             tea: { ...record.tea, archived_at: archived ? '2026-12-21' : null },
           }}
-          ready
+          ready={ready}
           again={noop}
           trash={async () => {
             throw new Error(t('ui.fetchError'));
@@ -264,3 +267,61 @@ export const Archived: Story = { args: { result: saved, archived: true } };
 export const CorrectionFailure: Story = { args: { result: saved, fail: true } };
 export const PublicLoading: Story = { render: () => <PublicReview /> };
 export const PublicUnavailable: Story = { render: () => <PublicReview result={null} /> };
+
+function projection(view: '2d' | '3d', third = false): Story['play'] {
+  return async ({ canvas, canvasElement, userEvent }) => {
+    if (third) {
+      await userEvent.click(
+        await canvas.findByRole('button', { name: /^(Infusion|Пролив) 3\b/ }),
+      );
+    }
+    await userEvent.click(
+      await canvas.findByRole('tab', {
+        name: view === '2d' ? /Taste profile|Профіль смаку/ : '3D',
+      }),
+    );
+    if (third) {
+      await userEvent.click(await canvas.findByRole('tab', { name: /Infusions|Проливи/ }));
+      await expect(canvasElement.querySelector('[data-reveal=true]')).toHaveTextContent(
+        '89 °C',
+      );
+    }
+    await waitFor(
+      () => expect(canvasElement.querySelector('[data-ready="' + view + '"]')).toBeVisible(),
+      { timeout: 8000 },
+    );
+    await expect(canvas.queryByRole('slider')).toBeNull();
+  };
+}
+
+export const SpringWheel: Story = {
+  args: { result: profileResult },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('button', { name: /All infusions|Усі проливи/ }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  },
+};
+export const SpringProfile: Story = {
+  args: { result: profileResult },
+  play: projection('2d', true),
+};
+export const SpringTower: Story = {
+  args: { result: profileResult },
+  play: projection('3d'),
+};
+export const LongTower: Story = {
+  args: { result: longProfile },
+  play: projection('3d'),
+};
+export const SharedProfile: Story = {
+  args: { result: spring, shared: true },
+  globals: { viewport: { value: 'phone' }, locale: 'ua' },
+  play: projection('2d'),
+};
+export const SharedTower: Story = {
+  args: { result: profileResult, shared: true },
+  play: projection('3d'),
+};
+export const PendingDraft: Story = { args: { result: profileResult, ready: false } };
+export const SharedMissingWheel: Story = { args: { ...MissingWheel.args, shared: true } };
