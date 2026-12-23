@@ -26,7 +26,7 @@ afterEach(() => {
 
 const viewport = { width: 1020, height: 796, left: 14, top: 54 };
 const wheel = { width: 840, height: 840, left: 300, top: 54 };
-const at = (time: number) => projection(viewport, wheel, initialCamera, time, profileState, 480, 6);
+const at = (time: number) => projection(viewport, wheel, initialCamera, time, profileState, 425, 6);
 
 it('fits the wheel first, moves points from their spokes, and projects all heights exactly onto the same plan', () => {
   const start = at(stops.wheel);
@@ -61,7 +61,7 @@ it('applies the SVG ground matrix to canvas points for every pose, aspect and ca
         { tilt: 1.04, azimuth: 1.7, zoom: 1.3 },
         time,
         profileState,
-        480,
+        425,
         6,
       );
       const [a, b, c, d, tx, ty] = frame.matrix;
@@ -70,6 +70,23 @@ it('applies the SVG ground matrix to canvas points for every pose, aspect and ca
       const p = frame.project({ x, y: 0, z });
       expect(p.x).toBeCloseTo(((a * x + c * z) * 1060) / wheelSize + tx + bounds.width / 2, 9);
       expect(p.y).toBeCloseTo(((b * x + d * z) * 1060) / wheelSize + ty + bounds.height / 2, 9);
+    }
+  }
+});
+
+it('keeps the lone first contour, markers and infusion leader on the disk throughout lift', () => {
+  const { planes } = profileGeometry(profileFixtures.levels);
+  const [first] = planes;
+  for (const time of [stops.profile, 1490, stops.tower]) {
+    const camera = { ...initialCamera, azimuth: 1.7, zoom: 1.18 };
+    const frame = projection(viewport, wheel, camera, time, profileState, first.height, 1);
+    expect(first.outline.every((v) => v.y === 0)).toBe(true);
+    for (const point of first.points) {
+      expect(frame.mark(point)).toEqual(frame.project({ ...point, y: 0 }));
+    }
+    if (time === stops.tower) {
+      expect(frame.cy).toBeCloseTo(viewport.height / 2 - 16 * frame.scale * Math.cos(camera.tilt));
+      expect(levels(frame, planes, true)[0].anchor.y).toBe(frame.cy);
     }
   }
 });
@@ -180,7 +197,7 @@ it('keeps the original sparse heights and all twenty narrow-screen number target
     initialCamera,
     stops.tower,
     profileState,
-    480,
+    425,
     20,
   );
   const slots = levels(frame, profileGeometry(profileFixtures.many).planes, true);

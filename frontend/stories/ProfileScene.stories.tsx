@@ -132,6 +132,7 @@ type Story = StoryObj<typeof meta>;
 const phone = { viewport: { value: 'phone' }, locale: 'ua' };
 
 export const Tower: Story = {};
+export const FirstInfusion: Story = { args: { fixture: 'levels' } };
 export const ThirdInfusion: Story = {
   args: { view: 'profile', selection: { kind: 'group', number: 3 } },
 };

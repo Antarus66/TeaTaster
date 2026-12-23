@@ -84,6 +84,7 @@ export function paint(
     const weight = !group || strong ? 1 : 0.15 * lift;
     const emphasis = weight * reveal * (trace ? 0.4 : 1);
     if (emphasis > 0 && plane.outline.length) {
+      if (strong && lift) ring(maxRadius, plane.height, lift * 0.4, true);
       const body = emphasis * (!trace && !group && model.planes.length > 1 ? 1 - 0.78 * flat : 1);
       path(plane.outline);
       fill(panel, body * (0.18 + 0.45 * lift));
@@ -112,7 +113,6 @@ export function paint(
         (strong ? 2.1 : 1.45) * scale,
         emphasis * (strong ? 0.98 : lift ? 0.89 : 0.66),
       );
-      if (strong && lift) ring(maxRadius, plane.height, lift * 0.4, true);
     }
     for (const point of plane.points) {
       const active = matches(selection, point);

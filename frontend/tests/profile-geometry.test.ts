@@ -75,16 +75,35 @@ it('keeps 5 → unset → 1 across filtering, clearing and legacy maps, without 
   expect(groups).toEqual(before);
 });
 
+it('anchors numbered geometry to the wheel and preserves the gap before the first observation', () => {
+  const { planes, washes } = profileGeometry(fixtures.spring);
+  expect(planes.map((p) => p.height)).toEqual([0, 85, 170, 255, 340, 425]);
+  for (const { height, points, outline, faces } of planes) {
+    const vertices = [...points, ...outline, ...faces.flatMap((f) => [f.root, f.ridge, ...f.side])];
+    expect(vertices.every((v) => v.y === height)).toBe(true);
+  }
+  expect(washes).toHaveLength(5);
+  for (const wash of washes) {
+    const ys = wash.tints.flatMap((t) => t.path.map((v) => v.y));
+    expect(Math.min(...ys)).toBe(planes[wash.lower - 1].height);
+    expect(Math.max(...ys)).toBe(planes[wash.upper - 1].height);
+  }
+  const groups = fixtures.spring.groups;
+  expect(profileGeometry({ ...fixtures.spring, groups: [groups[0]] }).planes).toEqual([planes[0]]);
+  expect(profileGeometry({ ...fixtures.spring, groups: [groups[2]] }).planes).toEqual([planes[2]]);
+  expect(profileGeometry(fixtures.empty)).toMatchObject({ planes: [], washes: [] });
+});
+
 it('spaces 1, 3 and 20 by actual number, including inner-only observations and a lone session', () => {
   const { planes } = profileGeometry(fixtures.sparse);
-  expect(planes.map((p) => p.height)).toEqual([55, 55 + 850 / 19, 480]);
+  expect(planes.map((p) => p.height)).toEqual([0, 850 / 19, 425]);
   const last = { ...fixtures.inner.groups[0], number: 20 };
   const partial = profileGeometry({
     ...fixtures.sparse,
     groups: [...fixtures.sparse.groups.slice(0, 2), last],
   });
   expect(partial.planes[1]).toEqual(planes[1]);
-  expect(partial.planes[2]).toMatchObject({ height: 480, points: [] });
+  expect(partial.planes[2]).toMatchObject({ height: 425, points: [] });
   const [session] = profileGeometry(fixtures.session).planes;
   expect(session).toMatchObject({ height: 55, number: undefined });
   for (const plane of [...planes, session])
@@ -169,8 +188,8 @@ it('clips two faces at each measured peak and keeps decorative lines separate fr
   expect(washes).toHaveLength(1);
   const { tints, lines } = washes[0];
   const vertices = (id: string) => tints.filter((t) => t.id === id).flatMap((t) => t.path);
-  expect(Math.max(...vertices('1').map((v) => v.y))).toBeLessThan(97.5);
-  expect(Math.min(...vertices('4').map((v) => v.y))).toBeGreaterThan(97.5);
+  expect(Math.max(...vertices('1').map((v) => v.y))).toBeLessThan(42.5);
+  expect(Math.min(...vertices('4').map((v) => v.y))).toBeGreaterThan(42.5);
   for (const plane of planes) {
     const p = plane.points.find((v) => v.id === '0')!;
     const end = vertices('0').find(
@@ -178,7 +197,7 @@ it('clips two faces at each measured peak and keeps decorative lines separate fr
     );
     expect(radius(end!)).toBeCloseTo(p.radius, 9);
   }
-  expect(lines.flat().every((v) => v.y > 55 && v.y < 140 && radius(v) > 0 && !('id' in v))).toBe(
+  expect(lines.flat().every((v) => v.y > 0 && v.y < 85 && radius(v) > 0 && !('id' in v))).toBe(
     true,
   );
   expect(profileGeometry(fixtures.sparse).washes).toEqual([]);
