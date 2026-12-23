@@ -2,8 +2,8 @@
 
 ## 1. Shared controls and stories
 
-- [ ] 1.1 Compose a shared cell around the standard square Checkbox and add a compact Trash2 glyph option to IconButton. In typed stories, verify separate 44 × 44 px targets, an 18 px checkbox, pointer over input and label, hover tint, a muted 16 px bin, localized tooltip, disabled behavior and keyboard focus.
-- [ ] 1.2 Compose the four range buttons with shared theme tokens. Verify in typed Storybook examples that only the active range is pressed, multiple occupied ranges can show dots and both states have accessible names or descriptions. Document the controls in `frontend/design-system/Components.md`. If tokens change, regenerate CSS with `npm run tokens` and check Foundations.
+- [x] 1.1 Compose a shared cell around the standard square Checkbox and add a compact Trash2 glyph option to IconButton. In typed stories, verify separate 44 × 44 px targets, an 18 px checkbox, pointer over input and label, hover tint, a muted 16 px bin, localized tooltip, disabled behavior and keyboard focus.
+- [x] 1.2 Compose the four range buttons with shared theme tokens. Verify in typed Storybook examples that only the active range is pressed, multiple occupied ranges can show dots and both states have accessible names or descriptions. Document the controls in `frontend/design-system/Components.md`. If tokens change, regenerate CSS with `npm run tokens` and check Foundations.
 
 ## 2. Assignment dialog
 
