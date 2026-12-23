@@ -1,0 +1,43 @@
+.art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 320 / 112;
+  background: no-repeat center bottom / 100% auto;
+  pointer-events: none;
+  opacity: var(--landscape-opacity, 0.81);
+  mask-image: var(
+    --landscape-fade,
+    linear-gradient(transparent, var(--tt-color-ink) 12% 86%, transparent)
+  );
+}
+.art[data-landscape='hills'] {
+  background-image: url('./paper/hills.svg');
+}
+.art[data-landscape='valley'] {
+  background-image: url('./paper/valley.svg');
+  transform: scaleX(-1);
+}
+.art[data-landscape='sail'] {
+  background-image: url('./paper/sail.svg');
+}
+.art[data-landscape='bridge'] {
+  background-image: url('./paper/bridge.svg');
+}
+.art[data-landscape='pagoda'] {
+  background-image: url('./paper/pagoda.svg');
+}
+.art[data-landscape='bamboo'] {
+  background-image: url('./paper/bamboo.svg');
+}
+.art[data-landscape='terraces'] {
+  background-image: url('./paper/terraces.svg');
+}
+.art[data-landscape='pine'] {
+  background-image: url('./paper/pine.svg');
+}
+.art[data-landscape='village'] {
+  background-image: url('./paper/village.svg');
+}
+.art[data-landscape='plum'] {
+  background-image: url('./paper/plum.svg');
+}

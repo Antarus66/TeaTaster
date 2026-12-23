@@ -1,5 +1,4 @@
-import { Button, FormField, Select } from '../design-system';
-import scroll from '../design-system/Scroll.module.css';
+import { Button, FormField, ScrollForm, Select } from '../design-system';
 import styles from './Phone.module.css';
 import { useTranslation } from 'react-i18next';
 import { MetadataForm, numbers, submission } from './Metadata';
@@ -13,12 +12,14 @@ export default function Save({
   request = api,
   phone = false,
   tracking,
+  decoration,
   reveal,
   setTea,
 }: {
   request?: typeof api;
   phone?: boolean;
   tracking?: React.ReactNode;
+  decoration?: React.ReactNode;
   reveal?: () => void;
   setTea?: (selection: { id: string; name: string }) => void;
 }) {
@@ -67,7 +68,11 @@ export default function Save({
     return (
       <>
         {tracking}
-        {phone && <p className={`${styles.guest} ${scroll.guest}`}>{t('ui.local')}</p>}
+        {phone && (
+          <p className={styles.guest} data-scroll-guest>
+            {t('ui.local')}
+          </p>
+        )}
         <footer className={styles.footer}>
           <Button
             className="btn primary"
@@ -151,9 +156,28 @@ export default function Save({
     }
   };
   return (
-    <form
+    <ScrollForm
       id="save-tasting"
-      className={`saveForm ${styles.form} ${scroll.form}`}
+      className={`saveForm ${styles.form}`}
+      decoration={decoration}
+      footer={
+        <footer className={styles.footer}>
+          {draft.pending && <span role="status">{t('ui.pending')}</span>}
+          {error && <div role="alert">{t(error)}</div>}
+          <Button
+            className="btn primary"
+            variant="primary"
+            type="submit"
+            form="save-tasting"
+            disabled={
+              sending || (!draft.pending && (!Object.keys(draft.picks).length || !!unavailable))
+            }
+          >
+            {t(draft.pending ? 'ui.retrySave' : 'ui.saveTasting')}
+          </Button>
+          <small>{t(phone ? 'ui.shortLocal' : 'ui.local')}</small>
+        </footer>
+      }
       onInvalidCapture={(event) => {
         if (!phone) return;
         event.preventDefault();
@@ -264,22 +288,6 @@ export default function Save({
           change={(m) => void edit((d) => ({ ...d, ...m }))}
         />
       </fieldset>
-      <footer className={styles.footer}>
-        {draft.pending && <span role="status">{t('ui.pending')}</span>}
-        {error && <div role="alert">{t(error)}</div>}
-        <Button
-          className="btn primary"
-          variant="primary"
-          type="submit"
-          form="save-tasting"
-          disabled={
-            sending || (!draft.pending && (!Object.keys(draft.picks).length || !!unavailable))
-          }
-        >
-          {t(draft.pending ? 'ui.retrySave' : 'ui.saveTasting')}
-        </Button>
-        <small>{t(phone ? 'ui.shortLocal' : 'ui.local')}</small>
-      </footer>
-    </form>
+    </ScrollForm>
   );
 }

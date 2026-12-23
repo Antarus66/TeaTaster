@@ -2,9 +2,9 @@
 
 Import the following visual exports from `design-system` after loading the root theme. Callbacks receive user intent and the parent supplies the resulting state. Pass localized labels, including the infusion number in tracked removal labels.
 
-- Atoms — Button, IconButton, Link, Text, Heading, Input, Select, Textarea, Checkbox, Avatar, Icon, Star, Divider, Surface, Chip
+- Atoms — Button, IconButton, Link, Text, Heading, Input, Select, Textarea, Checkbox, Avatar, Icon, Star, Divider, Surface, Chip, Landscape
 - Molecules — FormField, Rating, NumberStepper, FlavorChip, FilterChip, ChipList, InfusionSelector, InfusionGroup, BrewingFields, BrewingSummary, EmptyState, Alert
-- Compositions — Panel, RecordCard, ActionRow, Menu, Dialog, ListingLayout, WorkspaceLayout
+- Compositions — Panel, ScrollPanel, ScrollForm, ScrollTray, ScrollToolbar, ScrollSummary, RecordCard, ActionRow, Menu, Dialog, ListingLayout, WorkspaceLayout
 
 ```tsx
 <Panel>
@@ -66,20 +66,42 @@ provides font, fill, accessible name and interaction.
 
 ## Hanging scrolls
 
-Use `<Panel variant="scroll">` with a direct `Heading` and a form or tray.
-Import `Scroll.module.css` for the slots. Place a decorative
-`<span aria-hidden className={scroll.rollers} />` in the same positioned grid cell
-as the panel so the rollers stay fixed while its contents scroll. The caller
-owns the grid and which panels are visible. Leave 8 px clearance at the sides.
+Use `ScrollPanel` for one complete hanging scroll. Place its root in a bounded
+area with 8 px clearance at the sides. The frame and rollers stay fixed while
+the section scrolls. Its `ref` points to that section. Pass a localized `title`
+even when `hideTitle` hides the heading. Set `compact` for slim green rules.
 
-Apply `scroll.form` to a column form with a fieldset and footer, or `scroll.tray`
-to a scrollable selection list. Each uses remaining space for ink landscape art.
-Use `<InfusionGroup variant="ruled">` with a heading and one ChipList or empty
-message. The current group keeps its tint. Use `scroll.steps` on number controls
-and `scroll.folded` on the wrapper of a collapsed disclosure button. At phone
-widths the summary button (`scroll.summary`), form fieldset, guest guidance
-(`scroll.guest`) and tray use narrow green edges and omit the rollers and art.
-See Organisms / Scroll for the interactive examples.
+```tsx
+import { Button, Landscape, ScrollPanel, type LandscapeScene } from './design-system';
+
+const scene: LandscapeScene = 'pagoda';
+const example = (
+  <ScrollPanel
+    title={title}
+    decoration={<Landscape scene={scene} />}
+    toolbar={controls}
+    footer={<Button onClick={save}>{saveLabel}</Button>}
+  >
+    {content}
+  </ScrollPanel>
+);
+
+const standalone = <Landscape scene="bamboo" />;
+```
+
+All slots except the title and content are optional. A decorative closing image
+fills spare space above the footer and vanishes when the scroll fills up. Use
+`ScrollToolbar` for stacked controls and `ScrollSummary` for an external disclosure.
+When a form or list owns its own remaining space, pass the decoration to
+`ScrollForm` (with the submit footer in its `footer` slot) or `ScrollTray` instead.
+Both forward native attributes and refs. Use `InfusionGroup variant="ruled"`
+for centered groups with the current group highlighted.
+
+Choose one static illustration in code from `hills`, `valley`, `sail`, `bridge`,
+`pagoda`, `bamboo`, `terraces`, `pine`, `village` and `plum`. See **Atoms / Landscape**
+for standalone use and **Organisms / Ink landscapes** for the developer gallery.
+Only Storybook lets you switch scenes. The tasting workspace uses `hills` above
+member Save and `valley` below the choices. Phones omit both.
 
 ## Compact entry
 

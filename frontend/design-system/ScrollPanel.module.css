@@ -1,0 +1,99 @@
+.frame {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.frame > .sheet {
+  --inset: var(--scroll-inset, var(--tt-space-16));
+  --gap: var(--scroll-gap, var(--tt-space-12));
+  gap: var(--gap);
+  padding: var(--scroll-inset, var(--tt-space-18)) var(--inset);
+  scrollbar-width: thin;
+}
+
+.frame[data-compact='true'] > .sheet {
+  --inset: var(--tt-space-12);
+  --gap: var(--tt-space-8);
+  padding: var(--inset);
+  border: none;
+  border-block: 3px solid var(--tt-color-green);
+  background: var(--tt-color-panel);
+  box-shadow: none;
+}
+.frame[data-compact='true'] > .sheet > h2 {
+  font-size: var(--tt-type-phone-card);
+  padding-bottom: var(--tt-type-card);
+}
+.frame[data-compact='true'] > span {
+  display: none;
+}
+
+/* The illustration has no intrinsic contribution to the scroll height. */
+.closing {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  pointer-events: none;
+}
+.closing > div {
+  position: absolute;
+  inset: auto 0 0;
+}
+.sheet > .closing {
+  overflow: clip;
+  margin-inline: calc(-1 * var(--inset));
+  margin-top: calc(-1 * var(--gap));
+  mask-image: linear-gradient(transparent, var(--tt-color-ink) 22%);
+}
+
+.form,
+.tray {
+  display: flex;
+  flex-direction: column;
+  --landscape-opacity: 0.78;
+}
+.tray {
+  flex: 1 0 94px;
+  overflow: auto;
+  --landscape-fade: linear-gradient(90deg, transparent, var(--tt-color-ink) 18% 82%, transparent);
+}
+.form {
+  flex: 1;
+  --landscape-fade: linear-gradient(transparent, var(--tt-color-ink) 24% 85%, transparent);
+}
+/* Let the fade span all available paper while the drawing keeps its aspect ratio. */
+:is(.tray, .form) > .closing > div {
+  inset: 0;
+}
+:is(.tray, .form) > .closing [data-landscape] {
+  height: 100%;
+}
+.form > .closing {
+  margin-inline: calc(-1 * var(--inset));
+}
+
+@media (max-width: 570px) {
+  .tray {
+    display: block;
+  }
+  .frame:not([data-compact]) > .sheet {
+    --inset: var(--tt-space-12);
+    --gap: var(--tt-space-8);
+    padding: var(--inset);
+    border-block: 3px solid var(--tt-color-green);
+    background-color: var(--tt-color-panel);
+  }
+  .frame:not([data-compact]) > .sheet > h2 {
+    font-size: var(--tt-type-phone-card);
+    padding-bottom: var(--tt-type-card);
+  }
+}
+.sheet > .closing:last-child {
+  margin-bottom: calc(-1 * var(--tt-space-12));
+  mask-size: 100% calc(100% - var(--gap));
+  mask-position: bottom;
+  mask-repeat: no-repeat;
+}

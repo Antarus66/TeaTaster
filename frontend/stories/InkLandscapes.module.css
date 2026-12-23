@@ -1,0 +1,214 @@
+.page {
+  max-width: 1100px;
+  min-height: 100dvh;
+  margin: auto;
+  padding: clamp(var(--tt-space-16), 2vw, 28px) clamp(var(--tt-space-16), 3vw, var(--tt-space-40));
+  color: var(--tt-color-ink);
+}
+.top,
+.controls,
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tt-space-12);
+}
+.top {
+  border-bottom: 1px solid var(--tt-color-control-line);
+  padding-bottom: var(--tt-space-16);
+  margin-bottom: 22px;
+}
+.top > span,
+.controls span {
+  font: italic 15px var(--tt-font-heading);
+  color: var(--tt-color-muted);
+}
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 286px;
+  gap: clamp(var(--tt-space-24), 4vw, 60px);
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tt-space-12) var(--tt-space-16);
+}
+.gallery .tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  min-width: 0;
+  position: relative;
+  border: 1px solid var(--tt-color-rule);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--tt-color-panel) 65%, transparent);
+  color: var(--tt-color-ink);
+  padding: 0;
+  overflow: hidden;
+}
+.gallery .tile:is(:hover, [aria-pressed='true']) {
+  background: var(--tt-color-panel);
+  border-color: var(--tt-color-green);
+  box-shadow: inset 0 0 0 1px var(--tt-color-green);
+}
+.tile[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: var(--tt-space-12);
+  top: var(--tt-space-12);
+  width: var(--tt-space-10);
+  height: var(--tt-space-10);
+  border-radius: 50%;
+  background: var(--tt-color-green);
+}
+.caption {
+  font: var(--tt-type-panel) var(--tt-font-heading);
+  justify-content: start;
+  padding: 9px 26px 0 13px;
+}
+.caption > span {
+  flex: none;
+  font: italic var(--tt-type-body) var(--tt-font-heading);
+  color: var(--tt-color-muted);
+}
+.tile > [data-landscape] {
+  margin-top: -3px;
+}
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tt-space-18);
+  min-width: 0;
+}
+.sample {
+  flex: 1 1 0;
+  min-height: 540px;
+}
+.info {
+  text-align: center;
+  color: var(--tt-color-muted);
+  display: grid;
+  justify-items: center;
+  gap: var(--tt-space-12);
+}
+.note {
+  font: italic 15px/1.5 var(--tt-font-heading);
+  color: var(--tt-color-soft);
+  margin: 0 var(--tt-space-6) var(--tt-space-6);
+}
+.groups {
+  flex: none;
+}
+.groups section {
+  display: grid;
+  gap: var(--tt-space-6);
+  padding-block: var(--tt-space-10);
+  border-color: var(--tt-color-rule);
+  border-style: solid;
+  border-inline: none;
+  border-radius: 0;
+}
+.groups section + section {
+  border-top: none;
+}
+.groups section:last-child {
+  margin-bottom: 0;
+}
+.controls > [aria-live] {
+  display: grid;
+  gap: 3px;
+}
+.controls strong {
+  font: var(--tt-type-phone-card) var(--tt-font-heading);
+}
+.controls button {
+  min-height: var(--tt-size-target);
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .sheet {
+    grid-template-columns: 1fr;
+  }
+  .example {
+    grid-row: 1;
+    align-items: center;
+  }
+  .sample,
+  .controls {
+    width: min(100%, 320px);
+  }
+  .sample {
+    min-height: 580px;
+    flex: none;
+    height: 580px;
+  }
+}
+@media (max-width: 570px) {
+  .top {
+    margin-bottom: var(--tt-space-14);
+    padding-bottom: var(--tt-space-10);
+  }
+  .top h1 {
+    font-size: var(--tt-type-empty);
+  }
+  .top > span {
+    font-size: var(--tt-type-body);
+  }
+  .gallery {
+    gap: var(--tt-space-8);
+  }
+  .caption {
+    font-size: var(--tt-type-brewing);
+    gap: var(--tt-space-6);
+    padding: 7px 20px 2px var(--tt-space-6);
+    min-height: var(--tt-size-target);
+  }
+  .tile[aria-pressed='true']::after {
+    right: 7px;
+    top: var(--tt-space-10);
+    width: 7px;
+    height: 7px;
+  }
+  .sample,
+  .controls {
+    width: 100%;
+  }
+  .sample {
+    height: 455px;
+    min-height: 0;
+  }
+  .info {
+    gap: var(--tt-space-6);
+  }
+  .note {
+    font-size: var(--tt-type-brewing);
+  }
+  .groups section {
+    padding-block: 5px;
+  }
+  .example {
+    gap: var(--tt-space-10);
+  }
+}
+
+.arrows {
+  display: none;
+}
+@media (max-width: 900px) {
+  .arrows {
+    display: flex;
+    gap: var(--tt-space-4);
+  }
+  .arrows button {
+    padding: 0;
+    min-width: var(--tt-size-target);
+    font-size: 20px;
+  }
+  .controls {
+    gap: var(--tt-space-6);
+  }
+  .controls button {
+    padding-inline: 7px;
+  }
+}

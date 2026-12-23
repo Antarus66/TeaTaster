@@ -233,6 +233,9 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await box(svg, { x: 300, y: 54, width: 840, height: 840 });
   await box(page.locator('.details'), { x: 14, y: 54, width: 270, height: 840 });
   await box(page.locator('.picks'), { x: 1156, y: 54, width: 270, height: 840 });
+  await expect(page.locator('.details [data-landscape=hills]')).toHaveCount(1);
+  await expect(page.locator('.picks [data-landscape=valley]')).toHaveCount(1);
+  await expect(page.locator('.panel > span[aria-hidden=true]:visible')).toHaveCount(2);
   await expect(page.locator('.tray .chips').first()).toHaveCSS('gap', '6px');
   await expect(page.locator('.saveForm fieldset fieldset')).toHaveCSS('gap', '6px');
   await box(fields.first(), { height: 28 });
@@ -260,7 +263,16 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
     await page.screenshot({ path: info.outputPath('details-' + w + '.png') });
     await page.locator('.switch').click();
     await expect(page.locator('.tray [aria-current=true]')).toContainText('Infusion 2');
-    if (w === 390) await box(svg, { x: 16, width: 358, height: 358 });
+    const frames = page.locator('.panel > span[aria-hidden=true]:visible');
+    if (w === 390) {
+      await box(svg, { x: 16, width: 358, height: 358 });
+      await box(page.locator('.switch'), { height: 44 });
+      await expect(frames).toHaveCount(0);
+      await expect(page.locator('[data-landscape]')).toHaveCount(0);
+    } else {
+      await expect(frames).toHaveCount(1);
+      await expect(page.locator('.picks [data-landscape=valley]')).toHaveCount(1);
+    }
     const wheel = await svg.boundingBox();
     const picks = await page.locator('.picks').boundingBox();
     if (w < h) expect(picks.y).toBeGreaterThanOrEqual(wheel.y + wheel.height);

@@ -133,3 +133,28 @@ export type WorkspaceLayoutProps = {
   right: ReactNode;
   className?: string;
 };
+
+export type LandscapeScene =
+  | 'hills'
+  | 'valley'
+  | 'sail'
+  | 'bridge'
+  | 'pagoda'
+  | 'bamboo'
+  | 'terraces'
+  | 'pine'
+  | 'village'
+  | 'plum';
+
+export type ScrollPanelProps = {
+  title: string;
+  children: ReactNode;
+  toolbar?: ReactNode;
+  decoration?: ReactNode;
+  footer?: ReactNode;
+  compact?: boolean;
+  hideTitle?: boolean;
+  className?: string;
+  ref?: Props<'section'>['ref'];
+  tabIndex?: number;
+};

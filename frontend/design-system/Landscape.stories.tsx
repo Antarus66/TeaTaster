@@ -1,0 +1,18 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { Landscape } from './index';
+
+const meta = {
+  title: 'Atoms/Landscape',
+  component: Landscape,
+  args: { scene: 'plum' },
+  argTypes: { scene: { control: 'select' } },
+  decorators: [
+    (Story) => (
+      <div style={{ width: '100%', maxWidth: 640 }}>
+        <Story />
+      </div>
+    ),
+  ],
+} satisfies Meta<typeof Landscape>;
+export default meta;
+export const Standalone: StoryObj<typeof meta> = {};

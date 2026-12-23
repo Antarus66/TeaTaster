@@ -7,13 +7,16 @@ import {
   ChipList,
   FlavorChip,
   FormField,
-  Heading,
+  Landscape,
   InfusionGroup,
   Input,
-  Panel,
+  ScrollForm,
+  ScrollPanel,
+  ScrollSummary,
+  ScrollToolbar,
+  ScrollTray,
 } from './index';
 import { tokens } from './tokens';
-import scroll from './Scroll.module.css';
 
 function Example({ details = false, crowded = false }: { details?: boolean; crowded?: boolean }) {
   const { t, i18n } = useTranslation();
@@ -24,15 +27,34 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
   const locale = i18n.language === 'ua' ? 'ua' : 'en';
   return (
     <div style={{ maxWidth: tokens.size.panel, display: 'grid', gap: tokens.space[12] }}>
-      <Button className={scroll.summary} aria-expanded={form} onClick={() => showForm(!form)}>
+      <ScrollSummary aria-expanded={form} onClick={() => showForm(!form)}>
         <b>{t(form ? 'ui.selections' : 'ui.shortDetails')}</b> · Spring Mist
-      </Button>
-      <div style={{ position: 'relative', display: 'grid', height: crowded ? 310 : 440 }}>
-        <Panel variant="scroll">
-          <Heading>{t(form ? 'ui.details' : 'ui.selections')}</Heading>
+      </ScrollSummary>
+      <div style={{ display: 'grid', height: crowded ? 310 : 440 }}>
+        <ScrollPanel
+          title={t(form ? 'ui.details' : 'ui.selections')}
+          compact={details}
+          toolbar={
+            <ScrollToolbar>
+              <span>{t('ui.tea')} · Spring Mist</span>
+            </ScrollToolbar>
+          }
+        >
           {form ? (
-            <form
-              className={`saveForm ${scroll.form}`}
+            <ScrollForm
+              className="saveForm"
+              decoration={!details && <Landscape scene="hills" />}
+              footer={
+                <footer>
+                  <Button
+                    variant="primary"
+                    disabled={!(Number(value) > 0)}
+                    onClick={() => showForm(false)}
+                  >
+                    {t('ui.confirm')}
+                  </Button>
+                </footer>
+              }
               onSubmit={(event) => event.preventDefault()}
             >
               <fieldset>
@@ -43,18 +65,9 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
                   <Input type="number" value={value} onChange={(e) => setValue(e.target.value)} />
                 </FormField>
               </fieldset>
-              <footer>
-                <Button
-                  variant="primary"
-                  disabled={!(Number(value) > 0)}
-                  onClick={() => showForm(false)}
-                >
-                  {t('ui.confirm')}
-                </Button>
-              </footer>
-            </form>
+            </ScrollForm>
           ) : (
-            <div className={`tray ${scroll.tray}`}>
+            <ScrollTray className="tray" decoration={!details && <Landscape scene="valley" />}>
               <InfusionGroup variant="ruled" heading={t('ui.infusion', { number: 1 })}>
                 <ChipList>
                   {(crowded ? choices : choices.slice(0, 2)).map((item) => (
@@ -90,10 +103,9 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
                   <Button onClick={() => setPicks([0, 9, 12])}>{t('ui.restore')}</Button>
                 )}
               </InfusionGroup>
-            </div>
+            </ScrollTray>
           )}
-        </Panel>
-        <span className={scroll.rollers} aria-hidden />
+        </ScrollPanel>
       </div>
     </div>
   );

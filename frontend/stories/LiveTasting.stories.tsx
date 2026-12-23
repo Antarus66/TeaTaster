@@ -24,6 +24,13 @@ const measured = {
 export const HangingScrolls: Story = {
   name: 'Hanging scrolls',
   args: { draft: measured },
+  play: async ({ canvasElement }) => {
+    await waitFor(async () => {
+      const expected = window.innerWidth > 570 ? ['hills', 'valley'] : [];
+      const art = canvasElement.querySelectorAll('[data-landscape]');
+      await expect(Array.from(art, (el) => el.getAttribute('data-landscape'))).toEqual(expected);
+    });
+  },
 };
 export const English: Story = { globals: { ...phone, locale: 'en' } };
 export const Ukrainian: Story = { globals: { ...phone, locale: 'ua' } };

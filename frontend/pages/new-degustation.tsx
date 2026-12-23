@@ -1,6 +1,5 @@
-import { Button, Heading, Panel } from '../design-system';
+import { Landscape, ScrollPanel, ScrollSummary, ScrollToolbar } from '../design-system';
 import { phoneWheel, showDetails, toggleGroup } from '../models/phone';
-import scroll from '../design-system/Scroll.module.css';
 import styles from '../components/Phone.module.css';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
@@ -63,6 +62,8 @@ export function LiveWorkspace({
   const expanded = disclosures?.id === draftId ? disclosures?.groups : new Set<number>();
   const [selection, setTea] = useState<{ id: string; name: string }>();
   const phone = dimensions.width > 0 && dimensions.width <= 570;
+
+  const showArt = dimensions.width > 570;
   function switchPane() {
     const next = details ? null : (draftId ?? null);
     setDetailsId(next);
@@ -127,14 +128,14 @@ export function LiveWorkspace({
     });
   }
   const tracking = draft && !draft.pending && (
-    <div ref={trackingRef} className={scroll.tracking}>
+    <ScrollToolbar ref={trackingRef}>
       <Tracking
         key={draft.id}
         phone={phone}
         draft={draft}
         onAssign={() => setAssigning({ draft, picks })}
       />
-    </div>
+    </ScrollToolbar>
   );
   const reveal = () => {
     if (!active) setDetailsId(draftId ?? null);
@@ -147,14 +148,15 @@ export function LiveWorkspace({
       data-details={active}
       data-compact-wheel={diameter !== undefined && diameter < 112}
     >
-      <Panel
-        variant="scroll"
+      <ScrollPanel
+        title={t('ui.details')}
         className={`panel details ${styles.details}`}
-        aria-label={t('ui.details')}
+        hideTitle={phone}
+        compact={phone}
       >
-        <Heading>{t('ui.details')}</Heading>
         {draft && (
           <Save
+            decoration={showArt && <Landscape scene="hills" />}
             tracking={dimensions.wide && tracking}
             request={request}
             key={draft.id}
@@ -163,8 +165,7 @@ export function LiveWorkspace({
             setTea={setTea}
           />
         )}
-      </Panel>
-      <span aria-hidden className={`${scroll.rollers} ${styles.leftRollers}`} />
+      </ScrollPanel>
       <div className="circle" ref={ref}>
         {size > 0 && tree && draft && (
           <Circle
@@ -179,8 +180,8 @@ export function LiveWorkspace({
           />
         )}
       </div>
-      <Button
-        className={`btn switch ${styles.summary} ${scroll.summary}`}
+      <ScrollSummary
+        className={`btn switch ${styles.summary}`}
         disabled={!!draft?.pending}
         aria-expanded={active}
         onClick={switchPane}
@@ -196,18 +197,23 @@ export function LiveWorkspace({
         ) : (
           t(active ? 'ui.selections' : 'ui.details')
         )}
-      </Button>
-      <Panel variant="scroll" className={`panel picks ${styles.picks}`}>
-        <Heading>{t('ui.selections')}</Heading>
+      </ScrollSummary>
+      <ScrollPanel
+        title={t('ui.selections')}
+        className={`panel picks ${styles.picks}`}
+        hideTitle={phone}
+        compact={phone}
+        toolbar={!dimensions.wide && tracking}
+      >
         {draft && !draft.pending && (
-          <>
-            {!dimensions.wide && tracking}
-            <AromaList selected={picks} {...disclosure} />
-          </>
+          <AromaList
+            selected={picks}
+            decoration={showArt && <Landscape scene="valley" />}
+            {...disclosure}
+          />
         )}
         {draft?.pending && <p>{t('ui.pending')}</p>}
-      </Panel>
-      <span aria-hidden className={`${scroll.rollers} ${styles.rightRollers}`} />
+      </ScrollPanel>
       {assigning && assigning.draft.id === draftId && !draft?.pending && (
         <AssignmentDialog
           draft={assigning.draft}

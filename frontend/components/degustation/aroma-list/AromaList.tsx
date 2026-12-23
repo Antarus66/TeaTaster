@@ -1,17 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, ChipList, FlavorChip, InfusionGroup } from '../../../design-system';
-import scroll from '../../../design-system/Scroll.module.css';
+import { Button, ChipList, FlavorChip, InfusionGroup, ScrollTray } from '../../../design-system';
 import type { Aroma } from '../../../models/aroma/AromaTree';
 import { visibleGroups, type GroupDisclosure } from '../../../models/groups';
 import { toggle } from '../../../models/drafts';
 import { useDraft } from '../../Drafts';
 
 type TrayProps = GroupDisclosure & {
+  decoration?: React.ReactNode;
   rows: ReturnType<typeof visibleGroups>;
   remove: (id: string, n?: number) => void;
 };
-export function SelectionTray({ rows, remove, expanded, onToggle }: TrayProps) {
+export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: TrayProps) {
   const { t, i18n } = useTranslation();
   const tray = useRef<HTMLDivElement>(null);
   const active = rows.find((row) => row.current)?.number;
@@ -37,9 +37,10 @@ export function SelectionTray({ rows, remove, expanded, onToggle }: TrayProps) {
       });
   }
   return (
-    <div
+    <ScrollTray
       ref={tray}
-      className={`tray ${scroll.tray}`}
+      decoration={decoration}
+      className="tray"
       role="region"
       tabIndex={-1}
       aria-label={t('ui.selections')}
@@ -80,7 +81,7 @@ export function SelectionTray({ rows, remove, expanded, onToggle }: TrayProps) {
         );
         if (!open)
           return (
-            <div key={number} className={`folded ${scroll.folded}`}>
+            <div key={number} className="folded">
               {heading}
             </div>
           );
@@ -96,10 +97,13 @@ export function SelectionTray({ rows, remove, expanded, onToggle }: TrayProps) {
           </InfusionGroup>
         );
       })}
-    </div>
+    </ScrollTray>
   );
 }
-export default function AromaList({ selected, ...props }: { selected: Aroma[] } & GroupDisclosure) {
+export default function AromaList({
+  selected,
+  ...props
+}: { selected: Aroma[]; decoration?: React.ReactNode } & GroupDisclosure) {
   const { draft, edit } = useDraft();
   const { i18n } = useTranslation();
   if (!draft) return null;

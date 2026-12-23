@@ -89,6 +89,8 @@ test('phone guest and pending drafts retain their distinct footer actions', asyn
 
   await openTasting(page, 'live-tasting--pending');
   await expect(page.locator('#tea-choice')).toBeDisabled();
+  await expect(page.locator('[data-landscape]')).toHaveCount(0);
+  await expect(page.locator('button[form=save-tasting]')).toHaveJSProperty('type', 'submit');
   await expect(page.locator('.switch')).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Retry save' })).toBeInViewport();
 });
@@ -106,6 +108,7 @@ test('empty and untracked trays keep their selection and removal behavior', asyn
   await expect(tray.locator('[aria-current=true]')).toContainText('Infusion 2');
   await tray.getByRole('button', { name: 'Remove Rose · Infusion 1' }).press('Enter');
   await expect(tray).toBeFocused();
+  await expect(tray.locator('[data-landscape=valley]')).toBeVisible();
   await expect(save).toBeDisabled();
 
   await openTasting(page, 'selections--untracked');
@@ -120,8 +123,15 @@ test('the landscape collapses without adding scroll distance above Save', async 
   await page.setViewportSize({ width: 1440, height: 725 });
   await openTasting(page, 'live-tasting--hanging-scrolls');
   await page.evaluate(() => document.fonts.ready);
-  const details = page.locator('.details');
+  const details = page.locator('.details > section');
   expect(await details.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+  const gap = await details.locator('footer').evaluate((footer) => {
+    const fields = footer.closest('form');
+    const end = fields.querySelector('fieldset').getBoundingClientRect().bottom;
+    const wash = fields.querySelector('[inert]').clientHeight;
+    return Math.round(footer.getBoundingClientRect().top - end - wash);
+  });
+  expect(gap).toBe(6);
   await expect(page.getByRole('button', { name: 'Save tasting' })).toBeInViewport({ ratio: 1 });
 });
 
@@ -153,6 +163,10 @@ test('both crowded panels scroll independently with tracking in Details', async 
   const wheel = page.locator('[data-aroma-wheel]');
   const tracking = page.getByLabel('Track infusions');
   const trackingBox = await tracking.boundingBox();
+  const current = page.locator('.tray [aria-current=true] > :first-child');
+  await expect(current).toContainText('Infusion 20');
+  await expect(current).toBeInViewport();
+  await expect(page.locator('.tray [inert]')).toBeHidden();
   const last = page.locator('.tray button').last();
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport({ ratio: 1 });
@@ -235,3 +249,139 @@ for (const story of ['flavor-chip', 'wrapped-flavor-chip', 'filter-chip']) {
     }
   });
 }
+
+test('standalone landscape is decorative even when its only image fails', async ({ page }) => {
+  const images = [];
+  await page.route(
+    /\/(hills|valley|sail|bridge|pagoda|bamboo|terraces|pine|village|plum)[.-].*svg/,
+    (route) => {
+      images.push(route.request().url());
+      return route.abort();
+    },
+  );
+  await page.goto('http://catalog.local/iframe.html?viewMode=story&id=atoms-landscape--standalone');
+  const art = page.locator('[data-landscape=plum]');
+  await expect(art).toHaveAttribute('aria-hidden', 'true');
+  await expect(art).toHaveCSS('pointer-events', 'none');
+  expect(await art.evaluate((el) => el.tabIndex)).toBe(-1);
+  await expect.poll(() => images.length).toBe(1);
+  expect(images[0]).toContain('/plum');
+  await expect(page.locator('img')).toHaveCount(0);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const box = await art.boundingBox();
+    expect(box.height).toBeCloseTo((box.width * 112) / 320, 1);
+  }
+});
+
+test('one crowded scroll keeps its footer and leaves its neighbor alone', async ({ page }) => {
+  await page.goto(
+    'http://catalog.local/iframe.html?viewMode=story&id=organisms-scroll-panel--comparison',
+  );
+  await page.getByText('More fields').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const panel = page.getByRole('region').first();
+  const painting = panel.locator('[inert]');
+  const pine = page.getByRole('region').nth(1).locator('[inert]');
+  const height = (el) => el.evaluate((node) => node.clientHeight);
+  const other = await height(pine);
+  expect(other).toBeGreaterThan(0);
+  expect(await height(painting)).toBeGreaterThan(0);
+  const tea = panel.getByRole('textbox').first();
+  await tea.fill('Jasmine');
+  await page.getByText('Compact').click();
+  await expect(tea).toHaveValue('Jasmine');
+  await expect(panel).toHaveCSS('border-top-width', '3px');
+  await page.getByText('Compact').click();
+  await page.getByText('More fields').click();
+  expect(await height(painting)).toBe(0);
+  expect(await height(pine)).toBe(other);
+  const extent = await panel.evaluate((node) => node.scrollHeight);
+  expect(extent).toBeGreaterThan(await height(panel));
+  await page.getByText('Artwork').click();
+  expect(await panel.evaluate((node) => node.scrollHeight)).toBe(extent);
+  await tea.focus();
+  for (let i = 0; i < 11; i++) await page.keyboard.press('Tab');
+  const footer = panel.getByRole('button');
+  await expect(footer).toBeFocused();
+  await expect(footer).toBeInViewport({ ratio: 1 });
+  await expect(footer).toHaveCSS('outline-style', 'solid');
+  await page.getByText('Artwork').click();
+  await page.getByText('More fields').click();
+  expect(await height(painting)).toBeGreaterThan(0);
+  await expect(tea).toHaveValue('Jasmine');
+});
+
+test.describe('developer landscape gallery', () => {
+  test.use({ hasTouch: true });
+  for (const locale of ['en', 'ua']) {
+    for (const width of [1440, 390]) {
+      test(
+        locale + ' at ' + width + ' preserves the selected scene through overflow',
+        async ({ page }) => {
+          await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+          await page.goto(
+            'http://catalog.local/iframe.html?viewMode=story&id=organisms-ink-landscapes--closing-wash&globals=locale:' +
+              locale,
+          );
+          const tiles = page.locator('main [role=group] button[aria-pressed]');
+          const panel = page.getByRole('region', { name: 'Spring Mist' });
+          const art = panel.locator('[data-landscape]');
+          const wash = panel.locator('[inert]');
+          const caption = page.locator('aside [aria-live] strong');
+          await expect(tiles).toHaveCount(10);
+          await expect(art).toHaveAttribute('data-landscape', 'sail');
+          await expect(caption).toHaveText(locale === 'en' ? 'A single sail' : 'Самотнє вітрило');
+          await page.evaluate(() => document.fonts.ready);
+          for (let i = 0; i < 10; i++) {
+            const tile = tiles.nth(i);
+            if (width === 390) await tile.tap();
+            else if (i % 2) await tile.click();
+            else await tile.press('Enter');
+            const picture = tile.locator('[data-landscape]');
+            await expect(tile).toHaveAttribute('aria-pressed', 'true');
+            await expect(art).toHaveAttribute(
+              'data-landscape',
+              await picture.getAttribute('data-landscape'),
+            );
+            await expect(art).toHaveCSS(
+              'background-image',
+              await picture.evaluate((el) => getComputedStyle(el).backgroundImage),
+            );
+            await expect(art).not.toHaveCSS('background-image', 'none');
+            await expect(caption).toHaveText((await tile.textContent()).slice(2).trim());
+          }
+          if (width === 390) {
+            await page.getByRole('button', { name: /Next landscape|Наступний пейзаж/ }).tap();
+            await expect(art).toHaveAttribute('data-landscape', 'hills');
+            await page.getByRole('button', { name: /Previous landscape|Попередній пейзаж/ }).tap();
+          }
+          const frame = await panel.boundingBox();
+          await expect(wash).toBeVisible();
+          const toggle = page.locator('aside button[aria-pressed]');
+          await toggle.click();
+          await expect(panel.locator('section')).toHaveCount(6);
+          await expect(wash).toBeHidden();
+          const extraHeight = await wash.evaluate((el) => {
+            const panel = el.parentElement;
+            const height = panel.scrollHeight;
+            el.hidden = true;
+            const delta = height - panel.scrollHeight;
+            el.hidden = false;
+            return delta;
+          });
+          expect(extraHeight).toBe(0);
+          expect(await panel.boundingBox()).toEqual(frame);
+          const last = panel.locator('section').last();
+          await last.scrollIntoViewIfNeeded();
+          await expect(last).toBeInViewport({ ratio: 1 });
+          await toggle.click();
+          await expect(panel.locator('section')).toHaveCount(2);
+          await expect(wash).toBeVisible();
+          await expect(art).toHaveAttribute('data-landscape', 'plum');
+          expect(await page.evaluate(() => localStorage.getItem('tea.drafts'))).toBeNull();
+        },
+      );
+    }
+  }
+});
