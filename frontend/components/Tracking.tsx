@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Checkbox, InfusionSelector } from '../design-system';
 import { shortcuts } from '../models/phone';
+import scroll from '../design-system/Scroll.module.css';
 import styles from './Phone.module.css';
 import AssignInfusions from './AssignInfusions';
 import { useTranslation } from 'react-i18next';
@@ -73,7 +74,7 @@ export default function Tracking({
           {draft.tracking && (
             <>
               <span>{t('ui.currentNumber')}</span>
-              <div className="steps">
+              <div className={`steps ${scroll.steps}`}>
                 <Counter value={draft.current} set={select} />
                 {!compact && matrix}
               </div>

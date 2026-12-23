@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, ChipList, FlavorChip, InfusionGroup } from '../../../design-system';
-import { countLabel } from '../../../i18n/format';
+import scroll from '../../../design-system/Scroll.module.css';
 import type { Aroma } from '../../../models/aroma/AromaTree';
 import { visibleGroups, type GroupDisclosure } from '../../../models/groups';
 import { toggle } from '../../../models/drafts';
@@ -37,16 +37,16 @@ export function SelectionTray({ rows, remove, expanded, onToggle }: TrayProps) {
       });
   }
   return (
-    <div ref={tray} className="tray" role="region" tabIndex={-1} aria-label={t('ui.selections')}>
+    <div
+      ref={tray}
+      className={`tray ${scroll.tray}`}
+      role="region"
+      tabIndex={-1}
+      aria-label={t('ui.selections')}
+    >
       {rows.map(({ number, items, current, temporary }) => {
         const name = t('ui.infusion', { number });
-        const label = [
-          name,
-          current ? t('ui.current') : null,
-          temporary ? t('ui.noPicks') : countLabel(items.length, i18n.language),
-        ]
-          .filter(Boolean)
-          .join(' · ');
+        const label = current ? `${name} · ${t('ui.current')}` : name;
         const collapsible = !!(number && !current && expanded && onToggle);
         const open = !collapsible || expanded?.has(number);
         const chips = (
@@ -80,12 +80,18 @@ export function SelectionTray({ rows, remove, expanded, onToggle }: TrayProps) {
         );
         if (!open)
           return (
-            <div key={number} className="folded">
+            <div key={number} className={`folded ${scroll.folded}`}>
               {heading}
             </div>
           );
         return (
-          <InfusionGroup className="group" key={number} current={current} heading={heading}>
+          <InfusionGroup
+            variant="ruled"
+            className="group"
+            key={number}
+            current={current}
+            heading={heading}
+          >
             {temporary ? <p>{t('ui.pickHint')}</p> : chips}
           </InfusionGroup>
         );

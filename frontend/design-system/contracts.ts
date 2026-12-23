@@ -99,6 +99,7 @@ export type InfusionRangesProps = {
   occupiedLabel: string;
 };
 export type InfusionGroupProps = {
+  variant?: 'ruled';
   heading: ReactNode;
   children: ReactNode;
   current?: boolean;

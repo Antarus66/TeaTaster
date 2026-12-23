@@ -1,5 +1,6 @@
-import { Button, Heading } from '../design-system';
+import { Button, Heading, Panel } from '../design-system';
 import { phoneWheel, showDetails, toggleGroup } from '../models/phone';
+import scroll from '../design-system/Scroll.module.css';
 import styles from '../components/Phone.module.css';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
@@ -121,12 +122,17 @@ export function LiveWorkspace({
       data-details={active}
       data-compact-wheel={diameter !== undefined && diameter < 112}
     >
-      <section className={`panel details ${styles.details}`} aria-label={t('ui.details')}>
+      <Panel
+        variant="scroll"
+        className={`panel details ${styles.details}`}
+        aria-label={t('ui.details')}
+      >
         <Heading>{t('ui.details')}</Heading>
         {draft && (
           <Save request={request} key={draft.id} phone={phone} reveal={reveal} setTea={setTea} />
         )}
-      </section>
+      </Panel>
+      <span aria-hidden className={`${scroll.rollers} ${styles.leftRollers}`} />
       <div className="circle" ref={ref}>
         {size > 0 && tree && draft && (
           <Circle
@@ -142,7 +148,7 @@ export function LiveWorkspace({
         )}
       </div>
       <Button
-        className={`btn switch ${styles.summary}`}
+        className={`btn switch ${styles.summary} ${scroll.summary}`}
         disabled={!!draft?.pending}
         aria-expanded={active}
         onClick={switchPane}
@@ -159,7 +165,7 @@ export function LiveWorkspace({
           t(active ? 'ui.selections' : 'ui.details')
         )}
       </Button>
-      <section className={`panel picks ${styles.picks}`}>
+      <Panel variant="scroll" className={`panel picks ${styles.picks}`}>
         <Heading>{t('ui.infusions')}</Heading>
         {draft && !draft.pending && (
           <>
@@ -168,7 +174,8 @@ export function LiveWorkspace({
           </>
         )}
         {draft?.pending && <p>{t('ui.pending')}</p>}
-      </section>
+      </Panel>
+      <span aria-hidden className={`${scroll.rollers} ${styles.rightRollers}`} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Button, Select } from '../design-system';
+import scroll from '../design-system/Scroll.module.css';
 import styles from './Phone.module.css';
 import { useTranslation } from 'react-i18next';
 import { MetadataForm, numbers, submission } from './Metadata';
@@ -63,7 +64,7 @@ export default function Save({
   if (!user)
     return (
       <>
-        {phone && <p className={styles.guest}>{t('ui.local')}</p>}
+        {phone && <p className={`${styles.guest} ${scroll.guest}`}>{t('ui.local')}</p>}
         <footer className={styles.footer}>
           <Button
             className="btn primary"
@@ -149,7 +150,7 @@ export default function Save({
   return (
     <form
       id="save-tasting"
-      className={`saveForm ${styles.form}`}
+      className={`saveForm ${styles.form} ${scroll.form}`}
       onInvalidCapture={(event) => {
         if (!phone) return;
         event.preventDefault();

@@ -43,6 +43,17 @@ export const Board11: Story = {
 };
 export const Board15: Story = { globals: { viewport: { value: 'phone' } }, play: open };
 export const Applied: Story = { args: { initial: { type: '2', rating: '4' } } };
+export const RemoveOne: Story = {
+  ...Applied,
+  play: async ({ canvas }) => {
+    const type = canvas.getByRole('button', { name: /^(Remove Type|Прибрати Тип) · Oolong$/ });
+    await expect(type).toHaveAccessibleName(type.title);
+    fireEvent.click(canvas.getByText(/^(Type|Тип) · Oolong$/));
+    await expect(type).not.toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: / · 4$/ })).toBeVisible();
+    await expect(canvas.getByRole('button', { expanded: false })).toHaveFocus();
+  },
+};
 export const Overflow: Story = {
   args: {
     initial: {

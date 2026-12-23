@@ -127,8 +127,13 @@ export function Star({ filled }: C.StarProps) {
 export function Divider({ className, ...props }: Props<"hr">) {
   return <hr className={classes(s.divider, className)} {...props} />;
 }
-export function Surface({ className, ...props }: Props<"div">) {
-  return <div className={classes(s.surface, className)} {...props} />;
+export function Surface({
+  variant,
+  className,
+  ...props
+}: Props<"div"> & { variant?: "paper" }) {
+  const surface = variant === "paper" ? s.paper : s.surface;
+  return <div className={classes(surface, className)} {...props} />;
 }
 // Preserve catalog paint. Pick the foreground using WCAG relative luminance.
 function chipText(color?: string) {

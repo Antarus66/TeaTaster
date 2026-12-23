@@ -1,7 +1,8 @@
 import React, { useId, useState, type ComponentPropsWithRef as Props } from 'react';
-import { Button, Checkbox, IconButton, Chip, Input, Star, Heading, classes } from './atoms';
+import { Button, Checkbox, Icon, IconButton, Chip, Input, Star, Heading, classes } from './atoms';
 import type * as C from './contracts';
 import s from './components.module.css';
+import scroll from './Scroll.module.css';
 
 export function FormField({ label, error, children, className }: C.FormFieldProps) {
   const uid = useId(),
@@ -27,19 +28,43 @@ export function FormField({ label, error, children, className }: C.FormFieldProp
     </div>
   );
 }
+function RemovableChip({
+  variant,
+  label,
+  removeLabel,
+  onRemove,
+  color,
+  className,
+}: {
+  variant: 'live' | 'filter';
+  label: string;
+  removeLabel: string;
+  onRemove: () => void;
+  color?: string;
+  className?: string;
+}) {
+  return (
+    <Button
+      variant="icon"
+      className={s.remove}
+      aria-label={removeLabel}
+      title={removeLabel}
+      onClick={onRemove}
+    >
+      <Chip className={className} color={color} variant={variant}>
+        <span>{label}</span>
+        <Icon glyph="X" />
+      </Chip>
+    </Button>
+  );
+}
 export function FlavorChip(p: C.FlavorChipProps) {
+  if (p.variant === 'live') {
+    return <RemovableChip {...p} onRemove={() => p.onRemove(p.id, p.infusion)} />;
+  }
   return (
     <Chip className={p.className} color={p.color} variant={p.variant}>
       <span>{p.label}</span>
-      {p.variant === 'live' && (
-        <IconButton
-          className={s.remove}
-          aria-label={p.removeLabel}
-          onClick={() => p.onRemove(p.id, p.infusion)}
-        >
-          ×
-        </IconButton>
-      )}
     </Chip>
   );
 }
@@ -51,12 +76,13 @@ export function FilterChip({
   className,
 }: C.FilterChipProps) {
   return (
-    <Chip variant="filter" className={className}>
-      {criterion} · {value}
-      <IconButton className={s.remove} aria-label={removeLabel} onClick={() => onRemove(criterion)}>
-        ×
-      </IconButton>
-    </Chip>
+    <RemovableChip
+      variant="filter"
+      className={className}
+      label={criterion + ' · ' + value}
+      removeLabel={removeLabel}
+      onRemove={() => onRemove(criterion)}
+    />
   );
 }
 export function ChipList({ className, ...props }: Props<'div'>) {
@@ -182,10 +208,19 @@ export function InfusionSelector({ numbers, label, current, onChange }: C.Infusi
     </div>
   );
 }
-export function InfusionGroup({ heading, current, children, className }: C.InfusionGroupProps) {
+export function InfusionGroup({
+  variant,
+  heading,
+  current,
+  children,
+  className,
+}: C.InfusionGroupProps) {
   return (
-    <section className={classes(s.group, className)} aria-current={current}>
-      {heading}
+    <section
+      className={classes(s.group, variant === 'ruled' && scroll.ruled, className)}
+      aria-current={current}
+    >
+      {variant === 'ruled' && typeof heading === 'string' ? <div>{heading}</div> : heading}
       {children}
     </section>
   );

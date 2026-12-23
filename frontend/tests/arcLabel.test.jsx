@@ -42,8 +42,14 @@ test('only lower midpoints reverse and nested captions use their own band', () =
   const family = categoryLabel(450, 530, 10, 0, 'Vegetables');
   expect(family).toMatchObject({ size: 28, weight: 400 });
   expect(family.length).toBeCloseTo(((490 * Math.PI) / 18) * 0.88);
-  expect(categoryLabel(530, 597.5, 20, 1, 'Raw').radius).toBe(563.75);
-  expect(categoryLabel(597.5, 665, 20, 2, 'Raw')).toMatchObject({ radius: 631.25, size: 18, weight: 650 });
+  const subgroup = categoryLabel(530, 597.5, 20, 1, 'Raw');
+  expect(subgroup).toMatchObject({ radius: 563.75, size: 18, weight: 400 });
+  expect(subgroup.length).toBeCloseTo(51.3);
+  expect(categoryLabel(597.5, 665, 20, 2, 'Raw')).toMatchObject({
+    radius: 631.25,
+    size: 18,
+    weight: 400,
+  });
 });
 
 test('saved labels use the original hierarchy and colors', () => {

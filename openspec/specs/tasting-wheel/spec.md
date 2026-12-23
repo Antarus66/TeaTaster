@@ -80,7 +80,7 @@ A tracked review SHALL keep All infusions and each recorded infusion visible as 
 - **AND** all three rings use their saved labels and colors, with no removal controls
 
 ### Requirement: Concentric wheel labels
-Live, saved and shared wheels SHALL center each family, subgroup and taste or texture label on a circular arc concentric with its band. Letters SHALL follow the local tangent. Labels centered in the lower semicircle SHALL read upright from left to right. Top-level family names SHALL use larger, regular-weight lettering. Other labels SHALL retain their sizes and weights.
+Live, saved and shared wheels SHALL center each family, subgroup and taste or texture label on a circular arc concentric with its band. Letters SHALL follow the local tangent. Labels centered in the lower semicircle SHALL read upright from left to right. Family and subgroup names SHALL use weight 400 and retain uppercase lettering and existing sizes, with larger family names. Other labels SHALL retain their sizes and weights.
 
 #### Scenario: Reading around the wheel
 - **WHEN** a viewer compares captions at the top, sides and bottom
@@ -101,3 +101,8 @@ Live, saved and shared wheels SHALL center each family, subgroup and taste or te
 - **WHEN** a viewer opens a saved or shared tasting after the current catalog changes
 - **THEN** the curved words fit the saved hierarchy and original localized names with their original colors, order and highlights
 - **AND** interacting with the wheel cannot change the tasting
+
+#### Scenario: Matching category weights
+- **WHEN** a viewer opens a live, saved or shared wheel containing Sweets and its subgroups
+- **THEN** Sweets, Bread, Cocoa, Lactic and Saccharine all render at weight 400, as do the other families and subgroups
+- **AND** the existing fitted lengths, positions, colors and selection emphasis remain unchanged
