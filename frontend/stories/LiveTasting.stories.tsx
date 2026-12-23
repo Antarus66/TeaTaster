@@ -39,10 +39,13 @@ export const CurvedLabels: Story = {
   globals: { viewport: { value: 'desktop' } },
   play: async ({ canvasElement }) => {
     await waitFor(async () => {
-      const captions = (weight: number) =>
-        canvasElement.querySelectorAll(`[data-category] text[font-weight="${weight}"] textPath`);
-      await expect(captions(400)).toHaveLength(14);
-      await expect(captions(650)).toHaveLength(12);
+      const captions = (size: number) =>
+        canvasElement.querySelectorAll(`[data-category] text[font-size="${size}"] textPath`);
+      await expect(captions(28)).toHaveLength(14);
+      await expect(captions(18)).toHaveLength(12);
+      await expect(
+        canvasElement.querySelectorAll('[data-category] text[font-weight="400"] textPath'),
+      ).toHaveLength(26);
       await expect(canvasElement.querySelectorAll('[data-ring="taste"] textPath')).toHaveLength(10);
       await expect(
         canvasElement.querySelectorAll('[data-ring="outer"] text, [data-ring="character"] text'),
