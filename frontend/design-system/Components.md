@@ -137,7 +137,9 @@ current string value to both. The panel forwards native div attributes and its
 ref, and stays mounted when the value changes. The selected tab is the only
 tab stop in its group. Left and Right wrap, and Home and End select the ends.
 Header tabs centre each label independently of the wheel, plan and tower icons.
-At 470 px and below, the icons sit above the labels. Use
+At 470 px and below, the icons sit above the labels. Hovering an inactive
+header tab tints its face above the baseline while keeping the entire 44 px
+target interactive. The selected tab keeps its wash and underline on hover. Use
 `placement="panel"` for the underlined scroll tabs.
 
 ```tsx

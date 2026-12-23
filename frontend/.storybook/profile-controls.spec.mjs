@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import sharp from 'sharp';
 import { serveCatalog } from './static.mjs';
 
 test.beforeEach(serveCatalog);
@@ -28,6 +29,8 @@ test.describe('Profile controls on a phone', () => {
       const tab = page.getByRole('tab', { name });
       await tab.tap();
       await expect(tab).toHaveAttribute('aria-selected', 'true');
+      const activeView = page.getByRole('tablist').first().getByRole('tab', { selected: true });
+      await expect(activeView).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await expect(page.getByRole('tabpanel', { name })).toHaveAttribute(
         'id',
         await tab.getAttribute('aria-controls'),
@@ -77,6 +80,59 @@ test('All restores manual selection from the keyboard', async ({ page }) => {
   await open(page, 'empty');
   await expect(all).toBeDisabled();
 });
+
+for (const width of [1440, 390]) {
+  test(`header hover keeps the baseline clear at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await open(page, 'header-hover');
+    const header = page.getByRole('tablist').first();
+    const tabs = header.getByRole('tab');
+    await expect(tabs).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+    const capture = () => header.screenshot({ animations: 'disabled' });
+    const resting = await capture();
+    // Include the 1px rule and the rest of the target below it.
+    const rows = width > 470 ? 7 : 2;
+    const bottom = async (image) => {
+      const { data, info } = await sharp(image).raw().toBuffer({ resolveWithObject: true });
+      return data.subarray(-rows * info.width * info.channels);
+    };
+    const baseline = await bottom(resting);
+    for (const index of [1, 2, 0]) {
+      const tab = tabs.nth(index);
+      await tab.hover({ position: { x: 2, y: 42 } });
+      await expect(tab).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      const hovered = await capture();
+      expect(hovered.equals(resting)).toBe(index === 0);
+      expect((await bottom(hovered)).equals(baseline)).toBe(true);
+      await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+      await page.mouse.move(0, 0);
+      expect((await capture()).equals(resting)).toBe(true);
+    }
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const plan = tabs.nth(1);
+    await plan.hover();
+    const face = (tab) => tab.evaluate((el) => {
+      const style = getComputedStyle(el, '::before');
+      return [style.backgroundColor, style.transitionDuration, style.borderBottomWidth];
+    });
+    const [wash, duration] = await face(plan);
+    expect(wash).not.toBe('rgba(0, 0, 0, 0)');
+    expect(duration).toBe('0s');
+    const selected = await face(tabs.first());
+    await plan.click();
+    expect(await face(plan)).toEqual(selected);
+    await tabs.first().hover();
+    expect(await face(tabs.first())).toEqual([wash, duration, '0px']);
+    await plan.press('ArrowLeft');
+    await expect(tabs.first()).toBeFocused();
+    await expect(tabs.first()).toHaveCSS('outline-style', 'solid');
+    const panelTab = page.getByRole('tablist').last().getByRole('tab').last();
+    await panelTab.hover();
+    await expect(panelTab).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  });
+}
 
 for (const [story, width] of [['tabs-and-panels', 1440], ['phone-tabs', 320]]) {
   test(`${story} keeps selected text centred with a distinct keyboard focus`, async ({ page }) => {

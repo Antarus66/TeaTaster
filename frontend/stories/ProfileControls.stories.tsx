@@ -82,6 +82,8 @@ export const TabsAndPanels: Story = {
     await expect(side).toHaveAttribute('aria-labelledby', infusions.id);
   },
 };
+// Start on Full wheel so pointer hover can be compared with the panel tabs below.
+export const HeaderHover: Story = { render: () => <TabGroups /> };
 export const PhoneTabs: Story = { globals: phone, render: () => <TabGroups /> };
 
 type Demo = { long?: boolean; empty?: boolean };

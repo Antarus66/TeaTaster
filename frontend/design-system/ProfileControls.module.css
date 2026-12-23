@@ -73,8 +73,26 @@ button.action:focus-visible,
 .header button.action::before {
   border-radius: var(--tt-space-6) var(--tt-space-6) 0 0;
 }
-.header button.action:hover::before {
-  background: var(--tt-color-tint);
+/* Keep the full hit target clear of the inset baseline. */
+.header button.action:enabled:hover {
+  background: transparent;
+  filter: none;
+}
+.header button.action[aria-selected='false']::before {
+  bottom: calc(var(--edge-inset) + 1px);
+}
+@media (hover: hover) {
+  .header button.action[aria-selected='false']:hover {
+    color: var(--tt-color-selected-ink);
+  }
+  .header button.action[aria-selected='false']:hover::before {
+    background: color-mix(in srgb, var(--tt-color-green) 7%, transparent);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .header button.action[aria-selected='false']::before {
+    transition: background-color 140ms ease-out;
+  }
 }
 .header button.action[aria-selected='true'] {
   color: var(--tt-color-selected-ink);
