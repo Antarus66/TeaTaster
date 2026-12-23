@@ -1,8 +1,28 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { expect, vi, test } from 'vitest';
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { afterEach, expect, vi, test } from 'vitest';
 import '../i18n/i18n';
 import { SelectionTray } from '../components/degustation/aroma-list/AromaList';
+afterEach(cleanup);
+test('removing a repeated choice returns focus to the next surviving action', async () => {
+  const lemon = { id: 'lemon', label: () => 'Lemon', getColor: () => 'yellow' };
+  const rows = [1, 2].map((number) => ({ number, items: [lemon], current: number === 2 }));
+  const remove = vi.fn();
+  const { rerender } = render(<SelectionTray rows={rows} remove={remove} />);
+  const first = screen.getByRole('button', { name: 'Remove Lemon · Infusion 1' });
+  first.focus();
+  fireEvent.click(screen.getAllByText('Lemon')[0]);
+  expect(remove.mock.calls).toEqual([['lemon', 1]]);
+  rerender(<SelectionTray rows={rows.slice(1)} remove={remove} />);
+  const second = screen.getByRole('button', { name: 'Remove Lemon · Infusion 2' });
+  await waitFor(() => expect(document.activeElement).toBe(second));
+  second.click();
+  expect(remove).toHaveBeenLastCalledWith('lemon', 2);
+  rerender(<SelectionTray rows={[{ ...rows[1], items: [], temporary: true }]} remove={remove} />);
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('region')));
+  expect(screen.getByText(/Tap a flavor/)).toBeTruthy();
+});
+
 test('inspect inactive picks without activating or clearing the current prompt', () => {
   const rows = [
     {

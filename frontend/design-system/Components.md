@@ -18,11 +18,13 @@ Import the following visual exports from `design-system` after loading the root 
 </Panel>
 ```
 
-Use a read-only review chip inside selectable cards. Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
+Live FlavorChip and FilterChip each render one non-submit button. The whole chip removes the choice or filter, and the trailing X is decorative. Supply the localized removal action in `removeLabel` for both the title and accessible name. Include the displayed criterion and value for filters (for example, “Remove Type · Oolong”). The filter callback receives only the criterion. Use the read-only review and history variants inside selectable cards.
+
+Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
 
 ## Navigation and saved results
 
-Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. Omit glyph for existing compact chip children. NavigationItem supplies a decorative History or Leaf icon beside a link label.
+Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. NavigationItem supplies a decorative History or Leaf icon beside a link label.
 Pair the circular ArchiveButton with a controlled ArchiveDrawer. Use a trailing RestoreButton (ArchiveRestore glyph) in each recoverable TeaRow with a localized action and item name. The caller owns open state, loading, retries and mutations. TeaRow takes name, details and optional actions. ReviewRow owns pressed styling and accepts chips and a ReadingLine. Pass only recorded fields in display order. An empty array renders nothing.
 
 Use `ArcLabel` inside an SVG centered at the origin. Pass the localized `label`,

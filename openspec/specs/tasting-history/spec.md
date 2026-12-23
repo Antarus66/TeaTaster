@@ -84,7 +84,7 @@ The member home SHALL place a compact Tasting history heading, conditional Resum
 - **AND** the 17 px linked name sits opposite the 12 px local date with optional metadata, rating and wrapping read-only chips below
 
 ### Requirement: Single-line filter bar
-The timeline SHALL provide an icon-only funnel named Filters to edit all seven criteria together. Applying valid values SHALL close the editor and display each active criterion and value as a removable label. Only the active labels SHALL scroll horizontally. Filters and, when applicable, Clear all SHALL stay reachable.
+The timeline SHALL provide an icon-only funnel named Filters to edit all seven criteria together. Applying valid values SHALL close the editor and display each active criterion and value as one removable button covering the full label and trailing cross. Only the active labels SHALL scroll horizontally. Filters and, when applicable, Clear all SHALL stay reachable.
 
 #### Scenario: Initial state and criteria
 - **WHEN** the timeline is unfiltered
@@ -95,7 +95,8 @@ The timeline SHALL provide an icon-only funnel named Filters to edit all seven c
 #### Scenario: Combine and revise
 - **WHEN** an owner applies Type Oolong and From 1 Nov 2026
 - **THEN** both labeled values appear and page one shows records matching both
-- **AND** each applied label includes a visible × with an accessible removal name, between Filters on the left and Clear all on the right
+- **AND** each applied label includes a decorative trailing × and has a localized title and accessible name identifying the criterion and value, such as “Remove Type · Oolong”
+- **AND** the labels stay between Filters on the left and Clear all on the right
 - **AND** replacing a criterion updates only its value, cancelling preserves the applied query and removing one label retains the other criteria
 - **AND** name and producer remain case-insensitive substring matches, type and aroma use IDs, rating matches exactly and both local calendar bounds are inclusive
 
@@ -111,6 +112,12 @@ The timeline SHALL provide an icon-only funnel named Filters to edit all seven c
 - **WHEN** more than 20 results match and the owner changes pages and language
 - **THEN** the same criteria remain applied, historical choices including retired ones remain selectable, and translated labels represent the same IDs
 - **AND** any subsequent change to applied criteria returns to page one
+
+#### Scenario: Remove an applied criterion
+- **WHEN** Type Oolong and Aroma Lemon are applied and the user activates the Type label, its padding or its cross
+- **THEN** only Type is cleared and the first page loads once with Aroma Lemon still applied
+- **WHEN** the user switches languages
+- **THEN** the remaining button's visible label, removal title and accessible name use the displayed criterion and value in the active language
 
 ### Requirement: Tasting cards
 On wide screens each card SHALL show an underlined tea link opposite the local start date, with type and optional producer opposite an optional accessible star rating. Beneath this information all distinct saved choices SHALL appear as smaller read-only labeled chips that wrap across lines.

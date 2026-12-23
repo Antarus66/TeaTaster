@@ -98,3 +98,41 @@ test('keyboard focus and pointer hover use production states', async ({ page }) 
   await save.hover();
   await expect(save).not.toHaveCSS('box-shadow', 'none');
 });
+
+for (const story of ['flavor-chip', 'wrapped-flavor-chip', 'filter-chip']) {
+  test(story + ' has one centered removal action', async ({ page }) => {
+    await page.goto('http://catalog.local/iframe.html?viewMode=story&id=molecules--' + story);
+    const action = page.getByRole('button', { name: /^Remove / });
+    await expect(action).toBeVisible();
+    await expect(action).toHaveAccessibleName(await action.getAttribute('title'));
+    const face = action.locator(':scope > span');
+    const icon = action.locator('svg');
+    const box = await face.boundingBox();
+    if (story === 'wrapped-flavor-chip') expect(box.height).toBeGreaterThan(26);
+    else expect(box.height).toBe(26);
+    const centered = async () => {
+      const mark = await icon.boundingBox();
+      expect(mark.y + mark.height / 2).toBeCloseTo(box.y + box.height / 2, 1);
+      expect(await face.boundingBox()).toEqual(box);
+    };
+    await centered();
+    await icon.hover();
+    await centered();
+    await expect(action).toHaveCSS('cursor', 'pointer');
+    await expect(face).toHaveCSS(
+      'border-top-color',
+      await face.evaluate((el) => getComputedStyle(el).color),
+    );
+    const restore = page.getByRole('button', { name: 'Restore' });
+    for (const target of [face.locator('span'), icon]) {
+      await target.click();
+      await restore.click();
+    }
+    await face.click({ position: { x: 2, y: 12 } });
+    await restore.click();
+    for (const key of ['Enter', 'Space']) {
+      await action.press(key);
+      await restore.click();
+    }
+  });
+}

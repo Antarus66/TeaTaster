@@ -67,6 +67,45 @@ test('controlled chips keep occurrence identity', () => {
   screen.getByLabelText('Clear').click();
   expect(remove).toHaveBeenLastCalledWith('Type');
 });
+test('removable chips have one named action each and saved choices stay inert', () => {
+  const remove = vi.fn();
+  const submit = vi.fn((event) => event.preventDefault());
+  const lemon = { label: 'Лимон', color: 'yellow' };
+  render(
+    <form onSubmit={submit}>
+      <UI.FlavorChip
+        {...lemon}
+        variant="live"
+        id="lemon"
+        infusion={2}
+        removeLabel="Прибрати Лимон · Пролив 2"
+        onRemove={remove}
+      />
+      <UI.FilterChip
+        criterion="Тип"
+        value="Улун"
+        removeLabel="Прибрати Тип · Улун"
+        onRemove={remove}
+      />
+      <UI.FlavorChip {...lemon} variant="review" />
+      <UI.FlavorChip {...lemon} variant="history" />
+    </form>,
+  );
+  expect(screen.getAllByRole('button')).toHaveLength(2);
+  for (const name of ['Прибрати Лимон · Пролив 2', 'Прибрати Тип · Улун']) {
+    const action = screen.getByRole('button', { name });
+    expect(action.title).toBe(name);
+    expect(action.type).toBe('button');
+    expect(action.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+  }
+  const [live, review, history] = screen.getAllByText('Лимон');
+  live.click();
+  fireEvent.click(screen.getByText('Тип · Улун').parentElement.querySelector('svg'));
+  review.click();
+  history.click();
+  expect(remove.mock.calls).toEqual([['lemon', 2], ['Тип']]);
+  expect(submit).not.toHaveBeenCalled();
+});
 test('rating and number bounds', () => {
   const change = vi.fn();
   render(

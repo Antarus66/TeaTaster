@@ -309,7 +309,7 @@ test('history paging, loading failure, empty results and filter retention', asyn
   await locale(page);
   await expect(page.getByText('Page 2')).toBeVisible();
   await expect(page.locator('.filters')).toContainText('Spring');
-  await page.locator('.filters .pill button').click();
+  await page.getByRole('button', { name: 'Прибрати Назва чаю · Spring' }).click();
   await expect(page.getByText('Page 1')).toBeVisible();
   state = 'empty';
   await page.reload();
