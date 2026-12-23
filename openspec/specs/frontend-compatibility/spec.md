@@ -154,13 +154,21 @@ Every browser application screen and overlay SHALL use the same design-system co
 
 #### Scenario: Preserve the wheel
 - **WHEN** a user compares a live selection with its saved history and review
-- **THEN** flavor colors follow the corresponding version, all wheel labels use the shared wheel typeface and the entire wheel stays visible without magnification controls
+- **THEN** flavor colors follow the corresponding version, all wheel labels use the shared wheel typeface and the guest preview and Full wheel stay entirely visible without magnification controls
 
 #### Scenario: Consistent labels across wheel views
 - **WHEN** a user views the guest, live, saved or public wheel at desktop or phone size in either supported language
 - **THEN** all wheel labels use Source Sans 3, with uppercase families and subgroups at weight 400 and larger family names
 - **AND** choices use weight 450 at rest, 525 on unselected hover and 700 when selected, preserving sizes, orientation and arc fitting
 - **AND** changing language preserves choice IDs, selection emphasis, keyboard focus behavior and read-only restrictions
+
+#### Scenario: Consistent projection lettering and responsive tabs
+- **WHEN** a viewer changes from Full wheel to either projection on a live, saved or shared tasting
+- **THEN** the complete outer ring retains the original label font, size in wheel units, spacing, fitting and sector order before the camera transform
+- **AND** the top tabs remain available without displacing navigation, language selection or applicable account actions
+- **WHEN** English or Ukrainian controls would collide in a single header row
+- **THEN** the three tabs move together into their own top row, leaving the full wheel fitted and the active panel independently scrollable without horizontal document scrolling
+- **AND** a language, size or orientation change retains the chosen view, stable aroma identity, filters and in-progress edits
 
 ### Requirement: Ukrainian infusion terminology
 The Ukrainian interface SHALL use «настій» and its grammatical forms consistently in live tasting, review, editing, sharing, onboarding, errors and accessible names. Catalog labels and user-authored text SHALL retain their saved values.

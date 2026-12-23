@@ -1,0 +1,149 @@
+# tasting-profiles Specification
+
+## Purpose
+
+Show how one tea develops from infusion to infusion using a consistent, inspectable spatial representation of its recorded aromas.
+
+## Requirements
+
+### Requirement: Three synchronized tasting views
+A current tasting and a saved review SHALL offer Full wheel, Taste profile and 3D in that order. The first view SHALL open by default. Both projections SHALL inspect the same tasting and retain the same selected infusion, aroma trace and panel tab when switching between them.
+
+#### Scenario: Move from tasting to inspection and back
+- **WHEN** a taster opens Taste profile from infusion 3, selects infusion 5 and switches to 3D
+- **THEN** the plan initially highlights 3 and the tower highlights 5 with the corresponding control visible
+- **WHEN** the taster returns to Full wheel
+- **THEN** the live wheel and visible selection group correspond to the last explicitly chosen infusion, 5
+- **AND** the trace, playback and projection controls disappear and no pick, strength, assignment or brewing field changes
+
+#### Scenario: Preserve the working infusion
+- **WHEN** a live taster starts on infusion 3, explores All, traces an aroma across infusions or plays the tasting without manually selecting another number
+- **THEN** returning to Full wheel restores infusion 3 and stops automatic changes
+- **AND** changing tabs alone neither creates a draft edit nor submits a form
+
+### Requirement: Stable wheel coordinates
+Each projected occurrence SHALL have its original outer sector midpoint as its angle, its effective intensity as its radial coordinate and its actual infusion number as its vertical coordinate. Taste profile SHALL show the same contours and points from directly above with no perspective, tilt or artificial offsets.
+
+#### Scenario: Original wheel and equal distances
+- **WHEN** the pinned wheel contains 120 outer aromas and only three occur in a selected infusion
+- **THEN** both projections retain all 120 positions, labels and order, with the three selected sectors at their original colours and the rest dimmed
+- **AND** changing the number of selected aromas, language, filter, viewport or viewing angle leaves their underlying angles and distances unchanged
+- **WHEN** a different pinned version has another outer count or order
+- **THEN** the positions follow that complete version, including unselected and retired leaves
+
+#### Scenario: Gaps and repeated identities
+- **WHEN** the same aroma occurs in 1, 3 and 5, with a different aroma in 2
+- **THEN** its three occurrences share an angle and the vertical separation from 3 to 5 is twice that from 1 to 2
+- **AND** there is no invented infusion 4, compressed gap, averaged point or connecting wash across the gap
+- **AND** 2D All retains every occurrence, including coincident points individually accessible in the table
+
+### Requirement: Five intensity levels and the level 4 fallback
+Each selected outer aroma SHALL plot at its own recorded level from 1 to 5 or at level 4 when unset. The linear radii SHALL equal 20%, 40%, 60%, 80% and 100% of one common maximum radius. Unset SHALL remain distinct from an explicit 4 in stored data, badges and accessible descriptions.
+
+#### Scenario: Mixed strengths in one infusion
+- **WHEN** five picked aromas have strengths 1 through 5 and a sixth has no recorded value
+- **THEN** the sixth point and the explicit 4 share the 80% radius in both views and level 5 is the farthest out
+- **AND** the sixth hint identifies the unset value and the level 4 display default, while the rated point reports its recorded 4
+- **AND** an unpicked sector has no point or intensity
+
+#### Scenario: Unequal strengths over time
+- **WHEN** Lemon is 5 in infusion 1, unset in 2 and 1 in 3
+- **THEN** its successive radii are 100%, 80% and 20% on one scale, including when inspecting just one infusion or tracing only Lemon
+- **AND** saving and reopening produces the same positions and only 1 and 3 have a recorded Lemon score
+
+#### Scenario: Clear a value or open an older record
+- **WHEN** the user clears a rating through position 0 on the editable wheel
+- **THEN** the retained pick returns to the level 4 radius, loses its score badge and leaves other occurrences unchanged
+- **WHEN** every score is absent, including in an older tasting
+- **THEN** all picked outer aromas lie at the level 4 radius and browsing writes no default values
+- **AND** the tea rating, brewing measurements, inactive assignments and tentative slider positions never supply strength
+
+### Requirement: Mist Study contours
+The two projections SHALL use the same deterministic Shallow folds outline for each infusion. The outline SHALL pass through the exact observations in circular order. Colour, folded faces and translucent wash SHALL remain on without configuration controls. Height SHALL encode infusion number alone.
+
+#### Scenario: One rounded valley
+- **WHEN** two angular neighbours are separated by less than half a turn, including Light honey and Osmanthus in the third reference infusion
+- **THEN** the line turns smoothly at each measured peak and makes one rounded inward dip between them without a secondary bump, overshoot or crossing the centre
+- **AND** unequal intensities retain their individual peak positions with no extra peak representing a nonexistent observation
+
+#### Scenario: Sparse return
+- **WHEN** a gap spans at least half a turn, including a single aroma returning to itself, opposite points or the Dark honey to Moss return in infusion 6
+- **THEN** the contour rounds the unoccupied side with positive centre clearance and an unmarked inner turn
+- **AND** only actual picks provide selectable points, labels and coloured folds
+
+#### Scenario: Colour over time
+- **WHEN** adjacent numbered infusions both have aroma profiles
+- **THEN** the wash follows their outlines, retaining the original tint of repeated aromas and fading one-sided occurrences
+- **AND** folds and intermediate shading introduce no extra scores, infusion numbers or trace targets
+
+### Requirement: Projection tracing panel
+Only Taste profile and 3D SHALL display the wider scroll with Table and Infusions tabs, a localized aroma selector, selection summary and applicable All and playback controls. The scroll SHALL remain usable independently of the drawing.
+
+#### Scenario: Trace a repeated aroma
+- **WHEN** the viewer selects an aroma by its row, selector or plotted point
+- **THEN** all its occurrences are emphasized with their actual infusion numbers and the two panel tabs reflect that trace
+- **WHEN** the viewer selects a populated table cell
+- **THEN** only that occurrence is targeted and its inspection text supplies the localized name, infusion and intensity status
+- **AND** empty cells are inert and no control in this panel changes a pick or score
+
+#### Scenario: Inspect one infusion
+- **WHEN** the viewer activates a table column heading, an Infusions row or a tower number
+- **THEN** that infusion is highlighted, competing aroma focus clears and the corresponding control scrolls into view
+- **AND** the plan isolates that contour while the tower retains surrounding layers as subdued context
+- **WHEN** the viewer activates the same number again or chooses All
+- **THEN** the full progression returns without an active trace
+
+#### Scenario: Read and play a long tasting
+- **WHEN** the tasting contains recorded numbers 1, 3 and 20
+- **THEN** those numbers appear in ascending order with no zero, padded numbers, placeholders for skipped groups or synthetic observations
+- **AND** the last column and row remain reachable with their labels, recorded choices and any available brewing data
+- **WHEN** the viewer starts Play
+- **THEN** playback visits those groups in order and returns to All after the last group
+- **AND** Pause holds the current frame and manual inspection stops playback
+
+### Requirement: Incomplete and untracked tastings
+Profiles SHALL use only visible observations. Inner taste and character choices SHALL remain in the full wheel and applicable infusion summaries without acquiring an outer angle or a default strength.
+
+#### Scenario: Tracking disabled
+- **WHEN** a tasting has one unnumbered set
+- **THEN** both projections show a single unnumbered profile using only session picks and session strengths
+- **AND** neither hidden assignments, a numbered filter, an invented first infusion, a zero label nor sequence playback appears
+
+#### Scenario: No drawable aromas
+- **WHEN** a draft is empty or the selected group contains only inner choices
+- **THEN** a localized empty state leaves the wheel and other recorded groups reachable, with no fabricated profile, level 4 point or wash across the empty plane
+- **AND** the current empty draft number is never added to the recorded sequence by inspection
+
+### Requirement: Legible and operable projections
+3D SHALL start with Names and Infusions enabled independently. Both projections SHALL support accessible inspection and camera reset. All relevant observations SHALL remain available without precision pointing, colour discrimination or dragging.
+
+#### Scenario: Read the tower
+- **WHEN** the tower opens
+- **THEN** leader labels use localized aroma names alone, with no list of infusion numbers beneath them, and separate clickable level numbers correspond to the recorded heights
+- **WHEN** the viewer toggles either label set
+- **THEN** only that set changes and the table remains usable even with both sets off
+
+#### Scenario: Inspect small and overlapping targets
+- **WHEN** the pointer comes within 22 CSS pixels of a plan point or 20 of a tower point, or a touch lands within 24
+- **THEN** the nearest eligible point gives a bounded localized hint and a focused occurrence takes precedence for coincident hits
+- **AND** keyboard and touch users can inspect each occurrence and its intensity through the panel, including points obscured by another layer
+
+#### Scenario: Control the camera
+- **WHEN** the user rotates 3D by dragging or using arrow keys, zooms a projection or resets its camera
+- **THEN** markers, labels, levels and hit targets remain aligned with the same observations and reset restores framing without clearing the selection
+- **AND** an orbit gesture never selects an aroma on release
+
+### Requirement: Continuous view transitions
+View changes SHALL transform the existing wheel into the plan and lift that plan into the tower along a reversible sequence, respecting reduced motion.
+
+#### Scenario: Direct and interrupted transitions
+- **WHEN** the user switches from Full wheel to 3D directly
+- **THEN** the inner rings recede, points move from their sectors to their measured radii, contours appear and the plan tilts as infusion layers rise
+- **WHEN** a switch is reversed partway through
+- **THEN** motion resumes from the visible pose, settles on the requested view and leaves only its controls operable
+
+#### Scenario: Reduced motion or unavailable renderer
+- **WHEN** reduced motion is requested
+- **THEN** the same final views and controls appear immediately without a camera sweep or automatic playback
+- **WHEN** a projection cannot render
+- **THEN** an accessible explanation and the available selection data remain readable and Full wheel remains reachable without losing edits

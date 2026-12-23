@@ -40,11 +40,11 @@ Public availability SHALL follow the session's deletion state.
 - **THEN** the old URL produces the same unavailable response as an unknown token
 
 ### Requirement: Public review presentation
-A public tasting link SHALL provide the same read-only Details and Selections panels, fitted historical wheel, count-free selectable rows, optional inline readings and responsive layout as private review. The header SHALL offer language selection without private navigation. The workspace SHALL omit owner actions and their reserved space.
+A public tasting link SHALL provide the same read-only Details and Selections panels, fitted historical wheel, count-free selectable rows, optional inline readings and responsive layout as private review. The header SHALL offer the same three view tabs and language selection without private navigation. The workspace SHALL omit owner actions and their reserved space.
 
 #### Scenario: Anonymous or signed-in visitor
 - **WHEN** a visitor opens a public tasting, selects an infusion, changes language and rotates the screen
-- **THEN** the displayed chips, highlights, tea details and measurements reflect only that public result, without zoom actions, repeated measurements or missing-value placeholders
+- **THEN** the displayed chips, highlights, tea details and measurements reflect only that public result, without repeated measurements or missing-value placeholders, with zoom and reset available only for projections
 - **AND** the page makes no session, private tasting, current wheel or draft requests, exposes no owner identity and neither reads nor writes local drafts
 - **AND** navigation to private records, editing, sharing, trash and Taste again are absent
 
@@ -59,6 +59,13 @@ A public tasting link SHALL provide the same read-only Details and Selections pa
 - **AND** the phone pane uses the space freed by the absent owner footer
 - **WHEN** the visitor opens an untracked result
 - **THEN** a single read-only chip set and any session readings appear without infusion filters or owner controls
+
+#### Scenario: Anonymous inspection and revocation
+- **WHEN** a visitor switches from Full wheel to Taste profile and 3D
+- **THEN** the same public observations determine angles, heights and strengths with the same level 4 fallback, filters and display defaults as private review
+- **AND** the visitor can trace, play and rotate without an account, any new private data request or any route to scoring or editing
+- **WHEN** revalidation reports the result unavailable during playback
+- **THEN** the plot, names, hints, controls and table disappear with the result, playback stops and the localized unavailable state takes their place
 
 ### Requirement: Public aroma intensity
 An available public tasting SHALL expose the same saved per-occurrence intensities and read-only badges as its private result. The public response SHALL contain only the visible saved groups, with no draft information, hidden assignments or additional account data.

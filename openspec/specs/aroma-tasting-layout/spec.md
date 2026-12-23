@@ -14,7 +14,7 @@ The tasting screen SHALL fit the visible viewport without document scrolling and
 - **THEN** the page fits the viewport without document scrolling and the aroma wheel remains within its available area
 
 ### Requirement: Persistent selected aromas
-Selections SHALL stay reachable beside the wheel on wide screens and below it on narrow portrait screens. Each choice SHALL have a localized removable chip per visible occurrence. Selected labels on the active wheel SHALL remain heavier with the hover border across all three rings in the fitted overview.
+In Full wheel, Selections SHALL stay reachable beside the wheel on wide screens and below it on narrow portrait screens. Each choice SHALL have a localized removable chip per visible occurrence. Selected labels on the active wheel SHALL remain heavier with the hover border across all three rings in the fitted overview.
 
 #### Scenario: Preview and selection
 - **WHEN** a pointer hovers over an unselected choice
@@ -81,19 +81,19 @@ The tasting screen SHALL reproduce the face of the card in `examples/tea-room-ar
 - **AND** each subgroup follows its own band above its leaves and the radial words retain their existing orientation and size
 
 ### Requirement: Wheel navigation
-Guest, live and saved wheels SHALL fit the complete circle to their region without application zoom, pan, reset or family magnification. Native browser zoom SHALL remain available.
+The guest preview and the Full wheel view in current, saved and public tastings SHALL fit the complete circle to their region without application zoom, pan, reset or family magnification. Native browser zoom SHALL remain available. Taste profile and 3D SHALL confine camera controls to the projected scene.
 
 #### Scenario: Narrow screen
 - **WHEN** a taster taps the fruit family on a phone and then selects lemon
 - **THEN** the family neither moves the wheel nor changes picks, lemon becomes selected and the header and selection chips remain usable without page scrolling
 
 #### Scenario: Fixed wheel interaction
-- **WHEN** a user navigates by keyboard, drags the wheel or uses a scroll gesture
+- **WHEN** a user navigates the guest preview or Full wheel by keyboard, drags the wheel or uses a scroll gesture
 - **THEN** no application transform occurs and no zoom or reset actions are reachable
 - **AND** live leaf selection and visible keyboard focus remain available
 
 ### Requirement: Tasting workspace regions
-The tasting screen SHALL reserve space for a compact, ruled header and arrange Tasting details, the original interactive circle and Selections on warm paper with a subtle fiber texture. The live workspace SHALL balance two hanging scrolls around the wheel when three columns fit and simplify the treatment as space narrows.
+In Full wheel the tasting screen SHALL reserve space for a compact, ruled header and arrange Tasting details, the original interactive circle and Selections on warm paper with a subtle fiber texture. The live workspace SHALL balance two hanging scrolls around the wheel when three columns fit and simplify the treatment as space narrows.
 
 #### Scenario: Desktop reference
 - **WHEN** the workspace opens at 1440 × 900 CSS pixels
@@ -106,7 +106,7 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **WHEN** a guest or member opens the live workspace in the three-column layout
 - **THEN** the ruled header and area around the wheel share a faint, stationary paper grain
 - **AND** each lighter paper panel has its own slim top and bottom rollers, muted green woven bands, shaded edges and centered serif title above a leaf divider
-- **AND** the left panel presents sign-in guidance or lightly filled tasting fields, and tracking sits in the left panel above member brewing fields or beside guest guidance, and the right presents selections only
+- **AND** the left panel presents sign-in guidance or lightly filled tasting fields, and tracking sits in the left panel above member brewing fields or beside guest guidance, and the right presents Selections with its existing guidance and badges
 - **AND** the rollers stop short of the wheel and the decoration leaves all labels, focus indicators, pointer and touch targets unobstructed
 
 #### Scenario: Reading and changing an infusion
@@ -154,6 +154,18 @@ The tasting screen SHALL reserve space for a compact, ruled header and arrange T
 - **WHEN** the available height shrinks for a keyboard, long labels or a 320 × 568 phone
 - **THEN** the wheel can shrink and the active content region can scroll to expose the focused field, error and footer
 - **AND** the final chip remains operable after closing Details without overlapping the footer
+
+#### Scenario: Live view tabs and panel boundaries
+- **WHEN** a guest or member opens a current tasting
+- **THEN** Full wheel is selected in the top view tabs and keeps the existing tracking, Details, selection groups, empty guidance and live badges
+- **AND** selecting or removing a choice updates the correct occurrence and any explicit intensity indicator, with no tracing table, trace selector or playback controls
+- **WHEN** a user leaves Full wheel during an unfinished intensity gesture
+- **THEN** the tentative value is cancelled and the projection uses only committed picks and scores
+- **WHEN** the user inspects Taste profile or 3D
+- **THEN** the Details scroll yields its space to the plot and the right scroll expands for tracing, below the plot on a narrow portrait screen
+- **AND** the editing wheel, its shortcuts and its badge actions cannot receive focus or pointer events while covered
+- **WHEN** the user returns with the last infusion selected
+- **THEN** after the side panel narrows and its badges wrap, the active group is in view and pending, guest and member permissions remain unchanged
 
 ### Requirement: Compact live tasting details
 The live member form SHALL group tea, rating and notes above the wide layout's infusion controls and present each brewing measurement as an editable value beside its localized label and unit. Compact sizing SHALL retain visible focus, errors and usable touch targets.

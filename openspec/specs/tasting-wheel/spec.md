@@ -36,7 +36,7 @@ Tracked history SHALL offer All infusions by default and a filter for each recor
 - **THEN** All shows both, choosing 1 shows only Honey as selected and choosing 3 highlights both while keeping the full wheel visible
 
 ### Requirement: Saved tasting workspace
-Saved tasting review SHALL use the live tasting workspace’s paper, header proportions, wheel placement and responsive panels. It SHALL show read-only tea details, the complete historical wheel and recorded selections. Browsing SHALL fit the viewport with scrolling confined to the active panels.
+Saved tasting review SHALL open on Full wheel and use the live tasting workspace’s paper, header proportions, wheel placement and responsive panels. Full wheel SHALL show read-only tea details, the complete historical wheel and recorded selections. Browsing SHALL fit the viewport with scrolling confined to the active panels.
 
 #### Scenario: Wide review
 - **WHEN** an owner follows a tea link from history or opens its saved result directly at 1440 × 900
@@ -80,8 +80,18 @@ Saved tasting review SHALL use the live tasting workspace’s paper, header prop
 - **THEN** the viewer sees an accessible localized error with Retry while available tea details and measurements remain readable
 - **AND** the review never substitutes the current wheel or changes a local draft
 
+#### Scenario: Inspect saved profiles
+- **WHEN** a viewer opens Taste profile or 3D from a saved tasting
+- **THEN** the same view tabs, tracing panel and plot used during tasting display only the saved observations and original wheel
+- **AND** repeated aromas use their own saved intensity in each infusion, with level 4 for each missing value, even after catalog edits or retirement
+- **AND** navigating views, playing, filtering, rotating and inspecting never change a saved observation, access a live draft for data or open the intensity editor
+- **WHEN** the viewer returns to Full wheel
+- **THEN** the usual read-only details, applicable owner actions and selectable review rows are available, with no simulation of resuming a saved record
+- **WHEN** the historical wheel cannot be loaded
+- **THEN** no projection substitutes a current wheel and the same accessible recovery, available readings and details remain usable
+
 ### Requirement: Linked review summaries
-A tracked review SHALL keep All infusions and each recorded infusion visible as compact selectable rows without selection totals. Numbered rows SHALL follow All infusions in ascending order with centered serif titles, centered wrapping read-only chips and optional readings beneath those chips. Selection SHALL drive the wheel highlights.
+In Full wheel a tracked review SHALL keep All infusions and each recorded infusion visible as compact selectable rows without selection totals. Numbered rows SHALL follow All infusions in ascending order with centered serif titles, centered wrapping read-only chips and optional readings beneath those chips. Selection SHALL drive the wheel highlights.
 
 #### Scenario: Combined view
 - **WHEN** Lemon and Rose occurred in 1 and Lemon and Fresh in 3
@@ -117,6 +127,14 @@ A tracked review SHALL keep All infusions and each recorded infusion visible as 
 - **THEN** each group orders its choices by localized label with stable ID ordering for ties, keeping distinct choices with identical labels
 - **AND** the groups retain their numbers, colors and occurrences, the same row stays pressed and the wheel highlights the same IDs
 - **AND** user-entered names and notes keep their original text
+
+#### Scenario: Carry a review selection through both projections
+- **WHEN** a viewer selects infusion 3 in Full wheel and opens Taste profile
+- **THEN** the projected contour and panel both select 3
+- **WHEN** the viewer switches to 3D, selects 6 and returns to Full wheel
+- **THEN** the read-only row for 6 is visible and pressed with its original badges and measurements, and the wheel highlights its choices
+- **WHEN** the viewer selects All in a projection and returns
+- **THEN** the combined row and highlights are restored, with no remaining trace or playback controls
 
 ### Requirement: Concentric wheel labels
 Live, saved and shared wheels SHALL center each family, subgroup and taste or texture label on a circular arc concentric with its band. Letters SHALL follow the local tangent. Labels centered in the lower semicircle SHALL read upright from left to right. Family and subgroup names SHALL use weight 400 and retain uppercase lettering and existing sizes, with larger family names. Choices SHALL retain their sizes and use the shared choice weights and spacing.
