@@ -156,13 +156,18 @@ Live, saved and shared wheels SHALL center each family, subgroup and taste or te
 - **THEN** each uses 0.035em letter spacing and weight 450 at rest, 525 during unselected pointer preview and 700 when selected
 
 ### Requirement: Deep paper grain on the tasting wheel
-Live, saved and publicly shared tasting wheels SHALL show the same paper fibres as the page at the stronger Deep grain intensity approved in revision 1. The treatment SHALL cover only the colored category and outer aroma bands, preserve each wheel version’s segment colors and opacity, and leave the underlying wheel usable when the texture is unavailable.
+Live, saved and publicly shared tasting wheels SHALL show the same paper fibres as the page at the stronger Deep grain intensity approved in revision 1. The treatment SHALL cover only the colored category and outer aroma bands and the pink half of the inner character ring, preserve each wheel version’s segment colors and opacity, and leave the underlying wheel usable when the texture is unavailable.
 
 #### Scenario: Consistent grain at both sizes
 - **WHEN** a viewer opens a wheel on desktop or phone in English or Ukrainian
 - **THEN** the grain continues across segment boundaries at the page fibre scale with the stronger appearance shown in the approved design
-- **AND** the center, taste and character rings, outer margin and surrounding page retain their existing appearance
+- **AND** the center, taste ring, uncolored half of the character ring, outer margin and surrounding page retain their existing appearance
 - **AND** the wheel fits in the same space with unchanged labels and dividers
+
+#### Scenario: Inner character grain
+- **WHEN** a wheel includes the pink character band containing Refined, Fresh, Full and Distinctive
+- **THEN** the same Deep grain covers the entire pink semicircle at the same scale and alignment as the outer bands
+- **AND** the pink fill, its opacity and all character hit targets stay unchanged
 
 #### Scenario: Interactive wheel
 - **WHEN** a taster previews, focuses, selects or deselects a choice by pointer, touch or keyboard

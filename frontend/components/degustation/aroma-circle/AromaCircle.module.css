@@ -5,12 +5,26 @@
 }
 /* Category and aroma bands span radii 450–980 in the 2120-unit SVG. */
 .chartAnchor::after {
-  mask-image: radial-gradient(
+  --outer-grain: radial-gradient(
     circle closest-side,
     transparent 42.45%,
     currentColor 42.45% 92.45%,
     transparent 92.45%
   );
+  mask-image: var(--outer-grain);
+}
+/* Match the blush half-band (180–360°, radii 122–326 of 1060).
+   Size only the mask to the left half so the paper tile stays aligned. */
+.chartAnchor:has([data-ring='character'])::after {
+  mask-image: var(--outer-grain),
+    radial-gradient(
+      ellipse 100% 50% at right center,
+      transparent 11.51%,
+      currentColor 11.51% 30.75%,
+      transparent 30.75%
+    );
+  mask-size: 100% 100%, 50% 100%;
+  mask-repeat: no-repeat;
 }
 .chartAnchor svg {
   display: block;

@@ -12,6 +12,10 @@ export async function verifyWheelPaper(canvas: HTMLElement, root: RawAromaTree) 
     const layer = getComputedStyle(wheel!.parentElement!, '::after');
     await expect(layer.mixBlendMode).toBe('luminosity');
     await expect(layer.pointerEvents).toBe('none');
+    const blush = wheel!.querySelector('path[fill="var(--tt-wheel-blush)"]');
+    await expect(blush).toHaveAttribute('opacity', '.58');
+    await expect(layer.maskSize).toBe('100% 100%, 50% 100%');
+    await expect(layer.maskRepeat).toBe('no-repeat, no-repeat');
     await expect(
       Array.from(bands!, (band) => {
         const path = band.querySelector('path')!;

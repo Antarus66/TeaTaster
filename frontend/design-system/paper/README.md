@@ -27,7 +27,8 @@ See **Foundations / Paper / Deep Grain**.
 
 The wheel uses **Deep grain** to make its colored bands feel like paper.
 Keep the versioned segment colors and fill opacity unchanged. The wheel
-masks the grain to the category and outer aroma bands. See **Pages / Live
+masks the grain to the category and outer aroma bands and the pink half of
+the inner character ring. The exposed paper keeps its original grain. See **Pages / Live
 tasting / Deep Grain** and **Pages / Review / Public** in Storybook.
 
 If the wheel feels too textured, the preferred lighter alternative is the
