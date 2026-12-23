@@ -37,7 +37,6 @@ export type ProfileState = Readonly<{
   view: View;
   panel: PanelTab;
   selection: Selection;
-  playing: boolean;
   names: boolean;
   infusions: boolean;
 }>;
@@ -45,7 +44,7 @@ export type ProfileEvent =
   | { type: 'view'; view: View }
   | { type: 'panel'; panel: PanelTab }
   | { type: 'select'; selection: Selection }
-  | { type: 'play' | 'pause' | 'names' | 'infusions' };
+  | { type: 'names' | 'infusions' };
 
 export type ProfileProps = Readonly<{
   data: ProfileData;

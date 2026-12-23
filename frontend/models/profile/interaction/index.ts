@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type {
   ProfileEvent,
   ProfileProps,
@@ -27,7 +27,6 @@ function initial(identity: string): Inspection {
     view: 'wheel',
     panel: 'table',
     selection: all,
-    playing: false,
     names: true,
     infusions: true,
   };
@@ -53,16 +52,13 @@ function reconcile(inspection: Inspection, route: Input) {
   if (identity !== inspection.identity || (!data.tree && inspection.view !== 'wheel'))
     return initial(identity);
   if (inspection.view === 'wheel') return inspection;
-  const { selection, playing, manual } = inspection;
+  const { selection, manual } = inspection;
   const exists = (n: number) => data.tracking && data.groups.some((g) => g.number === n);
   const valid =
     selection.kind === 'all' ||
     (selection.kind === 'group'
       ? exists(selection.number) ||
-        (!playing &&
-          route.mode === 'live' &&
-          data.tracking &&
-          route.current === selection.number)
+        (route.mode === 'live' && data.tracking && route.current === selection.number)
       : data.groups.some(
           (g) =>
             (selection.kind === 'aroma' || g.number === selection.number) &&
@@ -73,7 +69,6 @@ function reconcile(inspection: Inspection, route: Input) {
   return {
     ...inspection,
     selection: valid ? selection : all,
-    playing: valid && playing,
     manual: keepManual ? manual : undefined,
   };
 }
@@ -90,7 +85,7 @@ export function useProfileController(
   const requestFullWheel = useCallback(() => {
     set((previous) =>
       previous.identity === identity && previous.view !== 'wheel'
-        ? { ...previous, view: 'wheel', manual: undefined, playing: false, selection: all }
+        ? { ...previous, view: 'wheel', manual: undefined, selection: all }
         : previous,
     );
   }, [identity]);
@@ -98,24 +93,11 @@ export function useProfileController(
   const current = data.tracking ? route.current || undefined : undefined;
   const state =
     inspection.view === 'wheel' ? { ...inspection, selection: group(current) } : inspection;
-  const { selection, playing } = state;
+  const { selection } = state;
   const number = 'number' in selection ? selection.number : undefined;
   const numbers = data.tracking
     ? data.groups.flatMap(({ number }) => (number ? [number] : []))
     : [];
-  // The adapter provides ordered recorded groups, excluding an empty working group.
-  const next = numbers.find((n) => number !== undefined && n > number);
-  useEffect(() => {
-    if (!playing) return;
-    const timer = setTimeout(() => {
-      set((previous) => ({
-        ...previous,
-        selection: group(next),
-        playing: next !== undefined,
-      }));
-    }, 1750);
-    return () => clearTimeout(timer);
-  }, [playing, number, next]);
 
   function dispatch(event: ProfileEvent) {
     if (!data.tree) return;
@@ -126,7 +108,7 @@ export function useProfileController(
         return;
       }
 
-      // Never derive a draft update from the displayed frame or a traced occurrence.
+      // Never derive a draft update from a traced occurrence.
       const manual = inspection.manual;
       if (route.mode === 'live') {
         if (!route.pending && manual && manual !== current && numbers.includes(manual)) {
@@ -153,18 +135,11 @@ export function useProfileController(
         if (choice.kind === 'group' && !numbers.includes(choice.number)) return;
         set({
           ...state,
-          playing: false,
           selection: choice,
           manual: choice.kind === 'group' ? choice.number : state.manual,
         });
         break;
       }
-      case 'play':
-        if (numbers.length) set({ ...state, playing: true, selection: group(numbers[0]) });
-        break;
-      case 'pause':
-        set({ ...state, playing: false });
-        break;
     }
   }
 

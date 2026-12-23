@@ -11,7 +11,7 @@ it('keeps observations optional and route permissions separate', () => {
     angle: 0,
     radius: 80,
     x: 0,
-    y: 55,
+    y: 0,
     z: -80,
   };
   const review: ProfileRoute = { mode: 'review', onFilter: () => {} };

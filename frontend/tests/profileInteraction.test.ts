@@ -28,7 +28,6 @@ function open(route: ProfileRoute, data = fixtures.sparse, current = 3) {
 const group = (number: number): Selection => ({ kind: 'group', number });
 const all = { kind: 'all' } as const;
 const lemon = { kind: 'aroma', id: '0' } as const;
-const tick = (ms = 1750) => act(() => vi.advanceTimersByTime(ms));
 
 it('opens on the current group, traces by ID and retains inspection when labels change', () => {
   const onCurrent = vi.fn();
@@ -92,6 +91,7 @@ it('applies only the last changed manual number on return to an eligible live dr
 
 it('returns a selected group or All to the review filter only', () => {
   const onFilter = vi.fn();
+  const before = structuredClone(fixtures.sparse.groups);
   const { view, select, update } = open({ mode: 'review', onFilter });
   view('profile');
   view('wheel');
@@ -106,6 +106,7 @@ it('returns a selected group or All to the review filter only', () => {
   select(all);
   view('wheel');
   expect(onFilter).toHaveBeenLastCalledWith(undefined);
+  expect(fixtures.sparse.groups).toEqual(before);
 });
 
 it('retains the inspected occurrence’s number on the read-only wheel', () => {
@@ -117,91 +118,81 @@ it('retains the inspected occurrence’s number on the read-only wheel', () => {
   expect(onFilter).toHaveBeenCalledExactlyOnceWith(2);
 });
 
-it('plays only recorded groups every 1.75 seconds, then returns to All without editing', () => {
+it('keeps manual selections across projections without scheduling any advancement', () => {
   vi.useFakeTimers();
   const onCurrent = vi.fn();
-  const { view, state, select, send } = open(
+  const { view, state, select } = open(
     { mode: 'live', pending: false, onCurrent },
-    fixtures.sparse,
+    fixtures.rated,
     7,
   );
   view('tower');
+  // The current draft can be empty, even when earlier groups have observations.
   expect(state().selection).toEqual(group(7));
-  select(lemon);
-  send({ type: 'play' });
-  expect(state()).toMatchObject({ playing: true, selection: group(1) });
-  tick(1749);
-  view('profile');
-  expect(state().selection).toEqual(group(1));
-  tick(1);
-  expect(state().selection).toEqual(group(3));
-  tick();
-  expect(state().selection).toEqual(group(20));
-  tick();
-  expect(state()).toMatchObject({ playing: false, selection: all });
-  send({ type: 'play' });
-  view('wheel');
-  expect(state()).toMatchObject({ playing: false, selection: group(7) });
+  for (const choice of [group(1), all, lemon]) {
+    select(choice);
+    for (const projection of ['profile', 'tower'] as const) {
+      view(projection);
+      expect(vi.getTimerCount()).toBe(0);
+      act(() => vi.advanceTimersByTime(7000));
+      expect(state().selection).toEqual(choice);
+    }
+  }
   expect(onCurrent).not.toHaveBeenCalled();
-  expect(vi.getTimerCount()).toBe(0);
-});
-
-it('pauses in place and stops for manual inspection, retaining the explicit editing choice', () => {
-  vi.useFakeTimers();
-  const onCurrent = vi.fn();
-  const { view, state, select, send } = open({ mode: 'live', pending: false, onCurrent });
-  view('tower');
-  select(group(20));
-  send({ type: 'play' });
-  tick();
-  send({ type: 'pause' });
-  tick(7000);
-  expect(state()).toMatchObject({ playing: false, selection: group(3) });
-  send({ type: 'play' });
-  select(lemon);
-  tick();
-  expect(state()).toMatchObject({ playing: false, selection: lemon });
-  send({ type: 'play' });
   view('wheel');
-  expect(onCurrent).toHaveBeenCalledExactlyOnceWith(20);
-  expect(vi.getTimerCount()).toBe(0);
+  expect(onCurrent).toHaveBeenCalledExactlyOnceWith(1);
 });
 
-it('resets the view and cancels playback when replaced, unavailable or revoked', () => {
-  vi.useFakeTimers();
-  const { view, state, send, update, unmount } = open({ mode: 'review', onFilter: vi.fn() });
+it('never changes the live draft when returning from a cell or aroma trace', () => {
+  const onCurrent = vi.fn();
+  const { view, select } = open(
+    { mode: 'live', pending: false, onCurrent },
+    fixtures.rated,
+    1,
+  );
+  view('profile');
+  select({ kind: 'cell', id: '0', number: 2 });
+  view('wheel');
+  view('tower');
+  select(lemon);
+  view('wheel');
+  expect(onCurrent).not.toHaveBeenCalled();
+});
+
+it('resets inspection when a review is replaced, unavailable or revoked', () => {
+  const onFilter = vi.fn();
+  const { view, state, send, select, update } = open({
+    mode: 'review',
+    onFilter,
+  });
   view('tower');
   send({ type: 'names' });
-  send({ type: 'play' });
+  select(group(20));
   update({ identity: 'replacement' });
-  expect(state()).toMatchObject({ view: 'wheel', playing: false, names: true });
-  expect(vi.getTimerCount()).toBe(0);
+  expect(state()).toMatchObject({
+    view: 'wheel',
+    names: true,
+    selection: group(3),
+  });
   view('tower');
-  send({ type: 'play' });
+  select(group(1));
   update({ identity: 'replacement', data: fixtures.unavailable });
-  expect(state()).toMatchObject({ view: 'wheel', playing: false });
-  expect(vi.getTimerCount()).toBe(0);
-  update({ data: fixtures.spring });
-  view('tower');
-  send({ type: 'play' });
-  expect(vi.getTimerCount()).toBe(1);
-  unmount();
-  expect(vi.getTimerCount()).toBe(0);
+  expect(state()).toMatchObject({ view: 'wheel', selection: group(3) });
+  expect(onFilter).not.toHaveBeenCalled();
 });
 
 it.each([fixtures.empty, fixtures.session])(
-  'prevents sequence playback with no numbers',
+  'ignores manual numbers for empty or untracked data',
   (data) => {
     const onCurrent = vi.fn();
-    const { view, state, select, send } = open(
+    const { view, state, select } = open(
       { mode: 'live', pending: false, onCurrent },
       data,
       0,
     );
     view('profile');
     select(group(1));
-    send({ type: 'play' });
-    expect(state()).toMatchObject({ playing: false, selection: all });
+    expect(state().selection).toEqual(all);
     view('wheel');
     expect(onCurrent).not.toHaveBeenCalled();
   },
@@ -239,20 +230,17 @@ it('drops a removed occurrence without losing a valid trace on a refreshed draft
   expect(state().selection).toEqual(all);
 });
 
-it('forgets manual numbers and stops playback when tracking changes in another window', () => {
-  vi.useFakeTimers();
+it('forgets manual numbers when tracking changes in another window', () => {
   const onCurrent = vi.fn();
-  const { view, select, send, update, state } = open({
+  const { view, select, update, state } = open({
     mode: 'live',
     pending: false,
     onCurrent,
   });
   view('tower');
   select(group(20));
-  send({ type: 'play' });
   update({ data: fixtures.session });
-  expect(state()).toMatchObject({ playing: false, selection: all });
-  expect(vi.getTimerCount()).toBe(0);
+  expect(state().selection).toEqual(all);
   update({ data: fixtures.sparse });
   view('wheel');
   expect(onCurrent).not.toHaveBeenCalled();
