@@ -1,0 +1,248 @@
+/* Route layouts own grid placement, visibility and the scrolling regions. */
+.panel,
+.summary {
+  --silk: color-mix(in srgb, var(--tt-color-green) 61%, var(--tt-color-rule));
+  --paper: url('./paper/fibre.png');
+}
+
+:where(.panel) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  gap: var(--tt-space-14);
+  padding: var(--tt-space-14);
+}
+
+section.panel {
+  --shadow: color-mix(in srgb, var(--tt-color-ink) 18%, transparent);
+  --edge: color-mix(in srgb, var(--tt-color-star) 22%, transparent);
+  --shade: linear-gradient(90deg, var(--edge), transparent 6% 94%, var(--edge));
+  border: 1px solid var(--tt-color-control-line);
+  border-block: var(--tt-space-24) solid transparent;
+  border-radius: 0;
+  background:
+    var(--paper) padding-box,
+    var(--shade) padding-box,
+    linear-gradient(var(--tt-color-panel), var(--tt-color-panel)) padding-box,
+    url('./paper/weave.svg') center / 24px 12px repeat,
+    var(--silk);
+  box-shadow: 0 3px 7px var(--shadow);
+}
+
+section.panel > h2 {
+  text-align: center;
+  text-wrap: balance;
+  font-size: var(--tt-type-card);
+  padding-bottom: var(--tt-space-24);
+  background: url('./paper/divider.svg') center bottom / 156px auto no-repeat;
+}
+
+/* Place this span in the same grid cell, outside the scrolling section. */
+.rollers {
+  --roller: linear-gradient(
+    var(--tt-color-ink),
+    var(--tt-color-muted) 24%,
+    var(--tt-color-control-line) 32%,
+    var(--tt-color-soft) 61%,
+    var(--tt-color-ink) 90%
+  );
+  --cap: linear-gradient(
+    to right,
+    transparent 4px,
+    var(--tt-color-control-line) 4px 5px,
+    transparent 5px 8px,
+    var(--tt-color-ink) 8px 10px,
+    transparent 10px calc(100% - 10px),
+    var(--tt-color-ink) calc(100% - 10px) calc(100% - 8px),
+    transparent calc(100% - 8px) calc(100% - 5px),
+    var(--tt-color-control-line) calc(100% - 5px) calc(100% - 4px),
+    transparent calc(100% - 4px)
+  );
+  position: absolute;
+  inset: 0 calc(-1 * var(--tt-space-8));
+  pointer-events: none;
+  z-index: 1;
+  background:
+    var(--cap) top/100% 9px no-repeat,
+    var(--roller) top/100% 9px no-repeat,
+    var(--cap) bottom/100% 11px no-repeat,
+    var(--roller) bottom/100% 11px no-repeat;
+  filter: drop-shadow(0 2px 1px color-mix(in srgb, var(--tt-color-ink) 18%, transparent));
+}
+
+button.summary {
+  border-inline: var(--tt-space-4) solid var(--silk);
+  border-radius: 0;
+  background: var(--paper), var(--tt-color-panel);
+}
+.summary b {
+  font: var(--tt-type-panel) var(--tt-font-heading);
+}
+
+.panel :is(.steps button, footer button),
+section.ruled,
+.panel :is(.form, .steps) :is(input:not([type='checkbox']), textarea, select) {
+  border-radius: 2px;
+}
+.panel :is(.form, .steps) :is(input:not([type='checkbox']), textarea, select) {
+  background: color-mix(in srgb, var(--tt-color-field) 48%, transparent);
+  text-overflow: ellipsis;
+}
+section.panel .form select {
+  font-size: var(--tt-type-prominent);
+}
+.panel .form :global(.quiet) {
+  margin: 0;
+  padding-inline: 0;
+}
+.form :global(.stars) {
+  margin: 0;
+}
+.form > fieldset > :global(.fields) > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-8);
+  flex-wrap: wrap;
+}
+.panel :is(.tray, footer) {
+  border-color: var(--tt-color-control-line);
+}
+.tray,
+.form > fieldset {
+  scrollbar-width: thin;
+}
+
+section.ruled {
+  border-width: 1px 0;
+  margin-bottom: var(--tt-space-12);
+}
+section.ruled[aria-current='true'] {
+  background: url('./paper/fibre.png'), var(--tt-color-tint);
+}
+.ruled > :first-child,
+.folded > button,
+.form legend {
+  font: var(--tt-weight-heading) var(--tt-type-brewing)/var(--tt-line-height-body)
+    var(--tt-font-heading);
+}
+.ruled > :first-child {
+  text-align: center;
+}
+section.ruled > :nth-child(2) {
+  justify-content: center;
+  margin-top: 0;
+}
+
+@media (min-width: 571px) {
+  .ruled:first-child:not([aria-current='true']) {
+    border-top: none;
+    padding-top: 0;
+  }
+  .tray {
+    display: flex;
+    flex-direction: column;
+  }
+  /* The artwork gets only the free space remaining after real content. */
+  .form::after,
+  .tray::after {
+    content: '';
+    flex: 1 1 0;
+    min-height: 0;
+    background: url('./paper/hills.svg') center bottom / 100% auto no-repeat;
+    opacity: 0.78;
+    mask-image: linear-gradient(transparent, var(--tt-color-ink) 24% 85%, transparent);
+  }
+  /* Keep a single gap above Save when the artwork collapses. */
+  .panel .form {
+    row-gap: 0;
+  }
+  .form::after {
+    margin-inline: calc(-1 * var(--tt-space-14));
+  }
+  .panel .form footer {
+    order: 1;
+    margin-top: var(--tt-space-14);
+  }
+  .tray::after {
+    background-image: url('./paper/valley.svg');
+    transform: scaleX(-1);
+    mask-image: linear-gradient(90deg, transparent, var(--tt-color-ink) 18% 82%, transparent);
+  }
+}
+@media (max-width: 1120px), (max-height: 490px) {
+  .rollers {
+    inset-inline: -5px;
+  }
+  .form::after {
+    margin-inline: calc(-1 * var(--tt-space-10));
+  }
+}
+
+@media (max-width: 570px) {
+  .rollers {
+    display: none;
+  }
+  section.panel {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  button.summary[aria-expanded] {
+    border-block: 0;
+    border-radius: 2px;
+    box-shadow: none;
+  }
+  .panel :is(.tray, .form > fieldset, .guest) {
+    background: var(--paper), var(--tt-color-panel);
+    border-block: var(--tt-space-4) solid var(--silk);
+    padding: var(--tt-space-6);
+  }
+  section.panel .tray {
+    border-width: 2px;
+    padding-block: 0;
+  }
+  .panel .folded,
+  .panel .guest {
+    margin: 0;
+  }
+  section.ruled {
+    margin-block: 0;
+    padding-block: 2px;
+    gap: var(--tt-space-4);
+  }
+  section.ruled[aria-current='true'] {
+    padding-block: var(--tt-space-4);
+  }
+  .ruled > :first-child,
+  .folded > button {
+    font-size: var(--tt-type-body);
+  }
+  .panel :is(.folded, .ruled) > button {
+    border-block: 1px solid var(--tt-color-control-line);
+    box-shadow: none;
+    border-radius: 2px;
+    min-height: var(--tt-size-target);
+  }
+  section.panel .form :is(input, select) {
+    border-block-width: 1px;
+    min-height: var(--tt-size-target);
+  }
+}
+
+@media (pointer: coarse) {
+  button.summary[aria-expanded],
+  .panel .folded > button,
+  .panel .ruled > button,
+  .panel .form :is(select, input:not([type='checkbox']), button),
+  .panel footer button,
+  .panel .steps :is(button, input[type='number']) {
+    min-height: var(--tt-size-target);
+  }
+  .panel .steps button {
+    min-width: var(--tt-size-target);
+  }
+}

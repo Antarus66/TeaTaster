@@ -36,7 +36,8 @@ test('inspect inactive picks without activating or clearing the current prompt',
     onToggle = vi.fn();
   const props = { rows, onToggle, remove };
   const { rerender } = render(<SelectionTray {...props} expanded={new Set()} />);
-  fireEvent.click(screen.getByRole('button', { name: /Infusion 1/ }));
+  expect(screen.getByText('Infusion 3 · current')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Infusion 1' }));
   expect(onToggle).toHaveBeenCalledWith(1);
   rerender(<SelectionTray {...props} expanded={new Set([1])} />);
   fireEvent.click(screen.getByRole('button', { name: /Remove Lemon/ }));

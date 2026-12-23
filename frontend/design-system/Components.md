@@ -32,3 +32,20 @@ Use `ArcLabel` inside an SVG centered at the origin. Pass the localized `label`,
 The label is centered at twelve o’clock. Set `rotation` in clockwise degrees
 when the parent does not rotate. Set `reverse` for lower arcs. The parent
 provides font, fill, accessible name and interaction.
+
+## Hanging scrolls
+
+Use `<Panel variant="scroll">` with a direct `Heading` and a form or tray.
+Import `Scroll.module.css` for the slots. Place a decorative
+`<span aria-hidden className={scroll.rollers} />` in the same positioned grid cell
+as the panel so the rollers stay fixed while its contents scroll. The caller
+owns the grid and which panels are visible. Leave 8 px clearance at the sides.
+
+Apply `scroll.form` to a column form with a fieldset and footer, or `scroll.tray`
+to a scrollable selection list. Each uses remaining space for ink landscape art.
+Use `<InfusionGroup variant="ruled">` with a heading and one ChipList or empty
+message. The current group keeps its tint. Use `scroll.steps` on number controls
+and `scroll.folded` on the wrapper of a collapsed disclosure button. At phone
+widths the summary button (`scroll.summary`), form fieldset, guest guidance
+(`scroll.guest`) and tray use narrow green edges and omit the rollers and art.
+See Organisms / Scroll for the interactive examples.

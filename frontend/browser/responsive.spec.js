@@ -236,12 +236,25 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await page.screenshot({ path: info.outputPath('workspace.png') });
   for (const [w, h] of [
     [768, 1024],
+    [1024, 768],
+    [740, 360],
     [390, 844],
   ]) {
     await fit(page, w, h, true);
-    await page.screenshot({ path: info.outputPath('workspace-' + w + '.png') });
-    await page.locator('.switch').click();
+    // Validation opened Details before rotation.
+    await page.locator('#tea-error').scrollIntoViewIfNeeded();
+    await expect(page.locator('#tea-error')).toBeInViewport();
+    await expect(page.locator('textarea')).toHaveValue('Light floral start, sweet finish.');
+    await expect(fields.first()).toHaveValue('95');
     await page.screenshot({ path: info.outputPath('details-' + w + '.png') });
+    await page.locator('.switch').click();
+    await expect(page.locator('.tray [aria-current=true]')).toContainText('Infusion 2');
+    if (w === 390) await box(svg, { x: 16, width: 358, height: 358 });
+    const wheel = await svg.boundingBox();
+    const picks = await page.locator('.picks').boundingBox();
+    if (w < h) expect(picks.y).toBeGreaterThanOrEqual(wheel.y + wheel.height);
+    else expect(picks.x).toBeGreaterThanOrEqual(wheel.x + wheel.width);
+    await page.screenshot({ path: info.outputPath('workspace-' + w + '.png') });
     await page.locator('.switch').click();
   }
   await fit(page, 1440, 900, true);

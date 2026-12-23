@@ -2,6 +2,7 @@ import React, { useId, useState, type ComponentPropsWithRef as Props } from 'rea
 import { Button, Icon, IconButton, Chip, Input, Star, Heading, classes } from './atoms';
 import type * as C from './contracts';
 import s from './components.module.css';
+import scroll from './Scroll.module.css';
 
 export function FormField({ label, error, children, className }: C.FormFieldProps) {
   const uid = useId(),
@@ -173,10 +174,19 @@ export function InfusionSelector({ numbers, label, current, onChange }: C.Infusi
     </div>
   );
 }
-export function InfusionGroup({ heading, current, children, className }: C.InfusionGroupProps) {
+export function InfusionGroup({
+  variant,
+  heading,
+  current,
+  children,
+  className,
+}: C.InfusionGroupProps) {
   return (
-    <section className={classes(s.group, className)} aria-current={current}>
-      {heading}
+    <section
+      className={classes(s.group, variant === 'ruled' && scroll.ruled, className)}
+      aria-current={current}
+    >
+      {variant === 'ruled' && typeof heading === 'string' ? <div>{heading}</div> : heading}
       {children}
     </section>
   );
