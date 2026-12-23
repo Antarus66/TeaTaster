@@ -72,6 +72,9 @@ test('owner can correct a filtered result without changing any infusion assignme
   const filter = page.getByRole('button', { name: 'Infusion 1' });
   await filter.click();
   await page.getByText('Edit metadata').click();
+  const legend = page.locator('form legend').first();
+  await expect(legend).toHaveCSS('font-family', /^Lora,/);
+  await expect(legend).toHaveCSS('font-weight', '500');
   await page.getByRole('combobox', { name: 'Rating' }).selectOption('5');
   await page.getByText('Apply corrections').click();
   await expect(page.getByText('Edit metadata')).toBeVisible();

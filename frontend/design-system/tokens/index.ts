@@ -32,9 +32,10 @@ export const tokens = {
     shadow: '0 6px 20px rgba(43,36,29,.12)',
   },
   font: {
-    heading: 'Georgia, "Times New Roman", serif',
+    wordmark: '"Shippori Mincho", Georgia, "Times New Roman", serif',
+    heading: 'Lora, Georgia, "Times New Roman", serif',
     body: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-    wheel: '"Arial Narrow", Arial, sans-serif',
+    wheel: '"Fira Sans Condensed", "Arial Narrow", Arial, sans-serif',
   },
   type: {
     display: '48px',

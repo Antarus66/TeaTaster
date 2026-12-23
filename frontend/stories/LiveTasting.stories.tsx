@@ -70,3 +70,8 @@ export const CurvedLabels: Story = {
     });
   },
 };
+
+export const WheelTypography: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  args: { draft: liveDraft },
+};

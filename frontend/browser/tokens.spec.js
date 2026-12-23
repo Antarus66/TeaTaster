@@ -11,6 +11,10 @@ test('the public entry loads design tokens without a session', async ({
   await page.route('**/api/v1/**', (r) => r.fulfill({ status: 404, json: {} }));
   await page.goto('/share/token-test');
   await expect(page.getByLabel('Switch language')).toBeVisible();
+  await expect(page.locator('.brand')).toHaveCSS(
+    'font-family',
+    /^"Shippori Mincho",/,
+  );
   await expect(page.locator('body')).toHaveCSS('background-color', paper);
   expect(requests.every((url) => url.includes('/public/tastings/'))).toBe(true);
 });
@@ -35,7 +39,19 @@ test('theme survives portals, keyboard focus and client navigation', async ({
   );
   await page.goto('/');
   const title = page.getByRole('heading', { level: 1 });
-  await expect(title).toHaveCSS('font-family', /Georgia/);
+  await expect(title).toHaveCSS('font-family', /^Lora,/);
+  await expect(page.locator('header .brand')).toHaveCSS(
+    'font-family',
+    /^"Shippori Mincho",/,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  expect(
+    await page.evaluate(() =>
+      Array.from(document.fonts)
+        .filter((face) => face.status === 'loaded')
+        .map((face) => face.family.replaceAll('"', '')),
+    ),
+  ).toEqual(expect.arrayContaining(['Lora', 'Shippori Mincho']));
   await expect(title).toHaveCSS('font-size', '48px');
   const language = page.getByLabel('Switch language');
   await language.focus();
