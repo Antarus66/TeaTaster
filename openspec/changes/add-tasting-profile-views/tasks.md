@@ -53,8 +53,8 @@ Requires group 1. Own `models/profile/geometry/` and geometry tests. Work from n
 
 Requires group 1. Own `models/profile/interaction/` and controller tests. Simulate time and actions without a canvas, real draft or live controls.
 
-- [ ] 4.1 Implement All, single number, aroma and exact-cell selection. Test toggling, manual return selection, preserved panel state, same-ID traces across groups, language changes and view switching without any draft writes.
-- [ ] 4.2 Implement Play, Pause, interruption and reset on identity change. Test the 1.75 s sequence over actual group numbers, stopping on manual input, clearing on return and cancellation on revocation. Verify playback never changes the editing number.
+- [x] 4.1 Implement All, single number, aroma and exact-cell selection. Test toggling, manual return selection, preserved panel state, same-ID traces across groups, language changes and view switching without any draft writes.
+- [x] 4.2 Implement Play, Pause, interruption and reset on identity change. Test the 1.75 s sequence over actual group numbers, stopping on manual input, clearing on return and cancellation on revocation. Verify playback never changes the editing number.
 
 ## 5. Live observations
 
