@@ -1,0 +1,1982 @@
+[
+  [
+    "account-access",
+    "Social identity",
+    "Repeat login"
+  ],
+  [
+    "account-access",
+    "Social identity",
+    "Cancelled callback"
+  ],
+  [
+    "account-access",
+    "Session lifecycle",
+    "Logout"
+  ],
+  [
+    "account-access",
+    "Session lifecycle",
+    "Untrusted write"
+  ],
+  [
+    "account-access",
+    "Role boundaries",
+    "Admin boundary"
+  ],
+  [
+    "account-access",
+    "Role boundaries",
+    "Administrator review"
+  ],
+  [
+    "account-access",
+    "Role boundaries",
+    "Another owner"
+  ],
+  [
+    "account-access",
+    "Provider sign-in entry points",
+    "Choose from the header"
+  ],
+  [
+    "account-access",
+    "Provider sign-in entry points",
+    "Choose directly from tasting Details"
+  ],
+  [
+    "account-access",
+    "Provider sign-in entry points",
+    "Authentication is temporarily unavailable"
+  ],
+  [
+    "account-access",
+    "Provider sign-in entry points",
+    "Provider declines or the guest cancels"
+  ],
+  [
+    "application-platform",
+    "Containerized workspace",
+    "Fresh checkout"
+  ],
+  [
+    "application-platform",
+    "Containerized workspace",
+    "Restart"
+  ],
+  [
+    "application-platform",
+    "API readiness",
+    "Unavailable database"
+  ],
+  [
+    "application-platform",
+    "Discoverable interface",
+    "Browse operations"
+  ],
+  [
+    "application-platform",
+    "Non-production source reload",
+    "Frontend edit"
+  ],
+  [
+    "application-platform",
+    "Non-production source reload",
+    "API edit"
+  ],
+  [
+    "application-platform",
+    "Non-production source reload",
+    "Browser test isolation"
+  ],
+  [
+    "application-platform",
+    "Deployment isolation",
+    "Deployment"
+  ],
+  [
+    "application-platform",
+    "Private API cache policy",
+    "Private responses"
+  ],
+  [
+    "application-platform",
+    "Private API cache policy",
+    "Rejected access"
+  ],
+  [
+    "application-platform",
+    "Private API cache policy",
+    "Existing cache boundaries"
+  ],
+  [
+    "application-platform",
+    "Bounded private list responses",
+    "Traversal"
+  ],
+  [
+    "application-platform",
+    "Bounded private list responses",
+    "Invalid continuation"
+  ],
+  [
+    "application-platform",
+    "Frontend response protections",
+    "Effective headers"
+  ],
+  [
+    "application-platform",
+    "Frontend response protections",
+    "Content policy rollout"
+  ],
+  [
+    "application-platform",
+    "Frontend response protections",
+    "Policy regression"
+  ],
+  [
+    "application-platform",
+    "Frontend response protections",
+    "Equivalent policy modes"
+  ],
+  [
+    "application-platform",
+    "Frontend response protections",
+    "Enforcement evidence"
+  ],
+  [
+    "application-platform",
+    "Document-specific style authorization",
+    "Initial render and navigation"
+  ],
+  [
+    "application-platform",
+    "Document-specific style authorization",
+    "Document isolation and caching"
+  ],
+  [
+    "application-platform",
+    "Document-specific style authorization",
+    "Missing authorization and error pages"
+  ],
+  [
+    "application-platform",
+    "Document-specific style authorization",
+    "Unexpected styling"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Viewport-sized tasting screen",
+    "Opening or resizing the tasting screen"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Preview and selection"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Wheel focus"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Selecting an aroma"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Full-height wheel and infusion controls"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Stable centered wheel"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Selection exceeds available space"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Picking across rings"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Changing language and size"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Removing a choice"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Persistent selected aromas",
+    "Selection takes precedence"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Printed wheel overview",
+    "Ukrainian overview"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Printed wheel overview",
+    "Nested and direct choices"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Printed wheel overview",
+    "Family hierarchy"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Wheel navigation",
+    "Narrow screen"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Wheel navigation",
+    "Fixed wheel interaction"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Desktop reference"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Paired hanging scrolls"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Reading and changing an infusion"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Ink landscapes yield to content"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Long form and long selection list"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Narrow portrait workspace"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Tablet and intermediate widths"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Short landscape and resizing"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Phone reference"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Reduced usable height"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Tasting workspace regions",
+    "Live view tabs and panel boundaries"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Compact live tasting details",
+    "Desktop entry"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Compact live tasting details",
+    "Touch and translation"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Compact live tasting details",
+    "Inline creation and validation"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Compact live tasting details",
+    "Balanced divider in wide member details"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Compact live tasting details",
+    "Short wide member details"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Optional intensity on the live aroma wheel",
+    "Ordinary selection stays fast"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Optional intensity on the live aroma wheel",
+    "Choose in a single gesture"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Optional intensity on the live aroma wheel",
+    "Choose after releasing the hold"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Optional intensity on the live aroma wheel",
+    "Reset using zero"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Optional intensity on the live aroma wheel",
+    "Keyboard entry"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Optional intensity on the live aroma wheel",
+    "Cancel safely"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Optional intensity on the live aroma wheel",
+    "Scope and layout"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Guest tasting Details sign-in footer",
+    "Wide tasting workspace"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Guest tasting Details sign-in footer",
+    "Phone Details disclosure"
+  ],
+  [
+    "aroma-tasting-layout",
+    "Guest tasting Details sign-in footer",
+    "Guest becomes a member"
+  ],
+  [
+    "atomic-components",
+    "Independent component composition",
+    "Consistent controls"
+  ],
+  [
+    "atomic-components",
+    "Independent component composition",
+    "Compact touch layout"
+  ],
+  [
+    "atomic-components",
+    "Independent component composition",
+    "Labeled input and rating"
+  ],
+  [
+    "atomic-components",
+    "Flavor and filter variants",
+    "Flavor sizes"
+  ],
+  [
+    "atomic-components",
+    "Flavor and filter variants",
+    "Applied filter"
+  ],
+  [
+    "atomic-components",
+    "Flavor and filter variants",
+    "One target across the chip"
+  ],
+  [
+    "atomic-components",
+    "Flavor and filter variants",
+    "Keyboard and touch access"
+  ],
+  [
+    "atomic-components",
+    "Flavor and filter variants",
+    "Informative choices"
+  ],
+  [
+    "atomic-components",
+    "Controlled composition",
+    "Two independent groups"
+  ],
+  [
+    "atomic-components",
+    "Icon-only actions",
+    "Discover and operate an action"
+  ],
+  [
+    "atomic-components",
+    "Independent ink landscapes",
+    "Render a named scene"
+  ],
+  [
+    "atomic-components",
+    "Independent ink landscapes",
+    "Decorative behavior"
+  ],
+  [
+    "atomic-components",
+    "Self-contained hanging scroll panel",
+    "Mount one panel independently"
+  ],
+  [
+    "atomic-components",
+    "Self-contained hanging scroll panel",
+    "Resize a scroll"
+  ],
+  [
+    "atomic-components",
+    "Closing wash yields to content",
+    "Content grows and contracts"
+  ],
+  [
+    "atomic-components",
+    "Closing wash yields to content",
+    "Live tasting uses the shared panel"
+  ],
+  [
+    "atomic-components",
+    "Closing wash yields to content",
+    "Desktop tasting landscapes reach the paper edges"
+  ],
+  [
+    "atomic-components",
+    "Optional intensity indicator",
+    "Mixed selections"
+  ],
+  [
+    "atomic-components",
+    "Optional intensity indicator",
+    "One announcement and no extra action"
+  ],
+  [
+    "atomic-components",
+    "Compact aroma intensity slider",
+    "Describe the aroma in the tea"
+  ],
+  [
+    "atomic-components",
+    "Compact aroma intensity slider",
+    "Preview before committing"
+  ],
+  [
+    "atomic-components",
+    "Compact aroma intensity slider",
+    "One accessible slider"
+  ],
+  [
+    "atomic-components",
+    "Controlled view and panel tabs",
+    "Keyboard and touch navigation"
+  ],
+  [
+    "atomic-components",
+    "Controlled view and panel tabs",
+    "Borderless tasting header"
+  ],
+  [
+    "atomic-components",
+    "Controlled view and panel tabs",
+    "Narrow view and independent panel tabs"
+  ],
+  [
+    "atomic-components",
+    "Controlled view and panel tabs",
+    "Hover an inactive view tab"
+  ],
+  [
+    "atomic-components",
+    "Controlled view and panel tabs",
+    "Hover the selected tab or activate another tab"
+  ],
+  [
+    "atomic-components",
+    "Controlled view and panel tabs",
+    "Motion and touch preferences"
+  ],
+  [
+    "atomic-components",
+    "Shared projection controls",
+    "Inspectable states"
+  ],
+  [
+    "atomic-components",
+    "Shared projection controls",
+    "Permanent examples"
+  ],
+  [
+    "atomic-components",
+    "Reusable paper dialog surface",
+    "Open and dismiss the paper dialog"
+  ],
+  [
+    "atomic-components",
+    "Reusable paper dialog surface",
+    "Limited viewport"
+  ],
+  [
+    "atomic-components",
+    "Shared provider icon actions",
+    "Recognize and activate a provider"
+  ],
+  [
+    "component-catalog",
+    "Complete production component catalog",
+    "Inspect the design system"
+  ],
+  [
+    "component-catalog",
+    "Complete production component catalog",
+    "New component"
+  ],
+  [
+    "component-catalog",
+    "Reproducible states",
+    "Change preview context"
+  ],
+  [
+    "component-catalog",
+    "Reproducible states",
+    "Interactive examples"
+  ],
+  [
+    "component-catalog",
+    "Local and static availability",
+    "Clean environment"
+  ],
+  [
+    "component-catalog",
+    "Landscape gallery and closing wash preview",
+    "Browse the ten views"
+  ],
+  [
+    "component-catalog",
+    "Landscape gallery and closing wash preview",
+    "Compare two and six infusions"
+  ],
+  [
+    "design-system-verification",
+    "Enforce shared presentation",
+    "Regression in a page or overlay"
+  ],
+  [
+    "design-system-verification",
+    "Enforce shared presentation",
+    "Authorized values"
+  ],
+  [
+    "design-system-verification",
+    "Reproducible reference coverage",
+    "Missing coverage or regression"
+  ],
+  [
+    "design-system-verification",
+    "Reproducible reference coverage",
+    "Repeatable run"
+  ],
+  [
+    "design-tokens",
+    "Semantic theme",
+    "Consistent color resolution"
+  ],
+  [
+    "design-tokens",
+    "Semantic theme",
+    "Typography and geometry"
+  ],
+  [
+    "design-tokens",
+    "Semantic theme",
+    "Shared state values"
+  ],
+  [
+    "design-tokens",
+    "Semantic theme",
+    "Wordmark and bilingual headings"
+  ],
+  [
+    "design-tokens",
+    "Semantic theme",
+    "Local fonts and fallback"
+  ],
+  [
+    "design-tokens",
+    "Wheel color provenance",
+    "Historical palette"
+  ],
+  [
+    "design-tokens",
+    "Wheel color provenance",
+    "Preserved artwork"
+  ],
+  [
+    "design-tokens",
+    "Wheel color provenance",
+    "Local wheel typography"
+  ],
+  [
+    "design-tokens",
+    "Wheel color provenance",
+    "Font failure"
+  ],
+  [
+    "design-tokens",
+    "Application paper background",
+    "Consistent canvas"
+  ],
+  [
+    "design-tokens",
+    "Application paper background",
+    "Administration"
+  ],
+  [
+    "frontend-compatibility",
+    "Production navigation",
+    "Guest starts tasting"
+  ],
+  [
+    "frontend-compatibility",
+    "Production navigation",
+    "Returning user"
+  ],
+  [
+    "frontend-compatibility",
+    "Localized interaction",
+    "Locale switch"
+  ],
+  [
+    "frontend-compatibility",
+    "Localized interaction",
+    "Small viewport"
+  ],
+  [
+    "frontend-compatibility",
+    "Bilingual controls and language preference",
+    "Returning visitor"
+  ],
+  [
+    "frontend-compatibility",
+    "Bilingual controls and language preference",
+    "Unavailable browser storage"
+  ],
+  [
+    "frontend-compatibility",
+    "Responsive page layout",
+    "Desktop header"
+  ],
+  [
+    "frontend-compatibility",
+    "Responsive page layout",
+    "Reflow and zoom"
+  ],
+  [
+    "frontend-compatibility",
+    "Responsive page layout",
+    "Short viewport and on-screen keyboard"
+  ],
+  [
+    "frontend-compatibility",
+    "Guest home",
+    "First visit"
+  ],
+  [
+    "frontend-compatibility",
+    "Guest home",
+    "Returning guest"
+  ],
+  [
+    "frontend-compatibility",
+    "Guest home",
+    "Narrow guest home"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared navigation drawer",
+    "Member destinations"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared navigation drawer",
+    "Drawer size and overflow"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared navigation drawer",
+    "Guest and unresolved sessions"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared navigation drawer",
+    "Keyboard and touch navigation"
+  ],
+  [
+    "frontend-compatibility",
+    "Header account controls",
+    "Open profile"
+  ],
+  [
+    "frontend-compatibility",
+    "Header account controls",
+    "Profile placement"
+  ],
+  [
+    "frontend-compatibility",
+    "Header account controls",
+    "Close or sign out"
+  ],
+  [
+    "frontend-compatibility",
+    "Header account controls",
+    "Bilingual controls"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared application presentation",
+    "Common shell"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared application presentation",
+    "Overlay and recovery parity"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared application presentation",
+    "Public and unavailable results"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared application presentation",
+    "Preserve the wheel"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared application presentation",
+    "Consistent labels across wheel views"
+  ],
+  [
+    "frontend-compatibility",
+    "Shared application presentation",
+    "Consistent projection lettering and responsive tabs"
+  ],
+  [
+    "frontend-compatibility",
+    "Ukrainian infusion terminology",
+    "Ukrainian workspace"
+  ],
+  [
+    "frontend-compatibility",
+    "Ukrainian infusion terminology",
+    "Count forms"
+  ],
+  [
+    "frontend-compatibility",
+    "Ukrainian infusion terminology",
+    "Accessible review and editing"
+  ],
+  [
+    "frontend-compatibility",
+    "Ukrainian infusion terminology",
+    "Retain context"
+  ],
+  [
+    "frontend-compatibility",
+    "List archive drawers",
+    "Reach and dismiss"
+  ],
+  [
+    "frontend-compatibility",
+    "List archive drawers",
+    "Private data and failures"
+  ],
+  [
+    "frontend-compatibility",
+    "Privacy drawer",
+    "Owner manages privacy"
+  ],
+  [
+    "frontend-compatibility",
+    "Privacy drawer",
+    "Confirm or recover"
+  ],
+  [
+    "frontend-compatibility",
+    "Privacy drawer",
+    "Draft without a saved result"
+  ],
+  [
+    "infusion-selection",
+    "Infusion controls",
+    "Skip to five"
+  ],
+  [
+    "infusion-selection",
+    "Infusion controls",
+    "Out of range"
+  ],
+  [
+    "infusion-selection",
+    "Occurrence selection",
+    "Repeat honey"
+  ],
+  [
+    "infusion-selection",
+    "Occurrence selection",
+    "Remove chip"
+  ],
+  [
+    "infusion-selection",
+    "Occurrence selection",
+    "Change language"
+  ],
+  [
+    "infusion-selection",
+    "Matrix editor",
+    "First enable"
+  ],
+  [
+    "infusion-selection",
+    "Matrix editor",
+    "Correction"
+  ],
+  [
+    "infusion-selection",
+    "Matrix editor",
+    "Navigate between ranges"
+  ],
+  [
+    "infusion-selection",
+    "Matrix editor",
+    "Compact range navigation"
+  ],
+  [
+    "infusion-selection",
+    "Matrix editor",
+    "Incomplete assignments"
+  ],
+  [
+    "infusion-selection",
+    "Matrix editor",
+    "Operate a cell"
+  ],
+  [
+    "infusion-selection",
+    "Matrix editor",
+    "Keep an aroma or remove it"
+  ],
+  [
+    "infusion-selection",
+    "Matrix editor",
+    "Dismiss or commit across ranges"
+  ],
+  [
+    "infusion-selection",
+    "Matrix editor",
+    "Narrow and translated layouts"
+  ],
+  [
+    "infusion-selection",
+    "Reversible toggle",
+    "Enable again"
+  ],
+  [
+    "infusion-selection",
+    "Reversible toggle",
+    "Deliberate removal"
+  ],
+  [
+    "infusion-selection",
+    "Infusion panel",
+    "Responsive tracking controls"
+  ],
+  [
+    "infusion-selection",
+    "Infusion panel",
+    "Tracking off"
+  ],
+  [
+    "infusion-selection",
+    "Infusion panel",
+    "Track and compare"
+  ],
+  [
+    "infusion-selection",
+    "Infusion panel",
+    "Empty number and corrections"
+  ],
+  [
+    "infusion-selection",
+    "Infusion panel",
+    "Phone shortcuts"
+  ],
+  [
+    "infusion-selection",
+    "Infusion panel",
+    "Compact groups"
+  ],
+  [
+    "infusion-selection",
+    "Live choice chips",
+    "Compact groups"
+  ],
+  [
+    "infusion-selection",
+    "Live choice chips",
+    "Remove one occurrence"
+  ],
+  [
+    "infusion-selection",
+    "Live choice chips",
+    "Language switch"
+  ],
+  [
+    "infusion-selection",
+    "Live choice chips",
+    "Unnumbered choice"
+  ],
+  [
+    "infusion-selection",
+    "Empty current infusion guidance",
+    "First and skipped infusions"
+  ],
+  [
+    "infusion-selection",
+    "Empty current infusion guidance",
+    "Remove the final occurrence"
+  ],
+  [
+    "infusion-selection",
+    "Empty current infusion guidance",
+    "Correct assignments"
+  ],
+  [
+    "infusion-selection",
+    "Crowded selection tray",
+    "Crowded reference"
+  ],
+  [
+    "infusion-selection",
+    "Crowded selection tray",
+    "Translation and overflow"
+  ],
+  [
+    "infusion-selection",
+    "Independent strength per aroma occurrence",
+    "Repeat an aroma"
+  ],
+  [
+    "infusion-selection",
+    "Independent strength per aroma occurrence",
+    "Suspend and resume tracking"
+  ],
+  [
+    "infusion-selection",
+    "Independent strength per aroma occurrence",
+    "Assign a previously unnumbered aroma"
+  ],
+  [
+    "infusion-selection",
+    "Independent strength per aroma occurrence",
+    "Remove the last occurrence"
+  ],
+  [
+    "tasting-drafts",
+    "Start and recovery",
+    "Refresh after a catalog update"
+  ],
+  [
+    "tasting-drafts",
+    "Start and recovery",
+    "Explicit second start"
+  ],
+  [
+    "tasting-drafts",
+    "Start and recovery",
+    "Storage unavailable"
+  ],
+  [
+    "tasting-drafts",
+    "Offline continuation",
+    "Offline selection"
+  ],
+  [
+    "tasting-drafts",
+    "Offline continuation",
+    "Offline save"
+  ],
+  [
+    "tasting-drafts",
+    "Ownership transfer",
+    "User signs out"
+  ],
+  [
+    "tasting-drafts",
+    "Ownership transfer",
+    "Existing account draft"
+  ],
+  [
+    "tasting-drafts",
+    "Ownership transfer",
+    "Failed sign-in"
+  ],
+  [
+    "tasting-drafts",
+    "Start from a guest wheel choice",
+    "Exploring before a start"
+  ],
+  [
+    "tasting-drafts",
+    "Start from a guest wheel choice",
+    "Direct first pick"
+  ],
+  [
+    "tasting-drafts",
+    "Start from a guest wheel choice",
+    "Existing work"
+  ],
+  [
+    "tasting-drafts",
+    "Start from a guest wheel choice",
+    "Preview becomes stale"
+  ],
+  [
+    "tasting-drafts",
+    "Start from a guest wheel choice",
+    "Local persistence fails"
+  ],
+  [
+    "tasting-drafts",
+    "Recover optional aroma intensity",
+    "Offline observation and recovery"
+  ],
+  [
+    "tasting-drafts",
+    "Recover optional aroma intensity",
+    "Storage failure and concurrent edits"
+  ],
+  [
+    "tasting-drafts",
+    "Recover optional aroma intensity",
+    "Transfer and replacement"
+  ],
+  [
+    "tasting-drafts",
+    "Recover optional aroma intensity",
+    "Pending save and older drafts"
+  ],
+  [
+    "tasting-drafts",
+    "Local draft lifetime and erasure",
+    "Expiry boundary"
+  ],
+  [
+    "tasting-drafts",
+    "Local draft lifetime and erasure",
+    "Clear current work"
+  ],
+  [
+    "tasting-drafts",
+    "Local draft lifetime and erasure",
+    "Failed operations"
+  ],
+  [
+    "tasting-drafts",
+    "Local draft lifetime and erasure",
+    "Unresolved submission"
+  ],
+  [
+    "tasting-history",
+    "Personal timeline",
+    "Combined filters"
+  ],
+  [
+    "tasting-history",
+    "Personal timeline",
+    "No matches"
+  ],
+  [
+    "tasting-history",
+    "Personal timeline",
+    "Metadata correction"
+  ],
+  [
+    "tasting-history",
+    "Taste again",
+    "Fresh session"
+  ],
+  [
+    "tasting-history",
+    "Taste again",
+    "Archived tea"
+  ],
+  [
+    "tasting-history",
+    "Recoverable deletion",
+    "Access from history"
+  ],
+  [
+    "tasting-history",
+    "Recoverable deletion",
+    "Undo deletion"
+  ],
+  [
+    "tasting-history",
+    "Recoverable deletion",
+    "Cancel emptying"
+  ],
+  [
+    "tasting-history",
+    "Recoverable deletion",
+    "Confirm emptying"
+  ],
+  [
+    "tasting-history",
+    "History first on member home",
+    "Scan recent records"
+  ],
+  [
+    "tasting-history",
+    "History first on member home",
+    "Desktop history frame"
+  ],
+  [
+    "tasting-history",
+    "History first on member home",
+    "Narrow history and long labels"
+  ],
+  [
+    "tasting-history",
+    "History first on member home",
+    "Empty history"
+  ],
+  [
+    "tasting-history",
+    "History first on member home",
+    "Phone history frame"
+  ],
+  [
+    "tasting-history",
+    "Single-line filter bar",
+    "Initial state and criteria"
+  ],
+  [
+    "tasting-history",
+    "Single-line filter bar",
+    "Combine and revise"
+  ],
+  [
+    "tasting-history",
+    "Single-line filter bar",
+    "Overflow and no matches"
+  ],
+  [
+    "tasting-history",
+    "Single-line filter bar",
+    "Paging and translation"
+  ],
+  [
+    "tasting-history",
+    "Single-line filter bar",
+    "Remove an applied criterion"
+  ],
+  [
+    "tasting-history",
+    "Tasting cards",
+    "History chip layout"
+  ],
+  [
+    "tasting-history",
+    "Tasting cards",
+    "Date and detail"
+  ],
+  [
+    "tasting-history",
+    "Tasting cards",
+    "Complete flavor list"
+  ],
+  [
+    "tasting-history",
+    "Tasting cards",
+    "Optional data and correction"
+  ],
+  [
+    "tasting-history",
+    "Versioned choices in timeline results",
+    "Catalog drift"
+  ],
+  [
+    "tasting-history",
+    "Versioned choices in timeline results",
+    "Per-record isolation"
+  ],
+  [
+    "tasting-history",
+    "Owner review actions",
+    "Actions in the saved workspace"
+  ],
+  [
+    "tasting-history",
+    "Owner review actions",
+    "Correct a filtered result"
+  ],
+  [
+    "tasting-history",
+    "Owner review actions",
+    "Cancel or fail"
+  ],
+  [
+    "tasting-history",
+    "Owner review actions",
+    "Retain owner safeguards"
+  ],
+  [
+    "tasting-history",
+    "Owner review actions",
+    "Existing Share and trash actions"
+  ],
+  [
+    "tasting-history",
+    "Staged history filter editing",
+    "Wide editor"
+  ],
+  [
+    "tasting-history",
+    "Staged history filter editing",
+    "Dismiss or reset"
+  ],
+  [
+    "tasting-history",
+    "Staged history filter editing",
+    "Phone sheet and reflow"
+  ],
+  [
+    "tasting-history",
+    "Staged history filter editing",
+    "Invalid bounds"
+  ],
+  [
+    "tasting-history",
+    "No matching tastings",
+    "Recover without losing the draft"
+  ],
+  [
+    "tasting-history",
+    "No matching tastings",
+    "Distinguish loading and failure"
+  ],
+  [
+    "tasting-history",
+    "Card and detail continuity",
+    "Same tea across three infusions"
+  ],
+  [
+    "tasting-history",
+    "Bounded trash review and confirmed purge",
+    "Invalid batch"
+  ],
+  [
+    "tasting-history",
+    "Bounded trash review and confirmed purge",
+    "Large confirmation"
+  ],
+  [
+    "tasting-history",
+    "Bounded trash review and confirmed purge",
+    "Interrupted purge"
+  ],
+  [
+    "tasting-history",
+    "Bounded trash review and confirmed purge",
+    "Incomplete bin"
+  ],
+  [
+    "tasting-profiles",
+    "Three synchronized tasting views",
+    "Move from tasting to inspection and back"
+  ],
+  [
+    "tasting-profiles",
+    "Three synchronized tasting views",
+    "Preserve the working infusion"
+  ],
+  [
+    "tasting-profiles",
+    "Three synchronized tasting views",
+    "Consistent header across tasting and review"
+  ],
+  [
+    "tasting-profiles",
+    "Three synchronized tasting views",
+    "Preserve the drawing area"
+  ],
+  [
+    "tasting-profiles",
+    "Three synchronized tasting views",
+    "No available view group"
+  ],
+  [
+    "tasting-profiles",
+    "Stable wheel coordinates",
+    "Original wheel and equal distances"
+  ],
+  [
+    "tasting-profiles",
+    "Stable wheel coordinates",
+    "Gaps and repeated identities"
+  ],
+  [
+    "tasting-profiles",
+    "Stable wheel coordinates",
+    "First infusion shares the wheel plane"
+  ],
+  [
+    "tasting-profiles",
+    "Stable wheel coordinates",
+    "Missing first infusion"
+  ],
+  [
+    "tasting-profiles",
+    "Five intensity levels and the level 4 fallback",
+    "Mixed strengths in one infusion"
+  ],
+  [
+    "tasting-profiles",
+    "Five intensity levels and the level 4 fallback",
+    "Unequal strengths over time"
+  ],
+  [
+    "tasting-profiles",
+    "Five intensity levels and the level 4 fallback",
+    "Clear a value or open an older record"
+  ],
+  [
+    "tasting-profiles",
+    "Mist Study contours",
+    "One rounded valley"
+  ],
+  [
+    "tasting-profiles",
+    "Mist Study contours",
+    "Sparse return"
+  ],
+  [
+    "tasting-profiles",
+    "Mist Study contours",
+    "Colour over time"
+  ],
+  [
+    "tasting-profiles",
+    "Projection tracing panel",
+    "Trace a repeated aroma"
+  ],
+  [
+    "tasting-profiles",
+    "Projection tracing panel",
+    "Inspect one infusion"
+  ],
+  [
+    "tasting-profiles",
+    "Projection tracing panel",
+    "Read and play a long tasting"
+  ],
+  [
+    "tasting-profiles",
+    "Incomplete and untracked tastings",
+    "Tracking disabled"
+  ],
+  [
+    "tasting-profiles",
+    "Incomplete and untracked tastings",
+    "No drawable aromas"
+  ],
+  [
+    "tasting-profiles",
+    "Legible and operable projections",
+    "Read the tower"
+  ],
+  [
+    "tasting-profiles",
+    "Legible and operable projections",
+    "Inspect small and overlapping targets"
+  ],
+  [
+    "tasting-profiles",
+    "Legible and operable projections",
+    "Control the camera"
+  ],
+  [
+    "tasting-profiles",
+    "Continuous view transitions",
+    "Direct and interrupted transitions"
+  ],
+  [
+    "tasting-profiles",
+    "Continuous view transitions",
+    "Reduced motion or unavailable renderer"
+  ],
+  [
+    "tasting-sharing",
+    "Owner-issued link",
+    "Repeated request"
+  ],
+  [
+    "tasting-sharing",
+    "Owner-issued link",
+    "Unauthorized generation"
+  ],
+  [
+    "tasting-sharing",
+    "Owner-issued link",
+    "Private management"
+  ],
+  [
+    "tasting-sharing",
+    "Owner-issued link",
+    "Concurrent operations"
+  ],
+  [
+    "tasting-sharing",
+    "Public result",
+    "Note consent"
+  ],
+  [
+    "tasting-sharing",
+    "Public result",
+    "Anonymous visitor"
+  ],
+  [
+    "tasting-sharing",
+    "Public result",
+    "Public modification"
+  ],
+  [
+    "tasting-sharing",
+    "Link lifecycle",
+    "Revoke and reissue"
+  ],
+  [
+    "tasting-sharing",
+    "Link lifecycle",
+    "Trash and restore"
+  ],
+  [
+    "tasting-sharing",
+    "Link lifecycle",
+    "Permanent deletion"
+  ],
+  [
+    "tasting-sharing",
+    "Public review presentation",
+    "Anonymous or signed-in visitor"
+  ],
+  [
+    "tasting-sharing",
+    "Public review presentation",
+    "Previously visible result becomes unavailable"
+  ],
+  [
+    "tasting-sharing",
+    "Public review presentation",
+    "Shared layout on desktop and phone"
+  ],
+  [
+    "tasting-sharing",
+    "Public review presentation",
+    "Anonymous inspection and revocation"
+  ],
+  [
+    "tasting-sharing",
+    "Public aroma intensity",
+    "Anonymous review"
+  ],
+  [
+    "tasting-sharing",
+    "Public aroma intensity",
+    "Access follows the tasting"
+  ],
+  [
+    "tasting-storage",
+    "Explicit save",
+    "Guest cancels after login"
+  ],
+  [
+    "tasting-storage",
+    "Explicit save",
+    "Select tea"
+  ],
+  [
+    "tasting-storage",
+    "Explicit save",
+    "Missing data"
+  ],
+  [
+    "tasting-storage",
+    "Explicit save",
+    "Guest details"
+  ],
+  [
+    "tasting-storage",
+    "Explicit save",
+    "Save from the workspace"
+  ],
+  [
+    "tasting-storage",
+    "Explicit save",
+    "Phone action while Details is collapsed"
+  ],
+  [
+    "tasting-storage",
+    "Explicit save",
+    "Pending phone save"
+  ],
+  [
+    "tasting-storage",
+    "Explicit save",
+    "Guest footer"
+  ],
+  [
+    "tasting-storage",
+    "Versioned observations",
+    "Retired since start"
+  ],
+  [
+    "tasting-storage",
+    "Versioned observations",
+    "Foreign leaf"
+  ],
+  [
+    "tasting-storage",
+    "Mode-specific parameters",
+    "Tracked save"
+  ],
+  [
+    "tasting-storage",
+    "Mode-specific parameters",
+    "Disabled at save"
+  ],
+  [
+    "tasting-storage",
+    "Mode-specific parameters",
+    "Restore before saving"
+  ],
+  [
+    "tasting-storage",
+    "Mode-specific parameters",
+    "Invalid input"
+  ],
+  [
+    "tasting-storage",
+    "Mode-specific parameters",
+    "Current brewing fields"
+  ],
+  [
+    "tasting-storage",
+    "Mode-specific parameters",
+    "Return to an invalid measurement"
+  ],
+  [
+    "tasting-storage",
+    "Atomic submission",
+    "Lost response"
+  ],
+  [
+    "tasting-storage",
+    "Atomic submission",
+    "Partial failure"
+  ],
+  [
+    "tasting-storage",
+    "Metadata corrections",
+    "Rewrite attempt"
+  ],
+  [
+    "tasting-storage",
+    "Inline tasting details",
+    "Desktop details and save footer"
+  ],
+  [
+    "tasting-storage",
+    "Inline tasting details",
+    "Reflow during entry"
+  ],
+  [
+    "tasting-storage",
+    "Inline tasting details",
+    "No tea selected"
+  ],
+  [
+    "tasting-storage",
+    "Inline tasting details",
+    "New tea"
+  ],
+  [
+    "tasting-storage",
+    "Inline tasting details",
+    "Unavailable tea"
+  ],
+  [
+    "tasting-storage",
+    "Inline tasting details",
+    "Optional rating"
+  ],
+  [
+    "tasting-storage",
+    "In-place save recovery",
+    "Offline and validation failures"
+  ],
+  [
+    "tasting-storage",
+    "In-place save recovery",
+    "Pending or lost response"
+  ],
+  [
+    "tasting-storage",
+    "In-place save recovery",
+    "Conflicting save"
+  ],
+  [
+    "tasting-storage",
+    "Optional intensity in observation groups",
+    "Mixed values and historical catalog"
+  ],
+  [
+    "tasting-storage",
+    "Optional intensity in observation groups",
+    "Visible mode only"
+  ],
+  [
+    "tasting-storage",
+    "Optional intensity in observation groups",
+    "Missing values and old clients"
+  ],
+  [
+    "tasting-storage",
+    "Optional intensity in observation groups",
+    "Save after a reset"
+  ],
+  [
+    "tasting-storage",
+    "Optional intensity in observation groups",
+    "Invalid map"
+  ],
+  [
+    "tasting-storage",
+    "Optional intensity in observation groups",
+    "Replays and corrections"
+  ],
+  [
+    "tasting-wheel",
+    "Live highlighting",
+    "Pick and remove"
+  ],
+  [
+    "tasting-wheel",
+    "Live highlighting",
+    "Switch infusion"
+  ],
+  [
+    "tasting-wheel",
+    "Historical wheel",
+    "Redesign and catalog drift"
+  ],
+  [
+    "tasting-wheel",
+    "Historical wheel",
+    "Explore history"
+  ],
+  [
+    "tasting-wheel",
+    "Historical filtering",
+    "Shared aroma"
+  ],
+  [
+    "tasting-wheel",
+    "Saved tasting workspace",
+    "Wide review"
+  ],
+  [
+    "tasting-wheel",
+    "Saved tasting workspace",
+    "Reading a saved tasting"
+  ],
+  [
+    "tasting-wheel",
+    "Saved tasting workspace",
+    "Rollers and artwork"
+  ],
+  [
+    "tasting-wheel",
+    "Saved tasting workspace",
+    "Compact review"
+  ],
+  [
+    "tasting-wheel",
+    "Saved tasting workspace",
+    "Intermediate and short screens"
+  ],
+  [
+    "tasting-wheel",
+    "Saved tasting workspace",
+    "Unavailable historical wheel"
+  ],
+  [
+    "tasting-wheel",
+    "Saved tasting workspace",
+    "Inspect saved profiles"
+  ],
+  [
+    "tasting-wheel",
+    "Linked review summaries",
+    "Combined view"
+  ],
+  [
+    "tasting-wheel",
+    "Linked review summaries",
+    "Individual view"
+  ],
+  [
+    "tasting-wheel",
+    "Linked review summaries",
+    "Partial or missing measurements"
+  ],
+  [
+    "tasting-wheel",
+    "Linked review summaries",
+    "No measurements anywhere"
+  ],
+  [
+    "tasting-wheel",
+    "Linked review summaries",
+    "Choice identity and untracked results"
+  ],
+  [
+    "tasting-wheel",
+    "Linked review summaries",
+    "Language, identity and ordering"
+  ],
+  [
+    "tasting-wheel",
+    "Linked review summaries",
+    "Carry a review selection through both projections"
+  ],
+  [
+    "tasting-wheel",
+    "Concentric wheel labels",
+    "Reading around the wheel"
+  ],
+  [
+    "tasting-wheel",
+    "Concentric wheel labels",
+    "Language and available space"
+  ],
+  [
+    "tasting-wheel",
+    "Concentric wheel labels",
+    "Selecting a curved taste word"
+  ],
+  [
+    "tasting-wheel",
+    "Concentric wheel labels",
+    "Review after catalog edits"
+  ],
+  [
+    "tasting-wheel",
+    "Concentric wheel labels",
+    "Matching category weights"
+  ],
+  [
+    "tasting-wheel",
+    "Concentric wheel labels",
+    "Room for radial aromas"
+  ],
+  [
+    "tasting-wheel",
+    "Concentric wheel labels",
+    "Consistent choice emphasis"
+  ],
+  [
+    "tasting-wheel",
+    "Deep paper grain on the tasting wheel",
+    "Consistent grain at both sizes"
+  ],
+  [
+    "tasting-wheel",
+    "Deep paper grain on the tasting wheel",
+    "Inner character grain"
+  ],
+  [
+    "tasting-wheel",
+    "Deep paper grain on the tasting wheel",
+    "Interactive wheel"
+  ],
+  [
+    "tasting-wheel",
+    "Deep paper grain on the tasting wheel",
+    "Historical palette"
+  ],
+  [
+    "tasting-wheel",
+    "Deep paper grain on the tasting wheel",
+    "Missing paper asset"
+  ],
+  [
+    "tasting-wheel",
+    "Read-only strength in saved results",
+    "Review repeated aromas"
+  ],
+  [
+    "tasting-wheel",
+    "Read-only strength in saved results",
+    "Unnumbered result and older records"
+  ],
+  [
+    "tasting-wheel",
+    "Read-only strength in saved results",
+    "Different levels of detail"
+  ],
+  [
+    "tea-collection",
+    "Private tea collection",
+    "Minimal tea"
+  ],
+  [
+    "tea-collection",
+    "Private tea collection",
+    "Validation"
+  ],
+  [
+    "tea-collection",
+    "Private tea collection",
+    "Ownership isolation"
+  ],
+  [
+    "tea-collection",
+    "Controlled tea types",
+    "Type added"
+  ],
+  [
+    "tea-collection",
+    "Historical references",
+    "Correction"
+  ],
+  [
+    "tea-collection",
+    "Historical references",
+    "Archive"
+  ],
+  [
+    "tea-collection",
+    "In-place collection management",
+    "Browse"
+  ],
+  [
+    "tea-collection",
+    "In-place collection management",
+    "Desktop collection frame"
+  ],
+  [
+    "tea-collection",
+    "In-place collection management",
+    "Add and cancel"
+  ],
+  [
+    "tea-collection",
+    "In-place collection management",
+    "Edit in context"
+  ],
+  [
+    "tea-collection",
+    "In-place collection management",
+    "Preserve an undisplayed harvest year"
+  ],
+  [
+    "tea-collection",
+    "In-place collection management",
+    "Narrow list"
+  ],
+  [
+    "tea-collection",
+    "Archived tea visibility",
+    "Archive from a row"
+  ],
+  [
+    "tea-collection",
+    "Archived tea visibility",
+    "Inspect archived teas"
+  ],
+  [
+    "tea-collection",
+    "Archived tea visibility",
+    "Restore a tea"
+  ],
+  [
+    "tea-collection",
+    "Archived tea visibility",
+    "Archive request isolation"
+  ],
+  [
+    "tea-collection",
+    "Complete personal tea lists across pages",
+    "More teas than one page"
+  ],
+  [
+    "tea-collection",
+    "Complete personal tea lists across pages",
+    "Interrupted or stale load"
+  ],
+  [
+    "wheel-catalog",
+    "Initial catalog",
+    "Seed twice"
+  ],
+  [
+    "wheel-catalog",
+    "Immediate publication",
+    "Reorganize the wheel"
+  ],
+  [
+    "wheel-catalog",
+    "Immediate publication",
+    "Invalid structure"
+  ],
+  [
+    "wheel-catalog",
+    "Immediate publication",
+    "Concurrent editors"
+  ],
+  [
+    "wheel-catalog",
+    "Retirement and restoration",
+    "Retire a branch"
+  ],
+  [
+    "wheel-catalog",
+    "Retirement and restoration",
+    "Restore a branch"
+  ],
+  [
+    "wheel-catalog",
+    "Pinned catalog lookup",
+    "Resume after rename"
+  ]
+]

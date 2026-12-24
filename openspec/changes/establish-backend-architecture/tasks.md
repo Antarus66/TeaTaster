@@ -55,11 +55,11 @@ After group 1, the style owner edits `backend/pyproject.toml` and the files belo
 
 After group 1, the boundary owner edits only `testing/backend/boundaries.py`, `testing/backend/boundaries.md` and `testing/backend/tests/test_boundaries.py`. This group can run alongside groups 2 through 4 and 6.
 
-- [ ] 5.1 Define placement rules for the app root, feature layers and shared code. Test valid registration and new misplaced files, packages, serializers and views.
-- [ ] 5.2 Resolve imports from syntax without running application code. Test absolute, relative, aliased and local imports in single modules and nested packages.
-- [ ] 5.3 Reject forbidden dependencies from common code, models, services and queries. Test a permitted public interface and a forbidden import of another feature's view.
-- [ ] 5.4 Detect cycles with a distinct node for trash. Test the graph in design section 2. Add a reverse edge to a fixture. Check the reported cycle.
-- [ ] 5.5 Document each rule and correction. Test diagnostic locations, new untracked files, invalid syntax and dynamic imports. Report original findings without exemptions.
+- [x] 5.1 Define placement rules for the app root, feature layers and shared code. Test valid registration and new misplaced files, packages, serializers and views.
+- [x] 5.2 Resolve imports from syntax without running application code. Test absolute, relative, aliased and local imports in single modules and nested packages.
+- [x] 5.3 Reject forbidden dependencies from common code, models, services and queries. Test a permitted public interface and a forbidden import of another feature's view.
+- [x] 5.4 Detect cycles with a distinct node for trash. Test the graph in design section 2. Add a reverse edge to a fixture. Check the reported cycle.
+- [x] 5.5 Document each rule and correction. Test diagnostic locations, new untracked files, invalid syntax and dynamic imports. Report original findings without exemptions.
 
 ## 6. Check runtime compatibility
 
@@ -76,12 +76,12 @@ After group 1, the compatibility owner edits `compatibility.py`, `compatibility.
 
 Wait for groups 2 through 6. The integrator owns `verify.py`, `reference/`, `tests/test_verify.py` and `README.md` in `testing/backend/`. Return defects to the original owner.
 
-- [ ] 7.1 Combine the three check interfaces. Test deterministic reports, nonzero failure codes and incomplete stages. Include the harness tests in the documented procedure.
-- [ ] 7.2 Generate the sanitized reference from the original revision. Compare the migration inventory, tests and parsed schema with the results from group 6. Check that no machine-local input is necessary.
-- [ ] 7.3 Record only original style and boundary findings in `reference/legacy.json`. Check paths, rules, source identities and occurrence counts. Reject broad exclusions.
-- [ ] 7.4 Test both modes with unchanged, duplicate, replacement, removed and recurring findings. Check exact formatting matches. Prove that neither mode updates the reference.
-- [ ] 7.5 Index the original scenarios by capability, requirement and scenario. Check 17 specifications and 396 headings at the reference. Test that missing evidence stays unverified.
-- [ ] 7.6 Document setup, failure recovery, exception review and reference maintenance. Check each command against the final file paths. Link the manual behavior review to the subsequent refactor.
+- [x] 7.1 Combine the three check interfaces. Test deterministic reports, nonzero failure codes and incomplete stages. Include the harness tests in the documented procedure.
+- [x] 7.2 Generate the sanitized reference from the original revision. Compare the migration inventory, tests and parsed schema with the results from group 6. Check that no machine-local input is necessary.
+- [x] 7.3 Record only original style and boundary findings in `reference/legacy.json`. Check paths, rules, source identities and occurrence counts. Reject broad exclusions.
+- [x] 7.4 Test both modes with unchanged, duplicate, replacement, removed and recurring findings. Check exact formatting matches. Prove that neither mode updates the reference.
+- [x] 7.5 Index the original scenarios by capability, requirement and scenario. Check 17 specifications and 396 headings at the reference. Test that missing evidence stays unverified.
+- [x] 7.6 Document setup, failure recovery, exception review and reference maintenance. Check each command against the final file paths. Link the manual behavior review to the subsequent refactor.
 
 ## 8. Check the combined result
 

@@ -43,3 +43,27 @@ Use UTF-8 JSON files in `reference/`. Keep the original application revision
 Record the migration files, seed identifiers, test IDs, versions and commands in `runtime.json`.
 Index the original specification scenarios in `scenarios.json`. Store reviewed source findings in `legacy.json`.
 Keep raw logs, credentials and private URLs outside version control.
+
+## Results and recovery
+
+- Read the [style](style.md), [boundary](boundaries.md) and [runtime](compatibility.md) procedures.
+- A PASS result covers the named stage. LEGACY identifies exact findings during the transition.
+  Review the source location and correction. Remove obsolete entries in the same integration commit as the fix.
+- A FAIL result indicates a violation or failed command. A BLOCKED result indicates an incomplete check.
+  Check the reported prerequisite. Repeat the failing command in isolation. Repeat the full command after a fix.
+- The scenario index uses capability, requirement and scenario as the key.
+  A passing inventory check proves that the original headings remain present.
+  Record the test or manual steps, revision, result and gap for each scenario.
+  Treat absent execution evidence as unverified. Keep later additions and harness scenarios separate.
+
+## Review and maintenance
+
+Follow the [manual review](../../openspec/architecture.md#review-a-change) for behavior that static checks cannot prove.
+The [backend refactor](../../openspec/changes/refactor-backend-by-feature/design.md) requires full application evidence and zero contract changes.
+Record each exception with its owner, scope, reason, evidence and removal condition.
+Never add an exemption to pass a check. Review the removal of each allowance separately.
+
+Use the original Git commit for independent reference checks. Compare the observed files in a temporary directory.
+Keep the original reference files and digests intact during the refactor.
+A future intentional contract change requires a separate specification and explicit review of the reference diff.
+Never accept a new snapshot solely because the current implementation produced it.

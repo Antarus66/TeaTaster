@@ -1,0 +1,114 @@
+import json
+import shutil
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+
+import verify
+from contracts import Finding, Stage, fingerprint
+
+
+class VerificationTests(unittest.TestCase):
+    def setUp(self):
+        self.item = Finding("backend/tea/x.py", "E501", "Wrap.", fingerprint("x"), 1)
+        self.old = Counter({("lint", *self.item.key): 1})
+
+    def evaluate(self, items=(), strict=False, legacy=None):
+        stage = Stage("lint", "fail" if items else "pass", findings=items)
+        return verify.report(
+            [stage], self.old if legacy is None else legacy, strict, ("lint",)
+        )
+
+    def test_exact_legacy_and_removal(self):
+        self.assertTrue(self.evaluate((self.item,))[0])
+        self.assertFalse(self.evaluate((self.item,), strict=True)[0])
+        ok, text = self.evaluate()
+        self.assertTrue(ok)
+        self.assertIn("OBSOLETE", text)
+        self.assertFalse(self.evaluate((self.item,), legacy=Counter())[0])
+        for strict in (True, False):
+            self.assertTrue(self.evaluate(strict=strict, legacy=Counter())[0])
+
+    def test_replacements_duplicates_and_stable_order(self):
+        other = Finding(self.item.path, "E501", "Wrap.", fingerprint("y"), 3)
+        self.assertFalse(self.evaluate((other,))[0])
+        self.assertFalse(self.evaluate((self.item, self.item))[0])
+        self.assertEqual(
+            self.evaluate((self.item, other)), self.evaluate((other, self.item))
+        )
+        self.assertEqual(sum(self.old.values()), 1)
+
+    def test_format_uses_complete_bytes(self):
+        item = Finding("backend/x.py", "format", "Format.", fingerprint(b"x=1\n"))
+        saved = Counter({("format", *item.key): 1})
+        for content, ok in [(b"x=1\n", True), (b"x=1", False)]:
+            new = Finding(item.path, item.rule, item.correction, fingerprint(content))
+            stage = Stage("format", "fail", findings=(new,))
+            self.assertEqual(verify.report([stage], saved, False, ("format",))[0], ok)
+
+    def test_missing_duplicate_unavailable_and_runtime_failures(self):
+        good = Stage("tests", "pass")
+        for stages in (
+            [],
+            [good, good],
+            [Stage("tests", "blocked", ("No database.",))],
+            [Stage("tests", "fail", ("Failed test.",))],
+            [Stage("tests", "fail", findings=(self.item,))],
+        ):
+            with self.subTest(stages=stages):
+                self.assertFalse(verify.report(stages, self.old, False, ("tests",))[0])
+
+    def test_no_tool_exception_for_mixed_failures(self):
+        stage = Stage("lint", "fail", ("Cannot finish.",), (self.item,))
+        self.assertFalse(verify.report([stage], self.old, False, ("lint",))[0])
+
+    def test_malformed_legacy(self):
+        entry = dict(
+            stage="lint",
+            path=self.item.path,
+            rule="E501",
+            count=1,
+            identity=self.item.identity,
+        )
+        for override in (
+            dict(path="backend/*"),
+            dict(rule="*"),
+            dict(count=True),
+            dict(count=0),
+            dict(stage="tests"),
+            dict(identity="x"),
+        ):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                verify.allowances(
+                    dict(
+                        revision=verify.compatibility.REVISION,
+                        ruff="0.14.10",
+                        findings=[entry | override],
+                    )
+                )
+
+    def test_read_only_and_tampered_reference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "reference"
+            shutil.copytree(verify.REFERENCE, path)
+            before = {file: file.read_bytes() for file in path.glob("*.json")}
+            for strict in (True, False):
+                stage, allowed = verify.load_reference(path)
+                self.assertTrue(
+                    verify.report([stage], allowed, strict, ("reference",))[0]
+                )
+                self.assertEqual(before, {file: file.read_bytes() for file in before})
+            (path / "runtime.json").write_text("{}")
+            self.assertEqual(verify.load_reference(path)[0].outcome, "fail")
+
+    def test_scenario_evidence_requires_its_own_review(self):
+        index = json.loads((verify.REFERENCE / "scenarios.json").read_text())
+        self.assertEqual(len(index), 396)
+        self.assertEqual(len({row[0] for row in index}), 17)
+        stage = verify.check_inventory(verify.ROOT, verify.REFERENCE)
+        self.assertEqual(stage.outcome, "pass")
+        self.assertIn("unverified", stage.diagnostics[0])
+        with tempfile.TemporaryDirectory() as temp:
+            stage = verify.check_inventory(Path(temp), verify.REFERENCE)
+            self.assertEqual(stage.outcome, "fail")

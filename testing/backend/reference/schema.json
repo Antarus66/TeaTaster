@@ -1,0 +1,1856 @@
+{
+  "components": {
+    "schemas": {
+      "Account": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "image": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoleEnum"
+          }
+        },
+        "required": [
+          "id",
+          "image",
+          "name",
+          "role"
+        ],
+        "type": "object"
+      },
+      "Card": {
+        "properties": {
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/CardChoice"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          },
+          "rating": {
+            "maximum": 32767,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tea": {
+            "$ref": "#/components/schemas/TeaFields"
+          },
+          "tracking": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "choices",
+          "id",
+          "started_at",
+          "tea",
+          "tracking"
+        ],
+        "type": "object"
+      },
+      "CardChoice": {
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "en": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ua": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "en",
+          "id",
+          "ua"
+        ],
+        "type": "object"
+      },
+      "Choice": {
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ua": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "en",
+          "id",
+          "ua"
+        ],
+        "type": "object"
+      },
+      "ConfirmationRequest": {
+        "properties": {
+          "ids": {
+            "items": {
+              "format": "int64",
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "type": "object"
+      },
+      "GroupData": {
+        "properties": {
+          "intensities": {
+            "additionalProperties": {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "description": "Optional outer aroma strengths (1–5) keyed by picked UUID in this group. Omit unset values.",
+            "type": "object"
+          },
+          "number": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "picks": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "seconds": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "temperature": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "volume": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "weight": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "picks"
+        ],
+        "type": "object"
+      },
+      "InvalidCursor": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "type": "object"
+      },
+      "LinkData": {
+        "properties": {
+          "include_notes": {
+            "type": "boolean"
+          },
+          "path": {
+            "nullable": true,
+            "type": "string"
+          },
+          "revision": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "include_notes",
+          "path",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "ObservationRequest": {
+        "properties": {
+          "intensities": {
+            "additionalProperties": {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "description": "Optional outer aroma strengths (1–5) keyed by picked UUID in this group. Omit unset values.",
+            "type": "object"
+          },
+          "number": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "picks": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "seconds": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "temperature": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "volume": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "weight": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "picks"
+        ],
+        "type": "object"
+      },
+      "ParametersRequest": {
+        "properties": {
+          "number": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "seconds": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "temperature": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "volume": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "weight": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "PatchedConsentRequest": {
+        "properties": {
+          "include_notes": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "PatchedMetadataRequest": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ParametersRequest"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "maxLength": 20000,
+            "type": "string"
+          },
+          "rating": {
+            "maximum": 5,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "PatchedTeaUpdateRequest": {
+        "properties": {
+          "archive": {
+            "type": "boolean",
+            "writeOnly": true
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "producer": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "type": {
+            "type": "integer"
+          },
+          "year": {
+            "maximum": 9999,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "PublicResult": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupData"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "rating": {
+            "maximum": 32767,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tea": {
+            "$ref": "#/components/schemas/PublicTea"
+          },
+          "tracking": {
+            "type": "boolean"
+          },
+          "wheel": {
+            "$ref": "#/components/schemas/PublicWheel"
+          }
+        },
+        "required": [
+          "groups",
+          "started_at",
+          "tea",
+          "tracking",
+          "wheel"
+        ],
+        "type": "object"
+      },
+      "PublicTea": {
+        "properties": {
+          "name": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "producer": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "type_name": {
+            "type": "string"
+          },
+          "year": {
+            "maximum": 32767,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "type_name"
+        ],
+        "type": "object"
+      },
+      "PublicWheel": {
+        "properties": {
+          "revision": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "root": {}
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "Readiness": {
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ready"
+        ],
+        "type": "object"
+      },
+      "Receipt": {
+        "properties": {
+          "draft_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draft_id",
+          "id"
+        ],
+        "type": "object"
+      },
+      "Result": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupData"
+            },
+            "type": "array"
+          },
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "rating": {
+            "maximum": 32767,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tea": {
+            "$ref": "#/components/schemas/TeaFields"
+          },
+          "tracking": {
+            "type": "boolean"
+          },
+          "wheel": {
+            "$ref": "#/components/schemas/Wheel"
+          }
+        },
+        "required": [
+          "groups",
+          "id",
+          "saved_at",
+          "started_at",
+          "tea",
+          "tracking",
+          "wheel"
+        ],
+        "type": "object"
+      },
+      "RoleEnum": {
+        "description": "* `admin` - admin\n* `member` - member",
+        "enum": [
+          "admin",
+          "member"
+        ],
+        "type": "string"
+      },
+      "Session": {
+        "properties": {
+          "csrf": {
+            "type": "string"
+          },
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Account"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "csrf",
+          "user"
+        ],
+        "type": "object"
+      },
+      "SubmissionRequest": {
+        "properties": {
+          "draft_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationRequest"
+            },
+            "type": "array"
+          },
+          "inline": {
+            "$ref": "#/components/schemas/TeaFieldsRequest"
+          },
+          "notes": {
+            "maxLength": 20000,
+            "type": "string"
+          },
+          "rating": {
+            "maximum": 5,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tea": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tracking": {
+            "type": "boolean"
+          },
+          "wheel": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draft_id",
+          "groups",
+          "started_at",
+          "tracking",
+          "wheel"
+        ],
+        "type": "object"
+      },
+      "Summary": {
+        "properties": {
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          },
+          "rating": {
+            "maximum": 32767,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tea": {
+            "$ref": "#/components/schemas/TeaFields"
+          },
+          "tracking": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "started_at",
+          "tea",
+          "tracking"
+        ],
+        "type": "object"
+      },
+      "TeaFields": {
+        "properties": {
+          "archived_at": {
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "producer": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "type": {
+            "type": "integer"
+          },
+          "type_name": {
+            "readOnly": true,
+            "type": "string"
+          },
+          "year": {
+            "maximum": 9999,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "archived_at",
+          "id",
+          "name",
+          "type",
+          "type_name"
+        ],
+        "type": "object"
+      },
+      "TeaFieldsRequest": {
+        "properties": {
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "producer": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "type": {
+            "type": "integer"
+          },
+          "year": {
+            "maximum": 9999,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "type": "object"
+      },
+      "TeaPage": {
+        "properties": {
+          "next": {
+            "nullable": true,
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/TeaFields"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "next",
+          "results"
+        ],
+        "type": "object"
+      },
+      "TeaUpdate": {
+        "properties": {
+          "archived_at": {
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "producer": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "type": {
+            "type": "integer"
+          },
+          "type_name": {
+            "readOnly": true,
+            "type": "string"
+          },
+          "year": {
+            "maximum": 9999,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "archived_at",
+          "id",
+          "name",
+          "type",
+          "type_name"
+        ],
+        "type": "object"
+      },
+      "Timeline": {
+        "properties": {
+          "aromas": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "aromas",
+          "results",
+          "total"
+        ],
+        "type": "object"
+      },
+      "TrashPage": {
+        "properties": {
+          "next": {
+            "nullable": true,
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/Summary"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "next",
+          "results"
+        ],
+        "type": "object"
+      },
+      "TypeData": {
+        "properties": {
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "Wheel": {
+        "properties": {
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          },
+          "published": {
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "root": {}
+        },
+        "required": [
+          "id",
+          "published",
+          "root"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "cookieAuth": {
+        "in": "cookie",
+        "name": "sessionid",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "title": "Tea Taster",
+    "version": "1.0"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/api/v1/logout/": {
+      "post": {
+        "operationId": "logout_create",
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "logout"
+        ]
+      }
+    },
+    "/api/v1/public/tastings/{token}/": {
+      "get": {
+        "operationId": "public_tastings_retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicResult"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {}
+        ],
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/ready/": {
+      "get": {
+        "operationId": "ready_retrieve",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            },
+            "description": ""
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "ready"
+        ]
+      }
+    },
+    "/api/v1/session/": {
+      "get": {
+        "operationId": "session_retrieve",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {}
+        ],
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/v1/tastings/": {
+      "get": {
+        "operationId": "timeline",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "aroma",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "producer",
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rating",
+            "schema": {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zone",
+            "schema": {
+              "default": "UTC",
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Timeline"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      },
+      "post": {
+        "operationId": "tastings_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": ""
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      }
+    },
+    "/api/v1/tastings/{id}/": {
+      "get": {
+        "operationId": "tastings_retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      },
+      "patch": {
+        "operationId": "tastings_partial_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "Correction": {
+                  "value": {
+                    "groups": [
+                      {
+                        "number": 3,
+                        "temperature": 92
+                      }
+                    ],
+                    "rating": 5
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/PatchedMetadataRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedMetadataRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedMetadataRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      }
+    },
+    "/api/v1/tastings/{id}/restore/": {
+      "post": {
+        "operationId": "tastings_restore_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      }
+    },
+    "/api/v1/tastings/{id}/share/": {
+      "delete": {
+        "operationId": "tastings_share_destroy",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Share-Revision",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkData"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "No response body"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      },
+      "get": {
+        "operationId": "tastings_share_retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkData"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      },
+      "patch": {
+        "operationId": "tastings_share_partial_update",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Share-Revision",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedConsentRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedConsentRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedConsentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkData"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "No response body"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      },
+      "post": {
+        "operationId": "tastings_share_create",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Share-Revision",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkData"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "No response body"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      }
+    },
+    "/api/v1/tastings/{id}/trash/": {
+      "post": {
+        "operationId": "tastings_trash_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tastings"
+        ]
+      }
+    },
+    "/api/v1/tea-types/": {
+      "get": {
+        "operationId": "tea_types_list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TypeData"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "tea-types"
+        ]
+      }
+    },
+    "/api/v1/teas/": {
+      "get": {
+        "operationId": "teas_list",
+        "parameters": [
+          {
+            "description": "True lists only archived teas. Defaults to active teas.",
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Opaque next value for this list and filter.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeaPage"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidCursor"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "teas"
+        ]
+      },
+      "post": {
+        "operationId": "teas_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeaFieldsRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TeaFieldsRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TeaFieldsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeaFields"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "teas"
+        ]
+      }
+    },
+    "/api/v1/teas/{id}/": {
+      "get": {
+        "operationId": "teas_retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeaUpdate"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "teas"
+        ]
+      },
+      "patch": {
+        "operationId": "teas_partial_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTeaUpdateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTeaUpdateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTeaUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeaUpdate"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "teas"
+        ]
+      }
+    },
+    "/api/v1/trash/": {
+      "get": {
+        "operationId": "trash_retrieve",
+        "parameters": [
+          {
+            "description": "Opaque next value for this list and filter.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrashPage"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidCursor"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "trash"
+        ]
+      }
+    },
+    "/api/v1/trash/empty/": {
+      "post": {
+        "operationId": "trash_empty_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmationRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmationRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "trash"
+        ]
+      }
+    },
+    "/api/v1/wheels/current/": {
+      "get": {
+        "operationId": "wheels_current_retrieve",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PublishedWheel": {
+                    "summary": "Published wheel",
+                    "value": {
+                      "id": 1,
+                      "published": "2026-01-01T10:00:00Z",
+                      "revision": 1,
+                      "root": {
+                        "children": [
+                          {
+                            "color": "#de9982",
+                            "en": "Tea",
+                            "id": "6378393b-aaa4-42a8-93c0-020c49f57962",
+                            "kind": "leaf",
+                            "ua": "Чай"
+                          }
+                        ],
+                        "color": "white"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Wheel"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "wheels"
+        ]
+      }
+    },
+    "/api/v1/wheels/{id}/": {
+      "get": {
+        "operationId": "wheels_retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PublishedWheel": {
+                    "summary": "Published wheel",
+                    "value": {
+                      "id": 1,
+                      "published": "2026-01-01T10:00:00Z",
+                      "revision": 1,
+                      "root": {
+                        "children": [
+                          {
+                            "color": "#de9982",
+                            "en": "Tea",
+                            "id": "6378393b-aaa4-42a8-93c0-020c49f57962",
+                            "kind": "leaf",
+                            "ua": "Чай"
+                          }
+                        ],
+                        "color": "white"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Wheel"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "wheels"
+        ]
+      }
+    }
+  }
+}
