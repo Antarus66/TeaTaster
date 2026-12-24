@@ -1,5 +1,5 @@
 import { test, afterEach, expect, vi } from 'vitest';
-import { key, load, write, fresh } from '../models/drafts';
+import { key, load, write, fresh } from './drafts';
 const wheel = {
   id: 1,
   revision: 1,
@@ -95,7 +95,7 @@ test('preserves unreadable or newer records', () => {
   });
   expect(load).toThrow();
 });
-import { compareAndSwap, Stale } from '../models/drafts';
+import { compareAndSwap, Stale } from './drafts';
 test('stale tab cannot edit or replace newer work', () => {
   const edit = { ...draft, revision: 2, picks: { a: [] } };
   compareAndSwap(load(), 'guest', [], [draft]);
@@ -105,7 +105,8 @@ test('stale tab cannot edit or replace newer work', () => {
   expect(() => compareAndSwap(load(), 'guest', other, [draft])).toThrow(Stale);
   expect(load().slots.guest).toEqual([edit]);
 });
-import { toggle, setIntensity, withPicks, claim } from '../models/drafts';
+import { toggle, setIntensity, withPicks } from '../models/selections';
+import { claim } from './drafts';
 test('quota, stale writes and claim preserve the same pick and its strength', () => {
   const live = setIntensity(draft, 'a', 5);
   const writeFail = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
@@ -180,7 +181,7 @@ test('localized grouping and stable occurrences', () => {
   ]);
 });
 
-import { locked, lifetime, preference, clearOrdinary, signOutSnapshot, replace } from '../models/drafts';
+import { locked, lifetime, preference, clearOrdinary, signOutSnapshot, replace } from './drafts';
 function storageClock() {
   vi.spyOn(Date, 'now').mockReturnValue(10000000000);
   vi.stubGlobal('navigator', { locks: { request: (_, work) => Promise.resolve().then(work) } });

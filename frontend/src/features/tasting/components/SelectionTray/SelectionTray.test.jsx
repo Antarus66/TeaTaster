@@ -2,7 +2,7 @@ import React from 'react';
 import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { afterEach, expect, vi, test } from 'vitest';
 import '@/shared/i18n';
-import { SelectionTray } from '../components/degustation/aroma-list/AromaList';
+import { SelectionTray } from './SelectionTray';
 afterEach(cleanup);
 test('each occurrence announces its own intensity and the plain chip stays removable', () => {
   const items = [{ id: 'lemon', label: () => 'Lemon', getColor: () => 'yellow' }];

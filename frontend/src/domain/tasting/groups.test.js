@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest';
-import { visibleGroups } from '@/domain/tasting';
-import { submission } from '@/domain/tasting';
-import { toggle } from '../models/drafts';
+import { visibleGroups } from './index';
+import { submission } from './index';
+import { toggle } from '@/features/tasting/models/selections';
 
 const rows = (d) =>
   visibleGroups(

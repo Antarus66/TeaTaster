@@ -8,7 +8,6 @@ services:
     volumes:
       - ./frontend/src:/app/src:ro
       - ./frontend/components:/app/components:ro
-      - ./frontend/models:/app/models:ro
       - ./frontend/pages:/app/pages:ro
       - ./frontend/public:/app/public:ro
   api:

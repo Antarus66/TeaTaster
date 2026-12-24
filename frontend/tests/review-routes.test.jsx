@@ -11,7 +11,7 @@ vi.mock('@/shared/http',async importOriginal=>({...await importOriginal(),api,se
 vi.mock('@/features/account', () => ({
   useSession: () => ({ user: { id: 'test' } }),
 }));
-vi.mock('../components/Drafts', () => ({
+vi.mock('@/features/tasting', () => ({
   useDraft: () => ({ start, ready: true }),
 }));
 vi.mock('next/router', () => ({

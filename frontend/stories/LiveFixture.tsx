@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { LiveWorkspace } from '../pages/new-degustation';
-import { DraftContext } from '../components/Drafts';
+import { LiveWorkspace } from '@/features/tasting';
+import { SignInOptions } from '@/features/account';
+import { DraftContext } from '@/features/tasting';
 import { SessionContext } from '@/features/account';
 import { SignInContext, SignInDialog } from '@/features/account';
 import type { SignInProvider } from '@/design-system';
@@ -112,7 +113,13 @@ export function LiveFixture({
           }}
         >
           <Layout tasting>
-            <LiveWorkspace request={request} initialDetails={expanded ? draft.id : null} />
+            <LiveWorkspace
+              signIn={<SignInOptions />}
+              owner={draft.owner === 'guest' ? undefined : user.id}
+              refresh={refresh}
+              request={request}
+              initialDetails={expanded ? draft.id : null}
+            />
           </Layout>
         </DraftContext.Provider>
         <SignInDialog open={open} onClose={() => show(false)} />

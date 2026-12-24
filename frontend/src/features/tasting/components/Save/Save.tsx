@@ -1,19 +1,21 @@
+import { invalidMeasurement } from '../../models/measurements';
+import { saveTasting, receiptRevision } from '../../services/saveTasting';
+import { useTeaOptions } from '../../hooks/useTeaOptions';
 import { Button, FormField, ScrollForm, Select } from '@/design-system';
 import styles from '@/design-system/styles/phone.module.css';
 import { useTranslation } from 'react-i18next';
 import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
-import { numbers, submission } from '@/domain/tasting';
 import { useEffect, useRef, useState } from 'react';
 import { useRequestFullWheel } from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
-import { readList } from '@/shared/http';
-import { validNumber } from '../models/drafts';
-import { useDraft } from './Drafts';
+import { validNumber } from '../../models/selections';
+import { useDraft } from '../../hooks/Drafts';
 import { api, Failure } from '@/shared/http';
-import { useSession } from '@/features/account';
-import { empty, Tea, Kind } from '@/domain/tea';
+import { empty } from '@/domain/tea';
 import { TeaForm } from '@/design-system/organisms/TeaForm/TeaForm';
 
 type SaveProps = {
+  owner: string;
+  refresh: () => void;
   request?: typeof api;
   phone?: boolean;
   tracking?: React.ReactNode;
@@ -23,11 +25,12 @@ type SaveProps = {
 };
 
 export default function Save(props: SaveProps) {
-  const { user } = useSession();
-  return <OwnerSave key={user?.id} {...props} />;
+  return <OwnerSave key={props.owner} {...props} />;
 }
 
 function OwnerSave({
+  owner,
+  refresh,
   request = api,
   phone = false,
   tracking,
@@ -37,14 +40,11 @@ function OwnerSave({
 }: SaveProps) {
   const { t } = useTranslation();
   const requestFullWheel = useRequestFullWheel();
-  const { user, refresh } = useSession();
   const { draft, edit, acknowledge } = useDraft();
   const submitting = useRef(false);
   const [sending, busy] = useState(false);
   const [creating, create] = useState(!!draft?.inline && !draft.tea);
   const [attempt, retry] = useState(0);
-  const [loaded, loadedSet] = useState(false);
-  const [failed, fail] = useState(false);
   const [missing, invalid] = useState(false);
   const [error, warn] = useState('');
   const alert = useRef<HTMLDivElement>(null);
@@ -54,39 +54,17 @@ function OwnerSave({
     revealError.current = false;
     alert.current?.scrollIntoView?.({ block: 'nearest' });
   }, [error]);
-  const [teas, list] = useState<Tea[]>([]);
-  const [types, options] = useState<Kind[]>([]);
-  const owner = user?.id;
-  useEffect(() => {
-    if (!owner) return;
-    let current = true;
-    Promise.all([readList<Tea>(request, 'teas/', () => current), request<Kind[]>('tea-types/')])
-      .then(([a, b]) => {
-        if (current) {
-          list(a);
-          options(b);
-          loadedSet(true);
-          fail(false);
-        }
-      })
-      .catch(() => {
-        if (current) fail(true);
-      });
-    return () => {
-      current = false;
-    };
-  }, [owner, attempt, request]);
+  const { teas, types, loaded, failed } = useTeaOptions(owner, attempt, request);
   const savedTea = teas.find((v) => v.id === draft?.tea);
   const tea = draft?.tea ? savedTea : draft?.inline;
   const teaName = tea?.name ?? '';
-  const typeName =
-    savedTea?.type_name ?? types.find((type) => type.id === Number(tea?.type))?.name;
+  const typeName = savedTea?.type_name ?? types.find((type) => type.id === Number(tea?.type))?.name;
   const facts = [typeName, tea?.year].filter(Boolean).join(' · ');
   const id = draft?.id;
   useEffect(() => {
     if (id) setTea?.({ id, name: teaName, facts });
   }, [id, teaName, facts, setTea]);
-  if (!draft || !user) return null;
+  if (!draft || !owner) return null;
   const unavailable = draft.tea && loaded && !teas.some((v) => v.id === draft.tea);
   const locked = sending || !!draft.pending;
   const send = async () => {
@@ -101,58 +79,29 @@ function OwnerSave({
         requestAnimationFrame(() => document.getElementById('tea-choice')?.focus());
         return;
       }
-      for (const k of numbers(draft)) {
-        if (
-          Object.values(draft.brewing?.[k] || {}).some(
-            (v) => v != null && v !== '' && (!Number.isFinite(Number(v)) || Number(v) <= 0),
-          )
-        ) {
-          reveal?.();
-          if (validNumber(k)) await edit((d) => ({ ...d, current: k }));
-          requestAnimationFrame(() =>
-            document.querySelector<HTMLInputElement>('.saveForm input:invalid')?.focus(),
-          );
-          warn('ui.invalidMeasurement');
-          return;
-        }
+      const k = invalidMeasurement(draft);
+      if (k !== undefined) {
+        reveal?.();
+        if (validNumber(k)) await edit((d) => ({ ...d, current: k }));
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLInputElement>('.saveForm input:invalid')?.focus(),
+        );
+        warn('ui.invalidMeasurement');
+        return;
       }
     }
     busy(true);
     warn('');
-    const pendingRevision = draft.revision + (draft.pending ? 0 : 1);
+    const pendingRevision = receiptRevision(draft);
     try {
-      const pending = draft.pending || submission(draft);
-      if (!draft.pending) {
-        // The wheel publishes picks after persistence. Never attach a payload
-        // validated against an older render to a newer in-memory revision.
-        let matched = false;
-        const persisted = await edit((current) => {
-          if (
-            current.owner !== draft.owner ||
-            current.id !== draft.id ||
-            current.revision !== draft.revision
-          )
-            return current;
-          matched = true;
-          return { ...current, pending };
-        });
-        if (!matched) {
-          requestFullWheel();
-          reveal?.();
-          revealError.current = true;
-          warn('ui.changedBeforeSave');
-          return;
-        }
-        if (!persisted) throw Error('Local write failed');
+      const result = await saveTasting(draft, { request, edit, acknowledge, refresh });
+      if (result === 'changed') {
+        requestFullWheel();
+        reveal?.();
+        revealError.current = true;
+        warn('ui.changedBeforeSave');
+        return;
       }
-      const session = await request<{ user: { id: string } | null }>('session/');
-      if (session.user?.id !== draft.owner) {
-        refresh();
-        throw Error('Sign in again to save');
-      }
-      const receipt = await request<{ draft_id: string; id: number }>('tastings/', pending);
-      if (receipt.draft_id !== draft.id || !receipt.id) throw Error('Unexpected receipt');
-      await acknowledge(draft.id, pendingRevision, receipt.id);
     } catch (e) {
       requestFullWheel();
       revealError.current = true;

@@ -1,14 +1,11 @@
 import { useState } from 'react';
 import { Button, Checkbox, InfusionSelector } from '@/design-system';
-import { shortcuts } from '../models/phone';
+import { shortcuts } from '../../models/phone';
 import styles from '@/design-system/styles/phone.module.css';
-import AssignInfusions from './AssignInfusions';
 import { useTranslation } from 'react-i18next';
 import { Draft } from '@/domain/tasting';
-import { withPicks } from '../models/drafts';
-import { Aroma } from '@/domain/wheel';
-import { useDraft } from './Drafts';
-import Counter from './Counter';
+import { useDraft } from '../../hooks/Drafts';
+import Counter from '../Counter/Counter';
 
 export default function Tracking({
   draft,
@@ -75,33 +72,5 @@ export default function Tracking({
         </>
       )}
     </>
-  );
-}
-
-// Keep the staged draft mounted when the controls move between panels.
-export function AssignmentDialog({
-  draft,
-  selected,
-  onClose,
-}: {
-  draft: Draft;
-  selected: Aroma[];
-  onClose: () => void;
-}) {
-  const { edit } = useDraft();
-  return (
-    <AssignInfusions
-      aromas={selected.filter((node) => draft.picks[node.id]?.length === 0)}
-      initial={draft.picks}
-      onCancel={onClose}
-      onConfirm={(picks) => {
-        void edit((d) =>
-          !d.pending && d.id === draft.id && d.revision === draft.revision
-            ? { ...withPicks(d, picks), tracking: true }
-            : d,
-        );
-        onClose();
-      }}
-    />
   );
 }

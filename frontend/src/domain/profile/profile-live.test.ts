@@ -1,11 +1,12 @@
 import { afterEach, expect, it } from 'vitest';
 import { submission } from '@/domain/tasting';
 import i18n from '@/shared/i18n';
-import { key, load, setIntensity, toggle, withPicks } from '../models/drafts';
+import { key, load } from '@/features/tasting/services/drafts';
+import { setIntensity, toggle, withPicks } from '@/features/tasting/models/selections';
 import { type Draft } from '@/domain/tasting';
-import { liveProfile } from '@/domain/profile';
-import { historicalWheel } from '../stories/historicalWheel';
-import { profileTree } from '../stories/profileFixtures';
+import { liveProfile } from './index';
+import { historicalWheel } from '../../../stories/historicalWheel';
+import { profileTree } from '../../../stories/profileFixtures';
 
 const initial: Draft = {
   id: 'local',

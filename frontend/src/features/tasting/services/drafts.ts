@@ -1,5 +1,6 @@
-import type {Draft,Intensity} from '@/domain/tasting';
-import {type Wheel,validateWheel} from '@/domain/wheel';
+import { validNumber } from '../models/selections';
+import type { Draft } from '@/domain/tasting';
+import { type Wheel, validateWheel } from '@/domain/wheel';
 export const key = 'tea.drafts';
 export type Store = {
   schema: number;
@@ -45,9 +46,11 @@ export function load(recover = false): Store {
   const store: Store = JSON.parse(raw);
   if (
     ![1, 2, 3, 4].includes(store.schema) ||
-    (store.clearOnExit !== undefined && (!store.clearOnExit ||
-      typeof store.clearOnExit !== 'object' || Array.isArray(store.clearOnExit) ||
-      Object.values(store.clearOnExit).some((v) => typeof v !== 'boolean'))) ||
+    (store.clearOnExit !== undefined &&
+      (!store.clearOnExit ||
+        typeof store.clearOnExit !== 'object' ||
+        Array.isArray(store.clearOnExit) ||
+        Object.values(store.clearOnExit).some((v) => typeof v !== 'boolean'))) ||
     !store.slots ||
     Array.isArray(store.slots) ||
     typeof store.slots !== 'object'
@@ -151,7 +154,7 @@ export function clearOrdinary(owner: string, expected: Draft[]) {
 }
 
 export function signOutSnapshot(owner: string) {
-  return locked((store) => store.clearOnExit?.[owner] === true ? store.slots[owner] || [] : []);
+  return locked((store) => (store.clearOnExit?.[owner] === true ? store.slots[owner] || [] : []));
 }
 
 export function claim(store: Store, owner: string) {
@@ -163,52 +166,4 @@ export function claim(store: Store, owner: string) {
   store.slots[owner] = combined;
   write(store);
   return combined;
-}
-
-export function validNumber(n: number) {
-  return Number.isInteger(n) && n >= 1 && n <= 20;
-}
-export function toggle(d: Draft, id: string, number = d.current): Draft {
-  if (d.pending) return d;
-  const picks = { ...d.picks };
-  const old = picks[id] || [];
-  if (!d.tracking) {
-    if (picks[id]) delete picks[id];
-    else picks[id] = [];
-  } else if (old.includes(number)) {
-    picks[id] = old.filter((n) => n !== number);
-    if (!picks[id].length) delete picks[id];
-  } else picks[id] = [...old, number].sort((a, b) => a - b);
-  return withPicks(d, picks);
-}
-
-// Preserve session strengths while numbered assignments are hidden, and vice versa.
-export function withPicks(d: Draft, picks: Draft['picks']): Draft {
-  if (!d.intensities) return { ...d, picks };
-  const intensities: NonNullable<Draft['intensities']> = {};
-  for (const [key, values] of Object.entries(d.intensities)) {
-    const n = Number(key);
-    for (const [id, value] of Object.entries(values)) {
-      if (picks[id] && (!n || picks[id].includes(n))) (intensities[n] ??= {})[id] = value;
-    }
-  }
-  return { ...d, picks, intensities };
-}
-
-export function setIntensity(d: Draft, id: string, value?: Intensity): Draft {
-  if (d.pending) return d;
-  const n = d.tracking ? d.current : 0;
-  if (value === d.intensities?.[n]?.[id]) return d;
-  const outer = new Set<string>();
-  validateWheel(d.wheel, true, outer);
-  if (!outer.has(id)) return d;
-  const selected = n ? d.picks[id]?.includes(n) : !!d.picks[id];
-  const next = selected ? d : toggle(d, id);
-  const intensities = { ...next.intensities };
-  const group = { ...intensities[n] };
-  if (value) group[id] = value;
-  else delete group[id];
-  if (Object.keys(group).length) intensities[n] = group;
-  else delete intensities[n];
-  return { ...next, intensities };
 }

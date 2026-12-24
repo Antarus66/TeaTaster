@@ -12,9 +12,17 @@ import {
 } from 'react';
 import { useRouter } from 'next/router';
 import { api } from '@/shared/http';
-import { useSession } from '@/features/account';
 import { Draft } from '@/domain/tasting';
-import {signOutSnapshot, claim, clearOrdinary, fresh, key, locked, replace, Stale } from '../models/drafts';
+import {
+  signOutSnapshot,
+  claim,
+  clearOrdinary,
+  fresh,
+  key,
+  locked,
+  replace,
+  Stale,
+} from '../services/drafts';
 import { validateWheel } from '@/domain/wheel';
 import { Wheel } from '@/domain/wheel';
 
@@ -36,9 +44,7 @@ const Context = createContext<State>({
 });
 export const useDraft = () => useContext(Context);
 
-export function Drafts({ children }: { children: ReactNode }) {
-  const { user } = useSession();
-  const owner = user === undefined ? '' : user?.id || 'guest';
+export function Drafts({ children, owner }: { children: ReactNode; owner: string }) {
   return (
     <Workspace key={owner} owner={owner}>
       {children}
@@ -246,4 +252,4 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
 
 export { Context as DraftContext };
 
-export const draftCleanup={beforeLogout:signOutSnapshot,afterLogout:clearOrdinary};
+export const draftCleanup = { beforeLogout: signOutSnapshot, afterLogout: clearOrdinary };

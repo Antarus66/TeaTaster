@@ -1,0 +1,271 @@
+import { useWorkspaceSize } from '../../hooks/useWorkspaceSize';
+import {
+  Heading,
+  Landscape,
+  ScrollPanel,
+  ScrollSummary,
+  ScrollToolbar,
+  Text,
+} from '@/design-system';
+import { phoneWheel } from '@/shared/hooks';
+import { showDetails, toggleGroup } from '../../models/phone';
+import styles from '@/design-system/styles/phone.module.css';
+import { useTranslation } from 'react-i18next';
+import dynamic from 'next/dynamic';
+import { useMemo, useState, useRef } from 'react';
+import { useDraft } from '../../hooks/Drafts';
+import { useSquare } from '@/shared/hooks';
+import { AromaTree, type Aroma } from '@/domain/wheel';
+import { toggle, setIntensity } from '../../models/selections';
+import { type Draft } from '@/domain/tasting';
+import { type api } from '@/shared/http';
+import signInStyles from './signIn.module.css';
+import Save from '../Save/Save';
+import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
+import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
+import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
+import { liveProfile } from '@/domain/profile';
+import { AssignmentDialog } from '../AssignmentDialog/AssignmentDialog';
+import Tracking from '../Tracking/Tracking';
+import AromaList from '../AromaList/AromaList';
+const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/AromaCircle'), {
+  ssr: false,
+});
+export function LiveWorkspace({
+  owner,
+  refresh,
+  signIn,
+  initialDetails = null,
+  remember,
+  request,
+}: {
+  owner?: string;
+  refresh: () => void;
+  signIn: React.ReactNode;
+  initialDetails?: string | null;
+  remember?: (id: string | null) => void;
+  request?: typeof api;
+}) {
+  const {
+      t,
+      i18n: { language },
+    } = useTranslation(),
+    { draft, edit } = useDraft(),
+    { ref, size } = useSquare();
+  const guest = !!draft && !owner;
+  const draftId = draft?.id;
+  const [assigning, setAssigning] = useState<{ draft: Draft; picks: Aroma[] }>();
+  const [detailsId, setDetailsId] = useState(initialDetails);
+  const details = detailsId === draftId;
+  const { area, dimensions } = useWorkspaceSize();
+  const [disclosures, setOpen] = useState<{
+    id: string | undefined;
+    groups: Set<number>;
+  }>();
+  const expanded = disclosures?.id === draftId ? disclosures?.groups : new Set<number>();
+  const [selection, setTea] = useState<{ id: string; name: string; facts?: string }>();
+  const phone = dimensions.width > 0 && dimensions.width <= 570;
+
+  const showArt = dimensions.width > 570;
+  function switchPane() {
+    const next = details ? null : (draftId ?? null);
+    setDetailsId(next);
+    remember?.(next);
+  }
+  const wheel = draft?.wheel;
+  const tree = useMemo(() => wheel && new AromaTree(wheel.root), [wheel]);
+  const profile = useMemo(
+    () =>
+      draft && tree
+        ? liveProfile(draft, tree, language, (key) => t(key))
+        : { tree: null, tracking: false, groups: [] },
+    [draft, tree, language, t],
+  );
+  const tea = selection?.id === draftId ? selection : undefined;
+  const picks = tree?.leaves().filter((n) => draft?.picks[n.id]) || [];
+  const group = draft?.tracking ? draft.current : 0;
+  const active = showDetails(draftId, detailsId, !!draft?.pending);
+  const diameter = phoneWheel(dimensions.width, dimensions.height, active);
+  const disclosure = phone
+    ? {
+        expanded: expanded ?? new Set<number>(),
+        onToggle: (number: number) =>
+          setOpen({
+            id: draftId,
+            groups: toggleGroup(expanded ?? new Set(), number),
+          }),
+      }
+    : {};
+  const trackingRef = useRef<HTMLDivElement>(null);
+  function closeAssignment() {
+    setAssigning(undefined);
+    // Rotation can unmount the element to which Dialog normally returns focus.
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      const target = trackingRef.current?.querySelector<HTMLElement>(
+        'input[type=checkbox], button',
+      );
+      if (target?.getClientRects().length) target.focus();
+      else area.current?.querySelector<HTMLButtonElement>('.switch')?.focus();
+    });
+  }
+  const tracking = draft && !draft.pending && (
+    <ScrollToolbar ref={trackingRef}>
+      <Tracking
+        key={draft.id}
+        phone={phone}
+        draft={draft}
+        onAssign={() => setAssigning({ draft, picks })}
+      />
+    </ScrollToolbar>
+  );
+  const reveal = () => {
+    setDetailsId(draftId ?? null);
+  };
+  return (
+    <ProfileWorkspace
+      identity={draft ? draft.owner + ':' + draft.id : ''}
+      mode="live"
+      data={profile}
+      current={group || undefined}
+      pending={!!draft?.pending}
+      title={tea?.name || t('ui.selectTea')}
+      facts={tea?.facts}
+      Scene={ProfileScene}
+      Panel={ProfilePanel}
+      onCurrent={(current) => {
+        if (!draft || draft.pending || !draft.tracking || draft.current === current) return;
+        setDetailsId(null);
+        remember?.(null);
+        void edit((d) =>
+          d.id === draft.id &&
+          d.owner === draft.owner &&
+          d.tracking &&
+          !d.pending &&
+          d.current !== current
+            ? { ...d, current }
+            : d,
+        );
+      }}
+    >
+      {(editable) => (
+        <div
+          ref={area}
+          className={`workspace ${styles.workspace}`}
+          style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
+          data-details={active}
+          data-compact-wheel={diameter !== undefined && diameter < 112}
+        >
+          <ScrollPanel
+            title={t('ui.details')}
+            className={`panel details ${styles.details}`}
+            hideTitle={phone}
+            compact={phone}
+            toolbar={guest && dimensions.wide && tracking}
+            decoration={guest && showArt && <Landscape scene="hills" />}
+            footer={
+              guest && (
+                <footer
+                  className={`${styles.guestFooter} ${signInStyles.footer}`}
+                  role="group"
+                  aria-label={t('ui.keep')}
+                >
+                  <Heading level={3} size="brewing">
+                    {t('ui.keep')}
+                  </Heading>
+                  {signIn}
+                </footer>
+              )
+            }
+          >
+            {guest && <Text tone="muted">{t('ui.shortLocal')}</Text>}
+            {draft && owner && (
+              <Save
+                owner={owner}
+                refresh={refresh}
+                decoration={showArt && <Landscape scene="hills" />}
+                tracking={dimensions.wide && tracking}
+                request={request}
+                key={draft.id}
+                phone={phone}
+                reveal={reveal}
+                setTea={setTea}
+              />
+            )}
+          </ScrollPanel>
+          <div className="circle" ref={ref}>
+            {editable && size > 0 && tree && draft && (
+              <Circle
+                key={draft.id + ':' + group + ':' + !!draft.pending}
+                width={size}
+                aromaTree={tree}
+                intensity={
+                  draft.pending
+                    ? undefined
+                    : {
+                        values: draft.intensities?.[group],
+                        change: (id, value) =>
+                          void edit((d) =>
+                            d.id === draft.id && (d.tracking ? d.current : 0) === group
+                              ? setIntensity(d, id, value)
+                              : d,
+                          ),
+                      }
+                }
+                selected={picks
+                  .filter((n) => !draft.tracking || draft.picks[n.id].includes(draft.current))
+                  .map((n) => n.id)}
+                onPick={
+                  draft.pending
+                    ? undefined
+                    : (n) => void edit((d) => (d.pending ? d : toggle(d, n.id)))
+                }
+              />
+            )}
+          </div>
+          <ScrollSummary
+            className={`btn switch ${styles.summary}`}
+            disabled={!!draft?.pending}
+            aria-expanded={active}
+            onClick={switchPane}
+          >
+            {phone ? (
+              <>
+                <span>
+                  <b>{t(active ? 'ui.selections' : 'ui.shortDetails')}</b> ·{' '}
+                  {tea?.name || t('ui.selectTea')}
+                </span>
+                <span aria-hidden>{active ? '⌃' : '⌄'}</span>
+              </>
+            ) : (
+              t(active ? 'ui.selections' : 'ui.details')
+            )}
+          </ScrollSummary>
+          <ScrollPanel
+            title={t('ui.selections')}
+            className={`panel picks ${styles.picks}`}
+            hideTitle={phone}
+            compact={phone}
+            toolbar={!dimensions.wide && tracking}
+          >
+            {draft && !draft.pending && (
+              <AromaList
+                selected={picks}
+                decoration={showArt && <Landscape scene="valley" />}
+                {...disclosure}
+              />
+            )}
+            {draft?.pending && <p>{t('ui.pending')}</p>}
+          </ScrollPanel>
+          {assigning && assigning.draft.id === draftId && !draft?.pending && (
+            <AssignmentDialog
+              draft={assigning.draft}
+              selected={assigning.picks}
+              onClose={closeAssignment}
+            />
+          )}
+        </div>
+      )}
+    </ProfileWorkspace>
+  );
+}

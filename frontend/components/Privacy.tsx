@@ -11,8 +11,8 @@ import {
   Input,
   Text,
 } from '@/design-system';
-import { preference } from '../models/drafts';
-import { useDraft } from './Drafts';
+import { preference } from '@/features/tasting';
+import { useDraft } from '@/features/tasting';
 import { api } from '@/shared/http';
 import { useSession } from '@/features/account';
 

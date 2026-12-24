@@ -7,9 +7,10 @@ import App from '../pages/_app';
 import { AromaTree } from '@/domain/wheel';
 
 vi.mock('@/features/account', () => ({
+  useSession:()=>({user:null}),
   SessionProvider: ({ children }) => <section data-session>{children}</section>,
 }));
-vi.mock('../components/Drafts', () => ({
+vi.mock('@/features/tasting', () => ({
   draftCleanup: {},
   Drafts: ({ children }) => <div data-drafts>{children}</div>,
 }));

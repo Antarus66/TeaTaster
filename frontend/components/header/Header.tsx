@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import { useSession } from '@/features/account';
 import Privacy from '../Privacy';
-import { useDraft } from '../Drafts';
+import { useDraft } from '@/features/tasting';
 import {LoginControls} from '@/features/account';
 import LangControls from './LangControls';
 import { ProfileHeaderSlot } from '@/design-system/profile/header';

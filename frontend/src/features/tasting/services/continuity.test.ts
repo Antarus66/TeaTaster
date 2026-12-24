@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { key, load } from '../models/drafts';
+import { key, load } from './drafts';
 import { submission } from '@/domain/tasting';
 
 afterEach(() => localStorage.removeItem(key));

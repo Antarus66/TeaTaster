@@ -1,13 +1,19 @@
-import { Drafts, draftCleanup } from '../components/Drafts';
+import { Drafts, draftCleanup } from '@/features/tasting';
 import '@/design-system/tokens/fonts/fonts.css';
 import '@/design-system/tokens/tokens.css';
 import '@/styles/globals.css';
 import { DocumentTheme } from '@/design-system/theme/DocumentTheme';
 import App, { type AppContext, type AppProps } from 'next/app';
-import { SessionProvider } from '@/features/account';
+import { SessionProvider, useSession } from '@/features/account';
 import { useEffect } from 'react';
 import { restoreLanguage } from '@/shared/i18n';
 import Layout from '../components/Layout';
+
+function DraftScope({ children }: { children: React.ReactNode }) {
+  const { user } = useSession();
+  const owner = user === undefined ? '' : user?.id || 'guest';
+  return <Drafts owner={owner}>{children}</Drafts>;
+}
 
 function MyApp({ Component, pageProps, router, styleNonce }: AppProps & { styleNonce?: string }) {
   useEffect(restoreLanguage, []);
@@ -18,7 +24,7 @@ function MyApp({ Component, pageProps, router, styleNonce }: AppProps & { styleN
         page
       ) : (
         <SessionProvider {...draftCleanup}>
-          <Drafts>
+          <DraftScope>
             <Layout
               tasting={
                 router.pathname === '/new-degustation' || router.pathname === '/tastings/[id]'
@@ -26,7 +32,7 @@ function MyApp({ Component, pageProps, router, styleNonce }: AppProps & { styleN
             >
               {page}
             </Layout>
-          </Drafts>
+          </DraftScope>
         </SessionProvider>
       )}
     </DocumentTheme>

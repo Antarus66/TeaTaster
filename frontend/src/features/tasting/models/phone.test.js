@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { shortcuts, toggleGroup, showDetails } from '../models/phone';
+import { shortcuts, toggleGroup, showDetails } from './phone';
 import { phoneWheel } from '@/shared/hooks';
 test('window follows sparse direct entry and stops at 20', () => {
   expect(shortcuts(2)).toEqual({ numbers: [1, 2, 3], next: 3 });

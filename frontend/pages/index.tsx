@@ -3,7 +3,7 @@ import { MemberHeading } from '@/features/history';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
-import { useDraft } from '../components/Drafts';
+import { useDraft } from '@/features/tasting';
 import { api } from '@/shared/http';
 import { useSession } from '@/features/account';
 import { AromaTree } from '@/domain/wheel';

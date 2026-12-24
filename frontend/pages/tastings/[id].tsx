@@ -1,6 +1,6 @@
 import { ListingLayout } from '@/design-system';
 import { useTranslation } from 'react-i18next';
-import { useDraft } from '../../components/Drafts';
+import { useDraft } from '@/features/tasting';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { api,sendRequest } from '@/shared/http';

@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest';
 import { submission } from '@/domain/tasting';
 import i18n from '@/shared/i18n';
-import { setIntensity, toggle } from '../models/drafts';
+import { setIntensity, toggle } from '@/features/tasting/models/selections';
 import { projectReview } from '@/domain/tasting';
 import { profileGeometry } from '@/domain/profile';
 import { liveProfile } from '@/domain/profile';
 import { reviewProfile } from '@/domain/profile';
-import { profileDraft, profileResult, profileTree } from '../stories/profileFixtures';
+import { profileDraft, profileResult, profileTree } from '../../stories/profileFixtures';
 
 it.each([true, false])(
   'keeps the same geometry after serialization and a locale change, tracking %s',

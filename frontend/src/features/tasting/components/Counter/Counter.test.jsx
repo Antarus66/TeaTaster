@@ -2,7 +2,7 @@ import '@/shared/i18n';
 import React from 'react';
 import { test, expect, vi } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';
-import Counter from '../components/Counter';
+import Counter from './Counter';
 test('bounds and gaps', () => {
   const set = vi.fn();
   const { rerender } = render(<Counter value={1} set={set} />);
