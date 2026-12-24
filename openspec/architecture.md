@@ -98,8 +98,9 @@ Keep one migration history. Consider a separate Django app only for independent 
 
 ### Layout and ownership
 
-**Transition.** The current modules `identity`, `teas`, `catalog`, `wheels`, `tastings`, `trash` and `sharing` still live directly under `tea/`.
-The current `tea/models.py` defines all ten models. The following tree shows the target.
+The current layout implements the feature-first design.
+Use `tea/models.py` for model discovery and historical imports. Define models in their features.
+Use `tea/admin.py` to call the feature registration functions in the original order.
 Each package also has an `__init__.py`.
 
 ```text
@@ -116,13 +117,15 @@ backend/
       collection/  models.py  admin.py  serializers.py  views.py  urls.py  tests/
       wheels/      models.py  admin.py  serializers.py  views.py  urls.py  tests/
                    services.py  seeding.py  snapshots.py
-      tastings/    models.py  admin.py  serializers.py  views.py  urls.py
-                   services.py  queries.py  validators.py  tests/
-        trash/     serializers.py  views.py  urls.py  services.py  tests/
+      tastings/    models.py  admin.py  views.py  urls.py  fields.py
+                   services.py  queries.py  validators.py  exceptions.py  tests/
+        serializers/  submission.py  metadata.py  detail.py  history.py
+        trash/     serializers.py  views.py  urls.py  services.py  queries.py  tests/
       sharing/     models.py  serializers.py  views.py  urls.py
                    services.py  queries.py  tests/
-    common/        serializers.py  pagination.py  permissions.py
+    common/        admin.py  serializers.py  pagination.py  permissions.py  tests/
     tests/         fixtures.py  test_private_api.py  test_admin.py
+                   test_registration.py  test_routes.py
     management/commands/seed_wheel.py
     migrations/
     seed/
@@ -147,7 +150,7 @@ backend/
 - Put complex reads and related data loading in `queries.py`. Define entities, constraints and reusable querysets in `models.py`.
 - Use `adapters.py` for providers and `admin.py` for administration. Add `types.py` or `exceptions.py` only for local domain types or errors.
 - Use DRF generic views and the ORM for simple operations. Avoid empty layers, general utility modules and compulsory repository wrappers.
-- Split a large module by responsibility. For example, put submission and history serializers in separate files under `serializers/`. Keep its public imports stable.
+- Split a large module by responsibility. Use [tasting serializers](../backend/tea/features/tastings/serializers/) as the example. Keep the public imports stable.
 - Keep feature tests in the feature. Put shared fixtures and integration tests in `tea/tests/`. Require two consumers before moving technical code to `common/`.
 
 An arrow points to a dependency. Each arrow permits only the interfaces that the caller needs.
@@ -180,6 +183,9 @@ and [deployment fixture](../testing/deployment/application.py) with each move of
 2. **History.** Check the filter serializer, then the owner query. Exclude trash. Resolve choices and colors from the owner's pinned versions. Apply local dates and filters. Check ordering, page size, query count and the private response.
 3. **Save.** Start one transaction. Lock the owner. Fingerprint the original request with sorted, compact JSON. Parse the draft ID. Check for an existing result before full validation. Return the original receipt with 200 for a match. Return 409 for different content. Check a new draft against its pinned wheel. Lock the active tea or create the inline tea. Save the tasting, groups and picks together. Return the receipt with 201. Check concurrent retries and rollback. Preserve immutable observations during corrections.
 4. **Trash.** Lock the owner's tasting. Call sharing to revoke the grant inside the same transaction. Keep a restored tasting private. Limit purge to the IDs from the confirmation request in the owner's trash. Check competing writes, grant revisions, note consent and the public field list.
+
+The [verification requirements](specs/backend-architecture-verification/spec.md) apply to all backend changes.
+Both verification modes require zero findings. Keep the legacy list empty.
 
 Check CSRF, caching, signed cursors and administrator access manually where automation lacks evidence.
 Follow the [backend instructions](../backend/AGENTS.md) and [verification procedure](../testing/backend/README.md).

@@ -1,5 +1,6 @@
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,6 +45,21 @@ class StyleTests(unittest.TestCase):
         self.write("backend/tea/models.py", 'TEA_NAME = "tea"\n')
         self.write("backend/tea/migrations/0001_initial.py", "import os\nx=1\n")
         self.assertEqual(self.check(), [Stage("lint", "pass"), Stage("format", "pass")])
+
+    def test_discovered_config_preserves_migrations(self):
+        self.write("backend/tea/models.py", "TEA = 1\n")
+        self.write("backend/tea/migrations/0001_initial.py", "import os\nx=1\n")
+        before = self.snapshot()
+        for folder, target in ((self.root, "backend"), (self.root / "backend", ".")):
+            for args in (["check"], ["format", "--check"]):
+                with self.subTest(folder=folder, args=args):
+                    subprocess.run(
+                        ["ruff", *args, "--no-cache", target],
+                        cwd=folder,
+                        check=True,
+                        capture_output=True,
+                    )
+        self.assertEqual(self.snapshot(), before)
 
     def test_lint_coverage_and_stable_findings(self):
         cases = {

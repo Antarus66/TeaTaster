@@ -38,11 +38,11 @@ After group 2, this group can proceed alongside group 4. Own application files, 
 
 After group 2, this group can proceed alongside group 3. Own `testing/backend/`, backend guidance and the coverage inventory. Reserve the default switch for group 5.
 
-- [ ] 4.1 Test an empty allowance set in both modes. Add failing fixtures for new findings, stale exemptions, missing tests and attempted allowance restoration.
-- [ ] 4.2 Review the original test identities and every relocation file. Require exactly one discovered replacement per original test. Inspect the moved assertions and preserve additional tests.
-- [ ] 4.3 Generate `coverage.md` from the scenario inventory. Reconcile all 17 original specifications and 396 headings. Keep new, superseded and pending requirements traceable.
-- [ ] 4.4 Add a separate section for the harness and applicable active changes. Test that incomplete evidence remains visible and cannot produce a full pass.
-- [ ] 4.5 Update the architecture reference and backend instructions to reflect actual paths and final policy. Check links from both agent entry points. Preserve all UI instructions.
+- [x] 4.1 Test an empty allowance set in both modes. Add failing fixtures for new findings, stale exemptions, missing tests and attempted allowance restoration.
+- [x] 4.2 Review the original test identities and every relocation file. Require exactly one discovered replacement per original test. Inspect the moved assertions and preserve additional tests.
+- [x] 4.3 Generate `coverage.md` from the scenario inventory. Reconcile all 17 original specifications and 396 headings. Keep new, superseded and pending requirements traceable.
+- [x] 4.4 Add a separate section for the harness and applicable active changes. Test that incomplete evidence remains visible and cannot produce a full pass.
+- [x] 4.5 Update the architecture reference and backend instructions to reflect actual paths and final policy. Check links from both agent entry points. Preserve all UI instructions.
 
 ## 5. Freeze the candidate
 

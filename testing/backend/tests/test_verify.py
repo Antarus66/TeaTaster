@@ -102,6 +102,28 @@ class VerificationTests(unittest.TestCase):
             (path / "runtime.json").write_text("{}")
             self.assertEqual(verify.load_reference(path)[0].outcome, "fail")
 
+    def test_empty_reference_and_reintroduced_allowances(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "reference"
+            shutil.copytree(verify.REFERENCE, path)
+            file = path / "legacy.json"
+            original = json.loads(file.read_text())
+            restored = dict(
+                stage="lint",
+                path=self.item.path,
+                rule=self.item.rule,
+                count=1,
+                identity=self.item.identity,
+            )
+            for strict in (False, True):
+                for entries in ([], [restored]):
+                    file.write_text(json.dumps(original | {"findings": entries}))
+                    stage, legacy = verify.strict_reference(path)
+                    self.assertFalse(legacy)
+                    ok, _ = verify.report([stage], legacy, strict, ("reference",))
+                    self.assertEqual(ok, not entries)
+                    self.assertFalse(self.evaluate((self.item,), strict, legacy)[0])
+
     def test_scenario_evidence_requires_its_own_review(self):
         index = json.loads((verify.REFERENCE / "scenarios.json").read_text())
         self.assertEqual(len(index), 396)

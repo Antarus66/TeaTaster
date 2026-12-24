@@ -66,6 +66,14 @@ def load_reference(directory):
     return Stage("reference", "pass"), legacy
 
 
+def strict_reference(directory):
+    """Reject attempts to restore resolved legacy findings."""
+    stage, legacy = load_reference(directory)
+    if legacy:
+        stage = Stage("reference", "fail", ("Keep the legacy findings list empty.",))
+    return stage, Counter()
+
+
 def scenarios(root):
     for file in sorted((root / "openspec/specs").glob("*/spec.md")):
         requirement = None

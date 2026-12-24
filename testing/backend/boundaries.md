@@ -53,7 +53,7 @@ Read the path, optional source line, rule and correction.
 File placement depends on the path. Declarations depend on the kind, name and misplaced role.
 Import findings depend on the statement syntax and resolved target.
 The check counts each occurrence separately. Moving a line alone preserves its identity.
-The stage reports every finding. Only the verification command processes legacy records.
+The stage reports every finding. The verification command rejects every finding.
 
 Run the boundary fixtures from the root.
 

@@ -12,7 +12,7 @@ Follow the [root instructions](../AGENTS.md) for changes that also affect the in
 
 Keep one Django app named `tea`. Use `tea/features/<feature>/` for new feature code.
 For history, use `tastings/queries.py` for reads. Use `tastings/views.py` for HTTP.
-Keep the history tests in `tastings/tests/`. Consult the architecture for current paths during the transition.
+Keep the history tests in `tastings/tests/`. Use `tastings/serializers/history.py` for history representations.
 Share technical code only across real consumers. Keep the application root for Django discovery and routing.
 
 ## Write readable Python
@@ -35,5 +35,7 @@ Check schema names and OPTIONS metadata before renaming classes.
 6. Record results, skips and missing evidence for each affected scenario.
 
 Record the owner, scope, reason, evidence and removal condition for each exception.
-Remove each resolved legacy entry with its fix. Never expand the allowance list.
+Both command modes require zero findings. Keep the legacy list empty.
+Check [model discovery](tea/models.py) and [admin registration](tea/admin.py) after a model change.
+Run `python3 testing/backend/upgrade.py` to check a model move against populated data.
 Stop integration on a missing check or contract difference. Never change expectations to hide a difference.
