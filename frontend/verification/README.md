@@ -92,3 +92,24 @@ with the same environment. These journeys cover interrupted edits and saves,
 owner filters, anonymous and signed-in revocation, and identical canvas output
 before saving, on first review, after reload and on a shared link. Check both
 tracked and untracked payloads for accidental defaults.
+## Architecture and preservation
+
+Use Node 24 and run `npm ci` in `frontend/`. Read the [architecture guide](../ARCHITECTURE.md).
+Run `npm run verify:architecture` for the local rules and their fixture tests.
+The pull request job **Frontend architecture** runs these commands. A repository
+administrator can select this job as a required check. The workflow alone does
+not configure branch protection.
+
+Run `npm run verify:frontend` on the reference host. It checks architecture,
+runs `npm run verify:design`, builds Next and compares individual results
+with [the reviewed inventory](architecture/coverage/expected.json).
+The inventory covers unit test names, journey names, catalog cases and story
+IDs, exported visuals, board hashes and Pages Router entries. Review any
+intentional change to those identities separately. Never refresh the inventory
+or visual references to make a failing run pass.
+
+Browser discovery requires no login. To check actual outcomes, use the
+[disposable gateway](../../README.md) with mock OAuth and its synthetic admin.
+Set `BASE_URL`, `MOCK_OAUTH=1` and `TEST_ADMIN_PASSWORD` for that stack.
+Run `npm run verify:journeys`. Keep `npm run browser` for focused runs.
+Do not commit the local reports in `test-results/`.

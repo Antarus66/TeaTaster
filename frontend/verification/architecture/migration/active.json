@@ -1,0 +1,17 @@
+{
+  "active": [
+    "FILES .storybook",
+    "FILES browser",
+    "FILES components",
+    "FILES design-system",
+    "FILES stories",
+    "FILES tests",
+    "CYCLE models/drafts.ts",
+    "CYCLE models/profile/geometry/index.ts",
+    "CYCLE components/Result.tsx",
+    "CYCLE components/HistoryFilters.tsx",
+    "CYCLE components/Timeline.tsx"
+  ],
+  "redirects": {},
+  "bridges": {}
+}

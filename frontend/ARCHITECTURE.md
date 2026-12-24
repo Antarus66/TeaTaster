@@ -1,0 +1,125 @@
+# Frontend architecture
+
+## Review order
+
+For frontend planning, implementation, refactoring and review, keep the product contracts, framework requirements,
+design system and verification rules. Apply the local skills in this order.
+
+1. [Frontend Fundamentals](../.agents/skills/frontend-fundamentals/SKILL.md) first for every frontend change.
+2. [Google TypeScript Style](../.agents/skills/google-typescript-style/SKILL.md) second for TypeScript and TSX.
+
+Record the owner, boundaries, four quality decisions, TypeScript review, checks
+and gaps. Complete shared work before dependent views. Run `npm run verify:frontend`
+in the frontend directory and the affected gateway journeys.
+
+## Choose an owner
+
+Use `src/pages` for Next Pages Router entry points, parameters and document hooks.
+Use `src/shell` to compose providers, navigation and workflows. Put global CSS
+in `src/styles`. Leave public assets, configuration, integration tests, browser
+journeys, multi-component stories, Storybook and verification at the frontend root.
+
+| Directory under `src/features` | Responsibility |
+| --- | --- |
+| account | Session, sign-in and logout |
+| tea-collection | Tea list, editing, archive and restore |
+| history | Applied and editable filters, timeline, paging, trash and restore |
+| tasting | Drafts, infusions, selections, live workspace and submission |
+| review | Private results, correction, repeat and trash actions |
+| sharing | Grants, note consent and public results |
+
+Use `src/domain/{tea,tasting,wheel,profile}` for contracts and deterministic
+calculations. Use `src/shared` for HTTP, generic hooks, translations, storage
+primitives and utilities with no workflow policy. Use `src/design-system` for
+elements (Atoms), molecules, organisms, templates, tokens, theme and assets.
+Put a reusable control in elements before using it. Keep page layout with its owner.
+
+Register a new kebab-case feature and its public `index.ts` in this table and
+[policy](verification/architecture/policy.mjs). Record the reason and test the
+allowed and forbidden dependencies. Use only necessary roles. Choose from
+`components`, `hooks`, `services`, `models`, `types`, `constants`, `enums`,
+`utils` and `fixtures`. Register a named subfeature before repeating roles.
+Use PascalCase for visual units, camelCase for helpers and useName for hooks.
+Prefer literal unions when callers need no runtime enumeration.
+
+```text
+src/features/history/
+  index.ts
+  components/HistoryFilters/
+    HistoryFilters.tsx
+    HistoryFilters.module.css
+    HistoryFilters.stories.tsx
+    HistoryFilters.test.jsx
+  hooks/useHistory.ts
+  models/historyFilters.ts
+  models/historyFilters.test.js
+  services/historyService.ts
+  types/history.types.ts
+```
+
+Keep one primary visual component per named folder. Put its dedicated tests,
+styles, stories and private helpers there. Keep small private views local.
+Keep a grouped scenario intact when it covers a composition. Identify the
+components in that scenario through real imports and the catalog inventory.
+Routes and providers without standalone UI do not need a component folder.
+
+## Imports
+
+Use `@/*` for `src/*`. Use relative imports internally. Import other modules
+through their public API. This includes types, re-exports and lazy imports.
+
+| Source | Permitted targets outside its module |
+| --- | --- |
+| pages | Shell, features and lower layers |
+| shell | Features, design system, domain and shared |
+| features | Design system, domain and shared |
+| design-system | Domain contracts and shared infrastructure |
+| domain | Other domain APIs and pure shared utilities |
+| shared | Other shared APIs and appropriate libraries |
+| models | Pure calculations and contracts only |
+
+Keep imports acyclic. Use props for Start, repeat, account state and logout
+callbacks. Register and justify any directed feature dependency before use.
+Public examples include `@/features/history`, `@/domain/tea`, `@/shared/http`
+and `@/design-system`. Secondary design system entries cover overlays, theme,
+token CSS and lazy rendering. See the policy for the exact paths. Keep tests,
+fixtures, stories and verification out of production dependencies. Dedicated
+tests can exercise internals.
+
+## Local checks
+
+| Rule | Action |
+| --- | --- |
+| FILES | Fail above 7 direct JS, JSX, TS, TSX, module variants or CSS files, including companions. Split by responsibility. |
+| WIDTH / DEPTH | Warn above 7 direct subdirectories or 5 levels below a feature. |
+| COMPONENT / FUNCTION | Warn above 200 physical component lines or 50 production function lines. Fail above 300 component lines. |
+| OWNER / LOCATION | Register each root, feature and role. Keep primary views and companions together. |
+| IMPORT / EDGE / CYCLE | Resolve local targets. Use public APIs and remove forbidden dependencies. |
+| SKILL / COVERAGE | Restore the intended local guidance or the missing identity. |
+
+The line count includes comments and blanks. A final newline adds no line.
+Exclude configuration, framework declarations, dependencies, build output,
+generated assets, translations, fonts and references. For a component exception,
+record the exact path, reason, upper bound and review condition in the policy.
+Remove it when the reason expires. No exception applies by default.
+
+## Review record
+
+For each checkpoint record the affected paths, owner, preserved behavior,
+decisions below, checks and gaps. For a finding include the line, consequence
+and correction. State which project constraint determines a trade-off.
+
+| Decision | HistoryFilters | Shared HTTP |
+| --- | --- | --- |
+| Readability | Name the invalid date condition in the filter model. | Give empty and JSON responses explicit names. |
+| Predictability | Cancel leaves applied criteria intact. Apply submits once. | The caller initiates the request and handles failure or cancellation. |
+| Cohesion | Keep draft criteria, controls and interaction tests together. | Keep CSRF and response handling with transport. |
+| Coupling | Accept the history contract without importing Timeline. | Do not import session state. Keep cursor size and purge batch size independent even when both equal 100. |
+| TypeScript | Narrow the field key before indexing criteria. | Narrow unknown envelopes. Never present an empty response as data. |
+| Evidence | Check invalid dates, removal, cancel, apply and both filter boards. | Check 204, JSON, CSRF, revision headers and failures. |
+
+Review names, exports, public types, effects, narrowing and every retained cast
+or suppression. Review a second consumer before sharing an invariant. Share only
+when both consumers must change together. Use human review for these decisions.
+Automation verifies wiring, structure, imports and coverage. See the
+[verification guide](verification/README.md) for commands.

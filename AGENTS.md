@@ -49,3 +49,16 @@ Follow [backend instructions](backend/AGENTS.md) for backend code, callers and c
 Read the [backend architecture](openspec/architecture.md#backend-architecture) before planning.
 Run `python3 testing/backend/verify.py` from the repository root.
 Apply both sets of rules when a change also affects the interface.
+
+## Frontend architecture
+
+For frontend planning, implementation, refactoring and review, follow the
+[frontend guide](frontend/ARCHITECTURE.md). Keep the product contracts, framework requirements,
+design system and verification rules. Apply the local skills in this order.
+
+1. [Frontend Fundamentals](.agents/skills/frontend-fundamentals/SKILL.md) first for every frontend change.
+2. [Google TypeScript Style](.agents/skills/google-typescript-style/SKILL.md) second for TypeScript and TSX.
+
+Record the owner, boundaries, four quality decisions, TypeScript review, checks
+and gaps. Complete shared work before dependent views. Run `npm run verify:frontend`
+in the frontend directory and the affected gateway journeys.

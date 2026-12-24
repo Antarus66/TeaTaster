@@ -1,0 +1,1088 @@
+{
+  "owner": "Frontend",
+  "reason": "Legacy structure at e902b86 plus replay case",
+  "expires": "Cutover in group 14",
+  "errors": [
+    {
+      "rule": "FILES",
+      "file": ".storybook",
+      "message": "12 direct files > 7, split by responsibility: catalog.spec.mjs, coverage.mjs, main.ts, playwright.config.mjs, preview.tsx, profile-catalog.spec.mjs, profile-controls.spec.mjs, profile-panel.spec.mjs, profile-scene.spec.mjs, profile-workspace.spec.mjs, static.mjs, typography.spec.mjs"
+    },
+    {
+      "rule": "FILES",
+      "file": "browser",
+      "message": "26 direct files > 7, split by responsibility: app.spec.js, auth.spec.js, collection.spec.js, docs.spec.js, drafts.spec.js, filters.js, fixture.js, history.spec.js, historyFilters.spec.js, intensity.spec.js, language.spec.js, login.js, phone.spec.js, print.spec.js, privateLists.spec.js, profile-live.spec.js, profile-parity.spec.js, profile-review.spec.js, publication.spec.js, responsive.spec.js, review.spec.js, save.spec.js, share.spec.js, tokens.spec.js, tracking.spec.js, wheelPaper.js"
+    },
+    {
+      "rule": "FILES",
+      "file": "components",
+      "message": "28 direct files > 7, split by responsibility: AssignInfusions.module.css, AssignInfusions.tsx, Counter.tsx, Drafts.tsx, History.module.css, HistoryFilters.module.css, HistoryFilters.stories.tsx, HistoryFilters.tsx, HistoryResults.tsx, Layout.tsx, MemberHeading.tsx, Metadata.tsx, OwnerReview.tsx, Phone.module.css, Privacy.tsx, Result.tsx, Review.module.css, ReviewWheel.tsx, Save.tsx, SignIn.module.css, SignIn.tsx, TastingBin.tsx, TeaForm.tsx, Timeline.tsx, Tracking.tsx, historyFilterModel.ts, session.tsx, useSquare.ts"
+    },
+    {
+      "rule": "FILES",
+      "file": "design-system",
+      "message": "34 direct files > 7, split by responsibility: ArcLabel.stories.tsx, ArcLabel.tsx, DocumentTheme.tsx, IntensitySlider.module.css, IntensitySlider.tsx, Landscape.module.css, Landscape.stories.tsx, Landscape.tsx, PaperDialog.module.css, PaperDialog.stories.tsx, PaperDialog.tsx, ProfileControls.module.css, ProfileControls.tsx, ProviderActions.module.css, ProviderActions.stories.tsx, ProviderActions.tsx, ReviewControls.module.css, ReviewControls.tsx, Scroll.module.css, Scroll.stories.tsx, ScrollPanel.module.css, ScrollPanel.stories.tsx, ScrollPanel.tsx, StatusMessage.module.css, StatusMessage.tsx, Tabs.tsx, atoms.tsx, components.module.css, contracts.ts, index.ts, layout.tsx, molecules.tsx, overlays.tsx, theme.tsx"
+    },
+    {
+      "rule": "FILES",
+      "file": "stories",
+      "message": "27 direct files > 7, split by responsibility: AssignInfusions.stories.tsx, AssignmentControls.stories.tsx, Atoms.stories.tsx, Errors.stories.tsx, Foundations.stories.tsx, History.stories.tsx, InkLandscapes.module.css, InkLandscapes.stories.tsx, LiveFixture.tsx, LiveTasting.stories.tsx, Molecules.stories.tsx, Organisms.stories.tsx, Overlays.stories.tsx, Paper.stories.tsx, Privacy.stories.tsx, ProfileControls.stories.tsx, ProfilePanel.stories.tsx, ProfileScene.stories.tsx, ProfileWorkspace.stories.tsx, Review.stories.tsx, ReviewControls.stories.tsx, Selections.stories.tsx, Templates.stories.tsx, historicalWheel.ts, profileFixtures.ts, springMist.ts, verifyWheelPaper.ts"
+    },
+    {
+      "rule": "FILES",
+      "file": "tests",
+      "message": "41 direct files > 7, split by responsibility: Tracking.test.jsx, app.test.jsx, arcLabel.test.jsx, assignmentControls.test.jsx, atomic-types.ts, atomic.test.jsx, boundaries.test.js, continuity.test.ts, counter.test.jsx, documentServer.test.tsx, documentTheme.test.tsx, drafts.test.js, groups.test.js, historyFilterModel.test.js, historyFilters.test.jsx, historyViews.test.jsx, language.test.js, layout.test.js, metadata.test.jsx, phone.test.js, pixels.test.js, privateLists.test.ts, profile-contracts.test.ts, profile-geometry.test.ts, profile-live.test.ts, profile-parity.test.ts, profile-review.test.ts, profile-scene.test.tsx, profileControls.test.jsx, profileInteraction.test.ts, profilePanel.test.tsx, profileReviewPages.test.tsx, profileWorkspace.test.tsx, review-model.test.ts, review-routes.test.jsx, review.test.jsx, scrollPanel.test.jsx, tea.test.jsx, token-branches.test.jsx, tokens.test.jsx, tray.test.jsx"
+    },
+    {
+      "rule": "CYCLE",
+      "file": "models/drafts.ts",
+      "message": "models/drafts.ts -> components/Metadata.tsx -> models/drafts.ts — extract a contract"
+    },
+    {
+      "rule": "CYCLE",
+      "file": "models/profile/geometry/index.ts",
+      "message": "models/profile/geometry/index.ts -> models/profile/geometry/wash.ts -> models/profile/geometry/index.ts — extract a contract"
+    },
+    {
+      "rule": "CYCLE",
+      "file": "components/Result.tsx",
+      "message": "components/Result.tsx -> models/profile/review.ts -> models/review.ts -> components/Result.tsx — extract a contract"
+    },
+    {
+      "rule": "CYCLE",
+      "file": "components/HistoryFilters.tsx",
+      "message": "components/HistoryFilters.tsx -> components/Timeline.tsx -> components/HistoryFilters.tsx — extract a contract"
+    },
+    {
+      "rule": "CYCLE",
+      "file": "components/Timeline.tsx",
+      "message": "components/Timeline.tsx -> components/HistoryResults.tsx -> components/Timeline.tsx — extract a contract"
+    }
+  ],
+  "edges": {
+    ".storybook/catalog.spec.mjs": [
+      ".storybook/coverage.mjs",
+      ".storybook/static.mjs"
+    ],
+    ".storybook/coverage.mjs": [],
+    ".storybook/main.ts": [],
+    ".storybook/playwright.config.mjs": [],
+    ".storybook/preview.tsx": [
+      "design-system/theme.tsx",
+      "design-system/tokens/fonts/fonts.css",
+      "design-system/tokens/tokens.css",
+      "styles/globals.css"
+    ],
+    ".storybook/profile-catalog.spec.mjs": [
+      ".storybook/static.mjs"
+    ],
+    ".storybook/profile-controls.spec.mjs": [
+      ".storybook/static.mjs"
+    ],
+    ".storybook/profile-panel.spec.mjs": [
+      ".storybook/static.mjs"
+    ],
+    ".storybook/profile-scene.spec.mjs": [
+      ".storybook/static.mjs"
+    ],
+    ".storybook/profile-workspace.spec.mjs": [
+      ".storybook/static.mjs"
+    ],
+    ".storybook/static.mjs": [],
+    ".storybook/typography.spec.mjs": [
+      ".storybook/static.mjs"
+    ],
+    "browser/app.spec.js": [],
+    "browser/auth.spec.js": [
+      "browser/login.js"
+    ],
+    "browser/collection.spec.js": [
+      "browser/fixture.js",
+      "browser/login.js"
+    ],
+    "browser/docs.spec.js": [],
+    "browser/drafts.spec.js": [
+      "browser/login.js"
+    ],
+    "browser/filters.js": [],
+    "browser/fixture.js": [
+      "browser/login.js"
+    ],
+    "browser/history.spec.js": [
+      "browser/filters.js",
+      "browser/fixture.js"
+    ],
+    "browser/historyFilters.spec.js": [
+      "browser/filters.js"
+    ],
+    "browser/intensity.spec.js": [
+      "browser/login.js"
+    ],
+    "browser/language.spec.js": [
+      "browser/fixture.js"
+    ],
+    "browser/login.js": [],
+    "browser/phone.spec.js": [],
+    "browser/print.spec.js": [
+      "browser/wheelPaper.js"
+    ],
+    "browser/privateLists.spec.js": [
+      "browser/fixture.js",
+      "browser/login.js"
+    ],
+    "browser/profile-live.spec.js": [
+      "browser/login.js"
+    ],
+    "browser/profile-parity.spec.js": [
+      "browser/login.js"
+    ],
+    "browser/profile-review.spec.js": [
+      "browser/fixture.js"
+    ],
+    "browser/publication.spec.js": [
+      "browser/fixture.js",
+      "browser/login.js"
+    ],
+    "browser/responsive.spec.js": [
+      "browser/filters.js"
+    ],
+    "browser/review.spec.js": [
+      "browser/fixture.js",
+      "browser/wheelPaper.js"
+    ],
+    "browser/save.spec.js": [
+      "browser/fixture.js",
+      "browser/login.js"
+    ],
+    "browser/share.spec.js": [
+      "browser/fixture.js"
+    ],
+    "browser/tokens.spec.js": [],
+    "browser/tracking.spec.js": [],
+    "browser/wheelPaper.js": [],
+    "components/AssignInfusions.module.css": [],
+    "components/AssignInfusions.tsx": [
+      "components/AssignInfusions.module.css",
+      "design-system/index.ts",
+      "design-system/overlays.tsx",
+      "i18n/format.ts",
+      "models/aroma/AromaTree.ts",
+      "models/drafts.ts"
+    ],
+    "components/Counter.tsx": [
+      "design-system/index.ts"
+    ],
+    "components/Drafts.tsx": [
+      "components/session.tsx",
+      "design-system/index.ts",
+      "design-system/overlays.tsx",
+      "models/aroma/RawAromaTree.ts",
+      "models/drafts.ts"
+    ],
+    "components/History.module.css": [],
+    "components/HistoryFilters.module.css": [],
+    "components/HistoryFilters.stories.tsx": [
+      "components/HistoryFilters.tsx",
+      "design-system/index.ts"
+    ],
+    "components/HistoryFilters.tsx": [
+      "components/HistoryFilters.module.css",
+      "components/TeaForm.tsx",
+      "components/Timeline.tsx",
+      "components/historyFilterModel.ts",
+      "design-system/index.ts"
+    ],
+    "components/HistoryResults.tsx": [
+      "components/History.module.css",
+      "components/Timeline.tsx",
+      "design-system/index.ts",
+      "i18n/format.ts"
+    ],
+    "components/Layout.tsx": [
+      "components/header/Header.tsx",
+      "components/profile/workspace/header.tsx",
+      "design-system/index.ts"
+    ],
+    "components/MemberHeading.tsx": [
+      "components/History.module.css",
+      "design-system/index.ts"
+    ],
+    "components/Metadata.tsx": [
+      "components/TeaForm.tsx",
+      "design-system/index.ts",
+      "models/drafts.ts"
+    ],
+    "components/OwnerReview.tsx": [
+      "components/Metadata.tsx",
+      "components/Privacy.tsx",
+      "components/Result.tsx",
+      "components/Review.module.css",
+      "design-system/index.ts",
+      "design-system/overlays.tsx"
+    ],
+    "components/Phone.module.css": [],
+    "components/Privacy.tsx": [
+      "components/Drafts.tsx",
+      "components/session.tsx",
+      "design-system/index.ts",
+      "models/drafts.ts"
+    ],
+    "components/Result.tsx": [
+      "components/Metadata.tsx",
+      "components/Phone.module.css",
+      "components/Review.module.css",
+      "components/ReviewWheel.tsx",
+      "components/TeaForm.tsx",
+      "components/profile/panel/index.tsx",
+      "components/profile/scene/index.tsx",
+      "components/profile/workspace/index.tsx",
+      "design-system/index.ts",
+      "i18n/format.ts",
+      "i18n/intensity.ts",
+      "models/aroma/RawAromaTree.ts",
+      "models/phone.ts",
+      "models/profile/review.ts",
+      "models/review.ts"
+    ],
+    "components/Review.module.css": [],
+    "components/ReviewWheel.tsx": [
+      "components/Review.module.css",
+      "components/degustation/aroma-circle/AromaCircle.tsx",
+      "components/useSquare.ts",
+      "design-system/index.ts",
+      "models/aroma/AromaTree.ts"
+    ],
+    "components/Save.tsx": [
+      "components/Drafts.tsx",
+      "components/Metadata.tsx",
+      "components/Phone.module.css",
+      "components/TeaForm.tsx",
+      "components/profile/workspace/index.tsx",
+      "components/session.tsx",
+      "design-system/index.ts",
+      "models/drafts.ts",
+      "models/privateLists.ts"
+    ],
+    "components/SignIn.module.css": [],
+    "components/SignIn.tsx": [
+      "design-system/index.ts"
+    ],
+    "components/TastingBin.tsx": [
+      "components/Result.tsx",
+      "components/session.tsx",
+      "design-system/index.ts",
+      "design-system/overlays.tsx",
+      "i18n/format.ts",
+      "models/privateLists.ts"
+    ],
+    "components/TeaForm.tsx": [
+      "design-system/index.ts"
+    ],
+    "components/Timeline.tsx": [
+      "components/HistoryFilters.tsx",
+      "components/HistoryResults.tsx",
+      "components/Result.tsx",
+      "components/TastingBin.tsx",
+      "components/TeaForm.tsx",
+      "components/session.tsx",
+      "design-system/index.ts"
+    ],
+    "components/Tracking.tsx": [
+      "components/AssignInfusions.tsx",
+      "components/Counter.tsx",
+      "components/Drafts.tsx",
+      "components/Phone.module.css",
+      "design-system/index.ts",
+      "models/aroma/AromaTree.ts",
+      "models/drafts.ts",
+      "models/phone.ts"
+    ],
+    "components/degustation/aroma-circle/AromaCircle.module.css": [
+      "design-system/paper/DeepGrain.module.css"
+    ],
+    "components/degustation/aroma-circle/AromaCircle.tsx": [
+      "components/degustation/aroma-circle/AromaCircle.module.css",
+      "components/degustation/aroma-circle/labels.ts",
+      "components/degustation/aroma-circle/useIntensity.tsx",
+      "design-system/index.ts",
+      "design-system/tokens/index.ts",
+      "models/aroma/AromaTree.ts",
+      "models/aroma/layout.ts"
+    ],
+    "components/degustation/aroma-circle/labels.ts": [
+      "design-system/tokens/index.ts"
+    ],
+    "components/degustation/aroma-circle/useIntensity.tsx": [
+      "components/degustation/aroma-circle/AromaCircle.module.css",
+      "design-system/index.ts",
+      "i18n/intensity.ts",
+      "models/aroma/AromaTree.ts"
+    ],
+    "components/degustation/aroma-list/AromaList.module.css": [],
+    "components/degustation/aroma-list/AromaList.tsx": [
+      "components/Drafts.tsx",
+      "design-system/index.ts",
+      "i18n/intensity.ts",
+      "models/aroma/AromaTree.ts",
+      "models/drafts.ts",
+      "models/groups.ts"
+    ],
+    "components/header/Header.tsx": [
+      "components/Drafts.tsx",
+      "components/Privacy.tsx",
+      "components/header/LangControls.tsx",
+      "components/header/auth/LoginControls.tsx",
+      "components/profile/workspace/header.tsx",
+      "components/session.tsx",
+      "design-system/index.ts",
+      "design-system/overlays.tsx"
+    ],
+    "components/header/LangControls.tsx": [
+      "design-system/index.ts",
+      "design-system/overlays.tsx",
+      "i18n/i18n.ts"
+    ],
+    "components/header/auth/LoginControls.tsx": [
+      "components/header/auth/ProfileCard.tsx",
+      "components/header/auth/ProfileMenu.tsx",
+      "components/session.tsx",
+      "design-system/index.ts",
+      "design-system/overlays.tsx"
+    ],
+    "components/header/auth/ProfileCard.module.css": [],
+    "components/header/auth/ProfileCard.tsx": [
+      "components/header/auth/ProfileCard.module.css",
+      "components/header/auth/User.ts",
+      "design-system/overlays.tsx"
+    ],
+    "components/header/auth/ProfileMenu.tsx": [
+      "components/session.tsx",
+      "design-system/index.ts",
+      "design-system/overlays.tsx"
+    ],
+    "components/header/auth/User.ts": [],
+    "components/historyFilterModel.ts": [
+      "components/TeaForm.tsx",
+      "components/Timeline.tsx"
+    ],
+    "components/profile/panel/Panel.module.css": [],
+    "components/profile/panel/Rows.tsx": [
+      "components/profile/panel/Panel.module.css",
+      "design-system/index.ts",
+      "i18n/profile.ts",
+      "models/profile/contracts.ts"
+    ],
+    "components/profile/panel/index.tsx": [
+      "components/profile/panel/Panel.module.css",
+      "components/profile/panel/Rows.tsx",
+      "design-system/index.ts",
+      "i18n/format.ts",
+      "i18n/profile.ts",
+      "models/aroma/layout.ts",
+      "models/profile/contracts.ts"
+    ],
+    "components/profile/scene/annotations.ts": [
+      "components/profile/scene/projection.ts",
+      "design-system/tokens/index.ts",
+      "models/profile/contracts.ts",
+      "models/profile/geometry/index.ts"
+    ],
+    "components/profile/scene/index.tsx": [
+      "components/degustation/aroma-circle/AromaCircle.tsx",
+      "components/profile/scene/annotations.ts",
+      "components/profile/scene/paint.ts",
+      "components/profile/scene/projection.ts",
+      "components/profile/scene/scene.module.css",
+      "components/profile/scene/useMotion.ts",
+      "design-system/index.ts",
+      "i18n/profile.ts",
+      "models/profile/contracts.ts",
+      "models/profile/geometry/index.ts"
+    ],
+    "components/profile/scene/paint.ts": [
+      "components/profile/scene/annotations.ts",
+      "components/profile/scene/projection.ts",
+      "design-system/tokens/index.ts",
+      "models/profile/contracts.ts",
+      "models/profile/geometry/folds.ts",
+      "models/profile/geometry/index.ts"
+    ],
+    "components/profile/scene/projection.ts": [
+      "models/profile/contracts.ts",
+      "models/profile/geometry/folds.ts",
+      "models/profile/geometry/index.ts"
+    ],
+    "components/profile/scene/scene.module.css": [],
+    "components/profile/scene/useMotion.ts": [
+      "components/profile/scene/projection.ts",
+      "models/profile/contracts.ts",
+      "models/profile/geometry/folds.ts"
+    ],
+    "components/profile/workspace/header.tsx": [
+      "components/profile/workspace/workspace.module.css"
+    ],
+    "components/profile/workspace/index.tsx": [
+      "components/profile/workspace/header.tsx",
+      "components/profile/workspace/layout.ts",
+      "components/profile/workspace/workspace.module.css",
+      "design-system/index.ts",
+      "models/profile/contracts.ts",
+      "models/profile/interaction/index.ts"
+    ],
+    "components/profile/workspace/layout.ts": [],
+    "components/profile/workspace/workspace.module.css": [],
+    "components/session.tsx": [
+      "components/SignIn.tsx",
+      "design-system/index.ts",
+      "models/drafts.ts"
+    ],
+    "components/useSquare.ts": [],
+    "design-system/ArcLabel.stories.tsx": [
+      "design-system/index.ts"
+    ],
+    "design-system/ArcLabel.tsx": [],
+    "design-system/DocumentTheme.tsx": [
+      "design-system/theme.tsx"
+    ],
+    "design-system/IntensitySlider.module.css": [],
+    "design-system/IntensitySlider.tsx": [
+      "design-system/IntensitySlider.module.css",
+      "design-system/atoms.tsx",
+      "design-system/contracts.ts"
+    ],
+    "design-system/Landscape.module.css": [],
+    "design-system/Landscape.stories.tsx": [
+      "design-system/index.ts"
+    ],
+    "design-system/Landscape.tsx": [
+      "design-system/Landscape.module.css",
+      "design-system/contracts.ts"
+    ],
+    "design-system/PaperDialog.module.css": [],
+    "design-system/PaperDialog.stories.tsx": [
+      "design-system/index.ts"
+    ],
+    "design-system/PaperDialog.tsx": [
+      "design-system/PaperDialog.module.css",
+      "design-system/atoms.tsx",
+      "design-system/layout.tsx"
+    ],
+    "design-system/ProfileControls.module.css": [],
+    "design-system/ProfileControls.tsx": [
+      "design-system/ProfileControls.module.css",
+      "design-system/atoms.tsx",
+      "design-system/contracts.ts"
+    ],
+    "design-system/ProviderActions.module.css": [],
+    "design-system/ProviderActions.stories.tsx": [
+      "design-system/index.ts"
+    ],
+    "design-system/ProviderActions.tsx": [
+      "design-system/ProviderActions.module.css",
+      "design-system/atoms.tsx",
+      "design-system/overlays.tsx"
+    ],
+    "design-system/ReviewControls.module.css": [],
+    "design-system/ReviewControls.tsx": [
+      "design-system/ReviewControls.module.css",
+      "design-system/atoms.tsx",
+      "design-system/contracts.ts",
+      "design-system/overlays.tsx"
+    ],
+    "design-system/Scroll.module.css": [],
+    "design-system/Scroll.stories.tsx": [
+      "design-system/index.ts",
+      "design-system/tokens/index.ts",
+      "stories/springMist.ts"
+    ],
+    "design-system/ScrollPanel.module.css": [],
+    "design-system/ScrollPanel.stories.tsx": [
+      "design-system/index.ts",
+      "design-system/tokens/index.ts"
+    ],
+    "design-system/ScrollPanel.tsx": [
+      "design-system/Scroll.module.css",
+      "design-system/ScrollPanel.module.css",
+      "design-system/atoms.tsx",
+      "design-system/contracts.ts",
+      "design-system/layout.tsx"
+    ],
+    "design-system/StatusMessage.module.css": [],
+    "design-system/StatusMessage.tsx": [
+      "design-system/StatusMessage.module.css"
+    ],
+    "design-system/Tabs.tsx": [
+      "design-system/ProfileControls.module.css",
+      "design-system/atoms.tsx"
+    ],
+    "design-system/atoms.tsx": [
+      "design-system/components.module.css",
+      "design-system/contracts.ts",
+      "design-system/overlays.tsx",
+      "design-system/tokens/index.ts"
+    ],
+    "design-system/components.module.css": [],
+    "design-system/contracts.ts": [],
+    "design-system/index.ts": [
+      "design-system/ArcLabel.tsx",
+      "design-system/IntensitySlider.tsx",
+      "design-system/Landscape.tsx",
+      "design-system/PaperDialog.tsx",
+      "design-system/ProfileControls.tsx",
+      "design-system/ProviderActions.tsx",
+      "design-system/ReviewControls.tsx",
+      "design-system/ScrollPanel.tsx",
+      "design-system/Tabs.tsx",
+      "design-system/atoms.tsx",
+      "design-system/contracts.ts",
+      "design-system/layout.tsx",
+      "design-system/molecules.tsx"
+    ],
+    "design-system/layout.tsx": [
+      "design-system/Scroll.module.css",
+      "design-system/atoms.tsx",
+      "design-system/components.module.css",
+      "design-system/contracts.ts"
+    ],
+    "design-system/molecules.tsx": [
+      "design-system/Scroll.module.css",
+      "design-system/atoms.tsx",
+      "design-system/components.module.css",
+      "design-system/contracts.ts"
+    ],
+    "design-system/overlays.tsx": [],
+    "design-system/paper/DeepGrain.module.css": [],
+    "design-system/paper/page.css": [],
+    "design-system/theme.tsx": [
+      "design-system/tokens/index.ts"
+    ],
+    "design-system/tokens/fonts/fonts.css": [],
+    "design-system/tokens/generate.mjs": [
+      "design-system/tokens/index.ts"
+    ],
+    "design-system/tokens/index.ts": [],
+    "design-system/tokens/tokens.css": [],
+    "i18n/format.ts": [],
+    "i18n/i18n.ts": [],
+    "i18n/intensity.ts": [
+      "design-system/contracts.ts"
+    ],
+    "i18n/profile.ts": [
+      "design-system/contracts.ts",
+      "i18n/intensity.ts"
+    ],
+    "models/aroma/AromaTree.ts": [
+      "models/aroma/RawAromaTree.ts"
+    ],
+    "models/aroma/RawAromaTree.ts": [],
+    "models/aroma/layout.ts": [
+      "models/aroma/AromaTree.ts"
+    ],
+    "models/drafts.ts": [
+      "components/Metadata.tsx",
+      "components/TeaForm.tsx",
+      "design-system/contracts.ts",
+      "models/aroma/RawAromaTree.ts"
+    ],
+    "models/groups.ts": [
+      "models/aroma/AromaTree.ts",
+      "models/drafts.ts"
+    ],
+    "models/phone.ts": [],
+    "models/privateLists.ts": [],
+    "models/profile/contracts.ts": [
+      "design-system/contracts.ts",
+      "models/aroma/AromaTree.ts"
+    ],
+    "models/profile/geometry/folds.ts": [
+      "models/profile/contracts.ts"
+    ],
+    "models/profile/geometry/index.ts": [
+      "models/aroma/layout.ts",
+      "models/profile/contracts.ts",
+      "models/profile/geometry/folds.ts",
+      "models/profile/geometry/wash.ts"
+    ],
+    "models/profile/geometry/wash.ts": [
+      "models/profile/geometry/folds.ts",
+      "models/profile/geometry/index.ts"
+    ],
+    "models/profile/interaction/index.ts": [
+      "models/profile/contracts.ts"
+    ],
+    "models/profile/live.ts": [
+      "models/aroma/AromaTree.ts",
+      "models/drafts.ts",
+      "models/groups.ts",
+      "models/profile/contracts.ts",
+      "models/review.ts"
+    ],
+    "models/profile/review.ts": [
+      "models/profile/contracts.ts",
+      "models/review.ts"
+    ],
+    "models/review.ts": [
+      "components/Metadata.tsx",
+      "components/Result.tsx",
+      "design-system/contracts.ts",
+      "i18n/format.ts",
+      "models/aroma/AromaTree.ts",
+      "models/drafts.ts"
+    ],
+    "pages/_app.tsx": [
+      "components/Drafts.tsx",
+      "components/Layout.tsx",
+      "components/session.tsx",
+      "design-system/DocumentTheme.tsx",
+      "design-system/tokens/fonts/fonts.css",
+      "design-system/tokens/tokens.css",
+      "i18n/i18n.ts",
+      "styles/globals.css"
+    ],
+    "pages/_document.tsx": [],
+    "pages/_error.tsx": [
+      "design-system/StatusMessage.tsx"
+    ],
+    "pages/collection.tsx": [
+      "components/TeaForm.tsx",
+      "components/session.tsx",
+      "design-system/index.ts",
+      "models/privateLists.ts"
+    ],
+    "pages/index.tsx": [
+      "components/Drafts.tsx",
+      "components/MemberHeading.tsx",
+      "components/Timeline.tsx",
+      "components/degustation/aroma-circle/AromaCircle.tsx",
+      "components/session.tsx",
+      "components/useSquare.ts",
+      "design-system/index.ts",
+      "models/aroma/AromaTree.ts",
+      "models/aroma/RawAromaTree.ts",
+      "models/drafts.ts"
+    ],
+    "pages/new-degustation.tsx": [
+      "components/Drafts.tsx",
+      "components/Phone.module.css",
+      "components/Save.tsx",
+      "components/SignIn.module.css",
+      "components/SignIn.tsx",
+      "components/Tracking.tsx",
+      "components/degustation/aroma-circle/AromaCircle.tsx",
+      "components/degustation/aroma-list/AromaList.tsx",
+      "components/profile/panel/index.tsx",
+      "components/profile/scene/index.tsx",
+      "components/profile/workspace/index.tsx",
+      "components/session.tsx",
+      "components/useSquare.ts",
+      "design-system/index.ts",
+      "models/aroma/AromaTree.ts",
+      "models/drafts.ts",
+      "models/phone.ts",
+      "models/profile/live.ts"
+    ],
+    "pages/share/[token].tsx": [
+      "components/Result.tsx",
+      "components/header/LangControls.tsx",
+      "components/profile/workspace/index.tsx",
+      "components/session.tsx",
+      "design-system/index.ts"
+    ],
+    "pages/tastings/[id].tsx": [
+      "components/Drafts.tsx",
+      "components/OwnerReview.tsx",
+      "components/Result.tsx",
+      "components/session.tsx",
+      "design-system/index.ts"
+    ],
+    "pages/trash.tsx": [
+      "pages/index.tsx"
+    ],
+    "stories/AssignInfusions.stories.tsx": [
+      "models/aroma/AromaTree.ts",
+      "stories/LiveFixture.tsx"
+    ],
+    "stories/AssignmentControls.stories.tsx": [
+      "design-system/index.ts"
+    ],
+    "stories/Atoms.stories.tsx": [
+      "design-system/index.ts"
+    ],
+    "stories/Errors.stories.tsx": [
+      "components/Layout.tsx",
+      "design-system/StatusMessage.tsx"
+    ],
+    "stories/Foundations.stories.tsx": [
+      "design-system/index.ts",
+      "design-system/tokens/index.ts",
+      "stories/Atoms.stories.tsx",
+      "stories/Molecules.stories.tsx",
+      "stories/Organisms.stories.tsx"
+    ],
+    "stories/History.stories.tsx": [
+      "components/Drafts.tsx",
+      "components/HistoryFilters.tsx",
+      "components/HistoryResults.tsx",
+      "components/Layout.tsx",
+      "components/MemberHeading.tsx",
+      "components/TastingBin.tsx",
+      "components/session.tsx",
+      "design-system/index.ts",
+      "i18n/format.ts",
+      "models/review.ts",
+      "pages/collection.tsx",
+      "pages/index.tsx",
+      "stories/LiveFixture.tsx",
+      "stories/historicalWheel.ts",
+      "stories/springMist.ts"
+    ],
+    "stories/InkLandscapes.module.css": [],
+    "stories/InkLandscapes.stories.tsx": [
+      "design-system/index.ts",
+      "stories/InkLandscapes.module.css",
+      "stories/springMist.ts"
+    ],
+    "stories/LiveFixture.tsx": [
+      "components/Drafts.tsx",
+      "components/Layout.tsx",
+      "components/SignIn.tsx",
+      "components/session.tsx",
+      "design-system/index.ts",
+      "models/aroma/RawAromaTree.ts",
+      "models/drafts.ts",
+      "pages/new-degustation.tsx",
+      "stories/springMist.ts"
+    ],
+    "stories/LiveTasting.stories.tsx": [
+      "components/Metadata.tsx",
+      "stories/LiveFixture.tsx",
+      "stories/profileFixtures.ts",
+      "stories/verifyWheelPaper.ts"
+    ],
+    "stories/Molecules.stories.tsx": [
+      "design-system/index.ts",
+      "design-system/tokens/index.ts",
+      "i18n/intensity.ts"
+    ],
+    "stories/Organisms.stories.tsx": [
+      "design-system/index.ts",
+      "design-system/overlays.tsx",
+      "stories/Molecules.stories.tsx"
+    ],
+    "stories/Overlays.stories.tsx": [
+      "design-system/index.ts",
+      "design-system/overlays.tsx"
+    ],
+    "stories/Paper.stories.tsx": [
+      "design-system/index.ts",
+      "design-system/paper/DeepGrain.module.css",
+      "design-system/tokens/index.ts"
+    ],
+    "stories/Privacy.stories.tsx": [
+      "components/Layout.tsx",
+      "components/Privacy.tsx",
+      "components/Result.tsx",
+      "components/session.tsx",
+      "design-system/index.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "stories/ProfileControls.stories.tsx": [
+      "design-system/index.ts",
+      "i18n/profile.ts",
+      "stories/springMist.ts"
+    ],
+    "stories/ProfilePanel.stories.tsx": [
+      "components/profile/panel/index.tsx",
+      "models/profile/contracts.ts",
+      "models/review.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "stories/ProfileScene.stories.tsx": [
+      "components/degustation/aroma-circle/AromaCircle.tsx",
+      "components/profile/scene/index.tsx",
+      "design-system/index.ts",
+      "models/profile/contracts.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "stories/ProfileWorkspace.stories.tsx": [
+      "components/Layout.tsx",
+      "components/Phone.module.css",
+      "components/degustation/aroma-circle/AromaCircle.tsx",
+      "components/header/LangControls.tsx",
+      "components/profile/workspace/index.tsx",
+      "components/session.tsx",
+      "components/useSquare.ts",
+      "design-system/index.ts",
+      "models/phone.ts",
+      "models/profile/contracts.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "stories/Review.stories.tsx": [
+      "components/Layout.tsx",
+      "components/Metadata.tsx",
+      "components/OwnerReview.tsx",
+      "components/Result.tsx",
+      "components/session.tsx",
+      "i18n/i18n.ts",
+      "pages/share/[token].tsx",
+      "stories/LiveFixture.tsx",
+      "stories/historicalWheel.ts",
+      "stories/profileFixtures.ts",
+      "stories/springMist.ts",
+      "stories/verifyWheelPaper.ts"
+    ],
+    "stories/ReviewControls.stories.tsx": [
+      "design-system/index.ts",
+      "stories/springMist.ts"
+    ],
+    "stories/Selections.stories.tsx": [
+      "models/aroma/AromaTree.ts",
+      "models/drafts.ts",
+      "stories/LiveFixture.tsx"
+    ],
+    "stories/Templates.stories.tsx": [
+      "design-system/index.ts",
+      "stories/Molecules.stories.tsx",
+      "stories/Organisms.stories.tsx"
+    ],
+    "stories/historicalWheel.ts": [
+      "models/aroma/RawAromaTree.ts",
+      "stories/springMist.ts"
+    ],
+    "stories/profileFixtures.ts": [
+      "components/Result.tsx",
+      "models/aroma/AromaTree.ts",
+      "models/aroma/layout.ts",
+      "models/drafts.ts",
+      "models/profile/contracts.ts",
+      "stories/historicalWheel.ts",
+      "stories/springMist.ts"
+    ],
+    "stories/springMist.ts": [
+      "components/Result.tsx",
+      "components/Timeline.tsx"
+    ],
+    "stories/verifyWheelPaper.ts": [
+      "models/aroma/AromaTree.ts",
+      "models/aroma/RawAromaTree.ts"
+    ],
+    "styles/globals.css": [
+      "design-system/paper/page.css"
+    ],
+    "tests/Tracking.test.jsx": [
+      "components/Drafts.tsx",
+      "components/Tracking.tsx",
+      "i18n/i18n.ts",
+      "models/aroma/AromaTree.ts"
+    ],
+    "tests/app.test.jsx": [
+      "components/header/LangControls.tsx",
+      "design-system/index.ts",
+      "i18n/i18n.ts"
+    ],
+    "tests/arcLabel.test.jsx": [
+      "components/degustation/aroma-circle/AromaCircle.tsx",
+      "components/degustation/aroma-circle/labels.ts",
+      "design-system/ArcLabel.tsx",
+      "i18n/i18n.ts",
+      "models/review.ts"
+    ],
+    "tests/assignmentControls.test.jsx": [
+      "design-system/index.ts"
+    ],
+    "tests/atomic-types.ts": [
+      "design-system/contracts.ts"
+    ],
+    "tests/atomic.test.jsx": [
+      "design-system/index.ts"
+    ],
+    "tests/boundaries.test.js": [
+      "verification/boards.mjs",
+      "verification/boundaries.mjs"
+    ],
+    "tests/continuity.test.ts": [
+      "components/Metadata.tsx",
+      "models/drafts.ts"
+    ],
+    "tests/counter.test.jsx": [
+      "components/Counter.tsx",
+      "i18n/i18n.ts"
+    ],
+    "tests/documentServer.test.tsx": [
+      "design-system/DocumentTheme.tsx"
+    ],
+    "tests/documentTheme.test.tsx": [
+      "design-system/DocumentTheme.tsx"
+    ],
+    "tests/drafts.test.js": [
+      "models/drafts.ts",
+      "models/groups.ts"
+    ],
+    "tests/groups.test.js": [
+      "components/Metadata.tsx",
+      "models/drafts.ts",
+      "models/groups.ts"
+    ],
+    "tests/historyFilterModel.test.js": [
+      "components/historyFilterModel.ts"
+    ],
+    "tests/historyFilters.test.jsx": [
+      "components/HistoryFilters.tsx",
+      "i18n/i18n.ts"
+    ],
+    "tests/historyViews.test.jsx": [
+      "components/HistoryFilters.tsx",
+      "components/HistoryResults.tsx",
+      "components/MemberHeading.tsx",
+      "i18n/i18n.ts",
+      "stories/springMist.ts"
+    ],
+    "tests/language.test.js": [
+      "i18n/format.ts"
+    ],
+    "tests/layout.test.js": [
+      "models/aroma/AromaTree.ts",
+      "models/aroma/layout.ts"
+    ],
+    "tests/metadata.test.jsx": [
+      "components/Metadata.tsx",
+      "i18n/i18n.ts"
+    ],
+    "tests/phone.test.js": [
+      "models/phone.ts"
+    ],
+    "tests/pixels.test.js": [
+      "verification/pixels.mjs"
+    ],
+    "tests/privateLists.test.ts": [
+      "models/privateLists.ts"
+    ],
+    "tests/profile-contracts.test.ts": [
+      "models/aroma/layout.ts",
+      "models/profile/contracts.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/profile-geometry.test.ts": [
+      "design-system/contracts.ts",
+      "models/aroma/AromaTree.ts",
+      "models/profile/contracts.ts",
+      "models/profile/geometry/folds.ts",
+      "models/profile/geometry/index.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/profile-live.test.ts": [
+      "components/Metadata.tsx",
+      "i18n/i18n.ts",
+      "models/drafts.ts",
+      "models/profile/live.ts",
+      "stories/historicalWheel.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/profile-parity.test.ts": [
+      "components/Metadata.tsx",
+      "i18n/i18n.ts",
+      "models/drafts.ts",
+      "models/profile/geometry/index.ts",
+      "models/profile/live.ts",
+      "models/profile/review.ts",
+      "models/review.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/profile-review.test.ts": [
+      "components/Result.tsx",
+      "i18n/i18n.ts",
+      "models/profile/review.ts",
+      "models/review.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/profile-scene.test.tsx": [
+      "components/degustation/aroma-circle/AromaCircle.tsx",
+      "components/profile/scene/annotations.ts",
+      "components/profile/scene/index.tsx",
+      "components/profile/scene/paint.ts",
+      "components/profile/scene/projection.ts",
+      "design-system/tokens/index.ts",
+      "i18n/i18n.ts",
+      "models/aroma/AromaTree.ts",
+      "models/profile/geometry/index.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/profileControls.test.jsx": [
+      "design-system/index.ts",
+      "i18n/i18n.ts",
+      "i18n/profile.ts"
+    ],
+    "tests/profileInteraction.test.ts": [
+      "models/profile/contracts.ts",
+      "models/profile/interaction/index.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/profilePanel.test.tsx": [
+      "components/profile/panel/index.tsx",
+      "models/aroma/AromaTree.ts",
+      "models/profile/contracts.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/profileReviewPages.test.tsx": [
+      "components/OwnerReview.tsx",
+      "components/Result.tsx",
+      "i18n/i18n.ts",
+      "pages/share/[token].tsx",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/profileWorkspace.test.tsx": [
+      "components/Layout.tsx",
+      "components/profile/workspace/index.tsx",
+      "design-system/index.ts",
+      "i18n/i18n.ts",
+      "models/profile/contracts.ts",
+      "stories/profileFixtures.ts"
+    ],
+    "tests/review-model.test.ts": [
+      "components/Result.tsx",
+      "i18n/i18n.ts",
+      "models/review.ts"
+    ],
+    "tests/review-routes.test.jsx": [
+      "i18n/i18n.ts",
+      "pages/share/[token].tsx",
+      "pages/tastings/[id].tsx",
+      "stories/springMist.ts"
+    ],
+    "tests/review.test.jsx": [
+      "components/Result.tsx",
+      "i18n/i18n.ts",
+      "models/review.ts"
+    ],
+    "tests/scrollPanel.test.jsx": [
+      "design-system/ScrollPanel.tsx",
+      "design-system/index.ts"
+    ],
+    "tests/tea.test.jsx": [
+      "components/TeaForm.tsx",
+      "i18n/i18n.ts"
+    ],
+    "tests/token-branches.test.jsx": [
+      "design-system/tokens/index.ts",
+      "models/aroma/AromaTree.ts",
+      "pages/_app.tsx"
+    ],
+    "tests/tokens.test.jsx": [
+      "design-system/theme.tsx",
+      "design-system/tokens/index.ts"
+    ],
+    "tests/tray.test.jsx": [
+      "components/degustation/aroma-list/AromaList.tsx",
+      "i18n/i18n.ts"
+    ],
+    "verification/boards.mjs": [],
+    "verification/boards.spec.mjs": [
+      ".storybook/static.mjs",
+      "verification/boards.mjs",
+      "verification/pixels.mjs"
+    ],
+    "verification/boundaries.mjs": [],
+    "verification/pixels.mjs": [],
+    "verification/playwright.config.mjs": []
+  }
+}

@@ -1,0 +1,99 @@
+import { expect, test } from 'vitest';
+import ts from 'typescript';
+import { checkOwner, inventory } from '../inventory.mjs';
+import { components, measure } from '../components.mjs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { roots } from '../policy.mjs';
+
+function inspect(data) {
+  const issues = [];
+  const files = new Map(
+    Object.entries(data).map(([file, text]) => [
+      file,
+      { text, ast: ts.createSourceFile(file, text, 99, true) },
+    ]),
+  );
+  components(files, (...issue) => issues.push(issue));
+  return issues;
+}
+const dir = 'src/features/history/components/HistoryFilters/';
+const file = dir + 'HistoryFilters.tsx';
+test('one wrapped or default primary, private helper and dedicated companions', () => {
+  const valid = {
+    [file]: 'function Field(){} export default function HistoryFilters(){}',
+    [dir + 'HistoryFilters.test.jsx']: '',
+    [dir + 'HistoryFilters.module.css']: '',
+    [dir + 'HistoryFilters.stories.tsx']: '',
+    'stories/Pages.stories.tsx': '',
+  };
+  expect(inspect(valid)).toEqual([]);
+  expect(inspect({ [file]: 'export const HistoryFilters=memo(()=>null)' })).toEqual([]);
+  expect(inspect({ [file]: 'export default memo(function Other(){})' })).toHaveLength(1);
+  expect(
+    inspect({
+      ...valid,
+      [dir + 'Orphan.test.tsx']: '',
+      [dir + 'Other.module.css']: '',
+      [dir + 'Second.tsx']: 'export function Second(){}',
+    }),
+  ).toHaveLength(3);
+});
+test('locations and roles', () => {
+  const issues = [];
+  const report = (...item) => issues.push(item);
+  checkOwner('src/features/history/components', [], report);
+  checkOwner('src/features/history', ['index.ts'], report);
+  expect(issues).toEqual([]);
+  checkOwner('src/features/unknown', ['index.ts'], report);
+  checkOwner('src/features/history/overflow', [], report);
+  checkOwner('src/pages', ['View.stories.tsx'], report);
+  checkOwner('src/bad', [], report);
+  expect(issues).toHaveLength(4);
+});
+test('physical line boundaries and scoped size exception', () => {
+  const issues = [];
+  const report = (...item) => issues.push(item);
+  for (const size of [200, 201, 300, 301]) measure(file, size, report);
+  expect(issues.map((i) => i[4])).toEqual([true, true, false]);
+  const exception = {
+    [file]: { max: 305, reason: 'one operation', review: 'split when behavior changes' },
+  };
+  measure(file, 305, report, exception);
+  measure(file, 306, report, exception);
+  measure('other', 301, report, exception);
+  expect(issues.slice(3).map((i) => i[4])).toEqual([true, false, false]);
+  for (const size of [50, 51])
+    expect(inspect({ [file]: 'function helper(){' + '\n'.repeat(size - 1) + '}\n' })).toHaveLength(
+      size - 50,
+    );
+});
+test('scan direct files including hidden sources, nested folders and unknown roots', () => {
+  const root = mkdtempSync(join(tmpdir(), 'frontend-'));
+  try {
+    for (const name of roots) mkdirSync(join(root, name));
+    const write = (file) => writeFileSync(join(root, file), '');
+    for (let i = 0; i < 7; i++) {
+      write('tests/' + i + '.ts');
+      mkdirSync(join(root, 'tests', String(i)));
+    }
+    for (const name of ['asset.png', 'README.md', '0/nested.ts']) write('tests/' + name);
+    mkdirSync(join(root, 'src/features/history/components/a/b/c/d'), { recursive: true });
+    write('src/features/history/index.ts');
+    const issues = [];
+    const scan = () => inventory((...args) => issues.push(args[0]), [], root);
+    scan();
+    expect(issues).toEqual([]);
+    write('tests/.extra.css');
+    mkdirSync(join(root, 'tests', '7'));
+    mkdirSync(join(root, 'src/features/history/components/a/b/c/d/e'));
+    mkdirSync(join(root, '.unexpected'));
+    scan();
+    expect(issues.sort()).toEqual(['DEPTH', 'FILES', 'OWNER', 'WIDTH']);
+    rmSync(join(root, 'src'), { recursive: true });
+    expect(scan).toThrow();
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
