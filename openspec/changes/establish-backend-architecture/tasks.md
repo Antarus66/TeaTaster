@@ -65,12 +65,12 @@ After group 1, the boundary owner edits only `testing/backend/boundaries.py`, `t
 
 After group 1, the compatibility owner edits `compatibility.py`, `compatibility.md` and `tests/test_compatibility.py` in `testing/backend/`. This group can run alongside groups 2 through 5. Use disposable references only.
 
-- [ ] 6.1 Document the isolated Compose procedure. Build the current backend. Test unique project names, local credentials, cleanup after failure and unchanged developer services.
-- [ ] 6.2 Replay the nine original migrations on fresh PostgreSQL. Run the seed command twice. Check identifiers, published version and unchanged historical imports.
-- [ ] 6.3 Run Django system checks. Run the migration dry run. Test pending model changes and changes to migration history in disposable copies.
-- [ ] 6.4 Run the full Django suite on the original and current revisions. Compare the 38 original test identities. Test failure, missing tests and skipped tests in controlled fixtures.
-- [ ] 6.5 Export the OpenAPI schema with warnings fatal. Compare all 23 original operations. Test a reordered mapping and changes to fields, authentication and component names.
-- [ ] 6.6 Return separate results for each stage. Test missing Docker, unavailable PostgreSQL and invalid reference data. Check that diagnostics omit secrets and share paths.
+- [x] 6.1 Document the isolated Compose procedure. Build the current backend. Test unique project names, local credentials, cleanup after failure and unchanged developer services.
+- [x] 6.2 Replay the nine original migrations on fresh PostgreSQL. Run the seed command twice. Check identifiers, published version and unchanged historical imports.
+- [x] 6.3 Run Django system checks. Run the migration dry run. Test pending model changes and changes to migration history in disposable copies.
+- [x] 6.4 Run the full Django suite on the original and current revisions. Compare the 38 original test identities. Test failure, missing tests and skipped tests in controlled fixtures.
+- [x] 6.5 Export the OpenAPI schema with warnings fatal. Compare all 23 original operations. Test a reordered mapping and changes to fields, authentication and component names.
+- [x] 6.6 Return separate results for each stage. Test missing Docker, unavailable PostgreSQL and invalid reference data. Check that diagnostics omit secrets and share paths.
 
 ## 7. Integrate the command and references
 
