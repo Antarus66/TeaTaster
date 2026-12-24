@@ -8,14 +8,14 @@ Run the [contract checks](../refactor-backend-by-feature/design.md#backend-contr
 
 Wait for the implementation of `establish-backend-architecture`. The preparation owner controls the comparison code in `testing/backend/`.
 
-- [ ] 1.1 Check the harness commit and reference revision against `4e25840`. Record any source drift in `verification.md` before proceeding.
-- [ ] 1.2 Run `python3 testing/backend/verify.py`. Require the 38 original tests and 23 API operations. Record remaining findings from `--strict`.
-- [ ] 1.3 Capture route resolution, reverse names, HTTP methods and readiness states in tests. Run them against the original code first.
-- [ ] 1.4 Check how the harness compares test identities. Add the relocation support from design section 4 if necessary. Test missing, skipped, duplicate and valid targets.
-- [ ] 1.5 Document how each worker records test moves and resolved allowances. Prove that the original reference remains unchanged.
-- [ ] 1.6 Build the comparison cases for all 23 operations and routes outside OpenAPI. Check identical results on two original installations.
-- [ ] 1.7 Test the comparison with deliberate response, OPTIONS, header, schema and database differences in disposable fixtures. Require each difference to block acceptance.
-- [ ] 1.8 Connect the comparisons to the required backend check. Test a missing comparison and a changed reference. Require both failures before any move.
+- [x] 1.1 Check the harness commit and reference revision against `4e25840`. Record any source drift in `verification.md` before proceeding.
+- [x] 1.2 Run `python3 testing/backend/verify.py`. Require the 38 original tests and 23 API operations. Record remaining findings from `--strict`.
+- [x] 1.3 Capture route resolution, reverse names, HTTP methods and readiness states in tests. Run them against the original code first.
+- [x] 1.4 Check how the harness compares test identities. Add the relocation support from design section 4 if necessary. Test missing, skipped, duplicate and valid targets.
+- [x] 1.5 Document how each worker records test moves and resolved allowances. Prove that the original reference remains unchanged.
+- [x] 1.6 Build the comparison cases for all 23 operations and routes outside OpenAPI. Check identical results on two original installations.
+- [x] 1.7 Test the comparison with deliberate response, OPTIONS, header, schema and database differences in disposable fixtures. Require each difference to block acceptance.
+- [x] 1.8 Connect the comparisons to the required backend check. Test a missing comparison and a changed reference. Require both failures before any move.
 
 ## 2. Extract shared code
 
