@@ -85,3 +85,7 @@ The combined run before a7a43f4 retained just T3 and S1. Reviewed the caller-sup
 | 20 | 25 | 4 | 20 individual to 1 batch | 1 |
 
 The lock query has no joins. Two group changes plus notes used four reads and three writes. Owner and public loading each retained three reads and zero serialization queries. History retained five. Independent review identified a possible query-plan dependency in pick ordering. Compared descending UUID picks in alternate orders at untracked, 1, 5 and 20 groups with sequential scans on and off on the original and new loaders. Both returned insertion order. Follow-up 24a449c orders the batched picks by primary key and asserts this order across owner GET, PATCH and anonymous GET.
+
+## Sharing and trash
+
+The integration run before f157cfe retained only S1. Reviewed S1 and S2 at f157cfe. Rotation assigns a new value once and callers choose the save fields. Issue accepts a missing header and reuses an existing grant. Stale consent never reads the body. An absent DELETE does not rotate. Withdrawal and trash share revocation, with trash rotating once even for a private tasting. Restore locks only the owner's deleted row and leaves the old URL invalid. The active lock comes from core tastings. The 38 focused and 131 full worker Django cases passed. Integration repeated private cache, consent, revocation, cross-owner, wrong-state, rollback, 100/101 IDs, duplicates, ascending confirmed locks and all four PostgreSQL contention tests. The worker retained only the configuration failures already fixed on integration.

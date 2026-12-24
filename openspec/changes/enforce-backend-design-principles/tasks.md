@@ -218,14 +218,14 @@ After group 14, the tasting owner edits `tastings/queries.py`, `tastings/views.p
 
 After group 15, one owner coordinates `sharing/services.py`, `tastings/services.py`, `tastings/trash/services.py` and their tests. Preserve the direction from trash to sharing and core tastings.
 
-- [ ] 16.1 Give fresh revision assignment one owner within sharing. Keep generation independent of saving so the caller can persist deletion and revision together. Check exact generation and write counts.
-- [ ] 16.2 Route issue and consent through the shared revision rule. Verify legacy issue without a header, reuse of an active grant, stale mutation precedence and unchanged consent on repeated issue.
-- [ ] 16.3 Route withdrawal and trash through locked revocation. Test missing-grant DELETE without rotation, live withdrawal with rotation and trash with exactly one rotation in both grant states.
-- [ ] 16.4 Reuse the active tasting lock for trash moves. Restrict restore to the owner's deleted tastings. Confirm wrong-state and cross-owner requests return their previous outcomes and restoration leaves the old URL invalid.
-- [ ] 16.5 Verify revocation and deletion time persist in the same transaction. Inject a failure before save and check the original deletion state, grant, revision, URL and consent after rollback.
-- [ ] 16.6 Preserve confirmed purge limits before deduplication and ascending lock order. Exercise duplicates, invalid IDs, 100 and 101 entries, retries, restored rows, unconfirmed rows and other owners.
-- [ ] 16.7 Repeat issue-versus-issue, issue-versus-trash and restore-versus-purge contention tests. Verify only legal final states, no duplicate grant, no resurrected URL and no unintended cascade.
-- [ ] 16.8 Run the public allowlist, sharing management, trash and private cache suites. Check signed-in and anonymous responses and no-store errors. Record the distinct lock and revision contracts.
+- [x] 16.1 Give fresh revision assignment one owner within sharing. Keep generation independent of saving so the caller can persist deletion and revision together. Check exact generation and write counts.
+- [x] 16.2 Route issue and consent through the shared revision rule. Verify legacy issue without a header, reuse of an active grant, stale mutation precedence and unchanged consent on repeated issue.
+- [x] 16.3 Route withdrawal and trash through locked revocation. Test missing-grant DELETE without rotation, live withdrawal with rotation and trash with exactly one rotation in both grant states.
+- [x] 16.4 Reuse the active tasting lock for trash moves. Restrict restore to the owner's deleted tastings. Confirm wrong-state and cross-owner requests return their previous outcomes and restoration leaves the old URL invalid.
+- [x] 16.5 Verify revocation and deletion time persist in the same transaction. Inject a failure before save and check the original deletion state, grant, revision, URL and consent after rollback.
+- [x] 16.6 Preserve confirmed purge limits before deduplication and ascending lock order. Exercise duplicates, invalid IDs, 100 and 101 entries, retries, restored rows, unconfirmed rows and other owners.
+- [x] 16.7 Repeat issue-versus-issue, issue-versus-trash and restore-versus-purge contention tests. Verify only legal final states, no duplicate grant, no resurrected URL and no unintended cascade.
+- [x] 16.8 Run the public allowlist, sharing management, trash and private cache suites. Check signed-in and anonymous responses and no-store errors. Record the distinct lock and revision contracts.
 
 ## 17. Resolve the rest of the audit
 
