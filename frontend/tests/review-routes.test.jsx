@@ -1,6 +1,6 @@
 import React from 'react';
 import { vi, test, expect, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
 import Detail from '../pages/tastings/[id]';
 import Shared from '../pages/share/[token]';
 import { comparison } from '../stories/springMist';
@@ -112,5 +112,16 @@ test('public untracked view rechecks the same token on page restoration', async 
   expect(screen.queryByRole('button', { name: 'All infusions' })).toBeNull();
   fireEvent(window, new Event('pageshow'));
   expect(await screen.findByText('Unavailable')).toBeTruthy();
+  expect(api.mock.calls.map(([url]) => url)).toEqual(Array(2).fill('public/tastings/sample/'));
+});
+test('a late public response cannot restore access after a revoked focus check', async () => {
+  const first = Promise.withResolvers();
+  api.mockReturnValueOnce(first.promise).mockRejectedValueOnce(new Error('Revoked'));
+  render(<Shared />);
+  fireEvent(window, new Event('focus'));
+  expect(await screen.findByText('Unavailable')).toBeTruthy();
+  await act(async () => first.resolve(comparison));
+  expect(screen.getByText('Unavailable')).toBeTruthy();
+  expect(screen.queryByText('Spring Mist')).toBeNull();
   expect(api.mock.calls.map(([url]) => url)).toEqual(Array(2).fill('public/tastings/sample/'));
 });

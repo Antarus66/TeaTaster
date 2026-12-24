@@ -4,7 +4,7 @@ import '@/shared/i18n';
 import {OwnerReview} from '@/features/review';
 import {Privacy,LangControls} from '@/shell';
 import type { Display } from '@/domain/tasting';
-import { PublicReview } from '../pages/share/[token]';
+import { PublicReview } from '@/features/sharing';
 import { profileResult } from '../stories/profileFixtures';
 
 beforeEach(() => {
@@ -46,10 +46,10 @@ const historical: Display = {
 const inspect = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));
 
 it('resolves both kinds of observations against a retired wheel and clears them on revocation', () => {
-  const { rerender } = render(<PublicReview />);
+  const { rerender } = render(<PublicReview language={<LangControls/>} />);
   expect(screen.getByText('Loading…')).toBeTruthy();
   expect(screen.queryByRole('tab')).toBeNull();
-  rerender(<PublicReview result={historical} />);
+  rerender(<PublicReview language={<LangControls/>} result={historical} />);
   expect(screen.getAllByText('Retired plum')).toHaveLength(2);
   inspect('Taste profile');
   expect(
@@ -63,7 +63,7 @@ it('resolves both kinds of observations against a retired wheel and clears them 
     }),
   ).toBeTruthy();
   expect(screen.queryByRole('slider')).toBeNull();
-  rerender(<PublicReview result={null} />);
+  rerender(<PublicReview language={<LangControls/>} result={null} />);
   expect(screen.getByText('Unavailable')).toBeTruthy();
   expect(screen.queryByRole('tab')).toBeNull();
   expect(screen.queryByRole('table')).toBeNull();
@@ -72,7 +72,7 @@ it('resolves both kinds of observations against a retired wheel and clears them 
 
 it('keeps an untracked public tasting read-only and unnumbered in both projections', () => {
   render(
-    <PublicReview
+    <PublicReview language={<LangControls/>}
       result={{ ...historical, tracking: false, groups: [{ picks: ['retired'] }] }}
     />,
   );

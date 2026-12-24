@@ -8,7 +8,7 @@ import { SessionContext } from '@/features/account';
 import Layout from '../components/Layout';
 import {OwnerReview} from '@/features/review';
 import {Privacy,LangControls} from '@/shell';
-import { PublicReview } from '../pages/share/[token]';
+import { PublicReview } from '@/features/sharing';
 import { submission } from '@/domain/tasting';
 import { liveDraft } from './LiveFixture';
 import language from '@/shared/i18n';
@@ -66,7 +66,7 @@ function Review({
       language.off('languageChanged', change);
     };
   }, [i18n]);
-  if (shared) return <PublicReview result={result} />;
+  if (shared) return <PublicReview language={<LangControls/>} result={result} />;
   return (
     <SessionContext.Provider
       value={{
@@ -266,8 +266,8 @@ export const FilterAndReset: Story = {
 };
 export const Archived: Story = { args: { result: saved, archived: true } };
 export const CorrectionFailure: Story = { args: { result: saved, fail: true } };
-export const PublicLoading: Story = { render: () => <PublicReview /> };
-export const PublicUnavailable: Story = { render: () => <PublicReview result={null} /> };
+export const PublicLoading: Story = { render: () => <PublicReview language={<LangControls/>} /> };
+export const PublicUnavailable: Story = { render: () => <PublicReview language={<LangControls/>} result={null} /> };
 
 function projection(view: '2d' | '3d', third = false): Story['play'] {
   return async ({ canvas, canvasElement, userEvent }) => {

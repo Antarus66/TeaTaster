@@ -33,9 +33,7 @@
       "src/features/tasting/index.ts"
     ],
     "pages/share/[token].tsx": [
-      "src/design-system/profile/header.tsx",
-      "src/domain/tasting/index.ts",
-      "src/shared/http/index.ts",
+      "src/features/sharing/index.ts",
       "src/shell/index.ts"
     ],
     "pages/tastings/[id].tsx": [
