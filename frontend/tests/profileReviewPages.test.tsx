@@ -1,8 +1,8 @@
 import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import '../i18n/i18n';
+import '@/shared/i18n';
 import OwnerReview from '../components/OwnerReview';
-import type { Display } from '../components/Result';
+import type { Display } from '@/domain/tasting';
 import { PublicReview } from '../pages/share/[token]';
 import { profileResult } from '../stories/profileFixtures';
 

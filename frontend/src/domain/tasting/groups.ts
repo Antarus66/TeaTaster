@@ -1,5 +1,5 @@
-import { Aroma } from './aroma/AromaTree';
-import { Draft } from './drafts';
+import { Aroma } from '@/domain/wheel';
+import { Draft } from './contracts';
 
 export function groups(draft: Draft, selected: Aroma[], lang: string) {
   const collator = new Intl.Collator(lang === 'ua' ? 'uk' : 'en');

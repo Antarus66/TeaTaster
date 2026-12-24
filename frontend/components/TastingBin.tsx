@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArchiveButton, ArchiveDrawer, Button, Dialog, RestoreButton, TeaRow, Text } from '../design-system';
 import { DialogActions, DialogTitle } from '../design-system/overlays';
-import type { Summary } from './Result';
+import type { Summary } from '@/domain/tasting';
 import { api,sendRequest } from '@/shared/http';
 import { useSession } from './session';
 import { readList } from '@/shared/http';
 import { purgeConfirmed } from '../models/privateLists';
-import { tastingDate } from '../i18n/format';
+import { tastingDate } from '@/shared/i18n/format';
 
 export default function TastingBin({
   initiallyOpen = false,

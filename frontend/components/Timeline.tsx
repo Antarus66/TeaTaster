@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import HistoryFilters, { type Filters } from './HistoryFilters';
 import HistoryResults from './HistoryResults';
 import { api } from '@/shared/http';
-import { Kind } from './TeaForm';
-import { Summary } from './Result';
+import { Kind } from '@/domain/tea';
+import { Summary } from '@/domain/tasting';
 type Choice = { id: string; en: string; ua: string };
 export type TimelineData = {
   total: number;

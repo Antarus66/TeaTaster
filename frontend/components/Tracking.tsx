@@ -4,8 +4,9 @@ import { shortcuts } from '../models/phone';
 import styles from './Phone.module.css';
 import AssignInfusions from './AssignInfusions';
 import { useTranslation } from 'react-i18next';
-import { Draft, withPicks } from '../models/drafts';
-import { Aroma } from '../models/aroma/AromaTree';
+import { Draft } from '@/domain/tasting';
+import { withPicks } from '../models/drafts';
+import { Aroma } from '@/domain/wheel';
 import { useDraft } from './Drafts';
 import Counter from './Counter';
 

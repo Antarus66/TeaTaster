@@ -1,6 +1,6 @@
 import React from 'react';
 import { test, expect } from 'vitest';
-import { adapt } from '../models/review';
+import { adapt } from '@/domain/tasting';
 const leaf = { kind: 'leaf', id: 'a', en: 'Rose', ua: 'Троянда' };
 test('earlier schema retains both names and unpicked leaves after reorganization', () => {
   const old = {
@@ -38,7 +38,7 @@ test('earlier schema retains both names and unpicked leaves after reorganization
 });
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Result } from '../components/Result';
-import '../i18n/i18n';
+import '@/shared/i18n';
 test('filter gaps and hide numbered controls for untracked', () => {
   global.ResizeObserver = class {
     observe() {}

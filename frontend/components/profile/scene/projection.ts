@@ -3,9 +3,9 @@ import type {
   ProfileState,
   Selection,
   View,
-} from '../../../models/profile/contracts';
-import { wheelSize } from '../../../models/profile/geometry';
-import { mix, polar, type Vertex } from '../../../models/profile/geometry/folds';
+} from '@/domain/profile';
+import { wheelSize } from '@/domain/profile';
+import { mix, polar, type Vertex } from '@/domain/profile';
 
 export const stops: Record<View, number> = { wheel: 0, profile: 960, tower: 2410 };
 export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x));

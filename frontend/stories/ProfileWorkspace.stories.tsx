@@ -9,7 +9,7 @@ import ProfileWorkspace, {
   ProfileHeaderSlot,
 } from '../components/profile/workspace';
 import AromaCircle from '../components/degustation/aroma-circle/AromaCircle';
-import { useSquare } from '../components/useSquare';
+import { useSquare } from '@/shared/hooks';
 import phone from '../components/Phone.module.css';
 import { phoneWheel } from '../models/phone';
 import {
@@ -22,7 +22,7 @@ import {
   Surface,
   Textarea,
 } from '../design-system';
-import type { PanelProps, SceneProps } from '../models/profile/contracts';
+import type { PanelProps, SceneProps } from '@/domain/profile';
 import { profileFixtures } from './profileFixtures';
 
 // Controlled slots isolate header and layout behavior from drawing and data adapters.

@@ -7,8 +7,8 @@ import {
   type IntensityHandle,
   type SliderPosition,
 } from '../../../design-system';
-import { intensityLabel, strengthLabels } from '../../../i18n/intensity';
-import type { Aroma } from '../../../models/aroma/AromaTree';
+import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity';
+import type { Aroma } from '@/domain/wheel';
 import styles from './AromaCircle.module.css';
 
 export type Editor = {

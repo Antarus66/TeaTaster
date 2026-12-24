@@ -4,7 +4,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import Detail from '../pages/tastings/[id]';
 import Shared from '../pages/share/[token]';
 import { comparison } from '../stories/springMist';
-import '../i18n/i18n';
+import '@/shared/i18n';
 
 const { api, start } = vi.hoisted(() => ({ api: vi.fn(), start: vi.fn() }));
 vi.mock('@/shared/http',async importOriginal=>({...await importOriginal(),api,sendRequest:api}));

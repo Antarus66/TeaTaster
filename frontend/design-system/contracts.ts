@@ -1,3 +1,5 @@
+import type {Intensity, Measurement} from '@/domain/tasting';
+export type {Intensity, Measurement} from '@/domain/tasting';
 import type {
   ComponentPropsWithRef as Props,
   ReactElement,
@@ -44,7 +46,7 @@ export type ChipProps = Props<'span'> & {
   variant?: 'live' | 'history' | 'review' | 'filter';
   color?: string;
 };
-export type Intensity = 1 | 2 | 3 | 4 | 5;
+
 export type SliderPosition = 0 | Intensity;
 export type IntensityHandle = {
   at: (x: number, y: number) => SliderPosition | undefined;
@@ -115,12 +117,6 @@ export type InfusionGroupProps = {
   children: ReactNode;
   current?: boolean;
   className?: string;
-};
-export type Measurement = {
-  key: string;
-  label: string;
-  value: string | number;
-  unit: string;
 };
 export type BrewingFieldsProps = {
   inline?: boolean;

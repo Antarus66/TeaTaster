@@ -5,7 +5,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { api,sendRequest } from '@/shared/http';
 import { useSession } from '../../components/session';
-import type { Saved } from '../../components/Result';
+import type { Saved } from '@/domain/tasting';
 import OwnerReview from '../../components/OwnerReview';
 
 export default function Detail() {

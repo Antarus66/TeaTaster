@@ -1,8 +1,8 @@
 import React from 'react';
 import { categoryLabel, lowerHalf } from '../components/degustation/aroma-circle/labels';
 import AromaCircle from '../components/degustation/aroma-circle/AromaCircle';
-import { adapt } from '../models/review';
-import '../i18n/i18n';
+import { adapt } from '@/domain/tasting';
+import '@/shared/i18n';
 import { render } from '@testing-library/react';
 import { test, expect } from 'vitest';
 import { ArcLabel } from '../design-system/ArcLabel';

@@ -1,6 +1,6 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
-import { mix } from '../../../models/profile/geometry/folds';
-import type { SceneProps } from '../../../models/profile/contracts';
+import { mix } from '@/domain/profile';
+import type { SceneProps } from '@/domain/profile';
 import { clamp, ease, stops } from './projection';
 
 // One clock for both legs. Reversals start from the last committed pose, even

@@ -1,8 +1,9 @@
 import { afterEach, expect, it } from 'vitest';
-import { submission } from '../components/Metadata';
-import i18n from '../i18n/i18n';
-import { key, load, setIntensity, toggle, withPicks, type Draft } from '../models/drafts';
-import { liveProfile } from '../models/profile/live';
+import { submission } from '@/domain/tasting';
+import i18n from '@/shared/i18n';
+import { key, load, setIntensity, toggle, withPicks } from '../models/drafts';
+import { type Draft } from '@/domain/tasting';
+import { liveProfile } from '@/domain/profile';
 import { historicalWheel } from '../stories/historicalWheel';
 import { profileTree } from '../stories/profileFixtures';
 

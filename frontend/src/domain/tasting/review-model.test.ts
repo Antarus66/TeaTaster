@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest';
-import type { Display, Saved } from '../components/Result';
-import { projectReview, selectReview } from '../models/review';
-import i18n from '../i18n/i18n';
+import type { Display, Saved } from './index';
+import { projectReview, selectReview } from './review';
+import i18n from '@/shared/i18n';
 function freeze<T extends object>(value: T): T {
   for (const child of Object.values(value)) if (child && typeof child === 'object') freeze(child);
   return Object.freeze(value);

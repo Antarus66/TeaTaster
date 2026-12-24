@@ -1,8 +1,9 @@
-import '../i18n/i18n';
+import '@/shared/i18n';
 import React, { useState } from 'react';
 import { test, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { TeaForm, empty, fields } from '../components/TeaForm';
+import { TeaForm } from '../components/TeaForm';
+import { empty, fields } from '@/domain/tea';
 test('minimal tea and optional metadata with validation feedback', () => {
   let data;
   function Form() {

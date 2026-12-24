@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, test, expect, vi } from 'vitest';
 import { cleanup, act, fireEvent, render, screen } from '@testing-library/react';
-import '../i18n/i18n';
+import '@/shared/i18n';
 import HistoryFilters from '../components/HistoryFilters';
 afterEach(() => {
   cleanup();

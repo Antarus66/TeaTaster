@@ -8,9 +8,9 @@ import {
   ScrollTray,
   Text,
 } from '../../../design-system';
-import { intensityLabel } from '../../../i18n/intensity';
-import type { Aroma } from '../../../models/aroma/AromaTree';
-import { visibleGroups, type GroupDisclosure } from '../../../models/groups';
+import { intensityLabel } from '@/design-system/labels/intensity';
+import type { Aroma } from '@/domain/wheel';
+import { visibleGroups, type GroupDisclosure } from '@/domain/tasting';
 import { toggle } from '../../../models/drafts';
 import { useDraft } from '../../Drafts';
 

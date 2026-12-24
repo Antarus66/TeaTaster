@@ -1,10 +1,5 @@
-import type {
-  ButtonProps,
-  IconButtonProps,
-  RatingProps,
-  FlavorChipProps,
-  Intensity,
-} from '../design-system/contracts';
+import type { ButtonProps, IconButtonProps, RatingProps, FlavorChipProps } from '../design-system/contracts';
+import type { Intensity } from '@/domain/tasting';
 function accept<T>(value: T) {
   return value;
 }

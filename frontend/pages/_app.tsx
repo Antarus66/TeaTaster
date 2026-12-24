@@ -6,7 +6,7 @@ import { DocumentTheme } from '../design-system/DocumentTheme';
 import App, { type AppContext, type AppProps } from 'next/app';
 import { SessionProvider } from '../components/session';
 import { useEffect } from 'react';
-import { restoreLanguage } from '../i18n/i18n';
+import { restoreLanguage } from '@/shared/i18n';
 import Layout from '../components/Layout';
 
 function MyApp({ Component, pageProps, router, styleNonce }: AppProps & { styleNonce?: string }) {

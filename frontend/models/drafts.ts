@@ -1,23 +1,6 @@
-import type { Details } from '../components/TeaForm';
-import type { Intensity } from '../design-system/contracts';
-import { Wheel, RawAroma } from './aroma/RawAromaTree';
+import type {Draft,Intensity} from '@/domain/tasting';
+import {type Wheel,validateWheel} from '@/domain/wheel';
 export const key = 'tea.drafts';
-export type Draft = import('../components/Metadata').Metadata & {
-  editedAt?: number;
-  pending?: ReturnType<typeof import('../components/Metadata').submission>;
-  tea?: number;
-  inline?: Details;
-  id: string;
-  owner: string;
-  started: string;
-  wheel: Wheel;
-  picks: Record<string, number[]>;
-  // Schema 3. Zero identifies the untracked session. Strengths themselves are 1–5.
-  intensities?: Record<number, Record<string, Intensity>>;
-  tracking: boolean;
-  current: number;
-  revision: number;
-};
 export type Store = {
   schema: number;
   slots: Record<string, Draft[]>;
@@ -36,26 +19,6 @@ export function fresh(owner: string, wheel: Wheel, started: string): Draft {
     current: 1,
     revision: 1,
   };
-}
-export function validateWheel(wheel: Omit<Wheel, 'id'>, requireId = false, outer?: Set<string>) {
-  const leaves = new Set<string>(),
-    ids = new Set<string>();
-  function check(items: RawAroma[], eligible = true) {
-    if (!Array.isArray(items)) throw Error('Missing tree');
-    for (const n of items) {
-      if (!n.id || ids.has(n.id) || !n.en || !n.ua) throw Error('Invalid wheel');
-      ids.add(n.id);
-      if (n.kind === 'category') check(n.children!, eligible && !n.ring);
-      else if (n.kind === 'leaf') {
-        leaves.add(n.id);
-        if (eligible) outer?.add(n.id);
-      } else throw Error('Unknown node');
-    }
-  }
-  if ((requireId && !('id' in wheel && wheel.id)) || ![1, 2].includes(wheel.revision))
-    throw Error('Unsupported wheel');
-  check(wheel.root.children);
-  return leaves;
 }
 function validStrengths(draft: Draft, outer: Set<string>) {
   const map = draft.intensities;

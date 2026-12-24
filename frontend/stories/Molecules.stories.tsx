@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as D from '../design-system';
 import schema from '../aroma-schema.json';
-import { intensityLabel, strengthLabels } from '../i18n/intensity';
+import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity';
 
 const meta = { title: 'Molecules' } satisfies Meta;
 export default meta;

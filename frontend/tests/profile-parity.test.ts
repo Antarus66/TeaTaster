@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { submission } from '../components/Metadata';
-import i18n from '../i18n/i18n';
+import { submission } from '@/domain/tasting';
+import i18n from '@/shared/i18n';
 import { setIntensity, toggle } from '../models/drafts';
-import { projectReview } from '../models/review';
-import { profileGeometry } from '../models/profile/geometry';
-import { liveProfile } from '../models/profile/live';
-import { reviewProfile } from '../models/profile/review';
+import { projectReview } from '@/domain/tasting';
+import { profileGeometry } from '@/domain/profile';
+import { liveProfile } from '@/domain/profile';
+import { reviewProfile } from '@/domain/profile';
 import { profileDraft, profileResult, profileTree } from '../stories/profileFixtures';
 
 it.each([true, false])(

@@ -17,6 +17,11 @@ export const layers = {
   styles: ['design-system'],
 };
 export const secondary = [
+  'shared/i18n/format.ts',
+  'design-system/profile/useProfileController.ts',
+  'design-system/profile/workspace.ts',
+  'design-system/labels/intensity.ts',
+  'design-system/labels/profile.ts',
   'design-system/overlays.tsx',
   'design-system/theme/theme.tsx',
   'design-system/theme/DocumentTheme.tsx',

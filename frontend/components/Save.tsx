@@ -1,7 +1,8 @@
 import { Button, FormField, ScrollForm, Select } from '../design-system';
 import styles from './Phone.module.css';
 import { useTranslation } from 'react-i18next';
-import { MetadataForm, numbers, submission } from './Metadata';
+import { MetadataForm } from './Metadata';
+import { numbers, submission } from '@/domain/tasting';
 import { useEffect, useRef, useState } from 'react';
 import { useRequestFullWheel } from './profile/workspace';
 import { readList } from '@/shared/http';
@@ -9,7 +10,8 @@ import { validNumber } from '../models/drafts';
 import { useDraft } from './Drafts';
 import { api, Failure } from '@/shared/http';
 import { useSession } from './session';
-import { empty, TeaForm, Tea, Kind } from './TeaForm';
+import { empty, Tea, Kind } from '@/domain/tea';
+import { TeaForm } from './TeaForm';
 
 type SaveProps = {
   request?: typeof api;

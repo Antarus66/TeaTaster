@@ -1,7 +1,7 @@
 import { tokens } from '../../../design-system/tokens';
-import type { ProfilePoint, ProfileState } from '../../../models/profile/contracts';
-import { maxRadius, type Geometry } from '../../../models/profile/geometry';
-import { polar, turn, type Vertex } from '../../../models/profile/geometry/folds';
+import type { ProfilePoint, ProfileState } from '@/domain/profile';
+import { maxRadius, type Geometry } from '@/domain/profile';
+import { polar, turn, type Vertex } from '@/domain/profile';
 import { clamp, matches, type Mark, type Projection, type XY } from './projection';
 import { leaders, type Level } from './annotations';
 

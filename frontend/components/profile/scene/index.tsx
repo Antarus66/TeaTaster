@@ -12,9 +12,9 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, CameraControls, ProfileNumber, Text } from '../../../design-system';
-import { cameraLabels, occurrenceLabel } from '../../../i18n/profile';
-import type { ProfilePoint, SceneProps } from '../../../models/profile/contracts';
-import { profileGeometry } from '../../../models/profile/geometry';
+import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
+import type { ProfilePoint, SceneProps } from '@/domain/profile';
+import { profileGeometry } from '@/domain/profile';
 import AromaCircle from '../../degustation/aroma-circle/AromaCircle';
 import { levels } from './annotations';
 import { paint } from './paint';

@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
-import en from '../i18n/locales/en.json';
-import ua from '../i18n/locales/ua.json';
+import en from '@/shared/i18n/locales/en.json';
+import ua from '@/shared/i18n/locales/ua.json';
 
 test('both languages supply every control label and preserve its placeholders', () => {
   for (const section of ['ui', 'navbar', 'degustation']) {
@@ -14,7 +14,7 @@ test('both languages supply every control label and preserve its placeholders', 
   }
 });
 
-import { countLabel, tastingDate } from '../i18n/format';
+import { countLabel, tastingDate } from '@/shared/i18n/format';
 test('uses Ukrainian plural rules with persisted ua and local review seconds', () => {
   expect([0, 1, 2, 5, 11, 21, 22].map((n) => countLabel(n, 'ua'))).toEqual([
     '0 виборів',

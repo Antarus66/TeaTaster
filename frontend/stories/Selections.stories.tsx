@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { LiveFixture, liveDraft } from './LiveFixture';
-import { AromaTree } from '../models/aroma/AromaTree';
-import type { Draft } from '../models/drafts';
+import { AromaTree } from '@/domain/wheel';
+import type { Draft } from '@/domain/tasting';
 const leaves = new AromaTree(liveDraft.wheel.root).leaves();
 function crowded(counts: number[]) {
   const picks: Draft['picks'] = {};

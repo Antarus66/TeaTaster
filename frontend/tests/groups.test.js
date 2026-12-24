@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
-import { visibleGroups } from '../models/groups';
-import { submission } from '../components/Metadata';
+import { visibleGroups } from '@/domain/tasting';
+import { submission } from '@/domain/tasting';
 import { toggle } from '../models/drafts';
 
 const rows = (d) =>

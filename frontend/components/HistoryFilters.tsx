@@ -11,7 +11,7 @@ import {
   FilterChip,
   ActionRow,
 } from '../design-system';
-import type { Kind } from './TeaForm';
+import type { Kind } from '@/domain/tea';
 import type { TimelineData } from './Timeline';
 import {
   applyFilters,

@@ -1,6 +1,6 @@
 import { MenuTrigger, LanguageIcon, Tooltip, MenuItem } from '../../design-system/overlays';
 import { Menu } from '../../design-system';
-import { languages, selectLanguage } from '../../i18n/i18n';
+import { languages, selectLanguage } from '@/shared/i18n';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 

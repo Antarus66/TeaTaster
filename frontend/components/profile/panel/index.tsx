@@ -8,16 +8,16 @@ import {
   Tabs,
   TraceSelect,
 } from '../../../design-system';
-import { profileIntensity } from '../../../i18n/profile';
-import { locale } from '../../../i18n/format';
-import { layout } from '../../../models/aroma/layout';
+import { profileIntensity } from '@/design-system/labels/profile';
+import { locale } from '@/shared/i18n/format';
+import { layout } from '@/domain/wheel';
 import type {
   PanelProps,
   PanelTab,
   ProfileData,
   ProfileGroup,
   Selection,
-} from '../../../models/profile/contracts';
+} from '@/domain/profile';
 import { Infusions, Table, useReveal } from './Rows';
 import s from './Panel.module.css';
 

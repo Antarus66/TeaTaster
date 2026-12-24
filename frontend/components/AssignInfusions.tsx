@@ -2,9 +2,9 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, CheckboxCell, Dialog, IconButton, InfusionRanges, Text } from '../design-system';
 import { DialogActions, DialogContent, DialogTitle } from '../design-system/overlays';
-import { locale } from '../i18n/format';
-import type { Aroma } from '../models/aroma/AromaTree';
-import type { Draft } from '../models/drafts';
+import { locale } from '@/shared/i18n/format';
+import type { Aroma } from '@/domain/wheel';
+import type { Draft } from '@/domain/tasting';
 import styles from './AssignInfusions.module.css';
 
 type Props = {

@@ -1,8 +1,9 @@
-import '../i18n/i18n';
+import '@/shared/i18n';
 import React from 'react';
 import { test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MetadataForm, numbers, submission, parameters } from '../components/Metadata';
+import { MetadataForm } from '../components/Metadata';
+import { numbers, submission, parameters } from '@/domain/tasting';
 test('submission projects only active strengths, while corrections omit observations', () => {
   const draft = {
     tea: 1,

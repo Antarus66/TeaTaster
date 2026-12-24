@@ -7,8 +7,8 @@ import ProfileWorkspace, {
 } from '../components/profile/workspace';
 import Layout from '../components/Layout';
 import { Button, Input } from '../design-system';
-import '../i18n/i18n';
-import type { SceneProps } from '../models/profile/contracts';
+import '@/shared/i18n';
+import type { SceneProps } from '@/domain/profile';
 import { profileFixtures } from '../stories/profileFixtures';
 
 vi.mock('next/router', () => ({ useRouter: () => ({ pathname: '/' }) }));

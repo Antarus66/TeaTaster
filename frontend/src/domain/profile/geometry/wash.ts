@@ -1,4 +1,4 @@
-import type { Plane } from './index';
+import type { Plane } from './types';
 import { mix, polar, smooth, turn, type Vertex } from './folds';
 
 type Tint = Readonly<{ id: string; opacity: number; path: readonly Vertex[] }>;

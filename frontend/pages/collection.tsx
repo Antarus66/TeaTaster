@@ -14,7 +14,7 @@ import { useState, useEffect } from 'react';
 import { api,sendRequest } from '@/shared/http';
 import { useSession } from '../components/session';
 import { readList } from '@/shared/http';
-import { Tea, Kind } from '../components/TeaForm';
+import { Tea, Kind } from '@/domain/tea';
 export default function Collection() {
   const { user } = useSession(),
     { t } = useTranslation();

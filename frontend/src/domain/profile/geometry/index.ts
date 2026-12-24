@@ -1,4 +1,6 @@
-import { layout } from '../../aroma/layout';
+import type {Face,Plane} from './types';
+export type {Face,Plane} from './types';
+import { layout } from '@/domain/wheel';
 import type { ProfileData, ProfilePoint } from '../contracts';
 import { polar, sampleGap, turn, type Vertex } from './folds';
 import { betweenPlanes, type Wash } from './wash';
@@ -6,21 +8,6 @@ import { betweenPlanes, type Wash } from './wash';
 // 586 / 2120 of the disk is open. Leave 15 model units for the focused marker.
 export const wheelSize = 674;
 export const maxRadius = 171;
-
-export type Face = Readonly<{
-  id: string;
-  root: Vertex;
-  ridge: Vertex;
-  side: readonly Vertex[];
-  clockwise: boolean;
-}>;
-export type Plane = Readonly<{
-  number?: number;
-  height: number;
-  points: readonly ProfilePoint[];
-  outline: readonly Vertex[];
-  faces: readonly Face[];
-}>;
 
 function contour(points: ProfilePoint[]) {
   const outline: Vertex[] = [];

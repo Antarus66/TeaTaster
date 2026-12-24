@@ -1,5 +1,5 @@
 import type { TimelineData } from '../components/Timeline';
-import type { Display } from '../components/Result';
+import type { Display } from '@/domain/tasting';
 import schema from '../aroma-schema.json';
 
 const names = [

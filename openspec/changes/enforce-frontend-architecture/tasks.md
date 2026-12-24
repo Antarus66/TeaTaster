@@ -71,7 +71,7 @@ Wait for 5.5. Keep the old source discoverable while introducing the new tree. P
 - [x] 6.1 Introduce `frontend/src/` and `@/*` resolution in TypeScript, Next, Vitest, Storybook and the catalog symbol checker. Verify the same component resolves through the alias and its existing relative path.
 - [x] 6.2 Extend ESLint, presentation rules and test discovery across both trees. Confirm a moved case runs exactly once, node-environment server tests still run, Playwright cases stay out of Vitest and unthemed controls still fail.
 - [x] 6.3 Update Storybook discovery and coverage for old and new roots. Verify dedicated and grouped stories against production symbols, overlays and existing IDs. Test that a deliberately missing export still fails.
-- [ ] 6.4 Mount `frontend/src` alongside remaining legacy mounts in `compose.override.yml`. Preserve public assets and container dependencies. Verify reload through the default, callback and test gateways and confirm the built-image configuration has no source dependency.
+- [x] 6.4 Mount `frontend/src` alongside remaining legacy mounts in `compose.override.yml`. Preserve public assets and container dependencies. Verify reload through the default, callback and test gateways and confirm the built-image configuration has no source dependency.
 - [x] 6.5 Check the path map against collected test, story and route identities. Verify the transitional rules permit old consumers of public entries and reject new dependencies on legacy internals. Record the tooling review.
 
 ## 7. Phase 2 — Extract infrastructure and domain contracts
@@ -80,12 +80,12 @@ After group 6, migrate dependencies before their consumers. Retain public signat
 
 - [x] 7.1 Separate `api` and request failures from the session provider. Distinguish a 204 response from data without claiming an absent body has type T. Test empty and JSON responses, CSRF, revision headers and existing failure messages.
 - [x] 7.2 Extract cursor paging from `privateLists.ts`. Narrow unknown envelopes using the existing accepted inputs. Run private-list tests for cancellation, bad responses, duplicate IDs and repeated cursors. Leave purge behavior in the legacy owner until history moves.
-- [ ] 7.3 Move generic sizing and storage primitives only where callers require them. Check element resize, unmount and unavailable browser storage. Verify no feature-specific side effects enter shared helpers.
-- [ ] 7.4 Move localization resources and generic formatting to shared code, preserving `ua` and `uk-UA`. Coordinate the locale path with `testing/deployment/privacy.cjs`. Verify language persistence, fallback, plurals, review dates and the deployment fixture's locale lookup.
-- [ ] 7.5 Extract tea fields, kinds and transformations from `TeaForm`. Check form-to-wire conversion, type IDs, null years and inline tea creation against the existing tests.
-- [ ] 7.6 Extract draft, observation, metadata, measurement, intensity, summary and public display contracts. Compare exact saved and correction payloads, optional keys and public fields. Typecheck without domain imports from React or UI modules.
-- [ ] 7.7 Move pinned wheel validation, tree and layout calculations behind the wheel entry point. Test stable IDs, ordering, colors, historical schema validation and missing versions.
-- [ ] 7.8 Move profile contracts, geometry and pure interaction rules. Break the geometry type cycle at its shared contract. Verify folds, wash, projection, interaction and live versus saved parity. Document the entries, review type boundaries and run `npm run verify:frontend`.
+- [x] 7.3 Move generic sizing and storage primitives only where callers require them. Check element resize, unmount and unavailable browser storage. Verify no feature-specific side effects enter shared helpers.
+- [x] 7.4 Move localization resources and generic formatting to shared code, preserving `ua` and `uk-UA`. Coordinate the locale path with `testing/deployment/privacy.cjs`. Verify language persistence, fallback, plurals, review dates and the deployment fixture's locale lookup.
+- [x] 7.5 Extract tea fields, kinds and transformations from `TeaForm`. Check form-to-wire conversion, type IDs, null years and inline tea creation against the existing tests.
+- [x] 7.6 Extract draft, observation, metadata, measurement, intensity, summary and public display contracts. Compare exact saved and correction payloads, optional keys and public fields. Typecheck without domain imports from React or UI modules.
+- [x] 7.7 Move pinned wheel validation, tree and layout calculations behind the wheel entry point. Test stable IDs, ordering, colors, historical schema validation and missing versions.
+- [x] 7.8 Move profile contracts, geometry and pure interaction rules. Break the geometry type cycle at its shared contract. Verify folds, wash, projection, interaction and live versus saved parity. Document the entries, review type boundaries and run `npm run verify:frontend`.
 
 ## 8. Phase 2 — Reorganize the existing design system
 

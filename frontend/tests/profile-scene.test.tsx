@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import '../i18n/i18n';
-import { AromaTree } from '../models/aroma/AromaTree';
+import '@/shared/i18n';
+import { AromaTree } from '@/domain/wheel';
 import AromaCircle from '../components/degustation/aroma-circle/AromaCircle';
 import { profileFixtures, profileState } from '../stories/profileFixtures';
-import { profileGeometry, wheelSize } from '../models/profile/geometry';
+import { profileGeometry, wheelSize } from '@/domain/profile';
 import {
   initialCamera,
   projection,

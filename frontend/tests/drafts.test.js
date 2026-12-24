@@ -165,7 +165,7 @@ test('upgrade, repeat, disable, restore and remove', () => {
   expect(once.picks.a).toEqual([1]);
   expect(toggle(once, 'a').picks).toEqual({});
 });
-import { groups } from '../models/groups';
+import { groups } from '@/domain/tasting';
 test('localized grouping and stable occurrences', () => {
   const nodes = [
     { id: 'a', label: (l) => (l === 'ua' ? 'Яблуко' : 'Apple') },

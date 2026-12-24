@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { useTheme } from '@mui/material/styles';
 import { tokens } from '../design-system/tokens';
 import App from '../pages/_app';
-import { AromaTree } from '../models/aroma/AromaTree';
+import { AromaTree } from '@/domain/wheel';
 
 vi.mock('../components/session', () => ({
   SessionProvider: ({ children }) => <section data-session>{children}</section>,

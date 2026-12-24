@@ -1,6 +1,6 @@
 import { expect, waitFor } from 'storybook/test';
-import { AromaTree } from '../models/aroma/AromaTree';
-import type { RawAromaTree } from '../models/aroma/RawAromaTree';
+import { AromaTree } from '@/domain/wheel';
+import type { RawAromaTree } from '@/domain/wheel';
 
 export async function verifyWheelPaper(canvas: HTMLElement, root: RawAromaTree) {
   const tree = new AromaTree(root);

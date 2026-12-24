@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
-import type { Intensity } from '../design-system/contracts';
-import { AromaTree } from '../models/aroma/AromaTree';
-import type { ProfilePoint } from '../models/profile/contracts';
-import { maxRadius, profileGeometry } from '../models/profile/geometry';
-import { polar, sampleGap, turn, type Vertex } from '../models/profile/geometry/folds';
-import { profileFixtures as fixtures } from '../stories/profileFixtures';
+import type { Intensity } from '@/domain/tasting';
+import { AromaTree } from '@/domain/wheel';
+import type { ProfilePoint } from '../contracts';
+import { maxRadius, profileGeometry } from './index';
+import { polar, sampleGap, turn, type Vertex } from './folds';
+import { profileFixtures as fixtures } from '../../../../stories/profileFixtures';
 
 const radius = (v: Vertex) => Math.hypot(v.x, v.z);
 const angle = (v: Vertex) => (Math.atan2(v.x, -v.z) + turn) % turn;

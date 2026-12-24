@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest';
-import type { Display } from '../components/Result';
-import { projectReview, selectReview } from '../models/review';
-import { reviewProfile } from '../models/profile/review';
-import { profileResult } from '../stories/profileFixtures';
-import i18n from '../i18n/i18n';
+import type { Display } from '@/domain/tasting';
+import { projectReview, selectReview } from '@/domain/tasting';
+import { reviewProfile } from './review';
+import { profileResult } from '../../../stories/profileFixtures';
+import i18n from '@/shared/i18n';
 
 const saved: Display = {
   ...profileResult,

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { TabPanel, Tabs } from '../design-system';
 import ProfileScene from '../components/profile/scene';
 import AromaCircle from '../components/degustation/aroma-circle/AromaCircle';
-import type { ProfileEvent, ProfileState, Selection, View } from '../models/profile/contracts';
+import type { ProfileEvent, ProfileState, Selection, View } from '@/domain/profile';
 import { profileFixtures, profileState } from './profileFixtures';
 
 type Example = {

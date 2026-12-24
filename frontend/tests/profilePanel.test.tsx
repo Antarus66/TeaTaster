@@ -2,10 +2,10 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
-import en from '../i18n/locales/en.json';
-import ua from '../i18n/locales/ua.json';
-import { AromaTree } from '../models/aroma/AromaTree';
-import type { ProfileData, ProfileState } from '../models/profile/contracts';
+import en from '@/shared/i18n/locales/en.json';
+import ua from '@/shared/i18n/locales/ua.json';
+import { AromaTree } from '@/domain/wheel';
+import type { ProfileData, ProfileState } from '@/domain/profile';
 import ProfilePanel from '../components/profile/panel';
 import { profileFixtures, profileState } from '../stories/profileFixtures';
 

@@ -1,12 +1,12 @@
 import React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import '../i18n/i18n';
+import '@/shared/i18n';
 import { DraftContext } from '../components/Drafts';
 import Tracking, { AssignmentDialog } from '../components/Tracking';
-import { AromaTree } from '../models/aroma/AromaTree';
-import en from '../i18n/locales/en.json';
-import ua from '../i18n/locales/ua.json';
+import { AromaTree } from '@/domain/wheel';
+import en from '@/shared/i18n/locales/en.json';
+import ua from '@/shared/i18n/locales/ua.json';
 
 afterEach(cleanup);
 

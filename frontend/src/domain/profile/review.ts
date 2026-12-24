@@ -1,4 +1,4 @@
-import type { projectReview } from '../review';
+import type { projectReview } from '@/domain/tasting';
 import type { ProfileData } from './contracts';
 
 // Keep every saved row. Filtering the wheel must never shorten a trace.

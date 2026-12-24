@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton, Alert, ActionRow, Dialog } from '../design-system';
 import { DialogContent, DialogTitle } from '../design-system/overlays';
-import { MetadataForm, type Metadata, parameters } from './Metadata';
-import { Result, type Display } from './Result';
+import { MetadataForm } from './Metadata';
+import { type Metadata, parameters } from '@/domain/tasting';
+import { Result } from './Result';
+import { type Display } from '@/domain/tasting';
 import Privacy from './Privacy';
 import styles from './Review.module.css';
 

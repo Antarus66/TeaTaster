@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { api } from '@/shared/http';
-import { Result, Display } from '../../components/Result';
+import { Result } from '../../components/Result';
+import { Display } from '@/domain/tasting';
 import LangControls from '../../components/header/LangControls';
 import { ProfileHeaderScope, ProfileHeaderSlot } from '../../components/profile/workspace';
 

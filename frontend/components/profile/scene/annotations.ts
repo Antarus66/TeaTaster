@@ -1,6 +1,6 @@
 import { tokens } from '../../../design-system/tokens';
-import type { Selection } from '../../../models/profile/contracts';
-import type { Plane } from '../../../models/profile/geometry';
+import type { Selection } from '@/domain/profile';
+import type { Plane } from '@/domain/profile';
 import { clamp, matches, type Mark, type Projection, type XY } from './projection';
 
 const { green, paper, ink, muted } = tokens.color;

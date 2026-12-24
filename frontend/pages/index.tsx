@@ -6,11 +6,11 @@ import dynamic from 'next/dynamic';
 import { useDraft } from '../components/Drafts';
 import { api } from '@/shared/http';
 import { useSession } from '../components/session';
-import { AromaTree } from '../models/aroma/AromaTree';
-import { Wheel } from '../models/aroma/RawAromaTree';
-import { validateWheel } from '../models/drafts';
+import { AromaTree } from '@/domain/wheel';
+import { Wheel } from '@/domain/wheel';
+import { validateWheel } from '@/domain/wheel';
 import Timeline from '../components/Timeline';
-import { useSquare } from '../components/useSquare';
+import { useSquare } from '@/shared/hooks';
 const Circle = dynamic(() => import('../components/degustation/aroma-circle/AromaCircle'), {
   ssr: false,
 });

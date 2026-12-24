@@ -12,7 +12,7 @@ import {
   Text,
   TraceSelect,
 } from '../design-system';
-import { cameraLabels, occurrenceLabel } from '../i18n/profile';
+import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
 import { choices } from './springMist';
 
 const meta = { title: 'Molecules/Profile controls' } satisfies Meta;

@@ -1,7 +1,7 @@
-import type { AromaTree } from '../aroma/AromaTree';
-import type { Draft } from '../drafts';
-import { groups } from '../groups';
-import { readings } from '../review';
+import type { AromaTree } from '@/domain/wheel';
+import type { Draft } from '@/domain/tasting';
+import { groups } from '@/domain/tasting';
+import { readings } from '@/domain/tasting';
 import type { ProfileData } from './contracts';
 
 // The route supplies its current number separately, even if it is still empty.

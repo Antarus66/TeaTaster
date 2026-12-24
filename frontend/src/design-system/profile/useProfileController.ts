@@ -1,78 +1,14 @@
 import { useCallback, useState } from 'react';
-import type {
-  ProfileEvent,
-  ProfileProps,
-  ProfileRoute,
-  ProfileState,
-  Selection,
-  WorkspaceProps,
-} from '../contracts';
-
-type Input = ProfileRoute & Pick<WorkspaceProps, 'data' | 'identity' | 'current'>;
-
-type Inspection = ProfileState & {
-  identity: string;
-  // Only an explicit number choice may change the live editing group.
-  manual?: number;
-};
-
-const all: Selection = { kind: 'all' };
-function group(number?: number): Selection {
-  return number ? { kind: 'group', number } : all;
-}
-
-function initial(identity: string): Inspection {
-  return {
-    identity,
-    view: 'wheel',
-    panel: 'table',
-    selection: all,
-    names: true,
-    infusions: true,
-  };
-}
-
-function repeated(a: Selection, b: Selection) {
-  switch (a.kind) {
-    case 'aroma':
-      return b.kind === 'aroma' && a.id === b.id;
-    case 'group':
-      return b.kind === 'group' && a.number === b.number;
-    case 'cell':
-      return b.kind === 'cell' && a.id === b.id && a.number === b.number;
-    case 'all':
-      return b.kind === 'all';
-  }
-}
-
-// A draft may be replaced in another window while the inspector is open.
-// Only the live working number can be intentionally empty.
-function reconcile(inspection: Inspection, route: Input) {
-  const { data, identity } = route;
-  if (identity !== inspection.identity || (!data.tree && inspection.view !== 'wheel'))
-    return initial(identity);
-  if (inspection.view === 'wheel') return inspection;
-  const { selection, manual } = inspection;
-  const exists = (n: number) => data.tracking && data.groups.some((g) => g.number === n);
-  const valid =
-    selection.kind === 'all' ||
-    (selection.kind === 'group'
-      ? exists(selection.number) ||
-        (route.mode === 'live' && data.tracking && route.current === selection.number)
-      : data.groups.some(
-          (g) =>
-            (selection.kind === 'aroma' || g.number === selection.number) &&
-            g.picks.includes(selection.id),
-        ));
-  const keepManual = manual === undefined || (exists(manual) && !route.pending);
-  if (valid && keepManual) return inspection;
-  return {
-    ...inspection,
-    selection: valid ? selection : all,
-    manual: keepManual ? manual : undefined,
-  };
-}
-
+import {
+  all,
+  group,
+  initial,
+  repeated,
+  reconcile,
+  type Input,
+  type ProfileEvent,
+  type ProfileProps,
+} from '@/domain/profile';
 export function useProfileController(
   route: Input,
 ): ProfileProps & { requestFullWheel: () => void } {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { it, expect, vi } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';
-import '../i18n/i18n';
+import '@/shared/i18n';
 import MemberHeading from '../components/MemberHeading';
 import HistoryResults from '../components/HistoryResults';
 import HistoryFilters from '../components/HistoryFilters';

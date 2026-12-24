@@ -1,9 +1,9 @@
-import { locale } from '../i18n/format';
-import type { Display } from '../components/Result';
-import type { Metrics } from '../components/Metadata';
-import type { Measurement } from '../design-system/contracts';
-import { AromaTree } from './aroma/AromaTree';
-import { validateWheel } from './drafts';
+import { locale } from '@/shared/i18n/format';
+import type { Display } from './contracts';
+import type { Metrics } from './contracts';
+import type { Measurement } from './contracts';
+import { AromaTree } from '@/domain/wheel';
+import { validateWheel } from '@/domain/wheel';
 
 export function adapt(wheel: Display['wheel']) {
   try {

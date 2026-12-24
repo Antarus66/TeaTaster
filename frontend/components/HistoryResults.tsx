@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import type { TimelineData } from './Timeline';
-import { tastingDate } from '../i18n/format';
+import { tastingDate } from '@/shared/i18n/format';
 import {
   ActionRow,
   Alert,

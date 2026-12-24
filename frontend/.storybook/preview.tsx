@@ -6,8 +6,8 @@ import { TeaThemeProvider } from '../design-system/theme';
 import '../design-system/tokens/fonts/fonts.css';
 import '../design-system/tokens/tokens.css';
 import '../styles/globals.css';
-import en from '../i18n/locales/en.json';
-import ua from '../i18n/locales/ua.json';
+import en from '@/shared/i18n/locales/en.json';
+import ua from '@/shared/i18n/locales/ua.json';
 
 function Providers({ language, children }: { language: string; children: ReactNode }) {
   const instance = useMemo(() => {

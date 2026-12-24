@@ -1,36 +1,11 @@
+import type {Display,Group} from '@/domain/tasting';
 import { useState, useMemo, type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReviewWheel from './ReviewWheel';
 import ProfileWorkspace from './profile/workspace';
 import ProfileScene from './profile/scene';
 import ProfilePanel from './profile/panel';
-import { reviewProfile } from '../models/profile/review';
-import { Wheel } from '../models/aroma/RawAromaTree';
-import { Metrics } from './Metadata';
-import { Tea } from './TeaForm';
-
-type Group = Metrics & {
-  number?: number;
-  picks: string[];
-  intensities?: Record<string, Intensity>;
-};
-export type Summary = {
-  id: number;
-  tea: Tea;
-  started_at: string;
-  rating: number | null;
-  tracking: boolean;
-};
-export type Saved = Summary & {
-  groups: Group[];
-  notes?: string;
-  wheel: Wheel;
-  saved_at: string;
-};
-export type Display = Omit<Saved, 'id' | 'saved_at' | 'tea' | 'wheel'> & {
-  wheel: Omit<Wheel, 'id'>;
-  tea: Pick<Tea, 'name' | 'producer' | 'year' | 'type_name'>;
-};
+import { reviewProfile } from '@/domain/profile';
 
 import {
   ActionRow,
@@ -42,14 +17,13 @@ import {
   Landscape,
   FlavorChip,
   ChipList,
-  type Intensity,
   Heading,
   Rating,
   Text,
 } from '../design-system';
-import { tastingDate } from '../i18n/format';
-import { intensityLabel } from '../i18n/intensity';
-import { projectReview, selectReview } from '../models/review';
+import { tastingDate } from '@/shared/i18n/format';
+import { intensityLabel } from '@/design-system/labels/intensity';
+import { projectReview, selectReview } from '@/domain/tasting';
 import styles from './Review.module.css';
 
 import phoneStyles from './Phone.module.css';

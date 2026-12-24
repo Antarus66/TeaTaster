@@ -13,8 +13,10 @@ import {
 import { useRouter } from 'next/router';
 import { api } from '@/shared/http';
 import { useSession } from './session';
-import { Draft, claim, clearOrdinary, fresh, key, locked, replace, Stale, validateWheel } from '../models/drafts';
-import { Wheel } from '../models/aroma/RawAromaTree';
+import { Draft } from '@/domain/tasting';
+import { claim, clearOrdinary, fresh, key, locked, replace, Stale } from '../models/drafts';
+import { validateWheel } from '@/domain/wheel';
+import { Wheel } from '@/domain/wheel';
 
 type State = {
   ready: boolean;

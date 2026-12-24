@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { Intensity } from '../design-system/contracts';
+import type { Intensity } from '@/domain/tasting';
 
 export function strengthLabels(t: TFunction) {
   return Array.from({ length: 6 }, (_, index) => t('ui.strength' + index));

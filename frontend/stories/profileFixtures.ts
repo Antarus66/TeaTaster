@@ -1,8 +1,8 @@
-import type { Draft } from '../models/drafts';
-import { layout } from '../models/aroma/layout';
-import type { Display } from '../components/Result';
-import { AromaTree } from '../models/aroma/AromaTree';
-import type { ProfileData, ProfileGroup, ProfileState } from '../models/profile/contracts';
+import type { Draft } from '@/domain/tasting';
+import { layout } from '@/domain/wheel';
+import type { Display } from '@/domain/tasting';
+import { AromaTree } from '@/domain/wheel';
+import type { ProfileData, ProfileGroup, ProfileState } from '@/domain/profile';
 import { historicalWheel, selected } from './historicalWheel';
 import { comparison } from './springMist';
 

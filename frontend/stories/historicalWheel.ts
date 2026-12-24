@@ -1,7 +1,7 @@
-import type { RawAroma } from '../models/aroma/RawAromaTree';
+import type { RawAroma } from '@/domain/wheel';
 import schema from '../aroma-schema.json';
-import en from '../i18n/locales/en.json';
-import ua from '../i18n/locales/ua.json';
+import en from '@/shared/i18n/locales/en.json';
+import ua from '@/shared/i18n/locales/ua.json';
 import { comparison } from './springMist';
 
 // Preserve the IDs of the shared timeline fixture while rendering all three rings.

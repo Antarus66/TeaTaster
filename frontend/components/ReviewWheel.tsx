@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import type { AromaTree } from '../models/aroma/AromaTree';
+import type { AromaTree } from '@/domain/wheel';
 import AromaCircle from './degustation/aroma-circle/AromaCircle';
 import { Alert, Button } from '../design-system';
-import { useSquare } from './useSquare';
+import { useSquare } from '@/shared/hooks';
 import styles from './Review.module.css';
 
 export default function ReviewWheel({

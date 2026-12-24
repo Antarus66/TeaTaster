@@ -10,10 +10,10 @@ import {
   Tabs,
   TraceSelect,
 } from '../design-system';
-import i18n from '../i18n/i18n';
-import { cameraLabels, occurrenceLabel } from '../i18n/profile';
-import en from '../i18n/locales/en.json';
-import ua from '../i18n/locales/ua.json';
+import i18n from '@/shared/i18n';
+import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
+import en from '@/shared/i18n/locales/en.json';
+import ua from '@/shared/i18n/locales/ua.json';
 
 afterEach(cleanup);
 

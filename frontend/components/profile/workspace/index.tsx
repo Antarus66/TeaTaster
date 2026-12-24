@@ -8,8 +8,9 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TabPanel, Tabs } from '../../../design-system';
-import type { View, WorkspaceProps } from '../../../models/profile/contracts';
-import { useProfileController } from '../../../models/profile/interaction';
+import type { View } from '@/domain/profile';
+import type { WorkspaceProps } from '@/design-system/profile/workspace';
+import { useProfileController } from '@/design-system/profile/useProfileController';
 import { HeaderTabs } from './header';
 import { useRevealGroup, useWheelBounds } from './layout';
 import styles from './workspace.module.css';

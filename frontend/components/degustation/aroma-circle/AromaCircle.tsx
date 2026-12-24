@@ -1,8 +1,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { arc } from 'd3';
 import { useTranslation } from 'react-i18next';
-import { Aroma, AromaTree } from '../../../models/aroma/AromaTree';
-import { layout } from '../../../models/aroma/layout';
+import { Aroma, AromaTree } from '@/domain/wheel';
+import { layout } from '@/domain/wheel';
 import { tokens } from '../../../design-system/tokens';
 import { ArcLabel } from '../../../design-system';
 import { categoryLabel, lowerHalf } from './labels';

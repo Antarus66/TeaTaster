@@ -5,11 +5,11 @@ import { SessionContext } from '../components/session';
 import { SignInContext, SignInDialog } from '../components/SignIn';
 import type { SignInProvider } from '../design-system';
 import Layout from '../components/Layout';
-import type { Draft } from '../models/drafts';
-import type { RawAroma } from '../models/aroma/RawAromaTree';
+import type { Draft } from '@/domain/tasting';
+import type { RawAroma } from '@/domain/wheel';
 import schema from '../aroma-schema.json';
-import en from '../i18n/locales/en.json';
-import ua from '../i18n/locales/ua.json';
+import en from '@/shared/i18n/locales/en.json';
+import ua from '@/shared/i18n/locales/ua.json';
 import { spring } from './springMist';
 
 type Node = { name: string; color?: string; ring?: string; children?: Node[] };

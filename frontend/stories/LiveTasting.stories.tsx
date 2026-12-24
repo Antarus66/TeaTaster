@@ -2,7 +2,7 @@ import { profileDraft, sparseProfile } from './profileFixtures';
 import { verifyWheelPaper } from './verifyWheelPaper';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { submission } from '../components/Metadata';
+import { submission } from '@/domain/tasting';
 import { liveDraft, LiveFixture } from './LiveFixture';
 
 const meta = {

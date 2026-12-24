@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, ProfileAroma, ProfileNumber, ReadingLine } from '../../../design-system';
-import { occurrenceLabel } from '../../../i18n/profile';
-import type { ProfileGroup, Selection, PanelTab } from '../../../models/profile/contracts';
+import { occurrenceLabel } from '@/design-system/labels/profile';
+import type { ProfileGroup, Selection, PanelTab } from '@/domain/profile';
 import s from './Panel.module.css';
 
 type Rows = {

@@ -1,6 +1,5 @@
-import type { ComponentType, ReactNode } from 'react';
-import type { Intensity, Measurement } from '../../design-system/contracts';
-import type { AromaTree } from '../aroma/AromaTree';
+import type { Intensity, Measurement } from '@/domain/tasting';
+import type { AromaTree } from '@/domain/wheel';
 
 // The untracked session has no number. A zero is never a view identity.
 export type ProfileGroup = Readonly<{
@@ -77,16 +76,3 @@ export type ProfileRoute =
       onCurrent?: never;
       pending?: never;
     };
-export type WorkspaceProps = Readonly<
-  ProfileRoute & {
-    identity: string;
-    data: ProfileData;
-    title: string;
-    facts?: string;
-    current?: number;
-    Scene: ComponentType<SceneProps>;
-    Panel: ComponentType<PanelProps>;
-    // Keep the form mounted. Only mount the editable circle while active.
-    children: (active: boolean) => ReactNode;
-  }
->;

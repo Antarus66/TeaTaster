@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, within } from 'storybook/test';
-import { AromaTree } from '../models/aroma/AromaTree';
+import { AromaTree } from '@/domain/wheel';
 import { liveDraft, LiveFixture } from './LiveFixture';
 
 const draft = {
