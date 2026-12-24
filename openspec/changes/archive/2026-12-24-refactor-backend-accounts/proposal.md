@@ -22,10 +22,10 @@ None. Preserve the requirements of `account-access`, `application-platform` and 
 
 ## Impact
 
-**Contract freeze.** Preserve every backend contract, including undocumented runtime behavior. Block the merge on any difference from `4e25840`, including additions. Use the [contract checks](../refactor-backend-by-feature/design.md#backend-contract-freeze). Never update the reference to accept a difference.
+**Contract freeze.** Preserve every backend contract, including undocumented runtime behavior. Block the merge on any difference from `4e25840`, including additions. Use the [contract checks](../2026-12-24-refactor-backend-by-feature/design.md#backend-contract-freeze). Never update the reference to accept a difference.
 
 **Parallel implementation.** Requires `prepare-backend-feature-boundaries` with working provider routes, shared owner filtering and reusable OAuth fixtures.
 
 Own `backend/tea/features/accounts/`, `backend/tea/identity.py` and the adapter setting in `backend/config/settings.py`. Serialize that setting with `harden-production-deployment` if the same file changes. Run alongside `refactor-backend-collection` and `refactor-backend-wheels`. Keep model definitions, provider secrets and mock entry points unchanged.
 
-Use the [integration sequence](../refactor-backend-by-feature/design.md) for merge checks, evidence and rollback. Preserve all HTTP, database and UI contracts.
+Use the [integration sequence](../2026-12-24-refactor-backend-by-feature/design.md) for merge checks, evidence and rollback. Preserve all HTTP, database and UI contracts.

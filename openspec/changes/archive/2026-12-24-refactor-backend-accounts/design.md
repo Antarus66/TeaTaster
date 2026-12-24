@@ -2,7 +2,7 @@
 
 ## Context
 
-The [current identity module](../../../backend/tea/identity.py) supplies login, provider adapters and session endpoints. The [settings](../../../backend/config/settings.py) load the social adapter by dotted path. The custom admin site checks superuser access separately.
+The [current identity module (original `tea/identity.py`)](../../../../backend/tea/features/accounts) supplies login, provider adapters and session endpoints. The [settings](../../../../backend/config/settings.py) load the social adapter by dotted path. The custom admin site checks superuser access separately.
 
 ## Goals / Non-Goals
 
