@@ -1,4 +1,5 @@
-"""Require edge admission for admin and report bounded application outcomes."""
+"""Require staff admission and report bounded outcomes."""
+
 from django.http import HttpResponseForbidden
 
 
@@ -10,9 +11,11 @@ def production_ingress(get_response):
             return HttpResponseForbidden()
         response = get_response(request)
         location = response.get("Location", "")
-        if ((path.startswith("/accounts/") and location == "/?signin=retry")
-                or (path == "/admin/login/" and request.method == "POST"
-                    and response.status_code == 200)):
+        if (path.startswith("/accounts/") and location == "/?signin=retry") or (
+            path == "/admin/login/"
+            and request.method == "POST"
+            and response.status_code == 200
+        ):
             response["X-Tea-Outcome"] = "authentication_failed"
         elif admin and location.startswith("/admin/login/"):
             response["X-Tea-Outcome"] = "denied"

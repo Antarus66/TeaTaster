@@ -1,10 +1,15 @@
-"""Shared by the host preflight and the production containers. Standard library only."""
+"""Validate deployment inputs with the standard library."""
+
 import ipaddress
 import re
 from pathlib import Path
 
 PROVIDERS = ("github", "google", "facebook")
-DATABASE_USERS = {"bootstrap": "tea_bootstrap", "migrate": "tea_migrate", "api": "tea_runtime"}
+DATABASE_USERS = {
+    "bootstrap": "tea_bootstrap",
+    "migrate": "tea_migrate",
+    "api": "tea_runtime",
+}
 DATABASE_KEYS = ("BOOTSTRAP_PASSWORD", "MIGRATE_PASSWORD", "RUNTIME_PASSWORD")
 API_KEYS = ("RUNTIME_PASSWORD", "DJANGO_SECRET_KEY") + tuple(
     provider.upper() + suffix for provider in PROVIDERS for suffix in ("_ID", "_SECRET")
@@ -24,17 +29,23 @@ BUDGETS = tuple(
 )
 
 
-class InvalidSetting(ValueError):
-    """Only a known setting name may be shown in a startup diagnostic."""
+# Keep the exception name in startup diagnostics and preflight code.
+class InvalidSetting(ValueError):  # noqa: N818
+    """Report only the setting name at startup."""
 
 
 def domain(value, key):
     labels = value.split(".")
-    if (len(labels) < 2 or len(value) > 253
-            or labels[-1] in ("localhost", "local", "internal")
-            or not re.fullmatch("[a-z]{2,63}", labels[-1])
-            or not all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
-                       for label in labels)):
+    if (
+        len(labels) < 2
+        or len(value) > 253
+        or labels[-1] in ("localhost", "local", "internal")
+        or not re.fullmatch("[a-z]{2,63}", labels[-1])
+        or not all(
+            re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+            for label in labels
+        )
+    ):
         raise InvalidSetting(key)
     return value
 
@@ -62,14 +73,26 @@ def validate_config(values):
         raise ValueError("BIND_IP") from None
     ports = ("HTTP_PORT", "HTTPS_PORT")
     for key in ports + BUDGETS:
-        if not re.fullmatch("[1-9][0-9]{0,4}", values.get(key, "")) or int(values[key]) > 65535:
+        if (
+            not re.fullmatch("[1-9][0-9]{0,4}", values.get(key, ""))
+            or int(values[key]) > 65535
+        ):
             raise ValueError(key)
     if values["HTTP_PORT"] == values["HTTPS_PORT"]:
         raise ValueError("HTTPS_PORT")
     if values.get("CSP_MODE", "report-only") not in ("report-only", "enforce"):
         raise ValueError("CSP_MODE")
-    allowed = {*ports, *BUDGETS, "CSP_MODE", "PUBLIC_ORIGIN", "STAFF_HOST", "BIND_IP",
-               "DEBUG", "ALLOWED_HOSTS", "LOCAL_GITHUB_CALLBACK"}
+    allowed = {
+        *ports,
+        *BUDGETS,
+        "CSP_MODE",
+        "PUBLIC_ORIGIN",
+        "STAFF_HOST",
+        "BIND_IP",
+        "DEBUG",
+        "ALLOWED_HOSTS",
+        "LOCAL_GITHUB_CALLBACK",
+    }
     if values.keys() - allowed:
         raise ValueError("unexpected configuration field")
     return host
@@ -90,10 +113,16 @@ def credentials(keys, folder=Path("/run/secrets")):
             minimum = 1
         else:
             minimum = 16
-        if (len(value) < minimum or not value.isprintable() or value != value.strip()
-                or value.lower().startswith(("django-insecure-", "change-this", "local-development"))
-                or value.lower() in {"test", "example", "fixture", "placeholder"}
-                or (minimum > 1 and (len(set(value)) < 5 or value in result.values()))):
+        if (
+            len(value) < minimum
+            or not value.isprintable()
+            or value != value.strip()
+            or value.lower().startswith(
+                ("django-insecure-", "change-this", "local-development")
+            )
+            or value.lower() in {"test", "example", "fixture", "placeholder"}
+            or (minimum > 1 and (len(set(value)) < 5 or value in result.values()))
+        ):
             raise InvalidSetting(key)
         result[key] = value
     return result

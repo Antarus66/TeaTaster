@@ -1,4 +1,5 @@
-"""Check readiness via loopback without relaxing production Host validation."""
+"""Probe loopback readiness with the production host."""
+
 import http.client
 import json
 import os
@@ -9,7 +10,9 @@ from .deployment import production_host
 def ready():
     connection = http.client.HTTPConnection("127.0.0.1", 8000, timeout=3)
     try:
-        connection.request("GET", "/api/v1/ready/", headers={"Host": production_host(os.environ)})
+        connection.request(
+            "GET", "/api/v1/ready/", headers={"Host": production_host(os.environ)}
+        )
         response = connection.getresponse()
         if response.status != 200:
             return False

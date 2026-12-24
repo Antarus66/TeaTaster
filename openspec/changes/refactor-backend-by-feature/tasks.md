@@ -27,12 +27,12 @@ After group 1, use one writer for all model files, admin registrations and impor
 
 After group 2, this group can proceed alongside group 4. Own application files, configuration, commands and tests. Leave harness policy to group 4.
 
-- [ ] 3.1 Inventory every backend path against design section 4. Check that the root has only the documented entry points and infrastructure directories.
-- [ ] 3.2 Audit settings, database grants, readiness, ingress, production, logging, caching and server entry points. Resolve style findings. Test unchanged configuration and middleware order.
-- [ ] 3.3 Check package imports, management commands, seed paths, Docker context, templates, dependency pins and API documentation. Record each unchanged item or necessary edit.
-- [ ] 3.4 Run Ruff across configuration, application code, commands and tests. Correct every remaining finding without editing historical migrations. Check the configured formatting and lint rules.
-- [ ] 3.5 Scan the repository for obsolete module imports, dotted settings, patches and test helpers. Exercise every external consumer. Preserve historical compatibility paths.
-- [ ] 3.6 Review service ownership, simple CRUD, query isolation, public field lists and shared code. Check role names against the original schema. Record manual review results.
+- [x] 3.1 Inventory every backend path against design section 4. Check that the root has only the documented entry points and infrastructure directories.
+- [x] 3.2 Audit settings, database grants, readiness, ingress, production, logging, caching and server entry points. Resolve style findings. Test unchanged configuration and middleware order.
+- [x] 3.3 Check package imports, management commands, seed paths, Docker context, templates, dependency pins and API documentation. Record each unchanged item or necessary edit.
+- [x] 3.4 Run Ruff across configuration, application code, commands and tests. Correct every remaining finding without editing historical migrations. Check the configured formatting and lint rules.
+- [x] 3.5 Scan the repository for obsolete module imports, dotted settings, patches and test helpers. Exercise every external consumer. Preserve historical compatibility paths.
+- [x] 3.6 Review service ownership, simple CRUD, query isolation, public field lists and shared code. Check role names against the original schema. Record manual review results.
 
 ## 4. Prepare strict checks and coverage
 
