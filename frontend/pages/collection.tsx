@@ -1,7 +1,7 @@
 import { Library } from '@/features/tea-collection';
 import { ListingLayout } from '@/design-system';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '../components/session';
+import { useSession } from '@/features/account';
 export default function Collection() {
   const { user } = useSession(),
     { t } = useTranslation();

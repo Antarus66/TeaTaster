@@ -14,17 +14,20 @@
     "components/Drafts.tsx": [
       "src/domain/tasting/index.ts",
       "src/domain/wheel/index.ts",
+      "src/features/account/index.ts",
       "src/shared/http/index.ts"
     ],
     "components/OwnerReview.tsx": [
       "src/domain/tasting/index.ts"
     ],
     "components/Privacy.tsx": [
+      "src/features/account/index.ts",
       "src/shared/http/index.ts"
     ],
     "components/Save.tsx": [
       "src/domain/tasting/index.ts",
       "src/domain/tea/index.ts",
+      "src/features/account/index.ts",
       "src/shared/http/index.ts"
     ],
     "components/Tracking.tsx": [
@@ -35,24 +38,27 @@
       "src/domain/tasting/index.ts",
       "src/domain/wheel/index.ts"
     ],
+    "components/header/Header.tsx": [
+      "src/features/account/index.ts"
+    ],
     "components/header/LangControls.tsx": [
       "src/shared/i18n/index.ts"
-    ],
-    "components/session.tsx": [
-      "src/shared/http/index.ts"
     ],
     "models/drafts.ts": [
       "src/domain/tasting/index.ts",
       "src/domain/wheel/index.ts"
     ],
     "pages/_app.tsx": [
+      "src/features/account/index.ts",
       "src/shared/i18n/index.ts"
     ],
     "pages/collection.tsx": [
+      "src/features/account/index.ts",
       "src/features/tea-collection/index.ts"
     ],
     "pages/index.tsx": [
       "src/domain/wheel/index.ts",
+      "src/features/account/index.ts",
       "src/features/history/index.ts",
       "src/shared/hooks/index.ts",
       "src/shared/http/index.ts"
@@ -61,6 +67,7 @@
       "src/domain/profile/index.ts",
       "src/domain/tasting/index.ts",
       "src/domain/wheel/index.ts",
+      "src/features/account/index.ts",
       "src/shared/hooks/index.ts",
       "src/shared/http/index.ts"
     ],
@@ -71,6 +78,7 @@
     ],
     "pages/tastings/[id].tsx": [
       "src/domain/tasting/index.ts",
+      "src/features/account/index.ts",
       "src/shared/http/index.ts"
     ]
   },

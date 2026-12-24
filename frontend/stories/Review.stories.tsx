@@ -4,7 +4,7 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
 import { type Display } from '@/domain/tasting';
 import { useEffect, useState } from 'react';
-import { SessionContext } from '../components/session';
+import { SessionContext } from '@/features/account';
 import Layout from '../components/Layout';
 import OwnerReview from '../components/OwnerReview';
 import { PublicReview } from '../pages/share/[token]';

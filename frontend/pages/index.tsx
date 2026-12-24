@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 import { useDraft } from '../components/Drafts';
 import { api } from '@/shared/http';
-import { useSession } from '../components/session';
+import { useSession } from '@/features/account';
 import { AromaTree } from '@/domain/wheel';
 import { Wheel } from '@/domain/wheel';
 import { validateWheel } from '@/domain/wheel';

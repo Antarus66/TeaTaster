@@ -14,7 +14,7 @@ import {
 import { preference } from '../models/drafts';
 import { useDraft } from './Drafts';
 import { api } from '@/shared/http';
-import { useSession } from './session';
+import { useSession } from '@/features/account';
 
 export type Grant = { path: string | null; revision: string; include_notes: boolean };
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';

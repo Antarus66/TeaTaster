@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/design-system';
 import { Result } from '@/design-system/organisms/Result/Result';
 import Layout from '../components/Layout';
-import { SessionContext } from '../components/session';
+import { SessionContext } from '@/features/account';
 import { PrivacyDrawer, type Grant } from '../components/Privacy';
 import { profileResult } from './profileFixtures';
 

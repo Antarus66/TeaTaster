@@ -9,7 +9,7 @@ import { readList } from '@/shared/http';
 import { validNumber } from '../models/drafts';
 import { useDraft } from './Drafts';
 import { api, Failure } from '@/shared/http';
-import { useSession } from './session';
+import { useSession } from '@/features/account';
 import { empty, Tea, Kind } from '@/domain/tea';
 import { TeaForm } from '@/design-system/organisms/TeaForm/TeaForm';
 

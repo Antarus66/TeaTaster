@@ -12,9 +12,9 @@ import {
 } from 'react';
 import { useRouter } from 'next/router';
 import { api } from '@/shared/http';
-import { useSession } from './session';
+import { useSession } from '@/features/account';
 import { Draft } from '@/domain/tasting';
-import { claim, clearOrdinary, fresh, key, locked, replace, Stale } from '../models/drafts';
+import {signOutSnapshot, claim, clearOrdinary, fresh, key, locked, replace, Stale } from '../models/drafts';
 import { validateWheel } from '@/domain/wheel';
 import { Wheel } from '@/domain/wheel';
 
@@ -245,3 +245,5 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
 }
 
 export { Context as DraftContext };
+
+export const draftCleanup={beforeLogout:signOutSnapshot,afterLogout:clearOrdinary};

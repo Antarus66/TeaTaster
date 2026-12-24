@@ -1,22 +1,16 @@
-import {api,sendRequest} from '@/shared/http';
+import type { User } from '../types/session';
+import { useSessionState } from './useSessionState';
+import { sendRequest } from '@/shared/http';
 import { useTranslation } from 'react-i18next';
-import { clearOrdinary, signOutSnapshot } from '../models/drafts';
+import type { Draft } from '@/domain/tasting';
 import { Alert, Input, type SignInProvider } from '@/design-system';
-import { SignInContext, SignInDialog } from './SignIn';
+import { SignInContext } from './signInContext';
+import { SignInDialog } from '../components/SignInDialog/SignInDialog';
 import { useRouter } from 'next/router';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  ReactNode,
-} from 'react';
+import { createContext, useContext, useRef, useState, ReactNode } from 'react';
 
-type User = { id: string; name: string; image: string | null; role: 'admin' | 'member' };
-type Session = { user: User | null; csrf: string };
 const Context = createContext<{
+  // Undefined while resolving, null for a guest and User for a member.
   user: User | null | undefined;
   failed: boolean;
   refresh: () => void;
@@ -25,58 +19,35 @@ const Context = createContext<{
 }>({ user: undefined, failed: false, refresh: () => {}, login: () => {}, logout: () => {} });
 export const useSession = () => useContext(Context);
 
-export function SessionProvider({ children }: { children: ReactNode }) {
+type SessionProps = {
+  children: ReactNode;
+  beforeLogout: (owner: string) => Promise<Draft[]>;
+  afterLogout: (owner: string, expected: Draft[]) => Promise<Draft[]>;
+};
+export function SessionProvider({ children, beforeLogout, afterLogout }: SessionProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const [notice, notify] = useState('');
-  const [session, set] = useState<Session>();
-  const [failed, fail] = useState(false);
   const [open, show] = useState(false);
   const providerForm = useRef<HTMLFormElement>(null);
   const returnPath = useRef<HTMLInputElement>(null);
-  const sequence = useRef(0);
-  const refresh = useCallback(() => {
-    const request = ++sequence.current;
-    api<Session>('session/')
-      .then((data) => {
-        if (request !== sequence.current) return;
-        set(data);
-        fail(false);
-      })
-      .catch(() => {
-        if (request === sequence.current) fail(true);
-      });
-  }, []);
-  useEffect(() => {
-    refresh();
-    if (new URLSearchParams(location.search).get('signin') === 'retry')
-      queueMicrotask(() => show(true));
-    const channel = new BroadcastChannel('tea.session');
-    channel.postMessage('check');
-    channel.onmessage = refresh;
-    window.addEventListener('focus', refresh);
-    return () => {
-      channel.close();
-      window.removeEventListener('focus', refresh);
-    };
-  }, [refresh]);
+  const { session, failed, invalidate, refresh } = useSessionState(show);
   async function logout() {
     const owner = session?.user?.id;
     if (!owner) return;
     notify('');
     // A storage failure must never prevent server-side logout.
-    const expected = await signOutSnapshot(owner).catch(() => null);
+    const expected = await beforeLogout(owner).catch(() => null);
     try {
       await sendRequest('logout/', {});
-      sequence.current++;
-      set(undefined);
+      invalidate();
       const channel = new BroadcastChannel('tea.session');
       channel.postMessage('logout');
       channel.close();
       if (!expected) notify('ui.cleanupFailed');
       else if (expected.length) {
         try {
-          const retained = await clearOrdinary(owner, expected);
+          const retained = await afterLogout(owner, expected);
           if (retained.length) notify('ui.pendingRetained');
         } catch {
           notify('ui.cleanupFailed');

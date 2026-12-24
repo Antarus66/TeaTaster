@@ -6,10 +6,11 @@ import { tokens } from '@/design-system/tokens';
 import App from '../pages/_app';
 import { AromaTree } from '@/domain/wheel';
 
-vi.mock('../components/session', () => ({
+vi.mock('@/features/account', () => ({
   SessionProvider: ({ children }) => <section data-session>{children}</section>,
 }));
 vi.mock('../components/Drafts', () => ({
+  draftCleanup: {},
   Drafts: ({ children }) => <div data-drafts>{children}</div>,
 }));
 vi.mock('../components/Layout', () => ({

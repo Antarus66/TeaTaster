@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
-import { SessionContext } from '../components/session';
+import { SessionContext } from '@/features/account';
 import { DraftContext } from '../components/Drafts';
 import Layout from '../components/Layout';
 import HistoryResults from '@/features/history/components/HistoryResults/HistoryResults';

@@ -1,10 +1,10 @@
 import { MenuTrigger, ProfileAvatar } from '@/design-system/overlays';
 import { Button } from '@/design-system';
-import { useSession } from '../../session';
+import { useSession } from '../../hooks/session';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import ProfileMenu from './ProfileMenu';
-import ProfileCard from './ProfileCard';
+import ProfileMenu from '../ProfileMenu/ProfileMenu';
+import ProfileCard from '../ProfileCard/ProfileCard';
 
 const LoginControls: React.FC<{ className: string }> = ({ className }) => {
   const { user, login, failed, refresh } = useSession();

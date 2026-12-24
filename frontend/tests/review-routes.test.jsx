@@ -8,7 +8,7 @@ import '@/shared/i18n';
 
 const { api, start } = vi.hoisted(() => ({ api: vi.fn(), start: vi.fn() }));
 vi.mock('@/shared/http',async importOriginal=>({...await importOriginal(),api,sendRequest:api}));
-vi.mock('../components/session', () => ({
+vi.mock('@/features/account', () => ({
   useSession: () => ({ user: { id: 'test' } }),
 }));
 vi.mock('../components/Drafts', () => ({
