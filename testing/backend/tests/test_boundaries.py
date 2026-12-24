@@ -31,6 +31,7 @@ class BoundaryTests(unittest.TestCase):
         self.write("tea/models.py", "from .features.orders.models import Order")
         self.write("tea/admin.py", "from .features.orders import admin as orders")
         self.write("tea/urls.py", "from tea.features.orders import urls")
+        self.write("tea/features/__init__.py")
         self.write("tea/features/orders/__init__.py")
         self.write("tea/features/orders/models.py", "class Order(models.Model): pass")
         self.write(

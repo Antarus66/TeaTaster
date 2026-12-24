@@ -62,6 +62,8 @@ class Module:
     @classmethod
     def parse(cls, name: str):
         parts = name.split(".")
+        if name == "tea.features":
+            return cls(name)
         if parts[:2] == ["tea", "features"] and len(parts) >= 3:
             end = 4 if parts[2:4] == ["tastings", "trash"] else 3
             feature = ".".join(parts[2:end])
