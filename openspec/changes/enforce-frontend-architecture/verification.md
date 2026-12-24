@@ -143,9 +143,10 @@ Each row covers the scenarios in that requirement, in source order. The suite na
 | [wheel-catalog](../../specs/wheel-catalog/spec.md) Immediate publication | Reorganize the wheel · Invalid structure · Concurrent editors | publication, profile-review, historical wheel, schema, seed and Django tests |
 | [wheel-catalog](../../specs/wheel-catalog/spec.md) Retirement and restoration | Retire a branch · Restore a branch | publication, profile-review, historical wheel, schema, seed and Django tests |
 | [wheel-catalog](../../specs/wheel-catalog/spec.md) Pinned catalog lookup | Resume after rename | publication, profile-review, historical wheel, schema, seed and Django tests |
+
 ## Phase 1 review
 
-The inventory in `frontend/verification/architecture/coverage/expected.json` has nine route entries, 222 stories, 60 visual exports, 10 overlays, 19 hashed boards and case names by runner. Tests include 147 unit cases after characterization. All 147 ran successfully. The inventory includes 275 static catalog checks and 100 gateway journeys.
+The inventory in `frontend/verification/architecture/continuity/expected.json` has nine route entries, 222 stories, 60 visual exports, 10 overlays, 19 hashed boards and case names by runner. Tests include 147 unit cases after characterization. All 147 ran successfully. The inventory includes 275 static catalog checks and 100 gateway journeys.
 
 - In `frontend/ARCHITECTURE.md`, the history example keeps the pending criteria with the filter UI. The contract no longer needs a component dependency in the proposed structure. The shared HTTP contract distinguishes an empty response. Read size and purge batch size have different owners. The guide places shared controls in elements and retains framework exports.
 - In `verification/architecture`, separate source collection, graph resolution and identity comparisons keep each failure local. The graph consumes canonical targets. A null result means a missing local file. An undefined result identifies an external module. The coverage check compares occurrences and rejects skipped results. The tools use ESM and the TypeScript compiler API. No new TS suppression is necessary. Manual review still owns the quality decisions.
@@ -153,6 +154,7 @@ The inventory in `frontend/verification/architecture/coverage/expected.json` has
 - Clean archive of c5bdcac passed the architecture check with Node 24 and the committed lockfile. In isolated copies the same CI entry failed for eight files, a new Timeline dependency on Save, a missing continuity case, an incorrect guide link, either absent skill and a stale allowance. It passed again when restored. The initial archive excluded the ignored coverage directory. The tracked register and scripts fix that error. The initial comparison looked for Playwright results at the wrong level. The corrected reader checks each configuration directory.
 - Resolved proposal, design and task instructions each include the two scoped rules. Apply retained frontend and backend guidance. Both Next blocks and UI choice rules remain unchanged. The architecture fixtures cover order, location, naming, limit thresholds, resolution, directed dependencies, cycles, missing and skipped identities and one-way transitions.
 - Phase 1 gate passed on c5bdcac. No production source changes. The combined command passed 17 rule tests, 147 unit tests, 275 catalog checks, 19 boards, production build and all coverage comparisons. Browser discovery retained all 100 names.
+
 ## Source discovery and contracts
 
 - The transitional Vitest include and Storybook globs cover both trees. A temporary alias probe ran once alongside 147 existing cases. The native control probe failed as intended. The TypeScript symbol checker found all visuals in 222 stories and flagged Button with an empty index. Node server cases ran. Browser cases remained separate.
@@ -161,8 +163,153 @@ The inventory in `frontend/verification/architecture/coverage/expected.json` has
 - `src/shared/hooks` owns resize and cleanup. `src/shared/i18n` keeps generic translation and locale functions. Domain labels stay with their visual callers. English and Ukrainian fixtures resolved in the deployment script. Existing draft tests exercise unavailable storage. No new storage abstraction was necessary.
 - `src/domain` owns the tea, wheel, profile and tasting contracts. Form controls consume those types. Geometry and wash read Plane from a separate file. Selection reconciliation stays pure and the React controller keeps its effects in the design system. The typed payload preserves optional keys. Only the wheel validator traverses the pinned tree. Tests cover invalid versions, untracked fields, measurements, folds, projection and immutable review.
 - Full verification passed with 149 unit cases, all recorded catalog, route and board identities and 100 discovered journeys. Backend verification passed all stages again after the locale lookup edit. HTTP comparisons and 102 Django tests retained their baseline results.
+
 ## Design system review
 
 - `src/design-system/elements` owns the controls under the original Atoms titles. Each compound control has its own folder. Shared classes, scroll decorations and CSS retain their original semantics. The main entry still exposes the documented visual API. Secondary entries keep the wheel lazy and isolate the theme, overlays, shared fields, profiles and read-only result.
 - `organisms/ProfileScene/useStage.ts` owns canvas effects, input, focus and camera state. The view handles fallback and controls. Projection, hit testing, motion and painting stay separate. `AromaCircle/useIntensity.tsx` checks event targets and maps keys to literal strengths. The existing Avatar image suppression preserves the external profile image and fallback rendering.
 - The verification uses real indexed components and unchanged references. The 22 gateway cases for print, intensity, tokens and profile live, parity and review passed. The live catalog loaded 36 combinations, including the foundations, dialog, tooltip, profile controls, profile scene and public composition. No proprietary provider or physical device test was run.
+- Design system cutover at b1ead49. The first combined run exposed two additional overlay names. Keep Dialog and Menu in the main entry. A separate internal adapter restores the original set of 10 overlays. Verified exact sets again. All dependent checkpoints include this correction.
+
+## Features
+
+Each checkpoint has a clean source snapshot from the same frontend worktree. The Git archive isolates the production build and reports from later edits. The live catalog and disposable gateway use the working files for that checkpoint.
+
+- History at de4ea1b passed combined verification, 10 history and private-list journeys and 36 live examples. `features/history/types/history.types.ts` breaks the Timeline and filter cycle. The filter model distinguishes reversed dates from an empty result. The control checks the key before looking up choices. `useHistory` owns paging and ignores late responses. The route supplies Start and the member key. The purge service retains the confirmed ID snapshot through independent batches of 100, 100 and 1. Browser cases cover cancellation, re-confirmation and the trash bookmark.
+- Collection at ddbce48 passed combined verification, five journeys and 20 live examples. `features/tea-collection/hooks/useCollection.ts` ignores late responses and keeps archive loading, failure and empty results distinct. The member key resets the editor on identity change. The service distinguishes edits from archive commands through a typed payload. The collection editor preserves its three fields. The inline form keeps its separate year and validation behavior.
+- Account at 379cb07 passed combined verification, 20 auth and draft journeys and 20 live examples. `features/account/hooks/useSessionState.ts` owns identity sequencing, focus and cross-tab refresh. Undefined means unresolved. Null means guest. SessionProvider still posts the CSRF form and return path. The before and after logout callbacks isolate storage from identity. Storage failure leaves server logout available. Pending drafts survive cleanup.
+- Tasting at 0662112 passed combined verification, 43 journeys and 32 live examples. `features/tasting/services/drafts.ts` owns the storage key, schema, lock and compare-and-swap. `hooks/Drafts.tsx:192` initializes an empty verified slot once. Repeating the effect on each function identity change could start a second tasting. The retained dependency suppression limits this effect to the route, records and error. The tests cover guest claim, collisions, stale tabs, navigation, discard and logout.
+- `features/tasting/models/selections.ts` separates pick and intensity changes from the display rows. AssignInfusions names incomplete and occupied groups. Tracking retains hidden values and cancels unconfirmed assignments. LiveWorkspace delegates resizing and tea lookup to separate hooks. The shell supplies identity and sign-in controls. The phone, keyboard, intensity and profile journeys check active groups after transitions and resizing.
+- `features/tasting/services/saveTasting.ts:13` checks the draft owner, ID and revision before recording a pending request. It rechecks the account before the POST and validates the receipt before acknowledgement. `Save.tsx:108` handles a 400 only for that pending revision. A 403 refreshes identity. A 409 or uncertain outcome keeps the pending record. Unit and browser cases cover tracked, untracked and inline tea payloads, invalid measurements, duplicate submission, owner changes, stale revisions and wrong receipts.
+- Review at b3b71bb passed combined verification, eight journeys and 16 live examples. `features/review/components/PrivateReview/PrivateReview.tsx` owns request lifetime. It narrows unknown failures and supplies update, repeat and trash callbacks. `services/tastings.ts` takes the correction type from the existing parameter builder. The result view cannot initiate owner writes. Tests cover retained edits, archived tea, immutable picks, missing wheels, historic labels, trash navigation and read-only strength.
+- Sharing at 18124d5 passed combined verification, 10 journeys and 28 live examples. `features/sharing/services/grants.ts` keeps revision and note consent with grant mutations. `shell/components/Privacy/Privacy.tsx` supplies recovery operations separately. `PrivacyDrawer.tsx:67` reads once on mount and ignores late replies on close. A read on every callback change could overwrite edits. Tests cover a closed drawer, failures, copying, consent, cancellation and revocation.
+- `features/sharing/components/SharedResult/SharedResult.tsx:10` numbers requests across focus and pageshow. Without the sequence check, a late success could reveal a revoked result. An extra regression test reproduces this order. Undefined indicates loading and null indicates unavailability. The token keys the view. Public rendering uses no session or draft provider. Browser checks cover public profile parity and the effect of trash and restore on old links.
+- Shell and routes at 45d8c2c passed combined verification, 15 journeys and 28 live examples. `src/pages/_app.tsx` retains document styling and passes account identity into Drafts on private routes. The header composes the session, draft and language controls. The routes retain their default exports for Next, including the trash alias. The document and error handlers preserve the per-response nonce and status. Navigation, locale restoration, guest preview, drawer focus and retained edits passed.
+
+## Integration review
+
+The final implementation is `399c05de6ec19bc9a1f7c9406a29d79c2d556797`.
+The remaining change records the checks and task status. Local main stayed at
+`e902b865a32f632d0c814690b4bd64e5d701575f`.
+
+### Source, helpers and harness
+
+- [Source ownership](ownership.md) covers every file from the baseline. One unreferenced stylesheet was removed. The register also names the replay test and 121 additional files. Static assets, board references, board checks, tolerances and token CSS are unchanged.
+- The grouped suites under `browser`, `tests`, `stories` and `.storybook` retain their cases. The language, login and fixture helpers serve the same scenarios. Only the locale resource path changed in `testing/deployment/privacy.cjs:62`. New prototypes still match the catalog glob outside the pages tree.
+- The temporary map confirmed identity parity before removal. At ec89d50 the strict scan, combined command and 100 gateway journeys passed. A production exercise then exposed a missing route stylesheet at `testing/deployment/privacy.cjs:134`. The provider exports pulled screen styles into `_app`. This bypassed client style insertion and its nonce check.
+- `src/pages` now imports Home, LiveWorkspace and SharedResult through three public screen entries. The graph rejects imports of these entries from shared providers. `continuity/artifacts.mjs` checks the seven original route stylesheet entries against the Next build manifest. This preserves the client transition without changing the CSP test or policy.
+- The final clean archive passed `npm ci` and `npm run verify:architecture`. In a separate copy the same command rejected a root `pages` directory, a cross-feature type reference from a model, eight direct files and a detached HistoryFilters story. The final tree has no migration mechanism, cycles, unowned sources or component exceptions.
+- The guide and policy agree on six owners and the limits. Both skills resolve in the root instructions, frontend instructions, guide and OpenSpec context. Frontend Fundamentals governs the four decisions. Google TypeScript Style supplements TypeScript review. Keep Next default exports and existing wire names when a naming preference differs. Backend instructions, the two Next-managed blocks, UI selection and design verification still apply in their original scopes.
+
+### Type review and warnings
+
+- `shared/http/privateLists.ts:39` validates the envelope, unique positive IDs, cursor and page length. The endpoint contract supplies the remaining generic fields. List failure, stale response and pagination tests cover the boundary. The HTTP comparison independently checks the server contract.
+- `Save.tsx:158` uses the native invalid event target only when it matches the first invalid control. It needs focus and scroll methods for the phone form. `AromaCircle.tsx:188` uses a DOM click target for containment. Pointer, touch and keyboard tests cover this branch. `ProfileScene.tsx:66` extends CSS properties for the two projection variables. The scene and parity tests cover both views.
+- LoginControls and LangControls retain string translations for the fallback name and tooltip. The English and Ukrainian catalog and language journeys cover them. `Avatar.tsx:6` retains the native image for the external provider URL. The production exercise checks the permitted avatar origins. Drafts and PrivacyDrawer account for the two hook suppressions reviewed above.
+- The final 351-source scan reports 55 advisory findings. Six components exceed 200 lines. AromaCircle (292) and Result (243) keep the wheel and read-only presentation together. HistoryFilters (205), PrivacyDrawer (291), LiveWorkspace (271) and Save (267) retain one form or view after extraction of their models, requests and effects. None exceeds 300.
+- Forty-six functions exceed 50 lines. These include rendering loops, focus handling, form sections and component bodies. Keep each canvas setup with its cleanup and each interaction with its state. Revisit these functions when changing those responsibilities. The three width warnings cover the design system (11 directories), its organisms (8) and tasting components (8). Each child has a named responsibility. All direct source file limits and depth checks pass.
+### Candidate checks
+
+The reference host used Node 24.17.0, npm 11.13.0, Vitest 4.1.12,
+Storybook 11.0.7, Playwright 1.66.1, Python 3.12.2 and OpenSpec 2.4.1.
+
+| Check | Result and comparison |
+| --- | --- |
+| `npm run verify:architecture` | 17 rule tests passed on a clean archive. The strict scan passed. No blocking findings. |
+| `npm run verify:frontend` | Passed in a second clean archive with `npm ci`. Lint, presentation rules, TypeScript, token freshness, unit cases, static catalog, accessibility, boards, Next build and case checks passed. |
+| Unit cases | All 146 originals, one pre-move replay, two HTTP, three save and one late public response passed. All 153 names were discovered and executed. |
+| Catalog | All 275 cases passed. The index retains 222 story IDs, 60 visual exports and 10 overlays. All 19 board comparisons passed with the original references and tolerances. |
+| Routes | All nine entries match the base manifest byte for byte. All seven original stylesheet entries occur in the production build. The wheel still uses a client-only import. |
+| `npm run verify:journeys` | All 100 gateway journeys passed with mock OAuth. The inventory compares the actual results with each registered journey. |
+| `python3 testing/backend/verify.py` | All 16 stages passed. The text of the report matches the baseline. This includes 47 harness tests, 180 requests, 23 operations, 112 routes, 10 model snapshots, nine migrations and 102 Django tests. |
+| `python3 -B testing/deployment/privacy.py` | The local standalone production build passed report-only, enforce and report-only rollback. Each mode checked 30 unique documents. No application violations or page errors occurred. |
+| Disposable development stacks | A CSS variable appeared in an open tab and disappeared after restoration in the default, callback and test configurations. The callback returned 302. The final change to route imports did not alter mounts or discovery. |
+
+The browser and frontend suites recorded no missing, skipped or failed cases.
+There is no change to the backend code, fixtures under `testing/backend`,
+reference revision, empty findings list or existing specifications.
+The frontend uses the same server revision throughout.
+
+I also loaded the standalone application from `e902b86` in Chromium against
+the disposable gateway. I changed the frontend in the same browser origin
+and kept the stored data and server session. A guest resumed the same selection
+with identical local storage bytes. A member saved a tasting with a new tea.
+I dropped the first response after the server accepted the request. The
+candidate restored the locked draft without changing its bytes. Retry sent
+the identical body, received the original receipt, kept one matching tea and
+cleared the matching slot.
+
+### Live catalog
+
+I used `npm run storybook` with production components and local fixtures.
+Each ID below ran in English and Ukrainian at 1440 × 900 and 390 × 844.
+The list contains 46 unique stories and 184 combinations. It covers loaded,
+empty, pending, failure and unavailable states. The static suite and gateway
+journeys supply the keyboard, focus, touch, localization, resize and navigation
+assertions. The production exercise also checked focus restoration and tab order.
+
+**Design system**
+
+`foundations-tokens--overview`, `atoms--button`, `organisms-paper-dialog--plum`, `organisms-overlays--tooltip`, `molecules-profile-controls--tabs-and-panels`, `organisms-profile-scene--tower`, `templates-profile-workspace--member`, `pages-history--comparison`, `pages-review--public`.
+
+**History**
+
+`organisms-historyfilters--board-11`, `organisms-historyfilters--board-15`, `pages-history--desktop`, `pages-history--phone`, `pages-history--drawer`, `pages-history--loading`, `pages-history--failure`, `pages-history--no-results`, `pages-history--bin-empty`.
+
+**Tea collection**
+
+`pages-history--tea-list`, `pages-history--tea-restore-failure`, `pages-history--tea-archive-empty`, `pages-history--tea-archive`, `pages-live-tasting--inline-tea`.
+
+**Account**
+
+`pages-history--guest`, `pages-history--profile`, `pages-live-tasting--guest-sign-in`, `pages-live-tasting--guest-sign-in-session-failure`, `molecules-provider-actions--sign-in`.
+
+**Tasting**
+
+`pages-live-tasting--change-infusion`, `pages-live-tasting--deep-grain`, `pages-live-tasting--aroma-intensity`, `pages-live-tasting--pending`, `pages-live-tasting--tracking-off`, `pages-live-tasting--spring-profile`, `pages-selections--workspace`, `pages-selections--empty`.
+
+**Review**
+
+`pages-review--saved-workspace`, `pages-review--correction-failure`, `pages-review--spring-profile`, `organisms-profile-scene--missing-wheel`.
+
+**Sharing**
+
+`pages-privacy--active`, `pages-privacy--notes-visible`, `pages-privacy--private-and-empty`, `pages-privacy--pending-save`, `pages-privacy--retry`, `pages-review--public`, `pages-review--public-unavailable`.
+
+**Shell**
+
+`pages-history--guest`, `pages-history--drawer`, `pages-history--desktop`, `pages-history--profile`, `pages-history--tea-list`, `pages-live-tasting--deep-grain`, `pages-review--public`.
+I compared the rendered pixels of the same 184 combinations at `e902b86`
+and `399c05d`. The first capture matched 159 combinations exactly. I repeated
+25 after the story interactions and animations settled. For the privacy views
+I used the same port because the displayed share URL contains the origin.
+One desktop pending-save capture still differed by 20 pixels along the drawer
+edge. It matched on a second capture. Each of the 184 pairs produced a
+pixel-identical result. No production code, fixture, tolerance or reference
+changed during these comparisons.
+
+### Scenario reconciliation and limits
+
+The table above indexes all 126 requirements and 411 scenarios in the 18
+base capabilities. The architecture delta adds seven requirements and 24
+scenarios. Ownership, wiring and quality review use the guide, review notes,
+fixture tests and isolated failure checks. The continuity register and runtime
+checks cover the behavior of the migrated paths. The original, intentionally
+temporary transition checks remain in the phase one commits only.
+
+- The header and drawer still compute to Shippori Mincho 700. Display text uses 500.
+  The [design token requirement](../../specs/design-tokens/spec.md) specifies 500
+  in both contexts. The [verification guide](../../../frontend/verification/README.md)
+  records 700 for the compact form. The refactor preserves the base appearance.
+  A separate decision is necessary before claiming full conformity.
+- Browser checks used Chromium, simulated phone viewports and touch input.
+  They do not prove behavior on physical devices, with live identity providers
+  or in external staging. The release restrictions remain in effect.
+- The pull-request job is committed. Hosted CI and branch protection were not
+  changed remotely. Backend source references in the older security report
+  still include six obsolete paths after the backend move. Only frontend links
+  were in scope. An untracked backend design proposal appeared on the original
+  checkout during verification. Main and the shared API stayed unchanged.
+- `openspec validate --all --strict` passed for all 21 items in this worktree.
+  Validation checks the specifications and changes. It does not execute the
+  behaviors described by every scenario.

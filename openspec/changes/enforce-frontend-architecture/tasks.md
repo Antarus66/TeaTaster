@@ -103,72 +103,72 @@ Group 7 supplies stable contracts. Complete shared visual work before feature co
 
 After group 8, use history as the reference for later features. The existing home route supplies Start through the public history API.
 
-- [ ] 9.1 Move HistoryFilters, its styles, typed story, test and pure filter model into history. Remove imports of types from Timeline and TeaForm. Verify filter model tests and `organisms-historyfilters--board-11` and `organisms-historyfilters--board-15`.
-- [ ] 9.2 Separate editable and applied criteria and name date validation and display conditions. Narrow the indexed filter value before use. Verify invalid dates, removal of the last filter, cancellation and a single atomic apply.
-- [ ] 9.3 Move Timeline, HistoryResults and request orchestration. Name the paging, error and cancellation paths. Check late responses, locale changes, empty results and filter-driven page resets.
-- [ ] 9.4 Move TastingBin, restore and purge into history. Keep snapshot batching independent of read pagination. Verify sequential 100, 100, 1 batches for 201 confirmed IDs, account changes and ambiguous failure.
-- [ ] 9.5 Expose history through its public entry. Verify History desktop, phone, drawer, loading, failure and empty states, history and private-list journeys and `/trash`. Record the four decisions and TypeScript review before using this pattern elsewhere.
+- [x] 9.1 Move HistoryFilters, its styles, typed story, test and pure filter model into history. Remove imports of types from Timeline and TeaForm. Verify filter model tests and `organisms-historyfilters--board-11` and `organisms-historyfilters--board-15`.
+- [x] 9.2 Separate editable and applied criteria and name date validation and display conditions. Narrow the indexed filter value before use. Verify invalid dates, removal of the last filter, cancellation and a single atomic apply.
+- [x] 9.3 Move Timeline, HistoryResults and request orchestration. Name the paging, error and cancellation paths. Check late responses, locale changes, empty results and filter-driven page resets.
+- [x] 9.4 Move TastingBin, restore and purge into history. Keep snapshot batching independent of read pagination. Verify sequential 100, 100, 1 batches for 201 confirmed IDs, account changes and ambiguous failure.
+- [x] 9.5 Expose history through its public entry. Verify History desktop, phone, drawer, loading, failure and empty states, history and private-list journeys and `/trash`. Record the four decisions and TypeScript review before using this pattern elsewhere.
 
 ## 10. Phase 2 — Migrate tea collection and account
 
 Follow the verified history example. Complete collection and account as separate checkpoints. Keep the existing provider lifecycle while tasting remains in the legacy tree.
 
-- [ ] 10.1 Move collection reads and archive paging out of `pages/collection.tsx`. Keep loading, failed and empty responses distinct. Test complete pages, account changes and late responses.
-- [ ] 10.2 Move edit, archive and restore orchestration and the corresponding visual components. Keep the inline form independent of collection management. Verify create, cancel, edit and restore failure with collection journeys and History tea stories. Record the collection review.
-- [ ] 10.3 Split session resolution and refresh from sign-in UI. Give unresolved, guest and member states explicit meanings without changing callers. Test retry, focus, cross-tab refresh and session failure.
-- [ ] 10.4 Move provider actions, login controls and profile card and menu into account. Preserve the existing POST, return path and CSRF behavior. Verify both sign-in entry points, keyboard focus, Guest and Profile stories and auth journeys.
-- [ ] 10.5 Compose logout with before/after draft callbacks. Test failed storage, successful logout, pending-save retention and cross-account isolation. Record the account review and verify the feature dependency graph.
+- [x] 10.1 Move collection reads and archive paging out of `pages/collection.tsx`. Keep loading, failed and empty responses distinct. Test complete pages, account changes and late responses.
+- [x] 10.2 Move edit, archive and restore orchestration and the corresponding visual components. Keep the inline form independent of collection management. Verify create, cancel, edit and restore failure with collection journeys and History tea stories. Record the collection review.
+- [x] 10.3 Split session resolution and refresh from sign-in UI. Give unresolved, guest and member states explicit meanings without changing callers. Test retry, focus, cross-tab refresh and session failure.
+- [x] 10.4 Move provider actions, login controls and profile card and menu into account. Preserve the existing POST, return path and CSRF behavior. Verify both sign-in entry points, keyboard focus, Guest and Profile stories and auth journeys.
+- [x] 10.5 Compose logout with before/after draft callbacks. Test failed storage, successful logout, pending-save retention and cross-account isolation. Record the account review and verify the feature dependency graph.
 
 ## 11. Phase 2 — Migrate live tasting
 
 Use the verified account contract after group 10. Keep persistence, selection and saving changes independently testable.
 
-- [ ] 11.1 Move draft storage, locking and compare-and-swap into the draft service. Replay the synthetic pre-move storage cases, checking keys, schema, expiry, stale tabs and pending saves.
-- [ ] 11.2 Move draft state transitions and provider wiring. Review the initialization effect and any suppression in `Drafts.tsx`. Verify guest claim, resume, discard, empty slots, navigation and sign-out cleanup without a second Start.
-- [ ] 11.3 Move selections, aroma list and phone state. Keep display adaptation separate from pick and intensity changes. Verify chip removal, tracked and untracked picks, scrolling and active state after resize.
-- [ ] 11.4 Move Tracking, Counter and AssignInfusions. Name the assignment conditions. Test reversible mode changes, missing assignments, matrix cancellation, retained hidden values and infusion limits.
-- [ ] 11.5 Move the live profile adapter and workspace controller out of the route. Check the existing Live tasting and Selections stories, language changes and app, phone, tracking, intensity and live profile journeys.
-- [ ] 11.6 Separate eligibility, measurement validation, tea lookup and submission construction in Save. Compare exact tracked, untracked and inline tea payloads, including omission of hidden fields.
-- [ ] 11.7 Isolate persistence, revision matching, owner recheck, POST and receipt acknowledgement. Test stale revisions, wrong receipts, retry of the identical payload, 400, 403, 409 and uncertain outcomes. Verify exactly one saved result and record the tasting review.
+- [x] 11.1 Move draft storage, locking and compare-and-swap into the draft service. Replay the synthetic pre-move storage cases, checking keys, schema, expiry, stale tabs and pending saves.
+- [x] 11.2 Move draft state transitions and provider wiring. Review the initialization effect and any suppression in `Drafts.tsx`. Verify guest claim, resume, discard, empty slots, navigation and sign-out cleanup without a second Start.
+- [x] 11.3 Move selections, aroma list and phone state. Keep display adaptation separate from pick and intensity changes. Verify chip removal, tracked and untracked picks, scrolling and active state after resize.
+- [x] 11.4 Move Tracking, Counter and AssignInfusions. Name the assignment conditions. Test reversible mode changes, missing assignments, matrix cancellation, retained hidden values and infusion limits.
+- [x] 11.5 Move the live profile adapter and workspace controller out of the route. Check the existing Live tasting and Selections stories, language changes and app, phone, tracking, intensity and live profile journeys.
+- [x] 11.6 Separate eligibility, measurement validation, tea lookup and submission construction in Save. Compare exact tracked, untracked and inline tea payloads, including omission of hidden fields.
+- [x] 11.7 Isolate persistence, revision matching, owner recheck, POST and receipt acknowledgement. Test stale revisions, wrong receipts, retry of the identical payload, 400, 403, 409 and uncertain outcomes. Verify exactly one saved result and record the tasting review.
 
 ## 12. Phase 2 — Migrate review and sharing
 
 After group 11, consume stable tasting callbacks from the shell. Keep public and private controllers independent while both use shared presentation.
 
-- [ ] 12.1 Move owner detail loading and historical filtering into review. Test pinned labels, missing wheel, archived teas and read-only strength in Saved Workspace, Missing Wheel and review journeys.
-- [ ] 12.2 Move corrections, repeat and trash actions behind typed review callbacks. Narrow failure values safely. Verify retained edits on failure, immutable picks, active-tea repeat behavior and navigation after trash. Record the review feature findings.
-- [ ] 12.3 Separate sharing grant requests from local recovery preferences in Privacy. Preserve revision and note consent rules. Verify create, copy, revoke, cancel, failure and no request for an unopened drawer.
-- [ ] 12.4 Move public loading into sharing. Distinguish loading, unavailable and available results. Test late-response rejection, focus and pageshow refresh, revocation and absence of session and draft providers.
-- [ ] 12.5 Exercise consent, shared intensity, anonymous and signed-in review, trash invalidation and restore through sharing and profile parity journeys. Record the review of private/public coupling and TypeScript payload boundaries.
+- [x] 12.1 Move owner detail loading and historical filtering into review. Test pinned labels, missing wheel, archived teas and read-only strength in Saved Workspace, Missing Wheel and review journeys.
+- [x] 12.2 Move corrections, repeat and trash actions behind typed review callbacks. Narrow failure values safely. Verify retained edits on failure, immutable picks, active-tea repeat behavior and navigation after trash. Record the review feature findings.
+- [x] 12.3 Separate sharing grant requests from local recovery preferences in Privacy. Preserve revision and note consent rules. Verify create, copy, revoke, cancel, failure and no request for an unopened drawer.
+- [x] 12.4 Move public loading into sharing. Distinguish loading, unavailable and available results. Test late-response rejection, focus and pageshow refresh, revocation and absence of session and draft providers.
+- [x] 12.5 Exercise consent, shared intensity, anonymous and signed-in review, trash invalidation and restore through sharing and profile parity journeys. Record the review of private/public coupling and TypeScript payload boundaries.
 
 ## 13. Phase 2 — Complete shell and route cutover
 
 After group 12, keep all route changes under one frontend owner. Use one cutover for the complete Pages Router tree.
 
-- [ ] 13.1 Move layout, header, language controls, profile slots, member heading and guest composition to the shell or their owning feature. Test navigation, drawer dismissal, language restoration, preview and retained in-progress edits.
-- [ ] 13.2 Preserve provider order, `_app`, `_document` and `_error` semantics. Test document-specific style authorization, error status, server rendering and public-route isolation before the route move.
-- [ ] 13.3 Move all of `pages/` to `src/pages/` together. Preserve required default exports, parameter handling and the `/trash` alias. Verify no root pages directory remains, compare built route patterns and exercise direct and client navigation to every public route.
-- [ ] 13.4 Update page stories and integration tests to use the intended public entry points. Confirm the production build retains client-only wheel loading, translations and error rendering. Record shell and route review evidence.
+- [x] 13.1 Move layout, header, language controls, profile slots, member heading and guest composition to the shell or their owning feature. Test navigation, drawer dismissal, language restoration, preview and retained in-progress edits.
+- [x] 13.2 Preserve provider order, `_app`, `_document` and `_error` semantics. Test document-specific style authorization, error status, server rendering and public-route isolation before the route move.
+- [x] 13.3 Move all of `pages/` to `src/pages/` together. Preserve required default exports, parameter handling and the `/trash` alias. Verify no root pages directory remains, compare built route patterns and exercise direct and client navigation to every public route.
+- [x] 13.4 Update page stories and integration tests to use the intended public entry points. Confirm the production build retains client-only wheel loading, translations and error rendering. Record shell and route review evidence.
 
 ## 14. Phase 2 — Retire legacy code and check the frontend against main
 
 After group 13, keep the backend fixed at the recorded main revision. Coordinate documentation and fixture paths with the deployment owner.
 
-- [ ] 14.1 Group remaining cross-feature stories, integration tests, Storybook checks, browser journeys and verification helpers by purpose within the directory limit. Update discovery, fixture imports and documented journey paths. Compare all case identities and preserve prototype discovery outside pages.
-- [ ] 14.2 Remove legacy roots, forwarding files, transitional globs, legacy mounts and the migration allowance mechanism. Normalize coverage paths and retire the move map after proving identity parity. Update current README, integration, architecture, agent and verification references. Verify there are no live stale paths and that reintroducing a legacy directory fails.
-- [ ] 14.3 Run `npm run verify:architecture` in strict final form on a clean checkout. Confirm no dependency cycles, unowned source, migration exemptions or lost files. Document advisory warnings and any individually justified size exception.
-- [ ] 14.4 Review all migrated areas and remaining source against the original ownership map, including helper and fixture moves. Verify every source has a destination or explained removal, every checkpoint has review evidence and unrelated style edits have been excluded.
-- [ ] 14.5 Run `npm run verify:frontend` with the reference environment. Compare actual case outcomes, route identities, public visual symbols, static story IDs and all 19 boards with group 2. Verify the production build and report missing, skipped or failed cases individually.
-- [ ] 14.6 Inspect affected production examples using `npm run storybook` in English and Ukrainian at 1440 × 900 and 390 × 844. Record exact story IDs, focus and keyboard checks, touch emulation, errors, empty states and any device coverage gaps.
-- [ ] 14.7 Repeat the disposable browser suite with the same backend as group 2. Check all three reload configurations, standalone build, document styles, isolation and privacy. Record the frontend SHA and differences from the baseline.
+- [x] 14.1 Group remaining cross-feature stories, integration tests, Storybook checks, browser journeys and verification helpers by purpose within the directory limit. Update discovery, fixture imports and documented journey paths. Compare all case identities and preserve prototype discovery outside pages.
+- [x] 14.2 Remove legacy roots, forwarding files, transitional globs, legacy mounts and the migration allowance mechanism. Normalize coverage paths and retire the move map after proving identity parity. Update current README, integration, architecture, agent and verification references. Verify there are no live stale paths and that reintroducing a legacy directory fails.
+- [x] 14.3 Run `npm run verify:architecture` in strict final form on a clean checkout. Confirm no dependency cycles, unowned source, migration exemptions or lost files. Document advisory warnings and any individually justified size exception.
+- [x] 14.4 Review all migrated areas and remaining source against the original ownership map, including helper and fixture moves. Verify every source has a destination or explained removal, every checkpoint has review evidence and unrelated style edits have been excluded.
+- [x] 14.5 Run `npm run verify:frontend` with the reference environment. Compare actual case outcomes, route identities, public visual symbols, static story IDs and all 19 boards with group 2. Verify the production build and report missing, skipped or failed cases individually.
+- [x] 14.6 Inspect affected production examples using `npm run storybook` in English and Ukrainian at 1440 × 900 and 390 × 844. Record exact story IDs, focus and keyboard checks, touch emulation, errors, empty states and any device coverage gaps.
+- [x] 14.7 Repeat the disposable browser suite with the same backend as group 2. Check all three reload configurations, standalone build, document styles, isolation and privacy. Record the frontend SHA and differences from the baseline.
 
 ## 15. Phase 2 — Check the complete application
 
 After group 14, use the same frontend worktree. No separate backend merge is necessary.
 
-- [ ] 15.1 Compare the candidate with the recorded main SHA. Check that the backend implementation, reference files and empty backend allowance list remain intact. Record any new commits on main.
-- [ ] 15.2 Review the diff against the ownership table. If the API or shared fixtures changed on main, repeat the affected comparisons on a common revision. Record both SHAs.
-- [ ] 15.3 Check both skills, their priority and the resolved instructions for frontend, backend and mixed work. Check the existing OpenSpec schema, UI rules and backend checks.
-- [ ] 15.4 Run `npm run verify:frontend` in frontend and `python3 testing/backend/verify.py` at the root. Compare HTTP operations, tests, migration and schema results with group 2. Block integration on any missing stage or contract difference.
-- [ ] 15.5 Check the gateway evidence for account isolation, callbacks, inline tea creation, draft replay, publication and profile parity. Check history queries, corrections, trash, restore, consent and revocation. Repeat affected journeys if the candidate changed since 14.7.
-- [ ] 15.6 Reconcile all scenarios and quality reviews with the evidence. Run `openspec validate --all --strict`. Report the worktree, branch, candidate SHA, results, skips and staging gaps. Keep unresolved regressions and missing evidence open.
+- [x] 15.1 Compare the candidate with the recorded main SHA. Check that the backend implementation, reference files and empty backend allowance list remain intact. Record any new commits on main.
+- [x] 15.2 Review the diff against the ownership table. If the API or shared fixtures changed on main, repeat the affected comparisons on a common revision. Record both SHAs.
+- [x] 15.3 Check both skills, their priority and the resolved instructions for frontend, backend and mixed work. Check the existing OpenSpec schema, UI rules and backend checks.
+- [x] 15.4 Run `npm run verify:frontend` in frontend and `python3 testing/backend/verify.py` at the root. Compare HTTP operations, tests, migration and schema results with group 2. Block integration on any missing stage or contract difference.
+- [x] 15.5 Check the gateway evidence for account isolation, callbacks, inline tea creation, draft replay, publication and profile parity. Check history queries, corrections, trash, restore, consent and revocation. Repeat affected journeys if the candidate changed since 14.7.
+- [x] 15.6 Reconcile all scenarios and quality reviews with the evidence. Run `openspec validate --all --strict`. Report the worktree, branch, candidate SHA, results, skips and staging gaps. Keep unresolved regressions and missing evidence open.
