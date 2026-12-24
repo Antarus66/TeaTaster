@@ -14,28 +14,7 @@
       "stage": "boundaries",
       "path": "backend/tea/admin.py",
       "rule": "REGISTRY",
-      "identity": "dc84b3841abf43b1bfc02970e49032067ca03c6c3a07cfe1241cb9ba9874a224",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/admin.py",
-      "rule": "REGISTRY",
-      "identity": "fae0d90b5e8923572d0ad19f799ec63f37c08ad8b82a17b120b095af93261d01",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/admin.py",
-      "rule": "REGISTRY",
       "identity": "fbea6d6027a98da31143a12b51261dcd5bafba9b45367480cde113dd3e40e7d2",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/catalog.py",
-      "rule": "APP_ROOT",
-      "identity": "59a75809ebef66286bc540a69a3c466ec36b6d80e787854625e044864529fd7c",
       "count": 1
     },
     {
@@ -285,13 +264,6 @@
     },
     {
       "stage": "boundaries",
-      "path": "backend/tea/test_catalog.py",
-      "rule": "APP_ROOT",
-      "identity": "207b6c70cc48acc0d83f0895329d6e264089d3d219902c5f1dd5b1a336e299ec",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
       "path": "backend/tea/test_history.py",
       "rule": "APP_ROOT",
       "identity": "b24c524213a902dce9da436837df6b094771a918aecc9ba91d9f7cfe2aa5258d",
@@ -344,20 +316,6 @@
       "path": "backend/tea/trash.py",
       "rule": "DEFINITION",
       "identity": "f98a647566e559e132a34a18e4851ac8b98eabeec9945af2c91bb9900974a3d5",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/wheels.py",
-      "rule": "APP_ROOT",
-      "identity": "1b74f52d5cb0c5ee42566edd9cb2c6a0f5847e5c8b697e39d90707820a521e34",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/wheels.py",
-      "rule": "DEFINITION",
-      "identity": "1ebb291748c656e1a35625d380683020d57444d4e9e441b51eba3adea5ba40fe",
       "count": 1
     },
     {
@@ -757,27 +715,6 @@
       "path": "backend/config/wsgi.py",
       "rule": "W505",
       "identity": "0c06ae9deb93c3244d59a2553c5bb9145d0921682e74a4c38e5d2a706ea3e890",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/admin.py",
-      "rule": "W505",
-      "identity": "30bc615b1414a31bc8de187cfa61fe8c5be0c810d3c0306a13d5b471a6d9eba3",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/catalog.py",
-      "rule": "W505",
-      "identity": "3ee540706b3ce3ea71428799e9ed1d1abf05e1fbebe796e01c014019d5d32427",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/management/commands/seed_wheel.py",
-      "rule": "I001",
-      "identity": "eb8f5f03f1f2274a3b31f53322a6ee7b1f37555c0c78d6fdae06f709e556d49c",
       "count": 1
     },
     {

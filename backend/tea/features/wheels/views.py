@@ -5,10 +5,11 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from .features.wheels.serializers import WheelSerializer
-from .models import Head, WheelVersion
+from tea.models import Head, WheelVersion
 
-example = OpenApiExample(
+from .serializers import WheelSerializer
+
+PUBLISHED_WHEEL = OpenApiExample(
     "Published wheel",
     value={
         "id": 1,
@@ -30,7 +31,7 @@ example = OpenApiExample(
 )
 
 
-@extend_schema(responses=WheelSerializer, examples=[example], auth=[])
+@extend_schema(responses=WheelSerializer, examples=[PUBLISHED_WHEEL], auth=[])
 @never_cache
 @api_view(["GET"])
 @permission_classes([AllowAny])

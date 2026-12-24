@@ -8,7 +8,8 @@ from django.test import TestCase, TransactionTestCase
 from django.utils.timezone import now
 from rest_framework.test import APIClient
 
-from .catalog import print_edition, publish, seed
+from .features.wheels.seeding import print_edition, seed
+from .features.wheels.services import publish
 from .models import CatalogNode, ObservationGroup, Pick, Tasting, Tea, TeaType
 from .tastings import Submission
 from .tests.fixtures import TASTINGS_URL, payload

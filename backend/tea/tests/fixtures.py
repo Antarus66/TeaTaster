@@ -3,7 +3,7 @@ import uuid
 from django.conf import settings
 from django.utils.timezone import now
 
-from tea.catalog import seed
+from tea.features.wheels.seeding import seed
 from tea.models import CatalogNode, TeaType
 
 TASTINGS_URL = "/api/v1/tastings/"

@@ -1,0 +1,9 @@
+{
+  "tea.test_catalog.AdminTests.test_admin": "tea.features.wheels.tests.test_admin.AdminTests.test_admin",
+  "tea.test_catalog.PrintTests.test_expansion": "tea.features.wheels.tests.test_seeding.PrintTests.test_expansion",
+  "tea.test_catalog.PublicationTests.test_race_and_rollback": "tea.features.wheels.tests.test_services.PublicationTests.test_race_and_rollback",
+  "tea.test_catalog.SeedTests.test_seed": "tea.features.wheels.tests.test_seeding.SeedTests.test_seed",
+  "tea.test_catalog.TreeTests.test_immutable": "tea.features.wheels.tests.test_models.TreeTests.test_immutable",
+  "tea.test_catalog.TreeTests.test_structure": "tea.features.wheels.tests.test_models.TreeTests.test_structure",
+  "tea.test_catalog.WheelTests.test_reads": "tea.features.wheels.tests.test_views.WheelTests.test_reads"
+}
