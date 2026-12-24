@@ -327,48 +327,6 @@
     },
     {
       "stage": "boundaries",
-      "path": "backend/tea/teas.py",
-      "rule": "APP_ROOT",
-      "identity": "7684a8d611bf43e458ebe34e7cfc9171ae41a5c5c45fd26a10e151c28a9d6c8a",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/teas.py",
-      "rule": "DEFINITION",
-      "identity": "695f63ea20cbee4f1d0c15036638b9870635f3fc92c2fb57468a2147b21c2b61",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/teas.py",
-      "rule": "DEFINITION",
-      "identity": "94865a072c8f536bc2af9fdd4f7c1c34f6be9f4c2af0028697cb774f9619d77d",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/teas.py",
-      "rule": "DEFINITION",
-      "identity": "9a198840b8ac1cf7bb1a6e2dbe48726fbd6177a340bb95b0e9cd20972d81af32",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/teas.py",
-      "rule": "DEFINITION",
-      "identity": "c7752b6275cf21c64b5efbe7ebaeaf665c746d0eef36d98b0937b59c41f7ab9d",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/teas.py",
-      "rule": "DEFINITION",
-      "identity": "f480df4a272fcdf871391e9652e1e7bbece2fb3afc844fd5078b9b6c87d5f735",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
       "path": "backend/tea/test_catalog.py",
       "rule": "APP_ROOT",
       "identity": "207b6c70cc48acc0d83f0895329d6e264089d3d219902c5f1dd5b1a336e299ec",
@@ -393,13 +351,6 @@
       "path": "backend/tea/test_tastings.py",
       "rule": "APP_ROOT",
       "identity": "15dffdc24807aba3ed61eee58ca54391338672fed5268f40fb12c7dce87c1d38",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/test_teas.py",
-      "rule": "APP_ROOT",
-      "identity": "b3da552b80cc487240ab9a2796f0e7bdeb553576eeb8eb6fca5ea1005147c4de",
       "count": 1
     },
     {
@@ -498,13 +449,6 @@
       "path": "backend/tea/models.py",
       "rule": "format",
       "identity": "626b377a378d0d39a9f9491e8743a3f6aa38461fc9d5ffd9f385e9d14a558a81",
-      "count": 1
-    },
-    {
-      "stage": "format",
-      "path": "backend/tea/test_teas.py",
-      "rule": "format",
-      "identity": "c0a41e15292c4008bf1e800925040a0d44347d8afcfe1746359fdd7b24eb1709",
       "count": 1
     },
     {
@@ -988,41 +932,6 @@
       "path": "backend/tea/test_sharing.py",
       "rule": "B905",
       "identity": "ddc87d478f1362c7237d4d43f42778abf7d53caafec8267a4b4e9dc82a9c6402",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_teas.py",
-      "rule": "E501",
-      "identity": "284bd5afb487c1330ad101ada4873fd5b5e3b7b3ea98242fd1f20b642c4c584d",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_teas.py",
-      "rule": "E501",
-      "identity": "466ea0395ea055e947871b0afaa8899177bfdbde2d802671db123537299d2c33",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_teas.py",
-      "rule": "E501",
-      "identity": "76ca6ede85868a194b6738db374d698d8945c9ceff67bc2c8fafd1b8e0662893",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_teas.py",
-      "rule": "E501",
-      "identity": "87a6a08a94368ce9c4776b6562795e95512b775e0ed5e154afc9e6c3a72212ee",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_teas.py",
-      "rule": "E501",
-      "identity": "ecefe636e552a474e3b299aeb8a42378296815af8d925d05704d6d6314a6a7bc",
       "count": 1
     },
     {
