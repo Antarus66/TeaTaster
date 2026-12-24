@@ -10,8 +10,7 @@ from django.contrib.auth.models import User
 from django.test import Client
 from tea.catalog import publish
 from tea.models import CatalogNode, Head, ShareLink, Tasting, WheelVersion
-from tea.test_tastings import payload
-from tea.tests import profile
+from tea.tests.fixtures import payload, profile
 
 origin = os.environ["PUBLIC_ORIGIN"]
 host = urlparse(origin).hostname

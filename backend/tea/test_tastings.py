@@ -11,6 +11,7 @@ from rest_framework.test import APIClient
 from .catalog import print_edition, publish, seed
 from .models import CatalogNode, ObservationGroup, Pick, Tasting, Tea, TeaType
 from .tastings import Submission
+from .tests.fixtures import TASTINGS_URL, payload
 
 
 class Constraints(TestCase):
@@ -39,24 +40,6 @@ class Constraints(TestCase):
             Pick.objects.create(group=group, node=leaf)
 
 
-def payload():
-    version = seed()
-    leaf = CatalogNode.objects.get(seed="lemon")
-    return dict(
-        draft_id=str(uuid.uuid4()),
-        started_at=now().isoformat(),
-        wheel=version.pk,
-        inline={
-            "name": "Tea",
-            "type": TeaType.objects.get_or_create(name="Green")[0].pk,
-        },
-        tracking=True,
-        groups=[
-            {"number": i, "picks": [str(leaf.id)], "temperature": 82} for i in (1, 5)
-        ],
-    )
-
-
 class Validation(TestCase):
     def test_bad_strengths_reject_entire_submission(self):
         body = payload()
@@ -67,17 +50,29 @@ class Validation(TestCase):
         lemon = first["picks"][0]
         rose = str(CatalogNode.objects.get(seed="rose").pk)
         other["picks"].append(rose)
-        invalid = [None, [], "4", 2, {"bad": 1}, {rose: 2}, {str(uuid.uuid4()): 2},
-                   {lemon: 1, lemon.replace("-", ""): 5}]
+        invalid = [
+            None,
+            [],
+            "4",
+            2,
+            {"bad": 1},
+            {rose: 2},
+            {str(uuid.uuid4()): 2},
+            {lemon: 1, lemon.replace("-", ""): 5},
+        ]
         invalid.extend({lemon: n} for n in (0, 6, 2.5, "3", True, False, None))
         for value in invalid:
             with self.subTest(value=value):
                 first["intensities"] = value
-                self.assertEqual(client.post(url, body, format="json").status_code, 400)
+                self.assertEqual(
+                    client.post(TASTINGS_URL, body, format="json").status_code, 400
+                )
         for seed_name in ["taste-sweet", "character-fresh", "taste"]:
             node = str(CatalogNode.objects.get(seed=seed_name).pk)
             first.update(picks=[node], intensities={node: 4})
-            self.assertEqual(client.post(url, body, format="json").status_code, 400)
+            self.assertEqual(
+                client.post(TASTINGS_URL, body, format="json").status_code, 400
+            )
         for model in [Tea, Tasting, ObservationGroup, Pick]:
             self.assertFalse(model.objects.exists())
 
@@ -123,9 +118,6 @@ class Validation(TestCase):
             self.assertFalse(Submission(data={**data, **bad}).is_valid(), bad)
 
 
-url = "/api/v1/tastings/"
-
-
 class Save(TransactionTestCase):
     def test_race(self):
         user = User.objects.create_user("test")
@@ -135,7 +127,7 @@ class Save(TransactionTestCase):
             try:
                 client = APIClient()
                 client.force_authenticate(user)
-                return client.post(url, body, format="json").status_code
+                return client.post(TASTINGS_URL, body, format="json").status_code
             finally:
                 connections.close_all()
 
@@ -166,23 +158,32 @@ class DetailTests(TestCase):
         first["picks"].append(str(CatalogNode.objects.get(seed="rose").pk))
         first["intensities"] = {lemon.upper(): 4}
         second["intensities"] = {lemon: 2}
-        created = client.post(url, body, format="json")
+        created = client.post(TASTINGS_URL, body, format="json")
         self.assertEqual(created.status_code, 201)
-        path = url + str(created.json()["id"]) + "/"
-        replay = client.post(url, body, format="json")
+        path = TASTINGS_URL + str(created.json()["id"]) + "/"
+        replay = client.post(TASTINGS_URL, body, format="json")
         self.assertEqual(replay.status_code, 200)
         self.assertEqual(replay.json(), created.json())
         second["intensities"][lemon] = 3
-        self.assertEqual(client.post(url, body, format="json").status_code, 409)
+        self.assertEqual(
+            client.post(TASTINGS_URL, body, format="json").status_code, 409
+        )
         self.assertEqual((Tasting.objects.count(), Tea.objects.count()), (1, 1))
         invalid = {"groups": [{"number": 1, "intensities": {lemon: 3}}]}
         self.assertEqual(client.patch(path, invalid, format="json").status_code, 400)
         result = client.patch(path, {"rating": 5}, format="json").json()
-        self.assertEqual([g["intensities"] for g in result["groups"]], [{lemon: 4}, {lemon: 2}])
+        self.assertEqual(
+            [g["intensities"] for g in result["groups"]], [{lemon: 4}, {lemon: 2}]
+        )
         self.assertEqual(client.get(path).json(), result)
-        choices = client.get(url).json()["results"][0]["choices"]
+        choices = client.get(TASTINGS_URL).json()["results"][0]["choices"]
         self.assertEqual(len(choices), 2)
-        self.assertTrue(all("intensity" not in item and "intensities" not in item for item in choices))
+        self.assertTrue(
+            all(
+                "intensity" not in item and "intensities" not in item
+                for item in choices
+            )
+        )
 
     def test_untracked_strengths_and_omissions(self):
         client = APIClient()
@@ -191,9 +192,11 @@ class DetailTests(TestCase):
             body = payload()
             picks = body["groups"][0]["picks"]
             values = {picks[0]: strength} if strength else {}
-            body.update(tracking=False, groups=[{"picks": picks, "intensities": values}])
-            receipt = client.post(url, body, format="json").json()
-            group, = client.get(f"{url}{receipt['id']}/").json()["groups"]
+            body.update(
+                tracking=False, groups=[{"picks": picks, "intensities": values}]
+            )
+            receipt = client.post(TASTINGS_URL, body, format="json").json()
+            (group,) = client.get(f"{TASTINGS_URL}{receipt['id']}/").json()["groups"]
             self.assertNotIn("number", group)
             self.assertEqual(group["picks"], picks)
             if values:
@@ -205,7 +208,11 @@ class DetailTests(TestCase):
         client = APIClient()
         client.force_authenticate(User.objects.create_user("test"))
         data = payload()
-        path = url + str(client.post(url, data, format="json").json()["id"]) + "/"
+        path = (
+            TASTINGS_URL
+            + str(client.post(TASTINGS_URL, data, format="json").json()["id"])
+            + "/"
+        )
         original = client.get(path).json()
         for change in (
             {"started_at": now().isoformat()},

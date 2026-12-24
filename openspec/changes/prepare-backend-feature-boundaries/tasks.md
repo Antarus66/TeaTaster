@@ -31,11 +31,11 @@ After group 1, use `tea/common/` and the files in design section 2. Keep the edi
 
 After group 2, the preparation owner controls project routing, feature URL modules and shared tests. Coordinate the deployment fixture with its existing owner.
 
-- [ ] 3.1 Replace `tea/tests.py` with the test package in one commit. Move account, admin and private API cases as specified. Check discovery from a fresh process.
-- [ ] 3.2 Extract the OAuth and tasting helpers into `tea/tests/fixtures.py`. Update all browser, deployment and test imports. Prove that helpers do not query the database on import.
-- [ ] 3.3 Record the moved test IDs in the preparation map. Check that the original assertions still run exactly once.
-- [ ] 3.4 Move readiness logic into `config/health.py`. Separate the HTTP and schema definitions from URL registration. Test healthy, unavailable and pending migration responses.
-- [ ] 3.5 Compose the six URL modules through `tea/urls.py`. Leave each route on its current handler. Compare every route, reverse name and API operation.
+- [x] 3.1 Replace `tea/tests.py` with the test package in one commit. Move account, admin and private API cases as specified. Check discovery from a fresh process.
+- [x] 3.2 Extract the OAuth and tasting helpers into `tea/tests/fixtures.py`. Update all browser, deployment and test imports. Prove that helpers do not query the database on import.
+- [x] 3.3 Record the moved test IDs in the preparation map. Check that the original assertions still run exactly once.
+- [x] 3.4 Move readiness logic into `config/health.py`. Separate the HTTP and schema definitions from URL registration. Test healthy, unavailable and pending migration responses.
+- [x] 3.5 Compose the six URL modules through `tea/urls.py`. Leave each route on its current handler. Compare every route, reverse name and API operation.
 - [ ] 3.6 Check the mock stack and the base image separately. Exercise the mock login, readiness and documentation routes. Check that production excludes the mock entry point.
 
 ## 4. Release the common revision

@@ -1,0 +1,10 @@
+{
+  "tea.test_private_api.PrivateAPI.test_bin_and_purge": "tea.tests.test_private_api.PrivateAPI.test_bin_and_purge",
+  "tea.test_private_api.PrivateAPI.test_collection_contract": "tea.tests.test_private_api.PrivateAPI.test_collection_contract",
+  "tea.test_private_api.PrivateAPI.test_private_headers": "tea.tests.test_private_api.PrivateAPI.test_private_headers",
+  "tea.tests.AccessTests.test_roles": "tea.features.accounts.tests.test_access.AccessTests.test_roles",
+  "tea.tests.PaperBackgroundTests.test_login_and_authenticated_admin_share_the_application_tile": "tea.tests.test_admin.PaperBackgroundTests.test_login_and_authenticated_admin_share_the_application_tile",
+  "tea.tests.SessionTests.test_csrf_logout": "tea.features.accounts.tests.test_access.SessionTests.test_csrf_logout",
+  "tea.tests.SocialTests.test_callbacks": "tea.features.accounts.tests.test_access.SocialTests.test_callbacks",
+  "tea.tests.SocialTests.test_local_github_redirect": "tea.features.accounts.tests.test_access.SocialTests.test_local_github_redirect"
+}

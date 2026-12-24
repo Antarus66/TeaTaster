@@ -4,8 +4,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils.timezone import now
 
-from .catalog import seed
-from .models import Tea, TeaType, Tasting
+from tea.catalog import seed
+from tea.models import Tasting, Tea, TeaType
 
 TEAS = "/api/v1/teas/"
 BIN = "/api/v1/trash/"
@@ -25,18 +25,27 @@ class PrivateAPI(TestCase):
         self.client.force_login(self.owner)
 
     def teas(self, count):
-        return Tea.objects.bulk_create([
-            Tea(name="Tie", owner=self.owner, type=self.kind) for _ in range(count)
-        ])
+        return Tea.objects.bulk_create(
+            [Tea(name="Tie", owner=self.owner, type=self.kind) for _ in range(count)]
+        )
 
     def trash(self, count):
         tea = self.teas(1)[0]
         stamp = now()
-        return Tasting.objects.bulk_create([
-            Tasting(owner=self.owner, tea=tea, wheel=self.wheel, draft_id=uuid4(),
-                    started_at=stamp, deleted_at=stamp, tracking=False)
-            for _ in range(count)
-        ])
+        return Tasting.objects.bulk_create(
+            [
+                Tasting(
+                    owner=self.owner,
+                    tea=tea,
+                    wheel=self.wheel,
+                    draft_id=uuid4(),
+                    started_at=stamp,
+                    deleted_at=stamp,
+                    tracking=False,
+                )
+                for _ in range(count)
+            ]
+        )
 
     def test_collection_contract(self):
         self.assertEqual(self.client.get(TEAS).json(), {"results": [], "next": None})
@@ -44,13 +53,18 @@ class PrivateAPI(TestCase):
         self.assertIsNone(self.client.get(TEAS).json()["next"])
         rows += self.teas(1)
         first = self.client.get(TEAS).json()
-        self.assertEqual([x["id"] for x in first["results"]], [x.pk for x in rows[:100]])
+        self.assertEqual(
+            [x["id"] for x in first["results"]], [x.pk for x in rows[:100]]
+        )
         params = {"cursor": first["next"]}
         last = self.client.get(TEAS, params).json()
         self.assertEqual([x["id"] for x in last["results"]], [rows[-1].pk])
         self.assertIsNone(last["next"])
-        for path, query in [(TEAS, {"cursor": "bad"}), (BIN, params),
-                            (TEAS, params | {"archived": "true"})]:
+        for path, query in [
+            (TEAS, {"cursor": "bad"}),
+            (BIN, params),
+            (TEAS, params | {"archived": "true"}),
+        ]:
             self.assertEqual(self.client.get(path, query).status_code, 400)
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(TEAS, params).status_code, 400)
@@ -66,25 +80,44 @@ class PrivateAPI(TestCase):
     def test_bin_and_purge(self):
         rows = self.trash(201)
         first = self.client.get(BIN).json()
-        with self.assertNumQueries(4):  # session, user, scoped boundary and page with tea
+        # Session, user, scoped boundary and page with tea.
+        with self.assertNumQueries(4):
             second = self.client.get(BIN, {"cursor": first["next"]}).json()
         last = self.client.get(BIN, {"cursor": second["next"]}).json()
         self.assertIsNone(last["next"])
-        self.assertEqual([x["id"] for x in first["results"] + second["results"] + last["results"]],
-                         [x.pk for x in reversed(rows)])
+        self.assertEqual(
+            [x["id"] for x in first["results"] + second["results"] + last["results"]],
+            [x.pk for x in reversed(rows)],
+        )
+
         def purge(ids):
-            return self.client.post(EMPTY, {"ids": ids}, content_type="application/json")
+            return self.client.post(
+                EMPTY, {"ids": ids}, content_type="application/json"
+            )
 
         ids = [row.pk for row in rows[:100]]
-        for values in ([], [ids[0], 0], ["invalid"], [str(ids[0])], [True], ids + ids[:1]):
+        for values in (
+            [],
+            [ids[0], 0],
+            ["invalid"],
+            [str(ids[0])],
+            [True],
+            ids + ids[:1],
+        ):
             self.assertEqual(purge(values).status_code, 400)
         self.assertEqual(Tasting.objects.count(), 201)
         Tasting.objects.filter(pk=ids[0]).update(owner=self.other)
         Tasting.objects.filter(pk=ids[1]).update(deleted_at=None)
         for values in (ids, ids, [ids[2], ids[2]]):
             self.assertEqual(purge(values).status_code, 204)
-        self.assertEqual(list(Tasting.objects.filter(pk__in=ids).order_by("pk")
-                              .values_list("pk", flat=True)), ids[:2])
+        self.assertEqual(
+            list(
+                Tasting.objects.filter(pk__in=ids)
+                .order_by("pk")
+                .values_list("pk", flat=True)
+            ),
+            ids[:2],
+        )
         self.assertEqual(Tasting.objects.count(), 103)
 
     def test_private_headers(self):
@@ -104,11 +137,16 @@ class PrivateAPI(TestCase):
             result = self.client.get(path)
             check(result, 200)
             self.assertIn("Cookie", result["Vary"])
-        check(self.client.post(EMPTY, {"ids": []}, content_type="application/json"), 400)
+        check(
+            self.client.post(EMPTY, {"ids": []}, content_type="application/json"), 400
+        )
         check(self.client.post(detail + "share/"), 200)
         self.client.force_login(self.other)
         check(self.client.get(detail), 404)
         self.client.logout()
         check(self.client.get(TEAS), 403)
         self.assertIn("no-store", self.client.get("/api/v1/session/")["Cache-Control"])
-        self.assertIn("no-store", self.client.get("/api/v1/wheels/current/").get("Cache-Control", ""))
+        self.assertIn(
+            "no-store",
+            self.client.get("/api/v1/wheels/current/").get("Cache-Control", ""),
+        )

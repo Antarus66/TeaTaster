@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 from config.wsgi import application
-from tea.tests import PROVIDERS, profile
+from tea.tests.fixtures import PROVIDERS, profile
 from allauth.socialaccount.adapter import get_adapter
 from django.conf import settings
 
