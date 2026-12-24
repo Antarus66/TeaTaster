@@ -48,8 +48,8 @@ After group 2, this group can proceed alongside group 3. Own `testing/backend/`,
 
 Wait for groups 3 and 4. Only the integrator controls the allowance file, default policy and final source revision.
 
-- [ ] 5.1 Run `python3 testing/backend/verify.py --strict`. Require zero source findings before retiring the legacy entries. Investigate any compatibility failure separately.
-- [ ] 5.2 Remove resolved allowances without rewriting the original contracts. Make strict enforcement the default. Check default and explicit strict behavior on valid and invalid fixtures.
+- [x] 5.1 Run `python3 testing/backend/verify.py --strict`. Require zero source findings before retiring the legacy entries. Investigate any compatibility failure separately.
+- [x] 5.2 Remove resolved allowances without rewriting the original contracts. Make strict enforcement the default. Check default and explicit strict behavior on valid and invalid fixtures.
 - [ ] 5.3 Record one candidate commit. Run both command modes on a clean checkout. Require all backend stages and original tests to pass. Check that neither mode changes the reference.
 
 ## 6. Check database and HTTP compatibility

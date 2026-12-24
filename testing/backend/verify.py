@@ -164,9 +164,13 @@ def report(stages, legacy, strict, required=REQUIRED):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--strict", action="store_true", help="Reject legacy findings.")
-    args = parser.parse_args()
-    reference, legacy = load_reference(REFERENCE)
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Use strict checks (also the default).",
+    )
+    parser.parse_args()
+    reference, legacy = strict_reference(REFERENCE)
     stages = [reference]
     checks = {
         "harness": lambda: [harness(ROOT)],
@@ -191,7 +195,7 @@ def main():
                     name, "blocked", (f"Check prerequisites ({type(error).__name__}).",)
                 )
             )
-    passed, text = report(stages, legacy, args.strict)
+    passed, text = report(stages, legacy, strict=True)
     print(text)
     return 0 if passed else 1
 

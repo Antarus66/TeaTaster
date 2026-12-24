@@ -1,9 +1,11 @@
+import io
 import json
 import shutil
 import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
 import verify
 from contracts import Finding, Stage, fingerprint
@@ -123,6 +125,51 @@ class VerificationTests(unittest.TestCase):
                     ok, _ = verify.report([stage], legacy, strict, ("reference",))
                     self.assertEqual(ok, not entries)
                     self.assertFalse(self.evaluate((self.item,), strict, legacy)[0])
+
+    def test_both_commands_require_the_clean_policy(self):
+        for args in (["verify.py"], ["verify.py", "--strict"]):
+            with (
+                self.subTest(args=args),
+                patch("sys.argv", args),
+                patch("sys.stdout", new_callable=io.StringIO),
+                patch.object(verify, "harness", return_value=Stage("harness", "pass")),
+                patch.object(
+                    verify.style,
+                    "check",
+                    return_value=[
+                        Stage("lint", "pass"),
+                        Stage("format", "pass"),
+                    ],
+                ),
+                patch.object(
+                    verify.boundaries,
+                    "check",
+                    return_value=[
+                        Stage("boundaries", "pass"),
+                    ],
+                ),
+                patch.object(
+                    verify.compatibility,
+                    "check",
+                    return_value=[
+                        Stage(name, "pass") for name in verify.compatibility.STAGES
+                    ],
+                ),
+                patch.object(
+                    verify.http_contract, "check", return_value=[Stage("http", "pass")]
+                ),
+            ):
+                self.assertEqual(verify.main(), 0)
+                with patch.object(
+                    verify,
+                    "load_reference",
+                    return_value=(Stage("reference", "pass"), self.old),
+                ):
+                    self.assertEqual(verify.main(), 1)
+                verify.style.check.return_value[0] = Stage(
+                    "lint", "fail", findings=(self.item,)
+                )
+                self.assertEqual(verify.main(), 1)
 
     def test_scenario_evidence_requires_its_own_review(self):
         index = json.loads((verify.REFERENCE / "scenarios.json").read_text())
