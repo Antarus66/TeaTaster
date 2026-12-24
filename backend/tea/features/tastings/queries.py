@@ -17,12 +17,13 @@ def active_tastings(user):
     return filter_by_owner(user, Tasting.objects.filter(deleted_at=None))
 
 
+def with_tasting_details(rows):
+    """Keep the caller's access scope when loading result relations."""
+    return rows.select_related("tea__type", "wheel").prefetch_related("groups__picks")
+
+
 def tasting_details(user):
-    return (
-        active_tastings(user)
-        .select_related("tea__type", "wheel")
-        .prefetch_related("groups__picks")
-    )
+    return with_tasting_details(active_tastings(user))
 
 
 def _historical_choices(rows):
