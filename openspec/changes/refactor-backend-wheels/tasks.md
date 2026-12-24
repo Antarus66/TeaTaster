@@ -30,4 +30,4 @@ After group 2, own only the import edits listed in design section 3 outside the 
 - [x] 3.2 Switch catalog imports in tests, shared fixtures and the deployment fixture. Remove the old modules after a complete import and patch scan.
 - [x] 3.3 Move the seven catalog tests. Record their destinations in the wheels test map. Document the two reader contracts. Check original assertion coverage.
 - [x] 3.4 Run the catalog, history and tasting tests. Run `publication.spec.js` with mock OAuth and a disposable administrator. Require an actual test run.
-- [ ] 3.5 Run the backend command. Record results and resolved findings in `verification.md`. Check deployment fixture imports and the harness after the coordinator merges this branch.
+- [x] 3.5 Run the backend command. Record results and resolved findings in `verification.md`. Check deployment fixture imports and the harness after the coordinator merges this branch.

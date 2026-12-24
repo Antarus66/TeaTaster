@@ -66,3 +66,19 @@ The original scenario index alone does not establish full application coverage.
 The combined collection, account and wheel revision also passed 19 auth, collection, docs, private list and save journeys on port 8767.
 Publication used an independent fresh project on port 8766. The deployment fixture imports succeeded in a clean API job.
 Original assertion comparison retained all 219 assertion calls across 38 tests, including the 19 tests moved so far.
+
+## Integration
+
+The coordinator reviewed worker c4f52d4 and tested the combined tree at 3ecb780.
+The default backend command passed. The original reference remains unchanged.
+The integrator removed resolved allowances. The combined report lists 119 original occurrences.
+
+~~~text
+PASS harness 44 tests.
+PASS http 180 requests, 23 operations, 112 routes and 10 model snapshots match the original.
+PASS migrations 9 application migrations.
+PASS schema 23 operations.
+PASS seed Two seeds, 170 stable IDs.
+PASS tests 64 tests, 0 failed, 0 skipped, 0 missing, 0 duplicate IDs.
+  1 passed (3.1s)
+~~~
