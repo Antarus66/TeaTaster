@@ -20,6 +20,22 @@ class TastingMoveTests(TestCase):
         self.row = Tasting.objects.get(pk=saved["id"])
         self.path = f"{TASTINGS_URL}{self.row.pk}/"
 
+    def test_foreign_moves_cannot_change_grants_or_deletion_state(self):
+        other = APIClient()
+        other.force_authenticate(User.objects.create_user("other"))
+        grant = self.client.post(self.path + "share/").json()
+        self.assertEqual(other.post(self.path + "trash/").status_code, 404)
+        self.assertEqual(self.client.get(self.path + "share/").json(), grant)
+        self.assertEqual(self.client.post(self.path + "trash/").status_code, 204)
+        self.row.refresh_from_db()
+        deleted = self.row.deleted_at
+        revision = self.row.share_revision
+        self.assertEqual(other.post(self.path + "restore/").status_code, 404)
+        self.row.refresh_from_db()
+        self.assertEqual(self.row.deleted_at, deleted)
+        self.assertEqual(self.row.share_revision, revision)
+        self.assertFalse(ShareLink.objects.exists())
+
     def test_source_state_and_single_rotation(self):
         for issue in (False, True):
             with self.subTest(issue=issue):

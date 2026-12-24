@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils.timezone import now
 
 from tea.features.sharing.services import revoke_locked_link
-from tea.features.tastings.queries import active_tastings
+from tea.features.tastings.services import locked_tastings
 
 from .queries import trashed_tastings
 
@@ -12,9 +12,12 @@ from .queries import trashed_tastings
 @contextmanager
 def locked_move_candidates(user, *, restore):
     """Lock the selected owner row in its expected source state."""
-    with transaction.atomic():
-        rows = trashed_tastings(user) if restore else active_tastings(user)
-        yield rows.select_for_update()
+    if restore:
+        with transaction.atomic():
+            yield trashed_tastings(user).select_for_update()
+    else:
+        with locked_tastings(user) as rows:
+            yield rows
 
 
 def trash_tasting(tasting):
