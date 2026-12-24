@@ -37,6 +37,35 @@ options, tables, string labels, application and middleware order, registrations,
 It keeps session data, links, notes and signed state inside disposable jobs and process memory.
 
 The pre-move check passed on a populated copy and on a second copy after writes.
-The resulting database contained four accounts, one identity, two wheel versions, 170 nodes,
-one head, seven tea types, 104 teas, four tastings, four groups, four picks and two grants.
+The resulting database contained four accounts, one identity, two wheel versions, 170 nodes and one head.
+It also contained seven tea types, 104 teas, four tastings, four groups, four picks and two grants.
 The check compared all 84 permissions, 21 content types and 42 migration records.
+
+## Decision and handoff
+
+The last passing backend candidate is `d1d9487db1b1863a473c152e2708b994e1e17c5d`.
+The integrator accepts this backend with the original client. No observed backend contract or behavior changed.
+The following reports use the same source revision.
+
+- [Backend](backend-results.md) covers strict verification, database compatibility, HTTP and the source audit.
+- [Client](frontend-results.md) covers the original browser journeys, design checks and pre-existing differences.
+- [Platform](platform-results.md) covers all four local stacks, recovery, privacy and external limitations.
+- [Coverage](coverage.md) accounts for 396 original scenarios and the 15 new harness scenarios.
+
+The application review found 393 passing scenarios, three failing scenarios, zero blocked and zero unverified.
+All 15 harness scenarios passed. The original implementation reproduced all three application failures.
+The review found no new failure. It does not establish full compliance with every application specification.
+
+Keep scenarios 123, 157 and 159 open. The design system and localization owners must reconcile the conflicting
+requirements with the approved typography, controls and terminology in a separate UI review.
+Changing them here would change the original client. No UI change or new design approval forms part of this backend work.
+
+**Frontend integration.** Use the exact backend candidate above. Record the frontend commit separately.
+Combine them on an isolated branch. Preserve both sets of agent instructions and OpenSpec rules.
+Repeat the backend comparison against `4e25840` and the gateway journeys on that combined revision.
+Combined acceptance remains pending. The separate frontend plan and its local skills remain in the original checkout.
+
+**Rollback.** Keep the original application revision available. On a new branch, revert affected integration commits
+in reverse dependency order. Use the first parent for merge reversions. Include dependent fixture and reference-policy changes.
+Repeat the appropriate checks against the original. The populated rehearsal checked backward reads after candidate writes.
+No database migration, data edit, production deployment or release approval belongs to this change.

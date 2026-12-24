@@ -50,45 +50,45 @@ Wait for groups 3 and 4. Only the integrator controls the allowance file, defaul
 
 - [x] 5.1 Run `python3 testing/backend/verify.py --strict`. Require zero source findings before retiring the legacy entries. Investigate any compatibility failure separately.
 - [x] 5.2 Remove resolved allowances without rewriting the original contracts. Make strict enforcement the default. Check default and explicit strict behavior on valid and invalid fixtures.
-- [ ] 5.3 Record one candidate commit. Run both command modes on a clean checkout. Require all backend stages and original tests to pass. Check that neither mode changes the reference.
+- [x] 5.3 Record one candidate commit. Run both command modes on a clean checkout. Require all backend stages and original tests to pass. Check that neither mode changes the reference.
 
 ## 6. Check database and HTTP compatibility
 
 After group 5, run alongside groups 7 and 8. Use separate database copies. Record results in `backend-results.md` beside this plan.
 
-- [ ] 6.1 Run migrations, both seed steps and the full PostgreSQL suite from an empty volume. Check repeated initialization, grant migration and transaction rollback.
-- [ ] 6.2 Run the candidate on a copy of the populated database. Compare model rows, IDs, versions, ordinals, relationships, permissions and the migration ledger.
-- [ ] 6.3 Exercise a previous session, cursor, pending save, active link, revoked link and restored tasting. Compare old and new responses under matching synthetic settings.
-- [ ] 6.4 Exercise writes with the candidate. Start the original code against a copy of that result. Check backward reads without migrations or data edits.
-- [ ] 6.5 Compare all 23 original operations, schemas, docs, non-schema routes, redirects, authorization, error bodies and cache headers. Repeat concurrency and query budget checks.
-- [ ] 6.6 Check the original contract table against the candidate and the original Git revision. Require full runtime comparisons and zero differences across every merge.
+- [x] 6.1 Run migrations, both seed steps and the full PostgreSQL suite from an empty volume. Check repeated initialization, grant migration and transaction rollback.
+- [x] 6.2 Run the candidate on a copy of the populated database. Compare model rows, IDs, versions, ordinals, relationships, permissions and the migration ledger.
+- [x] 6.3 Exercise a previous session, cursor, pending save, active link, revoked link and restored tasting. Compare old and new responses under matching synthetic settings.
+- [x] 6.4 Exercise writes with the candidate. Start the original code against a copy of that result. Check backward reads without migrations or data edits.
+- [x] 6.5 Compare all 23 original operations, schemas, docs, non-schema routes, redirects, authorization, error bodies and cache headers. Repeat concurrency and query budget checks.
+- [x] 6.6 Check the original contract table against the candidate and the original Git revision. Require full runtime comparisons and zero differences across every merge.
 
 ## 7. Check all browser and frontend behavior
 
 After group 5, run alongside groups 6 and 8. Own isolated frontend outputs and `frontend-results.md`. Use the original reference images.
 
-- [ ] 7.1 Install locked frontend packages with Node 24 and Playwright Chromium. Run `npm run verify:design`. Record lint, types, unit, catalog, accessibility and all 19 board results.
-- [ ] 7.2 Run `npm run build` separately. Inspect live, history and public review stories on desktop and phone in both languages. Record any differences without replacing baselines.
-- [ ] 7.3 List all browser tests. Run every journey except publication against a fresh mock stack with `BASE_URL` and `MOCK_OAUTH=1`. Record unexpected skips and failures.
-- [ ] 7.4 Run publication separately with a fresh catalog and temporary administrator. Compare the union of executed tests with discovery. Require no missing journeys.
-- [ ] 7.5 Review uncovered scenarios manually. Check drafts, offline recovery, history, sharing, accessibility, layouts and profile parity. Record case IDs and reproducible evidence.
+- [x] 7.1 Install locked frontend packages with Node 24 and Playwright Chromium. Run `npm run verify:design`. Record lint, types, unit, catalog, accessibility and all 19 board results.
+- [x] 7.2 Run `npm run build` separately. Inspect live, history and public review stories on desktop and phone in both languages. Record any differences without replacing baselines.
+- [x] 7.3 List all browser tests. Run every journey except publication against a fresh mock stack with `BASE_URL` and `MOCK_OAUTH=1`. Record unexpected skips and failures.
+- [x] 7.4 Run publication separately with a fresh catalog and temporary administrator. Compare the union of executed tests with discovery. Require no missing journeys.
+- [x] 7.5 Review uncovered scenarios manually. Check drafts, offline recovery, history, sharing, accessibility, layouts and profile parity. Record case IDs and reproducible evidence.
 
 ## 8. Check runtime and deployment environments
 
 After group 5, run alongside groups 6 and 7. Own disposable stacks and `platform-results.md`. Serialize any conflicting listener or build.
 
-- [ ] 8.1 Test clean startup, persistence after restart, local reload, built image isolation, mock isolation and the legacy GitHub callback. Check readiness during database and migration failures.
-- [ ] 8.2 Run the deployment unit tests from design section 7. Check production settings, provider adapters, gateway policies and release decisions.
-- [ ] 8.3 Run the disposable deployment rehearsal. Check database permissions, restoration, admin access, cookies, CSRF, redirects, throttling and event redaction.
-- [ ] 8.4 Run the privacy rehearsal separately. Check policy modes, browser controls and public link protection. Record external staging gaps without changing release approval.
-- [ ] 8.5 Check that each run removed only its disposable resources. Compare existing developer services and volumes with their initial inventory.
+- [x] 8.1 Test clean startup, persistence after restart, local reload, built image isolation, mock isolation and the legacy GitHub callback. Check readiness during database and migration failures.
+- [x] 8.2 Run the deployment unit tests from design section 7. Check production settings, provider adapters, gateway policies and release decisions.
+- [x] 8.3 Run the disposable deployment rehearsal. Check database permissions, restoration, admin access, cookies, CSRF, redirects, throttling and event redaction.
+- [x] 8.4 Run the privacy rehearsal separately. Check policy modes, browser controls and public link protection. Record external staging gaps without changing release approval.
+- [x] 8.5 Check that each run removed only its disposable resources. Compare existing developer services and volumes with their initial inventory.
 
 ## 9. Decide whether behavior matches
 
 Wait for groups 6 through 8. The integrator owns `coverage.md`, `verification.md` and the final decision.
 
-- [ ] 9.1 Reconcile all three reports against one candidate commit. Repeat affected checks after any code edit. Reject stale, missing or conflicting evidence.
-- [ ] 9.2 Map each requirement and scenario to an executed test or manual result. Report pass, fail, blocked and unverified counts per specification. Explain every skip.
-- [ ] 9.3 Compare failures with the original revision under identical conditions. Correct regressions in the owning change. Leave unresolved scenarios open without claiming full parity.
-- [ ] 9.4 Run `openspec validate --all --strict`. Check the final diff, references, migration history and test coverage. Preserve unrelated work and existing UI approvals.
-- [ ] 9.5 Record the last passing revision, rollback procedure and remaining external dependencies. Require passing evidence for every applicable scenario before declaring complete parity. Give the frontend integrator the exact backend commit and evidence. Distinguish backend acceptance from pending combined checks.
+- [x] 9.1 Reconcile all three reports against one candidate commit. Repeat affected checks after any code edit. Reject stale, missing or conflicting evidence.
+- [x] 9.2 Map each requirement and scenario to an executed test or manual result. Report pass, fail, blocked and unverified counts per specification. Explain every skip.
+- [x] 9.3 Compare failures with the original revision under identical conditions. Correct regressions in the owning change. Leave unresolved scenarios open without claiming full parity.
+- [x] 9.4 Run `openspec validate --all --strict`. Check the final diff, references, migration history and test coverage. Preserve unrelated work and existing UI approvals.
+- [x] 9.5 Record the last passing revision, rollback procedure and remaining external dependencies. Require passing evidence for every applicable scenario before declaring complete parity. Give the frontend integrator the exact backend commit and evidence. Distinguish backend acceptance from pending combined checks.
