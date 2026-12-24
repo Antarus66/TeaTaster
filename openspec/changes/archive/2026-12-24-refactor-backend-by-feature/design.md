@@ -2,7 +2,7 @@
 
 ## Context
 
-This document is the entry point for the complete refactor. The [harness proposal](../establish-backend-architecture/proposal.md) is a separate prerequisite. The [architecture](../../architecture.md) and [private API guide](../../../backend/PRIVATE_API.md) define existing contracts. The original source is `4e258406b4abc115227e2259398ab947a5edc74b`.
+This document is the entry point for the complete refactor. The [harness proposal](../2026-12-24-establish-backend-architecture/proposal.md) is a separate prerequisite. The [architecture](../../../architecture.md) and [private API guide](../../../../backend/PRIVATE_API.md) define existing contracts. The original source is `4e258406b4abc115227e2259398ab947a5edc74b`.
 
 The original baseline has 38 Django tests, 23 OpenAPI operations, 10 application models and nine numbered migrations. The 17 application specifications contain 396 scenario headings. Recount them at integration. Never treat these totals alone as evidence of parity.
 
@@ -30,13 +30,13 @@ H --> P -----+--> C Collection --+--> T Tastings --> S Sharing and trash --> F
 
 | ID | Change | Direct prerequisites | Result required for the next merge |
 | --- | --- | --- | --- |
-| H | [establish-backend-architecture](../establish-backend-architecture/design.md) | None in this series | Working harness, trusted reference, instructions and known findings |
-| P | [prepare-backend-feature-boundaries](../prepare-backend-feature-boundaries/design.md) | H | Stable routes, owner policy, tea and wheel representations, fixtures and test identity checks |
-| A | [refactor-backend-accounts](../refactor-backend-accounts/design.md) | P | Sign-in, callbacks, session and CSRF checks |
-| C | [refactor-backend-collection](../refactor-backend-collection/design.md) | P | Private pages, archive, inline tea and historical references |
-| W | [refactor-backend-wheels](../refactor-backend-wheels/design.md) | P | Publication, seed, pinned reads and tested snapshot helpers |
-| T | [refactor-backend-tastings](../refactor-backend-tastings/design.md) | A, C, W | Integrated owner reads, saves, retries, corrections and sharing consumers |
-| S | [refactor-backend-sharing-and-trash](../refactor-backend-sharing-and-trash/design.md) | T | Sharing consent, public fields, link invalidation and purge races |
+| H | [establish-backend-architecture](../2026-12-24-establish-backend-architecture/design.md) | None in this series | Working harness, trusted reference, instructions and known findings |
+| P | [prepare-backend-feature-boundaries](../2026-12-24-prepare-backend-feature-boundaries/design.md) | H | Stable routes, owner policy, tea and wheel representations, fixtures and test identity checks |
+| A | [refactor-backend-accounts](../2026-12-24-refactor-backend-accounts/design.md) | P | Sign-in, callbacks, session and CSRF checks |
+| C | [refactor-backend-collection](../2026-12-24-refactor-backend-collection/design.md) | P | Private pages, archive, inline tea and historical references |
+| W | [refactor-backend-wheels](../2026-12-24-refactor-backend-wheels/design.md) | P | Publication, seed, pinned reads and tested snapshot helpers |
+| T | [refactor-backend-tastings](../2026-12-24-refactor-backend-tastings/design.md) | A, C, W | Integrated owner reads, saves, retries, corrections and sharing consumers |
+| S | [refactor-backend-sharing-and-trash](../2026-12-24-refactor-backend-sharing-and-trash/design.md) | T | Sharing consent, public fields, link invalidation and purge races |
 | F | `refactor-backend-by-feature` | S | Model discovery, whole-backend cleanup, strict checks and scenario evidence |
 
 Use the dedicated `refactor/backend-features` work as the source for integration. Preserve the original checkout. Keep implementation commits separate from planning commits. Do not merge to main or publish. Keep these interdependent plans together until the combined review.
@@ -165,10 +165,10 @@ Reconcile all 396 original rows with the current inventory. Include subsequent r
 ### 7. Run independent checks on the same candidate
 
 - Run the full backend command in both modes. Run deployment unit tests with `python3 -B -m unittest discover -s testing/deployment` from the root with the backend import path available.
-- Follow the [frontend verification guide](../../../frontend/verification/README.md) with Node 24, locked dependencies and Playwright Chromium. Run `npm run verify:design` and `npm run build` sequentially in `frontend/`. Use `npm run storybook` for interactive review. Check live, history and public review stories in both languages on desktop and phone.
-- Run every [browser journey](../../../frontend/browser/) through the isolated test Compose stack. Set `BASE_URL` and `MOCK_OAUTH=1`. Run publication on a separate fresh project with `browser-admin` and a temporary `TEST_ADMIN_PASSWORD`. Reconcile the union with test discovery. Never let a skipped publication count as a pass.
+- Follow the [frontend verification guide](../../../../frontend/verification/README.md) with Node 24, locked dependencies and Playwright Chromium. Run `npm run verify:design` and `npm run build` sequentially in `frontend/`. Use `npm run storybook` for interactive review. Check live, history and public review stories in both languages on desktop and phone.
+- Run every [browser journey](../../../../frontend/browser) through the isolated test Compose stack. Set `BASE_URL` and `MOCK_OAUTH=1`. Run publication on a separate fresh project with `browser-admin` and a temporary `TEST_ADMIN_PASSWORD`. Reconcile the union with test discovery. Never let a skipped publication count as a pass.
 - Test base, development, legacy GitHub and mock overrides independently. Check reload and pending migration readiness in a disposable copy. Preserve the developer's fixed ports.
-- Run `python3 -B testing/deployment/rehearse.py` and `python3 -B testing/deployment/privacy.py` separately. Use the [deployment runbook](../../../deployment/README.md) for local controls. Do not use real providers, staff systems or production credentials. Report external staging gaps to the deployment owner.
+- Run `python3 -B testing/deployment/rehearse.py` and `python3 -B testing/deployment/privacy.py` separately. Use the [deployment runbook](../../../../deployment/README.md) for local controls. Do not use real providers, staff systems or production credentials. Report external staging gaps to the deployment owner.
 - Run `openspec validate --all --strict`. Its result covers documents only. Preserve expected visual and contract references. Reproduce unexplained differences on the original revision before attributing them to the refactor.
 
 ## Risks / Trade-offs

@@ -6,7 +6,7 @@ The integrator used Node 24.17.0, npm 11.13.0, Playwright 1.66.1 and Chromium 16
 
 ## Repeat the client checks
 
-From [frontend](../../../frontend/), run `npm ci --no-fund --no-audit`.
+From [frontend](../../../../frontend), run `npm ci --no-fund --no-audit`.
 Run `npm run verify:design`, then `npm run build` separately.
 The original design references and client expectations stayed in place.
 

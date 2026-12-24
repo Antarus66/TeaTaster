@@ -1,6 +1,6 @@
 # Application scenario evidence
 
-Candidate `d1d9487db1b1863a473c152e2708b994e1e17c5d`. The [original inventory](../../../testing/backend/reference/scenarios.json) comes from `4e25840`.
+Candidate `d1d9487db1b1863a473c152e2708b994e1e17c5d`. The [original inventory](../../../../testing/backend/reference/scenarios.json) comes from `4e25840`.
 The numbered rows preserve its exact order. The result applies to the stated scenario, including its original wording.
 The linked revision in each row leads to the relevant execution record. Cross-feature rows can use more than one suite.
 The [backend](backend-results.md), [client](frontend-results.md) and [platform](platform-results.md) reports describe the procedures and limitations.
@@ -33,7 +33,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## account-access
 
-[Specification](../../specs/account-access/spec.md)
+[Specification](../../../specs/account-access/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## application-platform
 
-[Specification](../../specs/application-platform/spec.md)
+[Specification](../../../specs/application-platform/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## aroma-tasting-layout
 
-[Specification](../../specs/aroma-tasting-layout/spec.md)
+[Specification](../../../specs/aroma-tasting-layout/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -129,7 +129,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## atomic-components
 
-[Specification](../../specs/atomic-components/spec.md)
+[Specification](../../../specs/atomic-components/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -169,7 +169,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## component-catalog
 
-[Specification](../../specs/component-catalog/spec.md)
+[Specification](../../../specs/component-catalog/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -183,7 +183,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## design-system-verification
 
-[Specification](../../specs/design-system-verification/spec.md)
+[Specification](../../../specs/design-system-verification/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -194,7 +194,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## design-tokens
 
-[Specification](../../specs/design-tokens/spec.md)
+[Specification](../../../specs/design-tokens/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -212,7 +212,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## frontend-compatibility
 
-[Specification](../../specs/frontend-compatibility/spec.md)
+[Specification](../../../specs/frontend-compatibility/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -254,7 +254,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## infusion-selection
 
-[Specification](../../specs/infusion-selection/spec.md)
+[Specification](../../../specs/infusion-selection/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -296,7 +296,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## tasting-drafts
 
-[Specification](../../specs/tasting-drafts/spec.md)
+[Specification](../../../specs/tasting-drafts/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -324,7 +324,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## tasting-history
 
-[Specification](../../specs/tasting-history/spec.md)
+[Specification](../../../specs/tasting-history/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -372,7 +372,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## tasting-profiles
 
-[Specification](../../specs/tasting-profiles/spec.md)
+[Specification](../../../specs/tasting-profiles/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -404,7 +404,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## tasting-sharing
 
-[Specification](../../specs/tasting-sharing/spec.md)
+[Specification](../../../specs/tasting-sharing/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -427,7 +427,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## tasting-storage
 
-[Specification](../../specs/tasting-storage/spec.md)
+[Specification](../../../specs/tasting-storage/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -468,7 +468,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## tasting-wheel
 
-[Specification](../../specs/tasting-wheel/spec.md)
+[Specification](../../../specs/tasting-wheel/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -509,7 +509,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## tea-collection
 
-[Specification](../../specs/tea-collection/spec.md)
+[Specification](../../../specs/tea-collection/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -534,7 +534,7 @@ The additional harness and proposed changes appear [after the application rows](
 
 ## wheel-catalog
 
-[Specification](../../specs/wheel-catalog/spec.md)
+[Specification](../../../specs/wheel-catalog/spec.md)
 
 | ID | Requirement | Scenario | Result | Revision | Test or manual observation |
 | ---: | --- | --- | --- | --- | --- |
@@ -550,8 +550,8 @@ The additional harness and proposed changes appear [after the application rows](
 
 ### Backend architecture verification
 
-[Six requirements and 15 scenarios](../../specs/backend-architecture-verification/spec.md) supplement the original inventory.
-See the [harness checks](../establish-backend-architecture/verification.md) at `89c4161` and the [strict checks](backend-results.md) on the candidate.
+[Six requirements and 15 scenarios](../../../specs/backend-architecture-verification/spec.md) supplement the original inventory.
+See the [harness checks](../2026-12-24-establish-backend-architecture/verification.md) at `89c4161` and the [strict checks](backend-results.md) on the candidate.
 The temporary allowance phase ended when the last original finding disappeared. Its original tests still run on isolated fixtures.
 
 | Requirement | Scenario | Result | Evidence |
@@ -574,10 +574,10 @@ The temporary allowance phase ended when the last original finding disappeared. 
 
 ### Other active changes
 
-The [selected segment change](../extend-selected-wheel-segments/specs/tasting-wheel/spec.md) has three scenarios.
+The [selected segment change](../../extend-selected-wheel-segments/specs/tasting-wheel/spec.md) has three scenarios.
 The [client report](frontend-results.md) covers the selected radii at both sizes, deselection at the tip and read-only review. These checks use the unchanged client.
 
-The [deployment change](../harden-production-deployment/verification.md) has nine account and 18 platform scenario headings.
+The [deployment change](../../harden-production-deployment/verification.md) has nine account and 18 platform scenario headings.
 Some overlap with the original inventory. The [platform report](platform-results.md) separates local results by scenario from required staging evidence.
 Keep the production gate closed. Its owner retains staging tasks 5.3 and 5.4. This review changes neither active change.
 

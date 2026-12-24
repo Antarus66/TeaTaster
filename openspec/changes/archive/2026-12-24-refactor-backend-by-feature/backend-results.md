@@ -2,7 +2,7 @@
 
 Candidate `d1d9487db1b1863a473c152e2708b994e1e17c5d`.
 Original `4e258406b4abc115227e2259398ab947a5edc74b`.
-All comparisons below passed. Use the [setup guide](../../../testing/backend/README.md).
+All comparisons below passed. Use the [setup guide](../../../../testing/backend/README.md).
 
 ## Repeat the checks
 
@@ -27,7 +27,7 @@ Both command modes reject a restored entry, including an entry without correspon
 | Source | Ruff 0.14.10 checked 135 Python files. Formatting, lint and the dependency graph passed. |
 | Harness | 47 unit tests passed. Negative cases include missing tools, partial stages, missing test IDs, drift, cycles and restored allowances. |
 | Django | 102 PostgreSQL tests passed with no skips, failures, duplicate IDs or missing tests. |
-| Original tests | All 38 test IDs have one [relocation](../../../testing/backend/test_moves/). The 219 original assertion calls remain present. |
+| Original tests | All 38 test IDs have one [relocation](../../../../testing/backend/test_moves). The 219 original assertion calls remain present. |
 | Fresh data | All nine tea migrations replayed. The dry run found no changes. Both seed runs kept 170 stable node IDs. |
 | HTTP | 180 requests, 112 route records, six reverse lookups and ten model snapshots matched. |
 | Schema | All 23 operations in the [contract table](design.md#backend-contract-freeze) matched. The comparison covered the full parsed document. |
@@ -38,7 +38,7 @@ The upgrade check created accounts, teas, archived data, pinned wheels, drafts, 
 It copied a populated PostgreSQL database from the original application into an empty candidate project.
 The candidate read it without running migrations. The old session, signed cursor, replay receipt, public links and restored tasting still worked.
 A revoked link stayed unavailable. The comparison included field serialization, constraints, indexes, tables, deletion behavior, ordering and labels.
-The [discovery tests](../../../backend/tea/tests/test_registration.py) check the actual migration 0007 callable by identity.
+The [discovery tests](../../../../backend/tea/tests/test_registration.py) check the actual migration 0007 callable by identity.
 
 The candidate corrected a rating and added a tea. The original code read another copy after these writes.
 All model rows and responses matched. The counts matched the [pre-move run](verification.md#before-the-model-move).
@@ -49,9 +49,9 @@ Tastings, groups, picks and versions remained read-only. Catalog tests covered p
 
 ## Request behavior
 
-The [HTTP probe](../../../testing/backend/http_probe.py) used the same synthetic clock and data in the original and candidate projects.
+The [HTTP probe](../../../../testing/backend/http_probe.py) used the same synthetic clock and data in the original and candidate projects.
 The comparison included status, cookies, headers, raw bodies, slash redirects, HEAD, OPTIONS, callbacks, CSRF, invalid input and foreign owners.
-The [OpenAPI references](../../../testing/backend/reference/) also check security, examples, field names and status codes.
+The [OpenAPI references](../../../../testing/backend/reference) also check security, examples, field names and status codes.
 The API documentation journey checks both readers through the gateway.
 
 Additional comparisons used the same transcript mechanism. The request sets overlap.
@@ -84,7 +84,7 @@ The inventory covered 142 tracked backend paths. The reviewer checked each area 
   Common code serves multiple callers and imports no feature.
 - The API guide, dependency pins, Dockerfile, build exclusions, admin template, seed assets and `manage.py` remained byte-identical.
   The seed command calls the feature implementation. The mock and deployment fixtures use the new imports.
-  See [compatibility exceptions](../../../testing/backend/README.md#compatibility-exceptions) for the narrow style directives.
+  See [compatibility exceptions](../../../../testing/backend/README.md#compatibility-exceptions) for the narrow style directives.
 
 An early local Ruff invocation selected migration files through automatic configuration discovery.
 The integrator restored those bytes from Git before committing and corrected both configuration paths.

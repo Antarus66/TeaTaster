@@ -12,13 +12,13 @@ The integrator tested each combined tree before releasing its successor.
 
 | Change and evidence | Incoming tip | Tested integration | Django tests | Additional result |
 | --- | --- | --- | ---: | --- |
-| [Harness](../establish-backend-architecture/verification.md) | 7e3f6c3 | 89c4161 | 38 | 42 harness tests and deliberate negative controls |
-| [Preparation](../prepare-backend-feature-boundaries/verification.md) | 23fe54c | 707ee38 | 43 | 9 browser journeys and the original image check |
-| [Collection](../refactor-backend-collection/verification.md) | 8621921 | 4893a1c | 52 | 10 journeys |
-| [Accounts](../refactor-backend-accounts/verification.md) | 084eb5d | 574c9bd | 59 | 20 journeys |
-| [Wheels](../refactor-backend-wheels/verification.md) | c4f52d4 | 3ecb780 | 64 | Separate publication and 19 combined journeys |
-| [Tastings](../refactor-backend-tastings/verification.md) | 67e312e | 4aef3b8 | 85 | 45 journeys and original assertions |
-| [Sharing and trash](../refactor-backend-sharing-and-trash/verification.md) | 8c12ffc | ef1dd9e | 95 | 20 journeys, 21 focused tests and two additional HTTP comparisons |
+| [Harness](../2026-12-24-establish-backend-architecture/verification.md) | 7e3f6c3 | 89c4161 | 38 | 42 harness tests and deliberate negative controls |
+| [Preparation](../2026-12-24-prepare-backend-feature-boundaries/verification.md) | 23fe54c | 707ee38 | 43 | 9 browser journeys and the original image check |
+| [Collection](../2026-12-24-refactor-backend-collection/verification.md) | 8621921 | 4893a1c | 52 | 10 journeys |
+| [Accounts](../2026-12-24-refactor-backend-accounts/verification.md) | 084eb5d | 574c9bd | 59 | 20 journeys |
+| [Wheels](../2026-12-24-refactor-backend-wheels/verification.md) | c4f52d4 | 3ecb780 | 64 | Separate publication and 19 combined journeys |
+| [Tastings](../2026-12-24-refactor-backend-tastings/verification.md) | 67e312e | 4aef3b8 | 85 | 45 journeys and original assertions |
+| [Sharing and trash](../2026-12-24-refactor-backend-sharing-and-trash/verification.md) | 8c12ffc | ef1dd9e | 95 | 20 journeys, 21 focused tests and two additional HTTP comparisons |
 
 The harness captured the original schema, migrations, tests, seed and specification inventory.
 Preparation added a live comparison with the original code.
@@ -31,8 +31,8 @@ They included missing revisions, malformed consent, repeated deletion, restored 
 
 At `fe092b3`, the default check matched 80 known occurrences. They comprised 60 lint,
 seven formatting and 13 registration findings. No occurrence was new or obsolete.
-The [two-way check](../../../testing/backend/upgrade.py) creates its input from the original commit on each run.
-The [probe](../../../testing/backend/upgrade_probe.py) compares Django field definitions, relation targets,
+The [two-way check](../../../../testing/backend/upgrade.py) creates its input from the original commit on each run.
+The [probe](../../../../testing/backend/upgrade_probe.py) compares Django field definitions, relation targets,
 options, tables, string labels, application and middleware order, registrations, reverse names and sorted rows.
 It keeps session data, links, notes and signed state inside disposable jobs and process memory.
 
