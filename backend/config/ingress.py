@@ -2,6 +2,8 @@
 
 from django.http import HttpResponseForbidden
 
+from .social import SIGN_IN_RETRY
+
 
 def production_ingress(get_response):
     def handle(request):
@@ -11,7 +13,7 @@ def production_ingress(get_response):
             return HttpResponseForbidden()
         response = get_response(request)
         location = response.get("Location", "")
-        if (path.startswith("/accounts/") and location == "/?signin=retry") or (
+        if (path.startswith("/accounts/") and location == SIGN_IN_RETRY) or (
             path == "/admin/login/"
             and request.method == "POST"
             and response.status_code == 200
