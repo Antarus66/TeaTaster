@@ -107,14 +107,14 @@ After group 2, the style owner edits only `backend/pyproject.toml`, `testing/bac
 
 After group 2, add tests only under `testing/backend/tests/` and `backend/tea/features/accounts/tests/`. These tests can proceed alongside the static rules. Preserve the existing deployment fixtures as independent callers.
 
-- [ ] 7.1 Build an isolated configuration import fixture using synthetic inputs and a fresh process per job. Verify it reads no developer environment file or real secret and reports only redacted differences.
-- [ ] 7.2 Capture base middleware, logging, databases and social provider configuration before production import. Assert unchanged nested values afterward for API and migration jobs. Record the current failures.
-- [ ] 7.3 Assert effective host, debug flags, middleware order, database identity, provider settings, logging and cookie behavior per job. Compare with the recorded baseline and test invalid host and wrong job failure order.
-- [ ] 7.4 Assert the supported GitHub, Google and Facebook inventory independently of the application list. Cross-check installed providers, credential pairs, permitted login names and named callback routes. Demonstrate that omitting one provider fails.
-- [ ] 7.5 Exercise each provider with a stubbed successful exchange. Compare the authorization and exchange callback URI on ordinary and synthetic production hosts. Check the same identity after a repeated login.
-- [ ] 7.6 Exercise local GitHub mode with the flag enabled and disabled on `localhost:8080` and a different host. Load routes under each setting and prove only the existing local case uses the alternate callback.
-- [ ] 7.7 Test missing credentials, cancellation, invalid state, unsupported providers and invalid return paths. Check the existing redirect or status, unauthenticated failure state and bounded authentication outcome.
-- [ ] 7.8 Run the new configuration fixtures and accounts suite. Record which tests expose existing findings and which protect existing behavior. Document how to repeat the checks without a live provider.
+- [x] 7.1 Build an isolated configuration import fixture using synthetic inputs and a fresh process per job. Verify it reads no developer environment file or real secret and reports only redacted differences.
+- [x] 7.2 Capture base middleware, logging, databases and social provider configuration before production import. Assert unchanged nested values afterward for API and migration jobs. Record the current failures.
+- [x] 7.3 Assert effective host, debug flags, middleware order, database identity, provider settings, logging and cookie behavior per job. Compare with the recorded baseline and test invalid host and wrong job failure order.
+- [x] 7.4 Assert the supported GitHub, Google and Facebook inventory independently of the application list. Cross-check installed providers, credential pairs, permitted login names and named callback routes. Demonstrate that omitting one provider fails.
+- [x] 7.5 Exercise each provider with a stubbed successful exchange. Compare the authorization and exchange callback URI on ordinary and synthetic production hosts. Check the same identity after a repeated login.
+- [x] 7.6 Exercise local GitHub mode with the flag enabled and disabled on `localhost:8080` and a different host. Load routes under each setting and prove only the existing local case uses the alternate callback.
+- [x] 7.7 Test missing credentials, cancellation, invalid state, unsupported providers and invalid return paths. Check the existing redirect or status, unauthenticated failure state and bounded authentication outcome.
+- [x] 7.8 Run the new configuration fixtures and accounts suite. Record which tests expose existing findings and which protect existing behavior. Document how to repeat the checks without a live provider.
 
 ## 8. Test behavioral contracts and query budgets
 

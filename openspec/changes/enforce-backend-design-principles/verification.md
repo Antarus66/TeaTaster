@@ -37,3 +37,7 @@ The initial supplemental file has 64 Django and 47 unittest IDs with SHA-256 `ab
 ## Complexity
 
 Eight style fixtures passed with explicit config and automatic discovery. At McCabe 10 and 11 only the latter triggered C901. At 12 and 13 branches both triggered C901 and only 13 triggered PLR0912. The pin, excludes, missing-tool and invalid-config controls remain in effect. The full read-only scan found exactly definitions (12), forbidden (11) and changed_path (11), all in the verifier. These stay visible through detection.
+
+## Settings and accounts controls
+
+Worker f7d856d from 9053827 added two test modules. Sixteen account tests passed on PostgreSQL, including all provider names, a removed-provider negative control, callback and exchange URIs for both host types, both local flag settings, identity reuse and failure outcomes. Reproduce with `python manage.py test tea.features.accounts.tests` in the disposable API. The exchange and profile calls are stubbed. In harness discovery use `-p test_configuration.py` to run six isolated job and failure probes. The effective settings and validation order passed. Two subtests of test_base_settings_are_isolated failed as expected. API mutated all four structures, migration mutated middleware, logging and databases. Both jobs shared all four nested structures with the base.
