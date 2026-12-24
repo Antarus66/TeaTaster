@@ -162,13 +162,13 @@ After group 9, the verification owner repairs only `testing/backend/` and its fi
 
 After group 10, one owner handles `backend/config/` and `backend/tea/features/accounts/` with their tests. Coordinate configuration edits with `harden-production-deployment`. Groups 13 and 14 may proceed independently.
 
-- [ ] 11.1 Define one dependency-free provider inventory for settings and preflight. Compare provider order, installed applications, API credential names and secret mounts with group 7. Confirm preflight can import without starting Django.
-- [ ] 11.2 Use one retry destination for missing credentials, provider failure and ingress classification. Verify the exact redirect and bounded event category while keeping test expectations independent.
-- [ ] 11.3 Centralize local GitHub adapter selection for login and callback dispatch in accounts. Verify the two-step URI matrix, unchanged callback names and normal Google and Facebook behavior.
-- [ ] 11.4 Build independent production middleware and logging structures. Run the base-object isolation test and compare effective order, null handler, root logger and Django logger behavior.
-- [ ] 11.5 Build independent nested database and provider settings for each job. Verify no base mutation, correct credential access and unchanged production flags. Confirm invalid inputs fail before shared settings load.
-- [ ] 11.6 Exercise development, callback, production and mock entry points in fresh processes. Verify route resolution, social adapter import, login return allowlist, no-store session, role flags, CSRF and logout.
-- [ ] 11.7 Run accounts, configuration and deployment unit tests. Verify `testing/mock_wsgi.py`, `testing/deployment/application.py` and `deployment/launch.py` still consume their original interfaces. Record the authoritative policy locations and results.
+- [x] 11.1 Define one dependency-free provider inventory for settings and preflight. Compare provider order, installed applications, API credential names and secret mounts with group 7. Confirm preflight can import without starting Django.
+- [x] 11.2 Use one retry destination for missing credentials, provider failure and ingress classification. Verify the exact redirect and bounded event category while keeping test expectations independent.
+- [x] 11.3 Centralize local GitHub adapter selection for login and callback dispatch in accounts. Verify the two-step URI matrix, unchanged callback names and normal Google and Facebook behavior.
+- [x] 11.4 Build independent production middleware and logging structures. Run the base-object isolation test and compare effective order, null handler, root logger and Django logger behavior.
+- [x] 11.5 Build independent nested database and provider settings for each job. Verify no base mutation, correct credential access and unchanged production flags. Confirm invalid inputs fail before shared settings load.
+- [x] 11.6 Exercise development, callback, production and mock entry points in fresh processes. Verify route resolution, social adapter import, login return allowlist, no-store session, role flags, CSRF and logout.
+- [x] 11.7 Run accounts, configuration and deployment unit tests. Verify `testing/mock_wsgi.py`, `testing/deployment/application.py` and `deployment/launch.py` still consume their original interfaces. Record the authoritative policy locations and results.
 
 ## 12. Separate database job responsibilities
 
