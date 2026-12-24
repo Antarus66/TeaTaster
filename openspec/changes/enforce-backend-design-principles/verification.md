@@ -69,3 +69,7 @@ Reviewed fba5627 for T1. The input and output serializers consume neutral field 
 ## Wheel seeding
 
 Reviewed 01fd8b2 for W1. The schema-read assertion first failed at two reads. After the change all 16 wheel tests passed, including every original position, edited positions and labels, both new branches, rollback, retry and simultaneous print expansions. The head lock and atomic publication remain. Repeated seeding retained 170 stable IDs and snapshot digest `8ac5b0405dfacd070d534b459c89265e8cf33a32800cb418fc65d557181c9f1b`. Historical readers performed zero live reads. Eligibility follows ring ancestry and color follows the nearest colored ancestor. The worker's full run retained only the known findings outside wheels.
+
+## Database jobs
+
+Reviewed a18428c for D1. config/database.py keeps dispatch, tables, job locks, migrations, seed ordering and verify_runtime. database_roles.py provisions roles under the session lock. database_access.py applies privileges transactionally and verifies identity, relations and sequences. Compared 20 SQL statements ignoring whitespace. Seven new DatabaseTests use independent privilege expectations, process and failure controls. All 98 harness and eight deployment cases passed on integration. The worker's full run retained only T1, T3 and S1 on its own base. The local rehearsal passed fresh setup, effective privileges and rejection controls, restore, rollback, rotation, HTTPS, forwarding, staff policy, limits, events and cleanup. External staging remains with the deployment change.

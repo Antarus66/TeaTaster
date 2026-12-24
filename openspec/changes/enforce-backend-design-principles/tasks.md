@@ -174,11 +174,11 @@ After group 10, one owner handles `backend/config/` and `backend/tea/features/ac
 
 After group 11, the same infrastructure owner edits `backend/config/database.py` and focused configuration modules. Keep deployment commands and environment contracts fixed.
 
-- [ ] 12.1 Separate provisioning decisions from command dispatch. Exercise initial and repeated provisioning on disposable storage. Check advisory lock lifetime, expected ownership checks and sanitized failures.
-- [ ] 12.2 Isolate migration and seed orchestration from table and sequence grants. Confirm the lock covers both commands and transactional grants run after seeding with the migrator identity.
-- [ ] 12.3 Separate runtime identity, relation and sequence verification. Use independent expected privileges and prove unexpected authority, missing required access and incomplete schemas each block startup.
-- [ ] 12.4 Keep `python -m config.database` job arguments, `verify_runtime` import, invalid-job behavior and Gunicorn execution unchanged. Exercise success and failure paths with synthetic process inputs.
-- [ ] 12.5 Exercise a fresh and restored disposable stack with `python3 -B testing/deployment/rehearse.py`. Check readiness, startup order, recovery, normal writes, secret scope and redacted errors. Record the protected interfaces and resolved finding IDs.
+- [x] 12.1 Separate provisioning decisions from command dispatch. Exercise initial and repeated provisioning on disposable storage. Check advisory lock lifetime, expected ownership checks and sanitized failures.
+- [x] 12.2 Isolate migration and seed orchestration from table and sequence grants. Confirm the lock covers both commands and transactional grants run after seeding with the migrator identity.
+- [x] 12.3 Separate runtime identity, relation and sequence verification. Use independent expected privileges and prove unexpected authority, missing required access and incomplete schemas each block startup.
+- [x] 12.4 Keep `python -m config.database` job arguments, `verify_runtime` import, invalid-job behavior and Gunicorn execution unchanged. Exercise success and failure paths with synthetic process inputs.
+- [x] 12.5 Exercise a fresh and restored disposable stack with `python3 -B testing/deployment/rehearse.py`. Check readiness, startup order, recovery, normal writes, secret scope and redacted errors. Record the protected interfaces and resolved finding IDs.
 
 ## 13. Simplify wheel initialization
 
