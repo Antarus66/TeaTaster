@@ -136,16 +136,16 @@ After group 2, write tests only in the owning feature test directories and `tea/
 
 Wait for groups 3–8. The integrator alone updates `testing/backend/verify.py`, its tests, the supplemental inventory, shared guidance and change evidence. This group ends the harness phase.
 
-- [ ] 9.1 Register `principles` as a required source stage. Keep all existing required names, CLI options and original reference digests. Check that both command modes invoke every stage once.
-- [ ] 9.2 Connect both suite identity checks. Register all new tests from groups 2–8 and the integration tests here. Compare their actual IDs and confirm the original mapped set is unchanged.
-- [ ] 9.3 Exercise clean, missing, repeated, blocked and failing stages using the shared contract. Verify both command modes reject every incomplete result and no source finding can receive a new allowance.
-- [ ] 9.4 Verify report stability on mixed failures, including safe paths, line numbers and corrections. Check that a synthetic sensitive value never appears and the report directs readers to manual review.
-- [ ] 9.5 Exercise a deliberately broken example for each principle and a corresponding clean control using isolated fixtures. Record the failing rule or test and the passing counterpart for every scenario in the delta.
-- [ ] 9.6 Inventory all application and verifier modules including settings, commands, registration, common code, tests and fixtures. Compare the list to filesystem discovery. Record immutable migration and seed assets separately.
-- [ ] 9.7 Review the inventory against all seven principles. For each area record applicable findings or evidence for no action. Give every confirmed issue a unique ID, owner, caller, reproduction and corrective task.
-- [ ] 9.8 Run `python3 testing/backend/verify.py` and `python3 testing/backend/verify.py --strict` against unchanged production code. Match observed failures to the register. Require complete execution and passing pre-existing behavior controls.
-- [ ] 9.9 Review the diff from group 1. Confirm only harness, test, guidance, lint configuration and change evidence paths have changed. Verify untouched product code, specifications, clients, references and empty legacy list.
-- [ ] 9.10 Record the harness revision, all expected pre-fix failures and detection evidence. Proceed only when the two modes enforce the same checks, every new failure is explained and no original control has regressed. Keep the candidate unmerged.
+- [x] 9.1 Register `principles` as a required source stage. Keep all existing required names, CLI options and original reference digests. Check that both command modes invoke every stage once.
+- [x] 9.2 Connect both suite identity checks. Register all new tests from groups 2–8 and the integration tests here. Compare their actual IDs and confirm the original mapped set is unchanged.
+- [x] 9.3 Exercise clean, missing, repeated, blocked and failing stages using the shared contract. Verify both command modes reject every incomplete result and no source finding can receive a new allowance.
+- [x] 9.4 Verify report stability on mixed failures, including safe paths, line numbers and corrections. Check that a synthetic sensitive value never appears and the report directs readers to manual review.
+- [x] 9.5 Exercise a deliberately broken example for each principle and a corresponding clean control using isolated fixtures. Record the failing rule or test and the passing counterpart for every scenario in the delta.
+- [x] 9.6 Inventory all application and verifier modules including settings, commands, registration, common code, tests and fixtures. Compare the list to filesystem discovery. Record immutable migration and seed assets separately.
+- [x] 9.7 Review the inventory against all seven principles. For each area record applicable findings or evidence for no action. Give every confirmed issue a unique ID, owner, caller, reproduction and corrective task.
+- [x] 9.8 Run `python3 testing/backend/verify.py` and `python3 testing/backend/verify.py --strict` against unchanged production code. Match observed failures to the register. Require complete execution and passing pre-existing behavior controls.
+- [x] 9.9 Review the diff from group 1. Confirm only harness, test, guidance, lint configuration and change evidence paths have changed. Verify untouched product code, specifications, clients, references and empty legacy list.
+- [x] 9.10 Record the harness revision, all expected pre-fix failures and detection evidence. Proceed only when the two modes enforce the same checks, every new failure is explained and no original control has regressed. Keep the candidate unmerged.
 
 ## 10. Resolve findings in the verifier
 
