@@ -2,7 +2,7 @@
 
 ## Context
 
-The [current module](../../../backend/tea/tastings.py) implements both the save protocol and the private timeline. The [storage contract](../../specs/tasting-storage/spec.md) protects retries. The [history contract](../../specs/tasting-history/spec.md) protects historical labels, owner filters and paging.
+The [current module (original `tea/tastings.py`)](../../../../backend/tea/features/tastings) implements both the save protocol and the private timeline. The [storage contract](../../../specs/tasting-storage/spec.md) protects retries. The [history contract](../../../specs/tasting-history/spec.md) protects historical labels, owner filters and paging.
 
 ## Goals / Non-Goals
 

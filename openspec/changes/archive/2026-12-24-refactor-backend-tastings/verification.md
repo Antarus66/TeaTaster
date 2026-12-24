@@ -3,7 +3,7 @@
 ## Input revision
 
 The preparation revision `f2d1e3d` includes collection `4893a1c`, accounts `574c9bd` and wheels `3ecb780`.
-The [combined checks](../refactor-backend-wheels/verification.md#integration) cover login, publication, inline saves and pinned reads.
+The [combined checks](../2026-12-24-refactor-backend-wheels/verification.md#integration) cover login, publication, inline saves and pinned reads.
 Before the move, the backend command passed 44 harness tests and 64 Django tests. All reference comparisons passed.
 The original endpoint passed four new replay tests and the twelve original tasting and history tests.
 
@@ -28,7 +28,7 @@ With either one or two tastings, the first page used five queries. A filtered pa
 
 The tasting branch `codex/tt26b9/tastings` started at `f2d1e3d`. The implementation is `9ac2b03`.
 It changes the tasting feature, its tests and routes, and the two consumer imports in sharing and trash.
-The [test map](../../../testing/backend/test_moves/refactor-backend-tastings.json) records twelve moves.
+The [test map](../../../../testing/backend/test_moves/refactor-backend-tastings.json) records twelve moves.
 
 ### Behavior
 
