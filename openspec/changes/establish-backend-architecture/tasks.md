@@ -45,11 +45,11 @@ After group 1, the instructions owner edits only `AGENTS.md`, `backend/AGENTS.md
 
 After group 1, the style owner edits `backend/pyproject.toml` and the files below in `testing/backend/`. This group can run alongside groups 2, 3, 5 and 6.
 
-- [ ] 4.1 Pin Ruff in `requirements-dev.txt`. Document installation in `style.md`. Test the pin in a clean Python 3.12 environment.
-- [ ] 4.2 Configure the width and rule families from design section 4. Inspect the effective settings for backend and harness files. Explain each exclusion.
-- [ ] 4.3 Implement `style.py` with separate lint and format results. Test read-only execution in `tests/test_style.py`. Compare input bytes before and after each run.
-- [ ] 4.4 Test valid code, imports, naming, unused variables, line length, Django rules and formatting. Check migration exclusions and missing-tool errors.
-- [ ] 4.5 Report findings from the original backend without applying fixes. Check that a repeated run produces the same identities and counts.
+- [x] 4.1 Pin Ruff in `requirements-dev.txt`. Document installation in `style.md`. Test the pin in a clean Python 3.12 environment.
+- [x] 4.2 Configure the width and rule families from design section 4. Inspect the effective settings for backend and harness files. Explain each exclusion.
+- [x] 4.3 Implement `style.py` with separate lint and format results. Test read-only execution in `tests/test_style.py`. Compare input bytes before and after each run.
+- [x] 4.4 Test valid code, imports, naming, unused variables, line length, Django rules and formatting. Check migration exclusions and missing-tool errors.
+- [x] 4.5 Report findings from the original backend without applying fixes. Check that a repeated run produces the same identities and counts.
 
 ## 5. Enforce module boundaries
 
