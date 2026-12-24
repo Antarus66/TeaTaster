@@ -2,7 +2,7 @@
 
 ## Context
 
-The [share API](../../../backend/tea/sharing.py) and [trash API](../../../backend/tea/trash.py) lock the same tasting. The [private API guide](../../../backend/PRIVATE_API.md) defines link revisions, consent and bounded deletion.
+The [share API (original `tea/sharing.py`)](../../../../backend/tea/features/sharing) and [trash API (original `tea/trash.py`)](../../../../backend/tea/features/tastings/trash) lock the same tasting. The [private API guide](../../../../backend/PRIVATE_API.md) defines link revisions, consent and bounded deletion.
 
 ## Goals / Non-Goals
 

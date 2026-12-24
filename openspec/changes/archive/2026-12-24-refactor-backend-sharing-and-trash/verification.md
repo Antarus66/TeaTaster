@@ -19,7 +19,7 @@ Fifteen focused tests passed on the old endpoints. They included stale revisions
 ## Pre-merge results
 
 The implementation revision is `2927b69`. I tested the new handlers with isolated route mounts before switching both route modules together.
-The [test map](../../../testing/backend/test_moves/refactor-backend-sharing-and-trash.json) records the seven sharing moves.
+The [test map](../../../../testing/backend/test_moves/refactor-backend-sharing-and-trash.json) records the seven sharing moves.
 The cross-feature comparison retained all 219 assertion calls across the 38 original tests.
 
 | Scope | Executed evidence |
