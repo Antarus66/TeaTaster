@@ -1,8 +1,8 @@
 # Tasks
 
-Use the [design](design.md) for file contracts. Use the [integration sequence](../refactor-backend-by-feature/design.md) for shared checks. Start from the passing preparation revision. Run alongside accounts and wheels. Preserve the serializer used by tasting submission.
+Use the [design](design.md) for file contracts. Use the [integration sequence](../2026-12-24-refactor-backend-by-feature/design.md) for shared checks. Start from the passing preparation revision. Run alongside accounts and wheels. Preserve the serializer used by tasting submission.
 
-Run the [contract checks](../refactor-backend-by-feature/design.md#backend-contract-freeze) before and after the merge. Require zero differences from `4e25840`. Record the result in `verification.md`. Stop dependent work if any comparison fails or lacks evidence.
+Run the [contract checks](../2026-12-24-refactor-backend-by-feature/design.md#backend-contract-freeze) before and after the merge. Require zero differences from `4e25840`. Record the result in `verification.md`. Stop dependent work if any comparison fails or lacks evidence.
 
 ## 1. Separate tea representations
 

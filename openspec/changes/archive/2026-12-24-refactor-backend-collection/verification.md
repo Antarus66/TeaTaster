@@ -6,7 +6,7 @@ The worker tested `b991cc7` against the original backend at `4e25840`.
 ## Tests and evidence
 
 - The focused Django run passed all 16 tests in `tea.features.collection.tests` and `tea.tests.test_private_api` on isolated PostgreSQL.
-- The [test map](../../../testing/backend/test_moves/refactor-backend-collection.json) moves four tests to `tea.features.collection.tests.test_api.TeaTests`.
+- The [test map](../../../../testing/backend/test_moves/refactor-backend-collection.json) moves four tests to `tea.features.collection.tests.test_api.TeaTests`.
   The original and current `TeaTests` classes have identical Python syntax trees.
 - `TeaSerializerTests` covers strict fields, type lookup, blank names, optional producer, year bounds and archive omission.
   The original inline request still uses `TeaFieldsRequest`. Only the update accepts `archive`.

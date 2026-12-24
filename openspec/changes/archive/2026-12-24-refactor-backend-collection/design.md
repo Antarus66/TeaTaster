@@ -2,7 +2,7 @@
 
 ## Context
 
-The [collection implementation](../../../backend/tea/teas.py) uses generic views and the [private list contract](../../../backend/PRIVATE_API.md). The preparation change gives tasting submissions a stable `TeaSerializer` import.
+The [collection implementation (original `tea/teas.py`)](../../../../backend/tea/features/collection) uses generic views and the [private list contract](../../../../backend/PRIVATE_API.md). The preparation change gives tasting submissions a stable `TeaSerializer` import.
 
 ## Goals / Non-Goals
 
