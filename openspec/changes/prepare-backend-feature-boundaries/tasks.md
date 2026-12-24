@@ -43,5 +43,5 @@ After group 2, the preparation owner controls project routing, feature URL modul
 Wait for groups 1 through 3. The coordinator controls the shared reference and integration branch.
 
 - [x] 4.1 Run the harness and focused browser checks. Inspect the migration history, test map, API diff and original findings. Record results in `verification.md`.
-- [ ] 4.2 Merge the preparation commits after review. Remove only resolved allowances. Repeat the harness on the combined revision.
-- [ ] 4.3 Record one passing commit for accounts, collection and wheels. Check that all three assignments use this commit and disjoint write paths.
+- [x] 4.2 Merge the preparation commits after review. Remove only resolved allowances. Repeat the harness on the combined revision.
+- [x] 4.3 Record one passing commit for accounts, collection and wheels. Check that all three assignments use this commit and disjoint write paths.

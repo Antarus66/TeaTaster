@@ -10,3 +10,17 @@ The original default report matched the clean harness run. Strict mode identifie
 - The base gateway served readiness, schema, Swagger and ReDoc. Its API image excluded mock_wsgi. The mock gateway passed all nine auth and docs journeys on port 8757. The base used 8758. Both projects removed their volumes.
 
 The deployment fixture change only redirects imports. Production settings, credentials and release evidence remain under deployment ownership.
+
+## Integration
+
+Worker tip 23fe54c merged at 707ee38 after review. The combined command passed 44 harness tests,
+43 Django tests and the complete HTTP, schema, migration and seed checks. No skips.
+All nine authentication and documentation journeys passed again on port 8759.
+Only the 65 obsolete legacy records were removed. The 147 remaining findings match the original.
+The existing mock stack on port 8736 lost its file mount during live reload.
+Restarting the same API container restored readiness. The volume stayed in place.
+
+Branch all three workers from the coordinator's acceptance commit directly after 707ee38.
+Accounts owns identity and adapter settings. Collection owns teas and their tests.
+Wheels owns the catalog and its import sites. The three feature URL files have independent owners.
+Only the integrator can change legacy entries.
