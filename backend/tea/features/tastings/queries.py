@@ -1,7 +1,7 @@
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Prefetch
 
 from tea.common.permissions import filter_by_owner
 from tea.features.wheels.models import WheelVersion
@@ -19,7 +19,9 @@ def active_tastings(user):
 
 def with_tasting_details(rows):
     """Keep the caller's access scope when loading result relations."""
-    return rows.select_related("tea__type", "wheel").prefetch_related("groups__picks")
+    # Match the saved pick order used by history across query plans.
+    picks = Prefetch("groups__picks", queryset=Pick.objects.order_by("pk"))
+    return rows.select_related("tea__type", "wheel").prefetch_related(picks)
 
 
 def tasting_details(user):
