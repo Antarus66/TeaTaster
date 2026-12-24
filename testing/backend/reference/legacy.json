@@ -152,135 +152,9 @@
     },
     {
       "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "APP_ROOT",
-      "identity": "c84df0dfd8337b890edc1e6110d08f50cdb127e6fec33ad06cdfc731680c897a",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "192ce5390438bf5a43e23f375188637290af453fc2b3d6494584055d07600f78",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "2bee6664b286fb6722bba32e1c70db601a151b37b0442ffbcd2ae3a690efd73f",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "4a44f604f5e7a3d69a8b98891758ea7a19b9c3bb6eddea381bbd56e60645c0bb",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "7f6cc857b5605895d4341650261352a2a83a2c50eddc93f7016d5cd35f666898",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "7f80402366a40a2a2348adb6ac46c5f929fd4d274aaa389098099b070182d948",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "80ea5321b713482f08f5ffc6b85e8073ef7200a65bccbc29dd3179dc2536558e",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "8c0200048fa486e468a11231f7c4fb054f15cb747c076c6d4ef520c0116dd722",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "94e14512e1bf233f9bf66838dc95f0a372dcec7f645c7eb84c7dd308ab57d198",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "9d2e75680f04f6ddcda6985468a2383436106ef4668d9e50ab7542768ff70670",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "be9603ffa1dd1dc9a510354dc697f5540521ca386bf706705bbcbefeb97369b7",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "c6a54204c8d4c5acd266de2708194198e99698620825bacff60ed1114a8acae5",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "ca06d2c3c1a2222af3400b8d633955b0c0fcdbcf1f031b5e1292275be86e76b3",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "d4a1ceafdd92b5d4b4d0d1417fcb580d5a0eceb70f1b4ded7c3c1a4ceffc2523",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "eadfabd6021282cf69ded576f5489d32f05e9c98cfc8d16680693fb26157aae4",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tastings.py",
-      "rule": "DEFINITION",
-      "identity": "ff841913ce305cc18b6a3e359954e64682a654dd9de4c40162b013416c783272",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/test_history.py",
-      "rule": "APP_ROOT",
-      "identity": "b24c524213a902dce9da436837df6b094771a918aecc9ba91d9f7cfe2aa5258d",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
       "path": "backend/tea/test_sharing.py",
       "rule": "APP_ROOT",
       "identity": "c16e0d4b1b338cc5870ec9114e2cad93976e5071eea7e3b0b47ea5b2921bd4f3",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/test_tastings.py",
-      "rule": "APP_ROOT",
-      "identity": "15dffdc24807aba3ed61eee58ca54391338672fed5268f40fb12c7dce87c1d38",
       "count": 1
     },
     {
@@ -789,51 +663,9 @@
     },
     {
       "stage": "lint",
-      "path": "backend/tea/sharing.py",
-      "rule": "W505",
-      "identity": "3f183c4adc017caee9a81d236961d2dede667dc43d031b74329ebadf481e2f42",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/tastings.py",
-      "rule": "B904",
-      "identity": "2f6066d798d0be22d68e65d5f0b6a131ebda03c54566054c1baeaf554f52d5ee",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/tastings.py",
-      "rule": "B904",
-      "identity": "485d7b30913f0e5671f5028dfa0fd76c6f1c6a7bcf1a0601ceeedcf7abfb8e45",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/tastings.py",
-      "rule": "E501",
-      "identity": "0a221977bae2617f45241f155717c26b7373324f97fbad7879ba349d933af943",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/tastings.py",
-      "rule": "W505",
-      "identity": "1efb8885c8e8333f5fa82e9d2002150a1442b8b8503d0791502514fecfe96e52",
-      "count": 1
-    },
-    {
-      "stage": "lint",
       "path": "backend/tea/test_sharing.py",
       "rule": "B905",
       "identity": "ddc87d478f1362c7237d4d43f42778abf7d53caafec8267a4b4e9dc82a9c6402",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/trash.py",
-      "rule": "W505",
-      "identity": "f3465423735a18b2ea81388a68c0d3a3ccb324f5ab84a7dcc9719b2a66292607",
       "count": 1
     }
   ]

@@ -12,20 +12,25 @@ from rest_framework.views import APIView
 from .common.pagination import CURSOR, page
 from .common.permissions import filter_by_owner
 from .common.serializers import INVALID, page_schema
+from .features.tastings.serializers import TastingSummarySerializer
 from .models import ShareLink, Tasting
-from .tastings import Summary
 
 
 class Trash(APIView):
     @extend_schema(
         parameters=[CURSOR],
-        responses={200: page_schema("TrashPage", Summary), 400: INVALID},
+        responses={
+            200: page_schema("TrashPage", TastingSummarySerializer),
+            400: INVALID,
+        },
     )
     def get(self, request):
         rows = filter_by_owner(
             request.user, Tasting.objects.exclude(deleted_at=None)
         ).select_related("tea__type")
-        return page(request, rows, Summary, order="-deleted_at", scope="trash")
+        return page(
+            request, rows, TastingSummarySerializer, order="-deleted_at", scope="trash"
+        )
 
 
 class Move(APIView):
@@ -49,7 +54,7 @@ class Move(APIView):
 
 class PurgeIDs(serializers.ListField):
     def to_internal_value(self, data):
-        # Reject oversized input before DRF validates every individual element.
+        # Reject oversized input before DRF checks the elements.
         if isinstance(data, list):
             if len(data) > self.max_length:
                 raise serializers.ValidationError(
