@@ -16,6 +16,28 @@ class PublicResponseTests(TestCase):
         self.owner = User.objects.create_user("test")
         self.client.force_authenticate(self.owner)
 
+    def test_owner_patch_and_public_keep_pick_insertion_order(self):
+        body = payload()
+        nodes = CatalogNode.objects.filter(seed__in=("lemon", "rose", "lime"))
+        descending = sorted((str(node.pk) for node in nodes), reverse=True)
+        self.assertEqual(len(descending), 3)
+        expected = [descending, descending[1:] + descending[:1]]
+        for group, picks in zip(body["groups"], expected, strict=True):
+            group["picks"] = picks
+        pk = self.client.post(TASTINGS_URL, body, format="json").json()["id"]
+        path = f"{TASTINGS_URL}{pk}/"
+        token = self.client.post(path + "share/").json()["path"].split("/")[-1]
+        public = f"/api/v1/public/tastings/{token}/"
+        for response in (
+            self.client.get(path),
+            self.client.patch(path, {"rating": 5}, format="json"),
+            APIClient().get(public),
+        ):
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+                [group["picks"] for group in response.json()["groups"]], expected
+            )
+
     def test_exact_allowlist_with_tracking_and_consent(self):
         for tracked in (True, False):
             with self.subTest(tracked=tracked):
