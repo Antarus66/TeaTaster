@@ -45,6 +45,16 @@ One owner controls each change. Workers own pre-merge checks. The coordinator ow
 
 P owns initial routing and fixture edits. A owns provider settings thereafter. W owns catalog imports in admin, commands, shared fixtures and pending tasting tests. C preserves its serializer import. T owns the old sharing and trash import edits until S starts. F owns the remaining model, admin and configuration edits. Serialize overlapping edits with `harden-production-deployment`. Leave `extend-selected-wheel-segments` and all UI files untouched. Each change can write its own evidence and its own test map. Name the map `testing/backend/test_moves/<change-id>.json`.
 
+### Coordination with the frontend
+
+The separate `enforce-frontend-architecture` plan shares the original API. It creates no dependency for the backend refactor. Use the original client for backend acceptance. Keep the frontend branch and its local skills intact.
+
+- Give the frontend integrator the passing backend commit and its evidence. Require the exact frontend commit for a combined comparison.
+- Use an isolated integration branch. Assign one integrator to combine the root agent instructions and OpenSpec configuration with the harness edits. Preserve both scopes and existing UI rules.
+- Coordinate shared documentation, Compose and deployment fixtures. Keep frontend sources and web mounts under frontend ownership.
+- Repeat the contract checks and gateway journeys on the combined revision. Apply the same original reference to both branches. Never change one client to accommodate a backend discrepancy.
+- Record backend-only and combined results separately. Leave combined acceptance pending until both revisions pass. The frontend plan owns its combined tasks.
+
 ### Backend contract freeze
 
 Keep every backend contract unchanged throughout this series. This includes additions, removals, renames, relaxed validation and stricter rejection. Compare each candidate directly with `4e258406b4abc115227e2259398ab947a5edc74b`. Never use the preceding merge as the only reference. Never update clients, contracts, snapshots or expected responses to conceal a difference.

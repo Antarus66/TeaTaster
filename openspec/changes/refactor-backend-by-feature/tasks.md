@@ -91,4 +91,4 @@ Wait for groups 6 through 8. The integrator owns `coverage.md`, `verification.md
 - [ ] 9.2 Map each requirement and scenario to an executed test or manual result. Report pass, fail, blocked and unverified counts per specification. Explain every skip.
 - [ ] 9.3 Compare failures with the original revision under identical conditions. Correct regressions in the owning change. Leave unresolved scenarios open without claiming full parity.
 - [ ] 9.4 Run `openspec validate --all --strict`. Check the final diff, references, migration history and test coverage. Preserve unrelated work and existing UI approvals.
-- [ ] 9.5 Record the last passing revision, rollback procedure and remaining external dependencies. Require passing evidence for every applicable scenario before declaring complete parity.
+- [ ] 9.5 Record the last passing revision, rollback procedure and remaining external dependencies. Require passing evidence for every applicable scenario before declaring complete parity. Give the frontend integrator the exact backend commit and evidence. Distinguish backend acceptance from pending combined checks.

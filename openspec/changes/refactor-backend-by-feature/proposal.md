@@ -29,4 +29,6 @@ None. All existing application requirements and the backend verification contrac
 
 Own model files, registration, final backend cleanup, the transition to strict checks in `testing/backend/`, backend instructions and the architecture reference. Serialize any overlapping configuration or deployment fixture edits with `harden-production-deployment`. Preserve its release restrictions. Read wheel evidence from `extend-selected-wheel-segments` separately from the original scenarios. Only the integrator controls the combined revision and evidence.
 
+The separate `enforce-frontend-architecture` plan can proceed independently. Its frontend owner controls web mounts and frontend sources. Only the integrator combines root `AGENTS.md` and `openspec/config.yaml` edits with `establish-backend-architecture`. Check each branch against the original API before testing both together.
+
 Keep the database schema, API, browser behavior and dependencies unchanged. Report gaps without approving a deployment.
