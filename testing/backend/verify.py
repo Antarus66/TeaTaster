@@ -11,12 +11,14 @@ from pathlib import Path
 import boundaries
 import compatibility
 import http_contract
+import inventory
+import principles
 import style
 from contracts import Stage, fingerprint
 
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "testing/backend/reference"
-SOURCE = ("boundaries", "format", "lint")
+SOURCE = ("boundaries", "principles", "format", "lint")
 REQUIRED = (*SOURCE, "harness", "reference", "scenarios", "http", *compatibility.STAGES)
 DIGESTS = {
     "runtime": "dcda4195fda196c5d3c47c7ee6dededffb3f9400a320c34a1fedc5b58b7e7396",
@@ -111,27 +113,44 @@ def check_inventory(root, reference):
 
 
 def harness(root):
+    directory = root / "testing/backend"
+    expected, retired = inventory.required_tests(directory, "harness")
     result = subprocess.run(
-        [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"],
-        cwd=root / "testing/backend",
+        [
+            sys.executable,
+            "-B",
+            "-c",
+            "from runner import collect_harness; raise SystemExit(collect_harness())",
+        ],
+        cwd=directory,
         text=True,
         capture_output=True,
     )
-    count = re.search(r"Ran ([1-9]\d*) tests?", result.stderr)
-    if result.returncode or not count or not result.stderr.strip().endswith("OK"):
-        return Stage(
-            "harness", "fail", ("Run the harness tests directly. See README.md.",)
-        )
-    return Stage("harness", "pass", (f"{count[1]} tests.",))
+    try:
+        data = json.loads(result.stdout.strip().splitlines()[-1])
+        stage = inventory.compare_tests(data, expected, "harness", retired)
+    except (IndexError, ValueError, TypeError, KeyError):
+        return Stage("harness", "blocked", ("Cannot read harness test results.",))
+    if result.returncode and stage.outcome == "pass":
+        return Stage("harness", "fail", ("Harness process failed.",))
+    return stage
 
 
 def report(stages, legacy, strict, required=REQUIRED):
     """Return a deterministic report and reject partial stage lists."""
     lines = []
     remaining = legacy.copy()
-    success = Counter(s.name for s in stages) == Counter(required)
+    actual = Counter(s.name for s in stages)
+    success = actual == Counter(required)
     if not success:
-        lines.append("FAIL Missing, duplicate or unexpected stages.")
+        mismatch = sorted(
+            name
+            for name in set(actual) | set(required)
+            if actual[name] != 1 or name not in required
+        )
+        lines.append(
+            "FAIL Missing, duplicate or unexpected stages. " + ", ".join(mismatch)
+        )
     for stage in sorted(stages, key=lambda stage: stage.name):
         details = []
         accepted = 0
@@ -159,6 +178,7 @@ def report(stages, legacy, strict, required=REQUIRED):
     for (stage, path, rule, identity), count in sorted(remaining.items()):
         if count:
             lines.append(f"OBSOLETE {stage} {path} {rule} {identity} x{count}")
+    lines.append("Manual review required. See testing/backend/README.md#design-review.")
     return success, "\n".join(line.rstrip() for line in lines)
 
 
@@ -177,12 +197,16 @@ def main():
         "scenarios": lambda: [check_inventory(ROOT, REFERENCE)],
         "style": lambda: style.check(ROOT),
         "boundaries": lambda: boundaries.check(ROOT),
+        "principles": lambda: principles.check(ROOT),
         "runtime": lambda: compatibility.check(ROOT, REFERENCE),
         "http": lambda: http_contract.check(ROOT, REFERENCE),
     }
     for name, check in checks.items():
         try:
-            stages.extend(check())
+            results = check()
+            if not all(isinstance(item, Stage) for item in results):
+                raise TypeError("Invalid stage.")
+            stages.extend(results)
         except (
             OSError,
             ValueError,

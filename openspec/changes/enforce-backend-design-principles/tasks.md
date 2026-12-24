@@ -68,30 +68,30 @@ After group 2, the verification owner edits `testing/backend/compatibility.py`, 
 
 After group 2, the boundary owner writes `testing/backend/boundaries.py`, `boundaries.md` and boundary fixtures. Keep existing public checker functions callable while adding rules.
 
-- [ ] 4.1 Add legal fixtures for all documented feature edges. Verify a new isolated feature remains valid and tests can exercise multiple features without creating production edges.
-- [ ] 4.2 Reject undeclared acyclic dependencies. Confirm accounts importing collection and wheels importing collection fail independently of cycle detection.
-- [ ] 4.3 Test sharing's approved public output model imports and reject their use from unrelated service code. Verify the approved tasting read, lock and observation contracts remain usable.
-- [ ] 4.4 Reject private cross-feature helpers through direct, relative, aliased, local and module-qualified imports. Confirm a private helper within its own feature remains legal.
-- [ ] 4.5 Extend transport protection to feature validators and snapshot readers. Reject DRF response and Django HTTP imports while accepting domain errors and legitimate field parsing in serializers.
-- [ ] 4.6 Reject query-to-service imports and direct ORM mutations in queries. Exercise aliased managers and filtered querysets alongside permitted dictionary updates and read-only filters.
-- [ ] 4.7 Reject model or database imports in pure snapshots. Confirm the snapshot builder and both readers operate on supplied data and existing ORM validation in feature models remains valid.
-- [ ] 4.8 Guard output serializers from submission-only validators and private input inheritance. Test both a prohibited dependency and a shared neutral field declaration.
-- [ ] 4.9 Check layer packages, registry imports, local subclasses, syntax failures, dynamic imports and the separate trash node. Confirm existing placement and cycle tests still exercise each original rule.
-- [ ] 4.10 Update `boundaries.md` with diagnostics and examples. Run `PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests -p test_boundaries.py` and any new boundary fixtures.
+- [x] 4.1 Add legal fixtures for all documented feature edges. Verify a new isolated feature remains valid and tests can exercise multiple features without creating production edges.
+- [x] 4.2 Reject undeclared acyclic dependencies. Confirm accounts importing collection and wheels importing collection fail independently of cycle detection.
+- [x] 4.3 Test sharing's approved public output model imports and reject their use from unrelated service code. Verify the approved tasting read, lock and observation contracts remain usable.
+- [x] 4.4 Reject private cross-feature helpers through direct, relative, aliased, local and module-qualified imports. Confirm a private helper within its own feature remains legal.
+- [x] 4.5 Extend transport protection to feature validators and snapshot readers. Reject DRF response and Django HTTP imports while accepting domain errors and legitimate field parsing in serializers.
+- [x] 4.6 Reject query-to-service imports and direct ORM mutations in queries. Exercise aliased managers and filtered querysets alongside permitted dictionary updates and read-only filters.
+- [x] 4.7 Reject model or database imports in pure snapshots. Confirm the snapshot builder and both readers operate on supplied data and existing ORM validation in feature models remains valid.
+- [x] 4.8 Guard output serializers from submission-only validators and private input inheritance. Test both a prohibited dependency and a shared neutral field declaration.
+- [x] 4.9 Check layer packages, registry imports, local subclasses, syntax failures, dynamic imports and the separate trash node. Confirm existing placement and cycle tests still exercise each original rule.
+- [x] 4.10 Update `boundaries.md` with diagnostics and examples. Run `PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests -p test_boundaries.py` and any new boundary fixtures.
 
 ## 5. Detect duplicated implementations and policy drift
 
 After group 2, the principles owner writes `testing/backend/principles.py`, its focused fixtures and rule documentation. Develop fixtures independently and verify the combined import resolution after group 4.
 
-- [ ] 5.1 Enumerate Python files in `backend/` and `testing/backend/` deterministically, including untracked files. Prove missing required roots, unreadable inputs and parse failures cannot yield a clean result.
-- [ ] 5.2 Collect complete method, function, nested and async bodies. Test the four- and five-statement boundary after excluding a leading docstring and verify historical migrations remain untouched.
-- [ ] 5.3 Compare position-independent syntax trees using fingerprints plus equality. Test a renamed, reformatted copy, three copies and a move without a surviving copy. Require every duplicate location.
-- [ ] 5.4 Retain literal values, identifiers and control flow. Confirm short admin hooks, matching numeric limits, similar declarations and a function with a different decision do not trigger the exact-copy rule.
-- [ ] 5.5 Track public helpers in `tea/common/` by distinct production feature consumers. Test zero, one and two consumers, aliases, qualified references, explicit re-exports, common helper chains and repeated use in one feature.
-- [ ] 5.6 Verify trash counts independently from core tastings and tests never count as a second consumer. Check all existing shared helpers against actual imports and document resolution limits.
-- [ ] 5.7 Add focused ownership checks for provider declarations and local GitHub adapter selection. Show a duplicate policy fails while explicit callback bindings, host checks and independent test expectations pass.
-- [ ] 5.8 Detect multiple sites generating a fresh sharing revision. Verify the model field default, persisting an existing revision and unrelated UUID generation do not trigger the rule.
-- [ ] 5.9 Document each rule, scope, correction and manual counterpart. Run the new fixture suite twice and compare diagnostic order, fingerprints, paths and unchanged input bytes.
+- [x] 5.1 Enumerate Python files in `backend/` and `testing/backend/` deterministically, including untracked files. Prove missing required roots, unreadable inputs and parse failures cannot yield a clean result.
+- [x] 5.2 Collect complete method, function, nested and async bodies. Test the four- and five-statement boundary after excluding a leading docstring and verify historical migrations remain untouched.
+- [x] 5.3 Compare position-independent syntax trees using fingerprints plus equality. Test a renamed, reformatted copy, three copies and a move without a surviving copy. Require every duplicate location.
+- [x] 5.4 Retain literal values, identifiers and control flow. Confirm short admin hooks, matching numeric limits, similar declarations and a function with a different decision do not trigger the exact-copy rule.
+- [x] 5.5 Track public helpers in `tea/common/` by distinct production feature consumers. Test zero, one and two consumers, aliases, qualified references, explicit re-exports, common helper chains and repeated use in one feature.
+- [x] 5.6 Verify trash counts independently from core tastings and tests never count as a second consumer. Check all existing shared helpers against actual imports and document resolution limits.
+- [x] 5.7 Add focused ownership checks for provider declarations and local GitHub adapter selection. Show a duplicate policy fails while explicit callback bindings, host checks and independent test expectations pass.
+- [x] 5.8 Detect multiple sites generating a fresh sharing revision. Verify the model field default, persisting an existing revision and unrelated UUID generation do not trigger the rule.
+- [x] 5.9 Document each rule, scope, correction and manual counterpart. Run the new fixture suite twice and compare diagnostic order, fingerprints, paths and unchanged input bytes.
 
 ## 6. Bound code complexity
 
@@ -120,17 +120,17 @@ After group 2, add tests only under `testing/backend/tests/` and `backend/tea/fe
 
 After group 2, write tests only in the owning feature test directories and `tea/tests/`. Coordinate shared fixture reads with group 7. Use isolated PostgreSQL and leave all production files unchanged.
 
-- [ ] 8.1 Create deterministic tracked fixtures with 1, 5 and 20 groups, multiple picks per group and sparse strengths. Assert setup counts and exclude fixture creation and authentication from query measurements.
-- [ ] 8.2 Measure a rating-only PATCH using a force-authenticated owner. Assert the same read count at every size, at most four SELECTs including the lock, one rating update and one batched pick read. Record the original counts and confirm failure before remediation.
-- [ ] 8.3 Compare each successful PATCH body with a fresh GET. Exercise notes, explicit null measurements and edits to multiple groups. Verify all untouched fields, ordering and per-occurrence intensities.
-- [ ] 8.4 Measure owner and public result loading independently across all three sizes. Assert three reads each on populated fixtures and zero during serialization. Prove a deliberately lazy fixture trips the check.
-- [ ] 8.5 Check private and public field sets independently of serializer definitions. Cover consent on and off, missing strengths, untracked groups, nullable measurements, archived tea and later wheel edits.
-- [ ] 8.6 Protect metadata error precedence. Verify foreign malformed requests fail owner lookup before parsing and a later invalid group rolls back earlier group edits, rating, notes and grant state.
-- [ ] 8.7 Protect save precedence with a parser that fails if called on a replay. Test matching and changed original payloads after archive or trash, malformed changed input, and rollback after a later pick failure.
-- [ ] 8.8 Protect share precedence with a consent reader that fails if invoked for a stale revision. Cover missing grant, legacy issue, repeated issue, absent DELETE, invalid consent and stale replacement.
-- [ ] 8.9 Assert exact revision generation and persistence for issue, consent, revoke, trash with and without a grant, and restore. Inject a failure between revocation and save and check the original token and consent survive rollback.
-- [ ] 8.10 Test concurrent identical saves, issue versus trash and restore versus purge using separate connections. Ensure contention actually occurs with synchronization and bounded waits. Assert allowed final states and close connections.
-- [ ] 8.11 Run the focused tests alongside existing feature suites. Record measured budgets, control failures, covered scenarios and remaining gaps. Reuse an existing assertion when it already covers the exact case.
+- [x] 8.1 Create deterministic tracked fixtures with 1, 5 and 20 groups, multiple picks per group and sparse strengths. Assert setup counts and exclude fixture creation and authentication from query measurements.
+- [x] 8.2 Measure a rating-only PATCH using a force-authenticated owner. Assert the same read count at every size, at most four SELECTs including the lock, one rating update and one batched pick read. Record the original counts and confirm failure before remediation.
+- [x] 8.3 Compare each successful PATCH body with a fresh GET. Exercise notes, explicit null measurements and edits to multiple groups. Verify all untouched fields, ordering and per-occurrence intensities.
+- [x] 8.4 Measure owner and public result loading independently across all three sizes. Assert three reads each on populated fixtures and zero during serialization. Prove a deliberately lazy fixture trips the check.
+- [x] 8.5 Check private and public field sets independently of serializer definitions. Cover consent on and off, missing strengths, untracked groups, nullable measurements, archived tea and later wheel edits.
+- [x] 8.6 Protect metadata error precedence. Verify foreign malformed requests fail owner lookup before parsing and a later invalid group rolls back earlier group edits, rating, notes and grant state.
+- [x] 8.7 Protect save precedence with a parser that fails if called on a replay. Test matching and changed original payloads after archive or trash, malformed changed input, and rollback after a later pick failure.
+- [x] 8.8 Protect share precedence with a consent reader that fails if invoked for a stale revision. Cover missing grant, legacy issue, repeated issue, absent DELETE, invalid consent and stale replacement.
+- [x] 8.9 Assert exact revision generation and persistence for issue, consent, revoke, trash with and without a grant, and restore. Inject a failure between revocation and save and check the original token and consent survive rollback.
+- [x] 8.10 Test concurrent identical saves, issue versus trash and restore versus purge using separate connections. Ensure contention actually occurs with synchronization and bounded waits. Assert allowed final states and close connections.
+- [x] 8.11 Run the focused tests alongside existing feature suites. Record measured budgets, control failures, covered scenarios and remaining gaps. Reuse an existing assertion when it already covers the exact case.
 
 ## 9. Connect all checks and complete the initial audit
 

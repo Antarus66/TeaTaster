@@ -25,6 +25,8 @@ Test each interface with local fixtures. Use the same contract tests in every wo
 | --- | --- | --- |
 | Style | `style.check(root)` | lint, format |
 | Boundaries | `boundaries.check(root)` | boundaries |
+| [Design rules](principles.md) | `principles.check(root)` | principles |
+| HTTP | `http_contract.check(root, reference)` | http |
 | Compatibility | `compatibility.check(root, reference)` | build, database, migrations, seed, system, drift, tests, schema, cleanup |
 | Integrator | `verify.py`, contract tests and reference files | harness, reference, scenarios and combined report |
 | Architecture | [System design](../../openspec/architecture.md) | Manual review |

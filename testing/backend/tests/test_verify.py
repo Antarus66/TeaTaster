@@ -132,6 +132,11 @@ class VerificationTests(unittest.TestCase):
                 self.subTest(args=args),
                 patch("sys.argv", args),
                 patch("sys.stdout", new_callable=io.StringIO),
+                patch.object(
+                    verify.principles,
+                    "check",
+                    return_value=[Stage("principles", "pass")],
+                ),
                 patch.object(verify, "harness", return_value=Stage("harness", "pass")),
                 patch.object(
                     verify.style,
@@ -160,6 +165,26 @@ class VerificationTests(unittest.TestCase):
                 ),
             ):
                 self.assertEqual(verify.main(), 0)
+                for check in (
+                    verify.harness,
+                    verify.style.check,
+                    verify.boundaries.check,
+                    verify.principles.check,
+                    verify.http_contract.check,
+                    verify.compatibility.check,
+                ):
+                    check.assert_called_once()
+                clean = Stage("principles", "pass")
+                for invalid in (
+                    [],
+                    [clean, clean],
+                    [None],
+                    [Stage("principles", "blocked", ("No input.",))],
+                    [Stage("principles", "fail", findings=(self.item,))],
+                ):
+                    verify.principles.check.return_value = invalid
+                    self.assertEqual(verify.main(), 1)
+                verify.principles.check.return_value = [clean]
                 with patch.object(
                     verify,
                     "load_reference",
@@ -181,3 +206,39 @@ class VerificationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             stage = verify.check_inventory(Path(temp), verify.REFERENCE)
             self.assertEqual(stage.outcome, "fail")
+
+    def test_summaries_and_nonzero_exits_cannot_pass(self):
+        with patch.object(verify.subprocess, "run") as process:
+            result = process.return_value
+            result.stderr = "private\nRan 500 tests\nOK"
+            result.stdout = ""
+            result.returncode = 0
+            stage = verify.harness(verify.ROOT)
+            self.assertEqual(stage.outcome, "blocked")
+            self.assertNotIn("private", str(stage))
+            names, _ = verify.inventory.required_tests(
+                verify.ROOT / "testing/backend", "harness"
+            )
+            result.stdout = json.dumps(
+                dict(tests=sorted(names), count=len(names), failures=0, skips=0)
+            )
+            self.assertEqual(verify.harness(verify.ROOT).outcome, "pass")
+            result.returncode = 1
+            self.assertEqual(verify.harness(verify.ROOT).outcome, "fail")
+
+    def test_mixed_report_is_stable_and_actionable(self):
+        first = Stage("principles", "fail", findings=(self.item,))
+        second = Stage("tests", "blocked", ("Cannot read test report.",))
+        names = ("principles", "tests", "harness")
+        ok, text = verify.report([first, second], Counter(), True, names)
+        self.assertFalse(ok)
+        self.assertEqual(
+            (ok, text), verify.report([second, first], Counter(), False, names)
+        )
+        for expected in (
+            "harness",
+            "backend/tea/x.py:1 E501 Wrap.",
+            "BLOCKED tests",
+            "design-review",
+        ):
+            self.assertIn(expected, text)
