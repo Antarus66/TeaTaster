@@ -1,0 +1,14 @@
+{
+  "tea.test_history.TimelineTests.test_card_choices": "tea.features.tastings.tests.test_history.TimelineTests.test_card_choices",
+  "tea.test_history.TimelineTests.test_pagination": "tea.features.tastings.tests.test_history.TimelineTests.test_pagination",
+  "tea.test_history.TimelineTests.test_retired_and_local_date": "tea.features.tastings.tests.test_history.TimelineTests.test_retired_and_local_date",
+  "tea.test_history.TrashTests.test_scoped_purge": "tea.features.tastings.trash.tests.test_purge.TrashTests.test_scoped_purge",
+  "tea.test_tastings.Constraints.test_group_and_pick": "tea.features.tastings.tests.test_models.Constraints.test_group_and_pick",
+  "tea.test_tastings.DetailTests.test_patch": "tea.features.tastings.tests.test_detail.DetailTests.test_patch",
+  "tea.test_tastings.DetailTests.test_strengths_survive_replay_and_metadata_changes": "tea.features.tastings.tests.test_detail.DetailTests.test_strengths_survive_replay_and_metadata_changes",
+  "tea.test_tastings.DetailTests.test_untracked_strengths_and_omissions": "tea.features.tastings.tests.test_detail.DetailTests.test_untracked_strengths_and_omissions",
+  "tea.test_tastings.Save.test_race": "tea.features.tastings.tests.test_save.Save.test_race",
+  "tea.test_tastings.Validation.test_bad_strengths_reject_entire_submission": "tea.features.tastings.tests.test_submission.Validation.test_bad_strengths_reject_entire_submission",
+  "tea.test_tastings.Validation.test_strength_uses_pinned_version": "tea.features.tastings.tests.test_submission.Validation.test_strength_uses_pinned_version",
+  "tea.test_tastings.Validation.test_strict": "tea.features.tastings.tests.test_submission.Validation.test_strict"
+}

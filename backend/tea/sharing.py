@@ -11,8 +11,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .common.serializers import StrictFieldsMixin
+from .features.tastings.queries import active_tastings
+from .features.tastings.serializers import ObservationGroupSerializer
 from .models import ShareLink, Tasting, Tea, WheelVersion
-from .tastings import GroupData, active
 
 
 class LinkData(s.Serializer):
@@ -50,7 +51,9 @@ def state(row, link):
 class Share(APIView):
     @extend_schema(responses=LinkData)
     def get(self, request, pk):
-        row = get_object_or_404(active(request).select_related("sharelink"), pk=pk)
+        row = get_object_or_404(
+            active_tastings(request.user).select_related("sharelink"), pk=pk
+        )
         return state(row, getattr(row, "sharelink", None))
 
     @extend_schema(
@@ -75,12 +78,14 @@ class Share(APIView):
 
     @transaction.atomic
     def change(self, request, pk):
-        row = get_object_or_404(active(request).select_for_update(), pk=pk)
+        row = get_object_or_404(
+            active_tastings(request.user).select_for_update(), pk=pk
+        )
         link = ShareLink.objects.filter(tasting=row).first()
         revision = request.headers.get("X-Share-Revision")
         if request.method == "DELETE" and not link:
             return state(row, None)
-        # Existing POST clients may request a path without sending a revision.
+        # Older clients can request a path without a revision.
         if revision != str(row.share_revision) and not (
             request.method == "POST" and revision is None
         ):
@@ -129,7 +134,7 @@ class PublicResult(s.ModelSerializer):
 
     tea = PublicTea()
     wheel = PublicWheel()
-    groups = GroupData(many=True)
+    groups = ObservationGroupSerializer(many=True)
 
     class Meta:
         model = Tasting
