@@ -151,12 +151,12 @@ Wait for groups 3–8. The integrator alone updates `testing/backend/verify.py`,
 
 After group 9, the verification owner repairs only `testing/backend/` and its fixtures. Production remediation waits for completion of this group.
 
-- [ ] 10.1 Extract definition classification from `boundaries.definitions`. Run placement fixtures for local subclasses, aliased bases, decorated functions and nested declarations. Compare finding identities and line numbers.
-- [ ] 10.2 Separate registry, layer and cross-feature decisions in `boundaries.forbidden`. Compare legal and illegal fixtures with the pre-fix report, including multiple diagnostics on one import and nested cycles.
-- [ ] 10.3 Separate mapping and list comparisons in `compatibility.changed_path`. Verify the first difference for missing keys, changed types, reordered lists, unequal lengths and nested values. Preserve anonymized API path indexes.
-- [ ] 10.4 Resolve every remaining verifier finding from group 9. Use one focused test per correction and verify read-only behavior. Keep the original HTTP probe and reference files byte-identical.
-- [ ] 10.5 Run the harness suite and pinned lint on `testing/backend/`. Reconcile new identities, passing original assertions and the absence of verifier complexity findings. Keep any application-specific failure visible.
-- [ ] 10.6 Run both full commands and compare against group 9. Confirm only documented production findings remain, the guard fixtures pass and no excluded file, disabled rule or temporary allowance was added. Record the production starting revision.
+- [x] 10.1 Extract definition classification from `boundaries.definitions`. Run placement fixtures for local subclasses, aliased bases, decorated functions and nested declarations. Compare finding identities and line numbers.
+- [x] 10.2 Separate registry, layer and cross-feature decisions in `boundaries.forbidden`. Compare legal and illegal fixtures with the pre-fix report, including multiple diagnostics on one import and nested cycles.
+- [x] 10.3 Separate mapping and list comparisons in `compatibility.changed_path`. Verify the first difference for missing keys, changed types, reordered lists, unequal lengths and nested values. Preserve anonymized API path indexes.
+- [x] 10.4 Resolve every remaining verifier finding from group 9. Use one focused test per correction and verify read-only behavior. Keep the original HTTP probe and reference files byte-identical.
+- [x] 10.5 Run the harness suite and pinned lint on `testing/backend/`. Reconcile new identities, passing original assertions and the absence of verifier complexity findings. Keep any application-specific failure visible.
+- [x] 10.6 Run both full commands and compare against group 9. Confirm only documented production findings remain, the guard fixtures pass and no excluded file, disabled rule or temporary allowance was added. Record the production starting revision.
 
 ## 11. Isolate settings and unify provider policy
 
