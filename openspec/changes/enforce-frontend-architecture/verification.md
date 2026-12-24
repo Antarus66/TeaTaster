@@ -1,5 +1,8 @@
 # Frontend migration evidence
 
+For the subsequent review of all 55 warnings, see the [advisory review](advisory-review.md).
+The counts below refer to the migration before that review.
+
 ## Baseline
 
 - Main at `e902b865a32f632d0c814690b4bd64e5d701575f` in /Users/Andrii/Code/Pet/tea-taster. Empty index. Existing untracked frontend plan and skills, ASD skill and modified skills-lock.json remain there. The tea-profiles research checkout stays untouched.

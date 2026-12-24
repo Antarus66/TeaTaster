@@ -1,6 +1,8 @@
+import { maxInfusions } from '@/domain/tasting';
+
 export function shortcuts(current: number) {
-  const first = Math.max(1, Math.min(current - 1, 18));
-  return { numbers: [first, first + 1, first + 2], next: Math.min(current + 1, 20) };
+  const first = Math.max(1, Math.min(current - 1, maxInfusions - 2));
+  return { numbers: [first, first + 1, first + 2], next: Math.min(current + 1, maxInfusions) };
 }
 export function toggleGroup(expanded: ReadonlySet<number>, number: number) {
   const next = new Set(expanded);

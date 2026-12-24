@@ -9,19 +9,7 @@ import ProfileCard from '../ProfileCard/ProfileCard';
 const LoginControls: React.FC<{ className: string }> = ({ className }) => {
   const { user, login, failed, refresh } = useSession();
   const { t } = useTranslation();
-  const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
-
-  const handleOpenProfileMenu = (e: React.MouseEvent<HTMLElement>) => {
-    setAnchorElUser(e.currentTarget);
-  };
-
-  const handleCloseProfileMenu = (e: React.MouseEvent<HTMLElement>) => {
-    setAnchorElUser(null);
-  };
-
-  const handleSignin = (event: React.MouseEvent<HTMLElement>) => {
-    login();
-  };
+  const [menuAnchor, setMenuAnchor] = React.useState<null | HTMLElement>(null);
 
   if (failed)
     return (
@@ -31,7 +19,7 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
     );
   if (user === undefined) return null;
   if (user) {
-    const name = user.name || (t('navbar.noname') as string);
+    const name = user.name || t('navbar.noname');
     const avatarImage = user.image || undefined;
 
     return (
@@ -39,8 +27,8 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
         <MenuTrigger
           className={className}
           aria-label={t('navbar.profile-menu')}
-          aria-expanded={!!anchorElUser}
-          onClick={handleOpenProfileMenu}
+          aria-expanded={!!menuAnchor}
+          onClick={(event) => setMenuAnchor(event.currentTarget)}
           sx={{ p: 0 }}
         >
           <ProfileAvatar
@@ -51,8 +39,8 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
         </MenuTrigger>
 
         <ProfileMenu
-          anchorEl={anchorElUser}
-          onClose={handleCloseProfileMenu}
+          anchorEl={menuAnchor}
+          onClose={() => setMenuAnchor(null)}
           UserCard={<ProfileCard user={user} />}
         />
       </>
@@ -60,7 +48,7 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
   }
 
   return (
-    <Button className="btn" color="inherit" onClick={handleSignin}>
+    <Button className="btn" color="inherit" onClick={login}>
       {t('navbar.signin')}
     </Button>
   );

@@ -1,5 +1,11 @@
 import { fields, empty, type Details, type Tea } from '@/domain/tea';
 import type { Wheel } from '@/domain/wheel';
+
+export const maxInfusions = 20;
+export function isInfusionNumber(value: number) {
+  return Number.isInteger(value) && value >= 1 && value <= maxInfusions;
+}
+
 export type Intensity = 1 | 2 | 3 | 4 | 5;
 export type Measurement = {
   key: string;

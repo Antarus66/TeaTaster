@@ -3,7 +3,7 @@ import { Button, Checkbox, InfusionSelector } from '@/design-system';
 import { shortcuts } from '../../models/phone';
 import styles from '@/design-system/styles/phone.module.css';
 import { useTranslation } from 'react-i18next';
-import { Draft } from '@/domain/tasting';
+import { type Draft, maxInfusions } from '@/domain/tasting';
 import { useDraft } from '../../hooks/Drafts';
 import Counter from '../Counter/Counter';
 
@@ -23,8 +23,9 @@ export default function Tracking({
   const { numbers: choices, next } = shortcuts(draft.current);
   const select = (current: number) => void edit((d) => ({ ...d, current }));
   function change() {
-    if (!draft.tracking && Object.values(draft.picks).some((numbers) => !numbers.length))
-      onAssign();
+    const needsAssignments =
+      !draft.tracking && Object.values(draft.picks).some((numbers) => numbers.length === 0);
+    if (needsAssignments) onAssign();
     else void edit((d) => ({ ...d, tracking: !d.tracking }));
   }
   return (
@@ -42,7 +43,7 @@ export default function Tracking({
           />
           <Button
             aria-label={t('ui.addInfusion')}
-            disabled={draft.current >= 20}
+            disabled={draft.current >= maxInfusions}
             onClick={() => select(next)}
           >
             +

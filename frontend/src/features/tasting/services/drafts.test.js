@@ -238,3 +238,17 @@ test('account preference, retryable failed cleanup and pending submission isolat
   Date.now.mockReturnValue(Date.now() + lifetime);
   expect(await signOutSnapshot('member')).toEqual([pending]);
 });
+
+test('draft recovery accepts infusion 20 and preserves invalid records without writing', () => {
+  const tracked = { ...draft, tracking: true, current: 20, picks: { a: [20] } };
+  write({ schema: 4, slots: { guest: [tracked] } });
+  expect(load(true).slots.guest[0]).toEqual(tracked);
+  for (const invalid of [0, -1, 21, 1.5, '2']) {
+    for (const fields of [{ current: invalid }, { picks: { a: [invalid] } }]) {
+      write({ schema: 3, slots: { guest: [{ ...tracked, ...fields }] } });
+      const original = localStorage.getItem(key);
+      expect(() => load(true)).toThrow('Invalid draft');
+      expect(localStorage.getItem(key)).toBe(original);
+    }
+  }
+});

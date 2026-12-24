@@ -1,5 +1,4 @@
-import { validNumber } from '../models/selections';
-import type { Draft } from '@/domain/tasting';
+import { isInfusionNumber, type Draft } from '@/domain/tasting';
 import { type Wheel, validateWheel } from '@/domain/wheel';
 export const key = 'tea.drafts';
 export type Store = {
@@ -27,7 +26,7 @@ function validStrengths(draft: Draft, outer: Set<string>) {
   if (!map || typeof map !== 'object' || Array.isArray(map)) return false;
   return Object.entries(map).every(([key, group]) => {
     const n = Number(key);
-    if (String(n) !== key || (n !== 0 && !validNumber(n))) return false;
+    if (String(n) !== key || (n !== 0 && !isInfusionNumber(n))) return false;
     if (!group || typeof group !== 'object' || Array.isArray(group)) return false;
     return Object.entries(group).every(
       ([id, value]) =>
@@ -40,6 +39,43 @@ function validStrengths(draft: Draft, outer: Set<string>) {
     );
   });
 }
+
+// Upgrade in memory. Only the recovery path may persist a migration.
+function upgradeDraft(draft: Draft, schema: number, now: number) {
+  if (schema === 1 && Array.isArray(draft.picks)) {
+    draft.picks = Object.fromEntries(draft.picks.map((id) => [id, []]));
+    draft.tracking = false;
+    draft.current = 1;
+  }
+  if (schema < 4) draft.editedAt ??= now;
+  if (!Number.isSafeInteger(draft.editedAt)) throw Error('Invalid edit time');
+}
+
+function validateDraft(draft: Draft, owner: string) {
+  const outer = new Set<string>();
+  const leaves = validateWheel(draft.wheel, true, outer);
+  if (
+    !draft.id ||
+    !Number.isInteger(draft.revision) ||
+    owner !== draft.owner ||
+    !Number.isFinite(Date.parse(draft.started)) ||
+    typeof draft.tracking !== 'boolean' ||
+    !isInfusionNumber(draft.current) ||
+    Array.isArray(draft.picks) ||
+    typeof draft.picks !== 'object' ||
+    Object.entries(draft.picks).some(
+      ([id, nums]) =>
+        !leaves.has(id) ||
+        !Array.isArray(nums) ||
+        nums.some((n) => !isInfusionNumber(n)) ||
+        (draft.tracking && !nums.length) ||
+        new Set(nums).size !== nums.length,
+    ) ||
+    !validStrengths(draft, outer)
+  )
+    throw Error('Invalid draft');
+}
+
 export function load(recover = false): Store {
   const raw = localStorage.getItem(key);
   if (raw === null) return { schema: 4, slots: {} };
@@ -61,35 +97,8 @@ export function load(recover = false): Store {
   for (const [owner, list] of Object.entries(store.slots)) {
     if (!Array.isArray(list)) throw Error('Invalid draft list');
     for (const d of list) {
-      if (store.schema === 1 && Array.isArray(d.picks)) {
-        d.picks = Object.fromEntries(d.picks.map((id) => [id, []]));
-        d.tracking = false;
-        d.current = 1;
-      }
-      if (store.schema < 4) d.editedAt ??= now;
-      if (!Number.isSafeInteger(d.editedAt)) throw Error('Invalid edit time');
-      const outer = new Set<string>();
-      const leaves = validateWheel(d.wheel, true, outer);
-      if (
-        !d.id ||
-        !Number.isInteger(d.revision) ||
-        owner !== d.owner ||
-        !Number.isFinite(Date.parse(d.started)) ||
-        typeof d.tracking !== 'boolean' ||
-        !validNumber(d.current) ||
-        Array.isArray(d.picks) ||
-        typeof d.picks !== 'object' ||
-        Object.entries(d.picks).some(
-          ([id, nums]) =>
-            !leaves.has(id) ||
-            !Array.isArray(nums) ||
-            nums.some((n) => !validNumber(n)) ||
-            (d.tracking && !nums.length) ||
-            new Set(nums).size !== nums.length,
-        ) ||
-        !validStrengths(d, outer)
-      )
-        throw Error('Invalid draft');
+      upgradeDraft(d, store.schema, now);
+      validateDraft(d, owner);
     }
     if (recover) {
       const current = list.filter((d) => d.pending || now - d.editedAt! < lifetime);

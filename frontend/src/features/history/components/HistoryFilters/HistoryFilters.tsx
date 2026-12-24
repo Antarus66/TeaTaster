@@ -16,6 +16,9 @@ import type { TimelineData } from '../../types/history.types';
 import {
   applyFilters,
   filterOptions,
+  filterValue,
+  isChoice,
+  isDate,
   criteria,
   keys,
   removeFilter,
@@ -56,8 +59,6 @@ export default function HistoryFilters({
   const [invalid, setInvalid] = useState(false);
   const options = filterOptions(types, data?.aromas ?? [], i18n.language);
   const label = (k: Key) => t('ui.' + criteria[k]);
-  const isChoice = (k: Key) => k === 'aroma' || k === 'type' || k === 'rating';
-  const date = (k: Key) => k === 'start' || k === 'end';
   const applied = keys.filter((k) => query[k]);
   function close() {
     setDraft(null);
@@ -67,17 +68,6 @@ export default function HistoryFilters({
   function commit(next: Filters) {
     close();
     onApply(next);
-  }
-  function display(k: Key) {
-    const v = query[k];
-    if (v === undefined) return '';
-    if (date(k))
-      return new Intl.DateTimeFormat(i18n.language === 'ua' ? 'uk-UA' : 'en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      }).format(new Date(v + 'T12:00'));
-    return isChoice(k) ? (options[k].find((o) => o.value === v)?.label ?? v) : v;
   }
   const editor = draft && (
     <form
@@ -109,7 +99,7 @@ export default function HistoryFilters({
             value: draft[k] ?? '',
             onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
               setDraft({ ...draft, [k]: e.target.value });
-              if (date(k)) setInvalid(false);
+              if (isDate(k)) setInvalid(false);
             },
           };
           return (
@@ -129,7 +119,7 @@ export default function HistoryFilters({
                   ))}
                 </Select>
               ) : (
-                <Input {...field} type={date(k) ? 'date' : 'text'} />
+                <Input {...field} type={isDate(k) ? 'date' : 'text'} />
               )}
             </FormField>
           );
@@ -163,7 +153,7 @@ export default function HistoryFilters({
         <div className={styles.labels}>
           {applied.map((k) => {
             const criterion = label(k);
-            const value = display(k);
+            const value = filterValue(k, query[k] ?? '', options, i18n.language);
             return (
               <FilterChip
                 key={k}

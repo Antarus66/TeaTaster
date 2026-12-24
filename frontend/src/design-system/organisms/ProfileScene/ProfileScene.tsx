@@ -5,11 +5,20 @@ import { Alert, Button, CameraControls, ProfileNumber, Text } from '../..';
 import { cameraLabels, occurrenceLabel } from '../../labels/profile';
 import type { SceneProps } from '@/domain/profile';
 import AromaCircle from '../AromaCircle/AromaCircle';
-import { matches } from '../../profile/projection/projection';
+import { matches, type Projection } from '../../profile/projection/projection';
 import { useMotion } from './useMotion';
 import s from './ProfileScene.module.css';
 
 const Disk = memo(AromaCircle);
+type DiskStyle = CSSProperties & { '--unfold': number; '--inner-opacity': number };
+function diskStyle(frame: Projection): DiskStyle {
+  return {
+    transform: 'matrix(' + frame.matrix.join(',') + ')',
+    '--unfold': frame.unfold,
+    '--inner-opacity': Math.max(0, 1 - frame.unfold * 2),
+  };
+}
+
 function Stage(props: StageProps) {
   const { data, state, dispatch, moving, zoom } = props;
   const {
@@ -54,18 +63,7 @@ function Stage(props: StageProps) {
         data-angle={camera.azimuth.toFixed(2)}
       >
         {frame && data.tree && (
-          <div
-            className={s.disk}
-            aria-hidden="true"
-            inert
-            style={
-              {
-                transform: 'matrix(' + frame.matrix.join(',') + ')',
-                '--unfold': frame.unfold,
-                '--inner-opacity': Math.max(0, 1 - frame.unfold * 2),
-              } as CSSProperties
-            }
-          >
+          <div className={s.disk} aria-hidden="true" inert style={diskStyle(frame)}>
             <Disk width={1060} aromaTree={data.tree} selected={selected} projection />
           </div>
         )}

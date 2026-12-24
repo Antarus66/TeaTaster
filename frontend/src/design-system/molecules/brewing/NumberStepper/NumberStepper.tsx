@@ -1,3 +1,4 @@
+import { isInfusionNumber, maxInfusions } from '@/domain/tasting';
 import { useState } from 'react';
 import { IconButton } from '../../../elements/actions/IconButton/IconButton';
 import { Input } from '../../../elements/fields/Input/Input';
@@ -14,7 +15,7 @@ export function NumberStepper({
   const [raw, set] = useState<string>();
   function commit() {
     const n = Number(raw);
-    if (Number.isInteger(n) && n >= 1 && n <= 20 && n !== value) onChange(n);
+    if (isInfusionNumber(n) && n !== value) onChange(n);
     set(undefined);
   }
   return (
@@ -30,7 +31,7 @@ export function NumberStepper({
         type="number"
         aria-label={label}
         min={1}
-        max={20}
+        max={maxInfusions}
         step={1}
         value={raw ?? value}
         onChange={(e) => set(e.target.value)}
@@ -43,7 +44,11 @@ export function NumberStepper({
           }
         }}
       />
-      <IconButton aria-label={nextLabel} disabled={value >= 20} onClick={() => onChange(value + 1)}>
+      <IconButton
+        aria-label={nextLabel}
+        disabled={value >= maxInfusions}
+        onClick={() => onChange(value + 1)}
+      >
         +
       </IconButton>
     </span>

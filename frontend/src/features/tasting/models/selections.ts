@@ -1,8 +1,5 @@
 import type { Draft, Intensity } from '@/domain/tasting';
 import { validateWheel } from '@/domain/wheel';
-export function validNumber(n: number) {
-  return Number.isInteger(n) && n >= 1 && n <= 20;
-}
 export function toggle(d: Draft, id: string, number = d.current): Draft {
   if (d.pending) return d;
   const picks = { ...d.picks };

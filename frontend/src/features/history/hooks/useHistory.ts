@@ -15,32 +15,41 @@ export function useHistory() {
   useEffect(() => {
     let active = true;
     // Skip a superseded effect before dispatching its requests (including Strict Mode remounts).
-    queueMicrotask(() => {
+    queueMicrotask(async () => {
       if (!active) return;
-      loadHistory(query, page)
-        .then(([rows, kinds]) => {
-          if (active) {
-            setData(rows);
-            setTypes(kinds);
-            setError(false);
-            setPending(false);
-          }
-        })
-        .catch(() => {
-          if (active) {
-            setError(true);
-            setPending(false);
-          }
-        });
+      try {
+        const [rows, kinds] = await loadHistory(query, page);
+        if (!active) return;
+        setData(rows);
+        setTypes(kinds);
+        setError(false);
+      } catch {
+        if (active) setError(true);
+      } finally {
+        if (active) setPending(false);
+      }
     });
     return () => {
       active = false;
     };
   }, [page, query, revision]);
-  function update(q: Filters) {
-    setQuery(q);
-    setPage(1);
+  function goToPage(next: number) {
     setPending(true);
+    setPage(next);
   }
-  return { query, types, data, update, pending, error, setPending, page, setPage, setRevision };
+  function update(filters: Filters) {
+    setQuery(filters);
+    goToPage(1);
+  }
+  return {
+    query,
+    types,
+    data,
+    update,
+    pending,
+    error,
+    page,
+    goToPage,
+    refresh: () => setRevision((n) => n + 1),
+  };
 }

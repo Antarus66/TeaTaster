@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type PointerEvent,
+  type RefObject,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ProfilePoint, SceneProps } from '@/domain/profile';
@@ -23,6 +24,9 @@ import {
 } from '../../profile/projection/projection';
 import { useMotion } from './useMotion';
 
+// A pointer crossing this distance must never also select a point on release.
+const dragThreshold = 6;
+const clampTilt = (tilt: number) => clamp(tilt, 0.045, 1.47);
 const minZoom = 0.68,
   maxZoom = 2.2;
 type Drag = XY & { id: number; azimuth: number; tilt: number; moved: boolean };
@@ -35,29 +39,36 @@ type Hint = XY & {
 };
 export type StageProps = SceneProps & ReturnType<typeof useMotion> & { failed: () => void };
 
-export function useStage({
-  data,
-  state,
-  dispatch,
-  wheelRect,
-  time,
-  zoom,
-  zoomTo,
-  moving,
-  failed,
-}: StageProps) {
-  const { t, i18n } = useTranslation();
-  const { view, selection } = state;
-  const tower = view === 'tower';
-  const numbered = data.tracking && state.infusions;
-  const help = useId();
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const tip = useRef<HTMLOutputElement>(null);
-  const drag = useRef<Drag | null>(null);
-  const marks = useRef<Mark[]>([]);
-  const [hint, show] = useState<Hint>();
+function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () => void) {
   const [bounds, resize] = useState<DOMRectReadOnly>();
-  const [camera, orient] = useState(initialCamera);
+  useLayoutEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const measure = () => {
+      resize(el.getBoundingClientRect());
+    };
+    measure();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    el.addEventListener('contextlost', failed);
+    window.addEventListener('resize', measure);
+    let disposed = false;
+    void document.fonts?.ready.then(() => {
+      if (!disposed) measure();
+    });
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      el.removeEventListener('contextlost', failed);
+      window.removeEventListener('resize', measure);
+    };
+  }, [canvas, failed]);
+  return bounds;
+}
+
+function useStageModel(data: SceneProps['data'], state: SceneProps['state']) {
+  const { t, i18n } = useTranslation();
+  const { selection } = state;
   const model = useMemo(() => profileGeometry(data), [data]);
   const labels = useMemo(
     () =>
@@ -85,53 +96,29 @@ export function useStage({
       ? t('ui.infusion', { number: group })
       : t(data.tracking ? 'ui.allInfusions' : 'ui.allAromas'));
   const empty = !model.planes.some((plane) => plane.points.some((p) => matches(selection, p)));
-  const frame =
-    bounds &&
-    projection(
-      bounds,
-      wheelRect,
-      { ...camera, zoom },
-      time,
-      state,
-      model.planes.at(-1)?.height ?? 55,
-      data.tracking ? model.planes.length : 0,
-    );
-  const slots =
-    frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
+  return { model, labels, selected, group, summary, empty };
+}
 
-  useLayoutEffect(() => {
-    const el = canvas.current!;
-    function measure() {
-      resize(el.getBoundingClientRect());
-    }
-    measure();
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    observer?.observe(el);
-    el.addEventListener('contextlost', failed);
-    window.addEventListener('resize', measure);
-    let disposed = false;
-    void document.fonts?.ready.then(() => {
-      if (!disposed) measure();
-    });
-    return () => {
-      disposed = true;
-      observer?.disconnect();
-      el.removeEventListener('contextlost', failed);
-      window.removeEventListener('resize', measure);
-    };
-  }, [failed]);
+function useStageHint(
+  data: SceneProps['data'],
+  state: SceneProps['state'],
+  bounds: DOMRectReadOnly | undefined,
+  language: string,
+) {
+  const { view, selection } = state;
+  const [hint, show] = useState<Hint>();
   // A tap keeps its hint through the trace it just selected. Invalidate
   // both the text and the position when the underlying inspection changes.
   const context = useMemo(
     () => ({
       view,
       bounds,
-      language: i18n.language,
+      language,
       names: state.names,
       infusions: state.infusions,
       data,
     }),
-    [view, bounds, i18n.language, state.names, state.infusions, data],
+    [view, bounds, language, state.names, state.infusions, data],
   );
   if (hint && hint.context !== context) show(undefined);
   else if (hint && hint.selection !== selection) {
@@ -147,6 +134,47 @@ export function useStage({
     const timeout = window.setTimeout(() => show(undefined), 4500);
     return () => window.clearTimeout(timeout);
   }, [hint]);
+  return { hint, show, context };
+}
+
+export function useStage({
+  data,
+  state,
+  dispatch,
+  wheelRect,
+  time,
+  zoom,
+  zoomTo,
+  moving,
+  failed,
+}: StageProps) {
+  const { t, i18n } = useTranslation();
+  const { view, selection } = state;
+  const tower = view === 'tower';
+  const numbered = data.tracking && state.infusions;
+  const help = useId();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const bounds = useStageBounds(canvas, failed);
+  const tip = useRef<HTMLOutputElement>(null);
+  const drag = useRef<Drag | null>(null);
+  const marks = useRef<Mark[]>([]);
+  const [camera, orient] = useState(initialCamera);
+  const { model, labels, selected, group, summary, empty } = useStageModel(data, state);
+  const frame =
+    bounds &&
+    projection(
+      bounds,
+      wheelRect,
+      { ...camera, zoom },
+      time,
+      state,
+      model.planes.at(-1)?.height ?? 55,
+      data.tracking ? model.planes.length : 0,
+    );
+  const slots =
+    frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
+
+  const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
   useLayoutEffect(() => {
     const el = canvas.current!;
     return () => {
@@ -209,12 +237,12 @@ export function useStage({
     if (start.id !== e.pointerId) return;
     const dx = e.clientX - start.x,
       dy = e.clientY - start.y;
-    if (Math.hypot(dx, dy) >= 6) start.moved = true;
+    if (Math.hypot(dx, dy) >= dragThreshold) start.moved = true;
     if (tower && start.moved)
       orient({
         ...camera,
         azimuth: start.azimuth + dx * 0.011,
-        tilt: clamp(start.tilt + dy * 0.006, 0.045, 1.47),
+        tilt: clampTilt(start.tilt + dy * 0.006),
       });
   }
   function release(e: PointerEvent<HTMLCanvasElement>) {
@@ -227,7 +255,7 @@ export function useStage({
       moving ||
       e.type !== 'pointerup' ||
       start.moved ||
-      Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 6
+      Math.hypot(e.clientX - start.x, e.clientY - start.y) >= dragThreshold
     )
       return;
     const target = find(e);
@@ -259,7 +287,7 @@ export function useStage({
       case 'ArrowUp':
         orient({
           ...camera,
-          tilt: clamp(tilt + (key === 'ArrowDown' ? -0.08 : 0.08), 0.045, 1.47),
+          tilt: clampTilt(tilt + (key === 'ArrowDown' ? -0.08 : 0.08)),
         });
     }
   }

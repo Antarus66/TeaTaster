@@ -1,9 +1,6 @@
 import { locale } from '@/shared/i18n/format';
-import type { Display } from './contracts';
-import type { Metrics } from './contracts';
-import type { Measurement } from './contracts';
-import { AromaTree } from '@/domain/wheel';
-import { validateWheel } from '@/domain/wheel';
+import type { Display, Metrics, Measurement } from './contracts';
+import { AromaTree, validateWheel } from '@/domain/wheel';
 
 export function adapt(wheel: Display['wheel']) {
   try {
@@ -27,6 +24,8 @@ export function readings(group: Metrics, label: (key: string) => string): Measur
   });
 }
 
+type ReviewChoice = { id: string; numbers: number[]; label: string; color: string };
+
 export function projectReview(result: Display, language: string, label: (key: string) => string) {
   const tree = adapt(result.wheel);
   const leaves = new Map(tree?.leaves().map((leaf) => [leaf.id, leaf]));
@@ -43,24 +42,12 @@ export function projectReview(result: Display, language: string, label: (key: st
       }
       return { number, picks, intensities: group.intensities, fields: readings(group, label) };
     });
-  const choices = new Map(
-    Array.from(used).flatMap(([id, numbers]) => {
-      const leaf = leaves.get(id);
-      return leaf
-        ? [
-            [
-              id,
-              {
-                id,
-                numbers,
-                label: leaf.label(language),
-                color: leaf.getColor(),
-              },
-            ] as const,
-          ]
-        : [];
-    }),
-  );
+  const choices = new Map<string, ReviewChoice>();
+  for (const [id, numbers] of used) {
+    const leaf = leaves.get(id);
+    if (!leaf) continue;
+    choices.set(id, { id, numbers, label: leaf.label(language), color: leaf.getColor() });
+  }
   const collator = new Intl.Collator(locale(language));
   for (const group of groups) {
     group.picks.sort(

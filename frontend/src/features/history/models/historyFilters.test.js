@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { keys, applyFilters, removeFilter, filterOptions } from './historyFilters';
+import { keys, applyFilters, removeFilter, filterOptions, filterValue } from './historyFilters';
 
 test('all criteria, including stable retired aroma IDs with localized labels', () => {
   expect(keys).toEqual(['name', 'producer', 'type', 'aroma', 'start', 'end', 'rating']);
@@ -28,4 +28,12 @@ test('local inclusive days survive DST boundaries with the viewer zone', () => {
   expect(params.get('end')).toBe(day);
   expect(params.get('zone')).toBe(zone);
   expect(applyFilters({ start: day, end: '2026-03-28' })).toBeNull();
+});
+
+test('filter chips localize known choices and preserve missing IDs and calendar dates', () => {
+  const options = filterOptions([], [{ id: 'fruit', en: 'Fruit', ua: 'Фрукт' }], 'ua');
+  expect(filterValue('aroma', 'fruit', options, 'ua')).toBe('Фрукт');
+  expect(filterValue('type', '42', options, 'en')).toBe('42');
+  expect(filterValue('start', '2026-03-29', options, 'en')).toBe('29 Mar 2026');
+  expect(filterValue('producer', 'Tea house', options, 'en')).toBe('Tea house');
 });

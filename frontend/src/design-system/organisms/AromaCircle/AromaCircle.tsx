@@ -1,30 +1,15 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { arc } from 'd3';
+import { ChoiceRing } from './ChoiceRing/ChoiceRing';
+import { band, rimRadius } from './geometry';
 import { useTranslation } from 'react-i18next';
-import { Aroma, AromaTree } from '@/domain/wheel';
-import { layout } from '@/domain/wheel';
-import { tokens } from '../../tokens';
+import { layout, type Aroma, type AromaTree } from '@/domain/wheel';
 import { ArcLabel } from '../..';
 import { categoryLabel, lowerHalf } from './labels';
 import styles from './AromaCircle.module.css';
 import { useIntensity, type Editor } from './useIntensity';
 
-const rad = Math.PI / 180;
 const outerDividerWidth = 2;
-const rimRadius = 965;
-const leafRadius = 980;
-const selectedRadius = leafRadius + (leafRadius - rimRadius);
 const tipLengths = [90, 57, 77, 46, 68, 86, 53, 74, 50, 83, 62, 88, 59, 75];
-function band(start: number, end: number, innerRadius: number, outerRadius: number) {
-  return (
-    arc()({
-      startAngle: start * rad,
-      endAngle: end * rad,
-      innerRadius,
-      outerRadius,
-    }) || ''
-  );
-}
 
 type Props = {
   width: number;
@@ -49,8 +34,9 @@ export default function AromaCircle({
   const editor = useIntensity(outer, intensity);
   const [hint, show] = useState<{ node: Aroma; x: number; y: number }>();
   function point(node: Aroma, el: SVGGElement) {
-    const box = el.getBoundingClientRect(),
-      wheel = el.ownerSVGElement!.getBoundingClientRect();
+    const wheel = el.ownerSVGElement?.getBoundingClientRect();
+    if (!wheel) return;
+    const box = el.getBoundingClientRect();
     show({
       node,
       x: Math.max(0, Math.min(width - Math.min(width, 210), box.x - wheel.x)),
@@ -58,103 +44,12 @@ export default function AromaCircle({
     });
   }
   const touchTarget = useRef<Element | null>(null);
-  function choices(nodes: Aroma[], ring: 'outer' | 'taste' | 'character') {
-    const spacing = 360 / nodes.length;
-    const [inside, outside, offset] =
-      ring === 'outer'
-        ? [665, leafRadius, spacing / 2]
-        : ring === 'taste'
-          ? [360, 447, 0]
-          : [115, 333, spacing / 2];
-    return nodes.map((n, i) => {
-      const angle = i * spacing + offset;
-      const label = n.label(i18n.language);
-      const active = selected.includes(n.id);
-      const radius = active && ring === 'outer' ? selectedRadius : outside;
-      const sector = band(-spacing / 2, spacing / 2, inside, radius);
-      const tangent = ring === 'taste';
-      const flip = !tangent && angle > 180;
-      const size = Math.min(22, spacing * rad * inside * 0.81);
-      const weight = active ? tokens.weight.wheelSelected : tokens.weight.wheelChoice;
-      const length = Math.min(
-        ring === 'outer' ? label.length * 22 * 0.68 : label.length * size * (tangent ? 0.59 : 0.85),
-        tangent ? spacing * rad * 385 - 20 : ring === 'outer' ? 247 : 177,
-      );
-      return (
-        <g
-          key={n.id}
-          data-selected={active}
-          onMouseEnter={preview ? (e) => point(n, e.currentTarget) : undefined}
-          onFocus={preview ? (e) => point(n, e.currentTarget) : undefined}
-          onBlur={preview ? () => show(undefined) : undefined}
-          onMouseLeave={preview ? () => show(undefined) : undefined}
-          data-id={n.id}
-          data-ring={ring}
-          transform={`rotate(${angle})`}
-          role={onPick ? 'button' : 'img'}
-          aria-label={!onPick && active ? t('ui.selected', { label }) : label}
-          tabIndex={onPick ? 0 : undefined}
-          aria-pressed={onPick ? active : undefined}
-          onKeyDown={(event) => {
-            if (['Enter', ' '].includes(event.key)) {
-              event.preventDefault();
-              onPick?.(n);
-            }
-          }}
-          onClick={() => onPick?.(n)}
-        >
-          <path
-            d={sector}
-            fill={ring === 'outer' ? n.getColor() : 'transparent'}
-            fillOpacity=".86"
-          />
-          {ring === 'outer' && (
-            <path
-              d="M0 -663 V-930"
-              transform={`rotate(${-spacing / 2})`}
-              stroke="currentColor"
-              strokeWidth="1.45"
-            />
-          )}
-          {tangent &&
-            [370, 430].map((r) => (
-              <path key={r} d={band(1, spacing - 1, r, r + 2)} fill="currentColor" />
-            ))}
-          <path
-            className={styles.emphasis}
-            d={sector}
-            stroke="var(--tt-wheel-border)"
-            strokeWidth="3"
-            fill="var(--tt-wheel-highlight)"
-            fillOpacity=".32"
-            pointerEvents="none"
-          />
-          {tangent ? (
-            <ArcLabel
-              label={label}
-              radius={400}
-              reverse={lowerHalf(angle)}
-              length={length}
-              size={size}
-              weight={weight}
-            />
-          ) : (
-            <text
-              transform={`rotate(-90) translate(${inside + 12} 0) rotate(${flip ? 180 : 0})`}
-              textAnchor={flip ? 'end' : 'start'}
-              dominantBaseline="central"
-              fontSize={size}
-              fontWeight={weight}
-              textLength={length}
-              lengthAdjust="spacingAndGlyphs"
-            >
-              {label}
-            </text>
-          )}
-        </g>
-      );
-    });
-  }
+  const choices = {
+    selected,
+    onPick,
+    onPreview: preview ? point : undefined,
+    onLeave: preview ? () => show(undefined) : undefined,
+  };
   return (
     <div
       className={styles.chartAnchor}
@@ -185,7 +80,12 @@ export default function AromaCircle({
           const target = touchTarget.current;
           touchTarget.current = null;
           if (!e.detail) return;
-          if (target && e.currentTarget.contains(target) && !target.contains(e.target as Node)) {
+          if (
+            target &&
+            e.currentTarget.contains(target) &&
+            e.target instanceof Node &&
+            !target.contains(e.target)
+          ) {
             e.stopPropagation();
             target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           }
@@ -226,9 +126,9 @@ export default function AromaCircle({
                 </g>
               );
             })}
-          {choices(outer, 'outer')}
-          {choices(taste, 'taste')}
-          {choices(character, 'character')}
+          <ChoiceRing nodes={outer} ring="outer" {...choices} />
+          <ChoiceRing nodes={taste} ring="taste" {...choices} />
+          <ChoiceRing nodes={character} ring="character" {...choices} />
           <circle
             r={rimRadius}
             fill="none"
@@ -249,29 +149,31 @@ export default function AromaCircle({
         </g>
         {projection && (
           <g className={styles.families}>
-            {spans.filter((span) => !span.depth).map(({ node, start, end }) => {
-              const angle = (start + end) / 2;
-              const label = node.label(i18n.language);
-              const active = node.leaves().some((leaf) => selected.includes(leaf.id));
-              return (
-                <g key={node.id} data-family={node.id}>
-                  <path
-                    d={band(start, end, 586, 665)}
-                    fill={node.getColor()}
-                    fillOpacity={active ? 0.86 : 0.33}
-                    stroke="currentColor"
-                    strokeOpacity=".64"
-                    strokeWidth="1.5"
-                  />
-                  <ArcLabel
-                    label={label}
-                    rotation={angle}
-                    reverse={lowerHalf(angle)}
-                    {...categoryLabel(586, 665, end - start, 0, label)}
-                  />
-                </g>
-              );
-            })}
+            {spans
+              .filter((span) => !span.depth)
+              .map(({ node, start, end }) => {
+                const angle = (start + end) / 2;
+                const label = node.label(i18n.language);
+                const active = node.leaves().some((leaf) => selected.includes(leaf.id));
+                return (
+                  <g key={node.id} data-family={node.id}>
+                    <path
+                      d={band(start, end, 586, 665)}
+                      fill={node.getColor()}
+                      fillOpacity={active ? 0.86 : 0.33}
+                      stroke="currentColor"
+                      strokeOpacity=".64"
+                      strokeWidth="1.5"
+                    />
+                    <ArcLabel
+                      label={label}
+                      rotation={angle}
+                      reverse={lowerHalf(angle)}
+                      {...categoryLabel(586, 665, end - start, 0, label)}
+                    />
+                  </g>
+                );
+              })}
           </g>
         )}
       </svg>

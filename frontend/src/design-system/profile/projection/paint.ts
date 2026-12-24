@@ -1,33 +1,30 @@
 import { tokens } from '../../tokens';
-import type { ProfilePoint, ProfileState } from '@/domain/profile';
-import { maxRadius, type Geometry } from '@/domain/profile';
-import { polar, turn, type Vertex } from '@/domain/profile';
+import {
+  maxRadius,
+  polar,
+  turn,
+  type Geometry,
+  type ProfilePoint,
+  type ProfileState,
+  type Vertex,
+} from '@/domain/profile';
 import { clamp, matches, type Mark, type Projection, type XY } from './projection';
 import { leaders, type Level } from './annotations';
 
 const { green, paper, panel, ink, muted } = tokens.color;
 
-export function paint(
-  ctx: CanvasRenderingContext2D,
-  frame: Projection,
-  model: Geometry,
-  state: ProfileState,
-  labels: Map<string, { name: string; color: string }>,
-  slots: Level[],
-  hover?: ProfilePoint,
-) {
-  const { width, height, scale, lift, unfold, project } = frame;
-  const { selection } = state;
-  const group = 'number' in selection ? selection.number : undefined;
-  const trace = 'id' in selection ? selection.id : undefined;
-  const flat = (1 - lift) ** 3;
-  const reveal = clamp((unfold - 0.62) / 0.38);
-  const marks: Mark[] = [];
-  ctx.save();
-  ctx.clearRect(0, 0, width, height);
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
+// Every face, wash and point comes from the same outer leaves as the label map.
+type Labels = Map<string, { name: string; color: string }>;
+type Plane = Geometry['planes'][number];
+type Drawing = ReturnType<typeof drawing> & {
+  labels: Labels;
+  selection: ProfileState['selection'];
+  group?: number;
+  trace?: string;
+};
 
+function drawing(ctx: CanvasRenderingContext2D, frame: Projection) {
+  const { project, scale } = frame;
   function path(vertices: readonly Vertex[], close = true) {
     ctx.beginPath();
     for (const v of vertices) {
@@ -58,6 +55,16 @@ export function paint(
     ctx.arc(center.x, center.y, r, 0, turn);
   }
 
+  return { ctx, frame, path, fill, stroke, ring, dot };
+}
+
+function drawGrid(
+  { frame, ring, path, stroke, fill, group, trace, labels }: Drawing,
+  model: Geometry,
+  reveal: number,
+) {
+  const { lift, scale } = frame;
+  const flat = (1 - lift) ** 3;
   if (flat > 0) ring(maxRadius, 0, flat * 0.36 * reveal, true);
   if (lift > 0) {
     for (const radius of [maxRadius * 0.42, maxRadius * 0.72, maxRadius])
@@ -78,65 +85,86 @@ export function paint(
       }
     }
   }
+}
 
-  for (const plane of model.planes) {
-    const strong = !!group && group === plane.number;
-    const weight = !group || strong ? 1 : 0.15 * lift;
-    const emphasis = weight * reveal * (trace ? 0.4 : 1);
-    if (emphasis > 0 && plane.outline.length) {
-      if (strong && lift) ring(maxRadius, plane.height, lift * 0.4, true);
-      const body = emphasis * (!trace && !group && model.planes.length > 1 ? 1 - 0.78 * flat : 1);
-      path(plane.outline);
-      fill(panel, body * (0.18 + 0.45 * lift));
-      fill(green, body * 0.045);
-      ctx.save();
-      ctx.clip();
-      for (const { id, root, ridge, side, clockwise } of plane.faces) {
-        const color = labels.get(id)!.color;
-        path([root, ...side]);
-        fill(color, body * (clockwise ? 0.5 : 0.86));
-        path([ridge, ...side]);
-        fill(color, body * (clockwise ? 0.28 : 0.64));
-        if (clockwise) {
-          path([root, side[0], side[side.length - 1]]);
-          fill(paper, body * 0.24);
-          path([root, side[0]], false);
-          stroke(paper, 0.85 * scale, body * 0.76);
-        }
-        path(side, false);
-        stroke(color, 6 * scale, body * 0.95);
+function drawSurface(
+  { frame, ctx, ring, path, fill, stroke, labels }: Drawing,
+  plane: Plane,
+  strong: boolean,
+  emphasis: number,
+  body: number,
+) {
+  const { lift, scale } = frame;
+  if (emphasis > 0 && plane.outline.length) {
+    if (strong && lift) ring(maxRadius, plane.height, lift * 0.4, true);
+    path(plane.outline);
+    fill(panel, body * (0.18 + 0.45 * lift));
+    fill(green, body * 0.045);
+    ctx.save();
+    ctx.clip();
+    for (const { id, root, ridge, side, clockwise } of plane.faces) {
+      const color = labels.get(id)!.color;
+      path([root, ...side]);
+      fill(color, body * (clockwise ? 0.5 : 0.86));
+      path([ridge, ...side]);
+      fill(color, body * (clockwise ? 0.28 : 0.64));
+      if (clockwise) {
+        path([root, side[0], side[side.length - 1]]);
+        fill(paper, body * 0.24);
+        path([root, side[0]], false);
+        stroke(paper, 0.85 * scale, body * 0.76);
       }
-      ctx.restore();
-      path(plane.outline);
-      stroke(
-        strong || !lift ? green : ink,
-        (strong ? 2.1 : 1.45) * scale,
-        emphasis * (strong ? 0.98 : lift ? 0.89 : 0.66),
-      );
+      path(side, false);
+      stroke(color, 6 * scale, body * 0.95);
     }
-    for (const point of plane.points) {
-      const active = matches(selection, point);
-      if (!active && lift === 0) continue;
-      const mark = { point, ...frame.mark(point), ...labels.get(point.id)! };
-      marks.push(mark);
-      const focus = active && !!trace;
-      const alpha = (active ? 1 : 0.15 * lift) * clamp(unfold * 3);
-      const r =
-        (focus ? 6.7 : strong ? 4.25 : 3.55 + 0.25 * lift) * scale * (width < 560 ? 1.09 : 1);
-      if (focus) {
-        dot(mark, r + 5 * scale);
-        fill(paper, alpha * 0.91);
-        stroke(green, 1.5 * scale, alpha);
-      }
-      dot(mark, r + 0.85 * scale);
-      fill(ink, alpha);
-      dot(mark, r);
-      fill(mark.color, alpha);
-      dot(mark, r * 0.43);
-      fill(ink, alpha);
-    }
+    ctx.restore();
+    path(plane.outline);
+    stroke(
+      strong || !lift ? green : ink,
+      (strong ? 2.1 : 1.45) * scale,
+      emphasis * (strong ? 0.98 : lift ? 0.89 : 0.66),
+    );
   }
-  if (state.names) leaders(ctx, frame, marks, selection, hover?.id);
+}
+
+function drawPoints(
+  { frame, dot, fill, stroke, labels, selection, trace }: Drawing,
+  plane: Plane,
+  strong: boolean,
+  marks: Mark[],
+) {
+  const { width, scale, lift, unfold } = frame;
+  for (const point of plane.points) {
+    const active = matches(selection, point);
+    if (!active && lift === 0) continue;
+    const mark = { point, ...frame.mark(point), ...labels.get(point.id)! };
+    marks.push(mark);
+    const focus = active && !!trace;
+    const alpha = (active ? 1 : 0.15 * lift) * clamp(unfold * 3);
+    const r = (focus ? 6.7 : strong ? 4.25 : 3.55 + 0.25 * lift) * scale * (width < 560 ? 1.09 : 1);
+    if (focus) {
+      dot(mark, r + 5 * scale);
+      fill(paper, alpha * 0.91);
+      stroke(green, 1.5 * scale, alpha);
+    }
+    dot(mark, r + 0.85 * scale);
+    fill(ink, alpha);
+    dot(mark, r);
+    fill(mark.color, alpha);
+    dot(mark, r * 0.43);
+    fill(ink, alpha);
+  }
+}
+
+function drawAnnotations(
+  { ctx, frame, stroke, dot, selection, group }: Drawing,
+  marks: Mark[],
+  slots: Level[],
+  names: boolean,
+  hover?: ProfilePoint,
+) {
+  const { height } = frame;
+  if (names) leaders(ctx, frame, marks, selection, hover?.id);
   if (hover) {
     for (const mark of marks)
       if (mark.point.id === hover.id) {
@@ -146,7 +174,7 @@ export function paint(
       }
   }
   if (slots.length && frame.columns === 1) {
-    if (state.names) {
+    if (names) {
       ctx.beginPath();
       ctx.moveTo(slots[0].x, slots[0].y);
       ctx.lineTo(slots[0].x, slots[slots.length - 1].y);
@@ -162,6 +190,41 @@ export function paint(
       }
     }
   }
+}
+
+export function paint(
+  ctx: CanvasRenderingContext2D,
+  frame: Projection,
+  model: Geometry,
+  state: ProfileState,
+  labels: Labels,
+  slots: Level[],
+  hover?: ProfilePoint,
+) {
+  const { width, height, lift, unfold } = frame;
+  const { selection } = state;
+  const group = 'number' in selection ? selection.number : undefined;
+  const trace = 'id' in selection ? selection.id : undefined;
+  const flat = (1 - lift) ** 3;
+  const reveal = clamp((unfold - 0.62) / 0.38);
+  const marks: Mark[] = [];
+  ctx.save();
+  ctx.clearRect(0, 0, width, height);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
+  drawGrid(canvas, model, reveal);
+  // Paint points with their plane. Later planes must occlude earlier points.
+  for (const plane of model.planes) {
+    const strong = !!group && group === plane.number;
+    const weight = !group || strong ? 1 : 0.15 * lift;
+    const emphasis = weight * reveal * (trace ? 0.4 : 1);
+    const body = emphasis * (!trace && !group && model.planes.length > 1 ? 1 - 0.78 * flat : 1);
+    drawSurface(canvas, plane, strong, emphasis, body);
+    drawPoints(canvas, plane, strong, marks);
+  }
+  drawAnnotations(canvas, marks, slots, state.names, hover);
   ctx.restore();
   return marks;
 }

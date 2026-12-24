@@ -3,7 +3,7 @@ import { Button, Dialog } from '@/design-system';
 import { useTranslation } from 'react-i18next';
 import {
   createContext,
-  ReactNode,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { useRouter } from 'next/router';
 import { api } from '@/shared/http';
-import { Draft } from '@/domain/tasting';
+import type { Draft } from '@/domain/tasting';
 import {
   signOutSnapshot,
   claim,
@@ -23,8 +23,7 @@ import {
   replace,
   Stale,
 } from '../services/drafts';
-import { validateWheel } from '@/domain/wheel';
-import { Wheel } from '@/domain/wheel';
+import { validateWheel, type Wheel } from '@/domain/wheel';
 
 type State = {
   ready: boolean;
@@ -49,6 +48,15 @@ export function Drafts({ children, owner }: { children: ReactNode; owner: string
     <Workspace key={owner} owner={owner}>
       {children}
     </Workspace>
+  );
+}
+
+// A change to the wheel must reach storage before the UI displays it.
+function canPublishImmediately(previous: Draft, next: Draft) {
+  return (
+    previous.picks === next.picks &&
+    previous.tracking === next.tracking &&
+    previous.intensities === next.intensities
   );
 }
 
@@ -127,16 +135,18 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     await load();
   }
   function edit(change: (draft: Draft) => Draft) {
-    const [d] = memory.current;
-    if (!d || memory.current.length !== 1) return Promise.resolve(false);
-    const result = change(d);
-    if (result === d) return Promise.resolve(true);
+    const [current] = memory.current;
+    if (!current || memory.current.length !== 1) return Promise.resolve(false);
+    const next = change(current);
+    if (next === current) return Promise.resolve(true);
     return persist(
-      [{ ...result, revision: d.revision + 1 }],
-      result.picks === d.picks &&
-        result.tracking === d.tracking &&
-        result.intensities === d.intensities,
+      [{ ...next, revision: current.revision + 1 }],
+      canPublishImmediately(current, next),
     );
+  }
+  function retry() {
+    if (memory.current !== disk.current) void persist(memory.current);
+    else void load();
   }
   async function clear(expected: Draft) {
     await queue.current;
@@ -182,7 +192,8 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     }
   }
   useEffect(() => {
-    if (router.pathname === '/new-degustation' && records?.length === 0 && !error) {
+    const verifiedEmpty = records?.length === 0 && !error;
+    if (router.pathname === '/new-degustation' && verifiedEmpty) {
       // A removal in this tab or another tab must not silently start a new draft.
       if (hadDraft.current) void router.replace('/');
       else queueMicrotask(begin);
@@ -236,13 +247,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       {error && (
         <div role="alert" className="notice">
           {t(error)}
-          <Button
-            onClick={() =>
-              memory.current !== disk.current ? void persist(memory.current) : void load()
-            }
-          >
-            {t('ui.retry')}
-          </Button>
+          <Button onClick={retry}>{t('ui.retry')}</Button>
           <Button onClick={() => void load()}>{t('ui.reload')}</Button>
         </div>
       )}

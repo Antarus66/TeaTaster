@@ -1,4 +1,4 @@
-import type { Display, Group } from '@/domain/tasting';
+import type { Display } from '@/domain/tasting';
 import { useState, useMemo, type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReviewWheel from '../ReviewWheel/ReviewWheel';
@@ -7,22 +7,9 @@ import ProfileScene from '../ProfileScene/ProfileScene';
 import ProfilePanel from '../ProfilePanel/ProfilePanel';
 import { reviewProfile } from '@/domain/profile';
 
-import {
-  ActionRow,
-  ReviewRow,
-  ReadingLine,
-  ScrollPanel,
-  ScrollTray,
-  ScrollSummary,
-  Landscape,
-  FlavorChip,
-  ChipList,
-  Heading,
-  Rating,
-  Text,
-} from '../..';
+import { ActionRow, ScrollPanel, ScrollSummary, Landscape, Heading, Rating, Text } from '../..';
 import { tastingDate } from '@/shared/i18n/format';
-import { intensityLabel } from '../../labels/intensity';
+import { ReviewSelections } from './ReviewSelections/ReviewSelections';
 import { projectReview, selectReview } from '@/domain/tasting';
 import styles from '../../styles/review.module.css';
 
@@ -71,31 +58,8 @@ export function Result({
     () => projectReview(result, language, (key) => t(key)),
     [result, language, t],
   );
-  const profile = useMemo(
-    () => reviewProfile(model, result.tracking),
-    [model, result.tracking],
-  );
+  const profile = useMemo(() => reviewProfile(model, result.tracking), [model, result.tracking]);
   const { active, selected } = selectReview(model, number);
-  const { groups, choices, facts } = model;
-  const infusion = (number: number) => t('ui.infusion', { number });
-  const chips = (picks: string[], strengths?: Group['intensities']) => (
-    <ChipList inline className={styles.chips}>
-      {picks.map((id) => {
-        const item = choices.get(id);
-        return (
-          item && (
-            <FlavorChip
-              key={id}
-              variant="review"
-              label={item.label}
-              color={item.color}
-              intensity={intensityLabel(t, strengths?.[id])}
-            />
-          )
-        );
-      })}
-    </ChipList>
-  );
   const footer =
     actions || (!phone && primary) ? (
       <footer className={styles.stack}>
@@ -117,9 +81,9 @@ export function Result({
           <Heading level={1} size="card">
             {result.tea.name}
           </Heading>
-          {facts && (
+          {model.facts && (
             <div>
-              <Text tone="muted">{facts}</Text>
+              <Text tone="muted">{model.facts}</Text>
             </div>
           )}
           <time dateTime={result.started_at}>
@@ -139,53 +103,6 @@ export function Result({
           </div>
         )}
       </div>
-    </ScrollPanel>
-  );
-  const cards = (
-    <ScrollPanel
-      title={t('ui.selections')}
-      compact={phone}
-      hideTitle={phone}
-      className={`panel picks ${phoneStyles.picks}`}
-    >
-      <ScrollTray
-        className="tray"
-        role="region"
-        aria-label={t('ui.selections')}
-        tabIndex={0}
-        decoration={!phone && <Landscape scene="valley" />}
-      >
-        {result.tracking ? (
-          <div role="group" aria-label={t('ui.filterInfusions')} className={styles.stack}>
-            <ReviewRow
-              centered
-              label={t('ui.allInfusions')}
-              active={!active}
-              onSelect={() => choose(0)}
-            />
-            {groups.map(
-              ({ number, picks, fields, intensities }) =>
-                number !== undefined && (
-                  <ReviewRow
-                    centered
-                    key={number}
-                    label={infusion(number)}
-                    active={active === number}
-                    onSelect={() => choose(number)}
-                  >
-                    {chips(picks, intensities)}
-                    <ReadingLine fields={fields} />
-                  </ReviewRow>
-                ),
-            )}
-          </div>
-        ) : (
-          <div className={styles.flat}>
-            {chips(groups[0]?.picks ?? [], groups[0]?.intensities)}
-            <ReadingLine fields={groups[0]?.fields ?? []} />
-          </div>
-        )}
-      </ScrollTray>
     </ScrollPanel>
   );
   return (
@@ -234,7 +151,13 @@ export function Result({
               t(expanded ? 'ui.selections' : 'ui.details')
             )}
           </ScrollSummary>
-          {cards}
+          <ReviewSelections
+            model={model}
+            phone={phone}
+            tracking={result.tracking}
+            active={active}
+            choose={choose}
+          />
           {phone && primary && <footer className={phoneStyles.footer}>{primary}</footer>}
         </main>
       )}

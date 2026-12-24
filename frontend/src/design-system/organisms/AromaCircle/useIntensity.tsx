@@ -1,12 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  IntensitySlider,
-  type Intensity,
-  type IntensityHandle,
-  type SliderPosition,
-} from '../..';
+import { IntensitySlider, type Intensity, type IntensityHandle, type SliderPosition } from '../..';
 import { intensityLabel, strengthLabels } from '../../labels/intensity';
 import type { Aroma } from '@/domain/wheel';
 import styles from './AromaCircle.module.css';
@@ -14,6 +9,17 @@ import styles from './AromaCircle.module.css';
 export type Editor = {
   values?: Record<string, Intensity>;
   change: (id: string, value?: Intensity) => void;
+};
+
+const longPressMs = 350;
+const cancelPressDistance = 10;
+const dismissSliderDistance = 16;
+const keyboardStrength: Record<string, Intensity | undefined> = {
+  '1': 1,
+  '2': 2,
+  '3': 3,
+  '4': 4,
+  '5': 5,
 };
 
 type Anchor = { node: Aroma; x: number; y: number; preview?: SliderPosition };
@@ -130,14 +136,15 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
         suppress.current = true;
         root.setPointerCapture(pointerId);
         show({ node, x, y });
-      }, 350);
+      }, longPressMs);
       press.current = { pointer: pointerId, root, x, y, timer, open: false };
     },
     onPointerMove(e) {
       const current = press.current;
       if (!current || current.pointer !== e.pointerId) return;
       if (!current.open) {
-        if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > 10) release();
+        if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > cancelPressDistance)
+          release();
         return;
       }
       const preview = slider.current?.at(e.clientX, e.clientY);
@@ -153,7 +160,8 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
       if (!current.open || !anchor) return;
       const n = slider.current?.at(e.clientX, e.clientY);
       if (n !== undefined) commit(anchor.node, n || undefined);
-      else if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > 16) close();
+      else if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > dismissSliderDistance)
+        close();
       else {
         show({ ...anchor, preview: undefined });
         slider.current?.focus();
@@ -165,7 +173,12 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
     },
     onMouseDownCapture(e) {
       // The compatibility mouse press after touchend would steal focus from the range.
-      if (suppress.current && popup.current && e.target instanceof Node && !popup.current.contains(e.target))
+      if (
+        suppress.current &&
+        popup.current &&
+        e.target instanceof Node &&
+        !popup.current.contains(e.target)
+      )
         e.preventDefault();
     },
     onClickCapture(e) {
@@ -180,8 +193,8 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
       const node = e.target instanceof Element ? outerLeaf(e.target, outer) : undefined;
       if (!node) return;
       e.preventDefault();
-      const levels: Record<string,Intensity | undefined>={'1':1,'2':2,'3':3,'4':4,'5':5};
-      commit(node, levels[e.key]);
+      // Zero clears the recorded strength.
+      commit(node, keyboardStrength[e.key]);
     },
   };
   return {

@@ -1,3 +1,4 @@
+import { tastingDate } from '@/shared/i18n/format';
 import type { Kind } from '@/domain/tea';
 import type { TimelineData } from '../types/history.types';
 
@@ -23,6 +24,21 @@ export function filterOptions(types: Kind[], aromas: TimelineData['aromas'], lan
   };
 }
 
+export const isChoice = (key: Key) => key === 'aroma' || key === 'type' || key === 'rating';
+export const isDate = (key: Key) => key === 'start' || key === 'end';
+
+export function filterValue(
+  key: Key,
+  value: string,
+  options: ReturnType<typeof filterOptions>,
+  language: string,
+) {
+  // Date-only criteria describe the viewer's local day.
+  if (isDate(key)) return tastingDate(value + 'T12:00', language);
+  if (!isChoice(key)) return value;
+  return options[key].find((option) => option.value === value)?.label ?? value;
+}
+
 export function removeFilter(query: Filters, key: Key) {
   const next = { ...query };
   delete next[key];
@@ -36,6 +52,6 @@ export function applyFilters(draft: Filters): Filters | null {
     const value = draft[key]?.trim();
     if (value) query[key] = value;
   }
-  const reversedRange=query.start && query.end && query.start > query.end;
+  const reversedRange = query.start && query.end && query.start > query.end;
   return reversedRange ? null : query;
 }

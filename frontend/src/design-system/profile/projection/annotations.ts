@@ -1,6 +1,5 @@
 import { tokens } from '../../tokens';
-import type { Selection } from '@/domain/profile';
-import type { Plane } from '@/domain/profile';
+import type { Selection, Plane } from '@/domain/profile';
 import { clamp, matches, type Mark, type Projection, type XY } from './projection';
 
 const { green, paper, ink, muted } = tokens.color;
@@ -28,15 +27,8 @@ function stack(anchors: number[], gap: number, height: number) {
     .map((y, i) => y + i * gap);
 }
 
-export function leaders(
-  ctx: CanvasRenderingContext2D,
-  frame: Projection,
-  marks: Mark[],
-  selection: Selection,
-  hover?: string,
-) {
-  const { span: width, height, cx, lift } = frame;
-  if (lift <= 0.65) return;
+// Only the first on-screen occurrence of a selected aroma needs a label.
+function labelLayout({ span: width, height, cx }: Projection, marks: Mark[], selection: Selection) {
   const visible = new Map<string, Mark>();
   for (const mark of marks) {
     if (
@@ -68,6 +60,19 @@ export function leaders(
   );
   const inset = small ? 8 : width * 0.029;
   const maxWidth = width * (small ? 0.204 : 0.191);
+  return { columns, small, gap, font, inset, maxWidth };
+}
+
+export function leaders(
+  ctx: CanvasRenderingContext2D,
+  frame: Projection,
+  marks: Mark[],
+  selection: Selection,
+  hover?: string,
+) {
+  const { span: width, height, lift } = frame;
+  if (lift <= 0.65) return;
+  const { columns, small, gap, font, inset, maxWidth } = labelLayout(frame, marks, selection);
   const opacity = clamp((lift - 0.65) / 0.35);
   ctx.save();
   ctx.setLineDash([]);

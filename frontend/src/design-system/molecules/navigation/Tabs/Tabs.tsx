@@ -13,6 +13,21 @@ type TabsProps<Value extends string> = {
   onChange: (value: Value) => void;
   className?: string;
 };
+function tabDestination(key: string, index: number, count: number): number | undefined {
+  switch (key) {
+    case 'ArrowLeft':
+      return (index + count - 1) % count;
+    case 'ArrowRight':
+      return (index + 1) % count;
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return undefined;
+  }
+}
+
 export function Tabs<Value extends string>({
   id,
   label,
@@ -42,24 +57,8 @@ export function Tabs<Value extends string>({
             }}
             onKeyDown={(event) => {
               if (event.altKey || event.ctrlKey || event.metaKey) return;
-              const count = items.length;
-              let next: number;
-              switch (event.key) {
-                case 'ArrowLeft':
-                  next = (index + count - 1) % count;
-                  break;
-                case 'ArrowRight':
-                  next = (index + 1) % count;
-                  break;
-                case 'Home':
-                  next = 0;
-                  break;
-                case 'End':
-                  next = count - 1;
-                  break;
-                default:
-                  return;
-              }
+              const next = tabDestination(event.key, index, items.length);
+              if (next === undefined) return;
               event.preventDefault();
               const target = items[next].value;
               event.currentTarget.ownerDocument.getElementById(id + '-tab-' + target)?.focus();

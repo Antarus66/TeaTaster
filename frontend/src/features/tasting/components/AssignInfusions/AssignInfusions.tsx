@@ -4,8 +4,10 @@ import { Button, CheckboxCell, Dialog, IconButton, InfusionRanges, Text } from '
 import { DialogActions, DialogContent, DialogTitle } from '@/design-system/overlays';
 import { locale } from '@/shared/i18n/format';
 import type { Aroma } from '@/domain/wheel';
-import type { Draft } from '@/domain/tasting';
+import { type Draft, maxInfusions } from '@/domain/tasting';
 import styles from './AssignInfusions.module.css';
+
+const rangeSize = 5;
 
 type Props = {
   aromas: Aroma[];
@@ -24,15 +26,15 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
   const guidance = useId();
   const cancel = useRef<HTMLButtonElement>(null);
   const bins = useRef(new Map<string, HTMLButtonElement>());
-  const numbers = Array.from({ length: 5 }, (_, i) => start + i + 1);
+  const numbers = Array.from({ length: rangeSize }, (_, i) => start + i + 1);
   const rows = aromas
     .filter(({ id }) => picks[id])
     .sort((a, b) => a.label(language).localeCompare(b.label(language), locale(language)));
   const incomplete = rows.some(({ id }) => !picks[id].length);
   // On re-enable the draft can also contain previously assigned, hidden aromas.
-  const occupied = [false, false, false, false];
+  const occupied = Array<boolean>(Math.ceil(maxInfusions / rangeSize)).fill(false);
   for (const { id } of rows) {
-    for (const n of picks[id]) occupied[Math.floor((n - 1) / 5)] = true;
+    for (const n of picks[id]) occupied[Math.floor((n - 1) / rangeSize)] = true;
   }
 
   function toggle(id: string, n: number) {
