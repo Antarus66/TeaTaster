@@ -36,12 +36,12 @@ After group 2, the preparation owner controls project routing, feature URL modul
 - [x] 3.3 Record the moved test IDs in the preparation map. Check that the original assertions still run exactly once.
 - [x] 3.4 Move readiness logic into `config/health.py`. Separate the HTTP and schema definitions from URL registration. Test healthy, unavailable and pending migration responses.
 - [x] 3.5 Compose the six URL modules through `tea/urls.py`. Leave each route on its current handler. Compare every route, reverse name and API operation.
-- [ ] 3.6 Check the mock stack and the base image separately. Exercise the mock login, readiness and documentation routes. Check that production excludes the mock entry point.
+- [x] 3.6 Check the mock stack and the base image separately. Exercise the mock login, readiness and documentation routes. Check that production excludes the mock entry point.
 
 ## 4. Release the common revision
 
 Wait for groups 1 through 3. The coordinator controls the shared reference and integration branch.
 
-- [ ] 4.1 Run the harness and focused browser checks. Inspect the migration history, test map, API diff and original findings. Record results in `verification.md`.
+- [x] 4.1 Run the harness and focused browser checks. Inspect the migration history, test map, API diff and original findings. Record results in `verification.md`.
 - [ ] 4.2 Merge the preparation commits after review. Remove only resolved allowances. Repeat the harness on the combined revision.
 - [ ] 4.3 Record one passing commit for accounts, collection and wheels. Check that all three assignments use this commit and disjoint write paths.
