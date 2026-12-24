@@ -64,3 +64,24 @@ class TastingMoveTests(TestCase):
         self.row.refresh_from_db()
         self.assertIsNone(self.row.deleted_at)
         self.assertEqual(self.client.get(self.path + "share/").json(), issued)
+
+    def test_failed_trash_preserves_consent_and_the_original_public_url(self):
+        link = ShareLink.objects.create(tasting=self.row, include_notes=True)
+        original = self.row.share_revision
+
+        def fail_save(*args, **kwargs):
+            self.assertFalse(ShareLink.objects.exists())
+            raise RuntimeError("trash write failed")
+
+        with (
+            patch.object(Tasting, "save", side_effect=fail_save),
+            self.assertRaisesMessage(RuntimeError, "trash write failed"),
+        ):
+            self.client.post(self.path + "trash/")
+        self.row.refresh_from_db()
+        self.assertEqual(self.row.share_revision, original)
+        self.assertIsNone(self.row.deleted_at)
+        self.assertTrue(ShareLink.objects.get(pk=link.pk).include_notes)
+        public = APIClient().get(f"/api/v1/public/tastings/{link.token}/")
+        self.assertEqual(public.status_code, 200)
+        self.assertIn("notes", public.json())
