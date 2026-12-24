@@ -1,5 +1,9 @@
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.utils.timezone import now
 from rest_framework.test import APIClient
 
@@ -7,6 +11,64 @@ from tea.features.collection.models import Tea
 from tea.features.tastings.models import Tasting
 from tea.features.wheels.models import CatalogNode
 from tea.tests.fixtures import TASTINGS_URL, payload
+
+
+class CorrectionTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.client.force_authenticate(User.objects.create_user("owner"))
+        saved = self.client.post(TASTINGS_URL, payload(), format="json").json()
+        self.path = f"{TASTINGS_URL}{saved['id']}/"
+        self.grant = self.client.post(self.path + "share/").json()
+        self.original = self.client.get(self.path).json()
+
+    def correct(self):
+        changes = {
+            "rating": 5,
+            "notes": "corrected",
+            "groups": [{"number": 1, "temperature": 97}],
+        }
+        return self.client.patch(self.path, changes, format="json")
+
+    def test_active_tasting_lock_has_no_related_joins(self):
+        with CaptureQueriesContext(connection) as captured:
+            response = self.correct()
+        self.assertEqual(response.status_code, 200)
+        locks = [q["sql"] for q in captured if "FOR UPDATE" in q["sql"]]
+        self.assertEqual(len(locks), 1)
+        self.assertIn('FROM "tea_tasting"', locks[0])
+        self.assertNotIn(" JOIN ", locks[0])
+        self.assertEqual(self.client.get(self.path).json(), response.json())
+
+    def assert_rolled_back(self):
+        self.assertEqual(self.client.get(self.path).json(), self.original)
+        self.assertEqual(self.client.get(self.path + "share/").json(), self.grant)
+
+    def test_failed_write_rolls_back_earlier_measurements(self):
+        def fail_write(**kwargs):
+            self.assertEqual(Tasting.objects.get().groups.get(key=1).temperature, 97)
+            raise RuntimeError("write failed")
+
+        with (
+            patch.object(Tasting, "save", side_effect=fail_write),
+            self.assertRaisesMessage(RuntimeError, "write failed"),
+        ):
+            self.correct()
+        self.assert_rolled_back()
+
+    def test_failed_response_rolls_back_metadata_and_measurements(self):
+        def fail_response(data):
+            self.assertEqual(data["groups"][0]["temperature"], 97)
+            self.assertEqual(data["rating"], 5)
+            self.assertEqual(Tasting.objects.get().notes, "corrected")
+            raise RuntimeError("response failed")
+
+        with (
+            patch("tea.features.tastings.views.Response", side_effect=fail_response),
+            self.assertRaisesMessage(RuntimeError, "response failed"),
+        ):
+            self.correct()
+        self.assert_rolled_back()
 
 
 class DetailTests(TestCase):

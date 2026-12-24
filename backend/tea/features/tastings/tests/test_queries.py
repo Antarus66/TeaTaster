@@ -5,13 +5,19 @@ from django.test import TestCase
 from django.utils.timezone import now
 from rest_framework.test import APIClient
 
+from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import Tasting
 from tea.features.wheels.models import CatalogNode
 from tea.features.wheels.services import publish
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 from ..exceptions import TastingInputError
-from ..queries import active_tastings, get_timeline, tasting_details
+from ..queries import (
+    active_tastings,
+    get_timeline,
+    tasting_details,
+    with_tasting_details,
+)
 from ..serializers import (
     TastingResultSerializer,
     TimelineFiltersSerializer,
@@ -54,6 +60,24 @@ class QueryTests(TestCase):
         self.assertEqual(detail["id"], first)
         self.assertEqual(len(detail["groups"]), 2)
         self.assertNotIn("choices", detail)
+
+    def test_details_preserve_the_supplied_scope(self):
+        owned = self.save(payload())
+        foreign = self.save(payload(), self.other)
+        deleted = self.save(payload())
+        Tasting.objects.filter(pk=deleted).update(deleted_at=now())
+        link = ShareLink.objects.create(tasting_id=foreign)
+        for rows, expected in (
+            (Tasting.objects.none(), []),
+            (active_tastings(self.owner), [owned]),
+            (active_tastings(self.other), [foreign]),
+            (Tasting.objects.filter(deleted_at__isnull=False), [deleted]),
+            (Tasting.objects.filter(sharelink__token=link.token), [foreign]),
+        ):
+            with self.subTest(expected=expected):
+                with self.assertNumQueries(0):
+                    loaded = with_tasting_details(rows)
+                self.assertEqual([row.pk for row in loaded], expected)
 
     def test_filters_use_only_active_owner_choices_across_versions(self):
         body = payload()

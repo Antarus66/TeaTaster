@@ -1,5 +1,5 @@
 from tea.features.tastings.models import Tasting
-from tea.features.tastings.queries import active_tastings
+from tea.features.tastings.queries import active_tastings, with_tasting_details
 
 
 def owner_tastings_with_grants(user):
@@ -7,9 +7,5 @@ def owner_tastings_with_grants(user):
 
 
 def get_shared_tasting(token):
-    return (
-        Tasting.objects.filter(sharelink__token=token, deleted_at=None)
-        .select_related("tea__type", "wheel", "sharelink")
-        .prefetch_related("groups__picks")
-        .first()
-    )
+    rows = Tasting.objects.filter(sharelink__token=token, deleted_at=None)
+    return with_tasting_details(rows).select_related("sharelink").first()

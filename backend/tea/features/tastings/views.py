@@ -88,4 +88,5 @@ class TastingDetailView(APIView):
                 correct_metadata(row, serializer.validated_data)
             except TastingInputError as error:
                 raise ValidationError(str(error)) from error
-            return Response(TastingResultSerializer(row).data)
+            updated = tasting_details(request.user).get(pk=row.pk)
+            return Response(TastingResultSerializer(updated).data)
