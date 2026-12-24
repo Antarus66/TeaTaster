@@ -10,9 +10,9 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .common.serializers import StrictFieldsMixin
 from .models import ShareLink, Tasting, Tea, WheelVersion
 from .tastings import GroupData, active
-from .teas import Strict
 
 
 class LinkData(s.Serializer):
@@ -21,7 +21,7 @@ class LinkData(s.Serializer):
     include_notes = s.BooleanField()
 
 
-class Consent(Strict, s.Serializer):
+class Consent(StrictFieldsMixin, s.Serializer):
     include_notes = s.BooleanField()
 
     def to_internal_value(self, data):
@@ -31,15 +31,19 @@ class Consent(Strict, s.Serializer):
 
 
 def revision_header(required=True):
-    return OpenApiParameter("X-Share-Revision", uuid.UUID, OpenApiParameter.HEADER, required=required)
+    return OpenApiParameter(
+        "X-Share-Revision", uuid.UUID, OpenApiParameter.HEADER, required=required
+    )
 
 
 def state(row, link):
-    return Response({
-        "path": "/share/" + link.token if link else None,
-        "revision": str(row.share_revision),
-        "include_notes": bool(link and link.include_notes),
-    })
+    return Response(
+        {
+            "path": "/share/" + link.token if link else None,
+            "revision": str(row.share_revision),
+            "include_notes": bool(link and link.include_notes),
+        }
+    )
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -49,11 +53,19 @@ class Share(APIView):
         row = get_object_or_404(active(request).select_related("sharelink"), pk=pk)
         return state(row, getattr(row, "sharelink", None))
 
-    @extend_schema(request=None, parameters=[revision_header(False)], responses={200: LinkData, 409: None})
+    @extend_schema(
+        request=None,
+        parameters=[revision_header(False)],
+        responses={200: LinkData, 409: None},
+    )
     def post(self, request, pk):
         return self.change(request, pk)
 
-    @extend_schema(request=Consent, parameters=[revision_header()], responses={200: LinkData, 409: None})
+    @extend_schema(
+        request=Consent,
+        parameters=[revision_header()],
+        responses={200: LinkData, 409: None},
+    )
     def patch(self, request, pk):
         return self.change(request, pk)
 
@@ -69,7 +81,9 @@ class Share(APIView):
         if request.method == "DELETE" and not link:
             return state(row, None)
         # Existing POST clients may request a path without sending a revision.
-        if revision != str(row.share_revision) and not (request.method == "POST" and revision is None):
+        if revision != str(row.share_revision) and not (
+            request.method == "POST" and revision is None
+        ):
             return Response({"detail": "Refresh sharing state"}, status=409)
         if request.method == "POST":
             if link:

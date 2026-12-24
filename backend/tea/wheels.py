@@ -1,19 +1,12 @@
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from drf_spectacular.utils import OpenApiExample, extend_schema
-from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from .features.wheels.serializers import WheelSerializer
 from .models import Head, WheelVersion
-
-
-class Wheel(serializers.ModelSerializer):
-    class Meta:
-        model = WheelVersion
-        fields = ("id", "published", "revision", "root")
-
 
 example = OpenApiExample(
     "Published wheel",
@@ -37,11 +30,11 @@ example = OpenApiExample(
 )
 
 
-@extend_schema(responses=Wheel, examples=[example], auth=[])
+@extend_schema(responses=WheelSerializer, examples=[example], auth=[])
 @never_cache
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def wheel(request, pk=None):
     if pk is None:
         pk = get_object_or_404(Head, pk=1).current_id
-    return Response(Wheel(get_object_or_404(WheelVersion, pk=pk)).data)
+    return Response(WheelSerializer(get_object_or_404(WheelVersion, pk=pk)).data)

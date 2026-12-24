@@ -14,10 +14,11 @@ from rest_framework.exceptions import APIException
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .identity import owned
+from .common.permissions import filter_by_owner
+from .common.serializers import StrictFieldsMixin
+from .features.collection.serializers import TeaSerializer
+from .features.wheels.serializers import WheelSerializer
 from .models import ObservationGroup, Pick, Tasting, Tea, WheelVersion
-from .teas import Strict, TeaFields
-from .wheels import Wheel
 
 
 def leaves(root, outer=True):
@@ -42,7 +43,7 @@ class Positive(s.FloatField):
         return super().to_internal_value(data)
 
 
-class Parameters(Strict, s.Serializer):
+class Parameters(StrictFieldsMixin, s.Serializer):
     number = Integer(min_value=1, max_value=20, required=False)
     temperature = Positive(required=False, allow_null=True)
     volume = Positive(required=False, allow_null=True)
@@ -74,7 +75,7 @@ class Observation(Parameters):
         return value
 
 
-class Metadata(Strict, s.Serializer):
+class Metadata(StrictFieldsMixin, s.Serializer):
     rating = Integer(min_value=1, max_value=5, allow_null=True, required=False)
     notes = s.CharField(
         required=False, allow_blank=True, trim_whitespace=False, max_length=20000
@@ -87,7 +88,7 @@ class Submission(Metadata):
     started_at = s.DateTimeField()
     wheel = Integer(min_value=1)
     tea = Integer(min_value=1, required=False)
-    inline = TeaFields(required=False)
+    inline = TeaSerializer(required=False)
     tracking = s.BooleanField()
     groups = Observation(many=True, allow_empty=False)
 
@@ -115,7 +116,9 @@ class Submission(Metadata):
                 node not in picked or not eligible[str(node)]
                 for node in group.get("intensities", {})
             ):
-                raise s.ValidationError("Intensity requires an outer aroma in this group")
+                raise s.ValidationError(
+                    "Intensity requires an outer aroma in this group"
+                )
         return data
 
 
@@ -148,7 +151,7 @@ class GroupData(Observation):
 
 
 class Summary(s.ModelSerializer):
-    tea = TeaFields()
+    tea = TeaSerializer()
 
     class Meta:
         model = Tasting
@@ -157,14 +160,14 @@ class Summary(s.ModelSerializer):
 
 class Result(Summary):
     groups = GroupData(many=True)
-    wheel = Wheel()
+    wheel = WheelSerializer()
 
     class Meta(Summary.Meta):
         fields = Summary.Meta.fields + ("notes", "saved_at", "groups", "wheel")
 
 
 def active(request):
-    return owned(request, Tasting.objects.filter(deleted_at=None))
+    return filter_by_owner(request.user, Tasting.objects.filter(deleted_at=None))
 
 
 class Detail(APIView):
@@ -320,13 +323,16 @@ class Tastings(APIView):
         offset = (args.get("page", 1) - 1) * 20
         page = list(rows[offset : offset + 20])
         card_picks = {row.pk: {} for row in page}
-        for tasting_id, node in Pick.objects.filter(
-            group__tasting__in=page
-        ).order_by("pk").values_list("group__tasting_id", "node_id"):
+        for tasting_id, node in (
+            Pick.objects.filter(group__tasting__in=page)
+            .order_by("pk")
+            .values_list("group__tasting_id", "node_id")
+        ):
             card_picks[tasting_id][str(node)] = None
         for row in page:
             row.choices = [
-                colors[row.wheel_id, node] for node in card_picks[row.pk]
+                colors[row.wheel_id, node]
+                for node in card_picks[row.pk]
                 if (row.wheel_id, node) in colors
             ]
         return Response(

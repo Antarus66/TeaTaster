@@ -70,3 +70,17 @@ PY
 Inspect all nine outcomes. Compare the two files with the reviewed reference.
 The runtime file records the versions from the original run.
 Keep any proposed contract change separate from verification.
+
+## HTTP behavior
+
+Keep Git history for the original commit available. The HTTP stage exports that revision with `git archive`.
+It runs the same probe in two independent disposable projects. Each job uses the original seed command.
+The test process fixes time, random inputs and Python hash order. These settings apply only to synthetic test data.
+
+Compare the resolved routes, selected reverse names and successful methods against the original schema.
+Compare each status, body, header and cookie. Include errors, HEAD, OPTIONS, sharing and authentication.
+Compare the stored rows after the requests. Keep transcripts in memory. Record only the difference location.
+A missing comparison blocks acceptance. Never save cookies or public links in a report.
+
+Review the original assertions for each test move. Run the command before and after the merge.
+Report obsolete allowances to the integrator. Only the integrator removes them.

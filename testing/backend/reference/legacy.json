@@ -5,27 +5,6 @@
   "findings": [
     {
       "stage": "boundaries",
-      "path": "backend/config/urls.py",
-      "rule": "DEFINITION",
-      "identity": "7b60e3b0152b11438684e6bb71d651a7fda1869888169d02cc86e132fd3831e4",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/config/urls.py",
-      "rule": "DEFINITION",
-      "identity": "82a14917ca5bfefbc456c918500b182a6b0936f798ff64a6f077caf7b69697e9",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/config/urls.py",
-      "rule": "DYNAMIC",
-      "identity": "eb92aa8976b377093c0eb82fd9bb29841e633ce2943d5d495c0c343f4150d0e9",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
       "path": "backend/tea/admin.py",
       "rule": "REGISTRY",
       "identity": "768862a123860bf93521b23c633e80bc91b8c68b4654260db0d5215e7823f450",
@@ -176,20 +155,6 @@
       "path": "backend/tea/models.py",
       "rule": "REGISTRY",
       "identity": "f8f65e1a511f9edcdfd34d53fc0ff20b14a3da6625f7b0daa3659eb7c3bb9d36",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/pages.py",
-      "rule": "APP_ROOT",
-      "identity": "c46cebfd58a866d430f9c6ea477ae8ba4f8093251d32494bb8d29f35e37bdbf6",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/pages.py",
-      "rule": "DEFINITION",
-      "identity": "f67e7d4071141f5170a9f2bdd7e033f575b443039fac829cf451c214950ebf6c",
       "count": 1
     },
     {
@@ -371,13 +336,6 @@
       "stage": "boundaries",
       "path": "backend/tea/teas.py",
       "rule": "DEFINITION",
-      "identity": "658ff8107aede22959a9fbf03ec43a4a13d8e085b73a8fd5ec5a1e14c62db485",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/teas.py",
-      "rule": "DEFINITION",
       "identity": "695f63ea20cbee4f1d0c15036638b9870635f3fc92c2fb57468a2147b21c2b61",
       "count": 1
     },
@@ -425,20 +383,6 @@
     },
     {
       "stage": "boundaries",
-      "path": "backend/tea/test_history.py",
-      "rule": "DYNAMIC",
-      "identity": "0d9fe4ba20283c3c87a9ea8d8e7bb7a74bdd605bb59c1f70e63fdfd63af5cad8",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "APP_ROOT",
-      "identity": "567b2828e7a133a174b0e099e9a416a03ac1935499e5fb2b77410cc537059984",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
       "path": "backend/tea/test_sharing.py",
       "rule": "APP_ROOT",
       "identity": "c16e0d4b1b338cc5870ec9114e2cad93976e5071eea7e3b0b47ea5b2921bd4f3",
@@ -456,13 +400,6 @@
       "path": "backend/tea/test_teas.py",
       "rule": "APP_ROOT",
       "identity": "b3da552b80cc487240ab9a2796f0e7bdeb553576eeb8eb6fca5ea1005147c4de",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/tests.py",
-      "rule": "APP_ROOT",
-      "identity": "d35ea1203ea0d56bf9d434b272d4325b15b743cf8de4fe2c02e07ea5b0924207",
       "count": 1
     },
     {
@@ -512,13 +449,6 @@
       "path": "backend/tea/wheels.py",
       "rule": "DEFINITION",
       "identity": "1ebb291748c656e1a35625d380683020d57444d4e9e441b51eba3adea5ba40fe",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/wheels.py",
-      "rule": "DEFINITION",
-      "identity": "a9ea71efdc29b4423c0efa24df0aa1213b126690b6c66be444f48b2405238a1f",
       "count": 1
     },
     {
@@ -572,72 +502,9 @@
     },
     {
       "stage": "format",
-      "path": "backend/tea/pages.py",
-      "rule": "format",
-      "identity": "d42479feab3e8dcfb6e8be35fa637bbda30ae0f9e1edbdd1d10f4b4d5b3a89f3",
-      "count": 1
-    },
-    {
-      "stage": "format",
-      "path": "backend/tea/sharing.py",
-      "rule": "format",
-      "identity": "502eb5bc3a7fb129d53149a756e748f1c8fd2699ded7a48230acfcbfc1e11614",
-      "count": 1
-    },
-    {
-      "stage": "format",
-      "path": "backend/tea/tastings.py",
-      "rule": "format",
-      "identity": "b8758446a458d1065b8f15e3864498fda9f66a36f19bba36e1af4f681dcb6ca1",
-      "count": 1
-    },
-    {
-      "stage": "format",
-      "path": "backend/tea/teas.py",
-      "rule": "format",
-      "identity": "d9ae502d88771143d83b622eb2d6afd137a8970d2bbc451b87607081436b63ac",
-      "count": 1
-    },
-    {
-      "stage": "format",
-      "path": "backend/tea/test_history.py",
-      "rule": "format",
-      "identity": "e0d06f8ace908ead8151b969546ca86b62f9824468bda9fadbc2a1f11683e34a",
-      "count": 1
-    },
-    {
-      "stage": "format",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "format",
-      "identity": "8b3bd07921f1b182657288a00d309fe7d1dc5d18a2440a368fed4125c43c42ac",
-      "count": 1
-    },
-    {
-      "stage": "format",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "format",
-      "identity": "d4f2633a4acdfd572bb52d6352d82c47a1094d0d1443c793b10bd227b3300939",
-      "count": 1
-    },
-    {
-      "stage": "format",
-      "path": "backend/tea/test_tastings.py",
-      "rule": "format",
-      "identity": "8c251a661fef03741b15b8b867671366ef3a7bcc6147049f71d40719f9787e01",
-      "count": 1
-    },
-    {
-      "stage": "format",
       "path": "backend/tea/test_teas.py",
       "rule": "format",
       "identity": "c0a41e15292c4008bf1e800925040a0d44347d8afcfe1746359fdd7b24eb1709",
-      "count": 1
-    },
-    {
-      "stage": "format",
-      "path": "backend/tea/trash.py",
-      "rule": "format",
-      "identity": "a7f9d55a70dec8d28dbd919121e6fa10a00d235efb7d16cf5624a9bdbdb3f402",
       "count": 1
     },
     {
@@ -985,13 +852,6 @@
     },
     {
       "stage": "lint",
-      "path": "backend/config/urls.py",
-      "rule": "I001",
-      "identity": "c7c7b4cb28b6197386864c6fef4bd24e329096420bc6e3bc91800c756cd5261a",
-      "count": 1
-    },
-    {
-      "stage": "lint",
       "path": "backend/config/wsgi.py",
       "rule": "W505",
       "identity": "0c06ae9deb93c3244d59a2553c5bb9145d0921682e74a4c38e5d2a706ea3e890",
@@ -1090,62 +950,6 @@
     },
     {
       "stage": "lint",
-      "path": "backend/tea/pages.py",
-      "rule": "E501",
-      "identity": "80d1fac9f908080a2abfaba666b08a431375ad1ffbd202fd46cbad9d5bed8a03",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/pages.py",
-      "rule": "E501",
-      "identity": "b65839b2bef156554a2a3b98c254f4c2e11311757d780eecf1808ba171ce20d5",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/pages.py",
-      "rule": "I001",
-      "identity": "b421c781739aebe949f7bcee41606de7603cdc718d2fe849fec6460fed3589d2",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/pages.py",
-      "rule": "W505",
-      "identity": "d539c4343495b4ff18d4560383c350de1895f9fda38e4bd99de282250324e212",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/sharing.py",
-      "rule": "E501",
-      "identity": "51b89b07075638b6442450fbd46efb67702a3c68d37f904b397a3be26261a414",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/sharing.py",
-      "rule": "E501",
-      "identity": "ad7d93d9f7b6df7bdf7da2a6c02450450426425d1f217a86f775cde4562bb330",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/sharing.py",
-      "rule": "E501",
-      "identity": "bd70ab5ce5e1cfc805d1df2366d6e42e8e8b2035e3e76a171eba86c58eb4220b",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/sharing.py",
-      "rule": "E501",
-      "identity": "fa30f04a393e35cd6fcffefbe0b42bc3bb3501617f0aa73d3d1322db38bcca26",
-      "count": 1
-    },
-    {
-      "stage": "lint",
       "path": "backend/tea/sharing.py",
       "rule": "W505",
       "identity": "3f183c4adc017caee9a81d236961d2dede667dc43d031b74329ebadf481e2f42",
@@ -1169,13 +973,6 @@
       "stage": "lint",
       "path": "backend/tea/tastings.py",
       "rule": "E501",
-      "identity": "078f0c721e66969311652426a6edb1ba7e872f3f015e33fda3ba42594463024e",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/tastings.py",
-      "rule": "E501",
       "identity": "0a221977bae2617f45241f155717c26b7373324f97fbad7879ba349d933af943",
       "count": 1
     },
@@ -1188,219 +985,9 @@
     },
     {
       "stage": "lint",
-      "path": "backend/tea/teas.py",
-      "rule": "E501",
-      "identity": "15e899158d72616c814296d6afb11c6e7e1e4e2b589b414252ff0ce621c4020d",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/teas.py",
-      "rule": "E501",
-      "identity": "21d32875adadd06e0e15a91838c1d417237587331375c064833b4c5307db1932",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/teas.py",
-      "rule": "E501",
-      "identity": "5bd142d363bbb3f2c48167bade74e98042fea8af8e4ae19fc630a11bce59b568",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/teas.py",
-      "rule": "E501",
-      "identity": "f87e68b6574f97ce30b9c8f7b458ff4d631042be145d3ec74c6267bdfc8bdfe6",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/teas.py",
-      "rule": "I001",
-      "identity": "b2e5de1179e14f30d3f5c6951adf7cfdfd3f0d8ad56f70f302371c6bc4158e1c",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_history.py",
-      "rule": "B007",
-      "identity": "0eb9257760b455031088bed01f9712bdb24bb6e4542a40101bfa3a987ad2eeed",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_history.py",
-      "rule": "E501",
-      "identity": "52536d801cdf694d3600a6c44cc4ba3792f293dcf2acee035adb1370baa675c7",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_history.py",
-      "rule": "E501",
-      "identity": "7db174c9af74c6babd611f95eac87c45fdd92ae18bd81f7bba3bd6bdd4d21f6f",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_history.py",
-      "rule": "E501",
-      "identity": "8c85629ea6c872d105fc768549a2c7e83152aa441df88da2da0b085476ebf337",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_history.py",
-      "rule": "I001",
-      "identity": "e70723fc5714d02cad197d4ff2a7feb55349992f2f162880b4e6fe924229e43c",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "E501",
-      "identity": "0f9eee1ffeac5a5f24d93c81e3adc1f6091bd5461395aed4ba84574e1405bdfa",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "E501",
-      "identity": "6e9eefc09d4b07eb16168f8faae5a14af77d7bf2595c0019a4e9e49a068e9d1b",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "E501",
-      "identity": "73b4966d60145b14dfae9b729c288dc28d16a58645fec7558663236dd4930b1b",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "E501",
-      "identity": "82adb976e07333b77b62360a5c3556468dec417733292eeaca42950cf068fb6b",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "E501",
-      "identity": "86d146334a16ea599b46e55ab219c705afe64bc7697cce62cd2cea6514c4fc27",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "E501",
-      "identity": "8bdfc170c017dc913572ab5639188b15408db857593fc6bd1f70f104f75acc6b",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "E501",
-      "identity": "be53d44c1df632571761161a7ae3dd24e4760c2fdb57ec81125404c69c6ffecb",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_private_api.py",
-      "rule": "I001",
-      "identity": "95ced7501d4759c965ea7ae4e57026c14e67d43a4859571cd7696ccd8f497ad4",
-      "count": 1
-    },
-    {
-      "stage": "lint",
       "path": "backend/tea/test_sharing.py",
       "rule": "B905",
       "identity": "ddc87d478f1362c7237d4d43f42778abf7d53caafec8267a4b4e9dc82a9c6402",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "E501",
-      "identity": "40d24d070de9c126cbd6c355f30e905f44eadac57b7025d25be60f6a8c603658",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "E501",
-      "identity": "5d20da918a58ab63069825bbce59fb08468d462d5f8041419c22bb04c0843ea1",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "E501",
-      "identity": "93a610db8b5fb4d18559046a60ef3b8e23a624f747466dc6664a1ccc828410e4",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "E501",
-      "identity": "9f56fbd8c8db4a7b03b59190fb1aaca32377becf3546af2b48f51d000f2bda0c",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "E501",
-      "identity": "ad06d36fd87c36aee1eaa7c8be429db3b0f5dfc63ad6f96714f6b3b25818b16a",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "E501",
-      "identity": "bbf3a68a50ffeaee57f663df35dfd487719aa9944b1020b1252c2e05193046b6",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "E501",
-      "identity": "e1c1206109fa07bc35788f83787c6783650766d280ba406606b95a8c3b954db7",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "E501",
-      "identity": "f0ae75917c67095684d88e21c9fd575d263b5d19d4f1f0b08e75466cfe4abc78",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "I001",
-      "identity": "6d51a29f82877f78d7136bee5399f49cca627ed3d273be9e2a35b5e42bfa9a54",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_tastings.py",
-      "rule": "E501",
-      "identity": "ab6800d4fc46a4c2afa1c2189afe2c550d602fc910727328c3cdd9ac21191fc0",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_tastings.py",
-      "rule": "E501",
-      "identity": "c2f392fa49a86b1212e2cb61aeb308183428180fd557eeebdb39466bc900adae",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_tastings.py",
-      "rule": "E501",
-      "identity": "ec83b6462f4e7651e6d0287222d209ff556d956d00164f70b02fb968442b1017",
       "count": 1
     },
     {
@@ -1436,48 +1023,6 @@
       "path": "backend/tea/test_teas.py",
       "rule": "E501",
       "identity": "ecefe636e552a474e3b299aeb8a42378296815af8d925d05704d6d6314a6a7bc",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/tests.py",
-      "rule": "B023",
-      "identity": "423e7205bb5757a1066aac7325cd46608ea4d031a4ac6109d80181594215ee0f",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/tests.py",
-      "rule": "B023",
-      "identity": "a7e253c99cc252724b53c8f15653da0052020740d9173f6d6c65d3cd76130a16",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/trash.py",
-      "rule": "E501",
-      "identity": "292bff2c5cb07fc8bd6f04e845535bac6a06710e59ff42c4067cbc1277fd475f",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/trash.py",
-      "rule": "E501",
-      "identity": "39f956ebfa26cd7d83169d7037fd105ddcc26a2aea634d3fba2354a8a2781b7a",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/trash.py",
-      "rule": "E501",
-      "identity": "68df6045e934f8012bbc10eb92c9b5d630cc01a3cad1108344e7ad4923876bf8",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/trash.py",
-      "rule": "I001",
-      "identity": "bfeeee3065c36448ef7b708c74096592a1576fcc57761d044d8dc844f727221a",
       "count": 1
     },
     {

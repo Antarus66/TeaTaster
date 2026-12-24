@@ -3,25 +3,28 @@ import uuid
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils.timezone import now
-from drf_spectacular.utils import extend_schema
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .identity import owned
-from .pages import CURSOR, INVALID, page, page_schema
+from .common.pagination import CURSOR, page
+from .common.permissions import filter_by_owner
+from .common.serializers import INVALID, page_schema
 from .models import ShareLink, Tasting
 from .tastings import Summary
 
 
 class Trash(APIView):
-    @extend_schema(parameters=[CURSOR], responses={200: page_schema("TrashPage", Summary), 400: INVALID})
+    @extend_schema(
+        parameters=[CURSOR],
+        responses={200: page_schema("TrashPage", Summary), 400: INVALID},
+    )
     def get(self, request):
-        rows = (
-            owned(request, Tasting.objects.exclude(deleted_at=None))
-            .select_related("tea__type")
-        )
+        rows = filter_by_owner(
+            request.user, Tasting.objects.exclude(deleted_at=None)
+        ).select_related("tea__type")
         return page(request, rows, Summary, order="-deleted_at", scope="trash")
 
 
@@ -32,7 +35,7 @@ class Move(APIView):
     @transaction.atomic
     def post(self, request, pk):
         row = get_object_or_404(
-            owned(request, Tasting.objects.select_for_update()),
+            filter_by_owner(request.user, Tasting.objects.select_for_update()),
             pk=pk,
             deleted_at__isnull=not self.restore,
         )
@@ -49,7 +52,9 @@ class PurgeIDs(serializers.ListField):
         # Reject oversized input before DRF validates every individual element.
         if isinstance(data, list):
             if len(data) > self.max_length:
-                raise serializers.ValidationError(f"At most {self.max_length} IDs are allowed.")
+                raise serializers.ValidationError(
+                    f"At most {self.max_length} IDs are allowed."
+                )
             if any(type(pk) is not int for pk in data):
                 raise serializers.ValidationError("Expected integer IDs.")
         return super().to_internal_value(data)
@@ -58,18 +63,22 @@ class PurgeIDs(serializers.ListField):
 class Confirmation(serializers.Serializer):
     ids = PurgeIDs(
         child=serializers.IntegerField(min_value=1, max_value=2**63 - 1),
-        allow_empty=False, min_length=1, max_length=100
+        allow_empty=False,
+        min_length=1,
+        max_length=100,
     )
 
 
 class Empty(APIView):
-    @extend_schema(request=Confirmation, responses={204: None, 400: OpenApiTypes.OBJECT})
+    @extend_schema(
+        request=Confirmation, responses={204: None, 400: OpenApiTypes.OBJECT}
+    )
     @transaction.atomic
     def post(self, request):
         data = Confirmation(data=request.data)
         data.is_valid(raise_exception=True)
-        rows = owned(
-            request,
+        rows = filter_by_owner(
+            request.user,
             Tasting.objects.filter(
                 pk__in=data.validated_data["ids"], deleted_at__isnull=False
             ),

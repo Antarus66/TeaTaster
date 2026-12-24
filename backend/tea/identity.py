@@ -81,9 +81,3 @@ def session(request):
 def sign_out(request):
     logout(request)
     return Response(status=204)
-
-
-def owned(request, queryset, field="owner"):
-    if not request.user.is_authenticated:
-        return queryset.none()
-    return queryset.filter(**{field: request.user})

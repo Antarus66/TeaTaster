@@ -10,13 +10,14 @@ from pathlib import Path
 
 import boundaries
 import compatibility
+import http_contract
 import style
 from contracts import Stage, fingerprint
 
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "testing/backend/reference"
 SOURCE = ("boundaries", "format", "lint")
-REQUIRED = (*SOURCE, "harness", "reference", "scenarios", *compatibility.STAGES)
+REQUIRED = (*SOURCE, "harness", "reference", "scenarios", "http", *compatibility.STAGES)
 DIGESTS = {
     "runtime": "dcda4195fda196c5d3c47c7ee6dededffb3f9400a320c34a1fedc5b58b7e7396",
     "schema": "fcbde173eceb839a7a1ee991f101be998a5000ba8b83e14f11694a9e1473db08",
@@ -165,6 +166,7 @@ def main():
         "style": lambda: style.check(ROOT),
         "boundaries": lambda: boundaries.check(ROOT),
         "runtime": lambda: compatibility.check(ROOT, REFERENCE),
+        "http": lambda: http_contract.check(ROOT, REFERENCE),
     }
     for name, check in checks.items():
         try:

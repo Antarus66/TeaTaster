@@ -6,7 +6,7 @@ from django.test import TransactionTestCase
 from rest_framework.test import APIClient
 
 from .models import ShareLink
-from .test_tastings import payload, url
+from .tests.fixtures import TASTINGS_URL, payload
 
 
 class Sharing(TransactionTestCase):
@@ -14,8 +14,10 @@ class Sharing(TransactionTestCase):
         self.owner = User.objects.create_user("test")
         self.client = APIClient()
         self.client.force_authenticate(self.owner)
-        self.id = self.client.post(url, dict(payload(), notes="private note"), format="json").json()["id"]
-        self.path = f"{url}{self.id}/"
+        self.id = self.client.post(
+            TASTINGS_URL, dict(payload(), notes="private note"), format="json"
+        ).json()["id"]
+        self.path = f"{TASTINGS_URL}{self.id}/"
 
     def test_issue(self):
         path = self.path + "share/"
@@ -41,14 +43,16 @@ class Sharing(TransactionTestCase):
         lemon = body["groups"][0]["picks"][0]
         for group, value in zip(body["groups"], (4, 2)):
             group["intensities"] = {lemon: value}
-        pk = self.client.post(url, body, format="json").json()["id"]
-        private = f"{url}{pk}/"
+        pk = self.client.post(TASTINGS_URL, body, format="json").json()["id"]
+        private = f"{TASTINGS_URL}{pk}/"
         token = self.client.post(private + "share/").json()["path"].split("/")[-1]
         path = f"/api/v1/public/tastings/{token}/"
         anon = APIClient()
         public = anon.get(path).json()
         self.assertEqual(public["groups"], self.client.get(private).json()["groups"])
-        self.assertEqual([g["intensities"] for g in public["groups"]], [{lemon: 4}, {lemon: 2}])
+        self.assertEqual(
+            [g["intensities"] for g in public["groups"]], [{lemon: 4}, {lemon: 2}]
+        )
         self.assertNotIn("draft_id", public)
         self.client.post(private + "trash/")
         self.assertEqual(anon.get(path).status_code, 404)
@@ -92,6 +96,7 @@ class Sharing(TransactionTestCase):
         initial = self.client.get(path).json()
         self.assertIsNone(initial["path"])
         self.assertFalse(ShareLink.objects.exists())
+
         def headers(state):
             return {"HTTP_X_SHARE_REVISION": state["revision"]}
 
@@ -106,14 +111,18 @@ class Sharing(TransactionTestCase):
         other = APIClient()
         other.force_authenticate(User.objects.create_user("other"))
         for client, expected in [(other, 404), (anon, 403), (csrf, 403)]:
-            for method in ["post", "patch", "delete"] + ([] if client == csrf else ["get"]):
+            for method in ["post", "patch", "delete"] + (
+                [] if client == csrf else ["get"]
+            ):
                 result = getattr(client, method)(path, **headers(active))
                 self.assertEqual(result.status_code, expected)
                 self.assertIn("no-store", result["Cache-Control"])
         self.assertNotIn("notes", anon.get(public).json())
 
         def consent(state, flag):
-            return self.client.patch(path, {"include_notes": flag}, format="json", **headers(state))
+            return self.client.patch(
+                path, {"include_notes": flag}, format="json", **headers(state)
+            )
 
         self.assertEqual(consent(active, "true").status_code, 400)
         visible = consent(active, True).json()
@@ -133,7 +142,9 @@ class Sharing(TransactionTestCase):
         self.assertFalse(replacement["include_notes"])
         self.assertEqual(self.client.delete(path, **headers(hidden)).status_code, 409)
         self.assertEqual(self.client.get(path).json(), replacement)
-        self.assertEqual(anon.get(public).json(), anon.get("/api/v1/public/tastings/unknown/").json())
+        self.assertEqual(
+            anon.get(public).json(), anon.get("/api/v1/public/tastings/unknown/").json()
+        )
         self.assertEqual(self.client.get(self.path).json()["notes"], "private note")
 
     def test_trash_races_issue(self):
@@ -157,11 +168,18 @@ class Sharing(TransactionTestCase):
         from django.db import connection
         from django.db.migrations.executor import MigrationExecutor
         from django.utils.timezone import now
-        other = self.client.post(url, payload(), format="json").json()["id"]
+
+        other = self.client.post(TASTINGS_URL, payload(), format="json").json()["id"]
         target = [("tea", "0009_share_privacy")]
         try:
-            old = MigrationExecutor(connection).migrate([("tea", "0008_pick_intensity")]).apps
-            old.get_model("tea", "Tasting").objects.filter(pk=other).update(deleted_at=now())
+            old = (
+                MigrationExecutor(connection)
+                .migrate([("tea", "0008_pick_intensity")])
+                .apps
+            )
+            old.get_model("tea", "Tasting").objects.filter(pk=other).update(
+                deleted_at=now()
+            )
             links = old.get_model("tea", "ShareLink").objects
             token = links.create(tasting_id=self.id).token
             links.create(tasting_id=other)
@@ -172,7 +190,11 @@ class Sharing(TransactionTestCase):
 
     def test_log_filter_with_share_paths(self):
         import logging
+
         from config.redaction import PrivatePaths
+
         for path in ("/share/fixture", "/api/v1/public/tastings/fixture/"):
-            record = logging.LogRecord("django.request", 30, "", 1, "Missing: %s", (path,), None)
+            record = logging.LogRecord(
+                "django.request", 30, "", 1, "Missing: %s", (path,), None
+            )
             self.assertFalse(PrivatePaths().filter(record))

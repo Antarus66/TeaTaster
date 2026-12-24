@@ -1,29 +1,10 @@
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
-from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
-PROVIDERS = {
-    name: {"APP": {"client_id": "test", "secret": "test"}}
-    for name in settings.PROVIDERS
-}
-
-
-def profile(adapter, request, app, token, **kwargs):
-    return adapter.get_provider().sociallogin_from_response(
-        request,
-        {
-            "id": "42",
-            "sub": "42",
-            "login": "pat",
-            "name": "Pat Green",
-            "first_name": "Pat",
-            "last_name": "Green",
-            "email": "pat@example.org",
-        },
-    )
+from tea.tests.fixtures import PROVIDERS, profile
 
 
 @override_settings(SOCIALACCOUNT_PROVIDERS=PROVIDERS)
@@ -43,7 +24,7 @@ class SocialTests(TestCase):
         for provider in PROVIDERS:
             path = f"/accounts/{provider}/login/"
 
-            def callback(**query):
+            def callback(path=path, **query):
                 response = self.client.post(path, {"next": "/new-degustation"})
                 state = parse_qs(urlparse(response.url).query)["state"][0]
                 return self.client.get(path + "callback/", {"state": state, **query})
@@ -64,7 +45,8 @@ class SocialTests(TestCase):
             ids = set()
             for _ in range(2):
                 with patch(
-                    "allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token",
+                    "allauth.socialaccount.providers.oauth2.client."
+                    "OAuth2Client.get_access_token",
                     return_value={"access_token": "fake"},
                 ):
                     from allauth.socialaccount.adapter import get_adapter
@@ -106,12 +88,10 @@ class SessionTests(TestCase):
 
 class AccessTests(TestCase):
     def test_roles(self):
-        from types import SimpleNamespace
-
         from django.contrib.auth.models import AnonymousUser
 
-        from .identity import owned
-        from .models import Identity
+        from tea.common.permissions import filter_by_owner
+        from tea.models import Identity
 
         member = User.objects.create_user("member")
         admin = User.objects.create_superuser("admin")
@@ -125,14 +105,7 @@ class AccessTests(TestCase):
                 self.client.get("/admin/auth/user/").status_code,
                 200 if user == admin else 302,
             )
-            rows = owned(SimpleNamespace(user=user), Identity.objects.all(), "user")
+            rows = filter_by_owner(user, Identity.objects.all(), "user")
             self.assertEqual(
                 [r.user for r in rows], [user] if user.is_authenticated else []
             )
-
-
-class PaperBackgroundTests(TestCase):
-    def test_login_and_authenticated_admin_share_the_application_tile(self):
-        self.assertContains(self.client.get("/admin/login/"), "/paper-fibre.png")
-        self.client.force_login(User.objects.create_superuser(username="review-admin"))
-        self.assertContains(self.client.get("/admin/"), "/paper-fibre.png")
