@@ -37,3 +37,19 @@ The branch retains 134 unrelated findings. The integrator owns removal of 13 obs
 
 The worker left the reference, shared models, admin registration, migrations and frontend intact.
 The coordinator must repeat the harness and affected consumer tests after the merge.
+
+## Integration
+
+The coordinator reviewed worker 8621921 and tested the combined tree at 4893a1c.
+The default backend command passed. The original reference remains unchanged.
+The integrator removed resolved allowances. The combined report lists 134 original occurrences.
+
+~~~text
+PASS harness 44 tests.
+PASS http 180 requests, 23 operations, 112 routes and 10 model snapshots match the original.
+PASS migrations 9 application migrations.
+PASS schema 23 operations.
+PASS seed Two seeds, 170 stable IDs.
+PASS tests 52 tests, 0 failed, 0 skipped, 0 missing, 0 duplicate IDs.
+  10 passed (17.0s)
+~~~

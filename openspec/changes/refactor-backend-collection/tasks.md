@@ -27,4 +27,4 @@ Wait for group 2. The coordinator owns the shared reference. Leave remaining mod
 
 - [x] 3.1 Test live tea corrections through private and shared history. Check that archive preserves history and prevents a new save with the archived tea.
 - [x] 3.2 Run `collection.spec.js`, `privateLists.spec.js` and `save.spec.js` against the isolated stack. Check private cache headers on success and error.
-- [ ] 3.3 Run the backend command. Record test identities, API comparison and resolved findings in `verification.md`. Repeat the harness after the coordinator merges this branch.
+- [x] 3.3 Run the backend command. Record test identities, API comparison and resolved findings in `verification.md`. Repeat the harness after the coordinator merges this branch.
