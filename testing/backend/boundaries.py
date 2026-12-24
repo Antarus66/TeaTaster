@@ -33,8 +33,48 @@ FEATURE_LAYERS = COMMON_LAYERS | {
     "views",
 }
 API_LAYERS = {"serializers", "fields", "views", "urls"}
+INTERFACES = {
+    ("tastings", "collection"): {"models.Tea", "serializers.TeaSerializer"},
+    ("tastings", "wheels"): {
+        "models.WheelVersion",
+        "serializers.WheelSerializer",
+        "snapshots.iter_colored_leaves",
+        "snapshots.iter_leaf_eligibility",
+    },
+    ("sharing", "tastings"): {
+        "models.Tasting",
+        "queries.active_tastings",
+        "queries.with_tasting_details",
+        "services.locked_tastings",
+        "serializers.ObservationGroupSerializer",
+    },
+    ("sharing", "collection"): {"models.Tea"},
+    ("sharing", "wheels"): {"models.WheelVersion"},
+    ("tastings.trash", "tastings"): {
+        "models.Tasting",
+        "queries.active_tastings",
+        "services.locked_tastings",
+        "serializers.TastingSummarySerializer",
+    },
+    ("tastings.trash", "sharing"): {"services.revoke_locked_link"},
+}
+ORM_WRITES = {
+    "bulk_create",
+    "bulk_update",
+    "create",
+    "delete",
+    "get_or_create",
+    "save",
+    "save_base",
+    "update",
+    "update_or_create",
+}
+OUTPUT_CORRECTION = "Share field declarations. Keep validation on submission."
 HTTP_MODULES = (
     "django.http",
+    "django.conf.urls",
+    "django.core.handlers",
+    "django.middleware",
     "requests",
     "httpx",
     "urllib.request",
@@ -83,6 +123,12 @@ class Module:
     @property
     def shared(self):
         return self.belongs_to("tea.common")
+
+
+def module_from_path(relative):
+    name = ".".join(relative.with_suffix("").parts[1:]).removesuffix(".__init__")
+    package = name if relative.stem == "__init__" else name.rpartition(".")[0]
+    return Module.parse(name), package
 
 
 def placement(module, path):
@@ -160,6 +206,48 @@ def definitions(tree, aliases):
                     break
 
 
+def feature_access(source, target):
+    if target.layer in {"views", "urls"}:
+        return  # FEATURE_VIEW already covers these.
+    member = target.name.removeprefix(f"tea.features.{target.feature}").lstrip(".")
+    allowed = INTERFACES.get((source.feature, target.feature))
+    if any(part.startswith("_") for part in member.split(".")):
+        yield "FEATURE_PRIVATE", "Use a public interface of the owning feature."
+    elif not allowed:
+        yield "FEATURE_EDGE", "Remove this dependency. See the direct feature table."
+    elif (
+        source.feature == "sharing"
+        and target.feature in {"collection", "wheels"}
+        and source.layer != "serializers"
+    ):
+        yield "FEATURE_INTERFACE", "Use these models only for public representations."
+    elif member and member not in allowed:
+        if not any(symbol.startswith(member + ".") for symbol in allowed):
+            yield "FEATURE_INTERFACE", "Use only the public symbols in boundaries.md."
+
+
+def layer_access(source, target):
+    if source.layer == "queries" and target.layer == "services":
+        yield "QUERY_SERVICE", "Call write services outside the read layer."
+    if source.layer == "snapshots" and (
+        target.layer in {"models", "queries", "services"}
+        or target.belongs_to("django.db", "django.apps")
+        or (target.belongs_to("django") and "models" in target.name.split("."))
+    ):
+        yield "SNAPSHOT_DB", "Pass the snapshot or catalog rows to this operation."
+    if (
+        source.name.startswith("tea.features.tastings.serializers.")
+        and not source.belongs_to("tea.features.tastings.serializers.submission")
+        and target.belongs_to(
+            "tea.features.tastings.serializers.submission",
+            "tea.features.tastings.serializers.TastingSubmissionSerializer",
+            "tea.features.tastings.serializers.parse_submission",
+            "tea.features.tastings.validators",
+        )
+    ):
+        yield "OUTPUT_INPUT", OUTPUT_CORRECTION
+
+
 def forbidden(source, target):
     if source.name in REGISTRIES and target.feature and target.layer != source.layer:
         yield "REGISTRY", f"Import only feature {source.layer} in {source.name}."
@@ -167,13 +255,14 @@ def forbidden(source, target):
         yield "SHARED", "Pass data into common code. Remove the app dependency."
     if source.layer == "tests":
         return
-    if source.layer in {"models", "queries", "services"}:
+    if source.layer in {"models", "queries", "services", "snapshots", "validators"}:
         if target.layer in API_LAYERS or target.belongs_to(*HTTP_MODULES):
             yield "HTTP", "Move HTTP handling to views. Pass explicit values."
     if source.layer == "models" and target.layer in {"queries", "services"}:
         yield "MODEL", "Call services or queries outside model definitions."
-    if source.feature and source.layer == "models" and target.belongs_to("tea.models"):
+    if source.feature and target.belongs_to("tea.models"):
         yield "DISCOVERY", "Use the feature model or a lazy relationship."
+    yield from layer_access(source, target)
     if source.feature and target.feature and source.feature != target.feature:
         if target.layer in {"views", "urls"}:
             yield "FEATURE_VIEW", "Call a public feature function instead of a view."
@@ -182,6 +271,34 @@ def forbidden(source, target):
             "tastings.trash",
         }:
             yield "TASTING_CORE", "Keep trash and sharing outside the tasting core."
+        else:
+            yield from feature_access(source, target)
+
+
+def input_inheritance(tree, location):
+    """Find local validation bases that require no import."""
+    classes = [node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
+    inputs = set()
+    for node in classes:
+        methods = {
+            child.name
+            for child in node.body
+            if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef)
+        }
+        inherits_input = any(
+            isinstance(base, ast.Name) and base.id in inputs for base in node.bases
+        )
+        if inherits_input or any(name.startswith("validate") for name in methods):
+            inputs.add(node.name)
+            output = node.name == "ObservationGroupSerializer"
+            if output or "to_representation" in methods:
+                yield Finding(
+                    location,
+                    "OUTPUT_INPUT",
+                    OUTPUT_CORRECTION,
+                    fingerprint(ast.dump(node)),
+                    node.lineno,
+                )
 
 
 def declaration_findings(module, tree, aliases, location):
@@ -198,6 +315,8 @@ def declaration_findings(module, tree, aliases, location):
 
     if module.layer == "tests":
         return
+    if module.feature == "tastings" and module.layer == "serializers":
+        yield from input_inheritance(tree, location)
     for node, role in definitions(tree, aliases):
         if module.layer != role:
             yield Finding(
@@ -209,12 +328,152 @@ def declaration_findings(module, tree, aliases, location):
             )
 
 
+class QueryWrites(ast.NodeVisitor):
+    """Follow manager and queryset assignments within their scope."""
+
+    def __init__(self):
+        self.names = {}
+        self.writes = []
+
+    def receiver(self, expr):
+        match expr:
+            case ast.Name(id=name):
+                return self.names.get(name)
+            case ast.Attribute(attr="objects" | "_base_manager" | "_default_manager"):
+                return "queryset"
+            case ast.Call(func=ast.Attribute(value=receiver, attr=method)):
+                return self.result(self.receiver(receiver), method)
+            case ast.Await(value=value):
+                return self.receiver(value)
+            case ast.Subscript(value=value):
+                return self.result(self.receiver(value), "get")
+        return None
+
+    @staticmethod
+    def result(receiver, method):
+        # A projection remains a queryset until a row is read.
+        if method in {"aggregate", "aaggregate", "in_bulk", "ain_bulk"}:
+            return None
+        if method in {"values", "values_list"} and receiver:
+            return "projection"
+        if method.removeprefix("a") in {"first", "last", "get", "latest", "earliest"}:
+            return "instance" if receiver == "queryset" else None
+        if method in {"filter", "exclude", "select_related", "prefetch_related"}:
+            return receiver or "queryset"
+        return receiver
+
+    def visit_FunctionDef(self, node):
+        outer = self.names
+        self.names = outer.copy()
+        for arg in ast.walk(node.args):
+            if isinstance(arg, ast.arg):
+                self.names.pop(arg.arg, None)
+        self.generic_visit(node)
+        self.names = outer
+
+    def visit_AsyncFunctionDef(self, node):
+        self.visit_FunctionDef(node)
+
+    def bind(self, node, targets):
+        self.generic_visit(node)
+        receiver = self.receiver(node.value)
+        for target in targets:
+            if isinstance(target, ast.Name):
+                self.names[target.id] = receiver
+
+    def visit_Assign(self, node):
+        self.bind(node, node.targets)
+
+    def visit_AnnAssign(self, node):
+        self.bind(node, [node.target])
+
+    def visit_For(self, node):
+        if isinstance(node.target, ast.Name):
+            self.names[node.target.id] = self.result(self.receiver(node.iter), "get")
+        self.generic_visit(node)
+
+    def visit_AsyncFor(self, node):
+        self.visit_For(node)
+
+    def visit_Call(self, node):
+        if (
+            isinstance(node.func, ast.Attribute)
+            and node.func.attr.removeprefix("a") in ORM_WRITES
+            and self.receiver(node.func.value)
+        ):
+            self.writes.append(node)
+        self.generic_visit(node)
+
+
+def feature_packages(module):
+    packages = {"tea.features", f"tea.features.{module.feature}"}
+    for (caller, provider), symbols in INTERFACES.items():
+        if caller == module.feature:
+            prefix = f"tea.features.{provider}"
+            packages.add(prefix)
+            packages.update(prefix + "." + name.rpartition(".")[0] for name in symbols)
+    if module.layer == "serializers":
+        packages.add(f"tea.features.{module.feature}.serializers")
+    return packages
+
+
+def module_references(node, bindings, packages, aliases):
+    """Keep local aliases within the function that imports them."""
+    if isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
+        aliases = aliases.copy()
+    if isinstance(node, ast.arg):
+        aliases.pop(node.arg, None)
+    if node in bindings:
+        aliases.update(bindings[node])
+    if isinstance(node, ast.Attribute) and qualified(node.value, aliases) in packages:
+        yield node, qualified(node, aliases)
+    for child in ast.iter_child_nodes(node):
+        yield from module_references(child, bindings, packages, aliases)
+
+
+def dependency_findings(module, target_name, node, location, edges):
+    identity = fingerprint(ast.dump(node) + target_name)
+    target = Module.parse(target_name)
+    for rule, correction in forbidden(module, target):
+        yield Finding(location, rule, correction, identity, node.lineno)
+    if (
+        module.feature
+        and target.feature
+        and module.feature != target.feature
+        and module.layer != "tests"
+    ):
+        edges.setdefault(module.feature, {}).setdefault(
+            target.feature, (location, identity, node.lineno)
+        )
+
+
+def import_findings(module, tree, package, location, edges, aliases):
+    bindings = {}
+    for node, alias, target_name in imports(tree, package):
+        if alias is None:
+            yield Finding(
+                location,
+                "IMPORT",
+                "Correct the relative import.",
+                fingerprint(ast.dump(node)),
+                node.lineno,
+            )
+            continue
+        if alias.asname or isinstance(node, ast.ImportFrom):
+            name = alias.asname or alias.name
+            aliases[name] = target_name
+            bindings.setdefault(node, {})[name] = target_name
+        yield from dependency_findings(module, target_name, node, location, edges)
+
+    packages = feature_packages(module)
+    for node, target_name in module_references(tree, bindings, packages, {}):
+        yield from dependency_findings(module, target_name, node, location, edges)
+
+
 def inspect_file(path, root, edges):
     relative = path.relative_to(root)
     location = relative.as_posix()
-    name = ".".join(relative.with_suffix("").parts[1:]).removesuffix(".__init__")
-    module = Module.parse(name)
-    package = name if path.stem == "__init__" else name.rpartition(".")[0]
+    module, package = module_from_path(relative)
     for rule, correction in placement(module, relative):
         yield Finding(location, rule, correction, fingerprint(location))
 
@@ -227,38 +486,25 @@ def inspect_file(path, root, edges):
             "SYNTAX",
             "Correct Python syntax.",
             fingerprint(content),
-            exc.lineno,
+            exc.lineno or 1,
         )
         return
 
     aliases = {}
-    for node, alias, target_name in imports(tree, package):
-        identity = fingerprint(ast.dump(node) + target_name)
-        if alias is None:
+    yield from import_findings(module, tree, package, location, edges, aliases)
+    yield from declaration_findings(module, tree, aliases, location)
+
+    if module.layer == "queries":
+        visitor = QueryWrites()
+        visitor.visit(tree)
+        for node in visitor.writes:
             yield Finding(
                 location,
-                "IMPORT",
-                "Correct the relative import.",
-                identity,
+                "QUERY_WRITE",
+                "Move ORM mutations into a service.",
+                fingerprint(ast.dump(node)),
                 node.lineno,
             )
-            continue
-        if alias.asname or isinstance(node, ast.ImportFrom):
-            aliases[alias.asname or alias.name] = target_name
-        target = Module.parse(target_name)
-        for rule, correction in forbidden(module, target):
-            yield Finding(location, rule, correction, identity, node.lineno)
-        if (
-            module.feature
-            and target.feature
-            and module.feature != target.feature
-            and module.layer != "tests"
-        ):
-            edges.setdefault(module.feature, {}).setdefault(
-                target.feature, (location, identity, node.lineno)
-            )
-
-    yield from declaration_findings(module, tree, aliases, location)
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and qualified(node.func, aliases) in LOADERS:

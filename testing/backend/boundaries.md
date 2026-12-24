@@ -31,9 +31,16 @@ Use the same rules in a layer package and its submodules.
 | Rule | Correction |
 | --- | --- |
 | SHARED | Remove feature and model registry imports from common code. Pass the necessary inputs. |
-| HTTP | Keep HTTP libraries, DRF and API layers outside models, queries and services. Translate errors in views. |
+| HTTP | Keep HTTP libraries, routing, DRF and API layers outside models, queries, services, validators and snapshots. Translate domain errors in views. |
 | MODEL | Keep service and query calls outside models. |
-| DISCOVERY | Use feature models or lazy relationships in model definitions. Avoid the app registry here. |
+| DISCOVERY | Use direct feature model imports or lazy relationships. Reserve `tea.models` for discovery, historical imports and external probes. |
+| QUERY_SERVICE | Call write services from the workflow owner. Keep queries independent of services. |
+| QUERY_WRITE | Move ORM mutations into a service. Pass a scoped queryset into a read helper. |
+| SNAPSHOT_DB | Pass rows or a pinned snapshot to the builder and readers. Leave Django models, queries, services and database access with the caller. |
+| OUTPUT_INPUT | Keep submission-only validation out of result serializers. Share neutral fields and use independent input and output classes. |
+| FEATURE_EDGE | Remove the undeclared dependency, even if it creates no cycle. |
+| FEATURE_INTERFACE | Use only the listed public symbols from the permitted layer. |
+| FEATURE_PRIVATE | Keep underscore-prefixed modules and helpers inside their feature. |
 | FEATURE_VIEW | Use public representations or functions instead of another feature's views and URLs. |
 | TASTING_CORE | Call tasting queries from sharing or trash. Never reverse this dependency. |
 | CYCLE | Follow the reported import chain. Remove a dependency. Repeat the check for additional cycles. |
@@ -41,17 +48,56 @@ Use the same rules in a layer package and its submodules.
 | IMPORT | Correct relative imports that traverse above the package root. |
 | SYNTAX | Correct the Python syntax at the reported location. |
 
-The graph treats `tastings.trash` as a separate feature.
-It permits `tastings.trash → sharing → tastings → collection` and `tastings → wheels`.
-Test modules can exercise multiple features. Their imports do not form runtime edges.
+## Direct feature dependencies
+
+Paths in the table are relative to `tea.features`. Each row permits just the named
+symbols. `tastings.trash` is separate from the tasting core. Accounts, collection,
+wheels and new independent features have no outgoing cross-feature dependencies.
+Test modules can exercise multiple features without creating runtime edges.
+
+| Caller | Provider | Allowed symbols |
+| --- | --- | --- |
+| tastings | collection | `models.Tea`, `serializers.TeaSerializer` |
+| tastings | wheels | `models.WheelVersion`, `serializers.WheelSerializer`, `snapshots.iter_colored_leaves`, `snapshots.iter_leaf_eligibility` |
+| sharing | tastings | `models.Tasting`, `queries.active_tastings`, `queries.with_tasting_details`, `services.locked_tastings`, `serializers.ObservationGroupSerializer` |
+| sharing public serializers | collection | `models.Tea` |
+| sharing public serializers | wheels | `models.WheelVersion` |
+| tastings.trash | tastings | `models.Tasting`, `queries.active_tastings`, `services.locked_tastings`, `serializers.TastingSummarySerializer` |
+| tastings.trash | sharing | `services.revoke_locked_link` |
+
+In sharing, `from ..tastings import queries as reads` permits
+`reads.active_tastings(user)`. It gives no access to `reads._filter_dates`.
+The sharing serializer layer uses the tea and wheel models to list public fields
+explicitly. Review that field list and the owner's consent rules at runtime.
+Document a new edge in the architecture and add passing and failing fixtures
+before extending `INTERFACES` in [boundaries.py](boundaries.py).
+
+## Read and output rules
+
+The query check follows Django managers, filtered querysets and assignments.
+For example, after `rows = Order.objects.filter(active=True)`,
+`rows.filter(pk=1).update(active=False)` is a write. Updating a local dictionary
+or a single dictionary from `rows.values("id").first()` is allowed.
+Check custom managers, callables and aliases passed between functions manually.
+Validation in feature models can still use the ORM. Wheel snapshot readers
+operate only on supplied data.
+
+The tasting serializer package exports both inputs and results. Its submission
+module owns pick and intensity validation. Other serializer modules can share
+field declarations without importing submission or the domain submission validators.
+The check also detects observation output inheriting local validation methods.
+Check the OpenAPI schemas, parsing errors, owner fields and public output separately.
+
 The check reports calls to `__import__`, `importlib.import_module` and Django's `import_string`.
-Review settings strings, URL includes, re-exports and runtime assignments separately.
+Review settings strings, URL includes, lazy relations, re-exports and runtime assignments separately.
 
 ## Review a finding
 
 Read the path, optional source line, rule and correction.
 File placement depends on the path. Declarations depend on the kind, name and misplaced role.
 Import findings depend on the statement syntax and resolved target.
+Qualified access and mutation findings use the member reference or call site.
+An import can violate multiple rules, including a cycle and a prohibited direction.
 The check counts each occurrence separately. Moving a line alone preserves its identity.
 The stage reports every finding. The verification command rejects every finding.
 

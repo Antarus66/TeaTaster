@@ -5,7 +5,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from boundaries import Module, imports, qualified
+from boundaries import Module, imports, module_from_path, qualified
 from contracts import Finding, Stage, fingerprint
 
 FUNCTION = ast.FunctionDef | ast.AsyncFunctionDef
@@ -16,12 +16,6 @@ POLICIES = {
     "GITHUB_SELECTION": "Share the local GitHub adapter decision in accounts.",
     "SHARE_REVISION": "Generate a new revision in one sharing operation.",
 }
-
-
-def module_from_path(relative):
-    name = ".".join(relative.with_suffix("").parts[1:]).removesuffix(".__init__")
-    package = name if relative.stem == "__init__" else name.rpartition(".")[0]
-    return Module.parse(name), package
 
 
 @dataclass(frozen=True)
