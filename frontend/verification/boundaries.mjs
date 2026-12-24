@@ -7,6 +7,7 @@ const colors =
   /(?:#[a-f\d]{3,8}\b|\b(?:rgb|hsl|lab|lch|oklch|oklab|color)\w*\(|\b(?:red|green|blue|white|black|gray|grey|purple|orange|pink|gold|teal|navy|brown|yellow)\b)/i;
 const font = /(?:serif|arial|georgia|system-ui|roboto|monospace|helvetica)/i;
 export function violations(file, source) {
+  file = file.replace(/^src\//, '');
   if (/^design-system\/tokens\//.test(file)) return [];
   const library = file.startsWith('design-system/');
   const errors = [];
@@ -59,9 +60,14 @@ export function violations(file, source) {
   return errors;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const errors = ['components', 'pages', 'styles', 'design-system'].flatMap((dir) =>
+  const errors = ['src', 'components', 'pages', 'styles', 'design-system'].flatMap((dir) =>
     readdirSync(dir, { recursive: true })
-      .filter((p) => /\.(css|tsx?|jsx?)$/.test(p) && !p.includes('.stories.'))
+      .filter(
+        (p) =>
+          /\.(css|tsx?|jsx?)$/.test(p) &&
+          !/\.(?:stories|test|spec)\./.test(p) &&
+          !p.includes('/fixtures/'),
+      )
       .flatMap((p) => violations(dir + '/' + p, readFileSync(dir + '/' + p, 'utf8'))),
   );
   if (errors.length) {

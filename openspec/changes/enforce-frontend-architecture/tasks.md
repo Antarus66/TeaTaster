@@ -68,11 +68,11 @@ Groups 2–4 supply the original coverage, tested rules and skill wiring. Packag
 
 Wait for 5.5. Keep the old source discoverable while introducing the new tree. Preserve the deployment and UI contracts.
 
-- [ ] 6.1 Introduce `frontend/src/` and `@/*` resolution in TypeScript, Next, Vitest, Storybook and the catalog symbol checker. Verify the same component resolves through the alias and its existing relative path.
-- [ ] 6.2 Extend ESLint, presentation rules and test discovery across both trees. Confirm a moved case runs exactly once, node-environment server tests still run, Playwright cases stay out of Vitest and unthemed controls still fail.
-- [ ] 6.3 Update Storybook discovery and coverage for old and new roots. Verify dedicated and grouped stories against production symbols, overlays and existing IDs. Test that a deliberately missing export still fails.
+- [x] 6.1 Introduce `frontend/src/` and `@/*` resolution in TypeScript, Next, Vitest, Storybook and the catalog symbol checker. Verify the same component resolves through the alias and its existing relative path.
+- [x] 6.2 Extend ESLint, presentation rules and test discovery across both trees. Confirm a moved case runs exactly once, node-environment server tests still run, Playwright cases stay out of Vitest and unthemed controls still fail.
+- [x] 6.3 Update Storybook discovery and coverage for old and new roots. Verify dedicated and grouped stories against production symbols, overlays and existing IDs. Test that a deliberately missing export still fails.
 - [ ] 6.4 Mount `frontend/src` alongside remaining legacy mounts in `compose.override.yml`. Preserve public assets and container dependencies. Verify reload through the default, callback and test gateways and confirm the built-image configuration has no source dependency.
-- [ ] 6.5 Check the path map against collected test, story and route identities. Verify the transitional rules permit old consumers of public entries and reject new dependencies on legacy internals. Record the tooling review.
+- [x] 6.5 Check the path map against collected test, story and route identities. Verify the transitional rules permit old consumers of public entries and reject new dependencies on legacy internals. Record the tooling review.
 
 ## 7. Phase 2 — Extract infrastructure and domain contracts
 

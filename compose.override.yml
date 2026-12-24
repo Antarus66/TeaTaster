@@ -6,6 +6,7 @@ services:
       context: frontend
       target: development
     volumes:
+      - ./frontend/src:/app/src:ro
       - ./frontend/components:/app/components:ro
       - ./frontend/design-system:/app/design-system:ro
       - ./frontend/i18n:/app/i18n:ro

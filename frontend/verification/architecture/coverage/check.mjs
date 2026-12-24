@@ -25,7 +25,10 @@ if (process.argv.includes('--browser')) {
   check('browser', journeys(read('test-results/browser.json'), 'browser'));
 } else {
   for (const [key, items] of Object.entries(artifacts())) check(key, items);
-  check('unit', unitCases(list('vitest', 'list', 'tests', '--environment', 'jsdom', '--json')));
+  check(
+    'unit',
+    unitCases(list('vitest', 'list', 'tests', 'src', '--environment', 'jsdom', '--json')),
+  );
   check('unit', unitResults(read('test-results/unit.json')));
   for (const root of ['.storybook', 'verification']) {
     check(root, journeys(read(root + '/test-results/' + root + '.json'), root));
