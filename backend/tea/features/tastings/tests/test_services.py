@@ -4,6 +4,7 @@ from unittest.mock import Mock, patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase
+from django.utils.timezone import now
 
 from tea.features.collection.models import Tea
 from tea.features.tastings.models import ObservationGroup, Pick, Tasting
@@ -101,3 +102,29 @@ class ServiceTests(TestCase):
         self.assertIsNone(record.groups.get(key=5).temperature)
         self.assertEqual(Tasting.objects.get().started_at, record.started_at)
         self.assertEqual(list(Pick.objects.values()), initial)
+
+    def test_replays_skip_submission_parsing_after_archive_or_trash(self):
+        tea = Tea.objects.create(
+            name="Tea", owner=self.owner, type_id=self.body.pop("inline")["type"]
+        )
+        self.body["tea"] = tea.pk
+        row = self.save(self.body).tasting
+        unused = Mock(side_effect=AssertionError("replay parsed as a new submission"))
+        tea.archived_at = now()
+        tea.save()
+        for trashed in (False, True):
+            with self.subTest(trashed=trashed):
+                if trashed:
+                    row.deleted_at = now()
+                    row.save()
+                replay = self.save(self.body, unused)
+                self.assertFalse(replay.created)
+                self.assertEqual(replay.tasting, row)
+                for change in ({"rating": 4}, {"groups": []}):
+                    with self.assertRaises(DraftConflictError):
+                        self.save(self.body | change, unused)
+                stored = Tasting.objects.get()
+                self.assertEqual(stored.deleted_at, row.deleted_at)
+                self.assertEqual(stored.fingerprint, row.fingerprint)
+                self.assertIsNone(stored.rating)
+        unused.assert_not_called()
