@@ -1,12 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 from django.contrib.auth.models import User
 from django.db import connections
 from django.test import TransactionTestCase
 from rest_framework.test import APIClient
 
-from .models import ShareLink
-from .tests.fixtures import TASTINGS_URL, payload
+from tea.models import ShareLink
+from tea.tests.fixtures import TASTINGS_URL, payload
 
 
 class Sharing(TransactionTestCase):
@@ -25,10 +26,14 @@ class Sharing(TransactionTestCase):
         self.assertEqual(self.client.post(path).status_code, 404)
         self.assertFalse(ShareLink.objects.exists())
 
-        def issue(_):
+        ready = Barrier(2, timeout=10)
+
+        def issue(index):
             try:
                 client = APIClient()
                 client.force_authenticate(self.owner)
+                if index is not None:
+                    ready.wait()
                 return client.post(path).json()["path"]
             finally:
                 connections.close_all()
@@ -41,7 +46,7 @@ class Sharing(TransactionTestCase):
     def test_public_strengths_are_scoped_to_the_saved_group(self):
         body = payload()
         lemon = body["groups"][0]["picks"][0]
-        for group, value in zip(body["groups"], (4, 2)):
+        for group, value in zip(body["groups"], (4, 2), strict=True):
             group["intensities"] = {lemon: value}
         pk = self.client.post(TASTINGS_URL, body, format="json").json()["id"]
         private = f"{TASTINGS_URL}{pk}/"
@@ -148,10 +153,14 @@ class Sharing(TransactionTestCase):
         self.assertEqual(self.client.get(self.path).json()["notes"], "private note")
 
     def test_trash_races_issue(self):
+        ready = Barrier(2, timeout=10)
+
         def send(action):
             try:
                 client = APIClient()
                 client.force_authenticate(self.owner)
+                if action != "restore":
+                    ready.wait()
                 return client.post(self.path + action + "/").status_code
             finally:
                 connections.close_all()
@@ -167,6 +176,7 @@ class Sharing(TransactionTestCase):
     def test_grant_migration(self):
         from django.db import connection
         from django.db.migrations.executor import MigrationExecutor
+        from django.db.migrations.recorder import MigrationRecorder
         from django.utils.timezone import now
 
         other = self.client.post(TASTINGS_URL, payload(), format="json").json()["id"]
@@ -185,6 +195,7 @@ class Sharing(TransactionTestCase):
             links.create(tasting_id=other)
         finally:
             MigrationExecutor(connection).migrate(target)
+        self.assertIn(target[0], MigrationRecorder(connection).applied_migrations())
         self.assertEqual(ShareLink.objects.get().token, token)
         self.assertFalse(ShareLink.objects.get().include_notes)
 

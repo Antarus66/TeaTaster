@@ -95,104 +95,6 @@
       "count": 1
     },
     {
-      "stage": "boundaries",
-      "path": "backend/tea/sharing.py",
-      "rule": "APP_ROOT",
-      "identity": "732b2b95d226284b19e208e9d4426c87b6ce4a6a730c91b2312663c8b27e0d1c",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/sharing.py",
-      "rule": "DEFINITION",
-      "identity": "17a9ac5029e886a1cc759d707d9b6cb7cba897a5e3bc92bb8e6639bb132fc6d3",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/sharing.py",
-      "rule": "DEFINITION",
-      "identity": "5d518d91ef7be59703865f7d7153c1865f9a1a2a164f2609052b9174a4964f6d",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/sharing.py",
-      "rule": "DEFINITION",
-      "identity": "60d7060ba192f1a548076fe01f763e34ca3590095ee0f1b7047cdde2df479ca5",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/sharing.py",
-      "rule": "DEFINITION",
-      "identity": "9466a865d82c14483ea9c936e5a996393f82281d99cb56bc7d6c5ccc5fe066bc",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/sharing.py",
-      "rule": "DEFINITION",
-      "identity": "cd36c8ae044d8f5b78ea48b6e88c7b3c8566b312c79c6e9f40a34ab3dbfafe89",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/sharing.py",
-      "rule": "DEFINITION",
-      "identity": "e4804f1609606c7230336c4579a371ff3a53a0758b034d0c1b51eb6df84d3088",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/sharing.py",
-      "rule": "DEFINITION",
-      "identity": "f3ce3b83ced562231c620b92085086334bc06ed18905cd465c5014f9542045be",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "APP_ROOT",
-      "identity": "c16e0d4b1b338cc5870ec9114e2cad93976e5071eea7e3b0b47ea5b2921bd4f3",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/trash.py",
-      "rule": "APP_ROOT",
-      "identity": "6e9925820cc1e5b7a0539ae5ec38803d5737cfaced430681b35eb5e9b154766c",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/trash.py",
-      "rule": "DEFINITION",
-      "identity": "491970e5db69acd58025c21705c30677726d108003656f3a1b27804343a20d1e",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/trash.py",
-      "rule": "DEFINITION",
-      "identity": "505da582fd57d97546af3de009fd11bf6da280062a29428830198db2631048f6",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/trash.py",
-      "rule": "DEFINITION",
-      "identity": "6f870e862f1edd24742d34f0952029521241b01f358cca7336c5d357f3d369f1",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/trash.py",
-      "rule": "DEFINITION",
-      "identity": "f98a647566e559e132a34a18e4851ac8b98eabeec9945af2c91bb9900974a3d5",
-      "count": 1
-    },
-    {
       "stage": "format",
       "path": "backend/config/database.py",
       "rule": "format",
@@ -659,13 +561,6 @@
       "path": "backend/tea/models.py",
       "rule": "E501",
       "identity": "39b2d31facbd6db99c68b95d03cdf5544d4b15138ce5f89df3765c554f3c95a4",
-      "count": 1
-    },
-    {
-      "stage": "lint",
-      "path": "backend/tea/test_sharing.py",
-      "rule": "B905",
-      "identity": "ddc87d478f1362c7237d4d43f42778abf7d53caafec8267a4b4e9dc82a9c6402",
       "count": 1
     }
   ]

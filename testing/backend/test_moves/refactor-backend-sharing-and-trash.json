@@ -1,0 +1,9 @@
+{
+  "tea.test_sharing.Sharing.test_grant_migration": "tea.features.sharing.tests.test_lifecycle.Sharing.test_grant_migration",
+  "tea.test_sharing.Sharing.test_issue": "tea.features.sharing.tests.test_lifecycle.Sharing.test_issue",
+  "tea.test_sharing.Sharing.test_log_filter_with_share_paths": "tea.features.sharing.tests.test_lifecycle.Sharing.test_log_filter_with_share_paths",
+  "tea.test_sharing.Sharing.test_management": "tea.features.sharing.tests.test_lifecycle.Sharing.test_management",
+  "tea.test_sharing.Sharing.test_public_lifecycle": "tea.features.sharing.tests.test_lifecycle.Sharing.test_public_lifecycle",
+  "tea.test_sharing.Sharing.test_public_strengths_are_scoped_to_the_saved_group": "tea.features.sharing.tests.test_lifecycle.Sharing.test_public_strengths_are_scoped_to_the_saved_group",
+  "tea.test_sharing.Sharing.test_trash_races_issue": "tea.features.sharing.tests.test_lifecycle.Sharing.test_trash_races_issue"
+}
