@@ -42,3 +42,10 @@ Storybook prototypes only, alongside its normal planning permissions. Require
 the user's explicit choice of a rendered option before starting Propose or
 scaffolding a UI change, including direct proposal requests. Propose only the
 chosen design. Changes without UI impact follow the usual OpenSpec flow.
+
+## Backend changes
+
+Follow [backend instructions](backend/AGENTS.md) for backend code, callers and checks.
+Read the [backend architecture](openspec/architecture.md#backend-architecture) before planning.
+Run `python3 testing/backend/verify.py` from the repository root.
+Apply both sets of rules when a change also affects the interface.

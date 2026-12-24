@@ -19,27 +19,27 @@ Start here. The integrator owns `testing/backend/contracts.py`, `testing/backend
 - [x] 1.1 Check the worktree and revision against `4e25840`. Record any backend differences before selecting the reference. Exclude application edits from this change.
 - [x] 1.2 Define the finding fields and stage outcomes from design section 5. Test a valid result, a finding, a blocked stage and invalid data.
 - [x] 1.3 Document the command, both modes, function signatures, reference format and ownership table. Check that each group can test its interface with local fixtures.
-- [ ] 1.4 Record the local starting revision for groups 2 through 6. Check that each owner uses the same contract tests and distinct paths.
+- [x] 1.4 Record the local starting revision for groups 2 through 6. Check that each owner uses the same contract tests and distinct paths.
 
 ## 2. Document the architecture
 
 After group 1, the architecture owner edits only `openspec/architecture.md`. This group can run alongside groups 3 through 6.
 
-- [ ] 2.1 Add a section named `Backend architecture`. Distinguish current paths from the target tree. Account for all ten models, five features and nested trash.
-- [ ] 2.2 Document layer responsibilities, package growth, shared code and criteria for another Django app. Trace a simple tea edit and a complex history query.
-- [ ] 2.3 Explain the dependency arrows and public interfaces. Trace trash through link revocation without a reverse dependency from the tasting core.
-- [ ] 2.4 Document model discovery, admin registration, URLs, adapters, commands and seed paths. Check every compatibility path against migration 0007 and both external fixtures.
-- [ ] 2.5 Document the save and replay sequence from design section 2. Check the sequence against rollback, concurrent submission and conflict tests.
+- [x] 2.1 Add a section named `Backend architecture`. Distinguish current paths from the target tree. Account for all ten models, five features and nested trash.
+- [x] 2.2 Document layer responsibilities, package growth, shared code and criteria for another Django app. Trace a simple tea edit and a complex history query.
+- [x] 2.3 Explain the dependency arrows and public interfaces. Trace trash through link revocation without a reverse dependency from the tasting core.
+- [x] 2.4 Document model discovery, admin registration, URLs, adapters, commands and seed paths. Check every compatibility path against migration 0007 and both external fixtures.
+- [x] 2.5 Document the save and replay sequence from design section 2. Check the sequence against rollback, concurrent submission and conflict tests.
 
 ## 3. Connect agent and OpenSpec instructions
 
 After group 1, the instructions owner edits only `AGENTS.md`, `backend/AGENTS.md` and `openspec/config.yaml`. This group can run alongside groups 2 and 4 through 6.
 
-- [ ] 3.1 Add the root instruction and backend entry point. Check that both direct contributors to the same architecture section and command.
-- [ ] 3.2 Write concise backend rules with ASD-STE100. Include naming examples, manual reviews and the exception policy. Check each instruction for one action and clear scope.
-- [ ] 3.3 Add backend context and rules for proposal, design and tasks. Inspect the corresponding OpenSpec instructions for feature ownership, dependencies and evidence.
-- [ ] 3.4 Add Apply and Archive guidance. Inspect the Apply and Archive instructions in a disposable copy. Preserve the existing schema, skill scope and UI prerequisites.
-- [ ] 3.5 Review backend-only, UI-only and mixed examples from both entry points. Record which rules apply. Give the link list to the integrator for task 8.4.
+- [x] 3.1 Add the root instruction and backend entry point. Check that both direct contributors to the same architecture section and command.
+- [x] 3.2 Write concise backend rules with ASD-STE100. Include naming examples, manual reviews and the exception policy. Check each instruction for one action and clear scope.
+- [x] 3.3 Add backend context and rules for proposal, design and tasks. Inspect the corresponding OpenSpec instructions for feature ownership, dependencies and evidence.
+- [x] 3.4 Add Apply and Archive guidance. Inspect the Apply and Archive instructions in a disposable copy. Preserve the existing schema, skill scope and UI prerequisites.
+- [x] 3.5 Review backend-only, UI-only and mixed examples from both entry points. Record which rules apply. Give the link list to the integrator for task 8.4.
 
 ## 4. Configure Python style
 

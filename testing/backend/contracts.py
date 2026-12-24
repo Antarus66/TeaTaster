@@ -7,7 +7,7 @@ from typing import Literal
 
 
 def fingerprint(source: str | bytes) -> str:
-    """Identify exact syntax, text or file bytes without storing data."""
+    """Identify exact source bytes without storing data."""
     if isinstance(source, str):
         source = source.encode()
     return sha256(source).hexdigest()

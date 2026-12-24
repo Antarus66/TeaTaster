@@ -90,3 +90,96 @@ Administrators use Django Admin for user, catalog and tea type management and in
 - Taste again is available for active teas. Archived teas remain visible in past results.
 - Metadata corrections cover notes, rating and brewing measurements. Tea corrections go through the collection. Updating a tea also changes existing public results.
 - A revocable link omits notes until the owner opts in for that grant. The public page omits personal profile data.
+
+## Backend architecture
+
+Django installs one application named `tea`. A feature is a Python package inside this application.
+Keep one migration history. Consider a separate Django app only for independent migrations, reuse or a separate lifecycle.
+
+### Layout and ownership
+
+**Transition.** The current modules `identity`, `teas`, `catalog`, `wheels`, `tastings`, `trash` and `sharing` still live directly under `tea/`.
+The current `tea/models.py` defines all ten models. The following tree shows the target.
+Each package also has an `__init__.py`.
+
+```text
+backend/
+  manage.py  requirements.txt  Dockerfile  pyproject.toml  AGENTS.md
+  config/
+    settings.py  urls.py  health.py  views.py  serializers.py  probe.py
+    database.py  deployment.py  ingress.py  private_cache.py
+    production.py  redaction.py  asgi.py  wsgi.py
+  tea/
+    apps.py  models.py  admin.py  site.py  urls.py
+    features/
+      accounts/    models.py  adapters.py  serializers.py  views.py  urls.py  tests/
+      collection/  models.py  admin.py  serializers.py  views.py  urls.py  tests/
+      wheels/      models.py  admin.py  serializers.py  views.py  urls.py  tests/
+                   services.py  seeding.py  snapshots.py
+      tastings/    models.py  admin.py  serializers.py  views.py  urls.py
+                   services.py  queries.py  validators.py  tests/
+        trash/     serializers.py  views.py  urls.py  services.py  tests/
+      sharing/     models.py  serializers.py  views.py  urls.py
+                   services.py  queries.py  tests/
+    common/        serializers.py  pagination.py  permissions.py
+    tests/         fixtures.py  test_private_api.py  test_admin.py
+    management/commands/seed_wheel.py
+    migrations/
+    seed/
+  templates/admin/
+```
+
+| Feature | Models | Responsibilities |
+| --- | --- | --- |
+| Accounts | Identity | OAuth, identity, session and logout |
+| Collection | Tea, TeaType | Owner access, edits and archiving |
+| Wheels | CatalogNode, Head, WheelVersion | Publication, seed data, snapshots and pinned versions |
+| Tastings | Tasting, ObservationGroup, Pick | Submission, history and corrections |
+| Tastings / trash | None | Move, restore and bounded purge |
+| Sharing | ShareLink | Consent, grant revisions, revocation and public reads |
+
+### Responsibilities and dependencies
+
+- Define paths in `urls.py`. Put access checks, OpenAPI annotations and HTTP responses in `views.py`.
+- Parse fields in `serializers.py`. Define explicit output fields there. Use `fields.py` for custom fields.
+- Use `validators.py` for business rules. Use `permissions.py` for access policies.
+- Put workflows, locks and atomic writes in `services.py`. Pass explicit inputs. Return domain results.
+- Put complex reads and related data loading in `queries.py`. Define entities, constraints and reusable querysets in `models.py`.
+- Use `adapters.py` for providers and `admin.py` for administration. Add `types.py` or `exceptions.py` only for local domain types or errors.
+- Use DRF generic views and the ORM for simple operations. Avoid empty layers, general utility modules and compulsory repository wrappers.
+- Split a large module by responsibility. For example, put submission and history serializers in separate files under `serializers/`. Keep its public imports stable.
+- Keep feature tests in the feature. Put shared fixtures and integration tests in `tea/tests/`. Require two consumers before moving technical code to `common/`.
+
+An arrow points to a dependency. Each arrow permits only the interfaces that the caller needs.
+
+```text
+tastings.trash --> sharing --> tastings --> collection
+tastings.trash --> tastings --> wheels
+views --> serializers --> validators
+views --> services --> queries --> models
+```
+
+Use direct imports of public operations, models, queries or representations. Never import another feature's views.
+Keep common code independent of features. Keep HTTP objects outside services and queries. Keep API code outside models.
+Treat trash as a separate node. The tasting core cannot depend on trash or sharing.
+
+### Discovery and external callers
+
+Keep project settings, readiness, middleware and deployment in `config/`. Keep the loopback probe separate from the readiness check.
+Route project URLs through `tea.urls` to feature URL modules. Preserve route names, slash redirects and OAuth callbacks.
+Keep `tea.site.TeaAdminConfig` and `tea.site.TeaAdmin`. Register feature administrators once through `tea.admin`.
+Import feature models explicitly in `tea.models`. Use lazy relations when necessary.
+Keep `tea.models.share_token` importable for [migration 0007](../backend/tea/migrations/0007_sharelink.py).
+Keep the command and frozen seed files at their original paths. Resolve seed paths from the application package.
+Update the configured social adapter with its implementation. Check the [browser fixture](../testing/mock_wsgi.py)
+and [deployment fixture](../testing/deployment/application.py) with each move of a provider, payload or publication helper.
+
+### Review a change
+
+1. **Tea edit.** Follow the URL to the owner-scoped generic view. Check writable fields with the serializer. Check that the corrected tea appears in history and shared results.
+2. **History.** Check the filter serializer, then the owner query. Exclude trash. Resolve choices and colors from the owner's pinned versions. Apply local dates and filters. Check ordering, page size, query count and the private response.
+3. **Save.** Start one transaction. Lock the owner. Fingerprint the original request with sorted, compact JSON. Parse the draft ID. Check for an existing result before full validation. Return the original receipt with 200 for a match. Return 409 for different content. Check a new draft against its pinned wheel. Lock the active tea or create the inline tea. Save the tasting, groups and picks together. Return the receipt with 201. Check concurrent retries and rollback. Preserve immutable observations during corrections.
+4. **Trash.** Lock the owner's tasting. Call sharing to revoke the grant inside the same transaction. Keep a restored tasting private. Limit purge to the IDs from the confirmation request in the owner's trash. Check competing writes, grant revisions, note consent and the public field list.
+
+Check CSRF, caching, signed cursors and administrator access manually where automation lacks evidence.
+Follow the [backend instructions](../backend/AGENTS.md) and [verification procedure](../testing/backend/README.md).
