@@ -8,10 +8,10 @@ Run the [contract checks](design.md#backend-contract-freeze) before and after th
 
 Wait for `refactor-backend-sharing-and-trash` and the complete dependency chain in design section 1. The integrator owns this review.
 
-- [ ] 1.1 Record the original revision, harness commit and six incoming refactor commits in `verification.md`. Check branch ancestry and the combined results after each merge.
-- [ ] 1.2 Run the default backend command. Compare remaining strict findings against the reference. Resolve unexplained differences before moving any models.
-- [ ] 1.3 Build a synthetic populated database with the original code. Record stable identities, links, history, grants, permissions and signed state as specified in design section 5.
-- [ ] 1.4 Inventory model labels, tables, relations, constraints, indexes, defaults, admin registrations and reverse names. Save the comparison inputs without secret values.
+- [x] 1.1 Record the original revision, harness commit and six incoming refactor commits in `verification.md`. Check branch ancestry and the combined results after each merge.
+- [x] 1.2 Run the default backend command. Compare remaining strict findings against the reference. Resolve unexplained differences before moving any models.
+- [x] 1.3 Build a synthetic populated database with the original code. Record stable identities, links, history, grants, permissions and signed state as specified in design section 5.
+- [x] 1.4 Inventory model labels, tables, relations, constraints, indexes, defaults, admin registrations and reverse names. Save the comparison inputs without secret values.
 
 ## 2. Move models and administration
 

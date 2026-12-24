@@ -1,0 +1,185 @@
+"""Read and write synthetic state in isolated upgrade tests."""
+
+import json
+import os
+import uuid
+
+import django
+from django.apps import apps
+from django.conf import settings
+from django.contrib import admin
+from django.db.migrations.state import ModelState
+from django.db.migrations.writer import MigrationWriter
+from django.urls import reverse
+
+
+def post(client, path, status=201, data=None, method="post", **extra):
+    result = getattr(client, method)("/api/v1/" + path, data, format="json", **extra)
+    assert result.status_code == status, (method, status, result.status_code)
+    return result.json() if status != 204 else None
+
+
+def read(client, path, status=200):
+    return post(client, path, status, method="get")
+
+
+def populate():
+    from django.contrib.auth.models import User
+    from rest_framework.test import APIClient
+
+    from tea.models import CatalogNode, Head, Tea, TeaType
+
+    user = User.objects.create_user("test-owner")
+    User.objects.create_user("test-member")
+    User.objects.create_user("test-staff", is_staff=True)
+    User.objects.create_superuser("test-admin")
+    client = APIClient()
+    client.force_login(user)
+    read(client, "session/")
+    kind = TeaType.objects.first()
+    tea = Tea.objects.create(name="Earliest", type=kind, owner=user)
+    Tea.objects.bulk_create(
+        [Tea(name="Tie", type=kind, owner=user) for _ in range(102)]
+    )
+    leaf = str(CatalogNode.objects.get(seed="lemon").pk)
+    draft = {
+        "wheel": Head.objects.get(pk=1).current_id,
+        "started_at": "2026-01-02T03:04:05Z",
+        "draft_id": str(uuid.uuid4()),
+        "tea": tea.pk,
+        "tracking": True,
+        "notes": "synthetic",
+        "groups": [{"number": 3, "picks": [leaf], "intensities": {leaf: 2}}],
+    }
+    receipt = post(client, "tastings/", data=draft)
+    path = f"tastings/{receipt['id']}/"
+    first = post(client, path + "share/", 200)
+    plain = draft | {"tracking": False, "groups": [{"picks": [leaf]}], "wheel": 1}
+
+    def create():
+        data = plain | {"draft_id": str(uuid.uuid4())}
+        pk = post(client, "tastings/", data=data)["id"]
+        return f"tastings/{pk}/"
+
+    second = create() + "share/"
+    link = post(client, second, 200)
+    post(
+        client,
+        second,
+        200,
+        {"include_notes": True},
+        "patch",
+        HTTP_X_SHARE_REVISION=link["revision"],
+    )
+    restored = create()
+    revoked = post(client, restored + "share/", 200)
+    post(client, restored + "trash/", 204)
+    post(client, restored + "restore/", 204)
+    post(client, create() + "trash/", 204)
+    post(client, f"teas/{tea.pk}/", 200, {"archive": True}, "patch")
+    cursor = read(client, "teas/")["next"]
+    assert cursor
+    return {
+        "session": client.cookies["sessionid"].value,
+        "cursor": cursor,
+        "draft": draft,
+        "receipt": receipt,
+        "active": first["path"],
+        "consent": link["path"],
+        "revoked": revoked["path"],
+        "restored": restored,
+        "item": path,
+    }
+
+
+def exercise(state, write):
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    client.cookies["sessionid"] = state["session"]
+    user = read(client, "session/")["user"]
+    assert user["name"] == "test-owner"
+    assert post(client, "tastings/", 200, state["draft"]) == state["receipt"]
+
+    def public(key, status=200):
+        token = state[key].split("/")[-1]
+        return read(APIClient(), "public/tastings/" + token + "/", status)
+
+    assert "notes" not in public("active")
+    assert public("consent")["notes"] == "synthetic"
+    public("revoked", 404)
+    assert read(client, state["restored"] + "share/")["path"] is None
+    if write:
+        post(client, state["item"], 200, {"rating": 5}, "patch")
+        post(client, "teas/", 201, {"name": "Young", "type": 1})
+    return {
+        "user": user,
+        "page": read(client, "teas/?cursor=" + state["cursor"]),
+        "detail": read(client, state["item"]),
+        "private": read(client, state["restored"]),
+        "trash": read(client, "trash/"),
+        "timeline": read(client, "tastings/"),
+        "public": public("active"),
+        "consent": public("consent"),
+    }
+
+
+def metadata():
+    from django.db.migrations.recorder import MigrationRecorder
+
+    from tea.models import ShareLink, share_token
+
+    field = ShareLink._meta.get_field("token")
+    assert field.default is share_token
+    inventory = {"middleware": settings.MIDDLEWARE, "apps": settings.INSTALLED_APPS}
+    inventory["order"] = [
+        model._meta.label for model in apps.get_app_config("tea").get_models()
+    ]
+    inventory["models"] = {}
+    for model in apps.get_app_config("tea").get_models():
+        state = ModelState.from_model(model)
+        fields = {}
+        for name, value in state.fields.items():
+            if model is ShareLink and name == "token":
+                # Check callable identity at the historical path.
+                value.default = "tea.models.share_token"
+            fields[name] = MigrationWriter.serialize(value)[0]
+        inventory["models"][model._meta.label] = {
+            "fields": fields,
+            "options": MigrationWriter.serialize(state.options)[0],
+            "table": model._meta.db_table,
+            "labels": [str(row) for row in model.objects.order_by("pk")],
+        }
+    inventory["admin_order"] = [
+        model._meta.label
+        for model in admin.site._registry
+        if model._meta.app_label == "tea"
+    ]
+    inventory["admin"] = {
+        model._meta.label: reverse("admin:" + model._meta.db_table + "_changelist")
+        for model in admin.site._registry
+        if model._meta.app_label == "tea"
+    }
+    inventory["rows"] = {
+        model._meta.label: list(model.objects.order_by("pk").values())
+        for model in [
+            *apps.get_app_config("tea").get_models(),
+            apps.get_model("auth", "User"),
+            apps.get_model("auth", "Permission"),
+            apps.get_model("contenttypes", "ContentType"),
+            MigrationRecorder.Migration,
+        ]
+    }
+    return inventory
+
+
+def main(action, state):
+    os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
+    django.setup()
+    if settings.SECRET_KEY != "verification-only" or not settings.DEBUG:
+        raise RuntimeError("Use only a disposable verification stack.")
+    if action == "populate":
+        result = populate()
+    else:
+        result = {"http": exercise(state, action == "write"), "inventory": metadata()}
+    print(json.dumps(result, default=str))
