@@ -59,10 +59,10 @@ Group 3 defines the policy. Keep diagnostics and checker fixtures under frontend
 Groups 2–4 supply the original coverage, tested rules and skill wiring. Package scripts, CI and verification documentation belong to the frontend owner.
 
 - [x] 5.1 Add `verify:architecture` and `verify:frontend` to `package.json` and document both in the verification guide. Preserve `verify:design` and separate browser journeys. Check error propagation, readable diagnostics and warning-only success using isolated fixtures.
-- [ ] 5.2 Add the frontend architecture pull-request job under `.github/workflows/` with Node 24, the committed lockfile and the same local command. Verify clean-install parity and a failing fixture. Document the job name and record whether remote required-check protection is confirmed.
-- [ ] 5.3 Freeze the original violation inventory and transition map. Run the new checks on the existing tree, then inject an eighth file, forbidden dependency and missing test separately in isolated copies. Confirm each failure names the correct rule or lost identity. Remove the injected files.
-- [ ] 5.4 Run the architecture command from a clean checkout of the proposed harness revision. Confirm both skill files are present, test for a broken reference in an isolated copy and verify the same failure from the CI entry point.
-- [ ] 5.5 Run `npm run verify:frontend` on the existing application. Compare outcomes with group 2, inspect the diff for production edits and record the harness revision and quality review. Resolve harness regressions before enabling Phase 2.
+- [x] 5.2 Add the frontend architecture pull-request job under `.github/workflows/` with Node 24, the committed lockfile and the same local command. Verify clean-install parity and a failing fixture. Document the job name and record whether remote required-check protection is confirmed.
+- [x] 5.3 Freeze the original violation inventory and transition map. Run the new checks on the existing tree, then inject an eighth file, forbidden dependency and missing test separately in isolated copies. Confirm each failure names the correct rule or lost identity. Remove the injected files.
+- [x] 5.4 Run the architecture command from a clean checkout of the proposed harness revision. Confirm both skill files are present, test for a broken reference in an isolated copy and verify the same failure from the CI entry point.
+- [x] 5.5 Run `npm run verify:frontend` on the existing application. Compare outcomes with group 2, inspect the diff for production edits and record the harness revision and quality review. Resolve harness regressions before enabling Phase 2.
 
 ## 6. Phase 2 — Prepare source discovery
 
