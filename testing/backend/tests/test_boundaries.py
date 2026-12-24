@@ -478,3 +478,19 @@ class BoundaryTests(unittest.TestCase):
         self.write(name, source.replace("Tea", "Replacement"))
         (new,) = self.findings("DEFINITION")
         self.assertNotEqual(first.key, new.key)
+
+    def test_nested_alias_and_decorated_definitions(self):
+        self.write(
+            "tea/features/sample/queries.py",
+            "from django.db.models import Model as Record\n"
+            "from django.views.decorators.http import require_GET as read\n"
+            "class Entry(Record): pass\n"
+            "class Child(Entry): pass\n"
+            "def outer():\n"
+            "    @read\n"
+            "    async def get(): pass\n",
+        )
+        (stage,) = check(self.root)
+        self.assertEqual(
+            [x.line for x in stage.findings if x.rule == "DEFINITION"], [3, 4, 7]
+        )

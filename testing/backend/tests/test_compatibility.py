@@ -185,3 +185,18 @@ class CompatibilityTests(unittest.TestCase):
         self.assertTrue(runtime.changed_path(True, 1))
         private = {"paths": {"/public/tastings/token/": {}}}
         self.assertNotIn("token", runtime.changed_path(private, {"paths": {}}))
+
+    def test_first_difference_preserves_private_locations(self):
+        for left, right, expected in (
+            ({"b": 1, "a": 2}, {"a": 2, "b": 1}, None),
+            ({"z": 1}, {"a": 2, "z": 3}, "schema.a"),
+            ([1], [True], "schema[0]"),
+            ([1, 2], [2, 1], "schema[0]"),
+            ([2, 1], [1], "schema"),
+            (
+                {"paths": {"/secret": {"get": [False]}}},
+                {"paths": {"/secret": {"get": [True]}}},
+                "schema.paths.operation[0].get[0]",
+            ),
+        ):
+            self.assertEqual(runtime.changed_path(left, right), expected)

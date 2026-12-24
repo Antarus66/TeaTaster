@@ -249,27 +249,35 @@ def operation_count(schema):
     return sum(len(verbs & set(methods)) for methods in schema["paths"].values())
 
 
+def mapping_difference(left, right, path):
+    for index, key in enumerate(sorted(set(left) | set(right))):
+        label = f"operation[{index}]" if path == "schema.paths" else key
+        child = f"{path}.{label}"
+        if key not in left or key not in right:
+            return child
+        if change := changed_path(left[key], right[key], child):
+            return change
+    return None
+
+
+def list_difference(left, right, path):
+    if len(left) != len(right):
+        return path
+    for i, (before, after) in enumerate(zip(left, right, strict=True)):
+        if change := changed_path(before, after, f"{path}[{i}]"):
+            return change
+    return None
+
+
 def changed_path(left, right, path="schema"):
     """Identify a location without printing values or public URLs."""
     if type(left) is not type(right):
         return path
     if isinstance(left, dict):
-        for index, key in enumerate(sorted(set(left) | set(right))):
-            label = f"operation[{index}]" if path == "schema.paths" else key
-            child = f"{path}.{label}"
-            if key not in left or key not in right:
-                return child
-            if change := changed_path(left[key], right[key], child):
-                return change
-    elif isinstance(left, list):
-        if len(left) != len(right):
-            return path
-        for i, (before, after) in enumerate(zip(left, right, strict=True)):
-            if change := changed_path(before, after, f"{path}[{i}]"):
-                return change
-    elif left != right:
-        return path
-    return None
+        return mapping_difference(left, right, path)
+    if isinstance(left, list):
+        return list_difference(left, right, path)
+    return path if left != right else None
 
 
 def load_reference(reference):

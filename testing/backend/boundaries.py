@@ -176,34 +176,36 @@ def qualified(expr, aliases):
     return ""
 
 
+def class_role(node, aliases, roles):
+    role = None
+    for base in node.bases:
+        name = qualified(base, aliases).split(".")[-1]
+        if name.endswith("Serializer"):
+            role = "serializers"
+        elif name.endswith(("View", "ViewSet")):
+            role = "views"
+        elif name == "Model":
+            role = "models"
+        elif name in roles:
+            role = roles[name]
+    return role
+
+
 def definitions(tree, aliases):
-    """Recognize DRF bases, direct subclasses and decorated views."""
+    """Recognize local subclasses and decorated views at any depth."""
     roles = {}
+    decorators = {"api_view", "require_POST", "require_GET", "require_http_methods"}
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef):
-            for base in node.bases:
-                name = qualified(base, aliases).split(".")[-1]
-                if name.endswith("Serializer"):
-                    roles[node.name] = "serializers"
-                elif name.endswith(("View", "ViewSet")):
-                    roles[node.name] = "views"
-                elif name == "Model":
-                    roles[node.name] = "models"
-                elif name in roles:
-                    roles[node.name] = roles[name]
-            if node.name in roles:
-                yield node, roles[node.name]
-        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-            for decorator in node.decorator_list:
-                name = qualified(decorator, aliases).split(".")[-1]
-                if name in {
-                    "api_view",
-                    "require_POST",
-                    "require_GET",
-                    "require_http_methods",
-                }:
-                    yield node, "views"
-                    break
+            if role := class_role(node, aliases, roles):
+                roles[node.name] = role
+                yield node, role
+        elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            if any(
+                qualified(item, aliases).split(".")[-1] in decorators
+                for item in node.decorator_list
+            ):
+                yield node, "views"
 
 
 def feature_access(source, target):
@@ -248,13 +250,14 @@ def layer_access(source, target):
         yield "OUTPUT_INPUT", OUTPUT_CORRECTION
 
 
-def forbidden(source, target):
+def registry_access(source, target):
     if source.name in REGISTRIES and target.feature and target.layer != source.layer:
         yield "REGISTRY", f"Import only feature {source.layer} in {source.name}."
     if source.shared and target.belongs_to("tea.features", "tea.models"):
         yield "SHARED", "Pass data into common code. Remove the app dependency."
-    if source.layer == "tests":
-        return
+
+
+def role_access(source, target):
     if source.layer in {"models", "queries", "services", "snapshots", "validators"}:
         if target.layer in API_LAYERS or target.belongs_to(*HTTP_MODULES):
             yield "HTTP", "Move HTTP handling to views. Pass explicit values."
@@ -262,6 +265,13 @@ def forbidden(source, target):
         yield "MODEL", "Call services or queries outside model definitions."
     if source.feature and target.belongs_to("tea.models"):
         yield "DISCOVERY", "Use the feature model or a lazy relationship."
+
+
+def forbidden(source, target):
+    yield from registry_access(source, target)
+    if source.layer == "tests":
+        return
+    yield from role_access(source, target)
     yield from layer_access(source, target)
     if source.feature and target.feature and source.feature != target.feature:
         if target.layer in {"views", "urls"}:
