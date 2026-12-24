@@ -11,13 +11,7 @@ import {
   Input,
   Text,
 } from '@/design-system';
-import { preference } from '@/features/tasting';
-import { useDraft } from '@/features/tasting';
-import { api } from '@/shared/http';
-import { useSession } from '@/features/account';
-
-export type Grant = { path: string | null; revision: string; include_notes: boolean };
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+import type { Method, Grant } from '../../services/grants';
 type Controls = {
   close: () => void;
   tea?: string;
@@ -27,46 +21,6 @@ type Controls = {
   clear: () => Promise<void>;
   copy: (url: string) => Promise<void>;
 };
-
-export default function Privacy({ id, tea }: { id?: number; tea?: string }) {
-  const { t } = useTranslation();
-  const { user } = useSession();
-  const { draft, ready, clear } = useDraft();
-  const [open, show] = useState(false);
-  return (
-    <>
-      <Button variant="quiet" onClick={() => show(true)}>
-        {t(id ? 'ui.privacy' : 'ui.localDrafts')}
-      </Button>
-      {open && (
-        <PrivacyDrawer
-          close={() => show(false)}
-          tea={tea}
-          manage={
-            id
-              ? (method, revision, include) =>
-                  api<Grant>(
-                    'tastings/' + id + '/share/',
-                    method === 'PATCH' ? { include_notes: include } : undefined,
-                    method,
-                    revision,
-                  )
-              : undefined
-          }
-          draft={
-            !ready ? 'unavailable' : draft?.pending ? 'pending' : draft ? 'available' : 'empty'
-          }
-          onExit={user ? (value) => preference(user.id, value) : undefined}
-          clear={async () => {
-            if (!draft || !clear) throw Error();
-            await clear(draft);
-          }}
-          copy={(url) => navigator.clipboard.writeText(url)}
-        />
-      )}
-    </>
-  );
-}
 
 const stack = {
   display: 'grid',

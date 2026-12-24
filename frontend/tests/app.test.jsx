@@ -18,7 +18,7 @@ test("chip removal", () => {
   fireEvent.click(screen.getByRole("button", { name: "Remove Tea" }));
   expect(remove).toHaveBeenCalledOnce();
 });
-import LangControls from "../components/header/LangControls";
+import LangControls from "@/shell/components/LangControls/LangControls";
 import i18n from "@/shared/i18n";
 test("language menu changes locale", async () => {
   render(<LangControls />);

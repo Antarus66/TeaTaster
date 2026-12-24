@@ -1,7 +1,8 @@
 import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '@/shared/i18n';
-import OwnerReview from '../components/OwnerReview';
+import {OwnerReview} from '@/features/review';
+import {Privacy,LangControls} from '@/shell';
 import type { Display } from '@/domain/tasting';
 import { PublicReview } from '../pages/share/[token]';
 import { profileResult } from '../stories/profileFixtures';
@@ -89,14 +90,14 @@ it('keeps an untracked public tasting read-only and unnumbered in both projectio
 it('keeps pending and archived owner restrictions after inspecting the profile', () => {
   const actions = { again: vi.fn(), trash: vi.fn(), update: vi.fn() };
   const result = { ...historical, id: 2 };
-  const { rerender } = render(<OwnerReview result={result} ready={false} {...actions} />);
+  const { rerender } = render(<OwnerReview Privacy={Privacy} result={result} ready={false} {...actions} />);
   inspect('Taste evolution 3D');
   inspect('Full wheel');
   expect(screen.getByRole('button', { name: 'Taste again' }).hasAttribute('disabled')).toBe(
     true,
   );
   rerender(
-    <OwnerReview
+    <OwnerReview Privacy={Privacy}
       result={{ ...result, tea: { ...result.tea, archived_at: '2026-12-01' } }}
       ready
       {...actions}

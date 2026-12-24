@@ -5,7 +5,7 @@ import { Button } from '@/design-system';
 import { Result } from '@/design-system/organisms/Result/Result';
 import Layout from '../components/Layout';
 import { SessionContext } from '@/features/account';
-import { PrivacyDrawer, type Grant } from '../components/Privacy';
+import { PrivacyDrawer, type Grant } from '@/features/sharing';
 import { profileResult } from './profileFixtures';
 
 const noop = () => {};

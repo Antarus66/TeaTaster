@@ -5,7 +5,7 @@ import { useRouter } from 'next/router';
 import { api } from '@/shared/http';
 import { Result } from '@/design-system/organisms/Result/Result';
 import { Display } from '@/domain/tasting';
-import LangControls from '../../components/header/LangControls';
+import {LangControls} from '@/shell';
 import { ProfileHeaderScope, ProfileHeaderSlot } from '@/design-system/profile/header';
 
 export default function Shared() {

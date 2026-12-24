@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Layout from '../../../../components/Layout';
 import { SessionContext } from '@/features/account';
-import LangControls from '../../../../components/header/LangControls';
+import LangControls from '@/shell/components/LangControls/LangControls';
 import ProfileWorkspace, {
   ProfileHeaderScope,
   ProfileHeaderSlot,

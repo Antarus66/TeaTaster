@@ -57,7 +57,7 @@
   "components/Metadata.tsx": "src/design-system/organisms/MetadataForm/MetadataForm.tsx",
   "components/OwnerReview.tsx": "src/features/review/components/OwnerReview/OwnerReview.tsx",
   "components/Phone.module.css": "src/design-system/styles/phone.module.css",
-  "components/Privacy.tsx": "src/features/sharing/components/Privacy/Privacy.tsx",
+  "components/Privacy.tsx": "src/shell/components/Privacy/Privacy.tsx",
   "components/Result.tsx": "src/design-system/organisms/Result/Result.tsx",
   "components/Review.module.css": "src/design-system/styles/review.module.css",
   "components/ReviewWheel.tsx": "src/design-system/organisms/ReviewWheel/ReviewWheel.tsx",

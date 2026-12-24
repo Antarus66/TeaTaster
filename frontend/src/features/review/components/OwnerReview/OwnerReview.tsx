@@ -6,17 +6,19 @@ import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataFor
 import { type Metadata, parameters } from '@/domain/tasting';
 import { Result } from '@/design-system/organisms/Result/Result';
 import { type Display } from '@/domain/tasting';
-import Privacy from './Privacy';
+
 import styles from '@/design-system/styles/review.module.css';
 
+export type PrivacyControl = React.ComponentType<{ id: number; tea: string }>;
 type OwnerProps = {
+  Privacy: PrivacyControl;
   result: Display & { id: number; tea: { archived_at?: string | null } };
   ready: boolean;
   again: () => void;
   trash: () => Promise<void>;
   update: (body: ReturnType<typeof parameters>) => Promise<void>;
 };
-export default function OwnerReview({ result, ready, again, trash, update }: OwnerProps) {
+export default function OwnerReview({ Privacy, result, ready, again, trash, update }: OwnerProps) {
   const { t } = useTranslation();
   const [editing, edit] = useState(false);
   const [error, warn] = useState('');
@@ -26,7 +28,7 @@ export default function OwnerReview({ result, ready, again, trash, update }: Own
     try {
       await trash();
     } catch (e) {
-      warn((e as Error).message);
+      warn(e instanceof Error ? e.message : t('ui.fetchError'));
       move(false);
     }
   }
@@ -111,7 +113,7 @@ function Correction({
               await update(parameters(value, keys));
               done();
             } catch (e) {
-              warn((e as Error).message);
+              warn(e instanceof Error ? e.message : t('ui.fetchError'));
               setBusy(false);
             }
           }}

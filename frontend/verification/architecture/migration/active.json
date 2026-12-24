@@ -6,20 +6,10 @@
     "FILES tests"
   ],
   "redirects": {
-    "components/OwnerReview.tsx": [
-      "src/domain/tasting/index.ts"
-    ],
-    "components/Privacy.tsx": [
-      "src/features/account/index.ts",
-      "src/features/tasting/index.ts",
-      "src/shared/http/index.ts"
-    ],
     "components/header/Header.tsx": [
       "src/features/account/index.ts",
-      "src/features/tasting/index.ts"
-    ],
-    "components/header/LangControls.tsx": [
-      "src/shared/i18n/index.ts"
+      "src/features/tasting/index.ts",
+      "src/shell/index.ts"
     ],
     "pages/_app.tsx": [
       "src/features/account/index.ts",
@@ -45,13 +35,14 @@
     "pages/share/[token].tsx": [
       "src/design-system/profile/header.tsx",
       "src/domain/tasting/index.ts",
-      "src/shared/http/index.ts"
+      "src/shared/http/index.ts",
+      "src/shell/index.ts"
     ],
     "pages/tastings/[id].tsx": [
-      "src/domain/tasting/index.ts",
       "src/features/account/index.ts",
+      "src/features/review/index.ts",
       "src/features/tasting/index.ts",
-      "src/shared/http/index.ts"
+      "src/shell/index.ts"
     ]
   },
   "bridges": {}

@@ -6,7 +6,8 @@ import { type Display } from '@/domain/tasting';
 import { useEffect, useState } from 'react';
 import { SessionContext } from '@/features/account';
 import Layout from '../components/Layout';
-import OwnerReview from '../components/OwnerReview';
+import {OwnerReview} from '@/features/review';
+import {Privacy,LangControls} from '@/shell';
 import { PublicReview } from '../pages/share/[token]';
 import { submission } from '@/domain/tasting';
 import { liveDraft } from './LiveFixture';
@@ -77,7 +78,7 @@ function Review({
       }}
     >
       <Layout tasting>
-        <OwnerReview
+        <OwnerReview Privacy={Privacy}
           result={{
             ...record,
             id: 1,
