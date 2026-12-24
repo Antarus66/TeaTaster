@@ -20,7 +20,8 @@ class TimelineTests(TestCase):
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
 
-        from .catalog import print_edition, publish, seed
+        from .features.wheels.seeding import print_edition, seed
+        from .features.wheels.services import publish
         from .models import CatalogNode
 
         seed()
@@ -73,7 +74,7 @@ class TimelineTests(TestCase):
         self.assertEqual(self.client.get(TASTINGS_URL).json()["total"], 0)
 
     def test_retired_and_local_date(self):
-        from .catalog import publish
+        from .features.wheels.services import publish
         from .models import CatalogNode
 
         data = payload()

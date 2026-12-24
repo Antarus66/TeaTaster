@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils.timezone import now
 
-from tea.catalog import seed
+from tea.features.wheels.seeding import seed
 from tea.models import Tasting, Tea, TeaType
 
 TEAS = "/api/v1/teas/"

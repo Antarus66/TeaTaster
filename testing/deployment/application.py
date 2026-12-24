@@ -8,7 +8,7 @@ from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client
-from tea.catalog import publish
+from tea.features.wheels.services import publish
 from tea.models import CatalogNode, Head, ShareLink, Tasting, WheelVersion
 from tea.tests.fixtures import payload, profile
 
