@@ -134,3 +134,44 @@ class StyleTests(unittest.TestCase):
         for stage in self.check():
             self.assertEqual(stage.outcome, "blocked")
             self.assertNotIn(str(self.root), stage.diagnostics[0])
+
+    def test_decision_limits(self):
+        for branches, complexity, expected in (
+            (9, 10, set()),
+            (10, 11, {"C901"}),
+            (12, 13, {"C901"}),
+            (13, 14, {"C901", "PLR0912"}),
+        ):
+            with self.subTest(branches=branches):
+                source = "def decide(value):\n" + "".join(
+                    f"    if value == {n}:\n        return {n}\n"
+                    for n in range(branches)
+                )
+                paths = {
+                    "backend/tea/example.py",
+                    "backend/tea/tests/test_example.py",
+                    "testing/backend/checks.py",
+                }
+                for path in paths:
+                    self.write(path, source)
+                lint, formatted = self.check()
+                self.assertEqual(formatted.outcome, "pass")
+                self.assertEqual(
+                    {(item.path, item.rule) for item in lint.findings},
+                    {(path, rule) for path in paths for rule in expected},
+                )
+                for item in lint.findings:
+                    self.assertEqual(item.line, 1)
+                    limit = f"{complexity} > 10" if item.rule == "C901" else "13 > 12"
+                    self.assertIn(limit, item.correction)
+                before = self.snapshot()
+                result = subprocess.run(
+                    ["ruff", "check", "--no-cache", "--no-fix", "backend"],
+                    cwd=self.root,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, int(bool(expected)))
+                for rule in ("C901", "PLR0912"):
+                    self.assertEqual(rule in result.stdout, rule in expected)
+                self.assertEqual(self.snapshot(), before)

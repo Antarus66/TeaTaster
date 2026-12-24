@@ -97,11 +97,11 @@ After group 2, the principles owner writes `testing/backend/principles.py`, its 
 
 After group 2, the style owner edits only `backend/pyproject.toml`, `testing/backend/style.md`, style fixtures and the style runner if required. Leave the reported implementations untouched until group 10.
 
-- [ ] 6.1 Enable `C901` with maximum complexity 10 and `PLR0912` with maximum 12 branches. Confirm existing Ruff selections, Python target, formatting and migration exclusions remain effective.
-- [ ] 6.2 Generate clean and over-limit complexity fixtures at 10 and 11. Verify the rule, line, measured value and threshold for application, test and harness functions.
-- [ ] 6.3 Test branch counts of 12 and 13 separately from complexity findings. Confirm each rule's outcome by code when both apply to the same function.
-- [ ] 6.4 Run the style fixtures with explicit configuration and automatic discovery. Compare file bytes and prove that missing Ruff or an invalid configuration blocks execution.
-- [ ] 6.5 Reconcile the baseline hits in `definitions`, `forbidden` and `changed_path` with the current report and any additional findings. Document why function length and repeated short declarations require review. Verify no new ignore or suppression was introduced.
+- [x] 6.1 Enable `C901` with maximum complexity 10 and `PLR0912` with maximum 12 branches. Confirm existing Ruff selections, Python target, formatting and migration exclusions remain effective.
+- [x] 6.2 Generate clean and over-limit complexity fixtures at 10 and 11. Verify the rule, line, measured value and threshold for application, test and harness functions.
+- [x] 6.3 Test branch counts of 12 and 13 separately from complexity findings. Confirm each rule's outcome by code when both apply to the same function.
+- [x] 6.4 Run the style fixtures with explicit configuration and automatic discovery. Compare file bytes and prove that missing Ruff or an invalid configuration blocks execution.
+- [x] 6.5 Reconcile the baseline hits in `definitions`, `forbidden` and `changed_path` with the current report and any additional findings. Document why function length and repeated short declarations require review. Verify no new ignore or suppression was introduced.
 
 ## 7. Test configuration and substitution before restructuring
 

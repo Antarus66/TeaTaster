@@ -40,6 +40,8 @@ Include settings, commands, tests and new Python files. Use the same configurati
 | N | Check Python names. |
 | B, UP | Detect common errors and check Python 3.12 idioms. |
 | DJ | Check Django conventions. |
+| C901 | Allow McCabe complexity up to 10 per function. |
+| PLR0912 | Allow up to 12 branches per function. |
 
 Use four spaces per level. The project uses the [PEP 8 team agreement](https://peps.python.org/pep-0008/#maximum-line-length) for 88 columns.
 Review long URLs, single words and directive comments manually. Ruff can exempt them from its length checks.
@@ -58,3 +60,10 @@ The compatibility stage still checks this directory. The exclusion does not cove
 - Check schema component names before you rename serializers.
 - Compare the generated API and runtime behavior after each change.
 - Record the owner, scope, reason, evidence and removal condition for each exception.
+
+
+Check the decision behind each finding. Extract cohesive policy or a
+separate traversal with its own test. Long declarations can express one
+schema. Short hooks and repeated limits can have independent owners.
+Review length and similarity by responsibility and caller. Keep the
+same limits for application code, fixtures and the verification tools.

@@ -33,3 +33,7 @@ Followed both instruction links and checked the architecture table against produ
 ## Test retention
 
 The initial supplemental file has 64 Django and 47 unittest IDs with SHA-256 `ab64821bf1a7c864a7f85356ea93b2bc9ba94df242c8424838bd1e4ccc331468`. Compared all 55 actual harness starts with the 47 baseline cases and eight new cases. After correcting import formatting the root command passed, including 102 actual Django starts. test_inventory exercises replacement, totals, moves, early exit, outcome capture and the 38-only case. The collector reports the parent ID for failed subtests to keep inputs private. The CLI will require the harness ID comparison in group 9.
+
+## Complexity
+
+Eight style fixtures passed with explicit config and automatic discovery. At McCabe 10 and 11 only the latter triggered C901. At 12 and 13 branches both triggered C901 and only 13 triggered PLR0912. The pin, excludes, missing-tool and invalid-config controls remain in effect. The full read-only scan found exactly definitions (12), forbidden (11) and changed_path (11), all in the verifier. These stay visible through detection.

@@ -9,7 +9,13 @@ extend-exclude = ["backend/tea/migrations", "tea/migrations"]
 force-exclude = true
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "N", "B", "UP", "DJ"]
+select = ["E", "W", "F", "I", "N", "B", "UP", "DJ", "C901", "PLR0912"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-branches = 12
 
 [tool.ruff.lint.isort]
 known-first-party = ["config", "tea"]
