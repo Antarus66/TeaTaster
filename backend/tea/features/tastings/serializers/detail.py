@@ -5,7 +5,7 @@ from tea.features.collection.serializers import TeaSerializer
 from tea.features.tastings.models import Tasting
 from tea.features.wheels.serializers import WheelSerializer
 
-from .submission import ObservationSerializer
+from .observations import ObservationFieldsSerializer
 
 
 @extend_schema_serializer(component_name="Receipt")
@@ -16,7 +16,7 @@ class TastingReceiptSerializer(serializers.ModelSerializer):
 
 
 @extend_schema_serializer(component_name="GroupData")
-class ObservationGroupSerializer(ObservationSerializer):
+class ObservationGroupSerializer(ObservationFieldsSerializer):
     def to_representation(self, instance):
         result = {
             field: getattr(instance, field)

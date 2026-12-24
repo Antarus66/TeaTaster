@@ -1,26 +1,18 @@
 from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
+from tea.common.serializers import StrictFieldsMixin
 from tea.features.collection.serializers import TeaSerializer
 
 from ..exceptions import TastingInputError
 from ..fields import StrictIntegerField
 from ..validators import validate_submission
-from .metadata import InfusionParametersSerializer, TastingMetadataSerializer
+from .metadata import TastingMetadataSerializer
+from .observations import ObservationFieldsSerializer
 
 
 @extend_schema_serializer(component_name="Observation")
-class ObservationSerializer(InfusionParametersSerializer):
-    picks = serializers.ListField(child=serializers.UUIDField(), allow_empty=False)
-    intensities = serializers.DictField(
-        required=False,
-        child=StrictIntegerField(min_value=1, max_value=5),
-        help_text=(
-            "Optional outer aroma strengths (1–5) keyed by picked UUID in this group. "
-            "Omit unset values."
-        ),
-    )
-
+class ObservationSerializer(StrictFieldsMixin, ObservationFieldsSerializer):
     def validate_intensities(self, value):
         result = {}
         key_field = serializers.UUIDField()
