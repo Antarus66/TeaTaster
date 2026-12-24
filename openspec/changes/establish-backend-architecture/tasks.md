@@ -87,9 +87,9 @@ Wait for groups 2 through 6. The integrator owns `verify.py`, `reference/`, `tes
 
 Wait for group 7. The integrator owns the acceptance record in `verification.md` beside this checklist. Keep the second change separate.
 
-- [ ] 8.1 Run `python3 testing/backend/verify.py` from a clean checkout after setup. Require success with only reviewed legacy findings. Compare the references before and after the run.
-- [ ] 8.2 Run the same command with `--strict`. Match its failures to the remaining legacy findings. Require both modes to pass on a clean fixture.
-- [ ] 8.3 Introduce a forbidden import and a style violation in a disposable copy. Check that the default command rejects both. Check that a compatibility failure also stops acceptance.
-- [ ] 8.4 Follow the final instructions from both directories. Check all links and OpenSpec guidance. Run `openspec validate establish-backend-architecture --strict`. Record any unrelated validation failures separately.
-- [ ] 8.5 Compare the final diff with group 1. Require unchanged application code, migrations, application tests, runtime dependencies and UI. Record evidence or a gap for each harness scenario.
-- [ ] 8.6 Record the revision, commands, results, remaining allowances and coverage gaps. Reserve full application review and strict enforcement by default for `refactor-backend-by-feature`.
+- [x] 8.1 Run `python3 testing/backend/verify.py` from a clean checkout after setup. Require success with only reviewed legacy findings. Compare the references before and after the run.
+- [x] 8.2 Run the same command with `--strict`. Match its failures to the remaining legacy findings. Require both modes to pass on a clean fixture.
+- [x] 8.3 Introduce a forbidden import and a style violation in a disposable copy. Check that the default command rejects both. Check that a compatibility failure also stops acceptance.
+- [x] 8.4 Follow the final instructions from both directories. Check all links and OpenSpec guidance. Run `openspec validate establish-backend-architecture --strict`. Record any unrelated validation failures separately.
+- [x] 8.5 Compare the final diff with group 1. Require unchanged application code, migrations, application tests, runtime dependencies and UI. Record evidence or a gap for each harness scenario.
+- [x] 8.6 Record the revision, commands, results, remaining allowances and coverage gaps. Reserve full application review and strict enforcement by default for `refactor-backend-by-feature`.
