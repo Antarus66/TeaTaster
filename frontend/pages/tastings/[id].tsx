@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useDraft } from '../../components/Drafts';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { api, useSession } from '../../components/session';
+import { api,sendRequest } from '@/shared/http';
+import { useSession } from '../../components/session';
 import type { Saved } from '../../components/Result';
 import OwnerReview from '../../components/OwnerReview';
 
@@ -37,7 +38,7 @@ function Private({ id }: { id: number }) {
       again={() => start(result.tea.id)}
       update={async (body) => set(await api<Saved>('tastings/' + id + '/', body, 'PATCH'))}
       trash={async () => {
-        await api('tastings/' + id + '/trash/', {});
+        await sendRequest('tastings/' + id + '/trash/', {});
         await router.push('/');
       }}
     />

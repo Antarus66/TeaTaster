@@ -11,7 +11,8 @@ import {
   useState,
 } from 'react';
 import { useRouter } from 'next/router';
-import { api, useSession } from './session';
+import { api } from '@/shared/http';
+import { useSession } from './session';
 import { Draft, claim, clearOrdinary, fresh, key, locked, replace, Stale, validateWheel } from '../models/drafts';
 import { Wheel } from '../models/aroma/RawAromaTree';
 

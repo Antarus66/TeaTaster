@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import { purgeConfirmed, readList } from '../models/privateLists';
+import { purgeConfirmed } from '../models/privateLists';
+import { readList } from '@/shared/http';
 
 const active = () => true;
 const first = { results: [{ id: 1 }], next: 'a:b' };

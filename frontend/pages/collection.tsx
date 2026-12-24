@@ -11,8 +11,9 @@ import {
 } from '../design-system';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
-import { api, useSession } from '../components/session';
-import { readList } from '../models/privateLists';
+import { api,sendRequest } from '@/shared/http';
+import { useSession } from '../components/session';
+import { readList } from '@/shared/http';
 import { Tea, Kind } from '../components/TeaForm';
 export default function Collection() {
   const { user } = useSession(),
@@ -70,7 +71,7 @@ function Library() {
     setBusy(true);
     warn(false);
     try {
-      await api(id ? 'teas/' + id + '/' : 'teas/', data, id ? 'PATCH' : 'POST');
+      await sendRequest(id ? 'teas/' + id + '/' : 'teas/', data, id ? 'PATCH' : 'POST');
       if (!('archive' in data)) edit(undefined);
       if (restoring) setArchive((rows) => rows?.filter((row) => row.id !== id));
       refresh((n) => n + 1);

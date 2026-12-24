@@ -2,7 +2,7 @@ import { ListingLayout, Heading, Surface } from '../../design-system';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { api } from '../../components/session';
+import { api } from '@/shared/http';
 import { Result, Display } from '../../components/Result';
 import LangControls from '../../components/header/LangControls';
 import { ProfileHeaderScope, ProfileHeaderSlot } from '../../components/profile/workspace';

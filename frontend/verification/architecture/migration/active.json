@@ -12,6 +12,40 @@
     "CYCLE components/HistoryFilters.tsx",
     "CYCLE components/Timeline.tsx"
   ],
-  "redirects": {},
+  "redirects": {
+    "components/Drafts.tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "components/Privacy.tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "components/Save.tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "components/TastingBin.tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "components/Timeline.tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "components/session.tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "pages/collection.tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "pages/index.tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "pages/new-degustation.tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "pages/share/[token].tsx": [
+      "src/shared/http/index.ts"
+    ],
+    "pages/tastings/[id].tsx": [
+      "src/shared/http/index.ts"
+    ]
+  },
   "bridges": {}
 }

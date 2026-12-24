@@ -78,8 +78,8 @@ Wait for 5.5. Keep the old source discoverable while introducing the new tree. P
 
 After group 6, migrate dependencies before their consumers. Retain public signatures and wire formats through the transition.
 
-- [ ] 7.1 Separate `api` and request failures from the session provider. Distinguish a 204 response from data without claiming an absent body has type T. Test empty and JSON responses, CSRF, revision headers and existing failure messages.
-- [ ] 7.2 Extract cursor paging from `privateLists.ts`. Narrow unknown envelopes using the existing accepted inputs. Run private-list tests for cancellation, bad responses, duplicate IDs and repeated cursors. Leave purge behavior in the legacy owner until history moves.
+- [x] 7.1 Separate `api` and request failures from the session provider. Distinguish a 204 response from data without claiming an absent body has type T. Test empty and JSON responses, CSRF, revision headers and existing failure messages.
+- [x] 7.2 Extract cursor paging from `privateLists.ts`. Narrow unknown envelopes using the existing accepted inputs. Run private-list tests for cancellation, bad responses, duplicate IDs and repeated cursors. Leave purge behavior in the legacy owner until history moves.
 - [ ] 7.3 Move generic sizing and storage primitives only where callers require them. Check element resize, unmount and unavailable browser storage. Verify no feature-specific side effects enter shared helpers.
 - [ ] 7.4 Move localization resources and generic formatting to shared code, preserving `ua` and `uk-UA`. Coordinate the locale path with `testing/deployment/privacy.cjs`. Verify language persistence, fallback, plurals, review dates and the deployment fixture's locale lookup.
 - [ ] 7.5 Extract tea fields, kinds and transformations from `TeaForm`. Check form-to-wire conversion, type IDs, null years and inline tea creation against the existing tests.

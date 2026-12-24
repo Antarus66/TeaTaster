@@ -67,3 +67,11 @@ test('preserves test names and results under reviewed moves', () => {
   expect(() => compare(names, [{ id: 'a | case', passed: false }])).toThrow('skipped');
   expect(() => compare([...names, ...names], names)).toThrow('missing');
 });
+
+test('alias and relative source imports resolve to the same module',()=>{
+  const resolveModule = resolver();
+  const file='src/features/history/index.ts';
+  const alias=resolveModule(file,'@/shared/http');
+  expect(alias).toBe('src/shared/http/index.ts');
+  expect(resolveModule(file,'../../shared/http')).toBe(alias);
+});

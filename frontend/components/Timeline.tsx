@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HistoryFilters, { type Filters } from './HistoryFilters';
 import HistoryResults from './HistoryResults';
-import { api } from './session';
+import { api } from '@/shared/http';
 import { Kind } from './TeaForm';
 import { Summary } from './Result';
 type Choice = { id: string; en: string; ua: string };

@@ -7,8 +7,8 @@ import { comparison } from '../stories/springMist';
 import '../i18n/i18n';
 
 const { api, start } = vi.hoisted(() => ({ api: vi.fn(), start: vi.fn() }));
+vi.mock('@/shared/http',async importOriginal=>({...await importOriginal(),api,sendRequest:api}));
 vi.mock('../components/session', () => ({
-  api,
   useSession: () => ({ user: { id: 'test' } }),
 }));
 vi.mock('../components/Drafts', () => ({

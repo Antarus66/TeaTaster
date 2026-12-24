@@ -1,3 +1,4 @@
+import {api,sendRequest} from '@/shared/http';
 import { useTranslation } from 'react-i18next';
 import { clearOrdinary, signOutSnapshot } from '../models/drafts';
 import { Alert, Input, type SignInProvider } from '../design-system';
@@ -12,35 +13,6 @@ import {
   useState,
   ReactNode,
 } from 'react';
-
-export class Failure extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-export async function api<T>(
-  path: string,
-  body?: unknown,
-  method = body === undefined ? 'GET' : 'POST',
-  revision?: string,
-): Promise<T> {
-  const token = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || '';
-  const res = await fetch('/api/v1/' + path, {
-    method,
-    cache: 'no-store',
-    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token, ...(revision ? { 'X-Share-Revision': revision } : {}) },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Failure(res.status, data.detail || JSON.stringify(data));
-  }
-  return res.status === 204 ? (undefined as T) : res.json();
-}
 
 type User = { id: string; name: string; image: string | null; role: 'admin' | 'member' };
 type Session = { user: User | null; csrf: string };
@@ -95,7 +67,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // A storage failure must never prevent server-side logout.
     const expected = await signOutSnapshot(owner).catch(() => null);
     try {
-      await api('logout/', {});
+      await sendRequest('logout/', {});
       sequence.current++;
       set(undefined);
       const channel = new BroadcastChannel('tea.session');

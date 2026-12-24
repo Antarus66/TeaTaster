@@ -13,7 +13,8 @@ import {
 } from '../design-system';
 import { preference } from '../models/drafts';
 import { useDraft } from './Drafts';
-import { api, useSession } from './session';
+import { api } from '@/shared/http';
+import { useSession } from './session';
 
 export type Grant = { path: string | null; revision: string; include_notes: boolean };
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
