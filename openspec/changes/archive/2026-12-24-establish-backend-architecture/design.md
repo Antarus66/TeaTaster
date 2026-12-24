@@ -2,9 +2,9 @@
 
 ## Context
 
-See the [proposal](proposal.md) and [acceptance criteria](specs/backend-architecture-verification/spec.md). The [system design](../../architecture.md) covers runtime and data contracts. The [roadmap](../../roadmap.md) ends with sharing. Neither document assigns Python modules to features.
+See the [proposal](proposal.md) and [acceptance criteria](specs/backend-architecture-verification/spec.md). The [system design](../../../architecture.md) covers runtime and data contracts. The [roadmap](../../../roadmap.md) ends with sharing. Neither document assigns Python modules to features.
 
-At `4e258406b4abc115227e2259398ab947a5edc74b`, ten models share one app and nine migrations. The [tasting API](../../../backend/tea/tastings.py) combines reads, writes and validation. [Sharing](../../../backend/tea/sharing.py) imports a validation mixin from [teas](../../../backend/tea/teas.py). The [URL module](../../../backend/config/urls.py) contains a readiness serializer and a database probe.
+At `4e258406b4abc115227e2259398ab947a5edc74b`, ten models share one app and nine migrations. The [tasting API (original `tea/tastings.py`)](../../../../backend/tea/features/tastings) combines reads, writes and validation. [Sharing (original `tea/sharing.py`)](../../../../backend/tea/features/sharing) imports a validation mixin from [teas (original `tea/teas.py`)](../../../../backend/tea/features/collection). The [URL module](../../../../backend/config/urls.py) contains a readiness serializer and a database probe.
 
 An isolated run passed 38 Django tests. Its OpenAPI file contains 23 operations. These local observations help cross-check the reference. Reproduce them from source during Apply. A clean checkout must work without the ignored files in `test-results/`.
 
@@ -79,7 +79,7 @@ Global layer directories scatter related edits. Separate Django apps introduce n
 
 Keep settings, middleware, readiness and deployment in `config/`. Move readiness logic to `health.py` during the refactor. Keep the existing probe client separate. Route project URLs through `tea.urls` to feature URL modules. Preserve paths, route names and provider callbacks.
 
-Reserve the app root for initialization, app configuration, model discovery, admin registration, the custom site and URL composition. Preserve Django command and migration discovery. Import feature models explicitly in `tea.models`. Preserve the callable at `tea.models.share_token` for [migration 0007](../../../backend/tea/migrations/0007_sharelink.py). Register feature admins through `tea.admin`. Keep `tea.site.TeaAdminConfig` and the configured social adapter importable. Preserve seed paths when the catalog reader moves.
+Reserve the app root for initialization, app configuration, model discovery, admin registration, the custom site and URL composition. Preserve Django command and migration discovery. Import feature models explicitly in `tea.models`. Preserve the callable at `tea.models.share_token` for [migration 0007](../../../../backend/tea/migrations/0007_sharelink.py). Register feature admins through `tea.admin`. Keep `tea.site.TeaAdminConfig` and the configured social adapter importable. Preserve seed paths when the catalog reader moves.
 
 ### 2. Assign one owner to each responsibility
 
@@ -118,7 +118,7 @@ Check these rules in review and behavioral tests. Static imports alone cannot pr
 - Save the inline tea, tasting, groups and picks atomically. Preserve immutable observations, historical colors, pinned versions and live tea corrections.
 - Keep owner isolation, signed cursors, bounded purge, CSRF, cache rules and admin access. Preserve history filters, pagination and query counts.
 - Revoke a link during trash. Keep restored tastings private. Preserve revision checks, explicit note consent and anonymous response fields.
-- Preserve the [browser fixture](../../../testing/mock_wsgi.py) and [deployment fixture](../../../testing/deployment/application.py) imports until their consumers migrate together. Keep seed and publication tests repeatable.
+- Preserve the [browser fixture](../../../../testing/mock_wsgi.py) and [deployment fixture](../../../../testing/deployment/application.py) imports until their consumers migrate together. Keep seed and publication tests repeatable.
 
 ### 3. Give agents one reference and short instructions
 

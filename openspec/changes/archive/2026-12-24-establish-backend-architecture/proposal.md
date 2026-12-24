@@ -2,7 +2,7 @@
 
 ## Why
 
-Tea Taster has no shared rule for where a backend change belongs. A developer must read one [tasting module](../../../backend/tea/tastings.py) to separate validation, history queries and transactional writes.
+Tea Taster has no shared rule for where a backend change belongs. A developer must read one [tasting module (original `tea/tastings.py`)](../../../../backend/tea/features/tastings) to separate validation, history queries and transactional writes.
 
 ## What Changes
 

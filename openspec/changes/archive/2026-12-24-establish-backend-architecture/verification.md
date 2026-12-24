@@ -8,7 +8,7 @@ The combined candidate was `7e3f6c3` on `refactor/backend-features`.
 ## Checks
 
 A fresh detached checkout used Python 3.12.2, a new virtual environment and Ruff 0.14.10.
-The [procedure](../../../testing/backend/README.md) passed 42 harness tests.
+The [procedure](../../../../testing/backend/README.md) passed 42 harness tests.
 The default command passed. The strict command exited 1 for the same 212 legacy occurrences.
 The only report differences were the three source stage labels.
 Both isolated runs passed build, database, nine migrations, two seeds with 170 stable IDs,
@@ -18,7 +18,7 @@ Git showed no change to the references, original application, migrations, runtim
 The original mock gateway passed all nine authentication and documentation journeys.
 
 The integrator reviewed 74 boundary findings, 121 lint findings and 17 format findings.
-The [legacy inventory](../../../testing/backend/reference/legacy.json) records exact identities and counts.
+The [legacy inventory](../../../../testing/backend/reference/legacy.json) records exact identities and counts.
 Each feature owner removes the cause during its move. The integrator removes only the corresponding entries.
 This transition permits verification of the original application during the move. End the transition at final integration.
 
