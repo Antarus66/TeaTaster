@@ -38,21 +38,21 @@ def seed():
     return publish_snapshot(head)
 
 
-@transaction.atomic
-def print_edition():
-    head = Head.objects.select_for_update().get(pk=1)
-    if CatalogNode.objects.filter(seed="taste").exists():
-        return head.current
-    data = read_seed("print")
-    original = read_seed("ua")["aromas"]
-    for raw in read_seed("aroma-schema")["children"]:
+def _update_family_colors(families, colors):
+    for raw in families:
         key = raw["name"]
         CatalogNode.objects.filter(seed=key, color=raw["color"]).update(
-            color=data["colors"][key]
+            color=colors[key]
         )
-    for key, label in data["ua"].items():
+
+
+def _update_ukrainian_labels(original, labels):
+    for key, label in labels.items():
         CatalogNode.objects.filter(seed=key, ua=original[key]).update(ua=label)
-    for position, branch in enumerate(data["branches"], 14):
+
+
+def _insert_print_branches(branches):
+    for position, branch in enumerate(branches, 14):
         root, *leaves = branch["nodes"]
         parent = CatalogNode.objects.create(
             **root, position=position, kind="category", ring=branch["ring"]
@@ -60,15 +60,28 @@ def print_edition():
         for i, leaf in enumerate(leaves):
             CatalogNode.objects.create(**leaf, parent=parent, position=i, kind="leaf")
 
-    # The original left half uses counterclockwise positions.
-    def reverse(item):
-        children = item.get("children", [])
-        for index, child in enumerate(children):
-            CatalogNode.objects.filter(
-                seed=child["name"], parent__seed=item["name"], position=index
-            ).update(position=len(children) - index - 1)
-            reverse(child)
 
-    for family in read_seed("aroma-schema")["children"][7:]:
-        reverse(family)
+def _reverse_original_positions(item):
+    children = item.get("children", [])
+    for index, child in enumerate(children):
+        CatalogNode.objects.filter(
+            seed=child["name"], parent__seed=item["name"], position=index
+        ).update(position=len(children) - index - 1)
+        _reverse_original_positions(child)
+
+
+@transaction.atomic
+def print_edition():
+    head = Head.objects.select_for_update().get(pk=1)
+    if CatalogNode.objects.filter(seed="taste").exists():
+        return head.current
+    data = read_seed("print")
+    original = read_seed("ua")["aromas"]
+    families = read_seed("aroma-schema")["children"]
+    _update_family_colors(families, data["colors"])
+    _update_ukrainian_labels(original, data["ua"])
+    _insert_print_branches(data["branches"])
+    # The original left half uses counterclockwise positions.
+    for family in families[7:]:
+        _reverse_original_positions(family)
     return publish_snapshot(head, revision=2)
