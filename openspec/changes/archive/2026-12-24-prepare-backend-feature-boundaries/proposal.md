@@ -23,10 +23,10 @@ None. Preserve the requirements of `application-platform`, `account-access`, `te
 
 ## Impact
 
-**Contract freeze.** Preserve every backend contract, including undocumented runtime behavior. Block the merge on any difference from `4e25840`, including additions. Use the [contract checks](../refactor-backend-by-feature/design.md#backend-contract-freeze). Never update the reference to accept a difference.
+**Contract freeze.** Preserve every backend contract, including undocumented runtime behavior. Block the merge on any difference from `4e25840`, including additions. Use the [contract checks](../2026-12-24-refactor-backend-by-feature/design.md#backend-contract-freeze). Never update the reference to accept a difference.
 
 **Parallel implementation.** Requires `establish-backend-architecture` with its working command, approved reference, instructions and legacy inventory. Planning completion alone cannot release this dependency.
 
 Own `backend/config/urls.py`, readiness, `backend/tea/urls.py`, feature URL modules, common code, shared serializers, fixture consumers and the import edits in design section 2. Own the test relocation mechanism in `testing/backend/`. Coordinate `testing/deployment/application.py` with `harden-production-deployment` before editing. Leave production policy and staging evidence to that change. Release the accounts, collection and wheels changes together after the combined check.
 
-Use the [integration sequence](../refactor-backend-by-feature/design.md) for merge checks, evidence and rollback. Preserve all HTTP, database and UI contracts.
+Use the [integration sequence](../2026-12-24-refactor-backend-by-feature/design.md) for merge checks, evidence and rollback. Preserve all HTTP, database and UI contracts.

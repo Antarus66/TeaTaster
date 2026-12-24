@@ -2,7 +2,7 @@
 
 ## Context
 
-The [harness](../establish-backend-architecture/design.md) defines the destination. Its implementation and reference must exist first. The current [route table](../../../backend/config/urls.py) imports all features. The [browser fixture](../../../testing/mock_wsgi.py) and [deployment fixture](../../../testing/deployment/application.py) import test modules.
+The [harness](../2026-12-24-establish-backend-architecture/design.md) defines the destination. Its implementation and reference must exist first. The current [route table](../../../../backend/config/urls.py) imports all features. The [browser fixture](../../../../testing/mock_wsgi.py) and [deployment fixture](../../../../testing/deployment/application.py) import test modules.
 
 ## Goals / Non-Goals
 
@@ -22,7 +22,7 @@ Use the passing harness revision on the dedicated backend branch. Match runtime 
 
 Record routes and reverse names outside the schema, including admin, callbacks and documentation. Capture status, headers and representative success and error bodies in deterministic tests. Use synthetic data. Compare unpredictable values by relationships, never by printing bearer values.
 
-Build the [contract checks](../refactor-backend-by-feature/design.md#backend-contract-freeze) under `testing/backend/` before moving application code. Reuse the harness comparison and isolated stack. Use a fixed set of synthetic requests and copies of the same starting data. Keep reference inputs separate from candidate output. Rebuild the original from an isolated Git export. Check the original revision and reference digests before comparison. Include existing clients with no request changes. Prove that a changed error, extra field or changed cookie fails even with an unchanged schema.
+Build the [contract checks](../2026-12-24-refactor-backend-by-feature/design.md#backend-contract-freeze) under `testing/backend/` before moving application code. Reuse the harness comparison and isolated stack. Use a fixed set of synthetic requests and copies of the same starting data. Keep reference inputs separate from candidate output. Rebuild the original from an isolated Git export. Check the original revision and reference digests before comparison. Include existing clients with no request changes. Prove that a changed error, extra field or changed cookie fails even with an unchanged schema.
 
 ### 2. Split the changes that would otherwise collide
 
@@ -64,4 +64,4 @@ Retain the original 38 test identities in the reference. The preparation map cov
 
 ## Migration Plan
 
-Merge the shared tests and infrastructure before handing each package to its owner. Run the [merge checks](../refactor-backend-by-feature/design.md) on the combined revision. Start the three feature branches only after those checks pass. Revert the affected commits together if consumers fail.
+Merge the shared tests and infrastructure before handing each package to its owner. Run the [merge checks](../2026-12-24-refactor-backend-by-feature/design.md) on the combined revision. Start the three feature branches only after those checks pass. Revert the affected commits together if consumers fail.
