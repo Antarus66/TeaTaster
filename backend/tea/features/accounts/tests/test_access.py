@@ -42,7 +42,9 @@ class SocialTests(TestCase):
                 "/?signin=retry",
                 fetch_redirect_response=False,
             )
+            self.assertNotIn("_auth_user_id", self.client.session)
             ids = set()
+            identities = set()
             for _ in range(2):
                 with patch(
                     "allauth.socialaccount.providers.oauth2.client."
@@ -62,7 +64,10 @@ class SocialTests(TestCase):
                     response, "/new-degustation", fetch_redirect_response=False
                 )
                 ids.add(self.client.session["_auth_user_id"])
+                session_user = self.client.get("/api/v1/session/").json()["user"]
+                identities.add(session_user["id"])
                 self.client.logout()
+            self.assertEqual(len(identities), 1)
             self.assertEqual(len(ids), 1)
         self.assertEqual(User.objects.count(), 3)
 

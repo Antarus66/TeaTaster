@@ -40,48 +40,6 @@
     },
     {
       "stage": "boundaries",
-      "path": "backend/tea/identity.py",
-      "rule": "APP_ROOT",
-      "identity": "320a4f626eef3596c7d6cb48f8a2e67ea76ee65406ca3fb87de4b575bddcd530",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/identity.py",
-      "rule": "DEFINITION",
-      "identity": "2332979e3af413f3b5caadd425aefcbb58c7a9d1c101f7cc0e935ab4410eee93",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/identity.py",
-      "rule": "DEFINITION",
-      "identity": "3a7a35cce424d945a4242da6a8e67a94470bf022511d5355effe9b38980052f2",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/identity.py",
-      "rule": "DEFINITION",
-      "identity": "7f541d87827a77e754a47dd330e626988851a2da2aee4db50645d9143e515273",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/identity.py",
-      "rule": "DEFINITION",
-      "identity": "9f6e6a8a21cba3b4e15fa67a3b635f05595b0680515321bef112d068d29b21c3",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
-      "path": "backend/tea/identity.py",
-      "rule": "DEFINITION",
-      "identity": "c415eb264ceaf226fed8d19cbee833bd9be8ae82254c175f89f114a8234622d6",
-      "count": 1
-    },
-    {
-      "stage": "boundaries",
       "path": "backend/tea/models.py",
       "rule": "REGISTRY",
       "identity": "0c30223c8c809e58b2679a7b24e0e8be1c7849147fae7f1f797dc8549c324be4",

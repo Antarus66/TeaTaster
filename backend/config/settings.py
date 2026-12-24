@@ -165,7 +165,7 @@ SOCIALACCOUNT_PROVIDERS = {
     }
     for name in PROVIDERS
 }
-SOCIALACCOUNT_ADAPTER = "tea.identity.Adapter"
+SOCIALACCOUNT_ADAPTER = "tea.features.accounts.adapters.SocialAccountAdapter"
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
 ACCOUNT_UNIQUE_EMAIL = False
 ACCOUNT_EMAIL_VERIFICATION = "none"
