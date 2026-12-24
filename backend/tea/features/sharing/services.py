@@ -5,13 +5,18 @@ from uuid import uuid4
 from .models import ShareLink
 
 
+def _rotate_revision(tasting):
+    """Assign the next revision for the caller's pending write."""
+    tasting.share_revision = uuid4()
+
+
 def revoke_locked_link(tasting):
     """Delete the grant and rotate the revision once, even if private.
 
     The caller must save the tasting in the same transaction.
     """
     ShareLink.objects.filter(tasting=tasting).delete()
-    tasting.share_revision = uuid4()
+    _rotate_revision(tasting)
 
 
 class ShareConflictError(Exception):
@@ -23,11 +28,6 @@ def _check_revision(tasting, revision):
         raise ShareConflictError
 
 
-def _rotate_revision(tasting):
-    tasting.share_revision = uuid4()
-    tasting.save(update_fields=["share_revision"])
-
-
 def issue_link(tasting, revision):
     link = ShareLink.objects.filter(tasting=tasting).first()
     # Legacy clients can omit the revision on issue only.
@@ -37,6 +37,7 @@ def issue_link(tasting, revision):
         return link
     link = ShareLink.objects.create(tasting=tasting)
     _rotate_revision(tasting)
+    tasting.save(update_fields=["share_revision"])
     return link
 
 
@@ -48,6 +49,7 @@ def change_note_consent(tasting, revision, *, read_consent):
     link.include_notes = read_consent()
     link.save(update_fields=["include_notes"])
     _rotate_revision(tasting)
+    tasting.save(update_fields=["share_revision"])
     return link
 
 

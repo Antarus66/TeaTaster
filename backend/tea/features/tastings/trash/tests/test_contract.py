@@ -1,7 +1,9 @@
 from uuid import uuid4
 
 from django.contrib.auth.models import User
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.utils.timezone import now
 from rest_framework.test import APIClient
 
@@ -64,6 +66,19 @@ class TrashContractTests(TestCase):
         self.client.force_authenticate(self.owner)
         Tasting.objects.filter(pk=rows[1].pk).update(deleted_at=None)
         self.assertEqual(self.client.get(TRASH, {"cursor": cursor}).status_code, 400)
+
+    def test_purge_locks_confirmed_rows_in_ascending_order(self):
+        first, untouched, last = self.create_rows(3)
+        with CaptureQueriesContext(connection) as captured:
+            response = self.client.post(
+                TRASH + "empty/", {"ids": [last.pk, first.pk, last.pk]}, format="json"
+            )
+        self.assertEqual(response.status_code, 204)
+        locks = [q["sql"] for q in captured if "FOR UPDATE" in q["sql"]]
+        self.assertEqual(len(locks), 1)
+        self.assertIn('SELECT "tea_tasting"."id"', locks[0])
+        self.assertRegex(locks[0], r'ORDER BY (?:1|"tea_tasting"\."id") ASC FOR UPDATE')
+        self.assertEqual(Tasting.objects.get().pk, untouched.pk)
 
     def test_limit_before_deduplication(self):
         row, extra = self.create_rows(2)
