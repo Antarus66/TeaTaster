@@ -1,0 +1,181 @@
+const { test, expect } = require('@playwright/test');
+const { allTeas } = require('../shared/fixture');
+const { login } = require('../shared/login');
+test.skip(!process.env.MOCK_OAUTH);
+test('guest provider sign-in claims the draft before Save', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let posts = 0;
+  page.on('request', (req) => {
+    if (req.url().includes('tastings/') && req.method() === 'POST') posts++;
+  });
+  await page.goto('/new-degustation');
+  await page.getByLabel('Lemon').press('Enter');
+  await page.locator('.switch').click();
+  await login(page, 'github', false, 'details');
+  await expect(page.locator('#tea-choice')).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  expect(posts).toBe(0);
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest),
+  ).toBeUndefined();
+});
+test('unavailable tea stays visible as a conflict', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await login(page);
+  await page.getByLabel('Lemon').press('Enter');
+  await expect(page.getByLabel('Remove Lemon')).toBeVisible();
+  await page.route('**/teas/', (r) =>
+    r.fulfill({ json: { results: [{ id: 9, name: 'Old', type_name: 'Black' }], next: null } }),
+  );
+
+  await page.reload();
+  await page.locator('#tea-choice').selectOption('9');
+
+  await page.waitForFunction(() =>
+    Object.values(JSON.parse(localStorage['tea.drafts']).slots)
+      .flat()
+      .some((draft) => draft.tea === 9),
+  );
+
+  // Keep the outage active across development remounts until the user retries.
+  const unavailable = (route) => route.abort();
+  await page.route('**/teas/', unavailable);
+  await page.reload();
+  await expect(page.getByText('Retry', { exact: true })).toBeVisible();
+  await expect(page.locator('#tea-choice')).toHaveValue('9');
+  await expect(page.getByText(/Tea unavailable/)).toHaveCount(0);
+  await page.unroute('**/teas/', unavailable);
+  await page.getByText('Retry', { exact: true }).click();
+  await expect(page.locator('#tea-choice')).toBeEnabled();
+  await expect(page.locator('#tea-choice')).toHaveValue('9');
+  await page.route('**/teas/', (r) => r.fulfill({ json: { results: [], next: null } }));
+
+  await page.reload();
+  await expect(page.getByText(/Tea unavailable/)).toBeVisible();
+  await expect(page.locator('#tea-choice')).toHaveValue('9');
+  await page.getByText('New tea').click();
+  await expect(page.getByLabel('Tea name')).toBeVisible();
+  await page.getByText('Save tasting').click();
+  await expect(page.getByLabel('Tea name')).toBeFocused();
+});
+test('lost response retries the original body once and clears matching draft', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await login(page);
+  await page.getByLabel('Lemon').press('Enter');
+
+  await page.getByText('New tea').click();
+  const name = 'Inline ' + Date.now();
+  await page.getByLabel('Tea name').fill(name);
+  await page.getByLabel('Tea type').selectOption({ label: 'Oolong' });
+  await page.getByLabel('Notes').fill('Honey');
+  const bodies = [],
+    responses = [];
+  await page.route('**/api/v1/tastings/', async (r) => {
+    bodies.push(r.request().postDataJSON());
+    const res = await r.fetch();
+    responses.push(await res.json());
+    if (bodies.length === 1) return r.abort();
+    await r.fulfill({ response: res });
+  });
+  await page.getByText('Save tasting').click();
+  await expect(page.getByText(/Save not confirmed/)).toBeVisible();
+  for (const [width, height] of [
+    [320, 568],
+    [740, 360],
+    [768, 1024],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('.switch')).toBeDisabled();
+    await expect(page.getByLabel('Notes')).toBeDisabled();
+    await page.getByText('Retry save').scrollIntoViewIfNeeded();
+    await expect(page.getByText('Retry save')).toBeInViewport();
+  }
+  await page.reload();
+
+  await page.getByText('Retry save').click();
+  await expect(page).toHaveURL(/saved=/);
+  expect(bodies[1]).toEqual(bodies[0]);
+  expect(responses[1]).toEqual(responses[0]);
+  expect(bodies[0].groups[0]).not.toHaveProperty('number');
+  expect(
+    (await allTeas(page)).filter((t) => t.name === name),
+  ).toHaveLength(1);
+  expect(
+    await page.evaluate(() => Object.values(JSON.parse(localStorage['tea.drafts']).slots).flat()),
+  ).toHaveLength(0);
+});
+test('disabled save excludes hidden assignments and measurements after reload', async ({
+  page,
+}) => {
+  await page.goto('/new-degustation');
+  await login(page);
+  const track = page.getByText('Track infusions');
+
+  await track.click();
+  await page.getByLabel('Lemon').press('Enter');
+  await expect(page.getByLabel('Remove Lemon · Infusion 1', { exact: true })).toBeVisible();
+
+  await page.getByLabel('Temperature (°C)').fill('82');
+
+  await track.click();
+  await expect(page.getByLabel('Track infusions')).not.toBeChecked();
+  await expect(page.getByText('Edit infusions')).toHaveCount(0);
+  await page.reload();
+
+  await expect(page.getByLabel('Temperature (°C)')).toHaveValue('');
+  await page.getByLabel('Water (ml)').fill('170');
+  await page.getByText('New tea').click();
+  await page.getByLabel('Tea name').fill('Hidden values');
+  await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+
+  await track.click();
+  await expect(page.getByLabel('Remove Lemon · Infusion 1', { exact: true })).toBeVisible();
+
+  await expect(page.getByLabel('Temperature (°C)')).toHaveValue('82');
+
+  await track.click();
+  await expect(page.getByLabel('Track infusions')).not.toBeChecked();
+  await expect(page.getByText('Edit infusions')).toHaveCount(0);
+
+  await page.getByText('Save tasting').click();
+  await expect(page).toHaveURL(/saved=/);
+  const id = new URL(page.url()).searchParams.get('saved');
+  const saved = await (await page.request.get('/api/v1/tastings/' + id + '/')).json();
+  expect(saved.tracking).toBe(false);
+  expect(saved.groups).toHaveLength(1);
+  expect(saved.groups[0]).not.toHaveProperty('number');
+  expect(saved.groups[0].temperature).toBeNull();
+  expect(saved.groups[0].volume).toBe(170);
+});
+test('offline and rejected requests leave editable values, conflicts keep the pending draft', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/new-degustation');
+  await login(page);
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await page.getByText('New tea').click();
+  await page.getByLabel('Tea name').fill('Recovery');
+  await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+  const save = page.getByText('Save tasting', { exact: true });
+  await context.setOffline(true);
+  await save.click();
+  await expect(page.getByText(/Saving requires a connection/)).toBeVisible();
+  await context.setOffline(false);
+  let status = 400;
+  await page.route('**/api/v1/tastings/', (r) =>
+    r.fulfill({ status, json: { detail: 'unavailable' } }),
+  );
+  await save.click();
+  await expect(page.getByText(/Could not save/)).toBeVisible();
+  await expect(page.getByLabel('Tea name')).toHaveValue('Recovery');
+  status = 409;
+  await save.click();
+  await expect(page.getByText(/different tasting/)).toBeVisible();
+  await expect(page.getByLabel('Tea name')).toBeDisabled();
+  await page.reload();
+  await expect(page.getByLabel('Tea name')).toHaveValue('Recovery');
+  await expect(page.getByText('Retry save')).toBeVisible();
+});

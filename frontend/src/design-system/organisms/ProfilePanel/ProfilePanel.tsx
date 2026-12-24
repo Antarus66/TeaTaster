@@ -18,7 +18,9 @@ import type {
   ProfileGroup,
   Selection,
 } from '@/domain/profile';
-import { Infusions, Table, useReveal } from '../../profile/rows';
+import { Infusions } from './Infusions/Infusions';
+import { Table } from './Table/Table';
+import { useReveal } from './useReveal';
 import s from './ProfilePanel.module.css';
 
 const compact =

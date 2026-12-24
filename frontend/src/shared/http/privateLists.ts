@@ -8,7 +8,7 @@ function hasRows(value: unknown): value is { results: unknown[]; next?: unknown 
     Array.isArray(value.results)
   );
 }
-function hasId<T extends Item>(row: unknown): row is T {
+function hasId(row: unknown): row is Item {
   return (
     typeof row === 'object' &&
     row !== null &&
@@ -34,8 +34,9 @@ export async function readList<T extends Item>(
     if (!current()) throw new Error('Obsolete request');
     if (!hasRows(page) || page.results.length > limit) throw new Error('Invalid list page');
     for (const row of page.results) {
-      if (!hasId<T>(row) || ids.has(row.id)) throw new Error('Invalid record ID');
-      rows.push(row);
+      if (!hasId(row) || ids.has(row.id)) throw new Error('Invalid record ID');
+      // The endpoint contract supplies the remaining fields of T.
+      rows.push(row as T);
       ids.add(row.id);
     }
     const cursor = page.next;

@@ -7,7 +7,7 @@ import ua from '@/shared/i18n/locales/ua.json';
 import { AromaTree } from '@/domain/wheel';
 import type { ProfileData, ProfileState } from '@/domain/profile';
 import ProfilePanel from './ProfilePanel';
-import { profileFixtures, profileState } from '../../../../stories/profileFixtures';
+import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
 
 afterEach(cleanup);
 

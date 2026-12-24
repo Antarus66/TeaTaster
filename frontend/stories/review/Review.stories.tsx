@@ -1,0 +1,328 @@
+import { verifyWheelPaper } from '../tasting/verifyWheelPaper';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, userEvent, waitFor } from 'storybook/test';
+import { useTranslation } from 'react-i18next';
+import { type Display } from '@/domain/tasting';
+import { useEffect, useState } from 'react';
+import { SessionContext } from '@/features/account';
+import { Layout } from '@/shell';
+import { OwnerReview } from '@/features/review';
+import { Privacy, LangControls } from '@/shell';
+import { PublicReview } from '@/features/sharing';
+import { submission } from '@/domain/tasting';
+import { liveDraft } from '../tasting/LiveFixture';
+import language from '@/shared/i18n';
+import { comparison } from './springMist';
+import { profileResult, longProfile } from '../profile/profileFixtures';
+import { historicalWheel as wheel, selected } from './historicalWheel';
+const spring: Display = {
+  ...comparison,
+  wheel,
+  notes: 'Citrus on the first pour. A clean, lingering finish.',
+  groups: [
+    {
+      number: 1,
+      picks: ['0', '1'],
+      temperature: 85,
+      volume: 150,
+      weight: 4,
+      seconds: 30,
+    },
+    { number: 2, picks: ['0', '2'] },
+  ],
+};
+
+const saved: Display = {
+  ...spring,
+  wheel: liveDraft.wheel,
+  groups: submission({
+    ...liveDraft,
+    brewing: {
+      1: { temperature: 80, seconds: 20 },
+      2: { temperature: 85, volume: 150, weight: 4, seconds: 30 },
+    },
+  }).groups,
+};
+const noop = () => {};
+function Review({
+  result,
+  shared,
+  archived,
+  ready = true,
+  fail,
+}: {
+  result: Display;
+  shared?: boolean;
+  archived?: boolean;
+  ready?: boolean;
+  fail?: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const [record, set] = useState(result);
+  useEffect(() => {
+    const change = (lng: string) => void i18n.changeLanguage(lng);
+    language.on('languageChanged', change);
+    return () => {
+      language.off('languageChanged', change);
+    };
+  }, [i18n]);
+  if (shared) return <PublicReview language={<LangControls/>} result={result} />;
+  return (
+    <SessionContext.Provider
+      value={{
+        user: { id: '1', name: 'Pat', role: 'member', image: null },
+        failed: false,
+        login: noop,
+        logout: noop,
+        refresh: noop,
+      }}
+    >
+      <Layout tasting>
+        <OwnerReview Privacy={Privacy}
+          result={{
+            ...record,
+            id: 1,
+            tea: { ...record.tea, archived_at: archived ? '2026-12-21' : null },
+          }}
+          ready={ready}
+          again={noop}
+          trash={async () => {
+            throw new Error(t('ui.fetchError'));
+          }}
+          update={async (body) => {
+            if (fail) throw new Error(t('ui.fetchError'));
+            set({
+              ...record,
+              notes: body.notes,
+              rating: body.rating,
+              groups: record.groups.map((g, i) => ({ ...g, ...body.groups[i] })),
+            });
+          }}
+        />
+      </Layout>
+    </SessionContext.Provider>
+  );
+}
+
+const meta = {
+  title: 'Pages/Review',
+  component: Review,
+  parameters: { layout: 'fullscreen' },
+  args: { result: spring },
+} satisfies Meta<typeof Review>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+function verify(index: number, ids: string[]): Story['play'] {
+  return async ({ canvasElement }) => {
+    const cards = canvasElement.querySelectorAll('.picks button[aria-pressed]');
+    if (index) await userEvent.click(cards[index]);
+    await waitFor(async () => {
+      await expect(canvasElement.querySelector('.details')).not.toHaveTextContent('85 °C');
+      if (ids.length < 4) await expect(cards[1]).toHaveTextContent('85 °C');
+      await expect(cards[2]).not.toHaveTextContent('85 °C');
+      await expect(cards[0].children).toHaveLength(1);
+      await expect(cards[index]).toHaveAttribute('aria-pressed', 'true');
+      const highlighted = canvasElement.querySelectorAll('[data-selected=true]');
+      await expect(Array.from(highlighted, (el) => el.getAttribute('data-id')).sort()).toEqual(
+        [...ids].sort(),
+      );
+      await expect(canvasElement.querySelectorAll('[data-ring]')).toHaveLength(142);
+      await expect(canvasElement.querySelectorAll('textPath')).toHaveLength(36);
+    });
+  };
+}
+export const OneInfusion: Story = { play: verify(2, ['0', '2']) };
+export const AllInfusions: Story = { play: verify(0, ['0', '1', '2']) };
+export const SameTea: Story = {
+  args: { result: { ...comparison, wheel } },
+  play: verify(
+    0,
+    selected.map((_, i) => String(i)),
+  ),
+};
+export const Public: Story = {
+  args: { shared: true },
+  play: ({ canvasElement }) => verifyWheelPaper(canvasElement, wheel.root),
+};
+export const Untracked: Story = {
+  args: {
+    result: {
+      ...spring,
+      tracking: false,
+      groups: [{ picks: ['0', '1', '2'], seconds: 30 }],
+    },
+  },
+};
+export const Partial: Story = {
+  args: {
+    result: {
+      ...spring,
+      rating: null,
+      notes: '',
+      groups: [spring.groups[0], { number: 3, picks: ['0'], weight: 4 }],
+    },
+  },
+};
+export const MissingWheel: Story = {
+  args: { result: { ...spring, wheel: { ...wheel, revision: 0 } } },
+};
+export const Narrow: Story = {
+  globals: { viewport: { value: 'phone', isRotated: false } },
+};
+export const NoMeasurements: Story = {
+  args: { result: { ...comparison, wheel } },
+};
+export const PublicPartial: Story = { args: { ...Partial.args, shared: true } };
+
+export const SavedInfusions: Story = {
+  args: {
+    result: {
+      ...comparison,
+      wheel,
+      groups: comparison.groups.map((g, i) => ({
+        ...g,
+        ...(i === 0
+          ? { temperature: 90, volume: 150, weight: 5, seconds: 30 }
+          : i === 2
+            ? { temperature: 95, seconds: 45 }
+            : {}),
+      })),
+    },
+  },
+};
+
+export const LongSharedTitle: Story = {
+  args: {
+    shared: true,
+    result: {
+      ...spring,
+      tea: {
+        ...spring.tea,
+        name: 'Spring Mist · Весняний туман із гірської чайної плантації',
+      },
+    },
+  },
+  globals: { viewport: { value: 'phone' } },
+};
+
+export const TwentyGroups: Story = {
+  args: {
+    result: {
+      ...spring,
+      notes: 'Long note\n'.repeat(60),
+      groups: Array.from({ length: 20 }, (_, i) => ({
+        ...spring.groups[i % 2],
+        number: i + 1,
+      })),
+    },
+  },
+};
+
+export const SavedWorkspace: Story = { args: { result: saved } };
+const rated: Display = {
+  ...saved,
+  groups: [
+    { number: 1, picks: ['lemon', 'rose'], intensities: { lemon: 4, rose: 3 } },
+    {
+      number: 2,
+      picks: ['lemon', 'jasmine', 'light-honey'],
+      intensities: { lemon: 2, jasmine: 5 },
+    },
+  ],
+};
+export const AromaIntensity: Story = { args: { result: rated } };
+export const SharedIntensity: Story = { args: { result: rated, shared: true } };
+export const SessionIntensity: Story = {
+  args: {
+    result: {
+      ...saved,
+      tracking: false,
+      groups: [{ picks: ['lemon', 'rose'], intensities: { lemon: 3 } }],
+    },
+  },
+};
+export const FilterAndReset: Story = {
+  args: { result: saved },
+  play: async ({ canvasElement }) => {
+    const rows = canvasElement.querySelectorAll('.picks button[aria-pressed]');
+    const ids = () =>
+      Array.from(canvasElement.querySelectorAll('[data-selected=true]'), (e) =>
+        e.getAttribute('data-id'),
+      ).sort();
+    await waitFor(() => expect(ids()).toEqual(Object.keys(liveDraft.picks).sort()));
+    const rose = canvasElement.querySelector('[data-id="rose"] path');
+    await expect(rose?.getAttribute('d')).toMatch(/A995,995/);
+    const content = Array.from(rows, (row) => row.textContent);
+    await userEvent.click(rows[2]);
+    await waitFor(() =>
+      expect(ids()).toEqual(['jasmine', 'lemon', 'light-honey', 'taste-velvety']),
+    );
+    await expect(rose?.getAttribute('d')).toMatch(/A980,980/);
+    await userEvent.click(rows[0]);
+    await waitFor(() => expect(ids()).toHaveLength(7));
+    await expect(Array.from(rows, (row) => row.textContent)).toEqual(content);
+  },
+};
+export const Archived: Story = { args: { result: saved, archived: true } };
+export const CorrectionFailure: Story = { args: { result: saved, fail: true } };
+export const PublicLoading: Story = { render: () => <PublicReview language={<LangControls/>} /> };
+export const PublicUnavailable: Story = { render: () => <PublicReview language={<LangControls/>} result={null} /> };
+
+function projection(view: '2d' | '3d', third = false): Story['play'] {
+  return async ({ canvas, canvasElement, userEvent }) => {
+    if (third) {
+      await userEvent.click(
+        await canvas.findByRole('button', { name: /^(Infusion|Пролив) 3\b/ }),
+      );
+    }
+    await userEvent.click(
+      await canvas.findByRole('tab', {
+        name: view === '2d' ? /Taste profile|Профіль смаку/ : /^(Taste evolution 3D|Розвиток смаку 3D)$/,
+      }),
+    );
+    if (third) {
+      await userEvent.click(await canvas.findByRole('tab', { name: /Infusions|Проливи/ }));
+      await expect(canvasElement.querySelector('[data-reveal=true]')).toHaveTextContent(
+        '89 °C',
+      );
+    }
+    await waitFor(
+      () => expect(canvasElement.querySelector('[data-ready="' + view + '"]')).toBeVisible(),
+      { timeout: 8000 },
+    );
+    await expect(canvas.queryByRole('slider')).toBeNull();
+  };
+}
+
+export const SpringWheel: Story = {
+  args: { result: profileResult },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('button', { name: /All infusions|Усі проливи/ }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  },
+};
+export const SpringProfile: Story = {
+  args: { result: profileResult },
+  play: projection('2d', true),
+};
+export const SpringTower: Story = {
+  args: { result: profileResult },
+  play: projection('3d'),
+};
+export const LongTower: Story = {
+  args: { result: longProfile },
+  play: projection('3d'),
+};
+export const SharedProfile: Story = {
+  args: { result: spring, shared: true },
+  globals: { viewport: { value: 'phone' }, locale: 'ua' },
+  play: projection('2d'),
+};
+export const SharedTower: Story = {
+  args: { result: profileResult, shared: true },
+  play: projection('3d'),
+};
+export const PendingDraft: Story = { args: { result: profileResult, ready: false } };
+export const SharedMissingWheel: Story = { args: { ...MissingWheel.args, shared: true } };

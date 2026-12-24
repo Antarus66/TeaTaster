@@ -5,11 +5,11 @@ import ProfileWorkspace, {
   ProfileHeaderSlot,
   useRequestFullWheel,
 } from './ProfileWorkspace';
-import {Layout} from '@/shell';
+import { Layout } from '@/shell';
 import { Button, Input } from '../..';
 import '@/shared/i18n';
 import type { SceneProps } from '@/domain/profile';
-import { profileFixtures } from '../../../../stories/profileFixtures';
+import { profileFixtures } from '../../../../stories/profile/profileFixtures';
 
 vi.mock('next/router', () => ({ useRouter: () => ({ pathname: '/' }) }));
 afterEach(cleanup);

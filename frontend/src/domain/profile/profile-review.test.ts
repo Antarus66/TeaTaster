@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import type { Display } from '@/domain/tasting';
 import { projectReview, selectReview } from '@/domain/tasting';
 import { reviewProfile } from './review';
-import { profileResult } from '../../../stories/profileFixtures';
+import { profileResult } from '../../../stories/profile/profileFixtures';
 import i18n from '@/shared/i18n';
 
 const saved: Display = {

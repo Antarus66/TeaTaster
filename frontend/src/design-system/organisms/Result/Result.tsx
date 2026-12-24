@@ -1,4 +1,4 @@
-import type {Display,Group} from '@/domain/tasting';
+import type { Display, Group } from '@/domain/tasting';
 import { useState, useMemo, type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReviewWheel from '../ReviewWheel/ReviewWheel';

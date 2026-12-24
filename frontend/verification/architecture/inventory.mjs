@@ -24,10 +24,10 @@ const ignored = [
   'playwright-report',
 ];
 const configuration = /^(?:next-env\.d\.ts|(?:next|eslint|playwright|vitest)\.config\.[cm]?[jt]s)$/;
-export function inventory(report, legacy = [], root = '.') {
+export function inventory(report, root = '.') {
   const files = new Map();
-  const known = [...roots, ...legacy];
-  for (const dir of roots) if (dir !== 'src' || !legacy.length) readdirSync(join(root, dir));
+  for (const dir of roots) readdirSync(join(root, dir));
+  for (const name of features) readdirSync(join(root, 'src/features', name));
   function scan(folder) {
     const names = [],
       children = [];
@@ -39,12 +39,13 @@ export function inventory(report, legacy = [], root = '.') {
         continue;
       }
       if (item.isDirectory()) {
-        if (folder === '.' && !known.includes(file))
+        if (folder === '.' && !roots.includes(file))
           report('OWNER', file, 1, 'move application sources into src');
         children.push(file);
         scan(file);
       } else if (source.test(file) && !(folder === '.' && configuration.test(file))) {
-        if (folder === '.') report('OWNER', file, 1, 'place code under src');
+        if (folder === '.' || folder === 'src')
+          report('OWNER', file, 1, 'place code under a registered src layer');
         const text = readFileSync(join(root, file), 'utf8');
         const ast = file.endsWith('.css')
           ? null
@@ -78,6 +79,8 @@ export function checkOwner(folder, names, report) {
   if (layer === 'pages')
     for (const file of names)
       if (!production(folder + '/' + file)) invalid('move ' + file + ' out of pages');
+  if (['domain', 'shared'].includes(layer) && !name && names.length)
+    invalid('use a module directory');
   if (layer === 'domain' && name && !['tea', 'wheel', 'tasting', 'profile'].includes(name))
     invalid('register the domain');
   if (layer !== 'features') return;

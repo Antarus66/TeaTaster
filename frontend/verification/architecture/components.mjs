@@ -44,7 +44,24 @@ export function measure(file, size, report, allowed = exceptions) {
     );
 }
 
-export function components(files, report) {
+// These modules supply context or a portal slot. They have no independent display.
+const providers = new Set([
+  'src/features/account/hooks/session.tsx',
+  'src/features/tasting/hooks/Drafts.tsx',
+  'src/design-system/profile/header.tsx',
+  'src/design-system/theme/theme.tsx',
+  'src/design-system/theme/DocumentTheme.tsx',
+]);
+
+// Stories can exercise the component through its public API or a real composition.
+function reaches(graph, start, target, visited = new Set()) {
+  if (start === target) return true;
+  if (visited.has(start)) return false;
+  visited.add(start);
+  return [...(graph.get(start) ?? [])].some((file) => reaches(graph, file, target, visited));
+}
+
+export function components(files, report, edges) {
   const primary = new Map();
   for (const [file, { text, ast }] of files) {
     if (!ast || !production(file)) continue;
@@ -58,14 +75,13 @@ export function components(files, report) {
       ts.forEachChild(node, visit);
     }
     visit(ast);
-    if (
-      !/\.[jt]sx?$/.test(file) ||
-      !/\/(?:components|elements|molecules|organisms|templates)\//.test(file)
-    )
-      continue;
+    if (file.startsWith('src/pages/') || providers.has(file)) continue;
+    const visualRole = /\/(?:components|elements|molecules|organisms|templates)\//.test(file);
+    if (!visualRole && !/\.[jt]sx$/.test(file)) continue;
     for (const name of visualNames(ast)) {
       const dir = dirname(file);
       if (
+        !visualRole ||
         basename(dir) !== name ||
         file.split('/').pop().split('.')[0] !== name ||
         primary.has(dir)
@@ -76,20 +92,27 @@ export function components(files, report) {
           1,
           'give ' + name + ' its own ' + name + '/' + name + '.tsx folder',
         );
-      if (basename(dir) === name) primary.set(dir, name);
+      if (basename(dir) === name) primary.set(dir, { name, file });
       measure(file, text.replace(/\n$/, '').split('\n').length, report);
     }
   }
   for (const file of files.keys()) {
-    const companion = basename(file).match(/^([A-Z]\w*)\.(?:test|stories|module|types)\./);
+    const companion = basename(file).match(/^([A-Z]\w*)\.(test|stories|module|types)\./);
     if (!companion || !file.startsWith('src/')) continue;
-    if (primary.get(dirname(file)) !== companion[1])
+    const owner = primary.get(dirname(file));
+    if (owner?.name !== companion[1])
       report(
         'LOCATION',
         file,
         1,
         'colocate with ' + companion[1] + ' or use grouped coverage outside src',
       );
+    else if (edges) {
+      const covered = ['test', 'stories'].includes(companion[2])
+        ? reaches(edges, file, owner.file)
+        : reaches(edges, owner.file, file);
+      if (!covered) report('LOCATION', file, 1, 'connect this companion to ' + owner.file);
+    }
   }
   for (const key of Object.keys(exceptions))
     if (!files.has(key)) report('COMPONENT', key, 1, 'remove stale exception');

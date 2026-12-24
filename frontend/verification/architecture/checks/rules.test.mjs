@@ -5,7 +5,7 @@ import { components, measure } from '../components.mjs';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { roots } from '../policy.mjs';
+import { roots, features } from '../policy.mjs';
 
 function inspect(data) {
   const issues = [];
@@ -80,20 +80,47 @@ test('scan direct files including hidden sources, nested folders and unknown roo
     }
     for (const name of ['asset.png', 'README.md', '0/nested.ts']) write('tests/' + name);
     mkdirSync(join(root, 'src/features/history/components/a/b/c/d'), { recursive: true });
-    write('src/features/history/index.ts');
+    for (const name of features) {
+      mkdirSync(join(root, 'src/features', name), { recursive: true });
+      write('src/features/' + name + '/index.ts');
+    }
     const issues = [];
-    const scan = () => inventory((...args) => issues.push(args[0]), [], root);
+    const scan = () => inventory((...args) => issues.push(args[0]), root);
     scan();
     expect(issues).toEqual([]);
     write('tests/.extra.css');
     mkdirSync(join(root, 'tests', '7'));
     mkdirSync(join(root, 'src/features/history/components/a/b/c/d/e'));
     mkdirSync(join(root, '.unexpected'));
+    mkdirSync(join(root, 'pages'));
+    write('src/loose.js');
     scan();
-    expect(issues.sort()).toEqual(['DEPTH', 'FILES', 'OWNER', 'WIDTH']);
+    expect(issues.sort()).toEqual(['DEPTH', 'FILES', 'OWNER', 'OWNER', 'OWNER', 'WIDTH']);
     rmSync(join(root, 'src'), { recursive: true });
     expect(scan).toThrow();
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+test('rejects a misplaced view or a story disconnected from the primary component', () => {
+  expect(
+    inspect({ 'src/features/history/utils/Button.tsx': 'export const Button=memo(()=>null)' }),
+  ).toHaveLength(1);
+  const story = dir + 'HistoryFilters.stories.tsx';
+  const unit = 'export function HistoryFilters() {}';
+  const files = new Map([
+    [file, { text: unit, ast: ts.createSourceFile(file, unit, 99, true) }],
+    [story, { text: '', ast: ts.createSourceFile(story, '', 99, true) }],
+  ]);
+  const issues = [];
+  const edges = new Map([
+    [story, ['fixture.tsx']],
+    ['fixture.tsx', [file]],
+  ]);
+  const check = () => components(files, (rule) => issues.push(rule), edges);
+  check();
+  expect(issues).toEqual([]);
+  edges.set('fixture.tsx', [story]);
+  check();
+  expect(issues).toEqual(['LOCATION']);
 });

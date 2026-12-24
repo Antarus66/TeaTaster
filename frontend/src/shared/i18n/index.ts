@@ -1,1 +1,1 @@
-export {default,languages,restoreLanguage,selectLanguage} from './i18n';
+export { default, languages, restoreLanguage, selectLanguage } from './i18n';

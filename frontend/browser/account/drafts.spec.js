@@ -1,0 +1,300 @@
+const { test, expect } = require('@playwright/test');
+const active = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('tea.drafts'))?.slots.guest?.[0]);
+const pick = (page) => page.locator('svg [data-ring]').filter({ hasText: 'Lemon' }).press('Enter');
+test('guarded Start, direct resume and failed initialization', async ({ page }) => {
+  await page.goto('/');
+  const start = page.getByText('Start a degustation');
+  const before = Date.now();
+  await start.click();
+  await page.waitForURL(/new-degustation/);
+  await pick(page);
+  await expect.poll(async () => Object.keys((await active(page)).picks).length).toBe(1);
+  const original = await active(page);
+  expect(Date.parse(original.started)).toBeGreaterThanOrEqual(before);
+  await page.reload();
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  expect(await active(page)).toEqual(original);
+  await page.goto('/');
+  await start.click();
+  await page.getByRole('dialog').getByText('Resume').click();
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  await page.goto('/');
+  await page.route('**/wheels/current/', (r) => r.abort());
+  await start.click();
+  await page.getByText('Discard and start new').click();
+  await expect(page.getByText(/Unable to start/)).toBeVisible();
+  expect(await active(page)).toEqual(original);
+  await page.unroute('**/wheels/current/');
+  await page.reload();
+  await start.click();
+  await page.getByText('Discard and start new').click();
+  await page.waitForURL(/new-degustation/);
+  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  expect((await active(page)).id).not.toBe(original.id);
+});
+const { login } = require('../shared/login');
+test('cancel, claim, switch accounts and resolve guest collision', async ({ page }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  const logout = async () => {
+    await page.getByLabel('Profile menu').click();
+    await page.getByText('Sign out').click();
+    await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  };
+  await page.goto('/new-degustation');
+  await pick(page);
+  await login(page, 'github', true);
+  await page.getByRole('dialog', { name: 'Sign in' }).getByRole('button', { name: 'Close' }).click();
+  await page.getByText('Resume').click();
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  await login(page);
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  expect(await active(page)).toBeUndefined();
+  await logout();
+  await login(page, 'google');
+  await page.goto('/new-degustation');
+  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(0);
+  await logout();
+  await page.goto('/new-degustation');
+  await page.getByLabel('Raspberry').press('Enter');
+  await login(page);
+  await expect(page.getByText(/Choose a tasting/)).toBeVisible();
+  expect(await active(page)).toBeUndefined();
+  await page.getByText(/Keep account/).click();
+  await expect(page.locator('[aria-pressed=true]')).toHaveText('Lemon');
+});
+test('offline navigation and local recovery without posting', async ({ page, context }) => {
+  let posts = 0;
+  page.on('request', (req) => {
+    if (req.url().includes('tastings/') && req.method() === 'POST') posts++;
+  });
+  await page.goto('/new-degustation');
+  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await context.setOffline(true);
+  await page.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
+  await pick(page);
+  await page.getByLabel('Remove Lemon').click();
+  await pick(page);
+  await expect.poll(async () => Object.keys((await active(page)).picks).length).toBe(1);
+  await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  const footer = page.getByRole('group', { name: 'Sign in to keep your history' });
+  await expect(footer.getByRole('alert')).toHaveText('Sign-in requires a connection.');
+  await context.setOffline(false);
+  await page.reload();
+  await expect(page.locator('[aria-pressed=true]')).toHaveText('Lemon');
+  expect(posts).toBe(0);
+});
+test('write failure keeps picks for retry', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await page.evaluate(() => {
+    window.original = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {
+      throw Error('quota');
+    };
+  });
+  await pick(page);
+  await expect(page.getByText(/Could not save locally/)).toBeVisible();
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = window.original;
+  });
+  await page.getByText('Retry', { exact: true }).click();
+  await expect.poll(async () => Object.keys((await active(page)).picks).length).toBe(1);
+});
+test('an immediate reload keeps the last visible selection', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await page.evaluate(() => {
+    void navigator.locks.request('tea.drafts', () => new Promise((r) => setTimeout(r, 150)));
+  });
+  await pick(page);
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+});
+test('sign out hides account picks in another open tab', async ({ page, context }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await page.goto('/new-degustation');
+  await login(page);
+  await pick(page);
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  const second = await context.newPage();
+  await second.goto('/');
+  await second.getByLabel('Profile menu').click();
+  await second.getByText('Sign out').click();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(0);
+  await second.close();
+});
+test('a stale tab cannot overwrite a newer revision', async ({ page, context }) => {
+  await page.goto('/new-degustation');
+  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  const second = await context.newPage();
+  await second.addInitScript(() =>
+    window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true),
+  );
+  await second.goto('/new-degustation');
+  await expect(second.locator('[data-ring]')).toHaveCount(142);
+  await pick(page);
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  await second.getByLabel('Raspberry').press('Enter');
+  await expect(second.getByText(/Changed in another tab/)).toBeVisible();
+  await second.getByText('Reload saved').click();
+  await expect(second.locator('[aria-pressed=true]')).toHaveText('Lemon');
+  await second.close();
+});
+test('preview exploration, duplicate activation, resume, stale preview and replacement', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const lemon = page.getByLabel('Lemon', { exact: true });
+  await lemon.focus();
+  await expect(page.locator('.hint')).toContainText('Lemon');
+  expect(await active(page)).toBeFalsy();
+  const before = Date.now();
+  await lemon.evaluate((el) => {
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+  await page.waitForURL(/new-degustation/);
+  const old = await active(page);
+  expect(Date.parse(old.started)).toBeGreaterThanOrEqual(before);
+  expect(Object.keys(old.picks)).toHaveLength(1);
+  await page.reload();
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/');
+  const fresh = page.getByLabel('Fresh', { exact: true });
+  await fresh.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await active(page)).toEqual(old);
+  await fresh.press('Enter');
+  await page.getByRole('dialog').getByText('Resume').click();
+  await page.waitForURL(/new-degustation/);
+  expect(await active(page)).toEqual(old);
+  await page.goto('/');
+  await fresh.press('Enter');
+  await page.route('**/wheels/current/', (r) =>
+    r.fulfill({
+      json: {
+        ...old.wheel,
+        root: {
+          ...old.wheel.root,
+          children: old.wheel.root.children.filter((x) => x.ring !== 'character'),
+        },
+      },
+    }),
+  );
+  await page.getByText('Discard and start new').click();
+  await expect(page.locator('.notice')).toContainText('Unable to start');
+  expect(await active(page)).toEqual(old);
+  await page.unroute('**/wheels/current/');
+  await page.reload();
+  await page
+    .locator('[data-ring=taste]')
+    .and(page.getByLabel('Sweet', { exact: true }))
+    .press('Enter');
+  await page.getByText('Discard and start new').click();
+  await page.waitForURL(/new-degustation/);
+  await expect(page.locator('[data-selected=true]')).toHaveText('Sweet');
+  expect((await active(page)).id).not.toEqual(old.id);
+});
+
+test('only successful sign-out clears opted-in work and reports blocked removal', async ({ page }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await page.goto('/');
+  await login(page);
+  await page.goto('/new-degustation');
+  await pick(page);
+  await page.goto('/');
+  const slot = () => page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('tea.drafts'));
+    return Object.values(data.slots).flat().length;
+  });
+  const logout = async () => {
+    await page.getByLabel('Profile menu').click();
+    await page.getByText('Sign out').click();
+  };
+  await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('tea.drafts'));
+    const owner = Object.keys(data.slots).find(k => k !== 'guest');
+    data.clearOnExit = { [owner]: true };
+    localStorage.setItem('tea.drafts', JSON.stringify(data));
+  });
+  await page.route('**/api/v1/logout/', (route) => route.fulfill({ status: 503, json: {} }));
+  await Promise.all([page.waitForResponse('**/api/v1/logout/'), logout()]);
+  expect(await slot()).toBe(1);
+  await page.unroute('**/api/v1/logout/');
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'tea.drafts') throw Error('blocked');
+      original.call(this, key, value);
+    };
+  });
+  await logout();
+  await expect(page.getByText(/Could not verify local cleanup/)).toBeVisible();
+  expect(await slot()).toBe(1);
+  await expect(page.getByText('Resume', { exact: true })).toHaveCount(0);
+  await page.reload();
+  await login(page);
+  await expect(page.getByText('Resume', { exact: true })).toBeVisible();
+  await logout();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  expect(await slot()).toBe(0);
+});
+
+test('guest draft controls work offline without a saved result', async ({ page, context }) => {
+  await page.goto('/new-degustation');
+  await pick(page);
+  await expect.poll(async () => Object.keys((await active(page)).picks)).toHaveLength(1);
+  await page.goto('/');
+  await expect(page.getByText('Resume', { exact: true })).toBeVisible();
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Local drafts' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Local drafts' });
+  await expect(dialog).toContainText('30 days');
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0);
+  await dialog.getByText('Clear draft now').click();
+  await dialog.getByText('Cancel').click();
+  expect(await active(page)).toBeTruthy();
+  await dialog.getByText('Clear draft now').click();
+  await dialog.getByText('Delete draft').click();
+  await expect(dialog.getByText('No local drafts')).toBeFocused();
+  expect(await active(page)).toBeUndefined();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Local drafts' })).toBeFocused();
+});
+
+test('member enables cleanup before saving a first tasting', async ({ page }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await page.goto('/new-degustation');
+  await pick(page);
+  await login(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Local drafts' }).click();
+  const option = page.getByLabel('Clear my drafts on sign-out');
+  await option.click();
+  await expect(option).toBeChecked();
+  await page.reload();
+  await page.getByLabel('Profile menu').click();
+  await page.getByText('Sign out').click();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('tea.drafts')).slots).flat())).toEqual([]);
+});
+
+test('unavailable browser locks cannot prevent server logout', async ({ page }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await page.goto('/');
+  await login(page);
+  await page.evaluate(() => Object.defineProperty(navigator, 'locks', { value: undefined }));
+  await page.getByLabel('Profile menu').click();
+  await page.getByText('Sign out').click();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Could not verify local cleanup/)).toBeVisible();
+  expect((await (await page.request.get('/api/v1/session/')).json()).user).toBeNull();
+});

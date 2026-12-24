@@ -87,11 +87,12 @@ skips separately. Touch and reduced viewport checks simulate input conditions.
 Physical device keyboard behavior still requires a device.
 
 For focused profile checks on the same stack, run
-`npm run browser -- browser/profile-live.spec.js browser/profile-review.spec.js browser/profile-parity.spec.js`
+`npm run browser -- browser/profile/profile-live.spec.js browser/profile/profile-review.spec.js browser/profile/profile-parity.spec.js`
 with the same environment. These journeys cover interrupted edits and saves,
 owner filters, anonymous and signed-in revocation, and identical canvas output
 before saving, on first review, after reload and on a shared link. Check both
 tracked and untracked payloads for accidental defaults.
+
 ## Architecture and preservation
 
 Use Node 24 and run `npm ci` in `frontend/`. Read the [architecture guide](../ARCHITECTURE.md).
@@ -102,7 +103,7 @@ not configure branch protection.
 
 Run `npm run verify:frontend` on the reference host. It checks architecture,
 runs `npm run verify:design`, builds Next and compares individual results
-with [the reviewed inventory](architecture/coverage/expected.json).
+with [the reviewed inventory](architecture/continuity/expected.json).
 The inventory covers unit test names, journey names, catalog cases and story
 IDs, exported visuals, board hashes and Pages Router entries. Review any
 intentional change to those identities separately. Never refresh the inventory

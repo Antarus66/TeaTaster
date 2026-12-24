@@ -19,7 +19,7 @@ export const layers = {
 export const secondary = [
   'design-system/styles/review.module.css',
   'design-system/styles/phone.module.css',
-  'design-system/molecules/StatusMessage/StatusMessage.tsx',
+  'design-system/molecules/feedback/StatusMessage/StatusMessage.tsx',
   'design-system/organisms/MetadataForm/MetadataForm.tsx',
   'design-system/organisms/ProfilePanel/ProfilePanel.tsx',
   'design-system/organisms/ProfileScene/ProfileScene.tsx',
@@ -27,11 +27,8 @@ export const secondary = [
   'design-system/organisms/Result/Result.tsx',
   'design-system/organisms/TeaForm/TeaForm.tsx',
   'design-system/profile/header.tsx',
-  'design-system/tokens/index.ts',
 
   'shared/i18n/format.ts',
-  'design-system/profile/useProfileController.ts',
-  'design-system/profile/workspace.ts',
   'design-system/labels/intensity.ts',
   'design-system/labels/profile.ts',
   'design-system/overlays.tsx',

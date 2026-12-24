@@ -1,5 +1,5 @@
-import type {Face,Plane} from './types';
-export type {Face,Plane} from './types';
+import type { Face, Plane } from './types';
+export type { Face, Plane } from './types';
 import { layout } from '@/domain/wheel';
 import type { ProfileData, ProfilePoint } from '../contracts';
 import { polar, sampleGap, turn, type Vertex } from './folds';

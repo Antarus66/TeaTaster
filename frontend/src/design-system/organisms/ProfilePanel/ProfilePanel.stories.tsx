@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import ProfilePanel from './ProfilePanel';
 import type { PanelProps, ProfileState } from '@/domain/profile';
 import { readings } from '@/domain/tasting';
-import { profileFixtures, profileState } from '../../../../stories/profileFixtures';
+import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
 
 type ExampleProps = {
   title?: string;

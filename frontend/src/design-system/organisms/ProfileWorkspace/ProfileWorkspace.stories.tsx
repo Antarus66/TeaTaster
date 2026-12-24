@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {Layout} from '@/shell';
+import { Layout } from '@/shell';
 import { SessionContext } from '@/features/account';
 import LangControls from '@/shell/components/LangControls/LangControls';
 import ProfileWorkspace, {
@@ -23,7 +23,7 @@ import {
   Textarea,
 } from '../..';
 import type { PanelProps, SceneProps } from '@/domain/profile';
-import { profileFixtures } from '../../../../stories/profileFixtures';
+import { profileFixtures } from '../../../../stories/profile/profileFixtures';
 
 // Controlled slots isolate header and layout behavior from drawing and data adapters.
 function Scene({ state, onRest }: SceneProps) {

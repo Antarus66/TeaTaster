@@ -1,5 +1,5 @@
-import type {Intensity, Measurement} from '@/domain/tasting';
-export type {Intensity, Measurement} from '@/domain/tasting';
+import type { Intensity, Measurement } from '@/domain/tasting';
+export type { Intensity, Measurement } from '@/domain/tasting';
 import type {
   ComponentPropsWithRef as Props,
   ReactElement,

@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@/shared/i18n';
 import { DraftContext } from '../../hooks/Drafts';
-import {AssignmentDialog} from '../AssignmentDialog/AssignmentDialog';
+import { AssignmentDialog } from '../AssignmentDialog/AssignmentDialog';
 import Tracking from './Tracking';
 import { AromaTree } from '@/domain/wheel';
 import en from '@/shared/i18n/locales/en.json';

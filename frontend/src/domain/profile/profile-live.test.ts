@@ -5,8 +5,8 @@ import { key, load } from '@/features/tasting/services/drafts';
 import { setIntensity, toggle, withPicks } from '@/features/tasting/models/selections';
 import { type Draft } from '@/domain/tasting';
 import { liveProfile } from './index';
-import { historicalWheel } from '../../../stories/historicalWheel';
-import { profileTree } from '../../../stories/profileFixtures';
+import { historicalWheel } from '../../../stories/review/historicalWheel';
+import { profileTree } from '../../../stories/profile/profileFixtures';
 
 const initial: Draft = {
   id: 'local',

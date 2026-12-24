@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import ts from 'typescript';
 import { graph, boundary, cycles } from '../graph/check.mjs';
 import { resolver } from '../graph/resolve.mjs';
-import { compare } from '../coverage/identities.mjs';
+import { compare } from '../continuity/identities.mjs';
 
 const page = 'src/pages/index.tsx';
 const api = 'src/features/history/index.ts';
@@ -36,14 +36,20 @@ test('visits re-exports, type references, lazy imports, requires and CSS', () =>
       privateFile,
       source(privateFile, "import React from 'react'; fetch('/');localStorage.clear()"),
     ],
-    ['src/styles/a.css', source('a.css', "@import './hidden'; .a{composes: a from './hidden';}")],
+    [
+      'src/styles/a.css',
+      source(
+        'a.css',
+        "@import './hidden'; @import url('./hidden'); .a{composes: a from './hidden';}",
+      ),
+    ],
   ]);
   graph(
     files,
     (rule) => messages.push(rule),
     (_, name) => (name === './hidden' ? privateFile : name === 'react' ? undefined : null),
   );
-  expect(messages.filter((m) => m === 'EDGE')).toHaveLength(10);
+  expect(messages.filter((m) => m === 'EDGE')).toHaveLength(11);
   expect(messages.filter((m) => m === 'IMPORT')).toHaveLength(2);
   expect(resolver()('verification/architecture/checks/a.ts', '../policy.mjs')).toBe(
     'verification/architecture/policy.mjs',
@@ -60,18 +66,19 @@ test('cycle names the full chain', () => {
   );
   expect(issues[0][3]).toContain([api, privateFile, api].join(' -> '));
 });
-test('preserves test names and results under reviewed moves', () => {
+test('preserves test names and results at their registered paths', () => {
   const names = ['a | case'];
-  compare(names, ['b | case'], { a: 'b' });
+  compare(names, ['a | case']);
+  expect(() => compare(names, ['b | case'])).toThrow('a | case');
   expect(() => compare(names, ['a | different'])).toThrow('a | case');
   expect(() => compare(names, [{ id: 'a | case', passed: false }])).toThrow('skipped');
   expect(() => compare([...names, ...names], names)).toThrow('missing');
 });
 
-test('alias and relative source imports resolve to the same module',()=>{
+test('alias and relative source imports resolve to the same module', () => {
   const resolveModule = resolver();
-  const file='src/features/history/index.ts';
-  const alias=resolveModule(file,'@/shared/http');
+  const file = 'src/features/history/index.ts';
+  const alias = resolveModule(file, '@/shared/http');
   expect(alias).toBe('src/shared/http/index.ts');
-  expect(resolveModule(file,'../../shared/http')).toBe(alias);
+  expect(resolveModule(file, '../../shared/http')).toBe(alias);
 });

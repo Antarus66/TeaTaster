@@ -4,7 +4,7 @@ import { AromaTree } from '@/domain/wheel';
 import type { ProfilePoint } from '../contracts';
 import { maxRadius, profileGeometry } from './index';
 import { polar, sampleGap, turn, type Vertex } from './folds';
-import { profileFixtures as fixtures } from '../../../../stories/profileFixtures';
+import { profileFixtures as fixtures } from '../../../../stories/profile/profileFixtures';
 
 const radius = (v: Vertex) => Math.hypot(v.x, v.z);
 const angle = (v: Vertex) => (Math.atan2(v.x, -v.z) + turn) % turn;

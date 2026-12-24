@@ -1,10 +1,8 @@
-import { checkRegister } from './coverage/register.mjs';
+import { checkRegister } from './continuity/register.mjs';
 import { verifySkills } from './skills.mjs';
 import { inventory } from './inventory.mjs';
 import { components } from './components.mjs';
 import { graph, cycles } from './graph/check.mjs';
-import { legacy, transition } from './migration/check.mjs';
-import { production } from './policy.mjs';
 
 const findings = [];
 function report(rule, file, line, message, warning = false) {
@@ -14,11 +12,10 @@ function report(rule, file, line, message, warning = false) {
 try {
   verifySkills();
   checkRegister();
-  const files = inventory(report, legacy);
-  components(files, report);
+  const files = inventory(report);
   const edges = graph(files, report);
-  cycles(edges, report, (file) => production(file) || legacy.includes(file.split('/')[0]));
-  transition(files, edges, findings, report);
+  components(files, report, edges);
+  cycles(edges, report);
   const messages = findings
     .map(({ rule, file, line, message, warning }) =>
       [warning ? 'WARN' : 'ERROR', rule, file + ':' + line, message].join(' '),

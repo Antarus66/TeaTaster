@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '@/shared/i18n';
 import { AromaTree } from '@/domain/wheel';
 import AromaCircle from '../AromaCircle/AromaCircle';
-import { profileFixtures, profileState } from '../../../../stories/profileFixtures';
+import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
 import { profileGeometry, wheelSize } from '@/domain/profile';
 import {
   initialCamera,

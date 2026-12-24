@@ -23,7 +23,11 @@ export function references({ ast, text }, add, effect) {
   if (!ast) {
     const css = postcss.parse(text);
     function resource(node, value) {
-      for (const match of value.matchAll(/(?:url\(\s*|from\s+|^)\s*['"]?([^'"\s)]+)/g)) {
+      const pattern =
+        node.type === 'atrule'
+          ? /^(?:url\(\s*)?['"]?([^'"\s)]+)/g
+          : /(?:url\(\s*|from\s+)['"]?([^'"\s)]+)/g;
+      for (const match of value.matchAll(pattern)) {
         const name = match[1];
         if (name.startsWith('.') || name.startsWith('@/')) add(name, node.source.start.line);
         else if (node.type === 'atrule' && !/^(?:\w+:|\/)/.test(name))

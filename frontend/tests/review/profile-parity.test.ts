@@ -6,7 +6,7 @@ import { projectReview } from '@/domain/tasting';
 import { profileGeometry } from '@/domain/profile';
 import { liveProfile } from '@/domain/profile';
 import { reviewProfile } from '@/domain/profile';
-import { profileDraft, profileResult, profileTree } from '../../stories/profileFixtures';
+import { profileDraft, profileResult, profileTree } from '../../stories/profile/profileFixtures';
 
 it.each([true, false])(
   'keeps the same geometry after serialization and a locale change, tracking %s',

@@ -6,7 +6,7 @@ const view = (file) => /\.[jt]sx$|\.css$|\/(?:components|hooks|services|http|sto
 
 export function boundary(file, target) {
   if (!production(file)) return;
-  if (!production(target)) return 'remove dependencies on fixtures, tests, tooling or legacy code';
+  if (!production(target)) return 'remove dependencies on fixtures, tests, or tooling';
   if (pure(file) && view(target)) return 'keep models pure';
   const from = owner(file),
     to = owner(target);
@@ -52,11 +52,11 @@ export function graph(files, report, resolveTarget = resolver()) {
   return graph;
 }
 
-export function cycles(graph, report, include = production) {
+export function cycles(graph, report) {
   const done = new Set(),
     active = [];
   function visit(file) {
-    if (done.has(file) || !include(file)) return;
+    if (done.has(file) || !production(file)) return;
     const start = active.indexOf(file);
     if (start >= 0) {
       report(

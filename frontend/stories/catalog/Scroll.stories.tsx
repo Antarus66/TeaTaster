@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { choices } from '../springMist';
+import { choices } from '../review/springMist';
 import {
   Button,
   ChipList,

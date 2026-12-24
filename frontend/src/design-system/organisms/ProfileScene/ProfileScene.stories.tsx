@@ -6,7 +6,7 @@ import { TabPanel, Tabs } from '../..';
 import ProfileScene from './ProfileScene';
 import AromaCircle from '../AromaCircle/AromaCircle';
 import type { ProfileEvent, ProfileState, Selection, View } from '@/domain/profile';
-import { profileFixtures, profileState } from '../../../../stories/profileFixtures';
+import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
 
 type Example = {
   fixture: keyof typeof profileFixtures;
