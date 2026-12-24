@@ -61,3 +61,7 @@ At `3766e3122e276ac1650a5188d03a9d594927838c` Ruff and formatting passed all 144
 ## Accounts and job settings
 
 Workers started from `f69832f0866263e9f207c4938e68f69c2fd682fa` with the harness checkpoint complete. Reviewed efb49de for C1–C4. config/social.py owns the inventory and retry path without Django dependencies. Accounts selects the adapter in one function while preserving request-time host enforcement. Middleware is constructed once per job and database, provider and logging trees are independent. Standard-library preflight, development, callback, production and mock WSGI imports passed, including adapter resolution, session cache control, CSRF and rejected logout. Both isolation subtests now pass, effective values and failure order unchanged. Repeated all 91 harness, 16 accounts and eight deployment cases on integration. The worker's full run retained only T1, T3 and S1.
+
+## Observation representations
+
+Reviewed fba5627 for T1. The input and output serializers consume neutral field declarations from tastings/serializers/observations.py. Only input applies strict validation and normalization. The exported names, GroupData shape, request components, examples, numeric limits, field help and explicit allowlists remain. Focused detail and submission cases cover exact input errors and metadata exclusions. On the worker 15 focused tests passed. The full verifier cleared T1, matched the 180-request transcript and 23 operations and kept the expected C1–C3, T3 and S1 in that independent checkout.

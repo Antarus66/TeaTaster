@@ -195,12 +195,12 @@ After group 10, the wheels owner edits `backend/tea/features/wheels/` and its te
 
 After group 10, the tasting owner edits `backend/tea/features/tastings/serializers/` and its tests. Keep the public imports used by sharing and trash stable.
 
-- [ ] 14.1 Record the existing field definitions, read and write behavior, component names, help text and request examples. Check the original schema and OPTIONS results alongside the group 8 tests.
-- [ ] 14.2 Extract only the observation declarations shared by input and output. Verify the shared definition does not import submission validation, application views or services.
-- [ ] 14.3 Keep pick uniqueness, normalized intensity keys, integer bounds and pinned-leaf validation on submission. Test malformed, duplicate, inner-ring, retired and foreign choices with the original error bodies.
-- [ ] 14.4 Give observation output its own representation without submission-only validation. Compare tracked and untracked field sets, nulls, omitted intensities, pick order and measurements in owner and public results.
-- [ ] 14.5 Verify metadata input cannot rewrite picks, strengths, wheel, timestamps, tracking or assignments. Run the existing strict field and serializer suites and confirm error precedence.
-- [ ] 14.6 Run OpenAPI and HTTP comparisons. Require the original `GroupData`, `ObservationRequest`, `PatchedMetadataRequest` and `SubmissionRequest` schemas, `tea.features.tastings.serializers` exports and unchanged public allowlist. Record the new responsibility boundary.
+- [x] 14.1 Record the existing field definitions, read and write behavior, component names, help text and request examples. Check the original schema and OPTIONS results alongside the group 8 tests.
+- [x] 14.2 Extract only the observation declarations shared by input and output. Verify the shared definition does not import submission validation, application views or services.
+- [x] 14.3 Keep pick uniqueness, normalized intensity keys, integer bounds and pinned-leaf validation on submission. Test malformed, duplicate, inner-ring, retired and foreign choices with the original error bodies.
+- [x] 14.4 Give observation output its own representation without submission-only validation. Compare tracked and untracked field sets, nulls, omitted intensities, pick order and measurements in owner and public results.
+- [x] 14.5 Verify metadata input cannot rewrite picks, strengths, wheel, timestamps, tracking or assignments. Run the existing strict field and serializer suites and confirm error precedence.
+- [x] 14.6 Run OpenAPI and HTTP comparisons. Require the original `GroupData`, `ObservationRequest`, `PatchedMetadataRequest` and `SubmissionRequest` schemas, `tea.features.tastings.serializers` exports and unchanged public allowlist. Record the new responsibility boundary.
 
 ## 15. Bound result reads without widening locks
 
