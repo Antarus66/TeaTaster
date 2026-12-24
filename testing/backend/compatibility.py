@@ -8,11 +8,17 @@ import subprocess
 import tarfile
 import tempfile
 import uuid
-from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 
 from contracts import Stage, fingerprint
+from inventory import (
+    compare_tests,
+    moved_tests,
+    read_json,
+    required_tests,
+    unique_pairs,
+)
 
 REVISION = "4e258406b4abc115227e2259398ab947a5edc74b"
 STAGES = (
@@ -178,19 +184,9 @@ print(json.dumps({
 """
 
 TEST_RUNNER = """
-import json
 import sys
-import unittest
-
 import manage
 from django.test.runner import DiscoverRunner
-
-ran = []
-
-class InventoryResult(unittest.TextTestResult):
-    def startTest(self, test):
-        ran.append(test.id())
-        super().startTest(test)
 
 class InventoryRunner(DiscoverRunner):
     def get_test_runner_kwargs(self):
@@ -198,13 +194,7 @@ class InventoryRunner(DiscoverRunner):
 
     def run_suite(self, suite, **kwargs):
         result = super().run_suite(suite, **kwargs)
-        print(json.dumps({
-            "tests": sorted(ran),
-            "count": result.testsRun,
-            "failures": len(result.failures) + len(result.errors)
-                        + len(result.unexpectedSuccesses),
-            "skips": len(result.skipped) + len(result.expectedFailures),
-        }), flush=True)
+        print(json.dumps(result.report()), flush=True)
         return result
 
 sys.argv = ["manage.py", *COMMAND]
@@ -235,38 +225,10 @@ def seed_inventory(stack):
     return first
 
 
-def _unique_pairs(pairs):
-    values = dict(pairs)
-    if len(values) != len(pairs):
-        raise ValueError("Duplicate key.")
-    return values
-
-
-def read_json(path):
-    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_pairs)
-    if not isinstance(data, dict):
-        raise ValueError("Expected a mapping.")
-    return data
-
-
-def moved_tests(directory, originals):
-    expected = set(originals)
-    moves = {}
-    for path in sorted(directory.glob("*.json")):
-        changes = read_json(path)
-        if moves.keys() & changes.keys() or changes.keys() - expected:
-            raise ValueError("Check original test IDs.")
-        moves.update(changes)
-    targets = {moves.get(name, name) for name in originals}
-    if not all(isinstance(t, str) and t.strip() for t in targets):
-        raise ValueError("Supply the new test ID.")
-    if len(targets) != len(originals) or set(moves.values()) & expected:
-        raise ValueError("Each test needs a unique new location.")
-    return targets
-
-
 def test_inventory(stack):
-    source = TEST_RUNNER.replace("COMMAND", repr(COMMANDS["tests"]))
+    source = Path(__file__).with_name("runner.py").read_text() + TEST_RUNNER.replace(
+        "COMMAND", repr(COMMANDS["tests"])
+    )
     try:
         output = stack.python(source)
     except subprocess.CalledProcessError as error:
@@ -277,29 +239,9 @@ def test_inventory(stack):
         if not report["failures"]:
             raise
         return report
+    if not output.strip():
+        raise ValueError("Missing test results.")
     return json.loads(output.strip().splitlines()[-1])
-
-
-def compare_tests(report, expected):
-    ran = report["tests"]
-    counts = Counter(ran)
-    missing = expected - counts.keys()
-    duplicates = [name for name, count in counts.items() if count > 1]
-    diagnostic = (
-        f"{report['count']} tests, {report['failures']} failed, "
-        f"{report['skips']} skipped, {len(missing)} missing, "
-        f"{len(duplicates)} duplicate IDs."
-    )
-    if (
-        missing
-        or duplicates
-        or not ran
-        or len(ran) != report["count"]
-        or report["failures"]
-        or report["skips"]
-    ):
-        return Stage("tests", "fail", (diagnostic,))
-    return Stage("tests", "pass", (diagnostic,))
 
 
 def operation_count(schema):
@@ -390,19 +332,21 @@ def check_suite(stack, runtime, expected):
     report = test_inventory(stack)
     runtime["tests"] = report["tests"]
     targets = set()
+    old = set()
     if expected is not None:
         targets = moved_tests(
             stack.root / "testing/backend/test_moves", expected["tests"]
         )
         old = set(expected["tests"]) - targets
-        if old.intersection(report["tests"]):
-            return Stage("tests", "fail", ("A relocated test also ran at its old ID.",))
-    return compare_tests(report, targets)
+        extra, retired = expected.get("additional", (set(), set()))
+        targets.update(extra)
+        old.update(retired)
+    return compare_tests(report, targets, retired=old)
 
 
 def check_schema(stack, schema, expected):
     schema.update(
-        json.loads(stack.manage(*COMMANDS["schema"]), object_pairs_hook=_unique_pairs)
+        json.loads(stack.manage(*COMMANDS["schema"]), object_pairs_hook=unique_pairs)
     )
     if expected is not None and (path := changed_path(expected, schema)):
         return Stage("schema", "fail", (f"OpenAPI differs at {path}.",))
@@ -462,6 +406,11 @@ def check(root, reference):
     """Compare the application with the read-only reference."""
     try:
         runtime, schema = load_reference(reference)
+        directory = root / "testing/backend"
+        original = moved_tests(directory / "test_moves", runtime["tests"])
+        runtime["additional"] = required_tests(
+            directory, "django", original | set(runtime["tests"])
+        )
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return [
             Stage(name, "blocked", ("Missing or invalid compatibility reference.",))

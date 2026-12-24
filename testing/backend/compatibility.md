@@ -84,3 +84,27 @@ A missing comparison blocks acceptance. Never save cookies or public links in a 
 
 Review the original assertions for each test move. Run the command before and after the merge.
 Report obsolete allowances to the integrator. Only the integrator removes them.
+
+## Register tests
+
+Run the two real suites. Use verbose unittest discovery from the root as
+described in README.md and inspect the started Django IDs from
+`compatibility.test_inventory` on a fresh stack. Compare ID sets, outcomes
+and the assertions in the diff. The Django runner uses the same result
+collector as unittest. Only dotted IDs and counts appear in failure reports.
+
+Preserve the 38 original tests and their maps. Add each new passing ID to
+the sorted list in `required_tests.json` after reviewing the assertions.
+For Django include the part starting with `tea.`. For the harness start with
+the test module name. Exclude original IDs and their mapped locations.
+Review the additive diff, run `shasum -a 256 testing/backend/required_tests.json`
+and pin the result as DIGEST in inventory.py. Verification reads the list
+without updating it. Extra passing tests run immediately and need registration
+before acceptance.
+
+For a move, keep the old ID in the list. Add a JSON object mapping that
+ID to the new ID under `supplemental_moves/django/` or
+`supplemental_moves/harness/` in this directory. Use one unique destination
+per source. Check the original assertions, run the complete suite and verify
+only the destination runs. The original 38 retain their separate test_moves
+directory. See test_inventory.py for a working relocation and failure controls.

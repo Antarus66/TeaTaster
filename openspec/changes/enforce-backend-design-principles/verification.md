@@ -29,3 +29,7 @@ Discovery on the frozen client found 100 cases. Separate disposable mock project
 ## Review contract
 
 Followed both instruction links and checked the architecture table against production imports, including the two sharing output-only edges. Four stage contract tests passed. The rating and consent examples in the verification guide trace the caller, access, transaction and disposition. The harness milestone can demonstrate failures. Only full clean verification and review can close the work.
+
+## Test retention
+
+The initial supplemental file has 64 Django and 47 unittest IDs with SHA-256 `ab64821bf1a7c864a7f85356ea93b2bc9ba94df242c8424838bd1e4ccc331468`. Compared all 55 actual harness starts with the 47 baseline cases and eight new cases. After correcting import formatting the root command passed, including 102 actual Django starts. test_inventory exercises replacement, totals, moves, early exit, outcome capture and the 38-only case. The collector reports the parent ID for failed subtests to keep inputs private. The CLI will require the harness ID comparison in group 9.

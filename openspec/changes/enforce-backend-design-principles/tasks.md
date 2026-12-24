@@ -54,15 +54,15 @@ After group 1, the integrator owns backend guidance, `testing/backend/README.md`
 
 After group 2, the verification owner edits `testing/backend/compatibility.py`, the supplemental inventory, suite collection helpers and their tests. Groups 4–8 can prepare separate checks. The integrator connects the harness runner in group 9.
 
-- [ ] 3.1 Add `testing/backend/required_tests.json` outside `reference/` with independent Django and harness sections from group 1. Compare membership with captured IDs after removing mapped originals exactly once.
-- [ ] 3.2 Validate the supplemental inventory and its reviewed digest. Test missing input, duplicate JSON keys, malformed IDs, overlapping protected identities and a silently shortened inventory.
-- [ ] 3.3 Collect actual harness test IDs and outcomes using normal unittest discovery. Compare with the verbose baseline and demonstrate that a successful summary line alone cannot pass.
-- [ ] 3.4 Retain the Django runner and extend its report with safe per-test failure information. Check that a failure before any test and a partially executed suite both produce nonzero results.
-- [ ] 3.5 Compare actual IDs with the union of original mappings and supplementary expectations. Test the 38-only simulation and require all missing additions to be identified without raw logs.
-- [ ] 3.6 Simulate deleting a protected test and adding two unrelated tests. Require failure in each suite despite the higher count. Confirm an additional passing test by itself remains valid.
-- [ ] 3.7 Test skipped, duplicated, failed and errored cases, expected-failure masking, unexpected successes and mismatched totals. Assert suite-specific diagnostics without assertion payloads.
-- [ ] 3.8 Support reviewed one-to-one relocations without editing the original inventory. Test valid moves, conflicting targets, unknown sources, old and new copies running together and a missing target.
-- [ ] 3.9 Document the additive registration and relocation procedure in `compatibility.md`. Reproduce it on a fixture and verify an ordinary run cannot rewrite either inventory.
+- [x] 3.1 Add `testing/backend/required_tests.json` outside `reference/` with independent Django and harness sections from group 1. Compare membership with captured IDs after removing mapped originals exactly once.
+- [x] 3.2 Validate the supplemental inventory and its reviewed digest. Test missing input, duplicate JSON keys, malformed IDs, overlapping protected identities and a silently shortened inventory.
+- [x] 3.3 Collect actual harness test IDs and outcomes using normal unittest discovery. Compare with the verbose baseline and demonstrate that a successful summary line alone cannot pass.
+- [x] 3.4 Retain the Django runner and extend its report with safe per-test failure information. Check that a failure before any test and a partially executed suite both produce nonzero results.
+- [x] 3.5 Compare actual IDs with the union of original mappings and supplementary expectations. Test the 38-only simulation and require all missing additions to be identified without raw logs.
+- [x] 3.6 Simulate deleting a protected test and adding two unrelated tests. Require failure in each suite despite the higher count. Confirm an additional passing test by itself remains valid.
+- [x] 3.7 Test skipped, duplicated, failed and errored cases, expected-failure masking, unexpected successes and mismatched totals. Assert suite-specific diagnostics without assertion payloads.
+- [x] 3.8 Support reviewed one-to-one relocations without editing the original inventory. Test valid moves, conflicting targets, unknown sources, old and new copies running together and a missing target.
+- [x] 3.9 Document the additive registration and relocation procedure in `compatibility.md`. Reproduce it on a fixture and verify an ordinary run cannot rewrite either inventory.
 
 ## 4. Enforce directions and narrow interfaces
 
