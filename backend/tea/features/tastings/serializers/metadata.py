@@ -3,16 +3,13 @@ from rest_framework import serializers
 
 from tea.common.serializers import StrictFieldsMixin
 
-from ..fields import PositiveQuantityField, StrictIntegerField
+from ..fields import StrictIntegerField
+from .observations import InfusionFieldsSerializer
 
 
 @extend_schema_serializer(component_name="Parameters")
-class InfusionParametersSerializer(StrictFieldsMixin, serializers.Serializer):
-    number = StrictIntegerField(min_value=1, max_value=20, required=False)
-    temperature = PositiveQuantityField(required=False, allow_null=True)
-    volume = PositiveQuantityField(required=False, allow_null=True)
-    weight = PositiveQuantityField(required=False, allow_null=True)
-    seconds = PositiveQuantityField(required=False, allow_null=True)
+class InfusionParametersSerializer(StrictFieldsMixin, InfusionFieldsSerializer):
+    pass
 
 
 @extend_schema_serializer(component_name="Metadata")

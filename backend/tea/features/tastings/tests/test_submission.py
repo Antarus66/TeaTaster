@@ -15,6 +15,54 @@ from ..serializers import TastingSubmissionSerializer as Submission
 
 
 class Validation(TestCase):
+    def test_observation_error_bodies_and_pinned_retired_leaves(self):
+        body = payload()
+        body["wheel"] = print_edition().pk
+        client = APIClient()
+        client.force_authenticate(User.objects.create_user("test"))
+        group = body["groups"][0]
+        lemon = group["picks"][0]
+        inner = str(CatalogNode.objects.get(seed="taste-sweet").pk)
+
+        def rejected(changes, error):
+            result = client.post(TASTINGS_URL, body | changes, format="json")
+            self.assertEqual(result.status_code, 400)
+            self.assertEqual(result.json(), error)
+
+        invalid_uuid = ["Must be a valid UUID."]
+        for field, value, error in (
+            ("picks", ["bad"], {"0": invalid_uuid}),
+            ("picks", [lemon, lemon.upper()], ["Repeated pick"]),
+            ("intensities", {"bad": 1}, invalid_uuid),
+            (
+                "intensities",
+                {lemon: 1, lemon.replace("-", ""): 5},
+                ["Repeated intensity"],
+            ),
+            (
+                "intensities",
+                {lemon: 6},
+                {lemon: ["Ensure this value is less than or equal to 5."]},
+            ),
+        ):
+            rejected(
+                {"groups": [group | {field: value}]},
+                {"groups": {"0": {field: error}}},
+            )
+        rejected(
+            {"groups": [{"number": 1, "picks": [inner], "intensities": {inner: 3}}]},
+            {"non_field_errors": ["Intensity requires an outer aroma in this group"]},
+        )
+        outside = {"non_field_errors": ["Pick outside this wheel"]}
+        rejected({"groups": [group | {"picks": [str(uuid.uuid4())]}]}, outside)
+        leaf = CatalogNode.objects.get(pk=lemon)
+        leaf.retired = True
+        latest = publish(leaf, body["wheel"])
+        rejected({"wheel": latest.pk}, outside)
+        self.assertEqual(
+            client.post(TASTINGS_URL, body, format="json").status_code, 201
+        )
+
     def test_bad_strengths_reject_entire_submission(self):
         body = payload()
         body["wheel"] = print_edition().pk

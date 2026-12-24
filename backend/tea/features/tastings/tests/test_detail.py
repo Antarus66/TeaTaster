@@ -10,6 +10,33 @@ from tea.tests.fixtures import TASTINGS_URL, payload
 
 
 class DetailTests(TestCase):
+    def test_corrections_reject_rewriting_observations(self):
+        client = APIClient()
+        client.force_authenticate(User.objects.create_user("owner"))
+        body = payload()
+        saved = client.post(TASTINGS_URL, body, format="json").json()
+        path = f"{TASTINGS_URL}{saved['id']}/"
+        original = client.get(path).json()
+        unknown = {"detail": "Unexpected fields"}
+        invalid_group = {"groups": {"0": unknown}}
+        for change, expected in (
+            ({"tracking": False}, unknown),
+            ({"wheel": body["wheel"] + 1}, unknown),
+            ({"started_at": "2023-01-01T00:00:00Z"}, unknown),
+            ({"saved_at": "2023-01-01T00:00:00Z"}, unknown),
+            ({"groups": [{"number": 1, "picks": []}]}, invalid_group),
+            ({"groups": [{"number": 1, "intensities": {}}]}, invalid_group),
+            (
+                {"groups": [{"number": 2, "weight": 4}]},
+                ["Expected distinct existing groups and measurements"],
+            ),
+        ):
+            with self.subTest(change=change):
+                result = client.patch(path, change | {"rating": 3}, format="json")
+                self.assertEqual(result.status_code, 400)
+                self.assertEqual(result.json(), expected)
+                self.assertEqual(client.get(path).json(), original)
+
     def test_strengths_survive_replay_and_metadata_changes(self):
         client = APIClient()
         client.force_authenticate(User.objects.create_user("test"))
