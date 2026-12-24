@@ -7,7 +7,7 @@ import App, { type AppContext, type AppProps } from 'next/app';
 import { SessionProvider, useSession } from '@/features/account';
 import { useEffect } from 'react';
 import { restoreLanguage } from '@/shared/i18n';
-import Layout from '../components/Layout';
+import { Layout } from '@/shell';
 
 function DraftScope({ children }: { children: React.ReactNode }) {
   const { user } = useSession();

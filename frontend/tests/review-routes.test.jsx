@@ -1,8 +1,8 @@
 import React from 'react';
 import { vi, test, expect, afterEach, beforeEach } from 'vitest';
 import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
-import Detail from '../pages/tastings/[id]';
-import Shared from '../pages/share/[token]';
+import Detail from '@/pages/tastings/[id]';
+import Shared from '@/pages/share/[token]';
 import { comparison } from '../stories/springMist';
 import '@/shared/i18n';
 

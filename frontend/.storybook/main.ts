@@ -2,7 +2,7 @@ import type { StorybookConfig } from '@storybook/nextjs-vite';
 
 const config: StorybookConfig = {
   framework: '@storybook/nextjs-vite',
-  stories: ['../{stories,components,src}/**/*.stories.tsx'],
+  stories: ['../{stories,src}/**/*.stories.tsx'],
   async viteFinal(config) {
     const { mergeConfig } = await import('vite');
     return mergeConfig(config, {

@@ -7,8 +7,6 @@ services:
       target: development
     volumes:
       - ./frontend/src:/app/src:ro
-      - ./frontend/components:/app/components:ro
-      - ./frontend/pages:/app/pages:ro
       - ./frontend/public:/app/public:ro
   api:
     environment:

@@ -5,7 +5,7 @@ import ProfileWorkspace, {
   ProfileHeaderSlot,
   useRequestFullWheel,
 } from './ProfileWorkspace';
-import Layout from '../../../../components/Layout';
+import {Layout} from '@/shell';
 import { Button, Input } from '../..';
 import '@/shared/i18n';
 import type { SceneProps } from '@/domain/profile';

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Layout from '../../../../components/Layout';
+import {Layout} from '@/shell';
 import { SessionContext } from '@/features/account';
 import LangControls from '@/shell/components/LangControls/LangControls';
 import ProfileWorkspace, {

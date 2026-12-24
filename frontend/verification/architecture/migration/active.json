@@ -5,43 +5,6 @@
     "FILES stories",
     "FILES tests"
   ],
-  "redirects": {
-    "components/header/Header.tsx": [
-      "src/features/account/index.ts",
-      "src/features/tasting/index.ts",
-      "src/shell/index.ts"
-    ],
-    "pages/_app.tsx": [
-      "src/features/account/index.ts",
-      "src/features/tasting/index.ts",
-      "src/shared/i18n/index.ts"
-    ],
-    "pages/collection.tsx": [
-      "src/features/account/index.ts",
-      "src/features/tea-collection/index.ts"
-    ],
-    "pages/index.tsx": [
-      "src/domain/wheel/index.ts",
-      "src/features/account/index.ts",
-      "src/features/history/index.ts",
-      "src/features/tasting/index.ts",
-      "src/shared/hooks/index.ts",
-      "src/shared/http/index.ts"
-    ],
-    "pages/new-degustation.tsx": [
-      "src/features/account/index.ts",
-      "src/features/tasting/index.ts"
-    ],
-    "pages/share/[token].tsx": [
-      "src/features/sharing/index.ts",
-      "src/shell/index.ts"
-    ],
-    "pages/tastings/[id].tsx": [
-      "src/features/account/index.ts",
-      "src/features/review/index.ts",
-      "src/features/tasting/index.ts",
-      "src/shell/index.ts"
-    ]
-  },
+  "redirects": {},
   "bridges": {}
 }

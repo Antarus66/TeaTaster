@@ -3,7 +3,7 @@ import { test, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useTheme } from '@mui/material/styles';
 import { tokens } from '@/design-system/tokens';
-import App from '../pages/_app';
+import App from '@/pages/_app';
 import { AromaTree } from '@/domain/wheel';
 
 vi.mock('@/features/account', () => ({
@@ -14,8 +14,8 @@ vi.mock('@/features/tasting', () => ({
   draftCleanup: {},
   Drafts: ({ children }) => <div data-drafts>{children}</div>,
 }));
-vi.mock('../components/Layout', () => ({
-  default: ({ children }) => <main>{children}</main>,
+vi.mock('@/shell', () => ({
+  Layout: ({ children }) => <main>{children}</main>,
 }));
 test('public server render shares theme without mounting session or draft providers', () => {
   function Sample() {

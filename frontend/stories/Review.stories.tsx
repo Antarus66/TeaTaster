@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { type Display } from '@/domain/tasting';
 import { useEffect, useState } from 'react';
 import { SessionContext } from '@/features/account';
-import Layout from '../components/Layout';
+import {Layout} from '@/shell';
 import {OwnerReview} from '@/features/review';
 import {Privacy,LangControls} from '@/shell';
 import { PublicReview } from '@/features/sharing';

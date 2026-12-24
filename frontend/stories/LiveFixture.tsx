@@ -5,7 +5,7 @@ import { DraftContext } from '@/features/tasting';
 import { SessionContext } from '@/features/account';
 import { SignInContext, SignInDialog } from '@/features/account';
 import type { SignInProvider } from '@/design-system';
-import Layout from '../components/Layout';
+import {Layout} from '@/shell';
 import type { Draft } from '@/domain/tasting';
 import type { RawAroma } from '@/domain/wheel';
 import schema from '../aroma-schema.json';

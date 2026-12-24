@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Surface } from '@/design-system';
-import Header from './header/Header';
+import Header from '../Header/Header';
 import { ProfileHeaderScope } from '@/design-system/profile/header';
 
 export default function Layout({
@@ -20,5 +20,7 @@ export default function Layout({
     <ProfileHeaderScope>
       <Surface variant="paper">{content}</Surface>
     </ProfileHeaderScope>
-  ) : content;
+  ) : (
+    content
+  );
 }

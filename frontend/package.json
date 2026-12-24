@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint src components pages tests browser stories && node verification/boundaries.mjs",
+    "lint": "eslint src tests browser stories && node verification/boundaries.mjs",
     "test": "vitest run tests src --environment jsdom --reporter=default --reporter=json --outputFile.json=test-results/unit.json",
     "browser": "playwright test",
     "typecheck": "tsc --noEmit",

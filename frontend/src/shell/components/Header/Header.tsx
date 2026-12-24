@@ -5,9 +5,10 @@ import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import { useSession } from '@/features/account';
-import {Privacy,LangControls} from '@/shell';
+import Privacy from '../Privacy/Privacy';
+import LangControls from '../LangControls/LangControls';
 import { useDraft } from '@/features/tasting';
-import {LoginControls} from '@/features/account';
+import { LoginControls } from '@/features/account';
 
 import { ProfileHeaderSlot } from '@/design-system/profile/header';
 
