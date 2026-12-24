@@ -2,7 +2,7 @@
 
 ## Context
 
-The [catalog](../../../backend/tea/catalog.py) reads files relative to itself. [Django Admin](../../../backend/tea/admin.py) checks a revision before publishing. The [seed command](../../../backend/tea/management/commands/seed_wheel.py) runs two initialization steps. Moving one import alone can break startup or publication.
+The [catalog (original `tea/catalog.py`)](../../../../backend/tea/features/wheels) reads files relative to itself. [Django Admin](../../../../backend/tea/admin.py) checks a revision before publishing. The [seed command](../../../../backend/tea/management/commands/seed_wheel.py) runs two initialization steps. Moving one import alone can break startup or publication.
 
 ## Goals / Non-Goals
 

@@ -22,10 +22,10 @@ None. Preserve the requirements of `wheel-catalog`, `tasting-wheel`, `tasting-st
 
 ## Impact
 
-**Contract freeze.** Preserve every backend contract, including undocumented runtime behavior. Block the merge on any difference from `4e25840`, including additions. Use the [contract checks](../refactor-backend-by-feature/design.md#backend-contract-freeze). Never update the reference to accept a difference.
+**Contract freeze.** Preserve every backend contract, including undocumented runtime behavior. Block the merge on any difference from `4e25840`, including additions. Use the [contract checks](../2026-12-24-refactor-backend-by-feature/design.md#backend-contract-freeze). Never update the reference to accept a difference.
 
 **Parallel implementation.** Requires `prepare-backend-feature-boundaries` with stable wheel serialization, routes and shared test fixtures.
 
 Own `backend/tea/features/wheels/`, the old catalog and wheel files, their tests, catalog admin registration, `seed_wheel` and the catalog imports listed in the design. Run alongside `refactor-backend-accounts` and `refactor-backend-collection`. Coordinate the deployment fixture import with `harden-production-deployment`. Keep renderer work with `extend-selected-wheel-segments`.
 
-Use the [integration sequence](../refactor-backend-by-feature/design.md) for merge checks, evidence and rollback. Preserve all HTTP, database and UI contracts.
+Use the [integration sequence](../2026-12-24-refactor-backend-by-feature/design.md) for merge checks, evidence and rollback. Preserve all HTTP, database and UI contracts.

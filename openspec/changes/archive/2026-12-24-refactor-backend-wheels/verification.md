@@ -7,7 +7,7 @@ The implementation revision was `fca9d2f`. The original comparison used `4e25840
 
 ### Catalog and reader evidence
 
-The [reader tests](../../../backend/tea/features/wheels/tests/test_snapshots.py) cover pinned data without database queries.
+The [reader tests](../../../../backend/tea/features/wheels/tests/test_snapshots.py) cover pinned data without database queries.
 
 - `iter_leaf_eligibility(root)` yields pairs of leaf IDs and outer-ring eligibility in tree order. A ring on any ancestor excludes the leaf.
 - `iter_colored_leaves(root)` yields records with `id`, `en`, `ua` and `color`. Each leaf uses its own color, its nearest colored ancestor or white.
@@ -32,7 +32,7 @@ The ordered trees matched the original source for each edition.
   Invalid parents, cycles, missing labels and changed node kinds failed validation.
 - The admin tests covered stale edits, access, deletion restrictions, retirement and restoration.
   Anonymous reads preserved the wheel example, OPTIONS name, unknown version status, cache policy and historical output.
-- The [test map](../../../testing/backend/test_moves/refactor-backend-wheels.json) lists all seven relocated tests.
+- The [test map](../../../../testing/backend/test_moves/refactor-backend-wheels.json) lists all seven relocated tests.
   A syntax comparison found all 29 original assertion calls in their mapped methods.
   A Python import scan found no old catalog or wheel imports. The deployment fixture imports resolved inside the candidate image.
 - `npm ci --no-fund --no-audit` installed the locked dependencies.
