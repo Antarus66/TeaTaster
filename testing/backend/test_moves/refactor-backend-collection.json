@@ -1,0 +1,6 @@
+{
+  "tea.test_teas.TeaTests.test_archive_list": "tea.features.collection.tests.test_api.TeaTests.test_archive_list",
+  "tea.test_teas.TeaTests.test_collection": "tea.features.collection.tests.test_api.TeaTests.test_collection",
+  "tea.test_teas.TeaTests.test_only_owner_can_restore_without_changing_details": "tea.features.collection.tests.test_api.TeaTests.test_only_owner_can_restore_without_changing_details",
+  "tea.test_teas.TeaTests.test_requirements": "tea.features.collection.tests.test_api.TeaTests.test_requirements"
+}
