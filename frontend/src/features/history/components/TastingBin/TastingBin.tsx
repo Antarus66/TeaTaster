@@ -1,25 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArchiveButton, ArchiveDrawer, Button, Dialog, RestoreButton, TeaRow, Text } from '@/design-system';
+import {
+  ArchiveButton,
+  ArchiveDrawer,
+  Button,
+  Dialog,
+  RestoreButton,
+  TeaRow,
+  Text,
+} from '@/design-system';
 import { DialogActions, DialogTitle } from '@/design-system/overlays';
 import type { Summary } from '@/domain/tasting';
-import { api,sendRequest } from '@/shared/http';
-import { useSession } from './session';
+import { api, sendRequest } from '@/shared/http';
 import { readList } from '@/shared/http';
-import { purgeConfirmed } from '../models/privateLists';
+import { purgeConfirmed } from '../../services/purgeConfirmed';
 import { tastingDate } from '@/shared/i18n/format';
 
 export default function TastingBin({
+  owner,
   initiallyOpen = false,
   onRestore,
   onClose,
 }: {
+  owner?: string;
   initiallyOpen?: boolean;
   onRestore: () => void;
   onClose?: () => void;
 }) {
   const { t } = useTranslation();
-  const { user } = useSession();
   const [open, setOpen] = useState(initiallyOpen);
   return (
     <>
@@ -33,7 +41,7 @@ export default function TastingBin({
           onClose?.();
         }}
       >
-        {open && <DeletedTastings key={user?.id} onRestore={onRestore} />}
+        {open && <DeletedTastings key={owner} onRestore={onRestore} />}
       </ArchiveDrawer>
     </>
   );
@@ -43,7 +51,9 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
   const [items, set] = useState<Summary[]>();
   const [ids, confirm] = useState<number[]>([]);
@@ -111,9 +121,19 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
         <Text>{t('ui.empty')}</Text>
       )}
       {items?.map((i) => (
-        <TeaRow key={i.id} name={i.tea.name} details={tastingDate(i.started_at, i18n.language, true)}>
+        <TeaRow
+          key={i.id}
+          name={i.tea.name}
+          details={tastingDate(i.started_at, i18n.language, true)}
+        >
           <RestoreButton
-            label={t('ui.restore') + ' ' + i.tea.name + ' · ' + tastingDate(i.started_at, i18n.language, true)}
+            label={
+              t('ui.restore') +
+              ' ' +
+              i.tea.name +
+              ' · ' +
+              tastingDate(i.started_at, i18n.language, true)
+            }
             disabled={busy}
             onRestore={() => update(i.id)}
           />

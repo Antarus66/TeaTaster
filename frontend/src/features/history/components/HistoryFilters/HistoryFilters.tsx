@@ -12,7 +12,7 @@ import {
   ActionRow,
 } from '@/design-system';
 import type { Kind } from '@/domain/tea';
-import type { TimelineData } from './Timeline';
+import type { TimelineData } from '../../types/history.types';
 import {
   applyFilters,
   filterOptions,
@@ -21,10 +21,10 @@ import {
   removeFilter,
   type Filters,
   type Key,
-} from './historyFilterModel';
+} from '../../models/historyFilters';
 import styles from './HistoryFilters.module.css';
 
-export type { Filters } from './historyFilterModel';
+export type { Filters } from '../../models/historyFilters';
 const phone = '(max-width: 600px)';
 const compactKeys: Key[] = ['name', 'producer', 'type', 'rating', 'start', 'end', 'aroma'];
 const prompts = { type: 'allTypes', aroma: 'allAromas', rating: 'allRatings' };
@@ -56,6 +56,7 @@ export default function HistoryFilters({
   const [invalid, setInvalid] = useState(false);
   const options = filterOptions(types, data?.aromas ?? [], i18n.language);
   const label = (k: Key) => t('ui.' + criteria[k]);
+  const isChoice = (k: Key) => k === 'aroma' || k === 'type' || k === 'rating';
   const date = (k: Key) => k === 'start' || k === 'end';
   const applied = keys.filter((k) => query[k]);
   function close() {
@@ -68,16 +69,15 @@ export default function HistoryFilters({
     onApply(next);
   }
   function display(k: Key) {
-    const v = query[k]!;
+    const v = query[k];
+    if (v === undefined) return '';
     if (date(k))
       return new Intl.DateTimeFormat(i18n.language === 'ua' ? 'uk-UA' : 'en-GB', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
       }).format(new Date(v + 'T12:00'));
-    return k in options
-      ? (options[k as keyof typeof options].find((o) => o.value === v)?.label ?? v)
-      : v;
+    return isChoice(k) ? (options[k].find((o) => o.value === v)?.label ?? v) : v;
   }
   const editor = draft && (
     <form
@@ -119,7 +119,7 @@ export default function HistoryFilters({
               error={invalid && k === 'end' ? t('ui.invalidDates') : undefined}
               className={['name', 'producer', 'aroma'].includes(k) ? styles.wide : undefined}
             >
-              {k === 'aroma' || k === 'type' || k === 'rating' ? (
+              {isChoice(k) ? (
                 <Select {...field}>
                   <option value="">{t('ui.' + prompts[k])}</option>
                   {options[k].map((o) => (

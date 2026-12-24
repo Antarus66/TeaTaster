@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
-import type { TimelineData } from './Timeline';
+import type { TimelineData } from '../../types/history.types';
 import { tastingDate } from '@/shared/i18n/format';
 import {
   ActionRow,
@@ -13,7 +13,7 @@ import {
   RecordCard,
   Text,
 } from '@/design-system';
-import styles from './History.module.css';
+import styles from '../history.module.css';
 
 export default function HistoryResults({
   data,

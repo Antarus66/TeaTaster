@@ -1,4 +1,4 @@
-import type { TimelineData } from '../components/Timeline';
+import type { TimelineData } from '@/features/history';
 import type { Display } from '@/domain/tasting';
 import schema from '../aroma-schema.json';
 

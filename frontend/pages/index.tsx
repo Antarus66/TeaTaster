@@ -1,5 +1,5 @@
 import { Button } from '@/design-system';
-import MemberHeading from '../components/MemberHeading';
+import { MemberHeading } from '@/features/history';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
@@ -9,7 +9,7 @@ import { useSession } from '../components/session';
 import { AromaTree } from '@/domain/wheel';
 import { Wheel } from '@/domain/wheel';
 import { validateWheel } from '@/domain/wheel';
-import Timeline from '../components/Timeline';
+import { Timeline } from '@/features/history';
 import { useSquare } from '@/shared/hooks';
 const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/AromaCircle'), {
   ssr: false,
@@ -76,7 +76,7 @@ export default function Home() {
   return user ? (
     <main className="paper listing">
       <MemberHeading resume={draft ? resume : undefined} start={() => start()} ready={ready} />
-      <Timeline key={user.id} start={() => start()} />
+      <Timeline owner={user.id} key={user.id} start={() => start()} />
     </main>
   ) : (
     <main className="paper guest">

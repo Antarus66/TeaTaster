@@ -4,9 +4,7 @@
     "FILES browser",
     "FILES components",
     "FILES stories",
-    "FILES tests",
-    "CYCLE components/HistoryFilters.tsx",
-    "CYCLE components/Timeline.tsx"
+    "FILES tests"
   ],
   "redirects": {
     "components/AssignInfusions.tsx": [
@@ -18,9 +16,6 @@
       "src/domain/wheel/index.ts",
       "src/shared/http/index.ts"
     ],
-    "components/HistoryFilters.tsx": [
-      "src/domain/tea/index.ts"
-    ],
     "components/OwnerReview.tsx": [
       "src/domain/tasting/index.ts"
     ],
@@ -28,15 +23,6 @@
       "src/shared/http/index.ts"
     ],
     "components/Save.tsx": [
-      "src/domain/tasting/index.ts",
-      "src/domain/tea/index.ts",
-      "src/shared/http/index.ts"
-    ],
-    "components/TastingBin.tsx": [
-      "src/domain/tasting/index.ts",
-      "src/shared/http/index.ts"
-    ],
-    "components/Timeline.tsx": [
       "src/domain/tasting/index.ts",
       "src/domain/tea/index.ts",
       "src/shared/http/index.ts"
@@ -51,9 +37,6 @@
     ],
     "components/header/LangControls.tsx": [
       "src/shared/i18n/index.ts"
-    ],
-    "components/historyFilterModel.ts": [
-      "src/domain/tea/index.ts"
     ],
     "components/session.tsx": [
       "src/shared/http/index.ts"
@@ -71,6 +54,7 @@
     ],
     "pages/index.tsx": [
       "src/domain/wheel/index.ts",
+      "src/features/history/index.ts",
       "src/shared/hooks/index.ts",
       "src/shared/http/index.ts"
     ],

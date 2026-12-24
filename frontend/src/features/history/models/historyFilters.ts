@@ -1,5 +1,5 @@
 import type { Kind } from '@/domain/tea';
-import type { TimelineData } from './Timeline';
+import type { TimelineData } from '../types/history.types';
 
 export const criteria = {
   name: 'teaName',
@@ -36,5 +36,6 @@ export function applyFilters(draft: Filters): Filters | null {
     const value = draft[key]?.trim();
     if (value) query[key] = value;
   }
-  return query.start && query.end && query.start > query.end ? null : query;
+  const reversedRange=query.start && query.end && query.start > query.end;
+  return reversedRange ? null : query;
 }

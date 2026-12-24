@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { purgeConfirmed } from '../models/privateLists';
+import { purgeConfirmed } from '@/features/history/services/purgeConfirmed';
 import { readList } from '@/shared/http';
 
 const active = () => true;
