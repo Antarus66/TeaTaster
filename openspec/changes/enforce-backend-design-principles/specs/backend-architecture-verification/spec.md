@@ -1,0 +1,154 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Mandatory backend design checks
+The normal and strict backend checks SHALL enforce the same SOLID, DRY and KISS rules. Both SHALL return a nonzero result for any automated violation or incomplete required check. The report SHALL distinguish automated findings from design questions that require review.
+
+#### Scenario: A check detects a violation
+- **WHEN** a contributor runs either command on a backend with a prohibited dependency, duplicate implementation or excessive complexity
+- **THEN** the command fails and identifies each location, rule and actionable correction in a stable order
+- **AND** repeating the check leaves sources, references and allowances unchanged
+
+#### Scenario: Incomplete execution
+- **WHEN** a required stage is absent, repeated, blocked or fails to read an expected source root
+- **THEN** both commands reject the run and identify the gap
+- **AND** the report distinguishes a tool or input failure from a finding in source code
+
+#### Scenario: New and historical files
+- **WHEN** a contributor adds a Python module before staging it in version control
+- **THEN** the same source checks cover it as a tracked module of the same role
+- **AND** historical migrations remain subject to the existing compatibility checks and retain their original bytes
+
+### Requirement: Responsibility and dependency boundaries
+The backend check SHALL enforce documented directions between features and layers, including acyclic violations. It SHALL keep transport handling out of business rules, read operations independent of write workflows, and shared technical code independent of application features.
+
+#### Scenario: One-way violation
+- **WHEN** a query imports a write service or a feature imports an unrelated feature outside its approved dependencies
+- **THEN** verification fails even if the dependency creates no cycle
+
+#### Scenario: Transport and persistence in the wrong layer
+- **WHEN** a validator imports an HTTP response or a snapshot reader imports a database model
+- **THEN** verification identifies the misplaced dependency, including a relative, local or aliased import
+
+#### Scenario: Legal access to a feature
+- **WHEN** sharing consumes the approved tasting read interface and trash calls sharing to revoke a grant
+- **THEN** verification accepts these dependencies
+- **AND** it rejects the reverse dependency from core tastings and access through another feature's private helpers
+
+#### Scenario: Shared technical code
+- **WHEN** a contributor introduces a shared helper with only one production feature consumer
+- **THEN** verification flags the missing second consumer and identifies the owning feature when available
+- **AND** test imports alone cannot establish production reuse
+
+### Requirement: Stable extension and substitution contracts
+The backend check SHALL verify supported provider configurations and interchangeable adapters against their common caller contracts. A new implementation SHALL preserve accepted inputs, failures, outputs and side effects within the documented environment.
+
+#### Scenario: Provider configuration drifts
+- **WHEN** the installed providers, credential requirements, login choices or callback routes disagree with the supported provider inventory
+- **THEN** verification fails and identifies the inconsistent surface without disclosing any credential
+
+#### Scenario: Callback substitution
+- **WHEN** the configured provider starts a login and exchanges the authorization code in a supported environment
+- **THEN** verification compares the callback URI at both steps with the expected destination for that provider and host
+- **AND** an unexpected redirect, login on failure, identity change or broader local exception fails verification
+
+#### Scenario: Isolated production configuration
+- **WHEN** production settings are evaluated with synthetic inputs for each supported job
+- **THEN** verification rejects changes to the previously loaded base configuration or differences in effective job settings, validation order or credential scope
+
+### Requirement: Narrow consumer interfaces
+Verification SHALL protect each consumer's allowed fields, operations and error precedence independently. Changing a write validator SHALL NOT silently change private or public output or expand the set of writable fields.
+
+#### Scenario: Input and output isolation
+- **WHEN** an observation output depends on submission-only validation or a metadata correction accepts immutable observations
+- **THEN** verification reports the coupled responsibilities or contract difference
+- **AND** sharing field definitions without inheriting input-only rules remains valid
+
+#### Scenario: Privacy and representation
+- **WHEN** private and public results are read for tracked and untracked sessions with and without consent
+- **THEN** verification checks exact field sets, values, order within lists, omitted keys and explicit nulls
+- **AND** a private identifier, unconsented note or altered saved observation in a public response fails verification
+
+#### Scenario: Rejected operations keep their precedence
+- **WHEN** a foreign owner submits malformed correction data, a stale grant receives invalid consent or a retry changes an existing draft
+- **THEN** verification requires the original access or conflict outcome before later validation and unchanged persisted state
+
+### Requirement: Duplicate logic and unnecessary complexity
+Verification SHALL detect repeated substantial implementations and functions exceeding the documented complexity limits in the backend and its verification tools. Review SHALL identify shared decisions expressed in different forms and distinguish independent contracts that happen to look alike.
+
+#### Scenario: Exact duplicate
+- **WHEN** a substantial executable function body is copied under another name or reformatted in a second location
+- **THEN** the check identifies the related locations and rejects the copy
+- **AND** moving a single implementation without retaining the original passes the duplication check
+
+#### Scenario: Similar declarations with distinct meanings
+- **WHEN** two short administrative permission hooks return the same boolean or unrelated limits share a numeric value
+- **THEN** the duplication check accepts those similarities
+- **AND** no common business policy is inferred solely from equal values
+
+#### Scenario: Complexity boundary
+- **WHEN** a function is exactly at a documented maximum and another exceeds it by one
+- **THEN** the check accepts the first and identifies the second with the observed value and the limit
+- **AND** an over-limit function in the verifier itself fails the same check
+
+#### Scenario: Multiple owners for one decision
+- **WHEN** two implementations of a provider selection, sharing revision or equivalent business decision can drift independently
+- **THEN** the automated policy check or documented design review identifies the competing owners
+- **AND** acceptance requires one authoritative rule with tests for every affected caller
+
+### Requirement: Regression test retention
+The backend check SHALL protect the original test identities and the additional approved application and harness tests. It SHALL report missing, skipped, failing or duplicate tests independently of the total test count and preserve the original compatibility references.
+
+#### Scenario: Equal-count replacement
+- **WHEN** a protected test disappears and an unrelated passing test takes its place
+- **THEN** verification fails and identifies the missing test even if the total increases
+
+#### Scenario: Additional checks remain mandatory
+- **WHEN** all original tests pass but a later protected query, privacy or harness regression test is absent, skipped or repeated
+- **THEN** verification fails for the affected suite
+
+#### Scenario: Reviewed relocation
+- **WHEN** a protected test moves with a reviewed one-to-one mapping and its assertions are preserved
+- **THEN** verification accepts exactly one execution at the new location
+- **AND** an ambiguous mapping, retained old execution or unreviewed removal fails verification
+
+### Requirement: Bounded tasting result loading
+Verification SHALL reject growth in result read queries as saved infusion counts increase for owner detail, public detail and rating-only corrections. It SHALL check updated output while preserving authorization, atomicity and the original observations.
+
+#### Scenario: One through twenty groups
+- **WHEN** the same owner changes only the rating on otherwise equivalent tastings with one, five and twenty groups
+- **THEN** verification requires a constant number of read queries within the documented budget and a response equal to a fresh owner read
+- **AND** it detects a separate pick lookup for each group
+
+#### Scenario: Private and shared reads
+- **WHEN** the same result is loaded through an authorized owner request and an active public link
+- **THEN** each read meets its query budget independently and rendering the loaded result performs no additional reads
+- **AND** the existing differences in access and visible fields remain intact
+
+#### Scenario: Rollback during a correction
+- **WHEN** an invalid later measurement follows a valid edit in the same request
+- **THEN** the check requires the original error and no partial change to any group, rating, notes or sharing state
+
+### Requirement: Design review and compatibility evidence
+Backend acceptance SHALL require a recorded review of single responsibility, open/closed behavior, substitution, interface segregation, dependency inversion, duplication and simplicity. Each confirmed violation SHALL have a verified resolution. Reviewers SHALL be able to distinguish preserved behavior from specification compliance and identify gaps.
+
+#### Scenario: Review requires judgment
+- **WHEN** automated checks pass but a feature has an unresolved design finding or lacks an assessment of an applicable principle
+- **THEN** the review identifies the owner, evidence and outstanding work and blocks acceptance
+- **AND** automatic results make no claim that judgment-based checks passed
+
+#### Scenario: Intentional difference
+- **WHEN** two similar operations must preserve distinct access, locking or privacy rules
+- **THEN** the review records the distinct contracts and their tests
+- **AND** any exception records owner, scope, reason, evidence and removal condition without exempting an automated failure
+
+#### Scenario: Preserved behavior on existing installations
+- **WHEN** verification compares fresh data, populated data and data written by the candidate
+- **THEN** it requires equivalent application behavior, including access, retries, concurrent outcomes, rollback and the original client's use of signed state
+- **AND** an incompatible read, unexpected migration, changed contract or missing required comparison blocks acceptance
+
+#### Scenario: Existing specification discrepancy
+- **WHEN** a scenario already fails on the unmodified baseline
+- **THEN** the review records its reproduction and comparison separately from new regressions
+- **AND** the original requirement, test expectation and application behavior remain intact
