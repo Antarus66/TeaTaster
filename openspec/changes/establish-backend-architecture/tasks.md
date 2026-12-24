@@ -16,9 +16,9 @@ Groups 2 through 6 share a starting revision. Each group can run independently a
 
 Start here. The integrator owns `testing/backend/contracts.py`, `testing/backend/tests/test_contracts.py` and the shared instructions in `testing/backend/README.md`.
 
-- [ ] 1.1 Check the worktree and revision against `4e25840`. Record any backend differences before selecting the reference. Exclude application edits from this change.
-- [ ] 1.2 Define the finding fields and stage outcomes from design section 5. Test a valid result, a finding, a blocked stage and invalid data.
-- [ ] 1.3 Document the command, both modes, function signatures, reference format and ownership table. Check that each group can test its interface with local fixtures.
+- [x] 1.1 Check the worktree and revision against `4e25840`. Record any backend differences before selecting the reference. Exclude application edits from this change.
+- [x] 1.2 Define the finding fields and stage outcomes from design section 5. Test a valid result, a finding, a blocked stage and invalid data.
+- [x] 1.3 Document the command, both modes, function signatures, reference format and ownership table. Check that each group can test its interface with local fixtures.
 - [ ] 1.4 Record the local starting revision for groups 2 through 6. Check that each owner uses the same contract tests and distinct paths.
 
 ## 2. Document the architecture
