@@ -49,8 +49,7 @@
       "src/shared/i18n/index.ts"
     ],
     "pages/collection.tsx": [
-      "src/domain/tea/index.ts",
-      "src/shared/http/index.ts"
+      "src/features/tea-collection/index.ts"
     ],
     "pages/index.tsx": [
       "src/domain/wheel/index.ts",
