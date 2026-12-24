@@ -6,16 +6,17 @@ from django.conf import settings
 from django.urls import path
 
 from . import views
-from .adapters import LocalGitHubAdapter
+from .adapters import local_github_adapter
 
 CALLBACKS = {"facebook": facebook, "github": github, "google": google}
 urlpatterns = [path("accounts/<str:provider>/login/", views.login)]
 for provider in settings.PROVIDERS:
+    adapter = local_github_adapter(provider)
     urlpatterns.append(
         path(
             f"accounts/{provider}/login/callback/",
-            OAuth2CallbackView.adapter_view(LocalGitHubAdapter)
-            if provider == "github" and settings.LOCAL_GITHUB_CALLBACK
+            OAuth2CallbackView.adapter_view(adapter)
+            if adapter
             else CALLBACKS[provider],
             name=f"{provider}_callback",
         )

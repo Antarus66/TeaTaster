@@ -4,7 +4,8 @@ import ipaddress
 import re
 from pathlib import Path
 
-PROVIDERS = ("github", "google", "facebook")
+from .social import PROVIDERS
+
 DATABASE_USERS = {
     "bootstrap": "tea_bootstrap",
     "migrate": "tea_migrate",

@@ -11,7 +11,9 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from .adapters import LocalGitHubAdapter
+from config.social import SIGN_IN_RETRY
+
+from .adapters import local_github_adapter
 from .models import Identity
 from .serializers import SessionSerializer
 
@@ -24,10 +26,10 @@ def login(request, provider):
     if destination not in ("/new-degustation", "/collection", "/"):
         destination = "/"
     service = get_adapter().get_provider(request, provider)
-    if provider == "github" and settings.LOCAL_GITHUB_CALLBACK:
-        service.oauth2_adapter_class = LocalGitHubAdapter
+    if adapter := local_github_adapter(provider):
+        service.oauth2_adapter_class = adapter
     if not service.app.client_id or not service.app.secret:
-        return redirect("/?signin=retry")
+        return redirect(SIGN_IN_RETRY)
     return service.redirect(request, process="login", next_url=destination)
 
 

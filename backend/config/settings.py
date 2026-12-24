@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from .social import PROVIDERS
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -144,7 +146,6 @@ SPECTACULAR_SETTINGS = {
 }
 
 LOCAL_GITHUB_CALLBACK = DEBUG and os.getenv("LOCAL_GITHUB_CALLBACK") == "1"
-PROVIDERS = ("github", "google", "facebook")
 INSTALLED_APPS += [
     "tea",
     "allauth",

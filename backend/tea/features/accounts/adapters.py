@@ -4,6 +4,8 @@ from allauth.socialaccount.providers.github.views import GitHubOAuth2Adapter
 from django.conf import settings
 from django.shortcuts import redirect
 
+from config.social import SIGN_IN_RETRY
+
 
 class LocalGitHubAdapter(GitHubOAuth2Adapter):
     """Use the same redirect URI at authorization and token exchange."""
@@ -14,6 +16,12 @@ class LocalGitHubAdapter(GitHubOAuth2Adapter):
         return super().get_callback_url(request, app)
 
 
+def local_github_adapter(provider):
+    if provider == "github" and settings.LOCAL_GITHUB_CALLBACK:
+        return LocalGitHubAdapter
+    return None
+
+
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
     def on_authentication_error(self, request, provider, **kwargs):
-        raise ImmediateHttpResponse(redirect("/?signin=retry"))
+        raise ImmediateHttpResponse(redirect(SIGN_IN_RETRY))

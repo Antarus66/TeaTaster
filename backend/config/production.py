@@ -2,6 +2,7 @@
 
 import os
 import secrets
+from copy import deepcopy
 
 from .deployment import API_KEYS, DATABASE_USERS, credentials, production_host
 
@@ -20,11 +21,11 @@ from . import settings as base  # noqa: E402
 
 BASE_DIR = base.BASE_DIR
 INSTALLED_APPS = base.INSTALLED_APPS
-MIDDLEWARE = base.MIDDLEWARE
+MIDDLEWARE = ["config.ingress.production_ingress", *base.MIDDLEWARE]
 ROOT_URLCONF = base.ROOT_URLCONF
 TEMPLATES = base.TEMPLATES
 WSGI_APPLICATION = base.WSGI_APPLICATION
-DATABASES = base.DATABASES
+DATABASES = deepcopy(base.DATABASES)
 STATIC_ROOT = base.STATIC_ROOT
 AUTH_PASSWORD_VALIDATORS = base.AUTH_PASSWORD_VALIDATORS
 LANGUAGE_CODE = base.LANGUAGE_CODE
@@ -37,17 +38,16 @@ REST_FRAMEWORK = base.REST_FRAMEWORK
 SPECTACULAR_SETTINGS = base.SPECTACULAR_SETTINGS
 PROVIDERS = base.PROVIDERS
 AUTHENTICATION_BACKENDS = base.AUTHENTICATION_BACKENDS
-SOCIALACCOUNT_PROVIDERS = base.SOCIALACCOUNT_PROVIDERS
+SOCIALACCOUNT_PROVIDERS = deepcopy(base.SOCIALACCOUNT_PROVIDERS)
 SOCIALACCOUNT_ADAPTER = base.SOCIALACCOUNT_ADAPTER
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = base.SOCIALACCOUNT_EMAIL_AUTHENTICATION
 ACCOUNT_UNIQUE_EMAIL = base.ACCOUNT_UNIQUE_EMAIL
 ACCOUNT_EMAIL_VERIFICATION = base.ACCOUNT_EMAIL_VERIFICATION
 LOGIN_REDIRECT_URL = base.LOGIN_REDIRECT_URL
-LOGGING = base.LOGGING
+LOGGING = deepcopy(base.LOGGING)
 
 DEBUG = False
 SECRET_KEY = inputs["DJANGO_SECRET_KEY"] if job == "api" else secrets.token_urlsafe(48)
-MIDDLEWARE.insert(0, "config.ingress.production_ingress")
 # The gateway logs one bounded event. Suppress other request logs.
 LOGGING["handlers"]["safe"] = {"class": "logging.NullHandler"}
 LOGGING["root"] = {"handlers": ["safe"], "level": "WARNING"}
