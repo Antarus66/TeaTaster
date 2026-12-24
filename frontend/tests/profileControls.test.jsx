@@ -9,7 +9,7 @@ import {
   TabPanel,
   Tabs,
   TraceSelect,
-} from '../design-system';
+} from '@/design-system';
 import i18n from '@/shared/i18n';
 import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
 import en from '@/shared/i18n/locales/en.json';

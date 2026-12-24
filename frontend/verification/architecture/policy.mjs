@@ -17,6 +17,18 @@ export const layers = {
   styles: ['design-system'],
 };
 export const secondary = [
+  'design-system/styles/review.module.css',
+  'design-system/styles/phone.module.css',
+  'design-system/molecules/StatusMessage/StatusMessage.tsx',
+  'design-system/organisms/MetadataForm/MetadataForm.tsx',
+  'design-system/organisms/ProfilePanel/ProfilePanel.tsx',
+  'design-system/organisms/ProfileScene/ProfileScene.tsx',
+  'design-system/organisms/ProfileWorkspace/ProfileWorkspace.tsx',
+  'design-system/organisms/Result/Result.tsx',
+  'design-system/organisms/TeaForm/TeaForm.tsx',
+  'design-system/profile/header.tsx',
+  'design-system/tokens/index.ts',
+
   'shared/i18n/format.ts',
   'design-system/profile/useProfileController.ts',
   'design-system/profile/workspace.ts',

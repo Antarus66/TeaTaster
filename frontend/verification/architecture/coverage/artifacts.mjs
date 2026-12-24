@@ -12,7 +12,7 @@ export function artifacts() {
     routes: Object.keys(read('.next/server/pages-manifest.json')),
     stories: entries.filter((e) => e.type === 'story').map((e) => e.id),
     components: missingStories([]),
-    overlays: missingStories([], resolve('design-system/overlays.tsx')),
+    overlays: missingStories([], resolve('src/design-system/overlays.tsx')),
     boards: boards.map(({ id, name }) => {
       const file = id + '-' + name + '.png';
       return (

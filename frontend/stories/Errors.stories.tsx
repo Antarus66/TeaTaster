@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { StatusMessage } from '../design-system/StatusMessage';
+import { StatusMessage } from '@/design-system/molecules/StatusMessage/StatusMessage';
 import Layout from '../components/Layout';
 
 const meta = {

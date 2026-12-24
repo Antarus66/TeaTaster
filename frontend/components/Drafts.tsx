@@ -1,5 +1,5 @@
-import { DialogTitle } from '../design-system/overlays';
-import { Button, Dialog } from '../design-system';
+import { DialogTitle } from '@/design-system/overlays';
+import { Button, Dialog } from '@/design-system';
 import { useTranslation } from 'react-i18next';
 import {
   createContext,

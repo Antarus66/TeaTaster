@@ -8,7 +8,7 @@ import {
   Input,
   Select,
   ListingLayout,
-} from '../design-system';
+} from '@/design-system';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { api,sendRequest } from '@/shared/http';

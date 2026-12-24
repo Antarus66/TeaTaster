@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { CheckboxCell, IconButton, InfusionRanges } from '../design-system';
+import { CheckboxCell, IconButton, InfusionRanges } from '@/design-system';
 
 afterEach(cleanup);
 

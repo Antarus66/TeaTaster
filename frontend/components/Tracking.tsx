@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button, Checkbox, InfusionSelector } from '../design-system';
+import { Button, Checkbox, InfusionSelector } from '@/design-system';
 import { shortcuts } from '../models/phone';
-import styles from './Phone.module.css';
+import styles from '@/design-system/styles/phone.module.css';
 import AssignInfusions from './AssignInfusions';
 import { useTranslation } from 'react-i18next';
 import { Draft } from '@/domain/tasting';

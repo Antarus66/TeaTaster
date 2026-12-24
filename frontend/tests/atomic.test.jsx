@@ -1,7 +1,7 @@
 import React from 'react';
 import { test, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, screen, fireEvent, waitFor } from '@testing-library/react';
-import * as UI from '../design-system';
+import * as UI from '@/design-system';
 import { readFileSync } from 'node:fs';
 afterEach(cleanup);
 test('strength is announced once and its marker never removes an occurrence', () => {
@@ -43,7 +43,7 @@ test('strength is announced once and its marker never removes an occurrence', ()
   expect(remove).toHaveBeenCalledExactlyOnceWith('r', 1);
 });
 test('inventory remains discoverable without route providers', () => {
-  const docs = readFileSync('design-system/Components.md', 'utf8');
+  const docs = readFileSync('src/design-system/Components.md', 'utf8');
   for (const name of Object.keys(UI)) expect(docs).toMatch(new RegExp('\\b' + name + '\\b'));
 });
 test('fields and action semantics', () => {

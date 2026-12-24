@@ -12,7 +12,7 @@ import {
   ScrollPanel,
   Rating,
   Surface,
-} from '../design-system';
+} from '@/design-system';
 import { spring, choices } from './springMist';
 import css from './InkLandscapes.module.css';
 

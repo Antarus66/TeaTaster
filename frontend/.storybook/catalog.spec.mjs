@@ -14,7 +14,7 @@ test('public visual exports have indexed component stories', () => {
   expect(entries.length).toBeGreaterThan(0);
   expect(missingStories(entries), 'Missing production references').toEqual([]);
   expect(
-    missingStories(entries, resolve('design-system/overlays.tsx')),
+    missingStories(entries, resolve('src/design-system/overlays.tsx')),
     'Missing overlay references',
   ).toEqual([]);
 });

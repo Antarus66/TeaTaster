@@ -1,4 +1,4 @@
-import * as D from '../design-system';
+import * as D from '@/design-system';
 import { Panel, RecordCard } from './Organisms.stories';
 import { BrewingFields, InfusionGroup } from './Molecules.stories';
 const meta = { title: 'Templates' };

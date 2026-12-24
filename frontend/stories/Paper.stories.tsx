@@ -1,8 +1,8 @@
-import paper from '../design-system/paper/DeepGrain.module.css';
+import paper from '@/design-system/assets/paper/deepGrain.module.css';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useTranslation } from 'react-i18next';
-import { Heading, Surface, Text } from '../design-system';
-import { tokens } from '../design-system/tokens';
+import { Heading, Surface, Text } from '@/design-system';
+import { tokens } from '@/design-system/tokens';
 
 const meta = {
   title: 'Foundations/Paper',

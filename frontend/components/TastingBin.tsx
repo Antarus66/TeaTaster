@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArchiveButton, ArchiveDrawer, Button, Dialog, RestoreButton, TeaRow, Text } from '../design-system';
-import { DialogActions, DialogTitle } from '../design-system/overlays';
+import { ArchiveButton, ArchiveDrawer, Button, Dialog, RestoreButton, TeaRow, Text } from '@/design-system';
+import { DialogActions, DialogTitle } from '@/design-system/overlays';
 import type { Summary } from '@/domain/tasting';
 import { api,sendRequest } from '@/shared/http';
 import { useSession } from './session';

@@ -3,10 +3,10 @@ import { test, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useTheme } from "@mui/material/styles";
 import { readFileSync } from "node:fs";
-import { tokens } from "../design-system/tokens";
-import { TeaThemeProvider, theme } from "../design-system/theme";
+import { tokens } from "@/design-system/tokens";
+import { TeaThemeProvider, theme } from "@/design-system/theme/theme";
 
-const css = readFileSync("design-system/tokens/tokens.css", "utf8");
+const css = readFileSync("src/design-system/tokens/tokens.css", "utf8");
 test("board 9 interface palette and states", () => {
   const values = {
     paper: "#f5f1e6",

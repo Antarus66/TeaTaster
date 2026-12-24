@@ -1,4 +1,4 @@
-import { ProfileAvatar } from '../../../design-system/overlays';
+import { ProfileAvatar } from '@/design-system/overlays';
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 import styles from './ProfileCard.module.css';

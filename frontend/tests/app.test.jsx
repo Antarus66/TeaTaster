@@ -2,7 +2,7 @@ import React from "react";
 import { test, expect, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
 import "@/shared/i18n";
-import { FlavorChip } from "../design-system";
+import { FlavorChip } from "@/design-system";
 test("chip removal", () => {
   const remove = vi.fn();
   render(

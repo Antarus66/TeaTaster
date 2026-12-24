@@ -7,7 +7,7 @@ import {
   ProviderActions,
   Text,
   type SignInProvider,
-} from "../design-system";
+} from "@/design-system";
 
 export const SignInContext = createContext<{
   status: "loading" | "ready" | "failed";

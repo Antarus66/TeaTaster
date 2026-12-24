@@ -1,7 +1,7 @@
 import {api,sendRequest} from '@/shared/http';
 import { useTranslation } from 'react-i18next';
 import { clearOrdinary, signOutSnapshot } from '../models/drafts';
-import { Alert, Input, type SignInProvider } from '../design-system';
+import { Alert, Input, type SignInProvider } from '@/design-system';
 import { SignInContext, SignInDialog } from './SignIn';
 import { useRouter } from 'next/router';
 import {

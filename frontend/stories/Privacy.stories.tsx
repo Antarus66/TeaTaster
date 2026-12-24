@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '../design-system';
-import { Result } from '../components/Result';
+import { Button } from '@/design-system';
+import { Result } from '@/design-system/organisms/Result/Result';
 import Layout from '../components/Layout';
 import { SessionContext } from '../components/session';
 import { PrivacyDrawer, type Grant } from '../components/Privacy';

@@ -37,7 +37,7 @@ test('earlier schema retains both names and unpicked leaves after reorganization
   expect(adapt(null)).toBeNull();
 });
 import { render, screen, fireEvent } from '@testing-library/react';
-import { Result } from '../components/Result';
+import { Result } from '@/design-system/organisms/Result/Result';
 import '@/shared/i18n';
 test('filter gaps and hide numbered controls for untracked', () => {
   global.ResizeObserver = class {

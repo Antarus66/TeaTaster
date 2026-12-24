@@ -1,4 +1,4 @@
-import { Button } from '../design-system';
+import { Button } from '@/design-system';
 import MemberHeading from '../components/MemberHeading';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +11,7 @@ import { Wheel } from '@/domain/wheel';
 import { validateWheel } from '@/domain/wheel';
 import Timeline from '../components/Timeline';
 import { useSquare } from '@/shared/hooks';
-const Circle = dynamic(() => import('../components/degustation/aroma-circle/AromaCircle'), {
+const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/AromaCircle'), {
   ssr: false,
 });
 function Preview() {

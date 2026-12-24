@@ -11,7 +11,7 @@ import {
   Tabs,
   Text,
   TraceSelect,
-} from '../design-system';
+} from '@/design-system';
 import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
 import { choices } from './springMist';
 

@@ -12,7 +12,7 @@ import {
   FlavorChip,
   RecordCard,
   Text,
-} from '../design-system';
+} from '@/design-system';
 import styles from './History.module.css';
 
 export default function HistoryResults({

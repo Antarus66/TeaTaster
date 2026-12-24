@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '../design-system';
+import { Button } from '@/design-system';
 import styles from './History.module.css';
 import { useTranslation } from 'react-i18next';
 export default function MemberHeading({

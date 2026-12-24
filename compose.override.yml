@@ -8,11 +8,9 @@ services:
     volumes:
       - ./frontend/src:/app/src:ro
       - ./frontend/components:/app/components:ro
-      - ./frontend/design-system:/app/design-system:ro
       - ./frontend/models:/app/models:ro
       - ./frontend/pages:/app/pages:ro
       - ./frontend/public:/app/public:ro
-      - ./frontend/styles:/app/styles:ro
   api:
     environment:
       GUNICORN_CMD_ARGS: --no-control-socket --reload --reload-engine poll

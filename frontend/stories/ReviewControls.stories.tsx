@@ -13,7 +13,7 @@ import {
   Button,
   IconButton,
   FlavorChip,
-} from '../design-system';
+} from '@/design-system';
 import { choices } from './springMist';
 function Archive({
   collection = false,

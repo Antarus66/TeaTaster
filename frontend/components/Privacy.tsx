@@ -10,7 +10,7 @@ import {
   Heading,
   Input,
   Text,
-} from '../design-system';
+} from '@/design-system';
 import { preference } from '../models/drafts';
 import { useDraft } from './Drafts';
 import { api } from '@/shared/http';

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Surface } from '../design-system';
+import { Surface } from '@/design-system';
 import Header from './header/Header';
-import { ProfileHeaderScope } from './profile/workspace/header';
+import { ProfileHeaderScope } from '@/design-system/profile/header';
 
 export default function Layout({
   children,

@@ -3,7 +3,7 @@ import { LiveWorkspace } from '../pages/new-degustation';
 import { DraftContext } from '../components/Drafts';
 import { SessionContext } from '../components/session';
 import { SignInContext, SignInDialog } from '../components/SignIn';
-import type { SignInProvider } from '../design-system';
+import type { SignInProvider } from '@/design-system';
 import Layout from '../components/Layout';
 import type { Draft } from '@/domain/tasting';
 import type { RawAroma } from '@/domain/wheel';

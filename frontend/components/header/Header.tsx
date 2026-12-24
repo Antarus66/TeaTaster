@@ -1,5 +1,5 @@
-import { Drawer } from '../../design-system/overlays';
-import { Button, IconButton, NavigationItem } from '../../design-system';
+import { Drawer } from '@/design-system/overlays';
+import { Button, IconButton, NavigationItem } from '@/design-system';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import Privacy from '../Privacy';
 import { useDraft } from '../Drafts';
 import LoginControls from './auth/LoginControls';
 import LangControls from './LangControls';
-import { ProfileHeaderSlot } from '../profile/workspace/header';
+import { ProfileHeaderSlot } from '@/design-system/profile/header';
 
 export default function Header() {
   const { t } = useTranslation(),

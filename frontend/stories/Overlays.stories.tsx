@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import * as O from '../design-system/overlays';
-import { Button } from '../design-system';
+import * as O from '@/design-system/overlays';
+import { Button } from '@/design-system';
 const meta = { title: 'Organisms/Overlays' };
 export default meta;
 export function Drawer() {

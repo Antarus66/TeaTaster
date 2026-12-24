@@ -1,8 +1,8 @@
 import { Drafts } from '../components/Drafts';
-import '../design-system/tokens/fonts/fonts.css';
-import '../design-system/tokens/tokens.css';
-import '../styles/globals.css';
-import { DocumentTheme } from '../design-system/DocumentTheme';
+import '@/design-system/tokens/fonts/fonts.css';
+import '@/design-system/tokens/tokens.css';
+import '@/styles/globals.css';
+import { DocumentTheme } from '@/design-system/theme/DocumentTheme';
 import App, { type AppContext, type AppProps } from 'next/app';
 import { SessionProvider } from '../components/session';
 import { useEffect } from 'react';

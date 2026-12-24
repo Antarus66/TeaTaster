@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, test } from 'vitest';
 import { render } from '@testing-library/react';
 import { ClassNames } from '@emotion/react';
-import { DocumentTheme } from '../design-system/DocumentTheme';
+import { DocumentTheme } from '@/design-system/theme/DocumentTheme';
 
 function Example({ gap }: { gap: number }) {
   return <ClassNames>{({ css }) => <div className={css({ padding: gap })} />}</ClassNames>;

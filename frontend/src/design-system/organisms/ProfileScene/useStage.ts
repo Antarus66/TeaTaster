@@ -1,0 +1,292 @@
+import {
+  useId,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
+import { useTranslation } from 'react-i18next';
+import type { ProfilePoint, SceneProps } from '@/domain/profile';
+import { profileGeometry } from '@/domain/profile';
+import { levels } from '../../profile/projection/annotations';
+import { paint } from '../../profile/projection/paint';
+import {
+  clamp,
+  hitTest,
+  initialCamera,
+  matches,
+  projection,
+  type Mark,
+  type XY,
+} from '../../profile/projection/projection';
+import { useMotion } from './useMotion';
+
+const minZoom = 0.68,
+  maxZoom = 2.2;
+type Drag = XY & { id: number; azimuth: number; tilt: number; moved: boolean };
+type Hint = XY & {
+  point: ProfilePoint;
+  touch: boolean;
+  context: object;
+  selection: SceneProps['state']['selection'];
+  tapped?: boolean;
+};
+export type StageProps = SceneProps & ReturnType<typeof useMotion> & { failed: () => void };
+
+export function useStage({
+  data,
+  state,
+  dispatch,
+  wheelRect,
+  time,
+  zoom,
+  zoomTo,
+  moving,
+  failed,
+}: StageProps) {
+  const { t, i18n } = useTranslation();
+  const { view, selection } = state;
+  const tower = view === 'tower';
+  const numbered = data.tracking && state.infusions;
+  const help = useId();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const tip = useRef<HTMLOutputElement>(null);
+  const drag = useRef<Drag | null>(null);
+  const marks = useRef<Mark[]>([]);
+  const [hint, show] = useState<Hint>();
+  const [bounds, resize] = useState<DOMRectReadOnly>();
+  const [camera, orient] = useState(initialCamera);
+  const model = useMemo(() => profileGeometry(data), [data]);
+  const labels = useMemo(
+    () =>
+      new Map(
+        model.outer.map((leaf) => [
+          leaf.id,
+          { name: leaf.label(i18n.language), color: leaf.getColor() },
+        ]),
+      ),
+    [model, i18n.language],
+  );
+  const selected = useMemo(
+    () =>
+      data.groups.flatMap((group) => {
+        if ('number' in selection && group.number !== selection.number) return [];
+        return group.picks.filter((id) => !('id' in selection) || id === selection.id);
+      }),
+    [data.groups, selection],
+  );
+  const focus = 'id' in selection ? labels.get(selection.id) : undefined;
+  const group = 'number' in selection ? selection.number : undefined;
+  const summary =
+    focus?.name ??
+    (group
+      ? t('ui.infusion', { number: group })
+      : t(data.tracking ? 'ui.allInfusions' : 'ui.allAromas'));
+  const empty = !model.planes.some((plane) => plane.points.some((p) => matches(selection, p)));
+  const frame =
+    bounds &&
+    projection(
+      bounds,
+      wheelRect,
+      { ...camera, zoom },
+      time,
+      state,
+      model.planes.at(-1)?.height ?? 55,
+      data.tracking ? model.planes.length : 0,
+    );
+  const slots =
+    frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
+
+  useLayoutEffect(() => {
+    const el = canvas.current!;
+    function measure() {
+      resize(el.getBoundingClientRect());
+    }
+    measure();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    el.addEventListener('contextlost', failed);
+    window.addEventListener('resize', measure);
+    let disposed = false;
+    void document.fonts?.ready.then(() => {
+      if (!disposed) measure();
+    });
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      el.removeEventListener('contextlost', failed);
+      window.removeEventListener('resize', measure);
+    };
+  }, [failed]);
+  // A tap keeps its hint through the trace it just selected. Invalidate
+  // both the text and the position when the underlying inspection changes.
+  const context = useMemo(
+    () => ({
+      view,
+      bounds,
+      language: i18n.language,
+      names: state.names,
+      infusions: state.infusions,
+      data,
+    }),
+    [view, bounds, i18n.language, state.names, state.infusions, data],
+  );
+  if (hint && hint.context !== context) show(undefined);
+  else if (hint && hint.selection !== selection) {
+    if (
+      hint.tapped &&
+      (selection.kind === 'all' || (selection.kind === 'aroma' && selection.id === hint.point.id))
+    )
+      show({ ...hint, selection, tapped: false });
+    else show(undefined);
+  }
+  useEffect(() => {
+    if (!hint?.touch) return;
+    const timeout = window.setTimeout(() => show(undefined), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [hint]);
+  useLayoutEffect(() => {
+    const el = canvas.current!;
+    return () => {
+      const press = drag.current;
+      if (press && el.hasPointerCapture(press.id)) el.releasePointerCapture(press.id);
+      drag.current = null;
+    };
+  }, [view]);
+
+  useLayoutEffect(() => {
+    if (!frame || !frame.width || !frame.height) return;
+    const el = canvas.current!;
+    try {
+      const ctx = el.getContext('2d');
+      if (!ctx) return failed();
+      const dpr = Math.min(window.devicePixelRatio || 1, frame.width < 550 ? 2.3 : 2);
+      const width = Math.round(frame.width * dpr),
+        height = Math.round(frame.height * dpr);
+      if (el.width !== width || el.height !== height) {
+        el.width = width;
+        el.height = height;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point);
+      const stage = el.parentElement!;
+      stage.dataset.points = String(marks.current.length);
+      stage.dataset.labels = String(marks.current.filter((m) => m.label).length);
+      if (hint && tip.current) {
+        const output = tip.current;
+        const above = hint.y - output.offsetHeight - 14;
+        output.style.left = clamp(hint.x + 12, 8, frame.width - output.offsetWidth - 8) + 'px';
+        output.style.top =
+          clamp(above < 5 ? hint.y + 16 : above, 5, frame.height - output.offsetHeight - 5) + 'px';
+      }
+    } catch {
+      failed();
+    }
+  });
+
+  function find(e: PointerEvent<HTMLCanvasElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const at = { x: e.clientX - box.left, y: e.clientY - box.top };
+    const touch = e.pointerType === 'touch';
+    const mark = hitTest(marks.current, at, selection, tower, touch);
+    return mark && { ...at, point: mark.point, touch, context, selection };
+  }
+  function down(e: PointerEvent<HTMLCanvasElement>) {
+    if (moving || e.button !== 0 || drag.current) return;
+    show(undefined);
+    drag.current = { ...camera, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function move(e: PointerEvent<HTMLCanvasElement>) {
+    if (moving) return;
+    const start = drag.current;
+    if (!start) {
+      if (e.pointerType !== 'touch') show(find(e));
+      return;
+    }
+    if (start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x,
+      dy = e.clientY - start.y;
+    if (Math.hypot(dx, dy) >= 6) start.moved = true;
+    if (tower && start.moved)
+      orient({
+        ...camera,
+        azimuth: start.azimuth + dx * 0.011,
+        tilt: clamp(start.tilt + dy * 0.006, 0.045, 1.47),
+      });
+  }
+  function release(e: PointerEvent<HTMLCanvasElement>) {
+    const start = drag.current;
+    if (!start || e.pointerId !== start.id) return;
+    drag.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId))
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    if (
+      moving ||
+      e.type !== 'pointerup' ||
+      start.moved ||
+      Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 6
+    )
+      return;
+    const target = find(e);
+    if (!target) return;
+    show({ ...target, tapped: true });
+    dispatch({ type: 'select', selection: { kind: 'aroma', id: target.point.id } });
+  }
+  function act(key: string) {
+    if (moving) return;
+    show(undefined);
+    const { tilt, azimuth } = camera;
+    switch (key) {
+      case 'Home':
+        orient(initialCamera);
+        zoomTo(1);
+        break;
+      case '-':
+        zoomTo(Math.max(minZoom, zoom / 1.18));
+        break;
+      case '+':
+      case '=':
+        zoomTo(Math.min(maxZoom, zoom * 1.18));
+        break;
+      case 'ArrowLeft':
+      case 'ArrowRight':
+        orient({ ...camera, azimuth: azimuth + (key === 'ArrowLeft' ? -0.21 : 0.21) });
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp':
+        orient({
+          ...camera,
+          tilt: clamp(tilt + (key === 'ArrowDown' ? -0.08 : 0.08), 0.045, 1.47),
+        });
+    }
+  }
+  return {
+    minZoom,
+    maxZoom,
+    t,
+    view,
+    selection,
+    group,
+    camera,
+    frame,
+    selected,
+    tower,
+    help,
+    canvas,
+    summary,
+    hint,
+    act,
+    down,
+    move,
+    release,
+    show,
+    slots,
+    model,
+    tip,
+    labels,
+    empty,
+  };
+}

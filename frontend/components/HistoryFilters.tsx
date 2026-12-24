@@ -10,7 +10,7 @@ import {
   Select,
   FilterChip,
   ActionRow,
-} from '../design-system';
+} from '@/design-system';
 import type { Kind } from '@/domain/tea';
 import type { TimelineData } from './Timeline';
 import {

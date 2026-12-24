@@ -5,10 +5,10 @@
 These rules apply across the repository to every user-visible UI change, including
 small fixes, copy, interaction states, overlays and responsive layouts.
 
-1. **Start in the design system.** Inspect the [component API](frontend/design-system/Components.md),
-   [tokens](frontend/design-system/tokens/README.md) and existing Storybook examples.
+1. **Start in the design system.** Inspect the [component API](frontend/src/design-system/Components.md),
+   [tokens](frontend/src/design-system/tokens/README.md) and existing Storybook examples.
    Reuse the smallest suitable component or composition. When a token, control,
-   variant or shared behavior is missing, implement it in `frontend/design-system/`
+   variant or shared behavior is missing, implement it in `frontend/src/design-system/`
    before using it in a feature. Compose atoms into molecules, organisms and templates.
 2. **Keep styling shared.** Use semantic tokens and the shared theme for interface
    colors, fonts, spacing and states. Avoid page-specific copies, hardcoded theme

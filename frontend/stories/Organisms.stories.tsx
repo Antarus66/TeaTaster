@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MenuItem, DialogTitle, DialogContent, DialogActions } from '../design-system/overlays';
-import * as D from '../design-system';
+import { MenuItem, DialogTitle, DialogContent, DialogActions } from '@/design-system/overlays';
+import * as D from '@/design-system';
 import { ChipList, Rating, BrewingSummary } from './Molecules.stories';
 const meta = { title: 'Organisms' };
 export default meta;

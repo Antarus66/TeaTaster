@@ -2,7 +2,7 @@ import ts from 'typescript';
 import { resolve } from 'node:path';
 
 // Compare resolved symbols so import aliases and re-exports still identify the real components.
-export function missingStories(entries, barrel = resolve('design-system/index.ts')) {
+export function missingStories(entries, barrel = resolve('src/design-system/index.ts')) {
   const files = [...new Set(entries.map((e) => resolve(e.importPath)))];
   const { options } = ts.getParsedCommandLineOfConfigFile(resolve('tsconfig.json'), {}, ts.sys);
   const program = ts.createProgram([...files, barrel], {

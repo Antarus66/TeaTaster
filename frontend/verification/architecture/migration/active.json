@@ -3,7 +3,6 @@
     "FILES .storybook",
     "FILES browser",
     "FILES components",
-    "FILES design-system",
     "FILES stories",
     "FILES tests",
     "CYCLE components/HistoryFilters.tsx",
@@ -22,22 +21,11 @@
     "components/HistoryFilters.tsx": [
       "src/domain/tea/index.ts"
     ],
-    "components/Metadata.tsx": [
-      "src/domain/tasting/index.ts"
-    ],
     "components/OwnerReview.tsx": [
       "src/domain/tasting/index.ts"
     ],
     "components/Privacy.tsx": [
       "src/shared/http/index.ts"
-    ],
-    "components/Result.tsx": [
-      "src/domain/profile/index.ts",
-      "src/domain/tasting/index.ts"
-    ],
-    "components/ReviewWheel.tsx": [
-      "src/domain/wheel/index.ts",
-      "src/shared/hooks/index.ts"
     ],
     "components/Save.tsx": [
       "src/domain/tasting/index.ts",
@@ -48,9 +36,6 @@
       "src/domain/tasting/index.ts",
       "src/shared/http/index.ts"
     ],
-    "components/TeaForm.tsx": [
-      "src/domain/tea/index.ts"
-    ],
     "components/Timeline.tsx": [
       "src/domain/tasting/index.ts",
       "src/domain/tea/index.ts",
@@ -58,12 +43,6 @@
     ],
     "components/Tracking.tsx": [
       "src/domain/tasting/index.ts",
-      "src/domain/wheel/index.ts"
-    ],
-    "components/degustation/aroma-circle/AromaCircle.tsx": [
-      "src/domain/wheel/index.ts"
-    ],
-    "components/degustation/aroma-circle/useIntensity.tsx": [
       "src/domain/wheel/index.ts"
     ],
     "components/degustation/aroma-list/AromaList.tsx": [
@@ -76,38 +55,8 @@
     "components/historyFilterModel.ts": [
       "src/domain/tea/index.ts"
     ],
-    "components/profile/panel/Rows.tsx": [
-      "src/domain/profile/index.ts"
-    ],
-    "components/profile/panel/index.tsx": [
-      "src/domain/profile/index.ts",
-      "src/domain/wheel/index.ts"
-    ],
-    "components/profile/scene/annotations.ts": [
-      "src/domain/profile/index.ts"
-    ],
-    "components/profile/scene/index.tsx": [
-      "src/domain/profile/index.ts"
-    ],
-    "components/profile/scene/paint.ts": [
-      "src/domain/profile/index.ts"
-    ],
-    "components/profile/scene/projection.ts": [
-      "src/domain/profile/index.ts"
-    ],
-    "components/profile/scene/useMotion.ts": [
-      "src/domain/profile/index.ts"
-    ],
-    "components/profile/workspace/index.tsx": [
-      "src/design-system/profile/useProfileController.ts",
-      "src/design-system/profile/workspace.ts",
-      "src/domain/profile/index.ts"
-    ],
     "components/session.tsx": [
       "src/shared/http/index.ts"
-    ],
-    "design-system/contracts.ts": [
-      "src/domain/tasting/index.ts"
     ],
     "models/drafts.ts": [
       "src/domain/tasting/index.ts",
@@ -133,6 +82,7 @@
       "src/shared/http/index.ts"
     ],
     "pages/share/[token].tsx": [
+      "src/design-system/profile/header.tsx",
       "src/domain/tasting/index.ts",
       "src/shared/http/index.ts"
     ],

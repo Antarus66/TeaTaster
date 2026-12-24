@@ -91,13 +91,13 @@ After group 6, migrate dependencies before their consumers. Retain public signat
 
 Group 7 supplies stable contracts. Complete shared visual work before feature consumers. Coordinate renderer paths with the existing wheel change.
 
-- [ ] 8.1 Move tokens, fonts, theme, paper assets and global styles with their consumers. Update token generation, prebuild checks, preview imports, guide links and path-sensitive tests. Run `npm run tokens -- --check` and compare generated values, CSS order, fonts and the Foundations stories.
-- [ ] 8.2 Move primitive controls into named `elements/` directories with their dedicated stories, styles and tests. Keep the Atoms catalog titles, documented exports, focus behavior and vendor-control boundaries intact.
-- [ ] 8.3 Move molecules, organisms, overlays and templates in dependency order. Separate independently maintained controls while retaining small private render helpers. Verify API documentation, grouped catalog coverage, interaction tests and dialog focus.
-- [ ] 8.4 Extract the shared controlled tea and metadata fields and read-only result presentation. Verify edit and live forms share field semantics while the public result receives no private controls.
-- [ ] 8.5 Isolate wheel rendering, labels and input handling. Narrow target and intensity types where safe. Compare selected and ordinary radii, adjacent segments, keyboard, touch, lazy loading and immutable review using the existing cases.
-- [ ] 8.6 Separate profile scene rendering, motion, panel and workspace controls from workflow adapters. Verify canvas output, fallback, orientation, focus and interrupted transitions. Check the adapters use public contracts without feature imports in the design system.
-- [ ] 8.7 Inspect affected live catalog stories in both languages and sizes, including Foundations, Atoms, overlays, profile controls and comparisons. Run `npm run verify:frontend` and relevant wheel and profile journeys. Confirm unchanged reference hashes and pixel tolerances. Record the review for visual ownership, renderer effects and type contracts.
+- [x] 8.1 Move tokens, fonts, theme, paper assets and global styles with their consumers. Update token generation, prebuild checks, preview imports, guide links and path-sensitive tests. Run `npm run tokens -- --check` and compare generated values, CSS order, fonts and the Foundations stories.
+- [x] 8.2 Move primitive controls into named `elements/` directories with their dedicated stories, styles and tests. Keep the Atoms catalog titles, documented exports, focus behavior and vendor-control boundaries intact.
+- [x] 8.3 Move molecules, organisms, overlays and templates in dependency order. Separate independently maintained controls while retaining small private render helpers. Verify API documentation, grouped catalog coverage, interaction tests and dialog focus.
+- [x] 8.4 Extract the shared controlled tea and metadata fields and read-only result presentation. Verify edit and live forms share field semantics while the public result receives no private controls.
+- [x] 8.5 Isolate wheel rendering, labels and input handling. Narrow target and intensity types where safe. Compare selected and ordinary radii, adjacent segments, keyboard, touch, lazy loading and immutable review using the existing cases.
+- [x] 8.6 Separate profile scene rendering, motion, panel and workspace controls from workflow adapters. Verify canvas output, fallback, orientation, focus and interrupted transitions. Check the adapters use public contracts without feature imports in the design system.
+- [x] 8.7 Inspect affected live catalog stories in both languages and sizes, including Foundations, Atoms, overlays, profile controls and comparisons. Run `npm run verify:frontend` and relevant wheel and profile journeys. Confirm unchanged reference hashes and pixel tolerances. Record the review for visual ownership, renderer effects and type contracts.
 
 ## 9. Phase 2 — Migrate history first
 

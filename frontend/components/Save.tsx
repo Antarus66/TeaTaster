@@ -1,17 +1,17 @@
-import { Button, FormField, ScrollForm, Select } from '../design-system';
-import styles from './Phone.module.css';
+import { Button, FormField, ScrollForm, Select } from '@/design-system';
+import styles from '@/design-system/styles/phone.module.css';
 import { useTranslation } from 'react-i18next';
-import { MetadataForm } from './Metadata';
+import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
 import { numbers, submission } from '@/domain/tasting';
 import { useEffect, useRef, useState } from 'react';
-import { useRequestFullWheel } from './profile/workspace';
+import { useRequestFullWheel } from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
 import { readList } from '@/shared/http';
 import { validNumber } from '../models/drafts';
 import { useDraft } from './Drafts';
 import { api, Failure } from '@/shared/http';
 import { useSession } from './session';
 import { empty, Tea, Kind } from '@/domain/tea';
-import { TeaForm } from './TeaForm';
+import { TeaForm } from '@/design-system/organisms/TeaForm/TeaForm';
 
 type SaveProps = {
   request?: typeof api;

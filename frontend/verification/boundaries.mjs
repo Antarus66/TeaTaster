@@ -60,7 +60,7 @@ export function violations(file, source) {
   return errors;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const errors = ['src', 'components', 'pages', 'styles', 'design-system'].flatMap((dir) =>
+  const errors = ['src', 'components', 'pages'].flatMap((dir) =>
     readdirSync(dir, { recursive: true })
       .filter(
         (p) =>

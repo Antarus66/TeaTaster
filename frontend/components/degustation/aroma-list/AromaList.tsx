@@ -7,7 +7,7 @@ import {
   InfusionGroup,
   ScrollTray,
   Text,
-} from '../../../design-system';
+} from '@/design-system';
 import { intensityLabel } from '@/design-system/labels/intensity';
 import type { Aroma } from '@/domain/wheel';
 import { visibleGroups, type GroupDisclosure } from '@/domain/tasting';

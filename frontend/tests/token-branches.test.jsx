@@ -2,7 +2,7 @@ import React from 'react';
 import { test, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useTheme } from '@mui/material/styles';
-import { tokens } from '../design-system/tokens';
+import { tokens } from '@/design-system/tokens';
 import App from '../pages/_app';
 import { AromaTree } from '@/domain/wheel';
 

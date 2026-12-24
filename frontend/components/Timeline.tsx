@@ -1,6 +1,6 @@
 import TastingBin from './TastingBin';
 import { useRouter } from 'next/router';
-import { Button } from '../design-system';
+import { Button } from '@/design-system';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HistoryFilters, { type Filters } from './HistoryFilters';

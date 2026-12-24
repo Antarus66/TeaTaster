@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, Alert, ActionRow, Dialog } from '../design-system';
-import { DialogContent, DialogTitle } from '../design-system/overlays';
-import { MetadataForm } from './Metadata';
+import { Button, IconButton, Alert, ActionRow, Dialog } from '@/design-system';
+import { DialogContent, DialogTitle } from '@/design-system/overlays';
+import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
 import { type Metadata, parameters } from '@/domain/tasting';
-import { Result } from './Result';
+import { Result } from '@/design-system/organisms/Result/Result';
 import { type Display } from '@/domain/tasting';
 import Privacy from './Privacy';
-import styles from './Review.module.css';
+import styles from '@/design-system/styles/review.module.css';
 
 type OwnerProps = {
   result: Display & { id: number; tea: { archived_at?: string | null } };

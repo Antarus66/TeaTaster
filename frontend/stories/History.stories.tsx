@@ -10,7 +10,7 @@ import HistoryFilters, { type Filters } from '../components/HistoryFilters';
 import { useTranslation } from 'react-i18next';
 import { projectReview } from '@/domain/tasting';
 import { tastingDate } from '@/shared/i18n/format';
-import { FlavorChip, ChipList, Heading, Panel, Text } from '../design-system';
+import { FlavorChip, ChipList, Heading, Panel, Text } from '@/design-system';
 import Home from '../pages';
 import Collection from '../pages/collection';
 import TastingBin from '../components/TastingBin';

@@ -1,12 +1,12 @@
-import { ListingLayout, Heading, Surface } from '../../design-system';
+import { ListingLayout, Heading, Surface } from '@/design-system';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { api } from '@/shared/http';
-import { Result } from '../../components/Result';
+import { Result } from '@/design-system/organisms/Result/Result';
 import { Display } from '@/domain/tasting';
 import LangControls from '../../components/header/LangControls';
-import { ProfileHeaderScope, ProfileHeaderSlot } from '../../components/profile/workspace';
+import { ProfileHeaderScope, ProfileHeaderSlot } from '@/design-system/profile/header';
 
 export default function Shared() {
   const { query } = useRouter();

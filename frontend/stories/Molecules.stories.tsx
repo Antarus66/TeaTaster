@@ -1,8 +1,8 @@
 import type { Meta } from '@storybook/nextjs-vite';
-import { tokens } from '../design-system/tokens';
+import { tokens } from '@/design-system/tokens';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import * as D from '../design-system';
+import * as D from '@/design-system';
 import schema from '../aroma-schema.json';
 import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity';
 

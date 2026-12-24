@@ -1,0 +1,185 @@
+# Component API
+
+Import the following visual exports from `@/design-system` after loading the root theme. Callbacks receive user intent and the parent supplies the resulting state. Pass localized labels, including the infusion number in tracked removal labels.
+
+- Atoms — Button, IconButton, Link, Text, Heading, Input, Select, Textarea, Checkbox, Avatar, Icon, Star, Divider, Surface, Chip, Landscape
+- Molecules — FormField, Rating, NumberStepper, FlavorChip, FilterChip, ChipList, InfusionSelector, InfusionGroup, BrewingFields, BrewingSummary, EmptyState, Alert
+- Compositions — Panel, ScrollPanel, ScrollForm, ScrollTray, ScrollToolbar, ScrollSummary, RecordCard, ActionRow, Menu, Dialog, ListingLayout, WorkspaceLayout
+
+```tsx
+<Panel>
+  <Heading level={2}>Selections</Heading>
+  <ChipList>
+    <FlavorChip variant="live" label="Lemon" color={choice.color}
+      id={choice.id} infusion={2} removeLabel="Remove Lemon · Infusion 2" onRemove={remove} />
+  </ChipList>
+  <FormField label="Tea" error={error}><Input name="tea" required /></FormField>
+  <Button type="submit" variant="primary">Save</Button>
+</Panel>
+```
+
+Live FlavorChip and FilterChip each render one non-submit button. The whole chip removes the choice or filter, and the trailing X is decorative. Supply the localized removal action in `removeLabel` for both the title and accessible name. Include the displayed criterion and value for filters (for example, “Remove Type · Oolong”). The filter callback receives only the criterion. Use the read-only review and history variants inside selectable cards.
+
+Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
+
+## Aroma intensity
+
+Use `IntensitySlider` with a localized `label`, six `labels` indexed 0–5, optional
+`value` and `preview`, and `onChange` and `onCancel`. Its ref exposes `at(x, y)`
+for a captured pointer and `focus()` for keyboard handoff. The initial 4 is
+tentative. Only confirmation emits a value. Position 0 emits undefined.
+Pass `intensity={{ value, label }}` to a live or review FlavorChip only
+for a recorded strength. Include the localized strength and phrase in
+that label. ChipList reserves marker clearance automatically and supports
+`inline` inside a read-only review row.
+
+## Assignment controls
+
+Use `CheckboxCell` with the same props as Checkbox, including a localized
+accessible name containing the aroma and number. Its label provides at least
+44 × 44 px around the 18 px native checkbox. Pair it with a separate
+`<IconButton glyph="Trash2" compact />` and supply an accessible name explaining
+the removal scope. The compact action keeps the 44 px target and uses a muted
+16 px glyph with destructive hover feedback.
+
+`InfusionRanges` receives a localized group `label`, an offset `start` of 0, 5,
+10 or 15, and four `occupied` flags in that order. Each occupied range displays
+a dot with the localized `occupiedLabel` as its accessible description.
+`onChange` returns the new offset. The parent owns selection and occupancy.
+Each range keeps a 44 px minimum target. The selected range has a compact
+pale green background. Occupancy dots remain independent of selection.
+
+## Typography
+
+Use `<Heading size="brand">Tea Taster</Heading>` in compact headers and
+`<Heading size="display" wordmark>Tea Taster</Heading>` for the large wordmark.
+Header and drawer links use `--tt-font-wordmark` at `--tt-weight-strong`.
+Reserve Shippori Mincho for the product name.
+
+Ordinary headings, including display headings, use Lora at weight 500.
+Choose the semantic level separately from the size. Use `size="card"` for
+a tea title and `size="panel"` for section headings. TeaRow titles and
+DialogTitle inherit the same typeface through shared styles and the theme.
+Keep labels, controls, measurements and notes in system sans. Use
+`--tt-font-wheel` (Source Sans 3) for all wheel labels. Keep family and subgroup
+arcs uppercase at weight 400, with larger family names. Use `--tt-tracking-wheel-choice` for
+aroma, character and taste choices. Use the wheel choice, hover and selected
+weights (450, 525 and 700). Selection keeps the sector border without outlining letters.
+
+## Navigation and saved results
+
+Use IconButton with a named glyph and a localized aria-label for a centered 20 px icon in a 44 px target. Include the tea name for row actions. NavigationItem supplies a decorative History or Leaf icon beside a link label.
+Pair the circular ArchiveButton with a controlled ArchiveDrawer. Use a trailing RestoreButton (ArchiveRestore glyph) in each recoverable TeaRow with a localized action and item name. The caller owns open state, loading, retries and mutations. TeaRow takes name, details and optional actions. Use `centered` on ReviewRow for saved infusion titles and `spaced` on read-only Rating for saved stars. ReviewRow owns pressed styling and accepts chips and a ReadingLine. Pass only recorded fields in display order. An empty array renders nothing.
+
+Use `ArcLabel` inside an SVG centered at the origin. Pass the localized `label`,
+`radius`, fitted arc `length` and font `size` in SVG units, plus numeric `weight`.
+The label is centered at twelve o’clock. Set `rotation` in clockwise degrees
+when the parent does not rotate. Set `reverse` for lower arcs. The parent
+provides font, fill, accessible name and interaction.
+
+## Hanging scrolls
+
+Use `ScrollPanel` for one complete hanging scroll. Place its root in a bounded
+area with 8 px clearance at the sides. The frame and rollers stay fixed while
+the section scrolls. Its `ref` points to that section. Pass a localized `title`
+even when `hideTitle` hides the heading. Set `compact` for slim green rules.
+
+```tsx
+import { Button, Landscape, ScrollPanel, type LandscapeScene } from '@/design-system';
+
+const scene: LandscapeScene = 'pagoda';
+const example = (
+  <ScrollPanel
+    title={title}
+    decoration={<Landscape scene={scene} />}
+    toolbar={controls}
+    footer={<Button onClick={save}>{saveLabel}</Button>}
+  >
+    {content}
+  </ScrollPanel>
+);
+
+const standalone = <Landscape scene="bamboo" />;
+```
+
+All slots except the title and content are optional. A decorative closing image
+fills spare space above the footer and vanishes when the scroll fills up. Use
+`ScrollToolbar` for stacked controls and `ScrollSummary` for an external disclosure.
+When a form or list owns its own remaining space, pass the decoration to
+`ScrollForm` (with the submit footer in its `footer` slot) or `ScrollTray` instead.
+On desktop, both extend the artwork to the paper edges and fade it to
+transparent at the bottom. Both forward native attributes and refs. Use
+`InfusionGroup variant="ruled"` for centered groups with the current group
+highlighted.
+
+Choose one static illustration in code from `hills`, `valley`, `sail`, `bridge`,
+`pagoda`, `bamboo`, `terraces`, `pine`, `village` and `plum`. See **Atoms / Landscape**
+for standalone use and **Organisms / Ink landscapes** for the developer gallery.
+Only Storybook lets you switch scenes. The tasting workspace uses `hills` above
+member Save or the guest provider footer, and `valley` below the choices. Phones omit both.
+
+## Compact entry
+
+Use `density="compact"` on Input, Select, Textarea and Rating for 28 px controls
+and a vertically resizable 48 px note on wide fine-pointer screens. Touch and
+phone targets remain at least 44 px. Leave density unset for standard forms.
+Pass an adjacent action to FormField via `action={<Button variant="quiet">…</Button>}`.
+Use `<BrewingFields inline min={0.000001} … />` for one measurement per row and
+right-aligned values. Pass an empty unit when the localized label already includes it.
+
+The application and catalog load the shared paper texture from `assets/paper/page.css` through global styles. Every page inherits the same canvas, including loading and error states. Keep card, field and dialog fills on their existing semantic roles.
+
+## Tasting views and projection controls
+
+See **Molecules / Profile controls** for independent, controlled examples. Use a
+stable base ID from `useId()` for each `Tabs` and `TabPanel` pair. Supply the same
+current string value to both. The panel forwards native div attributes and its
+ref, and stays mounted when the value changes. The selected tab is the only
+tab stop in its group. Left and Right wrap, and Home and End select the ends.
+Header tabs centre each label independently of the wheel, plan and tower icons.
+At 470 px and below, the icons sit above the labels. Hovering an inactive
+header tab tints its face above the baseline while keeping the entire 44 px
+target interactive. The selected tab keeps its wash and underline on hover. Use
+`placement="panel"` for the underlined scroll tabs.
+
+```tsx
+<Tabs id={id} placement="panel" label={t('profile.panel')} value={tab} onChange={setTab}
+  items={[
+    { value: 'table', label: t('profile.table') },
+    { value: 'infusions', label: t('ui.reviewTitle') },
+  ]} />
+<TabPanel id={id} value={tab}>{content}</TabPanel>
+```
+
+- `TraceSelect` takes a localized prompt in `label`, an ordered array of
+  `{ id, label }` options, a `value` ID, a `summary` and `onChange(id)`. The empty
+  string restores the prompt. With no options the select is disabled.
+- Use `ProfileNumber` for a column or a positioned `variant="level"` button.
+  Pass the actual `number`, localized `label`, `active` and `onClick`. Optional
+  `highlighted` emphasizes a traced level independently of its pressed state.
+- Use `ProfileAroma` for a row name or a populated `variant="cell"`. Pass
+  `active`, `color` from the pinned wheel and `onClick`. For cells pass
+  `occurrenceLabel(t, name, number, recorded)` as the label. Omit the number for
+  session observations. An unset strength has its own inspection text. Leave
+  empty table cells inert.
+- `AllControl` takes `label={t('profile.all')}`, `all` and `onAll`. Set `all` when
+  no infusion or aroma is selected. Omit it for unnumbered sessions.
+- `CameraControls` takes `labels={cameraLabels(t)}`, `onZoomIn`, `onZoomOut` and
+  `onReset`. Pass `summary` for the plan or `names` and optional `infusions`
+  as independent `{ checked, onChange }` toggles for the tower. Apply
+  `zoomInDisabled` and `zoomOutDisabled` at the zoom limits.
+
+The projection actions accept `disabled`. Localized helpers come from
+`i18n/profile`. Selection and camera movement belong to the caller.
+
+## Paper dialogs and sign-in actions
+
+Use `PaperDialog` with `open`, `onClose`, a localized `title` and `closeLabel`.
+Pass optional `description` and `decoration`, such as `<Landscape scene="plum" />`.
+The shared modal manages keyboard focus, dismissal and focus return. Decorative
+ink is hidden from assistive technology and yields on short viewports.
+
+`ProviderActions` presents Google, Facebook and GitHub in visual and keyboard
+order. Pass `label={(provider) => t('ui.provider', { provider })}` and
+`onSelect` for the provider ID. Only the provider mark is visible at rest. Each icon button has a 44 px target,
+a visible keyboard focus ring and a tooltip on hover and keyboard focus. The caller owns provider initiation and recovery.

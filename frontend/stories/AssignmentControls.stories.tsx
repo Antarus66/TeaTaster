@@ -9,7 +9,7 @@ import {
   IconButton,
   InfusionRanges,
   Text,
-} from '../design-system';
+} from '@/design-system';
 
 const meta = { title: 'Molecules/Assignment controls' } satisfies Meta;
 export default meta;

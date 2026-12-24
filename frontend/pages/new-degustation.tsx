@@ -5,9 +5,10 @@ import {
   ScrollSummary,
   ScrollToolbar,
   Text,
-} from '../design-system';
-import { phoneWheel, showDetails, toggleGroup } from '../models/phone';
-import styles from '../components/Phone.module.css';
+} from '@/design-system';
+import { phoneWheel } from '@/shared/hooks';
+import { showDetails, toggleGroup } from '../models/phone';
+import styles from '@/design-system/styles/phone.module.css';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 import { useMemo, useState, useEffect, useRef } from 'react';
@@ -21,13 +22,13 @@ import { type api } from '@/shared/http';
 import { SignInOptions } from '../components/SignIn';
 import signInStyles from '../components/SignIn.module.css';
 import Save from '../components/Save';
-import ProfileWorkspace from '../components/profile/workspace';
-import ProfileScene from '../components/profile/scene';
-import ProfilePanel from '../components/profile/panel';
+import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
+import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
+import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
 import { liveProfile } from '@/domain/profile';
 import Tracking, { AssignmentDialog } from '../components/Tracking';
 import AromaList from '../components/degustation/aroma-list/AromaList';
-const Circle = dynamic(() => import('../components/degustation/aroma-circle/AromaCircle'), {
+const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/AromaCircle'), {
   ssr: false,
 });
 export default function Workspace() {

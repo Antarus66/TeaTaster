@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fireEvent, within } from 'storybook/test';
-import { Heading, ListingLayout } from '../design-system';
+import { Heading, ListingLayout } from '@/design-system';
 import HistoryFilters, { type Filters } from './HistoryFilters';
 
 function Fixture({ initial }: { initial: Filters }) {

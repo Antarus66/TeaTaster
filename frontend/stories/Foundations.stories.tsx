@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useTranslation } from 'react-i18next';
-import { tokens } from '../design-system/tokens';
+import { tokens } from '@/design-system/tokens';
 import schema from '../aroma-schema.json';
 
 const meta = { title: 'Foundations/Tokens' } satisfies Meta;
@@ -53,7 +53,7 @@ export function Palette() {
     </section>
   );
 }
-import * as D from '../design-system';
+import * as D from '@/design-system';
 import * as A from './Atoms.stories';
 import * as M from './Molecules.stories';
 import * as O from './Organisms.stories';

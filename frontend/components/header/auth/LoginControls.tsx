@@ -1,5 +1,5 @@
-import { MenuTrigger, ProfileAvatar } from '../../../design-system/overlays';
-import { Button } from '../../../design-system';
+import { MenuTrigger, ProfileAvatar } from '@/design-system/overlays';
+import { Button } from '@/design-system';
 import { useSession } from '../../session';
 import React from 'react';
 import { useTranslation } from 'react-i18next';

@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import type { NextPageContext } from 'next';
-import { StatusMessage, statusTitle } from '../design-system/StatusMessage';
+import { StatusMessage, statusTitle } from '@/design-system/molecules/StatusMessage/StatusMessage';
 
 function ErrorPage({ statusCode }: { statusCode: number }) {
   return (

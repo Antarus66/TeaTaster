@@ -1,4 +1,4 @@
-import { ListingLayout } from '../../design-system';
+import { ListingLayout } from '@/design-system';
 import { useTranslation } from 'react-i18next';
 import { useDraft } from '../../components/Drafts';
 import { useRouter } from 'next/router';
