@@ -28,4 +28,4 @@ Wait for group 2. Record results in this change only. The coordinator owns integ
 
 - [x] 3.1 Run the accounts, admin and private API tests. Run `auth.spec.js` and the sign-in cases in `drafts.spec.js`. Exercise all three provider buttons.
 - [x] 3.2 Run the backend command. Compare callbacks and page destinations with the original. Record the branch commit, affected paths, findings and skips in `verification.md`.
-- [ ] 3.3 Check the incoming diff for settings conflicts. Repeat the provider smoke tests and harness after the coordinator merges this branch.
+- [x] 3.3 Check the incoming diff for settings conflicts. Repeat the provider smoke tests and harness after the coordinator merges this branch.

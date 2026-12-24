@@ -53,3 +53,19 @@ The harness reported 58 remaining boundary findings, 75 lint findings and eight 
 No new findings appeared. The existing E501 at `backend/config/settings.py:92` concerns an unrelated password validator.
 The final integration owner retains that correction. This branch changed only the adapter setting.
 The tests used simulated providers. They establish local behavior only. The coordinator owns the post-merge checks.
+
+## Integration
+
+The coordinator reviewed worker 084eb5d and tested the combined tree at 574c9bd.
+The default backend command passed. The original reference remains unchanged.
+The integrator removed resolved allowances. The combined report lists 128 original occurrences.
+
+~~~text
+PASS harness 44 tests.
+PASS http 180 requests, 23 operations, 112 routes and 10 model snapshots match the original.
+PASS migrations 9 application migrations.
+PASS schema 23 operations.
+PASS seed Two seeds, 170 stable IDs.
+PASS tests 59 tests, 0 failed, 0 skipped, 0 missing, 0 duplicate IDs.
+  20 passed (23.1s)
+~~~
