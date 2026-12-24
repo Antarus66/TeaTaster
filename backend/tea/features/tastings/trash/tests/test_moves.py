@@ -1,0 +1,65 @@
+from unittest.mock import patch
+from uuid import uuid4
+
+from django.contrib.auth.models import User
+from django.test import TestCase
+from rest_framework.test import APIClient
+
+from tea.features.sharing import services as sharing
+from tea.models import ShareLink, Tasting
+from tea.tests.fixtures import TASTINGS_URL, payload
+
+
+class TastingMoveTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user("owner")
+        self.client = APIClient()
+        self.client.force_authenticate(self.owner)
+        saved = self.client.post(TASTINGS_URL, payload(), format="json").json()
+        self.row = Tasting.objects.get(pk=saved["id"])
+        self.path = f"{TASTINGS_URL}{self.row.pk}/"
+
+    def test_source_state_and_single_rotation(self):
+        for issue in (False, True):
+            with self.subTest(issue=issue):
+                if issue:
+                    self.client.post(self.path + "share/")
+                self.row.refresh_from_db()
+                original = self.row.share_revision
+                self.assertEqual(
+                    self.client.post(self.path + "restore/").status_code, 404
+                )
+                revision = uuid4()
+                with patch.object(sharing, "uuid4", return_value=revision) as rotate:
+                    self.assertEqual(
+                        self.client.post(self.path + "trash/").status_code, 204
+                    )
+                    rotate.assert_called_once_with()
+                self.row.refresh_from_db()
+                self.assertEqual(self.row.share_revision, revision)
+                self.assertNotEqual(self.row.share_revision, original)
+                self.assertFalse(ShareLink.objects.exists())
+                self.assertEqual(
+                    self.client.post(self.path + "trash/").status_code, 404
+                )
+                self.assertEqual(
+                    self.client.post(self.path + "restore/").status_code, 204
+                )
+                self.row.refresh_from_db()
+                self.assertIsNone(self.row.deleted_at)
+                self.assertEqual(self.row.share_revision, revision)
+                self.assertFalse(ShareLink.objects.exists())
+
+    def test_rollback_of_a_failed_trash_write_keeps_the_grant(self):
+        issued = self.client.post(self.path + "share/").json()
+
+        def fail_write(*args, **kwargs):
+            self.assertFalse(ShareLink.objects.exists())
+            raise RuntimeError("before save")
+
+        with patch.object(Tasting, "save", side_effect=fail_write):
+            with self.assertRaisesMessage(RuntimeError, "before save"):
+                self.client.post(self.path + "trash/")
+        self.row.refresh_from_db()
+        self.assertIsNone(self.row.deleted_at)
+        self.assertEqual(self.client.get(self.path + "share/").json(), issued)

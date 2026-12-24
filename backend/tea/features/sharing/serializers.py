@@ -1,0 +1,57 @@
+from drf_spectacular.utils import extend_schema_serializer
+from rest_framework import serializers
+
+from tea.common.serializers import StrictFieldsMixin
+from tea.features.tastings.serializers import ObservationGroupSerializer
+from tea.models import Tasting, Tea, WheelVersion
+
+
+@extend_schema_serializer(component_name="LinkData")
+class ShareStateSerializer(serializers.Serializer):
+    path = serializers.CharField(allow_null=True)
+    revision = serializers.UUIDField()
+    include_notes = serializers.BooleanField()
+
+
+@extend_schema_serializer(component_name="Consent")
+class NoteConsentSerializer(StrictFieldsMixin, serializers.Serializer):
+    include_notes = serializers.BooleanField()
+
+    def to_internal_value(self, data):
+        if not isinstance(data, dict) or type(data.get("include_notes")) is not bool:
+            raise serializers.ValidationError({"include_notes": "Expected a boolean"})
+        return super().to_internal_value(data)
+
+
+@extend_schema_serializer(component_name="PublicTea")
+class PublicTeaSerializer(serializers.ModelSerializer):
+    type_name = serializers.CharField(source="type.name")
+
+    class Meta:
+        model = Tea
+        fields = ("name", "type_name", "producer", "year")
+
+
+@extend_schema_serializer(component_name="PublicWheel")
+class PublicWheelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = WheelVersion
+        fields = ("revision", "root")
+
+
+@extend_schema_serializer(component_name="PublicResult")
+class PublicTastingSerializer(serializers.ModelSerializer):
+    notes = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    tea = PublicTeaSerializer()
+    wheel = PublicWheelSerializer()
+    groups = ObservationGroupSerializer(many=True)
+
+    class Meta:
+        model = Tasting
+        fields = ("tea", "started_at", "rating", "notes", "tracking", "groups", "wheel")
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if not instance.sharelink.include_notes:
+            data.pop("notes", None)
+        return data

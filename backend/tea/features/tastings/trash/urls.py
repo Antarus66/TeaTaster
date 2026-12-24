@@ -1,10 +1,10 @@
 from django.urls import path
 
-from tea import trash
+from .views import TastingMoveView, TrashListView, TrashPurgeView
 
 urlpatterns = [
-    path("api/v1/trash/", trash.Trash.as_view()),
-    path("api/v1/trash/empty/", trash.Empty.as_view()),
-    path("api/v1/tastings/<int:pk>/trash/", trash.Move.as_view()),
-    path("api/v1/tastings/<int:pk>/restore/", trash.Move.as_view(restore=True)),
+    path("api/v1/trash/", TrashListView.as_view()),
+    path("api/v1/trash/empty/", TrashPurgeView.as_view()),
+    path("api/v1/tastings/<int:pk>/trash/", TastingMoveView.as_view()),
+    path("api/v1/tastings/<int:pk>/restore/", TastingMoveView.as_view(restore=True)),
 ]
