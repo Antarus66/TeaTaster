@@ -50,4 +50,4 @@ Wait for groups 3 and 4. One owner edits `views.py`, `urls.py`, the original mod
 - [x] 5.3 Move the eight tasting tests and three timeline tests. Move the purge race into trash tests. Check all twelve identities and their assertions.
 - [x] 5.4 Retire `tastings.py` and duplicate wheel traversal. Check imports, test discovery and the absence of a reverse import into sharing or trash.
 - [x] 5.5 Run save, drafts, tracking, intensity, history, history filters, review and profile journeys. Check owner isolation and restore behavior with the current consumers.
-- [ ] 5.6 Run the backend command. Record query counts, concurrency outcomes and API results in `verification.md`. Repeat the consumer checks after merge before releasing sharing and trash.
+- [x] 5.6 Run the backend command. Record query counts, concurrency outcomes and API results in `verification.md`. Repeat the consumer checks after merge before releasing sharing and trash.
