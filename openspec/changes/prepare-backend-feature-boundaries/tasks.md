@@ -21,11 +21,11 @@ Wait for the implementation of `establish-backend-architecture`. The preparation
 
 After group 1, use `tea/common/` and the files in design section 2. Keep the edits to legacy callers together.
 
-- [ ] 2.1 Move strict input handling into `common/serializers.py`. Test unexpected fields, nonobjects and read-only input in all three consumers.
-- [ ] 2.2 Move the owner filter into `common/permissions.py`. Test anonymous, authenticated, foreign and alternate owner fields. Update every caller to pass a user.
-- [ ] 2.3 Separate the page representations from cursor processing. Test active, archived and trash scopes with equal sort keys. Check old cursors against the new reader.
-- [ ] 2.4 Retire `pages.py` after switching both consumers. Run the private API tests for malformed cursors, page sizes, headers and query counts.
-- [ ] 2.5 Extract the tea and wheel serializers to their feature packages. Check inline saves, archived output, pinned results and the exact generated components.
+- [x] 2.1 Move strict input handling into `common/serializers.py`. Test unexpected fields, nonobjects and read-only input in all three consumers.
+- [x] 2.2 Move the owner filter into `common/permissions.py`. Test anonymous, authenticated, foreign and alternate owner fields. Update every caller to pass a user.
+- [x] 2.3 Separate the page representations from cursor processing. Test active, archived and trash scopes with equal sort keys. Check old cursors against the new reader.
+- [x] 2.4 Retire `pages.py` after switching both consumers. Run the private API tests for malformed cursors, page sizes, headers and query counts.
+- [x] 2.5 Extract the tea and wheel serializers to their feature packages. Check inline saves, archived output, pinned results and the exact generated components.
 
 ## 3. Separate fixtures and routes
 

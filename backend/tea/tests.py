@@ -106,11 +106,9 @@ class SessionTests(TestCase):
 
 class AccessTests(TestCase):
     def test_roles(self):
-        from types import SimpleNamespace
-
         from django.contrib.auth.models import AnonymousUser
 
-        from .identity import owned
+        from .common.permissions import filter_by_owner
         from .models import Identity
 
         member = User.objects.create_user("member")
@@ -125,7 +123,7 @@ class AccessTests(TestCase):
                 self.client.get("/admin/auth/user/").status_code,
                 200 if user == admin else 302,
             )
-            rows = owned(SimpleNamespace(user=user), Identity.objects.all(), "user")
+            rows = filter_by_owner(user, Identity.objects.all(), "user")
             self.assertEqual(
                 [r.user for r in rows], [user] if user.is_authenticated else []
             )

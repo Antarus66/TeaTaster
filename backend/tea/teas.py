@@ -1,18 +1,16 @@
-from drf_spectacular.utils import extend_schema, OpenApiParameter
 from django.utils import timezone
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    extend_schema,
+    extend_schema_serializer,
+)
 from rest_framework import generics, serializers
 
-from .identity import owned
-from .pages import CURSOR, INVALID, page, page_schema
+from .common.pagination import CURSOR, page
+from .common.permissions import filter_by_owner
+from .common.serializers import INVALID, page_schema
+from .features.collection.serializers import TeaSerializer
 from .models import Tea, TeaType
-
-
-class Strict:
-    def to_internal_value(self, data):
-        allowed = {name for name, field in self.fields.items() if not field.read_only}
-        if not isinstance(data, dict) or set(data) - allowed:
-            raise serializers.ValidationError({"detail": "Unexpected fields"})
-        return super().to_internal_value(data)
 
 
 class TypeData(serializers.ModelSerializer):
@@ -21,27 +19,18 @@ class TypeData(serializers.ModelSerializer):
         fields = ("id", "name")
 
 
-class TeaFields(Strict, serializers.ModelSerializer):
-    year = serializers.IntegerField(
-        min_value=1, max_value=9999, required=False, allow_null=True
-    )
-    type_name = serializers.CharField(source="type.name", read_only=True)
-
-    class Meta:
-        model = Tea
-        fields = ("id", "type", "type_name", "name", "producer", "year", "archived_at")
-        read_only_fields = ("id", "archived_at")
-
-
-class TeaUpdate(TeaFields):
+@extend_schema_serializer(component_name="TeaUpdate")
+class TeaUpdate(TeaSerializer):
     archive = serializers.BooleanField(write_only=True, required=False)
 
-    class Meta(TeaFields.Meta):
-        fields = TeaFields.Meta.fields + ("archive",)
+    class Meta(TeaSerializer.Meta):
+        fields = TeaSerializer.Meta.fields + ("archive",)
 
     def update(self, instance, validated_data):
         if "archive" in validated_data:
-            validated_data["archived_at"] = timezone.now() if validated_data.pop("archive") else None
+            validated_data["archived_at"] = (
+                timezone.now() if validated_data.pop("archive") else None
+            )
         return super().update(instance, validated_data)
 
 
@@ -51,20 +40,33 @@ class Types(generics.ListAPIView):
 
 
 class Collection(generics.ListCreateAPIView):
-    serializer_class = TeaFields
+    serializer_class = TeaSerializer
     queryset = Tea.objects.select_related("type").order_by("name", "id")
 
     @extend_schema(
-        parameters=[CURSOR, OpenApiParameter("archived", bool, description="True lists only archived teas. Defaults to active teas.")],
-        responses={200: page_schema("TeaPage", TeaFields), 400: INVALID},
+        parameters=[
+            CURSOR,
+            OpenApiParameter(
+                "archived",
+                bool,
+                description="True lists only archived teas. Defaults to active teas.",
+            ),
+        ],
+        responses={200: page_schema("TeaPage", TeaSerializer), 400: INVALID},
     )
     def get(self, request, *args, **kwargs):
-        scope = "archived" if request.query_params.get("archived") == "true" else "active"
-        return page(request, self.get_queryset(), TeaFields, order="name", scope=scope)
+        scope = (
+            "archived" if request.query_params.get("archived") == "true" else "active"
+        )
+        return page(
+            request, self.get_queryset(), TeaSerializer, order="name", scope=scope
+        )
 
     def get_queryset(self):
         archived = self.request.query_params.get("archived") == "true"
-        return owned(self.request, self.queryset).filter(archived_at__isnull=not archived)
+        return filter_by_owner(self.request.user, self.queryset).filter(
+            archived_at__isnull=not archived
+        )
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -76,4 +78,4 @@ class TeaDetail(generics.RetrieveUpdateAPIView):
     http_method_names = ["get", "patch", "head", "options"]
 
     def get_queryset(self):
-        return owned(self.request, self.queryset)
+        return filter_by_owner(self.request.user, self.queryset)
