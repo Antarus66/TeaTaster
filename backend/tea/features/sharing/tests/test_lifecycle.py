@@ -6,7 +6,7 @@ from django.db import connections
 from django.test import TransactionTestCase
 from rest_framework.test import APIClient
 
-from tea.models import ShareLink
+from tea.features.sharing.models import ShareLink
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 

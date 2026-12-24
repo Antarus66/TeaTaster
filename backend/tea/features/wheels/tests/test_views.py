@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from tea.models import CatalogNode
+from tea.features.wheels.models import CatalogNode
 
 from ..seeding import seed
 from ..services import publish

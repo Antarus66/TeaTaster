@@ -2,8 +2,10 @@ from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from tea.common.serializers import StrictFieldsMixin
+from tea.features.collection.models import Tea
+from tea.features.tastings.models import Tasting
 from tea.features.tastings.serializers import ObservationGroupSerializer
-from tea.models import Tasting, Tea, WheelVersion
+from tea.features.wheels.models import WheelVersion
 
 
 @extend_schema_serializer(component_name="LinkData")

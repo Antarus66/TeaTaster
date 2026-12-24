@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import ProtectedError
 from django.test import TestCase
 
-from tea.models import Tea, TeaType
+from tea.features.collection.models import Tea, TeaType
 
 
 class TeaTests(TestCase):

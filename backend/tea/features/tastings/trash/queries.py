@@ -1,5 +1,5 @@
 from tea.common.permissions import filter_by_owner
-from tea.models import Tasting
+from tea.features.tastings.models import Tasting
 
 
 def trashed_tastings(user):

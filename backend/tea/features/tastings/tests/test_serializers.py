@@ -3,7 +3,7 @@ from uuid import uuid4
 
 from django.test import TestCase
 
-from tea.models import CatalogNode
+from tea.features.wheels.models import CatalogNode
 from tea.tests.fixtures import payload
 
 from ..serializers import TastingMetadataSerializer, TastingSubmissionSerializer

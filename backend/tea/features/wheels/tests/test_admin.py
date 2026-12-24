@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from tea.models import CatalogNode, Head, WheelVersion
+from tea.features.wheels.models import CatalogNode, Head, WheelVersion
 
 from ..seeding import seed
 

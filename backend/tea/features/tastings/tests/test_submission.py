@@ -4,9 +4,11 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from rest_framework.test import APIClient
 
+from tea.features.collection.models import Tea
+from tea.features.tastings.models import ObservationGroup, Pick, Tasting
+from tea.features.wheels.models import CatalogNode
 from tea.features.wheels.seeding import print_edition
 from tea.features.wheels.services import publish
-from tea.models import CatalogNode, ObservationGroup, Pick, Tasting, Tea
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 from ..serializers import TastingSubmissionSerializer as Submission

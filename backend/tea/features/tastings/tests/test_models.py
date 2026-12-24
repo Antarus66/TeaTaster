@@ -5,8 +5,10 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils.timezone import now
 
+from tea.features.collection.models import Tea, TeaType
+from tea.features.tastings.models import ObservationGroup, Pick, Tasting
+from tea.features.wheels.models import CatalogNode
 from tea.features.wheels.seeding import seed
-from tea.models import CatalogNode, ObservationGroup, Pick, Tasting, Tea, TeaType
 
 
 class Constraints(TestCase):

@@ -2,8 +2,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from rest_framework.test import APIClient
 
+from tea.features.wheels.models import CatalogNode
 from tea.features.wheels.services import publish
-from tea.models import CatalogNode
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 from ..queries import get_shared_tasting

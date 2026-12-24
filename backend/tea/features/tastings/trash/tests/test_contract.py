@@ -5,8 +5,9 @@ from django.test import TestCase
 from django.utils.timezone import now
 from rest_framework.test import APIClient
 
+from tea.features.collection.models import Tea, TeaType
+from tea.features.tastings.models import Tasting
 from tea.features.wheels.seeding import seed
-from tea.models import Tasting, Tea, TeaType
 
 TRASH = "/api/v1/trash/"
 

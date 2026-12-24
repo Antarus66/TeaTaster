@@ -5,7 +5,8 @@ from unittest.mock import Mock, patch
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from tea.models import ObservationGroup, Pick, Tasting, Tea
+from tea.features.collection.models import Tea
+from tea.features.tastings.models import ObservationGroup, Pick, Tasting
 from tea.tests.fixtures import payload
 
 from ..exceptions import DraftConflictError, TastingInputError

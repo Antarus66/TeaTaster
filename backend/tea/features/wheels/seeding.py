@@ -4,8 +4,7 @@ from pathlib import Path
 from django.apps import apps
 from django.db import transaction
 
-from tea.models import CatalogNode, Head
-
+from .models import CatalogNode, Head
 from .services import publish_snapshot
 
 

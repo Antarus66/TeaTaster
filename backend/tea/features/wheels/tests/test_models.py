@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import DatabaseError, transaction
 from django.test import TestCase
 
-from tea.models import CatalogNode, WheelVersion
+from tea.features.wheels.models import CatalogNode, WheelVersion
 
 
 class TreeTests(TestCase):

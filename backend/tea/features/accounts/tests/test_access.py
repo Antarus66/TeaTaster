@@ -96,7 +96,7 @@ class AccessTests(TestCase):
         from django.contrib.auth.models import AnonymousUser
 
         from tea.common.permissions import filter_by_owner
-        from tea.models import Identity
+        from tea.features.accounts.models import Identity
 
         member = User.objects.create_user("member")
         admin = User.objects.create_superuser("admin")

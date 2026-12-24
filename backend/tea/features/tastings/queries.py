@@ -4,10 +4,11 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.db.models import Exists, OuterRef
 
 from tea.common.permissions import filter_by_owner
+from tea.features.wheels.models import WheelVersion
 from tea.features.wheels.snapshots import iter_colored_leaves
-from tea.models import Pick, Tasting, WheelVersion
 
 from .exceptions import TastingInputError
+from .models import Pick, Tasting
 
 PAGE_SIZE = 20
 

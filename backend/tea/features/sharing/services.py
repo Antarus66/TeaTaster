@@ -2,7 +2,7 @@
 
 from uuid import uuid4
 
-from tea.models import ShareLink
+from .models import ShareLink
 
 
 def revoke_locked_link(tasting):

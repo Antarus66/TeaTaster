@@ -5,7 +5,9 @@ from django.db import connections, transaction
 from django.test import TransactionTestCase
 from rest_framework.test import APIClient
 
-from tea.models import ObservationGroup, Pick, Tasting, Tea, WheelVersion
+from tea.features.collection.models import Tea
+from tea.features.tastings.models import ObservationGroup, Pick, Tasting
+from tea.features.wheels.models import WheelVersion
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 

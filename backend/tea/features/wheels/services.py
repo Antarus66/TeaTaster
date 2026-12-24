@@ -1,8 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from tea.models import CatalogNode, Head, WheelVersion
-
+from .models import CatalogNode, Head, WheelVersion
 from .snapshots import build_snapshot
 
 

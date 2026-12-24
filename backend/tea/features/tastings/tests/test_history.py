@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from tea.models import Tasting
+from tea.features.tastings.models import Tasting
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 
@@ -18,9 +18,9 @@ class TimelineTests(TestCase):
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
 
+        from tea.features.wheels.models import CatalogNode
         from tea.features.wheels.seeding import print_edition, seed
         from tea.features.wheels.services import publish
-        from tea.models import CatalogNode
 
         seed()
         print_edition()
@@ -72,8 +72,8 @@ class TimelineTests(TestCase):
         self.assertEqual(self.client.get(TASTINGS_URL).json()["total"], 0)
 
     def test_retired_and_local_date(self):
+        from tea.features.wheels.models import CatalogNode
         from tea.features.wheels.services import publish
-        from tea.models import CatalogNode
 
         data = payload()
         data.update(rating=4, started_at="2026-03-29T21:59:59Z")

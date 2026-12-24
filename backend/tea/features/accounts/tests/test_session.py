@@ -4,7 +4,7 @@ from allauth.socialaccount.models import SocialAccount
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from tea.models import Identity
+from tea.features.accounts.models import Identity
 
 SESSION = "/api/v1/session/"
 

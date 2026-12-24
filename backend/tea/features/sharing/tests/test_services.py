@@ -5,8 +5,9 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from rest_framework.test import APIClient
 
+from tea.features.sharing.models import ShareLink
+from tea.features.tastings.models import Tasting
 from tea.features.tastings.services import locked_tastings
-from tea.models import ShareLink, Tasting
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 from .. import services

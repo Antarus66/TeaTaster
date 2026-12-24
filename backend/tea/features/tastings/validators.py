@@ -1,5 +1,5 @@
+from tea.features.wheels.models import WheelVersion
 from tea.features.wheels.snapshots import iter_leaf_eligibility
-from tea.models import WheelVersion
 
 from .exceptions import TastingInputError
 

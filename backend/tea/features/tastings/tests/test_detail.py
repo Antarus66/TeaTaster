@@ -3,7 +3,9 @@ from django.test import TestCase
 from django.utils.timezone import now
 from rest_framework.test import APIClient
 
-from tea.models import CatalogNode, Tasting, Tea
+from tea.features.collection.models import Tea
+from tea.features.tastings.models import Tasting
+from tea.features.wheels.models import CatalogNode
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 

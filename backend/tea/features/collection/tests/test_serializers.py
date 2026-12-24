@@ -1,8 +1,8 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
 
+from tea.features.collection.models import Tea, TeaType
 from tea.features.collection.serializers import TeaSerializer, TeaUpdateSerializer
-from tea.models import Tea, TeaType
 
 
 class TeaSerializerTests(TestCase):

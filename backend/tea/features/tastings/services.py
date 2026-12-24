@@ -6,9 +6,10 @@ from dataclasses import dataclass
 from django.contrib.auth.models import User
 from django.db import transaction
 
-from tea.models import ObservationGroup, Pick, Tasting, Tea
+from tea.features.collection.models import Tea
 
 from .exceptions import DraftConflictError, TastingInputError
+from .models import ObservationGroup, Pick, Tasting
 from .queries import active_tastings
 
 

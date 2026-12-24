@@ -1,5 +1,5 @@
+from tea.features.tastings.models import Tasting
 from tea.features.tastings.queries import active_tastings
-from tea.models import Tasting
 
 
 def owner_tastings_with_grants(user):

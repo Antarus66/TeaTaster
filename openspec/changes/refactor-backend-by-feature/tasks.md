@@ -17,11 +17,11 @@ Wait for `refactor-backend-sharing-and-trash` and the complete dependency chain 
 
 After group 1, use one writer for all model files, admin registrations and imports. Avoid partially registered intermediate revisions.
 
-- [ ] 2.1 Define each model in the feature from design section 3. Use lazy references where necessary. Check field and relation parity for all ten models.
-- [ ] 2.2 Replace root definitions with explicit imports. Preserve `tea.models.share_token` and its callable identity. Test fresh Django discovery and the historical migration import.
-- [ ] 2.3 Move remaining admin classes to their owners. Register each once through `tea.admin`. Test read-only inspection, staff denial, superuser access, catalog edits and tea restrictions.
-- [ ] 2.4 Replace internal registry imports with direct feature interfaces where appropriate. Check the dependency graph and import every entry point in a fresh process.
-- [ ] 2.5 Run migration replay and the dry run. Compare all nine original migrations byte for byte. Require zero new migrations, duplicate content types or permission changes.
+- [x] 2.1 Define each model in the feature from design section 3. Use lazy references where necessary. Check field and relation parity for all ten models.
+- [x] 2.2 Replace root definitions with explicit imports. Preserve `tea.models.share_token` and its callable identity. Test fresh Django discovery and the historical migration import.
+- [x] 2.3 Move remaining admin classes to their owners. Register each once through `tea.admin`. Test read-only inspection, staff denial, superuser access, catalog edits and tea restrictions.
+- [x] 2.4 Replace internal registry imports with direct feature interfaces where appropriate. Check the dependency graph and import every entry point in a fresh process.
+- [x] 2.5 Run migration replay and the dry run. Compare all nine original migrations byte for byte. Require zero new migrations, duplicate content types or permission changes.
 
 ## 3. Complete the source audit
 

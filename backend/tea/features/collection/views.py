@@ -4,8 +4,8 @@ from rest_framework import generics
 from tea.common.pagination import CURSOR, page
 from tea.common.permissions import filter_by_owner
 from tea.common.serializers import INVALID, page_schema
-from tea.models import Tea, TeaType
 
+from .models import Tea, TeaType
 from .serializers import TeaSerializer, TeaTypeSerializer, TeaUpdateSerializer
 
 

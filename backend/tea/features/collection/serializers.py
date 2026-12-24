@@ -3,7 +3,8 @@ from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from tea.common.serializers import StrictFieldsMixin
-from tea.models import Tea, TeaType
+
+from .models import Tea, TeaType
 
 
 @extend_schema_serializer(component_name="TypeData")

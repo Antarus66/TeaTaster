@@ -3,7 +3,8 @@ from uuid import uuid4
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
 
-from tea.models import Tasting, Tea
+from tea.features.collection.models import Tea
+from tea.features.tastings.models import Tasting
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 JSON = "application/json"

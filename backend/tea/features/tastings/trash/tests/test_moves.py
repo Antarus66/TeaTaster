@@ -6,7 +6,8 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from tea.features.sharing import services as sharing
-from tea.models import ShareLink, Tasting
+from tea.features.sharing.models import ShareLink
+from tea.features.tastings.models import Tasting
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 

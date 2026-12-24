@@ -1,8 +1,9 @@
 from django import forms
 from django.contrib import admin
 
-from tea.models import CatalogNode, Head
+from tea.common.admin import InspectionAdmin
 
+from .models import CatalogNode, Head, WheelVersion
 from .services import lock_head, publish
 
 
@@ -38,3 +39,11 @@ class CatalogAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         publish(obj, form.cleaned_data["revision"])
+
+
+def register_catalog(site):
+    site.register(CatalogNode, CatalogAdmin)
+
+
+def register_versions(site):
+    site.register(WheelVersion, InspectionAdmin)

@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import connections
 from django.test import TestCase, TransactionTestCase
 
-from tea.models import CatalogNode, Head, WheelVersion
+from tea.features.wheels.models import CatalogNode, Head, WheelVersion
 
 from ..seeding import seed
 from ..services import publish

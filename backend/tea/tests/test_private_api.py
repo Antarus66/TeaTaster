@@ -4,8 +4,9 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils.timezone import now
 
+from tea.features.collection.models import Tea, TeaType
+from tea.features.tastings.models import Tasting
 from tea.features.wheels.seeding import seed
-from tea.models import Tasting, Tea, TeaType
 
 TEAS = "/api/v1/teas/"
 BIN = "/api/v1/trash/"

@@ -5,8 +5,9 @@ from django.test import TestCase
 from django.utils.timezone import now
 from rest_framework.test import APIClient
 
+from tea.features.tastings.models import Tasting
+from tea.features.wheels.models import CatalogNode
 from tea.features.wheels.services import publish
-from tea.models import CatalogNode, Tasting
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 from ..exceptions import TastingInputError

@@ -7,7 +7,8 @@ from django.test import TestCase, TransactionTestCase
 from django.utils.timezone import now
 from rest_framework.test import APIClient
 
-from tea.models import ObservationGroup, Pick, Tasting, Tea, TeaType
+from tea.features.collection.models import Tea, TeaType
+from tea.features.tastings.models import ObservationGroup, Pick, Tasting
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 

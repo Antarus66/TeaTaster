@@ -2,8 +2,8 @@ from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from tea.features.collection.serializers import TeaSerializer
+from tea.features.tastings.models import Tasting
 from tea.features.wheels.serializers import WheelSerializer
-from tea.models import Tasting
 
 from .submission import ObservationSerializer
 
