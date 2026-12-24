@@ -28,7 +28,7 @@ if (process.argv.includes('--browser')) {
   check('unit', unitCases(list('vitest', 'list', 'tests', '--environment', 'jsdom', '--json')));
   check('unit', unitResults(read('test-results/unit.json')));
   for (const root of ['.storybook', 'verification']) {
-    check(root, journeys(read('test-results/' + root + '.json'), root));
+    check(root, journeys(read(root + '/test-results/' + root + '.json'), root));
   }
   check(
     'browser',
