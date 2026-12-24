@@ -1,0 +1,31 @@
+# Verification record
+
+## Starting point
+
+The application and client came from `e902b865a32f632d0c814690b4bd64e5d701575f` on main. The index was clean. Unrelated local skill folders, skills-lock.json and the frontend plan stayed in the original checkout. Only this untracked plan was copied to the repository-local OpenSpec root in the sibling integration worktree, branch `codex/parallel-integration-principles-d25`, commit `2338f4d`. The two trees had identical backend and client sources. Production hardening retains deployment ownership and the wheel change retains renderer ownership. Frontend restructuring has its own checkout. Strict validation passed 22 items in the original and 21 in this checkout without that frontend plan.
+
+| Frozen input | Git object |
+| --- | --- |
+| Original comparison revision | `4e258406b4abc115227e2259398ab947a5edc74b` |
+| Client | `7f0daae3d9ffdfcffcc1577c91e208d3c46168d5` |
+| References | `fb6cf532529a09acd5e5c9bec759414477437807` |
+| Relocations | `abcc29a762047e1b351b84e5378da1424daf5418` |
+| HTTP probe | `5630a21cec75b3cf7ad7d9f9f60f84fbe01be283` |
+| Migrations | `bde71a5e45d546d01db8ecba90f69ab5170f1d87` |
+| Seeds | `39cb8cfd14c3773c8690fe671994243b7cde4a27` |
+| Existing specifications | `d17e914e37d14ceff806ceff43ffa4b999f39dae` |
+
+On the plan commit, Python 3.12.2, Ruff 0.14.10, Docker 29.5.3 and Compose 5.1.4 ran both verifier modes with identical passing reports. All stages completed including cleanup, zero findings, nine migrations, two seeds with 170 stable IDs, 23 schema operations, 180 HTTP requests, 112 routes and ten model snapshots. Direct discovery under testing/backend/tests passed all 47 tests. The Django runner started 38 mapped originals and 64 additional tests, no missing, duplicate, skipped or failed tests. The baseline ID digests below cover sorted IDs joined by LF without a final newline.
+
+- Harness `6bd412fa69080c127dee47919c63affa7766b00bed589bafb0e6911ce32ca1d1`
+- Django `f31dbbd3bf133e6cdc7e5c382dbd64f24db7c795911f9df21600a6e78441b045`
+
+The upgrade check passed both ways with four users, 104 teas, four tastings, two grants, 84 permissions and 42 migration records. It preserved signed sessions, links, draft and cursor. Eight deployment unit tests passed. External callers to preserve include launch.py importing config.deployment, the rehearsal importing config.database.verify_runtime, mock_wsgi.py importing PROVIDERS and profile, the deployment application calling publish and payload, and the configured accounts adapter.
+
+The [previous coverage index](../archive/2026-12-24-refactor-backend-by-feature/coverage.md) identifies 396 original and 15 verification scenarios. The inventory still reports those exact totals. Rows 123, 157 and 159 carry prior typography and Ukrainian terminology discrepancies. Keep the 27 new design scenarios and the active deployment and wheel deltas separate.
+
+Discovery on the frozen client found 100 cases. Separate disposable mock projects passed 99 normal cases and one publication case with browser-admin. Both used synthetic credentials and were removed with their volumes.
+
+## Review contract
+
+Followed both instruction links and checked the architecture table against production imports, including the two sharing output-only edges. Four stage contract tests passed. The rating and consent examples in the verification guide trace the caller, access, transaction and disposition. The harness milestone can demonstrate failures. Only full clean verification and review can close the work.

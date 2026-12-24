@@ -189,3 +189,26 @@ Both verification modes require zero findings. Keep the legacy list empty.
 
 Check CSRF, caching, signed cursors and administrator access manually where automation lacks evidence.
 Follow the [backend instructions](../backend/AGENTS.md) and [verification procedure](../testing/backend/README.md).
+
+### Backend design review
+
+These are the permitted **direct** dependencies between features in production.
+The diagram above summarizes the workflows. An edge grants access only to the listed interfaces.
+
+| Caller | Direct dependencies |
+| --- | --- |
+| Accounts, wheels, collection | No other feature |
+| Tastings | Collection tea model and serializer, wheel version model, snapshot readers and wheel serializer |
+| Sharing | Tasting model, active scope, result loading, lock and observation output. Public serializers alone also use the tea and wheel version models. |
+| Tastings/trash | Tasting model, active scope, lock and summary, sharing's locked revocation operation |
+
+Keep Django discovery, admin and command paths stable. Review string references
+and lazy relations alongside direct imports. Follow the [verification procedure](../testing/backend/README.md#design-review).
+
+1. Single responsibility — which independent decisions can change here?
+2. Open/closed — can one owner extend a supported policy without modifying unrelated flows?
+3. Substitution — do alternatives preserve success, failure and side effects?
+4. Interface segregation — are fields and operations limited to consumer needs?
+5. Dependency inversion — can business logic run without the HTTP adapter?
+6. DRY — is the same decision implemented in multiple places?
+7. KISS — can a caller lose an indirection or unnecessary database read safely?

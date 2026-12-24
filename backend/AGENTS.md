@@ -39,3 +39,18 @@ Both command modes require zero findings. Keep the legacy list empty.
 Check [model discovery](tea/models.py) and [admin registration](tea/admin.py) after a model change.
 Run `python3 testing/backend/upgrade.py` to check a model move against populated data.
 Stop integration on a missing check or contract difference. Never change expectations to hide a difference.
+
+## Review design decisions
+
+Use the [seven questions and evidence procedure](../testing/backend/README.md#design-review).
+Each answer needs a caller and a test or review observation.
+
+- Does each operation have one reason to change?
+- Can a supported configuration change in one policy owner?
+- Does a substitute preserve inputs, results, errors and side effects?
+- Does each consumer depend only on the operations and fields it needs?
+- Does application logic remain independent of HTTP and its adapters?
+- Do decisions that must change together have one source?
+- Is there a simpler design with the same guarantees?
+
+A passing command covers the automated rules. Resolve review findings as well.

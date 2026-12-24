@@ -90,3 +90,27 @@ Do not widen them to a file or a directory.
 | `config/deployment.py` N818 | The original exception type identifies invalid settings in preflight and startup diagnostics. Deployment tests check invalid inputs. | Remove after explicit review of a diagnostic name change. |
 | `config/production.py` E402 | Check the host and job credentials before loading shared settings. Test both production jobs in the release rehearsal. | Remove if startup can keep the validation order with top-level imports. |
 | `tea/models.py` import groups | Preserve the registration order and fresh permission IDs. See `test_registration.py` and the populated check. | Remove if import sorting preserves the original discovery order. |
+
+## Design review
+
+Use the [architecture questions](../../openspec/architecture.md#backend-design-review)
+for each affected area. The source interface `principles.check(root)` returns one
+`principles` stage using the same Stage and Finding contracts as boundaries.
+Run both command modes. A failed example on the original code demonstrates
+detection. Keep its nonzero exit until the correction passes. Never integrate
+a failed, incomplete or unreviewed result.
+
+Record revision, area, principle, finding ID, owner, path and symbol, caller,
+access rule, lock and transaction scope, reproduction, result, correction and
+retest. Record a reason for a no-change decision. Record the scope, reason,
+evidence and removal condition for any exception with its owner.
+Include skips and missing evidence explicitly. A clean command still needs
+the seven answers and scenario evidence before acceptance.
+
+| Review example | Contract to check | Evidence and disposition |
+| --- | --- | --- |
+| Simplicity, tasting owner, rating PATCH | The view locks the active tasting for its owner through validation, update and output. | Count SELECTs at 1, 5 and 20 groups. Reject growth and compare with a fresh owner read. |
+| Interface segregation, sharing owner, consent PATCH | With the active tasting locked, reject stale revisions before reading consent. | Exercise malformed stale data. Require 409, no parser call and unchanged grant on rollback. Keep deferred parsing. |
+
+For a new rule, include passing and failing examples. Resolve every confirmed
+finding and preserve all previous tests, references and expectations.

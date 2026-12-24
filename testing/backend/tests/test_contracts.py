@@ -28,3 +28,18 @@ class ContractTests(unittest.TestCase):
         for path, line in [("/x", 1), ("../x", 1), ("x", 0), ("x", True), ("", 1)]:
             with self.subTest(path=path, line=line), self.assertRaises(ValueError):
                 Finding(path, "E", "Fix.", "id", line)
+
+    def test_interchangeable_source_stage_results(self):
+        item = Finding("backend/example.py", "RULE", "Correct it.", fingerprint("x"))
+        for name in ("boundaries", "principles", "lint", "format"):
+            with self.subTest(name=name):
+                self.assertEqual(Stage(name, "pass").diagnostics, ())
+                failure = Stage(name, "fail", findings=(item,))
+                self.assertEqual(failure.findings, (item,))
+                self.assertEqual(Stage(name, "blocked", ("Missing.",)).findings, ())
+                with self.assertRaises(ValueError):
+                    Stage(name, "fail", findings=[item])
+                with self.assertRaises(ValueError):
+                    Stage(name, "blocked", ["Missing."])
+                with self.assertRaises(AttributeError):
+                    failure.outcome = "pass"

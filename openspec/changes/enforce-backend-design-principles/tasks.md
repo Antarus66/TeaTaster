@@ -29,26 +29,26 @@ The table maps each [requirement](specs/backend-architecture-verification/spec.m
 
 Start here. The integrator writes only the change's `verification.md` during this group. Keep the application, harness, references and other changes untouched.
 
-- [ ] 1.1 Record the Apply base SHA, branch, dirty paths, OpenSpec root and active changes. Compare the backend with `e902b865a32f632d0c814690b4bd64e5d701575f` and explain any intervening differences.
-- [ ] 1.2 Verify local access to `4e258406b4abc115227e2259398ab947a5edc74b` with Git. Record digests of the reference directory, relocation maps, HTTP probe, migrations, frozen seeds and existing specifications.
-- [ ] 1.3 Follow `testing/backend/README.md` in an isolated Python 3.12 environment. Check Ruff 0.14.10, Docker, Compose and the availability of the disposable PostgreSQL stack.
-- [ ] 1.4 Run `PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests -v`. Capture the distinct harness test IDs, discovery root and outcomes. Reconcile the 47 observed at planning.
-- [ ] 1.5 Run `python3 testing/backend/verify.py` and its `--strict` form. Record each stage, zero source findings, no skips and successful cleanup. Resolve missing prerequisites before continuing.
-- [ ] 1.6 Collect started Django test IDs through `compatibility.test_inventory` on the isolated stack. Partition original mapped tests and later additions. Reconcile 38 plus 64 at planning and inspect any missing or renamed case.
-- [ ] 1.7 Run `python3 testing/backend/upgrade.py`. Record forward reads and backward reads after candidate writes, including model inventory, signed state and migration ledger.
-- [ ] 1.8 Run `PYTHONPATH=backend python3 -B -m unittest discover -s testing/deployment`. Record outcomes and inventory the launch, mock WSGI, social adapter, command and fixture imports that must survive.
-- [ ] 1.9 Record scenario identities by capability, requirement and scenario. Separate the 396 original rows, 15 existing verification rows, later additions and active deltas. Link the three prior UI discrepancies to the archived evidence.
-- [ ] 1.10 Record the unchanged client SHA, baseline browser discovery and results on the disposable mock stack. Run publication on a separate fresh project with `browser-admin` as described in the root README. Confirm every discovered case has an outcome and no real credentials were used.
+- [x] 1.1 Record the Apply base SHA, branch, dirty paths, OpenSpec root and active changes. Compare the backend with `e902b865a32f632d0c814690b4bd64e5d701575f` and explain any intervening differences.
+- [x] 1.2 Verify local access to `4e258406b4abc115227e2259398ab947a5edc74b` with Git. Record digests of the reference directory, relocation maps, HTTP probe, migrations, frozen seeds and existing specifications.
+- [x] 1.3 Follow `testing/backend/README.md` in an isolated Python 3.12 environment. Check Ruff 0.14.10, Docker, Compose and the availability of the disposable PostgreSQL stack.
+- [x] 1.4 Run `PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests -v`. Capture the distinct harness test IDs, discovery root and outcomes. Reconcile the 47 observed at planning.
+- [x] 1.5 Run `python3 testing/backend/verify.py` and its `--strict` form. Record each stage, zero source findings, no skips and successful cleanup. Resolve missing prerequisites before continuing.
+- [x] 1.6 Collect started Django test IDs through `compatibility.test_inventory` on the isolated stack. Partition original mapped tests and later additions. Reconcile 38 plus 64 at planning and inspect any missing or renamed case.
+- [x] 1.7 Run `python3 testing/backend/upgrade.py`. Record forward reads and backward reads after candidate writes, including model inventory, signed state and migration ledger.
+- [x] 1.8 Run `PYTHONPATH=backend python3 -B -m unittest discover -s testing/deployment`. Record outcomes and inventory the launch, mock WSGI, social adapter, command and fixture imports that must survive.
+- [x] 1.9 Record scenario identities by capability, requirement and scenario. Separate the 396 original rows, 15 existing verification rows, later additions and active deltas. Link the three prior UI discrepancies to the archived evidence.
+- [x] 1.10 Record the unchanged client SHA, baseline browser discovery and results on the disposable mock stack. Run publication on a separate fresh project with `browser-admin` as described in the root README. Confirm every discovered case has an outcome and no real credentials were used.
 
 ## 2. Define the enforcement contract
 
 After group 1, the integrator owns backend guidance, `testing/backend/README.md`, `contracts.py` and its contract tests. Reserve `verify.py` for group 9.
 
-- [ ] 2.1 Add the seven review questions from the design to `backend/AGENTS.md` and the backend section of `openspec/architecture.md`. Follow links from root and backend instructions to verify both lead to the same checks.
-- [ ] 2.2 Document the direct dependency table including sharing's two representation-only model imports. Compare every production cross-feature import with its permitted caller, layer and symbol.
-- [ ] 2.3 Specify `principles.check(root)` and the existing stage result contract. Add fixture assertions for pass, findings, blocked execution, malformed results and immutable diagnostics in `tests/test_contracts.py`.
-- [ ] 2.4 Define the manual review record in `testing/backend/README.md`. Walk a rating correction and a consent failure through the template and verify it captures access, dependencies, transaction, evidence and disposition.
-- [ ] 2.5 Document the two distinct milestones of demonstrated detection and final acceptance. Check that the instructions never approve a failed or incomplete run and keep the legacy inventory empty.
+- [x] 2.1 Add the seven review questions from the design to `backend/AGENTS.md` and the backend section of `openspec/architecture.md`. Follow links from root and backend instructions to verify both lead to the same checks.
+- [x] 2.2 Document the direct dependency table including sharing's two representation-only model imports. Compare every production cross-feature import with its permitted caller, layer and symbol.
+- [x] 2.3 Specify `principles.check(root)` and the existing stage result contract. Add fixture assertions for pass, findings, blocked execution, malformed results and immutable diagnostics in `tests/test_contracts.py`.
+- [x] 2.4 Define the manual review record in `testing/backend/README.md`. Walk a rating correction and a consent failure through the template and verify it captures access, dependencies, transaction, evidence and disposition.
+- [x] 2.5 Document the two distinct milestones of demonstrated detection and final acceptance. Check that the instructions never approve a failed or incomplete run and keep the legacy inventory empty.
 
 ## 3. Protect every regression test
 
