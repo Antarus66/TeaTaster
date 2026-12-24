@@ -10,6 +10,9 @@ export function artifacts() {
   const entries = Object.values(read('storybook-static/index.json').entries);
   return {
     routes: Object.keys(read('.next/server/pages-manifest.json')),
+    routeStyles: Object.entries(read('.next/build-manifest.json').pages)
+      .filter(([, assets]) => assets.some((file) => file.endsWith('.css')))
+      .map(([route]) => route),
     stories: entries.filter((e) => e.type === 'story').map((e) => e.id),
     components: missingStories([]),
     overlays: missingStories([], resolve('src/design-system/overlays.tsx')),

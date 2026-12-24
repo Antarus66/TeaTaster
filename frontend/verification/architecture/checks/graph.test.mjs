@@ -13,6 +13,11 @@ const source = (file, text) => ({
   ast: file.endsWith('css') ? null : ts.createSourceFile(file, text, 99, true),
 });
 test('valid public composition and forbidden targets', () => {
+  const screen = 'src/features/tasting/components/LiveWorkspace/LiveWorkspace.tsx';
+  expect(boundary(page, screen)).toBeUndefined();
+  expect(boundary('src/pages/_app.tsx', screen)).toMatch(/route/);
+  expect(boundary('src/shell/index.ts', 'src/shell/components/Home/Home.tsx')).toMatch(/route/);
+  expect(boundary('src/shell/index.ts', screen)).toMatch(/route/);
   expect(boundary(page, api)).toBeUndefined();
   expect(boundary(api, privateFile)).toBeUndefined();
   expect(boundary(page, privateFile)).toMatch(/public/);

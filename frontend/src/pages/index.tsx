@@ -1,1 +1,1 @@
-export { Home as default } from '@/shell';
+export { default } from '@/shell/components/Home/Home';

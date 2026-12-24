@@ -1,4 +1,4 @@
-import { SharedResult } from '@/features/sharing';
+import { SharedResult } from '@/features/sharing/components/SharedResult/SharedResult';
 import { useRouter } from 'next/router';
 import { LangControls } from '@/shell';
 

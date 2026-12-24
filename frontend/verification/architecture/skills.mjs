@@ -45,6 +45,14 @@ export function verifySkills(root = resolve('..'), read = (path) => readFileSync
     if (!rules.some((rule) => rule.includes('For frontend work') && rule.includes(guide)))
       fail(config, 'restore frontend guidance');
   }
-  for (const item of [...features, ...Object.values(limits)])
-    if (!pages[guide].includes(String(item))) fail(guide, 'document ' + item);
+  const required = [
+    ...features.map((feature) => '| ' + feature + ' |'),
+    limits.files + ' direct JS',
+    limits.width + ' direct subdirectories',
+    limits.depth + ' levels below a feature',
+    limits.component + ' physical component lines',
+    limits.max + ' component lines',
+    limits.fn + ' production function lines',
+  ];
+  for (const item of required) if (!pages[guide].includes(item)) fail(guide, 'document ' + item);
 }

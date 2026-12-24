@@ -29,6 +29,7 @@ test('one wrapped or default primary, private helper and dedicated companions', 
     'stories/Pages.stories.tsx': '',
   };
   expect(inspect(valid)).toEqual([]);
+  expect(inspect({ ...valid, 'tests/HistoryFilters.test.jsx': '' })).toHaveLength(1);
   expect(inspect({ [file]: 'export const HistoryFilters=memo(()=>null)' })).toEqual([]);
   expect(inspect({ [file]: 'export default memo(function Other(){})' })).toHaveLength(1);
   expect(

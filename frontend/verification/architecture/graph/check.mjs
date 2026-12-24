@@ -1,4 +1,4 @@
-import { entry, layers, owner, production, source } from '../policy.mjs';
+import { entry, layers, owner, production, screens, source } from '../policy.mjs';
 import { resolver, references } from './resolve.mjs';
 
 const pure = (file) => file.startsWith('src/domain/') || file.includes('/models/');
@@ -10,8 +10,12 @@ export function boundary(file, target) {
   if (pure(file) && view(target)) return 'keep models pure';
   const from = owner(file),
     to = owner(target);
-  if (from === to) return;
   const [layer] = from.split('/');
+  if (screens.includes(target.slice(4)))
+    return layer === 'pages' && !file.startsWith('src/pages/_')
+      ? undefined
+      : 'load screen entries from their route';
+  if (from === to) return;
   if (!layers[layer]?.includes(to.split('/')[0])) return 'move composition to the shell';
   if (!entry(target)) return 'use the public API of ' + to;
 }

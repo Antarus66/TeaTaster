@@ -8,7 +8,7 @@ import { SessionContext } from '@/features/account';
 import { Layout } from '@/shell';
 import { OwnerReview } from '@/features/review';
 import { Privacy, LangControls } from '@/shell';
-import { PublicReview } from '@/features/sharing';
+import { PublicReview } from '@/features/sharing/components/PublicReview/PublicReview';
 import { submission } from '@/domain/tasting';
 import { liveDraft } from '../tasting/LiveFixture';
 import language from '@/shared/i18n';

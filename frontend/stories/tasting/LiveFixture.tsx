@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LiveWorkspace } from '@/features/tasting';
+import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
 import { SignInOptions } from '@/features/account';
 import { DraftContext } from '@/features/tasting';
 import { SessionContext } from '@/features/account';

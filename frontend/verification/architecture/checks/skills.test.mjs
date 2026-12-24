@@ -17,6 +17,9 @@ test('repository and mixed instructions resolve offline', () => {
   const yaml = readFileSync('../openspec/config.yaml', 'utf8');
   expect(yaml).toContain('python3 testing/backend/verify.py');
   expect(yaml).toContain('archive:');
+  expect(edit('frontend/ARCHITECTURE.md', (s) => s.replace('7 direct JS', '8 direct JS'))).toThrow(
+    'SKILL',
+  );
 });
 for (const skill of skills) {
   const file = '.agents/skills/' + skill + '/SKILL.md';

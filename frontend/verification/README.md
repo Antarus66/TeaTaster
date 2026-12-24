@@ -105,7 +105,7 @@ Run `npm run verify:frontend` on the reference host. It checks architecture,
 runs `npm run verify:design`, builds Next and compares individual results
 with [the reviewed inventory](architecture/continuity/expected.json).
 The inventory covers unit test names, journey names, catalog cases and story
-IDs, exported visuals, board hashes and Pages Router entries. Review any
+IDs, exported visuals, board hashes, Pages Router entries and routes with separate CSS. Review any
 intentional change to those identities separately. Never refresh the inventory
 or visual references to make a failing run pass.
 

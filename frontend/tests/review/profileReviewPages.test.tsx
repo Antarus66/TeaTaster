@@ -4,7 +4,7 @@ import '@/shared/i18n';
 import { OwnerReview } from '@/features/review';
 import { Privacy, LangControls } from '@/shell';
 import type { Display } from '@/domain/tasting';
-import { PublicReview } from '@/features/sharing';
+import { PublicReview } from '@/features/sharing/components/PublicReview/PublicReview';
 import { profileResult } from '../../stories/profile/profileFixtures';
 
 beforeEach(() => {

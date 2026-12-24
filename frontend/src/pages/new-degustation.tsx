@@ -1,5 +1,5 @@
 import { useSession, SignInOptions } from '@/features/account';
-import { LiveWorkspace } from '@/features/tasting';
+import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
 import { useState } from 'react';
 export default function Workspace() {
   const { user, refresh } = useSession();

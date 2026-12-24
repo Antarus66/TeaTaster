@@ -82,9 +82,12 @@ Keep imports acyclic. Use props for Start, repeat, account state and logout
 callbacks. Register and justify any directed feature dependency before use.
 Public examples include `@/features/history`, `@/domain/tea`, `@/shared/http`
 and `@/design-system`. Secondary design system entries cover overlays, theme,
-token CSS and lazy rendering. See the policy for the exact paths. Keep tests,
-fixtures, stories and verification out of production dependencies. Dedicated
-tests can exercise internals.
+token CSS and lazy rendering. The policy also lists three public screens.
+Import Home, LiveWorkspace and SharedResult directly from their registered
+screen entries in the corresponding pages. Keep them out of provider exports.
+Next then loads the route styles on navigation with the document nonce.
+Keep tests, fixtures, stories and verification out of production dependencies.
+Dedicated tests can exercise internals.
 
 ## Local checks
 

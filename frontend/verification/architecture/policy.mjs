@@ -16,6 +16,12 @@ export const layers = {
   shared: ['shared'],
   styles: ['design-system'],
 };
+// Loading these through the provider entries moves route CSS into _app.
+export const screens = [
+  'shell/components/Home/Home.tsx',
+  'features/tasting/components/LiveWorkspace/LiveWorkspace.tsx',
+  'features/sharing/components/SharedResult/SharedResult.tsx',
+];
 export const secondary = [
   'design-system/styles/review.module.css',
   'design-system/styles/phone.module.css',

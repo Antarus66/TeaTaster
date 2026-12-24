@@ -96,9 +96,11 @@ export function components(files, report, edges) {
       measure(file, text.replace(/\n$/, '').split('\n').length, report);
     }
   }
+  const names = new Set([...primary.values()].map(({ name }) => name));
   for (const file of files.keys()) {
     const companion = basename(file).match(/^([A-Z]\w*)\.(test|stories|module|types)\./);
-    if (!companion || !file.startsWith('src/')) continue;
+    if (!companion) continue;
+    if (!file.startsWith('src/') && !names.has(companion[1])) continue;
     const owner = primary.get(dirname(file));
     if (owner?.name !== companion[1])
       report(

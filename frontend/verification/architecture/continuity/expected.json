@@ -883,5 +883,14 @@
     "verification/boards.spec.mjs | 7 profile en 1440 900",
     "verification/boards.spec.mjs | 8 review-all en 1440 900",
     "verification/boards.spec.mjs | 9 overview en 1440 3200"
+  ],
+  "routeStyles": [
+    "/",
+    "/_app",
+    "/_error",
+    "/new-degustation",
+    "/share/[token]",
+    "/tastings/[id]",
+    "/trash"
   ]
 }
