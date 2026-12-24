@@ -145,3 +145,20 @@ class InventoryTests(unittest.TestCase):
             self.assertIn("test_error", str(result))
             self.assertIn("test_skip", str(result))
             self.assertNotIn("private", str(result))
+
+    def test_malformed_totals_cannot_pass_or_leak_data(self):
+        for mutation in (
+            {"count": "private-marker"},
+            {"count": True},
+            {"failures": False},
+            {"skips": []},
+            {"failed_ids": "private-marker"},
+            {"skipped_ids": [None]},
+        ):
+            for name in ("tests", "harness"):
+                with self.subTest(field=next(iter(mutation)), suite=name):
+                    stage = inventory.compare_tests(
+                        passed("tea.case") | mutation, {"tea.case"}, name
+                    )
+                    self.assertEqual(stage.outcome, "fail")
+                    self.assertNotIn("private-marker", str(stage))

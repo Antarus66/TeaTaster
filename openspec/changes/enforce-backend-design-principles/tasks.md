@@ -231,7 +231,7 @@ After group 15, one owner coordinates `sharing/services.py`, `tastings/services.
 
 After groups 12, 13 and 16, reconcile the entire register. The owning feature edits only its own unresolved paths. Serialize changes to `tea/common/`, registration and shared fixtures with the integrator.
 
-- [ ] 17.1 Compare the current file inventory with group 9, including newly extracted modules. For every new or unresolved finding, add a focused failing control or a documented review criterion and a separate corrective task before editing.
+- [x] 17.1 Compare the current file inventory with group 9, including newly extracted modules. For every new or unresolved finding, add a focused failing control or a documented review criterion and a separate corrective task before editing.
 - [ ] 17.2 Resolve remaining collection findings. Check owner-only create, list, retrieve and partial update methods, exact archive filtering, no hidden year loss, inline tea rejection of server fields and live tea corrections across history and shared results.
 - [ ] 17.3 Resolve remaining common helper findings. Verify two real consumers per public helper, signed cursor scope, owner and filter binding, equal-key ordering, invalid continuations and unchanged page envelopes.
 - [ ] 17.4 Resolve remaining tasting submission findings. Verify the user row lock, raw compact fingerprint, replay before full validation, active tea locking, pinned wheel validation and atomic observation writes. Confirm 201, 200 and 409 behavior.

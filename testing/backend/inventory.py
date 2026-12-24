@@ -6,7 +6,7 @@ from collections import Counter
 
 from contracts import Stage, fingerprint
 
-DIGEST = "706f87aff31853ad4c85ee7379290929c039916f59cedfb5e2c9e92fe047d064"
+DIGEST = "71e4d6bf708b46075ca46c2ba955de999121fadb52009caa1437285196592d06"
 TEST_ID = re.compile(r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)+")
 
 
@@ -75,7 +75,21 @@ def describe(label, names):
     return f"{label} " + ", ".join(safe)
 
 
+def valid_outcomes(report):
+    for field in ("count", "failures", "skips"):
+        value = report.get(field)
+        if type(value) is not int or value < 0:
+            return False
+    for field in ("failed_ids", "skipped_ids"):
+        cases = report.get(field, [])
+        if not isinstance(cases, list) or not all(isinstance(n, str) for n in cases):
+            return False
+    return True
+
+
 def compare_tests(report, expected, stage="tests", retired=()):
+    if not isinstance(report, dict) or not valid_outcomes(report):
+        return Stage(stage, "fail", ("Malformed suite outcomes.",))
     ran = report["tests"]
     check_ids(ran)
     counts = Counter(ran)

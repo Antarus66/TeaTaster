@@ -39,3 +39,9 @@ Each row records the single responsibility and its extension point, substitute c
 | Verification and tests | V1–V3. Stages own distinct observations. The integrator checks completeness and reports failures. | Compare started IDs, negative controls, actual HTTP bytes and database snapshots. Preserve the upgrade and independent deployment callers. | Share import resolution, result collection and test comparisons. Keep independent expected fields, constants and credential lists. Fixed probe ordering controls elapsed time, entropy and replay identity. |
 
 The manual review also covers dynamic relationships and imports, framework registration, short repeated code and equivalent decisions expressed with different syntax. The AST checks alone cannot establish those properties.
+
+## Follow-up from the combined review
+
+At 81b46fd the application changes covered all registered production findings. A malformed runner record exposed a separate verifier issue under task 17.8.
+
+**V4, verification owner, corrective task.** Validate suite counters and outcome list types in testing/backend/inventory.py before formatting either suite's diagnostic. A direct compare_tests call with a string count echoed a private marker. A false boolean failure total or empty list in place of a skip count could pass. Require failure with no payload for both suites. Add a negative control and retain ordinary per-test diagnostics, real counts and the existing relocation behavior.
