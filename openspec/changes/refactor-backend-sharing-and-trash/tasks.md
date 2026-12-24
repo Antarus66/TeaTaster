@@ -39,4 +39,4 @@ Wait for groups 2 and 3. One owner switches both URL modules and retires the old
 - [x] 4.3 Race two issuers and then race issue against trash. Require one grant for concurrent issue and none after trash commits.
 - [x] 4.4 Retire the old modules after an import scan. Check the acyclic graph and absence of direct HTTP dependencies in services.
 - [x] 4.5 Run `share.spec.js`, `privateLists.spec.js`, `history.spec.js` and `review.spec.js`. Check revocation, focus refresh, anonymous isolation and interrupted purge.
-- [ ] 4.6 Run the backend command. Record evidence without tokens or private notes in `verification.md`. Repeat lifecycle checks after merge before the model move.
+- [x] 4.6 Run the backend command. Record evidence without tokens or private notes in `verification.md`. Repeat lifecycle checks after merge before the model move.

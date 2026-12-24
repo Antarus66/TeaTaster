@@ -65,3 +65,19 @@ The source review found 13 boundary, 60 lint and seven format findings outside t
 The final integration owner must remove those findings.
 Task 4.6 requires the coordinator to repeat the harness and lifecycle checks after the merge.
 The scenario inventory alone does not establish full application coverage.
+
+## Integration
+
+The coordinator reviewed worker 8c12ffc and tested the combined tree at ef1dd9e.
+The default backend command passed. The original reference remains unchanged.
+The integrator removed resolved allowances. The combined report lists 80 original occurrences.
+
+~~~text
+PASS harness 44 tests.
+PASS http 180 requests, 23 operations, 112 routes and 10 model snapshots match the original.
+PASS migrations 9 application migrations.
+PASS schema 23 operations.
+PASS seed Two seeds, 170 stable IDs.
+PASS tests 95 tests, 0 failed, 0 skipped, 0 missing, 0 duplicate IDs.
+  20 passed (35.2s)
+~~~
