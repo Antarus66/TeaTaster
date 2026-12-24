@@ -184,12 +184,12 @@ After group 11, the same infrastructure owner edits `backend/config/database.py`
 
 After group 10, the wheels owner edits `backend/tea/features/wheels/` and its tests independently of settings and tasting representation work. Keep the seed command, inputs and public call signatures fixed.
 
-- [ ] 13.1 Read the original aroma schema once per print expansion. Test the already-expanded return path and verify it performs no additional publication or seed transformation.
-- [ ] 13.2 Extract conditional translation and color corrections. Check that previously edited user labels and colors survive while matching original values receive the print updates.
-- [ ] 13.3 Extract branch insertion. Verify both new branches, positions, stable seed identities, colors and bilingual labels against frozen inputs.
-- [ ] 13.4 Extract recursive order reversal. Compare every affected sibling position with the original snapshot and test the untouched half and edited positions.
-- [ ] 13.5 Retain the head lock and single atomic publication. Inject a failure during expansion and verify no partial node, head or version survives. Recheck retries and concurrent publication.
-- [ ] 13.6 Run wheel model, admin, service, snapshot, seed and read tests. Confirm two seed runs retain 170 stable IDs and original snapshots. Check zero live queries for historical readers and document why eligibility and color rules remain distinct.
+- [x] 13.1 Read the original aroma schema once per print expansion. Test the already-expanded return path and verify it performs no additional publication or seed transformation.
+- [x] 13.2 Extract conditional translation and color corrections. Check that previously edited user labels and colors survive while matching original values receive the print updates.
+- [x] 13.3 Extract branch insertion. Verify both new branches, positions, stable seed identities, colors and bilingual labels against frozen inputs.
+- [x] 13.4 Extract recursive order reversal. Compare every affected sibling position with the original snapshot and test the untouched half and edited positions.
+- [x] 13.5 Retain the head lock and single atomic publication. Inject a failure during expansion and verify no partial node, head or version survives. Recheck retries and concurrent publication.
+- [x] 13.6 Run wheel model, admin, service, snapshot, seed and read tests. Confirm two seed runs retain 170 stable IDs and original snapshots. Check zero live queries for historical readers and document why eligibility and color rules remain distinct.
 
 ## 14. Separate observation input from output
 

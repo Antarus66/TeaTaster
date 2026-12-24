@@ -65,3 +65,7 @@ Workers started from `f69832f0866263e9f207c4938e68f69c2fd682fa` with the harness
 ## Observation representations
 
 Reviewed fba5627 for T1. The input and output serializers consume neutral field declarations from tastings/serializers/observations.py. Only input applies strict validation and normalization. The exported names, GroupData shape, request components, examples, numeric limits, field help and explicit allowlists remain. Focused detail and submission cases cover exact input errors and metadata exclusions. On the worker 15 focused tests passed. The full verifier cleared T1, matched the 180-request transcript and 23 operations and kept the expected C1–C3, T3 and S1 in that independent checkout.
+
+## Wheel seeding
+
+Reviewed 01fd8b2 for W1. The schema-read assertion first failed at two reads. After the change all 16 wheel tests passed, including every original position, edited positions and labels, both new branches, rollback, retry and simultaneous print expansions. The head lock and atomic publication remain. Repeated seeding retained 170 stable IDs and snapshot digest `8ac5b0405dfacd070d534b459c89265e8cf33a32800cb418fc65d557181c9f1b`. Historical readers performed zero live reads. Eligibility follows ring ancestry and color follows the nearest colored ancestor. The worker's full run retained only the known findings outside wheels.
