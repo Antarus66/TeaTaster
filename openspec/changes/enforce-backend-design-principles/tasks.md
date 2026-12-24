@@ -206,13 +206,13 @@ After group 10, the tasting owner edits `backend/tea/features/tastings/serialize
 
 After group 14, the tasting owner edits `tastings/queries.py`, `tastings/views.py` and focused tests. Coordinate `sharing/queries.py` with the sharing owner. Use the original transaction and public interfaces.
 
-- [ ] 15.1 Extract one related-data loader that accepts an already scoped queryset. Verify it returns the same tasting IDs and preserves upstream predicates for empty, owner, foreign, deleted and token-filtered inputs.
-- [ ] 15.2 Use the loader for owner detail. Verify the active-owner predicate, tea type, pinned wheel and prefetched picks with three reads and zero serialization queries.
-- [ ] 15.3 Use the loader for public detail while keeping active token filtering and grant loading in sharing. Check three reads, no serialization queries, consent and identical unavailable responses.
-- [ ] 15.4 Lock only the owner's active tasting before body parsing. Reload the corrected result after successful writes and serialize inside the transaction. Confirm the lock query does not join tea, wheel or grant rows.
-- [ ] 15.5 Run the 1-, 5- and 20-group rating probes. Record SELECT, UPDATE and pick-read counts separately. Require a constant maximum of four SELECTs, one update, one batched pick read and equality with a fresh GET.
-- [ ] 15.6 Exercise a late invalid group, a write failure and a response-construction failure. Verify all earlier changes roll back and foreign access still fails before parsing.
-- [ ] 15.7 Repeat history, detail, public and direct query tests. Confirm the five-query timeline budget, timezone boundaries, retained pick order and version-specific colors. Document query counts before and after the change.
+- [x] 15.1 Extract one related-data loader that accepts an already scoped queryset. Verify it returns the same tasting IDs and preserves upstream predicates for empty, owner, foreign, deleted and token-filtered inputs.
+- [x] 15.2 Use the loader for owner detail. Verify the active-owner predicate, tea type, pinned wheel and prefetched picks with three reads and zero serialization queries.
+- [x] 15.3 Use the loader for public detail while keeping active token filtering and grant loading in sharing. Check three reads, no serialization queries, consent and identical unavailable responses.
+- [x] 15.4 Lock only the owner's active tasting before body parsing. Reload the corrected result after successful writes and serialize inside the transaction. Confirm the lock query does not join tea, wheel or grant rows.
+- [x] 15.5 Run the 1-, 5- and 20-group rating probes. Record SELECT, UPDATE and pick-read counts separately. Require a constant maximum of four SELECTs, one update, one batched pick read and equality with a fresh GET.
+- [x] 15.6 Exercise a late invalid group, a write failure and a response-construction failure. Verify all earlier changes roll back and foreign access still fails before parsing.
+- [x] 15.7 Repeat history, detail, public and direct query tests. Confirm the five-query timeline budget, timezone boundaries, retained pick order and version-specific colors. Document query counts before and after the change.
 
 ## 16. Consolidate sharing and trash decisions
 

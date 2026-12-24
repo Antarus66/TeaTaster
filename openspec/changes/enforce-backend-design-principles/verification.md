@@ -73,3 +73,15 @@ Reviewed 01fd8b2 for W1. The schema-read assertion first failed at two reads. Af
 ## Database jobs
 
 Reviewed a18428c for D1. config/database.py keeps dispatch, tables, job locks, migrations, seed ordering and verify_runtime. database_roles.py provisions roles under the session lock. database_access.py applies privileges transactionally and verifies identity, relations and sequences. Compared 20 SQL statements ignoring whitespace. Seven new DatabaseTests use independent privilege expectations, process and failure controls. All 98 harness and eight deployment cases passed on integration. The worker's full run retained only T1, T3 and S1 on its own base. The local rehearsal passed fresh setup, effective privileges and rejection controls, restore, rollback, rotation, HTTPS, forwarding, staff policy, limits, events and cleanup. External staging remains with the deployment change.
+
+## Result loading and corrections
+
+The combined run before a7a43f4 retained just T3 and S1. Reviewed the caller-supplied scope in with_tasting_details and a separate active lock before parsing. Sharing still owns token and grant access. At a7a43f4 the worker passed 45 focused and 128 full Django cases. Integration passed 19 direct correction, scope and result cases plus 195 HTTP comparisons with the Apply base. Injected write and response exceptions rolled back group edits, notes and rating. The corrected owner response matched a fresh GET.
+
+| Groups | Original SELECTs | Final SELECTs including one lock | Pick queries before and after | Rating updates |
+| --- | ---: | ---: | --- | ---: |
+| 1 | 6 | 4 | 1 individual to 1 batch | 1 |
+| 5 | 10 | 4 | 5 individual to 1 batch | 1 |
+| 20 | 25 | 4 | 20 individual to 1 batch | 1 |
+
+The lock query has no joins. Two group changes plus notes used four reads and three writes. Owner and public loading each retained three reads and zero serialization queries. History retained five. Independent review identified a possible query-plan dependency in pick ordering. Compared descending UUID picks in alternate orders at untracked, 1, 5 and 20 groups with sequential scans on and off on the original and new loaders. Both returned insertion order. Follow-up 24a449c orders the batched picks by primary key and asserts this order across owner GET, PATCH and anonymous GET.
