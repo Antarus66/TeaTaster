@@ -246,14 +246,14 @@ After groups 12, 13 and 16, reconcile the entire register. The owning feature ed
 
 After group 17, the integrator checks one combined revision. Limit edits to evidence and reviewed additions to the supplemental inventory. Return any failing implementation to its owning group.
 
-- [ ] 18.1 Reconcile all protected and newly added test IDs with the two actual suites. Check the final additive inventory digest and every test relocation against its original assertions. Confirm no skipped, missing or duplicate execution.
-- [ ] 18.2 Run `PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests` and both root verifier modes. Record each required stage exactly once, zero findings, identical enforcement and completed cleanup.
-- [ ] 18.3 Compare the final HTTP case inventory with the original probe. Require all 180 original requests, 23 operations, 112 routes, six reverse results and ten model snapshots. Check additional cases against the Apply base separately.
-- [ ] 18.4 Compare status, raw bodies, cookies, headers, slash behavior, OPTIONS, OpenAPI and resulting rows. Verify errors, empty successes, malformed inputs and anonymous and cross-owner denial. Record only sanitized difference locations.
-- [ ] 18.5 Compare migration file hashes, the applied ledger, schema dry run, repeated seeds, installed commands, discovery and admin registrations. Require the original nine migrations and unchanged versioned wheel data.
-- [ ] 18.6 Run `python3 testing/backend/upgrade.py` on the combined revision. Confirm existing sessions, draft replay, cursors, grants, permissions and model metadata survive the switch and original code reads candidate writes.
-- [ ] 18.7 Run deployment unit tests and the local `python3 -B testing/deployment/rehearse.py` and `python3 -B testing/deployment/privacy.py` procedures with disposable inputs. Record effective privileges, readiness, ingress, monitoring and recovery. Keep external staging status separate.
-- [ ] 18.8 Compare the final diff with group 1. Check unchanged references, product specs, deployment contracts, client, Storybook and baselines. Confirm no broad suppressions, stale allowances, new dependency or unrelated work entered the change.
+- [x] 18.1 Reconcile all protected and newly added test IDs with the two actual suites. Check the final additive inventory digest and every test relocation against its original assertions. Confirm no skipped, missing or duplicate execution.
+- [x] 18.2 Run `PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests` and both root verifier modes. Record each required stage exactly once, zero findings, identical enforcement and completed cleanup.
+- [x] 18.3 Compare the final HTTP case inventory with the original probe. Require all 180 original requests, 23 operations, 112 routes, six reverse results and ten model snapshots. Check additional cases against the Apply base separately.
+- [x] 18.4 Compare status, raw bodies, cookies, headers, slash behavior, OPTIONS, OpenAPI and resulting rows. Verify errors, empty successes, malformed inputs and anonymous and cross-owner denial. Record only sanitized difference locations.
+- [x] 18.5 Compare migration file hashes, the applied ledger, schema dry run, repeated seeds, installed commands, discovery and admin registrations. Require the original nine migrations and unchanged versioned wheel data.
+- [x] 18.6 Run `python3 testing/backend/upgrade.py` on the combined revision. Confirm existing sessions, draft replay, cursors, grants, permissions and model metadata survive the switch and original code reads candidate writes.
+- [x] 18.7 Run deployment unit tests and the local `python3 -B testing/deployment/rehearse.py` and `python3 -B testing/deployment/privacy.py` procedures with disposable inputs. Record effective privileges, readiness, ingress, monitoring and recovery. Keep external staging status separate.
+- [x] 18.8 Compare the final diff with group 1. Check unchanged references, product specs, deployment contracts, client, Storybook and baselines. Confirm no broad suppressions, stale allowances, new dependency or unrelated work entered the change.
 
 ## 19. Confirm original client behavior and close the review
 

@@ -93,3 +93,27 @@ The integration run before f157cfe retained only S1. Reviewed S1 and S2 at f157c
 ## Combined source review
 
 Group 17 passed at `aa306b1a4be0803e8a34424b1800b1bd7ee3b86d`. The [inventory](inventory.md) accounts for 149 Python sources plus unchanged migration history. Review covered the five additions and original methods. The final gate in this group passed all 17 stages, including 99 harness and 135 application tests. All issue dispositions are in the [review](review.md). No source allowance was applied.
+
+## Acceptance candidate
+
+All final runs use `3b38d87c234df54341ee751ee109a3a9bc5f80d3`. Its sources match aa306b1. Later commits record evidence and completion only.
+
+| Identity | Value |
+| --- | --- |
+| Backend Git tree | `2cb82261d669b40f49edda18a73c09b230413bd8` |
+| Verification Git tree | `dbbaf87c2a628f85d581fd39891c3eeddd1b08de` |
+| Unchanged client Git tree | `7f0daae3d9ffdfcffcc1577c91e208d3c46168d5` |
+| Supplemental test SHA-256 | `71e4d6bf708b46075ca46c2ba955de999121fadb52009caa1437285196592d06` |
+
+### Backend acceptance
+
+- Both root commands exited zero with identical text and exactly 17 PASS stages. Boundaries, principles, lint and format reported zero findings. Reference, scenarios, harness, HTTP, build, database, migrations, seed, system, drift, tests, schema and cleanup passed. The manual review is recorded separately.
+- Direct unittest discovery passed 99 harness tests. Independently compared the actual starts from both runners by set equality and count. The 99 harness and 135 Django IDs equal the protected lists exactly, including all 38 original mapped tests and 97 supplementary Django IDs. No skips, duplicate starts, unregistered tests, expected failures or relocations added.
+- The unchanged original probe matched 180 requests covering 23 operations, 112 routes, six named reversals and ten model snapshots. The comparison includes status, headers, raw response text, cookies, resulting rows, redirects, slash handling, OPTIONS, unsupported methods and media, empty success, owner, foreign and anonymous access. Schema comparison retained operation examples, field contracts and response shapes.
+- The additional comparison used the same deterministic transcript in memory against a Git export of e902b86 and the candidate. Both used disposable databases and PYTHONHASHSEED=0. After the rating correction, added notes and temperature, cleared rating and temperature, rejected a late missing group, read the unchanged row, denied a malformed foreign edit and conflicted on a changed replay. Created a 20-group tasting alternating descending and ascending Lemon and Rose IDs with sparse strengths, corrected its rating, read it as owner, issued a grant and read publicly. Before withdrawal, submitted invalid consent with stale and current revisions and reread the grant and public result. All 195 exchanges and the resulting rows matched. No sensitive output is retained here.
+- Nine migration hashes and the applied ledger matched. Schema dry run and command discovery passed, including seed_wheel, ten application model registrations and admin controls. Two seed runs retained all 170 keys and the original versions. The upgrade report matched the initial report byte for byte. Original data, signed sessions, grants, cursor, draft replay, model identity and permissions survived. Original code read the candidate writes on a copy without migration. Counts included 104 teas, four tastings, two grants, four users, 84 permissions and 42 migration records.
+- Compared protected paths with e902b86. No edits to existing specs, migrations, seeds, references, relocation maps, HTTP probe, deployment callers, client, stories, baselines, dependency manifests or lock files. No additional skip in a real suite, lint exclusion or legacy entry. The isolated skip in test_inventory is a negative control for skipped-test detection.
+
+### Local deployment
+
+Eight deployment unit tests passed. The loopback rehearsal passed clean setup and readiness, effective role and privilege restrictions, repeated provisioning, normal writes, secret scope, interruption and recovery, restore, rollback and rotation. HTTPS, forwarding, staff admission, request limits, local monitoring and recovery passed. The privacy rehearsal exercised report-only, enforce and report-only again with an existing tab, direct and gateway documents and negative controls. Each phase observed 30 distinct documents with zero application policy violations or page errors. Both procedures cleaned up their own projects. No external deployment or provider was contacted. The separate production hardening change still owns its staging evidence.
