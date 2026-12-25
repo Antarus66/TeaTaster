@@ -89,3 +89,7 @@ The lock query has no joins. Two group changes plus notes used four reads and th
 ## Sharing and trash
 
 The integration run before f157cfe retained only S1. Reviewed S1 and S2 at f157cfe. Rotation assigns a new value once and callers choose the save fields. Issue accepts a missing header and reuses an existing grant. Stale consent never reads the body. An absent DELETE does not rotate. Withdrawal and trash share revocation, with trash rotating once even for a private tasting. Restore locks only the owner's deleted row and leaves the old URL invalid. The active lock comes from core tastings. The 38 focused and 131 full worker Django cases passed. Integration repeated private cache, consent, revocation, cross-owner, wrong-state, rollback, 100/101 IDs, duplicates, ascending confirmed locks and all four PostgreSQL contention tests. The worker retained only the configuration failures already fixed on integration.
+
+## Combined source review
+
+Group 17 passed at `aa306b1a4be0803e8a34424b1800b1bd7ee3b86d`. The [inventory](inventory.md) accounts for 149 Python sources plus unchanged migration history. Review covered the five additions and original methods. The final gate in this group passed all 17 stages, including 99 harness and 135 application tests. All issue dispositions are in the [review](review.md). No source allowance was applied.

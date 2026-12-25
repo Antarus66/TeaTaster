@@ -45,3 +45,16 @@ The manual review also covers dynamic relationships and imports, framework regis
 At 81b46fd the application changes covered all registered production findings. A malformed runner record exposed a separate verifier issue under task 17.8.
 
 **V4, verification owner, corrective task.** Validate suite counters and outcome list types in testing/backend/inventory.py before formatting either suite's diagnostic. A direct compare_tests call with a string count echoed a private marker. A false boolean failure total or empty list in place of a skip count could pass. Require failure with no payload for both suites. Add a negative control and retain ordinary per-test diagnostics, real counts and the existing relocation behavior.
+
+## Dispositions
+
+At `aa306b1a4be0803e8a34424b1800b1bd7ee3b86d` the full verifier passed. V4 first produced eight failed subcases and two errors on malformed data. Both suites now reject invalid totals and list elements without showing inputs. All eight inventory controls pass. The [run record](verification.md) gives the measured corrections for V1–V3, C1–C4, D1, W1, T1–T3 and S1–S2. All fifteen findings are closed.
+
+| Remaining review | Evidence and decision |
+| --- | --- |
+| Collection and common | TeaTests, CollectionAccessTests, TeaSerializerTests and CollectionReferenceTests check ownership, methods, exact archive input, inline restrictions, retained years and current tea details. PrivateAPI checks signed cursor scope, invalid continuation and tied rows. The five common helpers have the distinct production consumers listed above. Leave these implementations intact. |
+| Submission and history | ReplayTests, ConcurrentReplayTests, ServiceTests and ContentionTests check user locks, raw fingerprint ordering, archived and deleted retries, rollback and error precedence. QueryTests and TimelineTests check active owner scope, complete choices before filters, retired and equal labels, local midnight, ties and query counts. No read or write policy needs another owner. |
+| Discovery and infrastructure | DiscoveryTests and AdministrationTests verify permissions, historical defaults, registration and inspection. RoutingTests and ReadinessTests cover routes and pending, unavailable and ready databases. PrivateAPI, CallbackTests and session tests protect denied requests, no-store, bounded failure, CSRF and logout. The local deployment checks cover the actual gateway and redaction. |
+| Tests and fixtures | Compared the AST of each of the 149 baseline methods with the candidate. 144 are identical. Two wheel methods retain all prior statements in order with additional assertions. Two cycle fixtures now use approved public symbols and assert extra diagnostics. The CLI test keeps its original assertions and exercises the new required stage. No expectations, original maps or independent constants were replaced by production calculations. |
+
+The pre-existing compatibility directives retain the scopes, owners and removal conditions in the [verification guide](../../../testing/backend/README.md#compatibility-exceptions). This work adds no exception. The checkers and review identified no remaining confirmed design violation.

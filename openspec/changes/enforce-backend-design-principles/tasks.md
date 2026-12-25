@@ -232,15 +232,15 @@ After group 15, one owner coordinates `sharing/services.py`, `tastings/services.
 After groups 12, 13 and 16, reconcile the entire register. The owning feature edits only its own unresolved paths. Serialize changes to `tea/common/`, registration and shared fixtures with the integrator.
 
 - [x] 17.1 Compare the current file inventory with group 9, including newly extracted modules. For every new or unresolved finding, add a focused failing control or a documented review criterion and a separate corrective task before editing.
-- [ ] 17.2 Resolve remaining collection findings. Check owner-only create, list, retrieve and partial update methods, exact archive filtering, no hidden year loss, inline tea rejection of server fields and live tea corrections across history and shared results.
-- [ ] 17.3 Resolve remaining common helper findings. Verify two real consumers per public helper, signed cursor scope, owner and filter binding, equal-key ordering, invalid continuations and unchanged page envelopes.
-- [ ] 17.4 Resolve remaining tasting submission findings. Verify the user row lock, raw compact fingerprint, replay before full validation, active tea locking, pinned wheel validation and atomic observation writes. Confirm 201, 200 and 409 behavior.
-- [ ] 17.5 Resolve remaining history findings. Compare active owner scope, full filter choices before filtering, distinct IDs, retired labels, inclusive local dates, descending tie breaks, page size and existing query counts.
-- [ ] 17.6 Resolve remaining application root and admin findings. Test model identity and registration order, migration 0007 callable identity, permissions, superuser inspection, command discovery and startup imports.
-- [ ] 17.7 Resolve remaining infrastructure findings. Verify readiness with pending migrations or unavailable data, internal probe isolation, redirects, callback failure reporting, CSRF, private cache headers and sanitized logs.
-- [ ] 17.8 Resolve remaining test and fixture findings without sharing independent expected values with production calculations. Compare original assertions, case order where significant and all protected test identities.
-- [ ] 17.9 Check each reviewed area against the seven questions. Record why independently evolving limits, distinct public fields and any retained separate workflows are necessary. Require evidence for each no-change disposition.
-- [ ] 17.10 Rerun the harness and whole-source review. Reopen any unresolved finding, complete its corrective task and repeat until no confirmed issue remains. Check the legacy list is empty and no new exclusion conceals a result.
+- [x] 17.2 Resolve remaining collection findings. Check owner-only create, list, retrieve and partial update methods, exact archive filtering, no hidden year loss, inline tea rejection of server fields and live tea corrections across history and shared results.
+- [x] 17.3 Resolve remaining common helper findings. Verify two real consumers per public helper, signed cursor scope, owner and filter binding, equal-key ordering, invalid continuations and unchanged page envelopes.
+- [x] 17.4 Resolve remaining tasting submission findings. Verify the user row lock, raw compact fingerprint, replay before full validation, active tea locking, pinned wheel validation and atomic observation writes. Confirm 201, 200 and 409 behavior.
+- [x] 17.5 Resolve remaining history findings. Compare active owner scope, full filter choices before filtering, distinct IDs, retired labels, inclusive local dates, descending tie breaks, page size and existing query counts.
+- [x] 17.6 Resolve remaining application root and admin findings. Test model identity and registration order, migration 0007 callable identity, permissions, superuser inspection, command discovery and startup imports.
+- [x] 17.7 Resolve remaining infrastructure findings. Verify readiness with pending migrations or unavailable data, internal probe isolation, redirects, callback failure reporting, CSRF, private cache headers and sanitized logs.
+- [x] 17.8 Resolve remaining test and fixture findings without sharing independent expected values with production calculations. Compare original assertions, case order where significant and all protected test identities.
+- [x] 17.9 Check each reviewed area against the seven questions. Record why independently evolving limits, distinct public fields and any retained separate workflows are necessary. Require evidence for each no-change disposition.
+- [x] 17.10 Rerun the harness and whole-source review. Reopen any unresolved finding, complete its corrective task and repeat until no confirmed issue remains. Check the legacy list is empty and no new exclusion conceals a result.
 
 ## 18. Verify the combined backend
 
