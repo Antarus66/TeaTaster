@@ -117,3 +117,42 @@ All final runs use `3b38d87c234df54341ee751ee109a3a9bc5f80d3`. Its sources match
 ### Local deployment
 
 Eight deployment unit tests passed. The loopback rehearsal passed clean setup and readiness, effective role and privilege restrictions, repeated provisioning, normal writes, secret scope, interruption and recovery, restore, rollback and rotation. HTTPS, forwarding, staff admission, request limits, local monitoring and recovery passed. The privacy rehearsal exercised report-only, enforce and report-only again with an existing tab, direct and gateway documents and negative controls. Each phase observed 30 distinct documents with zero application policy violations or page errors. Both procedures cleaned up their own projects. No external deployment or provider was contacted. The separate production hardening change still owns its staging evidence.
+
+### Gateway and original client
+
+- Used separate mock projects on loopback 18762 and 18763. Confirmed readiness, BASE_URL and MOCK_OAUTH=1. The second project used a disposable browser-admin and TEST_ADMIN_PASSWORD, then removed the project and volume. The publication case changed the live wheel during a guest session and checked the historical result, grouped strengths and public version.
+- On both e902b86 and the final sources, repeated three additional journeys on disposable mock data. Cancelled and blank-name edits made zero writes. A producer survived drawer dismissal at widths 768, 390 and 320, one save and reload retained year 2025, and a new tea without a year returned null. Private review rendered an 840 px wheel at (300, 54) with two 270 px panels. In a separate anonymous context, infusion 3, its two choices and strengths 4 and 2 persisted across Ukrainian and 390, 740, 320 and 1440 widths. No rating editor or private request appeared. Clearing rating 4, assigning Lemon to groups 2 and 5, entering 95 and 80 and toggling tracking off and on produced the same sparse saved data and receipt.
+- Exported four separate copies with git archive. Each used a fresh database and the gateway on loopback 18768 in sequence. Development, GitHub callback and mock stacks reloaded a temporary CSS property in an already open tab. A temporary module marker showed Gunicorn reloaded, readiness returned 200 and the complete wheel digest stayed stable within each project. Only mock had mock_wsgi mounted. The callback listener used loopback 18771 to avoid taking the developer port. It rejected unrelated paths with 404 and redirected the callback with 302. Standalone web and API had no source mounts or reload flag. Edits to the export had no effect. Recreating the project with its volume preserved the wheel. Stopping PostgreSQL or temporarily marking migration 0009 pending returned 503 and recovery returned 200. Repeated the callback and standalone checks on e902b86. Removed all four temporary copies and their project resources.
+- Compared the discovered IDs on both gateway projects with both initial lists and matched each reported successful case back to its ID. The 99 regular journeys and one publication journey all passed on both revisions. No skipped, missing or repeated case. Coverage included login, session transitions, guest drafts, new and existing teas, save recovery, history and corrections, profile parity, private pagination and caching, consent, anonymous revalidation, archive, revoke, trash, restore and purge.
+
+### Design and build
+
+The client tree is unchanged. Ran `npm run verify:design` then `npm run build` sequentially in frontend/. Lint and source boundaries, typechecking, tokens, 146 unit cases across 39 files, 275 Storybook checks and all 19 reference boards passed. No baseline was updated. The production build succeeded with the existing module-type and automatic static optimization warnings. No UI, token or component change is part of this backend work.
+
+Used the developer Storybook on loopback 18767 and the static catalog from the verification command. Exercised 19 stories at 1440 × 900 and 390 × 844 with English and Ukrainian requested. Compared all 76 render results in each run for story ID, language, viewport width, document width and wordmark weight. All matched and no document exceeded the viewport. The shared-profile fixture forces Ukrainian. Verified its English equivalent through the Taste profile tab on pages-review--public at both widths. The three key stories below also matched visually in the two runs. Their desktop and phone comparison sheets were byte-identical in each language.
+
+| Story ID | Inspection |
+| --- | --- |
+| pages-history--desktop | Filter chips and history cards, scrolling filter strip and bottom bin at phone width |
+| pages-review--spring-wheel | Owner actions, rating, wheel and grouped choices. On phone the details switch and bottom action remain present. |
+| pages-review--public | Shared choices, public notes for the consenting fixture, no owner editing actions or rating input |
+
+Additional IDs used the prefixes `pages-history--` with comparison, `pages-live-tasting--` with spring-wheel, spring-profile and spring-tower, and `pages-review--` with spring-profile, spring-tower, shared-profile, shared-tower, shared-intensity, session-intensity, public-partial, no-measurements, missing-wheel, untracked, twenty-groups and long-shared-title.
+
+### Existing specification differences
+
+The [scenario mapping](scenarios.md) matches all original identities and maps the 15 existing verification scenarios and 27 new scenarios separately. Application contracts and current client results matched the starting behavior. Three prior discrepancies still apply.
+
+| Row | Observed on both revisions | Existing requirement |
+| --- | --- | --- |
+| 123 | Header brand weight 700, verified in browser/tokens.spec.js and both catalogs | Weight 500 |
+| 157 | Відстежувати проливи and no dedicated Edit infusions action, verified by browser/language.spec.js | Настій terminology and editing action |
+| 159 | Усі проливи in Ukrainian review, verified in browser/language.spec.js and review stories | Усі настої |
+
+These are existing client differences from the specifications. No product requirement, test expectation, design asset or user-visible behavior was changed to conceal them. The 27 new verification scenarios and 15 existing verification scenarios passed the controls or recorded review in the mapping. The 396-row reconciliation preserves previous visual observations for unchanged UI-only cases as described there.
+
+### Decision
+
+Accept the local backend candidate for review. Fifteen confirmed findings closed. No remaining confirmed design finding, missing mandatory run or new observed difference. The checked backend, harness and client identities appear above. Both strict OpenSpec validations and diff whitespace checks passed. No merge to main, remote operation, live provider, staging change or deployment was needed. Six worker checkouts were removed after confirming their clean tips were ancestors of integration.
+
+To roll back the refactor, restore the application release from e902b86 with its original client and environment. No schema reversal or reseeding is required. The populated rollback check also proved the earlier reference revision could read writes made by this candidate. Follow the existing deployment recovery procedure for operational rollback.
