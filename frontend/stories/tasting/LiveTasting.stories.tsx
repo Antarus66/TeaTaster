@@ -1,8 +1,10 @@
-import { profileDraft, sparseProfile } from '../profile/profileFixtures';
-import { verifyWheelPaper } from './verifyWheelPaper';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
+
 import { submission } from '@/domain/tasting';
+
+import { profileDraft, sparseProfile } from '../profile/profileFixtures';
+import { verifyWheelPaper } from './verifyWheelPaper';
 import { liveDraft, LiveFixture } from './LiveFixture';
 
 const meta = {
@@ -14,6 +16,7 @@ const meta = {
   },
   args: { draft: liveDraft },
 } satisfies Meta<typeof LiveFixture>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 const phone = { viewport: { value: 'phone' } };
@@ -26,6 +29,7 @@ const measured = {
 export const DeepGrain: Story = {
   play: ({ canvasElement }) => verifyWheelPaper(canvasElement, liveDraft.wheel.root),
 };
+
 export const HangingScrolls: Story = {
   name: 'Hanging scrolls',
   args: { draft: measured },
@@ -42,13 +46,14 @@ export const HangingScrolls: Story = {
         const left = paper.getBoundingClientRect().left + paper.clientLeft;
         await expect(bounds.left).toBeCloseTo(left, 0);
         await expect(bounds.right).toBeCloseTo(left + paper.clientWidth, 0);
-        await expect(getComputedStyle(landscape).getPropertyValue('--landscape-fade').trim()).toMatch(
-          /^linear-gradient\(\s*transparent,[\s\S]*,\s*transparent\s*\)$/,
-        );
+        await expect(
+          getComputedStyle(landscape).getPropertyValue('--landscape-fade').trim(),
+        ).toMatch(/^linear-gradient\(\s*transparent,[\s\S]*,\s*transparent\s*\)$/);
       }
     });
   },
 };
+
 export const AromaIntensity: Story = {
   args: {
     draft: {
@@ -58,9 +63,11 @@ export const AromaIntensity: Story = {
     },
   },
 };
+
 export const English: Story = { globals: { ...phone, locale: 'en' } };
 export const Ukrainian: Story = { globals: { ...phone, locale: 'ua' } };
 export const Expanded: Story = { globals: phone, args: { draft: measured, expanded: true } };
+
 export const InlineTea: Story = {
   args: {
     draft: {
@@ -70,9 +77,11 @@ export const InlineTea: Story = {
     },
   },
 };
+
 export const TrackingOff: Story = {
   args: { draft: { ...liveDraft, tracking: false, picks: { lemon: [], jasmine: [] } } },
 };
+
 export const ChangeInfusion: Story = {
   args: { draft: measured },
   globals: { viewport: { value: 'desktop' } },
@@ -99,16 +108,19 @@ export const ChangeInfusion: Story = {
     });
   },
 };
+
 const guestDraft = {
   ...liveDraft,
   owner: 'guest',
   tea: undefined,
   rating: undefined,
 };
+
 export const Guest: Story = {
   globals: phone,
   args: { draft: guestDraft },
 };
+
 export const GuestDetails: Story = {
   args: { draft: guestDraft, expanded: true, onProvider: fn() },
   globals: { viewport: { value: 'desktop' } },
@@ -128,6 +140,7 @@ export const GuestDetails: Story = {
     await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
   },
 };
+
 export const GuestDetailsUkrainian: Story = {
   ...GuestDetails,
   globals: { ...phone, locale: 'ua' },
@@ -145,6 +158,7 @@ export const GuestDetailsUkrainian: Story = {
     await expect(args.onProvider).toHaveBeenCalledWith('google');
   },
 };
+
 export const GuestSignIn: Story = {
   args: { draft: guestDraft, expanded: true, onProvider: fn() },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -167,10 +181,12 @@ export const GuestSignIn: Story = {
     await expect(trigger).toHaveFocus();
   },
 };
+
 export const GuestSignInUkrainian: Story = {
   ...GuestSignIn,
   globals: { ...phone, locale: 'ua' },
 };
+
 export const GuestSignInSessionFailure: Story = {
   args: { draft: guestDraft, expanded: true, sessionFailed: true },
   play: async ({ canvas, userEvent }) => {
@@ -190,10 +206,12 @@ export const GuestSignInSessionFailure: Story = {
     ).toBeVisible();
   },
 };
+
 export const Pending: Story = {
   globals: phone,
   args: { draft: { ...liveDraft, pending: submission(liveDraft) } },
 };
+
 export const DesktopValidation: Story = {
   globals: { locale: 'ua', viewport: { value: 'desktop' } },
   args: { draft: { ...liveDraft, tea: undefined } },
@@ -214,13 +232,9 @@ export const CurvedLabels: Story = {
       await expect(
         canvasElement.querySelectorAll('[data-category] text[font-weight="400"] textPath'),
       ).toHaveLength(26);
-      await expect(canvasElement.querySelectorAll('[data-ring="taste"] textPath')).toHaveLength(
-        10,
-      );
+      await expect(canvasElement.querySelectorAll('[data-ring="taste"] textPath')).toHaveLength(10);
       await expect(
-        canvasElement.querySelectorAll(
-          '[data-ring="outer"] text, [data-ring="character"] text',
-        ),
+        canvasElement.querySelectorAll('[data-ring="outer"] text, [data-ring="character"] text'),
       ).toHaveLength(132);
       await expect(
         canvasElement.querySelectorAll(
@@ -247,14 +261,12 @@ export const WheelTypography: Story = {
 export const AdjacentSelections: Story = {
   args: { draft: { ...liveDraft, tracking: false, picks: { lemon: [] } } },
   play: async ({ canvasElement, userEvent }) => {
-    await waitFor(() =>
-      expect(canvasElement.querySelector('[data-id="lime-fruit"]')).toBeTruthy(),
-    );
+    await waitFor(() => expect(canvasElement.querySelector('[data-id="lime-fruit"]')).toBeTruthy());
     const neighbor = canvasElement.querySelector<SVGGElement>('[data-id="lime-fruit"]')!;
     const path = neighbor.querySelector('path');
-    await expect(
-      canvasElement.querySelector('[data-id="lemon"] path')?.getAttribute('d'),
-    ).toMatch(/A995,995/);
+    await expect(canvasElement.querySelector('[data-id="lemon"] path')?.getAttribute('d')).toMatch(
+      /A995,995/,
+    );
     await userEvent.hover(neighbor);
     neighbor.focus();
     await expect(path?.getAttribute('d')).toMatch(/A980,980/);
@@ -269,14 +281,15 @@ export const AdjacentSelections: Story = {
 
 // The same pinned six infusions are used by the owner and shared review stories.
 const springProfile = profileDraft();
+
 function openProfile(tower = false, all = false): NonNullable<Story['play']> {
   return async ({ canvas, canvasElement, userEvent }) => {
     await canvas.findByRole('tab', { name: /Full wheel|Повне коло/ });
-    await waitFor(() =>
-      expect(canvasElement.querySelector('[data-aroma-wheel]')).toBeVisible(),
-    );
+    await waitFor(() => expect(canvasElement.querySelector('[data-aroma-wheel]')).toBeVisible());
     await userEvent.click(
-      canvas.getByRole('tab', { name: tower ? /^(Taste evolution 3D|Розвиток смаку 3D)$/ : /Taste profile|Профіль смаку/ }),
+      canvas.getByRole('tab', {
+        name: tower ? /^(Taste evolution 3D|Розвиток смаку 3D)$/ : /Taste profile|Профіль смаку/,
+      }),
     );
     if (all) await userEvent.click(await canvas.findByRole('button', { name: /^(All|Усі)$/ }));
     await waitFor(
@@ -288,29 +301,36 @@ function openProfile(tower = false, all = false): NonNullable<Story['play']> {
     );
   };
 }
+
 export const SpringWheel: Story = { args: { draft: springProfile } };
 export const SpringProfile: Story = { args: { draft: springProfile }, play: openProfile() };
+
 export const SpringTower: Story = {
   args: { draft: springProfile },
   play: openProfile(true, true),
 };
+
 export const EmptyProfile: Story = {
   args: { draft: { ...springProfile, picks: {}, brewing: {}, current: 1, tea: undefined } },
   play: openProfile(),
 };
+
 export const SparseProfile: Story = {
   args: { draft: profileDraft(sparseProfile) },
   play: openProfile(),
 };
+
 export const PhoneTower: Story = {
   args: { draft: springProfile },
   globals: { ...phone, locale: 'ua' },
   play: openProfile(true, true),
 };
+
 export const GuestProfile: Story = {
   args: { draft: { ...springProfile, owner: 'guest', tea: undefined } },
   play: openProfile(),
 };
+
 export const PendingProfile: Story = {
   args: { draft: { ...springProfile, pending: submission(springProfile) } },
   play: openProfile(true),

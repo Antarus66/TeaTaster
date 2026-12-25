@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
 import { serveCatalog } from '../static.mjs';
 
 test.beforeEach(serveCatalog);
@@ -17,6 +18,7 @@ async function panel(page, story, lang = 'en') {
   const tray = page.getByRole('tabpanel');
   await expect(tray).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
+
   return tray;
 }
 
@@ -47,9 +49,7 @@ test('Profile panel keeps the name column and infusion headings visible while sc
   await end.press('Space');
   await expect(end).toBeFocused();
   const finalOption = page.getByRole('option').last();
-  await page
-    .getByRole('combobox')
-    .selectOption({ value: await finalOption.getAttribute('value') });
+  await page.getByRole('combobox').selectOption({ value: await finalOption.getAttribute('value') });
   await expect(last.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
   await expect(last).toBeInViewport(inView);
   const mark = tray.locator('tbody tr').last().locator('td button').first();
@@ -81,6 +81,7 @@ test('Profile panel exposes the recorded and unset cell hints from the keyboard'
 
 test.describe('Profile panel on touch screens', () => {
   test.use({ hasTouch: true });
+
   test('a tall tea heading leaves the selected group visible in its outer scroll', async ({
     page,
   }) => {
@@ -92,6 +93,7 @@ test.describe('Profile panel on touch screens', () => {
     await page.getByRole('heading', { name: /Весняний/ }).scrollIntoViewIfNeeded();
     await expect(page.getByRole('heading', { name: /Весняний/ })).toBeInViewport();
   });
+
   for (const [width, height] of [
     [320, 568],
     [740, 360],

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint src tests browser stories && node verification/boundaries.mjs",
+    "format": "prettier --write \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,css}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,css}\"",
+    "lint": "eslint src tests browser stories .storybook verification && node verification/boundaries.mjs",
     "test": "vitest run tests src --environment jsdom --reporter=default --reporter=json --outputFile.json=test-results/unit.json",
     "browser": "playwright test",
     "typecheck": "tsc --noEmit",
@@ -19,7 +21,7 @@
     "test:boards": "PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/verification.json playwright test --config verification/playwright.config.mjs --reporter=list,json",
     "verify:design": "npm run lint && npm run typecheck && npm test && npm run build-storybook && npm run test:storybook && TEA_CANDIDATES=0 npm run test:boards",
     "verify:architecture": "vitest run verification/architecture && node verification/architecture/index.mjs",
-    "verify:frontend": "npm run verify:architecture && npm run verify:design && npm run build && node verification/architecture/continuity/check.mjs",
+    "verify:frontend": "npm run verify:architecture && npm run format:check && npm run verify:design && npm run build && node verification/architecture/continuity/check.mjs",
     "verify:journeys": "PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/browser.json playwright test --reporter=list,json && node verification/architecture/continuity/check.mjs --browser"
   },
   "dependencies": {

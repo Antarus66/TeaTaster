@@ -1,9 +1,12 @@
 import type { ComponentPropsWithRef as Props } from 'react';
+
 import { classes } from '../../../utils/classes';
+import type { WithDecoration } from '../../../utils/withDecoration';
+import { Closing } from '../Closing/Closing';
+
 import scroll from '../../../styles/scroll.module.css';
 import styles from '../ScrollPanel/ScrollPanel.module.css';
-import { WithDecoration } from '../../../utils/withDecoration';
-import { Closing } from '../Closing/Closing';
+
 export function ScrollTray({
   children,
   className,

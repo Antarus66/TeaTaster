@@ -1,9 +1,12 @@
 import React from 'react';
-import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { afterEach, expect, vi, test } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+
 import '@/shared/i18n';
 import { SelectionTray } from './SelectionTray';
+
 afterEach(cleanup);
+
 test('each occurrence announces its own intensity and the plain chip stays removable', () => {
   const items = [{ id: 'lemon', label: () => 'Lemon', getColor: () => 'yellow' }];
   const rows = [4, 2, undefined].map((value, i) => ({
@@ -21,6 +24,7 @@ test('each occurrence announces its own intensity and the plain chip stays remov
   expect(screen.getByRole('button', { name: /Infusion 2 · Intensity 2/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Remove Lemon · Infusion 3' })).toBeTruthy();
 });
+
 test('removing a repeated choice returns focus to the next surviving action', async () => {
   const lemon = { id: 'lemon', label: () => 'Lemon', getColor: () => 'yellow' };
   const rows = [1, 2].map((number) => ({ number, items: [lemon], current: number === 2 }));
@@ -49,8 +53,8 @@ test('inspect inactive picks without activating or clearing the current prompt',
     },
     { number: 3, current: true, temporary: true, items: [] },
   ];
-  const remove = vi.fn(),
-    onToggle = vi.fn();
+  const remove = vi.fn();
+  const onToggle = vi.fn();
   const props = { rows, onToggle, remove };
   const { rerender } = render(<SelectionTray {...props} expanded={new Set()} />);
   expect(screen.getByText('Infusion 3 · current')).toBeTruthy();

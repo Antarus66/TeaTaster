@@ -1,18 +1,23 @@
 import type { Meta } from '@storybook/nextjs-vite';
-import { tokens } from '@/design-system/tokens';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { tokens } from '@/design-system/tokens';
 import * as D from '@/design-system';
-import schema from '../../aroma-schema.json';
 import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity';
 
+import schema from '../../aroma-schema.json';
+
 const meta = { title: 'Molecules' } satisfies Meta;
+
 export default meta;
+
 export function IntensitySlider() {
   const { t } = useTranslation();
   const [value, set] = useState<D.Intensity>();
   const label = t('aromas.lemon');
   const color = schema.children[0].color ?? tokens.color.field;
+
   return (
     <div style={{ display: 'grid', gap: 'var(--tt-space-16)' }}>
       <D.IntensitySlider
@@ -33,15 +38,18 @@ export function IntensitySlider() {
     </div>
   );
 }
+
 export function AromaStrengths() {
   const { t } = useTranslation();
   const [hidden, hide] = useState<number[]>([]);
+
   return (
     <D.ChipList style={{ maxWidth: 'var(--tt-size-panel)' }}>
       {([1, 2, 3, 4, 5, undefined] as const).map((value, i) => {
         const label = t(i === 3 ? 'aromas.roasted-sesame-seeds' : 'aromas.rose');
         const color = schema.children[i].color ?? tokens.color.field;
         if (hidden.includes(i)) return null;
+
         return (
           <D.FlavorChip
             key={i}
@@ -62,8 +70,10 @@ export function AromaStrengths() {
     </D.ChipList>
   );
 }
+
 export function FormField() {
   const { t } = useTranslation();
+
   return (
     <D.ActionRow>
       <D.FormField label={t('ui.teaName')}>
@@ -78,9 +88,11 @@ export function FormField() {
     </D.ActionRow>
   );
 }
+
 export function Rating() {
-  const { t } = useTranslation(),
-    [rating, setRating] = useState<number | null>(3);
+  const { t } = useTranslation();
+  const [rating, setRating] = useState<number | null>(3);
+
   return (
     <D.ActionRow>
       <D.Rating label={t('ui.rating')} value={rating} onChange={setRating} />
@@ -90,9 +102,11 @@ export function Rating() {
     </D.ActionRow>
   );
 }
+
 export function NumberStepper() {
-  const { t } = useTranslation(),
-    [value, set] = useState(1);
+  const { t } = useTranslation();
+  const [value, set] = useState(1);
+
   return (
     <D.NumberStepper
       value={value}
@@ -103,11 +117,13 @@ export function NumberStepper() {
     />
   );
 }
+
 export function FlavorChip() {
-  const { t } = useTranslation(),
-    [shown, set] = useState(true);
-  const label = t('aromas.berries'),
-    color = schema.children[0].color;
+  const { t } = useTranslation();
+  const [shown, set] = useState(true);
+  const label = t('aromas.berries');
+  const color = schema.children[0].color;
+
   return (
     <D.ChipList>
       {shown ? (
@@ -127,6 +143,7 @@ export function FlavorChip() {
     </D.ChipList>
   );
 }
+
 export function WrappedFlavorChip() {
   const { t } = useTranslation();
   const [shown, set] = useState(true);
@@ -134,6 +151,7 @@ export function WrappedFlavorChip() {
   const family = schema.children.find((node) =>
     node.children.some((item) => item.name === 'roasted-sesame-seeds'),
   );
+
   return (
     <D.ChipList style={{ width: '10em' }}>
       {shown ? (
@@ -151,9 +169,11 @@ export function WrappedFlavorChip() {
     </D.ChipList>
   );
 }
+
 export function FilterChip() {
-  const { t } = useTranslation(),
-    [shown, set] = useState(true);
+  const { t } = useTranslation();
+  const [shown, set] = useState(true);
+
   return shown ? (
     <D.FilterChip
       criterion={t('ui.type')}
@@ -165,8 +185,10 @@ export function FilterChip() {
     <D.Button onClick={() => set(true)}>{t('ui.restore')}</D.Button>
   );
 }
+
 export function ChipList() {
   const { t } = useTranslation();
+
   return (
     <D.ChipList>
       {schema.children.slice(0, 5).map(({ name, color }) => (
@@ -180,9 +202,11 @@ export function ChipList() {
     </D.ChipList>
   );
 }
+
 export function InfusionSelector() {
-  const { t } = useTranslation(),
-    [current, set] = useState(2);
+  const { t } = useTranslation();
+  const [current, set] = useState(2);
+
   return (
     <D.InfusionSelector
       numbers={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
@@ -192,37 +216,45 @@ export function InfusionSelector() {
     />
   );
 }
+
 export function InfusionGroup() {
   const { t } = useTranslation();
+
   return (
     <D.InfusionGroup heading={t('ui.infusion', { number: 2 })} current>
       <FlavorChip />
     </D.InfusionGroup>
   );
 }
+
 function useMeasurements() {
-  const { t } = useTranslation(),
-    [values, set] = useState<Record<string, string>>({
-      temperature: '85',
-      weight: '5',
-      volume: '100',
-      seconds: '25',
-    });
+  const { t } = useTranslation();
+  const [values, set] = useState<Record<string, string>>({
+    temperature: '85',
+    weight: '5',
+    volume: '100',
+    seconds: '25',
+  });
+
   const fields = Object.entries(values).map(([key, value], i) => ({
     key,
     value,
     label: t('ui.' + key),
     unit: ['°C', 'g', 'ml', 's'][i],
   }));
+
   return { fields, onChange: (key: string, value: string) => set({ ...values, [key]: value }) };
 }
+
 export function BrewingFields() {
   const { t } = useTranslation();
   return <D.BrewingFields title={t('ui.brewing')} {...useMeasurements()} />;
 }
+
 export function BrewingSummary() {
-  const { t } = useTranslation(),
-    { fields } = useMeasurements();
+  const { t } = useTranslation();
+  const { fields } = useMeasurements();
+
   return (
     <>
       <D.BrewingSummary fields={fields} empty="—" />
@@ -230,10 +262,12 @@ export function BrewingSummary() {
     </>
   );
 }
+
 export function EmptyState() {
   const { t } = useTranslation();
   return <D.EmptyState title={t('ui.noResults')} actions={<D.Button>{t('ui.clear')}</D.Button>} />;
 }
+
 export function Alert() {
   const { t } = useTranslation();
   return <D.Alert>{t('ui.fetchError')}</D.Alert>;
@@ -243,6 +277,7 @@ export function CompactEntry() {
   const { t } = useTranslation();
   const [value, change] = useState<number | null>(4);
   const { fields, onChange } = useMeasurements();
+
   return (
     <D.Panel style={{ maxWidth: tokens.size.panel }}>
       <D.FormField

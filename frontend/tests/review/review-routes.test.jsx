@@ -1,22 +1,32 @@
 import React from 'react';
-import { vi, test, expect, afterEach, beforeEach } from 'vitest';
-import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+
 import Detail from '@/pages/tastings/[id]';
 import Shared from '@/pages/share/[token]';
 import { comparison } from '../../stories/review/springMist';
 import '@/shared/i18n';
 
 const { api, start } = vi.hoisted(() => ({ api: vi.fn(), start: vi.fn() }));
-vi.mock('@/shared/http',async importOriginal=>({...await importOriginal(),api,sendRequest:api}));
+
+vi.mock('@/shared/http', async (importOriginal) => ({
+  ...(await importOriginal()),
+  api,
+  sendRequest: api,
+}));
+
 vi.mock('@/features/account', () => ({
   useSession: () => ({ user: { id: 'test' } }),
 }));
+
 vi.mock('@/features/tasting', () => ({
   useDraft: () => ({ start, ready: true }),
 }));
+
 vi.mock('next/router', () => ({
   useRouter: () => ({ query: { token: 'sample', id: '1' } }),
 }));
+
 beforeEach(() =>
   vi.stubGlobal(
     'ResizeObserver',
@@ -26,12 +36,15 @@ beforeEach(() =>
     },
   ),
 );
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.resetAllMocks();
 });
+
 const byName = (name) => screen.getByRole('button', { name });
+
 test('public session strengths are informative and require only the public request', async () => {
   const id = comparison.groups[0].picks[0];
   api.mockResolvedValueOnce({
@@ -45,6 +58,7 @@ test('public session strengths are informative and require only the public reque
   expect(screen.queryByRole('slider')).toBeNull();
   expect(api.mock.calls.map(([url]) => url)).toEqual(['public/tastings/sample/']);
 });
+
 test('failed edits retain values and cancel returns to the same selection', async () => {
   api.mockResolvedValueOnce(comparison).mockRejectedValueOnce(new Error('Could not save'));
   render(<Detail />);
@@ -61,6 +75,7 @@ test('failed edits retain values and cancel returns to the same selection', asyn
   fireEvent.click(byName('Taste again'));
   expect(start).toHaveBeenCalledWith(comparison.tea.id);
 });
+
 test('archived teas keep sharing and editing', async () => {
   api.mockResolvedValueOnce({
     ...comparison,
@@ -72,6 +87,7 @@ test('archived teas keep sharing and editing', async () => {
   expect(byName('Privacy')).toBeTruthy();
   expect(byName('Edit metadata')).toBeTruthy();
 });
+
 test('public review rechecks the link on focus and never requests private data', async () => {
   api
     .mockResolvedValueOnce(comparison)
@@ -114,6 +130,7 @@ test('public untracked view rechecks the same token on page restoration', async 
   expect(await screen.findByText('Unavailable')).toBeTruthy();
   expect(api.mock.calls.map(([url]) => url)).toEqual(Array(2).fill('public/tastings/sample/'));
 });
+
 test('a late public response cannot restore access after a revoked focus check', async () => {
   const first = Promise.withResolvers();
   api.mockReturnValueOnce(first.promise).mockRejectedValueOnce(new Error('Revoked'));

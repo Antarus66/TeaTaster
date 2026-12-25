@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next';
+
 import type { Aroma } from '@/domain/wheel';
+
 import { ArcLabel } from '../../..';
 import { tokens } from '../../../tokens';
 import { lowerHalf } from '../labels';
 import { band, choiceGeometry, ringLayout, type Ring } from '../geometry';
+
 import styles from '../AromaCircle.module.css';
 
 type RingProps = {
@@ -18,10 +21,12 @@ type RingProps = {
 export function ChoiceRing({ nodes, ring, selected, onPick, onPreview, onLeave }: RingProps) {
   const { t, i18n } = useTranslation();
   const layout = ringLayout(ring, nodes.length);
+
   return nodes.map((node, index) => {
     const label = node.label(i18n.language);
     const active = selected.includes(node.id);
     const geometry = choiceGeometry(layout, index, label, active);
+
     return (
       <g
         key={node.id}
@@ -62,6 +67,7 @@ type MarkProps = {
 function ChoiceMark({ node, label, active, layout, geometry }: MarkProps) {
   const { ring, spacing } = layout;
   const { sector, tangent } = geometry;
+
   return (
     <>
       <path
@@ -103,6 +109,7 @@ function ChoiceLabel({
 }: Pick<MarkProps, 'label' | 'geometry' | 'active'> & { inside: number }) {
   const { angle, tangent, flip, size, length } = geometry;
   const weight = active ? tokens.weight.wheelSelected : tokens.weight.wheelChoice;
+
   return tangent ? (
     <ArcLabel
       label={label}

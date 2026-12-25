@@ -28,6 +28,7 @@ async function request<T>(
     const data = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Failure(res.status, data.detail || JSON.stringify(data));
   }
+
   return res.status === 204 ? undefined : res.json();
 }
 

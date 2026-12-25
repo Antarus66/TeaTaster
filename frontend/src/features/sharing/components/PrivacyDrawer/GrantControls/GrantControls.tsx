@@ -1,6 +1,8 @@
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { ActionRow, Alert, Button, Checkbox, Input, Text } from '@/design-system';
+
 import type { useGrant } from '../useGrant';
 
 type Props = {
@@ -13,6 +15,7 @@ type Props = {
 
 function GrantActions({ link, busy, primary, revoke, onRevoke }: Props) {
   const { t } = useTranslation();
+
   return (
     <ActionRow>
       {link.url ? (
@@ -36,7 +39,7 @@ function GrantActions({ link, busy, primary, revoke, onRevoke }: Props) {
 export function GrantControls(props: Props) {
   const { t } = useTranslation();
   const { grant, url, include, change, changeNotes, message, linkError } = props.link;
-  if (linkError)
+  if (linkError) {
     return (
       <Alert>
         {t('ui.privacyError')}{' '}
@@ -45,8 +48,10 @@ export function GrantControls(props: Props) {
         </Button>
       </Alert>
     );
+  }
   if (!grant) return <Text role="status">{t('ui.loading')}</Text>;
   const status = !url ? 'ui.linkPrivate' : grant.include_notes ? 'ui.linkVisible' : 'ui.linkHidden';
+
   return (
     <>
       <Text role="status">{t(status)}</Text>

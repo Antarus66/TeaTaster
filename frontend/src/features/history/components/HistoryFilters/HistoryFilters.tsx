@@ -1,74 +1,76 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import {
+  ActionRow,
   Button,
   Dialog,
-  IconButton,
-  Heading,
+  FilterChip,
   FormField,
+  Heading,
+  IconButton,
   Input,
   Select,
-  FilterChip,
-  ActionRow,
 } from '@/design-system';
 import type { Kind } from '@/domain/tea';
+
 import type { TimelineData } from '../../types/history.types';
 import {
   applyFilters,
+  criteria,
   filterOptions,
   filterValue,
   isChoice,
   isDate,
-  criteria,
   keys,
   removeFilter,
   type Filters,
   type Key,
 } from '../../models/historyFilters';
+
 import styles from './HistoryFilters.module.css';
 
 export type { Filters } from '../../models/historyFilters';
+
 const phone = '(max-width: 600px)';
+const matchesPhone = () => !!window.matchMedia?.(phone).matches;
 const compactKeys: Key[] = ['name', 'producer', 'type', 'rating', 'start', 'end', 'aroma'];
 const prompts = { type: 'allTypes', aroma: 'allAromas', rating: 'allRatings' };
+
 function subscribe(notify: () => void) {
   const media = window.matchMedia?.(phone);
   media?.addEventListener('change', notify);
   return () => media?.removeEventListener('change', notify);
 }
 
-export default function HistoryFilters({
-  query,
-  types,
-  data,
-  onApply,
-}: {
+type HistoryFiltersProps = {
   query: Filters;
   types: Kind[];
   data?: TimelineData;
-  onApply: (q: Filters) => void;
-}) {
+  onApply: (query: Filters) => void;
+};
+
+export default function HistoryFilters({ query, types, data, onApply }: HistoryFiltersProps) {
   const { t, i18n } = useTranslation();
-  const compact = useSyncExternalStore(
-    subscribe,
-    () => !!window.matchMedia?.(phone).matches,
-    () => false,
-  );
+  const compact = useSyncExternalStore(subscribe, matchesPhone, () => false);
   const trigger = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState<Filters | null>(null);
   const [invalid, setInvalid] = useState(false);
   const options = filterOptions(types, data?.aromas ?? [], i18n.language);
   const label = (k: Key) => t('ui.' + criteria[k]);
   const applied = keys.filter((k) => query[k]);
+
   function close() {
     setDraft(null);
     setInvalid(false);
     if (!compact || !draft) trigger.current?.focus();
   }
+
   function commit(next: Filters) {
     close();
     onApply(next);
   }
+
   const editor = draft && (
     <form
       className={styles.form}
@@ -79,11 +81,10 @@ export default function HistoryFilters({
       onSubmit={(e) => {
         e.preventDefault();
         const next = applyFilters(draft);
-        if (next) commit(next);
-        else {
-          setInvalid(true);
-          e.currentTarget.querySelector<HTMLInputElement>('[name=end]')?.focus();
-        }
+        if (next) return commit(next);
+
+        setInvalid(true);
+        e.currentTarget.querySelector<HTMLInputElement>('[name=end]')?.focus();
       }}
     >
       {compact && (
@@ -102,6 +103,7 @@ export default function HistoryFilters({
               if (isDate(k)) setInvalid(false);
             },
           };
+
           return (
             <FormField
               key={k}
@@ -140,6 +142,7 @@ export default function HistoryFilters({
       </ActionRow>
     </form>
   );
+
   return (
     <>
       <div className={'filters ' + styles.bar}>
@@ -154,6 +157,7 @@ export default function HistoryFilters({
           {applied.map((k) => {
             const criterion = label(k);
             const value = filterValue(k, query[k] ?? '', options, i18n.language);
+
             return (
               <FilterChip
                 key={k}

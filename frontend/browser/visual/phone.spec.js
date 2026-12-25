@@ -1,18 +1,21 @@
 const { test, expect } = require('@playwright/test');
+
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
 });
+
 async function workspace(page, member = true) {
   const submissions = [];
   await page.route('**/api/v1/**', (r) => {
     const path = new URL(r.request().url()).pathname;
-    if (path.endsWith('/session/'))
+    if (path.endsWith('/session/')) {
       return r.fulfill({
         json: { user: member ? { id: 'p', name: 'Pat' } : null, csrf: 'fixture' },
       });
-    if (path.endsWith('/wheels/current/'))
+    }
+    if (path.endsWith('/wheels/current/')) {
       return r.fulfill({
         json: {
           id: 1,
@@ -22,27 +25,32 @@ async function workspace(page, member = true) {
           },
         },
       });
+    }
     if (path.endsWith('/tastings/') && r.request().method() === 'POST') {
       submissions.push(r.request().postDataJSON());
       return r.abort();
     }
-    if (path.endsWith('/teas/'))
+    if (path.endsWith('/teas/')) {
       return r.fulfill({
         json: { results: [{ id: 1, name: 'Spring Mist', type_name: 'Oolong' }], next: null },
       });
+    }
+
     return r.fulfill({ json: [{ id: 1, name: 'Oolong' }] });
   });
   await page.goto('/new-degustation');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('height', '358px');
+
   return submissions;
 }
+
 test('phone footer reveals invalid fields and preserves one wheel and save payload', async ({
   page,
 }) => {
   const requests = await workspace(page);
-  const summary = page.locator('.switch'),
-    save = page.getByText('Save tasting', { exact: true });
+  const summary = page.locator('.switch');
+  const save = page.getByText('Save tasting', { exact: true });
   await expect(summary).toHaveCSS('height', '44px');
   await expect(save).toHaveCSS('height', '44px');
   await expect(save).toBeDisabled();
@@ -121,6 +129,7 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
   await expect.poll(() => requests.length).toBe(2);
   expect(requests[0]).toEqual(requests[1]);
 });
+
 test('phone tracking shortcuts preserve assignments and matrix cancellation', async ({ page }) => {
   await workspace(page, false);
   const provider = page.getByRole('button', { name: 'Sign in with Google' });
@@ -190,6 +199,7 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   await expect(input).toHaveValue('20');
   await expect(page.locator('.tray [aria-current=true]')).toHaveCount(1);
 });
+
 test('invalid measurement returns to the original infusion', async ({ page }) => {
   const requests = await workspace(page);
   await page.getByText('Track infusions').tap();

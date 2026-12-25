@@ -1,5 +1,7 @@
-import type { ProfileState, Selection, ProfileRoute, ProfileData } from '../contracts';
+import type { ProfileData, ProfileRoute, ProfileState, Selection } from '../contracts';
+
 export type Input = ProfileRoute & { identity: string; data: ProfileData; current?: number };
+
 type Inspection = ProfileState & {
   identity: string;
   // Only an explicit number choice may change the live editing group.
@@ -7,6 +9,7 @@ type Inspection = ProfileState & {
 };
 
 export const all: Selection = { kind: 'all' };
+
 export function group(number?: number): Selection {
   return number ? { kind: 'group', number } : all;
 }
@@ -39,8 +42,9 @@ export function repeated(a: Selection, b: Selection) {
 // Only the live working number can be intentionally empty.
 export function reconcile(inspection: Inspection, route: Input) {
   const { data, identity } = route;
-  if (identity !== inspection.identity || (!data.tree && inspection.view !== 'wheel'))
+  if (identity !== inspection.identity || (!data.tree && inspection.view !== 'wheel')) {
     return initial(identity);
+  }
   if (inspection.view === 'wheel') return inspection;
   const { selection, manual } = inspection;
   const exists = (n: number) => data.tracking && data.groups.some((g) => g.number === n);
@@ -56,6 +60,7 @@ export function reconcile(inspection: Inspection, route: Input) {
         ));
   const keepManual = manual === undefined || (exists(manual) && !route.pending);
   if (valid && keepManual) return inspection;
+
   return {
     ...inspection,
     selection: valid ? selection : all,

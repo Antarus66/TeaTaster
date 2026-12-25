@@ -1,5 +1,6 @@
 import type { TimelineData } from '@/features/history';
 import type { Display } from '@/domain/tasting';
+
 import schema from '../../aroma-schema.json';
 
 const names = [
@@ -19,17 +20,20 @@ const names = [
   ['Rich', 'Насичений'],
   ['Astringent', 'Терпкий'],
 ];
+
 export const choices = names.map(([en, ua, family], index) => ({
   id: String(index),
   en,
   ua,
   color: schema.children.find((c) => c.name === family)?.color ?? 'white',
 }));
+
 export const occurrences = [
   [0, 1, 2, 3],
   [4, 5, 6, 7, 8],
   [0, 9, 10, 11, 12, 13, 14],
 ].map((ids, index) => ({ number: index + 1, picks: ids.map(String) }));
+
 export const spring: TimelineData['results'][number] = {
   id: 1,
   tea: {
@@ -46,6 +50,7 @@ export const spring: TimelineData['results'][number] = {
   tracking: true,
   choices,
 };
+
 export const comparison: Display = {
   ...spring,
   groups: occurrences,

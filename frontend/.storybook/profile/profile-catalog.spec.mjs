@@ -1,19 +1,18 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
+
 import { serveCatalog } from '../static.mjs';
 
 test.beforeEach(serveCatalog);
 
 async function open(page, id, locale = 'en') {
   await page.goto(
-    'http://catalog.local/iframe.html?viewMode=story&id=pages-' +
-      id +
-      '&globals=locale:' +
-      locale,
+    'http://catalog.local/iframe.html?viewMode=story&id=pages-' + id + '&globals=locale:' + locale,
   );
   await expect(page.getByRole('tab', { name: /Full wheel|Повне коло/ })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
+
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
 
 test('direct tower transition and reversal keep one interactive surface', async ({ page }) => {
@@ -26,9 +25,7 @@ test('direct tower transition and reversal keep one interactive surface', async 
   await expect(wheel).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Remove / })).toHaveCount(0);
   await expect(stage).toHaveAttribute('data-ready', 'moving');
-  await expect
-    .poll(async () => Number(await stage.getAttribute('data-lift')))
-    .toBeGreaterThan(0);
+  await expect.poll(async () => Number(await stage.getAttribute('data-lift'))).toBeGreaterThan(0);
   await tab(page, 'Full wheel').click();
   await expect(stage).toHaveAttribute('data-ready', 'moving');
   await tab(page, 'Taste profile').click();
@@ -95,16 +92,22 @@ for (const locale of ['en', 'ua']) {
         const offsets = await page.locator('header [role=tab]').evaluateAll((buttons) =>
           buttons.map((button) => {
             const range = document.createRange();
-            range.selectNodeContents(document.createTreeWalker(button, NodeFilter.SHOW_TEXT).nextNode());
+            range.selectNodeContents(
+              document.createTreeWalker(button, NodeFilter.SHOW_TEXT).nextNode(),
+            );
             const text = range.getBoundingClientRect();
             const tab = button.getBoundingClientRect();
+
             return Math.abs(text.left + text.width / 2 - tab.left - tab.width / 2);
           }),
         );
         expect(offsets).toHaveLength(3);
         expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
         for (const el of [
-          page.getByRole('tab', { name: locale === 'ua' ? 'Розвиток смаку 3D' : 'Taste evolution 3D', exact: true }),
+          page.getByRole('tab', {
+            name: locale === 'ua' ? 'Розвиток смаку 3D' : 'Taste evolution 3D',
+            exact: true,
+          }),
           page.getByRole('button', { name: /Reset view|Початковий вигляд/ }),
           page.locator('[data-ready="3d"]'),
         ]) {
@@ -115,12 +118,11 @@ for (const locale of ['en', 'ua']) {
       const violations = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
-      expect(violations.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual(
-        [],
-      );
+      expect(violations.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
     },
   );
 }
+
 test.describe('native gestures', () => {
   test.use({
     viewport: { width: 390, height: 844 },
@@ -128,6 +130,7 @@ test.describe('native gestures', () => {
     isMobile: true,
     reducedMotion: 'reduce',
   });
+
   test('a pinch zooms the browser while one finger only turns the tower', async ({
     page,
     context,
@@ -138,8 +141,8 @@ test.describe('native gestures', () => {
     await expect(canvas).toBeVisible();
     const client = await context.newCDPSession(page);
     const { x: left, y: top, width, height } = await canvas.boundingBox();
-    const x = Math.round(left + width / 2),
-      y = Math.round(top + height / 2);
+    const x = Math.round(left + width / 2);
+    const y = Math.round(top + height / 2);
     const before = await stage.getAttribute('data-angle');
     await client.send('Input.synthesizePinchGesture', {
       x,

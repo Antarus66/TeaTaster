@@ -1,11 +1,13 @@
-import type {
-  ProfilePoint,
-  ProfileState,
-  Selection,
-  View,
+import {
+  mix,
+  polar,
+  wheelSize,
+  type ProfilePoint,
+  type ProfileState,
+  type Selection,
+  type Vertex,
+  type View,
 } from '@/domain/profile';
-import { wheelSize } from '@/domain/profile';
-import { mix, polar, type Vertex } from '@/domain/profile';
 
 export const stops: Record<View, number> = { wheel: 0, profile: 960, tower: 2410 };
 export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x));
@@ -47,10 +49,10 @@ export function projection(
   const span = width - reserved;
   const elevation = mix(Math.PI / 2, camera.tilt, lift);
   const a = camera.azimuth * lift;
-  const c = Math.cos(a),
-    s = Math.sin(a);
-  const tilt = Math.sin(elevation),
-    rise = lift === 0 ? 0 : Math.cos(elevation);
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const tilt = Math.sin(elevation);
+  const rise = lift === 0 ? 0 : Math.cos(elevation);
   const fit = Math.min(
     span / mix(wheelSize, narrow ? 700 : 825, lift),
     height / (wheelSize + 41 * lift + 155 * Math.sin(Math.PI * lift)),
@@ -66,17 +68,22 @@ export function projection(
     height / 2 + scale * (lastHeight / 2 - 16) * rise,
     unfold,
   );
+
   function project({ x, y, z }: Vertex): XY {
     return { x: cx + scale * (x * c + z * s), y: cy + scale * ((z * c - x * s) * tilt - y * rise) };
   }
+
   function mark(p: ProfilePoint) {
     const travel = 1 - (1 - clamp(unfold / 0.62)) ** 2;
     return project(travel === 1 ? p : polar(p.angle, mix(246, p.radius, travel), p.y));
   }
+
   const k = (scale * wheelSize) / 1060;
   const matrix = [k * c, -k * tilt * s, k * s, k * tilt * c, cx - width / 2, cy - height / 2];
+
   return { width, height, span, cx, cy, scale, matrix, lift, unfold, project, mark, size, columns };
 }
+
 export type Projection = ReturnType<typeof projection>;
 
 export type Mark = XY & {
@@ -102,6 +109,7 @@ export function hitTest(
       best = mark;
     }
   }
+
   return (
     best ??
     marks.find(

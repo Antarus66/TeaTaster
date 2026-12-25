@@ -1,14 +1,16 @@
 import { useCallback, useState } from 'react';
+
 import {
   all,
   group,
   initial,
-  repeated,
   reconcile,
+  repeated,
   type Input,
   type ProfileEvent,
   type ProfileProps,
 } from '@/domain/profile';
+
 export function useProfileController(
   route: Input,
 ): ProfileProps & { requestFullWheel: () => void } {

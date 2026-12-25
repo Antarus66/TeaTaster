@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, test } from 'vitest';
 import { render } from '@testing-library/react';
 import { ClassNames } from '@emotion/react';
+
 import { DocumentTheme } from '@/design-system/theme/DocumentTheme';
 
 function Example({ gap }: { gap: number }) {
@@ -34,5 +35,7 @@ test('hydrates in order and keeps using the document marker across client render
   expect(styles.every((style) => style.nonce === 'initial')).toBe(true);
   unmount();
   marker.remove();
-  for (const style of styles) style.remove();
+  for (const style of styles) {
+    style.remove();
+  }
 });

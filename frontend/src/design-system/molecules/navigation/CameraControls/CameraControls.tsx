@@ -1,9 +1,12 @@
 import { Minus, Move, Plus, RotateCcw } from 'lucide-react';
+
 import { Checkbox } from '../../../elements/fields/Checkbox/Checkbox';
 import { IconButton } from '../../../elements/actions/IconButton/IconButton';
+
 import s from '../../../styles/profileControls.module.css';
 
 type Toggle = { checked: boolean; onChange: (checked: boolean) => void };
+
 type CameraProps = {
   labels: {
     camera: string;
@@ -24,6 +27,7 @@ type CameraProps = {
   names?: Toggle;
   infusions?: Toggle;
 };
+
 export function CameraControls({
   labels,
   onZoomIn,
@@ -50,6 +54,7 @@ export function CameraControls({
       </label>
     );
   }
+
   return (
     <div role="group" aria-label={labels.camera} className={s.camera}>
       <div className={s.zoom}>

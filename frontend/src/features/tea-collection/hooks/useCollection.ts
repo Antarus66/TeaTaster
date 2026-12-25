@@ -1,12 +1,15 @@
-import { useState, useEffect } from 'react';
-import type { Tea, Kind } from '@/domain/tea';
-import { loadCollection, loadArchive, writeTea, type TeaChange } from '../services/teaService';
+import { useEffect, useState } from 'react';
+
+import type { Kind, Tea } from '@/domain/tea';
+
+import { loadArchive, loadCollection, writeTea, type TeaChange } from '../services/teaService';
 
 function useArchive(revision: number) {
   const [expanded, setExpanded] = useState(false);
   const [archive, setArchive] = useState<Tea[]>();
   const [restoreError, setRestoreError] = useState(false);
   const [failed, setArchiveFailed] = useState(false);
+
   useEffect(() => {
     if (!expanded) return;
     let active = true;
@@ -20,6 +23,7 @@ function useArchive(revision: number) {
       .catch(() => {
         if (active) setArchiveFailed(true);
       });
+
     return () => {
       active = false;
     };
@@ -50,6 +54,7 @@ function useTeaList(revision: number) {
   const [teas, setTeas] = useState<Tea[]>();
   const [types, setTypes] = useState<Kind[]>([]);
   const [error, setError] = useState(false);
+
   useEffect(() => {
     let active = true;
     loadCollection(() => active)
@@ -62,10 +67,12 @@ function useTeaList(revision: number) {
       .catch(() => {
         if (active) setError(true);
       });
+
     return () => {
       active = false;
     };
   }, [revision]);
+
   return { teas, types, error, setError };
 }
 
@@ -88,8 +95,11 @@ export function useCollection() {
       if (restoring) archive.remove(id);
       refresh();
     } catch {
-      if (restoring) archive.setRestoreError(true);
-      else setError(true);
+      if (restoring) {
+        archive.setRestoreError(true);
+      } else {
+        setError(true);
+      }
     } finally {
       setBusy(false);
     }

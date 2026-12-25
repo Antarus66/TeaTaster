@@ -1,5 +1,7 @@
 import { expect, test, vi } from 'vitest';
+
 import { submission, type Draft } from '@/domain/tasting';
+
 import { saveTasting } from './saveTasting';
 
 const draft: Draft = {
@@ -13,7 +15,9 @@ const draft: Draft = {
   current: 1,
   wheel: { id: 3, revision: 2, published: '2026-01-01', root: { color: '', children: [] } },
 };
+
 const pending = submission(draft);
+
 function operations(current = draft) {
   return {
     request: vi.fn().mockResolvedValueOnce({ user: { id: 'owner' } }),

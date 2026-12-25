@@ -1,6 +1,6 @@
 import { expect, waitFor } from 'storybook/test';
-import { AromaTree } from '@/domain/wheel';
-import type { RawAromaTree } from '@/domain/wheel';
+
+import { AromaTree, type RawAromaTree } from '@/domain/wheel';
 
 export async function verifyWheelPaper(canvas: HTMLElement, root: RawAromaTree) {
   const tree = new AromaTree(root);
@@ -19,6 +19,7 @@ export async function verifyWheelPaper(canvas: HTMLElement, root: RawAromaTree) 
     await expect(
       Array.from(bands!, (band) => {
         const path = band.querySelector('path')!;
+
         return (
           path.getAttribute('fill') === colors.get(band.getAttribute('data-id')!) &&
           Number(path.getAttribute('fill-opacity')) === 0.86

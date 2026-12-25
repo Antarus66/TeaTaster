@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MenuItem, DialogTitle, DialogContent, DialogActions } from '@/design-system/overlays';
+
+import { DialogActions, DialogContent, DialogTitle, MenuItem } from '@/design-system/overlays';
 import * as D from '@/design-system';
-import { ChipList, Rating, BrewingSummary } from './Molecules.stories';
+
+import { BrewingSummary, ChipList, Rating } from './Molecules.stories';
+
 const meta = { title: 'Organisms' };
+
 export default meta;
+
 export function Panel() {
   const { t } = useTranslation();
+
   return (
     <D.Panel>
       <D.Heading>{t('ui.selections')}</D.Heading>
@@ -14,6 +20,7 @@ export function Panel() {
     </D.Panel>
   );
 }
+
 export function RecordCard() {
   return (
     <D.RecordCard>
@@ -24,8 +31,10 @@ export function RecordCard() {
     </D.RecordCard>
   );
 }
+
 export function ActionRow() {
   const { t } = useTranslation();
+
   return (
     <D.ActionRow>
       <D.Button>{t('ui.cancel')}</D.Button>
@@ -33,9 +42,11 @@ export function ActionRow() {
     </D.ActionRow>
   );
 }
+
 export function Menu() {
-  const { t } = useTranslation(),
-    [anchor, set] = useState<HTMLElement | null>(null);
+  const { t } = useTranslation();
+  const [anchor, set] = useState<HTMLElement | null>(null);
+
   return (
     <>
       <D.Button aria-haspopup="menu" aria-expanded={!!anchor} onClick={(e) => set(e.currentTarget)}>
@@ -48,9 +59,11 @@ export function Menu() {
     </>
   );
 }
+
 export function Dialog() {
-  const { t } = useTranslation(),
-    [open, set] = useState(false);
+  const { t } = useTranslation();
+  const [open, set] = useState(false);
+
   return (
     <>
       <D.Button onClick={() => set(true)}>{t('ui.confirmSave')}</D.Button>

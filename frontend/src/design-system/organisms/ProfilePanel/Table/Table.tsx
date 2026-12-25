@@ -1,13 +1,16 @@
 import { useTranslation } from 'react-i18next';
+
 import { ProfileAroma, ProfileNumber } from '../../..';
 import { occurrenceLabel } from '../../../labels/profile';
+import type { Rows } from '../useReveal';
+
 import s from '../ProfilePanel.module.css';
 
-import type { Rows } from '../useReveal';
 export function Table({ groups, rows, selection, select, label }: Rows & { label: string }) {
   const { t } = useTranslation();
   const number = 'number' in selection ? selection.number : undefined;
   const trace = 'id' in selection ? selection.id : undefined;
+
   return (
     <table
       className={s.matrix}
@@ -21,6 +24,7 @@ export function Table({ groups, rows, selection, select, label }: Rows & { label
           <th scope="col">{t('ui.aroma')}</th>
           {groups.map((group) => {
             const n = group.number;
+
             return n ? (
               <th key={n} scope="col" data-active={n === number}>
                 <ProfileNumber
@@ -51,6 +55,7 @@ export function Table({ groups, rows, selection, select, label }: Rows & { label
             {groups.map((group) => {
               const n = group.number;
               const active = selection.kind === 'cell' && trace === id && number === n;
+
               return (
                 <td key={n ?? 'session'} data-active={!!n && n === number}>
                   {group.picks.includes(id) && (

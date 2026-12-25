@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import {
   Button,
   ChipList,
@@ -8,12 +9,14 @@ import {
   Heading,
   InfusionGroup,
   Landscape,
-  type LandscapeScene,
-  ScrollPanel,
   Rating,
+  ScrollPanel,
   Surface,
+  type LandscapeScene,
 } from '@/design-system';
-import { spring, choices } from '../review/springMist';
+
+import { choices, spring } from '../review/springMist';
+
 import css from './InkLandscapes.module.css';
 
 const scenes = [
@@ -44,6 +47,7 @@ function Gallery() {
       <ChipList>
         {[0, 1, 2].map((j) => {
           const item = choices[[1, 4, 0, 9, 7, 5, 3, 2, 6, 8, 11, 12][(3 * i + j) % 12]];
+
           return (
             <FlavorChip key={item.id} variant="review" label={item[lang]} color={item.color} />
           );
@@ -51,6 +55,7 @@ function Gallery() {
       </ChipList>
     </InfusionGroup>
   );
+
   return (
     <Surface variant="paper">
       <main className={css.page}>
@@ -74,8 +79,9 @@ function Gallery() {
                 aria-pressed={i === picked}
                 onClick={(e) => {
                   choose(i);
-                  if (e.detail && window.matchMedia('(max-width:900px)').matches)
+                  if (e.detail && window.matchMedia('(max-width:900px)').matches) {
                     sample.current?.scrollIntoView({ block: 'start' });
+                  }
                 }}
                 className={css.tile}
               >
@@ -138,11 +144,13 @@ function Gallery() {
     </Surface>
   );
 }
+
 const meta = {
   title: 'Organisms/Ink landscapes',
   component: Gallery,
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof Gallery>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const ClosingWash: Story = {};

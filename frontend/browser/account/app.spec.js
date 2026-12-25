@@ -1,15 +1,18 @@
 const { test, expect } = require('@playwright/test');
+
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/session/', (route) =>
     route.fulfill({ json: { user: null, csrf: 'test' } }),
   );
 });
+
 test('guest starts', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Start a degustation').click();
   await expect(page.locator('svg[data-aroma-wheel]')).toHaveCount(1);
   await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
 });
+
 test('profile menu', async ({ page }) => {
   await page.route('**/api/v1/session/', (route) =>
     route.fulfill({ json: { user: { name: 'Pat', email: 'pat@example.org' } } }),
@@ -19,6 +22,7 @@ test('profile menu', async ({ page }) => {
   await expect(page.getByText('Pat', { exact: true })).toBeVisible();
   await expect(page.getByText('Sign out')).toBeVisible();
 });
+
 test('fixed wheel, pick, translate and remove', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.reload();
@@ -34,6 +38,7 @@ test('fixed wheel, pick, translate and remove', async ({ page }) => {
   await chip.click();
   await expect(chip).toHaveCount(0);
 });
+
 test('one chart through resizes', async ({ page }) => {
   await page.goto('/new-degustation');
   for (const [width, height] of [
@@ -53,12 +58,14 @@ test('one chart through resizes', async ({ page }) => {
       .toBe(height);
   }
 });
+
 test('failed identity lookup is not a guest', async ({ page }) => {
   await page.route('**/api/v1/session/', (route) => route.abort());
   await page.goto('/');
   await expect(page.getByText('Retry session')).toBeVisible();
   await expect(page.getByText('Sign in', { exact: true })).toHaveCount(0);
 });
+
 test('nested category and stable identity', async ({ page }) => {
   const getWheel = async () => (await page.request.get('/api/v1/wheels/current/')).json();
   const before = await getWheel();
@@ -76,14 +83,16 @@ test('nested category and stable identity', async ({ page }) => {
   await page.locator('svg [data-ring=outer]').filter({ hasText: 'Lemon' }).press('Enter');
   await expect(page.getByLabel('Remove Lemon')).toBeVisible();
 });
+
 test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ page }) => {
   await page.goto('/new-degustation');
   const nodes = page.locator('svg [data-ring]');
   const lemon = nodes.filter({ hasText: 'Lemon' });
   const transform = await lemon.getAttribute('transform');
   await lemon.locator('path').first().click();
-  for (const name of ['Sweet', 'Fresh', 'Lemon'])
+  for (const name of ['Sweet', 'Fresh', 'Lemon']) {
     await nodes.filter({ hasText: new RegExp('^' + name + '$') }).press('Space');
+  }
   await expect(page.locator('svg [aria-pressed=true]')).toHaveCount(2);
   await expect(lemon).toHaveAttribute('aria-pressed', 'false');
   await lemon.press('Enter');
@@ -106,7 +115,7 @@ test('hover previews picks and selection stays stronger across rings after a fam
     if (name === 'Sweet') {
       const arc = label.locator('textPath');
       await expect(arc).toHaveText(name);
-      expect(await arc.evaluate(t => t.getRotationOfChar(0) < t.getRotationOfChar(4))).toBe(true);
+      expect(await arc.evaluate((t) => t.getRotationOfChar(0) < t.getRotationOfChar(4))).toBe(true);
       await choice.press('Enter');
       await expect(choice).toHaveAttribute('aria-pressed', 'true');
       await expect(label).toHaveCSS('text-decoration-line', 'underline');
@@ -114,8 +123,8 @@ test('hover previews picks and selection stays stronger across rings after a fam
     }
     const highlight = choice.locator('path[pointer-events="none"]');
     const box = await label.boundingBox();
-    const x = box.x + box.width / 2,
-      y = box.y + box.height / 2;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await expect(label).toHaveCSS('font-weight', '525');
     await expect(highlight).toHaveCSS('stroke-width', '3px');
@@ -151,8 +160,14 @@ test('hover previews picks and selection stays stronger across rings after a fam
 
 for (const touch of [false, true]) {
   test.describe(touch ? 'phone wheel' : 'desktop wheel', () => {
-    test.use({ hasTouch: touch, viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 } });
-    test('selected fill and outline extend together and the tip toggles the pick', async ({ page }) => {
+    test.use({
+      hasTouch: touch,
+      viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+    });
+
+    test('selected fill and outline extend together and the tip toggles the pick', async ({
+      page,
+    }) => {
       await page.goto('/new-degustation');
       const wheel = page.locator('[data-aroma-wheel]');
       const lemon = wheel.getByLabel('Lemon', { exact: true });
@@ -167,8 +182,11 @@ for (const touch of [false, true]) {
         const point = new DOMPoint(0, -987).matrixTransform(sector.getScreenCTM());
         return { x: point.x, y: point.y };
       });
-      if (touch) await page.touchscreen.tap(x, y);
-      else await page.mouse.click(x, y);
+      if (touch) {
+        await page.touchscreen.tap(x, y);
+      } else {
+        await page.mouse.click(x, y);
+      }
       await expect(lemon).toHaveAttribute('aria-pressed', 'false');
       await expect(fill).toHaveAttribute('d', /A980,980/);
     });

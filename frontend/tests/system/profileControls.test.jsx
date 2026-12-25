@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+
 import {
   AllControl,
   CameraControls,
@@ -19,6 +20,7 @@ afterEach(cleanup);
 
 function Group({ id, names, placement }) {
   const [value, select] = useState(names[0]);
+
   return (
     <>
       <Tabs
@@ -44,6 +46,7 @@ test('each tablist moves its own selection, focus and linked panel inside a form
       <Group id="data" placement="panel" names={['Table', 'Infusions']} />
     </form>,
   );
+
   function selected(group, name) {
     const tabs = within(screen.getByRole('tablist', { name: group }));
     const tab = tabs.getByRole('tab', { selected: true });
@@ -52,8 +55,10 @@ test('each tablist moves its own selection, focus and linked panel inside a form
     expect(tabs.getAllByRole('tab').filter((el) => el.tabIndex === 0)).toEqual([tab]);
     expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
     expect(tab.getAttribute('aria-controls')).toBe(panel.id);
+
     return tab;
   }
+
   selected('view', 'Wheel').focus();
   for (const [key, name] of [
     ['ArrowLeft', 'Tower'],
@@ -152,10 +157,12 @@ test('a zoom limit and independent checked toggles only send eligible camera act
   };
   const { rerender } = render(<CameraControls {...props} />);
   const click = () => {
-    for (const name of ['Збільшити', 'Зменшити', 'Початковий вигляд'])
+    for (const name of ['Збільшити', 'Зменшити', 'Початковий вигляд']) {
       fireEvent.click(screen.getByRole('button', { name }));
-    for (const name of ['Назви', 'Проливи'])
+    }
+    for (const name of ['Назви', 'Проливи']) {
       fireEvent.click(screen.getByRole('checkbox', { name }));
+    }
   };
   click();
   expect(screen.getByRole('checkbox', { checked: true }).closest('label').textContent).toBe(

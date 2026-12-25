@@ -2,9 +2,11 @@ import type { ScrollPanelProps } from '../../../contracts';
 import { classes } from '../../../utils/classes';
 import { Heading } from '../../../elements/content/Heading/Heading';
 import { Panel } from '../../../templates/Panel/Panel';
+import { Closing } from '../Closing/Closing';
+
 import scroll from '../../../styles/scroll.module.css';
 import styles from './ScrollPanel.module.css';
-import { Closing } from '../Closing/Closing';
+
 export function ScrollPanel({
   title,
   children,

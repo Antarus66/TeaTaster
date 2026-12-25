@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+
 import { missingStories } from '../../../.storybook/coverage.mjs';
 import { boards } from '../../boards.mjs';
 
@@ -8,6 +9,7 @@ export const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
 export function artifacts() {
   const entries = Object.values(read('storybook-static/index.json').entries);
+
   return {
     routes: Object.keys(read('.next/server/pages-manifest.json')),
     routeStyles: Object.entries(read('.next/build-manifest.json').pages)
@@ -23,6 +25,7 @@ export function artifacts() {
 export function boardHashes() {
   return boards.map(({ id, name }) => {
     const file = id + '-' + name + '.png';
+
     return (
       file +
       ' ' +

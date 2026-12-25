@@ -1,8 +1,10 @@
 import dynamic from 'next/dynamic';
+
 import type { Draft, Intensity } from '@/domain/tasting';
 import type { Aroma, AromaTree } from '@/domain/wheel';
+
 import { useDraft } from '../../../hooks/Drafts';
-import { toggle, setIntensity } from '../../../models/selections';
+import { setIntensity, toggle } from '../../../models/selections';
 
 const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/AromaCircle'), {
   ssr: false,

@@ -16,8 +16,9 @@ export function unitResults(report) {
 export function journeys(report, root) {
   if (report.errors.length) throw Error(report.errors[0].message);
   const items = [];
+
   function collect(suite, parents) {
-    for (const spec of suite.specs)
+    for (const spec of suite.specs) {
       for (const test of spec.tests) {
         items.push({
           id: [root + '/' + spec.file, ...parents, spec.title, test.projectName]
@@ -26,9 +27,16 @@ export function journeys(report, root) {
           passed: test.status === 'expected' && test.results.at(-1)?.status === 'passed',
         });
       }
-    for (const child of suite.suites ?? []) collect(child, [...parents, child.title]);
+    }
+    for (const child of suite.suites ?? []) {
+      collect(child, [...parents, child.title]);
+    }
   }
-  for (const suite of report.suites) collect(suite, []);
+
+  for (const suite of report.suites) {
+    collect(suite, []);
+  }
+
   return items;
 }
 
@@ -42,8 +50,11 @@ export function compare(expected, actual) {
   }
   const missing = [];
   for (const id of expected) {
-    if (!available.get(id)) missing.push(id);
-    else available.set(id, available.get(id) - 1);
+    if (!available.get(id)) {
+      missing.push(id);
+    } else {
+      available.set(id, available.get(id) - 1);
+    }
   }
   if (missing.length) throw Error('COVERAGE restore missing identities\n' + missing.join('\n'));
 }

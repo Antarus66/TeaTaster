@@ -14,6 +14,7 @@ export function ArcLabel({ label, radius, reverse, rotation, length, size, weigh
   const id = useId();
   // Trace the same upper semicircle in either direction, keeping glyph order intact.
   const start = reverse ? radius : -radius;
+
   return (
     <>
       <defs>

@@ -1,9 +1,9 @@
 const { test, expect } = require('@playwright/test');
+
 const paper = 'rgb(245, 241, 230)';
 const panel = 'rgb(251, 248, 241)';
-test('the public entry loads design tokens without a session', async ({
-  page,
-}) => {
+
+test('the public entry loads design tokens without a session', async ({ page }) => {
   const requests = [];
   page.on('request', (req) => {
     if (req.url().includes('/api/')) requests.push(req.url());
@@ -11,16 +11,12 @@ test('the public entry loads design tokens without a session', async ({
   await page.route('**/api/v1/**', (r) => r.fulfill({ status: 404, json: {} }));
   await page.goto('/share/token-test');
   await expect(page.getByLabel('Switch language')).toBeVisible();
-  await expect(page.locator('.brand')).toHaveCSS(
-    'font-family',
-    /^"Shippori Mincho",/,
-  );
+  await expect(page.locator('.brand')).toHaveCSS('font-family', /^"Shippori Mincho",/);
   await expect(page.locator('body')).toHaveCSS('background-color', paper);
   expect(requests.every((url) => url.includes('/public/tastings/'))).toBe(true);
 });
-test('theme survives portals, keyboard focus and client navigation', async ({
-  page,
-}) => {
+
+test('theme survives portals, keyboard focus and client navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -41,10 +37,7 @@ test('theme survives portals, keyboard focus and client navigation', async ({
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveCSS('font-family', /^Lora,/);
   await expect(page.locator('header .brand')).toHaveCSS('font-weight', '700');
-  await expect(page.locator('header .brand')).toHaveCSS(
-    'font-family',
-    /^"Shippori Mincho",/,
-  );
+  await expect(page.locator('header .brand')).toHaveCSS('font-family', /^"Shippori Mincho",/);
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page.evaluate(() =>
@@ -60,18 +53,12 @@ test('theme survives portals, keyboard focus and client navigation', async ({
   const menu = page.getByRole('menu');
   await expect(menu.locator('..')).toHaveCSS('background-color', panel);
   await page.keyboard.press('ArrowDown');
-  await expect(menu.locator(':focus')).toHaveCSS(
-    'outline-color',
-    'rgb(63, 107, 87)',
-  );
+  await expect(menu.locator(':focus')).toHaveCSS('outline-color', 'rgb(63, 107, 87)');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCSS('background-color', panel);
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('dialog').locator(':focus')).toHaveCSS(
-    'outline-width',
-    '2px',
-  );
+  await expect(page.getByRole('dialog').locator(':focus')).toHaveCSS('outline-width', '2px');
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(title).toHaveCSS('font-size', '34px');

@@ -1,4 +1,5 @@
 import { numbers, type Draft } from '@/domain/tasting';
+
 export function invalidMeasurement(draft: Draft) {
   for (const k of numbers(draft)) {
     if (

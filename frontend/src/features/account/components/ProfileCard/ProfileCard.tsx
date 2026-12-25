@@ -1,8 +1,11 @@
-import { ProfileAvatar } from '@/design-system/overlays';
 import { useTranslation } from 'react-i18next';
 import React from 'react';
+
+import { ProfileAvatar } from '@/design-system/overlays';
+
+import type User from '../../types/User';
+
 import styles from './ProfileCard.module.css';
-import User from '../../types/User';
 
 interface ProfileCardProps {
   user: User;

@@ -4,6 +4,7 @@ async function expectWheelPaper(svg) {
   const grain = await svg.evaluate((wheel) => {
     const layer = getComputedStyle(wheel.parentElement, '::after');
     const tile = getComputedStyle(wheel.closest('[data-paper]') || document.body).backgroundImage;
+
     return {
       aligned: layer.backgroundImage === [tile, tile].join(', '),
       blend: layer.mixBlendMode,

@@ -1,4 +1,5 @@
 import { Icon } from '../../../elements/content/Icon/Icon';
+
 import s from '../../../styles/reviewControls.module.css';
 
 export function NavigationItem({ icon, label }: { icon: 'History' | 'Leaf'; label: string }) {

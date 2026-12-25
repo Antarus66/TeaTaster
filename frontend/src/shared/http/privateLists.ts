@@ -1,4 +1,5 @@
 type Item = { id: number };
+
 // The transport checks the envelope and IDs. Each endpoint owns the row payload.
 function hasRows(value: unknown): value is { results: unknown[]; next?: unknown } {
   return (
@@ -8,6 +9,7 @@ function hasRows(value: unknown): value is { results: unknown[]; next?: unknown 
     Array.isArray(value.results)
   );
 }
+
 function hasId(row: unknown): row is Item {
   return (
     typeof row === 'object' &&
@@ -18,6 +20,7 @@ function hasId(row: unknown): row is Item {
     row.id > 0
   );
 }
+
 const limit = 100;
 
 export async function readList<T extends Item>(
@@ -41,8 +44,9 @@ export async function readList<T extends Item>(
     }
     const cursor = page.next;
     if (cursor === null) return rows;
-    if (!page.results.length || typeof cursor !== 'string' || !cursor || cursors.has(cursor))
+    if (!page.results.length || typeof cursor !== 'string' || !cursor || cursors.has(cursor)) {
       throw new Error('Invalid continuation');
+    }
     cursors.add(cursor);
     url = path + (path.includes('?') ? '&' : '?') + 'cursor=' + encodeURIComponent(cursor);
   }

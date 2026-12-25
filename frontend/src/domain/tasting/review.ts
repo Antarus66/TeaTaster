@@ -1,6 +1,7 @@
 import { locale } from '@/shared/i18n/format';
-import type { Display, Metrics, Measurement } from './contracts';
 import { AromaTree, validateWheel } from '@/domain/wheel';
+
+import type { Display, Measurement, Metrics } from './contracts';
 
 export function adapt(wheel: Display['wheel']) {
   try {
@@ -13,6 +14,7 @@ export function adapt(wheel: Display['wheel']) {
 
 export function readings(group: Metrics, label: (key: string) => string): Measurement[] {
   const keys = ['temperature', 'volume', 'weight', 'seconds'] as const;
+
   return keys.flatMap((key) => {
     const value = group[key];
     if (value == null || value === '') return [];
@@ -20,6 +22,7 @@ export function readings(group: Metrics, label: (key: string) => string): Measur
     const [name, unit] = label('ui.' + key)
       .replace(/\)$/, '')
       .split(/, | \(/);
+
     return [{ key, label: name, value, unit: unit ?? '' }];
   });
 }
@@ -40,6 +43,7 @@ export function projectReview(result: Display, language: string, label: (key: st
         numbers.push(number);
         used.set(id, numbers);
       }
+
       return { number, picks, intensities: group.intensities, fields: readings(group, label) };
     });
   const choices = new Map<string, ReviewChoice>();
@@ -57,6 +61,7 @@ export function projectReview(result: Display, language: string, label: (key: st
     );
   }
   const { type_name, producer, year } = result.tea;
+
   return {
     tree,
     groups,
@@ -68,6 +73,7 @@ export function projectReview(result: Display, language: string, label: (key: st
 
 export function selectReview(model: ReturnType<typeof projectReview>, number: number) {
   const current = number ? model.groups.find((g) => g.number === number) : undefined;
+
   return {
     active: current?.number ?? 0,
     shown: current ? [current] : model.groups,

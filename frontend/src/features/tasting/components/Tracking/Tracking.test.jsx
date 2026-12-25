@@ -1,6 +1,7 @@
 import React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+
 import '@/shared/i18n';
 import { DraftContext } from '../../hooks/Drafts';
 import { AssignmentDialog } from '../AssignmentDialog/AssignmentDialog';
@@ -28,8 +29,10 @@ function openEditor(picks) {
     })),
   }).leaves();
   const edit = vi.fn().mockResolvedValue(true);
+
   function Fixture() {
     const [active, setActive] = React.useState(false);
+
     return (
       <>
         <Tracking draft={draft} onAssign={() => setActive(true)} />
@@ -39,6 +42,7 @@ function openEditor(picks) {
       </>
     );
   }
+
   render(
     <DraftContext.Provider value={{ draft, edit }}>
       <Fixture />
@@ -46,6 +50,7 @@ function openEditor(picks) {
   );
   expect(screen.queryByRole('button', { name: 'Edit infusions' })).toBeNull();
   fireEvent.click(cell('Track infusions'));
+
   return { draft, edit };
 }
 

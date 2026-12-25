@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+
 import { purgeConfirmed } from '@/features/history/services/purgeConfirmed';
 import { readList } from '@/shared/http';
 
@@ -14,9 +15,17 @@ test('reads all pages in order and preserves the archive filter', async () => {
 });
 
 test('rejects invalid envelopes, repeated cursors, duplicate IDs and page failures', async () => {
-  for (const bad of [null, [], {}, { results: [] }, { results: [], next: 'x' },
-    { ...last, next: first.next }, { ...last, results: [{ id: 1 }] },
-    { ...last, results: [null] }, { ...last, results: Array(101).fill({ id: 3 }) }]) {
+  for (const bad of [
+    null,
+    [],
+    {},
+    { results: [] },
+    { results: [], next: 'x' },
+    { ...last, next: first.next },
+    { ...last, results: [{ id: 1 }] },
+    { ...last, results: [null] },
+    { ...last, results: Array(101).fill({ id: 3 }) },
+  ]) {
     const request = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(bad);
     await expect(readList(request, 'teas/')).rejects.toThrow();
     expect(request).toHaveBeenCalledTimes(2);
@@ -32,6 +41,7 @@ test('an obsolete owner or filter cannot publish results or trigger another page
 });
 
 const ids = Array.from({ length: 201 }, (_, i) => i + 1);
+
 test('purges only the confirmed snapshot in sequential batches', async () => {
   const pending = [...ids];
   const send = vi.fn().mockResolvedValue(undefined);

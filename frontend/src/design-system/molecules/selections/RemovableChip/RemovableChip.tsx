@@ -1,6 +1,7 @@
 import { Button } from '../../../elements/actions/Button/Button';
 import { Icon } from '../../../elements/content/Icon/Icon';
 import { Chip } from '../../../elements/content/Chip/Chip';
+
 import s from '../../../styles/components.module.css';
 
 export function RemovableChip({

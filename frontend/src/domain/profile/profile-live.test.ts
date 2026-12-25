@@ -1,9 +1,10 @@
 import { afterEach, expect, it } from 'vitest';
-import { submission } from '@/domain/tasting';
+
+import { submission, type Draft } from '@/domain/tasting';
 import i18n from '@/shared/i18n';
 import { key, load } from '@/features/tasting/services/drafts';
 import { setIntensity, toggle, withPicks } from '@/features/tasting/models/selections';
-import { type Draft } from '@/domain/tasting';
+
 import { liveProfile } from './index';
 import { historicalWheel } from '../../../stories/review/historicalWheel';
 import { profileTree } from '../../../stories/profile/profileFixtures';
@@ -21,8 +22,10 @@ const initial: Draft = {
   intensities: { 0: { '0': 3 }, 1: { '0': 5 } },
   brewing: { 0: { temperature: 70 }, 1: { seconds: 15 }, 3: { seconds: 45 } },
 };
+
 const profile = (d: Draft) =>
   liveProfile(d, profileTree, 'en', (key) => i18n.t(key, { lng: 'en' }));
+
 afterEach(() => localStorage.removeItem(key));
 
 it('uses only committed rows and the matching readings even while editing an empty group', () => {
@@ -42,6 +45,7 @@ it('uses only committed rows and the matching readings even while editing an emp
   expect(off.groups[0].intensities).toEqual({ '0': 3 });
   expect(off.groups[0].fields.map((f) => f.value)).toEqual([70]);
 });
+
 it('follows clear, reassignment, ordinary picks and occurrence removal', () => {
   const plain = toggle(initial, '4');
   const rated = setIntensity(plain, '0', 4);
@@ -57,6 +61,7 @@ it('follows clear, reassignment, ordinary picks and occurrence removal', () => {
     [6, undefined],
   ]);
 });
+
 it.each([1, 2, 3])(
   'reads restored schema %i without changing the saved draft or pending request',
   (schema) => {

@@ -4,6 +4,7 @@ export type Vertex = Readonly<{ x: number; y: number; z: number }>;
 export const turn = 2 * Math.PI;
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const smooth = (t: number) => t * t * (3 - 2 * t);
+
 export function polar(angle: number, radius: number, y: number): Vertex {
   return { x: radius * Math.sin(angle), y, z: -radius * Math.cos(angle) };
 }
@@ -62,6 +63,7 @@ function fold(p: ProfilePoint, q: ProfilePoint, span: number) {
   const before = handle(low, angle, -reach);
   const after = handle(low, angle, reach);
   const end = handle(q, q.angle, -shoulder);
+
   return (u: number) =>
     u < 0.5 ? cubic(p, start, before, low, 2 * u) : cubic(low, after, end, q, 2 * u - 1);
 }
@@ -72,6 +74,7 @@ export function sampleGap(p: ProfilePoint, q: ProfilePoint): Vertex[] {
   const span = q.angle - p.angle + (q.angle > p.angle ? 0 : turn);
   const at = fold(p, q, span);
   const samples: Vertex[] = [p];
+
   function append(u: number, v: number, left: Vertex, right: Vertex, depth = 0) {
     const t = (u + v) / 2;
     const mid = at(t);
@@ -79,8 +82,8 @@ export function sampleGap(p: ProfilePoint, q: ProfilePoint): Vertex[] {
     // Near a peak or valley constrain the direction as well as position.
     // A very narrow 1 → 5 fold can turn sharply within a fraction of a pixel.
     const tangent = u === 0 || u === 0.5 ? left : v === 1 || v === 0.5 ? right : null;
-    const dx = right.x - left.x,
-      dz = right.z - left.z;
+    const dx = right.x - left.x;
+    const dz = right.z - left.z;
     const steep =
       tangent &&
       Math.abs(tangent.x * dx + tangent.z * dz) >
@@ -88,10 +91,14 @@ export function sampleGap(p: ProfilePoint, q: ProfilePoint): Vertex[] {
     if (depth < 2 || (depth < 17 && (steep || error > 0.065 || (v - u) * span > turn / 144))) {
       append(u, t, left, mid, depth + 1);
       append(t, v, mid, right, depth + 1);
-    } else samples.push(right);
+    } else {
+      samples.push(right);
+    }
   }
+
   const low = at(0.5);
   append(0, 0.5, p, low);
   append(0.5, 1, low, q);
+
   return samples;
 }

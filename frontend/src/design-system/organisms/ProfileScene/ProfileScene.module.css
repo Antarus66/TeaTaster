@@ -5,15 +5,18 @@
   grid-template-rows: minmax(0, 1fr) var(--tt-size-target);
   grid-template-columns: minmax(0, 1fr);
 }
+
 .stage {
   isolation: isolate;
   position: relative;
   min-height: 0;
   overflow: clip;
 }
+
 .stage[data-ready='moving']:not([data-unfold='1.000']) {
   overflow: visible;
 }
+
 .disk {
   position: absolute;
   top: calc(50% - 530px);
@@ -23,6 +26,7 @@
   pointer-events: none;
   transform-origin: center;
 }
+
 .stage canvas {
   display: block;
   position: absolute;
@@ -31,17 +35,21 @@
   height: 100%;
   touch-action: pan-y pinch-zoom;
 }
+
 .stage[data-ready='3d'] canvas {
   touch-action: pinch-zoom;
 }
+
 .stage canvas:focus-visible {
   outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
   outline-offset: calc(-1 * var(--tt-state-focus-offset));
 }
+
 .stage button.level {
   position: absolute;
   transform: translate(-50%, -50%);
 }
+
 .hint,
 .empty {
   position: absolute;
@@ -57,12 +65,14 @@
   box-sizing: border-box;
   max-width: min(calc(100% - var(--tt-space-16)), 36ch);
 }
+
 .empty {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
 }
+
 .fallback {
   display: grid;
   justify-items: center;

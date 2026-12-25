@@ -1,17 +1,21 @@
-import paper from '@/design-system/assets/paper/deepGrain.module.css';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useTranslation } from 'react-i18next';
+
 import { Heading, Surface, Text } from '@/design-system';
 import { tokens } from '@/design-system/tokens';
+
+import paper from '@/design-system/assets/paper/deepGrain.module.css';
 
 const meta = {
   title: 'Foundations/Paper',
   component: Surface,
 } satisfies Meta<typeof Surface>;
+
 export default meta;
 
 function Comparison() {
   const { t } = useTranslation();
+
   return (
     <div
       style={{
@@ -47,8 +51,9 @@ export const PageBackground: StoryObj<typeof meta> = {
       texture === 'none' ||
       getComputedStyle(canvasElement.firstElementChild!.lastElementChild!).backgroundImage ===
         'none'
-    )
+    ) {
       throw new Error('Missing paper texture');
+    }
   },
 };
 

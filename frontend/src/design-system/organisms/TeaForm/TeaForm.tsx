@@ -1,7 +1,10 @@
-import type { Details,Kind } from '@/domain/tea';
-import { Input, Select } from '../..';
 import { useTranslation } from 'react-i18next';
 import React from 'react';
+
+import type { Details, Kind } from '@/domain/tea';
+
+import { Input, Select } from '../..';
+
 export function TeaForm({
   value,
   types,
@@ -16,6 +19,7 @@ export function TeaForm({
   density?: 'compact';
 }) {
   const { t } = useTranslation();
+
   return (
     <div className="fields">
       <label>

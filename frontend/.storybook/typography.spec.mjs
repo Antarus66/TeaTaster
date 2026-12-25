@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
 import { serveCatalog } from './static.mjs';
 
 test.beforeEach(serveCatalog);
@@ -9,6 +10,7 @@ async function inspectFonts(page) {
   await session.send('DOM.enable');
   await session.send('CSS.enable');
   const { root } = await session.send('DOM.getDocument');
+
   return async function rendered(selector) {
     const { nodeId } = await session.send('DOM.querySelector', {
       nodeId: root.nodeId,
@@ -28,12 +30,14 @@ for (const locale of ['en', 'ua']) {
     await expect(page.locator('[data-ring]')).toHaveCount(142);
     const loaded = await page.evaluate(async () => {
       const weights = [400, 450, 525, 700];
+
       return Promise.all(
         weights.map(async (weight) => {
           const faces = await document.fonts.load(
             weight + ' 16px "Source Sans 3"',
             'Tea Ґґ Єє Іі Її',
           );
+
           return faces.length;
         }),
       );
@@ -75,8 +79,9 @@ for (const locale of ['en', 'ua']) {
     ]);
     const mixed = await rendered('h3');
     expect(mixed.length).toBeGreaterThan(0);
-    for (const font of mixed)
+    for (const font of mixed) {
       expect(font).toMatchObject({ isCustomFont: true, familyName: expect.stringMatching(/Lora/) });
+    }
     await expect(page.locator('#storybook-root button:disabled').first()).toBeDisabled();
   });
 }
@@ -106,9 +111,11 @@ test('wheel fallback preserves targets and keyboard selection', async ({ page })
     'http://catalog.local/iframe.html?viewMode=story&id=pages-live-tasting--wheel-typography&globals=locale:ua';
   await page.setViewportSize({ width: 390, height: 844 });
   const targets = page.locator('[data-ring]');
+
   async function geometry() {
     await expect(targets).toHaveCount(142);
     await page.evaluate(() => document.fonts.ready);
+
     return targets.evaluateAll((nodes) =>
       nodes.map((n) => [
         n.dataset.id,
@@ -118,6 +125,7 @@ test('wheel fallback preserves targets and keyboard selection', async ({ page })
       ]),
     );
   }
+
   await page.goto(url);
   const original = await geometry();
   await page.route('**/*.woff2', (route) => route.abort());

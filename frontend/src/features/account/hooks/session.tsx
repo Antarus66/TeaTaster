@@ -1,13 +1,15 @@
-import type { User } from '../types/session';
-import { useSessionState } from './useSessionState';
-import { sendRequest } from '@/shared/http';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'next/router';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+
+import { sendRequest } from '@/shared/http';
 import type { Draft } from '@/domain/tasting';
 import { Alert, Input, type SignInProvider } from '@/design-system';
+
+import type { User } from '../types/session';
+import { useSessionState } from './useSessionState';
 import { SignInContext } from './signInContext';
 import { SignInDialog } from '../components/SignInDialog/SignInDialog';
-import { useRouter } from 'next/router';
-import { createContext, useContext, useRef, useState, ReactNode } from 'react';
 
 const Context = createContext<{
   // Undefined while resolving, null for a guest and User for a member.
@@ -17,6 +19,7 @@ const Context = createContext<{
   login: () => void;
   logout: () => void;
 }>({ user: undefined, failed: false, refresh: () => {}, login: () => {}, logout: () => {} });
+
 export const useSession = () => useContext(Context);
 
 type SessionProps = {
@@ -24,6 +27,7 @@ type SessionProps = {
   beforeLogout: (owner: string) => Promise<Draft[]>;
   afterLogout: (owner: string, expected: Draft[]) => Promise<Draft[]>;
 };
+
 export function SessionProvider({ children, beforeLogout, afterLogout }: SessionProps) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -32,6 +36,7 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
   const providerForm = useRef<HTMLFormElement>(null);
   const returnPath = useRef<HTMLInputElement>(null);
   const { session, failed, invalidate, refresh } = useSessionState(show);
+
   async function logout() {
     const owner = session?.user?.id;
     if (!owner) return;
@@ -44,8 +49,9 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
       const channel = new BroadcastChannel('tea.session');
       channel.postMessage('logout');
       channel.close();
-      if (!expected) notify('ui.cleanupFailed');
-      else if (expected.length) {
+      if (!expected) {
+        notify('ui.cleanupFailed');
+      } else if (expected.length) {
         try {
           const retained = await afterLogout(owner, expected);
           if (retained.length) notify('ui.pendingRetained');
@@ -59,6 +65,7 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
       refresh();
     }
   }
+
   function start(provider: SignInProvider) {
     const form = providerForm.current;
     if (!session?.csrf || failed || !form || !returnPath.current) return;
@@ -66,6 +73,7 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
     returnPath.current.value = location.pathname;
     form.requestSubmit();
   }
+
   return (
     <Context.Provider
       value={{

@@ -3,6 +3,7 @@ const { fixture, write } = require('../shared/fixture');
 const { randomUUID } = require('node:crypto');
 
 test.skip(!process.env.MOCK_OAUTH);
+
 test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
@@ -26,6 +27,7 @@ async function record(page) {
     ],
   });
   const path = 'tastings/' + result.id + '/';
+
   return { path, read: () => get(path), tea };
 }
 
@@ -165,11 +167,10 @@ for (const signedIn of [false, true]) {
           await tab(visitor, 'Taste profile').click();
         }
         await tab(visitor, signedIn ? 'Taste evolution 3D' : 'Розвиток смаку 3D').click();
-        await expect(visitor.locator('[data-ready="3d"]')).toHaveAttribute(
-          'data-labels',
-          /^[1-9]/,
-        );
-        await expect(visitor.getByRole('button', { name: /^(Play|Pause|Пуск|Пауза)$/ })).toHaveCount(0);
+        await expect(visitor.locator('[data-ready="3d"]')).toHaveAttribute('data-labels', /^[1-9]/);
+        await expect(
+          visitor.getByRole('button', { name: /^(Play|Pause|Пуск|Пауза)$/ }),
+        ).toHaveCount(0);
         const first = visitor.getByRole('table').getByRole('button', {
           name: signedIn ? 'Infusion 1' : 'Пролив 1',
           exact: true,
@@ -182,14 +183,14 @@ for (const signedIn of [false, true]) {
           visitor.getByText(signedIn ? 'Unavailable' : 'Недоступно', { exact: true }),
         ).toBeVisible();
         await expect(
-          visitor.locator(
-            'canvas, [data-level], output, [role=tab], table, [data-aroma-wheel]',
-          ),
+          visitor.locator('canvas, [data-level], output, [role=tab], table, [data-aroma-wheel]'),
         ).toHaveCount(0);
         await expect(visitor.getByText(tea.name)).toHaveCount(0);
         await write(page, path + 'restore/');
         await Promise.all([
-          visitor.waitForResponse(r => r.url().includes('/public/tastings/') && r.status() === 404),
+          visitor.waitForResponse(
+            (r) => r.url().includes('/public/tastings/') && r.status() === 404,
+          ),
           visitor.evaluate(() => window.dispatchEvent(new Event('pageshow'))),
         ]);
         await expect(visitor.getByText(signedIn ? 'Unavailable' : 'Недоступно')).toBeVisible();

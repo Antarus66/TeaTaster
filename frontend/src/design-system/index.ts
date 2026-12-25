@@ -58,4 +58,7 @@ export { TraceSelect } from './molecules/navigation/TraceSelect/TraceSelect';
 export { AllControl } from './molecules/navigation/AllControl/AllControl';
 export { CameraControls } from './molecules/navigation/CameraControls/CameraControls';
 export { PaperDialog } from './molecules/feedback/PaperDialog/PaperDialog';
-export { ProviderActions, type SignInProvider } from './molecules/forms/ProviderActions/ProviderActions';
+export {
+  ProviderActions,
+  type SignInProvider,
+} from './molecules/forms/ProviderActions/ProviderActions';

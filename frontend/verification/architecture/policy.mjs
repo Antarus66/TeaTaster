@@ -1,12 +1,15 @@
 export const skills = ['frontend-fundamentals', 'google-typescript-style'];
 export const features = ['history', 'tea-collection', 'tasting', 'account', 'review', 'sharing'];
+
 export const roles = 'components hooks services models types constants enums utils fixtures'.split(
   ' ',
 );
+
 export const subfeatures = [];
 export const limits = { files: 7, width: 7, depth: 5, component: 200, max: 300, fn: 50 };
 export const exceptions = {};
 export const roots = ['src', 'tests', 'browser', 'stories', '.storybook', 'verification'];
+
 export const layers = {
   pages: ['shell', 'features', 'design-system', 'domain', 'shared', 'styles'],
   shell: ['features', 'design-system', 'domain', 'shared', 'styles'],
@@ -16,12 +19,14 @@ export const layers = {
   shared: ['shared'],
   styles: ['design-system'],
 };
+
 // Loading these through the provider entries moves route CSS into _app.
 export const screens = [
   'shell/components/Home/Home.tsx',
   'features/tasting/components/LiveWorkspace/LiveWorkspace.tsx',
   'features/sharing/components/SharedResult/SharedResult.tsx',
 ];
+
 export const secondary = [
   'design-system/styles/review.module.css',
   'design-system/styles/phone.module.css',
@@ -46,15 +51,18 @@ export const secondary = [
   'design-system/organisms/AromaCircle/AromaCircle.tsx',
   'styles/globals.css',
 ];
+
 export const production = (file) =>
   file.startsWith('src/') &&
   !/\/(?:fixtures|__tests__|stories|tests)\/|\.(?:stories|test|spec)\./.test(file);
+
 export const source = /\.(?:[mc]?[jt]sx?|css)$/;
 
 export function owner(file) {
   const [, layer, name] = file.split('/');
   return ['features', 'domain', 'shared'].includes(layer) ? layer + '/' + name : layer;
 }
+
 export function entry(file) {
   return secondary.includes(file.slice(4)) || file === 'src/' + owner(file) + '/index.ts';
 }

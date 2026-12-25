@@ -1,5 +1,6 @@
 const { expectWheelPaper } = require('../shared/wheelPaper');
 const { test, expect } = require('@playwright/test');
+
 test('printed labels fit in all weights and languages', async ({ page }, info) => {
   await page.setViewportSize({ width: 1150, height: 1130 });
   await page.goto('/new-degustation');
@@ -15,7 +16,7 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
     await svg.screenshot({ path: info.outputPath(lang + '.png') });
     for (const weight of ['450', '525', '700']) {
       await page.evaluate(
-        async ({weight, text}) => {
+        async ({ weight, text }) => {
           await document.fonts.load(weight + ' 16px "Source Sans 3"', text);
         },
         { weight, text: lang === 'ua' ? 'Ягоди' : 'Berries' },
@@ -31,23 +32,27 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
             [x + width, y + height],
             [x, y + height],
           ].map(([a, b]) => new DOMPoint(a, b).matrixTransform(t.getScreenCTM()));
+
           return { points, name: t.textContent };
         });
         const conflicts = [];
-        for (const [i, a] of labels.entries())
+        for (const [i, a] of labels.entries()) {
           for (const b of labels.slice(i + 1)) {
             const separate = [a, b].some(({ points: p }) =>
               [0, 1].some((k) => {
-                const dx = p[k + 1].x - p[k].x,
-                  dy = p[k + 1].y - p[k].y;
+                const dx = p[k + 1].x - p[k].x;
+                const dy = p[k + 1].y - p[k].y;
                 const project = ({ x, y }) => dx * x + dy * y;
-                const u = a.points.map(project),
-                  v = b.points.map(project);
+                const u = a.points.map(project);
+                const v = b.points.map(project);
+
                 return Math.max(...u) <= Math.min(...v) || Math.max(...v) <= Math.min(...u);
               }),
             );
             if (!separate) conflicts.push([a.name, b.name]);
           }
+        }
+
         return conflicts;
       }, weight);
       await svg
@@ -57,6 +62,7 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
     }
   }
 });
+
 test('paper stays behind all controls', async ({ page }, info) => {
   await page.goto('/new-degustation');
   await expect(page.locator('[data-ring]')).toHaveCount(142);
@@ -66,8 +72,10 @@ test('paper stays behind all controls', async ({ page }, info) => {
   await page.getByLabel('Switch language').click();
   await expect(page.getByRole('menuitem', { name: 'UA' })).toBeVisible();
 });
+
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 720 } });
+
   test('focus, adjacent taps and resize', async ({ page }) => {
     await page.goto('/new-degustation');
     const svg = page.locator('svg[data-aroma-wheel]');
@@ -91,6 +99,7 @@ test.describe('touch', () => {
     await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2);
   });
 });
+
 test('all choices fit with scrolling tray', async ({ page }, info) => {
   await page.goto('/new-degustation');
   await expect(page.locator('[data-ring]')).toHaveCount(142);
@@ -128,16 +137,19 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
             if (
               (!wide && controls.bottom > panel.top) ||
               controls.top < document.querySelector('header').getBoundingClientRect().bottom
-            )
+            ) {
               return false;
+            }
             if (
               wheel.left < 0 ||
               wheel.right > innerWidth ||
               wheel.top < 48 ||
               wheel.bottom > innerHeight
-            )
+            ) {
               return false;
+            }
             if (wide) return controls.right <= wheel.left && panel.left >= wheel.right;
+
             return innerWidth <= innerHeight
               ? controls.top >= wheel.bottom
               : panel.left >= wheel.right &&

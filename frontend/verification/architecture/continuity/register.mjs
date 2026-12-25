@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
+
 import { compare } from './identities.mjs';
-import { read, boardHashes } from './artifacts.mjs';
+import { boardHashes, read } from './artifacts.mjs';
 
 export function checkRegister() {
   const expected = read(new URL('./expected.json', import.meta.url));

@@ -1,5 +1,6 @@
 import type * as C from '../../../contracts';
 import { RemovableChip } from '../RemovableChip/RemovableChip';
+
 export function FilterChip({
   criterion,
   value,

@@ -89,6 +89,24 @@ Next then loads the route styles on navigation with the document nonce.
 Keep tests, fixtures, stories and verification out of production dependencies.
 Dedicated tests can exercise internals.
 
+## Code style
+
+Use the [Prettier settings](.prettierrc.json) for JavaScript, TypeScript, JSX,
+TSX and CSS. Use two spaces, single quotes for strings and double quotes for JSX
+attributes. The target width is 100 characters. Keep long URLs and literal values intact.
+
+Group imports before declarations. Keep type imports explicit and combine imports from
+the same module. Preserve stylesheet order and imports that initialize a module.
+Use one variable per declaration. Give multiline branches and loops braces.
+
+Use one blank line between independent declarations, effects, handlers and the
+rendered view. Keep related statements together. Separate CSS rules and test cases.
+Do not squeeze code together to meet an advisory line count.
+
+Run `npm run format` in `frontend/` to apply Prettier. Use `npm run format:check`
+and `npm run lint` for read-only checks. The [ignore list](.prettierignore)
+excludes framework output and the generated token stylesheet.
+
 ## Local checks
 
 | Rule | Action |

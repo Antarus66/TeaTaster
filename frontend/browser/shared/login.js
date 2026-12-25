@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+
 async function login(page, provider = 'github', cancel = false, source = 'header') {
   await page.route('**/accounts/*/login/', async (route) => {
     const request = route.request();
@@ -14,8 +15,9 @@ async function login(page, provider = 'github', cancel = false, source = 'header
     back.searchParams.set(cancel ? 'error' : 'code', cancel ? 'access_denied' : 'fixture');
     await route.fulfill({ status: 302, headers: { location: back.href } });
   });
-  if (source === 'header')
+  if (source === 'header') {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  }
   const surface =
     source === 'details'
       ? page.getByRole('group', { name: 'Sign in to keep your history' })
@@ -25,4 +27,5 @@ async function login(page, provider = 'github', cancel = false, source = 'header
     .click();
   if (!cancel) await expect(page.getByLabel('Profile menu')).toBeVisible();
 }
+
 module.exports = { login };

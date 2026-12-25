@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
+
 import { readList, type api } from '@/shared/http';
-import type { Tea, Kind } from '@/domain/tea';
+import type { Kind, Tea } from '@/domain/tea';
 
 export function useTeaOptions(owner: string, attempt: number, request: typeof api) {
   const [loaded, loadedSet] = useState(false);
   const [failed, fail] = useState(false);
   const [teas, list] = useState<Tea[]>([]);
   const [types, options] = useState<Kind[]>([]);
+
   useEffect(() => {
     if (!owner) return;
     let current = true;
@@ -22,9 +24,11 @@ export function useTeaOptions(owner: string, attempt: number, request: typeof ap
       .catch(() => {
         if (current) fail(true);
       });
+
     return () => {
       current = false;
     };
   }, [owner, attempt, request]);
+
   return { teas, types, loaded, failed };
 }

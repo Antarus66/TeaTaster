@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
+
+import type { Kind } from '@/domain/tea';
+
 import { loadHistory } from '../services/historyService';
 import type { TimelineData } from '../types/history.types';
 import type { Filters } from '../models/historyFilters';
-import type { Kind } from '@/domain/tea';
 
 export function useHistory() {
   const [revision, setRevision] = useState(0);
   const [pending, setPending] = useState(true);
-  const [query, setQuery] = useState<Filters>({}),
-    [page, setPage] = useState(1),
-    [types, setTypes] = useState<Kind[]>([]),
-    [data, setData] = useState<TimelineData>(),
-    [error, setError] = useState(false);
+  const [query, setQuery] = useState<Filters>({});
+  const [page, setPage] = useState(1);
+  const [types, setTypes] = useState<Kind[]>([]);
+  const [data, setData] = useState<TimelineData>();
+  const [error, setError] = useState(false);
+
   useEffect(() => {
     let active = true;
     // Skip a superseded effect before dispatching its requests (including Strict Mode remounts).
@@ -29,27 +32,25 @@ export function useHistory() {
         if (active) setPending(false);
       }
     });
+
     return () => {
       active = false;
     };
   }, [page, query, revision]);
+
   function goToPage(next: number) {
     setPending(true);
     setPage(next);
   }
+
   function update(filters: Filters) {
     setQuery(filters);
     goToPage(1);
   }
-  return {
-    query,
-    types,
-    data,
-    update,
-    pending,
-    error,
-    page,
-    goToPage,
-    refresh: () => setRevision((n) => n + 1),
-  };
+
+  function refresh() {
+    setRevision((n) => n + 1);
+  }
+
+  return { query, types, data, update, pending, error, page, goToPage, refresh };
 }

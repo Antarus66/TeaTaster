@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, within } from 'storybook/test';
+
 import { AromaTree } from '@/domain/wheel';
+
 import { liveDraft, LiveFixture } from '../../../../../stories/tasting/LiveFixture';
 
 const draft = {
@@ -23,6 +25,7 @@ const meta = {
   },
   args: { draft },
 } satisfies Meta<typeof LiveFixture>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -51,7 +54,9 @@ export const Partial: Story = {
       /^(Light honey|Світлий мед) [23]$/,
       /^(Raspberry|Малина) 3$/,
     ]) {
-      for (const box of dialog.getAllByRole('checkbox', { name })) box.click();
+      for (const box of dialog.getAllByRole('checkbox', { name })) {
+        box.click();
+      }
     }
     dialog.getByRole('button', { name: '16–20' }).click();
     (await dialog.findByRole('checkbox', { name: /^(Raspberry|Малина) 17$/ })).click();
@@ -84,6 +89,7 @@ export const Empty: Story = {
 };
 
 const leaves = new AromaTree(liveDraft.wheel.root).leaves();
+
 export const Crowded: Story = {
   args: {
     draft: {

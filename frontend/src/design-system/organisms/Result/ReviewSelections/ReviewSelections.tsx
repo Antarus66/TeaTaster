@@ -1,15 +1,18 @@
-import type { projectReview } from '@/domain/tasting';
 import { useTranslation } from 'react-i18next';
+
+import type { projectReview } from '@/domain/tasting';
+
 import {
-  ReviewRow,
+  ChipList,
+  FlavorChip,
+  Landscape,
   ReadingLine,
+  ReviewRow,
   ScrollPanel,
   ScrollTray,
-  Landscape,
-  FlavorChip,
-  ChipList,
 } from '../../..';
 import { intensityLabel } from '../../../labels/intensity';
+
 import styles from '../../../styles/review.module.css';
 import phoneStyles from '../../../styles/phone.module.css';
 
@@ -29,12 +32,14 @@ function GroupContents({
   choices: Props['model']['choices'];
 }) {
   const { t } = useTranslation();
+
   return (
     <>
       <ChipList inline className={styles.chips}>
         {group?.picks.map((id) => {
           const item = choices.get(id);
           if (!item) return null;
+
           return (
             <FlavorChip
               key={id}
@@ -55,6 +60,7 @@ export function ReviewSelections({ model, phone, tracking, active, choose }: Pro
   const { t } = useTranslation();
   const { groups, choices } = model;
   const infusion = (number: number) => t('ui.infusion', { number });
+
   return (
     <ScrollPanel
       title={t('ui.selections')}

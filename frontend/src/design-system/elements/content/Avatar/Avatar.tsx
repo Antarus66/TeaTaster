@@ -1,6 +1,8 @@
 import type * as C from '../../../contracts';
-import s from '../../../styles/components.module.css';
 import { classes } from '../../../utils/classes';
+
+import s from '../../../styles/components.module.css';
+
 export function Avatar({ alt, className, src, ...props }: C.AvatarProps) {
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element

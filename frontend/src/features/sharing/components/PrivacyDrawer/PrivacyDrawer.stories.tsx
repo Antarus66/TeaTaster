@@ -1,15 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { Button } from '@/design-system';
 import { Result } from '@/design-system/organisms/Result/Result';
 import { Layout } from '@/shell';
 import { SessionContext } from '@/features/account';
+
 import { PrivacyDrawer, type Grant } from '../..';
 import { profileResult } from '../../../../../stories/profile/profileFixtures';
 
 const noop = () => {};
 type State = 'active' | 'private' | 'pending' | 'loading' | 'error' | 'guest' | 'visible';
+
 function PrivacyExample({ state }: { state: State }) {
   const { t } = useTranslation();
   const [open, show] = useState(true);
@@ -23,6 +26,7 @@ function PrivacyExample({ state }: { state: State }) {
     path: state === 'private' ? null : '/share/mist-1',
     include_notes: state === 'visible',
   });
+
   return (
     <SessionContext.Provider
       value={{ user, failed: false, refresh: noop, logout: noop, login: noop }}
@@ -52,12 +56,16 @@ function PrivacyExample({ state }: { state: State }) {
                     failed.current = false;
                     throw Error();
                   }
-                  if (method === 'DELETE')
+                  if (method === 'DELETE') {
                     grant.current = { ...grant.current, path: null, include_notes: false };
-                  if (method === 'POST')
+                  }
+                  if (method === 'POST') {
                     grant.current = { ...grant.current, path: '/share/mist-2' };
-                  if (method === 'PATCH')
+                  }
+                  if (method === 'PATCH') {
                     grant.current = { ...grant.current, include_notes: !!include };
+                  }
+
                   return grant.current;
                 }
           }
@@ -72,6 +80,7 @@ const meta = {
   component: PrivacyExample,
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof PrivacyExample>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Active: Story = { args: { state: 'active' } };

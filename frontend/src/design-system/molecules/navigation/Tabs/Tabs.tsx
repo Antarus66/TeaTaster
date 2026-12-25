@@ -1,9 +1,12 @@
 import { Circle, Layers, Radar } from 'lucide-react';
+
 import { Button } from '../../../elements/actions/Button/Button';
 import { classes } from '../../../utils/classes';
+
 import s from '../../../styles/profileControls.module.css';
 
 const icons = { wheel: Circle, plan: Radar, tower: Layers };
+
 type TabsProps<Value extends string> = {
   id: string;
   label: string;
@@ -13,6 +16,7 @@ type TabsProps<Value extends string> = {
   onChange: (value: Value) => void;
   className?: string;
 };
+
 function tabDestination(key: string, index: number, count: number): number | undefined {
   switch (key) {
     case 'ArrowLeft':
@@ -42,6 +46,7 @@ export function Tabs<Value extends string>({
       {items.map((item, index) => {
         const selected = item.value === value;
         const Glyph = item.icon && icons[item.icon];
+
         return (
           <Button
             key={item.value}

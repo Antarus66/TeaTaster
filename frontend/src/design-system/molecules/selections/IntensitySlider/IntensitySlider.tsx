@@ -1,8 +1,10 @@
 import React, { useImperativeHandle, useRef, useState } from 'react';
+
 import { Input } from '../../../elements/fields/Input/Input';
 import { Surface } from '../../../elements/layout/Surface/Surface';
 import { Text } from '../../../elements/content/Text/Text';
 import type { Intensity, IntensityHandle, SliderPosition } from '../../../contracts';
+
 import s from './IntensitySlider.module.css';
 
 type Props = {
@@ -34,6 +36,7 @@ export function IntensitySlider({ ref, label, labels, value, preview, onChange, 
       const rect = input.current!.getBoundingClientRect();
       if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return level(x);
     },
+
     focus: () => input.current?.focus({ preventScroll: true }),
   }));
 
@@ -111,7 +114,9 @@ export function IntensitySlider({ ref, label, labels, value, preview, onChange, 
             ) {
               set(undefined);
               onCancel();
-            } else commit(level(e.clientX));
+            } else {
+              commit(level(e.clientX));
+            }
           }}
         />
       </div>

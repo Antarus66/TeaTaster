@@ -1,6 +1,8 @@
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+
 import { Button } from '../../../elements/actions/Button/Button';
 import { classes } from '../../../utils/classes';
+
 import s from '../../../styles/reviewControls.module.css';
 
 export function ReviewRow({

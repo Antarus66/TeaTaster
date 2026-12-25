@@ -1,18 +1,14 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useId,
-  useLayoutEffect,
-  useState,
-} from 'react';
+import { createContext, useCallback, useContext, useId, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TabPanel, Tabs } from '../..';
+
 import type { View } from '@/domain/profile';
+
+import { TabPanel, Tabs } from '../..';
 import type { WorkspaceProps } from '../../profile/workspace';
 import { useProfileController } from '../../profile/useProfileController';
 import { HeaderTabs } from '../../profile/header';
 import { useRevealGroup, useWheelBounds } from './layout';
+
 import styles from './ProfileWorkspace.module.css';
 
 export { ProfileHeaderScope, ProfileHeaderSlot } from '../../profile/header';
@@ -37,11 +33,14 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
   const onRest = useCallback((view: View) => {
     if (view === 'wheel') setProjecting(undefined);
   }, []);
+
   useLayoutEffect(() => {
     // Recovery can switch views without a pointer or keyboard event on the tabs.
-    if (wheel && !active)
+    if (wheel && !active) {
       document.getElementById(id + '-tab-wheel')?.focus({ preventScroll: true });
+    }
   }, [wheel, active, id]);
+
   const { full, wheelRect } = useWheelBounds();
   useRevealGroup(full, active, current, i18n.language);
 

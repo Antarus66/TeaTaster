@@ -1,25 +1,26 @@
-import { Button } from '@/design-system';
-import { MemberHeading } from '@/features/history';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
+
+import { Button } from '@/design-system';
+import { MemberHeading, Timeline } from '@/features/history';
 import { useDraft } from '@/features/tasting';
 import { api } from '@/shared/http';
 import { useSession } from '@/features/account';
-import { AromaTree } from '@/domain/wheel';
-import { Wheel } from '@/domain/wheel';
-import { validateWheel } from '@/domain/wheel';
-import { Timeline } from '@/features/history';
+import { AromaTree, validateWheel, type Wheel } from '@/domain/wheel';
 import { useSquare } from '@/shared/hooks';
+
 const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/AromaCircle'), {
   ssr: false,
 });
+
 function Preview() {
-  const { t } = useTranslation(),
-    { ready, start } = useDraft();
-  const [tree, set] = useState<AromaTree>(),
-    [failed, fail] = useState(false);
+  const { t } = useTranslation();
+  const { ready, start } = useDraft();
+  const [tree, set] = useState<AromaTree>();
+  const [failed, fail] = useState(false);
   const { ref, size } = useSquare();
+
   useEffect(() => {
     let active = true;
     api<Wheel>('wheels/current/')
@@ -30,10 +31,12 @@ function Preview() {
       .catch(() => {
         if (active) fail(true);
       });
+
     return () => {
       active = false;
     };
   }, []);
+
   return (
     <div ref={ref} className="preview">
       {failed ? (
@@ -51,10 +54,11 @@ function Preview() {
     </div>
   );
 }
+
 export default function Home() {
-  const { user, login, failed } = useSession(),
-    { ready, start, resume, draft } = useDraft(),
-    { t } = useTranslation();
+  const { user, login, failed } = useSession();
+  const { ready, start, resume, draft } = useDraft();
+  const { t } = useTranslation();
   if (user === undefined || failed) return null;
   const actions = (
     <div className="actions">
@@ -73,6 +77,7 @@ export default function Home() {
       )}
     </div>
   );
+
   return user ? (
     <main className="paper listing">
       <MemberHeading resume={draft ? resume : undefined} start={() => start()} ready={ready} />

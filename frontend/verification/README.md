@@ -97,11 +97,13 @@ tracked and untracked payloads for accidental defaults.
 
 Use Node 24 and run `npm ci` in `frontend/`. Read the [architecture guide](../ARCHITECTURE.md).
 Run `npm run verify:architecture` for the local rules and their fixture tests.
-The pull request job **Frontend architecture** runs these commands. A repository
+Run `npm run format:check` for Prettier and `npm run lint` for ESLint and design
+system boundaries. Use `npm run format` to apply the [formatting rules](../ARCHITECTURE.md#code-style).
+The pull request job **Frontend architecture** runs the read-only checks. A repository
 administrator can select this job as a required check. The workflow alone does
 not configure branch protection.
 
-Run `npm run verify:frontend` on the reference host. It checks architecture,
+Run `npm run verify:frontend` on the reference host. It checks architecture and formatting,
 runs `npm run verify:design`, builds Next and compares individual results
 with [the reviewed inventory](architecture/continuity/expected.json).
 The inventory covers unit test names, journey names, catalog cases and story

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { expect, userEvent } from 'storybook/test';
+
 import {
   AllControl,
   CameraControls,
@@ -13,9 +14,11 @@ import {
   TraceSelect,
 } from '@/design-system';
 import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
+
 import { choices } from '../review/springMist';
 
 const meta = { title: 'Molecules/Profile controls' } satisfies Meta;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 const phone = { viewport: { value: 'phone' }, locale: 'ua' };
@@ -26,6 +29,7 @@ function TabGroups() {
   const panel = useId();
   const [view, setView] = useState('wheel');
   const [tab, setTab] = useState('table');
+
   return (
     <form style={{ display: 'grid', gap: 'var(--tt-space-12)', justifyItems: 'center' }}>
       <Tabs
@@ -82,11 +86,13 @@ export const TabsAndPanels: Story = {
     await expect(side).toHaveAttribute('aria-labelledby', infusions.id);
   },
 };
+
 // Start on Full wheel so pointer hover can be compared with the panel tabs below.
 export const HeaderHover: Story = { render: () => <TabGroups /> };
 export const PhoneTabs: Story = { globals: phone, render: () => <TabGroups /> };
 
 type Demo = { long?: boolean; empty?: boolean };
+
 function Inspector({ long, empty }: Demo) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'ua' ? 'ua' : 'en';
@@ -101,15 +107,18 @@ function Inspector({ long, empty }: Demo) {
   const numbers = long ? Array.from({ length: 20 }, (_, i) => i + 1) : [1, 3];
   const [trace, setTrace] = useState(long ? aroma.id : '');
   const [number, select] = useState<number | undefined>();
+
   function show(id = '', n?: number) {
     setTrace(id);
     select(n);
   }
+
   const summary = number
     ? t('ui.infusion', { number })
     : trace
       ? numbers.join(' · ')
       : t('ui.allAromas');
+
   return (
     <form style={{ display: 'grid', gap: 'var(--tt-space-12)', maxWidth: '360px' }}>
       <TraceSelect
@@ -200,6 +209,7 @@ function Camera({ tower, disabled }: { tower?: boolean; disabled?: boolean }) {
   const [zoom, setZoom] = useState(100);
   const [names, setNames] = useState(true);
   const [infusions, setInfusions] = useState(true);
+
   return (
     <>
       <CameraControls
@@ -218,9 +228,11 @@ function Camera({ tower, disabled }: { tower?: boolean; disabled?: boolean }) {
     </>
   );
 }
+
 export const PlanCamera: Story = { render: () => <Camera /> };
 export const TowerCamera: Story = { render: () => <Camera tower /> };
 export const Disabled: Story = { render: () => <Camera disabled tower /> };
+
 export const PhoneCamera: Story = {
   globals: phone,
   render: () => <Camera tower />,

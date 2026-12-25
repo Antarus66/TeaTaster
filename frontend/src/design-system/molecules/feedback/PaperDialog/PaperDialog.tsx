@@ -1,9 +1,11 @@
-import { useId, type ReactNode } from "react";
+import { useId, type ReactNode } from 'react';
+
 import { Heading } from '../../../elements/content/Heading/Heading';
 import { IconButton } from '../../../elements/actions/IconButton/IconButton';
 import { Text } from '../../../elements/content/Text/Text';
 import { Dialog } from '../../../portals';
-import styles from "./PaperDialog.module.css";
+
+import styles from './PaperDialog.module.css';
 
 export function PaperDialog({
   open,
@@ -24,6 +26,7 @@ export function PaperDialog({
 }) {
   const titleId = useId();
   const descriptionId = useId();
+
   return (
     <Dialog
       open={open}

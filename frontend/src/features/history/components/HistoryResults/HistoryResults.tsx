@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
-import type { TimelineData } from '../../types/history.types';
+
 import { tastingDate } from '@/shared/i18n/format';
 import {
   ActionRow,
@@ -13,6 +13,9 @@ import {
   RecordCard,
   Text,
 } from '@/design-system';
+
+import type { TimelineData } from '../../types/history.types';
+
 import styles from '../history.module.css';
 
 export default function HistoryResults({
@@ -34,7 +37,7 @@ export default function HistoryResults({
   const lang = i18n.language === 'ua' ? 'ua' : 'en';
   if (pending) return <p role="status">{t('ui.loading')}</p>;
   if (error) return <Alert>{t('ui.fetchError')}</Alert>;
-  if (!data?.total)
+  if (!data?.total) {
     return filtered ? (
       <div className={styles.zero}>
         <EmptyState
@@ -56,6 +59,8 @@ export default function HistoryResults({
     ) : (
       <p>{t('degustation.no-degustations')}</p>
     );
+  }
+
   return (
     <>
       {data.results.map((r) => (

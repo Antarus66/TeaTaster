@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import Document, { type DocumentContext, Head, Html, Main, NextScript } from 'next/document';
+import Document, { Head, Html, Main, NextScript, type DocumentContext } from 'next/document';
 
 export default class TeaDocument extends Document<{ nonce: string }> {
   static async getInitialProps(ctx: DocumentContext) {
@@ -15,6 +15,7 @@ export default class TeaDocument extends Document<{ nonce: string }> {
     const initial = await Document.getInitialProps(ctx);
     ctx.res?.setHeader('X-Tea-Style-Nonce', nonce);
     ctx.res?.setHeader('Cache-Control', 'private, no-store');
+
     return { ...initial, nonce };
   }
 

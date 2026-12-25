@@ -1,12 +1,15 @@
 import React from 'react';
-import { afterEach, test, expect, vi } from 'vitest';
-import { cleanup, act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+
 import '@/shared/i18n';
 import HistoryFilters from './HistoryFilters';
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
 function setup() {
   const onApply = vi.fn();
   render(
@@ -14,10 +17,13 @@ function setup() {
   );
   const toggle = screen.getByRole('button', { name: 'Filters' });
   fireEvent.click(toggle);
+
   return { toggle, onApply };
 }
+
 const change = (key, value) =>
   fireEvent.change(document.querySelector('[name="' + key + '"]'), { target: { value } });
+
 test('seven fields, invalid bounds and one atomic commit', () => {
   const { toggle, onApply } = setup();
   expect([...screen.getByRole('form').querySelectorAll('[name]')].map((el) => el.name)).toEqual([
@@ -42,6 +48,7 @@ test('seven fields, invalid bounds and one atomic commit', () => {
   ]);
   expect(document.activeElement).toBe(toggle);
 });
+
 test('sheet preserves pending edits across reflow, Escape cancels staged clear', () => {
   const media = new EventTarget();
   media.matches = true;

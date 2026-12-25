@@ -2,9 +2,10 @@ import { checkRegister } from './continuity/register.mjs';
 import { verifySkills } from './skills.mjs';
 import { inventory } from './inventory.mjs';
 import { components } from './components.mjs';
-import { graph, cycles } from './graph/check.mjs';
+import { cycles, graph } from './graph/check.mjs';
 
 const findings = [];
+
 function report(rule, file, line, message, warning = false) {
   findings.push({ rule, file, line, message, warning });
 }
@@ -21,7 +22,9 @@ try {
       [warning ? 'WARN' : 'ERROR', rule, file + ':' + line, message].join(' '),
     )
     .sort();
-  for (const message of messages) console.log(message);
+  for (const message of messages) {
+    console.log(message);
+  }
   console.log(
     'Checked',
     files.size,

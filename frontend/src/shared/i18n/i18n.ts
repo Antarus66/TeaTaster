@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+
 import * as enLocale from './locales/en.json';
 import * as uaLocale from './locales/ua.json';
 
@@ -51,6 +52,7 @@ export function restoreLanguage() {
   } catch {
     // Use the initial language if storage is blocked.
   }
+
   return () => {
     i18n.off('languageChanged', updateDocument);
   };

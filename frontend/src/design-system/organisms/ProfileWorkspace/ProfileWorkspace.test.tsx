@@ -1,5 +1,6 @@
-import { cleanup, render, screen, fireEvent, act } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+
 import ProfileWorkspace, {
   ProfileHeaderScope,
   ProfileHeaderSlot,
@@ -12,10 +13,12 @@ import type { SceneProps } from '@/domain/profile';
 import { profileFixtures } from '../../../../stories/profile/profileFixtures';
 
 vi.mock('next/router', () => ({ useRouter: () => ({ pathname: '/' }) }));
+
 afterEach(cleanup);
 
 function Form() {
   const recover = useRequestFullWheel();
+
   return (
     <form>
       <Input aria-label="Notes" />
@@ -44,9 +47,7 @@ function setup() {
         Scene={Scene}
         Panel={({ dispatch }) => (
           <Button
-            onClick={() =>
-              dispatch({ type: 'select', selection: { kind: 'group', number: 6 } })
-            }
+            onClick={() => dispatch({ type: 'select', selection: { kind: 'group', number: 6 } })}
           >
             Select six
           </Button>
@@ -62,6 +63,7 @@ function setup() {
     </ProfileHeaderScope>
   );
   const { rerender } = render(page('one'));
+
   return {
     onCurrent,
     replace: (id: string, data = profileFixtures.spring) => rerender(page(id, data)),

@@ -1,7 +1,9 @@
 const { test, expect } = require('@playwright/test');
 const { login } = require('../shared/login');
+
 const leaf = (page) => page.locator('[data-ring=outer][aria-label=Lemon]');
 const marker = (page) => page.locator('.tray [data-intensity]');
+
 async function coordinates(page) {
   const box = await leaf(page).locator('path').first().boundingBox();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -63,6 +65,7 @@ test('holding for a preview never rates a plain pick or adds an unpicked leaf', 
 
 test.describe('phone intensity', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
   test('one continuous gesture selects the original leaf, marker taps and cancelled gestures are inert', async ({
     page,
     context,
@@ -114,6 +117,7 @@ test('tracked and session values survive offline edits, guest claim, rejection a
   context,
 }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   await page.goto('/new-degustation');
   const track = page.getByLabel('Track infusions');
   await track.click();

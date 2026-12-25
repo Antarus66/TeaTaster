@@ -1,9 +1,12 @@
 import React from 'react';
-import { test, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, screen, fireEvent, waitFor } from '@testing-library/react';
-import * as UI from '@/design-system';
+import { afterEach, expect, test, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
+
+import * as UI from '@/design-system';
+
 afterEach(cleanup);
+
 test('strength is announced once and its marker never removes an occurrence', () => {
   const remove = vi.fn();
   const intensity = { value: 4, label: 'Intensity 4 of 5 · Leading note' };
@@ -42,13 +45,17 @@ test('strength is announced once and its marker never removes an occurrence', ()
   button.click();
   expect(remove).toHaveBeenCalledExactlyOnceWith('r', 1);
 });
+
 test('inventory remains discoverable without route providers', () => {
   const docs = readFileSync('src/design-system/Components.md', 'utf8');
-  for (const name of Object.keys(UI)) expect(docs).toMatch(new RegExp('\\b' + name + '\\b'));
+  for (const name of Object.keys(UI)) {
+    expect(docs).toMatch(new RegExp('\\b' + name + '\\b'));
+  }
 });
+
 test('fields and action semantics', () => {
-  const click = vi.fn(),
-    submit = vi.fn((e) => e.preventDefault());
+  const click = vi.fn();
+  const submit = vi.fn((e) => e.preventDefault());
   render(
     <UI.Panel>
       <form id="a" onSubmit={submit}>
@@ -80,9 +87,10 @@ test('fields and action semantics', () => {
   screen.getByText('Apply').click();
   expect(submit).toHaveBeenCalledOnce();
 });
+
 test('controlled chips keep occurrence identity', () => {
-  const remove = vi.fn(),
-    label = 'Троянда '.repeat(30);
+  const remove = vi.fn();
+  const label = 'Троянда '.repeat(30);
   render(
     <UI.ChipList>
       {[1, 2].map((n) => (
@@ -105,6 +113,7 @@ test('controlled chips keep occurrence identity', () => {
   screen.getByLabelText('Clear').click();
   expect(remove).toHaveBeenLastCalledWith('Type');
 });
+
 test('removable chips have one named action each and saved choices stay inert', () => {
   const remove = vi.fn();
   const submit = vi.fn((event) => event.preventDefault());
@@ -144,6 +153,7 @@ test('removable chips have one named action each and saved choices stay inert', 
   expect(remove.mock.calls).toEqual([['lemon', 2], ['Тип']]);
   expect(submit).not.toHaveBeenCalled();
 });
+
 test('rating and number bounds', () => {
   const change = vi.fn();
   render(
@@ -168,6 +178,7 @@ test('rating and number bounds', () => {
   }
   expect(change.mock.calls).toEqual([[null], [7]]);
 });
+
 test('brewing and active group selection', () => {
   const fields = [{ key: 'temp', label: 'Temp', value: 80, unit: '°C' }];
   const change = vi.fn();
@@ -184,9 +195,11 @@ test('brewing and active group selection', () => {
   expect(change).toHaveBeenCalledWith('temp', '90');
   expect(screen.getByText('80 °C')).toBeTruthy();
 });
+
 test('pressed card in dialog restores focus after dismissal', async () => {
   function Sample() {
     const [open, set] = React.useState(false);
+
     return (
       <UI.Panel>
         <UI.Button onClick={() => set(true)}>Open</UI.Button>
@@ -200,6 +213,7 @@ test('pressed card in dialog restores focus after dismissal', async () => {
       </UI.Panel>
     );
   }
+
   render(<Sample />);
   const trigger = screen.getByText('Open');
   trigger.focus();
@@ -217,11 +231,17 @@ test('compact fields keep independent labels, defaults and measurement semantics
     <>
       <UI.Input aria-label="Regular" />
       <UI.FormField label="Tea" action={<UI.Button>New tea</UI.Button>}>
-        <UI.Select density="compact"><option>Oolong</option></UI.Select>
+        <UI.Select density="compact">
+          <option>Oolong</option>
+        </UI.Select>
       </UI.FormField>
-      <UI.BrewingFields inline min={0.000001} title="Brewing"
+      <UI.BrewingFields
+        inline
+        min={0.000001}
+        title="Brewing"
         fields={[{ key: 'volume', value: '150', label: 'Water (ml)', unit: '' }]}
-        onChange={change} />
+        onChange={change}
+      />
     </>,
   );
   expect(screen.getByLabelText('Regular').className).not.toContain('compact');
@@ -235,9 +255,9 @@ test('compact fields keep independent labels, defaults and measurement semantics
 });
 
 test('slider previews four when unset and commits only an explicit selection', () => {
-  const change = vi.fn(),
-    cancel = vi.fn(),
-    submit = vi.fn((e) => e.preventDefault());
+  const change = vi.fn();
+  const cancel = vi.fn();
+  const submit = vi.fn((e) => e.preventDefault());
   const labels = ['Unset', 'Faint', 'Hint', 'Distinct', 'Leading', 'Dominant'];
   const show = (value) => (
     <form onSubmit={submit}>

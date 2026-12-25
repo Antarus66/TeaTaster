@@ -1,6 +1,8 @@
 import { useId } from 'react';
+
 import { Button } from '../../../elements/actions/Button/Button';
 import type * as C from '../../../contracts';
+
 import s from '../../../styles/components.module.css';
 
 export function InfusionRanges({
@@ -11,6 +13,7 @@ export function InfusionRanges({
   occupiedLabel,
 }: C.InfusionRangesProps) {
   const description = useId();
+
   return (
     <div role="group" aria-label={label} className={s.ranges}>
       <span hidden id={description}>

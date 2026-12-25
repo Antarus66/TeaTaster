@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
-import type { ProfilePoint, ProfileRoute } from './contracts';
+
 import { layout } from '@/domain/wheel';
+
+import type { ProfilePoint, ProfileRoute } from './contracts';
 import { profileFixtures as fixtures, profileTree } from '../../../stories/profile/profileFixtures';
 
 it('keeps observations optional and route permissions separate', () => {
@@ -22,16 +24,18 @@ it('keeps observations optional and route permissions separate', () => {
   expect(fixtures.many.groups).toHaveLength(20);
   expect(fixtures.unavailable.tree).toBeNull();
 });
+
 it('pins the study to its six real sets of outer leaves', () => {
   const { outer } = layout(profileTree);
   const ids = new Set(outer.map((n) => n.id));
   expect(outer).toHaveLength(120);
-  expect(fixtures.spring.groups.map((g) => g.picks.filter((id) => ids.has(id)).length)).toEqual(
-    [6, 8, 8, 8, 7, 5],
-  );
+  expect(fixtures.spring.groups.map((g) => g.picks.filter((id) => ids.has(id)).length)).toEqual([
+    6, 8, 8, 8, 7, 5,
+  ]);
   expect(fixtures.inner.groups[0].picks.some((id) => ids.has(id))).toBe(false);
   expect(fixtures.empty.groups).toEqual([]);
 });
+
 it('matches AromaIntensity and SessionStrength for the historical identities', () => {
   const scores = (fixture: typeof fixtures.rated) =>
     fixture.groups.map((g) =>
@@ -51,12 +55,5 @@ it('matches AromaIntensity and SessionStrength for the historical identities', (
   ]);
   expect(scores(fixtures.session)[0].Lemon).toBe(3);
   const levels = fixtures.levels.groups[0];
-  expect(levels.picks.map((id) => levels.intensities?.[id])).toEqual([
-    1,
-    2,
-    3,
-    4,
-    5,
-    undefined,
-  ]);
+  expect(levels.picks.map((id) => levels.intensities?.[id])).toEqual([1, 2, 3, 4, 5, undefined]);
 });

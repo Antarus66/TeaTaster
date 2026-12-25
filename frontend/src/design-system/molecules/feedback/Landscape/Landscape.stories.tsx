@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+
 import { Landscape } from '../../..';
 
 const meta = {
@@ -14,5 +15,6 @@ const meta = {
     ),
   ],
 } satisfies Meta<typeof Landscape>;
+
 export default meta;
 export const Standalone: StoryObj<typeof meta> = {};

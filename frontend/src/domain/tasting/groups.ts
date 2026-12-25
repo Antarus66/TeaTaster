@@ -1,11 +1,13 @@
-import { Aroma } from '@/domain/wheel';
-import { Draft } from './contracts';
+import type { Aroma } from '@/domain/wheel';
+
+import type { Draft } from './contracts';
 
 export function groups(draft: Draft, selected: Aroma[], lang: string) {
   const collator = new Intl.Collator(lang === 'ua' ? 'uk' : 'en');
   const numbers = draft.tracking
     ? [...new Set(Object.values(draft.picks).flat())].sort((a, b) => a - b)
     : [0];
+
   return numbers.map((number) => ({
     number,
     intensities: draft.intensities?.[number],
@@ -26,6 +28,7 @@ export function visibleGroups(draft: Draft, selected: Aroma[], lang: string) {
     rows.push({ number: draft.current, items: [], intensities: undefined });
     rows.sort((a, b) => a.number - b.number);
   }
+
   return rows.map((row) => ({
     ...row,
     current: draft.tracking && row.number === draft.current,

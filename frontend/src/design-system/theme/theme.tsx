@@ -1,14 +1,17 @@
 import React, { type ReactNode } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+
 import { tokens } from '../tokens';
 
 const { color, font, type, lineHeight, weight, state, radius } = tokens;
 const heading = { fontFamily: font.heading, fontWeight: weight.heading };
+
 const body = {
   fontFamily: font.body,
   fontSize: type.body,
   lineHeight: lineHeight.body,
 };
+
 export const theme = createTheme({
   palette: {
     primary: { main: color.green, contrastText: color.onGreen },
@@ -58,6 +61,7 @@ export const theme = createTheme({
     },
   },
 });
+
 export function TeaThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
 }

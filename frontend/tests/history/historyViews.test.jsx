@@ -1,13 +1,16 @@
 import React from 'react';
-import { it, expect, vi } from 'vitest';
-import { render, fireEvent, screen } from '@testing-library/react';
+import { expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+
 import '@/shared/i18n';
 import MemberHeading from '@/features/history/components/MemberHeading/MemberHeading';
 import HistoryResults from '@/features/history/components/HistoryResults/HistoryResults';
 import HistoryFilters from '@/features/history/components/HistoryFilters/HistoryFilters';
+import { occurrences, spring } from '../../stories/review/springMist';
+
 it('keeps start and applied criteria independent of empty results', () => {
-  const start = vi.fn(),
-    apply = vi.fn();
+  const start = vi.fn();
+  const apply = vi.fn();
   render(
     <>
       <MemberHeading start={start} ready />
@@ -26,7 +29,6 @@ it('keeps start and applied criteria independent of empty results', () => {
   expect(apply).toHaveBeenCalledWith({ name: 'Jade' });
 });
 
-import { spring, occurrences } from '../../stories/review/springMist';
 it('preserves every choice from three groups on a single summary', () => {
   const picks = occurrences.flatMap((g) => g.picks);
   expect(picks).toHaveLength(16);
@@ -46,13 +48,16 @@ it('preserves every choice from three groups on a single summary', () => {
     expect(container.textContent).not.toBe('');
   }
 });
+
 it('offers distinct recovery and draft-aware start callbacks', () => {
-  const clear = vi.fn(),
-    start = vi.fn();
+  const clear = vi.fn();
+  const start = vi.fn();
   const { container } = render(
     <HistoryResults data={{ total: 0, results: [] }} filtered clear={clear} start={start} />,
   );
-  for (const button of container.querySelectorAll('button')) fireEvent.click(button);
+  for (const button of container.querySelectorAll('button')) {
+    fireEvent.click(button);
+  }
   expect(clear).toHaveBeenCalledOnce();
   expect(start).toHaveBeenCalledOnce();
 });

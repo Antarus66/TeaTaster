@@ -1,12 +1,15 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { layout, type Aroma, type AromaTree } from '@/domain/wheel';
+
 import { ChoiceRing } from './ChoiceRing/ChoiceRing';
 import { band, rimRadius } from './geometry';
-import { useTranslation } from 'react-i18next';
-import { layout, type Aroma, type AromaTree } from '@/domain/wheel';
 import { ArcLabel } from '../..';
 import { categoryLabel, lowerHalf } from './labels';
-import styles from './AromaCircle.module.css';
 import { useIntensity, type Editor } from './useIntensity';
+
+import styles from './AromaCircle.module.css';
 
 const outerDividerWidth = 2;
 const tipLengths = [90, 57, 77, 46, 68, 86, 53, 74, 50, 83, 62, 88, 59, 75];
@@ -20,36 +23,33 @@ type Props = {
   selected?: string[];
   intensity?: Editor;
 };
-export default function AromaCircle({
-  width,
-  aromaTree,
-  onPick,
-  preview,
-  projection,
-  selected = [],
-  intensity,
-}: Props) {
+
+export default function AromaCircle(props: Props) {
+  const { width, aromaTree, onPick, preview, projection, selected = [], intensity } = props;
   const { t, i18n } = useTranslation();
   const { outer, taste, character, spans, levels } = useMemo(() => layout(aromaTree), [aromaTree]);
   const editor = useIntensity(outer, intensity);
-  const [hint, show] = useState<{ node: Aroma; x: number; y: number }>();
-  function point(node: Aroma, el: SVGGElement) {
+  const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
+
+  function showHint(node: Aroma, el: SVGGElement) {
     const wheel = el.ownerSVGElement?.getBoundingClientRect();
     if (!wheel) return;
     const box = el.getBoundingClientRect();
-    show({
+    setHint({
       node,
       x: Math.max(0, Math.min(width - Math.min(width, 210), box.x - wheel.x)),
       y: Math.max(0, box.y - wheel.y - 36),
     });
   }
+
   const touchTarget = useRef<Element | null>(null);
   const choices = {
     selected,
     onPick,
-    onPreview: preview ? point : undefined,
-    onLeave: preview ? () => show(undefined) : undefined,
+    onPreview: preview ? showHint : undefined,
+    onLeave: preview ? () => setHint(undefined) : undefined,
   };
+
   return (
     <div
       className={styles.chartAnchor}
@@ -103,6 +103,7 @@ export default function AromaCircle({
               const inner = depth ? 530 + ((depth - 1) * 135) / levels : 450;
               const outerRadius = depth ? inner + 135 / levels : 530;
               const label = node.label(i18n.language);
+
               return (
                 <g key={node.id} data-category={node.id} role="img" aria-label={label}>
                   <path
@@ -155,6 +156,7 @@ export default function AromaCircle({
                 const angle = (start + end) / 2;
                 const label = node.label(i18n.language);
                 const active = node.leaves().some((leaf) => selected.includes(leaf.id));
+
                 return (
                   <g key={node.id} data-family={node.id}>
                     <path

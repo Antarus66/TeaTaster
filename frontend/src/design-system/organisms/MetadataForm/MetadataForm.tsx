@@ -1,7 +1,9 @@
-import { units,type Metadata,type Metrics } from '@/domain/tasting';
-import { BrewingFields, Input, Select, Textarea, Rating } from '../..';
 import { useTranslation } from 'react-i18next';
 import React from 'react';
+
+import { units, type Metadata, type Metrics } from '@/domain/tasting';
+
+import { BrewingFields, Input, Rating, Select, Textarea } from '../..';
 
 export function MetadataForm({
   live = false,
@@ -17,6 +19,7 @@ export function MetadataForm({
   change: (v: Metadata) => void;
 }) {
   const { t } = useTranslation();
+
   function measure(k: number, field: string, reading: string) {
     change({
       ...value,
@@ -26,6 +29,7 @@ export function MetadataForm({
       },
     });
   }
+
   return (
     <>
       <div className="fields">

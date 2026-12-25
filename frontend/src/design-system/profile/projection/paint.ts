@@ -1,4 +1,3 @@
-import { tokens } from '../../tokens';
 import {
   maxRadius,
   polar,
@@ -8,6 +7,8 @@ import {
   type ProfileState,
   type Vertex,
 } from '@/domain/profile';
+
+import { tokens } from '../../tokens';
 import { clamp, matches, type Mark, type Projection, type XY } from './projection';
 import { leaders, type Level } from './annotations';
 
@@ -16,6 +17,7 @@ const { green, paper, panel, ink, muted } = tokens.color;
 // Every face, wash and point comes from the same outer leaves as the label map.
 type Labels = Map<string, { name: string; color: string }>;
 type Plane = Geometry['planes'][number];
+
 type Drawing = ReturnType<typeof drawing> & {
   labels: Labels;
   selection: ProfileState['selection'];
@@ -25,6 +27,7 @@ type Drawing = ReturnType<typeof drawing> & {
 
 function drawing(ctx: CanvasRenderingContext2D, frame: Projection) {
   const { project, scale } = frame;
+
   function path(vertices: readonly Vertex[], close = true) {
     ctx.beginPath();
     for (const v of vertices) {
@@ -33,23 +36,27 @@ function drawing(ctx: CanvasRenderingContext2D, frame: Projection) {
     }
     if (close) ctx.closePath();
   }
+
   function fill(color: string, alpha: number) {
     ctx.fillStyle = color;
     ctx.globalAlpha = clamp(alpha);
     ctx.fill();
   }
+
   function stroke(color: string, thickness: number, alpha: number) {
     ctx.strokeStyle = color;
     ctx.lineWidth = thickness;
     ctx.globalAlpha = clamp(alpha);
     ctx.stroke();
   }
+
   function ring(radius: number, y: number, opacity: number, dashed = false) {
     path(Array.from({ length: 192 }, (_, i) => polar((i * turn) / 192, radius, y)));
     if (dashed) ctx.setLineDash([3 * scale, 4 * scale]);
     stroke(dashed ? green : muted, (dashed ? 1 : 0.6) * scale, opacity);
     ctx.setLineDash([]);
   }
+
   function dot(center: XY, r: number) {
     ctx.beginPath();
     ctx.arc(center.x, center.y, r, 0, turn);
@@ -67,8 +74,9 @@ function drawGrid(
   const flat = (1 - lift) ** 3;
   if (flat > 0) ring(maxRadius, 0, flat * 0.36 * reveal, true);
   if (lift > 0) {
-    for (const radius of [maxRadius * 0.42, maxRadius * 0.72, maxRadius])
+    for (const radius of [maxRadius * 0.42, maxRadius * 0.72, maxRadius]) {
       ring(radius, 0, lift * 0.44);
+    }
     for (let i = 0; i < 12; i++) {
       path([polar((i * turn) / 12, 38, 0), polar((i * turn) / 12, maxRadius + 5, 0)], false);
       stroke(muted, 0.55 * scale, lift * 0.25);
@@ -166,12 +174,13 @@ function drawAnnotations(
   const { height } = frame;
   if (names) leaders(ctx, frame, marks, selection, hover?.id);
   if (hover) {
-    for (const mark of marks)
+    for (const mark of marks) {
       if (mark.point.id === hover.id) {
         dot(mark, mark.point === hover ? 10 : 8);
         stroke(paper, 4, 1);
         stroke(green, 2, 1);
       }
+    }
   }
   if (slots.length && frame.columns === 1) {
     if (names) {
@@ -226,5 +235,6 @@ export function paint(
   }
   drawAnnotations(canvas, marks, slots, state.names, hover);
   ctx.restore();
+
   return marks;
 }

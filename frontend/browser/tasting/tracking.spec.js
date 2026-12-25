@@ -1,5 +1,7 @@
 const { test, expect } = require('@playwright/test');
+
 test.use({ viewport: { width: 375, height: 720 } });
+
 test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await page.goto('/new-degustation');
   const track = page.getByText('Track infusions');
@@ -47,8 +49,9 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
     await disclosure.click();
     await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
   }
-  for (const name of ['Raspberry · Infusion 20', 'Lemon · Infusion 1', 'Lemon · Infusion 3'])
+  for (const name of ['Raspberry · Infusion 20', 'Lemon · Infusion 1', 'Lemon · Infusion 3']) {
     await expect(page.getByLabel('Remove ' + name, { exact: true })).toBeVisible();
+  }
 });
 
 test('matrix removal across ranges is reversible until confirmation', async ({ page }) => {
@@ -155,6 +158,7 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
     .toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(720);
 });
+
 test('live markers follow number without losing focus', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.getByText('Track infusions').click();

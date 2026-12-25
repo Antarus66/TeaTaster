@@ -1,39 +1,45 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { Button, ChipList, FlavorChip, InfusionGroup, ScrollTray, Text } from '@/design-system';
 import { intensityLabel } from '@/design-system/labels/intensity';
-import { visibleGroups, type GroupDisclosure } from '@/domain/tasting';
+import type { GroupDisclosure, visibleGroups } from '@/domain/tasting';
 
 type TrayProps = GroupDisclosure & {
   decoration?: React.ReactNode;
   rows: ReturnType<typeof visibleGroups>;
   remove: (id: string, n?: number) => void;
 };
+
 export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: TrayProps) {
   const { t } = useTranslation();
   const tray = useRef<HTMLDivElement>(null);
   const active = rows.find((row) => row.current)?.number;
+
   useEffect(() => {
     const el = tray.current;
     const heading = el?.querySelector<HTMLElement>('[aria-current=true] > :first-child');
     if (!el || !heading) return;
-    const frame = el.getBoundingClientRect(),
-      box = heading.getBoundingClientRect();
+    const frame = el.getBoundingClientRect();
+    const box = heading.getBoundingClientRect();
     if (box.top < frame.top || box.bottom > frame.bottom) el.scrollTop += box.top - frame.top - 12;
   }, [active]);
+
   function removePick(id: string, infusion?: number) {
     const el = tray.current;
     const index = el
       ? Array.from(el.querySelectorAll('button')).findIndex((b) => b === document.activeElement)
       : -1;
     remove(id, infusion);
-    if (index >= 0 && el)
+    if (index >= 0 && el) {
       requestAnimationFrame(() => {
         if (document.activeElement !== document.body) return;
         const buttons = el.querySelectorAll('button');
         (buttons[Math.min(index, buttons.length - 1)] ?? el).focus();
       });
+    }
   }
+
   return (
     <ScrollTray
       ref={tray}
@@ -82,6 +88,7 @@ function SelectionRow({ row, expanded, onToggle, remove }: RowProps) {
     <div>{label}</div>
   );
   if (!open) return <div className="folded">{heading}</div>;
+
   return (
     <InfusionGroup variant="ruled" className="group" current={current} heading={heading}>
       {temporary ? <p>{t('ui.pickHint')}</p> : chips}
@@ -96,10 +103,12 @@ function SelectionChips({
 }: Pick<RowProps, 'row' | 'remove'> & { name: string }) {
   const { t, i18n } = useTranslation();
   const { items, number, intensities } = row;
+
   return (
     <ChipList className="chips">
       {items.map((aroma) => {
         const text = aroma.label(i18n.language);
+
         return (
           <FlavorChip
             key={aroma.id}

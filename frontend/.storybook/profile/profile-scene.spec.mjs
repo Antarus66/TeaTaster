@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
 import { serveCatalog } from '../static.mjs';
 
 test.beforeEach(serveCatalog);
@@ -64,6 +65,7 @@ test('the first infusion stays on the wheel through orbit and zoom', async ({ pa
         x: radius * Math.sin(angle),
         y: -radius * Math.cos(angle),
       });
+
       return { x: el.clientWidth / 2 + point.x, y: el.clientHeight / 2 + point.y };
     });
     await canvas.hover({ position });
@@ -100,8 +102,8 @@ test('both label sets toggle independently, and orbit, zoom and reset preserve s
   await expect(scene).toHaveAttribute('data-zoom', '1.00');
   await expect(level).toHaveAttribute('aria-pressed', 'true');
   const bounds = await canvas.boundingBox();
-  const x = bounds.x + bounds.width / 2,
-    y = bounds.y + bounds.height / 2;
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 110, y + 45);
@@ -132,6 +134,7 @@ test('a direct sweep reverses from the visible pose, and a motion preference cha
     const before = surface.dataset.lift;
     document.querySelectorAll('[role=tab]')[2].click();
     await Promise.resolve();
+
     return [before, surface.dataset.lift];
   });
   expect(Number(before)).toBeGreaterThan(0);
@@ -150,6 +153,7 @@ test('a direct sweep reverses from the visible pose, and a motion preference cha
 
 test.describe('phone', () => {
   test.use({ hasTouch: true, deviceScaleFactor: 2 });
+
   test('a touch hint remains bounded and is dismissed on resize and view change', async ({
     page,
   }) => {
@@ -163,8 +167,8 @@ test.describe('phone', () => {
     // Raspberry is the first sector. Its Spring Mist score is unset.
     const angle = Math.PI / 120;
     const r = (171 * 0.8 * Math.min(bounds.width, bounds.height)) / 674;
-    const x = bounds.width / 2 + r * Math.sin(angle),
-      y = bounds.height / 2 - r * Math.cos(angle);
+    const x = bounds.width / 2 + r * Math.sin(angle);
+    const y = bounds.height / 2 - r * Math.cos(angle);
     await canvas.tap({ position: { x, y } });
     const hint = page.locator('output');
     await expect(hint).toContainText('Raspberry');

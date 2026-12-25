@@ -1,30 +1,21 @@
 import { useId, useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Heading,
-  AllControl,
-  ScrollPanel,
-  TabPanel,
-  Tabs,
-  TraceSelect,
-} from '../..';
-import { profileIntensity } from '../../labels/profile';
+
 import { locale } from '@/shared/i18n/format';
 import { layout } from '@/domain/wheel';
-import type {
-  PanelProps,
-  PanelTab,
-  ProfileData,
-  ProfileGroup,
-  Selection,
-} from '@/domain/profile';
+import type { PanelProps, PanelTab, ProfileData, ProfileGroup, Selection } from '@/domain/profile';
+
+import { AllControl, Heading, ScrollPanel, TabPanel, Tabs, TraceSelect } from '../..';
+import { profileIntensity } from '../../labels/profile';
 import { Infusions } from './Infusions/Infusions';
 import { Table } from './Table/Table';
 import { useReveal } from './useReveal';
+
 import s from './ProfilePanel.module.css';
 
 const compact =
   '(max-width: 760px), (max-width: 1120px) and (orientation: portrait), (max-height: 490px)';
+
 function subscribe(onResize: () => void) {
   const media = window.matchMedia?.(compact);
   media?.addEventListener('change', onResize);
@@ -47,6 +38,7 @@ function choices({ tree, groups }: ProfileData, language: string) {
       .map((id) => byId.get(id)?.label)
       .filter(Boolean)
       .join(' · ');
+
   return { rows, byId, names };
 }
 
@@ -92,6 +84,7 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
   } else if (!rows.length) {
     detail = t('profile.empty');
   }
+
   return (
     <ScrollPanel title={context} hideTitle compact={small} className={s.scroll}>
       <div className={s.intro}>

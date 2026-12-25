@@ -1,6 +1,8 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+
 import type { ProfileEvent, ProfileRoute, Selection, View } from '@/domain/profile';
+
 import { useProfileController } from './useProfileController';
 import { profileFixtures as fixtures } from '../../../stories/profile/profileFixtures';
 
@@ -14,6 +16,7 @@ function open(route: ProfileRoute, data = fixtures.sparse, current = 3) {
   const initialProps = { ...route, ...source };
   const hook = renderHook(useProfileController, { initialProps });
   const send = (event: ProfileEvent) => act(() => hook.result.current.dispatch(event));
+
   return {
     ...hook,
     send,
@@ -145,11 +148,7 @@ it('keeps manual selections across projections without scheduling any advancemen
 
 it('never changes the live draft when returning from a cell or aroma trace', () => {
   const onCurrent = vi.fn();
-  const { view, select } = open(
-    { mode: 'live', pending: false, onCurrent },
-    fixtures.rated,
-    1,
-  );
+  const { view, select } = open({ mode: 'live', pending: false, onCurrent }, fixtures.rated, 1);
   view('profile');
   select({ kind: 'cell', id: '0', number: 2 });
   view('wheel');
@@ -185,11 +184,7 @@ it.each([fixtures.empty, fixtures.session])(
   'ignores manual numbers for empty or untracked data',
   (data) => {
     const onCurrent = vi.fn();
-    const { view, state, select } = open(
-      { mode: 'live', pending: false, onCurrent },
-      data,
-      0,
-    );
+    const { view, state, select } = open({ mode: 'live', pending: false, onCurrent }, data, 0);
     view('profile');
     select(group(1));
     expect(state().selection).toEqual(all);

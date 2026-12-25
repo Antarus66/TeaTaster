@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
 import ts from 'typescript';
-import { checkOwner, inventory } from '../inventory.mjs';
-import { components, measure } from '../components.mjs';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { roots, features } from '../policy.mjs';
+
+import { checkOwner, inventory } from '../inventory.mjs';
+import { components, measure } from '../components.mjs';
+import { features, roots } from '../policy.mjs';
 
 function inspect(data) {
   const issues = [];
@@ -18,8 +19,10 @@ function inspect(data) {
   components(files, (...issue) => issues.push(issue));
   return issues;
 }
+
 const dir = 'src/features/history/components/HistoryFilters/';
 const file = dir + 'HistoryFilters.tsx';
+
 test('one wrapped or default primary, private helper and dedicated companions', () => {
   const valid = {
     [file]: 'function Field(){} export default function HistoryFilters(){}',
@@ -41,6 +44,7 @@ test('one wrapped or default primary, private helper and dedicated companions', 
     }),
   ).toHaveLength(3);
 });
+
 test('locations and roles', () => {
   const issues = [];
   const report = (...item) => issues.push(item);
@@ -53,10 +57,13 @@ test('locations and roles', () => {
   checkOwner('src/bad', [], report);
   expect(issues).toHaveLength(4);
 });
+
 test('physical line boundaries and scoped size exception', () => {
   const issues = [];
   const report = (...item) => issues.push(item);
-  for (const size of [200, 201, 300, 301]) measure(file, size, report);
+  for (const size of [200, 201, 300, 301]) {
+    measure(file, size, report);
+  }
   expect(issues.map((i) => i[4])).toEqual([true, true, false]);
   const exception = {
     [file]: { max: 305, reason: 'one operation', review: 'split when behavior changes' },
@@ -65,21 +72,27 @@ test('physical line boundaries and scoped size exception', () => {
   measure(file, 306, report, exception);
   measure('other', 301, report, exception);
   expect(issues.slice(3).map((i) => i[4])).toEqual([true, false, false]);
-  for (const size of [50, 51])
+  for (const size of [50, 51]) {
     expect(inspect({ [file]: 'function helper(){' + '\n'.repeat(size - 1) + '}\n' })).toHaveLength(
       size - 50,
     );
+  }
 });
+
 test('scan direct files including hidden sources, nested folders and unknown roots', () => {
   const root = mkdtempSync(join(tmpdir(), 'frontend-'));
   try {
-    for (const name of roots) mkdirSync(join(root, name));
+    for (const name of roots) {
+      mkdirSync(join(root, name));
+    }
     const write = (file) => writeFileSync(join(root, file), '');
     for (let i = 0; i < 7; i++) {
       write('tests/' + i + '.ts');
       mkdirSync(join(root, 'tests', String(i)));
     }
-    for (const name of ['asset.png', 'README.md', '0/nested.ts']) write('tests/' + name);
+    for (const name of ['asset.png', 'README.md', '0/nested.ts']) {
+      write('tests/' + name);
+    }
     mkdirSync(join(root, 'src/features/history/components/a/b/c/d'), { recursive: true });
     for (const name of features) {
       mkdirSync(join(root, 'src/features', name), { recursive: true });
@@ -103,6 +116,7 @@ test('scan direct files including hidden sources, nested folders and unknown roo
     rmSync(root, { recursive: true, force: true });
   }
 });
+
 test('rejects a misplaced view or a story disconnected from the primary component', () => {
   expect(
     inspect({ 'src/features/history/utils/Button.tsx': 'export const Button=memo(()=>null)' }),

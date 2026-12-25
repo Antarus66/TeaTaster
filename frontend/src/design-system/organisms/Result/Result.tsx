@@ -1,23 +1,24 @@
-import type { Display } from '@/domain/tasting';
-import { useState, useMemo, type ReactNode, useEffect } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { projectReview, selectReview, type Display } from '@/domain/tasting';
+import { reviewProfile } from '@/domain/profile';
+import { tastingDate } from '@/shared/i18n/format';
+import { phoneWheel } from '@/shared/hooks';
+
 import ReviewWheel from '../ReviewWheel/ReviewWheel';
 import ProfileWorkspace from '../ProfileWorkspace/ProfileWorkspace';
 import ProfileScene from '../ProfileScene/ProfileScene';
 import ProfilePanel from '../ProfilePanel/ProfilePanel';
-import { reviewProfile } from '@/domain/profile';
-
-import { ActionRow, ScrollPanel, ScrollSummary, Landscape, Heading, Rating, Text } from '../..';
-import { tastingDate } from '@/shared/i18n/format';
+import { ActionRow, Heading, Landscape, Rating, ScrollPanel, ScrollSummary, Text } from '../..';
 import { ReviewSelections } from './ReviewSelections/ReviewSelections';
-import { projectReview, selectReview } from '@/domain/tasting';
-import styles from '../../styles/review.module.css';
 
+import styles from '../../styles/review.module.css';
 import phoneStyles from '../../styles/phone.module.css';
-import { phoneWheel } from '@/shared/hooks';
 
 function useReviewSize() {
   const [size, set] = useState({ width: 0, height: 0 });
+
   useEffect(() => {
     const view = window.visualViewport;
     const resize = () =>
@@ -28,11 +29,13 @@ function useReviewSize() {
     resize();
     window.addEventListener('resize', resize);
     view?.addEventListener('resize', resize);
+
     return () => {
       window.removeEventListener('resize', resize);
       view?.removeEventListener('resize', resize);
     };
   }, []);
+
   return size;
 }
 
@@ -67,6 +70,7 @@ export function Result({
         {!phone && primary}
       </footer>
     ) : undefined;
+
   const details = (
     <ScrollPanel
       title={t('ui.details')}
@@ -105,6 +109,7 @@ export function Result({
       </div>
     </ScrollPanel>
   );
+
   return (
     <ProfileWorkspace
       identity={String(result.id ?? result.started_at)}

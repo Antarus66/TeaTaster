@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import ProfilePanel from './ProfilePanel';
+
 import type { PanelProps, ProfileState } from '@/domain/profile';
 import { readings } from '@/domain/tasting';
+
+import ProfilePanel from './ProfilePanel';
 import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
 
 type ExampleProps = {
@@ -31,11 +33,9 @@ function Example({
   };
   const groups = data.groups.map((group) => ({
     ...group,
-    fields: readings(
-      Object.fromEntries(group.fields.map((field) => [field.key, field.value])),
-      t,
-    ),
+    fields: readings(Object.fromEntries(group.fields.map((field) => [field.key, field.value])), t),
   }));
+
   return (
     <div
       style={{
@@ -68,35 +68,44 @@ function Example({
 const meta = { title: 'Organisms/Profile panel', component: Example } satisfies Meta<
   typeof Example
 >;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 const phone = { locale: 'ua', viewport: { value: 'phone' } };
 
 export const Table: Story = {};
+
 export const Infusions: Story = {
   args: {
     mode: 'review',
     initial: { panel: 'infusions', selection: { kind: 'group', number: 3 } },
   },
 };
+
 export const TracedAroma: Story = {
   args: { initial: { selection: { kind: 'aroma', id: '4' } } },
 };
+
 export const RecordedAndUnset: Story = {
   args: { fixture: 'rated', initial: { selection: { kind: 'cell', id: '9', number: 2 } } },
 };
+
 export const Sparse: Story = { args: { fixture: 'sparse' } };
 export const OneAndTwo: Story = { args: { fixture: 'oneAndTwo' } };
 export const Empty: Story = { args: { fixture: 'empty' } };
+
 export const InnerOnly: Story = {
   args: { fixture: 'inner', initial: { selection: { kind: 'group', number: 1 } } },
 };
+
 export const Untracked: Story = { args: { fixture: 'session' } };
 export const TwentyGroups: Story = { args: { fixture: 'many', mode: 'review' } };
+
 export const Phone: Story = {
   globals: phone,
   args: { size: 'phone', initial: { selection: { kind: 'group', number: 3 } } },
 };
+
 export const Narrow: Story = {
   globals: phone,
   args: {
@@ -105,6 +114,7 @@ export const Narrow: Story = {
     initial: { selection: { kind: 'group', number: 20 } },
   },
 };
+
 export const LongName: Story = {
   globals: phone,
   args: {

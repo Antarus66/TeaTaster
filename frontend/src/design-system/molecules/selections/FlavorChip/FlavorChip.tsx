@@ -1,7 +1,9 @@
 import { Chip } from '../../../elements/content/Chip/Chip';
 import type * as C from '../../../contracts';
-import s from '../../../styles/components.module.css';
 import { RemovableChip } from '../RemovableChip/RemovableChip';
+
+import s from '../../../styles/components.module.css';
+
 export function FlavorChip(p: C.FlavorChipProps) {
   const strength = p.intensity;
   const label = p.label + (strength ? ' · ' + strength.label : '');
@@ -18,6 +20,7 @@ export function FlavorChip(p: C.FlavorChipProps) {
       </Chip>
     );
   if (!strength) return chip;
+
   return (
     <span className={s.rated} {...(p.variant === 'review' && { role: 'img', 'aria-label': label })}>
       {chip}

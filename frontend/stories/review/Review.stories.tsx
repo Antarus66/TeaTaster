@@ -1,20 +1,21 @@
-import { verifyWheelPaper } from '../tasting/verifyWheelPaper';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
-import { type Display } from '@/domain/tasting';
 import { useEffect, useState } from 'react';
+
+import { submission, type Display } from '@/domain/tasting';
 import { SessionContext } from '@/features/account';
-import { Layout } from '@/shell';
+import { LangControls, Layout, Privacy } from '@/shell';
 import { OwnerReview } from '@/features/review';
-import { Privacy, LangControls } from '@/shell';
 import { PublicReview } from '@/features/sharing/components/PublicReview/PublicReview';
-import { submission } from '@/domain/tasting';
-import { liveDraft } from '../tasting/LiveFixture';
 import language from '@/shared/i18n';
+
+import { verifyWheelPaper } from '../tasting/verifyWheelPaper';
+import { liveDraft } from '../tasting/LiveFixture';
 import { comparison } from './springMist';
-import { profileResult, longProfile } from '../profile/profileFixtures';
-import { historicalWheel as wheel, selected } from './historicalWheel';
+import { longProfile, profileResult } from '../profile/profileFixtures';
+import { selected, historicalWheel as wheel } from './historicalWheel';
+
 const spring: Display = {
   ...comparison,
   wheel,
@@ -43,7 +44,9 @@ const saved: Display = {
     },
   }).groups,
 };
+
 const noop = () => {};
+
 function Review({
   result,
   shared,
@@ -59,14 +62,18 @@ function Review({
 }) {
   const { t, i18n } = useTranslation();
   const [record, set] = useState(result);
+
   useEffect(() => {
     const change = (lng: string) => void i18n.changeLanguage(lng);
     language.on('languageChanged', change);
+
     return () => {
       language.off('languageChanged', change);
     };
   }, [i18n]);
-  if (shared) return <PublicReview language={<LangControls/>} result={result} />;
+
+  if (shared) return <PublicReview language={<LangControls />} result={result} />;
+
   return (
     <SessionContext.Provider
       value={{
@@ -78,7 +85,8 @@ function Review({
       }}
     >
       <Layout tasting>
-        <OwnerReview Privacy={Privacy}
+        <OwnerReview
+          Privacy={Privacy}
           result={{
             ...record,
             id: 1,
@@ -110,6 +118,7 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   args: { result: spring },
 } satisfies Meta<typeof Review>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -132,8 +141,10 @@ function verify(index: number, ids: string[]): Story['play'] {
     });
   };
 }
+
 export const OneInfusion: Story = { play: verify(2, ['0', '2']) };
 export const AllInfusions: Story = { play: verify(0, ['0', '1', '2']) };
+
 export const SameTea: Story = {
   args: { result: { ...comparison, wheel } },
   play: verify(
@@ -141,10 +152,12 @@ export const SameTea: Story = {
     selected.map((_, i) => String(i)),
   ),
 };
+
 export const Public: Story = {
   args: { shared: true },
   play: ({ canvasElement }) => verifyWheelPaper(canvasElement, wheel.root),
 };
+
 export const Untracked: Story = {
   args: {
     result: {
@@ -154,6 +167,7 @@ export const Untracked: Story = {
     },
   },
 };
+
 export const Partial: Story = {
   args: {
     result: {
@@ -164,15 +178,19 @@ export const Partial: Story = {
     },
   },
 };
+
 export const MissingWheel: Story = {
   args: { result: { ...spring, wheel: { ...wheel, revision: 0 } } },
 };
+
 export const Narrow: Story = {
   globals: { viewport: { value: 'phone', isRotated: false } },
 };
+
 export const NoMeasurements: Story = {
   args: { result: { ...comparison, wheel } },
 };
+
 export const PublicPartial: Story = { args: { ...Partial.args, shared: true } };
 
 export const SavedInfusions: Story = {
@@ -220,6 +238,7 @@ export const TwentyGroups: Story = {
 };
 
 export const SavedWorkspace: Story = { args: { result: saved } };
+
 const rated: Display = {
   ...saved,
   groups: [
@@ -231,8 +250,10 @@ const rated: Display = {
     },
   ],
 };
+
 export const AromaIntensity: Story = { args: { result: rated } };
 export const SharedIntensity: Story = { args: { result: rated, shared: true } };
+
 export const SessionIntensity: Story = {
   args: {
     result: {
@@ -242,6 +263,7 @@ export const SessionIntensity: Story = {
     },
   },
 };
+
 export const FilterAndReset: Story = {
   args: { result: saved },
   play: async ({ canvasElement }) => {
@@ -264,28 +286,31 @@ export const FilterAndReset: Story = {
     await expect(Array.from(rows, (row) => row.textContent)).toEqual(content);
   },
 };
+
 export const Archived: Story = { args: { result: saved, archived: true } };
 export const CorrectionFailure: Story = { args: { result: saved, fail: true } };
-export const PublicLoading: Story = { render: () => <PublicReview language={<LangControls/>} /> };
-export const PublicUnavailable: Story = { render: () => <PublicReview language={<LangControls/>} result={null} /> };
+export const PublicLoading: Story = { render: () => <PublicReview language={<LangControls />} /> };
+
+export const PublicUnavailable: Story = {
+  render: () => <PublicReview language={<LangControls />} result={null} />,
+};
 
 function projection(view: '2d' | '3d', third = false): Story['play'] {
   return async ({ canvas, canvasElement, userEvent }) => {
     if (third) {
-      await userEvent.click(
-        await canvas.findByRole('button', { name: /^(Infusion|Пролив) 3\b/ }),
-      );
+      await userEvent.click(await canvas.findByRole('button', { name: /^(Infusion|Пролив) 3\b/ }));
     }
     await userEvent.click(
       await canvas.findByRole('tab', {
-        name: view === '2d' ? /Taste profile|Профіль смаку/ : /^(Taste evolution 3D|Розвиток смаку 3D)$/,
+        name:
+          view === '2d'
+            ? /Taste profile|Профіль смаку/
+            : /^(Taste evolution 3D|Розвиток смаку 3D)$/,
       }),
     );
     if (third) {
       await userEvent.click(await canvas.findByRole('tab', { name: /Infusions|Проливи/ }));
-      await expect(canvasElement.querySelector('[data-reveal=true]')).toHaveTextContent(
-        '89 °C',
-      );
+      await expect(canvasElement.querySelector('[data-reveal=true]')).toHaveTextContent('89 °C');
     }
     await waitFor(
       () => expect(canvasElement.querySelector('[data-ready="' + view + '"]')).toBeVisible(),
@@ -303,26 +328,32 @@ export const SpringWheel: Story = {
     ).toHaveAttribute('aria-pressed', 'true');
   },
 };
+
 export const SpringProfile: Story = {
   args: { result: profileResult },
   play: projection('2d', true),
 };
+
 export const SpringTower: Story = {
   args: { result: profileResult },
   play: projection('3d'),
 };
+
 export const LongTower: Story = {
   args: { result: longProfile },
   play: projection('3d'),
 };
+
 export const SharedProfile: Story = {
   args: { result: spring, shared: true },
   globals: { viewport: { value: 'phone' }, locale: 'ua' },
   play: projection('2d'),
 };
+
 export const SharedTower: Story = {
   args: { result: profileResult, shared: true },
   play: projection('3d'),
 };
+
 export const PendingDraft: Story = { args: { result: profileResult, ready: false } };
 export const SharedMissingWheel: Story = { args: { ...MissingWheel.args, shared: true } };

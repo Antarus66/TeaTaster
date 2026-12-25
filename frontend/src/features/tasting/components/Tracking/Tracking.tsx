@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Button, Checkbox, InfusionSelector } from '@/design-system';
-import { shortcuts } from '../../models/phone';
-import styles from '@/design-system/styles/phone.module.css';
 import { useTranslation } from 'react-i18next';
-import { type Draft, maxInfusions } from '@/domain/tasting';
+
+import { Button, Checkbox, InfusionSelector } from '@/design-system';
+import { maxInfusions, type Draft } from '@/domain/tasting';
+
+import { shortcuts } from '../../models/phone';
 import { useDraft } from '../../hooks/Drafts';
 import Counter from '../Counter/Counter';
+
+import styles from '@/design-system/styles/phone.module.css';
 
 export default function Tracking({
   draft,
@@ -22,12 +25,17 @@ export default function Tracking({
   const compact = phone && draft.tracking;
   const { numbers: choices, next } = shortcuts(draft.current);
   const select = (current: number) => void edit((d) => ({ ...d, current }));
+
   function change() {
     const needsAssignments =
       !draft.tracking && Object.values(draft.picks).some((numbers) => numbers.length === 0);
-    if (needsAssignments) onAssign();
-    else void edit((d) => ({ ...d, tracking: !d.tracking }));
+    if (needsAssignments) {
+      onAssign();
+    } else {
+      void edit((d) => ({ ...d, tracking: !d.tracking }));
+    }
   }
+
   return (
     <>
       {compact && (

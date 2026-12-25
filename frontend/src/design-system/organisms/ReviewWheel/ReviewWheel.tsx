@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
+
 import type { AromaTree } from '@/domain/wheel';
+import { useSquare } from '@/shared/hooks';
+
 import AromaCircle from '../AromaCircle/AromaCircle';
 import { Alert, Button } from '../..';
-import { useSquare } from '@/shared/hooks';
+
 import styles from '../../styles/review.module.css';
 
 export default function ReviewWheel({
@@ -16,12 +19,12 @@ export default function ReviewWheel({
 }) {
   const { t } = useTranslation();
   const { ref, size } = useSquare();
+
   return (
     <div ref={ref} className={styles.circle}>
       {!tree ? (
         <Alert>
-          {t('ui.wheelMissing')}{' '}
-          <Button onClick={() => location.reload()}>{t('ui.retry')}</Button>
+          {t('ui.wheelMissing')} <Button onClick={() => location.reload()}>{t('ui.retry')}</Button>
         </Alert>
       ) : (
         active && size > 0 && <AromaCircle width={size} aromaTree={tree} selected={selected} />

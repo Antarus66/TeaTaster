@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
-import type { ProfileGroup, Selection, PanelTab } from '@/domain/profile';
+
+import type { PanelTab, ProfileGroup, Selection } from '@/domain/profile';
 
 export type Rows = {
   groups: readonly ProfileGroup[];
@@ -17,23 +18,28 @@ function revealSelection(tray: HTMLDivElement) {
   const sheet = tray.parentElement;
   if (sheet && sheet.scrollHeight > sheet.clientHeight) {
     const top = sheet.getBoundingClientRect().top + sheet.clientTop;
-    if (bounds.top < top || bounds.height > sheet.clientHeight) sheet.scrollTop += bounds.top - top;
-    else if (bounds.bottom > top + sheet.clientHeight)
+    if (bounds.top < top || bounds.height > sheet.clientHeight) {
+      sheet.scrollTop += bounds.top - top;
+    } else if (bounds.bottom > top + sheet.clientHeight) {
       sheet.scrollTop += Math.ceil(bounds.bottom - top - sheet.clientHeight);
+    }
   }
   const viewport = tray.getBoundingClientRect();
   const cell = (target.closest('th,td') ?? target).getBoundingClientRect();
   const header = tray.querySelector('thead');
   const left = bounds.left + (header?.querySelector('th')?.offsetWidth ?? 0);
   const top = viewport.top + (header?.offsetHeight ?? 0);
-  if (cell.left < left) tray.scrollLeft -= Math.ceil(left - cell.left);
-  else if (cell.right > bounds.left + tray.clientWidth)
+  if (cell.left < left) {
+    tray.scrollLeft -= Math.ceil(left - cell.left);
+  } else if (cell.right > bounds.left + tray.clientWidth) {
     tray.scrollLeft += Math.ceil(cell.right - bounds.left - tray.clientWidth);
+  }
   if (!target.closest('thead')) {
-    if (cell.top < top || cell.height > viewport.top + tray.clientHeight - top)
+    if (cell.top < top || cell.height > viewport.top + tray.clientHeight - top) {
       tray.scrollTop += cell.top - top;
-    else if (cell.bottom > viewport.top + tray.clientHeight)
+    } else if (cell.bottom > viewport.top + tray.clientHeight) {
       tray.scrollTop += Math.ceil(cell.bottom - viewport.top - tray.clientHeight);
+    }
   }
 }
 
@@ -41,6 +47,7 @@ function revealSelection(tray: HTMLDivElement) {
 // A resize can change how many columns fit after the scene has settled.
 export function useReveal(panel: PanelTab, selection: Selection, language: string) {
   const ref = useRef<HTMLDivElement>(null);
+
   useLayoutEffect(() => {
     const tray = ref.current;
     if (!tray) return;
@@ -58,7 +65,9 @@ export function useReveal(panel: PanelTab, selection: Selection, language: strin
     // Loading the number font can reflow every preceding infusion independently
     // of the fixed-height tray. Recheck the selection after that reflow.
     if (tray.firstElementChild) observer.observe(tray.firstElementChild);
+
     return () => observer.disconnect();
   }, [panel, selection, language]);
+
   return ref;
 }

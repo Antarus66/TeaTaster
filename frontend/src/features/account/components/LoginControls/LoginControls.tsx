@@ -1,8 +1,10 @@
-import { MenuTrigger, ProfileAvatar } from '@/design-system/overlays';
-import { Button } from '@/design-system';
-import { useSession } from '../../hooks/session';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { MenuTrigger, ProfileAvatar } from '@/design-system/overlays';
+import { Button } from '@/design-system';
+
+import { useSession } from '../../hooks/session';
 import ProfileMenu from '../ProfileMenu/ProfileMenu';
 import ProfileCard from '../ProfileCard/ProfileCard';
 
@@ -11,12 +13,13 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
   const { t } = useTranslation();
   const [menuAnchor, setMenuAnchor] = React.useState<null | HTMLElement>(null);
 
-  if (failed)
+  if (failed) {
     return (
       <Button className="btn" onClick={refresh}>
         {t('ui.retrySession')}
       </Button>
     );
+  }
   if (user === undefined) return null;
   if (user) {
     const name = user.name || t('navbar.noname');

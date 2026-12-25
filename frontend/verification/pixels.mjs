@@ -1,22 +1,23 @@
 import sharp from 'sharp';
-import { writeFile, readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 // Compare decoded pixels so PNG metadata or compression changes are immaterial.
 export async function compare(expectedPath, actual, outputPath, desktopStepper = false) {
   const expected = await readFile(expectedPath);
   const decode = (image) => sharp(image).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const [a, b] = await Promise.all([decode(expected), decode(actual)]);
-  if (a.info.width === b.info.width && a.info.height === b.info.height && a.data.equals(b.data))
+  if (a.info.width === b.info.width && a.info.height === b.info.height && a.data.equals(b.data)) {
     return;
-  const width = Math.max(a.info.width, b.info.width),
-    height = Math.max(a.info.height, b.info.height);
+  }
+  const width = Math.max(a.info.width, b.info.width);
+  const height = Math.max(a.info.height, b.info.height);
   const diff = Buffer.alloc(width * height * 3);
-  let changed = 0,
-    rounding = 0;
-  for (let y = 0; y < height; y++)
+  let changed = 0;
+  let rounding = 0;
+  for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const i = (y * a.info.width + x) * 4,
-        j = (y * b.info.width + x) * 4;
+      const i = (y * a.info.width + x) * 4;
+      const j = (y * b.info.width + x) * 4;
       if (
         x >= a.info.width ||
         x >= b.info.width ||
@@ -29,8 +30,9 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
           x === 25 &&
           y === 178 &&
           [0, 1, 2, 3].every((k) => Math.abs(a.data[i + k] - b.data[j + k]) <= 7)
-        )
+        ) {
           continue;
+        }
         // Chromium occasionally rounds antialiased digit edges by one channel level.
         if (
           desktopStepper &&
@@ -50,6 +52,7 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
         changed++;
       }
     }
+  }
   if (!changed) return;
   await Promise.all(
     ['expected', 'actual'].map((name, i) =>

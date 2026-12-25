@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test');
 const { login } = require('../shared/login');
+
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
-const leaf = (page, name = 'Lemon') =>
-  page.locator('[data-ring=outer][aria-label="' + name + '"]');
+const leaf = (page, name = 'Lemon') => page.locator('[data-ring=outer][aria-label="' + name + '"]');
 const draft = (page) =>
   page.evaluate(() => Object.values(JSON.parse(localStorage['tea.drafts']).slots).flat()[0]);
+
 const choose = async (page, n) => {
   const input = page.getByLabel('Infusion number');
   await input.fill(String(n));
@@ -14,6 +15,7 @@ const choose = async (page, n) => {
   // The number stepper updates optimistically before the draft write settles.
   await expect.poll(async () => (await draft(page)).current).toBe(n);
 };
+
 test('held pointer and unconfirmed slider release cannot edit a profile, including offline', async ({
   page,
   context,
@@ -52,9 +54,7 @@ test('held pointer and unconfirmed slider release cannot edit a profile, includi
   await leaf(page).press('0');
   await expect(page.locator('.tray [data-intensity]')).toHaveCount(0);
   await tab(page, 'Taste evolution 3D').click();
-  await expect(
-    page.getByRole('button', { name: /Lemon.*Intensity unset/ }).first(),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /Lemon.*Intensity unset/ }).first()).toBeVisible();
   await tab(page, 'Full wheel').click();
   await page.getByRole('button', { name: 'Remove Lemon', exact: true }).click();
   await tab(page, 'Taste profile').click();
@@ -111,10 +111,9 @@ test('returning applies only an explicit group once and reveals its wrapped chip
   });
 });
 
-test('a pending save stays locked and a rejection returns to the intact form', async ({
-  page,
-}) => {
+test('a pending save stays locked and a rejection returns to the intact form', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/new-degustation');
   await login(page);
@@ -149,6 +148,7 @@ test('a pending save stays locked and a rejection returns to the intact form', a
 
 test.describe('phone profile', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
+
   test('localized inspection and touch shortcuts keep the original working group', async ({
     page,
   }) => {
@@ -169,8 +169,6 @@ test.describe('phone profile', () => {
     await expect(page.locator('.tray [aria-current=true]')).toContainText('Пролив 2');
     await tab(page, 'Профіль смаку').tap();
     await expect(page.getByText('Ароматів не вибрано').first()).toBeVisible();
-    await expect(page.getByRole('table').getByRole('button', { name: 'Пролив 2' })).toHaveCount(
-      0,
-    );
+    await expect(page.getByRole('table').getByRole('button', { name: 'Пролив 2' })).toHaveCount(0);
   });
 });

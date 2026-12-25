@@ -1,7 +1,7 @@
 # Frontend migration evidence
 
 For the subsequent review of all 55 warnings, see the [advisory review](advisory-review.md).
-The counts below refer to the migration before that review.
+The migration counts below precede that review. The [code style review](#code-style-review) records the latest checks.
 
 ## Baseline
 
@@ -316,3 +316,47 @@ temporary transition checks remain in the phase one commits only.
 - `openspec validate --all --strict` passed for all 21 items in this worktree.
   Validation checks the specifications and changes. It does not execute the
   behaviors described by every scenario.
+
+## Code style review
+
+The comparison starts at `813d2b5`. The frontend owners retained their modules,
+public interfaces and design system. The review covered 364 hand-written script
+and CSS files in the application, stories, tests, configuration and verification tools.
+Prettier initially reported 66 files. ESLint found additional issues, including
+duplicate imports, missing space after imports and chained local declarations.
+
+The review applied Frontend Fundamentals first and Google TypeScript Style second.
+The [style guide](../../../frontend/ARCHITECTURE.md#code-style) records the conventions.
+The [advisory review](advisory-review.md) links to the updated locations.
+
+| Decision | Change and reason |
+| --- | --- |
+| Readability | Separate imports, declarations, effects, handlers, test cases and CSS rules. Name the [tint width calculation](../../../frontend/src/domain/profile/geometry/wash.ts#L46) so the drawing loop shows how it uses the angle. |
+| Predictability | Retain the same events, storage keys, request sequence and visual states. Keep [filter submission](../../../frontend/src/features/history/components/HistoryFilters/HistoryFilters.tsx#L53) separate from invalid-date focus. |
+| Cohesion | Keep [refresh](../../../frontend/src/features/history/hooks/useHistory.ts#L51) with the other history actions. Keep the [live workspace](../../../frontend/src/features/tasting/components/LiveWorkspace/LiveWorkspace.tsx#L42) pane commands together. |
+| Coupling | Keep the [grant options](../../../frontend/src/features/sharing/components/PrivacyDrawer/useGrant.ts#L42) private to the drawer. Name the inputs at the call site so their order is immaterial. |
+| TypeScript | Mark type imports explicitly. Give each local binding its own declaration. Keep the original public prop names and defaults. Add no suppressions. |
+
+### Checks after formatting
+
+- A clean Node 24 installation of the locked dependencies passed the commands
+  in the [pull request job](../../../.github/workflows/frontend-architecture.yml).
+  A malformed sample triggered formatting and lint diagnostics. Hosted CI was not run.
+- `npm run verify:frontend` passed formatting, lint, type checking, 17 architecture
+  tests, 157 unit tests, 275 Storybook checks, 19 boards, the production build
+  and all continuity checks. The same 33 function and three directory advisories remain.
+  There are no component-size warnings. The limits and coverage register are unchanged.
+- `npm run verify:journeys` passed all 100 gateway journeys with mock sign-in.
+  `python3 testing/backend/verify.py` passed, including 47 harness tests and
+  102 application tests. `python3 -B testing/deployment/privacy.py` passed the
+  local production browser checks and rollback.
+- The [46 live stories](#live-catalog) ran in both languages and both viewport sizes.
+  The initial comparison matched 181 of 184 pairs pixel for pixel.
+  Three pairs differed at control edges. They were `pages-live-tasting--inline-tea`
+  on desktop and `pages-privacy--notes-visible` and `pages-privacy--pending-save`
+  on the phone, all in English. A repeat with GPU rasterization disabled on both
+  revisions matched all three pairs exactly. Text, element bounds and sampled
+  computed styles also matched. No visual references or tolerances changed.
+- Verification used Chromium and simulated phones. Physical devices, live sign-in
+  providers and external staging were outside the check. The existing compact
+  wordmark discrepancy described above remains.

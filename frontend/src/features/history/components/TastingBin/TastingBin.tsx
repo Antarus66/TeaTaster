@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import {
   ArchiveButton,
   ArchiveDrawer,
@@ -11,10 +12,10 @@ import {
 } from '@/design-system';
 import { DialogActions, DialogTitle } from '@/design-system/overlays';
 import type { Summary } from '@/domain/tasting';
-import { api, sendRequest } from '@/shared/http';
-import { readList } from '@/shared/http';
-import { purgeConfirmed } from '../../services/purgeConfirmed';
+import { api, readList, sendRequest } from '@/shared/http';
 import { tastingDate } from '@/shared/i18n/format';
+
+import { purgeConfirmed } from '../../services/purgeConfirmed';
 
 export default function TastingBin({
   owner,
@@ -29,6 +30,7 @@ export default function TastingBin({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(initiallyOpen);
+
   return (
     <>
       <ArchiveButton open={open} label={t('ui.viewTrash')} onOpen={() => setOpen(true)} />
@@ -46,20 +48,25 @@ export default function TastingBin({
     </>
   );
 }
+
 function DeletedTastings({ onRestore }: { onRestore: () => void }) {
   const { t, i18n } = useTranslation();
   const mounted = useRef(false);
+
   useEffect(() => {
     mounted.current = true;
+
     return () => {
       mounted.current = false;
     };
   }, []);
+
   const [items, set] = useState<Summary[]>();
   const [ids, confirm] = useState<number[]>([]);
   const [error, warn] = useState(false);
   const [busy, wait] = useState(false);
   const [revision, reload] = useState(0);
+
   useEffect(() => {
     let active = true;
     readList<Summary>(api, 'trash/', () => active)
@@ -69,10 +76,12 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
       .catch(() => {
         if (active) warn(true);
       });
+
     return () => {
       active = false;
     };
   }, [revision]);
+
   async function update(restore?: number) {
     wait(true);
     warn(false);
@@ -80,7 +89,9 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
       if (restore !== undefined) {
         await sendRequest('tastings/' + restore + '/restore/', {});
         onRestore();
-      } else await purgeConfirmed(sendRequest, ids, () => mounted.current);
+      } else {
+        await purgeConfirmed(sendRequest, ids, () => mounted.current);
+      }
       set((rows) =>
         rows?.filter((row) => (restore !== undefined ? row.id !== restore : !ids.includes(row.id))),
       );
@@ -95,6 +106,7 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
       wait(false);
     }
   }
+
   return (
     <>
       {error && (

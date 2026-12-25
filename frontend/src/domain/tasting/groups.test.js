@@ -1,7 +1,8 @@
-import { test, expect } from 'vitest';
-import { visibleGroups } from './index';
-import { submission } from './index';
+import { expect, test } from 'vitest';
+
 import { toggle } from '@/features/tasting/models/selections';
+
+import { submission, visibleGroups } from './index';
 
 const rows = (d) =>
   visibleGroups(
@@ -9,6 +10,7 @@ const rows = (d) =>
     Object.keys(d.picks).map((id) => ({ id, label: () => id })),
     'en',
   );
+
 test('an empty current number is only a display row', () => {
   const d = {
     tea: 2,
@@ -26,6 +28,7 @@ test('an empty current number is only a display row', () => {
   expect(rows({ ...removed, tracking: false }).map((g) => g.number)).toEqual([0]);
   expect(rows({ ...removed, current: 3, picks: { a: [4] } }).map((g) => g.number)).toEqual([3, 4]);
 });
+
 test('crowded tray keeps one active number', () => {
   const counts = [4, 6, 8, 6, 4, 3];
   const picks = Object.fromEntries(
@@ -38,6 +41,7 @@ test('crowded tray keeps one active number', () => {
   expect(groups.map((g) => g.items.length)).toEqual(counts);
   expect(groups.filter((g) => g.current).map((g) => g.number)).toEqual([3]);
 });
+
 test('projects strengths in the matching group or session only', () => {
   const d = {
     tracking: true,

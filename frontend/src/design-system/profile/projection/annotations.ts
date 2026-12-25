@@ -1,5 +1,6 @@
+import type { Plane, Selection } from '@/domain/profile';
+
 import { tokens } from '../../tokens';
-import type { Selection, Plane } from '@/domain/profile';
 import { clamp, matches, type Mark, type Projection, type XY } from './projection';
 
 const { green, paper, ink, muted } = tokens.color;
@@ -11,8 +12,8 @@ function stack(anchors: number[], gap: number, height: number) {
   anchors.forEach((y, i) => {
     blocks.push({ center: y - i * gap, count: 1 });
     while (blocks.length > 1) {
-      const current = blocks[blocks.length - 1],
-        previous = blocks[blocks.length - 2];
+      const current = blocks[blocks.length - 1];
+      const previous = blocks[blocks.length - 2];
       if (previous.center <= current.center) break;
       const total = previous.count + current.count;
       previous.center += ((current.center - previous.center) * current.count) / total;
@@ -22,6 +23,7 @@ function stack(anchors: number[], gap: number, height: number) {
   });
   const min = gap / 2 + 3;
   const max = height - min - (anchors.length - 1) * gap;
+
   return blocks
     .flatMap(({ count, center }) => Array<number>(count).fill(clamp(center, min, max)))
     .map((y, i) => y + i * gap);
@@ -60,6 +62,7 @@ function labelLayout({ span: width, height, cx }: Projection, marks: Mark[], sel
   );
   const inset = small ? 8 : width * 0.029;
   const maxWidth = width * (small ? 0.204 : 0.191);
+
   return { columns, small, gap, font, inset, maxWidth };
 }
 
@@ -160,5 +163,6 @@ export function levels(frame: Projection, planes: readonly Plane[], names: boole
     );
     column.forEach((a, i) => slots.push({ ...a, size, x: rail - col * size, y: centers[i] }));
   }
+
   return slots.reverse();
 }

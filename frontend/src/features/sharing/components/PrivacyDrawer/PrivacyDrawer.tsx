@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import {
   ActionRow,
   Alert,
@@ -10,8 +11,10 @@ import {
   Heading,
   Text,
 } from '@/design-system';
+
 import { useGrant, type ManageGrant } from './useGrant';
 import { GrantControls } from './GrantControls/GrantControls';
+
 type Controls = {
   close: () => void;
   tea?: string;
@@ -34,7 +37,7 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
   const { t } = useTranslation();
   const [forget, setForget] = useState<boolean>();
   const [busy, setBusy] = useState(false);
-  const link = useGrant(manage, copy, busy, setBusy);
+  const link = useGrant({ manage, copy, busy, setBusy });
   const [draftError, failDraft] = useState(false);
   const [confirm, ask] = useState<{ action: 'revoke' | 'clear'; run: () => Promise<void> }>();
   const revoke = useRef<HTMLButtonElement>(null);
@@ -42,16 +45,20 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
   const primary = useRef<HTMLButtonElement>(null);
   const local = useRef<HTMLHeadingElement>(null);
   const [readOnOpen] = useState(() => onExit);
+
   useEffect(() => {
     let live = true;
-    if (readOnOpen)
+    if (readOnOpen) {
       readOnOpen()
         .then((value) => live && setForget(value))
         .catch(() => live && failDraft(true));
+    }
+
     return () => {
       live = false;
     };
   }, [readOnOpen]);
+
   async function updateDraft(action: () => Promise<void>) {
     setBusy(true);
     failDraft(false);
@@ -63,6 +70,7 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
       setBusy(false);
     }
   }
+
   function focus(action: 'clear' | 'revoke') {
     requestAnimationFrame(() => {
       const target =
@@ -72,6 +80,7 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
       target?.focus();
     });
   }
+
   const sharing = manage && (
     <>
       <Text tone="muted">{t('ui.share')}</Text>
@@ -91,6 +100,7 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
     </>
   );
   const clearing = confirm?.action === 'clear';
+
   return (
     <ArchiveDrawer
       open

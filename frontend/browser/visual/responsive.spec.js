@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { filter } = require('../history/filters');
+
 const sizes = [
   [1440, 900],
   [1920, 1080],
@@ -18,6 +19,7 @@ const sizes = [
   [390, 844],
   [320, 568],
 ];
+
 async function fit(page, width, height, workspace = false) {
   await page.setViewportSize({ width, height });
   await page.evaluate(
@@ -34,6 +36,7 @@ async function fit(page, width, height, workspace = false) {
     )
       .filter((n) => {
         const r = n.getBoundingClientRect();
+
         return (
           r.width &&
           !n.closest('.filters>div,[aria-hidden=true] .drawer,.MuiModal-hidden') &&
@@ -46,6 +49,7 @@ async function fit(page, width, height, workspace = false) {
   if (workspace) expect(overflow.y, height + ' workspace height').toBe(0);
   expect(overflow.outside, 'outside ' + width).toEqual([]);
 }
+
 async function box(locator, expected) {
   await expect
     .poll(async () => {
@@ -54,6 +58,7 @@ async function box(locator, expected) {
     })
     .toEqual(Object.values(expected));
 }
+
 async function member(page) {
   const flavors = [
     'Lemon',
@@ -69,6 +74,7 @@ async function member(page) {
     'Rich',
     'Astringent',
   ];
+
   const colors = [
     '#de9982',
     '#d8c8bd',
@@ -83,12 +89,14 @@ async function member(page) {
     'white',
     'white',
   ];
+
   const aromas = flavors.map((en, i) => ({
     id: String(i),
     en,
     ua: 'Довга назва аромату ' + i,
     color: colors[i],
   }));
+
   const teas = ['Spring Mist', 'Jasmine Pearl', 'Tieguanyin Autumn', 'Dancong Honey Orchid'].map(
     (name, i) => ({
       id: i + 1,
@@ -98,6 +106,7 @@ async function member(page) {
       producer: ['Cloud Ridge', 'Green River Garden', 'Stone Terrace', 'Phoenix Hill'][i],
     }),
   );
+
   const cards = [0, 2, 3].map((k, i) => ({
     id: i + 1,
     tea: teas[k],
@@ -120,11 +129,13 @@ async function member(page) {
   await stub('teas/', { results: teas, next: null });
   await stub('tastings/?*', { results: cards, aromas, total: 3 });
 }
+
 async function locale(page) {
   await page.getByLabel('Switch language').click();
   await page.getByRole('menuitem', { name: 'UA' }).click();
   await page.locator('#basic-menu').waitFor({ state: 'hidden' });
 }
+
 test('history, drawer, profile and editor match the desktop frames and reflow', async ({
   page,
 }, info) => {
@@ -185,10 +196,13 @@ test('history, drawer, profile and editor match the desktop frames and reflow', 
   await save('collection');
   await page.getByLabel('Producer').fill('Long'.repeat(38));
   await locale(page);
-  for (const [w, h] of sizes) await fit(page, w, h);
+  for (const [w, h] of sizes) {
+    await fit(page, w, h);
+  }
   await expect(page.locator('.editor input').last()).toHaveValue('Long'.repeat(38));
   await save('collection-small');
 });
+
 test('guest preview and workspace resize without data loss', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
@@ -198,12 +212,17 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
   await page.getByLabel('Lemon', { exact: true }).focus();
   await page.screenshot({ path: info.outputPath('guest.png') });
   await locale(page);
-  for (const [w, h] of sizes) await fit(page, w, h);
+  for (const [w, h] of sizes) {
+    await fit(page, w, h);
+  }
   await page.getByLabel('Лимон', { exact: true }).press('Enter');
   await page.waitForURL(/new-degustation/);
   await expect(page.locator('.tray .pill')).toHaveCount(1);
-  for (const [w, h] of sizes) await fit(page, w, h, true);
+  for (const [w, h] of sizes) {
+    await fit(page, w, h, true);
+  }
 });
+
 test('tracked workspace, validation, hidden groups and keyboard recovery', async ({
   page,
 }, info) => {
@@ -226,7 +245,9 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await page.getByLabel('Infusion number').press('Enter');
   await expect(page.locator('#tea-error')).toHaveCount(0);
   const fields = page.locator('.saveForm fieldset fieldset input[type=number]');
-  for (const [i, n] of [95, 120, 5, 25].entries()) await fields.nth(i).fill(String(n));
+  for (const [i, n] of [95, 120, 5, 25].entries()) {
+    await fields.nth(i).fill(String(n));
+  }
   const save = page.getByText('Save tasting', { exact: true });
   await save.click();
   await expect(page.locator('#tea-choice')).toHaveAttribute('aria-invalid', 'true');
@@ -275,8 +296,11 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
     }
     const wheel = await svg.boundingBox();
     const picks = await page.locator('.picks').boundingBox();
-    if (w < h) expect(picks.y).toBeGreaterThanOrEqual(wheel.y + wheel.height);
-    else expect(picks.x).toBeGreaterThanOrEqual(wheel.x + wheel.width);
+    if (w < h) {
+      expect(picks.y).toBeGreaterThanOrEqual(wheel.y + wheel.height);
+    } else {
+      expect(picks.x).toBeGreaterThanOrEqual(wheel.x + wheel.width);
+    }
     await page.screenshot({ path: info.outputPath('workspace-' + w + '.png') });
     await page.locator('.switch').click();
   }
@@ -297,8 +321,9 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   for (const [w, h] of sizes) {
     await fit(page, w, h, true);
     if (await page.locator('.switch').isVisible()) {
-      if ((await page.locator('.switch').getAttribute('aria-expanded')) !== 'true')
+      if ((await page.locator('.switch').getAttribute('aria-expanded')) !== 'true') {
         await page.locator('.switch').click();
+      }
       await fit(page, w, h, true);
       await expect(fields.first()).toHaveValue('95');
       await expect(page.locator('textarea')).toHaveValue('Light floral start, sweet finish.');
@@ -335,6 +360,7 @@ test('history paging, loading failure, empty results and filter retention', asyn
               choices: [],
             },
           ];
+
     return route.fulfill({ json: { total: results.length ? 21 : 0, results, aromas: [] } });
   });
   await page.goto('/');
@@ -355,8 +381,10 @@ test('history paging, loading failure, empty results and filter retention', asyn
   await page.reload();
   await expect(page.locator('.listing [role=alert]')).toBeVisible();
 });
+
 test.describe('phone interaction', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 }, isMobile: true });
+
   test('guest tap, groups, matrix, last chip, drawer and rotation', async ({ page }) => {
     await page.goto('/');
     const lemon = page.locator('[data-ring]').and(page.getByLabel('Lemon', { exact: true }));

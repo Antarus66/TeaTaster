@@ -18,6 +18,7 @@ export function categoryLabel(
   const size = Math.min(depth ? 18 : 22, (outer - inner) * 0.6);
   const arc = span * radians;
   const fitted = Math.min(label.length * size * (depth ? 0.95 : 0.61), arc * inner * 0.88);
+
   return {
     radius,
     size: depth ? size : 28,

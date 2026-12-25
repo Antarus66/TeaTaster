@@ -8,11 +8,13 @@ export type ProfileGroup = Readonly<{
   intensities?: Readonly<Partial<Record<string, Intensity>>>;
   fields: readonly Measurement[];
 }>;
+
 export type ProfileData = Readonly<{
   tree: AromaTree | null;
   tracking: boolean;
   groups: readonly ProfileGroup[];
 }>;
+
 export type ProfilePoint = Readonly<{
   id: string;
   number?: number;
@@ -24,8 +26,10 @@ export type ProfilePoint = Readonly<{
   y: number;
   z: number;
 }>;
+
 export type View = 'wheel' | 'profile' | 'tower';
 export type PanelTab = 'table' | 'infusions';
+
 export type Selection =
   | { readonly kind: 'all' }
   | { readonly kind: 'group'; readonly number: number }
@@ -39,6 +43,7 @@ export type ProfileState = Readonly<{
   names: boolean;
   infusions: boolean;
 }>;
+
 export type ProfileEvent =
   | { type: 'view'; view: View }
   | { type: 'panel'; panel: PanelTab }
@@ -50,12 +55,14 @@ export type ProfileProps = Readonly<{
   state: ProfileState;
   dispatch: (event: ProfileEvent) => void;
 }>;
+
 export type PanelProps = ProfileProps &
   Readonly<{
     mode: ProfileRoute['mode'];
     title: string;
     facts?: string;
   }>;
+
 export type SceneProps = ProfileProps &
   Readonly<{
     // Resting wheel bounds in viewport CSS pixels. Fit the SVG here at time zero.

@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { fixture, write } = require('../shared/fixture');
 const { login } = require('../shared/login');
+
 test.skip(!process.env.MOCK_OAUTH);
 
 function privateResponse(response, status) {
@@ -10,13 +11,25 @@ function privateResponse(response, status) {
   expect(directives).not.toContain('public');
 }
 
-test('gateway separates private responses across sign-out and a different member', async ({ page }) => {
+test('gateway separates private responses across sign-out and a different member', async ({
+  page,
+}) => {
   const { id, name } = await fixture(page);
   const path = '/api/v1/tastings/' + id + '/';
-  for (const url of [path, '/api/v1/session/', '/api/v1/teas/', '/api/v1/tastings/', '/api/v1/trash/'])
+  for (const url of [
+    path,
+    '/api/v1/session/',
+    '/api/v1/teas/',
+    '/api/v1/tastings/',
+    '/api/v1/trash/',
+  ]) {
     privateResponse(await page.request.get(url), 200);
+  }
   const csrf = (await (await page.request.get('/api/v1/session/')).json()).csrf;
-  const issued = await page.request.post(path + 'share/', { headers: { 'X-CSRFToken': csrf }, data: {} });
+  const issued = await page.request.post(path + 'share/', {
+    headers: { 'X-CSRFToken': csrf },
+    data: {},
+  });
   privateResponse(issued, 200);
   const token = (await issued.json()).path.split('/').pop();
   privateResponse(await page.request.get('/api/v1/public/tastings/' + token + '/'), 200);
@@ -40,8 +53,9 @@ test('Save offers later teas after a throttled page is retried', async ({ page }
   const tea = { name: 'Later', id: 501, type_name: 'Green' };
   let fail = true;
   await page.route('**/api/v1/teas/**', (route) => {
-    if (!route.request().url().includes('cursor='))
+    if (!route.request().url().includes('cursor=')) {
       return route.fulfill({ json: { results: [{ ...tea, name: 'First', id: 1 }], next: 'more' } });
+    }
     if (fail) return route.fulfill({ status: 429, json: {} });
     return route.fulfill({ json: { results: [tea], next: null } });
   });
@@ -58,7 +72,9 @@ test('Save offers later teas after a throttled page is retried', async ({ page }
 test('a failed purge and failed reload require a fresh confirmation', async ({ page }) => {
   await fixture(page);
   const rows = Array.from({ length: 201 }, (_, i) => ({
-    id: i + 1, tea: { name: 'Row ' + (i + 1) }, started_at: '2026-01-01T10:00:00Z',
+    id: i + 1,
+    tea: { name: 'Row ' + (i + 1) },
+    started_at: '2026-01-01T10:00:00Z',
   }));
   const batches = [];
   let unavailable = false;
@@ -75,10 +91,13 @@ test('a failed purge and failed reload require a fresh confirmation', async ({ p
     if (unavailable) return route.fulfill({ status: 503 });
     const start = Number(new URL(req.url()).searchParams.get('cursor'));
     const items = batches.length ? rows.slice(200) : rows;
-    return route.fulfill({ json: {
-      results: items.slice(start, start + 100),
-      next: start + 100 < items.length ? String(start + 100) : null,
-    } });
+
+    return route.fulfill({
+      json: {
+        results: items.slice(start, start + 100),
+        next: start + 100 < items.length ? String(start + 100) : null,
+      },
+    });
   });
   await page.goto('/trash');
   await page.getByText('Empty trash', { exact: true }).click();

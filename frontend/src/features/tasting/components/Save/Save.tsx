@@ -1,14 +1,17 @@
-import { useSaveSubmission } from './useSaveSubmission';
-import { useTeaOptions } from '../../hooks/useTeaOptions';
-import { Button, FormField, ScrollForm, Select } from '@/design-system';
-import styles from '@/design-system/styles/phone.module.css';
 import { useTranslation } from 'react-i18next';
-import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
 import { useEffect, useState } from 'react';
-import { useDraft } from '../../hooks/Drafts';
+
+import { Button, FormField, ScrollForm, Select } from '@/design-system';
+import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
 import { api } from '@/shared/http';
 import { empty } from '@/domain/tea';
 import { TeaForm } from '@/design-system/organisms/TeaForm/TeaForm';
+
+import { useSaveSubmission } from './useSaveSubmission';
+import { useTeaOptions } from '../../hooks/useTeaOptions';
+import { useDraft } from '../../hooks/Drafts';
+
+import styles from '@/design-system/styles/phone.module.css';
 
 type SaveProps = {
   owner: string;
@@ -49,14 +52,17 @@ function OwnerSave({
   const typeName = savedTea?.type_name ?? types.find((type) => type.id === Number(tea?.type))?.name;
   const facts = [typeName, tea?.year].filter(Boolean).join(' · ');
   const id = draft?.id;
+
   useEffect(() => {
     if (id) setTea?.({ id, name: teaName, facts });
   }, [id, teaName, facts, setTea]);
+
   if (!draft || !owner) return null;
   const unavailable = draft.tea && loaded && !savedTea;
   const locked = sending || !!draft.pending;
   const hasPicks = Object.keys(draft.picks).length > 0;
   const cannotSubmit = sending || (!draft.pending && (!hasPicks || !!unavailable));
+
   return (
     <ScrollForm
       id="save-tasting"

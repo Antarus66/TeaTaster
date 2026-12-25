@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next';
+
 import { Landscape, PaperDialog } from '@/design-system';
 
 import { SignInOptions } from '../SignInOptions/SignInOptions';
+
 export function SignInDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
+
   return (
     <PaperDialog
       open={open}

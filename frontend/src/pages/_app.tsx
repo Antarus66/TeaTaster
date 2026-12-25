@@ -1,4 +1,4 @@
-import { Drafts, draftCleanup } from '@/features/tasting';
+import { draftCleanup, Drafts } from '@/features/tasting';
 import '@/design-system/tokens/fonts/fonts.css';
 import '@/design-system/tokens/tokens.css';
 import '@/styles/globals.css';
@@ -6,6 +6,7 @@ import { DocumentTheme } from '@/design-system/theme/DocumentTheme';
 import App, { type AppContext, type AppProps } from 'next/app';
 import { SessionProvider, useSession } from '@/features/account';
 import { useEffect } from 'react';
+
 import { restoreLanguage } from '@/shared/i18n';
 import { Layout } from '@/shell';
 
@@ -17,7 +18,9 @@ function DraftScope({ children }: { children: React.ReactNode }) {
 
 function MyApp({ Component, pageProps, router, styleNonce }: AppProps & { styleNonce?: string }) {
   useEffect(restoreLanguage, []);
+
   const page = <Component {...pageProps} />;
+
   return (
     <DocumentTheme nonce={styleNonce}>
       {router.pathname === '/share/[token]' ? (

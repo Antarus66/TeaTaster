@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { choiceGeometry, ringLayout } from './geometry';
 
 test('only outer selections extend beyond the normal rim', () => {

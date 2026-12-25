@@ -1,7 +1,9 @@
 import { Button } from '../../../elements/actions/Button/Button';
 import { classes } from '../../../utils/classes';
+import type { SelectionAction } from '../../../utils/selectionAction';
+
 import s from '../../../styles/profileControls.module.css';
-import { SelectionAction } from '../../../utils/selectionAction';
+
 export function ProfileNumber({
   label,
   active,

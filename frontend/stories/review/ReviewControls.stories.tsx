@@ -1,20 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import {
-  Heading,
   ArchiveButton,
   ArchiveDrawer,
-  RestoreButton,
+  Button,
+  FlavorChip,
+  Heading,
+  IconButton,
   NavigationItem,
   ReadingLine,
+  RestoreButton,
   ReviewRow,
   TeaRow,
-  Button,
-  IconButton,
-  FlavorChip,
 } from '@/design-system';
+
 import { choices } from './springMist';
+
 function Archive({
   collection = false,
   state = 'rows',
@@ -26,6 +29,7 @@ function Archive({
   const [open, set] = useState(false);
   const [restored, restore] = useState<number[]>([]);
   const [retry, reset] = useState(false);
+
   return (
     <>
       <Heading level={1} size="page">
@@ -53,9 +57,13 @@ function Archive({
         ) : (
           Array.from({ length: 24 }, (_, i) => {
             const name = 'Spring Mist ' + (i + 1);
+
             return restored.includes(i) ? null : (
               <TeaRow key={i} name={name} details="Oolong · Cloud Ridge">
-                <RestoreButton label={t('ui.restore') + ' ' + name} onRestore={() => restore([...restored, i])} />
+                <RestoreButton
+                  label={t('ui.restore') + ' ' + name}
+                  onRestore={() => restore([...restored, i])}
+                />
               </TeaRow>
             );
           })
@@ -64,9 +72,11 @@ function Archive({
     </>
   );
 }
+
 const meta = { title: 'Organisms/Review controls', component: Archive } satisfies Meta<
   typeof Archive
 >;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const ArchiveButtonAndDrawer: Story = {};
@@ -74,12 +84,15 @@ export const Collection: Story = { args: { collection: true } };
 export const Loading: Story = { args: { state: 'loading' } };
 export const Failure: Story = { args: { state: 'failure' } };
 export const Empty: Story = { args: { state: 'empty' } };
+
 export function Navigation() {
   const { t } = useTranslation();
   return <NavigationItem icon="Leaf" label={t('ui.myTeas')} />;
 }
+
 export function Tea() {
   const { t } = useTranslation();
+
   return (
     <TeaRow name="Spring Mist · High Mountain Golden Oolong" details="Oolong · Cloud Ridge">
       <IconButton
@@ -89,11 +102,17 @@ export function Tea() {
     </TeaRow>
   );
 }
+
 export const Centered: Story = { render: () => <Rows centered /> };
-export function Infusions() { return <Rows />; }
+
+export function Infusions() {
+  return <Rows />;
+}
+
 function Rows({ centered = false }: { centered?: boolean }) {
   const { t, i18n } = useTranslation();
   const [selected, pick] = useState(0);
+
   return (
     <>
       {[0, 1, 3].map((n) => (

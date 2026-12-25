@@ -1,24 +1,29 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
+import { useTranslation } from 'react-i18next';
+
 import { SessionContext } from '@/features/account';
 import { DraftContext } from '@/features/tasting';
 import { Layout } from '@/shell';
 import HistoryResults from '@/features/history/components/HistoryResults/HistoryResults';
 import MemberHeading from '@/features/history/components/MemberHeading/MemberHeading';
-import HistoryFilters, { type Filters } from '@/features/history/components/HistoryFilters/HistoryFilters';
-import { useTranslation } from 'react-i18next';
+import HistoryFilters, {
+  type Filters,
+} from '@/features/history/components/HistoryFilters/HistoryFilters';
 import { projectReview } from '@/domain/tasting';
 import { tastingDate } from '@/shared/i18n/format';
-import { FlavorChip, ChipList, Heading, Panel, Text } from '@/design-system';
+import { ChipList, FlavorChip, Heading, Panel, Text } from '@/design-system';
 import Home from '@/pages';
 import Collection from '@/pages/collection';
 import TastingBin from '@/features/history/components/TastingBin/TastingBin';
-import { spring, comparison, choices } from '../review/springMist';
+
+import { choices, comparison, spring } from '../review/springMist';
 import { liveDraft } from '../tasting/LiveFixture';
 import { historicalWheel } from '../review/historicalWheel';
 
 const noop = () => {};
+
 const data = {
   results: [
     spring,
@@ -32,6 +37,7 @@ const data = {
   aromas: choices,
   total: 3,
 };
+
 const member = {
   id: '1',
   name: 'Pat',
@@ -39,10 +45,12 @@ const member = {
   image: null,
   role: 'member' as const,
 };
+
 const types = [
   { id: 1, name: 'Oolong' },
   { id: 2, name: 'Black' },
 ];
+
 function History({
   empty = false,
   compact = false,
@@ -91,6 +99,7 @@ function History({
                 <ChipList>
                   {group.picks.map((id) => {
                     const pick = model.choices.get(id)!;
+
                     return (
                       <FlavorChip key={id} variant="review" label={pick.label} color={pick.color} />
                     );
@@ -103,6 +112,7 @@ function History({
       </main>
     );
   }
+
   return (
     <>
       <main className="paper listing">
@@ -121,6 +131,7 @@ function History({
     </>
   );
 }
+
 const meta = {
   title: 'Pages/History',
   parameters: { layout: 'fullscreen' },
@@ -149,12 +160,16 @@ const meta = {
         responses['teas/'] = [...teas, archivedTea];
         return Response.json(archivedTea);
       }
-      if (key === 'trash/empty/' || key === 'tastings/1/restore/')
+      if (key === 'trash/empty/' || key === 'tastings/1/restore/') {
         return new Response(null, { status: 204 });
-      if (key === 'teas/' || key === 'trash/' || key === 'teas/?archived=true')
+      }
+      if (key === 'teas/' || key === 'trash/' || key === 'teas/?archived=true') {
         return Response.json({ results: responses[key], next: null });
+      }
+
       return key in responses ? Response.json(responses[key]) : new Response(null, { status: 404 });
     };
+
     return () => {
       window.fetch = original;
     };
@@ -188,14 +203,18 @@ const meta = {
   ],
   render: () => <History />,
 } satisfies Meta;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Desktop: Story = {};
+
 export const Phone: Story = {
   render: () => <History compact />,
   globals: { viewport: { value: 'phone' } },
 };
+
 export const NoResults: Story = { render: () => <History empty /> };
+
 export const RemoveLastFilter: Story = {
   render: () => <History compact />,
   play: async ({ canvas, canvasElement }) => {
@@ -207,8 +226,10 @@ export const RemoveLastFilter: Story = {
     await expect(canvasElement.querySelector('.record .pill')).toBeTruthy();
   },
 };
+
 export const Loading: Story = { render: () => <History pending /> };
 export const Failure: Story = { render: () => <History error /> };
+
 export const Comparison: Story = {
   render: () => <History comparisonMode />,
   play: async ({ canvasElement }) => {
@@ -218,12 +239,14 @@ export const Comparison: Story = {
     ).toBeGreaterThanOrEqual(3);
   },
 };
+
 export const Guest: Story = {
   render: () => <Home />,
   play: async ({ canvas }) => {
     (await canvas.findByLabelText(/^(Lemon|Лимон)$/)).focus();
   },
 };
+
 export const Library: Story = {
   render: () => <Collection />,
   play: async ({ canvas }) => {
@@ -232,6 +255,7 @@ export const Library: Story = {
     );
   },
 };
+
 export const Bin: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(
@@ -239,7 +263,9 @@ export const Bin: Story = {
     );
   },
 };
+
 export const TeaList: Story = { render: () => <Collection /> };
+
 export const TeaArchive: Story = {
   render: () => <Collection />,
   play: async ({ canvas }) => {
@@ -248,26 +274,32 @@ export const TeaArchive: Story = {
     );
   },
 };
+
 export const TeaRestoreFailure: Story = {
   ...TeaArchive,
   parameters: { archiveState: 'restoreError' },
   play: async (context) => {
     await TeaArchive.play!(context);
     const drawer = within(document.body);
-    await userEvent.click(await drawer.findByRole('button', { name: /^(Restore|Відновити) Osmanthus/ }));
+    await userEvent.click(
+      await drawer.findByRole('button', { name: /^(Restore|Відновити) Osmanthus/ }),
+    );
     await expect(await drawer.findByRole('alert')).toBeVisible();
   },
 };
+
 export const TeaArchiveFailure: Story = { ...TeaArchive, parameters: { archiveState: 'error' } };
 export const TeaArchiveEmpty: Story = { ...TeaArchive, parameters: { archiveState: 'empty' } };
 export const BinLoading: Story = { ...Bin, parameters: { archiveState: 'loading' } };
 export const BinFailure: Story = { ...Bin, parameters: { archiveState: 'error' } };
 export const BinEmpty: Story = { ...Bin, parameters: { archiveState: 'empty' } };
+
 export const Drawer: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByLabelText(/Open menu|Відкрити меню/));
   },
 };
+
 export const Profile: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByLabelText('Profile menu'));

@@ -1,29 +1,31 @@
-import { DialogTitle } from '@/design-system/overlays';
-import { Button, Dialog } from '@/design-system';
 import { useTranslation } from 'react-i18next';
 import {
   createContext,
-  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useRef,
   useState,
+  type ReactNode,
 } from 'react';
 import { useRouter } from 'next/router';
+
+import { DialogTitle } from '@/design-system/overlays';
+import { Button, Dialog } from '@/design-system';
 import { api } from '@/shared/http';
 import type { Draft } from '@/domain/tasting';
+import { validateWheel, type Wheel } from '@/domain/wheel';
+
 import {
-  signOutSnapshot,
   claim,
   clearOrdinary,
   fresh,
   key,
   locked,
   replace,
+  signOutSnapshot,
   Stale,
 } from '../services/drafts';
-import { validateWheel, type Wheel } from '@/domain/wheel';
 
 type State = {
   ready: boolean;
@@ -34,6 +36,7 @@ type State = {
   acknowledge: (id: string, revision: number, result: number) => Promise<void>;
   resume: () => void;
 };
+
 const Context = createContext<State>({
   acknowledge: async () => {},
   ready: false,
@@ -41,6 +44,7 @@ const Context = createContext<State>({
   edit: async () => false,
   resume: () => {},
 });
+
 export const useDraft = () => useContext(Context);
 
 export function Drafts({ children, owner }: { children: ReactNode; owner: string }) {
@@ -74,10 +78,12 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
   const [busy, working] = useState(false);
   const initializing = useRef(false);
   const hadDraft = useRef(false);
+
   function display(list: Draft[]) {
     memory.current = list;
     set(list);
   }
+
   const load = useCallback(
     async (transfer = true) => {
       if (!owner) return;
@@ -96,14 +102,18 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     },
     [owner],
   );
+
   useEffect(() => {
     queueMicrotask(load);
+
     function changed(e: StorageEvent) {
       if (e.key === key && memory.current === disk.current) void load(false);
     }
+
     window.addEventListener('storage', changed);
     return () => window.removeEventListener('storage', changed);
   }, [load]);
+
   function persist(list: Draft[], optimistic = false) {
     // Keep rapid edits ordered. Publish wheel changes only after the write,
     // but keep controlled form inputs responsive while a lock is pending.
@@ -123,8 +133,10 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       }
     });
     queue.current = pending;
+
     return pending;
   }
+
   async function acknowledge(id: string, revision: number, result: number) {
     const current = memory.current;
     if (current[0]?.id !== id || current[0].revision !== revision) throw new Stale();
@@ -134,34 +146,44 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     await router.replace('/?saved=' + result);
     await load();
   }
+
   function edit(change: (draft: Draft) => Draft) {
     const [current] = memory.current;
     if (!current || memory.current.length !== 1) return Promise.resolve(false);
     const next = change(current);
     if (next === current) return Promise.resolve(true);
+
     return persist(
       [{ ...next, revision: current.revision + 1 }],
       canPublishImmediately(current, next),
     );
   }
+
   function retry() {
-    if (memory.current !== disk.current) void persist(memory.current);
-    else void load();
+    if (memory.current !== disk.current) {
+      void persist(memory.current);
+    } else {
+      void load();
+    }
   }
+
   async function clear(expected: Draft) {
     await queue.current;
-    if (expected.pending || memory.current[0] !== expected || memory.current !== disk.current)
+    if (expected.pending || memory.current[0] !== expected || memory.current !== disk.current) {
       throw new Stale();
+    }
     await clearOrdinary(owner, [expected]);
     disk.current = [];
     display(disk.current);
   }
+
   function resume() {
     requestedTea.current = undefined;
     firstLeaf.current = undefined;
     ask(false);
     void router.push('/new-degustation');
   }
+
   async function begin() {
     if (initializing.current || !owner) return;
     initializing.current = true;
@@ -191,19 +213,25 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       working(false);
     }
   }
+
   useEffect(() => {
     const verifiedEmpty = records?.length === 0 && !error;
     if (router.pathname === '/new-degustation' && verifiedEmpty) {
       // A removal in this tab or another tab must not silently start a new draft.
-      if (hadDraft.current) void router.replace('/');
-      else queueMicrotask(begin);
+      if (hadDraft.current) {
+        void router.replace('/');
+      } else {
+        queueMicrotask(begin);
+      }
     }
     if (records) hadDraft.current = records.length > 0;
     // Only initialize when this route receives an empty, verified slot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.pathname, records, error]);
+
   const ready = !!records && !busy;
   const draft = records?.length === 1 ? records[0] : undefined;
+
   return (
     <Context.Provider
       value={{
@@ -215,8 +243,11 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
           if (!ready || initializing.current) return;
           firstLeaf.current = leaf;
           requestedTea.current = tea;
-          if (draft) ask(true);
-          else void begin();
+          if (draft) {
+            ask(true);
+          } else {
+            void begin();
+          }
         },
         edit,
         resume,

@@ -1,11 +1,10 @@
 import { expect, it } from 'vitest';
-import { submission } from '@/domain/tasting';
+
+import { projectReview, submission } from '@/domain/tasting';
 import i18n from '@/shared/i18n';
 import { setIntensity, toggle } from '@/features/tasting/models/selections';
-import { projectReview } from '@/domain/tasting';
-import { profileGeometry } from '@/domain/profile';
-import { liveProfile } from '@/domain/profile';
-import { reviewProfile } from '@/domain/profile';
+import { liveProfile, profileGeometry, reviewProfile } from '@/domain/profile';
+
 import { profileDraft, profileResult, profileTree } from '../../stories/profile/profileFixtures';
 
 it.each([true, false])(
@@ -29,9 +28,7 @@ it.each([true, false])(
     const geometry = profileGeometry(live);
     const restored = profileGeometry(review);
     expect(restored.planes.map((p) => p.points)).toEqual(geometry.planes.map((p) => p.points));
-    expect(restored.planes.map((p) => p.outline)).toEqual(
-      geometry.planes.map((p) => p.outline),
-    );
+    expect(restored.planes.map((p) => p.outline)).toEqual(geometry.planes.map((p) => p.outline));
     expect(geometry.planes.map((p) => p.number)).toEqual(tracking ? [1, 3] : [undefined]);
     expect(restored.washes).toEqual([]);
     expect(payload.groups[0].intensities).toEqual(

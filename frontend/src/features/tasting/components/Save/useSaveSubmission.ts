@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+
 import { useRequestFullWheel } from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
-import { type Draft, isInfusionNumber } from '@/domain/tasting';
-import { type api, Failure } from '@/shared/http';
+import { isInfusionNumber, type Draft } from '@/domain/tasting';
+import { Failure, type api } from '@/shared/http';
+
 import { useDraft } from '../../hooks/Drafts';
 import { invalidMeasurement } from '../../models/measurements';
-import { saveTasting, receiptRevision } from '../../services/saveTasting';
+import { receiptRevision, saveTasting } from '../../services/saveTasting';
 
 type Options = {
   request: typeof api;
@@ -19,6 +21,7 @@ function releaseRejectedSave(current: Draft, submitted: Draft, revision: number)
     current.owner === submitted.owner &&
     current.id === submitted.id &&
     current.revision === revision;
+
   return matches && current.pending ? { ...current, pending: undefined } : current;
 }
 
@@ -31,6 +34,7 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
   const [error, setError] = useState('');
   const alert = useRef<HTMLDivElement>(null);
   const revealError = useRef(false);
+
   useEffect(() => {
     if (!error || !revealError.current) return;
     revealError.current = false;
@@ -46,9 +50,13 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
       await edit((current) => releaseRejectedSave(current, draft, pendingRevision));
       setError('ui.invalidData');
       retryTeaOptions();
-    } else if (error instanceof Failure && error.status === 409) setError('ui.conflict');
-    else if (error instanceof Failure && error.status === 403) refresh();
-    else setError('ui.uncertain');
+    } else if (error instanceof Failure && error.status === 409) {
+      setError('ui.conflict');
+    } else if (error instanceof Failure && error.status === 403) {
+      refresh();
+    } else {
+      setError('ui.uncertain');
+    }
   }
 
   async function send(draft: Draft, creating: boolean) {
@@ -101,6 +109,7 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
       submitting.current = false;
     });
   }
+
   return {
     sending,
     missing,

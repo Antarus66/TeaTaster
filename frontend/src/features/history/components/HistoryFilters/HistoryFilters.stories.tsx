@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fireEvent, within } from 'storybook/test';
+
 import { Heading, ListingLayout } from '@/design-system';
+
 import HistoryFilters, { type Filters } from './HistoryFilters';
 
 function Fixture({ initial }: { initial: Filters }) {
   const { t } = useTranslation();
   const [query, apply] = useState(initial);
+
   return (
     <ListingLayout>
       <Heading level={1}>{t('ui.tastings')}</Heading>
@@ -20,14 +23,17 @@ function Fixture({ initial }: { initial: Filters }) {
     </ListingLayout>
   );
 }
+
 const meta = {
   title: 'Organisms/HistoryFilters',
   component: Fixture,
   args: { initial: {} },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof Fixture>;
+
 export default meta;
 type Story = StoryObj<typeof Fixture>;
+
 const open: Story['play'] = async ({ canvasElement }) => {
   const trigger = within(canvasElement).getByRole('button', {
     expanded: false,
@@ -36,13 +42,16 @@ const open: Story['play'] = async ({ canvasElement }) => {
   await expect(trigger.querySelector('svg')).toBeTruthy();
   fireEvent.click(trigger);
 };
+
 export const Board11: Story = {
   args: { initial: { type: '2', start: '2025-01-01' } },
   globals: { viewport: { value: 'desktop' } },
   play: open,
 };
+
 export const Board15: Story = { globals: { viewport: { value: 'phone' } }, play: open };
 export const Applied: Story = { args: { initial: { type: '2', rating: '4' } } };
+
 export const RemoveOne: Story = {
   ...Applied,
   play: async ({ canvas }) => {
@@ -54,6 +63,7 @@ export const RemoveOne: Story = {
     await expect(canvas.getByRole('button', { expanded: false })).toHaveFocus();
   },
 };
+
 export const Overflow: Story = {
   args: {
     initial: {
@@ -67,6 +77,7 @@ export const Overflow: Story = {
     },
   },
 };
+
 export const Pending: Story = {
   ...Applied,
   play: async (ctx) => {
@@ -76,6 +87,7 @@ export const Pending: Story = {
     fireEvent.change(form.querySelector('[name=name]')!, { target: { value: 'Ali Shan' } });
   },
 };
+
 export const InvalidDates: Story = {
   play: async (ctx) => {
     await open(ctx);

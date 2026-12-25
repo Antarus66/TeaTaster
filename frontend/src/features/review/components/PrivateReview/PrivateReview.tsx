@@ -1,10 +1,13 @@
-import { ListingLayout } from '@/design-system';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+
+import { ListingLayout } from '@/design-system';
 import type { Saved } from '@/domain/tasting';
+
 import OwnerReview, { type PrivacyControl } from '../OwnerReview/OwnerReview';
-import { readTasting, correctTasting, trashTasting } from '../../services/tastings';
+import { correctTasting, readTasting, trashTasting } from '../../services/tastings';
+
 export function PrivateReview({
   id,
   ready,
@@ -21,6 +24,7 @@ export function PrivateReview({
 
   const [result, set] = useState<Saved>();
   const [error, warn] = useState('');
+
   useEffect(() => {
     let current = true;
     readTasting(id)
@@ -30,11 +34,14 @@ export function PrivateReview({
       .catch((e: unknown) => {
         if (current) warn(e instanceof Error ? e.message : String(e));
       });
+
     return () => {
       current = false;
     };
   }, [id]);
+
   if (!result) return <ListingLayout>{error || t('ui.loading')}</ListingLayout>;
+
   return (
     <OwnerReview
       Privacy={Privacy}

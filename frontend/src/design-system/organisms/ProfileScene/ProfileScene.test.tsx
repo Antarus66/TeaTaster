@@ -1,21 +1,21 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+
 import '@/shared/i18n';
 import { AromaTree } from '@/domain/wheel';
 import AromaCircle from '../AromaCircle/AromaCircle';
 import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
 import { profileGeometry, wheelSize } from '@/domain/profile';
 import {
+  hitTest,
   initialCamera,
   projection,
-  hitTest,
   stops,
   type Mark,
 } from '../../profile/projection/projection';
 import { levels } from '../../profile/projection/annotations';
 import { paint } from '../../profile/projection/paint';
 import { tokens } from '../../tokens';
-
 import ProfileScene from './ProfileScene';
 
 afterEach(() => {
@@ -65,8 +65,8 @@ it('applies the SVG ground matrix to canvas points for every pose, aspect and ca
         6,
       );
       const [a, b, c, d, tx, ty] = frame.matrix;
-      const x = 127,
-        z = -30;
+      const x = 127;
+      const z = -30;
       const p = frame.project({ x, y: 0, z });
       expect(p.x).toBeCloseTo(((a * x + c * z) * 1060) / wheelSize + tx + bounds.width / 2, 9);
       expect(p.y).toBeCloseTo(((b * x + d * z) * 1060) / wheelSize + ty + bounds.height / 2, 9);
@@ -150,13 +150,14 @@ it('draws the original tints, folded clips, intervening wash and name-only leade
     model.outer.map((leaf) => [leaf.id, { name: leaf.name, color: leaf.getColor() }]),
   );
   const fills: string[] = [];
-  const clip = vi.fn(),
-    fillText = vi.fn();
+  const clip = vi.fn();
+  const fillText = vi.fn();
   const ctx = new Proxy(
     {
       fill() {
         fills.push(ctx.fillStyle as string);
       },
+
       clip,
       fillText,
       measureText: () => ({ width: 55 }),
@@ -216,9 +217,9 @@ it('keeps the original sparse heights and all twenty narrow-screen number target
 });
 
 it('releases pending pointer capture, observers, media listeners and animation frames on exit', () => {
-  const remove = vi.fn(),
-    stop = vi.fn(),
-    cancel = vi.fn();
+  const remove = vi.fn();
+  const stop = vi.fn();
+  const cancel = vi.fn();
   vi.stubGlobal('matchMedia', () => ({
     matches: false,
     addEventListener: vi.fn(),

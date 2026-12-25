@@ -1,10 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useTranslation } from 'react-i18next';
+
 import { tokens } from '@/design-system/tokens';
+import * as D from '@/design-system';
+
 import schema from '../../aroma-schema.json';
+import * as A from '../catalog/Atoms.stories';
+import * as M from '../catalog/Molecules.stories';
+import * as O from '../catalog/Organisms.stories';
 
 const meta = { title: 'Foundations/Tokens' } satisfies Meta;
+
 export default meta;
+
 const wheelColors = {
   ...Object.fromEntries(schema.children.map((f) => [f.name, f.color || tokens.color.field])),
 };
@@ -34,8 +42,10 @@ function Samples({ values }: { values: Record<string, string> }) {
     </div>
   );
 }
+
 export function Palette() {
   const { t } = useTranslation();
+
   return (
     <section
       style={{
@@ -53,19 +63,21 @@ export function Palette() {
     </section>
   );
 }
-import * as D from '@/design-system';
-import * as A from '../catalog/Atoms.stories';
-import * as M from '../catalog/Molecules.stories';
-import * as O from '../catalog/Organisms.stories';
 
 function WheelLettering() {
   const { t } = useTranslation();
+
   return (
     <div style={{ fontFamily: tokens.font.wheel, textTransform: 'uppercase' }}>
       <div style={{ fontWeight: tokens.weight.wheelCategory }}>
         Source Sans 3 · {t('aromas.fruits')}
       </div>
-      <div style={{ letterSpacing: tokens.tracking.wheelChoice, fontWeight: tokens.weight.wheelChoice }}>
+      <div
+        style={{
+          letterSpacing: tokens.tracking.wheelChoice,
+          fontWeight: tokens.weight.wheelChoice,
+        }}
+      >
         {t('aromas.lemon')} ·{' '}
         <span style={{ fontWeight: tokens.weight.wheelHover }}>{t('aromas.rose')}</span> ·{' '}
         <span style={{ fontWeight: tokens.weight.wheelSelected }}>{t('aromas.jasmine')}</span>
@@ -77,6 +89,7 @@ function WheelLettering() {
 export const Typography: StoryObj<typeof meta> = {
   render: function TypographySample() {
     const { t, i18n } = useTranslation();
+
     return (
       <D.ListingLayout>
         <D.Heading level={1} size="display" wordmark>
@@ -126,6 +139,7 @@ function Scale({ name, values }: { name: string; values: Record<string, string> 
     </D.Panel>
   );
 }
+
 export function Overview() {
   const { t } = useTranslation();
   const grid = {
@@ -133,6 +147,7 @@ export function Overview() {
     gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))',
     gap: tokens.space[12],
   };
+
   return (
     <main
       style={{
@@ -207,4 +222,5 @@ export function Overview() {
     </main>
   );
 }
+
 Overview.parameters = { layout: 'fullscreen' };

@@ -1,8 +1,10 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+
 import { MenuItem } from '@/design-system/overlays';
 import { Menu } from '@/design-system';
-import React from 'react';
+
 import { useSession } from '../../hooks/session';
-import { useTranslation } from 'react-i18next';
 
 interface ProfileMenuProps {
   anchorEl: Element | null;

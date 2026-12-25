@@ -1,7 +1,9 @@
 const { filter } = require('./filters');
 const { test, expect } = require('@playwright/test');
 const { fixture, write } = require('../shared/fixture');
+
 test.skip(!process.env.MOCK_OAUTH);
+
 test('timeline filters and metadata', async ({ page }) => {
   const { name } = await fixture(page);
   await filter(page, 'name', name);
@@ -19,6 +21,7 @@ test('timeline filters and metadata', async ({ page }) => {
   await page.locator('.filters').getByText('Clear all').click();
   await expect(page.getByRole('link', { name })).toBeVisible();
 });
+
 test('Taste again only carries the active tea', async ({ page }) => {
   const { path, wheel, name, get, id } = await fixture(page);
   const saved = await get('tastings/' + id + '/');
@@ -47,8 +50,10 @@ test('Taste again only carries the active tea', async ({ page }) => {
   await expect(page.getByRole('heading', { name })).toBeVisible();
   await expect(page.getByText('Taste again')).toHaveCount(0);
 });
+
 test('cancel purge, restore, then empty confirmed trash', async ({ page }) => {
   const { path, name } = await fixture(page);
+
   async function trash() {
     await page.goto(path);
     await page.getByRole('button', { name: 'Move to trash' }).click();
@@ -56,9 +61,14 @@ test('cancel purge, restore, then empty confirmed trash', async ({ page }) => {
     await expect(page.getByRole('dialog').getByText(new RegExp(name))).toBeVisible();
     await page.getByText('Empty trash').click();
   }
+
   await trash();
   await page.getByText('Cancel').click();
-  await page.locator('article').filter({ hasText: name }).getByRole('button', { name: /^Restore / }).click();
+  await page
+    .locator('article')
+    .filter({ hasText: name })
+    .getByRole('button', { name: /^Restore / })
+    .click();
   await expect(page.getByRole('dialog').getByText(new RegExp(name))).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('link', { name })).toBeVisible();
@@ -69,6 +79,7 @@ test('cancel purge, restore, then empty confirmed trash', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name })).toHaveCount(0);
 });
+
 test('all seven filters preserve the complete original picks and corrected tea', async ({
   page,
 }) => {
@@ -94,8 +105,9 @@ test('all seven filters preserve the complete original picks and corrected tea',
     start: today,
     end: today,
     rating: '3',
-  }))
+  })) {
     await filter(page, k, v);
+  }
   await expect(page.locator('.filters .pill')).toHaveCount(7);
   const strip = page.locator('.filters>div');
   expect(await strip.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);

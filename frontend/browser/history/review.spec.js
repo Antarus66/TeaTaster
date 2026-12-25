@@ -1,7 +1,9 @@
 const { expectWheelPaper } = require('../shared/wheelPaper');
 const { test, expect } = require('@playwright/test');
 const { fixture } = require('../shared/fixture');
+
 test.skip(!process.env.MOCK_OAUTH);
+
 test('historical wheel ignores drift, filters without mutation and survives resize', async ({
   page,
 }) => {
@@ -95,7 +97,9 @@ test('owner can inspect a saved tasting on paper through phone and tablet rotati
   const { path } = await fixture(page);
   for (const route of ['/', '/collection', '/trash', '/new-degustation', path]) {
     await page.goto(route);
-    await expect(page.locator('body:not(:has(#__next > [data-paper])), #__next > [data-paper]')).not.toHaveCSS('background-image', 'none');
+    await expect(
+      page.locator('body:not(:has(#__next > [data-paper])), #__next > [data-paper]'),
+    ).not.toHaveCSS('background-image', 'none');
   }
   await page.getByRole('button', { name: /^Infusion 3/ }).press('Space');
   for (const [width, height] of [
@@ -140,6 +144,7 @@ test('admin login and missing pages load the same paper tile as the application'
           if (!background.includes('paper-fibre')) return null;
           tile.src = background.slice(5, -2);
           await tile.decode();
+
           return [tile.naturalWidth, tile.naturalHeight];
         }),
       )

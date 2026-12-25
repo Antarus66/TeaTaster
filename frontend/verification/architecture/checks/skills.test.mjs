@@ -1,10 +1,12 @@
-import { test, expect } from 'vitest';
+import { expect, test } from 'vitest';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
+
 import { verifySkills } from '../skills.mjs';
 import { skills } from '../policy.mjs';
 
 const root = resolve('..');
+
 function edit(file, transform) {
   return () =>
     verifySkills(root, (path) => {
@@ -12,6 +14,7 @@ function edit(file, transform) {
       return path === resolve(root, file) ? transform(text) : text;
     });
 }
+
 test('repository and mixed instructions resolve offline', () => {
   verifySkills();
   const yaml = readFileSync('../openspec/config.yaml', 'utf8');
@@ -21,8 +24,10 @@ test('repository and mixed instructions resolve offline', () => {
     'SKILL',
   );
 });
+
 for (const skill of skills) {
   const file = '.agents/skills/' + skill + '/SKILL.md';
+
   test('rejects missing and misnamed ' + skill, () => {
     expect(
       edit(file, () => {

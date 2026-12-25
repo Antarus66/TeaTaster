@@ -1,17 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { Layout } from '@/shell';
 import { SessionContext } from '@/features/account';
 import LangControls from '@/shell/components/LangControls/LangControls';
-import ProfileWorkspace, {
-  ProfileHeaderScope,
-  ProfileHeaderSlot,
-} from './ProfileWorkspace';
+import { phoneWheel, useSquare } from '@/shared/hooks';
+import type { PanelProps, SceneProps } from '@/domain/profile';
+
+import ProfileWorkspace, { ProfileHeaderScope, ProfileHeaderSlot } from './ProfileWorkspace';
 import AromaCircle from '../AromaCircle/AromaCircle';
-import { useSquare } from '@/shared/hooks';
-import phone from '../../styles/phone.module.css';
-import { phoneWheel } from '@/shared/hooks';
 import {
   Heading,
   ProfileNumber,
@@ -22,14 +20,18 @@ import {
   Surface,
   Textarea,
 } from '../..';
-import type { PanelProps, SceneProps } from '@/domain/profile';
 import { profileFixtures } from '../../../../stories/profile/profileFixtures';
+
+import phone from '../../styles/phone.module.css';
 
 // Controlled slots isolate header and layout behavior from drawing and data adapters.
 function Scene({ state, onRest }: SceneProps) {
   const { t } = useTranslation();
+
   useLayoutEffect(() => onRest?.(state.view), [state.view, onRest]);
+
   if (state.view === 'wheel') return null;
+
   return (
     <div style={{ display: 'grid', height: '100%', placeItems: 'center' }}>
       <Heading>{t(state.view === 'profile' ? 'profile.plan' : 'profile.towerTitle')}</Heading>
@@ -39,6 +41,7 @@ function Scene({ state, onRest }: SceneProps) {
 
 function Panel({ data, state, dispatch, title }: PanelProps) {
   const { t } = useTranslation();
+
   return (
     <ScrollPanel title={title}>
       {data.groups.map(
@@ -66,12 +69,14 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
   const [current, choose] = useState<number | undefined>(1);
   const { ref, size } = useSquare();
   const [dimensions, measure] = useState({ width: 0, height: 0 });
+
   useEffect(() => {
     const resize = () => measure({ width: window.innerWidth, height: window.innerHeight });
     resize();
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
+
   const diameter = phoneWheel(dimensions.width, dimensions.height, details);
 
   const shared = access === 'public';
@@ -92,9 +97,7 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
         <main
           className={`workspace ${phone.workspace}`}
           data-details={details}
-          style={
-            diameter ? { gridTemplateRows: `auto ${diameter}px minmax(0, 1fr)` } : undefined
-          }
+          style={diameter ? { gridTemplateRows: `auto ${diameter}px minmax(0, 1fr)` } : undefined}
         >
           <ScrollPanel title={t('ui.details')} className="panel details">
             <Heading size="card">Spring Mist</Heading>
@@ -138,7 +141,7 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
       )}
     </ProfileWorkspace>
   );
-  if (shared)
+  if (shared) {
     return (
       <ProfileHeaderScope>
         <Surface variant="paper">
@@ -153,13 +156,13 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
         </Surface>
       </ProfileHeaderScope>
     );
+  }
+
   return (
     <SessionContext.Provider
       value={{
         user:
-          access === 'member'
-            ? { id: 'preview', name: 'Pat', role: 'member', image: null }
-            : null,
+          access === 'member' ? { id: 'preview', name: 'Pat', role: 'member', image: null } : null,
         failed: false,
         login: noop,
         logout: noop,
@@ -177,10 +180,12 @@ const meta = {
   parameters: { layout: 'fullscreen', nextjs: { router: { pathname: '/new-degustation' } } },
   args: { access: 'member' },
 } satisfies Meta<typeof Example>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Member: Story = {};
 export const Guest: Story = { args: { access: 'guest' }, globals: { locale: 'ua' } };
+
 export const Public: Story = {
   args: { access: 'public' },
   globals: { locale: 'ua', viewport: { value: 'phone' } },

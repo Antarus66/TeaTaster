@@ -1,5 +1,6 @@
 import { Button } from '../../../elements/actions/Button/Button';
 import type * as C from '../../../contracts';
+
 import s from '../../../styles/components.module.css';
 
 export function InfusionSelector({ numbers, label, current, onChange }: C.InfusionSelectorProps) {

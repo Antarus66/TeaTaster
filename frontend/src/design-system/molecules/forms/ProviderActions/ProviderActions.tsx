@@ -1,17 +1,19 @@
-import Google from "@mui/icons-material/Google";
-import Facebook from "@mui/icons-material/Facebook";
-import GitHub from "@mui/icons-material/GitHub";
+import Google from '@mui/icons-material/Google';
+import Facebook from '@mui/icons-material/Facebook';
+import GitHub from '@mui/icons-material/GitHub';
+
 import { IconButton } from '../../../elements/actions/IconButton/IconButton';
-import { Tooltip } from "../../../overlays";
-import styles from "./ProviderActions.module.css";
+import { Tooltip } from '../../../overlays';
+
+import styles from './ProviderActions.module.css';
 
 const providers = [
-  { id: "google", name: "Google", Mark: Google },
-  { id: "facebook", name: "Facebook", Mark: Facebook },
-  { id: "github", name: "GitHub", Mark: GitHub },
+  { id: 'google', name: 'Google', Mark: Google },
+  { id: 'facebook', name: 'Facebook', Mark: Facebook },
+  { id: 'github', name: 'GitHub', Mark: GitHub },
 ] as const;
 
-export type SignInProvider = (typeof providers)[number]["id"];
+export type SignInProvider = (typeof providers)[number]['id'];
 
 export function ProviderActions({
   label,
@@ -24,6 +26,7 @@ export function ProviderActions({
     <div className={styles.row}>
       {providers.map(({ id, name, Mark }) => {
         const action = label(name);
+
         return (
           <Tooltip key={id} title={action}>
             <IconButton

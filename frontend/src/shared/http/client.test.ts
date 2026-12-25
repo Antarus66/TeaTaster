@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { api, sendRequest, Failure } from './client';
+
+import { api, Failure, sendRequest } from './client';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -22,6 +23,7 @@ test('CSRF, share revision, request body and response data survive the transport
     },
   });
 });
+
 test('204 has no data and errors preserve status and detail', async () => {
   vi.stubGlobal(
     'fetch',

@@ -1,8 +1,10 @@
-import { useDraft } from '../../hooks/Drafts';
-import AssignInfusions from '../AssignInfusions/AssignInfusions';
 import type { Draft } from '@/domain/tasting';
 import type { Aroma } from '@/domain/wheel';
+
+import { useDraft } from '../../hooks/Drafts';
+import AssignInfusions from '../AssignInfusions/AssignInfusions';
 import { withPicks } from '../../models/selections';
+
 // Keep the staged draft mounted when the controls move between panels.
 export function AssignmentDialog({
   draft,
@@ -14,6 +16,7 @@ export function AssignmentDialog({
   onClose: () => void;
 }) {
   const { edit } = useDraft();
+
   return (
     <AssignInfusions
       aromas={selected.filter((node) => draft.picks[node.id]?.length === 0)}

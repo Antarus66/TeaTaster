@@ -1,23 +1,23 @@
-import { isInfusionNumber, maxInfusions } from '@/domain/tasting';
 import { useState } from 'react';
+
+import { isInfusionNumber, maxInfusions } from '@/domain/tasting';
+
 import { IconButton } from '../../../elements/actions/IconButton/IconButton';
 import { Input } from '../../../elements/fields/Input/Input';
 import type * as C from '../../../contracts';
+
 import s from '../../../styles/components.module.css';
 
-export function NumberStepper({
-  value,
-  label,
-  previousLabel,
-  nextLabel,
-  onChange,
-}: C.NumberStepperProps) {
-  const [raw, set] = useState<string>();
+export function NumberStepper(props: C.NumberStepperProps) {
+  const { value, label, previousLabel, nextLabel, onChange } = props;
+  const [raw, setRaw] = useState<string>();
+
   function commit() {
-    const n = Number(raw);
-    if (isInfusionNumber(n) && n !== value) onChange(n);
-    set(undefined);
+    const next = Number(raw);
+    if (isInfusionNumber(next) && next !== value) onChange(next);
+    setRaw(undefined);
   }
+
   return (
     <span className={s.stepper}>
       <IconButton
@@ -34,7 +34,7 @@ export function NumberStepper({
         max={maxInfusions}
         step={1}
         value={raw ?? value}
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => setRaw(e.target.value)}
         onBlur={commit}
         onFocus={(e) => e.target.select()}
         onKeyDown={(e) => {

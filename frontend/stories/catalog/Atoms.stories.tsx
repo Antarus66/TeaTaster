@@ -1,11 +1,16 @@
 import { useTranslation } from 'react-i18next';
+
 import * as D from '@/design-system';
+
 import schema from '../../aroma-schema.json';
 
 const meta = { title: 'Atoms' };
+
 export default meta;
+
 export function Button(props: D.ButtonProps) {
   const { t } = useTranslation();
+
   return (
     <D.ActionRow>
       <D.Button {...props}>{t('ui.save')}</D.Button>
@@ -16,12 +21,15 @@ export function Button(props: D.ButtonProps) {
     </D.ActionRow>
   );
 }
+
 Button.args = { variant: 'primary', busy: false, disabled: false };
 Button.argTypes = {
   variant: { options: ['primary', 'secondary', 'quiet', 'icon'], control: 'radio' },
 };
+
 export function IconButton() {
   const { t } = useTranslation();
+
   return (
     <D.ActionRow>
       <D.IconButton glyph="X" aria-label={t('ui.close')} />
@@ -33,12 +41,15 @@ export function IconButton() {
     </D.ActionRow>
   );
 }
+
 export function Link() {
   const { t } = useTranslation();
   return <D.Link href="#history">{t('ui.history')}</D.Link>;
 }
+
 export function Text() {
   const { t } = useTranslation();
+
   return (
     <D.ActionRow>
       {(['body', 'caption', 'muted', 'lead', 'error'] as const).map((tone) => (
@@ -49,8 +60,10 @@ export function Text() {
     </D.ActionRow>
   );
 }
+
 export function Heading() {
   const { t } = useTranslation();
+
   return (
     <>
       {(
@@ -75,12 +88,15 @@ export function Heading() {
     </>
   );
 }
+
 export function Input() {
   const { t } = useTranslation();
   return <D.Input aria-label={t('ui.teaName')} defaultValue="Bao Zhong" />;
 }
+
 export function Select() {
   const { t } = useTranslation();
+
   return (
     <D.Select aria-label={t('ui.teaType')}>
       <option>{t('ui.allTypes')}</option>
@@ -88,12 +104,15 @@ export function Select() {
     </D.Select>
   );
 }
+
 export function Textarea() {
   const { t } = useTranslation();
   return <D.Textarea placeholder={t('ui.notes')} aria-label={t('ui.notes')} />;
 }
+
 export function Checkbox() {
   const { t } = useTranslation();
+
   return (
     <D.ActionRow>
       <label>
@@ -107,12 +126,15 @@ export function Checkbox() {
     </D.ActionRow>
   );
 }
+
 export function Avatar() {
   return <D.Avatar alt="Andrii" />;
 }
+
 export function Icon() {
   return <D.Icon>＋</D.Icon>;
 }
+
 export function Star() {
   return (
     <>
@@ -121,6 +143,7 @@ export function Star() {
     </>
   );
 }
+
 export function Divider() {
   return (
     <div>
@@ -128,6 +151,7 @@ export function Divider() {
     </div>
   );
 }
+
 export function Surface() {
   return (
     <D.Surface>
@@ -135,8 +159,10 @@ export function Surface() {
     </D.Surface>
   );
 }
+
 export function Chip() {
   const { t } = useTranslation();
+
   return (
     <D.ActionRow>
       {(['live', 'history', 'review', 'filter'] as const).map((variant) => (
@@ -154,6 +180,7 @@ export function Chip() {
 
 export function CompactFields() {
   const { t } = useTranslation();
+
   return (
     <D.Panel>
       <D.Select density="compact" aria-label={t('ui.tea')}>

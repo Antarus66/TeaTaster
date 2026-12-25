@@ -1,17 +1,22 @@
+import { useRouter } from 'next/router';
+import { useTranslation } from 'react-i18next';
+
+import { Button } from '@/design-system';
+
 import { useHistory } from '../../hooks/useHistory';
 import TastingBin from '../TastingBin/TastingBin';
-import { useRouter } from 'next/router';
-import { Button } from '@/design-system';
-import { useTranslation } from 'react-i18next';
 import HistoryFilters from '../HistoryFilters/HistoryFilters';
 import HistoryResults from '../HistoryResults/HistoryResults';
+
 // The history endpoint returns twenty summaries per page.
 const pageSize = 20;
+
 export default function Timeline({ start, owner }: { start: () => void; owner: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { query, types, data, update, pending, error, page, goToPage, refresh } = useHistory();
   const showPagination = !pending && !error && data && data.total > pageSize;
+
   return (
     <>
       <HistoryFilters query={query} types={types} data={data} onApply={update} />

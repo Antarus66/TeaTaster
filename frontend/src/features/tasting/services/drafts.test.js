@@ -1,11 +1,32 @@
-import { test, afterEach, expect, vi } from 'vitest';
-import { key, load, write, fresh } from './drafts';
+import { afterEach, expect, test, vi } from 'vitest';
+
+import { groups } from '@/domain/tasting';
+
+import {
+  claim,
+  clearOrdinary,
+  compareAndSwap,
+  fresh,
+  key,
+  lifetime,
+  load,
+  locked,
+  preference,
+  replace,
+  signOutSnapshot,
+  Stale,
+  write,
+} from './drafts';
+import { setIntensity, toggle, withPicks } from '../models/selections';
+
 const wheel = {
   id: 1,
   revision: 1,
   root: { children: [{ id: 'a', kind: 'leaf', en: 'Tea', ua: 'Чай' }] },
 };
+
 const draft = fresh('guest', wheel, new Date().toISOString());
+
 test('upgrades unscored drafts without altering a pending request', () => {
   for (const schema of [1, 2]) {
     const pending = { groups: [{ picks: ['a'] }] };
@@ -19,6 +40,7 @@ test('upgrades unscored drafts without altering a pending request', () => {
     expect(JSON.parse(localStorage.getItem(key)).schema).toBe(schema);
   }
 });
+
 test('a pending request with strengths stays locked and exactly replayable', () => {
   const pending = { draft_id: draft.id, groups: [{ picks: ['a'], intensities: { a: 3 } }] };
   const saved = { ...setIntensity(draft, 'a', 3), pending };
@@ -29,6 +51,7 @@ test('a pending request with strengths stays locked and exactly replayable', () 
   expect(JSON.stringify(restored.pending)).toBe(JSON.stringify(pending));
   expect(setIntensity({ ...restored, pending: undefined }, 'a', 4).intensities[0].a).toBe(4);
 });
+
 test('validates visible and hidden strengths against the draft wheel', () => {
   const inner = { ...wheel.root.children[0], id: 'sweet' };
   const pinned = {
@@ -47,6 +70,7 @@ test('validates visible and hidden strengths against the draft wheel', () => {
       ],
     },
   };
+
   const d = {
     ...draft,
     wheel: pinned,
@@ -69,10 +93,12 @@ test('validates visible and hidden strengths against the draft wheel', () => {
     expect(load).toThrow();
   }
 });
+
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
 });
+
 test('plain snapshot round trip and quota failure', () => {
   const store = load();
   store.slots.guest = [draft];
@@ -84,6 +110,7 @@ test('plain snapshot round trip and quota failure', () => {
   expect(() => write({ ...store, slots: {} })).toThrow();
   expect(load()).toEqual(store);
 });
+
 test('preserves unreadable or newer records', () => {
   for (const bad of ['{', '{"schema":999}', '{"schema":1,"slots":{"guest":[{}]}}']) {
     localStorage.setItem(key, bad);
@@ -95,7 +122,7 @@ test('preserves unreadable or newer records', () => {
   });
   expect(load).toThrow();
 });
-import { compareAndSwap, Stale } from './drafts';
+
 test('stale tab cannot edit or replace newer work', () => {
   const edit = { ...draft, revision: 2, picks: { a: [] } };
   compareAndSwap(load(), 'guest', [], [draft]);
@@ -105,8 +132,7 @@ test('stale tab cannot edit or replace newer work', () => {
   expect(() => compareAndSwap(load(), 'guest', other, [draft])).toThrow(Stale);
   expect(load().slots.guest).toEqual([edit]);
 });
-import { toggle, setIntensity, withPicks } from '../models/selections';
-import { claim } from './drafts';
+
 test('quota, stale writes and claim preserve the same pick and its strength', () => {
   const live = setIntensity(draft, 'a', 5);
   const writeFail = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
@@ -132,6 +158,7 @@ test('quota, stale writes and claim preserve the same pick and its strength', ()
   expect(claim(load(), 'guest')).toEqual([]);
   expect(fresh('member', wheel, draft.started).intensities).toBeUndefined();
 });
+
 test('only explicit edits assign strengths and resets never remove a pick', () => {
   expect(setIntensity(draft, 'a', undefined)).toBe(draft);
   const d = toggle(draft, 'a');
@@ -153,6 +180,7 @@ test('only explicit edits assign strengths and resets never remove a pick', () =
   expect(toggle({ ...both, tracking: false }, 'a').intensities).toEqual({});
   expect(setIntensity(both, 'missing', 3)).toBe(both);
 });
+
 test('upgrade, repeat, disable, restore and remove', () => {
   write({ schema: 1, slots: { guest: [{ ...draft, picks: ['a'] }] } });
   const old = load().slots.guest[0];
@@ -166,7 +194,7 @@ test('upgrade, repeat, disable, restore and remove', () => {
   expect(once.picks.a).toEqual([1]);
   expect(toggle(once, 'a').picks).toEqual({});
 });
-import { groups } from '@/domain/tasting';
+
 test('localized grouping and stable occurrences', () => {
   const nodes = [
     { id: 'a', label: (l) => (l === 'ua' ? 'Яблуко' : 'Apple') },
@@ -181,11 +209,11 @@ test('localized grouping and stable occurrences', () => {
   ]);
 });
 
-import { locked, lifetime, preference, clearOrdinary, signOutSnapshot, replace } from './drafts';
 function storageClock() {
   vi.spyOn(Date, 'now').mockReturnValue(10000000000);
   vi.stubGlobal('navigator', { locks: { request: (_, work) => Promise.resolve().then(work) } });
 }
+
 afterEach(() => vi.unstubAllGlobals());
 
 test('migration grants one recovery window, reading does not renew, expiry rejects a stale writer', async () => {
@@ -210,7 +238,9 @@ test('only a persisted edit renews offline recovery, removal respects newer revi
   await replace('guest', [], [current]);
   const next = { ...current, notes: 'Offline', revision: 2 };
   Date.now.mockReturnValue(Date.now() + 100);
-  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw Error('quota'); });
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw Error('quota');
+  });
   await expect(replace('guest', [current], [next])).rejects.toThrow('quota');
   expect(load().slots.guest[0].editedAt).toBe(current.editedAt);
   await replace('guest', [current], [next]);
@@ -230,7 +260,9 @@ test('account preference, retryable failed cleanup and pending submission isolat
   await preference('member', true);
   expect(await preference('other')).toBe(false);
   const list = await signOutSnapshot('member');
-  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw Error('blocked'); });
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw Error('blocked');
+  });
   await expect(clearOrdinary('member', list)).rejects.toThrow('blocked');
   expect(load().slots.member).toEqual(list);
   expect(await clearOrdinary('member', list)).toEqual([pending]);

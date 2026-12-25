@@ -1,12 +1,16 @@
 import { isInfusionNumber, type Draft } from '@/domain/tasting';
-import { type Wheel, validateWheel } from '@/domain/wheel';
+import { validateWheel, type Wheel } from '@/domain/wheel';
+
 export const key = 'tea.drafts';
+
 export type Store = {
   schema: number;
   slots: Record<string, Draft[]>;
   clearOnExit?: Record<string, boolean>;
 };
+
 export const lifetime = 30 * 24 * 60 * 60 * 1000;
+
 export function fresh(owner: string, wheel: Wheel, started: string): Draft {
   return {
     id: crypto.randomUUID(),
@@ -20,14 +24,17 @@ export function fresh(owner: string, wheel: Wheel, started: string): Draft {
     revision: 1,
   };
 }
+
 function validStrengths(draft: Draft, outer: Set<string>) {
   const map = draft.intensities;
   if (map === undefined) return true;
   if (!map || typeof map !== 'object' || Array.isArray(map)) return false;
+
   return Object.entries(map).every(([key, group]) => {
     const n = Number(key);
     if (String(n) !== key || (n !== 0 && !isInfusionNumber(n))) return false;
     if (!group || typeof group !== 'object' || Array.isArray(group)) return false;
+
     return Object.entries(group).every(
       ([id, value]) =>
         outer.has(id) &&
@@ -72,8 +79,9 @@ function validateDraft(draft: Draft, owner: string) {
         new Set(nums).size !== nums.length,
     ) ||
     !validStrengths(draft, outer)
-  )
+  ) {
     throw Error('Invalid draft');
+  }
 }
 
 export function load(recover = false): Store {
@@ -90,8 +98,9 @@ export function load(recover = false): Store {
     !store.slots ||
     Array.isArray(store.slots) ||
     typeof store.slots !== 'object'
-  )
+  ) {
     throw Error('Unsupported drafts');
+  }
   const now = Date.now();
   let changed = store.schema !== 4;
   for (const [owner, list] of Object.entries(store.slots)) {
@@ -110,16 +119,20 @@ export function load(recover = false): Store {
   }
   store.schema = 4;
   if (recover && changed) write(store);
+
   return store;
 }
+
 export function write(store: Store) {
   localStorage.setItem(key, JSON.stringify(store));
 }
 
 export class Stale extends Error {}
+
 export async function locked<T>(operation: (store: Store) => T) {
   return navigator.locks.request(key, () => operation(load(true)));
 }
+
 export function compareAndSwap(store: Store, owner: string, expected: Draft[], next: Draft[]) {
   const records = store.slots[owner] || [];
   if (
@@ -131,6 +144,7 @@ export function compareAndSwap(store: Store, owner: string, expected: Draft[], n
   store.slots[owner] = next;
   write(store);
 }
+
 export function replace(owner: string, expected: Draft[], next: Draft[]) {
   return locked((store) => {
     const persisted = next.map((draft) => {
@@ -148,6 +162,7 @@ export function preference(owner: string, value?: boolean) {
       (store.clearOnExit ??= {})[owner] = value;
       write(store);
     }
+
     return store.clearOnExit?.[owner] === true;
   });
 }
@@ -174,5 +189,6 @@ export function claim(store: Store, owner: string) {
   delete store.slots.guest;
   store.slots[owner] = combined;
   write(store);
+
   return combined;
 }

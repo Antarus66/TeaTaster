@@ -1,5 +1,6 @@
-import { test, expect } from 'vitest';
-import { keys, applyFilters, removeFilter, filterOptions, filterValue } from './historyFilters';
+import { expect, test } from 'vitest';
+
+import { applyFilters, filterOptions, filterValue, keys, removeFilter } from './historyFilters';
 
 test('all criteria, including stable retired aroma IDs with localized labels', () => {
   expect(keys).toEqual(['name', 'producer', 'type', 'aroma', 'start', 'end', 'rating']);
@@ -11,6 +12,7 @@ test('all criteria, including stable retired aroma IDs with localized labels', (
   });
   expect(filterOptions([], aromas, 'en').aroma[0].value).toBe('old');
 });
+
 test('editing and discarding a draft cannot change applied filters or paging', () => {
   const applied = Object.freeze({ name: 'Tea', type: '3', producer: 'Producer' });
   const draft = { ...applied, name: '  Jade ', producer: '  ', page: '5' };
@@ -19,6 +21,7 @@ test('editing and discarding a draft cannot change applied filters or paging', (
   expect(applyFilters({})).toEqual({});
   expect(applied).toEqual({ name: 'Tea', type: '3', producer: 'Producer' });
 });
+
 test('local inclusive days survive DST boundaries with the viewer zone', () => {
   const day = '2026-03-29';
   const filters = applyFilters({ start: day, end: day });

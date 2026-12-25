@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+
 import type { Intensity } from '@/domain/tasting';
 
 export function strengthLabels(t: TFunction) {
@@ -6,9 +7,10 @@ export function strengthLabels(t: TFunction) {
 }
 
 export function intensityLabel(t: TFunction, value?: Intensity) {
-  if (value)
+  if (value) {
     return {
       value,
       label: t('ui.intensityValue', { value, phrase: t('ui.strength' + value) }),
     };
+  }
 }

@@ -1,9 +1,10 @@
 import { expect, it, vi } from 'vitest';
-import type { Display } from '@/domain/tasting';
-import { projectReview, selectReview } from '@/domain/tasting';
+
+import { projectReview, selectReview, type Display } from '@/domain/tasting';
+import i18n from '@/shared/i18n';
+
 import { reviewProfile } from './review';
 import { profileResult } from '../../../stories/profile/profileFixtures';
-import i18n from '@/shared/i18n';
 
 const saved: Display = {
   ...profileResult,
@@ -17,6 +18,7 @@ const saved: Display = {
     { number: 2, picks: ['0', '4', '9'], intensities: { '0': 2, '4': 5 } },
   ],
 };
+
 const project = (record: Display) =>
   projectReview(record, 'ua', (key) => i18n.t(key, { lng: 'ua' }));
 
@@ -34,6 +36,7 @@ it('keeps every occurrence when the owner or public review has a filter', () => 
   }
   expect(JSON.stringify(saved)).toBe(before);
 });
+
 it('keeps the session unnumbered and can read old and missing trees without a current wheel or local draft', () => {
   const read = vi.spyOn(Storage.prototype, 'getItem');
   const fetch = vi.spyOn(globalThis, 'fetch');
@@ -59,6 +62,7 @@ it('keeps the session unnumbered and can read old and missing trees without a cu
     fetch.mockRestore();
   }
 });
+
 it('distinguishes retired and renamed IDs with the same translated name across gaps', () => {
   const old: Display = {
     ...saved,

@@ -64,6 +64,7 @@ test('account, saved tasting, sharing and public controls follow the saved langu
   page,
 }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   const { path, name, get, id } = await fixture(page);
   const saved = await get('tastings/' + id + '/');
   await choose(page, 'UA');
@@ -109,6 +110,7 @@ test('tentative fields and applied history criteria retain their IDs and page', 
   await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [] }));
   await page.route('**/api/v1/tastings/?*', (r) => {
     requests.push(new URL(r.request().url()).searchParams);
+
     return r.fulfill({
       json: { total: 22, results: [], aromas: [{ id: 'pinned', en: 'Retired', ua: 'Знятий' }] },
     });
@@ -171,6 +173,7 @@ test('staged matrix assignments survive a locale rerender and draft reload', asy
 
 test('rejected save changes language without re-submission or data loss', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   await fixture(page);
   await page.goto('/new-degustation');
   await button(page, 'Lemon').press('Enter');

@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
+
 import { artifacts, read } from './artifacts.mjs';
-import { unitCases, unitResults, journeys, compare } from './identities.mjs';
+import { compare, journeys, unitCases, unitResults } from './identities.mjs';
 
 const expected = read(new URL('./expected.json', import.meta.url));
+
 function check(group, items) {
   compare(expected[group], items);
   console.log('COVERAGE', group, items.length, 'including', expected[group].length, 'required');
@@ -17,7 +19,9 @@ function list(command, ...args) {
 if (process.argv.includes('--browser')) {
   check('browser', journeys(read('test-results/browser.json'), 'browser'));
 } else {
-  for (const [key, items] of Object.entries(artifacts())) check(key, items);
+  for (const [key, items] of Object.entries(artifacts())) {
+    check(key, items);
+  }
   check(
     'unit',
     unitCases(list('vitest', 'list', 'tests', 'src', '--environment', 'jsdom', '--json')),

@@ -1,7 +1,9 @@
 const { test, expect } = require('@playwright/test');
+
 const active = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('tea.drafts'))?.slots.guest?.[0]);
 const pick = (page) => page.locator('svg [data-ring]').filter({ hasText: 'Lemon' }).press('Enter');
+
 test('guarded Start, direct resume and failed initialization', async ({ page }) => {
   await page.goto('/');
   const start = page.getByText('Start a degustation');
@@ -33,9 +35,12 @@ test('guarded Start, direct resume and failed initialization', async ({ page }) 
   await expect(page.locator('[data-ring]')).toHaveCount(142);
   expect((await active(page)).id).not.toBe(original.id);
 });
+
 const { login } = require('../shared/login');
+
 test('cancel, claim, switch accounts and resolve guest collision', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   const logout = async () => {
     await page.getByLabel('Profile menu').click();
     await page.getByText('Sign out').click();
@@ -44,7 +49,10 @@ test('cancel, claim, switch accounts and resolve guest collision', async ({ page
   await page.goto('/new-degustation');
   await pick(page);
   await login(page, 'github', true);
-  await page.getByRole('dialog', { name: 'Sign in' }).getByRole('button', { name: 'Close' }).click();
+  await page
+    .getByRole('dialog', { name: 'Sign in' })
+    .getByRole('button', { name: 'Close' })
+    .click();
   await page.getByText('Resume').click();
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
   await login(page);
@@ -64,6 +72,7 @@ test('cancel, claim, switch accounts and resolve guest collision', async ({ page
   await page.getByText(/Keep account/).click();
   await expect(page.locator('[aria-pressed=true]')).toHaveText('Lemon');
 });
+
 test('offline navigation and local recovery without posting', async ({ page, context }) => {
   let posts = 0;
   page.on('request', (req) => {
@@ -85,6 +94,7 @@ test('offline navigation and local recovery without posting', async ({ page, con
   await expect(page.locator('[aria-pressed=true]')).toHaveText('Lemon');
   expect(posts).toBe(0);
 });
+
 test('write failure keeps picks for retry', async ({ page }) => {
   await page.goto('/new-degustation');
   await expect(page.locator('[data-ring]')).toHaveCount(142);
@@ -103,6 +113,7 @@ test('write failure keeps picks for retry', async ({ page }) => {
   await page.getByText('Retry', { exact: true }).click();
   await expect.poll(async () => Object.keys((await active(page)).picks).length).toBe(1);
 });
+
 test('an immediate reload keeps the last visible selection', async ({ page }) => {
   await page.goto('/new-degustation');
   await expect(page.locator('[data-ring]')).toHaveCount(142);
@@ -114,8 +125,10 @@ test('an immediate reload keeps the last visible selection', async ({ page }) =>
   await page.reload();
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
 });
+
 test('sign out hides account picks in another open tab', async ({ page, context }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   await page.goto('/new-degustation');
   await login(page);
   await pick(page);
@@ -128,6 +141,7 @@ test('sign out hides account picks in another open tab', async ({ page, context 
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(0);
   await second.close();
 });
+
 test('a stale tab cannot overwrite a newer revision', async ({ page, context }) => {
   await page.goto('/new-degustation');
   await expect(page.locator('[data-ring]')).toHaveCount(142);
@@ -145,6 +159,7 @@ test('a stale tab cannot overwrite a newer revision', async ({ page, context }) 
   await expect(second.locator('[aria-pressed=true]')).toHaveText('Lemon');
   await second.close();
 });
+
 test('preview exploration, duplicate activation, resume, stale preview and replacement', async ({
   page,
 }) => {
@@ -202,24 +217,28 @@ test('preview exploration, duplicate activation, resume, stale preview and repla
   expect((await active(page)).id).not.toEqual(old.id);
 });
 
-test('only successful sign-out clears opted-in work and reports blocked removal', async ({ page }) => {
+test('only successful sign-out clears opted-in work and reports blocked removal', async ({
+  page,
+}) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   await page.goto('/');
   await login(page);
   await page.goto('/new-degustation');
   await pick(page);
   await page.goto('/');
-  const slot = () => page.evaluate(() => {
-    const data = JSON.parse(localStorage.getItem('tea.drafts'));
-    return Object.values(data.slots).flat().length;
-  });
+  const slot = () =>
+    page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem('tea.drafts'));
+      return Object.values(data.slots).flat().length;
+    });
   const logout = async () => {
     await page.getByLabel('Profile menu').click();
     await page.getByText('Sign out').click();
   };
   await page.evaluate(() => {
     const data = JSON.parse(localStorage.getItem('tea.drafts'));
-    const owner = Object.keys(data.slots).find(k => k !== 'guest');
+    const owner = Object.keys(data.slots).find((k) => k !== 'guest');
     data.clearOnExit = { [owner]: true };
     localStorage.setItem('tea.drafts', JSON.stringify(data));
   });
@@ -271,6 +290,7 @@ test('guest draft controls work offline without a saved result', async ({ page, 
 
 test('member enables cleanup before saving a first tasting', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   await page.goto('/new-degustation');
   await pick(page);
   await login(page);
@@ -284,11 +304,16 @@ test('member enables cleanup before saving a first tasting', async ({ page }) =>
   await page.getByLabel('Profile menu').click();
   await page.getByText('Sign out').click();
   await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('tea.drafts')).slots).flat())).toEqual([]);
+  expect(
+    await page.evaluate(() =>
+      Object.values(JSON.parse(localStorage.getItem('tea.drafts')).slots).flat(),
+    ),
+  ).toEqual([]);
 });
 
 test('unavailable browser locks cannot prevent server logout', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   await page.goto('/');
   await login(page);
   await page.evaluate(() => Object.defineProperty(navigator, 'locks', { value: undefined }));

@@ -1,16 +1,20 @@
-import { type StageProps, useStage } from './useStage';
 import { memo, useCallback, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import type { SceneProps } from '@/domain/profile';
+
+import { useStage, type StageProps } from './useStage';
 import { Alert, Button, CameraControls, ProfileNumber, Text } from '../..';
 import { cameraLabels, occurrenceLabel } from '../../labels/profile';
-import type { SceneProps } from '@/domain/profile';
 import AromaCircle from '../AromaCircle/AromaCircle';
 import { matches, type Projection } from '../../profile/projection/projection';
 import { useMotion } from './useMotion';
+
 import s from './ProfileScene.module.css';
 
 const Disk = memo(AromaCircle);
 type DiskStyle = CSSProperties & { '--unfold': number; '--inner-opacity': number };
+
 function diskStyle(frame: Projection): DiskStyle {
   return {
     transform: 'matrix(' + frame.matrix.join(',') + ')',
@@ -47,6 +51,7 @@ function Stage(props: StageProps) {
     labels,
     empty,
   } = useStage(props);
+
   const toggle = (type: 'names' | 'infusions') => ({
     checked: state[type],
     onChange: () => dispatch({ type }),
@@ -163,12 +168,14 @@ export default function ProfileScene(props: SceneProps) {
   const unavailable = !props.data.tree || failed;
   const motion = useMotion(props, unavailable);
   if (props.state.view === 'wheel' && (!motion.moving || unavailable)) return null;
-  if (unavailable)
+  if (unavailable) {
     return (
       <div className={s.fallback}>
         <Alert>{t('profile.unavailable')}</Alert>
         {failed && <Button onClick={() => setFailed(false)}>{t('ui.retry')}</Button>}
       </div>
     );
+  }
+
   return <Stage {...props} {...motion} failed={fail} />;
 }

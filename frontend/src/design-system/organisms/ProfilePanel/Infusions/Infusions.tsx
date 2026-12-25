@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { Button, ReadingLine } from '../../..';
+
 import type { ProfileGroup } from '@/domain/profile';
+
+import { Button, ReadingLine } from '../../..';
+import type { Rows } from '../useReveal';
+
 import s from '../ProfilePanel.module.css';
 
-import type { Rows } from '../useReveal';
 export function Infusions({
   groups,
   rows,
@@ -13,6 +16,7 @@ export function Infusions({
 }: Rows & { names: (group: ProfileGroup) => string }) {
   const { t } = useTranslation();
   const trace = 'id' in selection ? selection.id : undefined;
+
   return groups.map((group) => {
     const { number, picks, fields } = group;
     const active = 'number' in selection && selection.number === number;
@@ -39,6 +43,7 @@ export function Infusions({
         <ReadingLine fields={[...fields]} /> <small>{names(group) || t('ui.noPicks')}</small>
       </>
     );
+
     return number ? (
       <Button
         key={number}

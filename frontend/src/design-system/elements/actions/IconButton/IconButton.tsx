@@ -1,10 +1,13 @@
-import { Tooltip } from '../../../overlays';
 import React from 'react';
+
+import { Tooltip } from '../../../overlays';
 import type * as C from '../../../contracts';
-import s from '../../../styles/components.module.css';
 import { Button } from '../Button/Button';
 import { classes } from '../../../utils/classes';
 import { Icon } from '../../content/Icon/Icon';
+
+import s from '../../../styles/components.module.css';
+
 export function IconButton({ glyph, compact, className, ...props }: C.IconButtonProps) {
   // Opening a drawer focuses Close before the user has asked for a hint.
   const [initialFocus, setInitialFocus] = React.useState(!!props.autoFocus);
@@ -22,6 +25,7 @@ export function IconButton({ glyph, compact, className, ...props }: C.IconButton
       <Icon glyph={glyph} />
     </Button>
   );
+
   return props.disabled || props.busy ? (
     button
   ) : (

@@ -1,8 +1,9 @@
-import { cleanup, render, screen, fireEvent } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
 import '@/shared/i18n';
 import { OwnerReview } from '@/features/review';
-import { Privacy, LangControls } from '@/shell';
+import { LangControls, Privacy } from '@/shell';
 import type { Display } from '@/domain/tasting';
 import { PublicReview } from '@/features/sharing/components/PublicReview/PublicReview';
 import { profileResult } from '../../stories/profile/profileFixtures';
@@ -10,7 +11,9 @@ import { profileResult } from '../../stories/profile/profileFixtures';
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({
     matches: true,
+
     addEventListener() {},
+
     removeEventListener() {},
   }));
   vi.stubGlobal(
@@ -21,6 +24,7 @@ beforeEach(() => {
     },
   );
 });
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -46,10 +50,10 @@ const historical: Display = {
 const inspect = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));
 
 it('resolves both kinds of observations against a retired wheel and clears them on revocation', () => {
-  const { rerender } = render(<PublicReview language={<LangControls/>} />);
+  const { rerender } = render(<PublicReview language={<LangControls />} />);
   expect(screen.getByText('Loading…')).toBeTruthy();
   expect(screen.queryByRole('tab')).toBeNull();
-  rerender(<PublicReview language={<LangControls/>} result={historical} />);
+  rerender(<PublicReview language={<LangControls />} result={historical} />);
   expect(screen.getAllByText('Retired plum')).toHaveLength(2);
   inspect('Taste profile');
   expect(
@@ -63,7 +67,7 @@ it('resolves both kinds of observations against a retired wheel and clears them 
     }),
   ).toBeTruthy();
   expect(screen.queryByRole('slider')).toBeNull();
-  rerender(<PublicReview language={<LangControls/>} result={null} />);
+  rerender(<PublicReview language={<LangControls />} result={null} />);
   expect(screen.getByText('Unavailable')).toBeTruthy();
   expect(screen.queryByRole('tab')).toBeNull();
   expect(screen.queryByRole('table')).toBeNull();
@@ -72,7 +76,8 @@ it('resolves both kinds of observations against a retired wheel and clears them 
 
 it('keeps an untracked public tasting read-only and unnumbered in both projections', () => {
   render(
-    <PublicReview language={<LangControls/>}
+    <PublicReview
+      language={<LangControls />}
       result={{ ...historical, tracking: false, groups: [{ picks: ['retired'] }] }}
     />,
   );
@@ -90,14 +95,15 @@ it('keeps an untracked public tasting read-only and unnumbered in both projectio
 it('keeps pending and archived owner restrictions after inspecting the profile', () => {
   const actions = { again: vi.fn(), trash: vi.fn(), update: vi.fn() };
   const result = { ...historical, id: 2 };
-  const { rerender } = render(<OwnerReview Privacy={Privacy} result={result} ready={false} {...actions} />);
+  const { rerender } = render(
+    <OwnerReview Privacy={Privacy} result={result} ready={false} {...actions} />,
+  );
   inspect('Taste evolution 3D');
   inspect('Full wheel');
-  expect(screen.getByRole('button', { name: 'Taste again' }).hasAttribute('disabled')).toBe(
-    true,
-  );
+  expect(screen.getByRole('button', { name: 'Taste again' }).hasAttribute('disabled')).toBe(true);
   rerender(
-    <OwnerReview Privacy={Privacy}
+    <OwnerReview
+      Privacy={Privacy}
       result={{ ...result, tea: { ...result.tea, archived_at: '2026-12-01' } }}
       ready
       {...actions}
@@ -105,5 +111,7 @@ it('keeps pending and archived owner restrictions after inspecting the profile',
   );
   expect(screen.queryByRole('button', { name: 'Taste again' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Edit metadata' })).toBeTruthy();
-  for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
+  for (const action of Object.values(actions)) {
+    expect(action).not.toHaveBeenCalled();
+  }
 });

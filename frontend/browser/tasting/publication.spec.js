@@ -8,6 +8,7 @@ test('admin publication during a guest tasting preserves the historical public r
   browser,
 }) => {
   test.skip(!process.env.MOCK_OAUTH || !process.env.TEST_ADMIN_PASSWORD);
+
   const admin = await browser.newPage();
   const current = async () => (await page.request.get('/api/v1/wheels/current/')).json();
   const before = await current();
@@ -48,8 +49,9 @@ test('admin publication during a guest tasting preserves the historical public r
     await page.reload();
     await page.getByText('Track infusions').click();
     await expect(levels).toHaveText(['4', '2']);
-    for (const n of [1, 3])
+    for (const n of [1, 3]) {
       await expect(page.getByLabel('Remove Lemon · Infusion ' + n)).toBeVisible();
+    }
     await login(page, 'github', false, 'details');
     await page.getByText('New tea').click();
     await page.getByLabel('Tea name').fill('Spring');

@@ -1,8 +1,8 @@
-import { ListingLayout, Heading, Surface } from '@/design-system';
 import { useTranslation } from 'react-i18next';
-import { Result } from '@/design-system/organisms/Result/Result';
-import { Display } from '@/domain/tasting';
 
+import { Heading, ListingLayout, Surface } from '@/design-system';
+import { Result } from '@/design-system/organisms/Result/Result';
+import type { Display } from '@/domain/tasting';
 import { ProfileHeaderScope, ProfileHeaderSlot } from '@/design-system/profile/header';
 
 export function PublicReview({
@@ -13,6 +13,7 @@ export function PublicReview({
   result?: Display | null;
 }) {
   const { t } = useTranslation();
+
   return (
     <ProfileHeaderScope>
       <Surface variant="paper">

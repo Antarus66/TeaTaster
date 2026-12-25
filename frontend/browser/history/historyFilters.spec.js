@@ -11,6 +11,7 @@ test('staged dates and options survive rotation, apply once and preserve criteri
   await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [{ id: 2, name: 'Green' }] }));
   await page.route('**/api/v1/tastings/?*', (r) => {
     requests.push(new URL(r.request().url()).searchParams);
+
     return r.fulfill({
       json: { total: 22, results: [], aromas: [{ id: 'retired', en: 'Retired', ua: 'Знятий' }] },
     });
@@ -86,9 +87,9 @@ test('all seven criteria remain stable across locale changes and stale results',
   await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
   await filter(page, 'name', 'Old');
   await expect.poll(() => requests.length).toBe(2);
-  const bar = page.locator('.filters'),
-    toggle = bar.locator('> button').first(),
-    clear = bar.locator('> button').last();
+  const bar = page.locator('.filters');
+  const toggle = bar.locator('> button').first();
+  const clear = bar.locator('> button').last();
   await toggle.click();
   const form = page.getByRole('form');
   const all = {
@@ -102,8 +103,11 @@ test('all seven criteria remain stable across locale changes and stale results',
   };
   for (const [name, value] of Object.entries(all)) {
     const field = form.locator('[name=' + name + ']');
-    if (['rating', 'type', 'aroma'].includes(name)) await field.selectOption(value);
-    else await field.fill(value);
+    if (['rating', 'type', 'aroma'].includes(name)) {
+      await field.selectOption(value);
+    } else {
+      await field.fill(value);
+    }
   }
   const positions = await form
     .locator('input,select')

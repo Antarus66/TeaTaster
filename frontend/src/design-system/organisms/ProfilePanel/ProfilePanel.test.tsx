@@ -2,10 +2,12 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
+
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 import { AromaTree } from '@/domain/wheel';
 import type { ProfileData, ProfileState } from '@/domain/profile';
+
 import ProfilePanel from './ProfilePanel';
 import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
 
@@ -27,6 +29,7 @@ function inspect(data: ProfileData, initial: Partial<ProfileState> = {}, lng = '
     </I18nextProvider>
   );
   const { rerender, container } = render(panel(initial));
+
   return { dispatch, container, update: (state: Partial<ProfileState>) => rerender(panel(state)) };
 }
 
@@ -102,6 +105,7 @@ test('translated rows use a stable ID tie-break and preserve sparse order in the
       ua: i ? 'Інжир' : 'Яблуко',
     })),
   });
+
   const { dispatch } = inspect(
     { tracking: true, tree, groups: [{ number: 3, picks: ['a', 'b', 'z'], fields: [] }] },
     {},

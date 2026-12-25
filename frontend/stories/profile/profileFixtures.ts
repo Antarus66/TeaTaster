@@ -1,12 +1,12 @@
-import type { Draft } from '@/domain/tasting';
-import { layout } from '@/domain/wheel';
-import type { Display } from '@/domain/tasting';
-import { AromaTree } from '@/domain/wheel';
+import type { Display, Draft } from '@/domain/tasting';
+import { AromaTree, layout } from '@/domain/wheel';
 import type { ProfileData, ProfileGroup, ProfileState } from '@/domain/profile';
+
 import { historicalWheel, selected } from '../review/historicalWheel';
 import { comparison } from '../review/springMist';
 
 export const profileTree = new AromaTree(historicalWheel.root);
+
 export const profileState: ProfileState = {
   view: 'profile',
   panel: 'table',
@@ -17,11 +17,7 @@ export const profileState: ProfileState = {
 
 const example: [number, number, string][] = [
   [82, 15, 'forest-fog bamboo mown-grass jasmine bergamot lemon character-fresh'],
-  [
-    85,
-    20,
-    'forest-fog bamboo jasmine osmanthus pear bergamot light-honey raspberry taste-sweet',
-  ],
+  [85, 20, 'forest-fog bamboo jasmine osmanthus pear bergamot light-honey raspberry taste-sweet'],
   [89, 25, 'jasmine osmanthus pear fig raspberry light-honey vanilla almond character-bright'],
   [
     91,
@@ -47,21 +43,22 @@ export const profileResult: Display = {
       .map((name) => (selected.includes(name) ? String(selected.indexOf(name)) : name)),
   })),
 };
+
 const { outer } = layout(profileTree);
+
 export const longProfile: Display = {
   ...profileResult,
   groups: Array.from({ length: 20 }, (_, i) => {
     const row = profileResult.groups[i % 6];
+
     return {
       ...row,
       number: i + 1,
-      picks: [
-        ...outer.slice(i * 4, i * 4 + 5).map((a) => a.id),
-        row.picks[row.picks.length - 1],
-      ],
+      picks: [...outer.slice(i * 4, i * 4 + 5).map((a) => a.id), row.picks[row.picks.length - 1]],
     };
   }),
 };
+
 export const sparseProfile: Display = {
   ...profileResult,
   groups: profileResult.groups
@@ -71,9 +68,9 @@ export const sparseProfile: Display = {
 
 // Project the identical pinned Spring Mist data into an editable, local fixture.
 export function profileDraft(record: Display = profileResult): Draft {
-  const picks: Draft['picks'] = {},
-    intensities: NonNullable<Draft['intensities']> = {},
-    brewing: NonNullable<Draft['brewing']> = {};
+  const picks: Draft['picks'] = {};
+  const intensities: NonNullable<Draft['intensities']> = {};
+  const brewing: NonNullable<Draft['brewing']> = {};
   for (const { number, picks: ids, intensities: scores, ...metrics } of record.groups) {
     for (const id of ids) {
       const numbers = (picks[id] ??= []);
@@ -82,6 +79,7 @@ export function profileDraft(record: Display = profileResult): Draft {
     brewing[number ?? 0] = metrics;
     if (scores) intensities[number ?? 0] = scores;
   }
+
   return {
     id: 'spring-profile',
     owner: 'member',
@@ -102,6 +100,7 @@ export function profileDraft(record: Display = profileResult): Draft {
 function sample(groups: readonly ProfileGroup[], tracking = true): ProfileData {
   return { tree: profileTree, groups, tracking };
 }
+
 const rows = (record: Display) =>
   record.groups.map(({ number, picks, temperature, volume, weight, seconds }) => ({
     number,
@@ -120,6 +119,7 @@ const rows = (record: Display) =>
   }));
 
 const reference = rows(profileResult);
+
 export const profileFixtures = {
   spring: sample(reference),
   // Lemon 4 → 2. Light honey plots at 4 but has no recorded value.

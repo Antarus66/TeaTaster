@@ -1,8 +1,9 @@
-import { MenuTrigger, LanguageIcon, Tooltip, MenuItem } from '@/design-system/overlays';
-import { Menu } from '@/design-system';
-import { languages, selectLanguage } from '@/shared/i18n';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { LanguageIcon, MenuItem, MenuTrigger, Tooltip } from '@/design-system/overlays';
+import { Menu } from '@/design-system';
+import { languages, selectLanguage } from '@/shared/i18n';
 
 const LangControls: React.FC = () => {
   const { t, i18n } = useTranslation();

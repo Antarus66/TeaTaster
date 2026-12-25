@@ -1,8 +1,15 @@
-import type { ButtonProps, IconButtonProps, RatingProps, FlavorChipProps } from '@/design-system/contracts';
+import type {
+  ButtonProps,
+  FlavorChipProps,
+  IconButtonProps,
+  RatingProps,
+} from '@/design-system/contracts';
 import type { Intensity } from '@/domain/tasting';
+
 function accept<T>(value: T) {
   return value;
 }
+
 // @ts-expect-error Icon buttons require an accessible name.
 accept<IconButtonProps>({});
 // @ts-expect-error Unknown action.
@@ -14,12 +21,14 @@ accept<RatingProps>({
   readOnly: true,
   onChange: () => {},
 });
+
 const base = {
   label: 'Rose',
   color: 'pink',
   removeLabel: 'Remove Rose',
   onRemove: () => {},
 };
+
 // @ts-expect-error Live choice requires stable identity.
 accept<FlavorChipProps>({ ...base, variant: 'live' });
 // @ts-expect-error Informative choice cannot remove.

@@ -1,8 +1,10 @@
 const { test, expect } = require('@playwright/test');
 const { login } = require('../shared/login');
 const { write, allTeas } = require('../shared/fixture');
+
 test('manage a tea independently', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   await page.goto('/');
   await login(page);
   await page.getByLabel('Open menu').click();
@@ -14,8 +16,7 @@ test('manage a tea independently', async ({ page }) => {
   await page.getByText('Save', { exact: true }).click();
   const row = page.getByRole('article').filter({ hasText: name });
   await expect(row).toBeVisible();
-  const teas = async () =>
-    (await allTeas(page)).find((x) => x.name === name);
+  const teas = async () => (await allTeas(page)).find((x) => x.name === name);
   const id = (await teas()).id;
   await write(page, 'teas/' + id + '/', { year: 2025 }, 'PATCH');
   await page.reload();
@@ -49,11 +50,13 @@ test('manage a tea independently', async ({ page }) => {
   await page.goto('/new-degustation');
   await expect(page.locator('#tea-choice')).toContainText(name);
 });
+
 test('archiving with unsaved edits keeps them intact and leaves old results readable', async ({
   page,
   browser,
 }) => {
   test.skip(!process.env.MOCK_OAUTH);
+
   const { fixture } = require('../shared/fixture');
   const { name, get, id, path } = await fixture(page);
   const saved = await get('tastings/' + id + '/');

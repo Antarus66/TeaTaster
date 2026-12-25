@@ -4,9 +4,11 @@
   align-items: center;
   gap: var(--tt-space-12);
 }
+
 .line {
   justify-content: space-between;
 }
+
 button.bin.bin {
   position: fixed;
   right: var(--tt-space-18);
@@ -17,6 +19,7 @@ button.bin.bin {
   border: 1px solid var(--tt-color-rule);
   color: var(--tt-color-green);
 }
+
 .drawer.drawer {
   width: min(380px, 100%);
   background: var(--tt-color-paper);
@@ -26,19 +29,23 @@ button.bin.bin {
   font: var(--tt-type-body)/var(--tt-line-height-body) var(--tt-font-body);
   overflow-wrap: anywhere;
 }
+
 .drawer > * {
   flex: none;
 }
+
 .tea {
   padding-block: var(--tt-space-8);
   border-bottom: 1px solid var(--tt-color-rule);
   overflow-wrap: anywhere;
 }
+
 .tea strong {
   display: block;
   font: var(--tt-weight-heading) var(--tt-type-card) var(--tt-font-heading);
   margin-bottom: var(--tt-space-6);
 }
+
 button.review.review {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -53,16 +60,19 @@ button.review.review {
   align-content: center;
   box-shadow: none;
 }
+
 @media (pointer: coarse) {
   button.review.review[aria-pressed] {
     box-shadow: none;
   }
 }
+
 button.review.review[aria-pressed='true'] {
   background: var(--tt-color-tint);
   color: var(--tt-color-selected-ink);
   border-color: var(--tt-color-line);
 }
+
 .readings > span {
   white-space: nowrap;
 }
@@ -78,9 +88,12 @@ button.review.review[aria-pressed='true'] {
 button.review.centered {
   text-align: center;
 }
+
 .centered > span:first-child {
-  font: var(--tt-weight-heading) var(--tt-type-brewing)/var(--tt-line-height-body) var(--tt-font-heading);
+  font: var(--tt-weight-heading) var(--tt-type-brewing)/var(--tt-line-height-body)
+    var(--tt-font-heading);
 }
+
 .readings {
   position: relative;
 }

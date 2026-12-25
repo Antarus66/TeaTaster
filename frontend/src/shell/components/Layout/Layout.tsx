@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+
 import { Surface } from '@/design-system';
-import Header from '../Header/Header';
 import { ProfileHeaderScope } from '@/design-system/profile/header';
+
+import Header from '../Header/Header';
 
 export default function Layout({
   children,
@@ -16,6 +18,7 @@ export default function Layout({
       {children}
     </>
   );
+
   return tasting ? (
     <ProfileHeaderScope>
       <Surface variant="paper">{content}</Surface>

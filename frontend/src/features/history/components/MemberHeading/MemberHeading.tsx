@@ -1,7 +1,10 @@
 import React from 'react';
-import { Button } from '@/design-system';
-import styles from '../history.module.css';
 import { useTranslation } from 'react-i18next';
+
+import { Button } from '@/design-system';
+
+import styles from '../history.module.css';
+
 export default function MemberHeading({
   resume,
   start,
@@ -12,6 +15,7 @@ export default function MemberHeading({
   ready: boolean;
 }) {
   const { t } = useTranslation();
+
   return (
     <div className={'title ' + styles.header}>
       <h1>{t('ui.tastings')}</h1>

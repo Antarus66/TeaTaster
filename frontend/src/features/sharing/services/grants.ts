@@ -1,4 +1,5 @@
 import { api } from '@/shared/http';
+
 export type Grant = { path: string | null; revision: string; include_notes: boolean };
 export type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 

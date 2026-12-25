@@ -1,6 +1,8 @@
 import { afterEach, expect, test } from 'vitest';
-import { key, load } from './drafts';
+
 import { submission } from '@/domain/tasting';
+
+import { key, load } from './drafts';
 
 afterEach(() => localStorage.removeItem(key));
 
@@ -16,6 +18,7 @@ test('schema 4 replay preserves a locked request across expiry and drops hidden 
     tea: 3,
     groups: [{ temperature: null, volume: null, weight: null, seconds: 12, picks: ['fruit'] }],
   };
+
   const draft = {
     owner: 'member',
     id: pending.draft_id,

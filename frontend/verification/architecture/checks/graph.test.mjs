@@ -1,6 +1,7 @@
-import { test, expect } from 'vitest';
+import { expect, test } from 'vitest';
 import ts from 'typescript';
-import { graph, boundary, cycles } from '../graph/check.mjs';
+
+import { boundary, cycles, graph } from '../graph/check.mjs';
 import { resolver } from '../graph/resolve.mjs';
 import { compare } from '../continuity/identities.mjs';
 
@@ -8,10 +9,12 @@ const page = 'src/pages/index.tsx';
 const api = 'src/features/history/index.ts';
 const privateFile = 'src/features/history/models/filter.ts';
 const fixture = 'src/features/history/fixtures/demo.ts';
+
 const source = (file, text) => ({
   text,
   ast: file.endsWith('css') ? null : ts.createSourceFile(file, text, 99, true),
 });
+
 test('valid public composition and forbidden targets', () => {
   const screen = 'src/features/tasting/components/LiveWorkspace/LiveWorkspace.tsx';
   expect(boundary(page, screen)).toBeUndefined();
@@ -27,6 +30,7 @@ test('valid public composition and forbidden targets', () => {
   expect(boundary(privateFile, 'src/shared/http/index.ts')).toBeTruthy();
   expect(boundary('src/features/history/X.test.ts', privateFile)).toBeUndefined();
 });
+
 test('visits re-exports, type references, lazy imports, requires and CSS', () => {
   const messages = [];
   const files = new Map([
@@ -60,6 +64,7 @@ test('visits re-exports, type references, lazy imports, requires and CSS', () =>
     'verification/architecture/policy.mjs',
   );
 });
+
 test('cycle names the full chain', () => {
   const issues = [];
   cycles(
@@ -71,6 +76,7 @@ test('cycle names the full chain', () => {
   );
   expect(issues[0][3]).toContain([api, privateFile, api].join(' -> '));
 });
+
 test('preserves test names and results at their registered paths', () => {
   const names = ['a | case'];
   compare(names, ['a | case']);

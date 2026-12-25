@@ -7,9 +7,11 @@ type SaveOperations = {
   acknowledge: (id: string, revision: number, result: number) => Promise<void>;
   refresh: () => void;
 };
+
 export function receiptRevision(draft: Draft) {
   return draft.revision + (draft.pending ? 0 : 1);
 }
+
 export async function saveTasting(
   draft: Draft,
   { request, edit, acknowledge, refresh }: SaveOperations,
@@ -25,8 +27,9 @@ export async function saveTasting(
         current.owner !== draft.owner ||
         current.id !== draft.id ||
         current.revision !== draft.revision
-      )
+      ) {
         return current;
+      }
       matched = true;
       return { ...current, pending };
     });
@@ -41,5 +44,6 @@ export async function saveTasting(
   const receipt = await request<{ draft_id: string; id: number }>('tastings/', pending);
   if (receipt.draft_id !== draft.id || !receipt.id) throw Error('Unexpected receipt');
   await acknowledge(draft.id, pendingRevision, receipt.id);
+
   return 'saved';
 }

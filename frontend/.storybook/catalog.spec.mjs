@@ -1,11 +1,13 @@
-import { serveCatalog } from './static.mjs';
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+import { serveCatalog } from './static.mjs';
 import { missingStories } from './coverage.mjs';
 
 const root = resolve('storybook-static');
+
 const entries = Object.values(JSON.parse(readFileSync(resolve(root, 'index.json'))).entries).filter(
   (e) => e.type === 'story',
 );
@@ -23,6 +25,7 @@ async function violations(page) {
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
+
   return result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]);
 }
 
@@ -37,6 +40,7 @@ test('guardrails detect missing components and unnamed controls', async ({ page 
 });
 
 test.beforeEach(serveCatalog);
+
 for (const story of entries) {
   test(story.title + ' / ' + story.name, async ({ page }) => {
     const errors = [];
@@ -132,6 +136,7 @@ test('wide details balance the tracking divider and leave Save unruled', async (
       const label = panel.querySelector('input[type=checkbox]').closest('label');
       const divider = label.parentElement;
       const top = divider.getBoundingClientRect().top;
+
       return {
         above: top - notes.bottom,
         rule: getComputedStyle(divider).borderTopWidth,
@@ -139,9 +144,7 @@ test('wide details balance the tracking divider and leave Save unruled', async (
       };
     });
     expect(spacing).toEqual(
-      height === 780
-        ? { above: 8, rule: '1px', below: 6 }
-        : { above: 18, rule: '1px', below: 18 },
+      height === 780 ? { above: 8, rule: '1px', below: 6 } : { above: 18, rule: '1px', below: 18 },
     );
     await expect(details.locator('footer')).toHaveCSS('border-top-width', '0px');
     await expect(details.locator('footer button')).toBeInViewport({ ratio: 1 });
@@ -164,7 +167,9 @@ test('the landscape collapses without adding scroll distance above Save', async 
   await expect(page.getByRole('button', { name: 'Save tasting' })).toBeInViewport({ ratio: 1 });
 });
 
-test('assignment survives rotation and returns focus to the relocated control', async ({ page }) => {
+test('assignment survives rotation and returns focus to the relocated control', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openTasting(page, 'selections--unnumbered');
   const track = page.getByLabel('Track infusions');
@@ -230,6 +235,7 @@ test('board 9 fits, fields edit, removals reset, and Escape restores focus', asy
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
 });
+
 test('keyboard focus and pointer hover use production states', async ({ page }) => {
   await page.goto('http://catalog.local/iframe.html?viewMode=story&id=atoms--button');
   const save = page.getByRole('button', { name: 'Save' }).first();
@@ -250,8 +256,11 @@ for (const story of ['flavor-chip', 'wrapped-flavor-chip', 'filter-chip']) {
     const face = action.locator(':scope > span');
     const icon = action.locator('svg');
     const box = await face.boundingBox();
-    if (story === 'wrapped-flavor-chip') expect(box.height).toBeGreaterThan(26);
-    else expect(box.height).toBe(26);
+    if (story === 'wrapped-flavor-chip') {
+      expect(box.height).toBeGreaterThan(26);
+    } else {
+      expect(box.height).toBe(26);
+    }
     const centered = async () => {
       const mark = await icon.boundingBox();
       expect(mark.y + mark.height / 2).toBeCloseTo(box.y + box.height / 2, 1);
@@ -330,7 +339,9 @@ test('one crowded scroll keeps its footer and leaves its neighbor alone', async 
   await page.getByText('Artwork').click();
   expect(await panel.evaluate((node) => node.scrollHeight)).toBe(extent);
   await tea.focus();
-  for (let i = 0; i < 11; i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 11; i++) {
+    await page.keyboard.press('Tab');
+  }
   const footer = panel.getByRole('button');
   await expect(footer).toBeFocused();
   await expect(footer).toBeInViewport({ ratio: 1 });
@@ -343,6 +354,7 @@ test('one crowded scroll keeps its footer and leaves its neighbor alone', async 
 
 test.describe('developer landscape gallery', () => {
   test.use({ hasTouch: true });
+
   for (const locale of ['en', 'ua']) {
     for (const width of [1440, 390]) {
       test(
@@ -364,9 +376,13 @@ test.describe('developer landscape gallery', () => {
           await page.evaluate(() => document.fonts.ready);
           for (let i = 0; i < 10; i++) {
             const tile = tiles.nth(i);
-            if (width === 390) await tile.tap();
-            else if (i % 2) await tile.click();
-            else await tile.press('Enter');
+            if (width === 390) {
+              await tile.tap();
+            } else if (i % 2) {
+              await tile.click();
+            } else {
+              await tile.press('Enter');
+            }
             const picture = tile.locator('[data-landscape]');
             await expect(tile).toHaveAttribute('aria-pressed', 'true');
             await expect(art).toHaveAttribute(
@@ -397,6 +413,7 @@ test.describe('developer landscape gallery', () => {
             el.hidden = true;
             const delta = height - panel.scrollHeight;
             el.hidden = false;
+
             return delta;
           });
           expect(extraHeight).toBe(0);
@@ -415,25 +432,31 @@ test.describe('developer landscape gallery', () => {
   }
 });
 
-test('saved review keeps the same paper and highlights on phone and desktop', async ({page})=>{
-  for (const locale of ['en','ua']) {
-    await page.setViewportSize({width:1440,height:900});
-    await page.goto('http://catalog.local/iframe.html?viewMode=story&id=pages-review--saved-workspace&globals=locale:'+locale);
+test('saved review keeps the same paper and highlights on phone and desktop', async ({ page }) => {
+  for (const locale of ['en', 'ua']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(
+      'http://catalog.local/iframe.html?viewMode=story&id=pages-review--saved-workspace&globals=locale:' +
+        locale,
+    );
     const wheel = page.locator('svg[data-aroma-wheel]');
-    await expect(wheel).toHaveCSS('width','840px');
-    await expect(page.locator('#storybook-root > [data-paper]')).not.toHaveCSS('background-image','none');
+    await expect(wheel).toHaveCSS('width', '840px');
+    await expect(page.locator('#storybook-root > [data-paper]')).not.toHaveCSS(
+      'background-image',
+      'none',
+    );
     const rows = page.locator('.picks [aria-pressed]');
     await expect(rows).toHaveCount(3);
     await rows.nth(2).press('Enter');
     await expect(wheel.locator('[data-selected=true]')).toHaveCount(4);
-    await page.setViewportSize({width:390,height:844});
-    await expect(wheel).toHaveCSS('width','358px');
-    const toggle=page.locator('.workspace .switch');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(wheel).toHaveCSS('width', '358px');
+    const toggle = page.locator('.workspace .switch');
     await toggle.click();
     await expect(page.locator('.details time')).toBeVisible();
     await expect(page.locator('main > footer button')).toBeInViewport();
     await toggle.click();
-    await expect(rows.nth(2)).toHaveAttribute('aria-pressed','true');
+    await expect(rows.nth(2)).toHaveAttribute('aria-pressed', 'true');
     await rows.first().press('Space');
     await expect(wheel.locator('[data-selected=true]')).toHaveCount(7);
   }

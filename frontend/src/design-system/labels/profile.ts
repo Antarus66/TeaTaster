@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
+
 import type { Intensity } from '@/domain/tasting';
+
 import { intensityLabel } from './intensity';
 
 // Only use this for plotted picks. A chip still takes the recorded intensityLabel.

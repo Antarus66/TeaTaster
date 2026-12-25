@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { Grant, Method, manageGrant } from '../../services/grants';
+
+import type { Grant, manageGrant, Method } from '../../services/grants';
 
 export type ManageGrant = ReturnType<typeof manageGrant>;
 
@@ -11,9 +12,10 @@ function useOpeningGrant(
   failed: () => void,
 ) {
   const [opening] = useState({ manage, receive, failed });
+
   useEffect(() => {
     let live = true;
-    if (opening.manage)
+    if (opening.manage) {
       opening
         .manage('GET')
         .then((value) => {
@@ -22,29 +24,36 @@ function useOpeningGrant(
         .catch(() => {
           if (live) opening.failed();
         });
+    }
+
     return () => {
       live = false;
     };
   }, [opening]);
 }
 
-export function useGrant(
-  manage: ManageGrant | undefined,
-  copy: (url: string) => Promise<void>,
-  busy: boolean,
-  setBusy: (value: boolean) => void,
-) {
+type GrantOptions = {
+  manage?: ManageGrant;
+  copy: (url: string) => Promise<void>;
+  busy: boolean;
+  setBusy: (value: boolean) => void;
+};
+
+export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
   const [grant, setGrant] = useState<Grant>();
   const [include, setInclude] = useState(false);
   const [message, tell] = useState('');
   const [linkError, failLink] = useState(false);
   const url = grant?.path ? location.origin + grant.path : '';
+
   function receive(value: Grant) {
     setGrant(value);
     setInclude(value.include_notes);
     tell('');
   }
+
   useOpeningGrant(manage, receive, () => failLink(true));
+
   async function change(method: Method, notes?: boolean) {
     if (!manage || busy) return;
     setBusy(true);
@@ -64,9 +73,10 @@ export function useGrant(
   }
 
   function changeNotes(checked: boolean) {
-    if (url) void change('PATCH', checked);
-    else setInclude(checked);
+    if (!url) return setInclude(checked);
+    void change('PATCH', checked);
   }
+
   async function copyLink() {
     try {
       await copy(url);
@@ -75,5 +85,6 @@ export function useGrant(
       tell('ui.manualCopy');
     }
   }
+
   return { grant, url, include, change, changeNotes, copyLink, message, linkError };
 }

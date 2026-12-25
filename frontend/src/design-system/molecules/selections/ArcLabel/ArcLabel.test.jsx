@@ -4,7 +4,8 @@ import AromaCircle from '../../../organisms/AromaCircle/AromaCircle';
 import { adapt } from '@/domain/tasting';
 import '@/shared/i18n';
 import { render } from '@testing-library/react';
-import { test, expect } from 'vitest';
+import { expect, test } from 'vitest';
+
 import { ArcLabel } from './ArcLabel';
 
 test('independent arc references preserve centered text order across locale changes', () => {

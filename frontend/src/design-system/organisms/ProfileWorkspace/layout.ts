@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 export function useWheelBounds() {
   const full = useRef<HTMLDivElement>(null);
   const [wheelRect, setBounds] = useState<DOMRectReadOnly>();
+
   useLayoutEffect(() => {
     const frame = full.current;
     const circle = frame?.querySelector<HTMLElement>('.workspace > .circle');
@@ -12,15 +13,15 @@ export function useWheelBounds() {
       const { x, y, width, height } = circle.getBoundingClientRect();
       const size = Math.floor(Math.min(width, height));
       if (size) {
-        setBounds(
-          new DOMRectReadOnly(x + (width - size) / 2, y + (height - size) / 2, size, size),
-        );
+        setBounds(new DOMRectReadOnly(x + (width - size) / 2, y + (height - size) / 2, size, size));
       }
     });
     observer.observe(circle);
     observer.observe(frame);
+
     return () => observer.disconnect();
   }, []);
+
   return { full, wheelRect };
 }
 
@@ -48,13 +49,15 @@ export function useRevealGroup(
         if (box.scrollHeight <= box.clientHeight) continue;
         const top = box.getBoundingClientRect().top + box.clientTop;
         const row = selected.getBoundingClientRect();
-        if (row.top < top || row.bottom > top + box.clientHeight)
+        if (row.top < top || row.bottom > top + box.clientHeight) {
           box.scrollTop += row.top - top;
+        }
       }
     };
     const observer = new ResizeObserver(reveal);
     observer.observe(tray);
     const frame = requestAnimationFrame(reveal);
+
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();

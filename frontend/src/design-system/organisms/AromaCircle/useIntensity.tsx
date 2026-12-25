@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+
+import type { Aroma } from '@/domain/wheel';
+
 import { IntensitySlider, type Intensity, type IntensityHandle, type SliderPosition } from '../..';
 import { intensityLabel, strengthLabels } from '../../labels/intensity';
-import type { Aroma } from '@/domain/wheel';
+
 import styles from './AromaCircle.module.css';
 
 export type Editor = {
@@ -14,6 +17,7 @@ export type Editor = {
 const longPressMs = 350;
 const cancelPressDistance = 10;
 const dismissSliderDistance = 16;
+
 const keyboardStrength: Record<string, Intensity | undefined> = {
   '1': 1,
   '2': 2,
@@ -23,6 +27,7 @@ const keyboardStrength: Record<string, Intensity | undefined> = {
 };
 
 type Anchor = { node: Aroma; x: number; y: number; preview?: SliderPosition };
+
 type Press = {
   pointer: number;
   root: HTMLDivElement;
@@ -53,20 +58,24 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
     if (!current) return;
     press.current = undefined;
     window.clearTimeout(current.timer);
-    if (current.root.hasPointerCapture(current.pointer))
+    if (current.root.hasPointerCapture(current.pointer)) {
       current.root.releasePointerCapture(current.pointer);
+    }
   }, []);
 
   const close = useCallback(() => {
     release();
     show(undefined);
-    if (popup.current?.contains(document.activeElement))
+    if (popup.current?.contains(document.activeElement)) {
       opener.current?.focus({ preventScroll: true });
+    }
   }, [release]);
 
   const enabled = !!editor;
+
   useEffect(() => {
     if (!enabled) return;
+
     function outside(e: PointerEvent) {
       dismissal.current = null;
       if (popup.current && e.target instanceof Node && !popup.current.contains(e.target)) {
@@ -74,14 +83,17 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
         close();
       }
     }
+
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') close();
     }
+
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', key);
     window.addEventListener('resize', close);
     window.visualViewport?.addEventListener('resize', close);
     window.addEventListener('blur', close);
+
     return () => {
       release();
       document.removeEventListener('pointerdown', outside, true);
@@ -139,38 +151,46 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
       }, longPressMs);
       press.current = { pointer: pointerId, root, x, y, timer, open: false };
     },
+
     onPointerMove(e) {
       const current = press.current;
       if (!current || current.pointer !== e.pointerId) return;
       if (!current.open) {
-        if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > cancelPressDistance)
+        if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > cancelPressDistance) {
           release();
+        }
         return;
       }
       const preview = slider.current?.at(e.clientX, e.clientY);
       show((a) => (a && a.preview !== preview ? { ...a, preview } : a));
     },
+
     onPointerLeave() {
       if (!press.current?.open) release();
     },
+
     onPointerUp(e) {
       const current = press.current;
       if (!current || current.pointer !== e.pointerId) return;
       release();
       if (!current.open || !anchor) return;
       const n = slider.current?.at(e.clientX, e.clientY);
-      if (n !== undefined) commit(anchor.node, n || undefined);
-      else if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > dismissSliderDistance)
+      if (n !== undefined) {
+        commit(anchor.node, n || undefined);
+      } else if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > dismissSliderDistance) {
         close();
-      else {
+      } else {
         show({ ...anchor, preview: undefined });
         slider.current?.focus();
       }
     },
+
     onPointerCancel: close,
+
     onContextMenu(e) {
       if (press.current || anchor) e.preventDefault();
     },
+
     onMouseDownCapture(e) {
       // The compatibility mouse press after touchend would steal focus from the range.
       if (
@@ -178,18 +198,22 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
         popup.current &&
         e.target instanceof Node &&
         !popup.current.contains(e.target)
-      )
+      ) {
         e.preventDefault();
+      }
     },
+
     onClickCapture(e) {
       if (suppress.current && e.detail) {
         suppress.current = false;
         e.stopPropagation();
       }
     },
+
     onKeyDownCapture(e) {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || !/^[0-5]$/.test(e.key))
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || !/^[0-5]$/.test(e.key)) {
         return;
+      }
       const node = e.target instanceof Element ? outerLeaf(e.target, outer) : undefined;
       if (!node) return;
       e.preventDefault();
@@ -197,6 +221,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
       commit(node, keyboardStrength[e.key]);
     },
   };
+
   return {
     handlers: editor ? handlers : undefined,
     overlay: editor && (

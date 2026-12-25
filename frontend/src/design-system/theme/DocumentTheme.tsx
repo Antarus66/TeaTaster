@@ -1,6 +1,7 @@
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
-import { type ReactNode, useState } from 'react';
+import { useState, type ReactNode } from 'react';
+
 import { TeaThemeProvider } from './theme';
 
 // Next uses this same marker for styles loaded on client transitions. Only the
@@ -16,6 +17,7 @@ export function DocumentTheme({ children, nonce }: { children: ReactNode; nonce?
             undefined,
     }),
   );
+
   return (
     <CacheProvider value={cache}>
       <TeaThemeProvider>{children}</TeaThemeProvider>

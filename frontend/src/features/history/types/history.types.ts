@@ -1,5 +1,7 @@
 import type { Summary } from '@/domain/tasting';
+
 type Choice = { id: string; en: string; ua: string };
+
 export type TimelineData = {
   total: number;
   aromas: Choice[];

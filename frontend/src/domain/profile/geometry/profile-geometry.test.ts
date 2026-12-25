@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
+
 import type { Intensity } from '@/domain/tasting';
 import { AromaTree } from '@/domain/wheel';
+
 import type { ProfilePoint } from '../contracts';
 import { maxRadius, profileGeometry } from './index';
 import { polar, sampleGap, turn, type Vertex } from './folds';
@@ -28,11 +30,12 @@ it('uses the pinned slot order, even with retired IDs, tied translations, and in
   const full = profileGeometry(fixtures.spring);
   expect(full.outer).toHaveLength(120);
   expect(full.planes.map((p) => p.points.length)).toEqual([6, 8, 8, 8, 7, 5]);
-  for (const plane of full.planes)
+  for (const plane of full.planes) {
     for (const point of plane.points) {
       const index = full.outer.findIndex((leaf) => leaf.id === point.id);
       expect(point.angle).toBeCloseTo((turn * (index + 0.5)) / 120, 10);
     }
+  }
   expect(profileGeometry(fixtures.inner).planes[0]).toMatchObject({
     points: [],
     faces: [],
@@ -106,12 +109,13 @@ it('spaces 1, 3 and 20 by actual number, including inner-only observations and a
   expect(partial.planes[2]).toMatchObject({ height: 425, points: [] });
   const [session] = profileGeometry(fixtures.session).planes;
   expect(session).toMatchObject({ height: 55, number: undefined });
-  for (const plane of [...planes, session])
+  for (const plane of [...planes, session]) {
     for (const p of plane.points) {
       expect(p.y).toBe(plane.height);
       expect(angle(p)).toBeCloseTo(p.angle, 10);
       expect(radius(p)).toBeCloseTo(p.radius, 10);
     }
+  }
 });
 
 function peak(level: Intensity, angle: number): ProfilePoint {
@@ -132,12 +136,13 @@ function checkGap(p: ProfilePoint, q: ProfilePoint) {
   expect(angle(path[valley])).toBeCloseTo((p.angle + span / 2) % turn, 9);
   expect(r.slice(1).every((v, i) => (i < valley ? v < r[i] : v > r[i]))).toBe(true);
   expect(path.slice(1).every((v, i) => path[i].x * v.z - path[i].z * v.x > 0)).toBe(true);
+
   return path;
 }
 
 it('keeps one valley in each direction across the seam for all 25 level pairs, adjacent and opposite notes', () => {
   const levels = [1, 2, 3, 4, 5] as const;
-  for (const a of levels)
+  for (const a of levels) {
     for (const b of levels) {
       for (const gap of [3, 36, 90, 135, 159, 177, 180]) {
         const first = peak(a, (turn * 358.5) / 360);
@@ -146,6 +151,7 @@ it('keeps one valley in each direction across the seam for all 25 level pairs, a
         checkGap(next, first);
       }
     }
+  }
   const single = peak(1, turn / 13);
   checkGap(single, single);
 });
@@ -161,8 +167,11 @@ it('joins the Spring Mist shoulders smoothly and closes the 135° and wide retur
     const p = points.find((v) => v.id === first)!;
     const q = points.find((v) => v.id === last)!;
     const degrees = (((q.angle - p.angle + turn) % turn) * 360) / turn;
-    if (index === 2) expect(degrees).toBeCloseTo(135);
-    else expect(degrees).toBeGreaterThan(180);
+    if (index === 2) {
+      expect(degrees).toBeCloseTo(135);
+    } else {
+      expect(degrees).toBeGreaterThan(180);
+    }
     const gap = checkGap(p, q);
     expect(sampleGap(p, q)).toEqual(gap);
     for (const [a, b] of [

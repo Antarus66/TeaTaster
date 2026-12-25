@@ -1,11 +1,14 @@
-import { test, expect } from 'vitest';
+import { expect, test } from 'vitest';
+
 import { violations } from '../../verification/boundaries.mjs';
 import { boards } from '../../verification/boards.mjs';
+
 test('reference states have distinct IDs and sizes', () => {
   expect(new Set(boards.map((b) => b.name)).size).toBe(19);
   expect(boards.filter((b) => b.viewport.width === 390)).toHaveLength(4);
   expect(boards.filter((b) => b.locale === 'ua').map((b) => b.id)).toEqual([13, 18]);
 });
+
 test('detects unthemed controls, inline paint, imported vendors and CSS fallbacks', () => {
   expect(
     violations(

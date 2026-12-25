@@ -1,4 +1,5 @@
 const { login } = require('./login');
+
 async function write(page, path, data = {}, method = 'POST') {
   const session = await (await page.request.get('/api/v1/session/')).json();
   const res = await page.request.fetch('/api/v1/' + path, {
@@ -9,6 +10,7 @@ async function write(page, path, data = {}, method = 'POST') {
   if (!res.ok()) throw Error(await res.text());
   return res.status() === 204 ? null : res.json();
 }
+
 async function fixture(page, provider = 'github', rated = false) {
   await page.goto('/');
   await login(page, provider);
@@ -32,8 +34,10 @@ async function fixture(page, provider = 'github', rated = false) {
       { number: 3, picks: [lemon, leaf('Rose')], intensities: intensities(2) },
     ],
   });
+
   return { id, name, get, wheel, path: '/tastings/' + id };
 }
+
 async function allTeas(page) {
   const rows = [];
   let cursor = null;
@@ -44,6 +48,8 @@ async function allTeas(page) {
     rows.push(...data.results);
     cursor = data.next;
   } while (cursor);
+
   return rows;
 }
+
 module.exports = { fixture, write, allTeas };

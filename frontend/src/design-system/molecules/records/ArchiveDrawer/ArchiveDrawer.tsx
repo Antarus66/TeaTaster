@@ -1,7 +1,9 @@
 import { useId, type ReactNode } from 'react';
+
 import { Heading } from '../../../elements/content/Heading/Heading';
 import { IconButton } from '../../../elements/actions/IconButton/IconButton';
 import { Drawer } from '../../../overlays';
+
 import s from '../../../styles/reviewControls.module.css';
 
 export function ArchiveDrawer({
@@ -18,6 +20,7 @@ export function ArchiveDrawer({
   children: ReactNode;
 }) {
   const id = useId();
+
   return (
     <Drawer
       anchor="right"

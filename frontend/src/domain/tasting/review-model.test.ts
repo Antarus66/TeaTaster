@@ -1,11 +1,17 @@
-import { test, expect } from 'vitest';
+import { expect, test } from 'vitest';
+
+import i18n from '@/shared/i18n';
+
 import type { Display, Saved } from './index';
 import { projectReview, selectReview } from './review';
-import i18n from '@/shared/i18n';
+
 function freeze<T extends object>(value: T): T {
-  for (const child of Object.values(value)) if (child && typeof child === 'object') freeze(child);
+  for (const child of Object.values(value)) {
+    if (child && typeof child === 'object') freeze(child);
+  }
   return Object.freeze(value);
 }
+
 const spring = freeze<Display>({
   wheel: {
     revision: 2,
@@ -54,6 +60,7 @@ const spring = freeze<Display>({
     },
   ],
 });
+
 const gaps = freeze<Saved>({
   ...spring,
   id: 1,
@@ -62,14 +69,17 @@ const gaps = freeze<Saved>({
   wheel: { ...spring.wheel, id: 5, published: spring.started_at },
   groups: [spring.groups[1], { number: 3, picks: ['lemon', 'fresh'], seconds: 10 }],
 });
+
 const flat = freeze<Display>({
   ...spring,
   tracking: false,
   tea: { ...spring.tea, producer: '', year: null },
   groups: [{ picks: ['lemon', 'old'], seconds: 20 }],
 });
+
 const project = (data: Display, lang = 'en') =>
   projectReview(data, lang, (key) => i18n.t(key, { lng: lang }));
+
 test('strengths stay on the original occurrence through sorting and filtering', () => {
   const rated: Display = {
     ...spring,
@@ -90,6 +100,7 @@ test('strengths stay on the original occurrence through sorting and filtering', 
   ).toEqual({ lemon: 1 });
   expect(project(spring).groups[0].intensities).toBeUndefined();
 });
+
 test('public and private fixtures retain pinned wheel and available readings', () => {
   const model = project(spring);
   expect(model.facts).toBe('Oolong · Cloud Ridge · 2026');
@@ -105,6 +116,7 @@ test('public and private fixtures retain pinned wheel and available readings', (
   expect(project(gaps).repeats.map((c) => c.numbers)).toEqual([[1, 3]]);
   expect(selectReview(project(gaps), 2).active).toBe(0);
 });
+
 test('untracked and sparse historical data preserve distinct translated choices', () => {
   const model = project(flat, 'ua');
   expect(model.facts).toBe('Oolong');

@@ -1,5 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
+
 import { serveCatalog } from '../static.mjs';
 
 test.beforeEach(serveCatalog);
@@ -37,7 +38,10 @@ test.describe('Profile controls on a phone', () => {
       );
       await expect(page.locator('[role="tab"][tabindex="0"]')).toHaveCount(2);
     }
-    await expect(page.getByRole('tab', { selected: true })).toHaveText(['Розвиток смаку 3D', 'Таблиця']);
+    await expect(page.getByRole('tab', { selected: true })).toHaveText([
+      'Розвиток смаку 3D',
+      'Таблиця',
+    ]);
     await expect(page.locator('form')).not.toHaveAttribute('data-submitted', 'true');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
@@ -113,10 +117,11 @@ for (const width of [1440, 390]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const plan = tabs.nth(1);
     await plan.hover();
-    const face = (tab) => tab.evaluate((el) => {
-      const style = getComputedStyle(el, '::before');
-      return [style.backgroundColor, style.transitionDuration, style.borderBottomWidth];
-    });
+    const face = (tab) =>
+      tab.evaluate((el) => {
+        const style = getComputedStyle(el, '::before');
+        return [style.backgroundColor, style.transitionDuration, style.borderBottomWidth];
+      });
     const [wash, duration] = await face(plan);
     expect(wash).not.toBe('rgba(0, 0, 0, 0)');
     expect(duration).toBe('0s');
@@ -134,7 +139,10 @@ for (const width of [1440, 390]) {
   });
 }
 
-for (const [story, width] of [['tabs-and-panels', 1440], ['phone-tabs', 320]]) {
+for (const [story, width] of [
+  ['tabs-and-panels', 1440],
+  ['phone-tabs', 320],
+]) {
   test(`${story} keeps selected text centred with a distinct keyboard focus`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await open(page, story);
@@ -153,6 +161,7 @@ for (const [story, width] of [['tabs-and-panels', 1440], ['phone-tabs', 320]]) {
         const label = text.getBoundingClientRect();
         const rect = button.getBoundingClientRect();
         const wash = getComputedStyle(button, '::before');
+
         return {
           offset: Math.abs((label.left + label.right - rect.left - rect.right) / 2),
           height: rect.height,

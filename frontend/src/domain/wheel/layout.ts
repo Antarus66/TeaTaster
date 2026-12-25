@@ -1,11 +1,13 @@
-import { Aroma, AromaTree } from './AromaTree';
+import { Aroma, type AromaTree } from './AromaTree';
 
 export type Span = { node: AromaTree; start: number; end: number; depth: number };
+
 export function layout(tree: AromaTree) {
-  const outer: Aroma[] = [],
-    taste: Aroma[] = [],
-    character: Aroma[] = [],
-    spans: Span[] = [];
+  const outer: Aroma[] = [];
+  const taste: Aroma[] = [];
+  const character: Aroma[] = [];
+  const spans: Span[] = [];
+
   function visit(node: Aroma | AromaTree, depth: number) {
     if (node instanceof Aroma) {
       outer.push(node);
@@ -19,8 +21,10 @@ export function layout(tree: AromaTree) {
     node.children.forEach((child) => visit(child, depth + 1));
     if (outer.length > start) spans.push({ node, start, end: outer.length, depth });
   }
+
   tree.children.forEach((child) => visit(child, 0));
   const step = 360 / Math.max(1, outer.length);
+
   return {
     outer,
     taste,

@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, Alert, ActionRow, Dialog } from '@/design-system';
+
+import { ActionRow, Alert, Button, Dialog, IconButton } from '@/design-system';
 import { DialogContent, DialogTitle } from '@/design-system/overlays';
 import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
-import { type Metadata, parameters } from '@/domain/tasting';
+import { parameters, type Display, type Metadata } from '@/domain/tasting';
 import { Result } from '@/design-system/organisms/Result/Result';
-import { type Display } from '@/domain/tasting';
 
 import styles from '@/design-system/styles/review.module.css';
 
 export type PrivacyControl = React.ComponentType<{ id: number; tea: string }>;
+
 type OwnerProps = {
   Privacy: PrivacyControl;
   result: Display & { id: number; tea: { archived_at?: string | null } };
@@ -18,11 +19,13 @@ type OwnerProps = {
   trash: () => Promise<void>;
   update: (body: ReturnType<typeof parameters>) => Promise<void>;
 };
+
 export default function OwnerReview({ Privacy, result, ready, again, trash, update }: OwnerProps) {
   const { t } = useTranslation();
   const [editing, edit] = useState(false);
   const [error, warn] = useState('');
   const [moving, move] = useState(false);
+
   async function remove() {
     move(true);
     try {
@@ -32,13 +35,16 @@ export default function OwnerReview({ Privacy, result, ready, again, trash, upda
       move(false);
     }
   }
+
   function close() {
     edit(false);
     requestAnimationFrame(() => {
-      if (document.activeElement === document.body)
+      if (document.activeElement === document.body) {
         document.querySelector<HTMLElement>('.workspace .switch')?.focus();
+      }
     });
   }
+
   return (
     <>
       <Result
@@ -93,6 +99,7 @@ function Correction({
   const [error, warn] = useState('');
   const [busy, setBusy] = useState(false);
   const keys = result.groups.map((g) => g.number || 0);
+
   return (
     <Dialog
       open

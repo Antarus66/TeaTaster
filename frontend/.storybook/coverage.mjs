@@ -26,8 +26,10 @@ export function missingStories(entries, barrel = resolve('src/design-system/inde
       }
       ts.forEachChild(node, visit);
     }
+
     visit(program.getSourceFile(path));
   }
+
   return checker
     .getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(barrel)))
     .filter(

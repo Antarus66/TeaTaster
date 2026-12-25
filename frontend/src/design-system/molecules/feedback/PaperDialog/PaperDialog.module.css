@@ -12,8 +12,7 @@ div.paper {
 
 .content {
   position: relative;
-  padding: calc(var(--tt-space-40) + var(--tt-space-10)) var(--tt-space-24)
-    var(--tt-space-40);
+  padding: calc(var(--tt-space-40) + var(--tt-space-10)) var(--tt-space-24) var(--tt-space-40);
 }
 
 .content > p {

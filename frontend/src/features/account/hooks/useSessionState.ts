@@ -1,6 +1,8 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
-import type { Session } from '../types/session';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { api } from '@/shared/http';
+
+import type { Session } from '../types/session';
 
 export function useSessionState(show: (open: boolean) => void) {
   const [session, set] = useState<Session>();
@@ -18,22 +20,27 @@ export function useSessionState(show: (open: boolean) => void) {
         if (request === sequence.current) fail(true);
       });
   }, []);
+
   useEffect(() => {
     refresh();
-    if (new URLSearchParams(location.search).get('signin') === 'retry')
+    if (new URLSearchParams(location.search).get('signin') === 'retry') {
       queueMicrotask(() => show(true));
+    }
     const channel = new BroadcastChannel('tea.session');
     channel.postMessage('check');
     channel.onmessage = refresh;
     window.addEventListener('focus', refresh);
+
     return () => {
       channel.close();
       window.removeEventListener('focus', refresh);
     };
   }, [refresh, show]);
+
   function invalidate() {
     sequence.current++;
     set(undefined);
   }
+
   return { session, failed, refresh, invalidate };
 }

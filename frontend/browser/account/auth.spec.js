@@ -1,6 +1,8 @@
 const { test, expect } = require('@playwright/test');
 const { login } = require('../shared/login');
+
 test.skip(!process.env.MOCK_OAUTH);
+
 for (const provider of ['google', 'facebook', 'github']) {
   test(provider + ' header login and logout', async ({ page }) => {
     await page.goto('/new-degustation');
@@ -16,11 +18,9 @@ for (const provider of ['google', 'facebook', 'github']) {
   test(provider + ' direct tasting sign-in keeps the draft until Save', async ({ page }) => {
     const saved = [];
     page.on('request', (request) => {
-      if (
-        request.method() === 'POST' &&
-        new URL(request.url()).pathname === '/api/v1/tastings/'
-      )
+      if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/v1/tastings/') {
         saved.push(request.url());
+      }
     });
     await page.goto('/new-degustation');
     await page.getByLabel('Lemon', { exact: true }).press('Enter');
@@ -41,9 +41,7 @@ for (const provider of ['google', 'facebook', 'github']) {
   });
 }
 
-test('cancel from Details reopens the chooser and the tasting can be resumed', async ({
-  page,
-}) => {
+test('cancel from Details reopens the chooser and the tasting can be resumed', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.getByLabel('Lemon', { exact: true }).press('Enter');
   await login(page, 'facebook', true, 'details');
@@ -54,9 +52,7 @@ test('cancel from Details reopens the chooser and the tasting can be resumed', a
   await expect(page.getByRole('button', { name: 'Remove Lemon' })).toBeVisible();
 });
 
-test('a session retry restores provider choices and keeps the local draft', async ({
-  page,
-}) => {
+test('a session retry restores provider choices and keeps the local draft', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.getByLabel('Lemon', { exact: true }).press('Enter');
   const sessionUrl = '**/api/v1/session/';

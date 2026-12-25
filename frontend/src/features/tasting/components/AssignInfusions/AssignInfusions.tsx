@@ -1,10 +1,12 @@
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { Button, CheckboxCell, Dialog, IconButton, InfusionRanges, Text } from '@/design-system';
 import { DialogActions, DialogContent, DialogTitle } from '@/design-system/overlays';
 import { locale } from '@/shared/i18n/format';
 import type { Aroma } from '@/domain/wheel';
-import { type Draft, maxInfusions } from '@/domain/tasting';
+import { maxInfusions, type Draft } from '@/domain/tasting';
+
 import styles from './AssignInfusions.module.css';
 
 const rangeSize = 5;
@@ -34,7 +36,9 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
   // On re-enable the draft can also contain previously assigned, hidden aromas.
   const occupied = Array<boolean>(Math.ceil(maxInfusions / rangeSize)).fill(false);
   for (const { id } of rows) {
-    for (const n of picks[id]) occupied[Math.floor((n - 1) / rangeSize)] = true;
+    for (const n of picks[id]) {
+      occupied[Math.floor((n - 1) / rangeSize)] = true;
+    }
   }
 
   function toggle(id: string, n: number) {
@@ -96,6 +100,7 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
               {rows.map((aroma, index) => {
                 const { id } = aroma;
                 const label = aroma.label(language);
+
                 return (
                   <tr key={id}>
                     <th scope="row" aria-describedby={picks[id].length ? undefined : guidance}>
@@ -122,8 +127,11 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
                         glyph="Trash2"
                         compact
                         ref={(button) => {
-                          if (button) bins.current.set(id, button);
-                          else bins.current.delete(id);
+                          if (button) {
+                            bins.current.set(id, button);
+                          } else {
+                            bins.current.delete(id);
+                          }
                         }}
                         aria-label={t('ui.removeFromInfusions', { label })}
                         onClick={() => remove(index)}

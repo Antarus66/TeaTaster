@@ -2,10 +2,12 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor } from 'storybook/test';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import type { ProfileEvent, ProfileState, Selection, View } from '@/domain/profile';
+
 import { TabPanel, Tabs } from '../..';
 import ProfileScene from './ProfileScene';
 import AromaCircle from '../AromaCircle/AromaCircle';
-import type { ProfileEvent, ProfileState, Selection, View } from '@/domain/profile';
 import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
 
 type Example = {
@@ -36,6 +38,7 @@ function SceneExample({
   const [rest, setRest] = useState<View | undefined>(view);
   const el = useRef<HTMLDivElement>(null);
   const [wheelRect, resize] = useState<DOMRectReadOnly>();
+
   useLayoutEffect(() => {
     const panel = el.current!;
     const observer = new ResizeObserver(() => {
@@ -46,13 +49,15 @@ function SceneExample({
     observer.observe(panel);
     return () => observer.disconnect();
   }, []);
+
   const dispatch = (event: ProfileEvent) => {
     if (event.type === 'view') {
       setRest(undefined);
       set({ ...state, view: event.view });
     }
-    if (event.type === 'names' || event.type === 'infusions')
+    if (event.type === 'names' || event.type === 'infusions') {
       set({ ...state, [event.type]: !state[event.type] });
+    }
     if (event.type === 'select') {
       const current = state.selection;
       const next = event.selection;
@@ -62,6 +67,7 @@ function SceneExample({
       set({ ...state, selection: same ? { kind: 'all' } : next });
     }
   };
+
   return (
     <main
       style={{
@@ -127,15 +133,18 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   args: { fixture: 'spring', view: 'tower' },
 } satisfies Meta<typeof SceneExample>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 const phone = { viewport: { value: 'phone' }, locale: 'ua' };
 
 export const Tower: Story = {};
 export const FirstInfusion: Story = { args: { fixture: 'levels' } };
+
 export const ThirdInfusion: Story = {
   args: { view: 'profile', selection: { kind: 'group', number: 3 } },
 };
+
 export const Levels: Story = {
   args: { fixture: 'levels', view: 'profile' },
   play: async ({ canvasElement }) => {
@@ -152,6 +161,7 @@ export const Levels: Story = {
     });
   },
 };
+
 export const Trace: Story = { args: { fixture: 'rated', selection: { kind: 'aroma', id: '0' } } };
 export const NamesOnly: Story = { args: { infusions: false } };
 export const InfusionsOnly: Story = { args: { names: false } };

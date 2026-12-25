@@ -1,9 +1,11 @@
-import type { Face, Plane } from './types';
-export type { Face, Plane } from './types';
 import { layout } from '@/domain/wheel';
+
+import type { Face, Plane } from './types';
 import type { ProfileData, ProfilePoint } from '../contracts';
 import { polar, sampleGap, turn, type Vertex } from './folds';
 import { betweenPlanes, type Wash } from './wash';
+
+export type { Face, Plane } from './types';
 
 // 586 / 2120 of the disk is open. Leave 15 model units for the focused marker.
 export const wheelSize = 674;
@@ -12,6 +14,7 @@ export const maxRadius = 171;
 function contour(points: ProfilePoint[]) {
   const outline: Vertex[] = [];
   const faces: Face[] = [];
+
   // Each half-face follows the actual outline up to the valley or 22.5°.
   // The renderer clips the straight folds against this same closed path.
   function face(p: ProfilePoint, side: Vertex[], clockwise: boolean) {
@@ -23,24 +26,29 @@ function contour(points: ProfilePoint[]) {
       clockwise,
     });
   }
+
   points.forEach((p, index) => {
     const q = points[(index + 1) % points.length];
     const gap = sampleGap(p, q);
     const span = q.angle - p.angle + (q.angle > p.angle ? 0 : turn);
     const limit = Math.min(turn / 16, span / 2);
+
     function edge(peak: ProfilePoint) {
       const until = gap.findIndex(
         (v) =>
           Math.atan2(Math.abs(peak.x * v.z - peak.z * v.x), peak.x * v.x + peak.z * v.z) >
           limit + 1e-10,
       );
+
       return gap.slice(0, until);
     }
+
     outline.push(...gap.slice(0, -1));
     face(p, edge(p), true);
     gap.reverse();
     face(q, edge(q), false);
   });
+
   return { outline, faces };
 }
 
@@ -62,12 +70,13 @@ export function profileGeometry({ tree, groups }: ProfileData) {
       const angle = (turn * (index + 0.5)) / outer.length;
       points.push({ id, number, recorded, level, angle, radius, ...polar(angle, radius, height) });
     });
+
     return { number, height, points, ...contour(points) };
   });
   const washes: Wash[] = [];
   for (let i = 1; i < planes.length; i++) {
-    const lower = planes[i - 1],
-      upper = planes[i];
+    const lower = planes[i - 1];
+    const upper = planes[i];
     if (
       lower.number &&
       upper.number === lower.number + 1 &&
@@ -77,6 +86,7 @@ export function profileGeometry({ tree, groups }: ProfileData) {
       washes.push(betweenPlanes(lower, upper));
     }
   }
+
   return { outer, planes, washes };
 }
 

@@ -1,12 +1,15 @@
 import React, { useId } from 'react';
+
 import { classes } from '../../../utils/classes';
 import type * as C from '../../../contracts';
+
 import s from '../../../styles/components.module.css';
 
 export function FormField({ action, label, error, children, className }: C.FormFieldProps) {
-  const uid = useId(),
-    id = children.props.id ?? uid,
-    errorId = uid + '-error';
+  const uid = useId();
+  const id = children.props.id ?? uid;
+  const errorId = uid + '-error';
+
   return (
     <div className={classes(s.formField, className)}>
       {action ? (

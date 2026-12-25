@@ -1,6 +1,8 @@
-import { useSession, SignInOptions } from '@/features/account';
-import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
 import { useState } from 'react';
+
+import { SignInOptions, useSession } from '@/features/account';
+import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
+
 export default function Workspace() {
   const { user, refresh } = useSession();
   const [initialDetails] = useState(() => {
@@ -10,6 +12,7 @@ export default function Workspace() {
       return null;
     }
   });
+
   return (
     <LiveWorkspace
       owner={user?.id}
@@ -18,8 +21,11 @@ export default function Workspace() {
       initialDetails={initialDetails}
       remember={(id) => {
         try {
-          if (id) sessionStorage.setItem('tea.details', id);
-          else sessionStorage.removeItem('tea.details');
+          if (id) {
+            sessionStorage.setItem('tea.details', id);
+          } else {
+            sessionStorage.removeItem('tea.details');
+          }
         } catch {
           // A reload will return to the selections pane.
         }

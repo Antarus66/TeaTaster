@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { Button } from '@/design-system';
-import { preference } from '@/features/tasting';
-import { useDraft } from '@/features/tasting';
+import { preference, useDraft } from '@/features/tasting';
 import { manageGrant, PrivacyDrawer } from '@/features/sharing';
 import { useSession } from '@/features/account';
 
@@ -11,6 +11,7 @@ export default function Privacy({ id, tea }: { id?: number; tea?: string }) {
   const { user } = useSession();
   const { draft, ready, clear } = useDraft();
   const [open, show] = useState(false);
+
   return (
     <>
       <Button variant="quiet" onClick={() => show(true)}>

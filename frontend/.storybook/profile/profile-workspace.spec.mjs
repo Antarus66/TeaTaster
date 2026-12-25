@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
 import { serveCatalog } from '../static.mjs';
 
 test.beforeEach(serveCatalog);
@@ -74,6 +75,7 @@ test('Profile workspace fits the Ukrainian guest header across breakpoints and a
     await page.setViewportSize({ width, height });
     const overlap = await page.locator('header [role=tablist]').evaluate((tabs) => {
       const area = tabs.getBoundingClientRect();
+
       return Array.from(document.querySelectorAll('header > button, header > .brand')).some(
         (item) => {
           const rect = item.getBoundingClientRect();

@@ -1,7 +1,13 @@
 import React from 'react';
-import { test, expect } from 'vitest';
+import { expect, test } from 'vitest';
 import { adapt } from '@/domain/tasting';
+import { fireEvent, render, screen } from '@testing-library/react';
+
+import { Result } from '@/design-system/organisms/Result/Result';
+import '@/shared/i18n';
+
 const leaf = { kind: 'leaf', id: 'a', en: 'Rose', ua: 'Троянда' };
+
 test('earlier schema retains both names and unpicked leaves after reorganization', () => {
   const old = {
     revision: 1,
@@ -36,9 +42,7 @@ test('earlier schema retains both names and unpicked leaves after reorganization
   ).toEqual(['Rose', 'Tea']);
   expect(adapt(null)).toBeNull();
 });
-import { render, screen, fireEvent } from '@testing-library/react';
-import { Result } from '@/design-system/organisms/Result/Result';
-import '@/shared/i18n';
+
 test('filter gaps and hide numbered controls for untracked', () => {
   global.ResizeObserver = class {
     observe() {}
@@ -98,7 +102,9 @@ test('filter gaps and hide numbered controls for untracked', () => {
   expect(ratedRow.querySelector('button,input,[tabindex]')).toBeNull();
   expect(screen.getByRole('button', { name: /Infusion 1.*Intensity 4 of 5/ })).toBeTruthy();
   expect(screen.queryByRole('slider')).toBeNull();
-  rerender(<Result result={result} actions={<span>Secondary</span>} primary={<span>Primary</span>} />);
+  rerender(
+    <Result result={result} actions={<span>Secondary</span>} primary={<span>Primary</span>} />,
+  );
   expect(screen.getAllByText('Primary')).toHaveLength(1);
   rerender(<Result result={result} actions="Secondary" />);
   expect(screen.queryByText('Primary')).toBeNull();

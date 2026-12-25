@@ -3,6 +3,7 @@ import React from 'react';
 import { expect, test } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import styled from '@emotion/styled';
+
 import { DocumentTheme } from '@/design-system/theme/DocumentTheme';
 
 test('independent server renders emit their own copy of identical styles', () => {

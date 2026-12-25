@@ -1,18 +1,20 @@
-import { useCollection } from '../../hooks/useCollection';
+import { useTranslation } from 'react-i18next';
+
 import {
   ArchiveButton,
   ArchiveDrawer,
-  RestoreButton,
-  TeaRow,
-  IconButton,
   Button,
+  IconButton,
   Input,
-  Select,
   ListingLayout,
+  RestoreButton,
+  Select,
+  TeaRow,
 } from '@/design-system';
-import { useTranslation } from 'react-i18next';
-
 import type { Tea } from '@/domain/tea';
+
+import { useCollection } from '../../hooks/useCollection';
+
 type EditorProps = Pick<
   ReturnType<typeof useCollection>,
   'types' | 'busy' | 'saveTea' | 'cancelEdit'
@@ -20,6 +22,7 @@ type EditorProps = Pick<
 
 function readTeaEdit(form: HTMLFormElement) {
   const values = new FormData(form);
+
   return {
     name: String(values.get('name')).trim(),
     type: Number(values.get('type')),
@@ -29,6 +32,7 @@ function readTeaEdit(form: HTMLFormElement) {
 
 function TeaEditor({ tea, types, busy, saveTea, cancelEdit }: EditorProps) {
   const { t } = useTranslation();
+
   return (
     <form
       className="editor"
@@ -77,6 +81,7 @@ export function Library() {
     useCollection();
   const editorProps = { types, busy, saveTea, cancelEdit };
   const canEdit = !busy && editing === undefined;
+
   function row(v: Tea, archived = false) {
     return (
       <TeaRow
@@ -109,6 +114,7 @@ export function Library() {
       </TeaRow>
     );
   }
+
   return (
     <ListingLayout className="paper listing">
       <div className="title">

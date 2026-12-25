@@ -1,5 +1,6 @@
 import { createContext } from 'react';
-import { type SignInProvider } from '@/design-system';
+
+import type { SignInProvider } from '@/design-system';
 
 export const SignInContext = createContext<{
   status: 'loading' | 'ready' | 'failed';

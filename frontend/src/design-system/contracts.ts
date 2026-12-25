@@ -1,24 +1,29 @@
+import type { ComponentPropsWithRef as Props, ReactElement, ReactNode } from 'react';
+
 import type { Intensity, Measurement } from '@/domain/tasting';
+
 export type { Intensity, Measurement } from '@/domain/tasting';
-import type {
-  ComponentPropsWithRef as Props,
-  ReactElement,
-  ReactNode,
-} from 'react';
+
 export type ButtonProps = Props<'button'> & {
   variant?: 'primary' | 'secondary' | 'quiet' | 'icon';
   busy?: boolean;
 };
-export type Glyph = 'Menu' | 'X' | 'History' | 'Leaf' | 'Funnel' | 'Pencil' | 'Trash2' | 'ArchiveRestore';
+
+export type Glyph =
+  'Menu' | 'X' | 'History' | 'Leaf' | 'Funnel' | 'Pencil' | 'Trash2' | 'ArchiveRestore';
+
 export type IconButtonProps = Omit<ButtonProps, 'variant'> & {
   glyph?: Glyph;
   compact?: boolean;
   'aria-label': string;
 };
+
 export type LinkProps = Props<'a'>;
+
 export type TextProps = Props<'span'> & {
   tone?: 'body' | 'caption' | 'muted' | 'lead' | 'error';
 };
+
 export type HeadingProps = Props<'h2'> & {
   level?: 1 | 2 | 3 | 4;
   wordmark?: boolean;
@@ -35,6 +40,7 @@ export type HeadingProps = Props<'h2'> & {
     | 'panel'
     | 'brewing';
 };
+
 type FieldDensity = { density?: 'compact' };
 export type InputProps = Props<'input'> & FieldDensity;
 export type CheckboxProps = Omit<Props<'input'>, 'type'>;
@@ -42,17 +48,21 @@ export type SelectProps = Props<'select'> & FieldDensity;
 export type TextareaProps = Props<'textarea'> & FieldDensity;
 export type AvatarProps = Props<'img'> & { alt: string };
 export type StarProps = { filled: boolean };
+
 export type ChipProps = Props<'span'> & {
   variant?: 'live' | 'history' | 'review' | 'filter';
   color?: string;
 };
 
 export type SliderPosition = 0 | Intensity;
+
 export type IntensityHandle = {
   at: (x: number, y: number) => SliderPosition | undefined;
   focus: () => void;
 };
+
 type Strength = { intensity?: { value: Intensity; label: string } };
+
 export type FlavorChipProps = {
   label: string;
   color: string;
@@ -68,6 +78,7 @@ export type FlavorChipProps = {
       onRemove: (id: string, infusion?: number) => void;
     })
 );
+
 export type FilterChipProps = {
   criterion: string;
   value: string;
@@ -75,15 +86,17 @@ export type FilterChipProps = {
   onRemove: (criterion: string) => void;
   className?: string;
 };
+
 export type RatingProps = FieldDensity & {
   value: number | null;
   label: string;
   className?: string;
   unratedLabel?: string;
 } & (
-  | { readOnly?: true; onChange?: never; spaced?: boolean }
-  | { readOnly?: false; spaced?: never; onChange: (value: number | null) => void }
-);
+    | { readOnly?: true; onChange?: never; spaced?: boolean }
+    | { readOnly?: false; spaced?: never; onChange: (value: number | null) => void }
+  );
+
 export type NumberStepperProps = {
   value: number;
   label: string;
@@ -91,6 +104,7 @@ export type NumberStepperProps = {
   nextLabel: string;
   onChange: (value: number) => void;
 };
+
 export type FormFieldProps = {
   action?: ReactNode;
   label: ReactNode;
@@ -98,12 +112,14 @@ export type FormFieldProps = {
   children: ReactElement<InputProps | SelectProps | TextareaProps>;
   className?: string;
 };
+
 export type InfusionSelectorProps = {
   numbers: number[];
   current: number;
   label: string;
   onChange: (value: number) => void;
 };
+
 export type InfusionRangesProps = {
   start: number;
   onChange: (start: number) => void;
@@ -111,6 +127,7 @@ export type InfusionRangesProps = {
   label: string;
   occupiedLabel: string;
 };
+
 export type InfusionGroupProps = {
   variant?: 'ruled';
   heading: ReactNode;
@@ -118,6 +135,7 @@ export type InfusionGroupProps = {
   current?: boolean;
   className?: string;
 };
+
 export type BrewingFieldsProps = {
   inline?: boolean;
   min?: number;
@@ -125,12 +143,15 @@ export type BrewingFieldsProps = {
   fields: Measurement[];
   onChange: (key: string, value: string) => void;
 };
+
 export type BrewingSummaryProps = { fields: Measurement[]; empty: ReactNode };
+
 export type MessageProps = {
   title: ReactNode;
   children?: ReactNode;
   actions?: ReactNode;
 };
+
 export type WorkspaceLayoutProps = {
   left: ReactNode;
   children: ReactNode;

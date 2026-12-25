@@ -1,16 +1,23 @@
 import type { Draft, Intensity } from '@/domain/tasting';
 import { validateWheel } from '@/domain/wheel';
+
 export function toggle(d: Draft, id: string, number = d.current): Draft {
   if (d.pending) return d;
   const picks = { ...d.picks };
   const old = picks[id] || [];
   if (!d.tracking) {
-    if (picks[id]) delete picks[id];
-    else picks[id] = [];
+    if (picks[id]) {
+      delete picks[id];
+    } else {
+      picks[id] = [];
+    }
   } else if (old.includes(number)) {
     picks[id] = old.filter((n) => n !== number);
     if (!picks[id].length) delete picks[id];
-  } else picks[id] = [...old, number].sort((a, b) => a - b);
+  } else {
+    picks[id] = [...old, number].sort((a, b) => a - b);
+  }
+
   return withPicks(d, picks);
 }
 
@@ -24,6 +31,7 @@ export function withPicks(d: Draft, picks: Draft['picks']): Draft {
       if (picks[id] && (!n || picks[id].includes(n))) (intensities[n] ??= {})[id] = value;
     }
   }
+
   return { ...d, picks, intensities };
 }
 
@@ -38,9 +46,16 @@ export function setIntensity(d: Draft, id: string, value?: Intensity): Draft {
   const next = selected ? d : toggle(d, id);
   const intensities = { ...next.intensities };
   const group = { ...intensities[n] };
-  if (value) group[id] = value;
-  else delete group[id];
-  if (Object.keys(group).length) intensities[n] = group;
-  else delete intensities[n];
+  if (value) {
+    group[id] = value;
+  } else {
+    delete group[id];
+  }
+  if (Object.keys(group).length) {
+    intensities[n] = group;
+  } else {
+    delete intensities[n];
+  }
+
   return { ...next, intensities };
 }

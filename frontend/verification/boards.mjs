@@ -50,4 +50,7 @@ const stories = [
   'pages-live-tasting--desktop-validation',
   'pages-history--comparison',
 ];
-for (const board of boards) board.story = stories[board.id - 1];
+
+for (const board of boards) {
+  board.story = stories[board.id - 1];
+}

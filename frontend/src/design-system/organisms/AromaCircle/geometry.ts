@@ -46,5 +46,6 @@ export function choiceGeometry(
   const estimatedLength =
     ring === 'outer' ? label.length * 22 * 0.68 : label.length * size * (tangent ? 0.59 : 0.85);
   const availableLength = tangent ? spacing * rad * 385 - 20 : ring === 'outer' ? 247 : 177;
+
   return { angle, sector, tangent, flip, size, length: Math.min(estimatedLength, availableLength) };
 }

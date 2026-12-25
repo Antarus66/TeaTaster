@@ -1,9 +1,11 @@
 import '@/shared/i18n';
 import React from 'react';
-import { test, expect } from 'vitest';
+import { expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
+
 import { MetadataForm } from './MetadataForm';
-import { numbers, submission, parameters } from '@/domain/tasting';
+import { numbers, parameters, submission } from '@/domain/tasting';
+
 test('submission projects only active strengths, while corrections omit observations', () => {
   const draft = {
     tea: 1,
@@ -26,6 +28,7 @@ test('submission projects only active strengths, while corrections omit observat
   );
   expect(parameters(draft, [1, 2]).groups[0]).not.toHaveProperty('intensities');
 });
+
 test('restore only active measurements and build mode-specific payloads', () => {
   const d = {
     tea: 2,

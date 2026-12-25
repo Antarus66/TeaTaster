@@ -2,6 +2,7 @@ import { IconButton } from '../../../elements/actions/IconButton/IconButton';
 import { Star } from '../../../elements/content/Star/Star';
 import { classes } from '../../../utils/classes';
 import type * as C from '../../../contracts';
+
 import s from '../../../styles/components.module.css';
 
 export function Rating({
@@ -14,6 +15,7 @@ export function Rating({
   unratedLabel,
 }: C.RatingProps) {
   const name = label + ' ' + (value ? value + '/5' : (unratedLabel ?? '—'));
+
   return (
     <span
       className={classes(s.rating, spaced && s.spaced, density && s.compact, className)}

@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { choices } from '../review/springMist';
+
 import {
   Button,
   ChipList,
   FlavorChip,
   FormField,
-  Landscape,
   InfusionGroup,
   Input,
+  Landscape,
   ScrollForm,
   ScrollPanel,
   ScrollSummary,
@@ -18,6 +18,8 @@ import {
 } from '@/design-system';
 import { tokens } from '@/design-system/tokens';
 
+import { choices } from '../review/springMist';
+
 function Example({ details = false, crowded = false }: { details?: boolean; crowded?: boolean }) {
   const { t, i18n } = useTranslation();
   const [form, showForm] = useState(details);
@@ -25,6 +27,7 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
   const [value, setValue] = useState('-1');
   const infusion = t('ui.infusion', { number: 2 });
   const locale = i18n.language === 'ua' ? 'ua' : 'en';
+
   return (
     <div style={{ maxWidth: tokens.size.panel, display: 'grid', gap: tokens.space[12] }}>
       <ScrollSummary aria-expanded={form} onClick={() => showForm(!form)}>
@@ -85,6 +88,7 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
                   <ChipList>
                     {picks.map((id) => {
                       const label = choices[id][locale];
+
                       return (
                         <FlavorChip
                           key={id}
@@ -112,10 +116,12 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
 }
 
 const meta = { title: 'Organisms/Scroll', component: Example } satisfies Meta<typeof Example>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Mounted: Story = {};
 export const Crowded: Story = { args: { crowded: true } };
+
 export const Compact: Story = {
   args: { details: true },
   globals: { viewport: { value: 'phone' } },

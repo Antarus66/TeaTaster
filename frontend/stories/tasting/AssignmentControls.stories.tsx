@@ -2,16 +2,11 @@ import { expect, userEvent } from 'storybook/test';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useTranslation } from 'react-i18next';
-import {
-  ActionRow,
-  Button,
-  CheckboxCell,
-  IconButton,
-  InfusionRanges,
-  Text,
-} from '@/design-system';
+
+import { ActionRow, Button, CheckboxCell, IconButton, InfusionRanges, Text } from '@/design-system';
 
 const meta = { title: 'Molecules/Assignment controls' } satisfies Meta;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -20,6 +15,7 @@ function Cells() {
   const [removed, setRemoved] = useState(false);
   const label = t('aromas.lemon');
   const removeLabel = t('ui.removeFromInfusions', { label });
+
   return removed ? (
     <Button onClick={() => setRemoved(false)}>{t('ui.restore')}</Button>
   ) : (
@@ -42,6 +38,7 @@ function Cells() {
 function Ranges() {
   const { t } = useTranslation();
   const [start, setStart] = useState(0);
+
   return (
     <InfusionRanges
       start={start}
@@ -54,6 +51,7 @@ function Ranges() {
 }
 
 export const CellsAndRemoval: Story = { render: () => <Cells /> };
+
 export const RangeButtons: Story = {
   render: () => <Ranges />,
   play: async ({ canvas }) => {

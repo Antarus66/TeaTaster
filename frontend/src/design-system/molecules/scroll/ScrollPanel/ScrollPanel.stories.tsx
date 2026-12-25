@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Input, Panel, ScrollPanel, Landscape } from '../../..';
+
+import { Button, Input, Landscape, Panel, ScrollPanel } from '../../..';
 import { tokens } from '../../../tokens';
 
 function Example({ compact = false }: { compact?: boolean }) {
@@ -10,6 +11,7 @@ function Example({ compact = false }: { compact?: boolean }) {
   const [small, setSmall] = useState(compact);
   const [more, setMore] = useState(false);
   const [paint, setPaint] = useState(true);
+
   return (
     <div style={{ display: 'grid', gap: tokens.space[16] }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.space[8] }}>
@@ -62,9 +64,11 @@ function Example({ compact = false }: { compact?: boolean }) {
 }
 
 const meta = { title: 'Organisms/Scroll panel', component: Example } satisfies Meta<typeof Example>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Comparison: Story = {};
+
 export const Compact: Story = {
   args: { compact: true },
   globals: { viewport: { value: 'phone' } },

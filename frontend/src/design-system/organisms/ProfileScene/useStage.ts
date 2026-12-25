@@ -1,6 +1,6 @@
 import {
-  useId,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -9,8 +9,9 @@ import {
   type RefObject,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ProfilePoint, SceneProps } from '@/domain/profile';
-import { profileGeometry } from '@/domain/profile';
+
+import { profileGeometry, type ProfilePoint, type SceneProps } from '@/domain/profile';
+
 import { levels } from '../../profile/projection/annotations';
 import { paint } from '../../profile/projection/paint';
 import {
@@ -22,14 +23,15 @@ import {
   type Mark,
   type XY,
 } from '../../profile/projection/projection';
-import { useMotion } from './useMotion';
+import type { useMotion } from './useMotion';
 
 // A pointer crossing this distance must never also select a point on release.
 const dragThreshold = 6;
 const clampTilt = (tilt: number) => clamp(tilt, 0.045, 1.47);
-const minZoom = 0.68,
-  maxZoom = 2.2;
+const minZoom = 0.68;
+const maxZoom = 2.2;
 type Drag = XY & { id: number; azimuth: number; tilt: number; moved: boolean };
+
 type Hint = XY & {
   point: ProfilePoint;
   touch: boolean;
@@ -37,10 +39,12 @@ type Hint = XY & {
   selection: SceneProps['state']['selection'];
   tapped?: boolean;
 };
+
 export type StageProps = SceneProps & ReturnType<typeof useMotion> & { failed: () => void };
 
 function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () => void) {
   const [bounds, resize] = useState<DOMRectReadOnly>();
+
   useLayoutEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -56,6 +60,7 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
     void document.fonts?.ready.then(() => {
       if (!disposed) measure();
     });
+
     return () => {
       disposed = true;
       observer?.disconnect();
@@ -63,6 +68,7 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
       window.removeEventListener('resize', measure);
     };
   }, [canvas, failed]);
+
   return bounds;
 }
 
@@ -80,6 +86,7 @@ function useStageModel(data: SceneProps['data'], state: SceneProps['state']) {
       ),
     [model, i18n.language],
   );
+
   const selected = useMemo(
     () =>
       data.groups.flatMap((group) => {
@@ -96,6 +103,7 @@ function useStageModel(data: SceneProps['data'], state: SceneProps['state']) {
       ? t('ui.infusion', { number: group })
       : t(data.tracking ? 'ui.allInfusions' : 'ui.allAromas'));
   const empty = !model.planes.some((plane) => plane.points.some((p) => matches(selection, p)));
+
   return { model, labels, selected, group, summary, empty };
 }
 
@@ -120,20 +128,25 @@ function useStageHint(
     }),
     [view, bounds, language, state.names, state.infusions, data],
   );
-  if (hint && hint.context !== context) show(undefined);
-  else if (hint && hint.selection !== selection) {
+  if (hint && hint.context !== context) {
+    show(undefined);
+  } else if (hint && hint.selection !== selection) {
     if (
       hint.tapped &&
       (selection.kind === 'all' || (selection.kind === 'aroma' && selection.id === hint.point.id))
-    )
+    ) {
       show({ ...hint, selection, tapped: false });
-    else show(undefined);
+    } else {
+      show(undefined);
+    }
   }
+
   useEffect(() => {
     if (!hint?.touch) return;
     const timeout = window.setTimeout(() => show(undefined), 4500);
     return () => window.clearTimeout(timeout);
   }, [hint]);
+
   return { hint, show, context };
 }
 
@@ -175,8 +188,10 @@ export function useStage({
     frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
 
   const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
+
   useLayoutEffect(() => {
     const el = canvas.current!;
+
     return () => {
       const press = drag.current;
       if (press && el.hasPointerCapture(press.id)) el.releasePointerCapture(press.id);
@@ -191,8 +206,8 @@ export function useStage({
       const ctx = el.getContext('2d');
       if (!ctx) return failed();
       const dpr = Math.min(window.devicePixelRatio || 1, frame.width < 550 ? 2.3 : 2);
-      const width = Math.round(frame.width * dpr),
-        height = Math.round(frame.height * dpr);
+      const width = Math.round(frame.width * dpr);
+      const height = Math.round(frame.height * dpr);
       if (el.width !== width || el.height !== height) {
         el.width = width;
         el.height = height;
@@ -219,14 +234,17 @@ export function useStage({
     const at = { x: e.clientX - box.left, y: e.clientY - box.top };
     const touch = e.pointerType === 'touch';
     const mark = hitTest(marks.current, at, selection, tower, touch);
+
     return mark && { ...at, point: mark.point, touch, context, selection };
   }
+
   function down(e: PointerEvent<HTMLCanvasElement>) {
     if (moving || e.button !== 0 || drag.current) return;
     show(undefined);
     drag.current = { ...camera, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
+
   function move(e: PointerEvent<HTMLCanvasElement>) {
     if (moving) return;
     const start = drag.current;
@@ -235,34 +253,39 @@ export function useStage({
       return;
     }
     if (start.id !== e.pointerId) return;
-    const dx = e.clientX - start.x,
-      dy = e.clientY - start.y;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
     if (Math.hypot(dx, dy) >= dragThreshold) start.moved = true;
-    if (tower && start.moved)
+    if (tower && start.moved) {
       orient({
         ...camera,
         azimuth: start.azimuth + dx * 0.011,
         tilt: clampTilt(start.tilt + dy * 0.006),
       });
+    }
   }
+
   function release(e: PointerEvent<HTMLCanvasElement>) {
     const start = drag.current;
     if (!start || e.pointerId !== start.id) return;
     drag.current = null;
-    if (e.currentTarget.hasPointerCapture(e.pointerId))
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
+    }
     if (
       moving ||
       e.type !== 'pointerup' ||
       start.moved ||
       Math.hypot(e.clientX - start.x, e.clientY - start.y) >= dragThreshold
-    )
+    ) {
       return;
+    }
     const target = find(e);
     if (!target) return;
     show({ ...target, tapped: true });
     dispatch({ type: 'select', selection: { kind: 'aroma', id: target.point.id } });
   }
+
   function act(key: string) {
     if (moving) return;
     show(undefined);
@@ -291,6 +314,7 @@ export function useStage({
         });
     }
   }
+
   return {
     minZoom,
     maxZoom,

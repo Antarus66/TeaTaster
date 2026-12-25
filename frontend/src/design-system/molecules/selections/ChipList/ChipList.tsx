@@ -1,5 +1,7 @@
 import React, { type ComponentPropsWithRef as Props } from 'react';
+
 import { classes } from '../../../utils/classes';
+
 import s from '../../../styles/components.module.css';
 
 export function ChipList({
@@ -12,6 +14,7 @@ export function ChipList({
   const digit = React.useRef(false);
   const names = classes(s.row, s.chips, className);
   if (inline) return <span className={names} {...props} />;
+
   return (
     <div
       {...props}

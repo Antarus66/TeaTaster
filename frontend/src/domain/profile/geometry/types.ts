@@ -1,5 +1,6 @@
 import type { Vertex } from './folds';
 import type { ProfilePoint } from '../contracts';
+
 export type Face = Readonly<{
   id: string;
   root: Vertex;
@@ -7,6 +8,7 @@ export type Face = Readonly<{
   side: readonly Vertex[];
   clockwise: boolean;
 }>;
+
 export type Plane = Readonly<{
   number?: number;
   height: number;

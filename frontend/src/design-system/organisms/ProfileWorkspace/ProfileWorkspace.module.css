@@ -14,6 +14,7 @@
   transform: translateX(-50%);
   width: max-content;
 }
+
 .slot:empty {
   display: none;
 }
@@ -24,9 +25,11 @@
   min-width: 0;
   overflow: clip;
 }
+
 .view:not([data-view='wheel']) .full {
   visibility: hidden;
 }
+
 .projection {
   position: absolute;
   inset: 0;
@@ -35,12 +38,14 @@
   padding: var(--tt-space-6) var(--tt-space-14);
   gap: var(--tt-space-16);
 }
+
 .scene,
 .panel {
   position: relative;
   min-height: 0;
   min-width: 0;
 }
+
 .panel {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -60,20 +65,24 @@
       opacity 420ms,
       visibility 0s;
   }
+
   .view:not([data-view='wheel']) .full :global(.details) {
     transform: translateX(-100%);
     opacity: 0;
     visibility: hidden;
     transition-delay: 0s, 0s, 740ms;
   }
+
   .full :global(.picks) {
     width: 270px;
     justify-self: end;
     transition: width 780ms cubic-bezier(0.45, 0, 0.2, 1);
   }
+
   .view:not([data-view='wheel']) .full :global(.picks) {
     width: var(--trace-width);
   }
+
   .panel {
     width: var(--trace-width);
     justify-self: end;
@@ -90,17 +99,21 @@
     gap: var(--tt-space-12);
   }
 }
+
 @media (max-width: 760px) {
   .view {
     --trace-width: clamp(288px, 50vw, 318px);
   }
+
   .slot {
     top: 48px;
     width: calc(100% - var(--tt-space-24));
   }
+
   .view[data-tabs='true'] {
     margin-top: 48px;
   }
+
   .view[data-tabs='true'] .full :global(.workspace) {
     max-height: calc(var(--visible-height, 100dvh) - 96px);
   }
@@ -110,10 +123,7 @@
   /* Preserve the wheel diameter when the tabs wrap. Reserve the form's last
      reachable row even with the software keyboard open and a long error. */
   .view[data-tabs='true'] .full :global(.workspace) footer {
-    max-height: max(
-      var(--tt-size-phone-save),
-      calc(var(--visible-height, 100dvh) * 0.3 - 48px)
-    );
+    max-height: max(var(--tt-size-phone-save), calc(var(--visible-height, 100dvh) * 0.3 - 48px));
   }
 }
 
@@ -124,6 +134,7 @@
     gap: var(--tt-space-8);
     padding: var(--tt-space-8) var(--tt-space-12) var(--tt-space-12);
   }
+
   .panel {
     margin-inline: var(--tt-space-4);
   }

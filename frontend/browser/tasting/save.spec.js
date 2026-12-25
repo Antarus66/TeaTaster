@@ -1,7 +1,9 @@
 const { test, expect } = require('@playwright/test');
 const { allTeas } = require('../shared/fixture');
 const { login } = require('../shared/login');
+
 test.skip(!process.env.MOCK_OAUTH);
+
 test('guest provider sign-in claims the draft before Save', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   let posts = 0;
@@ -21,6 +23,7 @@ test('guest provider sign-in claims the draft before Save', async ({ page }) => 
     await page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest),
   ).toBeUndefined();
 });
+
 test('unavailable tea stays visible as a conflict', async ({ page }) => {
   await page.goto('/new-degustation');
   await login(page);
@@ -60,6 +63,7 @@ test('unavailable tea stays visible as a conflict', async ({ page }) => {
   await page.getByText('Save tasting').click();
   await expect(page.getByLabel('Tea name')).toBeFocused();
 });
+
 test('lost response retries the original body once and clears matching draft', async ({ page }) => {
   await page.goto('/new-degustation');
   await login(page);
@@ -70,8 +74,8 @@ test('lost response retries the original body once and clears matching draft', a
   await page.getByLabel('Tea name').fill(name);
   await page.getByLabel('Tea type').selectOption({ label: 'Oolong' });
   await page.getByLabel('Notes').fill('Honey');
-  const bodies = [],
-    responses = [];
+  const bodies = [];
+  const responses = [];
   await page.route('**/api/v1/tastings/', async (r) => {
     bodies.push(r.request().postDataJSON());
     const res = await r.fetch();
@@ -99,13 +103,12 @@ test('lost response retries the original body once and clears matching draft', a
   expect(bodies[1]).toEqual(bodies[0]);
   expect(responses[1]).toEqual(responses[0]);
   expect(bodies[0].groups[0]).not.toHaveProperty('number');
-  expect(
-    (await allTeas(page)).filter((t) => t.name === name),
-  ).toHaveLength(1);
+  expect((await allTeas(page)).filter((t) => t.name === name)).toHaveLength(1);
   expect(
     await page.evaluate(() => Object.values(JSON.parse(localStorage['tea.drafts']).slots).flat()),
   ).toHaveLength(0);
 });
+
 test('disabled save excludes hidden assignments and measurements after reload', async ({
   page,
 }) => {
@@ -149,6 +152,7 @@ test('disabled save excludes hidden assignments and measurements after reload', 
   expect(saved.groups[0].temperature).toBeNull();
   expect(saved.groups[0].volume).toBe(170);
 });
+
 test('offline and rejected requests leave editable values, conflicts keep the pending draft', async ({
   page,
   context,

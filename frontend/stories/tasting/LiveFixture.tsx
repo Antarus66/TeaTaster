@@ -1,21 +1,23 @@
 import { useState } from 'react';
+
 import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
-import { SignInOptions } from '@/features/account';
+import { SessionContext, SignInContext, SignInDialog, SignInOptions } from '@/features/account';
 import { DraftContext } from '@/features/tasting';
-import { SessionContext } from '@/features/account';
-import { SignInContext, SignInDialog } from '@/features/account';
 import type { SignInProvider } from '@/design-system';
 import { Layout } from '@/shell';
 import type { Draft } from '@/domain/tasting';
 import type { RawAroma } from '@/domain/wheel';
-import schema from '../../aroma-schema.json';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
+
+import schema from '../../aroma-schema.json';
 import { spring } from '../review/springMist';
 
 type Node = { name: string; color?: string; ring?: string; children?: Node[] };
+
 function adapt(node: Node, color: string): RawAroma {
   const key = node.name as keyof typeof en.aromas;
+
   return {
     id: key,
     kind: node.children ? 'category' : 'leaf',
@@ -26,12 +28,14 @@ function adapt(node: Node, color: string): RawAroma {
     children: node.children?.map((child) => adapt(child, node.color ?? color)),
   };
 }
+
 const user = {
   id: 'member',
   name: 'Pat',
   role: 'member' as const,
   image: null,
 };
+
 export const liveDraft: Draft = {
   id: 'local-example',
   owner: user.id,
@@ -60,13 +64,16 @@ export const liveDraft: Draft = {
   tea: spring.tea.id,
   rating: spring.rating,
 };
+
 async function request<T>(path: string): Promise<T> {
   if (path === 'teas/') return { results: [spring.tea], next: null } as T;
   if (path === 'tea-types/') return [{ id: spring.tea.type, name: spring.tea.type_name }] as T;
   if (path === 'session/') return { user } as T;
   throw new Error('Offline preview');
 }
+
 const noop = () => {};
+
 export function LiveFixture({
   draft: initial,
   expanded = false,
@@ -82,6 +89,7 @@ export function LiveFixture({
   const [open, show] = useState(false);
   const [failed, setFailed] = useState(sessionFailed);
   const refresh = () => setFailed(false);
+
   return (
     <SessionContext.Provider
       value={{
