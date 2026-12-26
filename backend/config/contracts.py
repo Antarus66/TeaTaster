@@ -87,11 +87,15 @@ def v1_contract(result, **kwargs):
         "additionalProperties": False,
     }
     # DRF emits field, non-field and indexed errors.
+    schemas["ErrorFields"] = {
+        "type": "object",
+        "additionalProperties": reference("ErrorValue"),
+    }
     schemas["ErrorValue"] = {
         "anyOf": [
             text,
-            {"type": "array", "items": reference("ErrorValue")},
-            {"type": "object", "additionalProperties": reference("ErrorValue")},
+            {"type": "array", "items": {"anyOf": [text, reference("ErrorFields")]}},
+            reference("ErrorFields"),
         ]
     }
     schemas["InvalidInput"] = {
@@ -136,7 +140,14 @@ def v1_contract(result, **kwargs):
         required=["include_notes"], additionalProperties=False
     )
     submission = schemas["SubmissionRequest"]
-    submission["oneOf"] = [{"required": [source]} for source in ("inline", "tea")]
+    submission["oneOf"] = [
+        {
+            "type": "object",
+            "properties": {source: submission["properties"][source]},
+            "required": [source],
+        }
+        for source in ("inline", "tea")
+    ]
     submission["properties"]["groups"].update(minItems=1, maxItems=20)
     schemas["ObservationRequest"]["properties"]["picks"].update(
         minItems=1, uniqueItems=True

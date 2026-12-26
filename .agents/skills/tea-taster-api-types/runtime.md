@@ -49,7 +49,7 @@ verify the browser build. Never switch modes via storage or a request parameter.
 
 Every mode retains parsing, HTTP failure handling, cursor checks, receipt identity,
 draft ownership, privacy and wheel validation. Keep freshness, typechecking and
-coverage active. Compare observed keys with the generator's report. A partial
-schema needs its independent domain test. An unmatched status or known gap
+coverage active. Compare observed keys with the generator's report. Every documented
+JSON error must invoke its own validator exactly once. An unmatched status
 cannot be counted as a passing body check. Diagnose the responsible layer in
 the [checklist](troubleshooting.md) and rerun the [completion gate](SKILL.md).

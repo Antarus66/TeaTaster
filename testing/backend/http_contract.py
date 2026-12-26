@@ -7,14 +7,20 @@ from pathlib import Path
 
 import compatibility
 import czech_contract
+import v1_contract
 from contracts import Stage
 
 
 def program(guarded):
     probe = Path(__file__).with_name("http_probe.py").read_text()
     extension = Path(__file__).with_name("guarded_probe.py").read_text()
-    return probe.split('if __name__ == "__main__":')[0] + extension + (
-        f"\nconfigure()\ninstall({guarded!r})\nprint(json.dumps(run(), default=str))"
+    return (
+        probe.split('if __name__ == "__main__":')[0]
+        + extension
+        + (
+            f"\nconfigure()\ninstall({guarded!r}, Transcript)"
+            "\nprint(json.dumps(run(), default=str))"
+        )
     )
 
 
@@ -64,7 +70,7 @@ def compare(original, candidate, schema):
         return Stage("http", "fail", ("Original HTTP comparison is incomplete.",))
     expected = original
     if "tea.CatalogNode" in original["database"]:
-        expected = czech_contract.expected_http(original)
+        expected = v1_contract.expected_http(czech_contract.expected_http(original))
     if change := compatibility.changed_path(expected, candidate, "http"):
         return Stage("http", "fail", (f"Contract differs at {change}.",))
     return Stage(
@@ -72,7 +78,7 @@ def compare(original, candidate, schema):
         "pass",
         (
             f"{len(original['requests'])} requests, 23 operations, "
-            "112 routes and original models plus reviewed Czech additions.",
+            "112 routes with reviewed Czech and v1 deltas.",
         ),
     )
 

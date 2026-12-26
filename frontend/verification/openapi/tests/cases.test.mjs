@@ -46,5 +46,8 @@ test('204 dispatch must actually execute', () => {
 
 test('wheel roots require structural checks before the separate domain check', () => {
   const wheel = operations.find((row) => row.path === '/api/v1/wheels/current/');
-  assert.equal(wheel.validate({ id: 1, published: '2026-01-01T10:00:00Z', revision: 2, root: 7 }), false);
+  assert.equal(
+    wheel.validate({ id: 1, published: '2026-01-01T10:00:00Z', revision: 2, root: 7 }),
+    false,
+  );
 });

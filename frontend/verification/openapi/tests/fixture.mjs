@@ -51,8 +51,16 @@ export function fixture() {
           properties: { id: { type: 'string', format: 'uuid' } },
           required: ['id'],
         },
-        Wheel: { type: 'object', properties: { root: {type: 'object', properties: {color: {type: 'string'}}} }, required: ['root'] },
-        PublicWheel: { type: 'object', properties: { root: {type: 'object', properties: {color: {type: 'string'}}} }, required: ['root'] },
+        Wheel: {
+          type: 'object',
+          properties: { root: { type: 'object', properties: { color: { type: 'string' } } } },
+          required: ['root'],
+        },
+        PublicWheel: {
+          type: 'object',
+          properties: { root: { type: 'object', properties: { color: { type: 'string' } } } },
+          required: ['root'],
+        },
       },
     },
   });

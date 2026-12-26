@@ -64,3 +64,30 @@ class HttpContractTests(unittest.TestCase):
             verify.Stage(name, "pass") for name in verify.REQUIRED if name != "http"
         ]
         self.assertFalse(verify.report(without_http, {}, False)[0])
+
+    def test_v1_delta_does_not_authorize_unrelated_changes(self):
+        import czech_contract
+        import v1_contract
+
+        expected = v1_contract.expected_schema(
+            czech_contract.expected_schema(self.schema)
+        )
+        share = "/api/v1/tastings/{id}/share/"
+        wheel = "/api/v1/wheels/current/"
+        for change in (
+            lambda doc: doc["paths"].pop(wheel),
+            lambda doc: doc["paths"].update({"/unexpected/": {}}),
+            lambda doc: doc["paths"][share]["post"]["responses"]["200"].pop("headers"),
+            lambda doc: doc["paths"][share]["post"]["responses"].pop("412"),
+            lambda doc: doc["components"]["schemas"]["WheelNode"]["properties"].update(
+                {"owner": {"type": "string"}}
+            ),
+            lambda doc: doc["components"]["schemas"]["PatchedConsentRequest"].pop(
+                "required"
+            ),
+        ):
+            candidate = copy.deepcopy(expected)
+            change(candidate)
+            self.assertTrue(
+                http_contract.compatibility.changed_path(expected, candidate)
+            )

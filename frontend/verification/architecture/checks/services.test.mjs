@@ -130,7 +130,7 @@ test('compile the local skill examples and independently check each invalid use 
     "const consent: Body = {include_notes:'no'};",
     "const bad: Read['parameters']['query'] = {rating:'1'};",
     'const missingHeader: Headers = {};',
-    "const missingConsent: Body = {};",
+    'const missingConsent: Body = {};',
     "type Status = Read['responses'][201];",
     'const rows: Teas = page;',
     "type Empty = paths['/api/v1/logout/']['post']['responses'][204]['content']['application/json'];",

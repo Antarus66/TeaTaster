@@ -122,3 +122,28 @@ original UUIDs, checks source identity and all labels, and accounts for the
 resulting byte lengths. The only schema changes are optional cs on Choice
 and CardChoice and Čaj in the two published wheel examples. Public and private
 roots remain JSON objects. No routes, permissions, writes or errors change.
+
+## Guarded v1
+
+Keep the original probe and its 181 requests. Run the same synthetic identity
+sequence and independent UUID stream in both jobs. The candidate adapter
+supplies a current legacy revision on cases 034–035, a stale one on 037
+and the actual trash proof on 163. Isolate the extra HEAD token draw. Preserve
+all other assertions including original invalid inputs, response bytes, routes,
+database content and cookies. Compare the Czech projection first.
+
+| Original cases | Reviewed change |
+| --- | --- |
+| 000–003, 005–007, 043–049, 057–077, 167, 170 | Four reads advertise HEAD. Each HEAD has the GET length, status and cookies. Keep redirects unchanged. |
+| 012, 023 | Add the owner detail Location and reverse names at route slots 103 and 105. |
+| 015–017, 028–041, 092–098, 107–120, 164–165 | Advertise actual parser media only on responses allowing PATCH. |
+| 032–041, 114–120 | A single grant renderer changes Vary and OPTIONS. Recalculate each quoted tag from the rendered body, revision and representation version. |
+| 158 and final database | One trash occurrence gains its seeded UUID. The purged receipt retains just the owner, original numeric result, draft and fingerprint plus its primary key. |
+
+The guarded request adapter and [expectations](v1_contract.py) are independent.
+The reviewed [schema edits](v1_schema_delta.json) pair exact paths with values.
+A null removes the named old key. The only removals are Summary (replaced by
+TrashEntry) and the two unconstrained keys of the previous purge error.
+Review the specific response, header, media and constraint before changing
+the digest. A new endpoint, changed response or weakened constraint must fail.
+Keep test IDs and the original reference hashes intact.

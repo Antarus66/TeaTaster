@@ -81,7 +81,10 @@ test('unexplained gaps and obsolete or broadened rules block generation', () => 
       doc.components.schemas.Wheel.properties.root = {};
     },
     (doc) => {
-      doc.paths['/api/v1/trash/empty/'].post.responses[400] = response({type:'object', additionalProperties: {}});
+      doc.paths['/api/v1/trash/empty/'].post.responses[400] = response({
+        type: 'object',
+        additionalProperties: {},
+      });
     },
   ];
 
