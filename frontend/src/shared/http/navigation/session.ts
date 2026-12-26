@@ -1,0 +1,156 @@
+import { Failure } from '@/shared/http/failure';
+
+export function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw Error('Malformed controls');
+  }
+
+  return Object.fromEntries(Object.entries(value));
+}
+
+export function only(target: Record<string, unknown>, keys: string[]) {
+  if (Object.keys(target).length !== keys.length || keys.some((k) => !Object.hasOwn(target, k))) {
+    throw Error('Unexpected control fields');
+  }
+}
+
+export type Observation = {
+  epoch: number;
+  operation: string;
+  subject?: number;
+  href: string;
+  tag: string | null;
+  controls: Record<string, unknown>;
+};
+
+const observations = new WeakMap<object, Observation>();
+let discovery: Observation | undefined;
+let owner: string | undefined;
+let generation = 0;
+let sequence = 0;
+let pending: Promise<unknown> | undefined;
+let csrf = '';
+
+export function resetDiscovery() {
+  generation++;
+  sequence++;
+  discovery = undefined;
+  pending = undefined;
+  owner = undefined;
+  csrf = '';
+}
+
+export function beginSession<T>(read: () => Promise<T>) {
+  const ticket = ++sequence;
+  const task = read()
+    .then((value) => {
+      if (ticket !== sequence) throw Error('Outdated session');
+
+      const data = record(record(value).data);
+      const identity = data.user === null ? undefined : record(data.user).id;
+
+      if (
+        (data.user !== null && (typeof identity !== 'string' || !identity)) ||
+        typeof data.csrf !== 'string' ||
+        !data.csrf
+      ) {
+        throw Error('Invalid session');
+      }
+
+      if (identity !== owner || !discovery) generation++;
+
+      owner = typeof identity === 'string' ? identity : undefined;
+      csrf = data.csrf;
+      discovery = {
+        controls: structuredClone(record(value)),
+        epoch: generation,
+        operation: 'v2_session',
+        href: '/api/v2/session/',
+        tag: null,
+      };
+      return value;
+    })
+    .catch((error: unknown) => {
+      if (ticket === sequence && error instanceof Failure && error.status === 503) resetDiscovery();
+
+      throw error;
+    })
+    .finally(() => {
+      if (ticket === sequence) pending = undefined;
+    });
+  pending = task;
+  return task;
+}
+
+export async function observation(from?: object) {
+  // Parent and child effects may start discovery and wheel reads in either order.
+  if (!discovery && !pending) await Promise.resolve();
+
+  if (pending) await pending;
+
+  const context = from ? observations.get(from) : discovery;
+
+  if (!context || context.epoch !== generation || !discovery) throw Error('Refresh this view');
+
+  return { context, csrf };
+}
+
+export function published(
+  source: Observation,
+  value: unknown,
+  target: Omit<Observation, 'epoch' | 'controls'>,
+) {
+  assertCurrent(source);
+
+  if (!value || typeof value !== 'object') throw Error('Missing representation');
+
+  observations.set(value, {
+    ...target,
+    epoch: generation,
+    controls: structuredClone(record(value)),
+  });
+}
+
+export function assertCurrent(source: Observation) {
+  if (source.epoch !== generation) throw Error('Account changed');
+}
+
+export function observedTag(value: object) {
+  const source = observations.get(value);
+
+  if (!source || !source.tag) throw Error('Missing representation proof');
+
+  assertCurrent(source);
+  return source.tag;
+}
+
+export function providerTarget(name: string, next: string) {
+  if (
+    !discovery ||
+    owner ||
+    !['github', 'google', 'facebook'].includes(name) ||
+    !['/', '/collection', '/new-degustation'].includes(next)
+  ) {
+    throw Error('Unsupported sign-in');
+  }
+
+  const action = record(record(discovery.controls._actions)['sign-in-' + name]);
+  only(action, ['href', 'method', 'type', 'input', 'requires', 'values']);
+  only(record(action.values), []);
+
+  if (
+    action.href !== '/accounts/' + name + '/login/' ||
+    action.method !== 'POST' ||
+    action.input !== 'sign-in' ||
+    action.type !== 'application/x-www-form-urlencoded' ||
+    JSON.stringify(action.requires) !== '["csrf"]'
+  ) {
+    throw Error('Invalid sign-in');
+  }
+
+  return action.href;
+}
+
+export function usingControls() {
+  return typeof document !== 'undefined' && document.documentElement?.dataset.teaApi === 'v2';
+}

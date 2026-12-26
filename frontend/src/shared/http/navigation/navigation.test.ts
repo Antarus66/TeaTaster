@@ -1,0 +1,160 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { command, navigate } from '@/shared/http/client';
+import { providerTarget, resetDiscovery } from '@/shared/http/navigation/session';
+
+const media = 'application/vnd.tea-taster+json';
+const base = '/api/v2/';
+const href = (value: string) => ({ href: base + value });
+const post = (value: string, input: string) => ({
+  ...href(value),
+  input,
+  method: 'POST',
+  type: 'application/json',
+  requires: ['csrf'],
+  values: {},
+});
+const member = {
+  data: {
+    user: { id: 'b692fbee-dece-4ba2-93e6-7a82aefffe42', name: 'Tea', role: 'member' },
+    csrf: 'proof',
+  },
+  _links: {
+    'current-wheel': href('wheels/current/'),
+    wheel: href('wheels/{id}/'),
+    teas: href('teas/{?archived}'),
+    'tea-types': href('tea-types/'),
+    timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),
+    tasting: href('tastings/{id}/'),
+    trash: href('trash/'),
+  },
+  _actions: {
+    'create-tea': post('teas/', 'create-tea'),
+    'save-tasting': post('tastings/', 'save-tasting'),
+    'sign-out': { ...post('session/', 'sign-out'), type: 'none', method: 'DELETE' },
+  },
+};
+const respond = (value: unknown, type = media) =>
+  new Response(JSON.stringify(value), { headers: { 'Content-Type': type } });
+const mock = vi.fn<typeof fetch>();
+function entry(value: unknown = member) {
+  vi.stubGlobal('fetch', mock);
+  mock.mockResolvedValueOnce(respond(value));
+  return navigate('v2_session');
+}
+afterEach(() => {
+  resetDiscovery();
+  mock.mockReset();
+  vi.unstubAllGlobals();
+});
+
+test('rejects plain, malformed and ambiguous controls before dispatch', async () => {
+  vi.stubGlobal('fetch', mock);
+  mock.mockResolvedValueOnce(respond(member.data, 'application/json'));
+  await expect(navigate('v2_session')).rejects.toThrow();
+  mock.mockResolvedValueOnce(
+    new Response(JSON.stringify(member).replace('"_links":', '"_links": {}, "_links":'), {
+      headers: { 'Content-Type': media },
+    }),
+  );
+  await expect(navigate('v2_session')).rejects.toThrow();
+
+  for (const href of [
+    '//example.com/',
+    '/api/v2/teas/#',
+    '/api/v2/teas/../teas/',
+    '/api/v2/tastings/',
+    '/api/v2/teas/?x=1',
+  ]) {
+    const page = structuredClone(member);
+    page._actions['create-tea'].href = href;
+    await entry(page);
+    const count = mock.mock.calls.length;
+    await expect(
+      navigate('v2_create_tea', { relation: 'create-tea', body: { type: 1, name: 'T' } }),
+    ).rejects.toThrow();
+    expect(mock).toHaveBeenCalledTimes(count);
+  }
+});
+
+test('discards controls on logout and does not send an implicit body', async () => {
+  await entry();
+  mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  await command('v2_delete_session', { relation: 'sign-out' });
+  expect(mock).toHaveBeenLastCalledWith(
+    base + 'session/',
+    expect.objectContaining({ method: 'DELETE', body: undefined, redirect: 'error' }),
+  );
+  await expect(navigate('v2_tea_types', { relation: 'tea-types' })).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(2);
+});
+
+test('accepts only configured, exact provider forms', async () => {
+  const provider = {
+    ...post('unused', 'sign-in'),
+    href: '/accounts/github/login/',
+    type: 'application/x-www-form-urlencoded',
+  };
+  const guest = {
+    data: { user: null, csrf: 'proof' },
+    _links: { wheel: member._links.wheel, 'current-wheel': member._links['current-wheel'] },
+    _actions: { 'sign-in-github': provider },
+  };
+  await entry(guest);
+  expect(providerTarget('github', '/')).toBe(provider.href);
+  expect(() => providerTarget('google', '/')).toThrow();
+  expect(() => providerTarget('github', '//example.org')).toThrow();
+});
+
+test('rejects unregistered template, changed record and superseded responses', async () => {
+  const changed = structuredClone(member);
+  changed._links.tasting.href = base + 'tastings/2/';
+  await entry(changed);
+  await expect(navigate('v2_tasting_detail', { relation: 'tasting', id: 1 })).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(1);
+  const pending = Promise.withResolvers<Response>();
+  mock.mockReturnValueOnce(pending.promise);
+  const request = navigate('v2_tea_types', { relation: 'tea-types' });
+  await Promise.resolve();
+  await entry({
+    ...member,
+    data: {
+      ...member.data,
+      user: { ...member.data.user, id: 'cbb0125a-1cf7-4e3a-a21a-330fe101ec69' },
+    },
+  });
+  pending.resolve(respond({ data: [], _links: { self: href('tea-types/') }, _actions: {} }));
+  await expect(request).rejects.toThrow('Account changed');
+});
+
+test('refuses unbound continuations and forwards an abort signal', async () => {
+  await entry();
+  const controller = new AbortController();
+  const types = { data: [], _links: { self: href('tea-types/') }, _actions: {} };
+  mock.mockResolvedValueOnce(respond(types));
+  await expect(
+    navigate('v2_tea_types', { relation: 'tea-types', signal: controller.signal }),
+  ).resolves.toEqual(types);
+  expect(mock).toHaveBeenLastCalledWith(
+    base + 'tea-types/',
+    expect.objectContaining({ signal: controller.signal, credentials: 'same-origin' }),
+  );
+  await expect(navigate('v2_teas', { relation: 'next', from: types })).rejects.toThrow();
+  await expect(
+    navigate('v2_timeline', { relation: 'timeline', query: { notes: 'private' } }),
+  ).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(2);
+});
+
+test('public entry never attaches cookies or CSRF and rejects extra path segments', async () => {
+  vi.stubGlobal('fetch', mock);
+  document.cookie = 'csrftoken=private';
+  await expect(navigate('v2_public_tasting', { token: '../token' })).rejects.toThrow();
+  mock.mockResolvedValueOnce(
+    new Response(null, { status: 302, headers: { Location: base + 'session/' } }),
+  );
+  await expect(navigate('v2_public_tasting', { token: 'example' })).rejects.toThrow();
+  expect(mock).toHaveBeenCalledExactlyOnceWith(
+    base + 'public/tastings/example/',
+    expect.objectContaining({ credentials: 'omit', headers: { Accept: media }, redirect: 'error' }),
+  );
+});
