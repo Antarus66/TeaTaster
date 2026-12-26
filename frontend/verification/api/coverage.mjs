@@ -1,5 +1,14 @@
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
 const cases = {
+  v2Current: 'GET /api/v2/wheels/current/ 200',
+  v2CurrentTasting: 'GET /api/v2/wheels/current/ 200',
+  v2Pinned: 'GET /api/v2/wheels/{id}/ 200',
+  v2Historic: 'GET /api/v2/wheels/{id}/ 200',
+  historic: 'GET /api/v1/wheels/{id}/ 200',
+  v2MissingCurrent: 'GET /api/v2/wheels/current/ 404 application/problem+json',
+  v2MissingPinned: 'GET /api/v2/wheels/{id}/ 404 application/problem+json',
+  v2CurrentFormat: 'GET /api/v2/wheels/current/ 406 application/problem+json',
+  v2PinnedFormat: 'GET /api/v2/wheels/{id}/ 406 application/problem+json',
   ready: 'GET /api/v1/ready/ 200',
   outage: 'GET /api/v1/ready/ 503',
   guest: 'GET /api/v1/session/ 200',
@@ -135,6 +144,11 @@ const contracts = Object.entries(cases).map(([name, description]) => {
 
 // These are HTTP protocol checks outside the generated JSON operations.
 const probes = {
+  headV2Current: 'HEAD /api/v2/wheels/current/ 200',
+  headV2Pinned: 'HEAD /api/v2/wheels/{id}/ 200',
+  headV2Missing: 'HEAD /api/v2/wheels/{id}/ 404 application/problem+json',
+  v2WheelOptions: 'OPTIONS /api/v2/wheels/current/ 200',
+  v2WheelMethod: 'PUT /api/v2/wheels/{id}/ 405 application/problem+json',
   swagger: 'GET /api/v1/swagger/ 200 text/html',
   redoc: 'GET /api/v1/redoc/ 200 text/html',
   slash: 'GET /api/v1/session 301 text/html',

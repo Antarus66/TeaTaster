@@ -30,6 +30,11 @@ async function request(path, expected, { body, service }, options) {
     return await api(path, body, expected.method, options);
   } catch (error) {
     if (error instanceof Failure && expected.status >= 400 && error.status === expected.status) {
+      if (expected.media === 'application/problem+json') {
+        assert.equal(error.problem?.status, expected.status);
+        assert.equal(error.problem?.detail, error.message);
+      }
+
       return error.message;
     }
 

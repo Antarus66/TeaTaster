@@ -13,6 +13,7 @@ from pathlib import Path
 
 import czech_contract
 import v1_contract
+import v2_contract
 from contracts import Stage, fingerprint
 from inventory import (
     compare_tests,
@@ -431,7 +432,7 @@ def check(root, reference):
     czech_contract.extend_runtime(runtime)
     v1_contract.extend_runtime(runtime)
     expected = v1_contract.expected_schema(czech_contract.expected_schema(schema))
-    return Run(root).run(runtime, expected)
+    return Run(root).run(runtime, v2_contract.expected_schema(expected))
 
 
 def capture(root, destination):

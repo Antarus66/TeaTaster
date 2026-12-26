@@ -6,7 +6,7 @@ from collections import Counter
 
 from contracts import Stage, fingerprint
 
-DIGEST = "071d831b1b6e8a54539af3ad0dae34b821041a9bd64e4fddd0dde6537283ea51"
+DIGEST = "d1899cabb65c938f1ff9fe73c9cd3c3d2aca6cd7846bff39cc9d59079eb52f40"
 TEST_ID = re.compile(r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)+")
 
 

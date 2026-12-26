@@ -44,3 +44,26 @@ def install(guarded, transcript):
         return result
 
     transcript.send = send
+
+
+def exercise_versions():
+    from django.apps import apps
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    current = apps.get_model("tea", "Head").objects.get(pk=1).current_id
+    reads = {}
+    for key in ("current", str(current)):
+        url = f"/api/v2/wheels/{key}/"
+        get = client.get(url)
+        head = client.head(url)
+        denied = client.get(url, HTTP_ACCEPT="text/html")
+        reads[url] = {
+            "status": get.status_code,
+            "body": get.content.decode(),
+            "media": get["Content-Type"],
+            "head": [head.status_code, head.content.decode(), head["Content-Length"]],
+            "allow": sorted(client.options(url)["Allow"].split(", ")),
+            "failure": [denied.status_code, denied["Content-Type"], denied.json()],
+        }
+    return reads

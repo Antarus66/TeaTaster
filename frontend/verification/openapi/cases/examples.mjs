@@ -1,3 +1,5 @@
+import { problemExample } from '#verification/openapi/cases/problems.mjs';
+
 // Reviewed product examples. Keep these independent from the schema and the generation pass.
 const uuid = 'eccf929a-094f-4fb9-84d9-58c0ef71e8a4';
 const date = '2026-08-15T14:00:00Z';
@@ -118,7 +120,7 @@ const errors = [
   ),
 ];
 
-export const examples = [
+const legacy = [
   ...errors,
   noBody('POST', 'logout/', 204),
   noBody('POST', 'tastings/{id}/restore/', 204),
@@ -267,3 +269,16 @@ export const examples = [
     ),
   ),
 ];
+
+const versionedWheels = legacy
+  .filter((row) => row.path.startsWith('/api/v1/wheels/') && row.status === '200')
+  .flatMap((read) => {
+    const path = read.path.replace('/v1/', '/v2/');
+    return [
+      { ...read, path },
+      problemExample('GET', path, 404, 'not-found', 'Not Found'),
+      problemExample('GET', path, 406, 'not-acceptable', 'Not Acceptable'),
+    ];
+  });
+
+export const examples = [...legacy, ...versionedWheels];

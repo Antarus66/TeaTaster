@@ -2,8 +2,12 @@ import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 
-import { readCurrentWheel } from '@/features/shell/services/wheel';
-import { readPinnedWheel } from '@/features/tasting/services/api';
+import { readCurrentWheel, readCurrentWheelV2 } from '@/features/shell/services/wheel';
+import {
+  readPinnedWheel,
+  readPinnedWheelV2,
+  readCurrentWheelV2 as tastingWheelV2,
+} from '@/features/tasting/services/api';
 import { writeTea } from '@/features/tea-collection/services/teaService';
 import { api } from '@/shared/http';
 import { publishedWheel, validateWheel } from '@/shared/models/wheel';
@@ -49,7 +53,28 @@ async function readWheel(call) {
   await call('headMissingPinned', { id: wheel.id + 1 });
   publishedWheel(pinned);
   check(isDeepStrictEqual(pinned, wheel));
+  await versionedWheels(call, wheel);
   return { wheel, leaf };
+}
+
+async function versionedWheels(call, wheel) {
+  const id = wheel.id;
+  const current = publishedWheel(await call('v2Current', { service: readCurrentWheelV2 }));
+  assert.deepEqual(current, wheel);
+  assert.deepEqual(await call('v2CurrentTasting', { service: tastingWheelV2 }), wheel);
+  const pinned = await call('v2Pinned', { id, service: () => readPinnedWheelV2(api, id) });
+  assert.deepEqual(pinned, current);
+  const historic = await call('historic', { id: 1 });
+  assert.deepEqual(await call('v2Historic', { id: 1 }), historic);
+  publishedWheel(historic);
+  await call('headV2Current');
+  await call('headV2Pinned', { id });
+  await call('v2WheelOptions');
+  await call('v2WheelMethod', { id });
+  await call('v2CurrentFormat', { accept: 'text/html' });
+  await call('v2PinnedFormat', { id, accept: 'application/xml' });
+  await call('v2MissingPinned', { id: id + 1 });
+  await call('headV2Missing', { id: id + 1 });
 }
 
 async function createTea(call) {
@@ -190,6 +215,7 @@ export async function exercise(call, login, { removeFixtures, stopDatabase }) {
   await archive(call, tea);
   await removeFixtures();
   await call('missingCurrent');
+  await call('v2MissingCurrent');
   await call('headMissingCurrent');
   assert.equal(await call('unavailableSession'), 'Session unavailable');
   await call('headUnavailable');
