@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 
 test('both API readers render the deployed contract', async ({ page }) => {
   test.skip(!process.env.BASE_URL);

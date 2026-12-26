@@ -1,5 +1,5 @@
 const { expectWheelPaper } = require('#browser/shared/wheelPaper.js');
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 
 test('printed labels fit in all weights and languages', async ({ page }, info) => {
   await page.setViewportSize({ width: 1150, height: 1130 });

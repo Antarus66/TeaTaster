@@ -1,4 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { pattern, matches } = require('#browser/shared/api/protocol.js');
+const { respond } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, choiceId } = require('#browser/shared/contracts.js');
 const { filter } = require('#browser/history/filters.js');
 
@@ -6,13 +8,17 @@ test('staged dates and options survive rotation, apply once and preserve criteri
   page,
 }) => {
   const requests = [];
-  await page.route('**/api/v1/session/', (r) => r.fulfill({ json: session('Owner') }));
-  await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [{ id: 2, name: 'Green' }] }));
-  await page.route('**/api/v1/tastings/?*', (r) => {
+  await page.route(pattern('session/'), (r) => respond(r, session('Owner')));
+  await page.route(pattern('tea-types/'), (r) => respond(r, [{ id: 2, name: 'Green' }]));
+  await page.route(matches('tastings/'), (r) => {
+    if (r.request().method() !== 'GET') return r.fallback();
+
     requests.push(new URL(r.request().url()).searchParams);
 
-    return r.fulfill({
-      json: { total: 22, results: [], aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }] },
+    return respond(r, {
+      total: 22,
+      results: [],
+      aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }],
     });
   });
   await page.goto('/');
@@ -66,20 +72,20 @@ test('all seven criteria remain stable across locale changes and stale results',
   const delayed = new Promise((resolve) => {
     release = resolve;
   });
-  await page.route('**/api/v1/session/', (r) => r.fulfill({ json: session('Owner') }));
-  await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [{ id: 2, name: 'Green' }] }));
-  await page.route('**/api/v1/tastings/?*', async (r) => {
+  await page.route(pattern('session/'), (r) => respond(r, session('Owner')));
+  await page.route(pattern('tea-types/'), (r) => respond(r, [{ id: 2, name: 'Green' }]));
+  await page.route(matches('tastings/'), async (r) => {
+    if (r.request().method() !== 'GET') return r.fallback();
+
     const query = Object.fromEntries(new URL(r.request().url()).searchParams);
     requests.push(query);
 
     if (query.name === 'Old') await delayed;
 
-    await r.fulfill({
-      json: {
-        total: query.name === 'Old' ? 0 : 22,
-        results: [],
-        aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }],
-      },
+    await respond(r, {
+      total: query.name === 'Old' ? 0 : 22,
+      results: [],
+      aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }],
     });
   });
   await page.goto('/');

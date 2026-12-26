@@ -1,4 +1,5 @@
-const { test, expect } = require('@playwright/test');
+const { endpoint } = require('#browser/shared/api/protocol.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 
 test.skip(!process.env.MOCK_OAUTH);
@@ -60,7 +61,7 @@ for (const tracking of [true, false]) {
   test(
     'the same tea keeps its measured profile through save, reopen and sharing · ' +
       (tracking ? 'tracked' : 'session'),
-    async ({ page, browser }) => {
+    async ({ page, newPage }) => {
       test.setTimeout(60000);
 
       await page.goto('/new-degustation');
@@ -98,7 +99,7 @@ for (const tracking of [true, false]) {
       await page.getByLabel('Tea type').selectOption({ label: 'Green' });
       const before = await inspect(page, tracking);
       const sent = page.waitForRequest(
-        (r) => r.method() === 'POST' && r.url().endsWith('/api/v1/tastings/'),
+        (r) => r.method() === 'POST' && r.url().endsWith(endpoint('tastings/')),
       );
       await page.getByText('Save tasting', { exact: true }).click();
       const { groups } = (await sent).postDataJSON();
@@ -124,7 +125,7 @@ for (const tracking of [true, false]) {
       await page.getByText('Privacy', { exact: true }).click();
       await page.getByText('Create new link').click();
       const url = await page.getByLabel('Public link').inputValue();
-      const guest = await browser.newPage({
+      const guest = await newPage({
         viewport: { width: 1440, height: 900 },
         reducedMotion: 'reduce',
       });

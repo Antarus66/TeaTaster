@@ -1,5 +1,7 @@
-const { test, expect } = require('@playwright/test');
-const { allTeas } = require('#browser/shared/fixture.js');
+const { pattern, matches, dataOf } = require('#browser/shared/api/protocol.js');
+const { respond, reject } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
+const { allTeas, read } = require('#browser/shared/fixture.js');
 const { login } = require('#browser/shared/login.js');
 
 test.skip(!process.env.MOCK_OAUTH);
@@ -29,12 +31,11 @@ test('unavailable tea stays visible as a conflict', async ({ page }) => {
   await login(page);
   await page.getByLabel('Lemon').press('Enter');
   await expect(page.getByLabel('Remove Lemon')).toBeVisible();
-  await page.route('**/teas/', (r) =>
-    r.fulfill({
-      json: {
-        results: [{ id: 9, type: 1, archived_at: null, name: 'Old', type_name: 'Black' }],
-        next: null,
-      },
+  const teaList = matches('teas/');
+  await page.route(teaList, (r) =>
+    respond(r, {
+      results: [{ id: 9, type: 1, archived_at: null, name: 'Old', type_name: 'Black' }],
+      next: null,
     }),
   );
 
@@ -49,16 +50,16 @@ test('unavailable tea stays visible as a conflict', async ({ page }) => {
 
   // Keep the outage active across development remounts until the user retries.
   const unavailable = (route) => route.abort();
-  await page.route('**/teas/', unavailable);
+  await page.route(teaList, unavailable);
   await page.reload();
   await expect(page.getByText('Retry', { exact: true })).toBeVisible();
   await expect(page.locator('#tea-choice')).toHaveValue('9');
   await expect(page.getByText(/Tea unavailable/)).toHaveCount(0);
-  await page.unroute('**/teas/', unavailable);
+  await page.unroute(teaList, unavailable);
   await page.getByText('Retry', { exact: true }).click();
   await expect(page.locator('#tea-choice')).toBeEnabled();
   await expect(page.locator('#tea-choice')).toHaveValue('9');
-  await page.route('**/teas/', (r) => r.fulfill({ json: { results: [], next: null } }));
+  await page.route(teaList, (r) => respond(r, { results: [], next: null }));
 
   await page.reload();
   await expect(page.getByText(/Tea unavailable/)).toBeVisible();
@@ -81,10 +82,12 @@ test('lost response retries the original body once and clears matching draft', a
   await page.getByLabel('Notes').fill('Honey');
   const bodies = [];
   const responses = [];
-  await page.route('**/api/v1/tastings/', async (r) => {
+  await page.route(pattern('tastings/'), async (r) => {
+    if (r.request().method() !== 'POST') return r.fallback();
+
     bodies.push(r.request().postDataJSON());
     const res = await r.fetch();
-    responses.push(await res.json());
+    responses.push(await dataOf(res));
 
     if (bodies.length === 1) return r.abort();
 
@@ -154,7 +157,7 @@ test('disabled save excludes hidden assignments and measurements after reload', 
   await page.getByText('Save tasting').click();
   await expect(page).toHaveURL(/saved=/);
   const id = new URL(page.url()).searchParams.get('saved');
-  const saved = await (await page.request.get('/api/v1/tastings/' + id + '/')).json();
+  const saved = await read(page, 'tastings/' + id + '/');
   expect(saved.tracking).toBe(false);
   expect(saved.groups).toHaveLength(1);
   expect(saved.groups[0]).not.toHaveProperty('number');
@@ -178,8 +181,8 @@ test('offline and rejected requests leave editable values, conflicts keep the pe
   await expect(page.getByText(/Saving requires a connection/)).toBeVisible();
   await context.setOffline(false);
   let status = 400;
-  await page.route('**/api/v1/tastings/', (r) =>
-    r.fulfill({ status, json: { detail: 'unavailable' } }),
+  await page.route(pattern('tastings/'), (r) =>
+    r.request().method() === 'POST' ? reject(r, status, 'unavailable') : r.fallback(),
   );
   await save.click();
   await expect(page.getByText(/Could not save/)).toBeVisible();

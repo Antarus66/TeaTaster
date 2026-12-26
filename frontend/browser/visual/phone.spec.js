@@ -1,4 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { pattern } = require('#browser/shared/api/protocol.js');
+const { respond } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, sampleWheel, choiceId } = require('#browser/shared/contracts.js');
 
 test.use({
@@ -9,19 +11,15 @@ test.use({
 
 async function workspace(page, member = true) {
   const submissions = [];
-  await page.route('**/api/v1/**', (r) => {
+  await page.route(pattern('**'), (r) => {
     const path = new URL(r.request().url()).pathname;
 
     if (path.endsWith('/session/')) {
-      return r.fulfill({
-        json: member ? session('Pat') : { user: null, csrf: 'fixture' },
-      });
+      return respond(r, member ? session('Pat') : { user: null, csrf: 'fixture' });
     }
 
     if (path.endsWith('/wheels/current/')) {
-      return r.fulfill({
-        json: sampleWheel,
-      });
+      return respond(r, sampleWheel);
     }
 
     if (path.endsWith('/tastings/') && r.request().method() === 'POST') {
@@ -30,17 +28,13 @@ async function workspace(page, member = true) {
     }
 
     if (path.endsWith('/teas/')) {
-      return r.fulfill({
-        json: {
-          results: [
-            { id: 1, type: 1, archived_at: null, name: 'Spring Mist', type_name: 'Oolong' },
-          ],
-          next: null,
-        },
+      return respond(r, {
+        results: [{ id: 1, type: 1, archived_at: null, name: 'Spring Mist', type_name: 'Oolong' }],
+        next: null,
       });
     }
 
-    return r.fulfill({ json: [{ id: 1, name: 'Oolong' }] });
+    return respond(r, [{ id: 1, name: 'Oolong' }]);
   });
   await page.goto('/new-degustation');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
