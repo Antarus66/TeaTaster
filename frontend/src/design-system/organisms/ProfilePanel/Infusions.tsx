@@ -21,6 +21,18 @@ export function Infusions({
     const { number, picks, fields } = group;
     const active = 'number' in selection && selection.number === number;
     const match = !!trace && picks.includes(trace);
+
+    const markers = rows
+      .filter((item) => picks.includes(item.id))
+      .map((item) => (
+        <i
+          key={item.id}
+          title={item.label}
+          data-traced={item.id === trace}
+          style={{ backgroundColor: item.color }}
+        />
+      ));
+
     const content = (
       <>
         {number && (
@@ -29,36 +41,33 @@ export function Infusions({
           </b>
         )}{' '}
         <span className={s.swatches} aria-hidden="true">
-          {rows
-            .filter((item) => picks.includes(item.id))
-            .map((item) => (
-              <i
-                key={item.id}
-                title={item.label}
-                data-traced={item.id === trace}
-                style={{ backgroundColor: item.color }}
-              />
-            ))}
+          {markers}
         </span>
         <ReadingLine fields={[...fields]} /> <small>{names(group) || t('ui.noPicks')}</small>
       </>
     );
 
-    return number ? (
+    if (!number) {
+      return (
+        <div key="session" className={s.session}>
+          {content}
+        </div>
+      );
+    }
+
+    const selectGroup = () => select({ kind: 'group', number });
+
+    return (
       <Button
         key={number}
         className={s.infusion}
         aria-pressed={active}
         data-reveal={active || (match && selection.kind === 'aroma')}
         data-quiet={!!trace && !match}
-        onClick={() => select({ kind: 'group', number })}
+        onClick={selectGroup}
       >
         {content}
       </Button>
-    ) : (
-      <div key="session" className={s.session}>
-        {content}
-      </div>
     );
   });
 }

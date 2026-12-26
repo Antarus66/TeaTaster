@@ -30,6 +30,7 @@ test('rejects invalid envelopes, repeated cursors, duplicate IDs and page failur
     await expect(readList(request, 'teas/')).rejects.toThrow();
     expect(request).toHaveBeenCalledTimes(2);
   }
+
   const failed = vi.fn().mockResolvedValueOnce(first).mockRejectedValueOnce(Error('429'));
   await expect(readList(failed, 'trash/')).rejects.toThrow('429');
 });

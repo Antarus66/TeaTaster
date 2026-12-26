@@ -39,6 +39,7 @@ export function references({ ast, text }, add, effect) {
         node.type === 'atrule'
           ? /^(?:url\(\s*)?['"]?([^'"\s)]+)/g
           : /(?:url\(\s*|from\s+)['"]?([^'"\s)]+)/g;
+
       for (const match of value.matchAll(pattern)) {
         const name = match[1];
 
@@ -95,6 +96,7 @@ export function references({ ast, text }, add, effect) {
   }
 
   walk(ast);
+
   for (const ref of ast.referencedFiles) {
     add(ref.fileName, ast.getLineAndCharacterOfPosition(ref.pos).line + 1);
   }

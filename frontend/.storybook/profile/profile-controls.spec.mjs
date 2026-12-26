@@ -26,6 +26,7 @@ test.describe('Profile controls on a phone', () => {
         form.dataset.submitted = 'true';
       });
     });
+
     for (const name of ['Профіль смаку', 'Проливи', 'Розвиток смаку 3D', 'Таблиця']) {
       const tab = page.getByRole('tab', { name });
       await tab.tap();
@@ -38,6 +39,7 @@ test.describe('Profile controls on a phone', () => {
       );
       await expect(page.locator('[role="tab"][tabindex="0"]')).toHaveCount(2);
     }
+
     await expect(page.getByRole('tab', { selected: true })).toHaveText([
       'Розвиток смаку 3D',
       'Таблиця',
@@ -102,6 +104,7 @@ for (const width of [1440, 390]) {
       return data.subarray(-rows * info.width * info.channels);
     };
     const baseline = await bottom(resting);
+
     for (const index of [1, 2, 0]) {
       const tab = tabs.nth(index);
       await tab.hover({ position: { x: 2, y: 42 } });
@@ -150,6 +153,7 @@ for (const [story, width] of [
     const active = group.getByRole('tab', { selected: true });
     await active.focus();
     await page.evaluate(() => document.fonts.ready);
+
     for (let i = 0; i < 3; i++) {
       await page.keyboard.press('ArrowRight');
       await expect(active).toBeFocused();

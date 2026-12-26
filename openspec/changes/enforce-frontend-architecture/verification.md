@@ -1,7 +1,7 @@
 # Frontend migration evidence
 
 For the subsequent review of all 55 warnings, see the [advisory review](advisory-review.md).
-The migration counts below precede that review. The [code style review](#code-style-review) records the latest checks.
+The migration counts below precede that review. The [JSX and style review](#jsx-loop-spacing-and-scoped-styles) records the latest checks.
 
 ## Baseline
 
@@ -452,3 +452,120 @@ Both versions passed all 100 gateway journeys with mock sign-in. The test names 
 Local production checks passed with the updated backend, including rollback.
 The browser reported no application policy violations or page errors in those checks.
 No external staging or live provider checks ran.
+
+## JSX, loop spacing and scoped styles
+
+Group 17 uses the frontend at `f66c953` as its starting point. The frontend owner
+kept the Pages Router, design system, translations, storage and request contracts.
+The [ownership table](ownership.md) identifies the files added to each area.
+
+### Decisions and checks
+
+- **Readability.** The formatter separates loops and guards from adjacent statements.
+  The fixture checks all five loop forms, consecutive guards and a second format pass.
+  The JSX check identified 197 inline functions in application code, 101 in stories
+  and 18 in tests. The final scan found none. Named handlers and list construction
+  now precede the markup that uses them.
+- **Predictability.** The component or item renderer closes over the same selection,
+  draft or row. Event handlers still initiate mutations. The dialog owns staged
+  assignments and focus after row removal. The parent still controls pending saves,
+  retry, filter submission and confirmation.
+- **Cohesion.** Four outer JSX blocks exceeded 100 lines. AromaCircle delegates
+  category bands and family labels. ProfileScene delegates infusion markers.
+  AssignInfusions delegates one row. Save delegates tea selection and inline editing.
+  Smaller units now handle filter fields, brewing inputs, draft errors and privacy
+  confirmation. The largest remaining JSX block spans 72 lines in ProfileScene.
+- **Coupling.** Live tasting and review share PaneSwitch. Their owners supply state
+  and actions. The shared styles under `design-system/styles/layout` serve controls
+  and compositions used by multiple screens. The shell and features own the
+  remaining view styles. The global sheet went from 736 lines to 38. It contains
+  document defaults and the page background import.
+- **TypeScript.** The review covered event targets, optional callbacks, discriminated
+  props, named exports and effects. The new views use existing draft, wheel, profile
+  and tea types. Sign-in uses SignInProvider. Corrections use the result of the
+  existing parameters function. Public exports and request schemas stayed intact.
+  No new type suppression or component exception was necessary.
+
+The first check failed on inline JSX functions and global view selectors. Fixtures
+accept named handlers and scoped styles. They reject functions in props, list
+expressions and objects, and detect nested media rules. A 100-line JSX block passes.
+A 101-line block produces one warning. The guide and policy use the same threshold.
+
+A first visual comparison found differences in the stars and infusion headings
+on boards 1, 10, 16 and 18. The design system now supplies those styles without
+duplicate overrides. The development server dropped class names composed from
+global names. At 360 × 740 the document height increased to 788 pixels. Explicit
+class names alongside module classes restored the selectors used for responsive
+layout, focus and browser checks. The final checks kept all references, tolerances
+and discovery requirements unchanged.
+
+### Verification
+
+The isolated copy contained the changed frontend files and excluded an independent
+Storybook prototype in the shared checkout. The development stack on port 8080
+used the source mount. The application database stayed separate from browser tests.
+
+| Check | Result |
+| --- | --- |
+| Architecture | 25 fixture tests passed. The scan covered 382 sources. No errors, component-size warnings or markup warnings remained. |
+| Advisory review | 47 production functions exceed 50 lines. Handlers, renderers and effects remain close to their state. The design system has 11 role directories. Each directory meets the seven-file limit. |
+| Frontend | Formatting, lint, type checking, 157 unit tests, 275 catalog checks, 19 unchanged visual boards, production build and discovery passed. |
+| Discovery | All 9 routes, 222 stories, 60 visual exports and 10 overlay exports remain. All 7 required routes with separate CSS remain. The Library stylesheet adds a separate style asset for `/collection`. |
+| Branch gateway | All 100 Chromium journeys passed with mock sign-in. |
+| Branch backend | 47 harness tests and 102 application tests passed. The local production browser check passed through policy enforcement and rollback. |
+| Local development | An anonymous visitor started a tasting and switched the phone panel. One wheel with 142 choices remained visible through 1280 × 800, 360 × 740, 740 × 360 and 390 × 844. Document height matched each viewport. |
+
+Nine more functions now exceed 50 lines. Infusions and ReviewSelections keep
+selection handlers with their rows. LoginControls, LangControls, Home and
+PrivateReview keep actions with the state they use. AssignmentRow and TeaPicker
+each own one part of a form. Splitting them again would require passing the same
+state to more children. The drawing loop in wash.ts shares one canvas state and
+depends on the order of its steps.
+
+The live Storybook checks covered Assign infusions / Editing, Live tasting /
+Inline Tea and Ukrainian, Profile scene / Levels and Tower, HistoryFilters /
+Board 15 and Privacy / Active. A checked cell stayed checked across a range
+change. Removing a row moved focus to the next removal button. The tower displayed
+six markers and a click selected the requested infusion. No page errors occurred.
+
+### Additional visual comparison
+
+I compared the [46 catalog fixtures](#live-catalog) before and after the change,
+in English and Ukrainian at 1440 × 900 and 390 × 844. The comparison used
+local static builds, a fixed clock, reduced motion and the same Chromium settings.
+It found changes outside the reference boards. The tea list now defers to the
+ListingLayout inset. The compact navigation style applies to the header link.
+The public heading retains its own size. The profile tabs retain the inset focus
+outline. PaneSwitch keeps the separator and space in separate text nodes.
+
+On the final pass, 178 of 184 pairs matched pixel for pixel on the first capture.
+The remaining six each produced an exact match on repeat. The provider tooltip
+case varied across repeats. No baseline, pixel tolerance or coverage entry changed.
+
+### Comparison with main
+
+The [earlier comparison](#comparison-with-the-updated-backend) tested the preceding
+frontend at `7904d15`. Its source is identical to `f66c953`. Both comparisons used
+backend `ae947892f44f65215bb42007458f1fb4cc7ed93b` from main in disposable copies.
+The new copy used that revision for `backend/` and `testing/backend/`.
+It kept the frontend branch's locale path in the deployment browser check.
+The initial copy included the old locale path from main. The production exercise
+passed after I restored the branch's existing caller in the copy.
+
+The main backend passed 99 harness tests and 135 application tests. All 180 HTTP
+requests, 23 operations, 112 routes and 10 model snapshots matched the reference.
+The inventory recorded 438 scenarios. The inventory alone does not verify each
+scenario. No backend code, HTTP operation or migration changed on this branch.
+
+A first gateway attempt timed out while opening the local drafts menu. The
+complete rerun with a fresh mock database passed all 100 journeys, including the
+same cleanup case. The targeted checks for account cleanup, collection, live and
+saved profiles, responsive views and tokens also passed all 19 cases.
+The final gateway run passed all 100 journeys again. The local production check
+with the updated backend passed in report-only mode, with enforcement and after
+rollback. It recorded no application policy violations or page errors.
+
+These checks used Chromium, simulated phones and mock providers. They do not
+establish live provider behavior or staging approval. The previously recorded
+development warning for the language icon still reports different server and
+client class prefixes. The compact wordmark discrepancy also remains.

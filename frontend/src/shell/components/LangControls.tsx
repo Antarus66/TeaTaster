@@ -17,16 +17,18 @@ const LangControls: React.FC = () => {
     setAnchorEl(null);
   };
 
-  const getChangeLanguage = (language: (typeof languages)[number]) => () => {
-    closeMenu();
-    selectLanguage(language);
-  };
+  const languageOptions = languages.map((lang) => {
+    const changeLanguage = () => {
+      closeMenu();
+      selectLanguage(lang);
+    };
 
-  const languageOptions = languages.map((lang) => (
-    <MenuItem selected={lang === i18n.language} key={lang} onClick={getChangeLanguage(lang)}>
-      {lang.toUpperCase()}
-    </MenuItem>
-  ));
+    return (
+      <MenuItem selected={lang === i18n.language} key={lang} onClick={changeLanguage}>
+        {lang.toUpperCase()}
+      </MenuItem>
+    );
+  });
 
   return (
     <>

@@ -5,6 +5,8 @@ import { Result } from '@/design-system/organisms/Result/Result';
 import type { Display } from '@/domain/tasting';
 import { ProfileHeaderScope, ProfileHeaderSlot } from '@/design-system/profile/header';
 
+import navigationStyles from '@/design-system/styles/layout/navigation.module.css';
+
 export function PublicReview({
   result,
   language,
@@ -17,8 +19,8 @@ export function PublicReview({
   return (
     <ProfileHeaderScope>
       <Surface variant="paper">
-        <header className="bar">
-          <Heading size="brand" className="brand">
+        <header className={`bar ${navigationStyles.bar}`}>
+          <Heading size="brand" className={`brand ${navigationStyles.brand}`}>
             Tea Taster
           </Heading>
           <ProfileHeaderSlot />

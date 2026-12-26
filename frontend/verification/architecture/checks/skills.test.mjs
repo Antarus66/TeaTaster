@@ -20,6 +20,11 @@ test('repository and mixed instructions resolve offline', () => {
   const yaml = readFileSync('../openspec/config.yaml', 'utf8');
   expect(yaml).toContain('python3 testing/backend/verify.py');
   expect(yaml).toContain('archive:');
+  expect(
+    edit('frontend/ARCHITECTURE.md', (s) =>
+      s.replace('100 lines per outer', '120 lines per outer'),
+    ),
+  ).toThrow('SKILL');
   expect(edit('frontend/ARCHITECTURE.md', (s) => s.replace('7 direct JS', '8 direct JS'))).toThrow(
     'SKILL',
   );
@@ -37,6 +42,7 @@ for (const skill of skills) {
     expect(edit(file, () => '---\nname: other\n')).toThrow('SKILL');
   });
 }
+
 for (const file of [
   'AGENTS.md',
   'frontend/AGENTS.md',

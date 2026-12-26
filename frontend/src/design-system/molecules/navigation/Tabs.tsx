@@ -41,45 +41,51 @@ export function Tabs<Value extends string>({
   onChange,
   className,
 }: TabsProps<Value>) {
+  const tabs = items.map((item, index) => {
+    const selected = item.value === value;
+    const Glyph = item.icon && icons[item.icon];
+
+    const selectTab = (event: React.MouseEvent<HTMLButtonElement>) => {
+      event.currentTarget.focus({ preventScroll: true });
+
+      if (!selected) onChange(item.value);
+    };
+
+    const navigateTabs = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+      const next = tabDestination(event.key, index, items.length);
+
+      if (next === undefined) return;
+
+      event.preventDefault();
+      const target = items[next].value;
+      event.currentTarget.ownerDocument.getElementById(id + '-tab-' + target)?.focus();
+
+      if (value !== target) onChange(target);
+    };
+
+    return (
+      <Button
+        key={item.value}
+        id={id + '-tab-' + item.value}
+        role="tab"
+        aria-selected={selected}
+        aria-controls={id + '-panel'}
+        tabIndex={selected ? 0 : -1}
+        className={s.action}
+        onClick={selectTab}
+        onKeyDown={navigateTabs}
+      >
+        {Glyph && <Glyph aria-hidden="true" size={item.icon === 'wheel' ? 16 : 17} />}
+        {item.label}
+      </Button>
+    );
+  });
+
   return (
     <div role="tablist" aria-label={label} className={classes(s.tabs, s[placement], className)}>
-      {items.map((item, index) => {
-        const selected = item.value === value;
-        const Glyph = item.icon && icons[item.icon];
-
-        return (
-          <Button
-            key={item.value}
-            id={id + '-tab-' + item.value}
-            role="tab"
-            aria-selected={selected}
-            aria-controls={id + '-panel'}
-            tabIndex={selected ? 0 : -1}
-            className={s.action}
-            onClick={(event) => {
-              event.currentTarget.focus({ preventScroll: true });
-
-              if (!selected) onChange(item.value);
-            }}
-            onKeyDown={(event) => {
-              if (event.altKey || event.ctrlKey || event.metaKey) return;
-
-              const next = tabDestination(event.key, index, items.length);
-
-              if (next === undefined) return;
-
-              event.preventDefault();
-              const target = items[next].value;
-              event.currentTarget.ownerDocument.getElementById(id + '-tab-' + target)?.focus();
-
-              if (value !== target) onChange(target);
-            }}
-          >
-            {Glyph && <Glyph aria-hidden="true" size={item.icon === 'wheel' ? 16 : 17} />}
-            {item.label}
-          </Button>
-        );
-      })}
+      {tabs}
     </div>
   );
 }

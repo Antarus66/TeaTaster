@@ -12,6 +12,8 @@ import { ProfileHeaderSlot } from '@/design-system/profile/header';
 import Privacy from '@/shell/components/Privacy';
 import LangControls from '@/shell/components/LangControls';
 
+import navigationStyles from '@/design-system/styles/layout/navigation.module.css';
+
 export default function Header() {
   const { t } = useTranslation();
   const { user, failed } = useSession();
@@ -19,47 +21,53 @@ export default function Header() {
   const router = useRouter();
   const [open, set] = useState(false);
 
+  const closeMenu = () => set(false);
+
   const brand = (
-    <Link className="brand" href="/" onClick={() => set(false)}>
+    <Link className={`brand ${navigationStyles.brand}`} href="/" onClick={closeMenu}>
       Tea Taster
     </Link>
   );
 
-  const link = (href: string, label: string) => (
-    <Link
-      href={href}
-      aria-current={
-        (router.pathname === '/trash' ? '/' : router.pathname) === href ? 'page' : undefined
-      }
-      onClick={() => set(false)}
-    >
-      {user ? <NavigationItem icon={href === '/' ? 'History' : 'Leaf'} label={label} /> : label}
-    </Link>
-  );
+  const link = (href: string, label: string) => {
+    return (
+      <Link
+        href={href}
+        aria-current={
+          (router.pathname === '/trash' ? '/' : router.pathname) === href ? 'page' : undefined
+        }
+        onClick={closeMenu}
+      >
+        {user ? <NavigationItem icon={href === '/' ? 'History' : 'Leaf'} label={label} /> : label}
+      </Link>
+    );
+  };
+
+  const openMenu = () => set(true);
+
+  const startTasting = () => {
+    set(false);
+    start();
+  };
 
   return (
-    <header className="bar">
-      <IconButton
-        glyph="Menu"
-        aria-expanded={open}
-        aria-label={t('ui.menu')}
-        onClick={() => set(true)}
-      />
+    <header className={`bar ${navigationStyles.bar}`}>
+      <IconButton glyph="Menu" aria-expanded={open} aria-label={t('ui.menu')} onClick={openMenu} />
       {brand}
       <ProfileHeaderSlot />
       <LangControls />
-      <LoginControls className="profile" />
+      <LoginControls className={`profile ${navigationStyles.profile}`} />
       <Drawer
         open={open}
-        onClose={() => set(false)}
+        onClose={closeMenu}
         slotProps={{
-          paper: { className: 'drawer' },
+          paper: { className: `drawer ${navigationStyles.drawer}` },
           backdrop: { sx: { backgroundColor: 'var(--tt-color-scrim)' } },
         }}
       >
         <nav aria-label={t('ui.menu')}>
-          <div className="bar">
-            <IconButton autoFocus glyph="X" aria-label={t('ui.close')} onClick={() => set(false)} />
+          <div className={`bar ${navigationStyles.bar}`}>
+            <IconButton autoFocus glyph="X" aria-label={t('ui.close')} onClick={closeMenu} />
             {brand}
           </div>
           {link('/', t(user ? 'ui.tastings' : 'ui.home'))}
@@ -67,13 +75,7 @@ export default function Header() {
             ? link('/collection', t('ui.myTeas'))
             : user === null &&
               !failed && (
-                <Button
-                  disabled={!ready}
-                  onClick={() => {
-                    set(false);
-                    start();
-                  }}
-                >
+                <Button disabled={!ready} onClick={startTasting}>
                   {t('degustation.start-degustation')}
                 </Button>
               )}

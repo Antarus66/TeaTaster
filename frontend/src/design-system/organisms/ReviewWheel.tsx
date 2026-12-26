@@ -20,11 +20,13 @@ export default function ReviewWheel({
   const { t } = useTranslation();
   const { ref, size } = useSquare();
 
+  const reloadPage = () => location.reload();
+
   return (
     <div ref={ref} className={styles.circle}>
       {!tree ? (
         <Alert>
-          {t('ui.wheelMissing')} <Button onClick={() => location.reload()}>{t('ui.retry')}</Button>
+          {t('ui.wheelMissing')} <Button onClick={reloadPage}>{t('ui.retry')}</Button>
         </Alert>
       ) : (
         active && size > 0 && <AromaCircle width={size} aromaTree={tree} selected={selected} />

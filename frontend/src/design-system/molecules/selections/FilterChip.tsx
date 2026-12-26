@@ -8,13 +8,15 @@ export function FilterChip({
   onRemove,
   className,
 }: C.FilterChipProps) {
+  const removeCriterion = () => onRemove(criterion);
+
   return (
     <RemovableChip
       variant="filter"
       className={className}
       label={criterion + ' · ' + value}
       removeLabel={removeLabel}
-      onRemove={() => onRemove(criterion)}
+      onRemove={removeCriterion}
     />
   );
 }

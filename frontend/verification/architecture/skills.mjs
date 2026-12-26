@@ -19,6 +19,7 @@ export function verifySkills(root = resolve('..'), read = (path) => readFileSync
     [guide]: get(guide),
     [config]: yaml.context,
   };
+
   for (const [index, name] of skills.entries()) {
     const file = '.agents/skills/' + name + '/SKILL.md';
 
@@ -46,6 +47,7 @@ export function verifySkills(root = resolve('..'), read = (path) => readFileSync
       }
     }
   }
+
   for (const rules of [
     ...['proposal', 'design', 'tasks'].map((key) => yaml.rules[key]),
     yaml.operations.apply.guidance,
@@ -54,6 +56,7 @@ export function verifySkills(root = resolve('..'), read = (path) => readFileSync
       fail(config, 'restore frontend guidance');
     }
   }
+
   const required = [
     ...features.map((feature) => '| ' + feature + ' |'),
     limits.files + ' direct JS',
@@ -62,7 +65,9 @@ export function verifySkills(root = resolve('..'), read = (path) => readFileSync
     limits.component + ' physical component lines',
     limits.max + ' component lines',
     limits.fn + ' production function lines',
+    limits.markup + ' lines per outer JSX block',
   ];
+
   for (const item of required) {
     if (!pages[guide].includes(item)) fail(guide, 'document ' + item);
   }

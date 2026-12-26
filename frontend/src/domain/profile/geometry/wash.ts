@@ -24,6 +24,7 @@ function section({ outline }: Plane) {
     const theta = (angle + turn) % turn;
     let low = 0;
     let high = edges.length;
+
     while (low < high) {
       const i = (low + high) >>> 1;
 
@@ -33,6 +34,7 @@ function section({ outline }: Plane) {
         high = i;
       }
     }
+
     const a = edges[low ? low - 1 : edges.length - 1];
     const b = edges[low % edges.length];
     const cross = (b.z - a.z) * Math.sin(theta) + (b.x - a.x) * Math.cos(theta);
@@ -46,6 +48,7 @@ function section({ outline }: Plane) {
 // Adjacent aromas each get at most half the gap on their side.
 function tintWidth(angle: number, direction: number, angles: Iterable<number>) {
   let width = (turn * 12.5) / 360;
+
   for (const other of angles) {
     if (other === angle) continue;
 
@@ -75,9 +78,11 @@ export function betweenPlanes(lower: Plane, upper: Plane): Wash {
   const lines = Array.from({ length: 17 }, (_, i) => lanes.map((at) => at((i + 1) / 18)));
   const tints: Tint[] = [];
   const notes = new Map([...lower.points, ...upper.points].map((p) => [p.id, p.angle]));
+
   for (const [id, angle] of notes) {
     const from = lower.points.some((p) => p.id === id);
     const to = upper.points.some((p) => p.id === id);
+
     for (const sign of [-1, 1]) {
       const width = tintWidth(angle, sign, notes.values());
 
@@ -93,6 +98,7 @@ export function betweenPlanes(lower: Plane, upper: Plane): Wash {
       }
 
       let previous = strip(0);
+
       for (let k = 1; k <= 10; k++) {
         const next = strip(k / 10);
         tints.push({

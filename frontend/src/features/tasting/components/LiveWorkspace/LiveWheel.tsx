@@ -28,6 +28,8 @@ export function LiveWheel({ draft, tree, picks, size, group }: Props) {
     });
   }
 
+  const pickAroma = (node: Aroma) => void edit((current) => toggle(current, node.id));
+
   return (
     <Circle
       key={draft.id + ':' + group + ':' + !!draft.pending}
@@ -35,9 +37,7 @@ export function LiveWheel({ draft, tree, picks, size, group }: Props) {
       aromaTree={tree}
       intensity={draft.pending ? undefined : { values: draft.intensities?.[group], change }}
       selected={selected}
-      onPick={
-        draft.pending ? undefined : (node) => void edit((current) => toggle(current, node.id))
-      }
+      onPick={draft.pending ? undefined : pickAroma}
     />
   );
 }

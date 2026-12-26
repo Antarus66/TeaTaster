@@ -15,6 +15,9 @@ import type { Tea } from '@/domain/tea';
 
 import { useCollection } from '@/features/tea-collection/hooks/useCollection';
 
+import collectionStyles from '@/features/tea-collection/components/Library/Library.module.css';
+import listingStyles from '@/design-system/styles/layout/listing.module.css';
+
 type EditorProps = Pick<
   ReturnType<typeof useCollection>,
   'types' | 'busy' | 'saveTea' | 'cancelEdit'
@@ -33,15 +36,20 @@ function readTeaEdit(form: HTMLFormElement) {
 function TeaEditor({ tea, types, busy, saveTea, cancelEdit }: EditorProps) {
   const { t } = useTranslation();
 
+  const submitTea = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void saveTea(tea?.id || 0, readTeaEdit(e.currentTarget));
+  };
+
+  const typeOptions = types.map((v) => (
+    <option key={v.id} value={v.id}>
+      {v.name}
+    </option>
+  ));
+
   return (
-    <form
-      className="editor"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void saveTea(tea?.id || 0, readTeaEdit(e.currentTarget));
-      }}
-    >
-      <div className="teaRow">
+    <form className={`editor ${collectionStyles.editor}`} onSubmit={submitTea}>
+      <div className={`teaRow ${collectionStyles.teaRow}`}>
         <label>
           {t('ui.name')}
           <Input name="name" required maxLength={160} pattern=".*\S.*" defaultValue={tea?.name} />
@@ -50,18 +58,14 @@ function TeaEditor({ tea, types, busy, saveTea, cancelEdit }: EditorProps) {
           {t('ui.type')}
           <Select name="type" required defaultValue={tea?.type || ''}>
             <option value="">{t('ui.selectType')}</option>
-            {types.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
+            {typeOptions}
           </Select>
         </label>
         <label>
           {t('ui.producer')}
           <Input name="producer" maxLength={160} defaultValue={tea?.producer} />
         </label>
-        <div className="actions">
+        <div className={`actions ${listingStyles.actions}`}>
           <Button type="submit" disabled={busy} variant="primary" className="btn primary">
             {t('ui.save')}
           </Button>
@@ -83,6 +87,12 @@ export function Library() {
   const canEdit = !busy && editing === undefined;
 
   function row(v: Tea, archived = false) {
+    const restoreTea = () => saveTea(v.id, { archive: false });
+
+    const editTea = () => edit(v.id);
+
+    const archiveTea = () => saveTea(v.id, { archive: true });
+
     return (
       <TeaRow
         key={v.id}
@@ -93,21 +103,21 @@ export function Library() {
           <RestoreButton
             label={t('ui.restore') + ' ' + v.name}
             disabled={busy}
-            onRestore={() => saveTea(v.id, { archive: false })}
+            onRestore={restoreTea}
           />
         ) : (
-          <div className="teaActions">
+          <div className={`teaActions ${collectionStyles.teaActions}`}>
             <IconButton
               disabled={!canEdit}
               glyph="Pencil"
               aria-label={t('ui.edit') + ' ' + v.name}
-              onClick={() => edit(v.id)}
+              onClick={editTea}
             />
             <IconButton
               disabled={busy}
               glyph="Trash2"
               aria-label={t('ui.archive') + ' ' + v.name}
-              onClick={() => saveTea(v.id, { archive: true })}
+              onClick={archiveTea}
             />
           </div>
         )}
@@ -115,16 +125,32 @@ export function Library() {
     );
   }
 
+  const addTea = () => edit(0);
+
+  const activeRows = teas?.map((v) =>
+    v.id === editing ? <TeaEditor key={v.id} tea={v} {...editorProps} /> : row(v),
+  );
+
+  const archivedRows =
+    archive.expanded &&
+    (archive.failed ? (
+      <p role="alert">
+        {t('ui.fetchError')}{' '}
+        <Button className="btn" onClick={archive.retry}>
+          {t('ui.retry')}
+        </Button>
+      </p>
+    ) : archive.rows?.length ? (
+      archive.rows.map((v) => row(v, true))
+    ) : (
+      <p>{t(archive.rows ? 'ui.noArchive' : 'ui.loading')}</p>
+    ));
+
   return (
-    <ListingLayout className="paper listing">
-      <div className="title">
+    <ListingLayout className={`paper listing ${listingStyles.paper} ${listingStyles.listing}`}>
+      <div className={`title ${listingStyles.title}`}>
         <h1>{t('ui.myTeas')}</h1>
-        <Button
-          variant="primary"
-          className="btn primary"
-          disabled={!canEdit}
-          onClick={() => edit(0)}
-        >
+        <Button variant="primary" className="btn primary" disabled={!canEdit} onClick={addTea}>
           {t('ui.addTea')}
         </Button>
       </div>
@@ -136,11 +162,9 @@ export function Library() {
           </Button>
         </p>
       )}
-      <section className="library">
+      <section className={`library ${collectionStyles.library}`}>
         {editing === 0 && <TeaEditor key={0} {...editorProps} />}
-        {teas?.map((v) =>
-          v.id === editing ? <TeaEditor key={v.id} tea={v} {...editorProps} /> : row(v),
-        )}
+        {activeRows}
       </section>
       <ArchiveButton open={archive.expanded} label={t('ui.showArchive')} onOpen={archive.open} />
       <ArchiveDrawer
@@ -151,19 +175,7 @@ export function Library() {
       >
         <small>{t('ui.archiveHelp')}</small>
         {archive.restoreError && <p role="alert">{t('ui.restoreError')}</p>}
-        {archive.expanded &&
-          (archive.failed ? (
-            <p role="alert">
-              {t('ui.fetchError')}{' '}
-              <Button className="btn" onClick={archive.retry}>
-                {t('ui.retry')}
-              </Button>
-            </p>
-          ) : archive.rows?.length ? (
-            archive.rows.map((v) => row(v, true))
-          ) : (
-            <p>{t(archive.rows ? 'ui.noArchive' : 'ui.loading')}</p>
-          ))}
+        {archivedRows}
       </ArchiveDrawer>
     </ListingLayout>
   );

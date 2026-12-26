@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import * as O from '@/design-system/overlays';
 import { Button } from '@/design-system';
 
+import navigationStyles from '@/design-system/styles/layout/navigation.module.css';
+
 const meta = { title: 'Organisms/Overlays' };
 
 export default meta;
@@ -12,17 +14,21 @@ export function Drawer() {
   const { t } = useTranslation();
   const [open, set] = useState(false);
 
+  const openDrawer = () => set(true);
+
+  const closeDrawer = () => set(false);
+
   return (
     <>
-      <O.MenuTrigger aria-expanded={open} aria-label={t('ui.menu')} onClick={() => set(true)}>
+      <O.MenuTrigger aria-expanded={open} aria-label={t('ui.menu')} onClick={openDrawer}>
         <O.MenuIcon />
       </O.MenuTrigger>
       <O.Drawer
         open={open}
-        onClose={() => set(false)}
-        slotProps={{ paper: { className: 'drawer' } }}
+        onClose={closeDrawer}
+        slotProps={{ paper: { className: `drawer ${navigationStyles.drawer}` } }}
       >
-        <Button onClick={() => set(false)}>{t('ui.close')}</Button>
+        <Button onClick={closeDrawer}>{t('ui.close')}</Button>
       </O.Drawer>
     </>
   );

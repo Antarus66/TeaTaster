@@ -29,8 +29,10 @@ export function withPicks(d: Draft, picks: Draft['picks']): Draft {
   if (!d.intensities) return { ...d, picks };
 
   const intensities: NonNullable<Draft['intensities']> = {};
+
   for (const [key, values] of Object.entries(d.intensities)) {
     const n = Number(key);
+
     for (const [id, value] of Object.entries(values)) {
       if (picks[id] && (!n || picks[id].includes(n))) (intensities[n] ??= {})[id] = value;
     }

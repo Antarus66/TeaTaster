@@ -16,6 +16,8 @@ type Props = {
 function GrantActions({ link, busy, primary, revoke, onRevoke }: Props) {
   const { t } = useTranslation();
 
+  const createLink = () => link.change('POST');
+
   return (
     <ActionRow>
       {link.url ? (
@@ -28,7 +30,7 @@ function GrantActions({ link, busy, primary, revoke, onRevoke }: Props) {
           </Button>
         </>
       ) : (
-        <Button ref={primary} variant="primary" disabled={busy} onClick={() => link.change('POST')}>
+        <Button ref={primary} variant="primary" disabled={busy} onClick={createLink}>
           {t('ui.getLink')}
         </Button>
       )}
@@ -41,10 +43,12 @@ export function GrantControls(props: Props) {
   const { grant, url, include, change, changeNotes, message, linkError } = props.link;
 
   if (linkError) {
+    const refreshLink = () => change('GET');
+
     return (
       <Alert>
         {t('ui.privacyError')}{' '}
-        <Button autoFocus onClick={() => change('GET')}>
+        <Button autoFocus onClick={refreshLink}>
           {t('ui.retry')}
         </Button>
       </Alert>
@@ -55,26 +59,20 @@ export function GrantControls(props: Props) {
 
   const status = !url ? 'ui.linkPrivate' : grant.include_notes ? 'ui.linkVisible' : 'ui.linkHidden';
 
+  const toggleNotes = (event: React.ChangeEvent<HTMLInputElement>) =>
+    changeNotes(event.target.checked);
+
+  const selectLink = (event: React.FocusEvent<HTMLInputElement>) => event.target.select();
+
   return (
     <>
       <Text role="status">{t(status)}</Text>
       <Text tone="muted">{t('ui.shareNotice')}</Text>
       <label>
-        <Checkbox
-          checked={include}
-          disabled={props.busy}
-          onChange={(event) => changeNotes(event.target.checked)}
-        />{' '}
+        <Checkbox checked={include} disabled={props.busy} onChange={toggleNotes} />{' '}
         {t('ui.includeNotes')}
       </label>
-      {url && (
-        <Input
-          readOnly
-          aria-label={t('ui.url')}
-          value={url}
-          onFocus={(event) => event.target.select()}
-        />
-      )}
+      {url && <Input readOnly aria-label={t('ui.url')} value={url} onFocus={selectLink} />}
       <GrantActions {...props} />
       {message && <Text role="status">{t(message)}</Text>}
     </>

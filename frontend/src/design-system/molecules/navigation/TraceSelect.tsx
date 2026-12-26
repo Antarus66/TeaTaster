@@ -18,23 +18,29 @@ export function TraceSelect({
   disabled?: boolean;
   summary: string;
 }) {
+  const selectedLabel = options.find((item) => item.id === value)?.label ?? label;
+
+  const selectTrace = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    if (!event.currentTarget.disabled) onChange(event.target.value);
+  };
+
+  const choices = options.map((item) => (
+    <option key={item.id} value={item.id}>
+      {item.label}
+    </option>
+  ));
+
   return (
     <div className={s.trace}>
       <Select
         aria-label={label}
-        title={options.find((item) => item.id === value)?.label ?? label}
+        title={selectedLabel}
         value={value}
         disabled={disabled || !options.length}
-        onChange={(event) => {
-          if (!event.currentTarget.disabled) onChange(event.target.value);
-        }}
+        onChange={selectTrace}
       >
         <option value="">{label}</option>
-        {options.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.label}
-          </option>
-        ))}
+        {choices}
       </Select>
       <Text tone="caption" aria-live="polite">
         {summary}

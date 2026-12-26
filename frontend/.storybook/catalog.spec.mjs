@@ -132,6 +132,7 @@ test('wide details balance the tracking divider and leave Save unruled', async (
   await openTasting(page, 'live-tasting--hanging-scrolls');
   await page.evaluate(() => document.fonts.ready);
   const details = page.locator('.details');
+
   for (const height of [900, 781, 780]) {
     await page.setViewportSize({ width: 1440, height });
     const spacing = await details.evaluate((panel) => {
@@ -280,12 +281,15 @@ for (const story of ['flavor-chip', 'wrapped-flavor-chip', 'filter-chip']) {
       await face.evaluate((el) => getComputedStyle(el).color),
     );
     const restore = page.getByRole('button', { name: 'Restore' });
+
     for (const target of [face.locator('span'), icon]) {
       await target.click();
       await restore.click();
     }
+
     await face.click({ position: { x: 2, y: 12 } });
     await restore.click();
+
     for (const key of ['Enter', 'Space']) {
       await action.press(key);
       await restore.click();
@@ -310,6 +314,7 @@ test('standalone landscape is decorative even when its only image fails', async 
   await expect.poll(() => images.length).toBe(1);
   expect(images[0]).toContain('/plum');
   await expect(page.locator('img')).toHaveCount(0);
+
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     const box = await art.boundingBox();
@@ -344,9 +349,11 @@ test('one crowded scroll keeps its footer and leaves its neighbor alone', async 
   await page.getByText('Artwork').click();
   expect(await panel.evaluate((node) => node.scrollHeight)).toBe(extent);
   await tea.focus();
+
   for (let i = 0; i < 11; i++) {
     await page.keyboard.press('Tab');
   }
+
   const footer = panel.getByRole('button');
   await expect(footer).toBeFocused();
   await expect(footer).toBeInViewport({ ratio: 1 });
@@ -379,6 +386,7 @@ test.describe('developer landscape gallery', () => {
           await expect(art).toHaveAttribute('data-landscape', 'sail');
           await expect(caption).toHaveText(locale === 'en' ? 'A single sail' : 'Самотнє вітрило');
           await page.evaluate(() => document.fonts.ready);
+
           for (let i = 0; i < 10; i++) {
             const tile = tiles.nth(i);
 

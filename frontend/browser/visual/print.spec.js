@@ -6,6 +6,7 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
   await page.goto('/new-degustation');
   const svg = page.locator('svg[data-aroma-wheel]');
   await expect(svg.locator('[data-ring]')).toHaveCount(142);
+
   for (const lang of ['en', 'ua']) {
     if (lang === 'ua') {
       await page.getByLabel('Switch language').click();
@@ -15,6 +16,7 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
 
     await page.locator('#basic-menu').waitFor({ state: 'hidden' });
     await svg.screenshot({ path: info.outputPath(lang + '.png') });
+
     for (const weight of ['450', '525', '700']) {
       await page.evaluate(
         async ({ weight, text }) => {
@@ -38,6 +40,7 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
           return { points, name: t.textContent };
         });
         const conflicts = [];
+
         for (const [i, a] of labels.entries()) {
           for (const b of labels.slice(i + 1)) {
             const separate = [a, b].some(({ points: p }) =>
@@ -85,6 +88,7 @@ test.describe('touch', () => {
     await expectWheelPaper(svg);
     await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
     await expect(svg.locator('[data-category][role=button]')).toHaveCount(0);
+
     for (const name of ['Lemon', 'Lime']) {
       const label = svg.getByLabel(name, { exact: true }).first().locator('text');
       const box = await label.boundingBox();
@@ -96,6 +100,7 @@ test.describe('touch', () => {
         'none',
       );
     }
+
     await expect(svg.locator('[aria-pressed=true]')).toHaveCount(2);
     await expect(page.getByLabel('Overview')).toHaveCount(0);
     await page.setViewportSize({ width: 720, height: 375 });
@@ -112,6 +117,7 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
       nodes.forEach((n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))),
     );
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(142);
+
   for (const lang of ['en', 'ua']) {
     if (lang === 'ua') {
       await page.getByLabel('Switch language').click();
@@ -186,6 +192,7 @@ test('wheel stays centered while chips wrap around the top right', async ({ page
   expect(original.height).toBeCloseTo(Math.min(800 - header.height - 12, 1280 - 600));
   expect(original.x + original.width / 2).toBeCloseTo(640);
   expect(original.y + original.height / 2).toBeCloseTo(424);
+
   for (const name of ['Lemon', 'Cherry', 'Sweet', 'Fresh', 'Lime', 'Raspberry', 'Cranberries']) {
     await wheel
       .locator('[data-ring]')
@@ -193,6 +200,7 @@ test('wheel stays centered while chips wrap around the top right', async ({ page
       .first()
       .press('Enter');
   }
+
   const chips = tray.getByRole('button');
   await expect(chips).toHaveCount(7);
   const rows = await chips.evaluateAll((nodes) =>

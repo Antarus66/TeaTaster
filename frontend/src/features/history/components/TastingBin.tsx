@@ -31,17 +31,21 @@ export default function TastingBin({
   const { t } = useTranslation();
   const [open, setOpen] = useState(initiallyOpen);
 
+  const openBin = () => setOpen(true);
+
+  const closeBin = () => {
+    setOpen(false);
+    onClose?.();
+  };
+
   return (
     <>
-      <ArchiveButton open={open} label={t('ui.viewTrash')} onOpen={() => setOpen(true)} />
+      <ArchiveButton open={open} label={t('ui.viewTrash')} onOpen={openBin} />
       <ArchiveDrawer
         open={open}
         title={t('ui.deletedTastings')}
         closeLabel={t('ui.close')}
-        onClose={() => {
-          setOpen(false);
-          onClose?.();
-        }}
+        onClose={closeBin}
       >
         {open && <DeletedTastings key={owner} onRestore={onRestore} />}
       </ArchiveDrawer>
@@ -109,62 +113,68 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
     }
   }
 
+  const reloadBin = () => {
+    set(undefined);
+    warn(false);
+    reload((n) => n + 1);
+  };
+
+  const confirmPurge = () => {
+    if (items) confirm(items.map((i) => i.id));
+  };
+
+  const rows = items?.map((i) => {
+    const restoreItem = () => update(i.id);
+
+    return (
+      <TeaRow key={i.id} name={i.tea.name} details={tastingDate(i.started_at, i18n.language, true)}>
+        <RestoreButton
+          label={
+            t('ui.restore') +
+            ' ' +
+            i.tea.name +
+            ' · ' +
+            tastingDate(i.started_at, i18n.language, true)
+          }
+          disabled={busy}
+          onRestore={restoreItem}
+        />
+      </TeaRow>
+    );
+  });
+
+  const closeConfirmation = () => {
+    if (!busy) confirm([]);
+  };
+
+  const cancelPurge = () => confirm([]);
+
+  const purgeItems = () => update();
+
   return (
     <>
       {error && (
         <div role="alert">
-          {t('ui.fetchError')}{' '}
-          <Button
-            onClick={() => {
-              set(undefined);
-              warn(false);
-              reload((n) => n + 1);
-            }}
-          >
-            {t('ui.retry')}
-          </Button>
+          {t('ui.fetchError')} <Button onClick={reloadBin}>{t('ui.retry')}</Button>
         </div>
       )}
       {!items ? (
         !error && <Text>{t('ui.loading')}</Text>
       ) : items.length ? (
-        <Button disabled={busy} onClick={() => confirm(items.map((i) => i.id))}>
+        <Button disabled={busy} onClick={confirmPurge}>
           {t('ui.emptyTrash')}
         </Button>
       ) : (
         <Text>{t('ui.empty')}</Text>
       )}
-      {items?.map((i) => (
-        <TeaRow
-          key={i.id}
-          name={i.tea.name}
-          details={tastingDate(i.started_at, i18n.language, true)}
-        >
-          <RestoreButton
-            label={
-              t('ui.restore') +
-              ' ' +
-              i.tea.name +
-              ' · ' +
-              tastingDate(i.started_at, i18n.language, true)
-            }
-            disabled={busy}
-            onRestore={() => update(i.id)}
-          />
-        </TeaRow>
-      ))}
-      <Dialog
-        open={!!ids.length}
-        onClose={() => {
-          if (!busy) confirm([]);
-        }}
-      >
+      {rows}
+      <Dialog open={!!ids.length} onClose={closeConfirmation}>
         <DialogTitle>{t('ui.deletePrompt', { total: ids.length })}</DialogTitle>
         <DialogActions>
-          <Button disabled={busy} onClick={() => confirm([])}>
+          <Button disabled={busy} onClick={cancelPurge}>
             {t('ui.cancel')}
           </Button>
-          <Button disabled={busy} onClick={() => update()}>
+          <Button disabled={busy} onClick={purgeItems}>
             {t('ui.delete')}
           </Button>
         </DialogActions>

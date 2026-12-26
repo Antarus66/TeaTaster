@@ -81,6 +81,7 @@ it('keeps an untracked public tasting read-only and unnumbered in both projectio
       result={{ ...historical, tracking: false, groups: [{ picks: ['retired'] }] }}
     />,
   );
+
   for (const name of ['Taste profile', 'Taste evolution 3D']) {
     inspect(name);
     expect(
@@ -111,6 +112,7 @@ it('keeps pending and archived owner restrictions after inspecting the profile',
   );
   expect(screen.queryByRole('button', { name: 'Taste again' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Edit metadata' })).toBeTruthy();
+
   for (const action of Object.values(actions)) {
     expect(action).not.toHaveBeenCalled();
   }

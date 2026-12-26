@@ -79,6 +79,7 @@ test('validates visible and hidden strengths against the draft wheel', () => {
   };
   write({ schema: 3, slots: { guest: [d] } });
   expect(load().slots.guest[0]).toEqual(d);
+
   for (const intensities of [
     null,
     [],
@@ -117,6 +118,7 @@ test('preserves unreadable or newer records', () => {
     expect(load).toThrow();
     expect(localStorage.getItem(key)).toBe(bad);
   }
+
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
     throw Error('denied');
   });
@@ -275,6 +277,7 @@ test('draft recovery accepts infusion 20 and preserves invalid records without w
   const tracked = { ...draft, tracking: true, current: 20, picks: { a: [20] } };
   write({ schema: 4, slots: { guest: [tracked] } });
   expect(load(true).slots.guest[0]).toEqual(tracked);
+
   for (const invalid of [0, -1, 21, 1.5, '2']) {
     for (const fields of [{ current: invalid }, { picks: { a: [invalid] } }]) {
       write({ schema: 3, slots: { guest: [{ ...tracked, ...fields }] } });

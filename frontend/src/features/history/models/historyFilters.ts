@@ -53,11 +53,13 @@ export function removeFilter(query: Filters, key: Key) {
 // Date inputs are local YYYY-MM-DD values. The timeline supplies the viewer zone.
 export function applyFilters(draft: Filters): Filters | null {
   const query: Filters = {};
+
   for (const key of keys) {
     const value = draft[key]?.trim();
 
     if (value) query[key] = value;
   }
+
   const reversedRange = query.start && query.end && query.start > query.end;
   return reversedRange ? null : query;
 }

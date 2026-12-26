@@ -9,9 +9,11 @@ function Example() {
   const { t } = useTranslation();
   const [selection, select] = useState<SignInProvider>();
 
+  const providerLabel = (provider: string) => t('ui.provider', { provider });
+
   return (
     <>
-      <ProviderActions label={(provider) => t('ui.provider', { provider })} onSelect={select} />
+      <ProviderActions label={providerLabel} onSelect={select} />
       <Text role="status">{selection}</Text>
     </>
   );
@@ -32,6 +34,7 @@ export const SignIn: Story = {
       choices.map((button) => button.getAttribute('aria-label')?.split(' ').at(-1)),
     ).toEqual(['Google', 'Facebook', 'GitHub']);
     const [google, facebook] = choices;
+
     for (const button of choices) {
       await expect(button).toHaveStyle({
         backgroundColor: 'rgba(0, 0, 0, 0)',
@@ -41,6 +44,7 @@ export const SignIn: Story = {
       await expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
       await expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     }
+
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.hover(google);
     await expect(await body.findByRole('tooltip')).toHaveTextContent(

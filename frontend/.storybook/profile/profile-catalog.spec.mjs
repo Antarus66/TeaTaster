@@ -68,6 +68,7 @@ for (const locale of ['en', 'ua']) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await open(page, 'live-tasting--spring-tower', locale);
       await expect(page.locator('[data-ready="3d"]')).toBeVisible();
+
       for (const [width, height] of [
         [320, 568],
         [390, 844],
@@ -103,6 +104,7 @@ for (const locale of ['en', 'ua']) {
         );
         expect(offsets).toHaveLength(3);
         expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
+
         for (const el of [
           page.getByRole('tab', {
             name: locale === 'ua' ? 'Розвиток смаку 3D' : 'Taste evolution 3D',
@@ -113,8 +115,10 @@ for (const locale of ['en', 'ua']) {
         ]) {
           await expect(el).toBeInViewport({ ratio: 0.99 });
         }
+
         await expect(page.getByRole('table')).toBeVisible();
       }
+
       const violations = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();

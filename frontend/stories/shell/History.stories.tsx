@@ -22,6 +22,8 @@ import { choices, comparison, spring } from '@stories/review/springMist';
 import { liveDraft } from '@stories/tasting/LiveFixture';
 import { historicalWheel } from '@stories/review/historicalWheel';
 
+import listingStyles from '@/design-system/styles/layout/listing.module.css';
+
 const noop = () => {};
 
 const data = {
@@ -72,6 +74,22 @@ function History({
     const model = projectReview({ ...comparison, wheel: historicalWheel }, i18n.language, (key) =>
       t(key),
     );
+
+    const groups = model.groups.map((group) => {
+      const picks = group.picks.map((id) => {
+        const pick = model.choices.get(id)!;
+
+        return <FlavorChip key={id} variant="review" label={pick.label} color={pick.color} />;
+      });
+
+      return (
+        <div key={group.number}>
+          <Text>{t('ui.infusion', { number: group.number })}</Text>
+          <ChipList>{picks}</ChipList>
+        </div>
+      );
+    });
+
     return (
       <main
         style={{ maxWidth: 1200, margin: '24px auto', display: 'flex', gap: 32, flexWrap: 'wrap' }}
@@ -94,29 +112,18 @@ function History({
             <Text tone="muted">
               {tastingDate(spring.started_at, i18n.language, true)} · {model.facts}
             </Text>
-            {model.groups.map((group) => (
-              <div key={group.number}>
-                <Text>{t('ui.infusion', { number: group.number })}</Text>
-                <ChipList>
-                  {group.picks.map((id) => {
-                    const pick = model.choices.get(id)!;
-
-                    return (
-                      <FlavorChip key={id} variant="review" label={pick.label} color={pick.color} />
-                    );
-                  })}
-                </ChipList>
-              </div>
-            ))}
+            {groups}
           </Panel>
         </section>
       </main>
     );
   }
 
+  const clearFilters = () => apply({});
+
   return (
     <>
-      <main className="paper listing">
+      <main className={`paper listing ${listingStyles.paper} ${listingStyles.listing}`}>
         <TastingBin onRestore={noop} />
         <MemberHeading start={noop} ready resume={noop} />
         <HistoryFilters query={query} types={types} data={data} onApply={apply} />
@@ -125,7 +132,7 @@ function History({
           filtered={filtered}
           pending={pending}
           error={error}
-          clear={() => apply({})}
+          clear={clearFilters}
           start={noop}
         />
       </main>
@@ -184,31 +191,37 @@ const meta = {
     };
   },
   decorators: [
-    (Story, ctx) => (
-      <SessionContext.Provider
-        value={{
-          user: ctx.name === 'Guest' ? null : member,
-          failed: false,
-          login: noop,
-          logout: noop,
-          refresh: noop,
-        }}
-      >
-        <DraftContext.Provider
+    (Story, ctx) => {
+      const ignoreChanges = async () => false;
+
+      const ignoreAction = async () => {};
+
+      return (
+        <SessionContext.Provider
           value={{
-            ready: true,
-            start: noop,
-            resume: noop,
-            edit: async () => false,
-            acknowledge: async () => {},
+            user: ctx.name === 'Guest' ? null : member,
+            failed: false,
+            login: noop,
+            logout: noop,
+            refresh: noop,
           }}
         >
-          <Layout>
-            <Story />
-          </Layout>
-        </DraftContext.Provider>
-      </SessionContext.Provider>
-    ),
+          <DraftContext.Provider
+            value={{
+              ready: true,
+              start: noop,
+              resume: noop,
+              edit: ignoreChanges,
+              acknowledge: ignoreAction,
+            }}
+          >
+            <Layout>
+              <Story />
+            </Layout>
+          </DraftContext.Provider>
+        </SessionContext.Provider>
+      );
+    },
   ],
   render: () => <History />,
 } satisfies Meta;

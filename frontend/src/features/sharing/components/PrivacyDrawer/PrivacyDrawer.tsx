@@ -13,6 +13,7 @@ import {
 } from '@/design-system';
 
 import { useGrant, type ManageGrant } from '@/features/sharing/components/PrivacyDrawer/useGrant';
+import { ConfirmAction } from '@/features/sharing/components/PrivacyDrawer/ConfirmAction';
 import { GrantControls } from '@/features/sharing/components/PrivacyDrawer/GrantControls';
 
 type Controls = {
@@ -82,6 +83,8 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
     });
   }
 
+  const requestRevoke = () => ask({ action: 'revoke', run: () => link.change('DELETE') });
+
   const sharing = manage && (
     <>
       <Text tone="muted">{t('ui.share')}</Text>
@@ -94,13 +97,32 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
           busy={busy}
           primary={primary}
           revoke={revoke}
-          onRevoke={() => ask({ action: 'revoke', run: () => link.change('DELETE') })}
+          onRevoke={requestRevoke}
         />
       </section>
       <Divider />
     </>
   );
-  const clearing = confirm?.action === 'clear';
+  const finishAction = () => {
+    if (!confirm) return;
+
+    ask(undefined);
+    focus(confirm.action);
+  };
+
+  const togglePreference = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!onExit) return;
+
+    const checked = event.target.checked;
+    void updateDraft(async () => setForget(await onExit(checked)));
+  };
+
+  const requestClear = () => ask({ action: 'clear', run: () => updateDraft(clear) });
+
+  const retryPreference = () =>
+    updateDraft(async () => {
+      if (onExit) setForget(await onExit());
+    });
 
   return (
     <ArchiveDrawer
@@ -111,30 +133,13 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
     >
       {confirm ? (
         <div style={stack}>
-          <Text>{t(clearing ? 'ui.confirmClear' : 'ui.confirmRevoke', { tea })}</Text>
-          <ActionRow>
-            <Button
-              autoFocus
-              disabled={busy}
-              onClick={() => {
-                ask(undefined);
-                focus(confirm.action);
-              }}
-            >
-              {t('ui.cancel')}
-            </Button>
-            <Button
-              variant="primary"
-              busy={busy}
-              onClick={async () => {
-                await confirm.run();
-                ask(undefined);
-                focus(confirm.action);
-              }}
-            >
-              {t(clearing ? 'ui.deleteDraft' : 'ui.stopSharing')}
-            </Button>
-          </ActionRow>
+          <ConfirmAction
+            action={confirm.action}
+            tea={tea}
+            busy={busy}
+            run={confirm.run}
+            finish={finishAction}
+          />
         </div>
       ) : (
         <div style={stack}>
@@ -157,21 +162,14 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
                 <Checkbox
                   disabled={busy || forget === undefined}
                   checked={forget ?? false}
-                  onChange={(event) => {
-                    const checked = event.target.checked;
-                    void updateDraft(async () => setForget(await onExit(checked)));
-                  }}
+                  onChange={togglePreference}
                 />{' '}
                 {t('ui.clearOnExit')}
               </label>
             )}
             {draft === 'available' && (
               <ActionRow>
-                <Button
-                  ref={remove}
-                  disabled={busy}
-                  onClick={() => ask({ action: 'clear', run: () => updateDraft(clear) })}
-                >
+                <Button ref={remove} disabled={busy} onClick={requestClear}>
                   {t('ui.clearDraft')}
                 </Button>
               </ActionRow>
@@ -179,16 +177,7 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
             {(draftError || draft === 'unavailable') && (
               <Alert>
                 {t('ui.draftPrivacyError')}{' '}
-                <Button
-                  onClick={
-                    draft === 'unavailable'
-                      ? close
-                      : () =>
-                          updateDraft(async () => {
-                            if (onExit) setForget(await onExit());
-                          })
-                  }
-                >
+                <Button onClick={draft === 'unavailable' ? close : retryPreference}>
                   {t(draft === 'unavailable' ? 'ui.close' : 'ui.retry')}
                 </Button>
               </Alert>

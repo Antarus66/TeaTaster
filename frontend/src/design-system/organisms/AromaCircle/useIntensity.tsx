@@ -255,6 +255,10 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
     },
   };
 
+  const commitIntensity = (value: Intensity | undefined) => {
+    if (anchor) commit(anchor.node, value);
+  };
+
   return {
     handlers: editor ? handlers : undefined,
     overlay: editor && (
@@ -271,7 +275,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
                 labels={strengthLabels(t)}
                 value={editor.values?.[anchor.node.id]}
                 preview={anchor.preview}
-                onChange={(value) => commit(anchor.node, value)}
+                onChange={commitIntensity}
                 onCancel={close}
               />
             </div>,

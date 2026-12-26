@@ -5,6 +5,10 @@ import { Button, ChipList, FlavorChip, InfusionGroup, ScrollTray, Text } from '@
 import { intensityLabel } from '@/design-system/labels/intensity';
 import type { GroupDisclosure, visibleGroups } from '@/domain/tasting';
 
+import listingStyles from '@/design-system/styles/layout/listing.module.css';
+import trayStyles from '@/features/tasting/components/SelectionTray/SelectionTray.module.css';
+import workspaceStyles from '@/design-system/styles/layout/workspace.module.css';
+
 type TrayProps = GroupDisclosure & {
   decoration?: React.ReactNode;
   rows: ReturnType<typeof visibleGroups>;
@@ -45,24 +49,26 @@ export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: 
     }
   }
 
+  const selections = rows.map((row) => (
+    <SelectionRow
+      key={row.number}
+      row={row}
+      remove={removePick}
+      expanded={expanded}
+      onToggle={onToggle}
+    />
+  ));
+
   return (
     <ScrollTray
       ref={tray}
       decoration={decoration}
-      className="tray"
+      className={`tray ${workspaceStyles.tray}`}
       role="region"
       tabIndex={-1}
       aria-label={t('ui.selections')}
     >
-      {rows.map((row) => (
-        <SelectionRow
-          key={row.number}
-          row={row}
-          remove={removePick}
-          expanded={expanded}
-          onToggle={onToggle}
-        />
-      ))}
+      {selections}
       <Text
         tone="caption"
         style={{ display: 'block', marginBlock: 'var(--tt-space-8)', textAlign: 'center' }}
@@ -86,8 +92,10 @@ function SelectionRow({ row, expanded, onToggle, remove }: RowProps) {
 
   if (!number) return chips;
 
+  const toggleRow = () => onToggle?.(number);
+
   const heading = collapsible ? (
-    <Button className="disclose" aria-expanded={open} onClick={() => onToggle?.(number)}>
+    <Button className={`disclose ${trayStyles.disclose}`} aria-expanded={open} onClick={toggleRow}>
       {label}
       <span aria-hidden>{open ? '−' : '+'}</span>
     </Button>
@@ -95,10 +103,15 @@ function SelectionRow({ row, expanded, onToggle, remove }: RowProps) {
     <div>{label}</div>
   );
 
-  if (!open) return <div className="folded">{heading}</div>;
+  if (!open) return <div className={`folded ${trayStyles.folded}`}>{heading}</div>;
 
   return (
-    <InfusionGroup variant="ruled" className="group" current={current} heading={heading}>
+    <InfusionGroup
+      variant="ruled"
+      className={`group ${trayStyles.group}`}
+      current={current}
+      heading={heading}
+    >
       {temporary ? <p>{t('ui.pickHint')}</p> : chips}
     </InfusionGroup>
   );
@@ -112,26 +125,24 @@ function SelectionChips({
   const { t, i18n } = useTranslation();
   const { items, number, intensities } = row;
 
-  return (
-    <ChipList className="chips">
-      {items.map((aroma) => {
-        const text = aroma.label(i18n.language);
+  const chips = items.map((aroma) => {
+    const text = aroma.label(i18n.language);
 
-        return (
-          <FlavorChip
-            key={aroma.id}
-            className="pill"
-            variant="live"
-            label={text}
-            id={aroma.id}
-            intensity={intensityLabel(t, intensities?.[aroma.id])}
-            infusion={number}
-            color={aroma.getColor()}
-            removeLabel={t('ui.remove', { label: text }) + (number ? ' · ' + name : '')}
-            onRemove={removePick}
-          />
-        );
-      })}
-    </ChipList>
-  );
+    return (
+      <FlavorChip
+        key={aroma.id}
+        className="pill"
+        variant="live"
+        label={text}
+        id={aroma.id}
+        intensity={intensityLabel(t, intensities?.[aroma.id])}
+        infusion={number}
+        color={aroma.getColor()}
+        removeLabel={t('ui.remove', { label: text }) + (number ? ' · ' + name : '')}
+        onRemove={removePick}
+      />
+    );
+  });
+
+  return <ChipList className={`chips ${listingStyles.chips}`}>{chips}</ChipList>;
 }

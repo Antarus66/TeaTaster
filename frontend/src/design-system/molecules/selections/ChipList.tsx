@@ -16,23 +16,27 @@ export function ChipList({
 
   if (inline) return <span className={names} {...props} />;
 
+  const detectMarker = (e: React.PointerEvent<HTMLDivElement>) => {
+    // A touch on the marker can be retargeted to the nearest button.
+    digit.current = !!document
+      .elementFromPoint?.(e.clientX, e.clientY)
+      ?.closest('[data-intensity]');
+    onPointerDownCapture?.(e);
+  };
+
+  const handleMarkerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (digit.current && e.detail) e.stopPropagation();
+
+    digit.current = false;
+    onClickCapture?.(e);
+  };
+
   return (
     <div
       {...props}
       className={names}
-      onPointerDownCapture={(e) => {
-        // A touch on the marker can be retargeted to the nearest button.
-        digit.current = !!document
-          .elementFromPoint?.(e.clientX, e.clientY)
-          ?.closest('[data-intensity]');
-        onPointerDownCapture?.(e);
-      }}
-      onClickCapture={(e) => {
-        if (digit.current && e.detail) e.stopPropagation();
-
-        digit.current = false;
-        onClickCapture?.(e);
-      }}
+      onPointerDownCapture={detectMarker}
+      onClickCapture={handleMarkerClick}
     />
   );
 }

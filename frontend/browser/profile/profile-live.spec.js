@@ -27,6 +27,7 @@ test('held pointer and unconfirmed slider release cannot edit a profile, includi
   await expect(page.locator('.tray [data-intensity]')).toHaveText('2');
   const before = await draft(page);
   await context.setOffline(true);
+
   for (const waitForSlider of [false, true]) {
     const path = leaf(page).locator('path').first();
     await path.hover();
@@ -53,6 +54,7 @@ test('held pointer and unconfirmed slider release cannot edit a profile, includi
     await expect(page.locator('.tray [data-intensity]')).toHaveText('2');
     expect(await draft(page)).toEqual(before);
   }
+
   await leaf(page).press('0');
   await expect(page.locator('.tray [data-intensity]')).toHaveCount(0);
   await tab(page, 'Taste evolution 3D').click();
@@ -70,6 +72,7 @@ test('returning applies only an explicit group once and reveals its wrapped chip
   await page.goto('/new-degustation');
   await page.getByText('Track infusions').click();
   await expect(page.getByLabel('Track infusions')).toBeChecked();
+
   for (let n = 1; n <= 6; n++) {
     if (n > 1) await choose(page, n);
 
@@ -80,6 +83,7 @@ test('returning applies only an explicit group once and reveals its wrapped chip
       ).toBeVisible();
     }
   }
+
   await choose(page, 3);
   const original = await draft(page);
   await tab(page, 'Taste profile').click();

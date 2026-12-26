@@ -7,6 +7,7 @@ export const line = (ast, node) => ast.getLineAndCharacterOfPosition(node.getSta
 
 function visualNames(ast) {
   const names = [];
+
   for (const node of ast.statements) {
     if (ts.isExportAssignment(node)) {
       const target = ts.isCallExpression(node.expression)
@@ -125,7 +126,9 @@ export function components(files, report, edges) {
       measure(file, text.replace(/\n$/, '').split('\n').length, report);
     }
   }
+
   const names = new Set([...flat.values(), ...Array.from(primary.values(), (unit) => unit.name)]);
+
   for (const file of flat.keys()) {
     const owner = primary.get(dirname(file));
 
@@ -158,6 +161,7 @@ export function components(files, report, edges) {
       if (!covered) report('LOCATION', file, 1, 'connect this companion to ' + owner.file);
     }
   }
+
   for (const key of Object.keys(exceptions)) {
     if (!files.has(key)) report('COMPONENT', key, 1, 'remove stale exception');
   }

@@ -48,6 +48,7 @@ test('strength is announced once and its marker never removes an occurrence', ()
 
 test('inventory remains discoverable without route providers', () => {
   const docs = readFileSync('src/design-system/Components.md', 'utf8');
+
   for (const name of Object.keys(UI)) {
     expect(docs).toMatch(new RegExp('\\b' + name + '\\b'));
   }
@@ -91,20 +92,23 @@ test('fields and action semantics', () => {
 test('controlled chips keep occurrence identity', () => {
   const remove = vi.fn();
   const label = 'Троянда '.repeat(30);
+
+  const chips = [1, 2].map((n) => (
+    <UI.FlavorChip
+      key={n}
+      variant="live"
+      id="r"
+      infusion={n}
+      label={label}
+      color="pink"
+      removeLabel={'Remove ' + n}
+      onRemove={remove}
+    />
+  ));
+
   render(
     <UI.ChipList>
-      {[1, 2].map((n) => (
-        <UI.FlavorChip
-          key={n}
-          variant="live"
-          id="r"
-          infusion={n}
-          label={label}
-          color="pink"
-          removeLabel={'Remove ' + n}
-          onRemove={remove}
-        />
-      ))}
+      {chips}
       <UI.FilterChip criterion="Type" value="Green" removeLabel="Clear" onRemove={remove} />
     </UI.ChipList>,
   );
@@ -139,12 +143,14 @@ test('removable chips have one named action each and saved choices stay inert', 
     </form>,
   );
   expect(screen.getAllByRole('button')).toHaveLength(2);
+
   for (const name of ['Прибрати Лимон · Пролив 2', 'Прибрати Тип · Улун']) {
     const action = screen.getByRole('button', { name });
     expect(action.title).toBe(name);
     expect(action.type).toBe('button');
     expect(action.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
   }
+
   const [live, review, history] = screen.getAllByText('Лимон');
   live.click();
   fireEvent.click(screen.getByText('Тип · Улун').parentElement.querySelector('svg'));
@@ -171,11 +177,13 @@ test('rating and number bounds', () => {
   screen.getByLabelText('Rating 4').click();
   expect(change).toHaveBeenCalledWith(null);
   screen.getByLabelText('Previous').click();
+
   for (const value of ['21', '1.5', '7']) {
     const el = screen.getByRole('spinbutton');
     fireEvent.change(el, { target: { value } });
     fireEvent.blur(el);
   }
+
   expect(change.mock.calls).toEqual([[null], [7]]);
 });
 
@@ -200,10 +208,14 @@ test('pressed card in dialog restores focus after dismissal', async () => {
   function Sample() {
     const [open, set] = React.useState(false);
 
+    const openDialog = () => set(true);
+
+    const closeDialog = () => set(false);
+
     return (
       <UI.Panel>
-        <UI.Button onClick={() => set(true)}>Open</UI.Button>
-        <UI.Dialog open={open} aria-label="Review" onClose={() => set(false)}>
+        <UI.Button onClick={openDialog}>Open</UI.Button>
+        <UI.Dialog open={open} aria-label="Review" onClose={closeDialog}>
           <UI.RecordCard>
             <UI.Button autoFocus aria-pressed>
               <UI.FlavorChip variant="review" label="Lemon" color="yellow" />
@@ -279,11 +291,13 @@ test('slider previews four when unset and commits only an explicit selection', (
   expect(cancel).toHaveBeenCalledOnce();
   expect(change).not.toHaveBeenCalled();
   rerender(show(2));
+
   for (const [i, label] of labels.entries()) {
     fireEvent.change(input, { target: { value: String(i) } });
     expect(input.getAttribute('aria-valuetext')).toBe(i + ' · ' + label);
     expect(screen.getByText(label)).toBeTruthy();
   }
+
   expect(change).not.toHaveBeenCalled();
   fireEvent.keyDown(input, { key: 'Enter' });
   fireEvent.keyDown(input, { key: ' ' });

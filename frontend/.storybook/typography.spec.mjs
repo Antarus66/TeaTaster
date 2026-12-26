@@ -44,6 +44,7 @@ for (const locale of ['en', 'ua']) {
     });
     expect(loaded).toEqual([2, 2, 2, 2]);
     const rendered = await inspectFonts(page);
+
     for (const selector of [
       '[data-category] text[font-size="28"] textPath',
       '[data-category] text[font-size="18"] textPath',
@@ -55,6 +56,7 @@ for (const locale of ['en', 'ua']) {
       await expect(page.locator(selector).first()).toHaveCSS('text-transform', 'uppercase');
       const fonts = await rendered(selector);
       expect(fonts.length, selector).toBeGreaterThan(0);
+
       for (const font of fonts) {
         expect(font.isCustomFont, selector).toBe(true);
         expect(font.familyName, selector).toContain('Source Sans 3');
@@ -79,9 +81,11 @@ for (const locale of ['en', 'ua']) {
     ]);
     const mixed = await rendered('h3');
     expect(mixed.length).toBeGreaterThan(0);
+
     for (const font of mixed) {
       expect(font).toMatchObject({ isCustomFont: true, familyName: expect.stringMatching(/Lora/) });
     }
+
     await expect(page.locator('#storybook-root button:disabled').first()).toBeDisabled();
   });
 }
@@ -132,11 +136,13 @@ test('wheel fallback preserves targets and keyboard selection', async ({ page })
   await page.reload();
   expect(await geometry()).toEqual(original);
   const rendered = await inspectFonts(page);
+
   for (const selector of ['[data-ring="outer"] text', '[data-category] textPath']) {
     const fonts = await rendered(selector);
     expect(fonts.length).toBeGreaterThan(0);
     expect(fonts.every((f) => !f.isCustomFont)).toBe(true);
   }
+
   const berry = page.locator('[data-id="raspberry"]');
   await berry.press('Enter');
   await expect(berry).toHaveAttribute('aria-pressed', 'true');

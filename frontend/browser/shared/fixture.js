@@ -43,6 +43,7 @@ async function fixture(page, provider = 'github', rated = false) {
 async function allTeas(page) {
   const rows = [];
   let cursor = null;
+
   do {
     const response = await page.request.get('/api/v1/teas/', { params: cursor ? { cursor } : {} });
 

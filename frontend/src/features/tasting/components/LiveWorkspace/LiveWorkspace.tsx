@@ -1,14 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useRef, useState } from 'react';
 
-import {
-  Heading,
-  Landscape,
-  ScrollPanel,
-  ScrollSummary,
-  ScrollToolbar,
-  Text,
-} from '@/design-system';
+import { Heading, Landscape, ScrollPanel, ScrollToolbar, Text } from '@/design-system';
 import { phoneWheel, useSquare } from '@/shared/hooks';
 import type { Aroma } from '@/domain/wheel';
 import type { Draft } from '@/domain/tasting';
@@ -19,6 +12,7 @@ import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
 
 import { useWorkspaceSize } from '@/features/tasting/hooks/useWorkspaceSize';
 import { useWorkspacePanes } from '@/features/tasting/components/LiveWorkspace/useWorkspacePanes';
+import { PaneSwitch } from '@/design-system/molecules/scroll/PaneSwitch';
 import { LiveWheel } from '@/features/tasting/components/LiveWorkspace/LiveWheel';
 import { useDraft } from '@/features/tasting/hooks/Drafts';
 import Save from '@/features/tasting/components/Save/Save';
@@ -29,6 +23,7 @@ import AromaList from '@/features/tasting/components/AromaList';
 
 import styles from '@/design-system/styles/phone.module.css';
 import signInStyles from '@/features/tasting/components/LiveWorkspace/signIn.module.css';
+import workspaceStyles from '@/design-system/styles/layout/workspace.module.css';
 
 type LiveWorkspaceProps = {
   owner?: string;
@@ -53,6 +48,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
   const phone = dimensions.width > 0 && dimensions.width <= 570;
   const showArt = dimensions.width > 570;
   const tea = selection?.id === draft?.id ? selection : undefined;
+  const teaName = tea?.name || t('ui.selectTea');
   const live = useLiveProfile(draft, panes.showSelections);
   const { tree, picks, group } = live;
   const diameter = phoneWheel(dimensions.width, dimensions.height, panes.active);
@@ -73,21 +69,20 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
     });
   }
 
+  const startAssignment = () => {
+    if (draft) setAssigning({ draft, picks });
+  };
+
   const tracking = draft && !draft.pending && (
     <ScrollToolbar ref={trackingRef}>
-      <Tracking
-        key={draft.id}
-        phone={phone}
-        draft={draft}
-        onAssign={() => setAssigning({ draft, picks })}
-      />
+      <Tracking key={draft.id} phone={phone} draft={draft} onAssign={startAssignment} />
     </ScrollToolbar>
   );
 
   const detailsPanel = (
     <ScrollPanel
       title={t('ui.details')}
-      className={`panel details ${styles.details}`}
+      className={`panel details ${workspaceStyles.panel} ${workspaceStyles.details} ${styles.details}`}
       hideTitle={phone}
       compact={phone}
       toolbar={guest && dimensions.wide && tracking}
@@ -127,7 +122,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
   const selectionsPanel = (
     <ScrollPanel
       title={t('ui.selections')}
-      className={`panel picks ${styles.picks}`}
+      className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${styles.picks}`}
       hideTitle={phone}
       compact={phone}
       toolbar={!dimensions.wide && tracking}
@@ -143,6 +138,38 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
     </ScrollPanel>
   );
 
+  const renderWorkspace = (editable: boolean) => (
+    <div
+      ref={area}
+      className={`workspace ${workspaceStyles.workspace} ${styles.workspace}`}
+      style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
+      data-details={panes.active}
+      data-compact-wheel={diameter !== undefined && diameter < 112}
+    >
+      {detailsPanel}
+      <div className={`circle ${workspaceStyles.circle}`} ref={ref}>
+        {editable && size > 0 && tree && draft && (
+          <LiveWheel draft={draft} size={size} tree={tree} picks={picks} group={group} />
+        )}
+      </div>
+      <PaneSwitch
+        pending={!!draft?.pending}
+        active={panes.active}
+        phone={phone}
+        teaName={teaName}
+        onSwitch={panes.switchPane}
+      />
+      {selectionsPanel}
+      {assigning && assigning.draft.id === draft?.id && !draft?.pending && (
+        <AssignmentDialog
+          draft={assigning.draft}
+          selected={assigning.picks}
+          onClose={closeAssignment}
+        />
+      )}
+    </div>
+  );
+
   return (
     <ProfileWorkspace
       identity={draft ? draft.owner + ':' + draft.id : ''}
@@ -150,54 +177,13 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       data={live.profile}
       current={group || undefined}
       pending={!!draft?.pending}
-      title={tea?.name || t('ui.selectTea')}
+      title={teaName}
       facts={tea?.facts}
       Scene={ProfileScene}
       Panel={ProfilePanel}
       onCurrent={live.changeInfusion}
     >
-      {(editable) => (
-        <div
-          ref={area}
-          className={`workspace ${styles.workspace}`}
-          style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
-          data-details={panes.active}
-          data-compact-wheel={diameter !== undefined && diameter < 112}
-        >
-          {detailsPanel}
-          <div className="circle" ref={ref}>
-            {editable && size > 0 && tree && draft && (
-              <LiveWheel draft={draft} size={size} tree={tree} picks={picks} group={group} />
-            )}
-          </div>
-          <ScrollSummary
-            className={`btn switch ${styles.summary}`}
-            disabled={!!draft?.pending}
-            aria-expanded={panes.active}
-            onClick={panes.switchPane}
-          >
-            {phone ? (
-              <>
-                <span>
-                  <b>{t(panes.active ? 'ui.selections' : 'ui.shortDetails')}</b> ·{' '}
-                  {tea?.name || t('ui.selectTea')}
-                </span>
-                <span aria-hidden>{panes.active ? '⌃' : '⌄'}</span>
-              </>
-            ) : (
-              t(panes.active ? 'ui.selections' : 'ui.details')
-            )}
-          </ScrollSummary>
-          {selectionsPanel}
-          {assigning && assigning.draft.id === draft?.id && !draft?.pending && (
-            <AssignmentDialog
-              draft={assigning.draft}
-              selected={assigning.picks}
-              onClose={closeAssignment}
-            />
-          )}
-        </div>
-      )}
+      {renderWorkspace}
     </ProfileWorkspace>
   );
 }

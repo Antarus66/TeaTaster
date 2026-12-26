@@ -1,12 +1,14 @@
 import React from 'react';
 import { expect, test } from 'vitest';
 import { render } from '@testing-library/react';
-import { ClassNames } from '@emotion/react';
+import { ClassNames, type ClassNamesContent } from '@emotion/react';
 
 import { DocumentTheme } from '@/design-system/theme/DocumentTheme';
 
 function Example({ gap }: { gap: number }) {
-  return <ClassNames>{({ css }) => <div className={css({ padding: gap })} />}</ClassNames>;
+  const renderBox = ({ css }: ClassNamesContent) => <div className={css({ padding: gap })} />;
+
+  return <ClassNames>{renderBox}</ClassNames>;
 }
 
 test('hydrates in order and keeps using the document marker across client renders', () => {
@@ -35,6 +37,7 @@ test('hydrates in order and keeps using the document marker across client render
   expect(styles.every((style) => style.nonce === 'initial')).toBe(true);
   unmount();
   marker.remove();
+
   for (const style of styles) {
     style.remove();
   }

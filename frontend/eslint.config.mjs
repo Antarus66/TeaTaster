@@ -1,5 +1,7 @@
 import next from 'eslint-config-next/core-web-vitals';
 
+const separatedStatements = ['if', 'for', 'while', 'do'];
+
 export default [
   ...next,
   { ignores: ['**/test-results/**'] },
@@ -8,8 +10,8 @@ export default [
       curly: ['error', 'multi-line', 'consistent'],
       'padding-line-between-statements': [
         'error',
-        { blankLine: 'always', prev: '*', next: 'if' },
-        { blankLine: 'always', prev: 'if', next: '*' },
+        { blankLine: 'always', prev: '*', next: separatedStatements },
+        { blankLine: 'always', prev: separatedStatements, next: '*' },
       ],
       'one-var': ['error', 'never'],
       'import/first': 'error',

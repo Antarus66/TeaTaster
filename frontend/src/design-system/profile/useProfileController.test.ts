@@ -132,8 +132,10 @@ it('keeps manual selections across projections without scheduling any advancemen
   view('tower');
   // The current draft can be empty, even when earlier groups have observations.
   expect(state().selection).toEqual(group(7));
+
   for (const choice of [group(1), all, lemon]) {
     select(choice);
+
     for (const projection of ['profile', 'tower'] as const) {
       view(projection);
       expect(vi.getTimerCount()).toBe(0);
@@ -141,6 +143,7 @@ it('keeps manual selections across projections without scheduling any advancemen
       expect(state().selection).toEqual(choice);
     }
   }
+
   expect(onCurrent).not.toHaveBeenCalled();
   view('wheel');
   expect(onCurrent).toHaveBeenCalledExactlyOnceWith(1);

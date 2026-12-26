@@ -46,6 +46,55 @@ export function IntensitySlider({ ref, label, labels, value, preview, onChange, 
     onChange(n || undefined);
   }
 
+  const ticks = stops.map((i) => (
+    <span key={i} className={s.tick} data-filled={i <= position} style={{ left: i * 20 + '%' }} />
+  ));
+
+  const changeLevel = (e: React.ChangeEvent<HTMLInputElement>) =>
+    set(stops[e.currentTarget.valueAsNumber]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      commit(position);
+    } else if (e.key === 'Escape') {
+      set(undefined);
+      onCancel();
+    } else if (/^[0-5]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      commit(stops[Number(e.key)]);
+    }
+  };
+
+  const beginDrag = (e: React.PointerEvent<HTMLInputElement>) => {
+    if (!e.isPrimary || e.button !== 0) return;
+
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    set(level(e.clientX));
+  };
+
+  const moveDrag = (e: React.PointerEvent<HTMLInputElement>) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) set(level(e.clientX));
+  };
+
+  const cancelDrag = () => {
+    set(undefined);
+    onCancel();
+  };
+
+  const endDrag = (e: React.PointerEvent<HTMLInputElement>) => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+
+    const b = e.currentTarget.getBoundingClientRect();
+
+    if (e.clientY < b.top || e.clientY > b.bottom || e.clientX < b.left || e.clientX > b.right) {
+      set(undefined);
+      onCancel();
+    } else {
+      commit(level(e.clientX));
+    }
+  };
+
   return (
     <Surface className={s.panel}>
       <div className={s.track}>
@@ -54,14 +103,7 @@ export function IntensitySlider({ ref, label, labels, value, preview, onChange, 
         </Text>
         <div className={s.rail} ref={rail} aria-hidden>
           <div className={s.fill} style={{ width: position * 20 + '%' }} />
-          {stops.map((i) => (
-            <span
-              key={i}
-              className={s.tick}
-              data-filled={i <= position}
-              style={{ left: i * 20 + '%' }}
-            />
-          ))}
+          {ticks}
           <span className={s.thumb} style={{ left: position * 20 + '%' }}>
             {position}
           </span>
@@ -79,49 +121,12 @@ export function IntensitySlider({ ref, label, labels, value, preview, onChange, 
           value={position}
           aria-label={label}
           aria-valuetext={position + ' · ' + labels[position]}
-          onChange={(e) => set(stops[e.currentTarget.valueAsNumber])}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              commit(position);
-            } else if (e.key === 'Escape') {
-              set(undefined);
-              onCancel();
-            } else if (/^[0-5]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) {
-              commit(stops[Number(e.key)]);
-            }
-          }}
-          onPointerDown={(e) => {
-            if (!e.isPrimary || e.button !== 0) return;
-
-            e.preventDefault();
-            e.currentTarget.setPointerCapture(e.pointerId);
-            set(level(e.clientX));
-          }}
-          onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) set(level(e.clientX));
-          }}
-          onPointerCancel={() => {
-            set(undefined);
-            onCancel();
-          }}
-          onPointerUp={(e) => {
-            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-
-            const b = e.currentTarget.getBoundingClientRect();
-
-            if (
-              e.clientY < b.top ||
-              e.clientY > b.bottom ||
-              e.clientX < b.left ||
-              e.clientX > b.right
-            ) {
-              set(undefined);
-              onCancel();
-            } else {
-              commit(level(e.clientX));
-            }
-          }}
+          onChange={changeLevel}
+          onKeyDown={handleKeyDown}
+          onPointerDown={beginDrag}
+          onPointerMove={moveDrag}
+          onPointerCancel={cancelDrag}
+          onPointerUp={endDrag}
         />
       </div>
       <Text className={s.caption} aria-hidden>

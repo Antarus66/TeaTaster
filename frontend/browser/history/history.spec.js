@@ -97,6 +97,7 @@ test('all seven filters preserve the complete original picks and corrected tea',
   await page.setViewportSize({ width: 390, height: 844 });
   const card = page.locator('.record').filter({ hasText: name });
   await expect(card).toBeInViewport();
+
   for (const [k, v] of Object.entries({
     name,
     type: String(saved.tea.type),
@@ -108,6 +109,7 @@ test('all seven filters preserve the complete original picks and corrected tea',
   })) {
     await filter(page, k, v);
   }
+
   await expect(page.locator('.filters .pill')).toHaveCount(7);
   const strip = page.locator('.filters>div');
   expect(await strip.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
@@ -140,6 +142,7 @@ test('all seven filters preserve the complete original picks and corrected tea',
   await expect(page.locator('time')).toContainText(/\d{2}:\d{2}:\d{2}/);
   const lemons = page.locator('button[aria-pressed] span').getByText('Lemon', { exact: true });
   await expect(lemons).toHaveCount(2);
+
   for (const lemon of await lemons.all()) {
     await expect(lemon.locator('..')).toHaveCSS('background-color', 'rgb(222, 153, 130)');
   }

@@ -19,7 +19,7 @@ test('valid public composition and forbidden targets', () => {
   const screen = 'src/features/tasting/components/LiveWorkspace/LiveWorkspace.tsx';
   expect(boundary(page, screen)).toBeUndefined();
   expect(boundary('src/pages/_app.tsx', screen)).toMatch(/route/);
-  expect(boundary('src/shell/index.ts', 'src/shell/components/Home.tsx')).toMatch(/route/);
+  expect(boundary('src/shell/index.ts', 'src/shell/components/Home/Home.tsx')).toMatch(/route/);
   expect(boundary('src/shell/index.ts', screen)).toMatch(/route/);
   expect(boundary(page, api)).toBeUndefined();
   expect(boundary(api, privateFile)).toBeUndefined();
@@ -85,7 +85,9 @@ test('aliases work internally but cannot bypass a feature boundary', () => {
 
 test('the source root, tooling and CSS aliases resolve to real paths', () => {
   const resolveModule = resolver();
-  expect(resolveModule(page, '@/shell/components/Home')).toBe('src/shell/components/Home.tsx');
+  expect(resolveModule(page, '@/shell/components/Home/Home')).toBe(
+    'src/shell/components/Home/Home.tsx',
+  );
   expect(resolveModule(page, '@stories/review/springMist')).toBe('stories/review/springMist.ts');
   expect(resolveModule(page, '#browser/shared/login.js')).toBe('browser/shared/login.js');
   expect(resolveModule(page, '~@public/paper-fibre.png')).toBe('public/paper-fibre.png');

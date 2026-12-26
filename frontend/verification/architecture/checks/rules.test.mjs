@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 import { checkOwner, inventory } from '#verification/architecture/inventory.mjs';
+import { markup } from '#verification/architecture/markup.mjs';
 import { components, measure } from '#verification/architecture/components.mjs';
 import { features, roots } from '#verification/architecture/policy.mjs';
 
@@ -17,6 +18,7 @@ function inspect(data) {
       { text, ast: ts.createSourceFile(file, text, 99, true) },
     ]),
   );
+  markup(files, (...issue) => issues.push(issue));
   components(files, (...issue) => issues.push(issue));
   return issues;
 }
@@ -77,9 +79,11 @@ test('locations and roles', () => {
 test('physical line boundaries and scoped size exception', () => {
   const issues = [];
   const report = (...item) => issues.push(item);
+
   for (const size of [200, 201, 300, 301]) {
     measure(file, size, report);
   }
+
   expect(issues.map((i) => i[4])).toEqual([true, true, false]);
   const exception = {
     [file]: { max: 305, reason: 'one operation', review: 'split when behavior changes' },
@@ -88,6 +92,7 @@ test('physical line boundaries and scoped size exception', () => {
   measure(file, 306, report, exception);
   measure('other', 301, report, exception);
   expect(issues.slice(3).map((i) => i[4])).toEqual([true, false, false]);
+
   for (const size of [50, 51]) {
     expect(inspect({ [file]: 'function helper(){' + '\n'.repeat(size - 1) + '}\n' })).toHaveLength(
       size - 50,
@@ -101,19 +106,25 @@ test('scan direct files including hidden sources, nested folders and unknown roo
     for (const name of roots) {
       mkdirSync(join(root, name));
     }
+
     const write = (file) => writeFileSync(join(root, file), '');
+
     for (let i = 0; i < 7; i++) {
       write('tests/' + i + '.ts');
       mkdirSync(join(root, 'tests', String(i)));
     }
+
     for (const name of ['asset.png', 'README.md', '0/nested.ts']) {
       write('tests/' + name);
     }
+
     mkdirSync(join(root, 'src/features/history/components/a/b/c/d'), { recursive: true });
+
     for (const name of features) {
       mkdirSync(join(root, 'src/features', name), { recursive: true });
       write('src/features/' + name + '/index.ts');
     }
+
     const issues = [];
     const scan = () => inventory((...args) => issues.push(args[0]), root);
     scan();
@@ -156,7 +167,7 @@ test('rejects a misplaced view or a story disconnected from the primary componen
   expect(issues).toEqual(['LOCATION']);
 });
 
-test('formatting separates adjacent guards and keeps the else branch attached', async () => {
+test('formatting separates guards and loops and keeps each compound statement intact', async () => {
   const format = new ESLint({ fix: true, fixTypes: ['layout'] });
   const expected = `function check(value) {
   const length = value.length;
@@ -165,6 +176,18 @@ test('formatting separates adjacent guards and keeps the else branch attached', 
 
   if (length === 1) return 1;
   else if (length === 2) return 2;
+
+  for (let i = 0; i < length; i++) work(i);
+
+  for (const item of value) work(item);
+
+  for (const key in value) work(key);
+
+  while (pending()) work();
+
+  do {
+    work();
+  } while (pending());
 
   return 3;
 }
@@ -177,4 +200,46 @@ test('formatting separates adjacent guards and keeps the else branch attached', 
     const [again] = await format.lintText(expected, { filePath });
     expect(again.output).toBeUndefined();
   }
+});
+
+test('JSX references handlers and precomputed lists across components, stories and tests', () => {
+  for (const path of [
+    'src/shell/components/List.tsx',
+    'stories/List.stories.tsx',
+    'tests/list.test.jsx',
+  ]) {
+    const check = (code) => inspect({ [path]: code }).map(([rule]) => rule);
+    expect(
+      check('const rows = items.map(render); const list = <List onClick={select}>{rows}</List>'),
+    ).toEqual([]);
+    expect(
+      check(
+        'const list = <List onClick={() => save()}>{items.map(function(item){return item})}</List>',
+      ),
+    ).toEqual(['CALLBACK', 'CALLBACK']);
+    expect(check('const list = <List actions={{ save() {} }} />')).toEqual(['CALLBACK']);
+  }
+});
+
+test('one advisory per outer JSX block above 100 lines', () => {
+  const view = (size) =>
+    inspect({
+      'stories/List.stories.tsx': 'const list = <><List>' + '\n'.repeat(size - 1) + '</List></>',
+    });
+  expect(view(100)).toEqual([]);
+  expect(view(101)).toEqual([
+    ['MARKUP', 'stories/List.stories.tsx', 1, expect.stringContaining('101'), true],
+  ]);
+});
+
+test('global CSS is reserved for document defaults and shared assets', () => {
+  const reset = 'src/styles/globals.css';
+  expect(
+    inspect({ [reset]: 'html,body{} button:disabled{}', 'src/shell/list.module.css': '.list{}' }),
+  ).toEqual([]);
+  expect(
+    inspect({ [reset]: '@media print {body, .list {}}', 'src/shell/list.css': '.list{}' }).map(
+      ([rule]) => rule,
+    ),
+  ).toEqual(['STYLE', 'STYLE']);
 });

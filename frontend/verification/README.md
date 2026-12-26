@@ -97,8 +97,13 @@ tracked and untracked payloads for accidental defaults.
 
 Use Node 24 and run `npm ci` in `frontend/`. Read the [architecture guide](../ARCHITECTURE.md).
 Run `npm run verify:architecture` for the local rules and their fixture tests.
+The check rejects inline JSX callbacks and view selectors in the global reset.
+For each JSX warning above 100 lines, identify a useful subcomponent or record
+why the block stays together. Test affected stories and gateway routes at
+desktop and phone widths. Retain the selectors used for focus and responsive layout.
 Run `npm run format:check` for Prettier and `npm run lint` for ESLint and design
-system boundaries. Use `npm run format` to apply the [formatting rules](../ARCHITECTURE.md#code-style).
+system boundaries. Use `npm run format` to apply the [formatting rules](../ARCHITECTURE.md#code-style),
+including separation around guards and loops.
 The pull request job **Frontend architecture** runs the read-only checks. A repository
 administrator can select this job as a required check. The workflow alone does
 not configure branch protection.

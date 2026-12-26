@@ -12,16 +12,28 @@ function Example({ compact = false }: { compact?: boolean }) {
   const [more, setMore] = useState(false);
   const [paint, setPaint] = useState(true);
 
+  const toggleSize = () => setSmall(!small);
+
+  const toggleContent = () => setMore(!more);
+
+  const togglePaint = () => setPaint(!paint);
+
+  const inputs =
+    more &&
+    Array.from({ length: 10 }, (_, i) => (
+      <Input key={i} aria-label={t('ui.infusion', { number: i + 1 })} />
+    ));
+
   return (
     <div style={{ display: 'grid', gap: tokens.space[16] }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.space[8] }}>
-        <Button aria-pressed={small} onClick={() => setSmall(!small)}>
+        <Button aria-pressed={small} onClick={toggleSize}>
           {ua ? 'Компактно' : 'Compact'}
         </Button>
-        <Button aria-pressed={more} onClick={() => setMore(!more)}>
+        <Button aria-pressed={more} onClick={toggleContent}>
           {ua ? 'Додаткові поля' : 'More fields'}
         </Button>
-        <Button aria-pressed={paint} onClick={() => setPaint(!paint)}>
+        <Button aria-pressed={paint} onClick={togglePaint}>
           {ua ? 'Малюнок' : 'Artwork'}
         </Button>
       </div>
@@ -41,10 +53,7 @@ function Example({ compact = false }: { compact?: boolean }) {
           footer={<Button>{t('ui.confirm')}</Button>}
         >
           <Input aria-label={t('ui.tea')} defaultValue="Spring Mist" />
-          {more &&
-            Array.from({ length: 10 }, (_, i) => (
-              <Input key={i} aria-label={t('ui.infusion', { number: i + 1 })} />
-            ))}
+          {inputs}
         </ScrollPanel>
         <ScrollPanel
           title={t('ui.selections')}

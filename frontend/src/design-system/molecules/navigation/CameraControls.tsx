@@ -41,15 +41,13 @@ export function CameraControls({
   infusions,
 }: CameraProps) {
   function toggle(label: string, control: Toggle) {
+    const toggleControl = (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (!disabled) control.onChange(event.target.checked);
+    };
+
     return (
       <label>
-        <Checkbox
-          disabled={disabled}
-          checked={control.checked}
-          onChange={(event) => {
-            if (!disabled) control.onChange(event.target.checked);
-          }}
-        />
+        <Checkbox disabled={disabled} checked={control.checked} onChange={toggleControl} />
         {label}
       </label>
     );

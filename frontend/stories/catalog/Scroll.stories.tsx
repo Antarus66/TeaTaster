@@ -20,6 +20,9 @@ import { tokens } from '@/design-system/tokens';
 
 import { choices } from '@stories/review/springMist';
 
+import formsStyles from '@/design-system/styles/layout/forms.module.css';
+import workspaceStyles from '@/design-system/styles/layout/workspace.module.css';
+
 function Example({ details = false, crowded = false }: { details?: boolean; crowded?: boolean }) {
   const { t, i18n } = useTranslation();
   const [form, showForm] = useState(details);
@@ -28,9 +31,42 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
   const infusion = t('ui.infusion', { number: 2 });
   const locale = i18n.language === 'ua' ? 'ua' : 'en';
 
+  const toggleForm = () => showForm(!form);
+
+  const closeForm = () => showForm(false);
+
+  const preventSubmit = (event: React.SubmitEvent<HTMLFormElement>) => event.preventDefault();
+
+  const updateValue = (e: React.ChangeEvent<HTMLInputElement>) => setValue(e.target.value);
+
+  const chips = (crowded ? choices : choices.slice(0, 2)).map((item) => (
+    <FlavorChip key={item.id} variant="review" label={item[locale]} color={item.color} />
+  ));
+
+  const selections = picks.map((id) => {
+    const label = choices[id][locale];
+
+    const removePick = () => setPicks(picks.filter((key) => key !== id));
+
+    return (
+      <FlavorChip
+        key={id}
+        variant="live"
+        id={choices[id].id}
+        infusion={2}
+        label={label}
+        color={choices[id].color}
+        removeLabel={t('ui.remove', { label }) + ' · ' + infusion}
+        onRemove={removePick}
+      />
+    );
+  });
+
+  const resetPicks = () => setPicks([0, 9, 12]);
+
   return (
     <div style={{ maxWidth: tokens.size.panel, display: 'grid', gap: tokens.space[12] }}>
-      <ScrollSummary aria-expanded={form} onClick={() => showForm(!form)}>
+      <ScrollSummary aria-expanded={form} onClick={toggleForm}>
         <b>{t(form ? 'ui.selections' : 'ui.shortDetails')}</b> · Spring Mist
       </ScrollSummary>
       <div style={{ display: 'grid', height: crowded ? 310 : 440 }}>
@@ -45,66 +81,39 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
         >
           {form ? (
             <ScrollForm
-              className="saveForm"
+              className={`saveForm ${formsStyles.saveForm}`}
               decoration={!details && <Landscape scene="hills" />}
               footer={
                 <footer>
-                  <Button
-                    variant="primary"
-                    disabled={!(Number(value) > 0)}
-                    onClick={() => showForm(false)}
-                  >
+                  <Button variant="primary" disabled={!(Number(value) > 0)} onClick={closeForm}>
                     {t('ui.confirm')}
                   </Button>
                 </footer>
               }
-              onSubmit={(event) => event.preventDefault()}
+              onSubmit={preventSubmit}
             >
               <fieldset>
                 <FormField
                   label={t('ui.temperature')}
                   error={Number(value) > 0 ? undefined : t('ui.invalidMeasurement')}
                 >
-                  <Input type="number" value={value} onChange={(e) => setValue(e.target.value)} />
+                  <Input type="number" value={value} onChange={updateValue} />
                 </FormField>
               </fieldset>
             </ScrollForm>
           ) : (
-            <ScrollTray className="tray" decoration={!details && <Landscape scene="valley" />}>
+            <ScrollTray
+              className={`tray ${workspaceStyles.tray}`}
+              decoration={!details && <Landscape scene="valley" />}
+            >
               <InfusionGroup variant="ruled" heading={t('ui.infusion', { number: 1 })}>
-                <ChipList>
-                  {(crowded ? choices : choices.slice(0, 2)).map((item) => (
-                    <FlavorChip
-                      key={item.id}
-                      variant="review"
-                      label={item[locale]}
-                      color={item.color}
-                    />
-                  ))}
-                </ChipList>
+                <ChipList>{chips}</ChipList>
               </InfusionGroup>
               <InfusionGroup variant="ruled" heading={`${infusion} · ${t('ui.current')}`} current>
                 {picks.length ? (
-                  <ChipList>
-                    {picks.map((id) => {
-                      const label = choices[id][locale];
-
-                      return (
-                        <FlavorChip
-                          key={id}
-                          variant="live"
-                          id={choices[id].id}
-                          infusion={2}
-                          label={label}
-                          color={choices[id].color}
-                          removeLabel={t('ui.remove', { label }) + ' · ' + infusion}
-                          onRemove={() => setPicks(picks.filter((key) => key !== id))}
-                        />
-                      );
-                    })}
-                  </ChipList>
+                  <ChipList>{selections}</ChipList>
                 ) : (
-                  <Button onClick={() => setPicks([0, 9, 12])}>{t('ui.restore')}</Button>
+                  <Button onClick={resetPicks}>{t('ui.restore')}</Button>
                 )}
               </InfusionGroup>
             </ScrollTray>

@@ -38,6 +38,7 @@ it('fits the wheel first, moves points from their spokes, and projects all heigh
   expect(mid.lift).toBe(0);
   const flat = at(stops.profile);
   const { planes } = profileGeometry(profileFixtures.spring);
+
   for (const point of planes.flatMap((p) => p.points)) {
     const origin = start.mark(point);
     expect(Math.hypot(origin.x - start.cx, origin.y - start.cy) / start.scale).toBeCloseTo(246);
@@ -48,6 +49,7 @@ it('fits the wheel first, moves points from their spokes, and projects all heigh
     });
     expect(flat.project({ ...point, y: 0 })).toEqual(projected);
   }
+
   expect(at((stops.profile + stops.tower) / 2).lift).toBe(0.5);
   expect(at(stops.tower).lift).toBe(1);
 });
@@ -77,10 +79,12 @@ it('applies the SVG ground matrix to canvas points for every pose, aspect and ca
 it('keeps the lone first contour, markers and infusion leader on the disk throughout lift', () => {
   const { planes } = profileGeometry(profileFixtures.levels);
   const [first] = planes;
+
   for (const time of [stops.profile, 1490, stops.tower]) {
     const camera = { ...initialCamera, azimuth: 1.7, zoom: 1.18 };
     const frame = projection(viewport, wheel, camera, time, profileState, first.height, 1);
     expect(first.outline.every((v) => v.y === 0)).toBe(true);
+
     for (const point of first.points) {
       expect(frame.mark(point)).toEqual(frame.project({ ...point, y: 0 }));
     }
@@ -101,6 +105,7 @@ it('keeps projected tips independent of level and uses the complete alternate la
   expect(svg.querySelectorAll('[data-ring=outer]')).toHaveLength(120);
   expect(svg.querySelector('circle')?.getAttribute('r')).toBe('965');
   expect(svg.querySelectorAll('[data-family] text[font-size="28"]')).toHaveLength(14);
+
   for (const id of ['0', '6', '9']) {
     const node = svg.querySelector('[data-id="' + id + '"]')!;
     const paths = node.querySelectorAll('path');
@@ -109,6 +114,7 @@ it('keeps projected tips independent of level and uses the complete alternate la
     expect(paths[0].getAttribute('fill-opacity')).toBe('.86');
     expect(node.querySelector('text')?.getAttribute('font-weight')).toBe('700');
   }
+
   expect(svg.querySelector('[data-selected=false] path')?.getAttribute('d')).toMatch(/A980,980/);
   const alternate = new AromaTree({
     color: tokens.color.muted,
@@ -132,6 +138,7 @@ it('uses CSS-pixel distances on the boundary and prioritizes a focused occurrenc
   const a: Mark = { x: 60, y: 30, point: lemon, name: 'Lemon', color: tokens.color.paper };
   const b: Mark = { ...a, point: { ...lemon, number: 2 } };
   const selection = { kind: 'cell', number: 1, id: lemon.id } as const;
+
   for (const [tower, touch, r] of [
     [true, true, 24],
     [false, true, 24],
@@ -204,6 +211,7 @@ it('keeps the original sparse heights and all twenty narrow-screen number target
   );
   const slots = levels(frame, profileGeometry(profileFixtures.many).planes, true);
   expect(slots).toHaveLength(20);
+
   for (const slot of slots) {
     expect(slot.size).toBeGreaterThanOrEqual(24);
     expect(slot.x + slot.size / 2).toBeLessThanOrEqual(frame.width);

@@ -86,6 +86,12 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
     detail = t('profile.empty');
   }
 
+  const selectTrace = (id: string) => select(id ? { kind: 'aroma', id } : { kind: 'all' });
+
+  const switchPanel = (panel: PanelTab) => dispatch({ type: 'panel', panel });
+
+  const showAll = () => select({ kind: 'all' });
+
   return (
     <ScrollPanel title={context} hideTitle compact={small} className={s.scroll}>
       <div className={s.intro}>
@@ -104,7 +110,7 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
           options={rows}
           value={aroma?.id ?? ''}
           summary={groupName || (aroma && tracking ? matches.join(' · ') : t('ui.allAromas'))}
-          onChange={(id) => select(id ? { kind: 'aroma', id } : { kind: 'all' })}
+          onChange={selectTrace}
         />
       </div>
       <div className={s.bar}>
@@ -117,14 +123,14 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
             { value: 'table', label: t('profile.table') },
             { value: 'infusions', label: t('ui.reviewTitle') },
           ]}
-          onChange={(panel) => dispatch({ type: 'panel', panel })}
+          onChange={switchPanel}
         />
         {tracking && (
           <AllControl
             label={t('profile.all')}
             all={selection.kind === 'all'}
             disabled={!groups.length}
-            onAll={() => select({ kind: 'all' })}
+            onAll={showAll}
           />
         )}
       </div>

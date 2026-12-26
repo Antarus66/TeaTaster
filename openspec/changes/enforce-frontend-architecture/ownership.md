@@ -18,6 +18,9 @@ file by owner. Static assets under `public/` and reference images stay in place.
 - Home moves to the shell. Routes load screen entries separately from the shared providers.
 - Single-file components share their parent directory. Components with dedicated files keep a named directory.
   ProfilePanel separates Infusions, Table and useReveal. ProfileScene delegates canvas effects to useStage.
+- Keep document defaults in `src/styles/globals.css`. The design system owns shared navigation,
+  listing, workspace and form styles. The shell and features own individual view styles.
+  Home and Library each gained a dedicated stylesheet and a named directory.
 - The old aroma list stylesheet had no importer at the base revision. Removing it leaves the rendered selection tray unchanged.
 
 ## Original files
@@ -318,14 +321,17 @@ Each path is relative to the directory in the first column.
 | `src/design-system/molecules/forms` | `CheckboxCell.tsx`, `FormField.tsx`, `NavigationItem.tsx`, `Rating.tsx` |
 | `src/design-system/molecules/navigation` | `AllControl.tsx`, `ProfileAroma.tsx`, `ProfileNumber.tsx`, `Tabs.tsx`, `TraceSelect.tsx` |
 | `src/design-system/molecules/records` | `ArchiveButton.tsx`, `ArchiveDrawer.tsx`, `ReadingLine.tsx`, `RestoreButton.tsx`, `TeaRow.tsx` |
-| `src/design-system/molecules/scroll` | `Closing.tsx`, `ScrollForm.tsx`, `ScrollSummary.tsx`, `ScrollTray.tsx` |
+| `src/design-system/molecules/scroll` | `Closing.tsx`, `PaneSwitch.tsx`, `ScrollForm.tsx`, `ScrollSummary.tsx`, `ScrollTray.tsx` |
 | `src/design-system/molecules/scroll/ScrollPanel` | `ScrollPanel.tsx` |
 | `src/design-system/molecules/selections` | `ChipList.tsx`, `FilterChip.tsx`, `FlavorChip.tsx`, `RemovableChip.tsx` |
 | `src/design-system/organisms/AromaCircle` | `ChoiceRing.tsx`, `geometry.test.ts`, `geometry.ts` |
+| `src/design-system/organisms/AromaCircle/categories` | `CategoryBands.tsx`, `FamilyLabels.tsx` |
+| `src/design-system/organisms/MetadataForm` | `BrewingInputs.tsx` |
 | `src/design-system/organisms/ProfilePanel` | `Infusions.tsx`, `Table.tsx` |
-| `src/design-system/organisms/ProfileScene` | `useStage.ts` |
+| `src/design-system/organisms/ProfileScene` | `InfusionMarkers.tsx`, `useStage.ts` |
 | `src/design-system/organisms/Result` | `ReviewSelections.tsx` |
 | `src/design-system/profile` | `useProfileController.ts`, `workspace.ts` |
+| `src/design-system/styles/layout` | `forms.module.css`, `listing.module.css`, `navigation.module.css`, `workspace.module.css` |
 | `src/design-system/templates` | `ActionRow.tsx`, `ListingLayout.tsx`, `Panel.tsx`, `RecordCard.tsx` |
 | `src/design-system/utils` | `classes.ts`, `selectionAction.ts`, `withDecoration.ts` |
 | `src/domain/profile` | `index.ts` |
@@ -338,6 +344,7 @@ Each path is relative to the directory in the first column.
 | `src/features/account/hooks` | `signInContext.ts`, `useSessionState.ts` |
 | `src/features/account/types` | `session.ts` |
 | `src/features/history` | `index.ts` |
+| `src/features/history/components/HistoryFilters` | `FilterFields.tsx` |
 | `src/features/history/hooks` | `useHistory.ts` |
 | `src/features/history/services` | `historyService.ts` |
 | `src/features/history/types` | `history.types.ts` |
@@ -346,27 +353,30 @@ Each path is relative to the directory in the first column.
 | `src/features/review/services` | `tastings.ts` |
 | `src/features/sharing` | `index.ts` |
 | `src/features/sharing/components` | `PublicReview.tsx`, `SharedResult.tsx` |
-| `src/features/sharing/components/PrivacyDrawer` | `GrantControls.tsx`, `PrivacyDrawer.tsx`, `useGrant.ts` |
+| `src/features/sharing/components/PrivacyDrawer` | `ConfirmAction.tsx`, `GrantControls.tsx`, `PrivacyDrawer.tsx`, `useGrant.ts` |
 | `src/features/sharing/services` | `grants.ts` |
 | `src/features/tasting` | `index.ts` |
 | `src/features/tasting/components` | `AssignmentDialog.tsx` |
+| `src/features/tasting/components/AssignInfusions` | `AssignmentRow.tsx` |
+| `src/features/tasting/components/DraftNotice` | `DraftNotice.module.css`, `DraftNotice.tsx` |
 | `src/features/tasting/components/LiveWorkspace` | `LiveWheel.tsx`, `LiveWorkspace.tsx`, `useLiveProfile.ts`, `useWorkspacePanes.ts` |
-| `src/features/tasting/components/Save` | `useSaveSubmission.ts` |
-| `src/features/tasting/components/SelectionTray` | `SelectionTray.tsx` |
+| `src/features/tasting/components/Save` | `TeaPicker.tsx`, `useSaveSubmission.ts` |
+| `src/features/tasting/components/SelectionTray` | `SelectionTray.module.css`, `SelectionTray.tsx` |
+| `src/features/tasting/components/Tracking` | `Tracking.module.css` |
 | `src/features/tasting/hooks` | `useTeaOptions.ts`, `useWorkspaceSize.ts` |
 | `src/features/tasting/models` | `measurements.ts`, `selections.ts` |
 | `src/features/tasting/services` | `saveTasting.test.ts`, `saveTasting.ts` |
 | `src/features/tea-collection` | `index.ts` |
-| `src/features/tea-collection/components` | `Library.tsx` |
+| `src/features/tea-collection/components/Library` | `Library.module.css`, `Library.tsx` |
 | `src/features/tea-collection/hooks` | `useCollection.ts` |
 | `src/features/tea-collection/services` | `teaService.ts` |
 | `src/shared/hooks` | `index.ts`, `wheelSize.ts` |
 | `src/shared/http` | `client.test.ts`, `client.ts`, `index.ts`, `privateLists.ts` |
 | `src/shared/i18n` | `index.ts` |
 | `src/shell` | `index.ts` |
-| `src/shell/components` | `Home.tsx` |
+| `src/shell/components/Home` | `Home.module.css`, `Home.tsx` |
 | `verification` | `aliases.mjs` |
-| `verification/architecture` | `components.mjs`, `index.mjs`, `inventory.mjs`, `policy.mjs`, `skills.mjs` |
+| `verification/architecture` | `components.mjs`, `index.mjs`, `inventory.mjs`, `markup.mjs`, `policy.mjs`, `skills.mjs` |
 | `verification/architecture/checks` | `graph.test.mjs`, `rules.test.mjs`, `skills.test.mjs` |
 | `verification/architecture/continuity` | `artifacts.mjs`, `check.mjs`, `expected.json`, `identities.mjs`, `register.mjs` |
 | `verification/architecture/graph` | `check.mjs`, `resolve.mjs` |

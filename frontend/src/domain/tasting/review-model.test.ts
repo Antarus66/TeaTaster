@@ -9,6 +9,7 @@ function freeze<T extends object>(value: T): T {
   for (const child of Object.values(value)) {
     if (child && typeof child === 'object') freeze(child);
   }
+
   return Object.freeze(value);
 }
 
@@ -88,12 +89,14 @@ test('strengths stay on the original occurrence through sorting and filtering', 
       { ...spring.groups[1], intensities: { lemon: 4 } },
     ],
   };
+
   for (const language of ['en', 'ua']) {
     const model = project(rated, language);
     expect(selectReview(model, 0).shown.map((g) => g.intensities?.lemon)).toEqual([4, 2]);
     expect(selectReview(model, 2).shown[0].intensities).toEqual({ lemon: 2 });
     expect(model.choices.get('lemon')).not.toHaveProperty('intensity');
   }
+
   expect(
     project({ ...flat, groups: [{ picks: ['lemon'], intensities: { lemon: 1 } }] }).groups[0]
       .intensities,

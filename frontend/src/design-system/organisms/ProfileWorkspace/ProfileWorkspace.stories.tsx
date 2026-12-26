@@ -26,6 +26,8 @@ import {
 import { profileFixtures } from '@stories/profile/profileFixtures';
 
 import phone from '@/design-system/styles/phone.module.css';
+import navigationStyles from '@/design-system/styles/layout/navigation.module.css';
+import workspaceStyles from '@/design-system/styles/layout/workspace.module.css';
 
 // Controlled slots isolate header and layout behavior from drawing and data adapters.
 function Scene({ state, onRest }: SceneProps) {
@@ -45,22 +47,23 @@ function Scene({ state, onRest }: SceneProps) {
 function Panel({ data, state, dispatch, title }: PanelProps) {
   const { t } = useTranslation();
 
-  return (
-    <ScrollPanel title={title}>
-      {data.groups.map(
-        ({ number }) =>
-          number && (
-            <ProfileNumber
-              key={number}
-              number={number}
-              label={t('ui.infusion', { number })}
-              active={state.selection.kind === 'group' && state.selection.number === number}
-              onClick={() => dispatch({ type: 'select', selection: { kind: 'group', number } })}
-            />
-          ),
-      )}
-    </ScrollPanel>
-  );
+  const markers = data.groups.map(({ number }) => {
+    if (!number) return null;
+
+    const selectGroup = () => dispatch({ type: 'select', selection: { kind: 'group', number } });
+
+    return (
+      <ProfileNumber
+        key={number}
+        number={number}
+        label={t('ui.infusion', { number })}
+        active={state.selection.kind === 'group' && state.selection.number === number}
+        onClick={selectGroup}
+      />
+    );
+  });
+
+  return <ScrollPanel title={title}>{markers}</ScrollPanel>;
 }
 
 const data = profileFixtures.many;
@@ -86,6 +89,71 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
   const route = shared
     ? { mode: 'review' as const, onFilter: choose }
     : { mode: 'live' as const, onCurrent: choose, pending: false };
+
+  const renderWorkspace = (active: boolean) => {
+    const selectedGroups = data.groups.flatMap((group) =>
+      current && current !== group.number ? [] : group.picks,
+    );
+
+    const toggleDetails = () => expand(!details);
+
+    const rows = data.groups.map(({ number }) => {
+      const selectRow = () => choose(number);
+
+      return (
+        number && (
+          <ReviewRow
+            key={number}
+            label={t('ui.infusion', { number })}
+            active={current === number}
+            onSelect={selectRow}
+            centered
+          />
+        )
+      );
+    });
+
+    return (
+      <main
+        className={`workspace ${workspaceStyles.workspace} ${phone.workspace}`}
+        data-details={details}
+        style={diameter ? { gridTemplateRows: `auto ${diameter}px minmax(0, 1fr)` } : undefined}
+      >
+        <ScrollPanel
+          title={t('ui.details')}
+          className={`panel details ${workspaceStyles.panel} ${workspaceStyles.details}`}
+        >
+          <Heading size="card">Spring Mist</Heading>
+          {!shared && <Textarea aria-label={t('ui.notes')} />}
+        </ScrollPanel>
+        <div className={`circle ${workspaceStyles.circle}`} ref={ref}>
+          {active && data.tree && size > 0 && (
+            <AromaCircle width={size} aromaTree={data.tree} selected={selectedGroups} />
+          )}
+        </div>
+        <ScrollSummary
+          className={`switch ${workspaceStyles.switch} ${phone.summary}`}
+          aria-expanded={details}
+          onClick={toggleDetails}
+        >
+          {t(details ? 'ui.selections' : 'ui.shortDetails')} · Spring Mist
+        </ScrollSummary>
+        <ScrollPanel
+          title={t('ui.selections')}
+          className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks}`}
+        >
+          <ScrollTray
+            className={`tray ${workspaceStyles.tray}`}
+            role="region"
+            aria-label={t('ui.selections')}
+          >
+            {rows}
+          </ScrollTray>
+        </ScrollPanel>
+      </main>
+    );
+  };
+
   const page = (
     <ProfileWorkspace
       {...route}
@@ -96,52 +164,7 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
       Scene={Scene}
       Panel={Panel}
     >
-      {(active) => (
-        <main
-          className={`workspace ${phone.workspace}`}
-          data-details={details}
-          style={diameter ? { gridTemplateRows: `auto ${diameter}px minmax(0, 1fr)` } : undefined}
-        >
-          <ScrollPanel title={t('ui.details')} className="panel details">
-            <Heading size="card">Spring Mist</Heading>
-            {!shared && <Textarea aria-label={t('ui.notes')} />}
-          </ScrollPanel>
-          <div className="circle" ref={ref}>
-            {active && data.tree && size > 0 && (
-              <AromaCircle
-                width={size}
-                aromaTree={data.tree}
-                selected={data.groups.flatMap((group) =>
-                  current && current !== group.number ? [] : group.picks,
-                )}
-              />
-            )}
-          </div>
-          <ScrollSummary
-            className={`switch ${phone.summary}`}
-            aria-expanded={details}
-            onClick={() => expand(!details)}
-          >
-            {t(details ? 'ui.selections' : 'ui.shortDetails')} · Spring Mist
-          </ScrollSummary>
-          <ScrollPanel title={t('ui.selections')} className="panel picks">
-            <ScrollTray className="tray" role="region" aria-label={t('ui.selections')}>
-              {data.groups.map(
-                ({ number }) =>
-                  number && (
-                    <ReviewRow
-                      key={number}
-                      label={t('ui.infusion', { number })}
-                      active={current === number}
-                      onSelect={() => choose(number)}
-                      centered
-                    />
-                  ),
-              )}
-            </ScrollTray>
-          </ScrollPanel>
-        </main>
-      )}
+      {renderWorkspace}
     </ProfileWorkspace>
   );
 
@@ -149,8 +172,8 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
     return (
       <ProfileHeaderScope>
         <Surface variant="paper">
-          <header className="bar">
-            <Heading size="brand" className="brand">
+          <header className={`bar ${navigationStyles.bar}`}>
+            <Heading size="brand" className={`brand ${navigationStyles.brand}`}>
               Tea Taster
             </Heading>
             <ProfileHeaderSlot />

@@ -6,7 +6,15 @@ export const roles = 'components hooks services models types constants enums uti
 );
 
 export const subfeatures = [];
-export const limits = { files: 7, width: 7, depth: 5, component: 200, max: 300, fn: 50 };
+export const limits = {
+  files: 7,
+  width: 7,
+  depth: 5,
+  markup: 100,
+  component: 200,
+  max: 300,
+  fn: 50,
+};
 export const exceptions = {};
 export const roots = ['src', 'tests', 'browser', 'stories', '.storybook', 'verification'];
 
@@ -22,12 +30,17 @@ export const layers = {
 
 // Loading these through the provider entries moves route CSS into _app.
 export const screens = [
-  'shell/components/Home.tsx',
+  'shell/components/Home/Home.tsx',
   'features/tasting/components/LiveWorkspace/LiveWorkspace.tsx',
   'features/sharing/components/SharedResult.tsx',
 ];
 
 export const secondary = [
+  'design-system/styles/layout/navigation.module.css',
+  'design-system/styles/layout/listing.module.css',
+  'design-system/styles/layout/workspace.module.css',
+  'design-system/styles/layout/forms.module.css',
+  'design-system/molecules/scroll/PaneSwitch.tsx',
   'design-system/styles/review.module.css',
   'design-system/styles/phone.module.css',
   'design-system/molecules/feedback/StatusMessage/StatusMessage.tsx',

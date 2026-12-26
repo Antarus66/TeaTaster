@@ -66,7 +66,7 @@ frontend/src/
     theme/
     assets/
   shared/                 http, hooks, i18n, storage and generic utilities
-  styles/                 global styles
+  styles/                 document defaults
 ```
 
 Name features and subfeatures in kebab-case. Register each feature and its public `index.ts`. Use PascalCase for visual folders and implementations, camelCase for helpers and `useName` for hooks. Use only needed roles from `components`, `hooks`, `services`, `models`, `types`, `constants`, `enums`, `utils` and `fixtures`. A named subfeature such as `tasting/infusions` can repeat these roles. Keep simple choices as literal unions unless a runtime enumeration is useful. Avoid empty scaffolding, numbered overflow folders and per-file re-export layers.
@@ -92,7 +92,14 @@ Keep existing JS tests valid. Put a single-file component directly in its parent
 Use a directory with the component name only when it has dedicated files.
 Keep its tests, styles, stories, types and private helpers there.
 Apply the same rule to nested components and the design system.
-Keep each `if` statement separate from adjacent statements with one blank line.
+Use ESLint to keep each `if` statement and each loop separate from adjacent statements with one blank line.
+Keep the final condition of a `do` loop with its body. Use named handlers in the component or its item renderer.
+Build lists before the surrounding JSX. Check JSX syntax trees in application code, stories and tests.
+Warn once for an outer JSX expression above 100 physical lines. Review smaller views too.
+Extract a unit when it can own a field group, row, layer or interaction. Preserve DOM order, focus, refs and event timing.
+Use CSS Modules for controls, compositions and feature layout. Keep document defaults, tokens, fonts and the background global.
+Check selectors and imports. Compare the same boards, responsive views and routes after the move.
+
 Treat an `if` and its `else` branches as one statement. Small private render helpers stay local. Keep a multi-component story or integration test together when splitting it would lose the scenario. Register its covered symbols in the coverage inventory. Check actual production references in the static catalog, including overlays. Preserve the public visual exports, Storybook titles and IDs. A second consumer triggers a review. Share an invariant when the consumers must evolve together. Keep small independent policies local when sharing would bind unrelated workflows. Generic controls belong in the design system from the outset. Treat the approved limits as repository checks. Split around an actual responsibility, retain dedicated companion files and use the existing bounded component exception process if extraction would harm clarity. Reject arbitrary overflow folders, pass-through hooks and line compression.
 
 ### 2. Make ownership enforceable at module boundaries

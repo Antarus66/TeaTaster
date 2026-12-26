@@ -33,11 +33,13 @@ it('uses only committed rows and the matching readings even while editing an emp
   const { groups } = profile(draft);
   expect(groups.map((g) => g.number)).toEqual([1, 3]);
   expect(groups.map((g) => g.fields.map((f) => f.value))).toEqual([[15], [45]]);
+
   for (const [i, row] of submission(draft).groups.entries()) {
     expect(groups[i].number).toBe(row.number);
     expect(new Set(groups[i].picks)).toEqual(new Set(row.picks));
     expect(groups[i].intensities).toEqual(row.intensities);
   }
+
   expect(profile({ ...draft, picks: {}, tracking: false }).groups).toEqual([]);
   const off = profile({ ...draft, tracking: false });
   expect(off.groups).toHaveLength(1);

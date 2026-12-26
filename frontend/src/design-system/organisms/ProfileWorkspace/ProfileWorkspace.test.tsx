@@ -9,7 +9,7 @@ import ProfileWorkspace, {
 import { Layout } from '@/shell';
 import { Button, Input } from '@/design-system';
 import '@/shared/i18n';
-import type { SceneProps } from '@/domain/profile';
+import type { PanelProps, SceneProps } from '@/domain/profile';
 import { profileFixtures } from '@stories/profile/profileFixtures';
 
 vi.mock('next/router', () => ({ useRouter: () => ({ pathname: '/' }) }));
@@ -32,36 +32,41 @@ function setup() {
   const Scene = vi.fn(({ state }: SceneProps) =>
     state.view === 'wheel' ? null : <span>Projection</span>,
   );
-  const page = (identity: string, data = profileFixtures.spring) => (
-    <ProfileHeaderScope>
-      <header>
-        <ProfileHeaderSlot />
-      </header>
-      <ProfileWorkspace
-        mode="live"
-        pending={false}
-        onCurrent={onCurrent}
-        identity={identity}
-        title="Spring Mist"
-        data={data}
-        Scene={Scene}
-        Panel={({ dispatch }) => (
-          <Button
-            onClick={() => dispatch({ type: 'select', selection: { kind: 'group', number: 6 } })}
-          >
-            Select six
-          </Button>
-        )}
-      >
-        {(active) => (
-          <>
-            <Form />
-            {active && <Button>Editor</Button>}
-          </>
-        )}
-      </ProfileWorkspace>
-    </ProfileHeaderScope>
-  );
+  const page = (identity: string, data = profileFixtures.spring) => {
+    const TestPanel = ({ dispatch }: PanelProps) => {
+      const selectGroup = () =>
+        dispatch({ type: 'select', selection: { kind: 'group', number: 6 } });
+
+      return <Button onClick={selectGroup}>Select six</Button>;
+    };
+
+    const renderContent = (active: boolean) => (
+      <>
+        <Form />
+        {active && <Button>Editor</Button>}
+      </>
+    );
+
+    return (
+      <ProfileHeaderScope>
+        <header>
+          <ProfileHeaderSlot />
+        </header>
+        <ProfileWorkspace
+          mode="live"
+          pending={false}
+          onCurrent={onCurrent}
+          identity={identity}
+          title="Spring Mist"
+          data={data}
+          Scene={Scene}
+          Panel={TestPanel}
+        >
+          {renderContent}
+        </ProfileWorkspace>
+      </ProfileHeaderScope>
+    );
+  };
   const { rerender } = render(page('one'));
 
   return {

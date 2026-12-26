@@ -7,6 +7,7 @@ export async function purgeConfirmed(
   current: () => boolean,
 ) {
   const snapshot = [...confirmed];
+
   for (let i = 0; i < snapshot.length; i += limit) {
     if (!current()) return;
 

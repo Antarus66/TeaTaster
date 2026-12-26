@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, ProviderActions, Text } from '@/design-system';
+import { Button, ProviderActions, Text, type SignInProvider } from '@/design-system';
 
 import { SignInContext } from '@/features/account/hooks/signInContext';
 
@@ -12,6 +12,15 @@ export function SignInOptions() {
 
   if (status === 'loading') return <Text role="status">{t('ui.loading')}</Text>;
 
+  const providerLabel = (provider: string) => t('ui.provider', { provider });
+
+  const signIn = (provider: SignInProvider) => {
+    const disconnected = !navigator.onLine;
+    setOffline(disconnected);
+
+    if (!disconnected) start(provider);
+  };
+
   return (
     <>
       {status === 'failed' ? (
@@ -19,15 +28,7 @@ export function SignInOptions() {
           {t('ui.signInUnavailable')}
         </Text>
       ) : (
-        <ProviderActions
-          label={(provider) => t('ui.provider', { provider })}
-          onSelect={(provider) => {
-            const disconnected = !navigator.onLine;
-            setOffline(disconnected);
-
-            if (!disconnected) start(provider);
-          }}
-        />
+        <ProviderActions label={providerLabel} onSelect={signIn} />
       )}
       {status === 'failed' && <Button onClick={retry}>{t('ui.retrySession')}</Button>}
       {status === 'ready' && offline && (

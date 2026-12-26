@@ -21,6 +21,8 @@ afterEach(cleanup);
 function Group({ id, names, placement }) {
   const [value, select] = useState(names[0]);
 
+  const options = names.map((label) => ({ label, value: label }));
+
   return (
     <>
       <Tabs
@@ -29,7 +31,7 @@ function Group({ id, names, placement }) {
         label={id}
         value={value}
         onChange={select}
-        items={names.map((label) => ({ label, value: label }))}
+        items={options}
       />
       <TabPanel id={id} value={value}>
         {value}
@@ -60,6 +62,7 @@ test('each tablist moves its own selection, focus and linked panel inside a form
   }
 
   selected('view', 'Wheel').focus();
+
   for (const [key, name] of [
     ['ArrowLeft', 'Tower'],
     ['ArrowRight', 'Wheel'],
@@ -71,6 +74,7 @@ test('each tablist moves its own selection, focus and linked panel inside a form
     expect(selected('view', name)).toBe(document.activeElement);
     selected('data', 'Table');
   }
+
   fireEvent.click(screen.getByRole('tab', { name: 'Infusions' }));
   expect(selected('data', 'Infusions')).toBe(document.activeElement);
   fireEvent.keyDown(document.activeElement, { key: 'ArrowRight' });
@@ -83,51 +87,58 @@ test('trace and occurrence actions preserve the selected identity until the call
   const act = vi.fn();
   const t = i18n.getFixedT('en');
   const label = occurrenceLabel(t, 'Lemon', 20, 4);
-  const controls = (disabled) => (
-    <form onSubmit={() => act('submit')}>
-      <TraceSelect
-        options={[
-          { id: 'a', label: 'Lemon' },
-          { id: 'b', label: 'Lemon' },
-        ]}
-        value="a"
-        label="Trace"
-        summary="20"
-        onChange={act}
-        disabled={disabled}
-      />
-      <ProfileNumber
-        variant="level"
-        number={20}
-        label="Infusion 20"
-        active
-        highlighted
-        onClick={() => act('level')}
-        disabled={disabled}
-      />
-      <ProfileAroma
-        label="Lemon"
-        color="yellow"
-        active={false}
-        onClick={() => act('row')}
-        disabled={disabled}
-      />
-      <ProfileAroma
-        variant="cell"
-        label={label}
-        color="yellow"
-        active={false}
-        onClick={() => act('cell')}
-        disabled={disabled}
-      />
-      <AllControl
-        label={t('profile.all')}
-        all={false}
-        onAll={() => act('all')}
-        disabled={disabled}
-      />
-    </form>
-  );
+  const controls = (disabled) => {
+    const submitForm = () => act('submit');
+
+    const selectLevel = () => act('level');
+
+    const selectRow = () => act('row');
+
+    const selectCell = () => act('cell');
+
+    const selectAll = () => act('all');
+
+    return (
+      <form onSubmit={submitForm}>
+        <TraceSelect
+          options={[
+            { id: 'a', label: 'Lemon' },
+            { id: 'b', label: 'Lemon' },
+          ]}
+          value="a"
+          label="Trace"
+          summary="20"
+          onChange={act}
+          disabled={disabled}
+        />
+        <ProfileNumber
+          variant="level"
+          number={20}
+          label="Infusion 20"
+          active
+          highlighted
+          onClick={selectLevel}
+          disabled={disabled}
+        />
+        <ProfileAroma
+          label="Lemon"
+          color="yellow"
+          active={false}
+          onClick={selectRow}
+          disabled={disabled}
+        />
+        <ProfileAroma
+          variant="cell"
+          label={label}
+          color="yellow"
+          active={false}
+          onClick={selectCell}
+          disabled={disabled}
+        />
+        <AllControl label={t('profile.all')} all={false} onAll={selectAll} disabled={disabled} />
+      </form>
+    );
+  };
   const { rerender } = render(controls(false));
   const select = screen.getByRole('combobox', { name: 'Trace' });
   fireEvent.change(select, { target: { value: 'b' } });
@@ -160,6 +171,7 @@ test('a zoom limit and independent checked toggles only send eligible camera act
     for (const name of ['Збільшити', 'Зменшити', 'Початковий вигляд']) {
       fireEvent.click(screen.getByRole('button', { name }));
     }
+
     for (const name of ['Назви', 'Проливи']) {
       fireEvent.click(screen.getByRole('checkbox', { name }));
     }
@@ -203,6 +215,7 @@ test('both dictionaries cover the view, camera, selection and recovery labels', 
   expect(en.profile.tower).toBe('Taste evolution 3D');
   expect(ua.profile.tower).toBe('Розвиток смаку 3D');
   expect(Object.keys(en.profile).sort()).toEqual(Object.keys(ua.profile).sort());
+
   for (const [key, value] of Object.entries(ua.profile)) {
     expect(value, key).toMatch(/[а-яіїєґ]/i);
   }

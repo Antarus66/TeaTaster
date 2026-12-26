@@ -71,12 +71,14 @@ export function profileDraft(record: Display = profileResult): Draft {
   const picks: Draft['picks'] = {};
   const intensities: NonNullable<Draft['intensities']> = {};
   const brewing: NonNullable<Draft['brewing']> = {};
+
   for (const { number, picks: ids, intensities: scores, ...metrics } of record.groups) {
     for (const id of ids) {
       const numbers = (picks[id] ??= []);
 
       if (number) numbers.push(number);
     }
+
     brewing[number ?? 0] = metrics;
 
     if (scores) intensities[number ?? 0] = scores;

@@ -14,22 +14,28 @@ export function InfusionRanges({
 }: C.InfusionRangesProps) {
   const description = useId();
 
+  const ranges = [0, 5, 10, 15].map((offset, index) => {
+    const selectRange = () => onChange(offset);
+
+    return (
+      <Button
+        variant="icon"
+        key={offset}
+        aria-pressed={offset === start}
+        aria-describedby={occupied[index] ? description : undefined}
+        onClick={selectRange}
+      >
+        {offset + 1}–{offset + 5}
+      </Button>
+    );
+  });
+
   return (
     <div role="group" aria-label={label} className={s.ranges}>
       <span hidden id={description}>
         {occupiedLabel}
       </span>
-      {[0, 5, 10, 15].map((offset, index) => (
-        <Button
-          variant="icon"
-          key={offset}
-          aria-pressed={offset === start}
-          aria-describedby={occupied[index] ? description : undefined}
-          onClick={() => onChange(offset)}
-        >
-          {offset + 1}–{offset + 5}
-        </Button>
-      ))}
+      {ranges}
     </div>
   );
 }

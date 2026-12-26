@@ -16,20 +16,19 @@ function Cells() {
   const label = t('aromas.lemon');
   const removeLabel = t('ui.removeFromInfusions', { label });
 
+  const restoreAroma = () => setRemoved(false);
+
+  const removeAroma = () => setRemoved(true);
+
   return removed ? (
-    <Button onClick={() => setRemoved(false)}>{t('ui.restore')}</Button>
+    <Button onClick={restoreAroma}>{t('ui.restore')}</Button>
   ) : (
     <ActionRow>
       <Text>{label}</Text>
       <CheckboxCell aria-label={label + ' 1'} defaultChecked />
       <CheckboxCell aria-label={label + ' 2'} />
       <CheckboxCell aria-label={label + ' 3'} disabled />
-      <IconButton
-        compact
-        glyph="Trash2"
-        aria-label={removeLabel}
-        onClick={() => setRemoved(true)}
-      />
+      <IconButton compact glyph="Trash2" aria-label={removeLabel} onClick={removeAroma} />
       <IconButton compact glyph="Trash2" aria-label={removeLabel} disabled />
     </ActionRow>
   );

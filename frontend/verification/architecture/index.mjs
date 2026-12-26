@@ -1,6 +1,7 @@
 import { checkRegister } from '#verification/architecture/continuity/register.mjs';
 import { verifySkills } from '#verification/architecture/skills.mjs';
 import { inventory } from '#verification/architecture/inventory.mjs';
+import { markup } from '#verification/architecture/markup.mjs';
 import { components } from '#verification/architecture/components.mjs';
 import { cycles, graph } from '#verification/architecture/graph/check.mjs';
 
@@ -15,6 +16,7 @@ try {
   checkRegister();
   const files = inventory(report);
   const edges = graph(files, report);
+  markup(files, report);
   components(files, report, edges);
   cycles(edges, report);
   const messages = findings
@@ -22,9 +24,11 @@ try {
       [warning ? 'WARN' : 'ERROR', rule, file + ':' + line, message].join(' '),
     )
     .sort();
+
   for (const message of messages) {
     console.log(message);
   }
+
   console.log(
     'Checked',
     files.size,

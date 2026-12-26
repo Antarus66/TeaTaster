@@ -81,13 +81,17 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
     form.requestSubmit();
   }
 
+  const showLogin = () => show(true);
+
+  const closeLogin = () => show(false);
+
   return (
     <Context.Provider
       value={{
         user: session?.user,
         failed,
         refresh,
-        login: () => show(true),
+        login: showLogin,
         logout,
       }}
     >
@@ -104,7 +108,7 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
           <Input type="hidden" name="csrfmiddlewaretoken" value={session?.csrf ?? ''} />
           <Input type="hidden" name="next" ref={returnPath} />
         </form>
-        <SignInDialog open={open} onClose={() => show(false)} />
+        <SignInDialog open={open} onClose={closeLogin} />
       </SignInContext.Provider>
     </Context.Provider>
   );

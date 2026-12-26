@@ -47,14 +47,18 @@ export function Menu() {
   const { t } = useTranslation();
   const [anchor, set] = useState<HTMLElement | null>(null);
 
+  const openMenu = (e: React.MouseEvent<HTMLButtonElement>) => set(e.currentTarget);
+
+  const closeMenu = () => set(null);
+
   return (
     <>
-      <D.Button aria-haspopup="menu" aria-expanded={!!anchor} onClick={(e) => set(e.currentTarget)}>
+      <D.Button aria-haspopup="menu" aria-expanded={!!anchor} onClick={openMenu}>
         {t('ui.menu')}
       </D.Button>
-      <D.Menu anchorEl={anchor} open={!!anchor} onClose={() => set(null)}>
-        <MenuItem onClick={() => set(null)}>{t('ui.history')}</MenuItem>
-        <MenuItem onClick={() => set(null)}>{t('ui.myTeas')}</MenuItem>
+      <D.Menu anchorEl={anchor} open={!!anchor} onClose={closeMenu}>
+        <MenuItem onClick={closeMenu}>{t('ui.history')}</MenuItem>
+        <MenuItem onClick={closeMenu}>{t('ui.myTeas')}</MenuItem>
       </D.Menu>
     </>
   );
@@ -64,14 +68,18 @@ export function Dialog() {
   const { t } = useTranslation();
   const [open, set] = useState(false);
 
+  const openDialog = () => set(true);
+
+  const closeDialog = () => set(false);
+
   return (
     <>
-      <D.Button onClick={() => set(true)}>{t('ui.confirmSave')}</D.Button>
-      <D.Dialog open={open} aria-labelledby="confirm-title" onClose={() => set(false)}>
+      <D.Button onClick={openDialog}>{t('ui.confirmSave')}</D.Button>
+      <D.Dialog open={open} aria-labelledby="confirm-title" onClose={closeDialog}>
         <DialogTitle id="confirm-title">{t('ui.confirmSave')}</DialogTitle>
         <DialogContent>{t('ui.details')}</DialogContent>
         <DialogActions>
-          <D.Button onClick={() => set(false)}>{t('ui.cancel')}</D.Button>
+          <D.Button onClick={closeDialog}>{t('ui.cancel')}</D.Button>
         </DialogActions>
       </D.Dialog>
     </>

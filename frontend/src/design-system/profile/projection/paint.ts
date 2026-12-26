@@ -36,6 +36,7 @@ function drawing(ctx: CanvasRenderingContext2D, frame: Projection) {
 
   function path(vertices: readonly Vertex[], close = true) {
     ctx.beginPath();
+
     for (const v of vertices) {
       const p = project(v);
       ctx.lineTo(p.x, p.y);
@@ -88,16 +89,20 @@ function drawGrid(
     for (const radius of [maxRadius * 0.42, maxRadius * 0.72, maxRadius]) {
       ring(radius, 0, lift * 0.44);
     }
+
     for (let i = 0; i < 12; i++) {
       path([polar((i * turn) / 12, 38, 0), polar((i * turn) / 12, maxRadius + 5, 0)], false);
       stroke(muted, 0.55 * scale, lift * 0.25);
     }
+
     const alpha = lift ** 3 * (group ? 0.21 : trace ? 0.38 : 1);
+
     for (const wash of model.washes) {
       for (const tint of wash.tints) {
         path(tint.path);
         fill(labels.get(tint.id)!.color, alpha * tint.opacity);
       }
+
       for (const line of wash.lines) {
         path(line);
         stroke(green, 0.78 * scale, alpha * 0.29);
@@ -123,6 +128,7 @@ function drawSurface(
     fill(green, body * 0.045);
     ctx.save();
     ctx.clip();
+
     for (const { id, root, ridge, side, clockwise } of plane.faces) {
       const color = labels.get(id)!.color;
       path([root, ...side]);
@@ -140,6 +146,7 @@ function drawSurface(
       path(side, false);
       stroke(color, 6 * scale, body * 0.95);
     }
+
     ctx.restore();
     path(plane.outline);
     stroke(
@@ -157,6 +164,7 @@ function drawPoints(
   marks: Mark[],
 ) {
   const { width, scale, lift, unfold } = frame;
+
   for (const point of plane.points) {
     const active = matches(selection, point);
 
@@ -212,6 +220,7 @@ function drawAnnotations(
       stroke(tokens.color.controlLine, 0.8, 0.6);
     } else {
       ctx.setLineDash([2, 4]);
+
       for (const slot of slots) {
         ctx.beginPath();
         ctx.moveTo(Math.min(slot.anchor.x + 8, slot.x - 34), clamp(slot.anchor.y, 5, height - 5));
@@ -246,6 +255,7 @@ export function paint(
 
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
   drawGrid(canvas, model, reveal);
+
   // Paint points with their plane. Later planes must occlude earlier points.
   for (const plane of model.planes) {
     const strong = !!group && group === plane.number;
@@ -255,6 +265,7 @@ export function paint(
     drawSurface(canvas, plane, strong, emphasis, body);
     drawPoints(canvas, plane, strong, marks);
   }
+
   drawAnnotations(canvas, marks, slots, state.names, hover);
   ctx.restore();
 

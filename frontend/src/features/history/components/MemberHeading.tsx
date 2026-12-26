@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/design-system';
 
 import styles from '@/features/history/components/history.module.css';
+import listingStyles from '@/design-system/styles/layout/listing.module.css';
 
 export default function MemberHeading({
   resume,
@@ -17,9 +18,9 @@ export default function MemberHeading({
   const { t } = useTranslation();
 
   return (
-    <div className={'title ' + styles.header}>
+    <div className={`title ${listingStyles.title} ${styles.header}`}>
       <h1>{t('ui.tastings')}</h1>
-      <div className="actions">
+      <div className={`actions ${listingStyles.actions}`}>
         {resume && (
           <Button className="btn" onClick={resume}>
             {t('ui.resume')}

@@ -87,6 +87,7 @@ test('lost response retries the original body once and clears matching draft', a
   });
   await page.getByText('Save tasting').click();
   await expect(page.getByText(/Save not confirmed/)).toBeVisible();
+
   for (const [width, height] of [
     [320, 568],
     [740, 360],
@@ -98,6 +99,7 @@ test('lost response retries the original body once and clears matching draft', a
     await page.getByText('Retry save').scrollIntoViewIfNeeded();
     await expect(page.getByText('Retry save')).toBeInViewport();
   }
+
   await page.reload();
 
   await page.getByText('Retry save').click();

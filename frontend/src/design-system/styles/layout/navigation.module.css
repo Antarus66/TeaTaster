@@ -1,0 +1,106 @@
+.bar,
+.drawer nav {
+  font: var(--tt-type-body)/var(--tt-line-height-body) var(--tt-font-body);
+  color: var(--tt-color-ink);
+}
+
+.drawer nav,
+.account {
+  overflow-wrap: anywhere;
+}
+
+.drawer nav > button {
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.drawer a:hover {
+  filter: brightness(0.94);
+}
+
+.bar :focus-visible:where(:not(svg *)),
+.drawer :focus-visible:where(:not(svg *)) {
+  outline: 2px solid var(--tt-color-focus);
+  outline-offset: var(--tt-state-focus-offset);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--tt-color-rule);
+}
+
+.brand {
+  font: var(--tt-weight-strong) var(--tt-type-brand)/var(--tt-line-height-body)
+    var(--tt-font-wordmark);
+  margin: 0;
+  margin-right: auto;
+}
+
+.bar .profile[aria-expanded='true'] {
+  box-shadow:
+    0 0 0 2px var(--tt-color-paper),
+    0 0 0 4px var(--tt-color-focus);
+}
+
+:global(.MuiPaper-root).account,
+:global(.MuiPaper-root).drawer {
+  background: var(--tt-color-panel);
+  color: var(--tt-color-ink);
+}
+
+:global(.MuiPaper-root).account {
+  /* Keep the open menu anchored during live resizes, including MUI's delayed reposition. */
+  left: auto !important;
+  right: 16px;
+  top: 52px !important;
+  max-height: calc(100dvh - 60px);
+  width: 248px;
+  border: 1px solid var(--tt-color-rule);
+  border-radius: 10px;
+  box-shadow: var(--tt-state-shadow);
+}
+
+.account li {
+  min-height: 44px;
+}
+
+:global(.MuiPaper-root).drawer {
+  width: min(300px, 100%);
+  box-shadow: none;
+}
+
+.drawer nav > a,
+.drawer nav > button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: var(--tt-type-prominent);
+}
+
+.drawer nav > a {
+  margin: var(--tt-space-10);
+  border-radius: var(--tt-radius-group);
+  padding: 0 var(--tt-space-18);
+}
+
+.drawer nav > a[aria-current='page'] {
+  background: var(--tt-color-tint);
+  color: var(--tt-color-selected-ink);
+}
+
+@media (max-width: 720px) {
+  .bar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  a.brand {
+    font-size: var(--tt-type-panel);
+  }
+}

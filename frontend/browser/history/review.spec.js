@@ -45,6 +45,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   const family = svg.locator('[data-category] textPath').first();
   await expect(family).toHaveText('Berries');
   const view = svg.locator('g[transform^="scale"]');
+
   for (const [width, height] of [
     [320, 568],
     [844, 390],
@@ -55,6 +56,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
     await expect(view).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+
   const toggle = page.getByRole('button', { name: /^(Details|Selections)/ });
   await toggle.press('Enter');
   await expect(toggle).toBeFocused();
@@ -95,13 +97,16 @@ test('owner can inspect a saved tasting on paper through phone and tablet rotati
   page,
 }) => {
   const { path } = await fixture(page);
+
   for (const route of ['/', '/collection', '/trash', '/new-degustation', path]) {
     await page.goto(route);
     await expect(
       page.locator('body:not(:has(#__next > [data-paper])), #__next > [data-paper]'),
     ).not.toHaveCSS('background-image', 'none');
   }
+
   await page.getByRole('button', { name: /^Infusion 3/ }).press('Space');
+
   for (const [width, height] of [
     [768, 1024],
     [1024, 768],

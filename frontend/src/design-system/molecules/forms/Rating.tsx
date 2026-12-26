@@ -16,26 +16,30 @@ export function Rating({
 }: C.RatingProps) {
   const name = label + ' ' + (value ? value + '/5' : (unratedLabel ?? '—'));
 
+  const stars = [1, 2, 3, 4, 5].map((n) => {
+    const toggleRating = () => onChange?.(n === value ? null : n);
+
+    return onChange ? (
+      <IconButton
+        key={n}
+        aria-label={label + ' ' + n}
+        aria-pressed={n === value}
+        onClick={toggleRating}
+      >
+        <Star filled={n <= (value ?? 0)} />
+      </IconButton>
+    ) : (
+      <Star key={n} filled={n <= (value ?? 0)} />
+    );
+  });
+
   return (
     <span
       className={classes(s.rating, spaced && s.spaced, density && s.compact, className)}
       role={onChange ? 'group' : 'img'}
       aria-label={name}
     >
-      {[1, 2, 3, 4, 5].map((n) =>
-        onChange ? (
-          <IconButton
-            key={n}
-            aria-label={label + ' ' + n}
-            aria-pressed={n === value}
-            onClick={() => onChange(n === value ? null : n)}
-          >
-            <Star filled={n <= (value ?? 0)} />
-          </IconButton>
-        ) : (
-          <Star key={n} filled={n <= (value ?? 0)} />
-        ),
-      )}
+      {stars}
       {onChange && (
         <span className={s.sr} aria-live="polite">
           {name}

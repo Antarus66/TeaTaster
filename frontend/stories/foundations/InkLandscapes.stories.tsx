@@ -42,19 +42,47 @@ function Gallery() {
   const [scene, en, uk] = scenes[picked];
   const title = ua ? uk : en;
   const label = ua ? 'Пейзаж унизу' : 'Closing wash';
-  const group = (i: number) => (
-    <InfusionGroup key={i} variant="ruled" heading={t('ui.infusion', { number: i + 1 })}>
-      <ChipList>
-        {[0, 1, 2].map((j) => {
-          const item = choices[[1, 4, 0, 9, 7, 5, 3, 2, 6, 8, 11, 12][(3 * i + j) % 12]];
+  const group = (i: number) => {
+    const chips = [0, 1, 2].map((j) => {
+      const item = choices[[1, 4, 0, 9, 7, 5, 3, 2, 6, 8, 11, 12][(3 * i + j) % 12]];
 
-          return (
-            <FlavorChip key={item.id} variant="review" label={item[lang]} color={item.color} />
-          );
-        })}
-      </ChipList>
-    </InfusionGroup>
-  );
+      return <FlavorChip key={item.id} variant="review" label={item[lang]} color={item.color} />;
+    });
+
+    return (
+      <InfusionGroup key={i} variant="ruled" heading={t('ui.infusion', { number: i + 1 })}>
+        <ChipList>{chips}</ChipList>
+      </InfusionGroup>
+    );
+  };
+
+  const options = scenes.map(([id, name, local], i) => {
+    const selectScene = (e: React.MouseEvent<HTMLButtonElement>) => {
+      choose(i);
+
+      if (e.detail && window.matchMedia('(max-width:900px)').matches) {
+        sample.current?.scrollIntoView({ block: 'start' });
+      }
+    };
+
+    return (
+      <Button key={id} aria-pressed={i === picked} onClick={selectScene} className={css.tile}>
+        <span className={css.caption}>
+          <span>{String(i + 1).padStart(2, '0')}</span>
+          {ua ? local : name}
+        </span>
+        <Landscape scene={id} />
+      </Button>
+    );
+  });
+
+  const groups = Array.from({ length: busy ? 6 : 2 }, (_, i) => group(i));
+
+  const previousScene = () => choose((picked + scenes.length - 1) % scenes.length);
+
+  const nextScene = () => choose((picked + 1) % scenes.length);
+
+  const toggleBusy = () => fill(!busy);
 
   return (
     <Surface variant="paper">
@@ -73,26 +101,7 @@ function Gallery() {
             role="group"
             aria-label={ua ? 'Вибрати пейзаж' : 'Choose a landscape'}
           >
-            {scenes.map(([id, name, local], i) => (
-              <Button
-                key={id}
-                aria-pressed={i === picked}
-                onClick={(e) => {
-                  choose(i);
-
-                  if (e.detail && window.matchMedia('(max-width:900px)').matches) {
-                    sample.current?.scrollIntoView({ block: 'start' });
-                  }
-                }}
-                className={css.tile}
-              >
-                <span className={css.caption}>
-                  <span>{String(i + 1).padStart(2, '0')}</span>
-                  {ua ? local : name}
-                </span>
-                <Landscape scene={id} />
-              </Button>
-            ))}
+            {options}
           </div>
           <aside ref={sample} className={css.example} aria-label={label}>
             <ScrollPanel
@@ -112,22 +121,17 @@ function Gallery() {
                   ? 'Жасмин і пелюстки троянди. З кожним проливом виразніше відчувається мед.'
                   : 'Jasmine and rose petals. A little more honey comes through with each infusion.'}
               </p>
-              <div className={css.groups}>
-                {Array.from({ length: busy ? 6 : 2 }, (_, i) => group(i))}
-              </div>
+              <div className={css.groups}>{groups}</div>
             </ScrollPanel>
             <div className={css.controls}>
               <div className={css.arrows}>
                 <Button
                   aria-label={ua ? 'Попередній пейзаж' : 'Previous landscape'}
-                  onClick={() => choose((picked + scenes.length - 1) % scenes.length)}
+                  onClick={previousScene}
                 >
                   ‹
                 </Button>
-                <Button
-                  aria-label={ua ? 'Наступний пейзаж' : 'Next landscape'}
-                  onClick={() => choose((picked + 1) % scenes.length)}
-                >
+                <Button aria-label={ua ? 'Наступний пейзаж' : 'Next landscape'} onClick={nextScene}>
                   ›
                 </Button>
               </div>
@@ -135,7 +139,7 @@ function Gallery() {
                 <strong>{title}</strong>
                 <span>{label}</span>
               </div>
-              <Button aria-pressed={busy} onClick={() => fill(!busy)}>
+              <Button aria-pressed={busy} onClick={toggleBusy}>
                 {busy ? (ua ? 'Менше' : 'Show less') : ua ? 'Більше' : 'Show more'}
               </Button>
             </div>

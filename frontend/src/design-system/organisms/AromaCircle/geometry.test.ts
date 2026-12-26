@@ -16,6 +16,7 @@ test('only outer selections extend beyond the normal rim', () => {
 test('taste labels follow the tangent and radial labels flip past 180 degrees', () => {
   const taste = choiceGeometry(ringLayout('taste', 4), 3, 'tea', false);
   expect(taste).toMatchObject({ angle: 270, tangent: true, flip: false });
+
   for (const ring of ['outer', 'character'] as const) {
     const layout = ringLayout(ring, 5);
     expect(choiceGeometry(layout, 2, 'tea', false)).toMatchObject({

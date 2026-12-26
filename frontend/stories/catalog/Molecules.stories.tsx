@@ -18,6 +18,8 @@ export function IntensitySlider() {
   const label = t('aromas.lemon');
   const color = schema.children[0].color ?? tokens.color.field;
 
+  const ignoreCancel = () => {};
+
   return (
     <div style={{ display: 'grid', gap: 'var(--tt-space-16)' }}>
       <D.IntensitySlider
@@ -25,7 +27,7 @@ export function IntensitySlider() {
         labels={strengthLabels(t)}
         value={value}
         onChange={set}
-        onCancel={() => {}}
+        onCancel={ignoreCancel}
       />
       <D.ChipList>
         <D.FlavorChip
@@ -43,31 +45,37 @@ export function AromaStrengths() {
   const { t } = useTranslation();
   const [hidden, hide] = useState<number[]>([]);
 
+  const chips = ([1, 2, 3, 4, 5, undefined] as const).map((value, i) => {
+    const label = t(i === 3 ? 'aromas.roasted-sesame-seeds' : 'aromas.rose');
+    const color = schema.children[i].color ?? tokens.color.field;
+
+    if (hidden.includes(i)) return null;
+
+    const removeChip = () => hide([...hidden, i]);
+
+    return (
+      <D.FlavorChip
+        key={i}
+        variant="live"
+        id={String(i)}
+        infusion={i + 1}
+        color={color}
+        label={label}
+        intensity={intensityLabel(t, value)}
+        removeLabel={t('ui.remove', {
+          label: label + ' · ' + t('ui.infusion', { number: i + 1 }),
+        })}
+        onRemove={removeChip}
+      />
+    );
+  });
+
+  const restoreChips = () => hide([]);
+
   return (
     <D.ChipList style={{ maxWidth: 'var(--tt-size-panel)' }}>
-      {([1, 2, 3, 4, 5, undefined] as const).map((value, i) => {
-        const label = t(i === 3 ? 'aromas.roasted-sesame-seeds' : 'aromas.rose');
-        const color = schema.children[i].color ?? tokens.color.field;
-
-        if (hidden.includes(i)) return null;
-
-        return (
-          <D.FlavorChip
-            key={i}
-            variant="live"
-            id={String(i)}
-            infusion={i + 1}
-            color={color}
-            label={label}
-            intensity={intensityLabel(t, value)}
-            removeLabel={t('ui.remove', {
-              label: label + ' · ' + t('ui.infusion', { number: i + 1 }),
-            })}
-            onRemove={() => hide([...hidden, i])}
-          />
-        );
-      })}
-      {!!hidden.length && <D.Button onClick={() => hide([])}>{t('ui.restore')}</D.Button>}
+      {chips}
+      {!!hidden.length && <D.Button onClick={restoreChips}>{t('ui.restore')}</D.Button>}
     </D.ChipList>
   );
 }
@@ -125,6 +133,10 @@ export function FlavorChip() {
   const label = t('aromas.berries');
   const color = schema.children[0].color;
 
+  const hideChip = () => set(false);
+
+  const showChip = () => set(true);
+
   return (
     <D.ChipList>
       {shown ? (
@@ -133,11 +145,11 @@ export function FlavorChip() {
           color={color ?? tokens.color.field}
           variant="live"
           id="berries"
-          onRemove={() => set(false)}
+          onRemove={hideChip}
           removeLabel={t('ui.remove', { label })}
         />
       ) : (
-        <D.Button onClick={() => set(true)}>{t('ui.restore')}</D.Button>
+        <D.Button onClick={showChip}>{t('ui.restore')}</D.Button>
       )}
       <D.FlavorChip label={label} color={color ?? tokens.color.field} variant="review" />
       <D.FlavorChip label={label} color={color ?? tokens.color.field} variant="history" />
@@ -153,6 +165,10 @@ export function WrappedFlavorChip() {
     node.children.some((item) => item.name === 'roasted-sesame-seeds'),
   );
 
+  const hideChip = () => set(false);
+
+  const showChip = () => set(true);
+
   return (
     <D.ChipList style={{ width: '10em' }}>
       {shown ? (
@@ -162,10 +178,10 @@ export function WrappedFlavorChip() {
           label={label}
           color={family?.color ?? tokens.color.field}
           removeLabel={t('ui.remove', { label })}
-          onRemove={() => set(false)}
+          onRemove={hideChip}
         />
       ) : (
-        <D.Button onClick={() => set(true)}>{t('ui.restore')}</D.Button>
+        <D.Button onClick={showChip}>{t('ui.restore')}</D.Button>
       )}
     </D.ChipList>
   );
@@ -175,33 +191,37 @@ export function FilterChip() {
   const { t } = useTranslation();
   const [shown, set] = useState(true);
 
+  const hideChip = () => set(false);
+
+  const showChip = () => set(true);
+
   return shown ? (
     <D.FilterChip
       criterion={t('ui.type')}
       value="Oolong"
       removeLabel={t('ui.remove', { label: t('ui.type') + ' · Oolong' })}
-      onRemove={() => set(false)}
+      onRemove={hideChip}
     />
   ) : (
-    <D.Button onClick={() => set(true)}>{t('ui.restore')}</D.Button>
+    <D.Button onClick={showChip}>{t('ui.restore')}</D.Button>
   );
 }
 
 export function ChipList() {
   const { t } = useTranslation();
 
-  return (
-    <D.ChipList>
-      {schema.children.slice(0, 5).map(({ name, color }) => (
-        <D.FlavorChip
-          key={name}
-          label={t('aromas.' + name)}
-          color={color ?? tokens.color.field}
-          variant="history"
-        />
-      ))}
-    </D.ChipList>
-  );
+  const chips = schema.children
+    .slice(0, 5)
+    .map(({ name, color }) => (
+      <D.FlavorChip
+        key={name}
+        label={t('aromas.' + name)}
+        color={color ?? tokens.color.field}
+        variant="history"
+      />
+    ));
+
+  return <D.ChipList>{chips}</D.ChipList>;
 }
 
 export function InfusionSelector() {
@@ -279,6 +299,8 @@ export function CompactEntry() {
   const [value, change] = useState<number | null>(4);
   const { fields, onChange } = useMeasurements();
 
+  const unitlessFields = fields.map((field) => ({ ...field, unit: '' }));
+
   return (
     <D.Panel style={{ maxWidth: tokens.size.panel }}>
       <D.FormField
@@ -292,12 +314,7 @@ export function CompactEntry() {
         </D.Select>
       </D.FormField>
       <D.Rating density="compact" label={t('ui.rating')} value={value} onChange={change} />
-      <D.BrewingFields
-        inline
-        title={t('ui.brewing')}
-        fields={fields.map((field) => ({ ...field, unit: '' }))}
-        onChange={onChange}
-      />
+      <D.BrewingFields inline title={t('ui.brewing')} fields={unitlessFields} onChange={onChange} />
     </D.Panel>
   );
 }

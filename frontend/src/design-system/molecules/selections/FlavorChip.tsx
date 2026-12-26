@@ -7,12 +7,17 @@ import s from '@/design-system/styles/components.module.css';
 export function FlavorChip(p: C.FlavorChipProps) {
   const strength = p.intensity;
   const label = p.label + (strength ? ' · ' + strength.label : '');
+
+  const removeFlavor = () => {
+    if (p.variant === 'live') p.onRemove(p.id, p.infusion);
+  };
+
   const chip =
     p.variant === 'live' ? (
       <RemovableChip
         {...p}
         removeLabel={strength ? p.removeLabel + ' · ' + strength.label : p.removeLabel}
-        onRemove={() => p.onRemove(p.id, p.infusion)}
+        onRemove={removeFlavor}
       />
     ) : (
       <Chip className={p.className} color={p.color} variant={p.variant}>

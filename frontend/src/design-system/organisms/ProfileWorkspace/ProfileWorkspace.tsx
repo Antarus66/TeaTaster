@@ -46,6 +46,12 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
   const { full, wheelRect } = useWheelBounds();
   useRevealGroup(full, active, current, i18n.language);
 
+  const switchView = (view: View) => {
+    if (view !== 'wheel') setProjecting(identity);
+
+    dispatch({ type: 'view', view });
+  };
+
   return (
     <>
       {data.tree ? (
@@ -60,11 +66,7 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
               { value: 'tower', label: t('profile.tower'), icon: 'tower' },
             ]}
             value={state.view}
-            onChange={(view) => {
-              if (view !== 'wheel') setProjecting(identity);
-
-              dispatch({ type: 'view', view });
-            }}
+            onChange={switchView}
           />
         </HeaderTabs>
       ) : (

@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 
-import { submission, type Display } from '@/domain/tasting';
+import { submission, type parameters, type Display } from '@/domain/tasting';
 import { SessionContext } from '@/features/account';
 import { LangControls, Layout, Privacy } from '@/shell';
 import { OwnerReview } from '@/features/review';
@@ -74,6 +74,21 @@ function Review({
 
   if (shared) return <PublicReview language={<LangControls />} result={result} />;
 
+  const trashResult = async () => {
+    throw new Error(t('ui.fetchError'));
+  };
+
+  const updateResult = async (body: ReturnType<typeof parameters>) => {
+    if (fail) throw new Error(t('ui.fetchError'));
+
+    set({
+      ...record,
+      notes: body.notes,
+      rating: body.rating,
+      groups: record.groups.map((g, i) => ({ ...g, ...body.groups[i] })),
+    });
+  };
+
   return (
     <SessionContext.Provider
       value={{
@@ -94,19 +109,8 @@ function Review({
           }}
           ready={ready}
           again={noop}
-          trash={async () => {
-            throw new Error(t('ui.fetchError'));
-          }}
-          update={async (body) => {
-            if (fail) throw new Error(t('ui.fetchError'));
-
-            set({
-              ...record,
-              notes: body.notes,
-              rating: body.rating,
-              groups: record.groups.map((g, i) => ({ ...g, ...body.groups[i] })),
-            });
-          }}
+          trash={trashResult}
+          update={updateResult}
         />
       </Layout>
     </SessionContext.Provider>

@@ -39,10 +39,14 @@ test('restore only active measurements and build mode-specific payloads', () => 
     rating: 4,
     notes: 'Fresh',
   };
-  const { rerender } = render(<MetadataForm value={d} keys={numbers(d)} change={() => {}} />);
+
+  const ignoreChange = () => {};
+
+  const { rerender } = render(<MetadataForm value={d} keys={numbers(d)} change={ignoreChange} />);
   expect(screen.getAllByLabelText('Temperature (°C)')[0].value).toBe('90');
   const flat = { ...d, tracking: false };
-  rerender(<MetadataForm value={flat} keys={numbers(flat)} change={() => {}} />);
+
+  rerender(<MetadataForm value={flat} keys={numbers(flat)} change={ignoreChange} />);
   expect(screen.getByLabelText('Temperature (°C)').value).toBe('');
   expect(screen.getByLabelText('Water (ml)').value).toBe('110');
   const groups = submission(flat).groups;

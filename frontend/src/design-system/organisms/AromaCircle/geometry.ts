@@ -3,6 +3,7 @@ import { arc } from 'd3';
 export type Ring = 'outer' | 'taste' | 'character';
 
 const rad = Math.PI / 180;
+export const outerDividerWidth = 2;
 export const rimRadius = 965;
 const leafRadius = 980;
 const selectedRadius = leafRadius + (leafRadius - rimRadius);

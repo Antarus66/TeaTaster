@@ -1,12 +1,13 @@
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, CheckboxCell, Dialog, IconButton, InfusionRanges, Text } from '@/design-system';
+import { Button, Dialog, InfusionRanges, Text } from '@/design-system';
 import { DialogActions, DialogContent, DialogTitle } from '@/design-system/overlays';
 import { locale } from '@/shared/i18n/format';
 import type { Aroma } from '@/domain/wheel';
 import { maxInfusions, type Draft } from '@/domain/tasting';
 
+import { AssignmentRow } from '@/features/tasting/components/AssignInfusions/AssignmentRow';
 import styles from '@/features/tasting/components/AssignInfusions/AssignInfusions.module.css';
 
 const rangeSize = 5;
@@ -35,6 +36,7 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
   const incomplete = rows.some(({ id }) => !picks[id].length);
   // On re-enable the draft can also contain previously assigned, hidden aromas.
   const occupied = Array<boolean>(Math.ceil(maxInfusions / rangeSize)).fill(false);
+
   for (const { id } of rows) {
     for (const n of picks[id]) {
       occupied[Math.floor((n - 1) / rangeSize)] = true;
@@ -59,6 +61,40 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
     setPicks(next);
     target?.focus();
   }
+
+  const headings = numbers.map((n) => (
+    <th scope="col" key={n}>
+      {n}
+    </th>
+  ));
+
+  const assignments = rows.map((aroma, index) => {
+    const { id } = aroma;
+    const registerButton = (button: HTMLButtonElement | null) => {
+      if (button) {
+        bins.current.set(id, button);
+      } else {
+        bins.current.delete(id);
+      }
+    };
+
+    const removeAroma = () => remove(index);
+
+    return (
+      <AssignmentRow
+        key={id}
+        aroma={aroma}
+        numbers={numbers}
+        assigned={picks[id]}
+        guidance={guidance}
+        toggle={toggle}
+        registerButton={registerButton}
+        onRemove={removeAroma}
+      />
+    );
+  });
+
+  const confirmPicks = () => onConfirm(picks);
 
   return (
     <Dialog
@@ -88,59 +124,11 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
             <thead>
               <tr>
                 <th scope="col">{t('ui.aroma')}</th>
-                {numbers.map((n) => (
-                  <th scope="col" key={n}>
-                    {n}
-                  </th>
-                ))}
+                {headings}
                 <th scope="col" aria-label={t('ui.aromaActions')} />
               </tr>
             </thead>
-            <tbody>
-              {rows.map((aroma, index) => {
-                const { id } = aroma;
-                const label = aroma.label(language);
-
-                return (
-                  <tr key={id}>
-                    <th scope="row" aria-describedby={picks[id].length ? undefined : guidance}>
-                      <span className={styles.name}>
-                        <span
-                          aria-hidden
-                          className={styles.swatch}
-                          style={{ backgroundColor: aroma.getColor() }}
-                        />
-                        {label}
-                      </span>
-                    </th>
-                    {numbers.map((n) => (
-                      <td key={n}>
-                        <CheckboxCell
-                          aria-label={label + ' ' + n}
-                          checked={picks[id].includes(n)}
-                          onChange={() => toggle(id, n)}
-                        />
-                      </td>
-                    ))}
-                    <td>
-                      <IconButton
-                        glyph="Trash2"
-                        compact
-                        ref={(button) => {
-                          if (button) {
-                            bins.current.set(id, button);
-                          } else {
-                            bins.current.delete(id);
-                          }
-                        }}
-                        aria-label={t('ui.removeFromInfusions', { label })}
-                        onClick={() => remove(index)}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
+            <tbody>{assignments}</tbody>
           </table>
         </DialogContent>
       ) : (
@@ -157,7 +145,7 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
         <Button ref={cancel} onClick={onCancel}>
           {t('ui.cancel')}
         </Button>
-        <Button variant="primary" disabled={incomplete} onClick={() => onConfirm(picks)}>
+        <Button variant="primary" disabled={incomplete} onClick={confirmPicks}>
           {t('ui.confirm')}
         </Button>
       </DialogActions>

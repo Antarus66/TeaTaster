@@ -49,6 +49,7 @@ export const Partial: Story = {
   play: async (context) => {
     await openEditor(context);
     const dialog = within(within(context.canvasElement.ownerDocument.body).getByRole('dialog'));
+
     for (const name of [
       /^(Jasmine|Жасмин) [12]$/,
       /^(Light honey|Світлий мед) [23]$/,
@@ -58,6 +59,7 @@ export const Partial: Story = {
         box.click();
       }
     }
+
     dialog.getByRole('button', { name: '16–20' }).click();
     (await dialog.findByRole('checkbox', { name: /^(Raspberry|Малина) 17$/ })).click();
     dialog.getByRole('button', { name: '1–5' }).click();

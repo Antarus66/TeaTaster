@@ -103,6 +103,7 @@ test('all seven criteria remain stable across locale changes and stale results',
     start: '2025-03-30',
     end: '2025-03-30',
   };
+
   for (const [name, value] of Object.entries(all)) {
     const field = form.locator('[name=' + name + ']');
 
@@ -112,6 +113,7 @@ test('all seven criteria remain stable across locale changes and stale results',
       await field.fill(value);
     }
   }
+
   const positions = await form
     .locator('input,select')
     .evaluateAll((fields) => fields.map((f) => f.getBoundingClientRect().top));

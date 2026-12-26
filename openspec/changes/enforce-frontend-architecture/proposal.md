@@ -29,7 +29,9 @@ The checks must enforce these rules.
 - Store each single-file component directly in its parent directory.
 - Give a component its own directory when it has dedicated files.
 - Use absolute paths for local imports.
-- Separate each `if` statement from adjacent statements with one blank line.
+- Separate each `if` statement and loop from adjacent statements with one blank line.
+- Use named callbacks in JSX. Review markup above 100 lines and extract focused subcomponents.
+- Limit global CSS to document defaults, tokens, fonts and the page background. Scope view styles with CSS Modules.
 - Files and directories meet the limits in the guide.
 
 ### Phase 2 — Restructure the entire frontend

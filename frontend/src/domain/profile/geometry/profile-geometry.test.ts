@@ -30,12 +30,14 @@ it('uses the pinned slot order, even with retired IDs, tied translations, and in
   const full = profileGeometry(fixtures.spring);
   expect(full.outer).toHaveLength(120);
   expect(full.planes.map((p) => p.points.length)).toEqual([6, 8, 8, 8, 7, 5]);
+
   for (const plane of full.planes) {
     for (const point of plane.points) {
       const index = full.outer.findIndex((leaf) => leaf.id === point.id);
       expect(point.angle).toBeCloseTo((turn * (index + 0.5)) / 120, 10);
     }
   }
+
   expect(profileGeometry(fixtures.inner).planes[0]).toMatchObject({
     points: [],
     faces: [],
@@ -81,16 +83,20 @@ it('keeps 5 → unset → 1 across filtering, clearing and legacy maps, without 
 it('anchors numbered geometry to the wheel and preserves the gap before the first observation', () => {
   const { planes, washes } = profileGeometry(fixtures.spring);
   expect(planes.map((p) => p.height)).toEqual([0, 85, 170, 255, 340, 425]);
+
   for (const { height, points, outline, faces } of planes) {
     const vertices = [...points, ...outline, ...faces.flatMap((f) => [f.root, f.ridge, ...f.side])];
     expect(vertices.every((v) => v.y === height)).toBe(true);
   }
+
   expect(washes).toHaveLength(5);
+
   for (const wash of washes) {
     const ys = wash.tints.flatMap((t) => t.path.map((v) => v.y));
     expect(Math.min(...ys)).toBe(planes[wash.lower - 1].height);
     expect(Math.max(...ys)).toBe(planes[wash.upper - 1].height);
   }
+
   const groups = fixtures.spring.groups;
   expect(profileGeometry({ ...fixtures.spring, groups: [groups[0]] }).planes).toEqual([planes[0]]);
   expect(profileGeometry({ ...fixtures.spring, groups: [groups[2]] }).planes).toEqual([planes[2]]);
@@ -109,6 +115,7 @@ it('spaces 1, 3 and 20 by actual number, including inner-only observations and a
   expect(partial.planes[2]).toMatchObject({ height: 425, points: [] });
   const [session] = profileGeometry(fixtures.session).planes;
   expect(session).toMatchObject({ height: 55, number: undefined });
+
   for (const plane of [...planes, session]) {
     for (const p of plane.points) {
       expect(p.y).toBe(plane.height);
@@ -142,6 +149,7 @@ function checkGap(p: ProfilePoint, q: ProfilePoint) {
 
 it('keeps one valley in each direction across the seam for all 25 level pairs, adjacent and opposite notes', () => {
   const levels = [1, 2, 3, 4, 5] as const;
+
   for (const a of levels) {
     for (const b of levels) {
       for (const gap of [3, 36, 90, 135, 159, 177, 180]) {
@@ -152,6 +160,7 @@ it('keeps one valley in each direction across the seam for all 25 level pairs, a
       }
     }
   }
+
   const single = peak(1, turn / 13);
   checkGap(single, single);
 });
@@ -162,6 +171,7 @@ it('joins the Spring Mist shoulders smoothly and closes the 135° and wide retur
     [2, 'osmanthus', '9'],
     [5, '10', 'moss'],
   ] as const;
+
   for (const [index, first, last] of pairs) {
     const { points } = planes[index];
     const p = points.find((v) => v.id === first)!;
@@ -176,6 +186,7 @@ it('joins the Spring Mist shoulders smoothly and closes the 135° and wide retur
 
     const gap = checkGap(p, q);
     expect(sampleGap(p, q)).toEqual(gap);
+
     for (const [a, b] of [
       [p, gap[1]],
       [q, gap[gap.length - 2]],
@@ -188,19 +199,23 @@ it('joins the Spring Mist shoulders smoothly and closes the 135° and wide retur
 
 it('clips two faces at each measured peak and keeps decorative lines separate from observations', () => {
   const { planes, washes } = profileGeometry(fixtures.rated);
+
   for (const plane of planes) {
     expect(plane.faces).toHaveLength(2 * plane.points.length);
+
     for (const face of plane.faces) {
       expect(face.side[0]).toBe(plane.points.find((p) => p.id === face.id));
       expect(face.side.every((v) => plane.outline.includes(v))).toBe(true);
     }
   }
+
   expect(planes.flatMap((p) => p.points)).toHaveLength(5);
   expect(washes).toHaveLength(1);
   const { tints, lines } = washes[0];
   const vertices = (id: string) => tints.filter((t) => t.id === id).flatMap((t) => t.path);
   expect(Math.max(...vertices('1').map((v) => v.y))).toBeLessThan(42.5);
   expect(Math.min(...vertices('4').map((v) => v.y))).toBeGreaterThan(42.5);
+
   for (const plane of planes) {
     const p = plane.points.find((v) => v.id === '0')!;
     const end = vertices('0').find(
@@ -208,6 +223,7 @@ it('clips two faces at each measured peak and keeps decorative lines separate fr
     );
     expect(radius(end!)).toBeCloseTo(p.radius, 9);
   }
+
   expect(lines.flat().every((v) => v.y > 0 && v.y < 85 && radius(v) > 0 && !('id' in v))).toBe(
     true,
   );

@@ -9,18 +9,22 @@ function Example() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
+  const openDialog = () => setOpen(true);
+
+  const closeDialog = () => setOpen(false);
+
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{t('navbar.signin')}</Button>
+      <Button onClick={openDialog}>{t('navbar.signin')}</Button>
       <PaperDialog
         open={open}
         title={t('navbar.signin')}
         description={t('ui.shortLocal')}
-        onClose={() => setOpen(false)}
+        onClose={closeDialog}
         closeLabel={t('ui.close')}
         decoration={<Landscape scene="plum" />}
       >
-        <Button onClick={() => setOpen(false)}>{t('ui.cancel')}</Button>
+        <Button onClick={closeDialog}>{t('ui.cancel')}</Button>
       </PaperDialog>
     </>
   );

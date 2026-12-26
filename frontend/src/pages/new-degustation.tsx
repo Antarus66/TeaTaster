@@ -13,23 +13,25 @@ export default function Workspace() {
     }
   });
 
+  const rememberDraft = (id: string | null) => {
+    try {
+      if (id) {
+        sessionStorage.setItem('tea.details', id);
+      } else {
+        sessionStorage.removeItem('tea.details');
+      }
+    } catch {
+      // A reload will return to the selections pane.
+    }
+  };
+
   return (
     <LiveWorkspace
       owner={user?.id}
       refresh={refresh}
       signIn={<SignInOptions />}
       initialDetails={initialDetails}
-      remember={(id) => {
-        try {
-          if (id) {
-            sessionStorage.setItem('tea.details', id);
-          } else {
-            sessionStorage.removeItem('tea.details');
-          }
-        } catch {
-          // A reload will return to the selections pane.
-        }
-      }}
+      remember={rememberDraft}
     />
   );
 }

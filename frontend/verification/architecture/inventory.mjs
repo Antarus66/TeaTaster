@@ -29,9 +29,11 @@ const configuration = /^(?:next-env\.d\.ts|(?:next|eslint|playwright|vitest)\.co
 
 export function inventory(report, root = '.') {
   const files = new Map();
+
   for (const dir of roots) {
     readdirSync(join(root, dir));
   }
+
   for (const name of features) {
     readdirSync(join(root, 'src/features', name));
   }
@@ -39,6 +41,7 @@ export function inventory(report, root = '.') {
   function scan(folder) {
     const names = [];
     const children = [];
+
     for (const item of readdirSync(join(root, folder), { withFileTypes: true })) {
       const file = join(folder, item.name);
 

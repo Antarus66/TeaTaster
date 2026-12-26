@@ -5,6 +5,8 @@ import type { Details, Kind } from '@/domain/tea';
 
 import { Input, Select } from '@/design-system';
 
+import formsStyles from '@/design-system/styles/layout/forms.module.css';
+
 export function TeaForm({
   value,
   types,
@@ -20,8 +22,26 @@ export function TeaForm({
 }) {
   const { t } = useTranslation();
 
+  const changeName = (e: React.ChangeEvent<HTMLInputElement>) =>
+    change({ ...value, name: e.target.value });
+
+  const changeType = (e: React.ChangeEvent<HTMLSelectElement>) =>
+    change({ ...value, type: e.target.value });
+
+  const options = types.map((k) => (
+    <option key={k.id} value={k.id}>
+      {k.name}
+    </option>
+  ));
+
+  const changeProducer = (e: React.ChangeEvent<HTMLInputElement>) =>
+    change({ ...value, producer: e.target.value });
+
+  const changeYear = (e: React.ChangeEvent<HTMLInputElement>) =>
+    change({ ...value, year: e.target.value });
+
   return (
-    <div className="fields">
+    <div className={`fields ${formsStyles.fields}`}>
       <label>
         {t('ui.teaName')}
         <Input
@@ -29,33 +49,19 @@ export function TeaForm({
           required
           maxLength={160}
           value={value.name}
-          onChange={(e) => change({ ...value, name: e.target.value })}
+          onChange={changeName}
         />
       </label>
       <label>
         {t('ui.teaType')}
-        <Select
-          density={density}
-          required
-          value={value.type}
-          onChange={(e) => change({ ...value, type: e.target.value })}
-        >
+        <Select density={density} required value={value.type} onChange={changeType}>
           <option value="">{t('ui.selectType')}</option>
-          {types.map((k) => (
-            <option key={k.id} value={k.id}>
-              {k.name}
-            </option>
-          ))}
+          {options}
         </Select>
       </label>
       <label>
         {t('ui.producer')}
-        <Input
-          density={density}
-          maxLength={160}
-          value={value.producer}
-          onChange={(e) => change({ ...value, producer: e.target.value })}
-        />
+        <Input density={density} maxLength={160} value={value.producer} onChange={changeProducer} />
       </label>
       <label>
         {t('ui.year')}
@@ -65,7 +71,7 @@ export function TeaForm({
           min={1}
           max={9999}
           value={value.year ?? ''}
-          onChange={(e) => change({ ...value, year: e.target.value })}
+          onChange={changeYear}
         />
       </label>
       {error && <p role="alert">{error}</p>}

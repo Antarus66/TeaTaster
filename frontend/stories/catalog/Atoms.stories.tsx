@@ -50,43 +50,39 @@ export function Link() {
 export function Text() {
   const { t } = useTranslation();
 
-  return (
-    <D.ActionRow>
-      {(['body', 'caption', 'muted', 'lead', 'error'] as const).map((tone) => (
-        <D.Text tone={tone} key={tone}>
-          {t('ui.notes')} · {tone}
-        </D.Text>
-      ))}
-    </D.ActionRow>
-  );
+  const tones = (['body', 'caption', 'muted', 'lead', 'error'] as const).map((tone) => (
+    <D.Text tone={tone} key={tone}>
+      {t('ui.notes')} · {tone}
+    </D.Text>
+  ));
+
+  return <D.ActionRow>{tones}</D.ActionRow>;
 }
 
 export function Heading() {
   const { t } = useTranslation();
 
-  return (
-    <>
-      {(
-        [
-          'display',
-          'page',
-          'review',
-          'phonePage',
-          'empty',
-          'card',
-          'phoneCard',
-          'sheet',
-          'brand',
-          'panel',
-          'brewing',
-        ] as const
-      ).map((size) => (
-        <D.Heading size={size} key={size}>
-          {size === 'brand' ? 'Tea Taster' : t('ui.tastings') + ' · ' + size}
-        </D.Heading>
-      ))}
-    </>
-  );
+  const headings = (
+    [
+      'display',
+      'page',
+      'review',
+      'phonePage',
+      'empty',
+      'card',
+      'phoneCard',
+      'sheet',
+      'brand',
+      'panel',
+      'brewing',
+    ] as const
+  ).map((size) => (
+    <D.Heading size={size} key={size}>
+      {size === 'brand' ? 'Tea Taster' : t('ui.tastings') + ' · ' + size}
+    </D.Heading>
+  ));
+
+  return <>{headings}</>;
 }
 
 export function Input() {
@@ -163,19 +159,17 @@ export function Surface() {
 export function Chip() {
   const { t } = useTranslation();
 
-  return (
-    <D.ActionRow>
-      {(['live', 'history', 'review', 'filter'] as const).map((variant) => (
-        <D.Chip
-          key={variant}
-          variant={variant}
-          color={variant === 'filter' ? undefined : schema.children[0].color}
-        >
-          {t('aromas.berries')} · {variant}
-        </D.Chip>
-      ))}
-    </D.ActionRow>
-  );
+  const chips = (['live', 'history', 'review', 'filter'] as const).map((variant) => (
+    <D.Chip
+      key={variant}
+      variant={variant}
+      color={variant === 'filter' ? undefined : schema.children[0].color}
+    >
+      {t('aromas.berries')} · {variant}
+    </D.Chip>
+  ));
+
+  return <D.ActionRow>{chips}</D.ActionRow>;
 }
 
 export function CompactFields() {

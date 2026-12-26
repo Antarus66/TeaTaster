@@ -179,10 +179,12 @@ test('history, drawer, profile and editor match the desktop frames and reflow', 
   await expect(profile).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('.filters .pill')).toHaveCount(2);
   await locale(page);
+
   for (const [w, h] of sizes) {
     await fit(page, w, h);
     await expect(page.locator('.filters>button').last()).toBeInViewport();
   }
+
   await save('history-small');
   await page.goto('/collection');
   await page.getByLabel('Змінити мову').click();
@@ -198,9 +200,11 @@ test('history, drawer, profile and editor match the desktop frames and reflow', 
   await save('collection');
   await page.getByLabel('Producer').fill('Long'.repeat(38));
   await locale(page);
+
   for (const [w, h] of sizes) {
     await fit(page, w, h);
   }
+
   await expect(page.locator('.editor input').last()).toHaveValue('Long'.repeat(38));
   await save('collection-small');
 });
@@ -214,12 +218,15 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
   await page.getByLabel('Lemon', { exact: true }).focus();
   await page.screenshot({ path: info.outputPath('guest.png') });
   await locale(page);
+
   for (const [w, h] of sizes) {
     await fit(page, w, h);
   }
+
   await page.getByLabel('Лимон', { exact: true }).press('Enter');
   await page.waitForURL(/new-degustation/);
   await expect(page.locator('.tray .pill')).toHaveCount(1);
+
   for (const [w, h] of sizes) {
     await fit(page, w, h, true);
   }
@@ -247,9 +254,11 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await page.getByLabel('Infusion number').press('Enter');
   await expect(page.locator('#tea-error')).toHaveCount(0);
   const fields = page.locator('.saveForm fieldset fieldset input[type=number]');
+
   for (const [i, n] of [95, 120, 5, 25].entries()) {
     await fields.nth(i).fill(String(n));
   }
+
   const save = page.getByText('Save tasting', { exact: true });
   await save.click();
   await expect(page.locator('#tea-choice')).toHaveAttribute('aria-invalid', 'true');
@@ -269,6 +278,7 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await box(save, { height: 36, width: 240 });
   await box(page.locator('.tray .pill').first(), { height: 26 });
   await page.screenshot({ path: info.outputPath('workspace.png') });
+
   for (const [w, h] of [
     [768, 1024],
     [1024, 768],
@@ -310,6 +320,7 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
     await page.screenshot({ path: info.outputPath('workspace-' + w + '.png') });
     await page.locator('.switch').click();
   }
+
   await fit(page, 1440, 900, true);
   await page.getByRole('button', { name: 'Rating 4' }).press('Space');
   await expect(page.locator('.stars [aria-pressed=true]')).toHaveCount(0);
@@ -324,6 +335,7 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
   await expect(svg.getByLabel('Lemon', { exact: true })).toHaveAttribute('aria-pressed', 'true');
   await locale(page);
+
   for (const [w, h] of sizes) {
     await fit(page, w, h, true);
 
@@ -346,6 +358,7 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
 
     await expect(page.locator('.tray .pill')).toHaveCount(3);
   }
+
   await page.locator('.switch').click();
   await page.locator('textarea').focus();
   await fit(page, 320, 330, true);

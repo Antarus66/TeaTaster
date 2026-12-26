@@ -1,3 +1,14 @@
+.hint {
+  position: absolute;
+  pointer-events: none;
+  color: var(--tt-color-field);
+  background: var(--tt-color-ink);
+  max-width: min(210px, 100%);
+  font-size: var(--tt-type-caption);
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
 .chartAnchor {
   composes: deepGrain from '@/design-system/assets/paper/deepGrain.module.css';
   color: var(--tt-wheel-ink);

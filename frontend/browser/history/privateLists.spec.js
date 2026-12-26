@@ -16,6 +16,7 @@ test('gateway separates private responses across sign-out and a different member
 }) => {
   const { id, name } = await fixture(page);
   const path = '/api/v1/tastings/' + id + '/';
+
   for (const url of [
     path,
     '/api/v1/session/',
@@ -25,6 +26,7 @@ test('gateway separates private responses across sign-out and a different member
   ]) {
     privateResponse(await page.request.get(url), 200);
   }
+
   const csrf = (await (await page.request.get('/api/v1/session/')).json()).csrf;
   const issued = await page.request.post(path + 'share/', {
     headers: { 'X-CSRFToken': csrf },

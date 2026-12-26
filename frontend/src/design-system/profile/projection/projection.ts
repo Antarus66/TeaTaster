@@ -102,6 +102,7 @@ export function hitTest(
 ) {
   let best: Mark | undefined;
   let distance = touch ? 24 : tower ? 20 : 22;
+
   for (const mark of marks) {
     const d = Math.hypot(at.x - mark.x, at.y - mark.y);
 

@@ -17,19 +17,23 @@ export function AssignmentDialog({
 }) {
   const { edit } = useDraft();
 
+  const selectedAromas = selected.filter((node) => draft.picks[node.id]?.length === 0);
+
+  const confirmPicks = (picks: Draft['picks']) => {
+    void edit((d) =>
+      !d.pending && d.id === draft.id && d.revision === draft.revision
+        ? { ...withPicks(d, picks), tracking: true }
+        : d,
+    );
+    onClose();
+  };
+
   return (
     <AssignInfusions
-      aromas={selected.filter((node) => draft.picks[node.id]?.length === 0)}
+      aromas={selectedAromas}
       initial={draft.picks}
       onCancel={onClose}
-      onConfirm={(picks) => {
-        void edit((d) =>
-          !d.pending && d.id === draft.id && d.revision === draft.revision
-            ? { ...withPicks(d, picks), tracking: true }
-            : d,
-        );
-        onClose();
-      }}
+      onConfirm={confirmPicks}
     />
   );
 }

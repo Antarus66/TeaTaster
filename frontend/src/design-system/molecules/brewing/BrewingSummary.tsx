@@ -7,17 +7,17 @@ import s from '@/design-system/styles/components.module.css';
 export function BrewingSummary({ fields, empty }: C.BrewingSummaryProps) {
   const values = fields.filter((f) => f.value !== '' && f.value != null);
 
+  const readings = values.map((f) => (
+    <React.Fragment key={f.key}>
+      <dt>{f.label}</dt>
+      <dd>
+        {f.value} {f.unit}
+      </dd>
+    </React.Fragment>
+  ));
+
   return values.length ? (
-    <dl className={s.summary}>
-      {values.map((f) => (
-        <React.Fragment key={f.key}>
-          <dt>{f.label}</dt>
-          <dd>
-            {f.value} {f.unit}
-          </dd>
-        </React.Fragment>
-      ))}
-    </dl>
+    <dl className={s.summary}>{readings}</dl>
   ) : (
     <span className={s.muted}>{empty}</span>
   );

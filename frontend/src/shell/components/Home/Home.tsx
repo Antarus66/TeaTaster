@@ -7,8 +7,11 @@ import { MemberHeading, Timeline } from '@/features/history';
 import { useDraft } from '@/features/tasting';
 import { api } from '@/shared/http';
 import { useSession } from '@/features/account';
-import { AromaTree, validateWheel, type Wheel } from '@/domain/wheel';
+import { AromaTree, validateWheel, type Aroma, type Wheel } from '@/domain/wheel';
 import { useSquare } from '@/shared/hooks';
+
+import homeStyles from '@/shell/components/Home/Home.module.css';
+import listingStyles from '@/design-system/styles/layout/listing.module.css';
 
 const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/AromaCircle'), {
   ssr: false,
@@ -38,17 +41,14 @@ function Preview() {
     };
   }, []);
 
+  const startWithAroma = (n: Aroma) => start(undefined, n.id);
+
   return (
-    <div ref={ref} className="preview">
+    <div ref={ref} className={`preview ${homeStyles.preview}`}>
       {failed ? (
         <p role="alert">{t('ui.wheelMissing')}</p>
       ) : tree && size > 0 ? (
-        <Circle
-          width={size}
-          aromaTree={tree}
-          preview
-          onPick={ready ? (n) => start(undefined, n.id) : undefined}
-        />
+        <Circle width={size} aromaTree={tree} preview onPick={ready ? startWithAroma : undefined} />
       ) : (
         t('ui.loading')
       )}
@@ -63,14 +63,16 @@ export default function Home() {
 
   if (user === undefined || failed) return null;
 
+  const startTasting = () => start();
+
   const actions = (
-    <div className="actions">
+    <div className={`actions ${listingStyles.actions}`}>
       {draft && (
         <Button className="btn" onClick={resume}>
           {t('ui.resume')}
         </Button>
       )}
-      <Button variant="primary" className="btn primary" disabled={!ready} onClick={() => start()}>
+      <Button variant="primary" className="btn primary" disabled={!ready} onClick={startTasting}>
         {t('degustation.start-degustation')}
       </Button>
       {!user && (
@@ -81,25 +83,25 @@ export default function Home() {
     </div>
   );
 
+  const instructions = [1, 2, 3].map((n) => (
+    <li key={n}>
+      <b>{t('ui.step' + n)}</b>
+      <div>{t('ui.help' + n)}</div>
+    </li>
+  ));
+
   return user ? (
-    <main className="paper listing">
-      <MemberHeading resume={draft ? resume : undefined} start={() => start()} ready={ready} />
-      <Timeline owner={user.id} key={user.id} start={() => start()} />
+    <main className={`paper listing ${listingStyles.paper} ${listingStyles.listing}`}>
+      <MemberHeading resume={draft ? resume : undefined} start={startTasting} ready={ready} />
+      <Timeline owner={user.id} key={user.id} start={startTasting} />
     </main>
   ) : (
-    <main className="paper guest">
+    <main className={`paper guest ${listingStyles.paper} ${homeStyles.guest}`}>
       <section>
         <h1>{t('ui.headline')}</h1>
         <p>{t('ui.intro')}</p>
         {actions}
-        <ol>
-          {[1, 2, 3].map((n) => (
-            <li key={n}>
-              <b>{t('ui.step' + n)}</b>
-              <div>{t('ui.help' + n)}</div>
-            </li>
-          ))}
-        </ol>
+        <ol>{instructions}</ol>
       </section>
       <Preview />
     </main>

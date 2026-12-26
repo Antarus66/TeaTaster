@@ -14,16 +14,18 @@ export function IconButton({ glyph, compact, className, ...props }: C.IconButton
 
   if (!glyph) return <Button {...props} className={className} variant="icon" />;
 
+  const handleBlur = (event: React.FocusEvent<HTMLButtonElement>) => {
+    if (initialFocus) setInitialFocus(false);
+
+    props.onBlur?.(event);
+  };
+
   const button = (
     <Button
       {...props}
       className={classes(s.glyph, compact && s.compact, className)}
       variant="icon"
-      onBlur={(event) => {
-        if (initialFocus) setInitialFocus(false);
-
-        props.onBlur?.(event);
-      }}
+      onBlur={handleBlur}
     >
       <Icon glyph={glyph} />
     </Button>

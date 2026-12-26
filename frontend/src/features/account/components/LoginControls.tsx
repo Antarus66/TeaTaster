@@ -27,13 +27,18 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
     const name = user.name || t('navbar.noname');
     const avatarImage = user.image || undefined;
 
+    const openMenu = (event: React.MouseEvent<HTMLButtonElement>) =>
+      setMenuAnchor(event.currentTarget);
+
+    const closeMenu = () => setMenuAnchor(null);
+
     return (
       <>
         <MenuTrigger
           className={className}
           aria-label={t('navbar.profile-menu')}
           aria-expanded={!!menuAnchor}
-          onClick={(event) => setMenuAnchor(event.currentTarget)}
+          onClick={openMenu}
           sx={{ p: 0 }}
         >
           <ProfileAvatar
@@ -45,7 +50,7 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
 
         <ProfileMenu
           anchorEl={menuAnchor}
-          onClose={() => setMenuAnchor(null)}
+          onClose={closeMenu}
           UserCard={<ProfileCard user={user} />}
         />
       </>

@@ -20,13 +20,24 @@ export function NumberStepper(props: C.NumberStepperProps) {
     setRaw(undefined);
   }
 
+  const decrease = () => onChange(value - 1);
+
+  const updateInput = (e: React.ChangeEvent<HTMLInputElement>) => setRaw(e.target.value);
+
+  const selectInput = (e: React.FocusEvent<HTMLInputElement>) => e.target.select();
+
+  const commitOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.currentTarget.blur();
+    }
+  };
+
+  const increase = () => onChange(value + 1);
+
   return (
     <span className={s.stepper}>
-      <IconButton
-        aria-label={previousLabel}
-        disabled={value <= 1}
-        onClick={() => onChange(value - 1)}
-      >
+      <IconButton aria-label={previousLabel} disabled={value <= 1} onClick={decrease}>
         −
       </IconButton>
       <Input
@@ -36,21 +47,12 @@ export function NumberStepper(props: C.NumberStepperProps) {
         max={maxInfusions}
         step={1}
         value={raw ?? value}
-        onChange={(e) => setRaw(e.target.value)}
+        onChange={updateInput}
         onBlur={commit}
-        onFocus={(e) => e.target.select()}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            e.currentTarget.blur();
-          }
-        }}
+        onFocus={selectInput}
+        onKeyDown={commitOnEnter}
       />
-      <IconButton
-        aria-label={nextLabel}
-        disabled={value >= maxInfusions}
-        onClick={() => onChange(value + 1)}
-      >
+      <IconButton aria-label={nextLabel} disabled={value >= maxInfusions} onClick={increase}>
         +
       </IconButton>
     </span>

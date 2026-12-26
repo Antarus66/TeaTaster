@@ -45,6 +45,8 @@ export default function OwnerReview({ Privacy, result, ready, again, trash, upda
     });
   }
 
+  const startEditing = () => edit(true);
+
   return (
     <>
       <Result
@@ -59,7 +61,7 @@ export default function OwnerReview({ Privacy, result, ready, again, trash, upda
         actions={
           <>
             <ActionRow className={styles.actions}>
-              <Button variant="quiet" onClick={() => edit(true)}>
+              <Button variant="quiet" onClick={startEditing}>
                 {t('ui.editDetails')}
               </Button>
               <Privacy id={result.id} tea={result.tea.name} />
@@ -100,33 +102,30 @@ function Correction({
   const [busy, setBusy] = useState(false);
   const keys = result.groups.map((g) => g.number || 0);
 
+  const closeEditor = () => {
+    if (!busy) cancel();
+  };
+
+  const submitEdit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (busy) return;
+
+    setBusy(true);
+    try {
+      await update(parameters(value, keys));
+      done();
+    } catch (e) {
+      warn(e instanceof Error ? e.message : t('ui.fetchError'));
+      setBusy(false);
+    }
+  };
+
   return (
-    <Dialog
-      open
-      aria-labelledby="edit-title"
-      onClose={() => {
-        if (!busy) cancel();
-      }}
-    >
+    <Dialog open aria-labelledby="edit-title" onClose={closeEditor}>
       <DialogTitle id="edit-title">{t('ui.editDetails')}</DialogTitle>
       <DialogContent>
-        <form
-          style={{ width: '100%' }}
-          onSubmit={async (e) => {
-            e.preventDefault();
-
-            if (busy) return;
-
-            setBusy(true);
-            try {
-              await update(parameters(value, keys));
-              done();
-            } catch (e) {
-              warn(e instanceof Error ? e.message : t('ui.fetchError'));
-              setBusy(false);
-            }
-          }}
-        >
+        <form style={{ width: '100%' }} onSubmit={submitEdit}>
           <fieldset disabled={busy} style={{ padding: 0, margin: 0, border: 0, minWidth: 0 }}>
             <MetadataForm value={value} keys={keys} change={set} />
           </fieldset>

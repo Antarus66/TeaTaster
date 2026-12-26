@@ -133,6 +133,7 @@ for (const signedIn of [false, true]) {
       });
       await visitor.addInitScript(() => {
         window.drafts = [];
+
         for (const name of ['getItem', 'setItem', 'removeItem']) {
           const original = Storage.prototype[name];
           Storage.prototype[name] = function (key, ...args) {

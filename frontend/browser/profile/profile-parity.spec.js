@@ -32,6 +32,7 @@ async function inspect(page, tracking) {
     for (const n of [1, 2, 3, 4, 5]) {
       expect(names.some((name) => name.includes('Intensity ' + n + ' of 5'))).toBeTruthy();
     }
+
     await expect(table.getByRole('button', { name: 'Infusion 2', exact: true })).toHaveCount(0);
   }
 
@@ -68,10 +69,12 @@ for (const tracking of [true, false]) {
       await toggle.click();
       await expect(toggle).toBeChecked();
       const aromas = ['Lemon', 'Rose', 'Jasmine', 'Fig', 'Light honey', 'Dark honey'];
+
       for (const [index, aroma] of aromas.entries()) {
         await pick(page, aroma).press(String(Math.min(index + 1, 5)));
         await expect(page.locator('.tray [data-intensity]')).toHaveCount(index + 1);
       }
+
       await pick(page, 'Dark honey').press('0');
       await expect(page.locator('.tray [data-intensity]')).toHaveCount(5);
       const ids = await Promise.all(aromas.map((name) => pick(page, name).getAttribute('data-id')));

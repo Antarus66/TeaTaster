@@ -24,6 +24,7 @@ const project = (record: Display) =>
 
 it('keeps every occurrence when the owner or public review has a filter', () => {
   const before = JSON.stringify(saved);
+
   for (const record of [saved, { ...saved, id: 1, saved_at: saved.started_at }]) {
     const model = project(record);
     const data = reviewProfile(model, record.tracking);
@@ -34,6 +35,7 @@ it('keeps every occurrence when the owner or public review has a filter', () => 
     expect(data.groups[0].fields[0]).toMatchObject({ value: 85, unit: '°C' });
     expect(data.groups[1].fields).toEqual([]);
   }
+
   expect(JSON.stringify(saved)).toBe(before);
 });
 

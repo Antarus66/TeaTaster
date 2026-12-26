@@ -28,9 +28,11 @@ test('ordered print geometry', () => {
   const choices = [...outer, ...taste, ...character];
   expect(new Set(choices.map((n) => n.id)).size).toBe(142);
   expect(choices.every((n) => n.label('en') && n.label('ua'))).toBe(true);
+
   for (const s of spans) {
     expect(outer.slice(s.start / step, s.end / step)).toEqual(s.node.leaves());
   }
+
   expect(outer.slice(-18).map((n) => n.id)).toEqual(
     expect.arrayContaining(['coffee', 'caramel', 'dark chocolate']),
   );

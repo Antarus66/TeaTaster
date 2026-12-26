@@ -8,6 +8,7 @@ import { Layout } from '@/shell';
 import { SessionContext } from '@/features/account';
 
 import { PrivacyDrawer, type Grant } from '@/features/sharing';
+import type { Method } from '@/features/sharing/services/grants';
 import { profileResult } from '@stories/profile/profileFixtures';
 
 const noop = () => {};
@@ -27,6 +28,44 @@ function PrivacyExample({ state }: { state: State }) {
     include_notes: state === 'visible',
   });
 
+  const openDrawer = () => show(true);
+
+  const closeDrawer = () => show(false);
+
+  const savePreference = async (value: boolean | undefined) =>
+    (forget.current = value ?? forget.current);
+
+  const clearDraft = async () => setDraft(false);
+
+  const copyLink = async () => {};
+
+  const manageLink = async (
+    method: Method,
+    _: string | undefined,
+    include: boolean | undefined,
+  ) => {
+    if (state === 'loading') return new Promise<Grant>(() => {});
+
+    if (failed.current) {
+      failed.current = false;
+      throw Error();
+    }
+
+    if (method === 'DELETE') {
+      grant.current = { ...grant.current, path: null, include_notes: false };
+    }
+
+    if (method === 'POST') {
+      grant.current = { ...grant.current, path: '/share/mist-2' };
+    }
+
+    if (method === 'PATCH') {
+      grant.current = { ...grant.current, include_notes: !!include };
+    }
+
+    return grant.current;
+  };
+
   return (
     <SessionContext.Provider
       value={{ user, failed: false, refresh: noop, logout: noop, login: noop }}
@@ -35,44 +74,19 @@ function PrivacyExample({ state }: { state: State }) {
         <Result
           result={profileResult}
           actions={
-            <Button onClick={() => show(true)}>{t(guest ? 'ui.localDrafts' : 'ui.privacy')}</Button>
+            <Button onClick={openDrawer}>{t(guest ? 'ui.localDrafts' : 'ui.privacy')}</Button>
           }
         />
       </Layout>
       {open && (
         <PrivacyDrawer
-          close={() => show(false)}
+          close={closeDrawer}
           tea={profileResult.tea.name}
           draft={state === 'pending' ? 'pending' : draft ? 'available' : 'empty'}
-          onExit={guest ? undefined : async (value) => (forget.current = value ?? forget.current)}
-          clear={async () => setDraft(false)}
-          copy={async () => {}}
-          manage={
-            guest
-              ? undefined
-              : async (method, _, include) => {
-                  if (state === 'loading') return new Promise<Grant>(() => {});
-
-                  if (failed.current) {
-                    failed.current = false;
-                    throw Error();
-                  }
-
-                  if (method === 'DELETE') {
-                    grant.current = { ...grant.current, path: null, include_notes: false };
-                  }
-
-                  if (method === 'POST') {
-                    grant.current = { ...grant.current, path: '/share/mist-2' };
-                  }
-
-                  if (method === 'PATCH') {
-                    grant.current = { ...grant.current, include_notes: !!include };
-                  }
-
-                  return grant.current;
-                }
-          }
+          onExit={guest ? undefined : savePreference}
+          clear={clearDraft}
+          copy={copyLink}
+          manage={guest ? undefined : manageLink}
         />
       )}
     </SessionContext.Provider>

@@ -70,6 +70,7 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
   await expect(page.getByLabel(/Zoom in|Zoom out/)).toHaveCount(0);
   const notes = page.getByLabel('Notes');
   await notes.fill('Plum');
+
   // Simulate reduced usable height while typing, then rotate.
   for (const [width, height] of [
     [320, 330],
@@ -77,9 +78,11 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height });
+
     for (const control of [summary, save, page.locator('#tea-choice')]) {
       expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
     }
+
     await expect(notes).toBeFocused();
     await expect(notes).toHaveValue('Plum');
     await expect(notes).toBeInViewport();
@@ -88,9 +91,11 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
       .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight))
       .toBe(0);
   }
+
   await summary.tap();
   await expect(summary).toContainText('Spring Mist');
   await page.locator('[data-aroma-wheel]').evaluate((e) => (e.dataset.same = 'yes'));
+
   for (const [width, height] of [
     [320, 568],
     [740, 360],
@@ -102,6 +107,7 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
     await expect(page.locator('textarea')).toHaveValue('Plum');
     await expect(page.getByLabel('Lemon', { exact: true })).toHaveAttribute('aria-pressed', 'true');
   }
+
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
   await expect(save).toBeInViewport({ ratio: 1 });
   await save.evaluate((e) => {
@@ -120,6 +126,7 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
   await page.keyboard.press('Escape');
   await expect(privacy).toHaveCount(0);
   await page.keyboard.press('Escape');
+
   for (const [width, height] of [
     [740, 360],
     [320, 568],
@@ -129,6 +136,7 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
     await expect(retry).toBeInViewport();
     expect(requests).toHaveLength(1);
   }
+
   await retry.tap();
   await expect.poll(() => requests.length).toBe(2);
   expect(requests[0]).toEqual(requests[1]);
@@ -163,10 +171,12 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   await expect(page.getByText('Edit infusions')).toHaveCount(0);
   await page.getByText('Infusion', { exact: true }).tap();
   const input = page.getByRole('spinbutton');
+
   for (const control of await page.locator('.steps button, .steps input').all()) {
     const box = await control.boundingBox();
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   }
+
   await input.fill('20');
   await input.press('Enter');
   await expect(page.getByLabel('Add infusion')).toBeDisabled();
@@ -178,6 +188,7 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   expect((await first.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await first.press('Enter');
   const remove = page.getByLabel('Remove Lemon · Infusion 1');
+
   for (const [width, height] of [
     [320, 568],
     [740, 360],
@@ -198,6 +209,7 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
       ]),
     ).toEqual([0, 0]);
   }
+
   await remove.tap();
   await expect(first).toHaveCount(0);
   await expect(input).toHaveValue('20');
@@ -217,6 +229,7 @@ test('invalid measurement returns to the original infusion', async ({ page }) =>
   await page.getByText('Save tasting', { exact: true }).tap();
   await expect(temperature).toBeFocused();
   await expect(temperature).toHaveValue('-1');
+
   for (const [width, height] of [
     [320, 568],
     [740, 360],
@@ -229,6 +242,7 @@ test('invalid measurement returns to the original infusion', async ({ page }) =>
     await expect(message).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
   }
+
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '840px');
 
@@ -277,6 +291,7 @@ test('tapping a curved taste word toggles its sector', async ({ page }) => {
   await page.goto('/new-degustation');
   const taste = page.locator('[data-ring="taste"]').filter({ hasText: 'Buttery' });
   const box = await taste.locator('textPath').boundingBox();
+
   for (const pressed of ['true', 'false']) {
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     await expect(taste).toHaveAttribute('aria-pressed', pressed);

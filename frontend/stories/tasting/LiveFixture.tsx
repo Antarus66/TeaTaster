@@ -93,12 +93,23 @@ export function LiveFixture({
   const [failed, setFailed] = useState(sessionFailed);
   const refresh = () => setFailed(false);
 
+  const openDialog = () => show(true);
+
+  const clearDraft = async () => {};
+
+  const editDraft = async (change: (d: Draft) => Draft) => {
+    setDraft(change);
+    return true;
+  };
+
+  const closeDialog = () => show(false);
+
   return (
     <SessionContext.Provider
       value={{
         user: draft.owner === 'guest' ? null : user,
         failed,
-        login: () => show(true),
+        login: openDialog,
         logout: noop,
         refresh,
       }}
@@ -116,11 +127,8 @@ export function LiveFixture({
             ready: true,
             resume: noop,
             start: noop,
-            acknowledge: async () => {},
-            edit: async (change) => {
-              setDraft(change);
-              return true;
-            },
+            acknowledge: clearDraft,
+            edit: editDraft,
           }}
         >
           <Layout tasting>
@@ -133,7 +141,7 @@ export function LiveFixture({
             />
           </Layout>
         </DraftContext.Provider>
-        <SignInDialog open={open} onClose={() => show(false)} />
+        <SignInDialog open={open} onClose={closeDialog} />
       </SignInContext.Provider>
     </SessionContext.Provider>
   );

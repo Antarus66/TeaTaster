@@ -6,6 +6,8 @@ import { Menu } from '@/design-system';
 
 import { useSession } from '@/features/account/hooks/session';
 
+import navigationStyles from '@/design-system/styles/layout/navigation.module.css';
+
 interface ProfileMenuProps {
   anchorEl: Element | null;
   onClose: (e: React.MouseEvent<HTMLElement>) => void;
@@ -25,7 +27,7 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ anchorEl, onClose, UserCard }
   return (
     <Menu
       slotProps={{
-        paper: { className: 'account' },
+        paper: { className: `account ${navigationStyles.account}` },
         list: { disablePadding: true },
       }}
       id="menu-appbar"

@@ -62,6 +62,7 @@ test('Profile workspace fits the Ukrainian guest header across breakpoints and a
 }) => {
   await open(page, 'guest');
   await expect(page.locator('header .brand')).toBeVisible();
+
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -91,6 +92,7 @@ test('Profile workspace fits the Ukrainian guest header across breakpoints and a
       ]),
     ).toEqual([width, height]);
   }
+
   const shortcuts = await page
     .getByRole('tab')
     .first()
@@ -138,6 +140,7 @@ test.describe('Profile workspace on a phone', () => {
     const scene = page.getByRole('heading', { name: /3D/ });
     const panel = page.getByRole('region', { name: 'Spring Mist' });
     expect((await scene.boundingBox()).y).toBeLessThan((await panel.boundingBox()).y);
+
     for (const [width, height] of [
       [568, 320],
       [740, 360],
@@ -147,6 +150,7 @@ test.describe('Profile workspace on a phone', () => {
       const heading = await scene.boundingBox();
       expect(heading.x + heading.width).toBeLessThan((await panel.boundingBox()).x);
     }
+
     await page.setViewportSize({ width: 390, height: 844 });
     await tabs.first().tap();
     await expect(page.locator('.switch')).toHaveAttribute('aria-expanded', 'true');

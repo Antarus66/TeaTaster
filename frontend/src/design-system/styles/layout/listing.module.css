@@ -1,0 +1,95 @@
+.paper {
+  font: var(--tt-type-body)/var(--tt-line-height-body) var(--tt-font-body);
+  color: var(--tt-color-ink);
+  overflow-wrap: anywhere;
+}
+
+.paper :focus-visible:where(:not(svg *)) {
+  outline: 2px solid var(--tt-color-focus);
+  outline-offset: var(--tt-state-focus-offset);
+}
+
+.title,
+.actions,
+.filters,
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paper h1 {
+  font: var(--tt-weight-heading) var(--tt-type-brand)/var(--tt-line-height-body)
+    var(--tt-font-heading);
+  margin: 0;
+}
+
+/* ListingLayout supplies its own spacing for the tea collection. */
+:where(.listing) {
+  width: min(880px, calc(100% - 32px));
+  margin: auto;
+  padding: var(--tt-size-inset) 0 calc(2 * var(--tt-size-target) + env(safe-area-inset-bottom));
+}
+
+.title,
+.actions,
+.chips {
+  flex-wrap: wrap;
+}
+
+.title {
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+
+.title h1 {
+  font-size: var(--tt-type-page);
+}
+
+.chips {
+  gap: 6px;
+}
+
+.paper :is(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  font: var(--tt-type-body) var(--tt-font-body);
+  color: var(--tt-color-ink);
+  background: var(--tt-color-field);
+  border: 1px solid var(--tt-color-control-line);
+  border-radius: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 9px;
+}
+
+@media (min-width: 721px) {
+  .paper .filters :global(.quiet) {
+    padding-inline: 12px;
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 720px) {
+  :where(.listing) {
+    padding-top: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .actions :global(.btn) {
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .paper.listing {
+    max-height: calc(
+      100dvh - var(--tt-size-header) - var(--tt-size-target) - 2 * var(--tt-space-18) -
+        env(safe-area-inset-bottom)
+    );
+    overflow-y: auto;
+    padding-bottom: var(--tt-space-8);
+  }
+}

@@ -11,6 +11,62 @@ export function Table({ groups, rows, selection, select, label }: Rows & { label
   const number = 'number' in selection ? selection.number : undefined;
   const trace = 'id' in selection ? selection.id : undefined;
 
+  const headers = groups.map((group) => {
+    const n = group.number;
+
+    if (!n) return <td key="session" />;
+
+    const selectGroup = () => select({ kind: 'group', number: n });
+
+    return (
+      <th key={n} scope="col" data-active={n === number}>
+        <ProfileNumber
+          number={n}
+          active={n === number}
+          label={t('ui.infusion', { number: n })}
+          data-reveal={selection.kind === 'group' && n === number}
+          onClick={selectGroup}
+        />
+      </th>
+    );
+  });
+
+  const body = rows.map(({ id, label, color }) => {
+    const selectAroma = () => select({ kind: 'aroma', id });
+
+    const cells = groups.map((group) => {
+      const n = group.number;
+      const active = selection.kind === 'cell' && trace === id && number === n;
+
+      const selectCell = () => select({ kind: 'cell', id, number: n });
+
+      return (
+        <td key={n ?? 'session'} data-active={!!n && n === number}>
+          {group.picks.includes(id) && (
+            <ProfileAroma
+              variant="cell"
+              color={color}
+              active={active}
+              data-reveal={active || (selection.kind === 'aroma' && trace === id)}
+              muted={(!!number && number !== n) || (!!trace && trace !== id)}
+              label={occurrenceLabel(t, label, n, group.intensities?.[id])}
+              onClick={selectCell}
+            />
+          )}
+        </td>
+      );
+    });
+
+    return (
+      <tr key={id} data-trace={trace === id}>
+        <th scope="row">
+          <ProfileAroma label={label} color={color} active={trace === id} onClick={selectAroma} />
+        </th>
+        {cells}
+      </tr>
+    );
+  });
+
   return (
     <table
       className={s.matrix}
@@ -22,59 +78,10 @@ export function Table({ groups, rows, selection, select, label }: Rows & { label
       <thead>
         <tr>
           <th scope="col">{t('ui.aroma')}</th>
-          {groups.map((group) => {
-            const n = group.number;
-
-            return n ? (
-              <th key={n} scope="col" data-active={n === number}>
-                <ProfileNumber
-                  number={n}
-                  active={n === number}
-                  label={t('ui.infusion', { number: n })}
-                  data-reveal={selection.kind === 'group' && n === number}
-                  onClick={() => select({ kind: 'group', number: n })}
-                />
-              </th>
-            ) : (
-              <td key="session" />
-            );
-          })}
+          {headers}
         </tr>
       </thead>
-      <tbody>
-        {rows.map(({ id, label, color }) => (
-          <tr key={id} data-trace={trace === id}>
-            <th scope="row">
-              <ProfileAroma
-                label={label}
-                color={color}
-                active={trace === id}
-                onClick={() => select({ kind: 'aroma', id })}
-              />
-            </th>
-            {groups.map((group) => {
-              const n = group.number;
-              const active = selection.kind === 'cell' && trace === id && number === n;
-
-              return (
-                <td key={n ?? 'session'} data-active={!!n && n === number}>
-                  {group.picks.includes(id) && (
-                    <ProfileAroma
-                      variant="cell"
-                      color={color}
-                      active={active}
-                      data-reveal={active || (selection.kind === 'aroma' && trace === id)}
-                      muted={(!!number && number !== n) || (!!trace && trace !== id)}
-                      label={occurrenceLabel(t, label, n, group.intensities?.[id])}
-                      onClick={() => select({ kind: 'cell', id, number: n })}
-                    />
-                  )}
-                </td>
-              );
-            })}
-          </tr>
-        ))}
-      </tbody>
+      <tbody>{body}</tbody>
     </table>
   );
 }

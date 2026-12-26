@@ -15,6 +15,7 @@ import { intensityLabel } from '@/design-system/labels/intensity';
 
 import styles from '@/design-system/styles/review.module.css';
 import phoneStyles from '@/design-system/styles/phone.module.css';
+import workspaceStyles from '@/design-system/styles/layout/workspace.module.css';
 
 type Props = {
   model: ReturnType<typeof projectReview>;
@@ -33,24 +34,26 @@ function GroupContents({
 }) {
   const { t } = useTranslation();
 
+  const chips = group?.picks.map((id) => {
+    const item = choices.get(id);
+
+    if (!item) return null;
+
+    return (
+      <FlavorChip
+        key={id}
+        variant="review"
+        label={item.label}
+        color={item.color}
+        intensity={intensityLabel(t, group.intensities?.[id])}
+      />
+    );
+  });
+
   return (
     <>
       <ChipList inline className={styles.chips}>
-        {group?.picks.map((id) => {
-          const item = choices.get(id);
-
-          if (!item) return null;
-
-          return (
-            <FlavorChip
-              key={id}
-              variant="review"
-              label={item.label}
-              color={item.color}
-              intensity={intensityLabel(t, group.intensities?.[id])}
-            />
-          );
-        })}
+        {chips}
       </ChipList>
       <ReadingLine fields={group?.fields ?? []} />
     </>
@@ -62,15 +65,33 @@ export function ReviewSelections({ model, phone, tracking, active, choose }: Pro
   const { groups, choices } = model;
   const infusion = (number: number) => t('ui.infusion', { number });
 
+  const selectAll = () => choose(0);
+
+  const rows = groups.map((group) => {
+    const selectGroup = () => choose(group.number);
+
+    return (
+      <ReviewRow
+        centered
+        key={group.number}
+        label={infusion(group.number)}
+        active={active === group.number}
+        onSelect={selectGroup}
+      >
+        <GroupContents group={group} choices={choices} />
+      </ReviewRow>
+    );
+  });
+
   return (
     <ScrollPanel
       title={t('ui.selections')}
       compact={phone}
       hideTitle={phone}
-      className={`panel picks ${phoneStyles.picks}`}
+      className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${phoneStyles.picks}`}
     >
       <ScrollTray
-        className="tray"
+        className={`tray ${workspaceStyles.tray}`}
         role="region"
         aria-label={t('ui.selections')}
         tabIndex={0}
@@ -82,19 +103,9 @@ export function ReviewSelections({ model, phone, tracking, active, choose }: Pro
               centered
               label={t('ui.allInfusions')}
               active={!active}
-              onSelect={() => choose(0)}
+              onSelect={selectAll}
             />
-            {groups.map((group) => (
-              <ReviewRow
-                centered
-                key={group.number}
-                label={infusion(group.number)}
-                active={active === group.number}
-                onSelect={() => choose(group.number)}
-              >
-                <GroupContents group={group} choices={choices} />
-              </ReviewRow>
-            ))}
+            {rows}
           </div>
         ) : (
           <div className={styles.flat}>

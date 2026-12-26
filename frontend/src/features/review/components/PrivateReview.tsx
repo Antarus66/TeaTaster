@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
 import { ListingLayout } from '@/design-system';
-import type { Saved } from '@/domain/tasting';
+import type { parameters, Saved } from '@/domain/tasting';
 
 import OwnerReview, { type PrivacyControl } from '@/features/review/components/OwnerReview';
 import { correctTasting, readTasting, trashTasting } from '@/features/review/services/tastings';
@@ -42,17 +42,24 @@ export function PrivateReview({
 
   if (!result) return <ListingLayout>{error || t('ui.loading')}</ListingLayout>;
 
+  const repeatTasting = () => start(result.tea.id);
+
+  const updateTasting = async (body: ReturnType<typeof parameters>) =>
+    set(await correctTasting(id, body));
+
+  const removeTasting = async () => {
+    await trashTasting(id);
+    await router.push('/');
+  };
+
   return (
     <OwnerReview
       Privacy={Privacy}
       result={result}
       ready={ready}
-      again={() => start(result.tea.id)}
-      update={async (body) => set(await correctTasting(id, body))}
-      trash={async () => {
-        await trashTasting(id);
-        await router.push('/');
-      }}
+      again={repeatTasting}
+      update={updateTasting}
+      trash={removeTasting}
     />
   );
 }

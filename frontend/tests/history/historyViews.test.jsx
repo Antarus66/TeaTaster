@@ -11,6 +11,9 @@ import { occurrences, spring } from '@stories/review/springMist';
 it('keeps start and applied criteria independent of empty results', () => {
   const start = vi.fn();
   const apply = vi.fn();
+
+  const clearFilters = () => apply({});
+
   render(
     <>
       <MemberHeading start={start} ready />
@@ -18,7 +21,7 @@ it('keeps start and applied criteria independent of empty results', () => {
       <HistoryResults
         data={{ total: 0, results: [] }}
         filtered
-        clear={() => apply({})}
+        clear={clearFilters}
         start={start}
       />
     </>,
@@ -42,6 +45,7 @@ it('preserves every choice from three groups on a single summary', () => {
   const { container, rerender } = render(<HistoryResults data={{ total: 1, results: [record] }} />);
   expect(container.querySelectorAll('.pill')).toHaveLength(15);
   expect(container.querySelector('time').textContent).not.toContain(':');
+
   for (const state of [{ pending: true }, { error: true }, { filtered: true }, {}]) {
     rerender(<HistoryResults data={{ total: 0, results: [] }} {...state} />);
     expect(container.querySelector('article')).toBeNull();
@@ -55,9 +59,11 @@ it('offers distinct recovery and draft-aware start callbacks', () => {
   const { container } = render(
     <HistoryResults data={{ total: 0, results: [] }} filtered clear={clear} start={start} />,
   );
+
   for (const button of container.querySelectorAll('button')) {
     fireEvent.click(button);
   }
+
   expect(clear).toHaveBeenCalledOnce();
   expect(start).toHaveBeenCalledOnce();
 });

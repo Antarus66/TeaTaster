@@ -51,6 +51,7 @@ test('the first infusion stays on the wheel through orbit and zoom', async ({ pa
   const first = stage.locator('[data-level="1"]');
   await first.click();
   await expect(first).toHaveAttribute('aria-pressed', 'true');
+
   for (const key of [null, 'ArrowRight', '=']) {
     if (key) await canvas.press(key);
 

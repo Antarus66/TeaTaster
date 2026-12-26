@@ -32,12 +32,25 @@ export function ChoiceRing({ nodes, ring, selected, onPick, onPreview, onLeave }
     const active = selected.includes(node.id);
     const geometry = choiceGeometry(layout, index, label, active);
 
+    const previewChoice = onPreview
+      ? (event: React.SyntheticEvent<SVGGElement>) => onPreview(node, event.currentTarget)
+      : undefined;
+
+    const pickWithKey = (event: React.KeyboardEvent<SVGGElement>) => {
+      if (['Enter', ' '].includes(event.key)) {
+        event.preventDefault();
+        onPick?.(node);
+      }
+    };
+
+    const pickChoice = () => onPick?.(node);
+
     return (
       <g
         key={node.id}
         data-selected={active}
-        onMouseEnter={onPreview ? (e) => onPreview(node, e.currentTarget) : undefined}
-        onFocus={onPreview ? (e) => onPreview(node, e.currentTarget) : undefined}
+        onMouseEnter={previewChoice}
+        onFocus={previewChoice}
         onBlur={onLeave}
         onMouseLeave={onLeave}
         data-id={node.id}
@@ -47,13 +60,8 @@ export function ChoiceRing({ nodes, ring, selected, onPick, onPreview, onLeave }
         aria-label={!onPick && active ? t('ui.selected', { label }) : label}
         tabIndex={onPick ? 0 : undefined}
         aria-pressed={onPick ? active : undefined}
-        onKeyDown={(event) => {
-          if (['Enter', ' '].includes(event.key)) {
-            event.preventDefault();
-            onPick?.(node);
-          }
-        }}
-        onClick={() => onPick?.(node)}
+        onKeyDown={pickWithKey}
+        onClick={pickChoice}
       >
         <ChoiceMark node={node} label={label} active={active} layout={layout} geometry={geometry} />
       </g>
@@ -73,6 +81,10 @@ function ChoiceMark({ node, label, active, layout, geometry }: MarkProps) {
   const { ring, spacing } = layout;
   const { sector, tangent } = geometry;
 
+  const rings =
+    tangent &&
+    [370, 430].map((r) => <path key={r} d={band(1, spacing - 1, r, r + 2)} fill="currentColor" />);
+
   return (
     <>
       <path
@@ -88,10 +100,7 @@ function ChoiceMark({ node, label, active, layout, geometry }: MarkProps) {
           strokeWidth="1.45"
         />
       )}
-      {tangent &&
-        [370, 430].map((r) => (
-          <path key={r} d={band(1, spacing - 1, r, r + 2)} fill="currentColor" />
-        ))}
+      {rings}
       <path
         className={styles.emphasis}
         d={sector}

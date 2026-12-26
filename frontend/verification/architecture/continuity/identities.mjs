@@ -29,6 +29,7 @@ export function journeys(report, root) {
         });
       }
     }
+
     for (const child of suite.suites ?? []) {
       collect(child, [...parents, child.title]);
     }
@@ -44,6 +45,7 @@ export function journeys(report, root) {
 // Consume occurrences so repeated titles cannot hide a missing test.
 export function compare(expected, actual) {
   const available = new Map();
+
   for (const entry of actual) {
     const id = typeof entry === 'string' ? entry : entry.id;
 
@@ -51,7 +53,9 @@ export function compare(expected, actual) {
 
     available.set(id, (available.get(id) ?? 0) + 1);
   }
+
   const missing = [];
+
   for (const id of expected) {
     if (!available.get(id)) {
       missing.push(id);

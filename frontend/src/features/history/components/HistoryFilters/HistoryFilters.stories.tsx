@@ -94,12 +94,14 @@ export const InvalidDates: Story = {
   play: async (ctx) => {
     await open(ctx);
     const form = await within(ctx.canvasElement.ownerDocument.body).findByRole('form');
+
     for (const [key, value] of [
       ['start', '2025-05-01'],
       ['end', '2025-04-04'],
     ]) {
       fireEvent.change(form.querySelector('[name=' + key + ']')!, { target: { value } });
     }
+
     fireEvent.submit(form);
   },
 };

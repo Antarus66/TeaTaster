@@ -75,6 +75,7 @@ export function profileGeometry({ tree, groups }: ProfileData) {
     return { number, height, points, ...contour(points) };
   });
   const washes: Wash[] = [];
+
   for (let i = 1; i < planes.length; i++) {
     const lower = planes[i - 1];
     const upper = planes[i];

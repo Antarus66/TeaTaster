@@ -1,0 +1,96 @@
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.fields label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--tt-type-prominent);
+  color: var(--tt-color-soft);
+}
+
+.fields input,
+.fields select,
+.fields textarea {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--tt-color-control-line);
+  border-radius: 6px;
+  padding: 9px;
+  font: inherit;
+  background: var(--tt-color-field);
+}
+
+.saveForm label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: var(--tt-color-soft);
+  font-size: var(--tt-type-caption);
+}
+
+.saveForm,
+.saveForm > fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.saveForm {
+  flex: 1;
+}
+
+.saveForm fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.saveForm .fields {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: var(--tt-space-8);
+  margin: 0;
+}
+
+.saveForm legend {
+  font-size: var(--tt-type-prominent);
+  line-height: var(--tt-line-height-body);
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.saveForm :global(.quiet) {
+  margin: 6px 0;
+}
+
+:global(.workspace) .saveForm select[aria-invalid='true'] {
+  outline-color: var(--tt-color-error);
+  border-color: var(--tt-color-error);
+}
+
+.saveForm [role='alert'] {
+  font-size: var(--tt-type-caption);
+  margin-top: 4px;
+}
+
+.stars {
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.saveForm footer {
+  margin-top: auto;
+  border-top: 1px solid var(--tt-color-rule);
+  padding-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.saveForm footer :global(.primary) {
+  min-height: 36px;
+}

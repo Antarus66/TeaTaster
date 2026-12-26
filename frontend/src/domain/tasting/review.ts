@@ -40,6 +40,7 @@ export function projectReview(result: Display, language: string, label: (key: st
     .map((group) => {
       const number = group.number ?? 0;
       const picks = [...new Set(group.picks)];
+
       for (const id of picks) {
         const numbers = used.get(id) ?? [];
         numbers.push(number);
@@ -49,6 +50,7 @@ export function projectReview(result: Display, language: string, label: (key: st
       return { number, picks, intensities: group.intensities, fields: readings(group, label) };
     });
   const choices = new Map<string, ReviewChoice>();
+
   for (const [id, numbers] of used) {
     const leaf = leaves.get(id);
 
@@ -56,7 +58,9 @@ export function projectReview(result: Display, language: string, label: (key: st
 
     choices.set(id, { id, numbers, label: leaf.label(language), color: leaf.getColor() });
   }
+
   const collator = new Intl.Collator(locale(language));
+
   for (const group of groups) {
     group.picks.sort(
       (a, b) =>
@@ -64,6 +68,7 @@ export function projectReview(result: Display, language: string, label: (key: st
         a.localeCompare(b),
     );
   }
+
   const { type_name, producer, year } = result.tea;
 
   return {

@@ -114,6 +114,7 @@ export function load(recover = false): Store {
 
   const now = Date.now();
   let changed = store.schema !== 4;
+
   for (const [owner, list] of Object.entries(store.slots)) {
     if (!Array.isArray(list)) throw Error('Invalid draft list');
 
@@ -131,6 +132,7 @@ export function load(recover = false): Store {
       }
     }
   }
+
   store.schema = 4;
 
   if (recover && changed) write(store);

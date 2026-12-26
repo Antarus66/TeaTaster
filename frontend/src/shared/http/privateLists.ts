@@ -32,6 +32,7 @@ export async function readList<T extends Item>(
   const ids = new Set<number>();
   const cursors = new Set<string>();
   let url = path;
+
   for (;;) {
     const page = await request(url);
 
@@ -46,6 +47,7 @@ export async function readList<T extends Item>(
       rows.push(row as T);
       ids.add(row.id);
     }
+
     const cursor = page.next;
 
     if (cursor === null) return rows;

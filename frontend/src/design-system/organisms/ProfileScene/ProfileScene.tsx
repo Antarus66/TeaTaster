@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import type { SceneProps } from '@/domain/profile';
 
 import { useStage, type StageProps } from '@/design-system/organisms/ProfileScene/useStage';
-import { Alert, Button, CameraControls, ProfileNumber, Text } from '@/design-system';
+import { Alert, Button, CameraControls, Text } from '@/design-system';
 import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
-import { matches, type Projection } from '@/design-system/profile/projection/projection';
+import { InfusionMarkers } from '@/design-system/organisms/ProfileScene/InfusionMarkers';
+import type { Projection } from '@/design-system/profile/projection/projection';
 import { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
 
 import s from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
@@ -57,6 +58,30 @@ function Stage(props: StageProps) {
     onChange: () => dispatch({ type }),
   });
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || moving) return;
+
+    if (['+', '-', '=', 'Home', 'Escape'].includes(e.key) || (tower && e.key.startsWith('Arrow'))) {
+      e.preventDefault();
+      act(e.key);
+    }
+  };
+
+  const hidePointerHint = () => {
+    if (!hint?.touch) show(undefined);
+  };
+
+  const selectLevel = (number: number) => {
+    show(undefined);
+    dispatch({ type: 'select', selection: { kind: 'group', number } });
+  };
+
+  const zoomIn = () => act('+');
+
+  const zoomOut = () => act('-');
+
+  const resetCamera = () => act('Home');
+
   return (
     <div className={s.scene} inert={moving}>
       <div
@@ -81,52 +106,23 @@ function Stage(props: StageProps) {
           role="img"
           aria-label={t(tower ? 'profile.towerTitle' : 'profile.plan') + ' · ' + summary}
           aria-describedby={help}
-          onKeyDown={(e) => {
-            if (e.ctrlKey || e.metaKey || e.altKey || moving) return;
-
-            if (
-              ['+', '-', '=', 'Home', 'Escape'].includes(e.key) ||
-              (tower && e.key.startsWith('Arrow'))
-            ) {
-              e.preventDefault();
-              act(e.key);
-            }
-          }}
+          onKeyDown={handleKeyDown}
           style={{ cursor: hint ? 'pointer' : tower ? 'grab' : 'crosshair' }}
           onPointerDown={down}
           onPointerMove={move}
           onPointerUp={release}
           onLostPointerCapture={release}
           onPointerCancel={release}
-          onPointerLeave={() => {
-            if (!hint?.touch) show(undefined);
-          }}
+          onPointerLeave={hidePointerHint}
         />
         {slots.length > 0 && (
-          <div role="group" aria-label={t('profile.levels')}>
-            {slots.map(({ number, x, y, size }) => (
-              <ProfileNumber
-                key={number}
-                variant="level"
-                number={number}
-                className={s.level}
-                data-level={number}
-                label={t('ui.infusion', { number })}
-                active={group === number}
-                highlighted={
-                  'id' in selection &&
-                  !!model.planes.find(
-                    (p) => p.number === number && p.points.some((m) => matches(selection, m)),
-                  )
-                }
-                style={{ left: x, top: y, width: size, height: size }}
-                onClick={() => {
-                  show(undefined);
-                  dispatch({ type: 'select', selection: { kind: 'group', number } });
-                }}
-              />
-            ))}
-          </div>
+          <InfusionMarkers
+            slots={slots}
+            group={group}
+            selection={selection}
+            model={model}
+            onSelect={selectLevel}
+          />
         )}
         {hint && !moving && (
           <output ref={tip} className={s.hint}>
@@ -151,9 +147,9 @@ function Stage(props: StageProps) {
           summary={summary}
           names={tower ? toggle('names') : undefined}
           infusions={tower && data.tracking ? toggle('infusions') : undefined}
-          onZoomIn={() => act('+')}
-          onZoomOut={() => act('-')}
-          onReset={() => act('Home')}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          onReset={resetCamera}
           zoomInDisabled={zoom >= maxZoom}
           zoomOutDisabled={zoom <= minZoom}
         />
@@ -172,10 +168,12 @@ export default function ProfileScene(props: SceneProps) {
   if (props.state.view === 'wheel' && (!motion.moving || unavailable)) return null;
 
   if (unavailable) {
+    const retry = () => setFailed(false);
+
     return (
       <div className={s.fallback}>
         <Alert>{t('profile.unavailable')}</Alert>
-        {failed && <Button onClick={() => setFailed(false)}>{t('ui.retry')}</Button>}
+        {failed && <Button onClick={retry}>{t('ui.retry')}</Button>}
       </div>
     );
   }

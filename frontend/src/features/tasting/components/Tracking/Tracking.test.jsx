@@ -33,12 +33,14 @@ function openEditor(picks) {
   function Fixture() {
     const [active, setActive] = React.useState(false);
 
+    const openDialog = () => setActive(true);
+
+    const closeDialog = () => setActive(false);
+
     return (
       <>
-        <Tracking draft={draft} onAssign={() => setActive(true)} />
-        {active && (
-          <AssignmentDialog draft={draft} selected={selected} onClose={() => setActive(false)} />
-        )}
+        <Tracking draft={draft} onAssign={openDialog} />
+        {active && <AssignmentDialog draft={draft} selected={selected} onClose={closeDialog} />}
       </>
     );
   }
@@ -89,6 +91,7 @@ test('one staged map spans ranges without navigating the tasting or changing its
     current: 17,
     picks: { lemon: [2, 3, 20], rose: [1, 20] },
   });
+
   for (const stale of [
     { ...draft, id: 'other' },
     { ...draft, revision: 4 },

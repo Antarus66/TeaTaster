@@ -37,6 +37,7 @@ export function boundary(file, target) {
 
 export function graph(files, report, resolveTarget = resolver()) {
   const graph = new Map();
+
   for (const [file, sourceFile] of files) {
     const edges = new Set();
     graph.set(file, edges);
@@ -121,9 +122,11 @@ export function cycles(graph, report) {
     }
 
     active.push(file);
+
     for (const target of graph.get(file) ?? []) {
       visit(target);
     }
+
     active.pop();
     done.add(file);
   }

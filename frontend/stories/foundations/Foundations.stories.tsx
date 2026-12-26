@@ -18,6 +18,20 @@ const wheelColors = {
 };
 
 function Samples({ values }: { values: Record<string, string> }) {
+  const swatches = Object.entries(values).map(([name, value]) => (
+    <div key={name}>
+      <div
+        style={{
+          height: tokens.size.target,
+          background: value,
+          borderRadius: tokens.radius.chip,
+          border: '1px solid ' + tokens.color.chipLine,
+        }}
+      />
+      <strong>{name}</strong> {value}
+    </div>
+  ));
+
   return (
     <div
       style={{
@@ -26,19 +40,7 @@ function Samples({ values }: { values: Record<string, string> }) {
         gap: tokens.space[12],
       }}
     >
-      {Object.entries(values).map(([name, value]) => (
-        <div key={name}>
-          <div
-            style={{
-              height: tokens.size.target,
-              background: value,
-              borderRadius: tokens.radius.chip,
-              border: '1px solid ' + tokens.color.chipLine,
-            }}
-          />
-          <strong>{name}</strong> {value}
-        </div>
-      ))}
+      {swatches}
     </div>
   );
 }
@@ -117,25 +119,27 @@ export const Typography: StoryObj<typeof meta> = {
 };
 
 function Scale({ name, values }: { name: string; values: Record<string, string> }) {
+  const samples = Object.entries(values).map(([key, value]) => (
+    <D.ActionRow key={key} style={{ flexWrap: 'wrap' }}>
+      <div
+        style={{
+          width: name === 'radius' ? tokens.size.control : value,
+          maxWidth: '50%',
+          height: tokens.space[18],
+          background: tokens.color.green,
+          borderRadius: name === 'radius' ? value : undefined,
+        }}
+      />
+      <D.Text>
+        {key} · {value}
+      </D.Text>
+    </D.ActionRow>
+  ));
+
   return (
     <D.Panel aria-label={name} tabIndex={0} style={{ gap: tokens.space[6] }}>
       <D.Heading>{name}</D.Heading>
-      {Object.entries(values).map(([key, value]) => (
-        <D.ActionRow key={key} style={{ flexWrap: 'wrap' }}>
-          <div
-            style={{
-              width: name === 'radius' ? tokens.size.control : value,
-              maxWidth: '50%',
-              height: tokens.space[18],
-              background: tokens.color.green,
-              borderRadius: name === 'radius' ? value : undefined,
-            }}
-          />
-          <D.Text>
-            {key} · {value}
-          </D.Text>
-        </D.ActionRow>
-      ))}
+      {samples}
     </D.Panel>
   );
 }
@@ -147,6 +151,12 @@ export function Overview() {
     gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))',
     gap: tokens.space[12],
   };
+
+  const examples = Object.entries(tokens.type).map(([key, value]) => (
+    <div key={key} style={{ fontSize: value, fontFamily: tokens.font.body }}>
+      {key} · {value}
+    </div>
+  ));
 
   return (
     <main
@@ -171,11 +181,7 @@ export function Overview() {
           <WheelLettering />
         </D.Panel>
         <D.Panel style={{ gap: tokens.space[6] }}>
-          {Object.entries(tokens.type).map(([key, value]) => (
-            <div key={key} style={{ fontSize: value, fontFamily: tokens.font.body }}>
-              {key} · {value}
-            </div>
-          ))}
+          {examples}
           <A.Text />
         </D.Panel>
       </div>

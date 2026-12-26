@@ -119,80 +119,109 @@ function Inspector({ long, empty }: Demo) {
       ? numbers.join(' · ')
       : t('ui.allAromas');
 
+  const selectTrace = (id: string) => show(id);
+
+  const showAll = () => show();
+
+  const levelButtons = numbers.map((n) => {
+    const toggleNumber = () => show('', n === number ? undefined : n);
+
+    return (
+      <ProfileNumber
+        key={n}
+        number={n}
+        variant="level"
+        label={t('ui.infusion', { number: n })}
+        highlighted={!!trace}
+        active={number === n}
+        onClick={toggleNumber}
+      />
+    );
+  });
+
+  const headings = [1, 3].map((n) => {
+    const selectHeading = () => show('', number === n ? undefined : n);
+
+    return (
+      <ProfileNumber
+        key={n}
+        number={n}
+        label={t('ui.infusion', { number: n })}
+        active={number === n}
+        onClick={selectHeading}
+      />
+    );
+  });
+
+  const rows = options.map((item) => {
+    const toggleAroma = () => show(trace === item.id ? '' : item.id);
+
+    const cells = [1, 3].map((n) => {
+      const selectCell = () => show(item.id, n);
+
+      return (
+        <ProfileAroma
+          key={n}
+          variant="cell"
+          color={item.color}
+          label={occurrenceLabel(t, item.label, n, n === 1 ? 4 : undefined)}
+          muted={!!trace && trace !== item.id}
+          active={number === n && trace === item.id}
+          onClick={selectCell}
+        />
+      );
+    });
+
+    return (
+      <div key={item.id} style={{ display: 'contents' }}>
+        <ProfileAroma
+          label={item.label}
+          color={item.color}
+          active={trace === item.id}
+          onClick={toggleAroma}
+        />
+        {cells}
+      </div>
+    );
+  });
+
+  const selectedAroma =
+    number && trace
+      ? occurrenceLabel(
+          t,
+          options.find((item) => item.id === trace)!.label,
+          number,
+          number === 1 ? 4 : undefined,
+        )
+      : t('profile.guidance');
+
   return (
     <form style={{ display: 'grid', gap: 'var(--tt-space-12)', maxWidth: '360px' }}>
       <TraceSelect
         label={t('profile.trace')}
         options={empty ? [] : options}
         value={trace}
-        onChange={(id) => show(id)}
+        onChange={selectTrace}
         summary={summary}
       />
       <AllControl
         all={!trace && !number}
         label={t('profile.all')}
         disabled={empty}
-        onAll={() => show()}
+        onAll={showAll}
       />
       {empty ? (
         <Text>{t('profile.start')}</Text>
       ) : (
         <>
-          <div style={{ display: 'flex', flexWrap: 'wrap' }}>
-            {numbers.map((n) => (
-              <ProfileNumber
-                key={n}
-                number={n}
-                variant="level"
-                label={t('ui.infusion', { number: n })}
-                highlighted={!!trace}
-                active={number === n}
-                onClick={() => show('', n === number ? undefined : n)}
-              />
-            ))}
-          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap' }}>{levelButtons}</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) repeat(2, 44px)' }}>
             <span />
-            {[1, 3].map((n) => (
-              <ProfileNumber
-                key={n}
-                number={n}
-                label={t('ui.infusion', { number: n })}
-                active={number === n}
-                onClick={() => show('', number === n ? undefined : n)}
-              />
-            ))}
-            {options.map((item) => (
-              <div key={item.id} style={{ display: 'contents' }}>
-                <ProfileAroma
-                  label={item.label}
-                  color={item.color}
-                  active={trace === item.id}
-                  onClick={() => show(trace === item.id ? '' : item.id)}
-                />
-                {[1, 3].map((n) => (
-                  <ProfileAroma
-                    key={n}
-                    variant="cell"
-                    color={item.color}
-                    label={occurrenceLabel(t, item.label, n, n === 1 ? 4 : undefined)}
-                    muted={!!trace && trace !== item.id}
-                    active={number === n && trace === item.id}
-                    onClick={() => show(item.id, n)}
-                  />
-                ))}
-              </div>
-            ))}
+            {headings}
+            {rows}
           </div>
           <Text tone="caption" aria-live="polite">
-            {number && trace
-              ? occurrenceLabel(
-                  t,
-                  options.find((item) => item.id === trace)!.label,
-                  number,
-                  number === 1 ? 4 : undefined,
-                )
-              : t('profile.guidance')}
+            {selectedAroma}
           </Text>
         </>
       )}
@@ -210,16 +239,22 @@ function Camera({ tower, disabled }: { tower?: boolean; disabled?: boolean }) {
   const [names, setNames] = useState(true);
   const [infusions, setInfusions] = useState(true);
 
+  const zoomIn = () => setZoom(zoom + 25);
+
+  const zoomOut = () => setZoom(zoom - 25);
+
+  const resetZoom = () => setZoom(100);
+
   return (
     <>
       <CameraControls
         labels={cameraLabels(t)}
         disabled={disabled}
-        onZoomIn={() => setZoom(zoom + 25)}
+        onZoomIn={zoomIn}
         zoomInDisabled={zoom >= 150}
-        onZoomOut={() => setZoom(zoom - 25)}
+        onZoomOut={zoomOut}
         zoomOutDisabled={zoom <= 50}
-        onReset={() => setZoom(100)}
+        onReset={resetZoom}
         summary={t('ui.allInfusions')}
         names={tower ? { checked: names, onChange: setNames } : undefined}
         infusions={tower ? { checked: infusions, onChange: setInfusions } : undefined}

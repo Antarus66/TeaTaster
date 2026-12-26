@@ -30,6 +30,35 @@ function Archive({
   const [restored, restore] = useState<number[]>([]);
   const [retry, reset] = useState(false);
 
+  const openBin = () => set(true);
+
+  const closeBin = () => set(false);
+
+  const resetBin = () => reset(true);
+
+  const rows =
+    state === 'loading' ? (
+      t('ui.loading')
+    ) : state === 'failure' && !retry ? (
+      <div role="alert">
+        {t('ui.fetchError')} <Button onClick={resetBin}>{t('ui.retry')}</Button>
+      </div>
+    ) : state === 'empty' || restored.length === 24 ? (
+      t('ui.empty')
+    ) : (
+      Array.from({ length: 24 }, (_, i) => {
+        const name = 'Spring Mist ' + (i + 1);
+
+        const restoreItem = () => restore([...restored, i]);
+
+        return restored.includes(i) ? null : (
+          <TeaRow key={i} name={name} details="Oolong · Cloud Ridge">
+            <RestoreButton label={t('ui.restore') + ' ' + name} onRestore={restoreItem} />
+          </TeaRow>
+        );
+      })
+    );
+
   return (
     <>
       <Heading level={1} size="page">
@@ -38,36 +67,15 @@ function Archive({
       <ArchiveButton
         label={t(collection ? 'ui.showArchive' : 'ui.viewTrash')}
         open={open}
-        onOpen={() => set(true)}
+        onOpen={openBin}
       />
       <ArchiveDrawer
         title={t(collection ? 'ui.archivedTeas' : 'ui.deletedTastings')}
         open={open}
         closeLabel={t('ui.close')}
-        onClose={() => set(false)}
+        onClose={closeBin}
       >
-        {state === 'loading' ? (
-          t('ui.loading')
-        ) : state === 'failure' && !retry ? (
-          <div role="alert">
-            {t('ui.fetchError')} <Button onClick={() => reset(true)}>{t('ui.retry')}</Button>
-          </div>
-        ) : state === 'empty' || restored.length === 24 ? (
-          t('ui.empty')
-        ) : (
-          Array.from({ length: 24 }, (_, i) => {
-            const name = 'Spring Mist ' + (i + 1);
-
-            return restored.includes(i) ? null : (
-              <TeaRow key={i} name={name} details="Oolong · Cloud Ridge">
-                <RestoreButton
-                  label={t('ui.restore') + ' ' + name}
-                  onRestore={() => restore([...restored, i])}
-                />
-              </TeaRow>
-            );
-          })
-        )}
+        {rows}
       </ArchiveDrawer>
     </>
   );
@@ -113,34 +121,36 @@ function Rows({ centered = false }: { centered?: boolean }) {
   const { t, i18n } = useTranslation();
   const [selected, pick] = useState(0);
 
-  return (
-    <>
-      {[0, 1, 3].map((n) => (
-        <ReviewRow
-          centered={centered}
-          key={n}
-          label={n ? t('ui.infusion', { number: n }) : t('ui.allInfusions')}
-          active={selected === n}
-          onSelect={() => pick(n)}
-        >
-          {n > 0 && (
-            <>
-              <FlavorChip
-                variant="review"
-                label={i18n.language === 'ua' ? choices[0].ua : choices[0].en}
-                color={choices[0].color}
-              />
-              <ReadingLine
-                fields={
-                  n === 1
-                    ? [{ key: 'temperature', label: t('ui.temperature'), value: 90, unit: '°C' }]
-                    : []
-                }
-              />
-            </>
-          )}
-        </ReviewRow>
-      ))}
-    </>
-  );
+  const reviewRows = [0, 1, 3].map((n) => {
+    const chooseRow = () => pick(n);
+
+    return (
+      <ReviewRow
+        centered={centered}
+        key={n}
+        label={n ? t('ui.infusion', { number: n }) : t('ui.allInfusions')}
+        active={selected === n}
+        onSelect={chooseRow}
+      >
+        {n > 0 && (
+          <>
+            <FlavorChip
+              variant="review"
+              label={i18n.language === 'ua' ? choices[0].ua : choices[0].en}
+              color={choices[0].color}
+            />
+            <ReadingLine
+              fields={
+                n === 1
+                  ? [{ key: 'temperature', label: t('ui.temperature'), value: 90, unit: '°C' }]
+                  : []
+              }
+            />
+          </>
+        )}
+      </ReviewRow>
+    );
+  });
+
+  return <>{reviewRows}</>;
 }

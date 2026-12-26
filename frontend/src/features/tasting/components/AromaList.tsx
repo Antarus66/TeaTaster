@@ -17,11 +17,14 @@ export default function AromaList({
 
   if (!draft) return null;
 
+  const removeAroma = (id: string, n?: number) =>
+    void edit((d) => (d.pending ? d : toggle(d, id, n)));
+
   return (
     <SelectionTray
       {...props}
       rows={visibleGroups(draft, selected, i18n.language)}
-      remove={(id, n) => void edit((d) => (d.pending ? d : toggle(d, id, n)))}
+      remove={removeAroma}
     />
   );
 }

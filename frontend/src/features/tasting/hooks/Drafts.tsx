@@ -27,6 +27,8 @@ import {
   Stale,
 } from '@/features/tasting/services/drafts';
 
+import { DraftNotice } from '@/features/tasting/components/DraftNotice/DraftNotice';
+
 type State = {
   ready: boolean;
   draft?: Draft;
@@ -256,6 +258,38 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
   const ready = !!records && !busy;
   const draft = records?.length === 1 ? records[0] : undefined;
 
+  const startTasting = (tea?: number, leaf?: string) => {
+    if (!ready || initializing.current) return;
+
+    firstLeaf.current = leaf;
+    requestedTea.current = tea;
+
+    if (draft) {
+      ask(true);
+    } else {
+      void begin();
+    }
+  };
+
+  const draftButtons = records?.map((record, i) => {
+    const selectDraft = () => persist([record]);
+
+    return (
+      <Button key={record.id} onClick={selectDraft}>
+        {i === 0 ? t('ui.keepAccount') : t('ui.keepGuest')} · {record.started} ·{' '}
+        {t('ui.picks', { total: Object.keys(record.picks).length })}
+      </Button>
+    );
+  });
+
+  const closeDialog = () => {
+    requestedTea.current = undefined;
+    firstLeaf.current = undefined;
+    ask(false);
+  };
+
+  const retryLoad = () => void load();
+
   return (
     <Context.Provider
       value={{
@@ -263,18 +297,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         ready,
         acknowledge,
         clear,
-        start: (tea, leaf) => {
-          if (!ready || initializing.current) return;
-
-          firstLeaf.current = leaf;
-          requestedTea.current = tea;
-
-          if (draft) {
-            ask(true);
-          } else {
-            void begin();
-          }
-        },
+        start: startTasting,
         edit,
         resume,
       }}
@@ -282,32 +305,14 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       {children}
       <Dialog open={!!records && records.length > 1}>
         <DialogTitle>{t('ui.chooseDraft')}</DialogTitle>
-        {records?.map((record, i) => (
-          <Button key={record.id} onClick={() => persist([record])}>
-            {i === 0 ? t('ui.keepAccount') : t('ui.keepGuest')} · {record.started} ·{' '}
-            {t('ui.picks', { total: Object.keys(record.picks).length })}
-          </Button>
-        ))}
+        {draftButtons}
       </Dialog>
-      <Dialog
-        open={confirm}
-        onClose={() => {
-          requestedTea.current = undefined;
-          firstLeaf.current = undefined;
-          ask(false);
-        }}
-      >
+      <Dialog open={confirm} onClose={closeDialog}>
         <DialogTitle>{t('ui.continue')}</DialogTitle>
         <Button onClick={resume}>{t('ui.resume')}</Button>
         <Button onClick={begin}>{t('ui.discard')}</Button>
       </Dialog>
-      {error && (
-        <div role="alert" className="notice">
-          {t(error)}
-          <Button onClick={retry}>{t('ui.retry')}</Button>
-          <Button onClick={() => void load()}>{t('ui.reload')}</Button>
-        </div>
-      )}
+      {error && <DraftNotice message={t(error)} retry={retry} reload={retryLoad} />}
     </Context.Provider>
   );
 }

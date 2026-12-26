@@ -15,8 +15,14 @@ in the frontend directory and the affected gateway journeys.
 ## Choose an owner
 
 Use `src/pages` for Next Pages Router entry points, parameters and document hooks.
-Use `src/shell` to compose providers, navigation and workflows. Put global CSS
-in `src/styles`. Leave public assets, configuration, integration tests, browser
+Use `src/shell` to compose providers, navigation and workflows. Keep only document defaults in `src/styles/globals.css`.
+Load shared tokens, fonts and the page background once. Use CSS Modules for controls,
+layouts and views. Keep styles with the owner. Share design system styles when the
+consumers must change together. Keep a literal class when an existing browser check
+or a responsive selector uses it. Apply the module class alongside it and anchor
+cross-component selectors to a local class.
+
+Leave public assets, configuration, integration tests, browser
 journeys, multi-component stories, Storybook and verification at the frontend root.
 
 | Directory under `src/features` | Responsibility |
@@ -112,10 +118,20 @@ the same module. Preserve stylesheet order and imports that initialize a module.
 Use one variable per declaration. Give multiline branches and loops braces.
 
 Use one blank line between independent declarations, effects, handlers and the
-rendered view. Use one blank line before and after each `if` when another
-statement is present. This includes consecutive guards. Keep an `else if` or
+rendered view. Use one blank line before and after each `if` and loop when another
+statement is present. Include `for`, `for...in`, `for...of`, `while` and `do...while`.
+Keep the final condition of a `do...while` with its body. Include consecutive guards. Keep an `else if` or
 `else` with its `if`. Leave block boundaries free of extra lines.
 Separate CSS rules and test cases.
+
+Pass named functions to JSX props. Define handlers in the component or its item
+renderer, close to the state they use. For example, use `onClick={saveTea}`.
+Build lists and compute values before the surrounding JSX. Apply this to stories
+and tests too. Preserve conditional evaluation and event timing.
+
+Extract small subcomponents for a distinct field group, row, visual layer or
+interaction. Review each JSX block over 100 physical lines. When a split would
+obscure a single responsibility, record why the block stays together.
 Do not squeeze code together to meet an advisory line count.
 
 Run `npm run format` in `frontend/` to apply Prettier and the ESLint spacing rules. Use `npm run format:check`
@@ -129,6 +145,8 @@ excludes framework output and the generated token stylesheet.
 | FILES | Fail above 7 direct JS, JSX, TS, TSX, module variants or CSS files, including companions. Split by responsibility. |
 | WIDTH / DEPTH | Warn above 7 direct subdirectories or 5 levels below a feature. |
 | COMPONENT / FUNCTION | Warn above 200 physical component lines or 50 production function lines. Fail above 300 component lines. |
+| CALLBACK / STYLE | Fail for inline JSX callbacks, new global stylesheets or view selectors in the document defaults. |
+| MARKUP | Warn above 100 lines per outer JSX block. Review the split with Frontend Fundamentals. |
 | OWNER / LOCATION | Register each root, feature and role. Flatten single-file views. Group dedicated companions. |
 | IMPORT / EDGE / CYCLE | Use absolute imports. Resolve local targets. Use public APIs and remove forbidden dependencies. |
 | SKILL / COVERAGE | Restore the intended local guidance or the missing identity. |

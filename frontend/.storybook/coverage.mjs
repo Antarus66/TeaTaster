@@ -16,6 +16,7 @@ export function missingStories(entries, barrel = resolve('src/design-system/inde
   const checker = program.getTypeChecker();
   const original = (s) => (s && s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s);
   const symbols = new Set();
+
   for (const path of files) {
     function visit(node) {
       if (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) {

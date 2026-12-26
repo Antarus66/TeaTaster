@@ -181,3 +181,11 @@ After group 14, use the same frontend worktree. No separate backend merge is nec
 - [x] 16.4 Move each single-file component to its parent. Update the imports, screen entries and ownership records.
 - [x] 16.5 Format the frontend. Check that the formatter preserves comments, branch order and application behavior.
 - [x] 16.6 Run frontend, browser, backend and OpenSpec checks. Check the development containers and record the results.
+
+## 17. Refine markup and style ownership
+
+- [x] 17.1 Document and test loop spacing, named JSX callbacks, markup review and global CSS limits.
+- [x] 17.2 Apply spacing and move callbacks into the owning scopes in source, stories and tests.
+- [x] 17.3 Review each JSX block over 100 lines. Extract focused subcomponents without changing behavior.
+- [x] 17.4 Move view styles into scoped modules. Preserve tokens, responsive rules and interaction states.
+- [x] 17.5 Verify discovery, Storybook, visual references, production build, browser journeys and OpenSpec. Record evidence and gaps.

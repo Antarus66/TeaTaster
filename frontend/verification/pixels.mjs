@@ -16,6 +16,7 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
   const diff = Buffer.alloc(width * height * 3);
   let changed = 0;
   let rounding = 0;
+
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y * a.info.width + x) * 4;

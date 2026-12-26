@@ -9,16 +9,18 @@ export function RestoreButton({
   disabled?: boolean;
   onRestore: () => void;
 }) {
+  const restoreItem = (event: React.MouseEvent<HTMLButtonElement>) => {
+    // Keep keyboard focus in the drawer when the restored row disappears.
+    event.currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });
+    onRestore();
+  };
+
   return (
     <IconButton
       glyph="ArchiveRestore"
       aria-label={label}
       disabled={disabled}
-      onClick={(event) => {
-        // Keep keyboard focus in the drawer when the restored row disappears.
-        event.currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });
-        onRestore();
-      }}
+      onClick={restoreItem}
     />
   );
 }

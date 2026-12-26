@@ -22,23 +22,19 @@ export function ProviderActions({
   label: (name: string) => string;
   onSelect: (provider: SignInProvider) => void;
 }) {
-  return (
-    <div className={styles.row}>
-      {providers.map(({ id, name, Mark }) => {
-        const action = label(name);
+  const buttons = providers.map(({ id, name, Mark }) => {
+    const action = label(name);
 
-        return (
-          <Tooltip key={id} title={action}>
-            <IconButton
-              className={styles.provider}
-              aria-label={action}
-              onClick={() => onSelect(id)}
-            >
-              <Mark aria-hidden="true" focusable="false" />
-            </IconButton>
-          </Tooltip>
-        );
-      })}
-    </div>
-  );
+    const chooseProvider = () => onSelect(id);
+
+    return (
+      <Tooltip key={id} title={action}>
+        <IconButton className={styles.provider} aria-label={action} onClick={chooseProvider}>
+          <Mark aria-hidden="true" focusable="false" />
+        </IconButton>
+      </Tooltip>
+    );
+  });
+
+  return <div className={styles.row}>{buttons}</div>;
 }

@@ -70,6 +70,10 @@ function SceneExample({
     }
   };
 
+  const switchView = (view: View) => dispatch({ type: 'view', view });
+
+  const selections = data.groups.flatMap((g) => [...g.picks]);
+
   return (
     <main
       style={{
@@ -89,7 +93,7 @@ function SceneExample({
         placement="header"
         label={t('profile.view')}
         value={state.view}
-        onChange={(view) => dispatch({ type: 'view', view })}
+        onChange={switchView}
         items={[
           { value: 'wheel', icon: 'wheel', label: t('profile.wheel') },
           { value: 'profile', icon: 'plan', label: t('profile.plan') },
@@ -111,11 +115,7 @@ function SceneExample({
         }}
       >
         {data.tree && state.view === 'wheel' && rest === 'wheel' && wheelRect && (
-          <AromaCircle
-            width={wheelRect.width}
-            aromaTree={data.tree}
-            selected={data.groups.flatMap((g) => [...g.picks])}
-          />
+          <AromaCircle width={wheelRect.width} aromaTree={data.tree} selected={selections} />
         )}
         <ProfileScene
           data={data}
@@ -154,6 +154,7 @@ export const Levels: Story = {
       const stage = canvasElement.querySelector('[data-ready="2d"]');
       await expect(stage?.querySelectorAll('[data-ring="outer"]')).toHaveLength(120);
       await expect(stage).toHaveAttribute('data-points', '6');
+
       for (const id of ['0', '6', '9']) {
         await expect(stage?.querySelector('[data-id="' + id + '"] path')).toHaveAttribute(
           'd',

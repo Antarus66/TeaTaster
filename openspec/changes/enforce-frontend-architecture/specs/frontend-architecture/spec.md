@@ -101,8 +101,8 @@ That directory SHALL use the component name. Shared scenario coverage MAY remain
 - **THEN** verification reports a warning for each crossing
 - **AND** these warnings alone leave the check successful
 
-### Requirement: Spacing around conditions
-The frontend formatter SHALL separate each `if` statement from adjacent statements with one blank line.
+### Requirement: Spacing around conditions and loops
+The frontend formatter SHALL separate each `if` statement and loop from adjacent statements with one blank line.
 The linter SHALL reject missing separation.
 
 #### Scenario: Consecutive guards
@@ -110,6 +110,27 @@ The linter SHALL reject missing separation.
 - **THEN** the formatter inserts one blank line between each pair of statements
 - **AND** it keeps each `else if` or `else` with its corresponding `if`
 - **AND** it adds no padding against a block boundary
+
+#### Scenario: Adjacent loops
+- **WHEN** statements surround a `for`, `for...in`, `for...of`, `while` or `do...while` loop
+- **THEN** the formatter adds a blank line on each side and keeps the final condition of a `do...while` with its body
+
+### Requirement: Readable JSX and scoped styles
+Frontend code SHALL reference named callbacks in JSX and keep component styles in scoped CSS Modules or the shared theme.
+Contributors SHALL review each JSX block above 100 lines and extract subcomponents for distinct responsibilities when practical.
+
+#### Scenario: Callback in markup
+- **WHEN** an expression in application, story or test JSX defines a function, including a list callback
+- **THEN** the check fails and directs the author to define it outside the markup
+
+#### Scenario: Long markup
+- **WHEN** an outer JSX block exceeds 100 physical lines
+- **THEN** the check reports the file and start line for review without failing on length alone
+
+#### Scenario: Component style in global CSS
+- **WHEN** a contributor adds a component selector to the global reset or a new unscoped stylesheet
+- **THEN** verification fails
+- **AND** document defaults, tokens, fonts and the page background remain available to the app and Storybook
 
 ### Requirement: Public module boundaries
 The verifier SHALL enforce dependency direction, public entry points and acyclic source dependencies against resolved project files, including aliases, relative paths, type references, re-exports and lazy imports. Production code MUST remain independent of test, fixture, story and verification code.

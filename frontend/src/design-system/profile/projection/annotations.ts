@@ -17,6 +17,7 @@ function stack(anchors: number[], gap: number, height: number) {
   const blocks: { center: number; count: number }[] = [];
   anchors.forEach((y, i) => {
     blocks.push({ center: y - i * gap, count: 1 });
+
     while (blocks.length > 1) {
       const current = blocks[blocks.length - 1];
       const previous = blocks[blocks.length - 2];
@@ -40,6 +41,7 @@ function stack(anchors: number[], gap: number, height: number) {
 // Only the first on-screen occurrence of a selected aroma needs a label.
 function labelLayout({ span: width, height, cx }: Projection, marks: Mark[], selection: Selection) {
   const visible = new Map<string, Mark>();
+
   for (const mark of marks) {
     if (
       matches(selection, mark.point) &&
@@ -52,6 +54,7 @@ function labelLayout({ span: width, height, cx }: Projection, marks: Mark[], sel
       visible.set(mark.point.id, mark);
     }
   }
+
   const byX = [...visible.values()].sort((a, b) => a.x - b.x);
   const mid = Math.floor(byX.length / 2);
   const split = clamp(byX.filter((m) => m.x < cx).length, Math.max(0, mid - 1), mid + 2);
@@ -164,6 +167,7 @@ export function levels(frame: Projection, planes: readonly Plane[], names: boole
       ? edge
       : Math.min(edge, Math.max(width * 0.81, ...anchors.map((a) => a.anchor.x + 58)));
   const slots: Level[] = [];
+
   for (let col = 0; col < columns; col++) {
     const column = anchors.filter((_, i) => i % columns === col);
     const centers = stack(

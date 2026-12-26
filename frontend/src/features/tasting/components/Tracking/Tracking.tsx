@@ -9,6 +9,7 @@ import { useDraft } from '@/features/tasting/hooks/Drafts';
 import Counter from '@/features/tasting/components/Counter/Counter';
 
 import styles from '@/design-system/styles/phone.module.css';
+import trackingStyles from '@/features/tasting/components/Tracking/Tracking.module.css';
 
 export default function Tracking({
   draft,
@@ -37,11 +38,20 @@ export default function Tracking({
     }
   }
 
+  const toggleDetails = () => show(!full);
+
+  const selectNext = () => select(next);
+
+  const changeTracking = () => {
+    show(false);
+    change();
+  };
+
   return (
     <>
       {compact && (
         <div className={styles.shortcuts}>
-          <Button variant="quiet" aria-expanded={full} onClick={() => show(!full)}>
+          <Button variant="quiet" aria-expanded={full} onClick={toggleDetails}>
             {t('ui.shortInfusion')}
           </Button>
           <InfusionSelector
@@ -53,7 +63,7 @@ export default function Tracking({
           <Button
             aria-label={t('ui.addInfusion')}
             disabled={draft.current >= maxInfusions}
-            onClick={() => select(next)}
+            onClick={selectNext}
           >
             +
           </Button>
@@ -62,19 +72,13 @@ export default function Tracking({
       {(!compact || full) && (
         <>
           <label>
-            <Checkbox
-              checked={draft.tracking}
-              onChange={() => {
-                show(false);
-                change();
-              }}
-            />
+            <Checkbox checked={draft.tracking} onChange={changeTracking} />
             {t('ui.track')}
           </label>
           {draft.tracking && (
             <>
               <span>{t('ui.currentNumber')}</span>
-              <div className="steps">
+              <div className={`steps ${trackingStyles.steps}`}>
                 <Counter value={draft.current} set={select} />
               </div>
             </>

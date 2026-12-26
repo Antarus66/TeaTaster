@@ -10,19 +10,13 @@ import ReviewWheel from '@/design-system/organisms/ReviewWheel';
 import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
-import {
-  ActionRow,
-  Heading,
-  Landscape,
-  Rating,
-  ScrollPanel,
-  ScrollSummary,
-  Text,
-} from '@/design-system';
+import { ActionRow, Heading, Landscape, Rating, ScrollPanel, Text } from '@/design-system';
+import { PaneSwitch } from '@/design-system/molecules/scroll/PaneSwitch';
 import { ReviewSelections } from '@/design-system/organisms/Result/ReviewSelections';
 
 import styles from '@/design-system/styles/review.module.css';
 import phoneStyles from '@/design-system/styles/phone.module.css';
+import workspaceStyles from '@/design-system/styles/layout/workspace.module.css';
 
 function useReviewSize() {
   const [size, set] = useState({ width: 0, height: 0 });
@@ -84,7 +78,7 @@ export function Result({
       title={t('ui.details')}
       compact={phone}
       hideTitle={phone}
-      className="panel details"
+      className={`panel details ${workspaceStyles.panel} ${workspaceStyles.details}`}
       decoration={!phone && <Landscape scene="hills" />}
       footer={footer}
     >
@@ -118,6 +112,47 @@ export function Result({
     </ScrollPanel>
   );
 
+  const changeFilter = (next: number | undefined) => {
+    choose(next ?? 0);
+    toggle(false);
+  };
+
+  const renderResult = (showWheel: boolean) => {
+    const toggleDetails = () => toggle(!expanded);
+
+    return (
+      <main
+        className={`workspace ${workspaceStyles.workspace} ${phoneStyles.workspace}`}
+        data-details={expanded}
+        style={{
+          height: height ? height - 48 : undefined,
+          gridTemplateRows: phone
+            ? `auto ${phoneWheel(width, height, expanded)}px minmax(0,1fr)${primary ? ' auto' : ''}`
+            : undefined,
+        }}
+      >
+        {details}
+        <div className={`circle ${workspaceStyles.circle} ${styles.frame}`}>
+          <ReviewWheel tree={model.tree} selected={selected} active={showWheel} />
+        </div>
+        <PaneSwitch
+          active={expanded}
+          phone={phone}
+          teaName={result.tea.name}
+          onSwitch={toggleDetails}
+        />
+        <ReviewSelections
+          model={model}
+          phone={phone}
+          tracking={result.tracking}
+          active={active}
+          choose={choose}
+        />
+        {phone && primary && <footer className={phoneStyles.footer}>{primary}</footer>}
+      </main>
+    );
+  };
+
   return (
     <ProfileWorkspace
       identity={String(result.id ?? result.started_at)}
@@ -126,54 +161,11 @@ export function Result({
       facts={[result.tea.type_name, result.tea.year].filter(Boolean).join(' · ')}
       mode="review"
       current={active || undefined}
-      onFilter={(next) => {
-        choose(next ?? 0);
-        toggle(false);
-      }}
+      onFilter={changeFilter}
       Scene={ProfileScene}
       Panel={ProfilePanel}
     >
-      {(showWheel) => (
-        <main
-          className={`workspace ${phoneStyles.workspace}`}
-          data-details={expanded}
-          style={{
-            height: height ? height - 48 : undefined,
-            gridTemplateRows: phone
-              ? `auto ${phoneWheel(width, height, expanded)}px minmax(0,1fr)${primary ? ' auto' : ''}`
-              : undefined,
-          }}
-        >
-          {details}
-          <div className={`circle ${styles.frame}`}>
-            <ReviewWheel tree={model.tree} selected={selected} active={showWheel} />
-          </div>
-          <ScrollSummary
-            className={`btn switch ${phoneStyles.summary}`}
-            aria-expanded={expanded}
-            onClick={() => toggle(!expanded)}
-          >
-            {phone ? (
-              <>
-                <span>
-                  <b>{t(expanded ? 'ui.selections' : 'ui.shortDetails')}</b> · {result.tea.name}
-                </span>
-                <span aria-hidden>{expanded ? '⌃' : '⌄'}</span>
-              </>
-            ) : (
-              t(expanded ? 'ui.selections' : 'ui.details')
-            )}
-          </ScrollSummary>
-          <ReviewSelections
-            model={model}
-            phone={phone}
-            tracking={result.tracking}
-            active={active}
-            choose={choose}
-          />
-          {phone && primary && <footer className={phoneStyles.footer}>{primary}</footer>}
-        </main>
-      )}
+      {renderResult}
     </ProfileWorkspace>
   );
 }

@@ -40,6 +40,7 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await expect(page.getByLabel('Raspberry 20')).toBeChecked();
   await page.getByText('Confirm').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+
   for (const number of [1, 20]) {
     const disclosure = page.locator('.tray').getByRole('button', {
       name: 'Infusion ' + number,
@@ -49,6 +50,7 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
     await disclosure.click();
     await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
   }
+
   for (const name of ['Raspberry · Infusion 20', 'Lemon · Infusion 1', 'Lemon · Infusion 3']) {
     await expect(page.getByLabel('Remove ' + name, { exact: true })).toBeVisible();
   }
@@ -58,11 +60,13 @@ test('matrix removal across ranges is reversible until confirmation', async ({ p
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/new-degustation');
   const tracking = page.getByLabel('Track infusions');
+
   for (const name of ['Lemon', 'Raspberry']) {
     const leaf = page.getByLabel(name, { exact: true });
     await leaf.press('Enter');
     await expect(leaf).toHaveAttribute('aria-pressed', 'true');
   }
+
   const matrix = page.getByRole('dialog', { name: 'Assign infusions' });
   const last = matrix.getByRole('button', { name: '16–20', exact: true });
   const confirm = matrix.getByRole('button', { name: 'Confirm' });

@@ -16,6 +16,18 @@ export default meta;
 function Comparison() {
   const { t } = useTranslation();
 
+  const surfaces = ([undefined, 'paper'] as const).map((variant) => (
+    <Surface key={variant ?? 'default'} variant={variant}>
+      <div style={{ padding: tokens.space[24], minHeight: tokens.size.panel }}>
+        <Text tone="muted">{variant ? 'Surface variant="paper"' : 'Surface'}</Text>
+        <Heading size="card">{t('ui.details')}</Heading>
+        <Text>
+          {t('ui.brewing')} · {t('ui.infusion', { number: 2 })}
+        </Text>
+      </div>
+    </Surface>
+  ));
+
   return (
     <div
       style={{
@@ -24,17 +36,7 @@ function Comparison() {
         gap: tokens.space[16],
       }}
     >
-      {([undefined, 'paper'] as const).map((variant) => (
-        <Surface key={variant ?? 'default'} variant={variant}>
-          <div style={{ padding: tokens.space[24], minHeight: tokens.size.panel }}>
-            <Text tone="muted">{variant ? 'Surface variant="paper"' : 'Surface'}</Text>
-            <Heading size="card">{t('ui.details')}</Heading>
-            <Text>
-              {t('ui.brewing')} · {t('ui.infusion', { number: 2 })}
-            </Text>
-          </div>
-        </Surface>
-      ))}
+      {surfaces}
     </div>
   );
 }
