@@ -9,7 +9,7 @@ from .features.wheels.models import CatalogNode, Head, WheelTranslation, WheelVe
 
 # isort: split
 from .features.collection.models import Tea, TeaType
-from .features.tastings.models import ObservationGroup, Pick, Tasting
+from .features.tastings.models import ObservationGroup, Pick, PurgedReceipt, Tasting
 
 # isort: split
 from .features.sharing.models import ShareLink, share_token
@@ -20,6 +20,7 @@ __all__ = [
     "Identity",
     "ObservationGroup",
     "Pick",
+    "PurgedReceipt",
     "ShareLink",
     "Tasting",
     "Tea",
