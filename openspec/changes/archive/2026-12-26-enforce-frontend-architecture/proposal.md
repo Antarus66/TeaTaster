@@ -51,8 +51,8 @@ The six features are account, tea collection, tasting, history, review and shari
 
 Follow explicit project requirements and established framework conventions in both phases.
 
-1. Use [Frontend Fundamentals](../../../.agents/skills/frontend-fundamentals/SKILL.md) as the primary guide when you plan, implement, refactor or review frontend code.
-2. Use [Google TypeScript Style](../../../.agents/skills/google-typescript-style/SKILL.md) as the secondary guide for TypeScript and TSX.
+1. Use [Frontend Fundamentals](../../../../.agents/skills/frontend-fundamentals/SKILL.md) as the primary guide when you plan, implement, refactor or review frontend code.
+2. Use [Google TypeScript Style](../../../../.agents/skills/google-typescript-style/SKILL.md) as the secondary guide for TypeScript and TSX.
 
 ### Check that behavior stays the same
 
@@ -107,14 +107,14 @@ See the [comparison](verification.md#comparison-with-the-updated-backend).
 5. Check the final revision against the [worktree plan](design.md#6-frontend-worktree-and-integration).
 
 Preserve the backend rules in `AGENTS.md` and `openspec/config.yaml`.
-Follow the [backend instructions](../../../backend/AGENTS.md) for all API callers.
+Follow the [backend instructions](../../../../backend/AGENTS.md) for all API callers.
 Run `python3 testing/backend/verify.py` from the repository root before and after the refactor.
 Stop integration if a required check cannot run or an API contract differs.
 
 ### Backend contracts
 
 The frontend uses the existing HTTP API of the Django application `tea`.
-The [backend architecture](../../architecture.md#backend-architecture) defines each package under `backend/tea/features/`.
+The [backend architecture](../../../architecture.md#backend-architecture) defines each package under `backend/tea/features/`.
 
 | Frontend caller | Backend owner | Behavior to preserve |
 | --- | --- | --- |

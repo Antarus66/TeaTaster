@@ -24,8 +24,8 @@ No visual redesign, feature changes, new navigation, App Router conversion, libr
 
 Follow the user's requirements, the existing behavioral specifications, the design system and framework constraints. Read the relevant code, consumers, tests and checks before choosing a boundary. Use the repository copies of the following skills, in order.
 
-1. [Frontend Fundamentals](../../../.agents/skills/frontend-fundamentals/SKILL.md) guides every frontend plan, implementation, refactor and review. Use its [four principles](https://frontend-fundamentals.com/code-quality/en/code/) to choose responsibilities and assess the result.
-2. [Google TypeScript Style](../../../.agents/skills/google-typescript-style/SKILL.md) supplements that review for TS and TSX, including stories and tests. Consult the [style guide](https://google.github.io/styleguide/tsguide.html) where relevant. Keep strict project settings, Next and Storybook default exports, existing file conventions, formatter and lint behavior. Do not convert legacy JS or reformat unrelated code for consistency.
+1. [Frontend Fundamentals](../../../../.agents/skills/frontend-fundamentals/SKILL.md) guides every frontend plan, implementation, refactor and review. Use its [four principles](https://frontend-fundamentals.com/code-quality/en/code/) to choose responsibilities and assess the result.
+2. [Google TypeScript Style](../../../../.agents/skills/google-typescript-style/SKILL.md) supplements that review for TS and TSX, including stories and tests. Consult the [style guide](https://google.github.io/styleguide/tsguide.html) where relevant. Keep strict project settings, Next and Storybook default exports, existing file conventions, formatter and lint behavior. Do not convert legacy JS or reformat unrelated code for consistency.
 
 | Review | Evidence to record for the affected code |
 | --- | --- |
@@ -205,7 +205,7 @@ Other work can continue independently. No backend branch or separate integration
 
 ### 7. Backend compatibility
 
-Read [backend instructions](../../../backend/AGENTS.md) and the [architecture](../../architecture.md#backend-architecture) before changing any caller.
+Read [backend instructions](../../../../backend/AGENTS.md) and the [architecture](../../../architecture.md#backend-architecture) before changing any caller.
 Use the [ownership table](proposal.md#backend-contracts) for the current package names.
 The frontend communicates through HTTP. Keep the six frontend workflows independent of the Python package layout.
 
@@ -215,7 +215,7 @@ The frontend communicates through HTTP. Keep the six frontend workflows independ
 - Keep locks and transactions for trash and revocation on the server. Test stale grant revisions, anonymous output, consent and restore without link reactivation.
 - Use the current `testing/mock_wsgi.py` and `testing/deployment/application.py` fixtures. Preserve their feature imports. Keep the locale lookup in `testing/deployment/privacy.cjs` valid after source moves.
 
-Follow [verification setup](../../../testing/backend/README.md) with Python 3.12, pinned Ruff and Docker Compose.
+Follow [verification setup](../../../../testing/backend/README.md) with Python 3.12, pinned Ruff and Docker Compose.
 Run `python3 testing/backend/verify.py` at the repository root for the baseline and final candidate.
 Run it again after changes to shared fixtures or backend-facing checks.
 Inspect each stage, including HTTP, migrations, seeds, Django tests and schema.

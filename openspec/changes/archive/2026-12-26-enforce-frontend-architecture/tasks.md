@@ -2,7 +2,7 @@
 
 This single change has two ordered phases. Groups 1–5 deliver the harness. Groups 6–15 restructure the actual code and verify integration. Keep production sources in place through task 5.5. Run npm commands from `frontend/`.
 
-**For every checkpoint** read [Frontend Fundamentals](../../../.agents/skills/frontend-fundamentals/SKILL.md) first. Use [Google TypeScript Style](../../../.agents/skills/google-typescript-style/SKILL.md) second for TypeScript and TSX. Apply the [quality table](design.md#quality-decisions-for-every-checkpoint) before choosing a boundary and when reviewing the diff. Record the affected paths, decisions and behavioral evidence in the change verification record. Close findings or document the precise remaining gap.
+**For every checkpoint** read [Frontend Fundamentals](../../../../.agents/skills/frontend-fundamentals/SKILL.md) first. Use [Google TypeScript Style](../../../../.agents/skills/google-typescript-style/SKILL.md) second for TypeScript and TSX. Apply the [quality table](design.md#quality-decisions-for-every-checkpoint) before choosing a boundary and when reviewing the diff. Record the affected paths, decisions and behavioral evidence in the change verification record. Close findings or document the precise remaining gap.
 
 **For every move** update its path map and current documentation, retire resolved allowances, run the focused checks and compare case identities. At each feature checkpoint run `npm run verify:frontend`, inspect affected production examples using `npm run storybook` in both locales and sizes and run the relevant browser journeys. Keep existing product requirements, assertions, visual references and tolerances intact. Do not mark an unverified task complete.
 
