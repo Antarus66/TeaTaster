@@ -56,7 +56,8 @@ test('a session retry restores provider choices and keeps the local draft', asyn
   await page.goto('/new-degustation');
   await page.getByLabel('Lemon', { exact: true }).press('Enter');
   const sessionUrl = '**/api/v1/session/';
-  const failSession = (route) => route.fulfill({ status: 503, json: {} });
+  const failSession = (route) =>
+    route.fulfill({ status: 503, json: { detail: 'Session unavailable' } });
   await page.route(sessionUrl, failSession);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   const footer = page.getByRole('group', {

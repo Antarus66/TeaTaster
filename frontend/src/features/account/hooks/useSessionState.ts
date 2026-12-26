@@ -22,7 +22,9 @@ export function useSessionState(show: (open: boolean) => void) {
 
         // A missing login identity invalidates the displayed owner. An
         // offline refresh leaves the existing local draft available.
-        if (error instanceof Failure && error.status === 503) set(undefined);
+        if (error instanceof Failure && error.status === 503) {
+          set((previous) => (previous?.user ? undefined : previous));
+        }
 
         fail(true);
       });

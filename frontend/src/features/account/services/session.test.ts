@@ -80,6 +80,17 @@ test('a missing identity hides the previous owner until a fresh session succeeds
   expect(result.current.failed).toBe(false);
 });
 
+test('a guest keeps the retry context on a temporarily unavailable session', async () => {
+  request.mockResolvedValueOnce(Response.json(guest));
+  const show = vi.fn();
+  const { result } = renderHook(() => useSessionState(show));
+  await waitFor(() => expect(result.current.session).toEqual(guest));
+  request.mockResolvedValueOnce(Response.json({ detail: 'Unavailable' }, { status: 503 }));
+  act(() => result.current.refresh());
+  await waitFor(() => expect(result.current.failed).toBe(true));
+  expect(result.current.session).toEqual(guest);
+});
+
 test('an older refresh cannot replace a newer session and unmount closes the listener', async () => {
   const delayed = Promise.withResolvers<Response>();
   request.mockReturnValueOnce(delayed.promise).mockResolvedValueOnce(Response.json(session));
