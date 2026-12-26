@@ -24,3 +24,24 @@ class VersionTests(TestCase):
         self.assertTrue(contract.wheel_contract({"responses": responses}))
         responses["404"] = {"content": {"application/json": {}}}
         self.assertFalse(contract.wheel_contract({"responses": responses}))
+
+    def test_exact_components(self):
+        baseline = {"components": {"schemas": {}}, "paths": {}}
+        responses = {
+            status: {"content": {media: {}}}
+            for status, media in contract.WHEEL_RESPONSES.items()
+        }
+        candidate = {
+            "components": {"schemas": {"Problem": {"required": ["status"]}}},
+            "paths": {
+                path: {method: {"responses": responses}}
+                for method, path in contract.OPERATIONS
+            },
+        }
+        components = {"Problem": {"required": ["status"]}}
+        self.assertIsNone(contract.verify_additions(baseline, candidate, components))
+        candidate["components"]["schemas"]["Problem"]["required"].clear()
+        self.assertEqual(
+            contract.verify_additions(baseline, candidate, components),
+            "component Problem",
+        )

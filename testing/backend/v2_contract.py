@@ -26,3 +26,26 @@ def wheel_contract(operation):
         list(responses[status]["content"]) == [media]
         for status, media in WHEEL_RESPONSES.items()
     )
+
+
+def verify_additions(baseline, candidate, components):
+    """Check versioned additions without copying v1."""
+    legacy = {
+        (method, path)
+        for path, methods in baseline["paths"].items()
+        for method in methods
+    }
+    if not complete(candidate["paths"], legacy):
+        return "operation set"
+    schemas = candidate["components"]["schemas"]
+    old = set(baseline["components"]["schemas"])
+    if set(schemas) != old | set(components):
+        return "component set"
+    for name in components:
+        if schemas[name] != components[name]:
+            return f"component {name}"
+    for method, path in OPERATIONS:
+        op = candidate["paths"][path][method]
+        if not wheel_contract(op):
+            return f"wheel status or media for {method} {path}"
+    return None
