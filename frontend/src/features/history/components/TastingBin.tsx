@@ -11,11 +11,12 @@ import {
   Text,
 } from '@/design-system';
 import { DialogActions, DialogTitle } from '@/design-system/overlays';
-import type { Summary } from '@/shared/types/tasting';
 import { tastingDate } from '@/shared/i18n/format';
 
+import { trashEntry } from '@/features/history/models/trash';
 import { loadTrash, restoreTasting } from '@/features/history/services/historyService';
 import { purgeTrash } from '@/features/history/services/purgeConfirmed';
+import type { TrashEntry, TrashItem } from '@/features/history/types/history.types';
 
 export default function TastingBin({
   owner,
@@ -64,7 +65,7 @@ function useBinItems() {
     };
   }, []);
 
-  const [items, setItems] = useState<Summary[]>();
+  const [items, setItems] = useState<TrashItem[]>();
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
 
@@ -100,7 +101,7 @@ function useBinItems() {
 function DeletedTastings({ onRestore }: { onRestore: () => void }) {
   const { t, i18n } = useTranslation();
   const { items, error, setError, remove, reload, isMounted } = useBinItems();
-  const [ids, setConfirmedIds] = useState<number[]>([]);
+  const [confirmed, setConfirmed] = useState<readonly TrashEntry[]>([]);
   const [busy, setBusy] = useState(false);
 
   async function update(restore?: number) {
@@ -111,16 +112,16 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
         await restoreTasting(restore);
         onRestore();
       } else {
-        await purgeTrash(ids, isMounted);
+        await purgeTrash(confirmed, isMounted);
       }
 
-      remove(restore === undefined ? ids : [restore]);
+      remove(restore === undefined ? confirmed.map(({ id }) => id) : [restore]);
     } catch {
       setError(true);
 
       if (restore === undefined) reload();
     } finally {
-      setConfirmedIds([]);
+      setConfirmed([]);
       setBusy(false);
     }
   }
@@ -131,7 +132,7 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
   };
 
   const confirmPurge = () => {
-    if (items) setConfirmedIds(items.map((item) => item.id));
+    if (items) setConfirmed(items.map(trashEntry));
   };
 
   const rows = items?.map((item) => {
@@ -150,10 +151,10 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
   });
 
   const closeConfirmation = () => {
-    if (!busy) setConfirmedIds([]);
+    if (!busy) setConfirmed([]);
   };
 
-  const cancelPurge = () => setConfirmedIds([]);
+  const cancelPurge = () => setConfirmed([]);
 
   const purgeItems = () => update();
 
@@ -174,8 +175,8 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
         <Text>{t('ui.empty')}</Text>
       )}
       {rows}
-      <Dialog open={!!ids.length} onClose={closeConfirmation}>
-        <DialogTitle>{t('ui.deletePrompt', { total: ids.length })}</DialogTitle>
+      <Dialog open={!!confirmed.length} onClose={closeConfirmation}>
+        <DialogTitle>{t('ui.deletePrompt', { total: confirmed.length })}</DialogTitle>
         <DialogActions>
           <Button disabled={busy} onClick={cancelPurge}>
             {t('ui.cancel')}

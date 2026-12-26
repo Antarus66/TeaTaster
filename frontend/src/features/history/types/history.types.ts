@@ -14,6 +14,8 @@ export type TeaTypesResponse = Types['responses'][200]['content']['application/j
 
 export type TrashPageResponse = Trash['responses'][200]['content']['application/json'];
 export type TrashRow = TrashPageResponse['results'][number];
+export type TrashEntry = Readonly<Pick<TrashRow, 'id' | 'entry_version'>>;
+export type TrashItem = Summary & TrashEntry;
 export type TrashQuery = NonNullable<Trash['parameters']['query']>;
 export type RestoreId = Restore['parameters']['path']['id'];
 export type PurgeBody = Purge['requestBody']['content']['application/json'];

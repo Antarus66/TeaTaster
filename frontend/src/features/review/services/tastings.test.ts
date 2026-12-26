@@ -16,7 +16,10 @@ const result: DetailResponse = {
     id: 3,
     revision: 1,
     published: '2026-03-01T04:00:00Z',
-    root: { children: [{ kind: 'leaf', id: leaf, en: 'Rose', ua: 'Троянда' }] },
+    root: {
+      color: 'white',
+      children: [{ kind: 'leaf', id: leaf, en: 'Rose', ua: 'Троянда', color: '' }],
+    },
   },
   groups: [{ number: 1, picks: [leaf], intensities: { [leaf]: 3 }, seconds: 15 }],
 };
@@ -40,8 +43,7 @@ test('detail preserves the pinned wheel and dates and retains fallback for unusa
   });
   expect(review).not.toHaveProperty('notes');
   expect(adapt(review.wheel)?.leaves()[0].name).toBe('Rose');
-  const missing = savedTasting({ ...result, wheel: { ...result.wheel, root: null } });
-  expect(adapt(missing.wheel)).toBeNull();
+  expect(adapt({ ...review.wheel, root: null })).toBeNull();
 });
 
 test('correction only serializes metadata, leaving observations and the source group intact', async () => {
@@ -76,6 +78,6 @@ test('trash posts the transport placeholder and consumes the empty 204', async (
   await expect(trashTasting(8)).resolves.toBeUndefined();
   expect(request).toHaveBeenCalledWith(
     '/api/v1/tastings/8/trash/',
-    expect.objectContaining({ method: 'POST', body: '{}' }),
+    expect.objectContaining({ method: 'POST', body: undefined }),
   );
 });

@@ -5,6 +5,7 @@ import { useLogout } from '@/features/account/hooks/useLogout';
 import { useSessionState } from '@/features/account/hooks/useSessionState';
 import { readSession } from '@/features/account/services/session';
 import type { Session } from '@/features/account/types/session';
+import { ContractError } from '@/shared/http/validation/dispatch';
 
 const replace = vi.hoisted(() => vi.fn());
 vi.mock('next/router', () => ({ useRouter: () => ({ replace }) }));
@@ -48,6 +49,20 @@ test('session accepts an explicit guest, member and admin through the shared cli
     '/api/v1/session/',
     expect.objectContaining({ method: 'GET' }),
   );
+});
+
+test('session requires both fields and a valid account independently of nullability', async () => {
+  for (const data of [
+    { user: null },
+    { csrf: 'sample' },
+    { ...session, user: { ...user, role: 'unknown' } },
+  ]) {
+    request.mockResolvedValueOnce(Response.json(data));
+    await expect(readSession()).rejects.toBeInstanceOf(ContractError);
+  }
+
+  request.mockResolvedValueOnce(Response.json({ detail: 'Unavailable' }, { status: 503 }));
+  await expect(readSession()).rejects.toMatchObject({ status: 503 });
 });
 
 test('an older refresh cannot replace a newer session and unmount closes the listener', async () => {

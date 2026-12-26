@@ -22,8 +22,10 @@ function PrivacyExample({ state }: { state: State }) {
   const user = guest ? null : { id: '1', name: 'Pat', role: 'member' as const, image: null };
   const failed = useRef(state === 'error');
   const forget = useRef(false);
+  const sequence = useRef(1);
   const grant = useRef<Grant>({
-    revision: '1',
+    revision: 'a71e1db0-2c17-44ab-b04b-000000000001',
+    etag: '"grant-1"',
     path: state === 'private' ? null : '/share/mist-1',
     include_notes: state === 'visible',
   });
@@ -39,17 +41,24 @@ function PrivacyExample({ state }: { state: State }) {
 
   const copyLink = async () => {};
 
-  const manageLink = async (
-    method: Method,
-    _: string | undefined,
-    include: boolean | undefined,
-  ) => {
+  const manageLink = async (method: Method, etag?: string, include?: boolean) => {
     if (state === 'loading') return new Promise<Grant>(() => {});
 
     if (failed.current) {
       failed.current = false;
       throw Error();
     }
+
+    if (method === 'GET') return grant.current;
+
+    if (etag !== grant.current.etag) throw Error('Stale grant');
+
+    sequence.current += 1;
+    grant.current = {
+      ...grant.current,
+      revision: 'a71e1db0-2c17-44ab-b04b-' + String(sequence.current).padStart(12, '0'),
+      etag: '"grant-' + sequence.current + '"',
+    };
 
     if (method === 'DELETE') {
       grant.current = { ...grant.current, path: null, include_notes: false };

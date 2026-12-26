@@ -14,6 +14,8 @@ const request = vi.fn<typeof fetch>();
 const current = () => true;
 const tea = { id: 4, name: 'Spring', type: 2, type_name: 'Green', archived_at: null };
 const summary = { id: 7, tea, started_at: '2026-01-21T11:23:15Z', tracking: true };
+const version = (id: number) => '7f24a845-3786-484e-91e8-' + String(id).padStart(12, '0');
+const entry = (id: number) => ({ id, entry_version: version(id) });
 const aroma = { id: '855e7d94-6855-45da-8a08-257d8af078b1', en: 'Tea', ua: 'Чай' };
 
 beforeEach(() => {
@@ -59,33 +61,59 @@ test('timeline preserves totals and optional labels, encoding dates, numeric fil
 
 test('trash uses its own page, preserves cursor encoding and stops after obsolescence', async () => {
   const cursor: TrashQuery['cursor'] = 'a:/?';
-  const first: TrashPageResponse = { results: [summary], next: cursor };
+  const first: TrashPageResponse = { results: [{ ...summary, ...entry(7) }], next: cursor };
   request
     .mockResolvedValueOnce(Response.json(first))
     .mockResolvedValueOnce(
-      Response.json({ results: [{ ...summary, id: 8, rating: 5 }], next: null }),
+      Response.json({ results: [{ ...summary, ...entry(8), rating: 5 }], next: null }),
     )
     .mockResolvedValueOnce(Response.json(first));
   const rows = await loadTrash(current);
-  expect(rows.map((row) => [row.id, row.rating])).toEqual([
-    [7, null],
-    [8, 5],
+  expect(rows.map((row) => [row.id, row.rating, row.entry_version])).toEqual([
+    [7, null, version(7)],
+    [8, 5, version(8)],
   ]);
   expect(request.mock.calls[1][0]).toBe('/api/v1/trash/?cursor=a%3A%2F%3F');
   await expect(loadTrash(() => false)).rejects.toThrow('Obsolete request');
   expect(request).toHaveBeenCalledTimes(3);
 });
 
+test('a later page missing proof cannot make even the first page purgeable', async () => {
+  request
+    .mockResolvedValueOnce(Response.json({ results: [{ ...summary, ...entry(7) }], next: 'more' }))
+    .mockResolvedValueOnce(Response.json({ results: [{ ...summary, id: 8 }], next: null }));
+  await expect(loadTrash(current)).rejects.toThrow();
+  expect(request.mock.calls.map(([, options]) => options?.method)).toEqual(['GET', 'GET']);
+});
+
+test('stale entries stop the purge without retrying a later batch', async () => {
+  request.mockResolvedValueOnce(Response.json({ detail: 'Stale' }, { status: 409 }));
+  await expect(
+    purgeTrash(
+      Array.from({ length: 101 }, (_, i) => entry(i + 1)),
+      current,
+    ),
+  ).rejects.toMatchObject({
+    status: 409,
+  });
+  expect(request).toHaveBeenCalledOnce();
+});
+
 test('restore and purge use POST, empty successes and the confirmed snapshot in batches', async () => {
   request.mockImplementation(async () => new Response(null, { status: 204 }));
   await restoreTasting(7);
   const ids = Array.from({ length: 201 }, (_, i) => i + 1);
-  await purgeTrash(ids, current);
+  const payload = (batch: number[]) =>
+    JSON.stringify({
+      ids: batch,
+      entry_versions: Object.fromEntries(batch.map((id) => [id, version(id)])),
+    });
+  await purgeTrash(ids.map(entry), current);
   expect(request.mock.calls.map(([path, init]) => [path, init?.method, init?.body])).toEqual([
-    ['/api/v1/tastings/7/restore/', 'POST', '{}'],
-    ['/api/v1/trash/empty/', 'POST', JSON.stringify({ ids: ids.slice(0, 100) })],
-    ['/api/v1/trash/empty/', 'POST', JSON.stringify({ ids: ids.slice(100, 200) })],
-    ['/api/v1/trash/empty/', 'POST', JSON.stringify({ ids: [201] })],
+    ['/api/v1/tastings/7/restore/', 'POST', undefined],
+    ['/api/v1/trash/empty/', 'POST', payload(ids.slice(0, 100))],
+    ['/api/v1/trash/empty/', 'POST', payload(ids.slice(100, 200))],
+    ['/api/v1/trash/empty/', 'POST', payload([201])],
   ]);
 });
 
