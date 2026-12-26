@@ -1,7 +1,7 @@
 # Frontend migration evidence
 
 The [advisory review](advisory-review.md) records each decision for the latest 48 warnings and the earlier 55 warnings.
-The [latest checks](#verification-of-the-48-warning-review) follow the [JSX and style review](#jsx-loop-spacing-and-scoped-styles).
+The [language switch check](#language-switch-hydration) follows the [48 warning review](#verification-of-the-48-warning-review).
 The migration counts below describe earlier revisions.
 
 ## Baseline
@@ -421,7 +421,7 @@ The readiness endpoint passed.
 Both `main` at `e902b86` and the frontend branch showed a development hydration warning on the language icon.
 The server used the `css-` class prefix and the client used `tea-`.
 The compact wordmark still uses weight 700. The [token specification](../../specs/design-tokens/spec.md) specifies 500.
-This change preserves both existing behaviors.
+The migration preserved both behaviors. The [hydration fix](#language-switch-hydration) addresses the warning.
 These local checks exclude physical phones, live identity providers and external staging.
 
 ## Comparison with the updated backend
@@ -621,5 +621,35 @@ varied by up to two channel values across 20 pixels at the drawer edge.
 Two of three further captures matched exactly. No reference, threshold or test inventory changed.
 
 These checks used Chromium and simulated phones. They exclude physical devices,
-live sign-in providers and staging. The earlier development warning for the language icon
-and the compact wordmark discrepancy remain outside this review.
+live sign-in providers and staging. The compact wordmark discrepancy remains outside this review.
+
+## Language switch hydration
+
+The frontend owner reproduced the warning at `086ea90`. In the development server,
+Turbopack bundled one copy of the Emotion context for MUI. Node loaded another for
+`DocumentTheme` (`frontend/src/design-system/theme/DocumentTheme.tsx`, lines 10–22).
+MUI could not read the document cache. The server used `css-` for the language button
+and icon. The browser expected `tea-` with the same style hashes.
+
+| Decision | Review |
+| --- | --- |
+| Readability | The comment in `frontend/next.config.js`, lines 3–5, explains why the bundlers need different settings. |
+| Predictability | Turbopack now bundles `@emotion/react` for both consumers. Webpack already loads both through Node. Forcing the same setting on Webpack reproduced the mismatch in production. |
+| Cohesion | The fix stays in the Next configuration. The browser test stays with the theme checks in `frontend/browser/visual/tokens.spec.js`. |
+| Coupling | The language control still uses the design system. The fix adds no browser condition, dependency or warning suppression to the component. |
+| TypeScript | The configuration and test use JavaScript. No public type, cast or export changed. |
+
+The new test failed on the original server response. It now opens the language menu,
+compares the button and icon classes with the response HTML and checks for hydration errors.
+All three theme tests passed on the development server and the standalone Webpack build.
+The local gateway passed 13 focused tests. The desktop home screenshots matched pixel for pixel.
+At 1440 × 900 and 390 × 844, switching to Ukrainian, reloading, opening a tasting and
+switching back to English preserved the document style nonce without browser warnings or errors.
+
+The full checks used a copy of `086ea90` with the configuration and test changes.
+The copy excluded unrelated work in progress. `npm run verify:frontend` passed all
+159 unit tests, 275 Storybook checks, 19 visual boards and the production build.
+The architecture scan retained 32 advisories. All 101 Chromium journeys passed
+against the isolated gateway, including the original 100. The local production
+rehearsal passed in report-only mode, enforcement mode and after rollback.
+It recorded no application policy violations or page errors. These checks exclude staging.

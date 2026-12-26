@@ -3,6 +3,39 @@ const { test, expect } = require('@playwright/test');
 const paper = 'rgb(245, 241, 230)';
 const panel = 'rgb(251, 248, 241)';
 
+test('the language switch uses the document theme before and after hydration', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /hydrat/i.test(message.text())) errors.push(message.text());
+  });
+
+  const response = await page.goto('/');
+  const selector = 'button[aria-label="Switch language"]';
+  await page.locator(selector).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+
+  const classes = await page.evaluate(
+    ({ selector, html }) => {
+      const server = new DOMParser().parseFromString(html, 'text/html');
+      const readClasses = (doc) => {
+        const button = doc.querySelector(selector);
+        return [button.getAttribute('class'), button.querySelector('svg').getAttribute('class')];
+      };
+
+      return { server: readClasses(server), client: readClasses(document) };
+    },
+    { selector, html: await response.text() },
+  );
+
+  expect(classes.server).toEqual([
+    expect.stringMatching(/\btea-/),
+    expect.stringMatching(/\btea-/),
+  ]);
+  expect(classes.client).toEqual(classes.server);
+  expect(errors).toEqual([]);
+});
+
 test('the public entry loads design tokens without a session', async ({ page }) => {
   const requests = [];
   page.on('request', (req) => {
