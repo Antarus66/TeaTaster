@@ -1,0 +1,81 @@
+import { strict as assert } from 'node:assert';
+
+// Never publish concrete routes or header values. The reporter catches assertion
+// failures and identifies the case by its reviewed name only.
+export function checkResponse(expected, response) {
+  const { headers, status } = response;
+  const media = headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? null;
+  assert.equal(status, expected.status);
+  assert.equal(media, expected.media);
+
+  if (/^\/api\/v1\/(teas|tastings|trash|session|public|wheels)\//.test(expected.path)) {
+    assert.match(headers.get('cache-control'), /\bno-store\b/);
+  }
+
+  if (expected.path === '/api/v1/session/') {
+    assert.match(headers.get('vary'), /\bCookie\b/i);
+  }
+
+  if (status === 200 && expected.path.endsWith('/share/') && expected.method !== 'OPTIONS') {
+    assert.match(headers.get('etag'), /^"[\x21\x23-\x7e\x80-\xff]+"$/);
+  } else {
+    assert.equal(headers.has('etag'), false);
+  }
+
+  if (status !== 201 && status !== 301) {
+    assert.equal(headers.has('location'), false);
+  }
+}
+
+function methods(headers, field) {
+  return new Set((headers.get(field) ?? '').split(',').map((item) => item.trim()));
+}
+
+export async function inspectProtocol(session, expected, path, { anonymous, etag }) {
+  const { method, name } = expected;
+  const token = session.document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1];
+  const headers = method === 'PUT' ? { 'X-CSRFToken': token } : {};
+  const response = await session.send(path, { method, headers }, anonymous);
+  checkResponse(expected, response);
+  const allow = methods(response.headers, 'allow');
+  const body = await response.text();
+
+  if (method === 'HEAD') {
+    assert.equal(body, '');
+    assert.ok(allow.has('HEAD') && allow.has('GET'));
+
+    if (etag) assert.equal(response.headers.get('etag'), etag);
+
+    return;
+  }
+
+  if (method === 'GET') {
+    if (name === 'slash') {
+      assert.equal(response.headers.get('location'), '/api/v1/session/');
+      return;
+    }
+
+    assert.match(body, /\/api\/v1\/schema\//);
+    assert.match(body, name === 'swagger' ? /SwaggerUIBundle/ : /redoc/i);
+    return;
+  }
+
+  const allowed = ['GET', 'HEAD', 'OPTIONS'];
+
+  if (name !== 'sessionOptions') allowed.push('PATCH');
+
+  if (name === 'grantOptions') allowed.push('POST', 'DELETE');
+
+  assert.deepEqual(allow, new Set(allowed));
+
+  if (allow.has('PATCH')) {
+    assert.deepEqual(
+      methods(response.headers, 'accept-patch'),
+      new Set(['application/json', 'application/x-www-form-urlencoded', 'multipart/form-data']),
+    );
+  } else {
+    assert.equal(response.headers.has('accept-patch'), false);
+  }
+
+  if (method === 'PUT') assert.match(JSON.parse(body).detail, /not allowed/);
+}

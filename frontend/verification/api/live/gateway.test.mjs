@@ -1,3 +1,4 @@
+import { strict as assert } from 'node:assert';
 import { writeFileSync } from 'node:fs';
 
 import { test, vi } from 'vitest';
@@ -14,15 +15,18 @@ import {
   requireStrict,
   requireExecution,
 } from '#verification/api/coverage.mjs';
+import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.mjs';
 import { createSession } from '#verification/api/live/session.mjs';
 import { exercise } from '#verification/api/live/scenarios.mjs';
 import { compose, originFor } from '#verification/api/stack.mjs';
 
-async function request(path, expected, body, revision) {
+async function request(path, expected, { body, service }, options) {
   try {
-    if (expected.status === 204) return await sendRequest(path, body, expected.method);
+    if (service) return await service();
 
-    return await api(path, body, expected.method, revision);
+    if (expected.status === 204) return await sendRequest(path, body, expected.method, options);
+
+    return await api(path, body, expected.method, options);
   } catch (error) {
     if (error instanceof Failure && expected.status >= 400 && error.status === expected.status) {
       return error.message;
@@ -56,32 +60,81 @@ function watchValidators() {
 }
 
 function collector(session, events, results, executions) {
-  return async (name, { id, token, body, query = '', revision, anonymous } = {}) => {
+  return async (name, input = {}) => {
+    const { id, token, body, query = '', revision, ifMatch, anonymous, service, wildcard } = input;
     const expected = plan.find((item) => item.name === name);
     const path =
       expected.path.replace('{id}', id).replace('{token}', encodeURIComponent(token)) + query;
+
+    if (expected.outcome === 'protocol') {
+      await inspectProtocol(session, expected, path, input);
+      results.push(expected);
+      return;
+    }
+
     let requests = 0;
+    let received;
+    const observed = [];
     vi.stubGlobal('fetch', async (url, options) => {
       requests++;
-      const response = await session.send(url, options, anonymous);
-      const media =
-        response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? null;
+      assert.equal(url, path);
+      assert.equal(options.method, expected.method);
+      assert.equal(options.body, JSON.stringify(body));
+      const headers = new Headers(options.headers);
+      assert.equal(headers.get('if-match'), ifMatch ?? null);
+      assert.equal(headers.get('x-share-revision'), revision ?? null);
+      // The product client refuses a wildcard. Send malformed client input
+      // over the wire only in the two explicit negative cases.
+      const outgoing = wildcard
+        ? { ...options, headers: { ...options.headers, 'If-Match': '*' } }
+        : options;
+      const response = await session.send(url, outgoing, anonymous);
+      checkResponse(expected, response);
+      const content = await response.clone().text();
+      received = { status: response.status, headers: response.headers };
 
-      if (
-        url !== path ||
-        options.method !== expected.method ||
-        response.status !== expected.status ||
-        media !== expected.media
-      ) {
-        throw Error('Unexpected HTTP operation or response');
+      if (response.status === 204) {
+        assert.equal(content, '');
+      } else {
+        const data = JSON.parse(content);
+        received.data = data;
+
+        if (response.status === 201) {
+          assert.equal(response.headers.get('location'), expected.path + data.id + '/');
+        }
+
+        if ([403, 404, 409, 412, 428].includes(response.status)) {
+          assert.deepEqual(Object.keys(data), ['detail']);
+          assert.ok(typeof data.detail === 'string' && data.detail.length);
+        }
+
+        if (response.status === 403) {
+          assert.equal(data.detail, 'Authentication credentials were not provided.');
+        }
       }
 
       return response;
     });
-    const data = await request(path.slice('/api/v1/'.length), expected, body, revision);
+    const data = await request(path.slice('/api/v1/'.length), expected, input, {
+      revision,
+      ifMatch,
+      onResponse: (meta) => observed.push(meta),
+    });
 
     if (requests !== 1 || events.length !== 1) {
       throw Error('Expected one request and one validator observation');
+    }
+
+    if (!service) {
+      assert.equal(observed.length, 1);
+      assert.equal(observed[0].status, received.status);
+      assert.deepEqual([...observed[0].headers], [...received.headers]);
+    }
+
+    if (input.ignored) {
+      assert.ok(service && data === undefined);
+    } else if (expected.status < 400) {
+      assert.deepEqual(data, received.data);
     }
 
     const event = events.shift();
@@ -95,6 +148,11 @@ function collector(session, events, results, executions) {
       media: event.media,
       outcome: event.outcome,
     });
+
+    if (input.ignored) return received.data;
+
+    if (input.capture) return { data, etag: observed[0].headers.get('etag') };
+
     return data;
   };
 }
@@ -121,9 +179,20 @@ test('disposable Django gateway satisfies the published contract and product beh
   };
 
   try {
-    await exercise(call, session.login, () =>
-      compose(project, ['stop', '-t', '5', 'db'], { timeout: 20000 }),
-    );
+    await exercise(call, session.login, {
+      removeFixtures: () =>
+        compose(project, [
+          'exec',
+          '-T',
+          'api',
+          'python',
+          'manage.py',
+          'shell',
+          '-c',
+          'from tea.models import Identity, Head; Identity.objects.get().delete(); Head.objects.get().delete()',
+        ]),
+      stopDatabase: () => compose(project, ['stop', '-t', '5', 'db'], { timeout: 20000 }),
+    });
 
     if (events.length) throw Error('Unexpected validation observations');
 
