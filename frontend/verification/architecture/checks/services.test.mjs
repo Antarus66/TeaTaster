@@ -40,7 +40,7 @@ import type {HistoryResponse,Duplicate,Save,Copy,Grant,Page,Wrong} from '@/featu
 function inspect(code, extra = {}) {
   const program = compile({
     'src/shared/http/client.ts': `
-      export declare function api<T>(url:string, body?:unknown):Promise<T>;
+      export declare function api<T>(url:string, body?:unknown, method?:string, options?:{version:'v1'|'v2'}):Promise<T>;
       export declare function sendRequest(url:string, body?:unknown):Promise<void>;
     `,
     'src/shared/http/index.ts': "export * from '@/shared/http/client';",
@@ -68,6 +68,61 @@ test('direct, renamed and injected readers, returned functions, workflows and pa
     const obj = mock<{id: number}>({id: 1});
   `;
   expect(inspect(valid)).toEqual([]);
+});
+
+test('wheel aliases must match the selected version, successful JSON media and reader declaration', () => {
+  // Compile against a hypothetical inventory so the rule runs before enabling v2.
+  // Unsupported paths and problem media on 200 are deliberately invalid controls.
+  const contracts = `
+    type Wheel = {id:number};
+    type Read = {get:{responses:{
+      200:{content:{'application/json':Wheel; 'application/problem+json':Wheel}};
+      404:{content:{'application/problem+json':Wheel}};
+    }}};
+    export interface paths {
+      '/api/v1/wheels/current/': Read;
+      '/api/v2/wheels/current/': Read;
+      '/api/v2/wheels/{id}/': Read;
+      '/api/v20/wheels/current/': Read;
+    }
+  `;
+  const types = `
+    import type {paths} from '@/shared/types/schema';
+    type Current = paths['/api/v2/wheels/current/']['get']['responses'];
+    export type First = paths['/api/v1/wheels/current/']['get']['responses'][200]['content']['application/json'];
+    export type Second = Current[200]['content']['application/json'];
+    export type Pinned = paths['/api/v2/wheels/{id}/']['get']['responses'][200]['content']['application/json'];
+    export type Unknown = paths['/api/v20/wheels/current/']['get']['responses'][200]['content']['application/json'];
+    export type WrongMedia = Current[200]['content']['application/problem+json'];
+    export type Problem = Current[404]['content']['application/problem+json'];
+    export type Copy = {id:number};
+  `;
+  const valid = `
+    import { api, api as load } from '@/shared/http';
+    import type {First,Second,Pinned,Unknown,WrongMedia,Problem,Copy} from '@/features/history/types/api';
+    function current():Promise<First>{return api<First>('wheels/current/')}
+    function explicit():Promise<First>{return load<First>('wheels/current/',undefined,'GET',{version:'v1'})}
+    const read = () => ():Promise<Second> => load<Second>('wheels/current/',undefined,'GET',{version:'v2'});
+    function pinned(request:typeof api):Promise<Pinned>{return request<Pinned>('wheels/1/',undefined,'GET',{version:'v2'})}
+    function page(path:string):Promise<Pinned>{return api<Pinned>(path,undefined,'GET',{version:'v2'})}
+  `;
+  const invalid = [
+    "function unknown():Promise<Unknown>{return api<Unknown>('wheels/current/',undefined,'GET',{version:'v2'})}",
+    "function copy():Promise<Copy>{return load<Copy>('wheels/current/',undefined,'GET',{version:'v2'})}",
+    "function mismatch(request:typeof api):Promise<Pinned>{return request<Second>('wheels/1/',undefined,'GET',{version:'v2'})}",
+    "function media():Promise<WrongMedia>{return api<WrongMedia>('wheels/current/',undefined,'GET',{version:'v2'})}",
+    "function error():Promise<Problem>{return api<Problem>('wheels/current/',undefined,'GET',{version:'v2'})}",
+    "function omitted():Promise<Second>{return api<Second>('wheels/current/')}",
+    "function crossed():Promise<First>{return api<First>('wheels/current/',undefined,'GET',{version:'v2'})}",
+  ];
+  const issues = inspect('', {
+    [schema]: contracts,
+    [root + 'types/api.ts']: types,
+    [service]: valid + invalid.join('\n'),
+  });
+  expect(issues.map(([, , line]) => line)).toEqual(
+    invalid.map((_, index) => valid.split('\n').length + index),
+  );
 });
 
 test('rejects inline types, explicit any, inferred output and structurally identical copies', () => {

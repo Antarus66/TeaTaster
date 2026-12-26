@@ -17,9 +17,19 @@ function declaration(checker, type) {
   return symbol?.declarations?.[0];
 }
 
+function requestVersion(checker, call) {
+  const options = call.arguments[3];
+
+  if (!options) return 'v1';
+
+  const version = checker.getTypeAtLocation(options).getProperty('version');
+
+  return version ? checker.getTypeOfSymbolAtLocation(version, options).value : 'v1';
+}
+
 // Follow declared aliases rather than comparing assignability. The compiler
 // erases distinct names for many structurally identical response shapes.
-function responseAlias(checker, alias, folder) {
+function responseAlias(checker, alias, folder, version) {
   function trace(node, keys, seen) {
     if (ts.isParenthesizedTypeNode(node)) return trace(node.type, keys, seen);
 
@@ -44,7 +54,8 @@ function responseAlias(checker, alias, folder) {
 
       return (
         keys.length === 6 &&
-        path?.startsWith('/api/v1/') &&
+        ['v1', 'v2'].includes(version) &&
+        path?.startsWith('/api/' + version + '/') &&
         ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'].includes(method) &&
         responses === 'responses' &&
         /^2\d\d$/.test(status) &&
@@ -102,9 +113,9 @@ function checkCall(checker, file, call, report) {
     !file.startsWith(service) ||
     !output ||
     declaration(checker, output) !== alias ||
-    !responseAlias(checker, alias, types)
+    !responseAlias(checker, alias, types, requestVersion(checker, call))
   ) {
-    error(' and the same schema response alias from ' + types + ' on the HTTP reader');
+    error(' and the same schema response alias from ' + types + ' for the selected API version');
   }
 }
 
