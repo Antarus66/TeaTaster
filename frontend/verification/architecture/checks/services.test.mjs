@@ -111,6 +111,10 @@ test('compile the local skill examples and independently check each invalid use 
   expect(blocks).toHaveLength(3);
   const positive = `
     import type {paths, components} from '@/shared/types/schema';
+    import type {GrantManager} from '@/features/sharing/types/api';
+    declare const grant: GrantManager;
+    grant('POST', '"current"');
+    grant('PATCH', '"current"', false);
     type Read = paths['/api/v1/tastings/']['get'];
     type Share = paths['/api/v1/tastings/{id}/share/']['patch'];
     type Body = Share['requestBody']['content']['application/json'];
@@ -131,6 +135,10 @@ test('compile the local skill examples and independently check each invalid use 
     "const bad: Read['parameters']['query'] = {rating:'1'};",
     'const missingHeader: Headers = {};',
     'const missingConsent: Body = {};',
+    "grant('POST');",
+    "grant('DELETE');",
+    "grant('PATCH', 'tag');",
+    "grant('PATCH', 'tag', 'false');",
     "type Status = Read['responses'][201];",
     'const rows: Teas = page;',
     "type Empty = paths['/api/v1/logout/']['post']['responses'][204]['content']['application/json'];",
