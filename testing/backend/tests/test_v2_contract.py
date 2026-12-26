@@ -1,3 +1,4 @@
+from copy import deepcopy
 from unittest import TestCase
 
 import v2_contract as contract
@@ -7,7 +8,9 @@ class VersionTests(TestCase):
     def test_exact_inventory(self):
         old = "/api/v1/session/"
         legacy = {("get", old)}
-        paths = {old: ["get"], **{path: ["get"] for _, path in contract.OPERATIONS}}
+        paths = {old: ["get"]}
+        for method, path in contract.OPERATIONS:
+            paths.setdefault(path, []).append(method)
         self.assertTrue(contract.complete(paths, legacy))
         for route in paths:
             incomplete = paths.copy()
@@ -26,19 +29,9 @@ class VersionTests(TestCase):
         self.assertFalse(contract.wheel_contract({"responses": responses}))
 
     def test_exact_components(self):
-        baseline = {"components": {"schemas": {}}, "paths": {}}
-        responses = {
-            status: {"content": {media: {}}}
-            for status, media in contract.WHEEL_RESPONSES.items()
-        }
-        candidate = {
-            "components": {"schemas": {"Problem": {"required": ["status"]}}},
-            "paths": {
-                path: {method: {"responses": responses}}
-                for method, path in contract.OPERATIONS
-            },
-        }
-        components = {"Problem": {"required": ["status"]}}
+        baseline = {"paths": {}, "components": {"schemas": {}}}
+        candidate = contract.expected_schema(baseline)
+        components = deepcopy(candidate["components"]["schemas"])
         self.assertIsNone(contract.verify_additions(baseline, candidate, components))
         candidate["components"]["schemas"]["Problem"]["required"].clear()
         self.assertEqual(

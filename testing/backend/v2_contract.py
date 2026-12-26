@@ -10,7 +10,8 @@ from contracts import fingerprint
 SCHEMA_DIGEST = "7996e0293a73f33f9425cb4515533fe68f255ca03763e542c9a381a3cd33e37e"
 PREFIX = "/api/v2/"
 WHEELS = ("wheels/current/", "wheels/{id}/")
-OPERATIONS = {("get", PREFIX + route) for route in WHEELS}
+WHEEL_OPERATIONS = {("get", PREFIX + route) for route in WHEELS}
+OPERATIONS = WHEEL_OPERATIONS | resource_contract.response_keys().keys()
 ROUTES = [
     ["api/v2/wheels/current/", "v2-current-wheel", []],
     ["api/v2/wheels/<int:pk>/", "v2-pinned-wheel", ["pk"]],
@@ -52,10 +53,14 @@ def verify_additions(baseline, candidate, components):
     for name in components:
         if schemas[name] != components[name]:
             return f"component {name}"
-    for method, path in OPERATIONS:
+    for method, path in WHEEL_OPERATIONS:
         op = candidate["paths"][path][method]
         if not wheel_contract(op):
             return f"wheel status or media for {method} {path}"
+    for method, path in resource_contract.response_keys():
+        op = candidate["paths"][path][method]
+        if reason := resource_contract.check_resource(method, path, op):
+            return f"{reason} for {method} {path}"
     return None
 
 
@@ -76,6 +81,7 @@ def expected_schema(original):
 def extend_http(data):
     data["routes"].extend(ROUTES)
     data["methods"] = resource_contract.expected_methods()
+    data["routes"].extend(item.django() for item in resource_contract.RESOURCES)
     reads = {}
     for index in ("005 GET", "006 GET"):
         body = data["requests"][index]["body"]

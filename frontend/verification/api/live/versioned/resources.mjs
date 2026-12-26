@@ -59,6 +59,7 @@ async function collection(read) {
   });
   assert.deepEqual(updated.data, { ...created, name: 'Updated' });
   assert.notEqual(updated.etag, detail.etag);
+  await read('edit', 'earlier', { id, ifMatch: detail.etag, body: { name: 'Lost' } });
   const first = await read('teas', 'Page', { query: '?archived=false', capture: true, link: true });
   const cursor = first.data.next;
   assert.equal(first.data.results.length, 100);
@@ -97,6 +98,7 @@ async function submit(read, tea, body) {
   await rejectWrite(read, 'correct', id, etag, { groups: [{ number: 1, picks: [] }] });
   const detail = await read('correct', 'Corrected', { id, body: { rating: 4 }, ifMatch: etag });
   assert.deepEqual(detail, { ...data, rating: 4 });
+  await read('correct', 'earlier', { id, ifMatch: etag, body: { rating: 3 } });
   return { detail, receipt };
 }
 
@@ -107,6 +109,12 @@ async function permissions(read, detail) {
   const update = (variant, ifMatch, body) =>
     read('change', variant, { id, ifMatch, body, capture: true });
   await rejectWrite(read, 'change', id, current.etag, { enabled: true, include_notes: true });
+  await read('change', 'legacy', {
+    id,
+    ifMatch: current.etag,
+    legacy: true,
+    body: { enabled: true },
+  });
   await update('conflict', current.etag, { include_notes: true });
   const issued = await update('Issued', current.etag, { enabled: true });
   assert.equal(issued.data.enabled, true);
@@ -121,6 +129,8 @@ async function permissions(read, detail) {
   checkPublic(await read('public', 'SignedIn', { token }), detail, true);
   const revoked = await update('Revoked', consent.etag, { enabled: false });
   assert.deepEqual(revoked.data, current.data);
+  await read('change', 'earlier', { id, ifMatch: current.etag, body: { enabled: true } });
+  await read('public', 'revoked', visitor);
   assert.deepEqual(await read('grant', 'Disabled', { id }), current.data);
 }
 
@@ -136,6 +146,7 @@ async function bin(read, id) {
   const prior = await read('trash', 'Page');
   const restored = await move('Restored', trashed.etag, 'active');
   assert.notEqual(restored.etag, current.etag);
+  await read('move', 'earlier', { id, ifMatch: current.etag, body: { state: 'trashed' } });
   await move('Again', restored.etag, 'trashed');
   const replacement = await read('trash', 'Replaced');
   const proof = (page) => {

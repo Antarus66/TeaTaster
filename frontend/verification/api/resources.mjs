@@ -22,6 +22,9 @@ export const resources = {
 };
 
 export const errors = {
+  legacy: [400, ['change']],
+  earlier: [412, ['correct', 'move', 'edit', 'change']],
+  revoked: [404, ['public']],
   csrf: [403, ['leave']],
   format: [406, Object.keys(resources)],
   guest: [403, Object.keys(resources).filter((key) => !['session', 'public'].includes(key))],

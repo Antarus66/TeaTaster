@@ -13,20 +13,18 @@ class ResourceTests(TestCase):
         wheels = {matrix.PREFIX + route: {"get"} for route in v2_contract.WHEELS}
         operations = set(keys) | {("get", path) for path in wheels}
 
-        def complete(candidate):
-            return {
-                (m, path) for path, methods in candidate.items() for m in methods
-            } == operations
-
         paths.update(wheels)
-        self.assertTrue(complete(paths))
+        self.assertEqual(len(operations), 20)
+        self.assertTrue(v2_contract.complete(paths, set()))
         for method, path in operations:
             wrong = deepcopy(paths)
             wrong[path].remove(method)
-            self.assertFalse(complete(wrong))
+            self.assertFalse(v2_contract.complete(wrong, set()))
             wrong[path].add("put")
-            self.assertFalse(complete(wrong))
-        self.assertFalse(complete(paths | {"/api/v2/logout/": {"post"}}))
+            self.assertFalse(v2_contract.complete(wrong, set()))
+        self.assertFalse(
+            v2_contract.complete(paths | {"/api/v2/logout/": {"post"}}, set())
+        )
 
     def test_exact_errors_and_targets(self):
         key = ("patch", "/api/v2/tastings/{id}/state/")
