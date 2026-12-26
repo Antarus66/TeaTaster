@@ -1,5 +1,6 @@
 import { problemExample } from '#verification/openapi/cases/problems.mjs';
 import { resourceCases } from '#verification/openapi/cases/resources.mjs';
+import { vendorCases } from '#verification/openapi/cases/vendor.mjs';
 
 // Reviewed product examples. Keep these independent from the schema and the generation pass.
 const uuid = 'eccf929a-094f-4fb9-84d9-58c0ef71e8a4';
@@ -330,4 +331,5 @@ export function resourceExamples() {
   return [...versionedWheels, ...resourceCases(legacy)];
 }
 
-export const examples = [...legacy, ...resourceExamples()];
+const resources = resourceExamples();
+export const examples = [...legacy, ...resources, ...vendorCases(resources)];
