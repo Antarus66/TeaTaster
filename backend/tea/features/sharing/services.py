@@ -58,3 +58,13 @@ def withdraw_link(tasting, revision):
         return
     revoke_locked_link(tasting)
     tasting.save(update_fields=["share_revision"])
+
+
+def update_sharing(tasting, revision, change):
+    """Apply a validated single-field change under the tasting lock."""
+    if "enabled" in change:
+        operation = issue_link if change["enabled"] else withdraw_link
+        return operation(tasting, revision)
+    return change_note_consent(
+        tasting, revision, read_consent=lambda: change["include_notes"]
+    )
