@@ -1,0 +1,166 @@
+.hint {
+  position: absolute;
+  pointer-events: none;
+  color: var(--tt-color-field);
+  background: var(--tt-color-ink);
+  max-width: min(210px, 100%);
+  font-size: var(--tt-type-caption);
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.chartAnchor {
+  composes: deepGrain from '@/design-system/assets/paper/deepGrain.module.css';
+  color: var(--tt-wheel-ink);
+  flex: none;
+}
+
+/* Category and aroma bands span radii 450–980 in the 2120-unit SVG. */
+.chartAnchor::after {
+  --outer-grain: radial-gradient(
+    circle closest-side,
+    transparent 42.45%,
+    currentColor 42.45% 92.45%,
+    transparent 92.45%
+  );
+  mask-image: var(--outer-grain);
+}
+
+/* Match the blush half-band (180–360°, radii 122–326 of 1060).
+   Size only the mask to the left half so the paper tile stays aligned. */
+.chartAnchor:has([data-ring='character'])::after {
+  mask-image:
+    var(--outer-grain),
+    radial-gradient(
+      ellipse 100% 50% at right center,
+      transparent 11.51%,
+      currentColor 11.51% 30.75%,
+      transparent 30.75%
+    );
+  mask-size:
+    100% 100%,
+    50% 100%;
+  mask-repeat: no-repeat;
+}
+
+.chartAnchor svg {
+  display: block;
+  -webkit-tap-highlight-color: transparent;
+  fill: currentColor;
+  font-family: var(--tt-font-wheel);
+  text-transform: uppercase;
+}
+
+.chartAnchor text {
+  pointer-events: none;
+}
+
+.chartAnchor[data-editable='true'] {
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.popup {
+  position: fixed;
+  z-index: 5;
+}
+
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.chartAnchor [data-ring][role='button'] {
+  cursor: pointer;
+}
+
+.emphasis {
+  display: none;
+}
+
+.chartAnchor [data-selected='true'] > .emphasis {
+  display: inline;
+}
+
+.chartAnchor [data-ring] text {
+  letter-spacing: var(--tt-tracking-wheel-choice);
+}
+
+@media (hover: hover) {
+  .chartAnchor [aria-pressed='false']:hover > .emphasis {
+    display: inline;
+  }
+
+  .chartAnchor [aria-pressed='false']:hover > text {
+    font-weight: var(--tt-weight-wheel-hover);
+  }
+}
+
+.chartAnchor g:focus {
+  outline: none;
+}
+
+.chartAnchor g:focus-visible > path:first-child {
+  stroke: var(--tt-wheel-focus);
+  stroke-width: 4;
+}
+
+.chartAnchor g:focus-visible > text {
+  text-decoration: underline;
+}
+
+/* The read-only disk shares the wheel's paths and ink. As the centre recedes,
+   retire the blush mask and move the inner grain edge from 450 to 586. */
+.chartAnchor[data-projection='true']::after {
+  --grain-edge: calc(55.28% - 12.83% * var(--inner-opacity));
+  --outer-grain: radial-gradient(
+    circle closest-side,
+    transparent var(--grain-edge),
+    currentColor var(--grain-edge) 92.45%,
+    transparent 92.45%
+  );
+}
+
+.chartAnchor[data-projection='true']:has([data-ring='character'])::after {
+  mask-image:
+    var(--outer-grain),
+    radial-gradient(
+      ellipse 100% 50% at right center,
+      transparent 11.51%,
+      currentColor 11.51% calc(11.51% + 19.24% * var(--inner-opacity)),
+      transparent calc(11.51% + 19.24% * var(--inner-opacity))
+    );
+}
+
+.families {
+  opacity: var(--unfold);
+}
+
+.chartAnchor[data-projection='true']
+  svg
+  > g:first-child
+  > :is([data-category], [data-ring='taste'], [data-ring='character'], g[aria-hidden], path) {
+  opacity: var(--inner-opacity);
+}
+
+.chartAnchor[data-projection='true'] [data-ring='outer'][data-selected='false'] > path:first-child {
+  fill-opacity: calc(0.86 - 0.68 * var(--unfold));
+}
+
+.chartAnchor[data-projection='true'] [data-ring='outer'][data-selected='false'] > text {
+  opacity: calc(1 - 0.46 * var(--unfold));
+}
+
+.chartAnchor[data-projection='true'] [data-ring='outer'] > path:nth-child(2) {
+  opacity: calc(1 - 0.66 * var(--unfold));
+}
+
+/* Keep the continuous selected border. Let the original tint read against
+   the measured faces as the editor's amber overprint recedes. */
+.chartAnchor[data-projection='true'] [data-ring='outer'] > .emphasis {
+  fill-opacity: calc(0.32 * (1 - var(--unfold)));
+}

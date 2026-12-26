@@ -1,0 +1,182 @@
+const { test, expect } = require('@playwright/test');
+
+test.use({ viewport: { width: 375, height: 720 } });
+
+test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
+  await page.goto('/new-degustation');
+  const track = page.getByText('Track infusions');
+  const lemon = page.getByLabel('Lemon', { exact: true });
+  await lemon.press('Enter');
+  await track.click();
+  await page.getByLabel('Lemon 3', { exact: true }).check();
+  await page.getByText('Cancel').click();
+  await expect(page.getByLabel('Track infusions')).not.toBeChecked();
+  await track.click();
+  await expect(page.getByLabel('Lemon 3', { exact: true })).not.toBeChecked();
+  await page.getByLabel('Lemon 1', { exact: true }).check();
+  await page.getByText('Confirm').click();
+  await expect(page.getByText('Edit infusions')).toHaveCount(0);
+  await page.getByRole('button', { name: '3', exact: true }).click();
+  await lemon.press('Enter');
+  await expect(page.getByLabel('Remove Lemon · Infusion 3')).toBeVisible();
+  await page.getByText('Infusion', { exact: true }).click();
+  await track.click();
+  await page.getByLabel('Raspberry', { exact: true }).press('Enter');
+  await expect(page.getByLabel('Remove Raspberry', { exact: true })).toBeVisible();
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(2);
+  await page.reload();
+  await track.click();
+  const matrix = page.getByRole('dialog');
+  const first = matrix.getByRole('button', { name: '1–5', exact: true });
+  const last = matrix.getByRole('button', { name: '16–20', exact: true });
+  await expect(matrix).not.toContainText('Lemon');
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(matrix.getByRole('checkbox')).toHaveCount(5);
+  await expect(matrix.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+  await last.press('Enter');
+  await page.getByLabel('Raspberry 19').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  await expect(page.getByLabel('Raspberry 20')).toBeChecked();
+  await page.getByText('Confirm').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  for (const number of [1, 20]) {
+    const disclosure = page.locator('.tray').getByRole('button', {
+      name: 'Infusion ' + number,
+      exact: true,
+    });
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'false');
+    await disclosure.click();
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
+  }
+
+  for (const name of ['Raspberry · Infusion 20', 'Lemon · Infusion 1', 'Lemon · Infusion 3']) {
+    await expect(page.getByLabel('Remove ' + name, { exact: true })).toBeVisible();
+  }
+});
+
+test('matrix removal across ranges is reversible until confirmation', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/new-degustation');
+  const tracking = page.getByLabel('Track infusions');
+
+  for (const name of ['Lemon', 'Raspberry']) {
+    const leaf = page.getByLabel(name, { exact: true });
+    await leaf.press('Enter');
+    await expect(leaf).toHaveAttribute('aria-pressed', 'true');
+  }
+
+  const matrix = page.getByRole('dialog', { name: 'Assign infusions' });
+  const last = matrix.getByRole('button', { name: '16–20', exact: true });
+  const confirm = matrix.getByRole('button', { name: 'Confirm' });
+  const remove = matrix.getByRole('button', { name: 'Remove Lemon from all infusions' });
+  const lemon = matrix.getByLabel('Lemon 17', { exact: true });
+  const raspberry = matrix.getByLabel('Raspberry 20', { exact: true });
+  await tracking.click();
+  const hint = matrix.getByRole('status');
+  const notice = page.getByText('The draft stays on this device.', { exact: true });
+  await expect(hint).toHaveCSS('color', await notice.evaluate((el) => getComputedStyle(el).color));
+  await expect(matrix.getByText('Choose an infusion', { exact: true })).toBeHidden();
+  await expect(matrix.getByRole('rowheader', { description: 'Choose an infusion' })).toHaveCount(2);
+  await expect(last).toHaveCSS('min-height', '44px');
+  await last.click();
+  await lemon.hover();
+  await expect(lemon).toHaveCSS('cursor', 'pointer');
+  await expect(lemon).not.toBeChecked();
+  await lemon.check();
+
+  await expect(lemon).toBeChecked();
+  await expect(last).toHaveAccessibleDescription('Has picks');
+  await remove.click();
+  await expect(last).toHaveAccessibleDescription('');
+  await expect(
+    matrix.getByRole('button', { name: 'Remove Raspberry from all infusions' }),
+  ).toBeFocused();
+  await raspberry.check();
+  await page.keyboard.press('Escape');
+  await expect(tracking).toBeFocused();
+
+  await tracking.click();
+  await last.click();
+  await expect(lemon).not.toBeChecked();
+  await expect(raspberry).not.toBeChecked();
+  await raspberry.check();
+  await remove.click();
+  await confirm.click();
+  await expect(page.getByLabel('Remove Raspberry · Infusion 20', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Remove Lemon · Infusion 1', { exact: true })).toHaveCount(0);
+  await page.reload();
+  await expect(tracking).toBeChecked();
+  await expect(page.getByLabel('Remove Raspberry · Infusion 20', { exact: true })).toBeVisible();
+  await expect(page.locator('.tray')).not.toContainText('Lemon');
+});
+
+test('repeat, toggle and remove a different infusion in a fixed tray', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await page.getByText('Track infusions').click();
+  const pick = () => page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await pick();
+  await page.getByText('Infusion', { exact: true }).click();
+  const input = page.getByLabel('Infusion number');
+  await input.fill('3');
+  await input.press('Enter');
+  await pick();
+  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
+  await pick();
+  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toHaveCount(0);
+  await pick();
+  await page.locator('.tray .disclose').click();
+  await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
+  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
+  await page
+    .locator('[data-ring]')
+    .evaluateAll((nodes) =>
+      nodes
+        .slice(15, 55)
+        .forEach((n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))),
+    );
+  const tray = page.locator('.tray');
+  await expect
+    .poll(() =>
+      tray.evaluate(
+        (el) =>
+          el.scrollHeight > el.clientHeight &&
+          el.getBoundingClientRect().bottom <= innerHeight &&
+          el.getBoundingClientRect().top >=
+            document.querySelector('svg[aria-label="Aroma wheel"]').getBoundingClientRect().bottom,
+      ),
+    )
+    .toBe(true);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect
+    .poll(() =>
+      tray.evaluate(
+        (el) =>
+          el.scrollHeight > el.clientHeight &&
+          el.getBoundingClientRect().bottom <= innerHeight &&
+          el.getBoundingClientRect().left >=
+            document.querySelector('svg[aria-label="Aroma wheel"]').getBoundingClientRect().right,
+      ),
+    )
+    .toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(720);
+});
+
+test('live markers follow number without losing focus', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await page.getByText('Track infusions').click();
+  const svg = page.locator('svg[aria-label="Aroma wheel"]');
+  await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
+  await expect(svg.locator('[data-category][tabindex]')).toHaveCount(0);
+  const lemon = svg.getByLabel('Lemon');
+  await lemon.press('Enter');
+  await expect(lemon).toHaveAttribute('data-selected', 'true');
+  await page.getByText('Infusion', { exact: true }).click();
+  await page.getByLabel('Next infusion').click();
+  await expect(lemon).toHaveAttribute('data-selected', 'false');
+  await page.getByLabel('Previous infusion').click();
+  await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
+  await expect(lemon).toHaveAttribute('data-selected', 'false');
+  await expect(svg.locator(':scope > g')).not.toHaveAttribute('transform', /scale/);
+});

@@ -5,10 +5,10 @@
 These rules apply across the repository to every user-visible UI change, including
 small fixes, copy, interaction states, overlays and responsive layouts.
 
-1. **Start in the design system.** Inspect the [component API](frontend/design-system/Components.md),
-   [tokens](frontend/design-system/tokens/README.md) and existing Storybook examples.
+1. **Start in the design system.** Inspect the [component API](frontend/src/design-system/Components.md),
+   [tokens](frontend/src/design-system/tokens/README.md) and existing Storybook examples.
    Reuse the smallest suitable component or composition. When a token, control,
-   variant or shared behavior is missing, implement it in `frontend/design-system/`
+   variant or shared behavior is missing, implement it in `frontend/src/design-system/`
    before using it in a feature. Compose atoms into molecules, organisms and templates.
 2. **Keep styling shared.** Use semantic tokens and the shared theme for interface
    colors, fonts, spacing and states. Avoid page-specific copies, hardcoded theme
@@ -49,3 +49,16 @@ Follow [backend instructions](backend/AGENTS.md) for backend code, callers and c
 Read the [backend architecture](openspec/architecture.md#backend-architecture) before planning.
 Run `python3 testing/backend/verify.py` from the repository root.
 Apply both sets of rules when a change also affects the interface.
+
+## Frontend architecture
+
+For frontend planning, implementation, refactoring and review, follow the
+[frontend guide](frontend/ARCHITECTURE.md). Keep the product contracts, framework requirements,
+design system and verification rules. Apply the local skills in this order.
+
+1. [Frontend Fundamentals](.agents/skills/frontend-fundamentals/SKILL.md) first for every frontend change.
+2. [Google TypeScript Style](.agents/skills/google-typescript-style/SKILL.md) second for TypeScript and TSX.
+
+Record the owner, boundaries, four quality decisions, TypeScript review, checks
+and gaps. Complete shared work before dependent views. Run `npm run verify:frontend`
+in the frontend directory and the affected gateway journeys.

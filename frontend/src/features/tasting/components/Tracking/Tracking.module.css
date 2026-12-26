@@ -1,0 +1,41 @@
+.steps span button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  padding: 0;
+}
+
+.steps,
+.steps span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.steps {
+  flex-wrap: wrap;
+}
+
+.steps button {
+  border: 1px solid var(--tt-color-control-line);
+  border-radius: 6px;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+
+.steps span input[type='number'] {
+  width: var(--tt-size-target);
+  text-align: center;
+  padding: 0;
+  appearance: textfield;
+}
+
+.steps input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+@media (pointer: coarse) {
+  .steps button {
+    min-height: 38px;
+  }
+}

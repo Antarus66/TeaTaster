@@ -1,0 +1,30 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+
+import type { Aroma } from '@/domain/wheel';
+import { visibleGroups, type GroupDisclosure } from '@/domain/tasting';
+
+import { SelectionTray } from '@/features/tasting/components/SelectionTray/SelectionTray';
+import { toggle } from '@/features/tasting/models/selections';
+import { useDraft } from '@/features/tasting/hooks/Drafts';
+
+export default function AromaList({
+  selected,
+  ...props
+}: { selected: Aroma[]; decoration?: React.ReactNode } & GroupDisclosure) {
+  const { draft, edit } = useDraft();
+  const { i18n } = useTranslation();
+
+  if (!draft) return null;
+
+  const removeAroma = (id: string, n?: number) =>
+    void edit((d) => (d.pending ? d : toggle(d, id, n)));
+
+  return (
+    <SelectionTray
+      {...props}
+      rows={visibleGroups(draft, selected, i18n.language)}
+      remove={removeAroma}
+    />
+  );
+}

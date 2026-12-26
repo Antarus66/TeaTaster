@@ -1,11 +1,13 @@
-import { serveCatalog } from './static.mjs';
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { missingStories } from './coverage.mjs';
+
+import { serveCatalog } from '#storybook/static.mjs';
+import { missingStories } from '#storybook/coverage.mjs';
 
 const root = resolve('storybook-static');
+
 const entries = Object.values(JSON.parse(readFileSync(resolve(root, 'index.json'))).entries).filter(
   (e) => e.type === 'story',
 );
@@ -14,7 +16,7 @@ test('public visual exports have indexed component stories', () => {
   expect(entries.length).toBeGreaterThan(0);
   expect(missingStories(entries), 'Missing production references').toEqual([]);
   expect(
-    missingStories(entries, resolve('design-system/overlays.tsx')),
+    missingStories(entries, resolve('src/design-system/overlays.tsx')),
     'Missing overlay references',
   ).toEqual([]);
 });
@@ -23,6 +25,7 @@ async function violations(page) {
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
+
   return result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]);
 }
 
@@ -37,6 +40,7 @@ test('guardrails detect missing components and unnamed controls', async ({ page 
 });
 
 test.beforeEach(serveCatalog);
+
 for (const story of entries) {
   test(story.title + ' / ' + story.name, async ({ page }) => {
     const errors = [];
@@ -44,16 +48,19 @@ for (const story of entries) {
     await page.goto('http://catalog.local/iframe.html?viewMode=story&id=' + story.id);
     await expect(page.locator('#storybook-root')).toBeVisible();
     await expect(page.locator('.sb-show-errordisplay')).toHaveCount(0);
+
     // Measure contrast after the profile's entrance fade has completed.
     if (story.id === 'pages-history--profile') {
       await expect(page.locator('.account')).toHaveCSS('opacity', '1');
     }
+
     // The assignment stories open a dialog from their play function.
     if (story.id.startsWith('pages-live-tasting-assign-infusions--')) {
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       await expect(dialog.locator('..')).toHaveCSS('opacity', '1');
     }
+
     expect(await violations(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -125,6 +132,7 @@ test('wide details balance the tracking divider and leave Save unruled', async (
   await openTasting(page, 'live-tasting--hanging-scrolls');
   await page.evaluate(() => document.fonts.ready);
   const details = page.locator('.details');
+
   for (const height of [900, 781, 780]) {
     await page.setViewportSize({ width: 1440, height });
     const spacing = await details.evaluate((panel) => {
@@ -132,6 +140,7 @@ test('wide details balance the tracking divider and leave Save unruled', async (
       const label = panel.querySelector('input[type=checkbox]').closest('label');
       const divider = label.parentElement;
       const top = divider.getBoundingClientRect().top;
+
       return {
         above: top - notes.bottom,
         rule: getComputedStyle(divider).borderTopWidth,
@@ -139,9 +148,7 @@ test('wide details balance the tracking divider and leave Save unruled', async (
       };
     });
     expect(spacing).toEqual(
-      height === 780
-        ? { above: 8, rule: '1px', below: 6 }
-        : { above: 18, rule: '1px', below: 18 },
+      height === 780 ? { above: 8, rule: '1px', below: 6 } : { above: 18, rule: '1px', below: 18 },
     );
     await expect(details.locator('footer')).toHaveCSS('border-top-width', '0px');
     await expect(details.locator('footer button')).toBeInViewport({ ratio: 1 });
@@ -164,7 +171,9 @@ test('the landscape collapses without adding scroll distance above Save', async 
   await expect(page.getByRole('button', { name: 'Save tasting' })).toBeInViewport({ ratio: 1 });
 });
 
-test('assignment survives rotation and returns focus to the relocated control', async ({ page }) => {
+test('assignment survives rotation and returns focus to the relocated control', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openTasting(page, 'selections--unnumbered');
   const track = page.getByLabel('Track infusions');
@@ -230,6 +239,7 @@ test('board 9 fits, fields edit, removals reset, and Escape restores focus', asy
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
 });
+
 test('keyboard focus and pointer hover use production states', async ({ page }) => {
   await page.goto('http://catalog.local/iframe.html?viewMode=story&id=atoms--button');
   const save = page.getByRole('button', { name: 'Save' }).first();
@@ -250,8 +260,13 @@ for (const story of ['flavor-chip', 'wrapped-flavor-chip', 'filter-chip']) {
     const face = action.locator(':scope > span');
     const icon = action.locator('svg');
     const box = await face.boundingBox();
-    if (story === 'wrapped-flavor-chip') expect(box.height).toBeGreaterThan(26);
-    else expect(box.height).toBe(26);
+
+    if (story === 'wrapped-flavor-chip') {
+      expect(box.height).toBeGreaterThan(26);
+    } else {
+      expect(box.height).toBe(26);
+    }
+
     const centered = async () => {
       const mark = await icon.boundingBox();
       expect(mark.y + mark.height / 2).toBeCloseTo(box.y + box.height / 2, 1);
@@ -266,12 +281,15 @@ for (const story of ['flavor-chip', 'wrapped-flavor-chip', 'filter-chip']) {
       await face.evaluate((el) => getComputedStyle(el).color),
     );
     const restore = page.getByRole('button', { name: 'Restore' });
+
     for (const target of [face.locator('span'), icon]) {
       await target.click();
       await restore.click();
     }
+
     await face.click({ position: { x: 2, y: 12 } });
     await restore.click();
+
     for (const key of ['Enter', 'Space']) {
       await action.press(key);
       await restore.click();
@@ -296,6 +314,7 @@ test('standalone landscape is decorative even when its only image fails', async 
   await expect.poll(() => images.length).toBe(1);
   expect(images[0]).toContain('/plum');
   await expect(page.locator('img')).toHaveCount(0);
+
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     const box = await art.boundingBox();
@@ -330,7 +349,11 @@ test('one crowded scroll keeps its footer and leaves its neighbor alone', async 
   await page.getByText('Artwork').click();
   expect(await panel.evaluate((node) => node.scrollHeight)).toBe(extent);
   await tea.focus();
-  for (let i = 0; i < 11; i++) await page.keyboard.press('Tab');
+
+  for (let i = 0; i < 11; i++) {
+    await page.keyboard.press('Tab');
+  }
+
   const footer = panel.getByRole('button');
   await expect(footer).toBeFocused();
   await expect(footer).toBeInViewport({ ratio: 1 });
@@ -343,6 +366,7 @@ test('one crowded scroll keeps its footer and leaves its neighbor alone', async 
 
 test.describe('developer landscape gallery', () => {
   test.use({ hasTouch: true });
+
   for (const locale of ['en', 'ua']) {
     for (const width of [1440, 390]) {
       test(
@@ -362,11 +386,18 @@ test.describe('developer landscape gallery', () => {
           await expect(art).toHaveAttribute('data-landscape', 'sail');
           await expect(caption).toHaveText(locale === 'en' ? 'A single sail' : 'Самотнє вітрило');
           await page.evaluate(() => document.fonts.ready);
+
           for (let i = 0; i < 10; i++) {
             const tile = tiles.nth(i);
-            if (width === 390) await tile.tap();
-            else if (i % 2) await tile.click();
-            else await tile.press('Enter');
+
+            if (width === 390) {
+              await tile.tap();
+            } else if (i % 2) {
+              await tile.click();
+            } else {
+              await tile.press('Enter');
+            }
+
             const picture = tile.locator('[data-landscape]');
             await expect(tile).toHaveAttribute('aria-pressed', 'true');
             await expect(art).toHaveAttribute(
@@ -380,11 +411,13 @@ test.describe('developer landscape gallery', () => {
             await expect(art).not.toHaveCSS('background-image', 'none');
             await expect(caption).toHaveText((await tile.textContent()).slice(2).trim());
           }
+
           if (width === 390) {
             await page.getByRole('button', { name: /Next landscape|Наступний пейзаж/ }).tap();
             await expect(art).toHaveAttribute('data-landscape', 'hills');
             await page.getByRole('button', { name: /Previous landscape|Попередній пейзаж/ }).tap();
           }
+
           const frame = await panel.boundingBox();
           await expect(wash).toBeVisible();
           const toggle = page.locator('aside button[aria-pressed]');
@@ -397,6 +430,7 @@ test.describe('developer landscape gallery', () => {
             el.hidden = true;
             const delta = height - panel.scrollHeight;
             el.hidden = false;
+
             return delta;
           });
           expect(extraHeight).toBe(0);
@@ -415,25 +449,31 @@ test.describe('developer landscape gallery', () => {
   }
 });
 
-test('saved review keeps the same paper and highlights on phone and desktop', async ({page})=>{
-  for (const locale of ['en','ua']) {
-    await page.setViewportSize({width:1440,height:900});
-    await page.goto('http://catalog.local/iframe.html?viewMode=story&id=pages-review--saved-workspace&globals=locale:'+locale);
+test('saved review keeps the same paper and highlights on phone and desktop', async ({ page }) => {
+  for (const locale of ['en', 'ua']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(
+      'http://catalog.local/iframe.html?viewMode=story&id=pages-review--saved-workspace&globals=locale:' +
+        locale,
+    );
     const wheel = page.locator('svg[data-aroma-wheel]');
-    await expect(wheel).toHaveCSS('width','840px');
-    await expect(page.locator('#storybook-root > [data-paper]')).not.toHaveCSS('background-image','none');
+    await expect(wheel).toHaveCSS('width', '840px');
+    await expect(page.locator('#storybook-root > [data-paper]')).not.toHaveCSS(
+      'background-image',
+      'none',
+    );
     const rows = page.locator('.picks [aria-pressed]');
     await expect(rows).toHaveCount(3);
     await rows.nth(2).press('Enter');
     await expect(wheel.locator('[data-selected=true]')).toHaveCount(4);
-    await page.setViewportSize({width:390,height:844});
-    await expect(wheel).toHaveCSS('width','358px');
-    const toggle=page.locator('.workspace .switch');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(wheel).toHaveCSS('width', '358px');
+    const toggle = page.locator('.workspace .switch');
     await toggle.click();
     await expect(page.locator('.details time')).toBeVisible();
     await expect(page.locator('main > footer button')).toBeInViewport();
     await toggle.click();
-    await expect(rows.nth(2)).toHaveAttribute('aria-pressed','true');
+    await expect(rows.nth(2)).toHaveAttribute('aria-pressed', 'true');
     await rows.first().press('Space');
     await expect(wheel.locator('[data-selected=true]')).toHaveCount(7);
   }

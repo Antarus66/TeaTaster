@@ -1,0 +1,172 @@
+import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
+
+import { Heading, Landscape, ScrollPanel, ScrollToolbar, Text } from '@/design-system';
+import { phoneWheel, useSquare } from '@/shared/hooks';
+import type { api } from '@/shared/http';
+import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
+import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
+import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
+
+import { useWorkspaceSize } from '@/features/tasting/hooks/useWorkspaceSize';
+import { useAssignments } from '@/features/tasting/components/LiveWorkspace/useAssignments';
+import { useWorkspacePanes } from '@/features/tasting/components/LiveWorkspace/useWorkspacePanes';
+import { PaneSwitch } from '@/design-system/molecules/scroll/PaneSwitch';
+import { LiveWheel } from '@/features/tasting/components/LiveWorkspace/LiveWheel';
+import { useDraft } from '@/features/tasting/hooks/Drafts';
+import Save from '@/features/tasting/components/Save/Save';
+import { useLiveProfile } from '@/features/tasting/components/LiveWorkspace/useLiveProfile';
+import { AssignmentDialog } from '@/features/tasting/components/AssignmentDialog';
+import Tracking from '@/features/tasting/components/Tracking/Tracking';
+import AromaList from '@/features/tasting/components/AromaList';
+
+import styles from '@/design-system/styles/phone.module.css';
+import signInStyles from '@/features/tasting/components/LiveWorkspace/signIn.module.css';
+import workspaceStyles from '@/design-system/styles/layout/workspace.module.css';
+
+type LiveWorkspaceProps = {
+  owner?: string;
+  refresh: () => void;
+  signIn: React.ReactNode;
+  initialDetails?: string | null;
+  remember?: (id: string | null) => void;
+  request?: typeof api;
+};
+
+export function LiveWorkspace(props: LiveWorkspaceProps) {
+  const { owner, refresh, signIn, initialDetails = null, remember, request } = props;
+  const { t } = useTranslation();
+  const { draft } = useDraft();
+  const { ref, size } = useSquare();
+  const guest = !!draft && !owner;
+  const { area, dimensions } = useWorkspaceSize();
+  const panes = useWorkspacePanes(draft, initialDetails, remember);
+  const [selection, setTea] = useState<{ id: string; name: string; facts?: string }>();
+
+  const phone = dimensions.width > 0 && dimensions.width <= 570;
+  const showArt = dimensions.width > 570;
+  const tea = selection?.id === draft?.id ? selection : undefined;
+  const teaName = tea?.name || t('ui.selectTea');
+  const live = useLiveProfile(draft, panes.showSelections);
+  const { tree, picks, group } = live;
+  const diameter = phoneWheel(dimensions.width, dimensions.height, panes.active);
+  const { trackingRef, assigning, startAssignment, closeAssignment } = useAssignments(
+    draft,
+    picks,
+    area,
+  );
+
+  const tracking = draft && !draft.pending && (
+    <ScrollToolbar ref={trackingRef}>
+      <Tracking key={draft.id} phone={phone} draft={draft} onAssign={startAssignment} />
+    </ScrollToolbar>
+  );
+
+  const detailsPanel = (
+    <ScrollPanel
+      title={t('ui.details')}
+      className={`panel details ${workspaceStyles.panel} ${workspaceStyles.details} ${styles.details}`}
+      hideTitle={phone}
+      compact={phone}
+      toolbar={guest && dimensions.wide && tracking}
+      decoration={guest && showArt && <Landscape scene="hills" />}
+      footer={
+        guest && (
+          <footer
+            className={`${styles.guestFooter} ${signInStyles.footer}`}
+            role="group"
+            aria-label={t('ui.keep')}
+          >
+            <Heading level={3} size="brewing">
+              {t('ui.keep')}
+            </Heading>
+            {signIn}
+          </footer>
+        )
+      }
+    >
+      {guest && <Text tone="muted">{t('ui.shortLocal')}</Text>}
+      {draft && owner && (
+        <Save
+          owner={owner}
+          refresh={refresh}
+          decoration={showArt && <Landscape scene="hills" />}
+          tracking={dimensions.wide && tracking}
+          request={request}
+          key={draft.id}
+          phone={phone}
+          reveal={panes.reveal}
+          setTea={setTea}
+        />
+      )}
+    </ScrollPanel>
+  );
+
+  const selectionsPanel = (
+    <ScrollPanel
+      title={t('ui.selections')}
+      className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${styles.picks}`}
+      hideTitle={phone}
+      compact={phone}
+      toolbar={!dimensions.wide && tracking}
+    >
+      {draft && !draft.pending && (
+        <AromaList
+          selected={picks}
+          decoration={showArt && <Landscape scene="valley" />}
+          {...(phone ? panes.disclosure : {})}
+        />
+      )}
+      {draft?.pending && <p>{t('ui.pending')}</p>}
+    </ScrollPanel>
+  );
+
+  const renderWorkspace = (editable: boolean) => (
+    <div
+      ref={area}
+      className={`workspace ${workspaceStyles.workspace} ${styles.workspace}`}
+      style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
+      data-details={panes.active}
+      data-compact-wheel={diameter !== undefined && diameter < 112}
+    >
+      {detailsPanel}
+      <div className={`circle ${workspaceStyles.circle}`} ref={ref}>
+        {editable && size > 0 && tree && draft && (
+          <LiveWheel draft={draft} size={size} tree={tree} picks={picks} group={group} />
+        )}
+      </div>
+      <PaneSwitch
+        pending={!!draft?.pending}
+        active={panes.active}
+        phone={phone}
+        teaName={teaName}
+        onSwitch={panes.switchPane}
+      />
+      {selectionsPanel}
+      {assigning && assigning.draft.id === draft?.id && !draft?.pending && (
+        <AssignmentDialog
+          draft={assigning.draft}
+          selected={assigning.picks}
+          onClose={closeAssignment}
+        />
+      )}
+    </div>
+  );
+
+  return (
+    <ProfileWorkspace
+      identity={draft ? draft.owner + ':' + draft.id : ''}
+      mode="live"
+      data={live.profile}
+      current={group || undefined}
+      pending={!!draft?.pending}
+      title={teaName}
+      facts={tea?.facts}
+      Scene={ProfileScene}
+      Panel={ProfilePanel}
+      onCurrent={live.changeInfusion}
+    >
+      {renderWorkspace}
+    </ProfileWorkspace>
+  );
+}

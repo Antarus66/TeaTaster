@@ -32,7 +32,9 @@ flowchart LR
 
 The proposed monorepo has frontend/, backend/, openspec/ and root Compose configuration. Compose runs development services and migrations. PostgreSQL serves development, integration tests and production. Keep production hosting portable. Route browser requests through one origin. Django manages social identity, cookie sessions, CSRF, administrator permissions and all database writes. Publish OpenAPI with Swagger UI and ReDoc for development.
 
-Use the current English and Ukrainian interface resources. Import both aroma translations from i18n/locales/en.json and ua.json. Every named wheel node requires both. The localization commitment covers the existing interface and aroma catalog. It does not impose a bilingual requirement on tea types, new validation messages or every public page.
+Follow the [frontend architecture guide](../frontend/ARCHITECTURE.md) for source ownership, public entry points and verification.
+
+Use the current English and Ukrainian interface resources. Import the aroma translations from `frontend/src/shared/i18n/locales/en.json` and `ua.json`. Every named wheel node requires both. The localization commitment covers the existing interface and aroma catalog. It does not impose a bilingual requirement on tea types, new validation messages or every public page.
 
 ## Relational model
 

@@ -1,0 +1,61 @@
+.stack,
+.flat,
+.info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tt-space-8);
+}
+
+.flat {
+  text-align: center;
+}
+
+.info {
+  gap: var(--tt-space-14);
+  overflow-wrap: anywhere;
+}
+
+.frame.frame {
+  place-items: stretch;
+}
+
+.notes {
+  white-space: pre-wrap;
+}
+
+.circle {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+
+.circle > div,
+.circle svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--tt-space-6);
+}
+
+.actions.actions {
+  justify-content: space-between;
+  gap: 0;
+}
+
+.actions.actions button {
+  padding-inline: 0;
+  min-height: var(--tt-size-target);
+  min-width: var(--tt-size-target);
+}
+
+button.again.again {
+  width: 100%;
+  min-height: var(--tt-size-save);
+}

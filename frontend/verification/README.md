@@ -87,8 +87,37 @@ skips separately. Touch and reduced viewport checks simulate input conditions.
 Physical device keyboard behavior still requires a device.
 
 For focused profile checks on the same stack, run
-`npm run browser -- browser/profile-live.spec.js browser/profile-review.spec.js browser/profile-parity.spec.js`
+`npm run browser -- browser/profile/profile-live.spec.js browser/profile/profile-review.spec.js browser/profile/profile-parity.spec.js`
 with the same environment. These journeys cover interrupted edits and saves,
 owner filters, anonymous and signed-in revocation, and identical canvas output
 before saving, on first review, after reload and on a shared link. Check both
 tracked and untracked payloads for accidental defaults.
+
+## Architecture and preservation
+
+Use Node 24 and run `npm ci` in `frontend/`. Read the [architecture guide](../ARCHITECTURE.md).
+Run `npm run verify:architecture` for the local rules and their fixture tests.
+The check rejects inline JSX callbacks and view selectors in the global reset.
+For each JSX warning above 100 lines, identify a useful subcomponent or record
+why the block stays together. Test affected stories and gateway routes at
+desktop and phone widths. Retain the selectors used for focus and responsive layout.
+Run `npm run format:check` for Prettier and `npm run lint` for ESLint and design
+system boundaries. Use `npm run format` to apply the [formatting rules](../ARCHITECTURE.md#code-style),
+including separation around guards and loops.
+The pull request job **Frontend architecture** runs the read-only checks. A repository
+administrator can select this job as a required check. The workflow alone does
+not configure branch protection.
+
+Run `npm run verify:frontend` on the reference host. It checks architecture and formatting,
+runs `npm run verify:design`, builds Next and compares individual results
+with [the reviewed inventory](architecture/continuity/expected.json).
+The inventory covers unit test names, journey names, catalog cases and story
+IDs, exported visuals, board hashes, Pages Router entries and routes with separate CSS. Review any
+intentional change to those identities separately. Never refresh the inventory
+or visual references to make a failing run pass.
+
+Browser discovery requires no login. To check actual outcomes, use the
+[disposable gateway](../../README.md) with mock OAuth and its synthetic admin.
+Set `BASE_URL`, `MOCK_OAUTH=1` and `TEST_ADMIN_PASSWORD` for that stack.
+Run `npm run verify:journeys`. Keep `npm run browser` for focused runs.
+Do not commit the local reports in `test-results/`.

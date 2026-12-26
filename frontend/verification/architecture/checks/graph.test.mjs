@@ -1,0 +1,145 @@
+import { expect, test } from 'vitest';
+import ts from 'typescript';
+
+import { boundary, cycles, graph } from '#verification/architecture/graph/check.mjs';
+import { resolver } from '#verification/architecture/graph/resolve.mjs';
+import { compare } from '#verification/architecture/continuity/identities.mjs';
+
+const page = 'src/pages/index.tsx';
+const api = 'src/features/history/index.ts';
+const privateFile = 'src/features/history/models/filter.ts';
+const fixture = 'src/features/history/fixtures/demo.ts';
+
+const source = (file, text) => ({
+  text,
+  ast: file.endsWith('css') ? null : ts.createSourceFile(file, text, 99, true),
+});
+
+test('valid public composition and forbidden targets', () => {
+  const screen = 'src/features/tasting/components/LiveWorkspace/LiveWorkspace.tsx';
+  expect(boundary(page, screen)).toBeUndefined();
+  expect(boundary('src/pages/_app.tsx', screen)).toMatch(/route/);
+  expect(boundary('src/shell/index.ts', 'src/shell/components/Home/Home.tsx')).toMatch(/route/);
+  expect(boundary('src/shell/index.ts', screen)).toMatch(/route/);
+  expect(boundary(page, api)).toBeUndefined();
+  expect(boundary(api, privateFile)).toBeUndefined();
+  expect(boundary(page, privateFile)).toMatch(/public/);
+  expect(boundary('src/features/account/index.ts', api)).toBeTruthy();
+  expect(boundary(api, fixture)).toBeTruthy();
+  expect(boundary(api, 'src/features/history/Thing.stories.tsx')).toBeTruthy();
+  expect(boundary(privateFile, 'src/shared/http/index.ts')).toBeTruthy();
+  expect(boundary('src/features/history/X.test.ts', privateFile)).toBeUndefined();
+});
+
+test('visits re-exports, type references, lazy imports, requires and CSS', () => {
+  const messages = [];
+  const files = new Map([
+    [
+      page,
+      source(
+        page,
+        "export * from './hidden'; import type {X} from './hidden'; type Y=import('./hidden').Y; import('./hidden'); require('./hidden'); import(dynamic); import './absent';",
+      ),
+    ],
+    [
+      privateFile,
+      source(privateFile, "import React from 'react'; fetch('/');localStorage.clear()"),
+    ],
+    [
+      'src/styles/a.css',
+      source(
+        'a.css',
+        "@import './hidden'; @import url('./hidden'); .a{composes: a from './hidden';}",
+      ),
+    ],
+  ]);
+  graph(
+    files,
+    (rule) => messages.push(rule),
+    (_, name) => (name === './hidden' ? privateFile : name === 'react' ? undefined : null),
+  );
+  expect(messages.filter((m) => m === 'EDGE')).toHaveLength(11);
+  // Nine relative paths, one missing target and one computed import.
+  expect(messages.filter((m) => m === 'IMPORT')).toHaveLength(11);
+  expect(resolver()('verification/architecture/checks/a.ts', '../policy.mjs')).toBe(
+    'verification/architecture/policy.mjs',
+  );
+});
+
+test('aliases work internally but cannot bypass a feature boundary', () => {
+  const messages = [];
+  graph(
+    new Map([
+      [
+        page,
+        source(page, "import '@/features/history'; import '@/features/history/models/filters';"),
+      ],
+      [api, source(api, "export * from '@/features/history/models/filters';")],
+      [privateFile, source(privateFile, '')],
+    ]),
+    (rule) => messages.push(rule),
+    (_, name) => (name.endsWith('filters') ? privateFile : api),
+  );
+  expect(messages).toEqual(['EDGE']);
+});
+
+test('the source root, tooling and CSS aliases resolve to real paths', () => {
+  const resolveModule = resolver();
+  expect(resolveModule(page, '@/shell/components/Home/Home')).toBe(
+    'src/shell/components/Home/Home.tsx',
+  );
+  expect(resolveModule(page, '@stories/review/springMist')).toBe('stories/review/springMist.ts');
+  expect(resolveModule(page, '#browser/shared/login.js')).toBe('browser/shared/login.js');
+  expect(resolveModule(page, '~@public/paper-fibre.png')).toBe('public/paper-fibre.png');
+  expect(resolveModule(page, '~@/design-system/assets/paper/hills.svg')).toBe(
+    'src/design-system/assets/paper/hills.svg',
+  );
+  expect(resolveModule(page, '#verification/missing.mjs')).toBeNull();
+});
+
+test('relative imports fail even when the target is otherwise allowed', () => {
+  const messages = [];
+  const css = 'src/styles/a.css';
+  graph(
+    new Map([
+      [api, source(api, "import './models/filter';")],
+      [privateFile, source(privateFile, '')],
+      [css, source(css, '.a { background: url(tile.svg); }')],
+    ]),
+    (rule, file) => messages.push([rule, file]),
+    (file) => (file === api ? privateFile : 'src/styles/tile.svg'),
+  );
+  expect(messages).toEqual([
+    ['IMPORT', api],
+    ['IMPORT', css],
+  ]);
+});
+
+test('cycle names the full chain', () => {
+  const issues = [];
+  cycles(
+    new Map([
+      [api, [privateFile]],
+      [privateFile, [api]],
+    ]),
+    (...args) => issues.push(args),
+  );
+  expect(issues[0][3]).toContain([api, privateFile, api].join(' -> '));
+});
+
+test('preserves test names and results at their registered paths', () => {
+  const names = ['a | case'];
+  compare(names, ['a | case']);
+  expect(() => compare(names, ['b | case'])).toThrow('a | case');
+  expect(() => compare(names, ['a | different'])).toThrow('a | case');
+  expect(() => compare(names, [{ id: 'a | case', passed: false }])).toThrow('skipped');
+  expect(() => compare([...names, ...names], names)).toThrow('missing');
+});
+
+test('alias and relative source imports resolve to the same module', () => {
+  const resolveModule = resolver();
+  const file = 'src/features/history/index.ts';
+  const alias = resolveModule(file, '@/shared/http');
+  expect(alias).toBe('src/shared/http/index.ts');
+  expect(resolveModule(file, '../../shared/http')).toBe(alias);
+});

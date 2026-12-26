@@ -62,7 +62,7 @@ The default Compose override, GitHub callback stack and isolated browser-test st
 
 - Next.js watches components, pages, styles, the design system, models, translations and public files. Fast Refresh updates compatible edits in open tabs. Some changes trigger a full page reload. Refresh manually for static assets.
 - Gunicorn reloads imported Python modules in `backend/config` and `backend/tea`. Make a new request to see the result. Run `docker compose exec api python manage.py migrate` for schema changes. Rebuild for dependencies, image configuration and files outside the mounts.
-- To check reload, open the home page and temporarily add `:root { --reload-check: active; }` to `frontend/styles/globals.css`. Check the variable in browser developer tools without refreshing. Save a comment in `backend/config/urls.py`, check `docker compose logs --tail=20 api` for worker reloads and verify `curl -fsS http://localhost:8080/api/v1/ready/`. Undo both edits.
+- To check reload, open the home page and temporarily add `:root { --reload-check: active; }` to `frontend/src/styles/globals.css`. Check the variable in browser developer tools without refreshing. Save a comment in `backend/config/urls.py`, check `docker compose logs --tail=20 api` for worker reloads and verify `curl -fsS http://localhost:8080/api/v1/ready/`. Undo both edits.
 - Use `docker compose -f compose.yaml up -d --build` for a local built-image check. It still accepts development credentials.
 
 ### Production
@@ -82,7 +82,7 @@ BASE_URL=http://localhost:8080 npm run browser
 ```
 
 From `frontend/`, run `npm run storybook` to browse the [component catalog](frontend/stories/README.md)
-at [localhost:6024](http://127.0.0.1:6024). See the [design system](frontend/design-system/Components.md)
+at [localhost:6024](http://127.0.0.1:6024). See the [design system](frontend/src/design-system/Components.md)
 for composition examples and the [verification guide](frontend/verification/README.md)
 for `npm run verify:design`, the 19 visual references and the separate browser journeys.
 

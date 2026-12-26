@@ -7,8 +7,9 @@ to check that build offline in Chromium. A failing check exits nonzero. No crede
 or running application are needed. To browse the static build run
 `python3 -m http.server 6024 --bind 127.0.0.1 --directory storybook-static`.
 
-Place typed *.stories.tsx examples under stories/, components/ or design-system/.
-Keep them outside pages/. Use local fixtures and the framework's mock Pages Router.
+Place dedicated typed `*.stories.tsx` examples with their component in `src/`.
+Keep grouped stories in `stories/` by purpose. Disposable prototypes use
+`stories/<Topic>Prototype.stories.tsx`. Keep stories outside `src/pages/`. Use local fixtures and the framework's mock Pages Router.
 
 Use the language toolbar to change between English and Ukrainian. The viewport menu
 offers 1440 × 900 and 390 × 844. The preview loads the production tokens and theme,

@@ -6,13 +6,8 @@ services:
       context: frontend
       target: development
     volumes:
-      - ./frontend/components:/app/components:ro
-      - ./frontend/design-system:/app/design-system:ro
-      - ./frontend/i18n:/app/i18n:ro
-      - ./frontend/models:/app/models:ro
-      - ./frontend/pages:/app/pages:ro
+      - ./frontend/src:/app/src:ro
       - ./frontend/public:/app/public:ro
-      - ./frontend/styles:/app/styles:ro
   api:
     environment:
       GUNICORN_CMD_ARGS: --no-control-socket --reload --reload-engine poll

@@ -1,0 +1,81 @@
+export const skills = ['frontend-fundamentals', 'google-typescript-style'];
+export const features = ['history', 'tea-collection', 'tasting', 'account', 'review', 'sharing'];
+
+export const roles = 'components hooks services models types constants enums utils fixtures'.split(
+  ' ',
+);
+
+export const subfeatures = [];
+export const limits = {
+  files: 7,
+  width: 7,
+  depth: 5,
+  markup: 100,
+  component: 200,
+  max: 300,
+  fn: 50,
+};
+export const exceptions = {};
+export const roots = ['src', 'tests', 'browser', 'stories', '.storybook', 'verification'];
+
+export const layers = {
+  pages: ['shell', 'features', 'design-system', 'domain', 'shared', 'styles'],
+  shell: ['features', 'design-system', 'domain', 'shared', 'styles'],
+  features: ['domain', 'design-system', 'shared'],
+  'design-system': ['shared', 'domain'],
+  domain: ['domain', 'shared'],
+  shared: ['shared'],
+  styles: ['design-system'],
+};
+
+// Loading these through the provider entries moves route CSS into _app.
+export const screens = [
+  'shell/components/Home/Home.tsx',
+  'features/tasting/components/LiveWorkspace/LiveWorkspace.tsx',
+  'features/sharing/components/SharedResult.tsx',
+];
+
+export const secondary = [
+  'design-system/styles/layout/navigation.module.css',
+  'design-system/styles/layout/listing.module.css',
+  'design-system/styles/layout/workspace.module.css',
+  'design-system/styles/layout/forms.module.css',
+  'design-system/molecules/scroll/PaneSwitch.tsx',
+  'design-system/styles/review.module.css',
+  'design-system/styles/phone.module.css',
+  'design-system/molecules/feedback/StatusMessage/StatusMessage.tsx',
+  'design-system/organisms/MetadataForm/MetadataForm.tsx',
+  'design-system/organisms/ProfilePanel/ProfilePanel.tsx',
+  'design-system/organisms/ProfileScene/ProfileScene.tsx',
+  'design-system/organisms/ProfileWorkspace/ProfileWorkspace.tsx',
+  'design-system/organisms/Result/Result.tsx',
+  'design-system/organisms/TeaForm/TeaForm.tsx',
+  'design-system/profile/header.tsx',
+
+  'shared/i18n/format.ts',
+  'design-system/labels/intensity.ts',
+  'design-system/labels/profile.ts',
+  'design-system/overlays.tsx',
+  'design-system/theme/theme.tsx',
+  'design-system/theme/DocumentTheme.tsx',
+  'design-system/tokens/tokens.css',
+  'design-system/tokens/fonts/fonts.css',
+  'design-system/assets/paper/page.css',
+  'design-system/organisms/AromaCircle/AromaCircle.tsx',
+  'styles/globals.css',
+];
+
+export const production = (file) =>
+  file.startsWith('src/') &&
+  !/\/(?:fixtures|__tests__|stories|tests)\/|\.(?:stories|test|spec)\./.test(file);
+
+export const source = /\.(?:[mc]?[jt]sx?|css)$/;
+
+export function owner(file) {
+  const [, layer, name] = file.split('/');
+  return ['features', 'domain', 'shared'].includes(layer) ? layer + '/' + name : layer;
+}
+
+export function entry(file) {
+  return secondary.includes(file.slice(4)) || file === 'src/' + owner(file) + '/index.ts';
+}

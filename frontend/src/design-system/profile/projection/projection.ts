@@ -1,0 +1,157 @@
+import {
+  mix,
+  polar,
+  wheelSize,
+  type ProfilePoint,
+  type ProfileState,
+  type Selection,
+  type Vertex,
+  type View,
+} from '@/domain/profile';
+
+export const stops: Record<View, number> = { wheel: 0, profile: 960, tower: 2410 };
+export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x));
+export const ease = (t: number) => t ** 3 * (10 + t * (-15 + t * 6));
+export const initialCamera = { azimuth: -0.66, tilt: 0.226, zoom: 1 };
+export type Camera = typeof initialCamera;
+type Rect = Pick<DOMRectReadOnly, 'width' | 'height' | 'left' | 'top'>;
+export type XY = { x: number; y: number };
+
+export function matches(selection: Selection, point: ProfilePoint) {
+  return (
+    (!('number' in selection) || point.number === selection.number) &&
+    (!('id' in selection) || point.id === selection.id)
+  );
+}
+
+// Labels and multiple columns of numbered markers need a dedicated rail.
+function infusionRail(
+  { width, height }: Rect,
+  state: ProfileState,
+  levelCount: number,
+  lift: number,
+) {
+  const rows = Math.max(1, Math.floor((height - 6) / 24));
+  const columns = Math.max(1, Math.ceil(levelCount / rows));
+  const size = Math.min(44, (height - 6) / Math.max(1, Math.ceil(levelCount / columns)));
+  const reserved =
+    state.infusions && levelCount && (state.names || columns > 1)
+      ? Math.max(44, columns * size + 5) * lift
+      : 0;
+  return { span: width - reserved, columns, size };
+}
+
+function cameraBasis(camera: Camera, lift: number) {
+  const elevation = mix(Math.PI / 2, camera.tilt, lift);
+  const azimuth = camera.azimuth * lift;
+
+  return {
+    cosine: Math.cos(azimuth),
+    sine: Math.sin(azimuth),
+    tilt: Math.sin(elevation),
+    rise: lift === 0 ? 0 : Math.cos(elevation),
+  };
+}
+
+function wheelTransform(
+  { cosine, sine, tilt }: ReturnType<typeof cameraBasis>,
+  scale: number,
+  offsetX: number,
+  offsetY: number,
+) {
+  const k = (scale * wheelSize) / 1060;
+  return [k * cosine, -k * tilt * sine, k * sine, k * tilt * cosine, offsetX, offsetY];
+}
+
+// Orthographic projection. The SVG lives at y = 0, so its CSS transform is
+// the same x/z basis used to place the drawing, leaders and pointer targets.
+export function projection(
+  stage: Rect,
+  wheel: Rect | undefined,
+  camera: Camera,
+  time: number,
+  state: ProfileState,
+  lastHeight: number,
+  levelCount: number,
+) {
+  const { width, height } = stage;
+  const unfold = ease(clamp(time / stops.profile));
+  const lift = ease(clamp((time - stops.profile) / (stops.tower - stops.profile)));
+  const narrow = width < 560;
+  const { span, columns, size } = infusionRail(stage, state, levelCount, lift);
+
+  const basis = cameraBasis(camera, lift);
+  const { cosine, sine, tilt, rise } = basis;
+  const fit = Math.min(
+    span / mix(wheelSize, narrow ? 700 : 825, lift),
+    height / (wheelSize + 41 * lift + 155 * Math.sin(Math.PI * lift)),
+  );
+  const scale = mix(wheel?.width ? wheel.width / wheelSize : fit, fit, unfold) * camera.zoom;
+  const cx = mix(
+    wheel?.width ? wheel.left + wheel.width / 2 - stage.left : width / 2,
+    span / 2 - (narrow ? 0 : 8 * lift),
+    unfold,
+  );
+  const cy = mix(
+    wheel?.height ? wheel.top + wheel.height / 2 - stage.top : height / 2,
+    height / 2 + scale * (lastHeight / 2 - 16) * rise,
+    unfold,
+  );
+
+  function project({ x, y, z }: Vertex): XY {
+    return {
+      x: cx + scale * (x * cosine + z * sine),
+      y: cy + scale * ((z * cosine - x * sine) * tilt - y * rise),
+    };
+  }
+
+  function mark(p: ProfilePoint) {
+    const travel = 1 - (1 - clamp(unfold / 0.62)) ** 2;
+    return project(travel === 1 ? p : polar(p.angle, mix(246, p.radius, travel), p.y));
+  }
+
+  const matrix = wheelTransform(basis, scale, cx - width / 2, cy - height / 2);
+
+  return { width, height, span, cx, cy, scale, matrix, lift, unfold, project, mark, size, columns };
+}
+
+export type Projection = ReturnType<typeof projection>;
+
+export type Mark = XY & {
+  point: ProfilePoint;
+  name: string;
+  color: string;
+  label?: { left: number; right: number; top: number; bottom: number };
+};
+
+export function hitTest(
+  marks: Mark[],
+  at: XY,
+  selection: Selection,
+  tower: boolean,
+  touch: boolean,
+) {
+  let best: Mark | undefined;
+  let distance = touch ? 24 : tower ? 20 : 22;
+
+  for (const mark of marks) {
+    const d = Math.hypot(at.x - mark.x, at.y - mark.y);
+
+    if (d < distance || (d === distance && (!best || matches(selection, mark.point)))) {
+      distance = d;
+      best = mark;
+    }
+  }
+
+  return (
+    best ??
+    marks.find(
+      ({ label }) =>
+        label &&
+        at.x >= label.left &&
+        at.x <= label.right &&
+        at.y >= label.top &&
+        at.y <= label.bottom,
+    )
+  );
+}

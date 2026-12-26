@@ -2,12 +2,13 @@ import type { Preview } from '@storybook/nextjs-vite';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { useEffect, useMemo, type ReactNode } from 'react';
-import { TeaThemeProvider } from '../design-system/theme';
-import '../design-system/tokens/fonts/fonts.css';
-import '../design-system/tokens/tokens.css';
-import '../styles/globals.css';
-import en from '../i18n/locales/en.json';
-import ua from '../i18n/locales/ua.json';
+
+import { TeaThemeProvider } from '@/design-system/theme/theme';
+import '@/design-system/tokens/fonts/fonts.css';
+import '@/design-system/tokens/tokens.css';
+import '@/styles/globals.css';
+import en from '@/shared/i18n/locales/en.json';
+import ua from '@/shared/i18n/locales/ua.json';
 
 function Providers({ language, children }: { language: string; children: ReactNode }) {
   const instance = useMemo(() => {
@@ -18,11 +19,14 @@ function Providers({ language, children }: { language: string; children: ReactNo
       fallbackLng: 'en',
       interpolation: { escapeValue: false },
     });
+
     return local;
   }, [language]);
+
   useEffect(() => {
     document.documentElement.lang = language === 'ua' ? 'uk' : 'en';
   }, [language]);
+
   return (
     <TeaThemeProvider>
       <I18nextProvider i18n={instance}>{children}</I18nextProvider>
@@ -67,4 +71,5 @@ const preview: Preview = {
     ),
   ],
 };
+
 export default preview;

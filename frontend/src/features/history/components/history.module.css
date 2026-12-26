@@ -1,0 +1,97 @@
+.record {
+  background: var(--tt-color-panel);
+  border: 1px solid var(--tt-color-card-rule);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  padding: 14px 18px;
+}
+
+.record > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  color: var(--tt-color-muted);
+}
+
+.record > div + div {
+  margin: 2px 0 10px;
+}
+
+.record a {
+  font: var(--tt-weight-heading) var(--tt-type-card)/var(--tt-line-height-body)
+    var(--tt-font-heading);
+  margin: 0;
+  color: var(--tt-color-green);
+  text-decoration: underline;
+}
+
+.record [role='img'] {
+  color: var(--tt-color-star);
+  letter-spacing: 2px;
+}
+
+@media (max-width: 720px) {
+  .record {
+    padding: 12px;
+  }
+}
+
+.zero {
+  padding-block: var(--tt-space-24);
+}
+
+.zero p {
+  margin: 8px 0 20px;
+}
+
+.zero .actions {
+  justify-content: center;
+}
+
+.card > div:last-child {
+  justify-content: flex-start;
+  gap: var(--tt-space-6);
+}
+
+.compact {
+  display: none;
+}
+
+@media (max-width: 570px) {
+  .header h1 {
+    font-size: var(--tt-type-phone-page);
+  }
+
+  .header {
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .header + :global(.filters) {
+    margin-bottom: 12px;
+    padding-block: 8px;
+  }
+
+  .compact {
+    display: inline;
+  }
+
+  .full {
+    display: none;
+  }
+
+  .card.record {
+    padding: 12px 14px;
+  }
+
+  .card.record a {
+    font-size: var(--tt-type-phone-card);
+    min-width: 0;
+  }
+
+  .card time {
+    font-size: var(--tt-type-caption);
+  }
+}

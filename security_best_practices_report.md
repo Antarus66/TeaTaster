@@ -60,15 +60,15 @@ The original [privacy filter](backend/config/redaction.py) suppressed sensitive 
 
 ### 4. Revocation and note visibility
 
-**Verified locally · ASVS V8, V14.** The [owner API](backend/PRIVATE_API.md#tasting-sharing) and [Privacy drawer](frontend/components/Privacy.tsx) let owners inspect, issue and revoke a link. Opening the drawer never publishes a tasting. Consent to share notes applies to one link and can be withdrawn. Active URLs survive migration with notes hidden. Trash revokes the grant permanently and restore requires explicit reissue.
+**Verified locally · ASVS V8, V14.** The [owner API](backend/PRIVATE_API.md#tasting-sharing) and [Privacy drawer](frontend/src/features/sharing/components/PrivacyDrawer/PrivacyDrawer.tsx) let owners inspect, issue and revoke a link. Opening the drawer never publishes a tasting. Consent to share notes applies to one link and can be withdrawn. Active URLs survive migration with notes hidden. Trash revokes the grant permanently and restore requires explicit reissue.
 
-[PostgreSQL tests](backend/tea/test_sharing.py) cover migration, concurrent requests, stale revisions, ownership, CSRF, caching and the public allowlist. [Browser checks](frontend/browser/share.spec.js) cover clipboard fallback and revalidation. A visitor may retain information already seen or copied. Roll out the new serializer and migration together and prevent older workers from serving public results.
+[PostgreSQL tests](backend/tea/test_sharing.py) cover migration, concurrent requests, stale revisions, ownership, CSRF, caching and the public allowlist. [Browser checks](frontend/browser/history/share.spec.js) cover clipboard fallback and revalidation. A visitor may retain information already seen or copied. Roll out the new serializer and migration together and prevent older workers from serving public results.
 
 ### 5. Production browser headers
 
 **Verified locally in both modes · ASVS V3.** The [gateway](deployment/gateway/browser.conf) enforces frame-ancestors 'none', X-Frame-Options DENY and nosniff. Share responses retain no-referrer and private, no-store. Local TLS tests covered redirects, errors, duplicate headers, immutable frontend assets and rollback. See the [policy runbook](deployment/README.md#browser-response-policy).
 
-The [document renderer](frontend/pages/_document.tsx) creates a fresh 128-bit nonce for each HTML response. The [shared Emotion cache](frontend/design-system/DocumentTheme.tsx) uses that value throughout the document's lifetime. The gateway authorizes trusted style elements only, rejects inline attributes and retains same-origin scripts. Missing, invalid and duplicate upstream values cannot authorize inline styles. The error renderer uses external CSS for its message. HTML is private and no-store without reusable validators. Hashed assets remain immutable.
+The [document renderer](frontend/src/pages/_document.tsx) creates a fresh 128-bit nonce for each HTML response. The [shared Emotion cache](frontend/src/design-system/theme/DocumentTheme.tsx) uses that value throughout the document's lifetime. The gateway authorizes trusted style elements only, rejects inline attributes and retains same-origin scripts. Missing, invalid and duplicate upstream values cannot authorize inline styles. The error renderer uses external CSS for its message. HTML is private and no-store without reusable validators. Hashed assets remain immutable.
 
 **Browser evidence.** The original journey reproduced 69 report-only style-src-elem events. A separate 404 had 35 element and five attribute events. The [production browser check](testing/deployment/privacy.cjs) observed **zero unexpected events and zero page errors** in report-only, enforcement and rollback runs. Isolated controls detect absent and foreign nonces and literal attributes, and verify that enforcement blocks the unauthorized styles. See the [verification record](openspec/changes/archive/2026-12-23-prepare-csp-enforcement/verification.md) for measurements and test boundaries.
 
@@ -86,13 +86,13 @@ The [document renderer](frontend/pages/_document.tsx) creates a fresh 128-bit no
 
 ### 9. Private API response caching
 
-**Verified locally · ASVS V14.** The original four authenticated reads varied by cookie but omitted Cache-Control. [Response middleware](backend/config/private_cache.py) now enforces private and no-store for personal teas, tastings and trash, including errors and redirects. [Gateway tests](frontend/browser/privateLists.spec.js) checked logout, a second account, share issuance, public reads and static assets. Verify headers again at the actual edge during staging.
+**Verified locally · ASVS V14.** The original four authenticated reads varied by cookie but omitted Cache-Control. [Response middleware](backend/config/private_cache.py) now enforces private and no-store for personal teas, tastings and trash, including errors and redirects. [Gateway tests](frontend/browser/history/privateLists.spec.js) checked logout, a second account, share issuance, public reads and static assets. Verify headers again at the actual edge during staging.
 
 ## Lower priority
 
 ### 7. Local recovery on shared profiles
 
-**Verified locally · ASVS V14.** [Schema 4](frontend/models/drafts.ts) expires ordinary guest and account drafts at the next recovery after 30 days without persisted edits. Migration starts a full window for older drafts. [Local drafts](README.md#local-recovery) provides confirmed manual deletion and optional clearing after successful sign-out. Revision checks protect newer work. Unconfirmed saves remain locked for retry.
+**Verified locally · ASVS V14.** [Schema 4](frontend/src/features/tasting/services/drafts.ts) expires ordinary guest and account drafts at the next recovery after 30 days without persisted edits. Migration starts a full window for older drafts. [Local drafts](README.md#local-recovery) provides confirmed manual deletion and optional clearing after successful sign-out. Revision checks protect newer work. Unconfirmed saves remain locked for retry.
 
 **Residual risk.** The browser cannot clean up while closed. Local storage remains readable from that profile, including when signed out. Sign-out hides account work by default. Failed cleanup produces a warning and owners can sign back in to retry. Clearing a draft never deletes the saved tasting.
 

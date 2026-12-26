@@ -59,7 +59,7 @@ async function open(browser, width, locale, anonymous = false) {
     });
   });
   state.page = await context.newPage();
-  state.t = require('../../frontend/i18n/locales/' + locale + '.json');
+  state.t = require('../../frontend/src/shared/i18n/locales/' + locale + '.json');
   state.phone = width === 390;
   state.language = locale === 'ua' ? 'uk' : 'en';
   state.anonymous = anonymous;

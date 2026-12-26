@@ -1,0 +1,10 @@
+.notice {
+  position: fixed;
+  top: 65px;
+  left: 5%;
+  right: 5%;
+  background: var(--tt-color-panel);
+  border: 1px solid var(--tt-color-control-line);
+  padding: 10px;
+  z-index: 1400;
+}
