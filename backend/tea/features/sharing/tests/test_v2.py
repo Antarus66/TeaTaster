@@ -1,8 +1,11 @@
 import logging
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.db import connections
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -229,3 +232,103 @@ class SharingResourceTests(TestCase):
             self.problem(self.change(active, enabled=False), 500)
         self.check_state(active, active.json())
         self.assertFalse(ShareLink.objects.get().include_notes)
+
+
+class GrantRaceTests(TransactionTestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user("test")
+        self.client = APIClient()
+        self.client.force_authenticate(self.owner)
+        self.pk = create_grant_fixture(self.client)
+        self.detail = f"{TASTINGS_URL}{self.pk}/"
+        self.path = reverse("v2-sharing", args=[self.pk])
+        self.legacy = self.detail + "share/"
+        self.initial = self.client.get(self.path)["ETag"]
+
+    def race(self, first, second):
+        ready = Barrier(2, timeout=10)
+
+        def send(write):
+            try:
+                client = APIClient()
+                client.force_authenticate(self.owner)
+                ready.wait()
+                return write(client)
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(2) as pool:
+            return list(pool.map(send, (first, second)))
+
+    def enable(self, client):
+        return client.patch(
+            self.path, {"enabled": True}, format="json", HTTP_IF_MATCH=self.initial
+        )
+
+    def assert_one_issue(self, responses):
+        self.assertCountEqual([row.status_code for row in responses], [200, 412])
+        current = self.client.get(self.path)
+        self.assertNotEqual(current["ETag"], self.initial)
+        link = ShareLink.objects.get()
+        self.assertFalse(link.include_notes)
+        self.assertEqual(
+            current.json(), {**PRIVATE, "enabled": True, "path": "/share/" + link.token}
+        )
+        self.assertEqual(
+            self.client.get(self.legacy).json()["path"], current.json()["path"]
+        )
+
+    def test_two_conditional_writers_cannot_issue_twice(self):
+        self.assert_one_issue(self.race(self.enable, self.enable))
+
+    def test_v1_and_v2_issue_share_the_same_generation(self):
+        tag = self.client.get(self.legacy)["ETag"]
+
+        def legacy(client):
+            return client.post(self.legacy, HTTP_IF_MATCH=tag)
+
+        self.assert_one_issue(self.race(legacy, self.enable))
+
+    def test_v1_consent_and_v2_withdrawal_cannot_both_commit(self):
+        issued = self.enable(self.client)
+        tag = self.client.get(self.legacy)["ETag"]
+
+        def consent(client):
+            return client.patch(
+                self.legacy, {"include_notes": True}, format="json", HTTP_IF_MATCH=tag
+            )
+
+        def withdraw(client):
+            return client.patch(
+                self.path,
+                {"enabled": False},
+                format="json",
+                HTTP_IF_MATCH=issued["ETag"],
+            )
+
+        visible, revoked = self.race(consent, withdraw)
+        self.assertCountEqual([visible.status_code, revoked.status_code], [200, 412])
+        current = self.client.get(self.path)
+        self.assertNotEqual(current["ETag"], issued["ETag"])
+        if visible.status_code == 200:
+            self.assertTrue(ShareLink.objects.get().include_notes)
+            self.assertEqual(current.json(), {**issued.json(), "include_notes": True})
+        else:
+            self.assertFalse(ShareLink.objects.exists())
+            self.assertEqual(current.json(), PRIVATE)
+
+    def test_v1_trash_always_closes_v2_issue(self):
+        def trash(client):
+            return client.post(self.detail + "trash/")
+
+        issued, moved = self.race(self.enable, trash)
+        self.assertIn(issued.status_code, (200, 404))
+        self.assertEqual(moved.status_code, 204)
+        self.assertFalse(ShareLink.objects.exists())
+        self.assertEqual(self.client.get(self.path).status_code, 404)
+        self.assertEqual(self.client.post(self.detail + "restore/").status_code, 204)
+        restored = self.client.get(self.path)
+        self.assertEqual(restored.json(), PRIVATE)
+        self.assertNotEqual(restored["ETag"], self.initial)
+        self.assertEqual(self.enable(self.client).status_code, 412)
+        self.assertFalse(ShareLink.objects.exists())
