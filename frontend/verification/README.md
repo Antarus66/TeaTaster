@@ -121,3 +121,72 @@ Browser discovery requires no login. To check actual outcomes, use the
 Set `BASE_URL`, `MOCK_OAUTH=1` and `TEST_ADMIN_PASSWORD` for that stack.
 Run `npm run verify:journeys`. Keep `npm run browser` for focused runs.
 Do not commit the local reports in `test-results/`.
+
+## API completion gate
+
+Use Node 24, Git, Docker with Compose v2 and a local daemon. Run these commands
+from `frontend/` after installing the locked dependencies with `npm ci`.
+For an intentional contract change, refresh from the updated development gateway
+first. See [generation commands](../../README.md). Never refresh the pair in CI.
+
+```sh
+# For an intentional refresh only. Replace 8321 with the development port.
+TEA_SCHEMA_PORT=8321 npm run api:generate
+npm run typecheck
+npm run api:verify
+```
+
+Run `api:verify` **during implementation and again before sign-off**. Repeat
+after changes to the candidate, including serializer behavior that leaves the
+schema unchanged. The pull request job runs the same command after offline
+architecture checks, lint, formatting, typecheck, unit tests and a strict build.
+No admin password, external sign-in, running development server or production
+configuration is needed. A configured mode other than `strict` fails preflight.
+
+The gate runs the offline `api:test` validator examples and its own failure
+controls. It then builds a new Compose project from this checkout, using
+`compose.yaml` and `compose.test.yaml`, an empty environment file, a new
+PostgreSQL volume and a Docker-assigned loopback port. Startup is limited to
+ten minutes followed by bounded readiness checks. A blocking `api:check`
+against that gateway checks both generated files without writing either one.
+The live suite then uses the shared HTTP client. Node supplies same-origin
+fetch and cookies. Only the OAuth provider is simulated. The last case stops
+this project's database to get a real readiness 503. On exit, including
+failed checks, the gate removes its project, volumes and local images.
+
+A passing run prints the case table and writes `test-results/api-contract.json`.
+Record the revision, source digest (including uncommitted tracked and nonignored
+new files), generated input digest, unit result and live statuses in the change
+record. A new run removes the old report and rejects source changes during the
+check. Keep values, concrete URLs, cookies, credentials and raw failure output
+out of evidence. A failed, missing, skipped or stale result blocks completion.
+
+- `valid` means the matching JSON validator accepted the actual response.
+  Wheel roots also pass the shared tree guard, public projections match an
+  exact allowlist with and without consent, and purge errors match the expected
+  field errors independently of their permissive object schema.
+- `empty` requires a real 204 with no representation. A discarded JSON write
+  still needs a successful body check.
+- `gap` is limited to the four reviewed 409 cases. The suite checks actual
+  error handling and detail separately. The save conflict is undocumented.
+  The three sharing mutations return JSON despite bodyless descriptions.
+  Neither counts as a validated body. Once documented, remove the respective
+  exception and require successful validation.
+
+To add a case, update the [reviewed operation list](api/coverage.mjs) and
+[real requests](api/live/scenarios.mjs). Add a valid example and a failing
+control to the offline suite too. Assert the intended field values, access,
+side effects and relevant variants independently of the schema. For a removal,
+verify absence in both outputs and test the retired route's expected HTTP
+behavior before retiring its positive case. Added or missing methods, statuses,
+media or observations fail the gate. Run `node --test verification/api/controls.test.mjs`
+for focused offline failure controls.
+
+If interrupted by a host crash, inspect `docker compose ls`. Only for the
+unique `tea-api-…` project printed by that run, use this fallback from the
+repository root, replacing the project variable with that exact name.
+
+```sh
+docker compose --env-file /dev/null -p "${GATE_PROJECT:?set the disposable project name}" \
+  -f compose.yaml -f compose.test.yaml down --volumes --remove-orphans --rmi local
+```

@@ -3,6 +3,7 @@ import type { Intensity, Metadata } from '@/shared/types/tasting';
 import type { Details } from '@/shared/types/tea';
 import type { Wheel } from '@/shared/types/wheel';
 
+import type { SaveBody } from '@/features/tasting/types/api';
 import { empty, fields } from '@/features/tasting/models/inlineTea';
 
 export type Draft = Metadata & {
@@ -53,5 +54,5 @@ export function submission(d: Draft) {
         ...(strengths.length ? { intensities: Object.fromEntries(strengths) } : {}),
       };
     }),
-  };
+  } satisfies SaveBody;
 }

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { api } from '@/shared/http';
-
+import { readSession } from '@/features/account/services/session';
 import type { Session } from '@/features/account/types/session';
 
 export function useSessionState(show: (open: boolean) => void) {
@@ -10,7 +9,7 @@ export function useSessionState(show: (open: boolean) => void) {
   const sequence = useRef(0);
   const refresh = useCallback(() => {
     const request = ++sequence.current;
-    api<Session>('session/')
+    readSession()
       .then((data) => {
         if (request !== sequence.current) return;
 

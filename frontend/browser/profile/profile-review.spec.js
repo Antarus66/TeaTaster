@@ -89,7 +89,9 @@ test('missing historical wheel can retry without losing details, readings or arc
   await write(page, 'teas/' + tea.id + '/', { archive: true }, 'PATCH');
   const before = await read();
   const endpoint = '**/api/v1/' + path;
-  await page.route(endpoint, (route) => route.fulfill({ json: { ...before, wheel: null } }));
+  await page.route(endpoint, (route) =>
+    route.fulfill({ json: { ...before, wheel: { ...before.wheel, root: null } } }),
+  );
   await page.goto('/' + path.slice(0, -1));
   await expect(page.getByText('First impressions')).toBeVisible();
   await expect(page.getByText('95 °C')).toBeVisible();
@@ -155,7 +157,7 @@ for (const signedIn of [false, true]) {
 
         if (!signedIn) {
           await visitor.getByLabel('Switch language').tap();
-          await visitor.getByRole('menuitem', { name: 'UA' }).tap();
+          await visitor.getByRole('menuitem', { name: 'Українська' }).tap();
           await tab(visitor, 'Профіль смаку').tap();
           await visitor
             .getByRole('table')

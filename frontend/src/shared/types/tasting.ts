@@ -33,14 +33,16 @@ export type Summary = {
   tracking: boolean;
 };
 
+type ReviewWheel = { root: unknown; revision?: number; published?: string };
+
 export type Saved = Summary & {
   groups: Group[];
   notes?: string;
-  wheel: Wheel;
+  wheel: ReviewWheel & Pick<Wheel, 'id' | 'published'>;
   saved_at: string;
 };
 
 export type Display = Omit<Saved, 'id' | 'saved_at' | 'tea' | 'wheel'> & {
-  wheel: Omit<Wheel, 'id'>;
+  wheel: ReviewWheel;
   tea: Pick<Tea, 'name' | 'producer' | 'year' | 'type_name'>;
 };

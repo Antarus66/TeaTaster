@@ -5,6 +5,8 @@ context: |
   For frontend planning, implementation, refactoring and review follow frontend/ARCHITECTURE.md.
   1. Read .agents/skills/frontend-fundamentals/SKILL.md first for every frontend change.
   2. Read .agents/skills/google-typescript-style/SKILL.md second for TypeScript and TSX.
+  For API contracts follow .agents/skills/tea-taster-api-types/SKILL.md.
+  After npm run api:generate require npm run api:test and strict npm run api:verify from frontend/ during implementation and before completion.
   For every UI change, follow the repository root AGENTS.md. Plan reuse or extension
   of the shared design system before dependent screen work. Include matching
   Storybook coverage and frontend design verification in the same change.
@@ -14,18 +16,22 @@ context: |
 
 rules:
   proposal:
+    - For API contracts follow .agents/skills/tea-taster-api-types/SKILL.md and name affected operations, consumers and their strict real-endpoint verification in npm run api:verify.
     - For frontend work, follow frontend/ARCHITECTURE.md and name the owner, observable scope, public contracts and shared dependencies.
     - For backend work, name the owning features, packages, callers and external contracts.
   design:
+    - For API contracts follow .agents/skills/tea-taster-api-types/SKILL.md and describe feature aliases, explicit service outputs, runtime validation, independent examples and the strict npm run api:verify cases.
     - For frontend work, follow frontend/ARCHITECTURE.md and justify boundaries using readability, predictability, cohesion and coupling. Describe TypeScript contracts and effects.
     - For backend work, describe dependencies, ownership, access, transactions and compatibility.
   tasks:
+    - For API contracts follow .agents/skills/tea-taster-api-types/SKILL.md and include a task for each affected feature after npm run api:generate to run npm run api:test and strict npm run api:verify against the updated endpoints before completion.
     - For frontend work, follow frontend/ARCHITECTURE.md and complete shared work first. Include architecture checks, stories, behavior verification and review evidence.
     - For backend work, identify prerequisites, exclusive paths, tests and integration checks.
 
 operations:
   apply:
     guidance:
+      - For API contracts follow .agents/skills/tea-taster-api-types/SKILL.md and after npm run api:generate run npm run api:test and strict npm run api:verify from frontend/ for each affected feature during implementation and again before completion. Block sign-off on missing or failing evidence.
       - For frontend work, follow frontend/ARCHITECTURE.md. Run npm run verify:frontend and affected browser journeys from frontend.
       - For frontend work, record paths, four quality decisions, TypeScript findings, exceptions, results and gaps.
       - For backend work, run python3 testing/backend/verify.py from the repository root.

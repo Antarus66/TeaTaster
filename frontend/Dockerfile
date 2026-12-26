@@ -4,6 +4,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 FROM deps AS development
+ENV NEXT_PUBLIC_API_VALIDATION=strict
 COPY . .
 CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
 
@@ -11,6 +12,8 @@ FROM node:24.24.0-bookworm-slim AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+ARG NEXT_PUBLIC_API_VALIDATION=warn
+ENV NEXT_PUBLIC_API_VALIDATION=$NEXT_PUBLIC_API_VALIDATION
 RUN npm run build
 
 FROM node:24.24.0-bookworm-slim AS runner

@@ -28,3 +28,13 @@ design system and verification rules. Apply the local skills in this order.
 Record the owner, boundaries, four quality decisions, TypeScript review, checks
 and gaps. Complete shared work before dependent views. Run `npm run verify:frontend`
 in the frontend directory and the affected gateway journeys.
+
+## API contracts
+
+For API, serializer, schema, service or validation work, follow the
+[Tea Taster API skill](../.agents/skills/tea-taster-api-types/SKILL.md).
+Plan a verification task for each affected feature. From `frontend/`, run
+`npm run api:generate` and `npm run api:check` against the updated development API.
+Require `npm run api:test` and strict real requests through `npm run api:verify`
+after regeneration during implementation and again before completion.
+Record current evidence for every changed variant. Missing or failing checks block sign-off.

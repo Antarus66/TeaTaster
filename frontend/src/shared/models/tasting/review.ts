@@ -1,12 +1,11 @@
 import { locale } from '@/shared/i18n/format';
-import { AromaTree, validateWheel } from '@/shared/models/wheel';
+import { AromaTree, reviewRoot } from '@/shared/models/wheel';
 
 import type { Display, Measurement, Metrics } from '@/shared/types/tasting';
 
 export function adapt(wheel: Display['wheel']) {
   try {
-    validateWheel(wheel);
-    return new AromaTree(wheel.root);
+    return new AromaTree(reviewRoot(wheel));
   } catch {
     return null;
   }

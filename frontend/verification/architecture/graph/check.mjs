@@ -3,18 +3,23 @@ import {
   layers,
   owner,
   production,
+  schema,
+  validators,
   screens,
   shellDependencies,
   source,
 } from '#verification/architecture/policy.mjs';
+import { generatedImport } from '#verification/architecture/graph/generated.mjs';
 import { references, resolver } from '#verification/architecture/graph/resolve.mjs';
 
 const pure = (file) =>
   /^src\/(?:features\/[^/]+|shared)\/(?:models|types|constants|utils)\//.test(file) ||
   file === 'src/shared/i18n/format.ts';
 
-export function boundary(file, target) {
+export function boundary(file, target, node) {
   if (!production(file)) return;
+
+  if (target === schema || target === validators) return generatedImport(file, target, node);
 
   if (!production(target)) return 'remove dependencies on fixtures, tests, or tooling';
 
@@ -58,7 +63,7 @@ export function graph(files, report, resolveTarget = resolver()) {
     };
     references(
       sourceFile,
-      (spec, line) => {
+      (spec, line, node) => {
         if (!spec) {
           report('IMPORT', file, line, 'use literal module paths');
           return;
@@ -101,7 +106,7 @@ export function graph(files, report, resolveTarget = resolver()) {
         if (!source.test(target)) return;
 
         edges.add(target);
-        const error = boundary(file, target);
+        const error = boundary(file, target, node);
 
         if (error) report('EDGE', file, line, target + ' — ' + error);
       },

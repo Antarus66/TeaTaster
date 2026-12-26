@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { api } from '@/shared/http';
+import { readPublicTasting } from '@/features/sharing/services/publicTasting';
+import { publicDisplay } from '@/features/sharing/models/publicDisplay';
 import type { Display } from '@/shared/types/tasting';
 
 import { PublicReview } from '@/features/sharing/components/PublicReview';
@@ -14,9 +15,9 @@ export function SharedResult({ token, language }: { token: string; language: Rea
 
     function load() {
       const current = ++request;
-      api<Display>('public/tastings/' + encodeURIComponent(token) + '/')
+      readPublicTasting(token)
         .then((data) => {
-          if (request === current) set(data);
+          if (request === current) set(publicDisplay(data));
         })
         .catch(() => {
           if (request === current) set(null);

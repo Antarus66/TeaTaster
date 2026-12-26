@@ -1,9 +1,10 @@
 const { test, expect } = require('@playwright/test');
+const { session, choiceId } = require('#browser/shared/contracts.js');
 const { fixture } = require('#browser/shared/fixture.js');
 
 async function choose(page, language) {
-  await page.getByLabel(language === 'UA' ? 'Switch language' : 'Змінити мову').click();
-  await page.getByRole('menuitem', { name: language }).click();
+  await button(page, language === 'UA' ? 'Switch language' : 'Змінити мову').click();
+  await page.getByRole('menuitem', { name: language === 'UA' ? 'Українська' : 'English' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', language === 'UA' ? 'uk' : 'en');
   await page.locator('#basic-menu').waitFor({ state: 'hidden' });
   await expect(page.locator('body')).not.toContainText(
@@ -105,15 +106,13 @@ test('tentative fields and applied history criteria retain their IDs and page', 
   page,
 }) => {
   const requests = [];
-  await page.route('**/api/v1/session/', (r) =>
-    r.fulfill({ json: { user: { id: 'test', name: 'Owner' } } }),
-  );
+  await page.route('**/api/v1/session/', (r) => r.fulfill({ json: session('Owner') }));
   await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [] }));
   await page.route('**/api/v1/tastings/?*', (r) => {
     requests.push(new URL(r.request().url()).searchParams);
 
     return r.fulfill({
-      json: { total: 22, results: [], aromas: [{ id: 'pinned', en: 'Retired', ua: 'Знятий' }] },
+      json: { total: 22, results: [], aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }] },
     });
   });
   await page.goto('/');
@@ -122,10 +121,10 @@ test('tentative fields and applied history criteria retain their IDs and page', 
   const form = page.getByRole('form');
   const aroma = form.locator('[name=aroma]');
   const name = form.locator('[name=name]');
-  await aroma.selectOption('pinned');
+  await aroma.selectOption(choiceId(1));
   await name.fill(' Mist ');
   await choose(page, 'UA');
-  await expect(aroma).toHaveValue('pinned');
+  await expect(aroma).toHaveValue(choiceId(1));
   await expect(aroma.locator(':checked')).toHaveText('Знятий');
   await expect(name).toHaveValue(' Mist ');
   expect(requests.map((q) => q.get('page'))).toEqual(['1', '2']);
@@ -136,7 +135,7 @@ test('tentative fields and applied history criteria retain their IDs and page', 
   expect(requests).toHaveLength(3);
   expect(Object.fromEntries(requests[2])).toMatchObject({
     name: 'Mist',
-    aroma: 'pinned',
+    aroma: choiceId(1),
     page: '1',
   });
 });
@@ -154,7 +153,7 @@ test('staged matrix assignments survive a locale rerender and draft reload', asy
   await page.getByLabel('Lemon 20', { exact: true }).check();
   // The dialog traps focus, so drive the locale control directly to test a live rerender.
   await page.getByLabel('Switch language').dispatchEvent('click');
-  await page.getByRole('menuitem', { name: 'UA' }).click();
+  await page.getByRole('menuitem', { name: 'Українська' }).click();
   await expect(button(page, '16–20')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Лимон 20', { exact: true })).toBeChecked();
   await button(page, '1–5').click();
@@ -195,6 +194,115 @@ test('rejected save changes language without re-submission or data loss', async 
   await expect(page.getByLabel('Назва чаю')).toHaveValue('Recovery');
   await choose(page, 'EN');
   await expect(page.getByLabel('Tea name')).toHaveValue('Recovery');
+  await button(page, 'Switch language').click();
+  await page.getByRole('menuitem', { name: 'Čeština' }).click();
+  await expect(page.getByText(/Uložení se nezdařilo/)).toBeVisible();
+  await expect(page.getByLabel('Název čaje')).toHaveValue('Recovery');
   expect(await drafts()).toEqual(before);
   expect(requests).toHaveLength(1);
+});
+
+test('Czech keyboard selection persists and editing survives a language round trip', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  const globe = button(page, 'Switch language');
+  await globe.press('Enter');
+  const items = page.getByRole('menuitem');
+  await expect(items).toHaveText(['English✓', 'Українська', 'Čeština']);
+  await expect(items.first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(globe).toBeFocused();
+  await globe.press('Space');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Změnit jazyk')).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
+  const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
+  expect(await draft()).toBeNull();
+  await page.reload();
+  await button(page, 'Zahájit degustaci').click();
+  await page.getByLabel('Sledovat nálevy').click();
+  await expect(page.getByLabel('Číslo nálevu')).toBeVisible();
+  await button(page, 'Limetka').press('3');
+  await button(page, 'Vápno').press('2');
+  await expect(page.locator('.tray [data-intensity]')).toHaveCount(2);
+  const before = await draft();
+  const next = await context.newPage();
+  await next.goto('/');
+  await expect(button(next, 'Pokračovat')).toBeVisible();
+  await next.close();
+  await page.getByRole('tab', { name: 'Chuťový profil' }).click();
+  await button(page, 'Změnit jazyk').click();
+  await page.getByRole('menuitem', { name: 'Українська' }).click();
+  await expect(page.getByRole('tab', { name: 'Профіль смаку' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await choose(page, 'EN');
+  await expect(page.getByRole('tab', { name: 'Taste profile' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await page.getByRole('tab', { name: 'Taste evolution 3D' }).click();
+  const scene = page.locator('[data-ready="3d"]');
+  await expect(scene).toBeVisible();
+  await page
+    .getByRole('table')
+    .getByRole('button', { name: /Lime.*Intensity 3/ })
+    .click();
+  await scene.locator('canvas').press('ArrowRight');
+  await scene.locator('canvas').press('=');
+  await expect(scene).toHaveAttribute('data-zoom', '1.18');
+  const angle = await scene.getAttribute('data-angle');
+  await button(page, 'Switch language').click();
+  await page.getByRole('menuitem', { name: 'Čeština' }).click();
+  await expect(page.locator('tr[data-trace=true] th')).toContainText('Limetka');
+  await expect(page.locator('tr[data-trace=true] td button')).toHaveAccessibleName(
+    /Limetka · 1. nálev · Intenzita 3 z 5 · Výrazný tón/,
+  );
+  await expect(scene).toHaveAttribute('data-zoom', '1.18');
+  await expect(scene).toHaveAttribute('data-angle', angle);
+  expect(await draft()).toEqual(before);
+});
+
+test('Czech recovers a legacy wheel after reconnect and reuses its labels offline', async ({
+  page,
+}) => {
+  await page.goto('/new-degustation');
+  await button(page, 'Lemon').press('3');
+  await expect(page.locator('.tray [data-intensity]')).toHaveText('3');
+  const { before, id } = await page.evaluate(() => {
+    const data = JSON.parse(localStorage['tea.drafts']);
+    const { wheel } = data.slots.guest[0];
+    const before = JSON.stringify(data, (key, value) => (key === 'cs' ? undefined : value));
+    localStorage.setItem('tea.drafts', before);
+    localStorage.setItem('tea.language', 'cs');
+    return { before, id: wheel.id };
+  });
+  const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
+  let online = false;
+  let requests = 0;
+  await page.route('**/api/v1/wheels/' + id + '/', (route) => {
+    requests++;
+    return online ? route.continue() : route.abort();
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.reload();
+  await expect(button(page, 'Zkusit znovu')).toBeInViewport({ ratio: 1 });
+  await expect(button(page, 'Lemon')).toBeAttached();
+  expect(await draft()).toBe(before);
+  online = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(button(page, 'Citron')).toBeAttached();
+  await expect(button(page, 'Zkusit znovu')).toHaveCount(0);
+  expect(await draft()).toBe(before);
+  const completed = requests;
+  online = false;
+  await page.reload();
+  await expect(button(page, 'Citron')).toBeAttached();
+  expect(requests).toBe(completed);
+  expect(await draft()).toBe(before);
 });

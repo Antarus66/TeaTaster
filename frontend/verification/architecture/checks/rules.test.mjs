@@ -164,8 +164,27 @@ test('scan direct files including hidden sources, nested folders and unknown roo
 
     const issues = [];
     const scan = () => inventory((...args) => issues.push(args[0]), root);
-    scan();
+
+    for (const folder of ['src/shared/types', 'src/shared/http/validation']) {
+      mkdirSync(join(root, folder), { recursive: true });
+
+      for (let i = 0; i < 7; i++) {
+        write(folder + '/' + i + '.ts');
+      }
+    }
+
+    const schema = 'src/shared/types/schema.ts';
+    const validators = 'src/shared/http/validation/validators.mjs';
+    write(schema);
+    write(validators);
+    const files = scan();
+    expect(files.has(schema)).toBe(true);
+    expect(files.has(validators)).toBe(true);
     expect(issues).toEqual([]);
+    write('src/shared/types/anotherSchema.ts');
+    write('src/shared/http/validation/anotherValidator.mjs');
+    scan();
+    expect(issues.splice(0)).toEqual(['FILES', 'FILES']);
     write('tests/.extra.css');
     mkdirSync(join(root, 'tests', '7'));
     mkdirSync(join(root, 'src/features/history/components/a/b/c/d/e'));
@@ -173,7 +192,16 @@ test('scan direct files including hidden sources, nested folders and unknown roo
     mkdirSync(join(root, 'pages'));
     write('src/loose.js');
     scan();
-    expect(issues.sort()).toEqual(['DEPTH', 'FILES', 'OWNER', 'OWNER', 'OWNER', 'WIDTH']);
+    expect(issues.sort()).toEqual([
+      'DEPTH',
+      'FILES',
+      'FILES',
+      'FILES',
+      'OWNER',
+      'OWNER',
+      'OWNER',
+      'WIDTH',
+    ]);
     rmSync(join(root, 'src'), { recursive: true });
     expect(scan).toThrow();
   } finally {

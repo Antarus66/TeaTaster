@@ -4,6 +4,7 @@ import { inventory } from '#verification/architecture/inventory.mjs';
 import { markup } from '#verification/architecture/markup.mjs';
 import { components } from '#verification/architecture/components.mjs';
 import { cycles, graph } from '#verification/architecture/graph/check.mjs';
+import { services } from '#verification/architecture/graph/services.mjs';
 
 const findings = [];
 
@@ -16,6 +17,7 @@ try {
   checkRegister();
   const files = inventory(report);
   const edges = graph(files, report);
+  services(files, report);
   markup(files, report);
   components(files, report, edges);
   cycles(edges, report);

@@ -1,3 +1,5 @@
+import { checkResponse } from '@/shared/http/validation/dispatch';
+
 export class Failure extends Error {
   constructor(
     public status: number,
@@ -25,12 +27,42 @@ async function request<T>(
     body: JSON.stringify(body),
   });
 
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Failure(res.status, data.detail || JSON.stringify(data));
+  const key = {
+    method,
+    path: '/api/v1/' + path,
+    status: res.status,
+    media: res.headers.get('content-type'),
+  };
+
+  if (res.status === 204) {
+    checkResponse(key, undefined);
+    return;
   }
 
-  return res.status === 204 ? undefined : res.json();
+  const text = await res.text();
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    checkResponse(key, undefined, undefined, text ? 'invalid-json' : 'missing-body');
+
+    if (!res.ok) throw new Failure(res.status, res.statusText);
+
+    throw new SyntaxError('Invalid JSON response');
+  }
+
+  checkResponse(key, data);
+
+  if (!res.ok) {
+    const detail = data && typeof data === 'object' && 'detail' in data ? data.detail : null;
+    throw new Failure(
+      res.status,
+      typeof detail === 'string' && detail ? detail : JSON.stringify(data),
+    );
+  }
+
+  // The caller supplies T. Dispatch validates the actual operation before this boundary.
+  return data as T;
 }
 
 export async function api<T>(

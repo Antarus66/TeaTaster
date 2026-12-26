@@ -4,10 +4,9 @@ import { useRouter } from 'next/router';
 
 import { DialogTitle } from '@/design-system/overlays';
 import { Button, Dialog } from '@/design-system';
-import { api } from '@/shared/http';
+import { readCurrentWheel } from '@/features/tasting/services/api';
 import type { Draft } from '@/features/tasting/models/draft';
-import { validateWheel } from '@/shared/models/wheel';
-import type { Wheel } from '@/shared/types/wheel';
+import { publishedWheel, validateWheel } from '@/shared/models/wheel';
 
 import { DraftContext } from '@/features/tasting/hooks/useDraft';
 import { fresh } from '@/features/tasting/services/drafts';
@@ -65,11 +64,10 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     setConfirm(false);
     setBusy(true);
     try {
-      const wheel = await api<Wheel>('wheels/current/');
-      const ids = validateWheel(wheel, true);
+      const wheel = publishedWheel(await readCurrentWheel());
       const leaf = firstLeaf.current;
 
-      if (leaf && !ids.has(leaf)) throw Error();
+      if (leaf && !validateWheel(wheel, true).has(leaf)) throw Error();
 
       if (previous !== snapshot()) throw Error();
 

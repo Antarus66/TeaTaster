@@ -52,7 +52,7 @@ test('gateway separates private responses across sign-out and a different member
 test('Save offers later teas after a throttled page is retried', async ({ page }) => {
   await page.goto('/new-degustation');
   await login(page);
-  const tea = { name: 'Later', id: 501, type_name: 'Green' };
+  const tea = { name: 'Later', type: 1, archived_at: null, id: 501, type_name: 'Green' };
   let fail = true;
   await page.route('**/api/v1/teas/**', (route) => {
     if (!route.request().url().includes('cursor=')) {
@@ -77,7 +77,8 @@ test('a failed purge and failed reload require a fresh confirmation', async ({ p
   await fixture(page);
   const rows = Array.from({ length: 201 }, (_, i) => ({
     id: i + 1,
-    tea: { name: 'Row ' + (i + 1) },
+    tracking: false,
+    tea: { id: i + 1, type: 1, type_name: 'Green', archived_at: null, name: 'Row ' + (i + 1) },
     started_at: '2026-01-01T10:00:00Z',
   }));
   const batches = [];

@@ -65,6 +65,32 @@ The default Compose override, GitHub callback stack and isolated browser-test st
 - To check reload, open the home page and temporarily add `:root { --reload-check: active; }` to `frontend/src/styles/globals.css`. Check the variable in browser developer tools without refreshing. Save a comment in `backend/config/urls.py`, check `docker compose logs --tail=20 api` for worker reloads and verify `curl -fsS http://localhost:8080/api/v1/ready/`. Undo both edits.
 - Use `docker compose -f compose.yaml up -d --build` for a local built-image check. It still accepts development credentials.
 
+### API types and response checks
+
+Use Node 24 and run `npm ci` in `frontend/`. Confirm the development gateway serves
+your checkout. The default source is `http://127.0.0.1:8080/api/v1/schema/?format=json`.
+For a different loopback port, prefix the generation and comparison commands with
+`TEA_SCHEMA_PORT=8321`. Production keeps this endpoint private.
+
+| Command from `frontend/` | Purpose |
+| --- | --- |
+| `npm run api:generate` | Read the development schema once, verify the operation inventory and write both generated files. |
+| `npm run api:check` | Reproduce and compare both outputs without writing. Review partial schemas and observed 409 gaps. |
+| `npm run api:test` | Exercise each checked-in validator and strict transport tests offline. |
+| `npm run api:verify` | Run the [feature completion check](frontend/verification/README.md) with a disposable backend after regeneration and before sign-off. |
+
+Review and commit `src/shared/types/schema.ts` and `src/shared/http/validation/validators.mjs`
+together. Run `npm run typecheck` for the consumers. If generation is interrupted,
+ensure no writer is running, clear any stale `node_modules/.cache/tea-api-generation`
+directory and regenerate. Startup and offline checks reject missing or mixed pairs.
+Do not hand-edit these files or change the backend reference.
+
+For each new status and media type, add a reviewed example and a failing control in
+[examples.mjs](frontend/verification/openapi/cases/examples.mjs). Derive expected
+values from product behavior. Cover bodyless successes in the transport tests
+and add a real gateway case. [Compatibility rules](frontend/verification/openapi/README.md)
+document the remaining gaps and when to remove them.
+
 ### Production
 
 Follow the [production runbook](deployment/README.md) with a dedicated project, private inputs and a verified backup. From the repository root run `python3 deployment/launch.py /secure/tea tea-release-main check` before building. Keep public access closed until the release checks and operator approval are recorded.

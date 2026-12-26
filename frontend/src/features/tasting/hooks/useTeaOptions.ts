@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { readList, type api } from '@/shared/http';
+import type { api } from '@/shared/http';
+import { loadTeaOptions } from '@/features/tasting/services/api';
 import type { Kind, Tea } from '@/shared/types/tea';
 
 export function useTeaOptions(owner: string, attempt: number, request: typeof api) {
@@ -13,11 +14,11 @@ export function useTeaOptions(owner: string, attempt: number, request: typeof ap
     if (!owner) return;
 
     let current = true;
-    Promise.all([readList<Tea>(request, 'teas/', () => current), request<Kind[]>('tea-types/')])
-      .then(([a, b]) => {
+    loadTeaOptions(request, () => current)
+      .then(({ teas, types }) => {
         if (current) {
-          list(a);
-          options(b);
+          list(teas);
+          options(types);
           loadedSet(true);
           fail(false);
         }

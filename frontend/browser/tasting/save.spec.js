@@ -30,7 +30,12 @@ test('unavailable tea stays visible as a conflict', async ({ page }) => {
   await page.getByLabel('Lemon').press('Enter');
   await expect(page.getByLabel('Remove Lemon')).toBeVisible();
   await page.route('**/teas/', (r) =>
-    r.fulfill({ json: { results: [{ id: 9, name: 'Old', type_name: 'Black' }], next: null } }),
+    r.fulfill({
+      json: {
+        results: [{ id: 9, type: 1, archived_at: null, name: 'Old', type_name: 'Black' }],
+        next: null,
+      },
+    }),
   );
 
   await page.reload();

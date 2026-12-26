@@ -30,7 +30,7 @@ const example: [number, number, string][] = [
 ];
 
 // Map the study's names once to the IDs of this historical wheel.
-export const profileResult: Display = {
+export const profileResult: Display & { wheel: typeof historicalWheel } = {
   ...comparison,
   wheel: historicalWheel,
   groups: example.map(([temperature, seconds, names], i) => ({
@@ -60,7 +60,7 @@ export const longProfile: Display = {
   }),
 };
 
-export const sparseProfile: Display = {
+export const sparseProfile: Display & { wheel: typeof historicalWheel } = {
   ...profileResult,
   groups: profileResult.groups
     .slice(0, 2)
@@ -68,7 +68,9 @@ export const sparseProfile: Display = {
 };
 
 // Project the identical pinned Spring Mist data into an editable, local fixture.
-export function profileDraft(record: Display = profileResult): Draft {
+export function profileDraft(
+  record: Display & { wheel: typeof historicalWheel } = profileResult,
+): Draft {
   const picks: Draft['picks'] = {};
   const intensities: NonNullable<Draft['intensities']> = {};
   const brewing: NonNullable<Draft['brewing']> = {};

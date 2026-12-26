@@ -1,4 +1,8 @@
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
+
+import { api } from '@/shared/http';
+import { ContractError, observeContracts } from '@/shared/http/validation/dispatch';
+import { key, load, write } from '@/features/tasting/services/drafts';
 
 import { submission, type Draft } from '@/features/tasting/models/draft';
 
@@ -58,3 +62,104 @@ test('a different account cannot finish a pending save', async () => {
   expect(actions.refresh).toHaveBeenCalledOnce();
   expect(actions.acknowledge).not.toHaveBeenCalled();
 });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.removeItem(key);
+});
+
+test('submissions select exactly one tea source and omit hidden readings', () => {
+  const inline = { name: ' Jasmine ', type: '5', producer: '', year: '2025' };
+  const selected = submission({ ...draft, inline });
+  expect(selected).toHaveProperty('tea', 12);
+  expect(selected).not.toHaveProperty('inline');
+  const created = submission({
+    ...draft,
+    tracking: false,
+    tea: undefined,
+    inline,
+    intensities: { 0: { jasmine: 2 }, 1: { jasmine: 4 } },
+    brewing: { 1: { seconds: 30 } },
+  });
+  expect(created).not.toHaveProperty('tea');
+  expect(created).toHaveProperty('inline', { name: 'Jasmine', type: 5, producer: '', year: 2025 });
+  expect(created.groups).toHaveLength(1);
+  expect(created.groups[0]).toMatchObject({
+    picks: ['jasmine'],
+    intensities: { jasmine: 2 },
+    seconds: null,
+  });
+  expect(created.groups[0]).not.toHaveProperty('number');
+  expect(() => submission({ ...draft, picks: { jasmine: [] } })).toThrow('Missing assignments');
+});
+
+test.each([200, 201])(
+  'strict %i receipt validation keeps the pending bytes until a valid retry',
+  async (status) => {
+    const owner = '9c5fd420-4866-4d35-9b26-67ac13c58fc7';
+    const id = '8934db19-540d-4c64-b511-1d93171c2e9b';
+    const leaf = '53a5139d-40c4-48b3-aa7a-02415ddda92e';
+    const source: Draft = {
+      ...draft,
+      id,
+      owner,
+      editedAt: 1,
+      picks: { [leaf]: [1] },
+      wheel: {
+        ...draft.wheel,
+        root: {
+          color: '',
+          children: [{ kind: 'leaf', id: leaf, en: 'Jasmine', ua: 'Жасмин', color: '' }],
+        },
+      },
+    };
+    const body = submission(source);
+    write({ schema: 4, slots: { [owner]: [{ ...source, pending: body }] } });
+    const before = localStorage.getItem(key);
+    const session = {
+      csrf: 'sample',
+      user: { id: owner, role: 'member', image: null, name: 'Tester' },
+    };
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(session))
+      .mockResolvedValueOnce(Response.json({ draft_id: id, id: '8' }, { status }))
+      .mockResolvedValueOnce(Response.json(session))
+      .mockResolvedValueOnce(Response.json({ draft_id: id, id: 8 }, { status }));
+    vi.stubGlobal('fetch', transport);
+    const actions = { ...operations(), request: api };
+    const observe = vi.fn();
+    const stop = observeContracts(observe);
+    try {
+      await expect(saveTasting(load(true).slots[owner][0], actions)).rejects.toBeInstanceOf(
+        ContractError,
+      );
+      expect(observe).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          status,
+          outcome: 'invalid',
+          expected: 'integer',
+          received: 'string',
+        }),
+      );
+      expect(localStorage.getItem(key)).toBe(before);
+      expect(actions.acknowledge).not.toHaveBeenCalled();
+      expect(transport).toHaveBeenCalledTimes(2);
+      expect(await saveTasting(load(true).slots[owner][0], actions)).toBe('saved');
+      expect(observe).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status, outcome: 'valid' }),
+      );
+      expect(actions.edit).not.toHaveBeenCalled();
+      expect(actions.acknowledge).toHaveBeenCalledExactlyOnceWith(id, 4, 8);
+
+      for (const i of [1, 3]) {
+        expect(transport.mock.calls[i]).toEqual([
+          '/api/v1/tastings/',
+          expect.objectContaining({ method: 'POST', body: JSON.stringify(body) }),
+        ]);
+      }
+    } finally {
+      stop();
+    }
+  },
+);

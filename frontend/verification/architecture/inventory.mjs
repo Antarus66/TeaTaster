@@ -10,7 +10,9 @@ import {
   roles,
   roots,
   sharedRoles,
+  schema,
   source,
+  validators,
   subfeatures,
 } from '#verification/architecture/policy.mjs';
 
@@ -70,7 +72,8 @@ export function inventory(report, root = '.') {
           ? null
           : ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
         files.set(file, { text, ast });
-        names.push(item.name);
+
+        if (file !== schema && file !== validators) names.push(item.name);
       }
     }
 

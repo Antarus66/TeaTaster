@@ -74,7 +74,7 @@ export function references({ ast, text }, add, effect) {
       if (!target || !ts.isStringLiteralLike(target)) add(null, line(ast, node));
     }
 
-    if (target && ts.isStringLiteralLike(target)) add(target.text, line(ast, target));
+    if (target && ts.isStringLiteralLike(target)) add(target.text, line(ast, target), node);
 
     if (
       ts.isIdentifier(node) &&

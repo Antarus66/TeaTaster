@@ -1,4 +1,5 @@
 import type { api } from '@/shared/http';
+import { readSession, submitTasting } from '@/features/tasting/services/api';
 import { submission, type Draft } from '@/features/tasting/models/draft';
 
 type SaveOperations = {
@@ -41,14 +42,14 @@ export async function saveTasting(
     if (!persisted) throw Error('Local write failed');
   }
 
-  const session = await request<{ user: { id: string } | null }>('session/');
+  const session = await readSession(request);
 
   if (session.user?.id !== draft.owner) {
     refresh();
     throw Error('Sign in again to save');
   }
 
-  const receipt = await request<{ draft_id: string; id: number }>('tastings/', pending);
+  const receipt = await submitTasting(request, pending);
 
   if (receipt.draft_id !== draft.id || !receipt.id) throw Error('Unexpected receipt');
 

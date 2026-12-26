@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 
-import { sendRequest } from '@/shared/http';
+import { endSession } from '@/features/account/services/session';
 import type { useSessionState } from '@/features/account/hooks/useSessionState';
 
 export type LogoutCleanup<Item> = {
@@ -25,7 +25,7 @@ export function useLogout<Item>(
     // A storage failure must never prevent server-side logout.
     const expected = await beforeLogout(owner).catch(() => null);
     try {
-      await sendRequest('logout/', {});
+      await endSession();
       invalidate();
       const channel = new BroadcastChannel('tea.session');
       channel.postMessage('logout');

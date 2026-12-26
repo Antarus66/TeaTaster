@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import type { Grant, manageGrant, Method } from '@/features/sharing/services/grants';
+import type { Grant } from '@/features/sharing/types/api';
+import type { manageGrant, Method } from '@/features/sharing/services/grants';
 
 export type ManageGrant = ReturnType<typeof manageGrant>;
 
@@ -40,6 +41,25 @@ type GrantOptions = {
   setBusy: (value: boolean) => void;
 };
 
+function requestChange(
+  manage: ManageGrant,
+  grant: Grant | undefined,
+  method: Method,
+  notes?: boolean,
+) {
+  if (method === 'GET') return manage('GET');
+
+  if (method === 'POST') return manage('POST', grant?.revision);
+
+  if (!grant) throw Error('Missing grant');
+
+  if (method === 'DELETE') return manage('DELETE', grant.revision);
+
+  if (notes === undefined) throw Error('Missing consent');
+
+  return manage('PATCH', grant.revision, notes);
+}
+
 export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
   const [grant, setGrant] = useState<Grant>();
   const [include, setInclude] = useState(false);
@@ -62,7 +82,7 @@ export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
     failLink(false);
     tell('');
     try {
-      let result = await manage(method, grant?.revision, notes);
+      let result = await requestChange(manage, grant, method, notes);
 
       // A new grant starts private to notes even if the second write fails.
       if (method === 'POST' && include) result = await manage('PATCH', result.revision, true);

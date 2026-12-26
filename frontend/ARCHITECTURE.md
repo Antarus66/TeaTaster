@@ -199,3 +199,26 @@ or suppression. Review a second consumer before sharing an invariant. Share only
 when both consumers must change together. Use human review for these decisions.
 Automation verifies wiring, structure, imports and coverage. See the
 [verification guide](verification/README.md) for commands.
+
+## API contracts
+
+For API, serializer, schema, service or validation work, follow the
+[Tea Taster API skill](../.agents/skills/tea-taster-api-types/SKILL.md).
+Plan a verification task for each affected feature. From `frontend/`, run
+`npm run api:generate` and `npm run api:check` against the updated development API.
+Require `npm run api:test` and strict real requests through `npm run api:verify`
+after regeneration during implementation and again before completion.
+Record current evidence for every changed variant. Missing or failing checks block sign-off.
+
+Only a feature's `types/` may import `paths` and `components` as types from
+`@/shared/types/schema`. Keep related aliases in the feature. In `services/`
+declare `Promise<ResponseAlias>` and pass that same alias to `api<ResponseAlias>`
+or its injected reader. Select the operation's successful JSON response. Check
+path, query, header and body inputs before dispatch. Declare `Promise<void>` on
+commands that expose no data. Convert or narrow after the typed service and
+preserve domain rules, presentation models and stored drafts.
+
+Only `src/shared/http/validation/dispatch.ts` consumes the private
+`@/shared/http/validation/validators.mjs` table in production. Never forward a
+raw generated module. The two tracked generated files remain in the dependency
+graph. Each containing directory can still hold seven authored source files.

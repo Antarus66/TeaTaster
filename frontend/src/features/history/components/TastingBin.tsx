@@ -12,10 +12,10 @@ import {
 } from '@/design-system';
 import { DialogActions, DialogTitle } from '@/design-system/overlays';
 import type { Summary } from '@/shared/types/tasting';
-import { api, readList, sendRequest } from '@/shared/http';
 import { tastingDate } from '@/shared/i18n/format';
 
-import { purgeConfirmed } from '@/features/history/services/purgeConfirmed';
+import { loadTrash, restoreTasting } from '@/features/history/services/historyService';
+import { purgeTrash } from '@/features/history/services/purgeConfirmed';
 
 export default function TastingBin({
   owner,
@@ -70,7 +70,7 @@ function useBinItems() {
 
   useEffect(() => {
     let active = true;
-    readList<Summary>(api, 'trash/', () => active)
+    loadTrash(() => active)
       .then((rows) => {
         if (active) setItems(rows);
       })
@@ -108,10 +108,10 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
     setError(false);
     try {
       if (restore !== undefined) {
-        await sendRequest('tastings/' + restore + '/restore/', {});
+        await restoreTasting(restore);
         onRestore();
       } else {
-        await purgeConfirmed(sendRequest, ids, isMounted);
+        await purgeTrash(ids, isMounted);
       }
 
       remove(restore === undefined ? ids : [restore]);

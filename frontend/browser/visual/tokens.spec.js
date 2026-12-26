@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { sampleWheel } = require('#browser/shared/contracts.js');
 
 const paper = 'rgb(245, 241, 230)';
 const panel = 'rgb(251, 248, 241)';
@@ -57,13 +58,7 @@ test('theme survives portals, keyboard focus and client navigation', async ({ pa
     route.fulfill({
       json: route.request().url().endsWith('/session/')
         ? { user: null, csrf: 'fixture' }
-        : {
-            id: 1,
-            revision: 2,
-            root: {
-              children: [{ kind: 'leaf', id: 'a', en: 'Lemon', ua: 'Лимон' }],
-            },
-          },
+        : sampleWheel,
     }),
   );
   await page.goto('/');

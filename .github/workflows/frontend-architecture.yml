@@ -6,6 +6,9 @@ jobs:
   architecture:
     name: Frontend architecture
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_API_VALIDATION: strict
     defaults:
       run:
         working-directory: frontend
@@ -20,3 +23,8 @@ jobs:
       - run: npm run verify:architecture
       - run: npm run format:check
       - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Check generated pair and real Django responses
+        run: npm run api:verify

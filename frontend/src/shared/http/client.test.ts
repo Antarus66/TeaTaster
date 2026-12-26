@@ -1,18 +1,42 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { api, Failure, sendRequest } from '@/shared/http/client';
+import { readList } from '@/shared/http/privateLists';
+import {
+  ContractError,
+  observeContracts,
+  type ContractEvent,
+} from '@/shared/http/validation/dispatch';
+
+const revision = '09dc8081-9963-4f20-9c93-2be2ffd17d36';
+const grant = { path: null, include_notes: true, revision };
+const receipt = { id: 8, draft_id: revision };
+const tea = { id: 1, type: 2, type_name: 'Tea', name: 'Leaf', archived_at: null };
+const events: ContractEvent[] = [];
+const reply = vi.fn<typeof fetch>();
+
+beforeEach(() => {
+  events.length = 0;
+  vi.stubGlobal('fetch', reply.mockReset());
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  return observeContracts((event) => events.push(event));
+});
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   document.cookie = 'csrftoken=; max-age=0';
 });
 
 test('CSRF, share revision, request body and response data survive the transport', async () => {
   document.cookie = 'csrftoken=sample';
-  const fetch = vi.fn().mockResolvedValue(Response.json({ revision: 'b' }));
-  vi.stubGlobal('fetch', fetch);
-  expect(await api('example/', { include_notes: true }, 'PATCH', 'a')).toEqual({ revision: 'b' });
-  expect(fetch).toHaveBeenCalledWith('/api/v1/example/', {
+  const response = Response.json(grant, {
+    headers: { 'content-type': 'Application/JSON; charset=utf-8' },
+  });
+  const read = vi.spyOn(response, 'text');
+  reply.mockResolvedValue(response);
+  expect(await api('tastings/9/share/', { include_notes: true }, 'PATCH', 'a')).toEqual(grant);
+  expect(reply).toHaveBeenCalledWith('/api/v1/tastings/9/share/', {
     method: 'PATCH',
     cache: 'no-store',
     body: '{"include_notes":true}',
@@ -22,20 +46,161 @@ test('CSRF, share revision, request body and response data survive the transport
       'X-Share-Revision': 'a',
     },
   });
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(events).toMatchObject([
+    {
+      method: 'PATCH',
+      path: '/api/v1/tastings/{id}/share/',
+      outcome: 'valid',
+      media: 'application/json',
+    },
+  ]);
 });
 
 test('204 has no data and errors preserve status and detail', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi
-      .fn()
-      .mockResolvedValueOnce(new Response(null, { status: 204 }))
-      .mockResolvedValueOnce(new Response(null, { status: 204 }))
-      .mockResolvedValueOnce(Response.json({ detail: 'stale' }, { status: 409 }))
-      .mockResolvedValueOnce(new Response('oops', { status: 503, statusText: 'Later' })),
-  );
+  const empty = new Response(null, { status: 204 });
+  const read = vi.spyOn(empty, 'text');
+  reply.mockResolvedValueOnce(empty);
   await expect(sendRequest('logout/', {})).resolves.toBeUndefined();
-  await expect(api('data/')).rejects.toBeInstanceOf(Failure);
-  await expect(api('data/')).rejects.toMatchObject({ status: 409, message: 'stale' });
-  await expect(api('data/')).rejects.toMatchObject({ status: 503, message: 'Later' });
+  expect(read).not.toHaveBeenCalled();
+
+  for (const [path, body] of [
+    ['tastings/3/trash/', {}],
+    ['tastings/3/restore/', {}],
+    ['trash/empty/', { ids: [3] }],
+  ] as const) {
+    const response = new Response(null, { status: 204 });
+    const bodyRead = vi.spyOn(response, 'text');
+    reply.mockResolvedValueOnce(response);
+    await expect(sendRequest(path, body)).resolves.toBeUndefined();
+    expect(bodyRead).not.toHaveBeenCalled();
+    expect(events.at(-1)).toMatchObject({ outcome: 'empty', method: 'POST', status: 204 });
+  }
+
+  reply
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(Response.json({ detail: 'stale' }, { status: 409 }))
+    .mockResolvedValueOnce(new Response('oops', { status: 503, statusText: 'Later' }));
+  await expect(api('logout/', {})).rejects.toBeInstanceOf(Failure);
+  await expect(api('tastings/8/share/', {}, 'PATCH')).rejects.toMatchObject({
+    status: 409,
+    message: 'stale',
+  });
+  await expect(api('ready/')).rejects.toMatchObject({ status: 503, message: 'Later' });
+  expect(events.map((event) => event.outcome)).toEqual([
+    ...Array(5).fill('empty'),
+    'gap',
+    'invalid',
+  ]);
+});
+
+test.each([200, 201])(
+  'strict validation checks receipt %i once before exposing data',
+  async (status) => {
+    reply
+      .mockResolvedValueOnce(Response.json(receipt, { status }))
+      .mockResolvedValueOnce(Response.json({ ...receipt, id: '8' }, { status }));
+    await expect(api('tastings/', {})).resolves.toEqual(receipt);
+    await expect(api('tastings/', {})).rejects.toBeInstanceOf(ContractError);
+    expect(reply).toHaveBeenCalledTimes(2);
+    expect(events).toMatchObject([
+      { outcome: 'valid', status },
+      {
+        outcome: 'invalid',
+        status,
+        rule: 'type',
+        schemaPath: expect.stringMatching(/properties\/id\/type$/),
+      },
+    ]);
+  },
+);
+
+test('strict validation checks every cursor page and discarded JSON', async () => {
+  const first = { results: [tea], next: 'a/b' };
+  reply
+    .mockResolvedValueOnce(Response.json(first))
+    .mockResolvedValueOnce(Response.json({ results: [{ id: 2 }], next: null }))
+    .mockResolvedValueOnce(Response.json(tea, { status: 201 }))
+    .mockResolvedValueOnce(Response.json({ id: 1 }));
+  await expect(readList(api, 'teas/?archived=true')).rejects.toBeInstanceOf(ContractError);
+  expect(reply.mock.calls[1][0]).toBe('/api/v1/teas/?archived=true&cursor=a%2Fb');
+  await sendRequest('teas/', { name: 'Leaf', type: 2 });
+  await expect(sendRequest('teas/1/', { archive: true }, 'PATCH')).rejects.toBeInstanceOf(
+    ContractError,
+  );
+  expect(events.map((e) => e.outcome)).toEqual(['valid', 'invalid', 'valid', 'invalid']);
+});
+
+test('documented and unexpected errors keep Failure even when validation fails', async () => {
+  for (const [status, path, body] of [
+    [400, 'teas/', { detail: 'Cursor' }],
+    [400, 'teas/', {}],
+    [403, 'session/', { detail: 'Denied' }],
+    [409, 'tastings/', { detail: 'Retry' }],
+    [400, 'teas/', null],
+  ] as const) {
+    reply.mockResolvedValueOnce(Response.json(body, { status }));
+    await expect(api(path, status === 409 ? {} : undefined)).rejects.toMatchObject({ status });
+  }
+
+  expect(events.map((e) => e.outcome)).toEqual(['valid', 'invalid', 'unmatched', 'gap', 'invalid']);
+});
+
+test('aborted fetch and body reads are transport failures', async () => {
+  const error = new DOMException('Failed', 'AbortError');
+  const response = Response.json(receipt);
+  vi.spyOn(response, 'text').mockRejectedValue(error);
+  reply.mockRejectedValueOnce(error).mockResolvedValueOnce(response);
+  await expect(api('session/')).rejects.toBe(error);
+  await expect(api('tastings/', {})).rejects.toBe(error);
+  expect(events).toEqual([]);
+});
+
+test('strict collector exposes a mismatch even when the caller swallowed it', async () => {
+  reply.mockResolvedValueOnce(Response.json({ user: null }));
+  await api('session/').catch(() => undefined);
+  expect(events).toMatchObject([{ outcome: 'invalid', rule: 'required' }]);
+});
+
+test('missing data, malformed JSON, unknown routes, wrong statuses and representations are distinct', async () => {
+  reply
+    .mockResolvedValueOnce(new Response('', { headers: { 'content-type': 'application/json' } }))
+    .mockResolvedValueOnce(
+      new Response('PRIVATE', { headers: { 'content-type': 'application/json' } }),
+    )
+    .mockResolvedValueOnce(Response.json(receipt))
+    .mockResolvedValueOnce(Response.json(receipt, { status: 202 }))
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify(receipt), { headers: { 'content-type': 'text/PRIVATE' } }),
+    );
+
+  for (const path of ['tastings/', 'tastings/', 'PRIVATE/', 'tastings/', 'tastings/']) {
+    await expect(api(path, {})).rejects.toBeInstanceOf(ContractError);
+  }
+
+  expect(events.map((event) => event.rule)).toEqual([
+    'missing-body',
+    'invalid-json',
+    'missing-contract',
+    'missing-contract',
+    'unexpected-representation',
+  ]);
+  expect(JSON.stringify(events)).not.toContain('PRIVATE');
+});
+
+test('a missing required private wheel fails before review while a partial root reaches its guard', async () => {
+  const result = {
+    id: 1,
+    tea,
+    started_at: '2026-01-02T03:04:05Z',
+    saved_at: '2026-01-02T04:05:06Z',
+    tracking: false,
+    groups: [],
+  };
+  const wheel = { id: 1, published: result.started_at, root: null };
+  reply
+    .mockResolvedValueOnce(Response.json({ ...result, wheel: null }))
+    .mockResolvedValueOnce(Response.json({ ...result, wheel }));
+  await expect(api('tastings/1/')).rejects.toBeInstanceOf(ContractError);
+  await expect(api('tastings/1/')).resolves.toEqual({ ...result, wheel });
 });

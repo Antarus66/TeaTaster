@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { generate } from '#verification/openapi/compile.mjs';
+import { review } from '#verification/openapi/document.mjs';
+import { compare, inventory } from '#verification/openapi/inventory.mjs';
+import { fixture, json, path, response, route } from '#verification/openapi/tests/fixture.mjs';
+
+test('equivalent inputs are stable, changed operations and nested schemas update both outputs', async () => {
+  const doc = fixture();
+  const original = await generate(doc);
+  const shuffled = structuredClone(doc);
+  shuffled.paths = Object.fromEntries(Object.entries(shuffled.paths).reverse());
+  assert.deepEqual(await generate(shuffled), original);
+
+  const vendor = 'application/vnd.tea+json';
+  doc.components.responses = { Uploaded: response({ type: 'integer', format: 'int64' }) };
+  doc.paths[path].post = {
+    responses: {
+      201: { $ref: '#/components/responses/Uploaded' },
+      202: {
+        description: 'Accepted',
+        content: {
+          [vendor]: { schema: { type: 'number', format: 'double' } },
+          [json]: { schema: { type: 'array', items: { type: 'string', format: 'uuid' } } },
+        },
+      },
+      204: { description: 'Empty' },
+    },
+  };
+  const added = await generate(doc);
+  const keys = added.rows
+    .filter((r) => r.path === path && r.method === 'POST')
+    .map((r) => [r.status, r.media]);
+  assert.deepEqual(keys, [
+    ['201', json],
+    ['202', json],
+    ['202', vendor],
+    ['204', null],
+  ]);
+  assert.notEqual(added.types, original.types);
+  assert.notEqual(added.validators, original.validators);
+  assert.match(added.types, /user: components\['schemas'\]\['Account'\] \| null/);
+  assert.match(added.types, /root: unknown/);
+  assert.ok(!/\beval\(|new Function\(|\bfetch\(/.test(added.validators));
+});
+
+test('rejects unknown formats, unsupported media and ambiguous paths', async () => {
+  const doc = fixture();
+  const ok = doc.paths[path].get.responses[200];
+  ok.content[json].schema = { type: 'string', format: 'undocumented' };
+  await assert.rejects(generate(doc), /GET .*extra.*unknown format/);
+  ok.content['text/plain'] = ok.content[json];
+  assert.throws(() => inventory(review(doc)), /Unsupported representation/);
+  delete ok.content['text/plain'];
+  doc.paths['/api/v1/wheels/{slug}/'] = doc.paths['/api/v1/wheels/{id}/'];
+  assert.throws(() => inventory(review(doc)), /Ambiguous routes/);
+});
+
+test('unexplained gaps and obsolete or broadened rules block generation', () => {
+  const changes = [
+    (doc) => {
+      doc.paths[path].get.responses[200] = response({
+        type: 'array',
+        items: { type: 'object', properties: { child: {} } },
+      });
+    },
+    (doc) => {
+      doc.paths[path].get.responses[200] = { description: 'Unknown body' };
+    },
+    (doc) => {
+      doc.paths[path].get.responses[200] = response({ $ref: '#/components/schemas/Wheel' });
+    },
+    (doc) => {
+      doc.paths[route].patch.responses[409] = response({ type: 'string' });
+    },
+    (doc) => {
+      doc.paths['/api/v1/tastings/'].post.responses[409] = response({ type: 'string' });
+    },
+    (doc) => {
+      doc.components.schemas.Wheel.properties.root = { type: 'string' };
+    },
+    (doc) => {
+      doc.paths['/api/v1/trash/empty/'].post.responses[400] = response({ type: 'string' });
+    },
+  ];
+
+  for (const change of changes) {
+    const doc = fixture();
+    change(doc);
+    assert.throws(() => inventory(review(doc)), /schema gap|Missing body|stale/);
+  }
+});
+
+test('comparison detects dropped lookup keys and validators including empty-body confusion', () => {
+  const rows = inventory(review(fixture()));
+  const emitted = rows.map(({ schema, ...row }) => ({
+    ...row,
+    validate: schema ? 'function' : null,
+  }));
+  compare(rows, emitted);
+  assert.throws(() => compare(rows, emitted.slice(1)), /Incomplete/);
+  const missing = structuredClone(emitted);
+  missing.find((row) => row.media).validate = null;
+  assert.throws(() => compare(rows, missing), /validator/);
+  emitted.find((row) => row.status === '204').validate = 'function';
+  assert.throws(() => compare(rows, emitted), /validator/);
+});

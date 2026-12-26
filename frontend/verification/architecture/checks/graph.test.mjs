@@ -174,3 +174,78 @@ test('alias and relative source imports resolve to the same module', () => {
   expect(alias).toBe('src/shared/http/index.ts');
   expect(resolveModule(file, '../../shared/http')).toBe(alias);
 });
+
+test('restricts generated modules by resolved target, importer, syntax and forwarding', () => {
+  const schema = 'src/shared/types/schema.ts';
+  const validators = 'src/shared/http/validation/validators.mjs';
+  const dispatcher = 'src/shared/http/validation/dispatch.ts';
+  const alias = 'src/features/history/types/api.ts';
+  const typed = "import type { paths as P } from '@/shared/types/schema';";
+  const runtime = "import { operations } from '@/shared/http/validation/validators.mjs';";
+
+  function inspect(file, text, target = schema) {
+    const issues = [];
+    const files = new Map([
+      [file, source(file, text)],
+      [target, source(target, '')],
+    ]);
+    const edges = graph(
+      files,
+      (...args) => issues.push(args),
+      () => target,
+    );
+    expect(edges.get(file)).toContain(target);
+    return issues;
+  }
+
+  expect(inspect(alias, typed + "export type T=P['/api/v1/session/']['get'];")).toEqual([]);
+  expect(inspect(alias, "import { type components } from '@/shared/types/schema'")).toEqual([]);
+  expect(
+    inspect(
+      dispatcher,
+      runtime + 'const routes: Operation[] = operations; routes.find(Boolean)',
+      validators,
+    ),
+  ).toEqual([]);
+
+  for (const file of [
+    page,
+    'src/features/history/components/View.tsx',
+    'src/features/history/services/read.ts',
+    'src/shared/models/wheel/index.ts',
+    'src/shared/types/tea.ts',
+    'src/design-system/index.ts',
+  ]) {
+    expect(inspect(file, typed)[0][3]).toContain('/types/');
+  }
+
+  for (const text of [
+    typed.replace('import type', 'import'),
+    typed + 'export type { P as All };',
+    typed + 'export type All = P;',
+    "export * from '@/shared/types/schema';",
+    "export type { paths } from '@/shared/types/schema';",
+    "type T = import('@/shared/types/schema').paths;",
+    "import('@/shared/types/schema');",
+    "require('@/shared/types/schema');",
+    "import type * as raw from '@/shared/types/schema';",
+    typed.replace('types/', 'types/../types/'),
+    typed.replace('schema', 'schema?raw'),
+  ]) {
+    expect(inspect(alias, text).length, text).toBeGreaterThan(0);
+  }
+
+  for (const file of [alias, 'src/shared/http/client.ts', 'src/shared/http/index.ts', page]) {
+    expect(inspect(file, runtime, validators)[0][3]).toContain('private');
+  }
+
+  for (const text of [
+    "export * from '@/shared/http/validation/validators.mjs';",
+    runtime + 'export {operations};',
+    runtime + 'export const table=operations;',
+    runtime + 'const table=operations; export {table};',
+    "import('@/shared/http/validation/validators.mjs');",
+  ]) {
+    expect(inspect(dispatcher, text, validators)[0][3]).toContain('private');
+  }
+});

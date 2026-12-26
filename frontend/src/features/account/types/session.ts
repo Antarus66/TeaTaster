@@ -1,2 +1,5 @@
-export type User = { id: string; name: string; image: string | null; role: 'admin' | 'member' };
-export type Session = { user: User | null; csrf: string };
+import type { paths } from '@/shared/types/schema';
+
+type SessionRead = paths['/api/v1/session/']['get'];
+export type Session = SessionRead['responses'][200]['content']['application/json'];
+export type User = NonNullable<Session['user']>;

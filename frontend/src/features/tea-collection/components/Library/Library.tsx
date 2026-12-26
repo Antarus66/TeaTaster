@@ -16,11 +16,12 @@ type EditorProps = Pick<
 
 function readTeaEdit(form: HTMLFormElement) {
   const values = new FormData(form);
+  const producer = values.get('producer');
 
   return {
     name: String(values.get('name')).trim(),
     type: Number(values.get('type')),
-    producer: values.get('producer'),
+    producer: typeof producer === 'string' ? producer : '',
   };
 }
 

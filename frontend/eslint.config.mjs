@@ -26,4 +26,8 @@ export default [
       '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
     },
   },
+  {
+    files: ['src/shared/http/validation/validators.mjs'],
+    rules: { 'padding-line-between-statements': 'off' },
+  },
 ];

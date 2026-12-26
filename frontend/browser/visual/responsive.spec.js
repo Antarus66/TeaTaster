@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { session, choiceId } = require('#browser/shared/contracts.js');
 const { filter } = require('#browser/history/filters.js');
 
 const sizes = [
@@ -93,7 +94,7 @@ async function member(page) {
   ];
 
   const aromas = flavors.map((en, i) => ({
-    id: String(i),
+    id: choiceId(i),
     en,
     ua: 'Довга назва аромату ' + i,
     color: colors[i],
@@ -105,6 +106,7 @@ async function member(page) {
       name,
       type_name: i === 1 ? 'Green' : 'Oolong',
       type: i === 1 ? 2 : 1,
+      archived_at: null,
       producer: ['Cloud Ridge', 'Green River Garden', 'Stone Terrace', 'Phoenix Hill'][i],
     }),
   );
@@ -112,6 +114,7 @@ async function member(page) {
   const cards = [0, 2, 3].map((k, i) => ({
     id: i + 1,
     tea: teas[k],
+    tracking: true,
     rating: [4, 5, 3][i],
     started_at: ['2026-12-20', '2026-12-02', '2026-11-14'][i] + 'T12:00:00Z',
     choices: [
@@ -121,9 +124,7 @@ async function member(page) {
     ][i].map((j) => aromas[j]),
   }));
   const stub = (path, json) => page.route('**/api/v1/' + path, (r) => r.fulfill({ json }));
-  await stub('session/', {
-    user: { id: 'test', name: '[Account name]', email: '[email, if shared]' },
-  });
+  await stub('session/', session('[Account name]', { email: '[email, if shared]' }));
   await stub('tea-types/', [
     { id: 1, name: 'Oolong' },
     { id: 2, name: 'Green' },
@@ -134,7 +135,7 @@ async function member(page) {
 
 async function locale(page) {
   await page.getByLabel('Switch language').click();
-  await page.getByRole('menuitem', { name: 'UA' }).click();
+  await page.getByRole('menuitem', { name: 'Українська' }).click();
   await page.locator('#basic-menu').waitFor({ state: 'hidden' });
 }
 
@@ -188,7 +189,7 @@ test('history, drawer, profile and editor match the desktop frames and reflow', 
   await save('history-small');
   await page.goto('/collection');
   await page.getByLabel('Змінити мову').click();
-  await page.getByRole('menuitem', { name: 'EN' }).click();
+  await page.getByRole('menuitem', { name: 'English' }).click();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page
     .getByRole('button', { name: /^Edit / })
@@ -382,7 +383,14 @@ test('history paging, loading failure, empty results and filter retention', asyn
             {
               id: 1,
               started_at: '2026-03-29T22:00:00Z',
-              tea: { name: 'Page ' + number, type_name: 'Green' },
+              tracking: false,
+              tea: {
+                id: 1,
+                type: 1,
+                archived_at: null,
+                name: 'Page ' + number,
+                type_name: 'Green',
+              },
               choices: [],
             },
           ];
@@ -467,7 +475,7 @@ test('short screens keep long profile details and all drawer destinations access
   await member(page);
   const name = 'Олександр'.repeat(24);
   await page.route('**/api/v1/session/', (r) =>
-    r.fulfill({ json: { user: { id: 'test', name, email: 'a'.repeat(120) + '@example.test' } } }),
+    r.fulfill({ json: session(name, { email: 'a'.repeat(120) + '@example.test' }) }),
   );
   await page.setViewportSize({ width: 320, height: 230 });
   await page.goto('/');

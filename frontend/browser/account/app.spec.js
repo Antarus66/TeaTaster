@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { session } = require('#browser/shared/contracts.js');
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/session/', (route) =>
@@ -15,7 +16,7 @@ test('guest starts', async ({ page }) => {
 
 test('profile menu', async ({ page }) => {
   await page.route('**/api/v1/session/', (route) =>
-    route.fulfill({ json: { user: { name: 'Pat', email: 'pat@example.org' } } }),
+    route.fulfill({ json: session('Pat', { email: 'pat@example.org' }) }),
   );
   await page.goto('/');
   await page.getByLabel('Profile menu').click();
@@ -32,7 +33,7 @@ test('fixed wheel, pick, translate and remove', async ({ page }) => {
   await svg.getByLabel('Raspberry', { exact: true }).press('Enter');
   await expect(page.getByLabel('Remove Raspberry')).toBeVisible();
   await page.getByLabel('Switch language').click();
-  await page.getByRole('menuitem', { name: 'UA' }).click();
+  await page.getByRole('menuitem', { name: 'Українська' }).click();
   await expect(svg.getByText('Малина', { exact: true }).first()).toBeAttached();
   const chip = page.getByLabel('Прибрати Малина');
   await chip.click();

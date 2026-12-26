@@ -145,19 +145,46 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   beforeEach: ({ parameters }) => {
     const original = window.fetch;
+    // Wire examples need timezone offsets and UUIDs. Keep the local story's
+    // display dates and the IDs used by the wheel comparison unchanged.
+    const started = new Date(spring.started_at).toISOString();
+    const card = { ...spring, started_at: started };
+    const lemon = { ...choices[0], id: '5086bd2e-6454-414e-93d6-9c60ddba48c1' };
     const archivedTea = { ...spring.tea, id: 9001, name: 'Osmanthus' };
     const teas = data.results.map((r) => ({ ...r.tea, id: r.id }));
     const responses: Record<string, unknown> = {
-      'wheels/current/': liveDraft.wheel,
+      'wheels/current/': { ...liveDraft.wheel, published: started },
       'teas/': teas,
       'tea-types/': types,
-      'trash/': [spring],
+      'trash/': [card],
       'teas/?archived=true': [archivedTea],
     };
     window.fetch = async (input, init) => {
       if (typeof input !== 'string' || !input.startsWith('/api/v1/')) return original(input, init);
 
       const key = input.slice(8);
+
+      if (key.startsWith('tastings/?')) {
+        const peel = {
+          ...lemon,
+          en: 'Lemon peel',
+          ua: 'Лимонна цедра',
+          cs: 'Citronová kůra',
+          color: '#de9982',
+        };
+        const params = new URLSearchParams(key.split('?')[1]);
+        const page = Number(params.get('page') ?? 1);
+        const rows = Array.from({ length: 24 }, (_, index) => ({
+          ...card,
+          id: 24 - index,
+          choices: [index % 2 === 0 ? peel : lemon],
+        }));
+        return Response.json({
+          total: rows.length,
+          aromas: [peel],
+          results: rows.slice((page - 1) * 20, page * 20),
+        });
+      }
 
       if (key === 'trash/' || key === 'teas/?archived=true') {
         if (parameters.archiveState === 'empty') return Response.json({ results: [], next: null });
@@ -199,7 +226,7 @@ const meta = {
       return (
         <SessionContext.Provider
           value={{
-            user: ctx.name === 'Guest' ? null : member,
+            user: ctx.name === 'Guest' || ctx.parameters.guest ? null : member,
             failed: false,
             login: noop,
             logout: noop,
@@ -240,7 +267,9 @@ export const NoResults: Story = { render: () => <History empty /> };
 export const RemoveLastFilter: Story = {
   render: () => <History compact />,
   play: async ({ canvas, canvasElement }) => {
-    const chip = canvas.getByRole('button', { name: /^(Remove Type|Прибрати Тип) · Oolong$/ });
+    const chip = canvas.getByRole('button', {
+      name: /^((Remove Type|Прибрати Тип) · Oolong|Odebrat položku „Druh · Oolong“)$/,
+    });
     chip.focus();
     await userEvent.keyboard('{Enter}');
     await expect(chip).not.toBeInTheDocument();
@@ -257,7 +286,7 @@ export const Comparison: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelectorAll('.record .pill')).toHaveLength(15);
     await expect(
-      within(canvasElement).getAllByText('Lemon', { exact: true }).length,
+      within(canvasElement).getAllByText(/^(Lemon|Лимон|Citron)$/).length,
     ).toBeGreaterThanOrEqual(3);
   },
 };
@@ -265,7 +294,7 @@ export const Comparison: Story = {
 export const Guest: Story = {
   render: () => <Home />,
   play: async ({ canvas }) => {
-    (await canvas.findByLabelText(/^(Lemon|Лимон)$/)).focus();
+    (await canvas.findByLabelText(/^(Lemon|Лимон|Citron)$/)).focus();
   },
 };
 
@@ -273,16 +302,24 @@ export const Library: Story = {
   render: () => <Collection />,
   play: async ({ canvas }) => {
     await userEvent.click(
-      (await canvas.findAllByRole('button', { name: /^(Edit|Редагувати) / }))[0],
+      (await canvas.findAllByRole('button', { name: /^(Edit|Редагувати|Upravit) / }))[0],
     );
   },
 };
 
 export const Bin: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, parameters }) => {
     await userEvent.click(
-      canvas.getByRole('button', { name: /View deleted tastings|Переглянути видалені/ }),
+      canvas.getByRole('button', {
+        name: /View deleted tastings|Переглянути видалені|Zobrazit smazané degustace/,
+      }),
     );
+
+    if (!parameters.archiveState) {
+      await within(document.body).findByRole('button', {
+        name: /^(Restore|Відновити|Obnovit) Spring Mist/,
+      });
+    }
   },
 };
 
@@ -292,7 +329,9 @@ export const TeaArchive: Story = {
   render: () => <Collection />,
   play: async ({ canvas }) => {
     await userEvent.click(
-      canvas.getByRole('button', { name: /Show archived teas|Показати архівні/ }),
+      canvas.getByRole('button', {
+        name: /Show archived teas|Показати архівні|Zobrazit archivované čaje/,
+      }),
     );
   },
 };
@@ -304,7 +343,7 @@ export const TeaRestoreFailure: Story = {
     await TeaArchive.play!(context);
     const drawer = within(document.body);
     await userEvent.click(
-      await drawer.findByRole('button', { name: /^(Restore|Відновити) Osmanthus/ }),
+      await drawer.findByRole('button', { name: /^(Restore|Відновити|Obnovit) Osmanthus/ }),
     );
     await expect(await drawer.findByRole('alert')).toBeVisible();
   },
@@ -318,12 +357,27 @@ export const BinEmpty: Story = { ...Bin, parameters: { archiveState: 'empty' } }
 
 export const Drawer: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByLabelText(/Open menu|Відкрити меню/));
+    await userEvent.click(
+      within(canvasElement).getByLabelText(/Open menu|Відкрити меню|Otevřít nabídku/),
+    );
   },
 };
 
 export const Profile: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByLabelText('Profile menu'));
+    await userEvent.click(
+      within(canvasElement).getByLabelText(/Profile menu|Меню профілю|Nabídka profilu/),
+    );
   },
 };
+
+export const CzechGuest: Story = {
+  globals: { locale: 'cs' },
+  render: () => <Home />,
+  parameters: { guest: true },
+};
+export const CzechHistory: Story = {
+  globals: { locale: 'cs' },
+  render: () => <Home />,
+};
+export const CzechEmpty: Story = { globals: { locale: 'cs' }, render: () => <History empty /> };

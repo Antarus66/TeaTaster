@@ -4,26 +4,27 @@ import type { Display } from '@/shared/types/tasting';
 import schema from '#aroma-schema';
 
 const names = [
-  ['Lemon', 'Лимон', 'fruits'],
-  ['Rose', 'Троянда', 'flowers'],
-  ['Fresh', 'Свіжий'],
-  ['Sweet', 'Солодкий'],
-  ['Jasmine', 'Жасмин', 'flowers'],
-  ['Fig', 'Інжир', 'fruits'],
-  ['Cherry', 'Вишня', 'fruits'],
-  ['Velvety', 'Оксамитовий'],
-  ['Bright', 'Яскравий'],
-  ['Light honey', 'Світлий мед', 'sweets'],
-  ['Dark honey', 'Темний мед', 'sweets'],
-  ['Cardamom', 'Кардамон', 'spices'],
-  ['Roasted chestnut', 'Смажений каштан', 'vegetables'],
-  ['Rich', 'Насичений'],
-  ['Astringent', 'Терпкий'],
+  ['Lemon', 'Citron', 'Лимон', 'fruits'],
+  ['Rose', 'Růže', 'Троянда', 'flowers'],
+  ['Fresh', 'Svěží', 'Свіжий'],
+  ['Sweet', 'Sladký', 'Солодкий'],
+  ['Jasmine', 'Jasmín', 'Жасмин', 'flowers'],
+  ['Fig', 'Fík', 'Інжир', 'fruits'],
+  ['Cherry', 'Višeň', 'Вишня', 'fruits'],
+  ['Velvety', 'Sametový', 'Оксамитовий'],
+  ['Bright', 'Jasný', 'Яскравий'],
+  ['Light honey', 'Světlý med', 'Світлий мед', 'sweets'],
+  ['Dark honey', 'Tmavý med', 'Темний мед', 'sweets'],
+  ['Cardamom', 'Kardamom', 'Кардамон', 'spices'],
+  ['Roasted chestnut', 'Pečený kaštan', 'Смажений каштан', 'vegetables'],
+  ['Rich', 'Bohatý', 'Насичений'],
+  ['Astringent', 'Svíravý', 'Терпкий'],
 ];
 
-export const choices = names.map(([en, ua, family], index) => ({
+export const choices = names.map(([en, cs, ua, family], index) => ({
   id: String(index),
   en,
+  cs,
   ua,
   color: schema.children.find((c) => c.name === family)?.color ?? 'white',
 }));
@@ -51,7 +52,7 @@ export const spring: TimelineData['results'][number] = {
   choices,
 };
 
-export const comparison: Display = {
+export const comparison = {
   ...spring,
   groups: occurrences,
   notes: '',
@@ -60,4 +61,4 @@ export const comparison: Display = {
     published: spring.started_at,
     root: { color: schema.color, children: choices.map((c) => ({ ...c, kind: 'leaf' as const })) },
   },
-};
+} satisfies Display;

@@ -6,6 +6,7 @@ import { ListingLayout } from '@/design-system';
 import type { parameters } from '@/shared/models/tasting';
 import type { Saved } from '@/shared/types/tasting';
 
+import { savedTasting } from '@/features/review/models/savedTasting';
 import OwnerReview, { type PrivacyControl } from '@/features/review/components/OwnerReview';
 import { correctTasting, readTasting, trashTasting } from '@/features/review/services/tastings';
 
@@ -27,7 +28,7 @@ export function PrivateReview({ id, ready, start, Privacy }: PrivateReviewProps)
     let current = true;
     readTasting(id)
       .then((data) => {
-        if (current) setResult(data);
+        if (current) setResult(savedTasting(data));
       })
       .catch((e: unknown) => {
         if (current) setError(e instanceof Error ? e.message : String(e));
@@ -43,7 +44,7 @@ export function PrivateReview({ id, ready, start, Privacy }: PrivateReviewProps)
   const repeatTasting = () => start(result.tea.id);
 
   const updateTasting = async (body: ReturnType<typeof parameters>) =>
-    setResult(await correctTasting(id, body));
+    setResult(savedTasting(await correctTasting(id, body)));
 
   const removeTasting = async () => {
     await trashTasting(id);

@@ -5,10 +5,9 @@ import dynamic from 'next/dynamic';
 import { Button } from '@/design-system';
 import { MemberHeading, Timeline } from '@/features/history';
 import { useDraft } from '@/features/tasting';
-import { api } from '@/shared/http';
+import { readCurrentWheel } from '@/features/shell/services/wheel';
 import { useSession } from '@/features/account';
-import { AromaTree, validateWheel, type Aroma } from '@/shared/models/wheel';
-import type { Wheel } from '@/shared/types/wheel';
+import { AromaTree, publishedWheel, type Aroma } from '@/shared/models/wheel';
 import { useSquare } from '@/shared/hooks';
 
 import homeStyles from '@/features/shell/components/Home/Home.module.css';
@@ -27,11 +26,9 @@ function Preview() {
 
   useEffect(() => {
     let active = true;
-    api<Wheel>('wheels/current/')
-      .then((w) => {
-        validateWheel(w, true);
-
-        if (active) set(new AromaTree(w.root));
+    readCurrentWheel()
+      .then((response) => {
+        if (active) set(new AromaTree(publishedWheel(response).root));
       })
       .catch(() => {
         if (active) fail(true);

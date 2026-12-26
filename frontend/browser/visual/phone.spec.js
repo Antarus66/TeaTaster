@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { session, sampleWheel } = require('#browser/shared/contracts.js');
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -13,19 +14,13 @@ async function workspace(page, member = true) {
 
     if (path.endsWith('/session/')) {
       return r.fulfill({
-        json: { user: member ? { id: 'p', name: 'Pat' } : null, csrf: 'fixture' },
+        json: member ? session('Pat') : { user: null, csrf: 'fixture' },
       });
     }
 
     if (path.endsWith('/wheels/current/')) {
       return r.fulfill({
-        json: {
-          id: 1,
-          revision: 2,
-          root: {
-            children: [{ kind: 'leaf', id: 'a', en: 'Lemon', ua: 'Лимон' }],
-          },
-        },
+        json: sampleWheel,
       });
     }
 
@@ -36,7 +31,12 @@ async function workspace(page, member = true) {
 
     if (path.endsWith('/teas/')) {
       return r.fulfill({
-        json: { results: [{ id: 1, name: 'Spring Mist', type_name: 'Oolong' }], next: null },
+        json: {
+          results: [
+            { id: 1, type: 1, archived_at: null, name: 'Spring Mist', type_name: 'Oolong' },
+          ],
+          next: null,
+        },
       });
     }
 

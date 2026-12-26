@@ -1,19 +1,18 @@
 const { test, expect } = require('@playwright/test');
+const { session, choiceId } = require('#browser/shared/contracts.js');
 const { filter } = require('#browser/history/filters.js');
 
 test('staged dates and options survive rotation, apply once and preserve criteria', async ({
   page,
 }) => {
   const requests = [];
-  await page.route('**/api/v1/session/', (r) =>
-    r.fulfill({ json: { user: { id: 'test', name: 'Owner' } } }),
-  );
+  await page.route('**/api/v1/session/', (r) => r.fulfill({ json: session('Owner') }));
   await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [{ id: 2, name: 'Green' }] }));
   await page.route('**/api/v1/tastings/?*', (r) => {
     requests.push(new URL(r.request().url()).searchParams);
 
     return r.fulfill({
-      json: { total: 22, results: [], aromas: [{ id: 'retired', en: 'Retired', ua: 'Знятий' }] },
+      json: { total: 22, results: [], aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }] },
     });
   });
   await page.goto('/');
@@ -23,7 +22,7 @@ test('staged dates and options survive rotation, apply once and preserve criteri
   await toggle.click();
   const form = page.getByRole('form');
   await form.locator('[name=name]').fill(' Mist ');
-  await form.locator('[name=aroma]').selectOption('retired');
+  await form.locator('[name=aroma]').selectOption(choiceId(1));
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(form.locator('[name=name]')).toHaveValue(' Mist ');
@@ -34,7 +33,7 @@ test('staged dates and options survive rotation, apply once and preserve criteri
   expect(Object.fromEntries(requests[2])).toMatchObject({
     name: 'Mist',
     type: '2',
-    aroma: 'retired',
+    aroma: choiceId(1),
     page: '1',
   });
   await toggle.click();
@@ -67,9 +66,7 @@ test('all seven criteria remain stable across locale changes and stale results',
   const delayed = new Promise((resolve) => {
     release = resolve;
   });
-  await page.route('**/api/v1/session/', (r) =>
-    r.fulfill({ json: { user: { id: 'test', name: 'Owner' } } }),
-  );
+  await page.route('**/api/v1/session/', (r) => r.fulfill({ json: session('Owner') }));
   await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [{ id: 2, name: 'Green' }] }));
   await page.route('**/api/v1/tastings/?*', async (r) => {
     const query = Object.fromEntries(new URL(r.request().url()).searchParams);
@@ -81,7 +78,7 @@ test('all seven criteria remain stable across locale changes and stale results',
       json: {
         total: query.name === 'Old' ? 0 : 22,
         results: [],
-        aromas: [{ id: 'retired', en: 'Retired', ua: 'Знятий' }],
+        aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }],
       },
     });
   });
@@ -97,7 +94,7 @@ test('all seven criteria remain stable across locale changes and stale results',
   const all = {
     name: 'Mist',
     producer: 'Alpine',
-    aroma: 'retired',
+    aroma: choiceId(1),
     type: '2',
     rating: '4',
     start: '2025-03-30',
@@ -127,7 +124,7 @@ test('all seven criteria remain stable across locale changes and stale results',
   release();
   await (await stale).finished();
   await page.getByLabel('Switch language').click();
-  await page.getByRole('menuitem', { name: 'UA' }).click();
+  await page.getByRole('menuitem', { name: 'Українська' }).click();
   await expect(bar).toContainText('Знятий');
   await expect(bar.getByRole('button', { name: 'Прибрати Оцінка · 4' })).toHaveAttribute(
     'title',
@@ -150,7 +147,7 @@ test('all seven criteria remain stable across locale changes and stale results',
   expect(new Set(ys).size).toBe(1);
   await toggle.focus();
   await page.keyboard.press('Enter');
-  await expect(form.locator('[name=aroma]')).toHaveValue('retired');
+  await expect(form.locator('[name=aroma]')).toHaveValue(choiceId(1));
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
   await page.setViewportSize({ width: 1440, height: 900 });

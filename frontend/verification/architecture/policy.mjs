@@ -45,7 +45,12 @@ export const screens = [
   'features/sharing/components/SharedResult.tsx',
 ];
 
+export const schema = 'src/shared/types/schema.ts';
+export const validators = 'src/shared/http/validation/validators.mjs';
+export const dispatcher = 'src/shared/http/validation/dispatch.ts';
+
 export const secondary = [
+  schema.slice(4),
   'design-system/styles/layout/navigation.module.css',
   'design-system/styles/layout/listing.module.css',
   'design-system/styles/layout/workspace.module.css',
