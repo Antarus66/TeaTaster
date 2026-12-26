@@ -8,7 +8,7 @@ from .serializers import ReadinessSerializer
 
 
 @extend_schema(responses={200: ReadinessSerializer, 503: ReadinessSerializer}, auth=[])
-@api_view(["GET"])
+@api_view(["GET", "HEAD"])
 @permission_classes([AllowAny])
 def ready(request):
     available = database_is_ready()

@@ -1,3 +1,4 @@
+from django.urls import reverse
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 
@@ -51,6 +52,9 @@ class TeaListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def get_success_headers(self, data):
+        return {"Location": reverse("tea-detail", kwargs={"pk": data["id"]})}
 
 
 class TeaDetailView(generics.RetrieveUpdateAPIView):

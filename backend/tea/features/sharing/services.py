@@ -16,6 +16,7 @@ def revoke_locked_link(tasting):
     The caller must save the tasting in the same transaction.
     """
     ShareLink.objects.filter(tasting=tasting).delete()
+    tasting.sharelink = None
     _rotate_revision(tasting)
 
 
@@ -29,10 +30,8 @@ def _check_revision(tasting, revision):
 
 
 def issue_link(tasting, revision):
-    link = ShareLink.objects.filter(tasting=tasting).first()
-    # Legacy clients can omit the revision on issue only.
-    if revision is not None:
-        _check_revision(tasting, revision)
+    _check_revision(tasting, revision)
+    link = getattr(tasting, "sharelink", None)
     if link:
         return link
     link = ShareLink.objects.create(tasting=tasting)
@@ -42,8 +41,8 @@ def issue_link(tasting, revision):
 
 
 def change_note_consent(tasting, revision, *, read_consent):
-    link = ShareLink.objects.filter(tasting=tasting).first()
     _check_revision(tasting, revision)
+    link = getattr(tasting, "sharelink", None)
     if not link:
         raise ShareConflictError
     link.include_notes = read_consent()
@@ -54,8 +53,8 @@ def change_note_consent(tasting, revision, *, read_consent):
 
 
 def withdraw_link(tasting, revision):
-    if not ShareLink.objects.filter(tasting=tasting).exists():
-        return
     _check_revision(tasting, revision)
+    if getattr(tasting, "sharelink", None) is None:
+        return
     revoke_locked_link(tasting)
     tasting.save(update_fields=["share_revision"])

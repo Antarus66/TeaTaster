@@ -35,14 +35,17 @@ def login(request, provider):
 
 @extend_schema(responses=SessionSerializer)
 @never_cache
-@api_view(["GET"])
+@api_view(["GET", "HEAD"])
 @permission_classes([AllowAny])
 def session(request):
     user = request.user
     data = None
     if user.is_authenticated:
+        try:
+            identity = Identity.objects.get(user=user)
+        except Identity.DoesNotExist:
+            return Response({"detail": "Session unavailable"}, status=503)
         social = user.socialaccount_set.first()
-        identity, _ = Identity.objects.get_or_create(user=user)
         data = {
             "id": str(identity.pk),
             "name": user.get_full_name() or user.username,

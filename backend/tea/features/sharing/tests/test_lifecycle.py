@@ -9,6 +9,8 @@ from rest_framework.test import APIClient
 from tea.features.sharing.models import ShareLink
 from tea.tests.fixtures import TASTINGS_URL, payload
 
+from .fixtures import issue as issue_grant
+
 
 class Sharing(TransactionTestCase):
     def setUp(self):
@@ -22,25 +24,28 @@ class Sharing(TransactionTestCase):
 
     def test_issue(self):
         path = self.path + "share/"
+        tag = self.client.get(path)["ETag"]
         self.client.force_authenticate(User.objects.create_user("other"))
         self.assertEqual(self.client.post(path).status_code, 404)
         self.assertFalse(ShareLink.objects.exists())
 
         ready = Barrier(2, timeout=10)
 
-        def issue(index):
+        def issue(_):
             try:
                 client = APIClient()
                 client.force_authenticate(self.owner)
-                if index is not None:
-                    ready.wait()
-                return client.post(path).json()["path"]
+                ready.wait()
+                return client.post(path, HTTP_IF_MATCH=tag)
             finally:
                 connections.close_all()
 
         with ThreadPoolExecutor(2) as pool:
-            links = list(pool.map(issue, range(2)))
-        self.assertEqual(links, [issue(None)] * 2)
+            responses = list(pool.map(issue, range(2)))
+        self.assertCountEqual([r.status_code for r in responses], [200, 412])
+        issued = next(r for r in responses if r.status_code == 200)
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(issue_grant(self.client, path).json(), issued.json())
         self.assertEqual(ShareLink.objects.count(), 1)
 
     def test_public_strengths_are_scoped_to_the_saved_group(self):
@@ -50,7 +55,9 @@ class Sharing(TransactionTestCase):
             group["intensities"] = {lemon: value}
         pk = self.client.post(TASTINGS_URL, body, format="json").json()["id"]
         private = f"{TASTINGS_URL}{pk}/"
-        token = self.client.post(private + "share/").json()["path"].split("/")[-1]
+        token = (
+            issue_grant(self.client, private + "share/").json()["path"].split("/")[-1]
+        )
         path = f"/api/v1/public/tastings/{token}/"
         anon = APIClient()
         public = anon.get(path).json()
@@ -68,7 +75,9 @@ class Sharing(TransactionTestCase):
         self.assertEqual(anon.get(path).status_code, 404)
 
     def test_public_lifecycle(self):
-        token = self.client.post(self.path + "share/").json()["path"].split("/")[-1]
+        token = (
+            issue_grant(self.client, self.path + "share/").json()["path"].split("/")[-1]
+        )
         path = "/api/v1/public/tastings/" + token + "/"
         anon = APIClient()
         unknown = anon.get("/api/v1/public/tastings/unknown/")
@@ -106,7 +115,7 @@ class Sharing(TransactionTestCase):
             return {"HTTP_X_SHARE_REVISION": state["revision"]}
 
         active = self.client.post(path, **headers(initial)).json()
-        self.assertEqual(self.client.post(path).json(), active)
+        self.assertEqual(self.client.post(path, **headers(active)).json(), active)
         self.assertEqual(self.client.get(path).json(), active)
         self.assertFalse(active["include_notes"])
         public = "/api/v1/public/tastings/" + active["path"].split("/")[-1] + "/"
@@ -122,6 +131,9 @@ class Sharing(TransactionTestCase):
                 result = getattr(client, method)(path, **headers(active))
                 self.assertEqual(result.status_code, expected)
                 self.assertIn("no-store", result["Cache-Control"])
+                self.assertNotIn("ETag", result)
+                self.assertNotIn(active["revision"], str(result.json()))
+                self.assertNotIn(active["path"], str(result.json()))
         self.assertNotIn("notes", anon.get(public).json())
 
         def consent(state, flag):
@@ -131,15 +143,15 @@ class Sharing(TransactionTestCase):
 
         self.assertEqual(consent(active, "true").status_code, 400)
         visible = consent(active, True).json()
-        self.assertEqual(self.client.post(path).json(), visible)
+        self.assertEqual(self.client.post(path, **headers(visible)).json(), visible)
         self.assertEqual(anon.get(public).json()["notes"], "private note")
         hidden = consent(visible, False).json()
         self.assertNotIn("notes", anon.get(public).json())
         self.assertEqual(consent(visible, True).status_code, 409)
-        self.assertEqual(self.client.delete(path).status_code, 409)
+        self.assertEqual(self.client.delete(path).status_code, 428)
         removed = self.client.delete(path, **headers(hidden)).json()
         self.assertIsNone(removed["path"])
-        self.assertEqual(self.client.delete(path, **headers(hidden)).json(), removed)
+        self.assertEqual(self.client.delete(path, **headers(removed)).json(), removed)
         self.assertEqual(self.client.post(path, **headers(initial)).status_code, 409)
         self.assertEqual(consent(hidden, True).status_code, 409)
         replacement = self.client.post(path, **headers(removed)).json()
@@ -155,13 +167,16 @@ class Sharing(TransactionTestCase):
     def test_trash_races_issue(self):
         ready = Barrier(2, timeout=10)
 
+        tag = self.client.get(self.path + "share/")["ETag"]
+
         def send(action):
             try:
                 client = APIClient()
                 client.force_authenticate(self.owner)
                 if action != "restore":
                     ready.wait()
-                return client.post(self.path + action + "/").status_code
+                headers = {"HTTP_IF_MATCH": tag} if action == "share" else {}
+                return client.post(self.path + action + "/", **headers).status_code
             finally:
                 connections.close_all()
 
@@ -195,7 +210,8 @@ class Sharing(TransactionTestCase):
             links.create(tasting_id=other)
         finally:
             MigrationExecutor(connection).migrate(target)
-            MigrationExecutor(connection).migrate([("tea", "0011_wheel_translations")])
+            latest = MigrationExecutor(connection)
+            latest.migrate(latest.loader.graph.leaf_nodes())
         self.assertIn(target[0], MigrationRecorder(connection).applied_migrations())
         self.assertEqual(ShareLink.objects.get().token, token)
         self.assertFalse(ShareLink.objects.get().include_notes)

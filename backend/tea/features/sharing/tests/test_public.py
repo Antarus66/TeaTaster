@@ -8,6 +8,7 @@ from tea.tests.fixtures import TASTINGS_URL, payload
 
 from ..queries import get_shared_tasting
 from ..serializers import PublicTastingSerializer
+from .fixtures import issue as issue_grant
 
 
 class PublicResponseTests(TestCase):
@@ -26,7 +27,7 @@ class PublicResponseTests(TestCase):
             group["picks"] = picks
         pk = self.client.post(TASTINGS_URL, body, format="json").json()["id"]
         path = f"{TASTINGS_URL}{pk}/"
-        token = self.client.post(path + "share/").json()["path"].split("/")[-1]
+        token = issue_grant(self.client, path + "share/").json()["path"].split("/")[-1]
         public = f"/api/v1/public/tastings/{token}/"
         for response in (
             self.client.get(path),
@@ -52,7 +53,7 @@ class PublicResponseTests(TestCase):
                 path = f"{TASTINGS_URL}{saved['id']}/"
                 private = self.client.get(path).json()
                 share = path + "share/"
-                issued = self.client.post(share).json()
+                issued = issue_grant(self.client, share).json()
                 token = issued["path"].split("/")[-1]
                 public = f"/api/v1/public/tastings/{token}/"
                 expected = {

@@ -13,6 +13,8 @@ from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import Tasting
 from tea.tests.fixtures import TASTINGS_URL, payload
 
+from .fixtures import issue as issue_grant
+
 
 class SharingContractTests(TestCase):
     def setUp(self):
@@ -23,11 +25,123 @@ class SharingContractTests(TestCase):
         self.tasting = f"{TASTINGS_URL}{created['id']}/"
         self.path = self.tasting + "share/"
 
+    def test_delayed_issue_cannot_reopen_after_withdrawal(self):
+        initial = self.client.get(self.path).json()
+        issued = self.client.post(
+            self.path, HTTP_X_SHARE_REVISION=initial["revision"]
+        ).json()
+        self.client.delete(self.path, HTTP_X_SHARE_REVISION=issued["revision"])
+        self.assertEqual(self.client.post(self.path).status_code, 428)
+        self.assertFalse(ShareLink.objects.exists())
+        self.assertEqual(
+            self.client.post(
+                self.path, HTTP_X_SHARE_REVISION=initial["revision"]
+            ).status_code,
+            409,
+        )
+
+    def test_strong_tags_and_replay_around_revocation_and_trash(self):
+        def read():
+            state = self.client.get(self.path)
+            self.assertRegex(state["ETag"], r'^"[^"]+"$')
+            head = self.client.head(self.path)
+            self.assertEqual(head.content, b"")
+            self.assertEqual(head["ETag"], state["ETag"])
+            self.assertIn("no-store", head["Cache-Control"])
+            other = self.client.get(self.path, HTTP_ACCEPT="application/json; indent=4")
+            if other["ETag"] == state["ETag"]:
+                self.assertEqual(other.content, state.content)
+            return state
+
+        def write(method, current, *args):
+            response = method(
+                self.path, *args, format="json", HTTP_IF_MATCH=current["ETag"]
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("no-store", response["Cache-Control"])
+            state = read()
+            self.assertEqual(response.content, state.content)
+            self.assertEqual(response["ETag"], state["ETag"])
+            return response
+
+        initial = read()
+        issued = write(self.client.post, initial)
+        self.assertFalse(issued.json()["include_notes"])
+        consent = write(self.client.patch, issued, {"include_notes": True})
+        self.assertTrue(consent.json()["include_notes"])
+        repeated = write(self.client.post, consent)
+        self.assertEqual(repeated["ETag"], consent["ETag"])
+        self.assertEqual(repeated.content, consent.content)
+        removed = write(self.client.delete, consent)
+        self.assertIsNone(removed.json()["path"])
+        self.assertEqual(
+            len({s["ETag"] for s in (initial, issued, consent, removed)}), 4
+        )
+        self.assertEqual(write(self.client.delete, removed)["ETag"], removed["ETag"])
+        self.assertEqual(
+            self.client.post(self.path, HTTP_IF_MATCH=initial["ETag"]).status_code,
+            412,
+        )
+        self.assertFalse(ShareLink.objects.exists())
+        replacement = write(self.client.post, removed)
+        self.assertNotEqual(replacement.json()["path"], issued.json()["path"])
+        self.assertEqual(
+            self.client.delete(self.path, HTTP_IF_MATCH=issued["ETag"]).status_code,
+            412,
+        )
+        self.assertEqual(self.client.post(self.tasting + "trash/").status_code, 204)
+        self.assertEqual(self.client.post(self.tasting + "restore/").status_code, 204)
+        self.assertEqual(
+            self.client.post(self.path, HTTP_IF_MATCH=replacement["ETag"]).status_code,
+            412,
+        )
+        self.assertFalse(ShareLink.objects.exists())
+
+    def test_invalid_proofs_precede_consent_parsing(self):
+        current = self.client.get(self.path)
+        tag = current["ETag"]
+        revision = current.json()["revision"]
+        for headers, status in (
+            ({}, 428),
+            ({"HTTP_IF_MATCH": "*"}, 400),
+            ({"HTTP_IF_MATCH": ""}, 400),
+            ({"HTTP_IF_MATCH": "no quotes"}, 400),
+            ({"HTTP_IF_MATCH": f"{tag}, malformed"}, 400),
+            ({"HTTP_IF_MATCH": f"{tag}, *"}, 400),
+            ({"HTTP_IF_MATCH": 'W/"weak", "stale"'}, 412),
+            ({"HTTP_IF_MATCH": f"W/{tag}"}, 412),
+            ({"HTTP_IF_MATCH": tag, "HTTP_X_SHARE_REVISION": revision}, 400),
+            ({"HTTP_X_SHARE_REVISION": f"{revision},{revision}"}, 400),
+        ):
+            for operation in ("post", "patch", "delete"):
+                with self.subTest(operation=operation, headers=headers):
+                    response = getattr(self.client, operation)(
+                        self.path, "{", content_type="application/json", **headers
+                    )
+                    self.assertEqual(response.status_code, status)
+                    self.assertIn("no-store", response["Cache-Control"])
+                    self.assertEqual(set(response.json()), {"detail"})
+                    self.assertNotIn("ETag", response)
+        self.assertEqual(current.content, self.client.get(self.path).content)
+        self.assertFalse(ShareLink.objects.exists())
+        issued = self.client.post(self.path, HTTP_IF_MATCH=f'W/"weak", "a,b",  {tag} ')
+        self.assertEqual(issued.status_code, 200)
+        stale = self.client.patch(
+            self.path, "{", content_type="application/json", HTTP_IF_MATCH=tag
+        )
+        self.assertEqual(stale.status_code, 412)
+        self.assertFalse(ShareLink.objects.get().include_notes)
+
     def test_revision_before_consent_and_no_op_deletion(self):
         original = self.client.get(self.path).json()
         self.assertIsNone(original["path"])
         self.assertFalse(ShareLink.objects.exists())
-        self.assertEqual(self.client.delete(self.path).json(), original)
+        self.assertEqual(
+            self.client.delete(
+                self.path, HTTP_X_SHARE_REVISION=original["revision"]
+            ).json(),
+            original,
+        )
 
         def malformed(revision=None):
             headers = {} if revision is None else {"HTTP_X_SHARE_REVISION": revision}
@@ -36,13 +150,14 @@ class SharingContractTests(TestCase):
             )
 
         self.assertEqual(malformed(original["revision"]).status_code, 409)
-        active = self.client.post(self.path).json()
-        self.assertEqual(self.client.post(self.path).json(), active)
+        active = issue_grant(self.client, self.path).json()
+        self.assertEqual(issue_grant(self.client, self.path).json(), active)
         self.assertNotEqual(active["revision"], original["revision"])
-        for revision in (None, original["revision"], ""):
+        for revision, expected in ((None, 428), (original["revision"], 409), ("", 400)):
             response = malformed(revision)
-            self.assertEqual(response.status_code, 409)
-            self.assertEqual(response.json(), {"detail": "Refresh sharing state"})
+            self.assertEqual(response.status_code, expected)
+            if expected == 409:
+                self.assertEqual(response.json(), {"detail": "Refresh sharing state"})
             self.assertIn("no-store", response["Cache-Control"])
         revision = {"HTTP_X_SHARE_REVISION": active["revision"]}
         self.assertEqual(malformed(active["revision"]).status_code, 400)
@@ -69,14 +184,15 @@ class SharingContractTests(TestCase):
             self.path, HTTP_X_SHARE_REVISION=same["revision"]
         ).json()
         self.assertIsNone(removed["path"])
-        self.assertEqual(self.client.delete(self.path, **revision).json(), removed)
-        self.assertEqual(self.client.delete(self.path).json(), removed)
+        self.assertEqual(self.client.delete(self.path, **revision).status_code, 409)
+        self.assertEqual(self.client.delete(self.path).status_code, 428)
+        self.assertEqual(self.client.get(self.path).json(), removed)
 
     def test_unavailable_means_the_same_at_each_stage(self):
         guest = APIClient()
 
         def issue():
-            state = self.client.post(self.path).json()
+            state = issue_grant(self.client, self.path).json()
             return f"/api/v1/public/tastings/{state['path'].split('/')[-1]}/", state[
                 "revision"
             ]
@@ -133,7 +249,7 @@ class SharingContractTests(TestCase):
 
     def test_revision_generation_and_persistence(self):
         with self.revision(rotate=True, writes=1):
-            issued = self.client.post(self.path).json()
+            issued = issue_grant(self.client, self.path).json()
         with self.revision(rotate=True, writes=1):
             consent = self.client.patch(
                 self.path,
@@ -143,20 +259,25 @@ class SharingContractTests(TestCase):
             ).json()
         self.assertTrue(consent["include_notes"])
         with self.revision(rotate=False, writes=0):
-            self.assertEqual(self.client.post(self.path).json(), consent)
+            self.assertEqual(issue_grant(self.client, self.path).json(), consent)
         with self.revision(rotate=True, writes=1):
             removed = self.client.delete(
                 self.path, HTTP_X_SHARE_REVISION=consent["revision"]
             ).json()
         self.assertIsNone(removed["path"])
         with self.revision(rotate=False, writes=0):
-            self.assertEqual(self.client.delete(self.path).json(), removed)
+            self.assertEqual(
+                self.client.delete(
+                    self.path, HTTP_X_SHARE_REVISION=removed["revision"]
+                ).json(),
+                removed,
+            )
         self.assertEqual(self.client.get(self.path).json(), removed)
 
     def test_stale_consent_cannot_touch_a_replacement(self):
-        old = self.client.post(self.path).json()
+        old = issue_grant(self.client, self.path).json()
         self.client.delete(self.path, HTTP_X_SHARE_REVISION=old["revision"])
-        current = self.client.post(self.path).json()
+        current = issue_grant(self.client, self.path).json()
         self.assertNotEqual(current["path"], old["path"])
         for body in ({"include_notes": True}, {"include_notes": 123}):
             with self.revision(rotate=False, writes=0):
@@ -173,7 +294,7 @@ class SharingContractTests(TestCase):
         for has_link in (False, True):
             with self.subTest(has_link=has_link):
                 if has_link:
-                    self.client.post(self.path)
+                    issue_grant(self.client, self.path)
                 self.assertEqual(ShareLink.objects.exists(), has_link)
                 with self.revision(rotate=True, writes=1):
                     self.assertEqual(
