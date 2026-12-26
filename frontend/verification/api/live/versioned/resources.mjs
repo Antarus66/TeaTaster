@@ -194,8 +194,9 @@ export async function exerciseResources(read, login, member, wheel, leaf, call) 
   const { detail, receipt } = await submit(read, tea.data, body);
   assert.deepEqual(await call('versionOneReplay', { body }), receipt);
 
-  for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge'])
+  for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge']) {
     await inspect(read, key);
+  }
 
   await inspect(read, 'tea', { id: tea.data.id, etag: tea.etag });
 
