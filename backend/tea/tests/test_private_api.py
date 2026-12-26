@@ -42,6 +42,7 @@ class PrivateAPI(TestCase):
                     draft_id=uuid4(),
                     started_at=stamp,
                     deleted_at=stamp,
+                    entry_version=uuid4(),
                     tracking=False,
                 )
                 for _ in range(count)
@@ -93,7 +94,16 @@ class PrivateAPI(TestCase):
 
         def purge(ids):
             return self.client.post(
-                EMPTY, {"ids": ids}, content_type="application/json"
+                EMPTY,
+                {
+                    "ids": ids,
+                    "entry_versions": {
+                        str(row.pk): str(row.entry_version)
+                        for row in rows
+                        if row.pk in ids
+                    },
+                },
+                content_type="application/json",
             )
 
         ids = [row.pk for row in rows[:100]]
@@ -108,7 +118,7 @@ class PrivateAPI(TestCase):
             self.assertEqual(purge(values).status_code, 400)
         self.assertEqual(Tasting.objects.count(), 201)
         Tasting.objects.filter(pk=ids[0]).update(owner=self.other)
-        Tasting.objects.filter(pk=ids[1]).update(deleted_at=None)
+        Tasting.objects.filter(pk=ids[1]).update(deleted_at=None, entry_version=None)
         for values in (ids, ids, [ids[2], ids[2]]):
             self.assertEqual(purge(values).status_code, 204)
         self.assertEqual(
@@ -141,7 +151,10 @@ class PrivateAPI(TestCase):
         check(
             self.client.post(EMPTY, {"ids": []}, content_type="application/json"), 400
         )
-        check(self.client.post(detail + "share/"), 200)
+        share = detail + "share/"
+        check(
+            self.client.post(share, HTTP_IF_MATCH=self.client.get(share)["ETag"]), 200
+        )
         self.client.force_login(self.other)
         check(self.client.get(detail), 404)
         self.client.logout()

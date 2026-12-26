@@ -13,6 +13,11 @@ def private_cache(get_response):
             "trash",
         }:
             add_never_cache_headers(response)
+        if "PATCH" in response.get("Allow", "").split(", "):
+            response["Accept-Patch"] = ", ".join(
+                parser.media_type
+                for parser in response.renderer_context["view"].parser_classes
+            )
         return response
 
     return handle

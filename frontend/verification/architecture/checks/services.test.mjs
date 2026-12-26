@@ -113,12 +113,12 @@ test('compile the local skill examples and independently check each invalid use 
     import type {paths, components} from '@/shared/types/schema';
     type Read = paths['/api/v1/tastings/']['get'];
     type Share = paths['/api/v1/tastings/{id}/share/']['patch'];
-    type Body = NonNullable<Share['requestBody']>['content']['application/json'];
-    type Headers = Share['parameters']['header'];
+    type Body = Share['requestBody']['content']['application/json'];
+    type Headers = Pick<Required<Share['parameters']['header']>, 'If-Match'>;
     type Page = paths['/api/v1/teas/']['get']['responses'][200]['content']['application/json'];
     type Teas = paths['/api/v1/tea-types/']['get']['responses'][200]['content']['application/json'];
     const query: Read['parameters']['query'] = {page: 1};
-    const headers: Headers = {'X-Share-Revision':'synthetic'};
+    const headers: Headers = {'If-Match':'"synthetic"'};
     const body: Body = {include_notes:false};
     const session: components['schemas']['Session'] = {user:null,csrf:'test'};
     const page: Page = {next:null,results:[]};
@@ -130,7 +130,7 @@ test('compile the local skill examples and independently check each invalid use 
     "const consent: Body = {include_notes:'no'};",
     "const bad: Read['parameters']['query'] = {rating:'1'};",
     'const missingHeader: Headers = {};',
-    "type Optional = Share['requestBody']['content'];",
+    "const missingConsent: Body = {};",
     "type Status = Read['responses'][201];",
     'const rows: Teas = page;',
     "type Empty = paths['/api/v1/logout/']['post']['responses'][204]['content']['application/json'];",

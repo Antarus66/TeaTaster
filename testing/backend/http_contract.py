@@ -10,7 +10,15 @@ import czech_contract
 from contracts import Stage
 
 
-def exercise(root):
+def program(guarded):
+    probe = Path(__file__).with_name("http_probe.py").read_text()
+    extension = Path(__file__).with_name("guarded_probe.py").read_text()
+    return probe.split('if __name__ == "__main__":')[0] + extension + (
+        f"\nconfigure()\ninstall({guarded!r})\nprint(json.dumps(run(), default=str))"
+    )
+
+
+def exercise(root, guarded=False):
     with compatibility.fresh_stack(root) as stack:
         stack.manage("migrate", "--noinput")
         # DRF constructs some method lists from sets. Fix hash order in
@@ -25,7 +33,7 @@ def exercise(root):
             "api",
             "python",
             "-",
-            stdin=Path(__file__).with_name("http_probe.py").read_text(),
+            stdin=program(guarded),
         )
         return json.loads(output)
 
@@ -73,7 +81,7 @@ def check(root, reference):
     try:
         schema = compatibility.read_json(reference / "schema.json")
         with compatibility.original(root) as source, ThreadPoolExecutor(2) as pool:
-            before, after = pool.map(exercise, (source, root))
+            before, after = pool.map(exercise, (source, root), (False, True))
             stage = compare(before, after, schema)
     except (
         OSError,

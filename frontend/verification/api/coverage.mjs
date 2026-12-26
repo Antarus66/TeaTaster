@@ -43,8 +43,6 @@ const cases = {
   emptyBin: 'GET trash/ 200',
 };
 
-const conflicts = new Set(['changedDraft', 'staleIssue', 'staleConsent', 'staleRevoke']);
-
 export const plan = Object.entries(cases).map(([name, description]) => {
   const [method, route, code] = description.split(' ');
   return {
@@ -53,7 +51,7 @@ export const plan = Object.entries(cases).map(([name, description]) => {
     path: '/api/v1/' + route,
     status: Number(code),
     media: code === '204' ? null : 'application/json',
-    outcome: conflicts.has(name) ? 'gap' : code === '204' ? 'empty' : 'valid',
+    outcome: code === '204' ? 'empty' : 'valid',
   };
 });
 
@@ -73,7 +71,7 @@ export function requireCase(expected, event) {
 
 export function requireExecution(expected, checks) {
   if (expected.outcome !== 'valid') {
-    if (checks.length) throw Error('Unexpected JSON check on an empty response or known gap');
+    if (checks.length) throw Error('Unexpected JSON check on an empty response');
 
     return;
   }
@@ -124,15 +122,8 @@ function responseMedia(schema, definition) {
 }
 
 export function checkInventory(schema) {
-  // Save 409 is undocumented. The three sharing 409s omit their actual JSON bodies.
-  // An upstream correction must retire the matching exception and exercise its validator.
-
   const remaining = new Set(
-    plan
-      .filter((item) => item.name !== 'changedDraft')
-      .map((item) =>
-        key(item.method, item.path, item.status, item.outcome === 'gap' ? null : item.media),
-      ),
+    plan.map((item) => key(item.method, item.path, item.status, item.media)),
   );
 
   for (const [path, resource] of Object.entries(schema.paths)) {

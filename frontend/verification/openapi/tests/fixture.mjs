@@ -9,7 +9,7 @@ export function response(schema) {
 export function fixture() {
   const member = { $ref: '#/components/schemas/Account' };
   const wheel = response({ $ref: '#/components/schemas/Wheel' });
-  const conflict = { responses: { 409: { description: 'No response body' } } };
+  const conflict = { responses: { 409: response({ type: 'string' }) } };
 
   return structuredClone({
     info: { title: 'Tea Taster', version: '1.0' },
@@ -28,7 +28,7 @@ export function fixture() {
         post: {
           responses: {
             204: { description: 'Empty' },
-            400: response({ type: 'object', additionalProperties: {} }),
+            400: response({ type: 'object', additionalProperties: { type: 'string' } }),
           },
         },
       },
@@ -51,8 +51,8 @@ export function fixture() {
           properties: { id: { type: 'string', format: 'uuid' } },
           required: ['id'],
         },
-        Wheel: { type: 'object', properties: { root: {} }, required: ['root'] },
-        PublicWheel: { type: 'object', properties: { root: {} }, required: ['root'] },
+        Wheel: { type: 'object', properties: { root: {type: 'object', properties: {color: {type: 'string'}}} }, required: ['root'] },
+        PublicWheel: { type: 'object', properties: { root: {type: 'object', properties: {color: {type: 'string'}}} }, required: ['root'] },
       },
     },
   });

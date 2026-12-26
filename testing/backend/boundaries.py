@@ -57,6 +57,8 @@ INTERFACES = {
         "models.Tasting",
         "queries.active_tastings",
         "services.locked_tastings",
+        "services.lock_save_owner",
+        "services.record_purged_receipts",
         "serializers.TastingSummarySerializer",
     },
     ("tastings.trash", "sharing"): {"services.revoke_locked_link"},

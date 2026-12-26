@@ -41,7 +41,7 @@ test('equivalent inputs are stable, changed operations and nested schemas update
   assert.notEqual(added.types, original.types);
   assert.notEqual(added.validators, original.validators);
   assert.match(added.types, /user: components\['schemas'\]\['Account'\] \| null/);
-  assert.match(added.types, /root: unknown/);
+  assert.doesNotMatch(added.types, /root: unknown/);
   assert.ok(!/\beval\(|new Function\(|\bfetch\(/.test(added.validators));
 });
 
@@ -69,19 +69,19 @@ test('unexplained gaps and obsolete or broadened rules block generation', () => 
       doc.paths[path].get.responses[200] = { description: 'Unknown body' };
     },
     (doc) => {
-      doc.paths[path].get.responses[200] = response({ $ref: '#/components/schemas/Wheel' });
+      doc.components.schemas.PublicWheel.properties.root = {};
     },
     (doc) => {
-      doc.paths[route].patch.responses[409] = response({ type: 'string' });
+      doc.paths[route].patch.responses[409] = { description: 'No response body' };
     },
     (doc) => {
-      doc.paths['/api/v1/tastings/'].post.responses[409] = response({ type: 'string' });
+      doc.paths['/api/v1/tastings/'].post.responses[409] = { description: 'No response body' };
     },
     (doc) => {
-      doc.components.schemas.Wheel.properties.root = { type: 'string' };
+      doc.components.schemas.Wheel.properties.root = {};
     },
     (doc) => {
-      doc.paths['/api/v1/trash/empty/'].post.responses[400] = response({ type: 'string' });
+      doc.paths['/api/v1/trash/empty/'].post.responses[400] = response({type:'object', additionalProperties: {}});
     },
   ];
 

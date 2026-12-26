@@ -89,11 +89,11 @@ export const examples = [
     'GET',
     'trash/',
     200,
-    [empty, { results: [summary], next: null }],
-    [{ results: [{ ...summary, tracking: 1 }], next: null }, { results: [] }],
+    [empty, { results: [{ ...summary, entry_version: uuid }], next: null }],
+    [{ results: [summary], next:null }, { results: [{...summary,entry_version:7}], next:null }, { results: [{ ...summary, entry_version: uuid, tracking: 1 }], next: null }, { results: [] }],
   ),
   ...['teas/', 'trash/'].map((path) => example('GET', path, 400, [cursorError], [{ detail: 1 }])),
-  example('POST', 'trash/empty/', 400, [{ ids: ['Required'] }], [[], null]),
+
   example('POST', 'teas/', 201, [tea], [{ ...tea, id: '4' }]),
   example('GET', 'teas/{id}/', 200, [tea], [{ ...tea, year: 10000 }]),
   example(
@@ -140,7 +140,7 @@ export const examples = [
       [result],
       [
         { ...result, groups: [{ ...groups[0], intensities: { [uuid]: 6 } }] },
-        { ...result, groups: [{ picks: ['invalid'] }] },
+        { ...result, groups: [{ picks: ['invalid'] }] }, { ...result, wheel: {...wheel, root: 7} },
         { ...result, groups: [{ ...groups[0], volume: '95' }] },
         { ...result, groups: [{ ...groups[0], number: 0 }] },
       ],
@@ -158,14 +158,14 @@ export const examples = [
       ],
     ),
   ),
-  ...['POST', 'PATCH', 'DELETE'].map((method) => noBody(method, 'tastings/{id}/share/', 409)),
+
   example(
     'GET',
     'public/tastings/{token}/',
     200,
     [publicResult, { ...publicResult, notes: null }],
     [
-      { ...publicResult, wheel: {} },
+      { ...publicResult, wheel: {} }, { ...publicResult, wheel:{ ...publicResult.wheel,root:7} }, {...publicResult, id:7},
       { ...publicResult, notes: false },
     ],
   ),
@@ -177,7 +177,7 @@ export const examples = [
       [wheel],
       [
         { ...wheel, published: 'invalid' },
-        { ...wheel, revision: -1 },
+        { ...wheel, revision: -1 }, { ...wheel, root:7 }, { ...wheel, root:{color:'',children:[{...wheel.root.children[0],en:42}]} }, {id:1,published:date,root:wheel.root},
         { id: 1, published: date },
       ],
     ),
