@@ -1,34 +1,175 @@
-# Private API migration
+# Private API v1
 
-Deploy the API and frontend together. Retire old tabs and cached client bundles before reopening writes. Update external consumers of the previous bare arrays and unlimited purge format. On rollback restore both builds together and reconcile any completed purge batches separately. A rollback cannot reverse committed deletions.
+Use the same-origin `/api/v1/` routes below with their trailing slashes.
+Send and accept JSON. Include the session cookie and `X-CSRFToken` on
+authenticated writes. Read a fresh token from `GET /api/v1/session/`
+after login. Guests receive a null user and a CSRF token. Use
+`POST /api/v1/logout/` to sign out. A successful logout returns 204.
 
-GET `/api/v1/teas/`, `/api/v1/teas/?archived=true` and `/api/v1/trash/` return at most 100 records per page. Item fields stay unchanged. These examples abbreviate items to their IDs.
+Successful login provisions an account identity. Session GET and HEAD
+only read it. An authenticated account missing its identity gets 503.
+Keep pending work intact and check provisioning and migrations.
+A denied session or CSRF check can return 403. A missing or foreign
+owner resource returns 404.
+
+Personal tea, tasting and trash responses carry private, no-store cache
+directives. Keep cookies, CSRF tokens, public URLs and submitted data
+out of logs. Development exposes the full item definitions at
+`/api/v1/schema/`, with readers at `/api/v1/swagger/` and `/api/v1/redoc/`.
+
+## Reads and writes
+
+| Resource under `/api/v1/` | Contract |
+| --- | --- |
+| `session/`, `wheels/current/`, `wheels/{id}/` | GET returns JSON. HEAD uses the same access checks and status with no body. |
+| `ready/` | GET and HEAD check the database and migrations. Success is 200 and unavailable is 503. Keep readiness internal in production. |
+| `tea-types/` | GET returns the tea types. |
+| `teas/` | GET lists active teas. Add `?archived=true` to list archived teas. POST creates a tea and returns 201 with the tea and a relative detail Location. |
+| `teas/{id}/` | GET reads a tea. PATCH updates supplied fields. Setting `archive` to true again preserves the original archive time. False restores the tea. |
+| `tastings/` | GET reads the filtered timeline. POST submits a draft and returns its receipt. |
+| `tastings/{id}/` | GET reads an active result. PATCH corrects metadata and measurements for existing groups. |
+
+Use `OPTIONS` and the response's `Allow` to check supported methods.
+PATCH resources advertise request media types in `Accept-Patch`.
+Unsupported methods can return 405. A 400 may contain field errors,
+indexed errors, a list of messages or a JSON detail. Handle gateway
+errors separately. Never parse a 204 or a HEAD response as JSON.
+
+### Save and retry
+
+Send one draft UUID with exactly one tea source, either an active
+owned tea ID or an inline tea. A new save returns 201, a relative
+`Location` such as `/api/v1/tastings/42/` and a JSON receipt.
+
+```json
+{"id":42,"draft_id":"a281fb86-82ca-457b-bd4b-f1475d495ad7"}
+```
+
+Retry the original submission unchanged for the same owner. An exact
+retry returns 200 with the original receipt even after archive, trash or
+permanent removal. A replay has no Location and never recreates the
+tasting or tea. Reusing the draft UUID with different content returns
+409 before full validation. Clear only the pending local revision that
+matches the owner, submitted data and receipt. Preserve conflicting work.
+
+For a purged tasting the service keeps the owner, draft UUID, numeric
+result ID and original submission fingerprint in a separate receipt.
+The receipt has its own row ID. It contains no tea, notes, observations,
+timestamps, public token or submitted body. The service uses it only
+to recognize retries. Account erasure removes the receipt. Protection
+starts with records present at upgrade and saves accepted afterwards.
+Earlier purges left no proof to recover.
+
+## Paging and trash
+
+GET `/api/v1/teas/`, `/api/v1/teas/?archived=true` and `/api/v1/trash/`
+return at most 100 records per page. These examples abbreviate items.
 
 | Response | Example |
 | --- | --- |
-| First page with more records | `{"results":[{"id":12}],"next":"opaque"}` |
-| Final page | `{"results":[{"id":13}],"next":null}` |
+| More teas | `{"results":[{"id":12}],"next":"opaque"}` |
+| Final trash page | `{"results":[{"id":42,"entry_version":"0c84072e-3077-4b6c-a5c9-423561b92c63"}],"next":null}` |
 | Empty | `{"results":[],"next":null}` |
 | Invalid cursor (400) | `{"detail":"Invalid cursor"}` |
 
-Send the exact next string URL-encoded as the cursor parameter on the same path and filter until null. Keep the owner session fixed. A missing boundary, filter mismatch or invalid cursor requires a fresh read. Order is name then ID for teas and newest deletion then highest ID for trash. Concurrent edits can change ordering. Discard partial results and refresh after mutations. The timeline and tea types retain their formats.
+URL-encode the exact next string as the cursor parameter on the same
+path and filter until null. Keep the owner session fixed. A missing
+boundary, changed filter or invalid cursor needs a fresh read. Teas
+sort by name then ID. Trash sorts by newest deletion then highest ID.
+Concurrent edits can change ordering. Discard incomplete pages and
+refresh after mutations. The timeline uses its own page filter.
 
-POST `/api/v1/trash/empty/` with `{"ids":[12,13]}`. Submit 1–100 positive integer IDs per request, counted before deduplication. Invalid input returns 400 before deletion. A 204 covers only matching owner records still in trash. Send batches sequentially from the original confirmation. Stop on failure, reload the bin and obtain fresh confirmation. Never include new items in a retry automatically.
+- POST `/api/v1/tastings/{id}/trash/` revokes sharing and creates a new
+  opaque UUID for this occurrence in trash. The trash list alone
+  exposes it as `entry_version`.
+- POST `/api/v1/tastings/{id}/restore/` clears the version and leaves
+  the tasting private. Both moves return 204 on success.
+- POST `/api/v1/trash/empty/` permanently removes confirmed entries.
+  Snapshot all ID and version pairs after a complete traversal and
+  explicit confirmation. Send them in sequential batches.
 
-Personal tea, tasting and trash responses include private and no-store cache directives. Use the development OpenAPI schema for full item fields.
+```json
+{"ids":[42],"entry_versions":{"42":"0c84072e-3077-4b6c-a5c9-423561b92c63"}}
+```
+
+Each request takes 1–100 positive signed 64-bit integer IDs, counted
+before deduplication. Use only exactly representable safe integers in
+JavaScript. Supply one UUID per distinct ID under its canonical decimal
+key. Missing, extra or malformed proof and ID-only requests return 400.
+If an owned entry was restored and trashed again, its old version
+causes 409 for the entire batch. A 204 covers only matching entries
+still in this owner's trash. Absent, active and foreign IDs are skipped.
+
+A confirmation for 201 entries takes batches of 100, 100 and 1. Stop
+on failure, an uncertain response or an owner change. Earlier completed
+batches stay complete. Reload the bin and request a new confirmation.
+A refresh never submits deletions or substitutes newer versions.
 
 ## Tasting sharing
 
-Use the active owner's session at `/api/v1/tastings/{id}/share/`. GET is read-only and returns
-`{"path":null,"include_notes":false,"revision":"<opaque UUID>"}` when private.
-Send the current revision as `X-Share-Revision` and the CSRF token on writes.
-Every success returns the current state. On 409 refresh before another decision.
+GET `/api/v1/tastings/{id}/share/` as the owner of the active tasting.
+Keep the strong quoted `ETag` with that exact owner and response.
+A private state has the following shape.
 
-- POST with an empty object issues a relative path or returns the current URL. Legacy POST may omit the revision.
-- PATCH with `{"include_notes":true}` explicitly enables plain notes for that URL. Use false to withdraw.
-- DELETE revokes the grant. Repeated deletion of an absent grant is harmless.
+```json
+{"path":null,"include_notes":false,"revision":"cdb03f30-fde0-465e-ac1c-dfb05f5628d9"}
+```
 
-The anonymous read endpoint omits notes by default, including for migrated links. Old links
-after revocation, trash, restore or replacement give the same 404 as an unknown token.
-Keep paths out of logs. Roll out the new serializer with the migration and retire older
-workers before reopening public reads. Rollback must keep public reads disabled on older code.
+Send the tag unchanged as `If-Match` on every POST, PATCH and DELETE.
+Every success returns 200 with the current JSON state and tag, including
+DELETE. Use the tag from each success for the next decision.
+
+- POST issues a relative path or returns the current path.
+- PATCH requires a JSON boolean `include_notes` for an existing grant.
+  Send `{"include_notes":true}` to opt in after issue or false to
+  withdraw consent.
+- DELETE withdraws the grant. Repeated withdrawal with current proof
+  leaves the tasting private.
+
+During the v1 transition a legacy client may supply the exact current
+`revision` as `X-Share-Revision` instead of `If-Match`. New clients use
+`If-Match`. A strong match in a legal tag list succeeds. A weak tag
+alone cannot match.
+
+| Status | Meaning |
+| --- | --- |
+| 400 | Malformed proof, wildcard, both header forms or invalid consent |
+| 409 | Stale legacy revision or missing grant for a consent update |
+| 412 | No strong If-Match tag matched the current state |
+| 428 | Missing version proof |
+
+After a conflict, read the current state and obtain a fresh decision.
+Never retry a write automatically with a newly read tag. Anonymous
+`GET /api/v1/public/tastings/{token}/` omits notes by default, including
+for migrated links. Old links after revocation, trash, restore or
+replacement give the same 404 as an unknown token.
+
+## Upgrade and rollback
+
+1. Rehearse on isolated data. Run `python3 testing/backend/upgrade.py`
+   from the repository root with Docker and the original Git revision
+   available. It creates a populated installation, upgrades a copy
+   and checks a third copy with the original build under PostgreSQL
+   read-only enforcement. A local rehearsal covers synthetic data only.
+2. Pause writes, drain old workers and back up the database. Keep old
+   clients and workers away from write paths throughout the switch.
+   Preserve browser drafts. Deploy the API and frontend together.
+3. Run `python manage.py migrate --noinput` in the candidate environment,
+   then `python manage.py seed_wheel`. Follow the [translation review](CZECH.md)
+   for older published wheels while keeping previous writers blocked.
+   Verify migrations `0012_api_receipts`
+   and `0013_backfill_identities`. Check one identity per account with
+   existing IDs intact, distinct versions only on trashed rows, preserved
+   grants and consent, receipt model discovery and its four permissions.
+4. Check an existing session, cursor and historic result. Verify both
+   creation Locations, draft replay and privacy on synthetic records.
+   Confirm that a grant write without proof returns 428, an ID-only
+   purge returns 400 and a stale purge returns 409 without deletion.
+   Retire cached bundles and require old tabs to reload. Reopen writes
+   only after these checks pass and all writers enforce the new contract.
+5. For rollback, retain the migrated schema, versions, identities and
+   receipts. Use a matched API and client build with the same safeguards.
+   If no such build is available, keep affected writes and older public
+   readers disabled and roll forward. Read-only compatibility does not
+   authorize old writers. Reconcile completed batches separately.
+   Switching builds cannot recover a committed purge.
