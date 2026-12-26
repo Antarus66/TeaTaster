@@ -46,7 +46,7 @@ RESOURCES = (
 
 
 def response_keys():
-    """Enumerate all application outcomes, including negotiation failures."""
+    """Include application and negotiation outcomes."""
     return {
         (method, item.path): {
             str(code): None if code == 204 else JSON if code < 400 else PROBLEM
@@ -71,6 +71,10 @@ def check_resource(method, path, operation):
         if status == "200" and "{id}" in path:
             if "ETag" not in response.get("headers", {}):
                 return "target validator"
+    return check_inputs(method, path, operation)
+
+
+def check_inputs(method, path, operation):
     parameters = {param["name"] for param in operation.get("parameters", [])}
     if method != "get" and "X-CSRFToken" not in parameters:
         return "CSRF"

@@ -19,7 +19,7 @@ import {
 import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.mjs';
 import { createSession } from '#verification/api/live/session.mjs';
 import { exercise } from '#verification/api/live/scenarios.mjs';
-import { checkProblem } from '#verification/api/live/problems.mjs';
+import { checkProblem } from '#verification/api/live/versioned/problems.mjs';
 import { compose, originFor } from '#verification/api/stack.mjs';
 
 async function request(path, expected, { body, service }, options) {
