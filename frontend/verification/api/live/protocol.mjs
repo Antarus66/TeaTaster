@@ -1,5 +1,7 @@
 import { strict as assert } from 'node:assert';
 
+import { resources } from '#verification/api/resources.mjs';
+
 // Never publish concrete routes or header values. The reporter catches assertion
 // failures and identifies the case by its reviewed name only.
 export function checkResponse(expected, response) {
@@ -77,9 +79,20 @@ export async function inspectProtocol(session, expected, path, { anonymous, etag
     return;
   }
 
-  const allowed = ['GET', 'HEAD', 'OPTIONS'];
+  const allowed = name.startsWith('resource-')
+    ? Object.values(resources)
+        .filter(([, path]) => expected.path === '/api/v2/' + path)
+        .map(([method]) => method)
+    : ['GET'];
+  allowed.push('OPTIONS');
 
-  if (name !== 'sessionOptions' && !expected.path.startsWith('/api/v2/wheels/')) {
+  if (allowed.includes('GET')) allowed.push('HEAD');
+
+  if (
+    !name.startsWith('resource-') &&
+    name !== 'sessionOptions' &&
+    !expected.path.startsWith('/api/v2/wheels/')
+  ) {
     allowed.push('PATCH');
   }
 
@@ -91,7 +104,7 @@ export async function inspectProtocol(session, expected, path, { anonymous, etag
     assert.deepEqual(
       methods(response.headers, 'accept-patch'),
       new Set(
-        name === 'grantOptions'
+        name === 'grantOptions' || name.startsWith('resource-')
           ? ['application/json']
           : ['application/json', 'application/x-www-form-urlencoded', 'multipart/form-data'],
       ),

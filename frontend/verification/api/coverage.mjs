@@ -1,4 +1,4 @@
-import { resourceCases } from '#verification/api/resources.mjs';
+import { resourceCases, resourceProbes } from '#verification/api/resources.mjs';
 
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
 const cases = {
@@ -150,6 +150,7 @@ const contracts = Object.entries(cases).map(([name, description]) => {
 
 // These are HTTP protocol checks outside the generated JSON operations.
 const probes = {
+  ...resourceProbes(),
   headV2Current: 'HEAD /api/v2/wheels/current/ 200',
   headV2Pinned: 'HEAD /api/v2/wheels/{id}/ 200',
   headV2Missing: 'HEAD /api/v2/wheels/{id}/ 404 application/problem+json',

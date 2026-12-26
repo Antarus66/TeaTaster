@@ -21,6 +21,23 @@ export const resources = {
   purge: ['POST', 'trash/purges/'],
 };
 
+// Read exact protocol metadata independently from the OpenAPI body checks.
+export function resourceProbes() {
+  const cases = {};
+
+  for (const [key, [method, path]] of Object.entries(resources)) {
+    if (method !== 'GET' && key !== 'purge') continue;
+
+    const target = '/api/v2/' + path;
+    cases['resource-' + key + '-methods'] = 'OPTIONS ' + target + ' 200';
+    cases['resource-' + key + '-unsupported'] = 'PUT ' + target + ' 405 application/problem+json';
+
+    if (method === 'GET') cases['resource-' + key + '-head'] = 'HEAD ' + target + ' 200';
+  }
+
+  return cases;
+}
+
 export const errors = {
   legacy: [400, ['change']],
   earlier: [412, ['correct', 'move', 'edit', 'change']],

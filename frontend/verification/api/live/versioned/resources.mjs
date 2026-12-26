@@ -129,6 +129,7 @@ async function permissions(read, detail) {
   assert.match(issued.data.path, /^\/share\/[^/]+$/);
   const token = issued.data.path.slice(7);
   const visitor = { token, anonymous: true };
+  await inspect(read, 'public', visitor);
   checkPublic(await read('public', 'Visitor', visitor), detail, false);
   const consent = await update('Consent', issued.etag, { include_notes: true });
   assert.equal(consent.data.include_notes, true);
@@ -139,6 +140,13 @@ async function permissions(read, detail) {
   await read('change', 'earlier', { id, ifMatch: current.etag, body: { enabled: true } });
   await read('public', 'revoked', visitor);
   assert.deepEqual(await read('grant', 'Disabled', { id }), current.data);
+}
+
+async function inspect(read, key, options) {
+  await read(key, 'methods', options);
+  await read(key, 'unsupported', options);
+
+  if (key !== 'purge') await read(key, 'head', options);
 }
 
 async function bin(read, id) {
@@ -185,6 +193,14 @@ export async function exerciseResources(read, login, member, wheel, leaf, call) 
   };
   const { detail, receipt } = await submit(read, tea.data, body);
   assert.deepEqual(await call('versionOneReplay', { body }), receipt);
+
+  for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge'])
+    await inspect(read, key);
+
+  await inspect(read, 'tea', { id: tea.data.id, etag: tea.etag });
+
+  for (const key of ['state', 'detail', 'grant']) await inspect(read, key, { id: receipt.id });
+
   await permissions(read, detail);
   await bin(read, receipt.id);
   assert.deepEqual(await read('save', 'Purged', { body }), receipt);
