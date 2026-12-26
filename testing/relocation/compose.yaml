@@ -1,0 +1,17 @@
+services:
+  api:
+    command: gunicorn mock_wsgi -b 0.0.0.0:8000
+    environment:
+      DJANGO_SETTINGS_MODULE: relocation.settings
+    volumes:
+      - ./testing/mock_wsgi.py:/app/mock_wsgi.py:ro
+      - ./testing/relocation:/app/relocation:ro
+      - ${RELOCATION_DIR:?}/scenario:/scenario:ro
+    ports: ["127.0.0.1::8000"]
+  web:
+    build:
+      context: ${RELOCATION_DIR:?}/frontend
+      args:
+        NEXT_PUBLIC_API_VALIDATION: strict
+    environment:
+      TEA_API_VERSION: v2
