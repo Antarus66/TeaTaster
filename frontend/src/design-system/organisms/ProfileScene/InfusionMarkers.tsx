@@ -1,22 +1,28 @@
 import { useTranslation } from 'react-i18next';
 
+import type { Plane, Selection } from '@/domain/profile';
+
 import { ProfileNumber } from '@/design-system';
 import { matches } from '@/design-system/profile/projection/projection';
-import type { useStage } from '@/design-system/organisms/ProfileScene/useStage';
+import type { Level } from '@/design-system/profile/projection/annotations';
 
 import s from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 
-type MarkerProps = Pick<ReturnType<typeof useStage>, 'slots' | 'group' | 'selection' | 'model'> & {
+type MarkerProps = {
+  slots: readonly Level[];
+  group?: number;
+  selection: Selection;
+  planes: readonly Plane[];
   onSelect: (number: number) => void;
 };
 
-export function InfusionMarkers({ slots, group, selection, model, onSelect }: MarkerProps) {
+export function InfusionMarkers({ slots, group, selection, planes, onSelect }: MarkerProps) {
   const { t } = useTranslation();
 
   const markers = slots.map(({ number, x, y, size }) => {
     const highlighted =
       'id' in selection &&
-      model.planes.some((p) => p.number === number && p.points.some((m) => matches(selection, m)));
+      planes.some((p) => p.number === number && p.points.some((m) => matches(selection, m)));
 
     const selectGroup = () => onSelect(number);
 

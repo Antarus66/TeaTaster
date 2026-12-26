@@ -26,32 +26,9 @@ function diskStyle(frame: Projection): DiskStyle {
 
 function Stage(props: StageProps) {
   const { data, state, dispatch, moving, zoom } = props;
-  const {
-    minZoom,
-    maxZoom,
-    t,
-    view,
-    selection,
-    group,
-    camera,
-    frame,
-    selected,
-    tower,
-    help,
-    canvas,
-    summary,
-    hint,
-    act,
-    down,
-    move,
-    release,
-    show,
-    slots,
-    model,
-    tip,
-    labels,
-    empty,
-  } = useStage(props);
+  const { view, selection } = state;
+  const { canvas, tip, ...stage } = useStage(props);
+  const { t, tower, frame, hint, show, slots, act } = stage;
 
   const toggle = (type: 'names' | 'infusions') => ({
     checked: state[type],
@@ -90,37 +67,37 @@ function Stage(props: StageProps) {
         data-unfold={frame?.unfold.toFixed(3)}
         data-lift={frame?.lift.toFixed(3)}
         data-zoom={zoom.toFixed(2)}
-        data-angle={camera.azimuth.toFixed(2)}
+        data-angle={stage.camera.azimuth.toFixed(2)}
       >
         {frame && data.tree && (
           <div className={s.disk} aria-hidden="true" inert style={diskStyle(frame)}>
-            <Disk width={1060} aromaTree={data.tree} selected={selected} projection />
+            <Disk width={1060} aromaTree={data.tree} selected={stage.selected} projection />
           </div>
         )}
-        <span hidden id={help}>
+        <span hidden id={stage.help}>
           {t(tower ? 'profile.towerHelp' : 'profile.planHelp')}
         </span>
         <canvas
           ref={canvas}
           tabIndex={moving ? -1 : 0}
           role="img"
-          aria-label={t(tower ? 'profile.towerTitle' : 'profile.plan') + ' · ' + summary}
-          aria-describedby={help}
+          aria-label={t(tower ? 'profile.towerTitle' : 'profile.plan') + ' · ' + stage.summary}
+          aria-describedby={stage.help}
           onKeyDown={handleKeyDown}
           style={{ cursor: hint ? 'pointer' : tower ? 'grab' : 'crosshair' }}
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={release}
-          onLostPointerCapture={release}
-          onPointerCancel={release}
+          onPointerDown={stage.pointer.down}
+          onPointerMove={stage.pointer.move}
+          onPointerUp={stage.pointer.release}
+          onLostPointerCapture={stage.pointer.release}
+          onPointerCancel={stage.pointer.release}
           onPointerLeave={hidePointerHint}
         />
         {slots.length > 0 && (
           <InfusionMarkers
             slots={slots}
-            group={group}
+            group={stage.group}
             selection={selection}
-            model={model}
+            planes={stage.model.planes}
             onSelect={selectLevel}
           />
         )}
@@ -128,13 +105,13 @@ function Stage(props: StageProps) {
           <output ref={tip} className={s.hint}>
             {occurrenceLabel(
               t,
-              labels.get(hint.point.id)?.name ?? '',
+              stage.labels.get(hint.point.id)?.name ?? '',
               hint.point.number,
               hint.point.recorded,
             )}
           </output>
         )}
-        {empty && !moving && (
+        {stage.empty && !moving && (
           <div className={s.empty}>
             <Text>{t('profile.empty')}</Text>
           </div>
@@ -144,14 +121,14 @@ function Stage(props: StageProps) {
         <CameraControls
           labels={cameraLabels(t)}
           disabled={moving}
-          summary={summary}
+          summary={stage.summary}
           names={tower ? toggle('names') : undefined}
           infusions={tower && data.tracking ? toggle('infusions') : undefined}
           onZoomIn={zoomIn}
           onZoomOut={zoomOut}
           onReset={resetCamera}
-          zoomInDisabled={zoom >= maxZoom}
-          zoomOutDisabled={zoom <= minZoom}
+          zoomInDisabled={zoom >= stage.maxZoom}
+          zoomOutDisabled={zoom <= stage.minZoom}
         />
       )}
     </div>

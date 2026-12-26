@@ -28,14 +28,13 @@ type SessionProps = {
   afterLogout: (owner: string, expected: Draft[]) => Promise<Draft[]>;
 };
 
-export function SessionProvider({ children, beforeLogout, afterLogout }: SessionProps) {
+function useLogout(
+  { session, invalidate, refresh }: ReturnType<typeof useSessionState>,
+  beforeLogout: SessionProps['beforeLogout'],
+  afterLogout: SessionProps['afterLogout'],
+) {
   const router = useRouter();
-  const { t } = useTranslation();
   const [notice, notify] = useState('');
-  const [open, show] = useState(false);
-  const providerForm = useRef<HTMLFormElement>(null);
-  const returnPath = useRef<HTMLInputElement>(null);
-  const { session, failed, invalidate, refresh } = useSessionState(show);
 
   async function logout() {
     const owner = session?.user?.id;
@@ -71,6 +70,20 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
     }
   }
 
+  return { notice, logout };
+}
+
+export function SessionProvider({ children, beforeLogout, afterLogout }: SessionProps) {
+  const { t } = useTranslation();
+  const [open, show] = useState(false);
+  const providerForm = useRef<HTMLFormElement>(null);
+  const returnPath = useRef<HTMLInputElement>(null);
+  const sessionState = useSessionState(show);
+  const { session, failed, refresh } = sessionState;
+  const { notice, logout } = useLogout(sessionState, beforeLogout, afterLogout);
+  const failedSignIn = failed || (session && !session.csrf);
+  const status = failedSignIn ? 'failed' : session ? 'ready' : 'loading';
+
   function start(provider: SignInProvider) {
     const form = providerForm.current;
 
@@ -95,13 +108,7 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
         logout,
       }}
     >
-      <SignInContext.Provider
-        value={{
-          status: failed || (session && !session.csrf) ? 'failed' : session ? 'ready' : 'loading',
-          start,
-          retry: refresh,
-        }}
-      >
+      <SignInContext.Provider value={{ status, start, retry: refresh }}>
         {notice && <Alert>{t(notice)}</Alert>}
         {children}
         <form ref={providerForm} method="post" hidden>

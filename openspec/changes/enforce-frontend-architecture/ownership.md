@@ -12,6 +12,10 @@ file by owner. Static assets under `public/` and reference images stay in place.
 - The collection route delegates the library, reads and writes to tea collection.
 - Draft storage stays with tasting. Selection and measurement rules are pure models.
   Domain modules contain the contracts for tea, the wheel, tasting and profiles.
+- Drafts owns navigation and the dialogs for starting or continuing a tasting.
+  The useDraftStorage hook owns local revisions, queued writes and storage events.
+  The useAssignments hook manages the assignment dialog and restores focus.
+  TeaArchive owns the archive list, restore controls and feedback in Library.
 - The new tasting route delegates rendering to LiveWorkspace. Its services own the save protocol.
 - The owner route supplies callbacks to PrivateReview. The share route loads SharedResult.
   The shell connects draft preferences and grant requests to PrivacyDrawer.
@@ -359,15 +363,15 @@ Each path is relative to the directory in the first column.
 | `src/features/tasting/components` | `AssignmentDialog.tsx` |
 | `src/features/tasting/components/AssignInfusions` | `AssignmentRow.tsx` |
 | `src/features/tasting/components/DraftNotice` | `DraftNotice.module.css`, `DraftNotice.tsx` |
-| `src/features/tasting/components/LiveWorkspace` | `LiveWheel.tsx`, `LiveWorkspace.tsx`, `useLiveProfile.ts`, `useWorkspacePanes.ts` |
+| `src/features/tasting/components/LiveWorkspace` | `LiveWheel.tsx`, `LiveWorkspace.tsx`, `useAssignments.ts`, `useLiveProfile.ts`, `useWorkspacePanes.ts` |
 | `src/features/tasting/components/Save` | `TeaPicker.tsx`, `useSaveSubmission.ts` |
 | `src/features/tasting/components/SelectionTray` | `SelectionTray.module.css`, `SelectionTray.tsx` |
 | `src/features/tasting/components/Tracking` | `Tracking.module.css` |
-| `src/features/tasting/hooks` | `useTeaOptions.ts`, `useWorkspaceSize.ts` |
+| `src/features/tasting/hooks` | `useDraftStorage.test.js`, `useDraftStorage.ts`, `useTeaOptions.ts`, `useWorkspaceSize.ts` |
 | `src/features/tasting/models` | `measurements.ts`, `selections.ts` |
 | `src/features/tasting/services` | `saveTasting.test.ts`, `saveTasting.ts` |
 | `src/features/tea-collection` | `index.ts` |
-| `src/features/tea-collection/components/Library` | `Library.module.css`, `Library.tsx` |
+| `src/features/tea-collection/components/Library` | `Library.module.css`, `Library.tsx`, `TeaArchive.tsx` |
 | `src/features/tea-collection/hooks` | `useCollection.ts` |
 | `src/features/tea-collection/services` | `teaService.ts` |
 | `src/shared/hooks` | `index.ts`, `wheelSize.ts` |

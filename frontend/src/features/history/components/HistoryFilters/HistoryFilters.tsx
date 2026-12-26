@@ -38,6 +38,49 @@ type HistoryFiltersProps = {
   onApply: (query: Filters) => void;
 };
 
+type AppliedFiltersProps = {
+  query: Filters;
+  options: ReturnType<typeof filterOptions>;
+  commit: (next: Filters) => void;
+};
+
+function AppliedFilters({ query, options, commit }: AppliedFiltersProps) {
+  const { t, i18n } = useTranslation();
+  const label = (k: Key) => t('ui.' + criteria[k]);
+  const applied = keys.filter((k) => query[k]);
+
+  const chips = applied.map((k) => {
+    const criterion = label(k);
+    const value = filterValue(k, query[k] ?? '', options, i18n.language);
+
+    const removeCriterion = () => commit(removeFilter(query, k));
+
+    return (
+      <FilterChip
+        key={k}
+        className="pill"
+        criterion={criterion}
+        value={value}
+        removeLabel={t('ui.remove', { label: criterion + ' · ' + value })}
+        onRemove={removeCriterion}
+      />
+    );
+  });
+
+  const clearFilters = () => commit({});
+
+  return (
+    <>
+      <div className={styles.labels}>{chips}</div>
+      {!!applied.length && (
+        <Button variant="quiet" onClick={clearFilters}>
+          {t('ui.clearAll')}
+        </Button>
+      )}
+    </>
+  );
+}
+
 export default function HistoryFilters({ query, types, data, onApply }: HistoryFiltersProps) {
   const { t, i18n } = useTranslation();
   const compact = useSyncExternalStore(subscribe, matchesPhone, () => false);
@@ -45,8 +88,6 @@ export default function HistoryFilters({ query, types, data, onApply }: HistoryF
   const [draft, setDraft] = useState<Filters | null>(null);
   const [invalid, setInvalid] = useState(false);
   const options = filterOptions(types, data?.aromas ?? [], i18n.language);
-  const label = (k: Key) => t('ui.' + criteria[k]);
-  const applied = keys.filter((k) => query[k]);
 
   function close() {
     setDraft(null);
@@ -119,26 +160,6 @@ export default function HistoryFilters({ query, types, data, onApply }: HistoryF
 
   const toggleFilters = () => (draft ? close() : setDraft({ ...query }));
 
-  const chips = applied.map((k) => {
-    const criterion = label(k);
-    const value = filterValue(k, query[k] ?? '', options, i18n.language);
-
-    const removeCriterion = () => commit(removeFilter(query, k));
-
-    return (
-      <FilterChip
-        key={k}
-        className="pill"
-        criterion={criterion}
-        value={value}
-        removeLabel={t('ui.remove', { label: criterion + ' · ' + value })}
-        onRemove={removeCriterion}
-      />
-    );
-  });
-
-  const clearFilters = () => commit({});
-
   const focusTrigger = () => trigger.current?.focus();
 
   return (
@@ -151,12 +172,7 @@ export default function HistoryFilters({ query, types, data, onApply }: HistoryF
           aria-expanded={!!draft}
           onClick={toggleFilters}
         />
-        <div className={styles.labels}>{chips}</div>
-        {!!applied.length && (
-          <Button variant="quiet" onClick={clearFilters}>
-            {t('ui.clearAll')}
-          </Button>
-        )}
+        <AppliedFilters query={query} options={options} commit={commit} />
       </div>
       {compact ? (
         <Dialog

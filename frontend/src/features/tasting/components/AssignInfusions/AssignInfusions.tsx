@@ -19,17 +19,7 @@ type Props = {
   onConfirm: (picks: Draft['picks']) => void;
 };
 
-export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }: Props) {
-  const {
-    t,
-    i18n: { language },
-  } = useTranslation();
-  const [picks, setPicks] = useState(initial);
-  const [start, setStart] = useState(0);
-  const guidance = useId();
-  const cancel = useRef<HTMLButtonElement>(null);
-  const bins = useRef(new Map<string, HTMLButtonElement>());
-  const numbers = Array.from({ length: rangeSize }, (_, i) => start + i + 1);
+function assignmentSummary(aromas: Aroma[], picks: Draft['picks'], language: string) {
   const rows = aromas
     .filter(({ id }) => picks[id])
     .sort((a, b) => a.label(language).localeCompare(b.label(language), locale(language)));
@@ -42,6 +32,22 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
       occupied[Math.floor((n - 1) / rangeSize)] = true;
     }
   }
+
+  return { rows, occupied, incomplete };
+}
+
+export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }: Props) {
+  const {
+    t,
+    i18n: { language },
+  } = useTranslation();
+  const [picks, setPicks] = useState(initial);
+  const [start, setStart] = useState(0);
+  const guidance = useId();
+  const cancel = useRef<HTMLButtonElement>(null);
+  const removeButtons = useRef(new Map<string, HTMLButtonElement>());
+  const numbers = Array.from({ length: rangeSize }, (_, i) => start + i + 1);
+  const { rows, occupied, incomplete } = assignmentSummary(aromas, picks, language);
 
   function toggle(id: string, n: number) {
     const values = picks[id];
@@ -57,7 +63,7 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
     const next = { ...picks };
     delete next[rows[index].id];
     const neighbor = rows[index + 1] ?? rows[index - 1];
-    const target = neighbor ? bins.current.get(neighbor.id) : cancel.current;
+    const target = neighbor ? removeButtons.current.get(neighbor.id) : cancel.current;
     setPicks(next);
     target?.focus();
   }
@@ -72,9 +78,9 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
     const { id } = aroma;
     const registerButton = (button: HTMLButtonElement | null) => {
       if (button) {
-        bins.current.set(id, button);
+        removeButtons.current.set(id, button);
       } else {
-        bins.current.delete(id);
+        removeButtons.current.delete(id);
       }
     };
 

@@ -76,34 +76,30 @@ export default function OwnerReview({ Privacy, result, ready, again, trash, upda
           </>
         }
       />
-      {editing && <Correction result={result} update={update} cancel={close} done={close} />}
+      {editing && <Correction result={result} update={update} onClose={close} />}
     </>
   );
 }
 
-function Correction({
-  result,
-  update,
-  done,
-  cancel,
-}: {
-  cancel: () => void;
+type CorrectionProps = {
   result: Display;
-  done: () => void;
   update: OwnerProps['update'];
-}) {
+  onClose: () => void;
+};
+
+function Correction({ result, update, onClose }: CorrectionProps) {
   const { t } = useTranslation();
-  const [value, set] = useState<Metadata>({
+  const [value, setValue] = useState<Metadata>(() => ({
     rating: result.rating,
     notes: result.notes,
     brewing: Object.fromEntries(result.groups.map((g) => [g.number || 0, g])),
-  });
+  }));
   const [error, warn] = useState('');
   const [busy, setBusy] = useState(false);
   const keys = result.groups.map((g) => g.number || 0);
 
   const closeEditor = () => {
-    if (!busy) cancel();
+    if (!busy) onClose();
   };
 
   const submitEdit = async (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -114,7 +110,7 @@ function Correction({
     setBusy(true);
     try {
       await update(parameters(value, keys));
-      done();
+      onClose();
     } catch (e) {
       warn(e instanceof Error ? e.message : t('ui.fetchError'));
       setBusy(false);
@@ -127,14 +123,14 @@ function Correction({
       <DialogContent>
         <form style={{ width: '100%' }} onSubmit={submitEdit}>
           <fieldset disabled={busy} style={{ padding: 0, margin: 0, border: 0, minWidth: 0 }}>
-            <MetadataForm value={value} keys={keys} change={set} />
+            <MetadataForm value={value} keys={keys} change={setValue} />
           </fieldset>
           {error && <Alert>{error}</Alert>}
           <ActionRow>
             <Button variant="primary" type="submit" busy={busy}>
               {t('ui.apply')}
             </Button>
-            <Button disabled={busy} onClick={cancel}>
+            <Button disabled={busy} onClick={onClose}>
               {t('ui.cancel')}
             </Button>
           </ActionRow>

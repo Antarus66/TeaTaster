@@ -1,18 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
-import {
-  ArchiveButton,
-  ArchiveDrawer,
-  Button,
-  IconButton,
-  Input,
-  ListingLayout,
-  RestoreButton,
-  Select,
-  TeaRow,
-} from '@/design-system';
+import { Button, IconButton, Input, ListingLayout, Select, TeaRow } from '@/design-system';
 import type { Tea } from '@/domain/tea';
 
+import { TeaArchive } from '@/features/tea-collection/components/Library/TeaArchive';
 import { useCollection } from '@/features/tea-collection/hooks/useCollection';
 
 import collectionStyles from '@/features/tea-collection/components/Library/Library.module.css';
@@ -79,72 +70,59 @@ function TeaEditor({ tea, types, busy, saveTea, cancelEdit }: EditorProps) {
   );
 }
 
+type RowProps = {
+  tea: Tea;
+  busy: boolean;
+  canEdit: boolean;
+  edit: (id: number) => void;
+  saveTea: EditorProps['saveTea'];
+};
+
+function CollectionRow({ tea, busy, canEdit, edit, saveTea }: RowProps) {
+  const { t } = useTranslation();
+  const editTea = () => edit(tea.id);
+
+  const archiveTea = () => saveTea(tea.id, { archive: true });
+
+  return (
+    <TeaRow name={tea.name} details={[tea.type_name, tea.producer].filter(Boolean).join(' · ')}>
+      <div className={`teaActions ${collectionStyles.teaActions}`}>
+        <IconButton
+          disabled={!canEdit}
+          glyph="Pencil"
+          aria-label={t('ui.edit') + ' ' + tea.name}
+          onClick={editTea}
+        />
+        <IconButton
+          disabled={busy}
+          glyph="Trash2"
+          aria-label={t('ui.archive') + ' ' + tea.name}
+          onClick={archiveTea}
+        />
+      </div>
+    </TeaRow>
+  );
+}
+
 export function Library() {
   const { t } = useTranslation();
   const { teas, types, editing, edit, error, busy, archive, retry, saveTea, cancelEdit } =
     useCollection();
   const editorProps = { types, busy, saveTea, cancelEdit };
   const canEdit = !busy && editing === undefined;
-
-  function row(v: Tea, archived = false) {
-    const restoreTea = () => saveTea(v.id, { archive: false });
-
-    const editTea = () => edit(v.id);
-
-    const archiveTea = () => saveTea(v.id, { archive: true });
-
-    return (
-      <TeaRow
-        key={v.id}
-        name={v.name}
-        details={[v.type_name, v.producer].filter(Boolean).join(' · ')}
-      >
-        {archived ? (
-          <RestoreButton
-            label={t('ui.restore') + ' ' + v.name}
-            disabled={busy}
-            onRestore={restoreTea}
-          />
-        ) : (
-          <div className={`teaActions ${collectionStyles.teaActions}`}>
-            <IconButton
-              disabled={!canEdit}
-              glyph="Pencil"
-              aria-label={t('ui.edit') + ' ' + v.name}
-              onClick={editTea}
-            />
-            <IconButton
-              disabled={busy}
-              glyph="Trash2"
-              aria-label={t('ui.archive') + ' ' + v.name}
-              onClick={archiveTea}
-            />
-          </div>
-        )}
-      </TeaRow>
-    );
-  }
+  const rowProps = { busy, canEdit, edit, saveTea };
 
   const addTea = () => edit(0);
 
-  const activeRows = teas?.map((v) =>
-    v.id === editing ? <TeaEditor key={v.id} tea={v} {...editorProps} /> : row(v),
-  );
+  const restoreTea = (id: number) => saveTea(id, { archive: false });
 
-  const archivedRows =
-    archive.expanded &&
-    (archive.failed ? (
-      <p role="alert">
-        {t('ui.fetchError')}{' '}
-        <Button className="btn" onClick={archive.retry}>
-          {t('ui.retry')}
-        </Button>
-      </p>
-    ) : archive.rows?.length ? (
-      archive.rows.map((v) => row(v, true))
+  const activeRows = teas?.map((tea) =>
+    tea.id === editing ? (
+      <TeaEditor key={tea.id} tea={tea} {...editorProps} />
     ) : (
-      <p>{t(archive.rows ? 'ui.noArchive' : 'ui.loading')}</p>
-    ));
+      <CollectionRow key={tea.id} tea={tea} {...rowProps} />
+    ),
+  );
 
   return (
     <ListingLayout className={`paper listing ${listingStyles.paper} ${listingStyles.listing}`}>
@@ -166,17 +144,7 @@ export function Library() {
         {editing === 0 && <TeaEditor key={0} {...editorProps} />}
         {activeRows}
       </section>
-      <ArchiveButton open={archive.expanded} label={t('ui.showArchive')} onOpen={archive.open} />
-      <ArchiveDrawer
-        open={archive.expanded}
-        onClose={archive.close}
-        title={t('ui.archivedTeas')}
-        closeLabel={t('ui.close')}
-      >
-        <small>{t('ui.archiveHelp')}</small>
-        {archive.restoreError && <p role="alert">{t('ui.restoreError')}</p>}
-        {archivedRows}
-      </ArchiveDrawer>
+      <TeaArchive archive={archive} busy={busy} restore={restoreTea} />
     </ListingLayout>
   );
 }

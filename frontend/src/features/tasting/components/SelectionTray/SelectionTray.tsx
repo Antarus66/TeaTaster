@@ -15,10 +15,8 @@ type TrayProps = GroupDisclosure & {
   remove: (id: string, n?: number) => void;
 };
 
-export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: TrayProps) {
-  const { t } = useTranslation();
+function useTrayFocus(active: number | undefined, remove: TrayProps['remove']) {
   const tray = useRef<HTMLDivElement>(null);
-  const active = rows.find((row) => row.current)?.number;
 
   useEffect(() => {
     const el = tray.current;
@@ -48,6 +46,14 @@ export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: 
       });
     }
   }
+
+  return { tray, removePick };
+}
+
+export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: TrayProps) {
+  const { t } = useTranslation();
+  const active = rows.find((row) => row.current)?.number;
+  const { tray, removePick } = useTrayFocus(active, remove);
 
   const selections = rows.map((row) => (
     <SelectionRow

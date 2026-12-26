@@ -11,63 +11,75 @@ import Counter from '@/features/tasting/components/Counter/Counter';
 import styles from '@/design-system/styles/phone.module.css';
 import trackingStyles from '@/features/tasting/components/Tracking/Tracking.module.css';
 
-export default function Tracking({
-  draft,
-  onAssign,
-  phone = false,
-}: {
+type TrackingProps = {
   phone?: boolean;
   draft: Draft;
   onAssign: () => void;
-}) {
+};
+
+type ShortcutProps = {
+  current: number;
+  expanded: boolean;
+  onToggle: () => void;
+  select: (number: number) => void;
+};
+
+function PhoneShortcuts({ current, expanded, onToggle, select }: ShortcutProps) {
+  const { t } = useTranslation();
+  const { numbers: choices, next } = shortcuts(current);
+  const selectNext = () => select(next);
+
+  return (
+    <div className={styles.shortcuts}>
+      <Button variant="quiet" aria-expanded={expanded} onClick={onToggle}>
+        {t('ui.shortInfusion')}
+      </Button>
+      <InfusionSelector
+        label={t('ui.currentNumber')}
+        numbers={choices}
+        current={current}
+        onChange={select}
+      />
+      <Button
+        aria-label={t('ui.addInfusion')}
+        disabled={current >= maxInfusions}
+        onClick={selectNext}
+      >
+        +
+      </Button>
+    </div>
+  );
+}
+
+export default function Tracking({ draft, onAssign, phone = false }: TrackingProps) {
   const { edit } = useDraft();
   const { t } = useTranslation();
   const [full, show] = useState(false);
   const compact = phone && draft.tracking;
-  const { numbers: choices, next } = shortcuts(draft.current);
   const select = (current: number) => void edit((d) => ({ ...d, current }));
 
-  function change() {
+  function changeTracking() {
+    show(false);
+
     const needsAssignments =
       !draft.tracking && Object.values(draft.picks).some((numbers) => numbers.length === 0);
 
-    if (needsAssignments) {
-      onAssign();
-    } else {
-      void edit((d) => ({ ...d, tracking: !d.tracking }));
-    }
+    if (needsAssignments) return onAssign();
+
+    void edit((current) => ({ ...current, tracking: !current.tracking }));
   }
 
   const toggleDetails = () => show(!full);
 
-  const selectNext = () => select(next);
-
-  const changeTracking = () => {
-    show(false);
-    change();
-  };
-
   return (
     <>
       {compact && (
-        <div className={styles.shortcuts}>
-          <Button variant="quiet" aria-expanded={full} onClick={toggleDetails}>
-            {t('ui.shortInfusion')}
-          </Button>
-          <InfusionSelector
-            label={t('ui.currentNumber')}
-            numbers={choices}
-            current={draft.current}
-            onChange={select}
-          />
-          <Button
-            aria-label={t('ui.addInfusion')}
-            disabled={draft.current >= maxInfusions}
-            onClick={selectNext}
-          >
-            +
-          </Button>
-        </div>
+        <PhoneShortcuts
+          current={draft.current}
+          expanded={full}
+          onToggle={toggleDetails}
+          select={select}
+        />
       )}
       {(!compact || full) && (
         <>

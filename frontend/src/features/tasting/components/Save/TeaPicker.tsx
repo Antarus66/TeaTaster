@@ -32,6 +32,8 @@ export function TeaPicker({
   const { t } = useTranslation();
   const { edit } = useDraft();
   const { teas, types, loaded, failed } = options;
+  const invalid = missing || unavailable;
+  const showSavedPlaceholder = draft.tea && (!loaded || unavailable);
 
   const toggleCreate = () => {
     clearMissingTea();
@@ -82,13 +84,13 @@ export function TeaPicker({
           density="compact"
           id="tea-choice"
           disabled={!loaded}
-          aria-invalid={missing || unavailable}
-          aria-describedby={missing || unavailable ? 'tea-error' : undefined}
+          aria-invalid={invalid}
+          aria-describedby={invalid ? 'tea-error' : undefined}
           value={draft.tea || ''}
           onChange={selectTea}
         >
           <option value="">{t('ui.selectTea')}</option>
-          {draft.tea && (!loaded || unavailable) && (
+          {showSavedPlaceholder && (
             <option disabled value={draft.tea}>
               #{draft.tea} · {t(loaded ? 'ui.archived' : 'ui.loading')}
             </option>
@@ -96,7 +98,7 @@ export function TeaPicker({
           {teaOptions}
         </Select>
       </FormField>
-      {(missing || unavailable) && (
+      {invalid && (
         <div id="tea-error" role="alert">
           {t(unavailable ? 'ui.chooseAnother' : 'ui.chooseTea')}
         </div>

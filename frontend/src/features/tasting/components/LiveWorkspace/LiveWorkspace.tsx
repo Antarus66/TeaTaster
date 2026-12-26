@@ -1,16 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { Heading, Landscape, ScrollPanel, ScrollToolbar, Text } from '@/design-system';
 import { phoneWheel, useSquare } from '@/shared/hooks';
-import type { Aroma } from '@/domain/wheel';
-import type { Draft } from '@/domain/tasting';
 import type { api } from '@/shared/http';
 import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
 
 import { useWorkspaceSize } from '@/features/tasting/hooks/useWorkspaceSize';
+import { useAssignments } from '@/features/tasting/components/LiveWorkspace/useAssignments';
 import { useWorkspacePanes } from '@/features/tasting/components/LiveWorkspace/useWorkspacePanes';
 import { PaneSwitch } from '@/design-system/molecules/scroll/PaneSwitch';
 import { LiveWheel } from '@/features/tasting/components/LiveWorkspace/LiveWheel';
@@ -40,7 +39,6 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
   const { draft } = useDraft();
   const { ref, size } = useSquare();
   const guest = !!draft && !owner;
-  const [assigning, setAssigning] = useState<{ draft: Draft; picks: Aroma[] }>();
   const { area, dimensions } = useWorkspaceSize();
   const panes = useWorkspacePanes(draft, initialDetails, remember);
   const [selection, setTea] = useState<{ id: string; name: string; facts?: string }>();
@@ -52,26 +50,11 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
   const live = useLiveProfile(draft, panes.showSelections);
   const { tree, picks, group } = live;
   const diameter = phoneWheel(dimensions.width, dimensions.height, panes.active);
-  const trackingRef = useRef<HTMLDivElement>(null);
-
-  function closeAssignment() {
-    setAssigning(undefined);
-    // Rotation can unmount the element to which Dialog normally returns focus.
-    requestAnimationFrame(() => {
-      if (document.activeElement !== document.body) return;
-
-      const selector = 'input[type=checkbox], button';
-      const target = trackingRef.current?.querySelector<HTMLElement>(selector);
-
-      if (target?.getClientRects().length) return target.focus();
-
-      area.current?.querySelector<HTMLButtonElement>('.switch')?.focus();
-    });
-  }
-
-  const startAssignment = () => {
-    if (draft) setAssigning({ draft, picks });
-  };
+  const { trackingRef, assigning, startAssignment, closeAssignment } = useAssignments(
+    draft,
+    picks,
+    area,
+  );
 
   const tracking = draft && !draft.pending && (
     <ScrollToolbar ref={trackingRef}>

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button, ScrollForm } from '@/design-system';
 import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
 import { api } from '@/shared/http';
-import type { Metadata } from '@/domain/tasting';
+import type { Draft, Metadata } from '@/domain/tasting';
 import { TeaPicker } from '@/features/tasting/components/Save/TeaPicker';
 
 import { useSaveSubmission } from '@/features/tasting/components/Save/useSaveSubmission';
@@ -29,6 +29,26 @@ export default function Save(props: SaveProps) {
   return <OwnerSave key={props.owner} {...props} />;
 }
 
+function useSelectedTea(
+  draft: Draft | undefined,
+  options: ReturnType<typeof useTeaOptions>,
+  setTea: SaveProps['setTea'],
+) {
+  const { teas, types, loaded } = options;
+  const savedTea = teas.find((v) => v.id === draft?.tea);
+  const tea = draft?.tea ? savedTea : draft?.inline;
+  const teaName = tea?.name ?? '';
+  const typeName = savedTea?.type_name ?? types.find((type) => type.id === Number(tea?.type))?.name;
+  const facts = [typeName, tea?.year].filter(Boolean).join(' · ');
+  const id = draft?.id;
+
+  useEffect(() => {
+    if (id) setTea?.({ id, name: teaName, facts });
+  }, [id, teaName, facts, setTea]);
+
+  return { unavailable: !!draft?.tea && loaded && !savedTea };
+}
+
 function OwnerSave({
   owner,
   refresh,
@@ -47,21 +67,10 @@ function OwnerSave({
   const { sending, missing, error, alert, submit, clearMissingTea, reportInvalidData } =
     useSaveSubmission({ request, refresh, reveal, retryTeaOptions });
   const options = useTeaOptions(owner, attempt, request);
-  const { teas, types, loaded } = options;
-  const savedTea = teas.find((v) => v.id === draft?.tea);
-  const tea = draft?.tea ? savedTea : draft?.inline;
-  const teaName = tea?.name ?? '';
-  const typeName = savedTea?.type_name ?? types.find((type) => type.id === Number(tea?.type))?.name;
-  const facts = [typeName, tea?.year].filter(Boolean).join(' · ');
-  const id = draft?.id;
-
-  useEffect(() => {
-    if (id) setTea?.({ id, name: teaName, facts });
-  }, [id, teaName, facts, setTea]);
+  const { unavailable } = useSelectedTea(draft, options, setTea);
 
   if (!draft || !owner) return null;
 
-  const unavailable = !!draft.tea && loaded && !savedTea;
   const locked = sending || !!draft.pending;
   const hasPicks = Object.keys(draft.picks).length > 0;
   const cannotSubmit = sending || (!draft.pending && (!hasPicks || unavailable));

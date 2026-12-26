@@ -21,36 +21,11 @@ type Props = {
   intensity?: Editor;
 };
 
-export default function AromaCircle(props: Props) {
-  const { width, aromaTree, onPick, preview, projection, selected = [], intensity } = props;
-  const { t, i18n } = useTranslation();
-  const { outer, taste, character, spans, levels } = useMemo(() => layout(aromaTree), [aromaTree]);
-  const editor = useIntensity(outer, intensity);
-  const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
-
-  function showHint(node: Aroma, el: SVGGElement) {
-    const wheel = el.ownerSVGElement?.getBoundingClientRect();
-
-    if (!wheel) return;
-
-    const box = el.getBoundingClientRect();
-    setHint({
-      node,
-      x: Math.max(0, Math.min(width - Math.min(width, 210), box.x - wheel.x)),
-      y: Math.max(0, box.y - wheel.y - 36),
-    });
-  }
-
+// A phone can retarget taps between adjacent narrow leaves. Keep the original SVG target.
+function useWheelTouch() {
   const touchTarget = useRef<Element | null>(null);
-  const choices = {
-    selected,
-    onPick,
-    onPreview: preview ? showHint : undefined,
-    onLeave: preview ? () => setHint(undefined) : undefined,
-  };
 
   const rememberTouch = (e: React.PointerEvent<SVGSVGElement>) => {
-    // A phone can retarget taps between adjacent narrow leaves.
     touchTarget.current =
       e.pointerType === 'touch'
         ? (document
@@ -80,6 +55,37 @@ export default function AromaCircle(props: Props) {
     }
   };
 
+  return { rememberTouch, clearTouch, redirectClick };
+}
+
+export default function AromaCircle(props: Props) {
+  const { width, aromaTree, onPick, preview, projection, selected = [], intensity } = props;
+  const { t, i18n } = useTranslation();
+  const { outer, taste, character, spans, levels } = useMemo(() => layout(aromaTree), [aromaTree]);
+  const editor = useIntensity(outer, intensity);
+  const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
+
+  function showHint(node: Aroma, el: SVGGElement) {
+    const wheel = el.ownerSVGElement?.getBoundingClientRect();
+
+    if (!wheel) return;
+
+    const box = el.getBoundingClientRect();
+    setHint({
+      node,
+      x: Math.max(0, Math.min(width - Math.min(width, 210), box.x - wheel.x)),
+      y: Math.max(0, box.y - wheel.y - 36),
+    });
+  }
+
+  const touch = useWheelTouch();
+  const choices = {
+    selected,
+    onPick,
+    onPreview: preview ? showHint : undefined,
+    onLeave: preview ? () => setHint(undefined) : undefined,
+  };
+
   return (
     <div
       className={styles.chartAnchor}
@@ -94,9 +100,9 @@ export default function AromaCircle(props: Props) {
         viewBox="-1060 -1060 2120 2120"
         data-aroma-wheel=""
         aria-label={t('ui.wheel')}
-        onPointerDown={rememberTouch}
-        onPointerCancel={clearTouch}
-        onClickCapture={redirectClick}
+        onPointerDown={touch.rememberTouch}
+        onPointerCancel={touch.clearTouch}
+        onClickCapture={touch.redirectClick}
       >
         <g>
           {character.length > 0 && (

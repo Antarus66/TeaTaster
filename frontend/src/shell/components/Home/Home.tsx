@@ -56,6 +56,18 @@ function Preview() {
   );
 }
 
+function TastingSteps() {
+  const { t } = useTranslation();
+  const instructions = [1, 2, 3].map((n) => (
+    <li key={n}>
+      <b>{t('ui.step' + n)}</b>
+      <div>{t('ui.help' + n)}</div>
+    </li>
+  ));
+
+  return <ol>{instructions}</ol>;
+}
+
 export default function Home() {
   const { user, login, failed } = useSession();
   const { ready, start, resume, draft } = useDraft();
@@ -64,6 +76,15 @@ export default function Home() {
   if (user === undefined || failed) return null;
 
   const startTasting = () => start();
+
+  if (user) {
+    return (
+      <main className={`paper listing ${listingStyles.paper} ${listingStyles.listing}`}>
+        <MemberHeading resume={draft ? resume : undefined} start={startTasting} ready={ready} />
+        <Timeline owner={user.id} key={user.id} start={startTasting} />
+      </main>
+    );
+  }
 
   const actions = (
     <div className={`actions ${listingStyles.actions}`}>
@@ -75,33 +96,19 @@ export default function Home() {
       <Button variant="primary" className="btn primary" disabled={!ready} onClick={startTasting}>
         {t('degustation.start-degustation')}
       </Button>
-      {!user && (
-        <Button variant="quiet" className="quiet" onClick={login}>
-          {t('ui.keep')}
-        </Button>
-      )}
+      <Button variant="quiet" className="quiet" onClick={login}>
+        {t('ui.keep')}
+      </Button>
     </div>
   );
 
-  const instructions = [1, 2, 3].map((n) => (
-    <li key={n}>
-      <b>{t('ui.step' + n)}</b>
-      <div>{t('ui.help' + n)}</div>
-    </li>
-  ));
-
-  return user ? (
-    <main className={`paper listing ${listingStyles.paper} ${listingStyles.listing}`}>
-      <MemberHeading resume={draft ? resume : undefined} start={startTasting} ready={ready} />
-      <Timeline owner={user.id} key={user.id} start={startTasting} />
-    </main>
-  ) : (
+  return (
     <main className={`paper guest ${listingStyles.paper} ${homeStyles.guest}`}>
       <section>
         <h1>{t('ui.headline')}</h1>
         <p>{t('ui.intro')}</p>
         {actions}
-        <ol>{instructions}</ol>
+        <TastingSteps />
       </section>
       <Preview />
     </main>

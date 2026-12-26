@@ -7,6 +7,7 @@ import { languages, selectLanguage } from '@/shared/i18n';
 
 const LangControls: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const label = t('navbar.change-language');
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
   const openMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -32,13 +33,8 @@ const LangControls: React.FC = () => {
 
   return (
     <>
-      <Tooltip title={t('navbar.change-language') as string}>
-        <MenuTrigger
-          size="small"
-          aria-label={t('navbar.change-language')}
-          color="inherit"
-          onClick={openMenu}
-        >
+      <Tooltip title={label}>
+        <MenuTrigger size="small" aria-label={label} color="inherit" onClick={openMenu}>
           <LanguageIcon fontSize="small" />
         </MenuTrigger>
       </Tooltip>
@@ -47,9 +43,7 @@ const LangControls: React.FC = () => {
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={closeMenu}
-        MenuListProps={{
-          'aria-label': t('navbar.change-language'),
-        }}
+        MenuListProps={{ 'aria-label': label }}
       >
         {languageOptions}
       </Menu>

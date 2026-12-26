@@ -21,6 +21,7 @@ import {
   matches,
   projection,
   type Mark,
+  type Projection,
   type XY,
 } from '@/design-system/profile/projection/projection';
 import type { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
@@ -155,6 +156,72 @@ function useStageHint(
   return { hint, show, context };
 }
 
+function prepareCanvas(el: HTMLCanvasElement, frame: Projection) {
+  const ctx = el.getContext('2d');
+
+  if (!ctx) return null;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, frame.width < 550 ? 2.3 : 2);
+  const width = Math.round(frame.width * dpr);
+  const height = Math.round(frame.height * dpr);
+
+  if (el.width !== width || el.height !== height) {
+    el.width = width;
+    el.height = height;
+  }
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function positionHint(output: HTMLOutputElement, hint: XY, frame: Projection) {
+  const above = hint.y - output.offsetHeight - 14;
+  output.style.left = clamp(hint.x + 12, 8, frame.width - output.offsetWidth - 8) + 'px';
+  output.style.top =
+    clamp(above < 5 ? hint.y + 16 : above, 5, frame.height - output.offsetHeight - 5) + 'px';
+}
+
+function useStageCamera(
+  zoom: number,
+  zoomTo: (zoom: number) => void,
+  moving: boolean,
+  show: (hint: Hint | undefined) => void,
+) {
+  const [camera, orient] = useState(initialCamera);
+
+  function act(key: string) {
+    if (moving) return;
+
+    show(undefined);
+    const { tilt, azimuth } = camera;
+    switch (key) {
+      case 'Home':
+        orient(initialCamera);
+        zoomTo(1);
+        break;
+      case '-':
+        zoomTo(Math.max(minZoom, zoom / 1.18));
+        break;
+      case '+':
+      case '=':
+        zoomTo(Math.min(maxZoom, zoom * 1.18));
+        break;
+      case 'ArrowLeft':
+      case 'ArrowRight':
+        orient({ ...camera, azimuth: azimuth + (key === 'ArrowLeft' ? -0.21 : 0.21) });
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp':
+        orient({
+          ...camera,
+          tilt: clampTilt(tilt + (key === 'ArrowDown' ? -0.08 : 0.08)),
+        });
+    }
+  }
+
+  return { camera, orient, act };
+}
+
 export function useStage({
   data,
   state,
@@ -176,8 +243,10 @@ export function useStage({
   const tip = useRef<HTMLOutputElement>(null);
   const drag = useRef<Drag | null>(null);
   const marks = useRef<Mark[]>([]);
-  const [camera, orient] = useState(initialCamera);
-  const { model, labels, selected, group, summary, empty } = useStageModel(data, state);
+  const profile = useStageModel(data, state);
+  const { model, labels } = profile;
+  const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
+  const { camera, orient, act } = useStageCamera(zoom, zoomTo, moving, show);
   const frame =
     bounds &&
     projection(
@@ -191,8 +260,6 @@ export function useStage({
     );
   const slots =
     frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
-
-  const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
 
   useLayoutEffect(() => {
     const el = canvas.current!;
@@ -211,31 +278,17 @@ export function useStage({
 
     const el = canvas.current!;
     try {
-      const ctx = el.getContext('2d');
+      const ctx = prepareCanvas(el, frame);
 
       if (!ctx) return failed();
 
-      const dpr = Math.min(window.devicePixelRatio || 1, frame.width < 550 ? 2.3 : 2);
-      const width = Math.round(frame.width * dpr);
-      const height = Math.round(frame.height * dpr);
-
-      if (el.width !== width || el.height !== height) {
-        el.width = width;
-        el.height = height;
-      }
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point);
       const stage = el.parentElement!;
       stage.dataset.points = String(marks.current.length);
       stage.dataset.labels = String(marks.current.filter((m) => m.label).length);
 
       if (hint && tip.current) {
-        const output = tip.current;
-        const above = hint.y - output.offsetHeight - 14;
-        output.style.left = clamp(hint.x + 12, 8, frame.width - output.offsetWidth - 8) + 'px';
-        output.style.top =
-          clamp(above < 5 ? hint.y + 16 : above, 5, frame.height - output.offsetHeight - 5) + 'px';
+        positionHint(tip.current, hint, frame);
       }
     } catch {
       failed();
@@ -314,60 +367,21 @@ export function useStage({
     dispatch({ type: 'select', selection: { kind: 'aroma', id: target.point.id } });
   }
 
-  function act(key: string) {
-    if (moving) return;
-
-    show(undefined);
-    const { tilt, azimuth } = camera;
-    switch (key) {
-      case 'Home':
-        orient(initialCamera);
-        zoomTo(1);
-        break;
-      case '-':
-        zoomTo(Math.max(minZoom, zoom / 1.18));
-        break;
-      case '+':
-      case '=':
-        zoomTo(Math.min(maxZoom, zoom * 1.18));
-        break;
-      case 'ArrowLeft':
-      case 'ArrowRight':
-        orient({ ...camera, azimuth: azimuth + (key === 'ArrowLeft' ? -0.21 : 0.21) });
-        break;
-      case 'ArrowDown':
-      case 'ArrowUp':
-        orient({
-          ...camera,
-          tilt: clampTilt(tilt + (key === 'ArrowDown' ? -0.08 : 0.08)),
-        });
-    }
-  }
-
   return {
-    minZoom,
-    maxZoom,
+    ...profile,
     t,
-    view,
-    selection,
-    group,
-    camera,
-    frame,
-    selected,
     tower,
     help,
-    canvas,
-    summary,
-    hint,
-    act,
-    down,
-    move,
-    release,
-    show,
+    frame,
     slots,
-    model,
+    canvas,
     tip,
-    labels,
-    empty,
+    hint,
+    show,
+    camera,
+    act,
+    minZoom,
+    maxZoom,
+    pointer: { down, move, release },
   };
 }

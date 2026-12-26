@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type ReactNode,
@@ -16,17 +16,8 @@ import { api } from '@/shared/http';
 import type { Draft } from '@/domain/tasting';
 import { validateWheel, type Wheel } from '@/domain/wheel';
 
-import {
-  claim,
-  clearOrdinary,
-  fresh,
-  key,
-  locked,
-  replace,
-  signOutSnapshot,
-  Stale,
-} from '@/features/tasting/services/drafts';
-
+import { clearOrdinary, fresh, signOutSnapshot } from '@/features/tasting/services/drafts';
+import { useDraftStorage } from '@/features/tasting/hooks/useDraftStorage';
 import { DraftNotice } from '@/features/tasting/components/DraftNotice/DraftNotice';
 
 type State = {
@@ -57,147 +48,37 @@ export function Drafts({ children, owner }: { children: ReactNode; owner: string
   );
 }
 
-// A change to the wheel must reach storage before the UI displays it.
-function canPublishImmediately(previous: Draft, next: Draft) {
-  return (
-    previous.picks === next.picks &&
-    previous.tracking === next.tracking &&
-    previous.intensities === next.intensities
-  );
-}
-
 function Workspace({ children, owner }: { children: ReactNode; owner: string }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [records, set] = useState<Draft[]>();
-  const memory = useRef<Draft[]>([]);
-  const disk = useRef<Draft[]>([]);
-  const queue = useRef(Promise.resolve(true));
-  const [error, warn] = useState('');
+  const showSaved = (result: number) => router.replace('/?saved=' + result);
+  const {
+    records,
+    error,
+    snapshot,
+    persist,
+    acknowledge,
+    edit,
+    clear,
+    retry,
+    reload,
+    reportStartError,
+  } = useDraftStorage(owner, showSaved);
   const firstLeaf = useRef<string | undefined>(undefined);
   const requestedTea = useRef<number | undefined>(undefined);
-  const [confirm, ask] = useState(false);
-  const [busy, working] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
   const initializing = useRef(false);
   const hadDraft = useRef(false);
 
-  function display(list: Draft[]) {
-    memory.current = list;
-    set(list);
-  }
-
-  const load = useCallback(
-    async (transfer = true) => {
-      if (!owner) return;
-
-      try {
-        const expected = memory.current;
-        const list = await locked((store) =>
-          transfer ? claim(store, owner) : store.slots[owner] || [],
-        );
-
-        if (memory.current !== expected) return;
-
-        disk.current = list;
-        display(list);
-        warn('');
-      } catch {
-        warn('ui.draftError');
-      }
-    },
-    [owner],
-  );
-
-  useEffect(() => {
-    queueMicrotask(load);
-
-    function changed(e: StorageEvent) {
-      if (e.key === key && memory.current === disk.current) void load(false);
-    }
-
-    window.addEventListener('storage', changed);
-    return () => window.removeEventListener('storage', changed);
-  }, [load]);
-
-  function persist(list: Draft[], optimistic = false) {
-    // Keep rapid edits ordered. Publish wheel changes only after the write,
-    // but keep controlled form inputs responsive while a lock is pending.
-    memory.current = list;
-
-    if (optimistic) set(list);
-
-    const pending = queue.current.then(async () => {
-      try {
-        await replace(owner, disk.current, list);
-        disk.current = list;
-
-        if (memory.current === list) set(list);
-
-        warn('');
-        return true;
-      } catch (e) {
-        if (memory.current === list) set(list);
-
-        warn(e instanceof Stale ? 'ui.stale' : 'ui.storageError');
-        return false;
-      }
-    });
-    queue.current = pending;
-
-    return pending;
-  }
-
-  async function acknowledge(id: string, revision: number, result: number) {
-    const current = memory.current;
-
-    if (current[0]?.id !== id || current[0].revision !== revision) throw new Stale();
-
-    await replace(owner, current, []);
-    disk.current = memory.current = [];
-    set(undefined);
-    await router.replace('/?saved=' + result);
-    await load();
-  }
-
-  function edit(change: (draft: Draft) => Draft) {
-    const [current] = memory.current;
-
-    if (!current || memory.current.length !== 1) return Promise.resolve(false);
-
-    const next = change(current);
-
-    if (next === current) return Promise.resolve(true);
-
-    return persist(
-      [{ ...next, revision: current.revision + 1 }],
-      canPublishImmediately(current, next),
-    );
-  }
-
-  function retry() {
-    if (memory.current !== disk.current) {
-      void persist(memory.current);
-    } else {
-      void load();
-    }
-  }
-
-  async function clear(expected: Draft) {
-    await queue.current;
-
-    if (expected.pending || memory.current[0] !== expected || memory.current !== disk.current) {
-      throw new Stale();
-    }
-
-    await clearOrdinary(owner, [expected]);
-    disk.current = [];
-    display(disk.current);
-  }
-
-  function resume() {
+  const closeDialog = () => {
     requestedTea.current = undefined;
     firstLeaf.current = undefined;
-    ask(false);
+    setConfirm(false);
+  };
+
+  function resume() {
+    closeDialog();
     void router.push('/new-degustation');
   }
 
@@ -206,9 +87,9 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
 
     initializing.current = true;
     const started = new Date().toISOString();
-    const previous = memory.current;
-    ask(false);
-    working(true);
+    const previous = snapshot();
+    setConfirm(false);
+    setBusy(true);
     try {
       const wheel = await api<Wheel>('wheels/current/');
       const ids = validateWheel(wheel, true);
@@ -216,7 +97,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
 
       if (leaf && !ids.has(leaf)) throw Error();
 
-      if (previous !== memory.current) throw Error();
+      if (previous !== snapshot()) throw Error();
 
       const draft = {
         ...fresh(owner, wheel, started),
@@ -231,28 +112,28 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
 
       if (saved && router.pathname !== '/new-degustation') resume();
     } catch {
-      warn('ui.startError');
+      reportStartError();
     } finally {
       initializing.current = false;
-      working(false);
+      setBusy(false);
     }
   }
+
+  const enterEmptyWorkspace = useEffectEvent(() => {
+    // Removing a draft in this tab or another tab must not start a new one.
+    if (hadDraft.current) {
+      void router.replace('/');
+    } else {
+      queueMicrotask(begin);
+    }
+  });
 
   useEffect(() => {
     const verifiedEmpty = records?.length === 0 && !error;
 
-    if (router.pathname === '/new-degustation' && verifiedEmpty) {
-      // A removal in this tab or another tab must not silently start a new draft.
-      if (hadDraft.current) {
-        void router.replace('/');
-      } else {
-        queueMicrotask(begin);
-      }
-    }
+    if (router.pathname === '/new-degustation' && verifiedEmpty) enterEmptyWorkspace();
 
     if (records) hadDraft.current = records.length > 0;
-    // Only initialize when this route receives an empty, verified slot.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.pathname, records, error]);
 
   const ready = !!records && !busy;
@@ -265,7 +146,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     requestedTea.current = tea;
 
     if (draft) {
-      ask(true);
+      setConfirm(true);
     } else {
       void begin();
     }
@@ -281,14 +162,6 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       </Button>
     );
   });
-
-  const closeDialog = () => {
-    requestedTea.current = undefined;
-    firstLeaf.current = undefined;
-    ask(false);
-  };
-
-  const retryLoad = () => void load();
 
   return (
     <Context.Provider
@@ -312,7 +185,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         <Button onClick={resume}>{t('ui.resume')}</Button>
         <Button onClick={begin}>{t('ui.discard')}</Button>
       </Dialog>
-      {error && <DraftNotice message={t(error)} retry={retry} reload={retryLoad} />}
+      {error && <DraftNotice message={t(error)} retry={retry} reload={reload} />}
     </Context.Provider>
   );
 }

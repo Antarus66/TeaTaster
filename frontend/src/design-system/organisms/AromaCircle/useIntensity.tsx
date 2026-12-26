@@ -47,40 +47,13 @@ function outerLeaf(target: Element, outer: Aroma[]) {
   return id && outer.find((node) => node.id === id);
 }
 
-export function useIntensity(outer: Aroma[], editor?: Editor) {
-  const { t, i18n } = useTranslation();
-  const [anchor, show] = useState<Anchor>();
-  const [message, announce] = useState('');
-  const press = useRef<Press | undefined>(undefined);
-  const popup = useRef<HTMLDivElement>(null);
-  const slider = useRef<IntensityHandle>(null);
-  const suppress = useRef(false);
+function useSliderDismissal(
+  enabled: boolean,
+  popup: React.RefObject<HTMLDivElement | null>,
+  close: () => void,
+  release: () => void,
+) {
   const dismissal = useRef<PointerEvent | null>(null);
-  const opener = useRef<SVGGElement | null>(null);
-
-  const release = useCallback(() => {
-    const current = press.current;
-
-    if (!current) return;
-
-    press.current = undefined;
-    window.clearTimeout(current.timer);
-
-    if (current.root.hasPointerCapture(current.pointer)) {
-      current.root.releasePointerCapture(current.pointer);
-    }
-  }, []);
-
-  const close = useCallback(() => {
-    release();
-    show(undefined);
-
-    if (popup.current?.contains(document.activeElement)) {
-      opener.current?.focus({ preventScroll: true });
-    }
-  }, [release]);
-
-  const enabled = !!editor;
 
   useEffect(() => {
     if (!enabled) return;
@@ -112,7 +85,13 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
       window.visualViewport?.removeEventListener('resize', close);
       window.removeEventListener('blur', close);
     };
-  }, [enabled, close, release]);
+  }, [enabled, popup, close, release]);
+
+  return dismissal;
+}
+
+function useSliderPosition(anchor?: Anchor) {
+  const popup = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const panel = popup.current;
@@ -125,6 +104,45 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
     const y = anchor.y >= height + 22 ? anchor.y - height - 14 : anchor.y + 14;
     panel.style.top = clamp(y, window.innerHeight - height) + 'px';
   }, [anchor]);
+
+  return popup;
+}
+
+export function useIntensity(outer: Aroma[], editor?: Editor) {
+  const { t, i18n } = useTranslation();
+  const [anchor, show] = useState<Anchor>();
+  const [message, announce] = useState('');
+  const press = useRef<Press | undefined>(undefined);
+  const popup = useSliderPosition(anchor);
+  const slider = useRef<IntensityHandle>(null);
+  const suppress = useRef(false);
+  const opener = useRef<SVGGElement | null>(null);
+
+  const release = useCallback(() => {
+    const current = press.current;
+
+    if (!current) return;
+
+    press.current = undefined;
+    window.clearTimeout(current.timer);
+
+    if (current.root.hasPointerCapture(current.pointer)) {
+      current.root.releasePointerCapture(current.pointer);
+    }
+  }, []);
+
+  const close = useCallback(() => {
+    release();
+    show(undefined);
+
+    if (popup.current?.contains(document.activeElement)) {
+      opener.current?.focus({ preventScroll: true });
+    }
+  }, [release, popup]);
+
+  const enabled = !!editor;
+
+  const dismissal = useSliderDismissal(enabled, popup, close, release);
 
   function commit(node: Aroma, value?: Intensity) {
     editor?.change(node.id, value);

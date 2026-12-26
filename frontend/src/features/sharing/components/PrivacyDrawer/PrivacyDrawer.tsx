@@ -34,17 +34,9 @@ const stack = {
   overflowWrap: 'anywhere',
 } as const;
 
-export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }: Controls) {
-  const { t } = useTranslation();
+function useDraftPreference(onExit: Controls['onExit'], setBusy: (busy: boolean) => void) {
   const [forget, setForget] = useState<boolean>();
-  const [busy, setBusy] = useState(false);
-  const link = useGrant({ manage, copy, busy, setBusy });
   const [draftError, failDraft] = useState(false);
-  const [confirm, ask] = useState<{ action: 'revoke' | 'clear'; run: () => Promise<void> }>();
-  const revoke = useRef<HTMLButtonElement>(null);
-  const remove = useRef<HTMLButtonElement>(null);
-  const primary = useRef<HTMLButtonElement>(null);
-  const local = useRef<HTMLHeadingElement>(null);
   const [readOnOpen] = useState(() => onExit);
 
   useEffect(() => {
@@ -72,6 +64,35 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
       setBusy(false);
     }
   }
+
+  const togglePreference = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!onExit) return;
+
+    const checked = event.target.checked;
+    void updateDraft(async () => setForget(await onExit(checked)));
+  };
+
+  const retryPreference = () =>
+    updateDraft(async () => {
+      if (onExit) setForget(await onExit());
+    });
+
+  return { forget, draftError, updateDraft, togglePreference, retryPreference };
+}
+
+export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }: Controls) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const link = useGrant({ manage, copy, busy, setBusy });
+  const { forget, draftError, updateDraft, togglePreference, retryPreference } = useDraftPreference(
+    onExit,
+    setBusy,
+  );
+  const [confirm, ask] = useState<{ action: 'revoke' | 'clear'; run: () => Promise<void> }>();
+  const revoke = useRef<HTMLButtonElement>(null);
+  const remove = useRef<HTMLButtonElement>(null);
+  const primary = useRef<HTMLButtonElement>(null);
+  const local = useRef<HTMLHeadingElement>(null);
 
   function focus(action: 'clear' | 'revoke') {
     requestAnimationFrame(() => {
@@ -103,6 +124,7 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
       <Divider />
     </>
   );
+
   const finishAction = () => {
     if (!confirm) return;
 
@@ -110,19 +132,7 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
     focus(confirm.action);
   };
 
-  const togglePreference = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!onExit) return;
-
-    const checked = event.target.checked;
-    void updateDraft(async () => setForget(await onExit(checked)));
-  };
-
   const requestClear = () => ask({ action: 'clear', run: () => updateDraft(clear) });
-
-  const retryPreference = () =>
-    updateDraft(async () => {
-      if (onExit) setForget(await onExit());
-    });
 
   return (
     <ArchiveDrawer

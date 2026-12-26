@@ -24,6 +24,45 @@ export function matches(selection: Selection, point: ProfilePoint) {
   );
 }
 
+// Labels and multiple columns of numbered markers need a dedicated rail.
+function infusionRail(
+  { width, height }: Rect,
+  state: ProfileState,
+  levelCount: number,
+  lift: number,
+) {
+  const rows = Math.max(1, Math.floor((height - 6) / 24));
+  const columns = Math.max(1, Math.ceil(levelCount / rows));
+  const size = Math.min(44, (height - 6) / Math.max(1, Math.ceil(levelCount / columns)));
+  const reserved =
+    state.infusions && levelCount && (state.names || columns > 1)
+      ? Math.max(44, columns * size + 5) * lift
+      : 0;
+  return { span: width - reserved, columns, size };
+}
+
+function cameraBasis(camera: Camera, lift: number) {
+  const elevation = mix(Math.PI / 2, camera.tilt, lift);
+  const azimuth = camera.azimuth * lift;
+
+  return {
+    cosine: Math.cos(azimuth),
+    sine: Math.sin(azimuth),
+    tilt: Math.sin(elevation),
+    rise: lift === 0 ? 0 : Math.cos(elevation),
+  };
+}
+
+function wheelTransform(
+  { cosine, sine, tilt }: ReturnType<typeof cameraBasis>,
+  scale: number,
+  offsetX: number,
+  offsetY: number,
+) {
+  const k = (scale * wheelSize) / 1060;
+  return [k * cosine, -k * tilt * sine, k * sine, k * tilt * cosine, offsetX, offsetY];
+}
+
 // Orthographic projection. The SVG lives at y = 0, so its CSS transform is
 // the same x/z basis used to place the drawing, leaders and pointer targets.
 export function projection(
@@ -39,20 +78,10 @@ export function projection(
   const unfold = ease(clamp(time / stops.profile));
   const lift = ease(clamp((time - stops.profile) / (stops.tower - stops.profile)));
   const narrow = width < 560;
-  const rows = Math.max(1, Math.floor((height - 6) / 24));
-  const columns = Math.max(1, Math.ceil(levelCount / rows));
-  const size = Math.min(44, (height - 6) / Math.max(1, Math.ceil(levelCount / columns)));
-  const reserved =
-    state.infusions && levelCount && (state.names || columns > 1)
-      ? Math.max(44, columns * size + 5) * lift
-      : 0;
-  const span = width - reserved;
-  const elevation = mix(Math.PI / 2, camera.tilt, lift);
-  const a = camera.azimuth * lift;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  const tilt = Math.sin(elevation);
-  const rise = lift === 0 ? 0 : Math.cos(elevation);
+  const { span, columns, size } = infusionRail(stage, state, levelCount, lift);
+
+  const basis = cameraBasis(camera, lift);
+  const { cosine, sine, tilt, rise } = basis;
   const fit = Math.min(
     span / mix(wheelSize, narrow ? 700 : 825, lift),
     height / (wheelSize + 41 * lift + 155 * Math.sin(Math.PI * lift)),
@@ -70,7 +99,10 @@ export function projection(
   );
 
   function project({ x, y, z }: Vertex): XY {
-    return { x: cx + scale * (x * c + z * s), y: cy + scale * ((z * c - x * s) * tilt - y * rise) };
+    return {
+      x: cx + scale * (x * cosine + z * sine),
+      y: cy + scale * ((z * cosine - x * sine) * tilt - y * rise),
+    };
   }
 
   function mark(p: ProfilePoint) {
@@ -78,8 +110,7 @@ export function projection(
     return project(travel === 1 ? p : polar(p.angle, mix(246, p.radius, travel), p.y));
   }
 
-  const k = (scale * wheelSize) / 1060;
-  const matrix = [k * c, -k * tilt * s, k * s, k * tilt * c, cx - width / 2, cy - height / 2];
+  const matrix = wheelTransform(basis, scale, cx - width / 2, cy - height / 2);
 
   return { width, height, span, cx, cy, scale, matrix, lift, unfold, project, mark, size, columns };
 }

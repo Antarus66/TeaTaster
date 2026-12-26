@@ -1,7 +1,8 @@
 # Frontend migration evidence
 
-For the subsequent review of all 55 warnings, see the [advisory review](advisory-review.md).
-The migration counts below precede that review. The [JSX and style review](#jsx-loop-spacing-and-scoped-styles) records the latest checks.
+The [advisory review](advisory-review.md) records each decision for the latest 48 warnings and the earlier 55 warnings.
+The [latest checks](#verification-of-the-48-warning-review) follow the [JSX and style review](#jsx-loop-spacing-and-scoped-styles).
+The migration counts below describe earlier revisions.
 
 ## Baseline
 
@@ -569,3 +570,56 @@ These checks used Chromium, simulated phones and mock providers. They do not
 establish live provider behavior or staging approval. The previously recorded
 development warning for the language icon still reports different server and
 client class prefixes. The compact wordmark discrepancy also remains.
+
+## Verification of the 48 warning review
+
+The frontend owner compared the [48 warnings](advisory-review.md#decisions-by-source)
+at `658866c` with the revised source. The [ownership table](ownership.md#additional-files)
+lists the new modules. The design system and domain changes preceded the feature changes.
+All public APIs, routes, translations, tokens, styles and HTTP requests retain their contracts.
+
+### Checks
+
+The full tests used a disposable copy with the same `frontend/src` files as the working tree.
+The copy excluded a separate untracked Storybook prototype. The gateway used a separate
+database, mock providers and a local test administrator. The development stack stayed on port 8080.
+
+| Check | Result |
+| --- | --- |
+| Architecture | All 25 fixtures passed. The isolated scan covered 386 sources. The working tree scan covered 398. Both reported 31 long functions and one wide directory. |
+| Source quality | Prettier, ESLint, import boundaries and TypeScript passed in both copies. |
+| Unit tests | All 159 passed. The original 157 remain. The two new tests exercise ordered draft writes and stale acknowledgements. |
+| Storybook | The catalog retained all 222 stories, 60 visual exports and 10 overlay exports. All 275 checks and 19 visual boards passed. |
+| Production | The Next build and all continuity checks passed. All nine routes remain. |
+| Gateway | All 100 Chromium journeys passed. They include conflicting tabs, offline drafts, save retries, sign-out cleanup, focus, touch, rotation and profile comparisons. |
+| OpenSpec | All 21 items passed strict validation. All 108 tasks are complete. |
+
+The initial focused test command omitted the DOM environment. The rerun with
+`--environment jsdom` passed all 104 focused tests. The full suite used the
+repository command `npm run verify:frontend`. The gateway used `npm run verify:journeys`.
+
+The local guest check initially targeted the home preview while the tasting route loaded.
+The second check waited for `/new-degustation` before selecting Raspberry.
+The choice survived a reload. Switching to Ukrainian, removing the choice and resizing
+to 390 × 844 passed. The browser reported the existing hydration warning.
+
+### Visual checks
+
+The live Storybook check opened 11 examples without page errors.
+The check covered Profile panel / Table and Infusions, Profile scene / Tower,
+Live tasting / Inline Tea and Ukrainian, Assign infusions / Editing, Review / All Infusions,
+HistoryFilters / Board 15, History / Tea Archive, Privacy / Active and the Intensity Slider.
+
+I also compared the [46 earlier fixtures](#live-catalog) and six additional stories.
+The additional stories covered the profile table, infusion list, assignment dialog,
+intensity slider, review of all infusions and history bin. The comparison used
+the two static catalogs in English and Ukrainian at 1440 × 900 and 390 × 844.
+
+Of 208 pairs, 197 matched pixel for pixel on the first capture.
+Ten more matched after a longer delay. Privacy / Pending Save on the English desktop
+varied by up to two channel values across 20 pixels at the drawer edge.
+Two of three further captures matched exactly. No reference, threshold or test inventory changed.
+
+These checks used Chromium and simulated phones. They exclude physical devices,
+live sign-in providers and staging. The earlier development warning for the language icon
+and the compact wordmark discrepancy remain outside this review.

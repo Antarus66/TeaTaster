@@ -7,13 +7,34 @@ import type { Rows } from '@/design-system/organisms/ProfilePanel/useReveal';
 
 import s from '@/design-system/organisms/ProfilePanel/ProfilePanel.module.css';
 
-export function Infusions({
-  groups,
-  rows,
-  selection,
-  select,
-  names,
-}: Rows & { names: (group: ProfileGroup) => string }) {
+type SwatchProps = {
+  rows: Rows['rows'];
+  picks: ProfileGroup['picks'];
+  trace?: string;
+};
+
+function AromaSwatches({ rows, picks, trace }: SwatchProps) {
+  const markers = rows
+    .filter((item) => picks.includes(item.id))
+    .map((item) => (
+      <i
+        key={item.id}
+        title={item.label}
+        data-traced={item.id === trace}
+        style={{ backgroundColor: item.color }}
+      />
+    ));
+
+  return (
+    <span className={s.swatches} aria-hidden="true">
+      {markers}
+    </span>
+  );
+}
+
+type InfusionProps = Rows & { names: (group: ProfileGroup) => string };
+
+export function Infusions({ groups, rows, selection, select, names }: InfusionProps) {
   const { t } = useTranslation();
   const trace = 'id' in selection ? selection.id : undefined;
 
@@ -22,17 +43,6 @@ export function Infusions({
     const active = 'number' in selection && selection.number === number;
     const match = !!trace && picks.includes(trace);
 
-    const markers = rows
-      .filter((item) => picks.includes(item.id))
-      .map((item) => (
-        <i
-          key={item.id}
-          title={item.label}
-          data-traced={item.id === trace}
-          style={{ backgroundColor: item.color }}
-        />
-      ));
-
     const content = (
       <>
         {number && (
@@ -40,9 +50,7 @@ export function Infusions({
             <span className={s.hidden}>{t('ui.shortInfusion')}</span> {number}
           </b>
         )}{' '}
-        <span className={s.swatches} aria-hidden="true">
-          {markers}
-        </span>
+        <AromaSwatches rows={rows} picks={picks} trace={trace} />
         <ReadingLine fields={[...fields]} /> <small>{names(group) || t('ui.noPicks')}</small>
       </>
     );

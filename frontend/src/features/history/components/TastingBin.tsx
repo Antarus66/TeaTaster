@@ -53,8 +53,7 @@ export default function TastingBin({
   );
 }
 
-function DeletedTastings({ onRestore }: { onRestore: () => void }) {
-  const { t, i18n } = useTranslation();
+function useBinItems() {
   const mounted = useRef(false);
 
   useEffect(() => {
@@ -65,20 +64,18 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
     };
   }, []);
 
-  const [items, set] = useState<Summary[]>();
-  const [ids, confirm] = useState<number[]>([]);
-  const [error, warn] = useState(false);
-  const [busy, wait] = useState(false);
-  const [revision, reload] = useState(0);
+  const [items, setItems] = useState<Summary[]>();
+  const [error, setError] = useState(false);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let active = true;
     readList<Summary>(api, 'trash/', () => active)
       .then((rows) => {
-        if (active) set(rows);
+        if (active) setItems(rows);
       })
       .catch(() => {
-        if (active) warn(true);
+        if (active) setError(true);
       });
 
     return () => {
@@ -86,56 +83,65 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
     };
   }, [revision]);
 
+  const isMounted = () => mounted.current;
+
+  function reload() {
+    setItems(undefined);
+    setRevision((n) => n + 1);
+  }
+
+  function remove(ids: number[]) {
+    setItems((rows) => rows?.filter((row) => !ids.includes(row.id)));
+  }
+
+  return { items, error, setError, remove, reload, isMounted };
+}
+
+function DeletedTastings({ onRestore }: { onRestore: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { items, error, setError, remove, reload, isMounted } = useBinItems();
+  const [ids, setConfirmedIds] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
+
   async function update(restore?: number) {
-    wait(true);
-    warn(false);
+    setBusy(true);
+    setError(false);
     try {
       if (restore !== undefined) {
         await sendRequest('tastings/' + restore + '/restore/', {});
         onRestore();
       } else {
-        await purgeConfirmed(sendRequest, ids, () => mounted.current);
+        await purgeConfirmed(sendRequest, ids, isMounted);
       }
 
-      set((rows) =>
-        rows?.filter((row) => (restore !== undefined ? row.id !== restore : !ids.includes(row.id))),
-      );
+      remove(restore === undefined ? ids : [restore]);
     } catch {
-      warn(true);
+      setError(true);
 
-      if (restore === undefined) {
-        set(undefined);
-        reload((n) => n + 1);
-      }
+      if (restore === undefined) reload();
     } finally {
-      confirm([]);
-      wait(false);
+      setConfirmedIds([]);
+      setBusy(false);
     }
   }
 
   const reloadBin = () => {
-    set(undefined);
-    warn(false);
-    reload((n) => n + 1);
+    setError(false);
+    reload();
   };
 
   const confirmPurge = () => {
-    if (items) confirm(items.map((i) => i.id));
+    if (items) setConfirmedIds(items.map((item) => item.id));
   };
 
-  const rows = items?.map((i) => {
-    const restoreItem = () => update(i.id);
+  const rows = items?.map((item) => {
+    const date = tastingDate(item.started_at, i18n.language, true);
+    const restoreItem = () => update(item.id);
 
     return (
-      <TeaRow key={i.id} name={i.tea.name} details={tastingDate(i.started_at, i18n.language, true)}>
+      <TeaRow key={item.id} name={item.tea.name} details={date}>
         <RestoreButton
-          label={
-            t('ui.restore') +
-            ' ' +
-            i.tea.name +
-            ' · ' +
-            tastingDate(i.started_at, i18n.language, true)
-          }
+          label={t('ui.restore') + ' ' + item.tea.name + ' · ' + date}
           disabled={busy}
           onRestore={restoreItem}
         />
@@ -144,10 +150,10 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
   });
 
   const closeConfirmation = () => {
-    if (!busy) confirm([]);
+    if (!busy) setConfirmedIds([]);
   };
 
-  const cancelPurge = () => confirm([]);
+  const cancelPurge = () => setConfirmedIds([]);
 
   const purgeItems = () => update();
 

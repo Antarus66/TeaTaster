@@ -19,6 +19,47 @@ import type { TimelineData } from '@/features/history/types/history.types';
 import styles from '@/features/history/components/history.module.css';
 import listingStyles from '@/design-system/styles/layout/listing.module.css';
 
+type HistoryResultsProps = {
+  data?: TimelineData;
+  error: boolean;
+  filtered: boolean;
+  pending: boolean;
+  clear: () => void;
+  start: () => void;
+};
+
+function HistoryRecord({ record }: { record: TimelineData['results'][number] }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language === 'ua' ? 'ua' : 'en';
+  const chips = record.choices.map((choice) => (
+    <FlavorChip
+      key={choice.id}
+      variant="history"
+      label={choice[language]}
+      color={choice.color}
+      className="pill"
+    />
+  ));
+
+  return (
+    <RecordCard className={`record ${styles.record} ${styles.card}`}>
+      <div>
+        <Link href={'/tastings/' + record.id}>{record.tea.name}</Link>
+        <time dateTime={record.started_at}>{tastingDate(record.started_at, language)}</time>
+      </div>
+      <div>
+        <span>{[record.tea.type_name, record.tea.producer].filter(Boolean).join(' · ')}</span>
+        {!!record.rating && (
+          <span role="img" aria-label={t('ui.ratingOf', { value: record.rating })}>
+            {'★'.repeat(record.rating)}
+          </span>
+        )}
+      </div>
+      <ChipList className={`chips ${listingStyles.chips}`}>{chips}</ChipList>
+    </RecordCard>
+  );
+}
+
 export default function HistoryResults({
   data,
   error,
@@ -26,16 +67,8 @@ export default function HistoryResults({
   pending,
   clear,
   start,
-}: {
-  data?: TimelineData;
-  error: boolean;
-  filtered: boolean;
-  pending: boolean;
-  clear: () => void;
-  start: () => void;
-}) {
-  const { t, i18n } = useTranslation();
-  const lang = i18n.language === 'ua' ? 'ua' : 'en';
+}: HistoryResultsProps) {
+  const { t } = useTranslation();
 
   if (pending) return <p role="status">{t('ui.loading')}</p>;
 
@@ -65,29 +98,7 @@ export default function HistoryResults({
     );
   }
 
-  const records = data.results.map((r) => {
-    const chips = r.choices.map((c) => (
-      <FlavorChip key={c.id} variant="history" label={c[lang]} color={c.color} className="pill" />
-    ));
-
-    return (
-      <RecordCard key={r.id} className={`record ${styles.record} ${styles.card}`}>
-        <div>
-          <Link href={'/tastings/' + r.id}>{r.tea.name}</Link>
-          <time dateTime={r.started_at}>{tastingDate(r.started_at, lang)}</time>
-        </div>
-        <div>
-          <span>{[r.tea.type_name, r.tea.producer].filter(Boolean).join(' · ')}</span>
-          {!!r.rating && (
-            <span role="img" aria-label={t('ui.ratingOf', { value: r.rating })}>
-              {'★'.repeat(r.rating)}
-            </span>
-          )}
-        </div>
-        <ChipList className={`chips ${listingStyles.chips}`}>{chips}</ChipList>
-      </RecordCard>
-    );
-  });
+  const records = data.results.map((record) => <HistoryRecord key={record.id} record={record} />);
 
   return <>{records}</>;
 }

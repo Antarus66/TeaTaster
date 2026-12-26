@@ -60,7 +60,7 @@ function GroupContents({
   );
 }
 
-export function ReviewSelections({ model, phone, tracking, active, choose }: Props) {
+function InfusionFilter({ model, active, choose }: Pick<Props, 'model' | 'active' | 'choose'>) {
   const { t } = useTranslation();
   const { groups, choices } = model;
   const infusion = (number: number) => t('ui.infusion', { number });
@@ -84,6 +84,17 @@ export function ReviewSelections({ model, phone, tracking, active, choose }: Pro
   });
 
   return (
+    <div role="group" aria-label={t('ui.filterInfusions')} className={styles.stack}>
+      <ReviewRow centered label={t('ui.allInfusions')} active={!active} onSelect={selectAll} />
+      {rows}
+    </div>
+  );
+}
+
+export function ReviewSelections({ model, phone, tracking, active, choose }: Props) {
+  const { t } = useTranslation();
+  const { groups, choices } = model;
+  return (
     <ScrollPanel
       title={t('ui.selections')}
       compact={phone}
@@ -98,15 +109,7 @@ export function ReviewSelections({ model, phone, tracking, active, choose }: Pro
         decoration={!phone && <Landscape scene="valley" />}
       >
         {tracking ? (
-          <div role="group" aria-label={t('ui.filterInfusions')} className={styles.stack}>
-            <ReviewRow
-              centered
-              label={t('ui.allInfusions')}
-              active={!active}
-              onSelect={selectAll}
-            />
-            {rows}
-          </div>
+          <InfusionFilter model={model} active={active} choose={choose} />
         ) : (
           <div className={styles.flat}>
             <GroupContents group={groups[0]} choices={choices} />

@@ -6,10 +6,53 @@ import type { Rows } from '@/design-system/organisms/ProfilePanel/useReveal';
 
 import s from '@/design-system/organisms/ProfilePanel/ProfilePanel.module.css';
 
+type AromaRowProps = Pick<Rows, 'selection' | 'groups' | 'select'> & {
+  row: Rows['rows'][number];
+};
+
+function AromaRow({ row, groups, selection, select }: AromaRowProps) {
+  const { t } = useTranslation();
+  const { id, label, color } = row;
+  const number = 'number' in selection ? selection.number : undefined;
+  const trace = 'id' in selection ? selection.id : undefined;
+  const selectAroma = () => select({ kind: 'aroma', id });
+
+  const cells = groups.map((group) => {
+    const n = group.number;
+    const active = selection.kind === 'cell' && trace === id && number === n;
+
+    const selectCell = () => select({ kind: 'cell', id, number: n });
+
+    return (
+      <td key={n ?? 'session'} data-active={!!n && n === number}>
+        {group.picks.includes(id) && (
+          <ProfileAroma
+            variant="cell"
+            color={color}
+            active={active}
+            data-reveal={active || (selection.kind === 'aroma' && trace === id)}
+            muted={(!!number && number !== n) || (!!trace && trace !== id)}
+            label={occurrenceLabel(t, label, n, group.intensities?.[id])}
+            onClick={selectCell}
+          />
+        )}
+      </td>
+    );
+  });
+
+  return (
+    <tr data-trace={trace === id}>
+      <th scope="row">
+        <ProfileAroma label={label} color={color} active={trace === id} onClick={selectAroma} />
+      </th>
+      {cells}
+    </tr>
+  );
+}
+
 export function Table({ groups, rows, selection, select, label }: Rows & { label: string }) {
   const { t } = useTranslation();
   const number = 'number' in selection ? selection.number : undefined;
-  const trace = 'id' in selection ? selection.id : undefined;
 
   const headers = groups.map((group) => {
     const n = group.number;
@@ -31,41 +74,9 @@ export function Table({ groups, rows, selection, select, label }: Rows & { label
     );
   });
 
-  const body = rows.map(({ id, label, color }) => {
-    const selectAroma = () => select({ kind: 'aroma', id });
-
-    const cells = groups.map((group) => {
-      const n = group.number;
-      const active = selection.kind === 'cell' && trace === id && number === n;
-
-      const selectCell = () => select({ kind: 'cell', id, number: n });
-
-      return (
-        <td key={n ?? 'session'} data-active={!!n && n === number}>
-          {group.picks.includes(id) && (
-            <ProfileAroma
-              variant="cell"
-              color={color}
-              active={active}
-              data-reveal={active || (selection.kind === 'aroma' && trace === id)}
-              muted={(!!number && number !== n) || (!!trace && trace !== id)}
-              label={occurrenceLabel(t, label, n, group.intensities?.[id])}
-              onClick={selectCell}
-            />
-          )}
-        </td>
-      );
-    });
-
-    return (
-      <tr key={id} data-trace={trace === id}>
-        <th scope="row">
-          <ProfileAroma label={label} color={color} active={trace === id} onClick={selectAroma} />
-        </th>
-        {cells}
-      </tr>
-    );
-  });
+  const body = rows.map((row) => (
+    <AromaRow key={row.id} row={row} groups={groups} selection={selection} select={select} />
+  ));
 
   return (
     <table

@@ -28,18 +28,51 @@ type CameraProps = {
   infusions?: Toggle;
 };
 
-export function CameraControls({
+function ZoomControls({
   labels,
-  onZoomIn,
-  onZoomOut,
-  onReset,
   disabled,
   zoomInDisabled,
   zoomOutDisabled,
-  summary,
-  names,
-  infusions,
+  onZoomIn,
+  onZoomOut,
+  onReset,
 }: CameraProps) {
+  return (
+    <div className={s.zoom}>
+      <IconButton
+        aria-label={labels.zoomOut}
+        title={labels.zoomOut}
+        disabled={disabled || zoomOutDisabled}
+        className={s.action}
+        onClick={onZoomOut}
+      >
+        <Minus aria-hidden="true" size={16} />
+      </IconButton>
+      <IconButton
+        aria-label={labels.zoomIn}
+        title={labels.zoomIn}
+        disabled={disabled || zoomInDisabled}
+        className={s.action}
+        onClick={onZoomIn}
+      >
+        <Plus aria-hidden="true" size={16} />
+      </IconButton>
+      <IconButton
+        aria-label={labels.reset}
+        title={labels.reset}
+        disabled={disabled}
+        className={s.action}
+        onClick={onReset}
+      >
+        <RotateCcw aria-hidden="true" size={15} />
+      </IconButton>
+    </div>
+  );
+}
+
+export function CameraControls(props: CameraProps) {
+  const { labels, disabled, names, infusions, summary } = props;
+
   function toggle(label: string, control: Toggle) {
     const toggleControl = (event: React.ChangeEvent<HTMLInputElement>) => {
       if (!disabled) control.onChange(event.target.checked);
@@ -55,35 +88,7 @@ export function CameraControls({
 
   return (
     <div role="group" aria-label={labels.camera} className={s.camera}>
-      <div className={s.zoom}>
-        <IconButton
-          aria-label={labels.zoomOut}
-          title={labels.zoomOut}
-          disabled={disabled || zoomOutDisabled}
-          className={s.action}
-          onClick={onZoomOut}
-        >
-          <Minus aria-hidden="true" size={16} />
-        </IconButton>
-        <IconButton
-          aria-label={labels.zoomIn}
-          title={labels.zoomIn}
-          disabled={disabled || zoomInDisabled}
-          className={s.action}
-          onClick={onZoomIn}
-        >
-          <Plus aria-hidden="true" size={16} />
-        </IconButton>
-        <IconButton
-          aria-label={labels.reset}
-          title={labels.reset}
-          disabled={disabled}
-          className={s.action}
-          onClick={onReset}
-        >
-          <RotateCcw aria-hidden="true" size={15} />
-        </IconButton>
-      </div>
+      <ZoomControls {...props} />
       {names || infusions ? (
         <>
           <span className={s.rotate}>

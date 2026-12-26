@@ -189,3 +189,11 @@ After group 14, use the same frontend worktree. No separate backend merge is nec
 - [x] 17.3 Review each JSX block over 100 lines. Extract focused subcomponents without changing behavior.
 - [x] 17.4 Move view styles into scoped modules. Preserve tokens, responsive rules and interaction states.
 - [x] 17.5 Verify discovery, Storybook, visual references, production build, browser journeys and OpenSpec. Record evidence and gaps.
+
+## 18. Review the 48 remaining advisories
+
+- [x] 18.1 Record the baseline. Apply Frontend Fundamentals first and Google TypeScript Style second.
+- [x] 18.2 Review the shared controls, profile drawing and interactions before dependent features.
+- [x] 18.3 Clarify feature and shell responsibilities. Preserve state, focus, routing and persistence.
+- [x] 18.4 Test ordered writes and stale acknowledgements. Keep all existing tests and visual references.
+- [x] 18.5 Verify the frontend, gateway journeys and visual comparisons. Record each decision and the remaining warnings.

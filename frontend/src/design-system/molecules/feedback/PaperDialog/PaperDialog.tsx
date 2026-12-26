@@ -7,6 +7,16 @@ import { Dialog } from '@/design-system/portals';
 
 import styles from '@/design-system/molecules/feedback/PaperDialog/PaperDialog.module.css';
 
+type PaperDialogProps = {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  closeLabel: string;
+  decoration?: ReactNode;
+  children: ReactNode;
+};
+
 export function PaperDialog({
   open,
   onClose,
@@ -15,15 +25,7 @@ export function PaperDialog({
   closeLabel,
   decoration,
   children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  description?: string;
-  closeLabel: string;
-  decoration?: ReactNode;
-  children: ReactNode;
-}) {
+}: PaperDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
 

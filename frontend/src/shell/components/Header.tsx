@@ -19,9 +19,11 @@ export default function Header() {
   const { user, failed } = useSession();
   const { ready, start } = useDraft();
   const router = useRouter();
-  const [open, set] = useState(false);
+  const [open, setOpen] = useState(false);
+  const currentPage = router.pathname === '/trash' ? '/' : router.pathname;
+  const sessionResolved = user !== undefined && !failed;
 
-  const closeMenu = () => set(false);
+  const closeMenu = () => setOpen(false);
 
   const brand = (
     <Link className={`brand ${navigationStyles.brand}`} href="/" onClick={closeMenu}>
@@ -33,9 +35,7 @@ export default function Header() {
     return (
       <Link
         href={href}
-        aria-current={
-          (router.pathname === '/trash' ? '/' : router.pathname) === href ? 'page' : undefined
-        }
+        aria-current={currentPage === href ? 'page' : undefined}
         onClick={closeMenu}
       >
         {user ? <NavigationItem icon={href === '/' ? 'History' : 'Leaf'} label={label} /> : label}
@@ -43,10 +43,10 @@ export default function Header() {
     );
   };
 
-  const openMenu = () => set(true);
+  const openMenu = () => setOpen(true);
 
   const startTasting = () => {
-    set(false);
+    setOpen(false);
     start();
   };
 
@@ -71,15 +71,13 @@ export default function Header() {
             {brand}
           </div>
           {link('/', t(user ? 'ui.tastings' : 'ui.home'))}
-          {user && !failed
-            ? link('/collection', t('ui.myTeas'))
-            : user === null &&
-              !failed && (
-                <Button disabled={!ready} onClick={startTasting}>
-                  {t('degustation.start-degustation')}
-                </Button>
-              )}
-          {user !== undefined && !failed && <Privacy />}
+          {sessionResolved && user && link('/collection', t('ui.myTeas'))}
+          {sessionResolved && user === null && (
+            <Button disabled={!ready} onClick={startTasting}>
+              {t('degustation.start-degustation')}
+            </Button>
+          )}
+          {sessionResolved && <Privacy />}
         </nav>
       </Drawer>
     </header>

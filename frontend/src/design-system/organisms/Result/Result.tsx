@@ -41,30 +41,17 @@ function useReviewSize() {
   return size;
 }
 
-export function Result({
-  result,
-  actions,
-  primary,
-}: {
+type ResultProps = {
   result: Display & { id?: number };
   actions?: ReactNode;
   primary?: ReactNode;
-}) {
-  const { width, height } = useReviewSize();
-  const phone = width > 0 && width <= 570;
-  const {
-    t,
-    i18n: { language },
-  } = useTranslation();
-  const [number, choose] = useState(0);
-  const [expanded, toggle] = useState(false);
+};
 
-  const model = useMemo(
-    () => projectReview(result, language, (key) => t(key)),
-    [result, language, t],
-  );
-  const profile = useMemo(() => reviewProfile(model, result.tracking), [model, result.tracking]);
-  const { active, selected } = selectReview(model, number);
+type ReviewDetailsProps = ResultProps & { phone: boolean; facts: string };
+
+function ReviewDetails({ result, facts, actions, primary, phone }: ReviewDetailsProps) {
+  const { t, i18n } = useTranslation();
+
   const footer =
     actions || (!phone && primary) ? (
       <footer className={styles.stack}>
@@ -73,7 +60,7 @@ export function Result({
       </footer>
     ) : undefined;
 
-  const details = (
+  return (
     <ScrollPanel
       title={t('ui.details')}
       compact={phone}
@@ -87,13 +74,13 @@ export function Result({
           <Heading level={1} size="card">
             {result.tea.name}
           </Heading>
-          {model.facts && (
+          {facts && (
             <div>
-              <Text tone="muted">{model.facts}</Text>
+              <Text tone="muted">{facts}</Text>
             </div>
           )}
           <time dateTime={result.started_at}>
-            <Text tone="caption">{tastingDate(result.started_at, language, true)}</Text>
+            <Text tone="caption">{tastingDate(result.started_at, i18n.language, true)}</Text>
           </time>
         </div>
         {!!result.rating && (
@@ -110,6 +97,33 @@ export function Result({
         )}
       </div>
     </ScrollPanel>
+  );
+}
+
+export function Result({ result, actions, primary }: ResultProps) {
+  const { width, height } = useReviewSize();
+  const phone = width > 0 && width <= 570;
+  const {
+    t,
+    i18n: { language },
+  } = useTranslation();
+  const [number, choose] = useState(0);
+  const [expanded, toggle] = useState(false);
+
+  const model = useMemo(
+    () => projectReview(result, language, (key) => t(key)),
+    [result, language, t],
+  );
+  const profile = useMemo(() => reviewProfile(model, result.tracking), [model, result.tracking]);
+  const { active, selected } = selectReview(model, number);
+  const details = (
+    <ReviewDetails
+      result={result}
+      facts={model.facts}
+      actions={actions}
+      primary={primary}
+      phone={phone}
+    />
   );
 
   const changeFilter = (next: number | undefined) => {

@@ -1,4 +1,5 @@
 import { useId, useMemo, useSyncExternalStore } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { locale } from '@/shared/i18n/format';
@@ -42,20 +43,13 @@ function choices({ tree, groups }: ProfileData, language: string) {
   return { rows, byId, names };
 }
 
-export default function ProfilePanel({ data, state, dispatch, mode, title, facts }: PanelProps) {
-  const {
-    t,
-    i18n: { language },
-  } = useTranslation();
-  const id = useId();
-  const small = useSyncExternalStore(
-    subscribe,
-    () => !!window.matchMedia?.(compact).matches,
-    () => false,
-  );
-  const { rows, byId, names } = useMemo(() => choices(data, language), [data, language]);
-  const { tracking, groups } = data;
-  const { panel, selection } = state;
+function selectionDetails(
+  { tracking, groups }: ProfileData,
+  selection: Selection,
+  { rows, byId, names }: ReturnType<typeof choices>,
+  empty: string,
+  t: TFunction,
+) {
   const number = 'number' in selection ? selection.number : undefined;
   const aroma = 'id' in selection ? byId.get(selection.id) : undefined;
   const current = groups.find((group) => group.number === number);
@@ -63,12 +57,7 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
     ? groups.filter((group) => group.picks.includes(aroma.id)).map((group) => group.number)
     : [];
   const groupName = number ? t('ui.infusion', { number }) : '';
-  const context = tracking ? t('profile.panel') : t('ui.selections');
-  const empty = t(mode === 'live' ? 'profile.start' : 'profile.empty');
-  const tray = useReveal(panel, selection, language);
-  const select = (selection: Selection) => dispatch({ type: 'select', selection });
-  const props = { groups, selection, select };
-  const noAromas = !groups.length || (panel === 'table' && !rows.length);
+
   let summary = tracking ? t('ui.allInfusions') : t('ui.allAromas');
   let detail = t(tracking ? 'profile.guidance' : 'profile.sessionGuidance');
 
@@ -85,6 +74,39 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
   } else if (!rows.length) {
     detail = t('profile.empty');
   }
+
+  const traceSummary = groupName || (aroma && tracking ? matches.join(' · ') : t('ui.allAromas'));
+  return { aroma, traceSummary, summary, detail };
+}
+
+export default function ProfilePanel({ data, state, dispatch, mode, title, facts }: PanelProps) {
+  const {
+    t,
+    i18n: { language },
+  } = useTranslation();
+  const id = useId();
+  const small = useSyncExternalStore(
+    subscribe,
+    () => !!window.matchMedia?.(compact).matches,
+    () => false,
+  );
+  const choicesForPanel = useMemo(() => choices(data, language), [data, language]);
+  const { rows, names } = choicesForPanel;
+  const { tracking, groups } = data;
+  const { panel, selection } = state;
+  const context = tracking ? t('profile.panel') : t('ui.selections');
+  const empty = t(mode === 'live' ? 'profile.start' : 'profile.empty');
+  const tray = useReveal(panel, selection, language);
+  const select = (selection: Selection) => dispatch({ type: 'select', selection });
+  const props = { groups, selection, select };
+  const noAromas = !groups.length || (panel === 'table' && !rows.length);
+  const { aroma, traceSummary, summary, detail } = selectionDetails(
+    data,
+    selection,
+    choicesForPanel,
+    empty,
+    t,
+  );
 
   const selectTrace = (id: string) => select(id ? { kind: 'aroma', id } : { kind: 'all' });
 
@@ -109,7 +131,7 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
           label={t('profile.trace')}
           options={rows}
           value={aroma?.id ?? ''}
-          summary={groupName || (aroma && tracking ? matches.join(' · ') : t('ui.allAromas'))}
+          summary={traceSummary}
           onChange={selectTrace}
         />
       </div>
