@@ -7,6 +7,11 @@ from tea.features.tastings.serializers import TastingSummarySerializer
 PURGE_LIMIT = 100
 
 
+@extend_schema_serializer(component_name="TastingState")
+class TastingStateSerializer(StrictFieldsMixin, serializers.Serializer):
+    state = serializers.ChoiceField(choices=["active", "trashed"])
+
+
 @extend_schema_serializer(component_name="TrashEntry")
 class TrashEntrySerializer(TastingSummarySerializer):
     entry_version = serializers.UUIDField(read_only=True)
