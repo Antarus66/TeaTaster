@@ -22,6 +22,8 @@ This sample tasting follows Spring Mist oolong through six infusions.
 
 ## Design handoff
 
+Browse the [prototype library](design-handoff/prototypes/README.md) for earlier UI studies. The [Aroma Atlas collection](design-handoff/prototypes/aroma-atlas/README.md) includes six alternative aroma wheels, their 2D taste profiles and 3D taste evolution mockups.
+
 The [design brief and UI inventory](design-handoff/Tea-Taster.md) opens with the requested redesign, followed by the current screens and feature specifications. Keep the Markdown and its `screens/` folder together. To export the committed package from the repository root, run
 
 ```sh

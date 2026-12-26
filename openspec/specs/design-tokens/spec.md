@@ -25,15 +25,19 @@ The design system SHALL publish a single named set of surface, text, action, sta
 - **THEN** focus uses a 2 px #3f6b57 outline with 2 px offset and disabled controls use 55 percent opacity
 
 #### Scenario: Wordmark and bilingual headings
-- **WHEN** an English or Ukrainian page, overlay or catalog example renders at desktop or phone size with fonts loaded
+- **WHEN** an English, Ukrainian or Czech page, overlay or catalog example renders at desktop or phone size with fonts loaded
 - **THEN** the Tea Taster wordmark uses Shippori Mincho 500 in compact and display contexts
-- **AND** page, section, card, tea and dialog titles use Lora 500 including Ґ, Є, І and Ї and their lowercase forms
+- **AND** page, section, card, tea and dialog titles use Lora 500 including Ґ, Є, І, Ї, Č, Ď, Ě, Ň, Ř, Š, Ť, Ů, Ž and their lowercase forms
 - **AND** notes, measurements, inputs and action labels retain system sans and existing responsive sizing
 
 #### Scenario: Local fonts and fallback
 - **WHEN** third-party network access is blocked
 - **THEN** the application and static catalog can render both typefaces from local assets
 - **AND** if either asset fails, affected text remains readable using Georgia or a generic serif without blocking navigation or controls
+
+#### Scenario: Czech heading glyphs offline
+- **WHEN** a Czech title such as “Příliš žluťoučký kůň” renders with local fonts loaded and external requests blocked
+- **THEN** Lora 500 supplies the accented characters as well as the basic Latin letters, with no change to wordmark, body or control fonts
 
 ### Requirement: Wheel color provenance
 The system SHALL expose the printed wheel style separately from interface type and permit a choice to supply its version-specific color to every flavor presentation.
@@ -48,13 +52,18 @@ The system SHALL expose the printed wheel style separately from interface type a
 - **THEN** the wheel uses uppercase Source Sans 3 for all labels and retains its original sector colors, dividers and emblem
 
 #### Scenario: Local wheel typography
-- **WHEN** a wheel loads in English or Ukrainian in the application or offline catalog with third-party requests blocked
+- **WHEN** a wheel loads in English, Ukrainian or Czech in the application or offline catalog with third-party requests blocked
 - **THEN** locally supplied Source Sans 3 renders family, subgroup, taste, character and outer aroma labels
 - **AND** the wordmark, interface headings, controls and flavor chips retain their existing typography
 
 #### Scenario: Font failure
 - **WHEN** a wheel font file is unavailable
 - **THEN** a local fallback for the affected role keeps labels visible, fitted to their sectors and operable without changing any selection
+
+#### Scenario: Czech lettering on the wheel
+- **WHEN** a wheel displays Czech category and choice labels such as “Růže”, “Višeň” and “Citronová kůra” in the application and offline catalog
+- **THEN** Source Sans 3 supplies the actual accented glyphs including uppercase forms at the appropriate category, resting, hover and selected weights
+- **AND** if the additional font asset is unavailable, the labels and keyboard targets stay usable
 
 ### Requirement: Application paper background
 Every Tea Taster frontend page and its Storybook preview SHALL use the same local repeating paper texture as the tasting workspace over the semantic paper color.

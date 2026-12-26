@@ -1,5 +1,14 @@
 # Production runbook
 
+## Czech language activation
+
+Keep the candidate private through the [catalog upgrade and release checks](../backend/CZECH.md).
+The launcher migrates and seeds. An existing installation also needs a reviewed
+import for its own publications. Verify `wheel_translations check` against the target,
+including retired rows and old links. Record the Czech tea review of the exact
+client and wheel revisions before opening ingress. Keep the prior client available
+for rollback. A local rehearsal supplies no production approval.
+
 ## Configure a private candidate
 
 Use a dedicated Linux host, Docker Compose, Python 3.10+ and OpenSSL 3. Keep the candidate behind a closed firewall through verification. Use one operator-controlled directory outside the checkout per project. Copy [config.example.json](config.example.json) to `/secure/tea/config.json` and replace both domains. The reference edge terminates TLS directly on the selected IPv4 address. Use loopback for local rehearsal. Production requires ports 80 and 443 or equivalent port forwarding preserving the original client address. The HTTPS origin has one DNS host without a path or port.

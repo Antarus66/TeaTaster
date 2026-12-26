@@ -59,4 +59,4 @@ the profile and 3D tabs. Compare Pages / Review / Czech review and Czech
 public. Czech offline shows the temporary English fallback for a legacy
 wheel. Czech assignment opens the matrix. Pages / History / Czech history
 shows Citron and Citronová kůra under one ID. Preview language changes are
-local to the catalog. See the [review guide](../../openspec/changes/add-czech-language/terminology.md).
+local to the catalog. See the [review guide](../../openspec/changes/archive/2026-12-26-add-czech-language/terminology.md).
