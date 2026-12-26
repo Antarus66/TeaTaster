@@ -99,6 +99,9 @@ def resource_headers(path, method, operation):
             )
     if method in {"patch", "post"}:
         operation["requestBody"]["required"] = True
+    if path == "teas/{id}/" and method == "patch":
+        content = operation["requestBody"]["content"]["application/json"]
+        content["schema"] = {"allOf": [content["schema"]], "minProperties": 1}
     if "201" in responses:
         responses["201"]["headers"] = {
             "Location": {"required": True, "schema": {"type": "string"}}
@@ -114,6 +117,29 @@ def resource_headers(path, method, operation):
                 "schema": {"type": "string"},
             }
         }
+
+
+def resource_schemas(schemas):
+    """Keep strict v2 inputs distinct from legacy partial updates."""
+    for name in ("TastingState", "SharingState", "PatchedTastingStateRequest"):
+        if name in schemas:
+            schemas[name].update(
+                required=sorted(schemas[name]["properties"]),
+                additionalProperties=False,
+            )
+    grant = schemas.get("PatchedSharingChangeRequest")
+    if grant:
+        grant.update(
+            additionalProperties=False,
+            oneOf=[
+                {
+                    "type": "object",
+                    "properties": {field: grant["properties"][field]},
+                    "required": [field],
+                }
+                for field in ("enabled", "include_notes")
+            ],
+        )
 
 
 def http_contract(result, **kwargs):
@@ -194,6 +220,7 @@ def http_contract(result, **kwargs):
     for component in ("FieldProblem", "Problem"):
         if component in schemas:
             schemas[component]["additionalProperties"] = False
+    resource_schemas(schemas)
     for path, methods in result["paths"].items():
         if path.startswith("/api/v1/"):
             for method, operation in methods.items():
