@@ -12,3 +12,23 @@ export function trashEntry({ id, entry_version }: TrashEntry): TrashEntry {
 
   return { id, entry_version };
 }
+
+// The server bounds confirmed deletion independently of list page size.
+const purgeLimit = 100;
+
+export function* confirmedBatches(confirmed: readonly TrashEntry[]) {
+  // Check and copy every pair before the first write, including later batches.
+  const snapshot = confirmed.map(trashEntry);
+
+  if (new Set(snapshot.map(({ id }) => id)).size !== snapshot.length) {
+    throw Error('Duplicate trash ID');
+  }
+
+  for (let i = 0; i < snapshot.length; i += purgeLimit) {
+    const batch = snapshot.slice(i, i + purgeLimit);
+    yield {
+      ids: batch.map(({ id }) => id),
+      entry_versions: Object.fromEntries(batch.map(({ id, entry_version }) => [id, entry_version])),
+    };
+  }
+}
