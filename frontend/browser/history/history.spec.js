@@ -1,5 +1,7 @@
+const { pattern } = require('#browser/shared/api/protocol.js');
+const { respond } = require('#browser/shared/api/mocks.js');
 const { filter } = require('#browser/history/filters.js');
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { fixture, write } = require('#browser/shared/fixture.js');
 
 test.skip(!process.env.MOCK_OAUTH);
@@ -28,9 +30,7 @@ test('Taste again only carries the active tea', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.getByLabel('Lemon').press('Enter');
   await page.goto(path);
-  await page.route('**/wheels/current/', (r) =>
-    r.fulfill({ json: { ...wheel, id: wheel.id + 1 } }),
-  );
+  await page.route(pattern('wheels/current/'), (r) => respond(r, { ...wheel, id: wheel.id + 1 }));
   await page.getByText('Taste again').click();
   await page.getByText('Discard and start new').click();
   await expect(page).toHaveURL(/new-degustation/);
@@ -150,11 +150,11 @@ test('all seven filters preserve the complete original picks and corrected tea',
 
 test('trash bookmark, retry, drawer focus and filter retention', async ({ page }) => {
   await fixture(page);
-  await page.route('**/api/v1/trash/', (route) => route.abort());
+  await page.route(pattern('trash/'), (route) => route.abort());
   await page.goto('/trash');
   const drawer = page.getByRole('dialog', { name: 'Deleted tastings' });
   await expect(drawer.getByRole('alert')).toBeVisible();
-  await page.unroute('**/api/v1/trash/');
+  await page.unroute(pattern('trash/'));
   await drawer.getByRole('button', { name: 'Retry' }).click();
   await expect(drawer.getByRole('alert')).toHaveCount(0);
   await expect(drawer.getByText(/Trash is empty|Empty trash/)).toBeVisible();

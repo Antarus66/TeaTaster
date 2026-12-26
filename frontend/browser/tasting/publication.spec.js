@@ -1,6 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
-const { write } = require('#browser/shared/fixture.js');
+const { read, issue } = require('#browser/shared/fixture.js');
 
 const languages = [
   ['Switch language', 'Українська', 'Лимон'],
@@ -27,15 +27,15 @@ async function checkSavedResult(view) {
 // Run only in a disposable Compose project. Publication appends immutable versions.
 test('admin publication during a guest tasting preserves the historical public result', async ({
   page,
-  browser,
+  newPage,
 }) => {
   test.skip(!process.env.MOCK_OAUTH || !process.env.TEST_ADMIN_PASSWORD);
 
   // Three admin publications and separate owner and visitor journeys.
   test.setTimeout(60_000);
   page.setDefaultTimeout(10_000);
-  const admin = await browser.newPage();
-  const current = async () => (await page.request.get('/api/v1/wheels/current/')).json();
+  const admin = await newPage();
+  const current = () => read(page, 'wheels/current/');
   const before = await current();
   const lemon = before.root.children
     .find((n) => n.en === 'Fruits')
@@ -94,15 +94,15 @@ test('admin publication during a guest tasting preserves the historical public r
     await page.getByText('Save tasting').click();
     await expect(page).toHaveURL(/saved=/);
     const id = new URL(page.url()).searchParams.get('saved');
-    const result = await (await page.request.get('/api/v1/tastings/' + id + '/')).json();
+    const result = await read(page, 'tastings/' + id + '/');
     expect(result.wheel).toEqual(before);
     expect(result.groups.map((g) => g.intensities[lemon.id])).toEqual([4, 2]);
     expect(result.groups.map((g) => [g.number, g.temperature])).toEqual([
       [1, 83],
       [3, 90],
     ]);
-    const link = await write(page, 'tastings/' + id + '/share/');
-    const guest = await browser.newPage();
+    const link = await issue(page, 'tastings/' + id + '/');
+    const guest = await newPage();
     guest.setDefaultTimeout(10_000);
     await guest.goto(link.path);
     await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon');
@@ -110,7 +110,7 @@ test('admin publication during a guest tasting preserves the historical public r
     await expect(guest.locator('.tray [data-intensity]')).toHaveText(['4', '2']);
     const requests = [];
     guest.on('request', (req) => {
-      if (req.url().includes('/api/v1/')) requests.push(req.url());
+      if (req.url().includes('/api/')) requests.push(req.url());
     });
     await checkSavedResult(guest);
     expect(requests.filter((url) => !url.includes('/public/tastings/'))).toEqual([]);

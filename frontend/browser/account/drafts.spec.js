@@ -1,4 +1,7 @@
-const { test, expect } = require('@playwright/test');
+const { pattern, endpoint, negotiated } = require('#browser/shared/api/protocol.js');
+const { respond, reject } = require('#browser/shared/api/mocks.js');
+const { read } = require('#browser/shared/fixture.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 
 const active = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('tea.drafts'))?.slots.guest?.[0]);
@@ -22,12 +25,12 @@ test('guarded Start, direct resume and failed initialization', async ({ page }) 
   await page.getByRole('dialog').getByText('Resume').click();
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
   await page.goto('/');
-  await page.route('**/wheels/current/', (r) => r.abort());
+  await page.route(pattern('wheels/current/'), (r) => r.abort());
   await start.click();
   await page.getByText('Discard and start new').click();
   await expect(page.getByText(/Unable to start/)).toBeVisible();
   expect(await active(page)).toEqual(original);
-  await page.unroute('**/wheels/current/');
+  await page.unroute(pattern('wheels/current/'));
   await page.reload();
   await start.click();
   await page.getByText('Discard and start new').click();
@@ -191,21 +194,19 @@ test('preview exploration, duplicate activation, resume, stale preview and repla
   expect(await active(page)).toEqual(old);
   await page.goto('/');
   await fresh.press('Enter');
-  await page.route('**/wheels/current/', (r) =>
-    r.fulfill({
-      json: {
-        ...old.wheel,
-        root: {
-          ...old.wheel.root,
-          children: old.wheel.root.children.filter((x) => x.ring !== 'character'),
-        },
+  await page.route(pattern('wheels/current/'), (r) =>
+    respond(r, {
+      ...old.wheel,
+      root: {
+        ...old.wheel.root,
+        children: old.wheel.root.children.filter((x) => x.ring !== 'character'),
       },
     }),
   );
   await page.getByText('Discard and start new').click();
   await expect(page.locator('.notice')).toContainText('Unable to start');
   expect(await active(page)).toEqual(old);
-  await page.unroute('**/wheels/current/');
+  await page.unroute(pattern('wheels/current/'));
   await page.reload();
   await page
     .locator('[data-ring=taste]')
@@ -242,10 +243,20 @@ test('only successful sign-out clears opted-in work and reports blocked removal'
     data.clearOnExit = { [owner]: true };
     localStorage.setItem('tea.drafts', JSON.stringify(data));
   });
-  await page.route('**/api/v1/logout/', (route) => route.fulfill({ status: 503, json: {} }));
-  await Promise.all([page.waitForResponse('**/api/v1/logout/'), logout()]);
+  const target = negotiated ? 'session/' : 'logout/';
+  const method = negotiated ? 'DELETE' : 'POST';
+  const unavailable = (route) =>
+    route.request().method() === method ? reject(route, 503) : route.fallback();
+  await page.route(pattern(target), unavailable);
+  const rejection = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === endpoint(target) &&
+      response.request().method() === method,
+  );
+  await logout();
+  expect((await rejection).status()).toBe(503);
   expect(await slot()).toBe(1);
-  await page.unroute('**/api/v1/logout/');
+  await page.unroute(pattern(target), unavailable);
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
@@ -322,5 +333,5 @@ test('unavailable browser locks cannot prevent server logout', async ({ page }) 
   await page.getByText('Sign out').click();
   await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
   await expect(page.getByText(/Could not verify local cleanup/)).toBeVisible();
-  expect((await (await page.request.get('/api/v1/session/')).json()).user).toBeNull();
+  expect((await read(page, 'session/')).user).toBeNull();
 });

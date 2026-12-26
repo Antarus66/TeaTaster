@@ -1,10 +1,11 @@
-const { test, expect } = require('@playwright/test');
+const { pattern } = require('#browser/shared/api/protocol.js');
+const { respond } = require('#browser/shared/api/mocks.js');
+const { read } = require('#browser/shared/fixture.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session } = require('#browser/shared/contracts.js');
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/v1/session/', (route) =>
-    route.fulfill({ json: { user: null, csrf: 'test' } }),
-  );
+  await page.route(pattern('session/'), (route) => respond(route, { user: null, csrf: 'test' }));
 });
 
 test('guest starts', async ({ page }) => {
@@ -15,8 +16,8 @@ test('guest starts', async ({ page }) => {
 });
 
 test('profile menu', async ({ page }) => {
-  await page.route('**/api/v1/session/', (route) =>
-    route.fulfill({ json: session('Pat', { email: 'pat@example.org' }) }),
+  await page.route(pattern('session/'), (route) =>
+    respond(route, session('Pat', { email: 'pat@example.org' })),
   );
   await page.goto('/');
   await page.getByLabel('Profile menu').click();
@@ -62,14 +63,14 @@ test('one chart through resizes', async ({ page }) => {
 });
 
 test('failed identity lookup is not a guest', async ({ page }) => {
-  await page.route('**/api/v1/session/', (route) => route.abort());
+  await page.route(pattern('session/'), (route) => route.abort());
   await page.goto('/');
   await expect(page.getByText('Retry session')).toBeVisible();
   await expect(page.getByText('Sign in', { exact: true })).toHaveCount(0);
 });
 
 test('nested category and stable identity', async ({ page }) => {
-  const getWheel = async () => (await page.request.get('/api/v1/wheels/current/')).json();
+  const getWheel = () => read(page, 'wheels/current/');
   const before = await getWheel();
   await page.goto('/new-degustation');
   await page.reload();
