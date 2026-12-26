@@ -85,7 +85,11 @@ Paths below share /api/v1/. Generate documentation from the backend contract as 
 | GET, POST, PATCH, DELETE tastings/{id}/share/ | Read state and strong ETag. Condition each grant write on the observed version |
 | GET public/tastings/{token}/ | Public allowlisted result with the original tree |
 
-Versioned reads under `/api/v2/` share the published wheel projection. Ingress budgets and cache protections span both versions. Development publishes one combined schema. See the [interface and recovery guide](../backend/PRIVATE_API.md) for proof formats, retries and rollback.
+The [v2 resource map](../backend/PRIVATE_API.md#resource-operations-under-apiv2)
+reuses the published wheel projection, history filters, corrections, grant
+operations, lifecycle transitions and receipts. Session deletion replaces
+logout. Sharing and trash transitions use separate conditional resources.
+A confirmed purge remains a bounded operation. Ingress budgets and cache protections span both versions. Development publishes one combined schema. See the [interface and recovery guide](../backend/PRIVATE_API.md) for proof formats, retries and rollback.
 
 Administrators use Django Admin for user, catalog and tea type management and inspection of all private records. Ordinary collection and tasting API operations always use owner scope. Public output excludes owner identity and omits notes unless the owner explicitly includes them for the current link. Display the shared fields before link creation.
 
