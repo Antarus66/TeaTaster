@@ -158,3 +158,60 @@ test('public entry never attaches cookies or CSRF and rejects extra path segment
     expect.objectContaining({ credentials: 'omit', headers: { Accept: media }, redirect: 'error' }),
   );
 });
+
+test('binds a row proof to its own ID before attaching CSRF in every mode', async () => {
+  await entry();
+  const page = {
+    data: {
+      results: [{ id: 7, name: 'Tea', type: 1, type_name: 'Green', archived_at: null }],
+      next: null,
+    },
+    _actions: {},
+    _links: { self: href('teas/') },
+    _items: {
+      '7': {
+        _links: { self: href('teas/7/') },
+        _actions: {
+          'edit-tea': {
+            ...post('teas/7/', 'edit-tea'),
+            method: 'PATCH',
+            requires: ['csrf', 'if-match'],
+            validator: '"tag"',
+          },
+          archive: {
+            ...post('teas/8/', 'archive'),
+            method: 'PATCH',
+            requires: ['csrf', 'if-match'],
+            validator: '"tag"',
+            values: { archive: true },
+          },
+        },
+      },
+    },
+  };
+  mock.mockResolvedValueOnce(respond(page));
+  const from = await navigate<object>('v2_teas', { relation: 'teas' });
+  await expect(navigate('v2_update_tea', { from, relation: 'archive', id: 7 })).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(2);
+  mock.mockResolvedValueOnce(new Response(null, { status: 302 }));
+  await expect(
+    navigate('v2_update_tea', { from, relation: 'edit-tea', body: { name: 'Spring' }, id: 7 }),
+  ).rejects.toThrow();
+  expect(mock).toHaveBeenLastCalledWith(
+    base + 'teas/7/',
+    expect.objectContaining({
+      method: 'PATCH',
+      headers: expect.objectContaining({
+        'If-Match': '"tag"',
+        'X-CSRFToken': 'proof',
+        Accept: media,
+      }),
+    }),
+  );
+  resetDiscovery();
+  await entry();
+  await expect(
+    navigate('v2_update_tea', { from, relation: 'edit-tea', body: { name: 'Tea' }, id: 7 }),
+  ).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(4);
+});
