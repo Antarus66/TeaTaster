@@ -11,7 +11,7 @@ from tea.features.collection.models import Tea
 
 from .exceptions import DraftConflictError, TastingInputError
 from .models import ObservationGroup, Pick, PurgedReceipt, Tasting
-from .queries import active_tastings
+from .queries import active_tastings, tasting_details
 
 
 @dataclass(frozen=True)
@@ -119,12 +119,12 @@ def locked_tastings(user):
         yield active_tastings(user).select_for_update()
 
 
-def locked_tea_reference(tasting):
-    """Keep live tea and type stable after locking the tasting."""
+def locked_tasting_details(user):
+    """Lock the live tea and type after locking the tasting."""
     return (
-        Tea.objects.filter(pk=tasting.tea_id, owner_id=tasting.owner_id)
-        .select_related("type")
-        .select_for_update(no_key=True)
+        tasting_details(user)
+        .filter(tea__owner=user)
+        .select_for_update(no_key=True, of=("tea", "tea__type"))
     )
 
 
