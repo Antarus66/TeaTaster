@@ -229,3 +229,61 @@ rules independently of product route registration.
 To revert this boundary, serve the verified v1 release with its matching
 schema and client pair. Disable the v2 route include and keep both ingress
 and cache protections. The wheel change has no data migration.
+
+## Resource operations under /api/v2/
+
+The private operations share the session cookie. Send X-CSRFToken on
+each write and use If-Match for every PATCH. GET and PATCH on the same
+individual resource return its own strong ETag. Use the observed tag,
+never a later silently refreshed one. A stale conditional edit returns
+412. The protected legacy version can still make unconditional edits.
+
+| Target | Operations and result |
+| --- | --- |
+| session/ | GET 200 with user or null and CSRF. DELETE 204 for a member. |
+| wheels/current/ and wheels/{id}/ | GET 200 with the selected publication. |
+| tea-types/ | GET 200 with the ordered type array. |
+| teas/ | GET 200 with results and next. POST 201 with tea and Location. |
+| teas/{id}/ | GET or PATCH 200 with the tea. |
+| tastings/ | GET 200 timeline. POST 201 with Location or 200 replay. |
+| tastings/{id}/ | GET or PATCH 200 with active detail. |
+| tastings/{id}/state/ | GET or PATCH 200 with state active or trashed. |
+| tastings/{id}/sharing/ | GET or PATCH 200 with enabled, include_notes and path. |
+| public/tastings/{token}/ | Anonymous GET 200 with the public projection. |
+| trash/ | GET 200 with trashed summaries and entry versions. |
+| trash/purges/ | POST 204 with no representation. |
+
+For a tea page keep archived and cursor. For trash keep cursor. Use
+the returned signed next value only on the same route, account and scope.
+Timeline supports name, producer, type, rating, aroma, start, end, zone
+and page. Link navigation preserves the filters. An invalid boundary
+returns 400. Tea creation and edits keep the v1 fields. Supply archive
+as a boolean. Repeating the current target preserves its timestamp.
+
+Save the exact v1 submission and retain its owner and draft_id across
+lost responses. The receipt contains id and draft_id. A changed draft
+returns 409. Never change content during a retry. The detail PATCH
+accepts rating, notes and identified group measurements. Picks, order,
+the pinned wheel and the tea reference are fixed. A change to a related
+tea invalidates the displayed result's proof.
+
+PATCH state with {"state":"trashed"} or {"state":"active"}. Repeating
+a state preserves its version. Restoring leaves sharing disabled. For
+sharing send exactly one boolean, enabled or include_notes. Enable first
+then use the new tag for consent. Consent while disabled returns 409.
+On withdrawal discard the old bookmark. Public reads disclose no owner
+controls. Purge only previously confirmed ids and entry_versions using
+the same bound and retry rules as v1. Review the bin again on 409.
+
+The save writer locks the owner before the tea. Purge locks the owner
+then selected tasting rows in ID order. A state or grant writer locks
+the target tasting. Corrections lock the owned active tasting before
+reading related tea and type data under lock. Compare the selected
+representation and return the new projection in the same transaction.
+The lifecycle generation changes on a real move through either version.
+A trash occurrence and a grant revision have separate lifetimes.
+
+For migration 0014 schedule a write pause for the PostgreSQL table rewrite.
+Verify distinct lifecycle_version values across existing rows. Keep this
+column through rollback. Use a protected release whose writers still rotate
+it or disable writes until that release is restored.

@@ -67,3 +67,31 @@ def exercise_versions():
             "failure": [denied.status_code, denied["Content-Type"], denied.json()],
         }
     return reads
+
+
+def exercise_methods(routes):
+    """Observe discovery, denial and privacy at every named route."""
+    from django.contrib.auth.models import User
+    from django.urls import get_resolver
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    client.force_login(User.objects.get(username="owner"))
+    metadata = {}
+    for route, name, _ in routes(get_resolver()):
+        if not route.startswith("api/v2/"):
+            continue
+        path = "/" + route.replace("<int:pk>", "1").replace("<str:token>", "absent")
+        discovery = client.options(path)
+        denied = client.put(path, data={}, format="json")
+        metadata[name] = [
+            discovery.status_code,
+            sorted(discovery["Allow"].split(", ")),
+            discovery.get("Accept-Patch"),
+            denied.status_code,
+            denied["Content-Type"],
+            denied.get("Location"),
+            denied.json(),
+            "no-store" in denied["Cache-Control"],
+        ]
+    return metadata

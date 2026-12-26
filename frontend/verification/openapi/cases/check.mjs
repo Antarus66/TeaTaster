@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { key } from '#verification/openapi/inventory.mjs';
 import { examples } from '#verification/openapi/cases/examples.mjs';
 
+function rejectionField({ instancePath, params }) {
+  const field = params.missingProperty ?? params.additionalProperty;
+
+  if (field === undefined) return instancePath;
+
+  return instancePath + '/' + field.replaceAll('~', '~0').replaceAll('/', '~1');
+}
+
 export function checkExamples(operations, cases = examples) {
   const remaining = new Map(operations.map((row) => [key(row), row]));
   assert.equal(remaining.size, operations.length, 'Duplicate validators');
@@ -17,21 +25,42 @@ export function checkExamples(operations, cases = examples) {
     if (sample.media === null) {
       assert.equal(row.validate, null, id);
       assert.ok(row.status === '204', id);
+      assert.ok(!('valid' in sample || 'invalid' in sample), 'Body on empty response ' + id);
     } else {
       assert.ok(sample.valid.length && sample.invalid.length, 'Missing controls for ' + id);
       assert.equal(typeof row.validate, 'function', 'Missing validator ' + id);
 
       for (const valid of sample.valid) {
+        if (row.media === 'application/problem+json') {
+          assert.equal(valid.status, Number(row.status), 'Wrong problem status ' + id);
+        }
+
         const before = structuredClone(valid);
         assert.equal(row.validate(valid), true, 'Valid response rejected ' + id);
         assert.equal(row.validate.errors, null, id);
         assert.deepEqual(valid, before, 'Mutated response ' + id);
       }
 
-      for (const invalid of sample.invalid) {
+      if (sample.invalidPaths || row.path.startsWith('/api/v2/')) {
+        assert.equal(
+          sample.invalidPaths?.length,
+          sample.invalid.length,
+          'Missing rejection fields ' + id,
+        );
+      }
+
+      for (const [index, invalid] of sample.invalid.entries()) {
         const before = structuredClone(invalid);
         assert.equal(row.validate(invalid), false, 'Invalid response accepted ' + id);
         assert.ok(row.validate.errors?.length, id);
+
+        if (sample.invalidPaths) {
+          assert.equal(
+            rejectionField(row.validate.errors[0]),
+            sample.invalidPaths[index],
+            'Wrong rejection field ' + id,
+          );
+        }
 
         if (invalid?.detail === 1) {
           assert.equal(row.validate.errors[0].instancePath, '/detail', id);
@@ -42,7 +71,7 @@ export function checkExamples(operations, cases = examples) {
 
       if (
         row.method === 'POST' &&
-        row.path === '/api/v1/tastings/' &&
+        ['/api/v1/tastings/', '/api/v2/tastings/'].includes(row.path) &&
         ['200', '201'].includes(row.status)
       ) {
         const [receipt] = sample.valid;

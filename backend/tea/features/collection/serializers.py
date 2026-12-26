@@ -4,7 +4,7 @@ from rest_framework import serializers
 from tea.common.serializers import StrictFieldsMixin
 
 from .models import Tea, TeaType
-from .services import update_tea
+from .services import lock_tea_type, update_tea
 
 
 @extend_schema_serializer(component_name="TypeData")
@@ -35,4 +35,32 @@ class TeaUpdateSerializer(TeaSerializer):
         fields = TeaSerializer.Meta.fields + ("archive",)
 
     def update(self, instance, validated_data):
-        return update_tea(instance, validated_data)
+        try:
+            return update_tea(instance, validated_data)
+        except TeaType.DoesNotExist as error:
+            raise serializers.ValidationError({"type": ["Unknown tea type"]}) from error
+
+
+def parse_tea(data, *, partial=False):
+    """Resolve the selected type under the resource write lock."""
+    if isinstance(data, dict) and "type" in data and type(data["type"]) is not int:
+        raise serializers.ValidationError({"type": ["Expected an integer ID"]})
+    if partial and isinstance(data, dict):
+        if not data:
+            raise serializers.ValidationError("Expected at least one change")
+        if "archive" in data and type(data["archive"]) is not bool:
+            raise serializers.ValidationError({"archive": ["Expected a boolean"]})
+    serializer_class = TeaUpdateSerializer if partial else TeaSerializer
+    serializer = serializer_class(data=data, partial=partial)
+    # Replace DRF's unlocked foreign-key lookup with a shared lock.
+    serializer.fields["type"] = serializers.IntegerField(
+        min_value=1, max_value=2**63 - 1
+    )
+    serializer.is_valid(raise_exception=True)
+    fields = serializer.validated_data
+    if "type" in fields:
+        try:
+            fields["type"] = lock_tea_type(fields["type"])
+        except TeaType.DoesNotExist as error:
+            raise serializers.ValidationError({"type": ["Unknown tea type"]}) from error
+    return fields

@@ -19,6 +19,7 @@ import {
 import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.mjs';
 import { createSession } from '#verification/api/live/session.mjs';
 import { exercise } from '#verification/api/live/scenarios.mjs';
+import { checkProblem } from '#verification/api/live/versioned/problems.mjs';
 import { compose, originFor } from '#verification/api/stack.mjs';
 
 async function request(path, expected, { body, service }, options) {
@@ -102,6 +103,12 @@ function collector(session, events, results, executions) {
 
       if (input.accept) outgoing.headers.Accept = input.accept;
 
+      if (input.omitCsrf) delete outgoing.headers['X-CSRFToken'];
+
+      if (input.legacy) outgoing.headers['X-Share-Revision'] = 'invalid';
+
+      if (expected.path.startsWith('/api/v2/')) outgoing.headers['Accept-Encoding'] = 'gzip';
+
       const response = await session.send(url, outgoing, anonymous);
       checkResponse(expected, response);
       const content = await response.clone().text();
@@ -118,23 +125,13 @@ function collector(session, events, results, executions) {
         }
 
         if (expected.media === 'application/problem+json') {
-          assert.equal(data.status, expected.status);
-          assert.deepEqual(Object.keys(data).sort(), ['detail', 'status', 'title', 'type']);
-          const code = expected.status === 404 ? 'not-found' : 'not-acceptable';
-          assert.equal(data.type, 'urn:tea-taster:problem:' + code);
-          assert.equal(data.title, expected.status === 404 ? 'Not Found' : 'Not Acceptable');
-          assert.equal(
-            data.detail,
-            expected.status === 404
-              ? 'The requested resource is unavailable.'
-              : 'Request application/json.',
-          );
+          checkProblem(expected, data);
         } else if ([403, 404, 409, 412, 415, 428].includes(response.status)) {
           assert.deepEqual(Object.keys(data), ['detail']);
           assert.ok(typeof data.detail === 'string' && data.detail.length);
         }
 
-        if (response.status === 403) {
+        if (response.status === 403 && expected.media === 'application/json') {
           assert.equal(data.detail, 'Authentication credentials were not provided.');
         }
       }
@@ -179,7 +176,13 @@ function collector(session, events, results, executions) {
 
     if (input.ignored) return received.data;
 
-    if (input.capture) return { data, etag: observed[0].headers.get('etag') };
+    if (input.capture) {
+      return {
+        data,
+        etag: received.headers.get('etag'),
+        ...(input.link && { link: received.headers.get('link') }),
+      };
+    }
 
     return data;
   };
@@ -208,6 +211,17 @@ test('disposable Django gateway satisfies the published contract and product beh
 
   try {
     await exercise(call, session.login, {
+      seedTeas: () =>
+        compose(project, [
+          'exec',
+          '-T',
+          'api',
+          'python',
+          'manage.py',
+          'shell',
+          '-c',
+          'from tea.models import Identity, Tea, TeaType; owner=Identity.objects.get().user; kind=TeaType.objects.first(); Tea.objects.bulk_create([Tea(owner=owner,type=kind,name=f"Fixture {n:03d}") for n in range(100)])',
+        ]),
       removeFixtures: () =>
         compose(project, [
           'exec',

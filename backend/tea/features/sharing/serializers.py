@@ -25,6 +25,25 @@ class NoteConsentSerializer(StrictFieldsMixin, serializers.Serializer):
         return super().to_internal_value(data)
 
 
+class SharingStateSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
+    include_notes = serializers.BooleanField()
+    path = serializers.CharField(allow_null=True)
+
+
+class SharingChangeSerializer(StrictFieldsMixin, serializers.Serializer):
+    enabled = serializers.BooleanField(required=False)
+    include_notes = serializers.BooleanField(required=False)
+
+    def to_internal_value(self, data):
+        if not isinstance(data, dict) or len(data) != 1:
+            raise serializers.ValidationError({"detail": "Expected one sharing change"})
+        field, value = next(iter(data.items()))
+        if field in self.fields and type(value) is not bool:
+            raise serializers.ValidationError({field: ["Expected a boolean"]})
+        return super().to_internal_value(data)
+
+
 @extend_schema_serializer(component_name="PublicTea")
 class PublicTeaSerializer(serializers.ModelSerializer):
     type_name = serializers.CharField(source="type.name")

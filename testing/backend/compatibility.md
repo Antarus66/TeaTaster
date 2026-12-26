@@ -164,3 +164,18 @@ historical publications, compare bytes with v1 and require a distinct 404 and
 problem media type fails independently. Production ingress tests use a
 disposable upstream before exercising the real stack. No artificial write
 route belongs in a serving application.
+
+## Resource comparison
+
+The independent contract in `resource_contract.py` adds 18 product methods
+to the two wheel reads. Verify the supported operations as sets, then each
+status, representation, target header, input and permission. The original
+v1 data remains the reference. The guarded probe additionally inspects
+OPTIONS and PUT for each named v2 route on the same isolated installation.
+The gateway exercises all 20 v2 operations using real Django sessions.
+
+Use PostgreSQL transactions in separate connections to check contention.
+The competing writer must wait for the first, then see its committed
+version or proceed after rollback. In particular a repeated state transition
+preserves the current occurrence, a real move invalidates both detail and
+state proof and a permanent deletion preserves only its receipt.

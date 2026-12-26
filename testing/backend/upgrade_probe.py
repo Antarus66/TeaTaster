@@ -228,12 +228,16 @@ def storage():
     from django.db import connection
 
     with connection.cursor() as cursor:
-        cursor.execute("SELECT id, entry_version FROM tea_tasting ORDER BY id")
-        versions = {str(pk): version for pk, version in cursor.fetchall()}
+        cursor.execute(
+            "SELECT id, entry_version, lifecycle_version FROM tea_tasting ORDER BY id"
+        )
+        tastings = cursor.fetchall()
+        versions = {str(pk): version for pk, version, _ in tastings}
+        lifecycles = {str(pk): generation for pk, _, generation in tastings}
         cursor.execute("SELECT * FROM tea_purgedreceipt ORDER BY id")
         columns = [field.name for field in cursor.description]
         receipts = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
-    return {"versions": versions, "receipts": receipts}
+    return {"versions": versions, "lifecycles": lifecycles, "receipts": receipts}
 
 
 def require_read_only():

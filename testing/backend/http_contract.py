@@ -22,6 +22,7 @@ def program(guarded):
             f"\nconfigure()\ninstall({guarded!r}, Transcript)"
             "\nresult = run()"
             f"\nif {guarded!r}: result['versioned'] = exercise_versions()"
+            f"\nif {guarded!r}: result['methods'] = exercise_methods(routes)"
             "\nprint(json.dumps(result, default=str))"
         )
     )

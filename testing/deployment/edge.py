@@ -156,6 +156,26 @@ print(client.cookies['sessionid'].value)
         assert self.candidate.sql("SELECT count(*) FROM tea_teatype WHERE name='Fixture'") == b"1"
         return operator, owner
 
+    def resource_metadata(self, cookie):
+        resource_id = int(self.candidate.sql("SELECT id FROM tea_tasting"))
+        path = f"/api/v2/tastings/{resource_id}/"
+        plain, body = self.request(path, 200, headers={"Cookie": cookie})
+        compressed, other = self.request(path, 200, headers={
+            "Cookie": cookie, "Accept-Encoding": "gzip, br",
+        })
+        assert body == other and json.loads(body)["id"] == resource_id
+        for headers in (plain, compressed):
+            assert not headers.get("Content-Encoding")
+            assert re.fullmatch('"[a-f0-9]{64}"', headers["ETag"])
+            assert headers["ETag"] == plain["ETag"]
+            assert "no-transform" in headers["Cache-Control"]
+            assert headers["Accept-Patch"] == "application/json"
+        denied, problem = self.request(path, 403)
+        assert not denied.get("ETag") and not denied.get("Location")
+        assert json.loads(problem)["status"] == 403
+        assert denied["Content-Type"].startswith("application/problem+json")
+        time.sleep(4.1)
+
     def limits(self):
         token = self.candidate.sql("SELECT token FROM tea_sharelink").decode()
         public = "/api/v1/public/tastings/" + token + "/"
@@ -248,6 +268,7 @@ def exercise(candidate):
     try:
         edge.basic()
         operator, owner = edge.admin()
+        edge.resource_metadata(owner)
         token = edge.limits()
     finally:
         subprocess.run(["docker", "rm", "-f", staff], check=True, stdout=subprocess.DEVNULL)

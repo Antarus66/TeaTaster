@@ -200,3 +200,11 @@ media and a separate invalid control per key. A v2 problem belongs to
 client and keep full versioned templates in live evidence. The first
 v2 checks compare both wheel reads against v1, including historical data.
 Keep HEAD, OPTIONS and method denial distinct from body validators.
+
+The resource matrix covers all 20 v2 methods. See
+[response examples](openapi/cases/resources.mjs) and the separate
+[real requests](api/live/versioned/resources.mjs). Prove each bad field
+fails at its intended path and each call reaches the declared method and
+selected version. Exercise actual old and new proof, changing related
+data, a cross-version replay after purge and compressed requests. Keep
+the original v1 commands' empty results distinct from v2 state changes.

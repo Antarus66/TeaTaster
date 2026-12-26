@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 
 import { reviewRoot } from '@/shared/models/wheel';
 
-function checkPublic(received, detail, consent) {
+export function checkPublic(received, detail, consent) {
   const { tea, wheel, groups, tracking, started_at, rating, notes } = detail;
   reviewRoot(received.wheel);
   assert.deepEqual(received, {

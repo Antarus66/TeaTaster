@@ -165,3 +165,15 @@ test('problem details cannot count as legacy JSON or a different version', () =>
     assert.throws(() => requireExecution(expected, [{ ...observed, ...override }]));
   }
 });
+
+test('resource proof, method and empty outcomes cannot substitute for one another', async () => {
+  const { resourceCases } = await import('#verification/api/resources.mjs');
+  const cases = resourceCases();
+  assert.equal(new Set(Object.values(cases)).size, 92);
+  assert.equal(cases['resource-state-Active'], 'GET /api/v2/tastings/{id}/state/ 200');
+  assert.equal(cases['resource-move-Trashed'], 'PATCH /api/v2/tastings/{id}/state/ 200');
+  assert.equal(cases['resource-purge-Confirmed'], 'POST /api/v2/trash/purges/ 204');
+  const [method, path] = cases['resource-move-Trashed'].split(' ');
+  const actual = { method, path, status: 200, media: 'application/json', outcome: 'valid' };
+  assert.throws(() => requireExecution(actual, [{ ...actual, method: 'GET', passed: true }]));
+});

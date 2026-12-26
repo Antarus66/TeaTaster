@@ -4,10 +4,89 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
 import { checkExamples, checkClientTests } from '#verification/openapi/cases/check.mjs';
-import { examples } from '#verification/openapi/cases/examples.mjs';
+import { examples, resourceExamples } from '#verification/openapi/cases/examples.mjs';
+import { key } from '#verification/openapi/inventory.mjs';
 import { files } from '#verification/openapi/pair.mjs';
 
 const { operations } = createRequire(import.meta.url)(resolve(files.validators));
+
+test('the v2 resource matrix names 20 operations, with only logout and purge empty', () => {
+  const cases = resourceExamples();
+  const routes = cases.map(({ method, path }) => method + ' ' + path);
+  assert.equal(new Set(routes).size, 20);
+  assert.equal(cases.length, 98);
+  assert.equal(new Set(cases.map(key)).size, cases.length);
+  assert.deepEqual(
+    cases
+      .filter((row) => row.media === null)
+      .map(key)
+      .sort(),
+    ['DELETE /api/v2/session/ 204 -', 'POST /api/v2/trash/purges/ 204 -'],
+  );
+
+  for (const route of new Set(routes)) {
+    const responses = cases.filter((_, index) => routes[index] === route);
+    assert.ok(
+      responses.some((row) => row.status === '406'),
+      route,
+    );
+    assert.ok(
+      responses.some((row) => row.status.startsWith('2')),
+      route,
+    );
+  }
+
+  for (const row of cases) {
+    assert.ok(row.path.startsWith('/api/v2/'));
+
+    if (row.status === '204') continue;
+
+    assert.equal(
+      row.media,
+      row.status.startsWith('2') ? 'application/json' : 'application/problem+json',
+    );
+    assert.ok(row.valid.length && row.invalid.length, key(row));
+    assert.equal(row.invalidPaths.length, row.invalid.length, key(row));
+  }
+});
+
+test('identical tasting shapes cannot substitute a different method or rejection field', () => {
+  const path = '/api/v2/tastings/{id}/';
+  const detail = resourceExamples().filter((row) => row.path === path && row.status === '200');
+  const read = detail.find((row) => row.method === 'GET');
+  const write = detail.find((row) => row.method === 'PATCH');
+  assert.deepEqual(read.valid, write.valid);
+  // Use the existing compatible shape to exercise the checker before publication.
+  const source = operations.find(
+    (row) => key(row) === 'GET /api/v1/tastings/{id}/ 200 application/json',
+  );
+  const compatible = [{ ...source, path }];
+  assert.equal(checkExamples(compatible, [read]), 1);
+  assert.throws(
+    () => checkExamples(compatible, [write]),
+    /Missing validator or duplicate case PATCH/,
+  );
+  const wrongField = structuredClone(read);
+  wrongField.invalidPaths[0] = '/wheel/root';
+  assert.throws(() => checkExamples(compatible, [wrongField]), /Wrong rejection field/);
+});
+
+test('a v2 empty response cannot include examples of a JSON body', () => {
+  const empty = resourceExamples().find((row) => row.method === 'DELETE' && row.status === '204');
+  const operation = { ...empty, validate: null };
+  assert.equal(checkExamples([operation], [empty]), 1);
+  assert.throws(
+    () => checkExamples([operation], [{ ...empty, valid: [{}] }]),
+    /Body on empty response/,
+  );
+});
+
+test('a v2 problem must match its documented HTTP status', () => {
+  const problem = examples.find((row) => row.media === 'application/problem+json');
+  const operation = operations.find((row) => key(row) === key(problem));
+  const wrongStatus = { ...problem, valid: [{ ...problem.valid[0], status: 500 }] };
+  assert.throws(() => checkExamples([operation], [wrongStatus]), /Wrong problem status/);
+});
 
 test('independent example coverage detects broken, omitted and skipped controls', () => {
   assert.equal(checkExamples(operations), operations.length);

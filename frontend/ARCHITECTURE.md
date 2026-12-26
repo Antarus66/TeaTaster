@@ -222,3 +222,10 @@ Only `src/shared/http/validation/dispatch.ts` consumes the private
 `@/shared/http/validation/validators.mjs` table in production. Never forward a
 raw generated module. The two tracked generated files remain in the dependency
 graph. Each containing directory can still hold seven authored source files.
+
+For the dual API, keep the full operation's version, status and media in
+the alias. Only a command that exposes no result returns void. A conditional
+state update returns the selected state. Use the latest tag that the user
+actually reviewed for that resource, including its response variant.
+Preserve the pending owner, draft ID and payload across a retry. The
+[interface guide](../backend/PRIVATE_API.md) lists the supported resources.
