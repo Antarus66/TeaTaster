@@ -145,3 +145,23 @@ test('HEAD and OPTIONS cannot pass with body or discovery regressions', async ()
   await assert.rejects(inspect('teaOptions', '{}', { 'accept-patch': 'application/json' }));
   await assert.rejects(inspect('teaOptions', '{}', { allow: 'GET, HEAD, OPTIONS' }));
 });
+
+test('problem details cannot count as legacy JSON or a different version', () => {
+  const expected = {
+    method: 'GET',
+    path: '/api/v2/wheels/current/',
+    status: 404,
+    media: 'application/problem+json',
+    outcome: 'valid',
+  };
+  const observed = { ...expected, passed: true };
+  requireExecution(expected, [observed]);
+
+  for (const override of [
+    { path: '/api/v1/wheels/current/' },
+    { media: 'application/json' },
+    { status: 200 },
+  ]) {
+    assert.throws(() => requireExecution(expected, [{ ...observed, ...override }]));
+  }
+});
