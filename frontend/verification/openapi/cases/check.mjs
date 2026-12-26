@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 
 import { key } from '#verification/openapi/inventory.mjs';
 import { examples } from '#verification/openapi/cases/examples.mjs';
+import { vendorMedia } from '#verification/openapi/cases/vendor.mjs';
 
 function rejectionField({ instancePath, params }) {
   const field = params.missingProperty ?? params.additionalProperty;
@@ -55,11 +56,13 @@ export function checkExamples(operations, cases = examples) {
         assert.ok(row.validate.errors?.length, id);
 
         if (sample.invalidPaths) {
-          assert.equal(
-            rejectionField(row.validate.errors[0]),
-            sample.invalidPaths[index],
-            'Wrong rejection field ' + id,
-          );
+          // Ajv reports failures from every branch of a rejected oneOf. The
+          // matching variant need not precede the unrelated control variants.
+          const errors = row.validate.errors;
+          const variants =
+            row.media === vendorMedia && errors.some((error) => error.keyword === 'oneOf');
+          const fields = variants ? errors.map(rejectionField) : [rejectionField(errors[0])];
+          assert.ok(fields.includes(sample.invalidPaths[index]), 'Wrong rejection field ' + id);
         }
 
         if (invalid?.detail === 1) {
@@ -74,13 +77,16 @@ export function checkExamples(operations, cases = examples) {
         ['/api/v1/tastings/', '/api/v2/tastings/'].includes(row.path) &&
         ['200', '201'].includes(row.status)
       ) {
-        const [receipt] = sample.valid;
+        const [body] = sample.valid;
+        const negotiated = row.media === vendorMedia;
+        const receipt = negotiated ? body.data : body;
+        const wrong = { ...receipt, id: String(receipt.id) };
         assert.equal(
-          row.validate({ ...receipt, id: String(receipt.id) }),
+          row.validate(negotiated ? { ...body, data: wrong } : wrong),
           false,
           'Wrong ID accepted ' + id,
         );
-        assert.equal(row.validate.errors[0].instancePath, '/id', id);
+        assert.equal(row.validate.errors[0].instancePath, negotiated ? '/data/id' : '/id', id);
       }
     }
 
