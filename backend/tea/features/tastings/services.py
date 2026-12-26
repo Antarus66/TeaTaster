@@ -119,6 +119,15 @@ def locked_tastings(user):
         yield active_tastings(user).select_for_update()
 
 
+def locked_tea_reference(tasting):
+    """Keep live tea and type stable after locking the tasting."""
+    return (
+        Tea.objects.filter(pk=tasting.tea_id, owner_id=tasting.owner_id)
+        .select_related("type")
+        .select_for_update(no_key=True)
+    )
+
+
 def correct_metadata(row, changes):
     """Apply validated changes to one locked tasting."""
     data = changes.copy()
