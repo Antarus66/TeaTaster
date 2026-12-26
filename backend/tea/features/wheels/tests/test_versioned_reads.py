@@ -1,4 +1,4 @@
-"""Cross-version reads use one publication and an explicit problem format."""
+"""Check publication parity and versioned wheel problems."""
 
 from django.test import TestCase
 

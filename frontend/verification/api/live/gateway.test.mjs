@@ -95,6 +95,8 @@ function collector(session, events, results, executions) {
         outgoing.body = 'include_notes=false';
       }
 
+      if (input.accept) outgoing.headers.Accept = input.accept;
+
       const response = await session.send(url, outgoing, anonymous);
       checkResponse(expected, response);
       const content = await response.clone().text();
@@ -110,7 +112,19 @@ function collector(session, events, results, executions) {
           assert.equal(response.headers.get('location'), expected.path + data.id + '/');
         }
 
-        if ([403, 404, 409, 412, 415, 428].includes(response.status)) {
+        if (expected.media === 'application/problem+json') {
+          assert.equal(data.status, expected.status);
+          assert.deepEqual(Object.keys(data).sort(), ['detail', 'status', 'title', 'type']);
+          const code = expected.status === 404 ? 'not-found' : 'not-acceptable';
+          assert.equal(data.type, 'urn:tea-taster:problem:' + code);
+          assert.equal(data.title, expected.status === 404 ? 'Not Found' : 'Not Acceptable');
+          assert.equal(
+            data.detail,
+            expected.status === 404
+              ? 'The requested resource is unavailable.'
+              : 'Request application/json.',
+          );
+        } else if ([403, 404, 409, 412, 415, 428].includes(response.status)) {
           assert.deepEqual(Object.keys(data), ['detail']);
           assert.ok(typeof data.detail === 'string' && data.detail.length);
         }
