@@ -60,3 +60,50 @@ export async function readList<T extends Item>(
     url = path + (path.includes('?') ? '&' : '?') + 'cursor=' + encodeURIComponent(cursor);
   }
 }
+
+type Page = {
+  data: { results: Item[]; next: string | null };
+  _links: { next?: { href: string } };
+};
+
+// Keep the observed page with each row until its owner has accepted the
+// complete traversal. Never reconstruct a continuation from the cursor.
+export async function traverse<T extends Page>(
+  read: (from?: T) => Promise<T>,
+  current: () => boolean = () => true,
+) {
+  const entries: { row: T['data']['results'][number]; from: T }[] = [];
+  const ids = new Set<number>();
+  const cursors = new Set<string>();
+  let previous: T | undefined;
+
+  for (;;) {
+    const page = await read(previous);
+
+    if (!current()) throw Error('Obsolete request');
+
+    const { results, next } = page.data;
+
+    if (!Array.isArray(results) || results.length > limit) throw Error('Invalid list page');
+
+    for (const row of results) {
+      if (!hasId(row) || ids.has(row.id)) throw Error('Invalid record ID');
+
+      entries.push({ row, from: page });
+      ids.add(row.id);
+    }
+
+    const href = page._links.next?.href;
+
+    if (next === null && href === undefined) return entries;
+
+    if (!results.length || !href || !next || cursors.has(next)) throw Error('Invalid continuation');
+
+    if (new URL(href, 'https://local.invalid').searchParams.get('cursor') !== next) {
+      throw Error('Mismatched cursor');
+    }
+
+    cursors.add(next);
+    previous = page;
+  }
+}

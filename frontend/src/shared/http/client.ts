@@ -1,6 +1,18 @@
 import { Failure, responseFailure } from '@/shared/http/failure';
 import { checkResponse } from '@/shared/http/validation/dispatch';
 
+import { rejectDuplicateNames } from '@/shared/http/validation/json';
+import {
+  assertCurrent,
+  beginSession,
+  observation,
+  published,
+  record,
+  resetDiscovery,
+} from '@/shared/http/navigation/session';
+import { destination, inspectPage, target, type Visit } from '@/shared/http/navigation/targets';
+
+const vendor = 'application/vnd.tea-taster+json';
 export { Failure };
 
 export type ResponseMetadata = { status: number; headers: Headers };
@@ -86,6 +98,7 @@ async function readResponse<T>(
   method: string,
   version: 'v1' | 'v2',
   onResponse?: ResponseObserver,
+  negotiated = false,
 ): Promise<T | undefined> {
   const { status, headers } = res;
   const key = { method, path, status, media: headers.get('content-type') };
@@ -120,6 +133,15 @@ async function readResponse<T>(
   }
 
   checkResponse(key, data);
+
+  if (negotiated && res.ok) {
+    if (key.media?.split(';', 1)[0].trim().toLowerCase() !== vendor) {
+      throw Error('Expected negotiated response');
+    }
+
+    rejectDuplicateNames(text);
+  }
+
   onResponse?.(metadata);
 
   if (!res.ok) throw responseFailure(res, version, data);
@@ -148,4 +170,124 @@ export async function sendRequest(
   options?: RequestOptions,
 ): Promise<void> {
   await request(path, body, method, options);
+}
+
+type Selection = { href: string; method: string; body?: unknown; ifMatch?: string };
+async function follow<T>(
+  selection: Selection,
+  signal?: AbortSignal,
+  csrf?: string,
+  isolated = false,
+) {
+  const { href, method, ifMatch, body } = selection;
+
+  if (method !== 'GET' && !csrf) throw Error('Missing CSRF');
+
+  const response = await fetch(href, {
+    method,
+    mode: 'same-origin',
+    credentials: isolated ? 'omit' : 'same-origin',
+    redirect: 'error',
+    cache: 'no-store',
+    signal,
+    headers: {
+      Accept: vendor,
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(method === 'GET' ? {} : { 'X-CSRFToken': csrf ?? '' }),
+      ...(ifMatch ? { 'If-Match': strongETag(ifMatch) } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (response.redirected || (response.status >= 300 && response.status < 400)) {
+    throw Error('Unsupported redirect');
+  }
+
+  const data = await readResponse<T>(response, href, method, 'v2', undefined, true);
+  return { data, headers: response.headers };
+}
+
+async function entry<T>(operation: string, visit: Visit): Promise<T> {
+  const publicRead = operation === 'v2_public_tasting';
+  const token = visit.token;
+
+  if (publicRead && (!token || !/^[a-zA-Z0-9_-]+$/.test(token))) {
+    throw Error('Invalid public token');
+  }
+
+  const path = publicRead
+    ? '/api/v2/public/tastings/' + encodeURIComponent(token ?? '') + '/'
+    : '/api/v2/session/';
+  const href = destination(operation, 'GET', path, token);
+  const { data } = await follow<T>({ href, method: 'GET' }, visit.signal, undefined, publicRead);
+
+  if (!data) throw Error('Missing entry');
+
+  const envelope = record(data);
+
+  if (
+    publicRead &&
+    (Object.keys(record(envelope._links)).length ||
+      Object.keys(record(envelope._actions)).length ||
+      '_items' in envelope)
+  ) {
+    throw Error('Unexpected public controls');
+  }
+
+  return data;
+}
+
+export async function navigate<T>(operation: string, visit: Visit = {}): Promise<T> {
+  if (operation === 'v2_session') return beginSession(() => entry<T>(operation, visit));
+
+  if (operation === 'v2_public_tasting') return entry<T>(operation, visit);
+
+  if (['v2_delete_session', 'v2_purge'].includes(operation)) throw Error('Expected a command');
+
+  const { context, csrf } = await observation(visit.from);
+  const selected = target(operation, visit, context);
+  const { data, headers } = await follow<T>(selected, visit.signal, csrf);
+  assertCurrent(context);
+
+  if (!data) throw Error('Expected a representation');
+
+  const envelope = record(data);
+
+  if (['v2_teas', 'v2_trash', 'v2_timeline'].includes(operation)) inspectPage(envelope, headers);
+
+  const tag = headers.get('etag');
+  const recordId =
+    visit.id ?? (operation === 'v2_create_tea' ? record(envelope.data).id : undefined);
+
+  if (
+    recordId !== undefined &&
+    (typeof recordId !== 'number' || !Number.isSafeInteger(recordId) || recordId < 1)
+  ) {
+    throw Error('Invalid record ID');
+  }
+
+  if (
+    recordId !== undefined &&
+    !['v2_state', 'v2_set_state', 'v2_sharing', 'v2_update_sharing'].includes(operation) &&
+    record(envelope.data).id !== recordId
+  ) {
+    throw Error('Unexpected record');
+  }
+
+  published(context, data, { operation, href: selected.href, tag, subject: recordId });
+  return data;
+}
+
+export async function command(
+  operation: 'v2_purge' | 'v2_delete_session',
+  visit: Visit,
+): Promise<void> {
+  const { context, csrf } = await observation(visit.from);
+  const selected = target(operation, visit, context);
+  const { data } = await follow(selected, visit.signal, csrf);
+  assertCurrent(context);
+
+  if (data !== undefined) throw Error('Expected no content');
+
+  if (operation === 'v2_delete_session') resetDiscovery();
 }
