@@ -120,6 +120,20 @@ test('creation and replay use the original stored payload after checking the own
   ]);
 });
 
+test('a deferred session read cannot switch the submitted draft or nested observations', async () => {
+  const check = Promise.withResolvers<Response>();
+  const stored = { ...draft, pending: structuredClone(pending) };
+  request.mockReturnValueOnce(check.promise).mockResolvedValueOnce(Response.json(receipt));
+  const save = savePendingTastingV2(stored);
+  expect(request).toHaveBeenCalledTimes(1);
+  stored.id = draft.owner;
+  stored.pending.draft_id = stored.id;
+  stored.pending.groups[0].picks.push(draft.owner);
+  check.resolve(Response.json(session));
+  await expect(save).resolves.toEqual(receipt);
+  expect(request.mock.calls[1][1]?.body).toBe(JSON.stringify(pending));
+});
+
 test('a guest, different owner or changed draft cannot submit a pending save', async () => {
   request
     .mockResolvedValueOnce(Response.json({ csrf: session.csrf, user: null }))

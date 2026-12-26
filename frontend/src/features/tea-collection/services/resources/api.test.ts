@@ -114,6 +114,29 @@ test('creation returns the located tea and PATCH sends only intended fields with
   ]);
 });
 
+test('invalid years cannot become a clear-year command during JSON conversion', async () => {
+  for (const year of [NaN, Infinity, -Infinity, -1, 0, 1.5, 10000]) {
+    await expect(createTeaV2({ ...body, year })).rejects.toThrow('Invalid tea year');
+    await expect(updateTeaV2(tea.id, { year }, tag)).rejects.toThrow('Invalid tea year');
+  }
+
+  expect(request).not.toHaveBeenCalled();
+});
+
+test('create and patch keep omitted, explicit null and boundary years distinct', async () => {
+  for (const fields of [{}, { year: null }, { year: 1 }, { year: 9999 }]) {
+    const create = { name: body.name, type: body.type, ...fields };
+    const change = { producer: 'Farm', ...fields };
+    request
+      .mockResolvedValueOnce(Response.json({ ...tea, ...fields }, { status: 201 }))
+      .mockResolvedValueOnce(Response.json({ ...tea, ...change }));
+    await createTeaV2(create);
+    await updateTeaV2(tea.id, change, tag);
+    expect(request.mock.calls.at(-2)?.[1]?.body).toBe(JSON.stringify(create));
+    expect(request.mock.calls.at(-1)?.[1]?.body).toBe(JSON.stringify(change));
+  }
+});
+
 test('invalid inputs never reach fetch', async () => {
   expectTypeOf<{ name: string; type: string }>().not.toMatchTypeOf<CreateTeaBody>();
   expectTypeOf<{ archive: string }>().not.toMatchTypeOf<UpdateTeaBody>();

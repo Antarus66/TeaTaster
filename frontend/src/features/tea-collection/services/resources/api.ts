@@ -20,6 +20,12 @@ function checkedId(id: number) {
   return id;
 }
 
+function checkYear(year: CreateTeaBody['year'] | UpdateTeaBody['year']) {
+  if (year === undefined || year === null) return;
+
+  if (!Number.isInteger(year) || year < 1 || year > 9999) throw Error('Invalid tea year');
+}
+
 function pagePath({ archived, cursor }: TeaQuery) {
   const query = new URLSearchParams();
 
@@ -76,6 +82,7 @@ export async function createTeaV2(
   onResponse?: ResponseObserver,
 ): Promise<CreatedTeaResponse> {
   checkedId(body.type);
+  checkYear(body.year);
   const tea = await api<CreatedTeaResponse>('teas/', body, 'POST', { version: 'v2', onResponse });
   checkedId(tea.id);
   return tea;
@@ -90,6 +97,8 @@ export async function updateTeaV2(
   if (Object.values(body).every((value) => value === undefined)) throw Error('Missing tea change');
 
   if (body.type !== undefined) checkedId(body.type);
+
+  checkYear(body.year);
 
   if (body.archive !== undefined && typeof body.archive !== 'boolean') {
     throw Error('Invalid archive change');

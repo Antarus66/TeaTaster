@@ -85,9 +85,10 @@ export async function savePendingTastingV2(
 
   if (!pending || pending.draft_id !== id) throw Error('Unexpected pending draft');
 
+  const payload: SaveBody = structuredClone(pending);
   const session = await readSessionV2();
 
   if (session.user?.id !== owner) throw Error('Sign in again to save');
 
-  return submitTastingV2(pending, onResponse);
+  return submitTastingV2(payload, onResponse);
 }
