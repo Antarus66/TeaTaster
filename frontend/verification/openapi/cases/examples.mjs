@@ -108,6 +108,9 @@ const errors = [
     [{ ids: [42] }, { entry_versions: 3 }, null, {}],
   ),
   detail('POST', 'tastings/', 409),
+  detail('POST', 'tastings/', 415),
+  detail('POST', 'trash/empty/', 415),
+  detail('PATCH', grant, 415),
   detail('POST', 'trash/empty/', 409),
   ...['POST', 'DELETE'].map((method) => detail(method, grant, 400)),
   ...['POST', 'PATCH', 'DELETE'].flatMap((method) =>

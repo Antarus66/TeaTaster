@@ -110,5 +110,14 @@
   [["paths", "/api/v1/trash/empty/", "post", "responses", "403"], {"description": "Forbidden", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Detail"}}}}],
   [["paths", "/api/v1/trash/empty/", "post", "responses", "409"], {"description": "Conflict", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Detail"}}}}],
   [["paths", "/api/v1/wheels/current/", "get", "responses", "404"], {"description": "Not Found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Detail"}}}}],
-  [["paths", "/api/v1/wheels/{id}/", "get", "responses", "404"], {"description": "Not Found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Detail"}}}}]
+  [["paths", "/api/v1/wheels/{id}/", "get", "responses", "404"], {"description": "Not Found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Detail"}}}}],
+  [["paths", "/api/v1/tastings/", "post", "requestBody", "content", "application/x-www-form-urlencoded"], null],
+  [["paths", "/api/v1/tastings/", "post", "requestBody", "content", "multipart/form-data"], null],
+  [["paths", "/api/v1/tastings/", "post", "responses", "415"], {"description": "Unsupported Media Type", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Detail"}}}}],
+  [["paths", "/api/v1/trash/empty/", "post", "requestBody", "content", "application/x-www-form-urlencoded"], null],
+  [["paths", "/api/v1/trash/empty/", "post", "requestBody", "content", "multipart/form-data"], null],
+  [["paths", "/api/v1/trash/empty/", "post", "responses", "415"], {"description": "Unsupported Media Type", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Detail"}}}}],
+  [["paths", "/api/v1/tastings/{id}/share/", "patch", "requestBody", "content", "application/x-www-form-urlencoded"], null],
+  [["paths", "/api/v1/tastings/{id}/share/", "patch", "requestBody", "content", "multipart/form-data"], null],
+  [["paths", "/api/v1/tastings/{id}/share/", "patch", "responses", "415"], {"description": "Unsupported Media Type", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Detail"}}}}]
 ]

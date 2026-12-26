@@ -2,6 +2,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from drf_spectacular.utils import OpenApiExample, extend_schema
 from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.parsers import JSONParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -25,6 +26,7 @@ class DraftConflictAPIError(APIException):
 
 
 class TastingListCreateView(APIView):
+    parser_classes = [JSONParser]
     name = "Tastings"
 
     @extend_schema(

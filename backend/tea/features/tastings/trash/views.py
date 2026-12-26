@@ -2,6 +2,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
+from rest_framework.parsers import JSONParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -52,6 +53,7 @@ class TastingMoveView(APIView):
 
 
 class TrashPurgeView(APIView):
+    parser_classes = [JSONParser]
     name = "Empty"
 
     @extend_schema(

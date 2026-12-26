@@ -31,6 +31,9 @@ out of logs. Development exposes the full item definitions at
 
 Use `OPTIONS` and the response's `Allow` to check supported methods.
 PATCH resources advertise request media types in `Accept-Patch`.
+Consent, tasting submissions and purge requests require JSON. Sending
+form data for those operations returns 415 after applicable access and
+precondition checks.
 Unsupported methods can return 405. A 400 may contain field errors,
 indexed errors, a list of messages or a JSON detail. Handle gateway
 errors separately. Never parse a 204 or a HEAD response as JSON.
@@ -154,8 +157,11 @@ replacement give the same 404 as an unknown token.
 2. Pause writes, drain old workers and back up the database. Keep old
    clients and workers away from write paths throughout the switch.
    Preserve browser drafts. Deploy the API and frontend together.
-3. Run `python manage.py migrate --noinput` in the candidate environment,
-   then `python manage.py seed_wheel`. Follow the [translation review](CZECH.md)
+3. In production use the [drained release launcher](../deployment/README.md).
+   It runs the migration job, grants runtime access to the receipt table
+   and sequence, then verifies permissions before serving. In development
+   run `python manage.py migrate --noinput` and `python manage.py seed_wheel`.
+   Follow the [translation review](CZECH.md)
    for older published wheels while keeping previous writers blocked.
    Verify migrations `0012_api_receipts`
    and `0013_backfill_identities`. Check one identity per account with

@@ -143,7 +143,9 @@ database content and cookies. Compare the Czech projection first.
 The guarded request adapter and [expectations](v1_contract.py) are independent.
 The reviewed [schema edits](v1_schema_delta.json) pair exact paths with values.
 A null removes the named old key. The only removals are Summary (replaced by
-TrashEntry) and the two unconstrained keys of the previous purge error.
+TrashEntry), the two unconstrained keys of the previous purge error and
+form media for submission, consent and purge (OPTIONS 101, 115 and 150).
+These three require JSON and reject form data with 415.
 Review the specific response, header, media and constraint before changing
 the digest. A new endpoint, changed response or weakened constraint must fail.
 Keep test IDs and the original reference hashes intact.

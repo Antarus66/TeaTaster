@@ -7,6 +7,7 @@ import {
   checkInventory,
   requireExecution,
 } from '#verification/api/coverage.mjs';
+import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.mjs';
 
 test('strict evidence must include every named case, including replay and conflicts', () => {
   checkEvidence(plan, 'strict');
@@ -55,4 +56,78 @@ test('a successful observation cannot conceal an omitted or incorrect validator 
   assert.throws(() => requireExecution(save, [successful, successful]));
   assert.throws(() => requireExecution(replay, [successful]));
   assert.throws(() => requireExecution(empty, [successful]));
+});
+
+test('every error needs its own successful validator execution', () => {
+  const errors = plan.filter((item) => item.status >= 400 && item.outcome === 'valid');
+  assert.ok(errors.some((item) => item.name === 'changedDraft'));
+
+  for (const error of errors) {
+    const checked = { ...error, passed: true };
+    requireExecution(error, [checked]);
+    assert.throws(() => requireExecution(error, []));
+    assert.throws(() => requireExecution(error, [{ ...checked, passed: false }]));
+    assert.throws(() => requireExecution(error, [{ ...checked, status: 200 }]));
+    assert.throws(() => requireExecution(error, [checked, checked]));
+  }
+});
+
+test('protocol checks supplement the exact published inventory', () => {
+  const paths = {};
+
+  for (const { method, path, status, media, outcome } of plan) {
+    if (outcome === 'protocol') continue;
+
+    const resource = (paths[path] ??= {});
+    const operation = (resource[method.toLowerCase()] ??= { responses: {} });
+    operation.responses[status] = media ? { content: { [media]: {} } } : {};
+  }
+
+  checkInventory({ paths });
+  delete paths['/api/v1/tastings/{id}/share/'].post.responses[428];
+  assert.throws(() => checkInventory({ paths }), /Missing published contract/);
+  const missingHead = plan.filter((item) => item.name !== 'headMember');
+  assert.throws(() => checkEvidence(missingHead, 'strict'));
+});
+
+test('grant headers require a strong tag and no-store without leaking a location', () => {
+  const expected = plan.find((item) => item.name === 'grant');
+  const headers = {
+    'content-type': 'application/json',
+    'cache-control': 'no-store',
+    etag: '"tag"',
+  };
+  const verify = (fields) => checkResponse(expected, new Response('{}', { headers: fields }));
+  verify(headers);
+
+  for (const change of [
+    { etag: '' },
+    { etag: 'W/"weak"' },
+    { 'cache-control': 'public' },
+    { location: '/unexpected' },
+  ]) {
+    assert.throws(() => verify({ ...headers, ...change }));
+  }
+});
+
+test('HEAD and OPTIONS cannot pass with body or discovery regressions', async () => {
+  const headers = {
+    'content-type': 'application/json',
+    'cache-control': 'no-store',
+    allow: 'GET, HEAD, PATCH, OPTIONS',
+    'accept-patch': 'application/json, application/x-www-form-urlencoded, multipart/form-data',
+  };
+
+  function inspect(name, body, changes = {}) {
+    const expected = plan.find((item) => item.name === name);
+    const send = async () => new Response(body, { headers: { ...headers, ...changes } });
+    return inspectProtocol({ send, document: { cookie: '' } }, expected, expected.path, {});
+  }
+
+  await inspect('headPinned', '');
+  await assert.rejects(inspect('headPinned', '{}'));
+  await assert.rejects(inspect('headPinned', '', { allow: 'GET' }));
+  await inspect('teaOptions', '{}');
+  await assert.rejects(inspect('teaOptions', '{}', { 'accept-patch': 'application/json' }));
+  await assert.rejects(inspect('teaOptions', '{}', { allow: 'GET, HEAD, OPTIONS' }));
 });

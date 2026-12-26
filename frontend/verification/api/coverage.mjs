@@ -41,9 +41,79 @@ const cases = {
   badConfirmation: 'POST trash/empty/ 400',
   purge: 'POST trash/empty/ 204',
   emptyBin: 'GET trash/ 200',
+  unavailableSession: 'GET session/ 503',
+  missingCurrent: 'GET wheels/current/ 404',
+  missingPinned: 'GET wheels/{id}/ 404',
+  missingTea: 'GET teas/{id}/ 404',
+  editMissingTea: 'PATCH teas/{id}/ 404',
+  invalidTea: 'POST teas/ 400',
+  invalidEdit: 'PATCH teas/{id}/ 400',
+  archiveAgain: 'PATCH teas/{id}/ 200',
+  ignoredCreate: 'POST teas/ 201',
+  ignoredEdit: 'PATCH teas/{id}/ 200',
+  invalidFilter: 'GET tastings/ 400',
+  invalidSave: 'POST tastings/ 400',
+  formSave: 'POST tastings/ 415',
+  formConsent: 'PATCH tastings/{id}/share/ 415',
+  formPurge: 'POST trash/empty/ 415',
+  invalidCorrection: 'PATCH tastings/{id}/ 400',
+  unavailable: 'GET public/tastings/{token}/ 404',
+  invalidIssue: 'POST tastings/{id}/share/ 400',
+  invalidConsent: 'PATCH tastings/{id}/share/ 400',
+  invalidRevoke: 'DELETE tastings/{id}/share/ 400',
+  unguardedIssue: 'POST tastings/{id}/share/ 428',
+  unguardedConsent: 'PATCH tastings/{id}/share/ 428',
+  unguardedRevoke: 'DELETE tastings/{id}/share/ 428',
+  expiredIssue: 'POST tastings/{id}/share/ 412',
+  expiredConsent: 'PATCH tastings/{id}/share/ 412',
+  expiredRevoke: 'DELETE tastings/{id}/share/ 412',
+  repeatedIssue: 'POST tastings/{id}/share/ 200',
+  delayedIssue: 'POST tastings/{id}/share/ 412',
+  afterRevocation: 'GET tastings/{id}/share/ 200',
+  hiddenDetail: 'GET tastings/{id}/ 404',
+  hiddenCorrection: 'PATCH tastings/{id}/ 404',
+  hiddenRestore: 'POST tastings/{id}/restore/ 404',
+  hiddenTrash: 'POST tastings/{id}/trash/ 404',
+  hiddenGrant: 'GET tastings/{id}/share/ 404',
+  hiddenIssue: 'POST tastings/{id}/share/ 404',
+  hiddenConsent: 'PATCH tastings/{id}/share/ 404',
+  hiddenRevoke: 'DELETE tastings/{id}/share/ 404',
+  secondBin: 'GET trash/ 200',
+  unpairedConfirmation: 'POST trash/empty/ 400',
+  staleConfirmation: 'POST trash/empty/ 409',
+  retainedEntry: 'GET trash/ 200',
+  purgedReplay: 'POST tastings/ 200',
+  purgedConflict: 'POST tastings/ 409',
+  emptyHistory: 'GET tastings/ 200',
+  inlineSave: 'POST tastings/ 201',
+  inlineTrash: 'POST tastings/{id}/trash/ 204',
+  inlineBin: 'GET trash/ 200',
+  inlinePurge: 'POST trash/empty/ 204',
+  inlineReplay: 'POST tastings/ 200',
+  inlineTeas: 'GET teas/ 200',
+  saveOwner: 'GET session/ 200',
+  confirmOwner: 'GET session/ 200',
+  guestLogout: 'POST logout/ 403',
+  guestKinds: 'GET tea-types/ 403',
+  guestTeas: 'GET teas/ 403',
+  guestCreateTea: 'POST teas/ 403',
+  guestTea: 'GET teas/{id}/ 403',
+  guestEditTea: 'PATCH teas/{id}/ 403',
+  guestTimeline: 'GET tastings/ 403',
+  guestSave: 'POST tastings/ 403',
+  guestDetail: 'GET tastings/{id}/ 403',
+  guestCorrect: 'PATCH tastings/{id}/ 403',
+  guestGrant: 'GET tastings/{id}/share/ 403',
+  guestIssue: 'POST tastings/{id}/share/ 403',
+  guestConsent: 'PATCH tastings/{id}/share/ 403',
+  guestRevoke: 'DELETE tastings/{id}/share/ 403',
+  guestTrash: 'POST tastings/{id}/trash/ 403',
+  guestRestore: 'POST tastings/{id}/restore/ 403',
+  guestBin: 'GET trash/ 403',
+  guestPurge: 'POST trash/empty/ 403',
 };
 
-export const plan = Object.entries(cases).map(([name, description]) => {
+const contracts = Object.entries(cases).map(([name, description]) => {
   const [method, route, code] = description.split(' ');
   return {
     name,
@@ -54,6 +124,44 @@ export const plan = Object.entries(cases).map(([name, description]) => {
     outcome: code === '204' ? 'empty' : 'valid',
   };
 });
+
+// These are HTTP protocol checks outside the generated JSON operations.
+const probes = {
+  swagger: 'GET swagger/ 200 text/html',
+  redoc: 'GET redoc/ 200 text/html',
+  slash: 'GET session 301 text/html',
+  headReady: 'HEAD ready/ 200',
+  headOutage: 'HEAD ready/ 503',
+  headGuest: 'HEAD session/ 200',
+  headMember: 'HEAD session/ 200',
+  headUnavailable: 'HEAD session/ 503',
+  headCurrent: 'HEAD wheels/current/ 200',
+  headMissingCurrent: 'HEAD wheels/current/ 404',
+  headPinned: 'HEAD wheels/{id}/ 200',
+  headMissingPinned: 'HEAD wheels/{id}/ 404',
+  headGrant: 'HEAD tastings/{id}/share/ 200',
+  headPublic: 'HEAD public/tastings/{token}/ 200',
+  teaOptions: 'OPTIONS teas/{id}/ 200',
+  tastingOptions: 'OPTIONS tastings/{id}/ 200',
+  grantOptions: 'OPTIONS tastings/{id}/share/ 200',
+  sessionOptions: 'OPTIONS session/ 200',
+  unsupported: 'PUT teas/{id}/ 405',
+};
+
+export const plan = [
+  ...contracts,
+  ...Object.entries(probes).map(([name, description]) => {
+    const [method, route, code, media = 'application/json'] = description.split(' ');
+    return {
+      name,
+      method,
+      path: '/api/v1/' + route,
+      status: Number(code),
+      media,
+      outcome: 'protocol',
+    };
+  }),
+];
 
 export function requireStrict(mode) {
   if (mode !== 'strict') throw Error('Run the API gate with NEXT_PUBLIC_API_VALIDATION=strict.');
@@ -123,7 +231,7 @@ function responseMedia(schema, definition) {
 
 export function checkInventory(schema) {
   const remaining = new Set(
-    plan.map((item) => key(item.method, item.path, item.status, item.media)),
+    contracts.map((item) => key(item.method, item.path, item.status, item.media)),
   );
 
   for (const [path, resource] of Object.entries(schema.paths)) {

@@ -37,6 +37,10 @@ def errors(route, method):
         or (method == "post" and route in ("teas/", "trash/empty/"))
     ):
         responses["400"] = error(400, "InvalidInput")
+    if (method == "post" and route in ("tastings/", "trash/empty/")) or (
+        route == SHARE and method == "patch"
+    ):
+        responses["415"] = error(415)
     if route == SHARE and method != "get":
         for code in (400, 409, 412, 428):
             if str(code) not in responses:

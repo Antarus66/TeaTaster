@@ -15,7 +15,7 @@ MIGRATIONS = {
         "fad02f7cfe4bd244b643c73b3ef0b235ab77404000a6609d9600f7ec98c55ad9"
     ),
 }
-SCHEMA_DIGEST = "e444c9394b8ade83d374d60342e2a35a19fa78fcfc415b3ea6a873c62a21629c"
+SCHEMA_DIGEST = "84a6e967e6417e7277d1436fbc9419af66c43e27511d2f0d039866de9e1d4e95"
 PATCH = "application/json, application/x-www-form-urlencoded, multipart/form-data"
 
 
@@ -82,6 +82,12 @@ def expected_http(original):
         for offset in (0, 1, 2, 3, 4, 6):
             cases[start + offset]["headers"]["Accept-Patch"] = PATCH
     grant_headers(cases)
+    for index in (101, 115, 150):
+        options = json.loads(cases[index]["body"])
+        options["parses"] = ["application/json"]
+        render(cases[index], options)
+    for index in (32, 33, 34, 35, 37, 38, 40, 41, 114, 115, 116, 117, 118, 120):
+        cases[index]["headers"]["Accept-Patch"] = "application/json"
     page = json.loads(cases[158]["body"])
     page["results"][0]["entry_version"] = "b86af175-6385-4db6-862f-a150fd70df6c"
     render(cases[158], page)

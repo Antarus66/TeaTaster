@@ -65,6 +65,21 @@ test('session requires both fields and a valid account independently of nullabil
   await expect(readSession()).rejects.toMatchObject({ status: 503 });
 });
 
+test('a missing identity hides the previous owner until a fresh session succeeds', async () => {
+  request.mockResolvedValueOnce(Response.json(session));
+  const show = vi.fn();
+  const { result } = renderHook(() => useSessionState(show));
+  await waitFor(() => expect(result.current.session).toEqual(session));
+  request.mockResolvedValueOnce(Response.json({ detail: 'Unavailable' }, { status: 503 }));
+  act(() => result.current.refresh());
+  await waitFor(() => expect(result.current.failed).toBe(true));
+  expect(result.current.session).toBeUndefined();
+  request.mockResolvedValueOnce(Response.json(guest));
+  act(() => result.current.refresh());
+  await waitFor(() => expect(result.current.session).toEqual(guest));
+  expect(result.current.failed).toBe(false);
+});
+
 test('an older refresh cannot replace a newer session and unmount closes the listener', async () => {
   const delayed = Promise.withResolvers<Response>();
   request.mockReturnValueOnce(delayed.promise).mockResolvedValueOnce(Response.json(session));
