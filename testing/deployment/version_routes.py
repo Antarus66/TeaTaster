@@ -61,6 +61,7 @@ def request(tls, method, path, status):
             assert result.headers.get_all("Cache-Control") == ["private, no-store"]
         else:
             assert not result.getheader("Location")
+            assert result.headers.get_all("Cache-Control") == ["private, no-store"]
     finally:
         conn.close()
 
