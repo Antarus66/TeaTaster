@@ -1,8 +1,12 @@
 import { resourceCases, resourceProbes } from '#verification/api/resources.mjs';
+import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases.mjs';
 
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
 const cases = {
   ...resourceCases(),
+  ...negotiatedCases(),
+  plainTea: 'GET /api/v2/teas/{id}/ 200',
+  plainWrongVariant: 'PATCH /api/v2/teas/{id}/ 412 application/problem+json',
   versionOneReplay: 'POST /api/v1/tastings/ 200',
   versionTwoReplay: 'POST /api/v2/tastings/ 200',
   versionTwoPurged: 'POST /api/v2/tastings/ 200',
@@ -151,6 +155,7 @@ const contracts = Object.entries(cases).map(([name, description]) => {
 // These are HTTP protocol checks outside the generated JSON operations.
 const probes = {
   ...resourceProbes(),
+  vendorTeaHead: 'HEAD /api/v2/teas/{id}/ 200 ' + vendor,
   headV2Current: 'HEAD /api/v2/wheels/current/ 200',
   headV2Pinned: 'HEAD /api/v2/wheels/{id}/ 200',
   headV2Missing: 'HEAD /api/v2/wheels/{id}/ 404 application/problem+json',
