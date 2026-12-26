@@ -1,5 +1,3 @@
-import hashlib
-import re
 from functools import partial
 from uuid import UUID
 
@@ -7,13 +5,14 @@ from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.exceptions import APIException, ParseError
+from rest_framework.exceptions import ParseError
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.conditions import require_match, strong_etag
 from tea.features.tastings.services import locked_tastings
 
 from .queries import get_shared_tasting, owner_tastings_with_grants
@@ -42,50 +41,6 @@ PROOF_HEADERS = [
         description="Legacy v1 alternative to If-Match. Do not send both.",
     ),
 ]
-
-
-class PreconditionRequired(APIException):
-    status_code = 428
-    default_detail = "Supply the current version"
-
-
-class PreconditionFailed(APIException):
-    status_code = 412
-    default_detail = "Refresh the current version"
-
-
-def strong_etag(version, revision, content):
-    digest = hashlib.sha256(f"{version}:{revision}:".encode() + content)
-    return f'"{digest.hexdigest()}"'
-
-
-# Opaque tags may contain commas. Only split between complete tags.
-ENTITY_TAG = re.compile(r'(?:W/)?"[\x21\x23-\x7e\x80-\xff]*"')
-
-
-def require_match(value, current):
-    """Check all tag syntax before accepting any strong match."""
-    if value is None:
-        raise PreconditionRequired
-    matched = False
-    position = 0
-    while position < len(value):
-        if value[position] in " \t,":
-            position += 1
-            continue
-        tag = ENTITY_TAG.match(value, position)
-        if not tag:
-            raise ParseError("Expected specific entity tags")
-        matched |= tag.group() == current
-        position = tag.end()
-        while position < len(value) and value[position] in " \t":
-            position += 1
-        if position < len(value) and value[position] != ",":
-            raise ParseError("Expected comma between entity tags")
-    if not value.strip(" \t,"):
-        raise ParseError("Expected specific entity tags")
-    if not matched:
-        raise PreconditionFailed
 
 
 def _reviewed_revision(request, tasting):

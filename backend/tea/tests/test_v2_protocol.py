@@ -9,15 +9,16 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import path
+from django.utils.timezone import now
 from rest_framework import serializers
 from rest_framework.exceptions import APIException, Throttled, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.test import APIClient
 
+from config.conditions import conditional_response, require_current
 from config.views import V2APIView
 from tea.features.collection.models import Tea, TeaType
-from tea.features.sharing.views import require_match, strong_etag
 
 RESOURCE = "/api/v2/protocol/items/"
 PAGES = "/api/v2/protocol/pages/"
@@ -76,16 +77,16 @@ class FixtureItem(V2APIView):
     problem_fields = {"name", "year"}
 
     def item(self, request, pk, *, lock=False):
-        rows = Tea.objects.filter(owner=request.user)
+        rows = Tea.objects.filter(owner=request.user).select_related("type")
         if lock:
             rows = rows.select_for_update()
         return get_object_or_404(rows, pk=pk)
 
     def render_item(self, request, row):
         data = FixtureFields(row).data
-        content = request.accepted_renderer.render(data, request.accepted_media_type)
-        tag = strong_etag("fixture", row.pk, content)
-        return Response(data, headers={"ETag": tag})
+        return conditional_response(
+            request, data, target=request.path, generation=row.archived_at
+        )
 
     def get(self, request, pk):
         return self.render_item(request, self.item(request, pk))
@@ -93,8 +94,7 @@ class FixtureItem(V2APIView):
     @transaction.atomic
     def patch(self, request, pk):
         row = self.item(request, pk, lock=True)
-        current = self.render_item(request, row)["ETag"]
-        require_match(request.headers.get("If-Match"), current)
+        require_current(request, self.render_item(request, row))
         fields = FixtureFields(data=request.data, partial=True)
         fields.is_valid(raise_exception=True)
         for field, value in fields.validated_data.items():
@@ -103,6 +103,12 @@ class FixtureItem(V2APIView):
         if request.headers.get("X-Test-Fail"):
             raise RuntimeError(PRIVATE)
         return self.render_item(request, row)
+
+
+class RelatedItem(FixtureItem):
+    def render_item(self, request, row):
+        data = {**FixtureFields(row).data, "type_name": row.type.name}
+        return conditional_response(request, data, target=request.path)
 
 
 class FixturePages(V2APIView):
@@ -133,6 +139,7 @@ urlpatterns = [
     path("api/v20/fixture/", fixture_response),
     path("static/fixture.txt", fixture_response),
     path("api/v2/protocol/items/<int:pk>/", FixtureItem.as_view()),
+    path("api/v2/protocol/related/<int:pk>/", RelatedItem.as_view()),
     path("api/v2/protocol/pages/", FixturePages.as_view()),
     path("api/v2/protocol/outside/", outside_drf),
     path("api/v2/protocol/<str:outcome>/", FixtureOutcomes.as_view()),
@@ -302,6 +309,70 @@ class ProtocolTests(TestCase):
         self.problem(guest.patch(self.url), 403, "forbidden")
         self.client.force_login(User.objects.create_user("other"))
         self.problem(self.update(), 404, "not-found")
+        for proof in (None, self.tag, "*"):
+            denied = self.update(proof, HTTP_X_SHARE_REVISION=PRIVATE)
+            self.problem(denied, 404, "not-found")
+        self.row.refresh_from_db()
+        self.assertEqual(self.row.year, 2000)
+
+    def test_target_identity_and_generation_bind_otherwise_equal_data(self):
+        other = Tea.objects.create(
+            owner=self.owner, name="Test", type=self.row.type, year=2000
+        )
+        other_url = f"{RESOURCE}{other.pk}/"
+        self.assertEqual(
+            self.client.get(other_url).json(), self.client.get(self.url).json()
+        )
+        wrong = self.client.get(other_url)["ETag"]
+        self.assertNotEqual(wrong, self.tag)
+        self.problem(self.update(wrong), 412, "precondition-failed")
+        self.row.archived_at = now()
+        self.row.save(update_fields=["archived_at"])
+        self.assertEqual(
+            self.client.get(other_url).json(), self.client.get(self.url).json()
+        )
+        self.assertNotEqual(self.client.get(self.url)["ETag"], self.tag)
+        self.problem(self.update(self.tag), 412, "precondition-failed")
+        self.row.refresh_from_db()
+        self.assertEqual(self.row.year, 2000)
+
+    def test_live_relation_revalidates_before_parsing_a_correction(self):
+        self.url = self.url.replace("/items/", "/related/")
+        observed = self.client.get(self.url)
+        TeaType.objects.filter(pk=self.row.type_id).update(name="Renamed")
+        changed = self.client.get(self.url)
+        self.assertNotEqual(changed["ETag"], observed["ETag"])
+        self.assertEqual(changed.json()["type_name"], "Renamed")
+        stale = self.client.patch(
+            self.url,
+            "{",
+            content_type="application/json",
+            HTTP_IF_MATCH=observed["ETag"],
+        )
+        self.problem(stale, 412, "precondition-failed")
+        self.assertEqual(self.client.get(self.url)["ETag"], changed["ETag"])
+        self.row.refresh_from_db()
+        self.assertEqual(self.row.year, 2000)
+
+    def test_selected_representation_depends_on_actual_rendering(self):
+        pretty = {"HTTP_ACCEPT": "application/json; indent=4"}
+        response = self.client.get(self.url, **pretty)
+        self.assertNotEqual(response.content, self.client.get(self.url).content)
+        self.assertNotEqual(response["ETag"], self.tag)
+        self.assertIn("no-transform", response["Cache-Control"])
+        self.assertEqual(response["ETag"], self.client.head(self.url, **pretty)["ETag"])
+        self.problem(self.update(response["ETag"]), 412, "precondition-failed")
+        self.problem(self.update(self.tag, **pretty), 412, "precondition-failed")
+        self.assertEqual(self.client.get(self.url)["ETag"], self.tag)
+        updated = self.update(response["ETag"], **pretty)
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(updated["ETag"], self.client.get(self.url, **pretty)["ETag"])
+
+    def test_legacy_proof_rejected_on_creation(self):
+        result = self.client.post(
+            "/api/v2/protocol/created/", HTTP_X_SHARE_REVISION=PRIVATE
+        )
+        self.problem(result, 400, "invalid-input")
 
     def test_legacy_missing_invalid_and_stale_proofs_never_write(self):
         self.problem(self.update(), 428, "precondition-required")

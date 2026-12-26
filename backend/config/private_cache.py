@@ -20,7 +20,11 @@ def private_cache(get_response):
         }:
             add_never_cache_headers(response)
         context = getattr(response, "renderer_context", None)
-        if context and "PATCH" in response.get("Allow", "").split(", "):
+        if (
+            context
+            and "Accept-Patch" not in response
+            and "PATCH" in response.get("Allow", "").split(", ")
+        ):
             response["Accept-Patch"] = ", ".join(
                 parser.media_type for parser in context["view"].parser_classes
             )

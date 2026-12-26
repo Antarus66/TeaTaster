@@ -1,13 +1,13 @@
 from django.http import JsonResponse
 from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.exceptions import ParseError
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import SAFE_METHODS, AllowAny
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView, set_rollback
 
+from .conditions import reject_legacy
 from .health import database_is_ready
 from .problems import PROBLEM_MEDIA, problem
 from .serializers import ReadinessSerializer
@@ -20,8 +20,16 @@ class V2APIView(APIView):
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
-        if request.method not in SAFE_METHODS and "X-Share-Revision" in request.headers:
-            raise ParseError
+        # Conditional updates resolve ownership under lock first.
+        if request.method not in SAFE_METHODS and request.method != "PATCH":
+            reject_legacy(request)
+
+    @property
+    def default_response_headers(self):
+        headers = super().default_response_headers
+        if "PATCH" in self.allowed_methods:
+            headers["Accept-Patch"] = JSONParser.media_type
+        return headers
 
     def handle_exception(self, exc):
         handler = self.get_exception_handler()
