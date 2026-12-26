@@ -34,7 +34,7 @@ PUBLISHED_WHEEL = OpenApiExample(
 
 @extend_schema(responses=WheelSerializer, examples=[PUBLISHED_WHEEL], auth=[])
 @never_cache
-@api_view(["GET"])
+@api_view(["GET", "HEAD"])
 @permission_classes([AllowAny])
 def wheel(request, pk=None):
     if pk is None:

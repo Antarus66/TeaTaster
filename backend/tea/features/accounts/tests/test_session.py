@@ -1,8 +1,12 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from unittest.mock import patch
 
 from allauth.socialaccount.models import SocialAccount
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.db import connection, connections
+from django.test import Client, TestCase, TransactionTestCase
+from django.test.utils import CaptureQueriesContext
 
 from tea.features.accounts.models import Identity
 
@@ -19,6 +23,45 @@ class SessionContractTests(TestCase):
         self.assertEqual(set(body), {"user", "csrf"})
         self.assertTrue(body["csrf"])
         return body["user"]
+
+    def test_login_provisions_before_safe_reads(self):
+        def read_session():
+            with CaptureQueriesContext(connection) as captured:
+                self.session_user()
+                head = self.client.head(SESSION)
+            self.assertEqual(head.status_code, 200)
+            self.assertEqual(head.content, b"")
+            self.assertIn("no-store", head["Cache-Control"])
+            self.assertIn("Cookie", head["Vary"])
+            self.assertIn("HEAD", head["Allow"])
+            for query in captured:
+                self.assertNotRegex(query["sql"], r"^(INSERT|UPDATE|DELETE)")
+
+        read_session()
+        self.assertIn("csrftoken", self.client.cookies)
+        member = User.objects.create_user("member")
+        self.assertFalse(Identity.objects.exists())
+        self.client.force_login(member)
+        original = Identity.objects.get(user=member)
+        read_session()
+        self.client.force_login(member)
+        read_session()
+        self.assertEqual(Identity.objects.get(user=member), original)
+
+    def test_missing_identity_is_not_repaired_on_read(self):
+        member = User.objects.create_user("member")
+        self.client.force_login(member)
+        Identity.objects.filter(user=member).delete()
+        for method in ("get", "head"):
+            response = getattr(self.client, method)(SESSION)
+            self.assertEqual(response.status_code, 503)
+            self.assertIn("no-store", response["Cache-Control"])
+            self.assertIn("Cookie", response["Vary"])
+            if method == "get":
+                self.assertEqual(response.json(), {"detail": "Session unavailable"})
+            else:
+                self.assertEqual(response.content, b"")
+            self.assertFalse(Identity.objects.exists())
 
     def test_guest_and_returning_member(self):
         self.assertIsNone(self.session_user())
@@ -75,3 +118,22 @@ class SessionContractTests(TestCase):
             metadata = self.client.options(path).json()
             self.assertEqual(metadata["name"], name)
             self.assertEqual(metadata["description"], "")
+
+
+class IdentityProvisioningTests(TransactionTestCase):
+    def test_concurrent_logins_share_an_identity(self):
+        member = User.objects.create_user("member")
+        ready = Barrier(2, timeout=10)
+
+        def login(_):
+            try:
+                user = User.objects.get(pk=member.pk)
+                ready.wait()
+                Client().force_login(user)
+                return Identity.objects.get(user=user).pk
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(2) as pool:
+            identities = list(pool.map(login, range(2)))
+        self.assertEqual(identities, [Identity.objects.get(user=member).pk] * 2)

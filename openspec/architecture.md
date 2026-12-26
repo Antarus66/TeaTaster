@@ -75,15 +75,17 @@ Paths below share /api/v1/. Generate documentation from the backend contract as 
 
 | Route | Access and behavior |
 | --- | --- |
-| GET session/, POST logout/ | Resolve current identity and end an authenticated session |
+| GET session/, POST logout/ | Read the identity provisioned at login and end an authenticated session |
 | GET wheels/current/, GET wheels/{id}/ | Read current or historical published tree |
 | GET tea-types/, GET or POST teas/, GET or PATCH teas/{id}/ | Registered user reads types and manages personal teas, including archiving |
 | GET or POST tastings/ | Owner timeline with filters or explicit idempotent save |
 | GET or PATCH tastings/{id}/ | Owner detail or allowed metadata edits |
 | POST tastings/{id}/trash/, POST tastings/{id}/restore/ | Owner lifecycle transitions |
-| GET trash/, POST trash/empty/ | Review and permanently remove confirmed trashed sessions |
-| GET, POST, PATCH, DELETE tastings/{id}/share/ | Owner inspects, issues, changes note consent or revokes the grant |
+| GET trash/, POST trash/empty/ | Review and remove confirmed trash occurrences by ID and entry version |
+| GET, POST, PATCH, DELETE tastings/{id}/share/ | Read state and strong ETag. Condition each grant write on the observed version |
 | GET public/tastings/{token}/ | Public allowlisted result with the original tree |
+
+See the [v1 interface and recovery guide](../backend/PRIVATE_API.md) for proof formats, retries and rollback.
 
 Administrators use Django Admin for user, catalog and tea type management and inspection of all private records. Ordinary collection and tasting API operations always use owner scope. Public output excludes owner identity and omits notes unless the owner explicitly includes them for the current link. Display the shared fields before link creation.
 
@@ -141,7 +143,7 @@ backend/
 | Accounts | Identity | OAuth, identity, session and logout |
 | Collection | Tea, TeaType | Owner access, edits and archiving |
 | Wheels | CatalogNode, Head, WheelVersion, WheelTranslation | Publication, seed data, snapshots and pinned versions |
-| Tastings | Tasting, ObservationGroup, Pick | Submission, history and corrections |
+| Tastings | Tasting, ObservationGroup, Pick, PurgedReceipt | Submission, replay, history and corrections |
 | Tastings / trash | None | Move, restore and bounded purge |
 | Sharing | ShareLink | Consent, grant revisions, revocation and public reads |
 
@@ -185,8 +187,8 @@ and [deployment fixture](../testing/deployment/application.py) with each move of
 
 1. **Tea edit.** Follow the URL to the owner-scoped generic view. Check writable fields with the serializer. Check that the corrected tea appears in history and shared results.
 2. **History.** Check the filter serializer, then the owner query. Exclude trash. Resolve choices and colors from the owner's pinned versions. Apply local dates and filters. Check ordering, page size, query count and the private response.
-3. **Save.** Start one transaction. Lock the owner. Fingerprint the original request with sorted, compact JSON. Parse the draft ID. Check for an existing result before full validation. Return the original receipt with 200 for a match. Return 409 for different content. Check a new draft against its pinned wheel. Lock the active tea or create the inline tea. Save the tasting, groups and picks together. Return the receipt with 201. Check concurrent retries and rollback. Preserve immutable observations during corrections.
-4. **Trash.** Lock the owner's tasting. Call sharing to revoke the grant inside the same transaction. Keep a restored tasting private. Limit purge to the IDs from the confirmation request in the owner's trash. Check competing writes, grant revisions, note consent and the public field list.
+3. **Save.** Start one transaction. Lock the owner. Fingerprint the original request with sorted, compact JSON. Parse the draft ID. Check for an existing result or a purged receipt before full validation. Return the original receipt with 200 for a match. Return 409 for different content. Check a new draft against its pinned wheel. Lock the active tea or create the inline tea. Save the tasting, groups and picks together. Return the receipt with 201. Check concurrent retries and rollback. Preserve immutable observations during corrections.
+4. **Trash.** Lock the owner's tasting. Call sharing to revoke the grant inside the same transaction. Keep a restored tasting private. On purge lock the owner first. Check each matched trash occurrence under row lock and store its minimal receipt in the same transaction. Check competing writes, grant revisions, note consent and the public field list.
 
 The [verification requirements](specs/backend-architecture-verification/spec.md) apply to all backend changes.
 Both verification modes require zero findings. Keep the legacy list empty.
@@ -204,7 +206,7 @@ The diagram above summarizes the workflows. An edge grants access only to the li
 | Accounts, wheels, collection | No other feature |
 | Tastings | Collection tea model and serializer, wheel version model, snapshot readers and wheel serializer |
 | Sharing | Tasting model, active scope, result loading, lock and observation output. Public serializers alone also use the tea and wheel version models. |
-| Tastings/trash | Tasting model, active scope, lock and summary, sharing's locked revocation operation |
+| Tastings/trash | Tasting model, active scope, lock, owner lock, receipt writer and summary, sharing's locked revocation operation |
 
 Keep Django discovery, admin and command paths stable. Review string references
 and lazy relations alongside direct imports. Follow the [verification procedure](../testing/backend/README.md#design-review).

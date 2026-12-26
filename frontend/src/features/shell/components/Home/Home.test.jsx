@@ -16,7 +16,13 @@ vi.mock('@/features/history', () => ({}));
 vi.mock('@/features/tasting', () => ({ useDraft: () => ({ ready: true, start }) }));
 vi.mock('@/shared/hooks', () => ({ useSquare: () => ({ size: 320 }) }));
 
-const leaf = { id: 'leaf', kind: 'leaf', en: 'Jasmine', ua: 'Жасмин', color: '' };
+const leaf = {
+  id: 'd2717fbe-9c4a-4a80-aa4a-fd7a0149e364',
+  kind: 'leaf',
+  en: 'Jasmine',
+  ua: 'Жасмин',
+  color: '',
+};
 const wheel = {
   id: 1,
   published: '2026-01-01T10:00:00Z',
@@ -42,11 +48,12 @@ test('guest preview loads the published wheel and starts with its selected aroma
   const [props] = preview.mock.calls[0];
   expect(props.preview).toBe(true);
   props.onPick(props.aromaTree.leaves()[0]);
-  expect(start).toHaveBeenCalledExactlyOnceWith(undefined, 'leaf');
+  expect(start).toHaveBeenCalledExactlyOnceWith(undefined, leaf.id);
 });
 
 test('a schema-valid but malformed root leaves the preview unavailable', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ...wheel, root: 7 })));
+  const root = { ...wheel.root, children: [leaf, leaf] };
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ...wheel, root })));
   render(<Home />);
   expect((await screen.findByRole('alert')).textContent).toBe(i18n.t('ui.wheelMissing'));
   expect(preview).not.toHaveBeenCalled();

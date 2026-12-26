@@ -5,6 +5,7 @@ import { useLogout } from '@/features/account/hooks/useLogout';
 import { useSessionState } from '@/features/account/hooks/useSessionState';
 import { readSession } from '@/features/account/services/session';
 import type { Session } from '@/features/account/types/session';
+import { ContractError } from '@/shared/http/validation/dispatch';
 
 const replace = vi.hoisted(() => vi.fn());
 vi.mock('next/router', () => ({ useRouter: () => ({ replace }) }));
@@ -48,6 +49,46 @@ test('session accepts an explicit guest, member and admin through the shared cli
     '/api/v1/session/',
     expect.objectContaining({ method: 'GET' }),
   );
+});
+
+test('session requires both fields and a valid account independently of nullability', async () => {
+  for (const data of [
+    { user: null },
+    { csrf: 'sample' },
+    { ...session, user: { ...user, role: 'unknown' } },
+  ]) {
+    request.mockResolvedValueOnce(Response.json(data));
+    await expect(readSession()).rejects.toBeInstanceOf(ContractError);
+  }
+
+  request.mockResolvedValueOnce(Response.json({ detail: 'Unavailable' }, { status: 503 }));
+  await expect(readSession()).rejects.toMatchObject({ status: 503 });
+});
+
+test('a missing identity hides the previous owner until a fresh session succeeds', async () => {
+  request.mockResolvedValueOnce(Response.json(session));
+  const show = vi.fn();
+  const { result } = renderHook(() => useSessionState(show));
+  await waitFor(() => expect(result.current.session).toEqual(session));
+  request.mockResolvedValueOnce(Response.json({ detail: 'Unavailable' }, { status: 503 }));
+  act(() => result.current.refresh());
+  await waitFor(() => expect(result.current.failed).toBe(true));
+  expect(result.current.session).toBeUndefined();
+  request.mockResolvedValueOnce(Response.json(guest));
+  act(() => result.current.refresh());
+  await waitFor(() => expect(result.current.session).toEqual(guest));
+  expect(result.current.failed).toBe(false);
+});
+
+test('a guest keeps the retry context on a temporarily unavailable session', async () => {
+  request.mockResolvedValueOnce(Response.json(guest));
+  const show = vi.fn();
+  const { result } = renderHook(() => useSessionState(show));
+  await waitFor(() => expect(result.current.session).toEqual(guest));
+  request.mockResolvedValueOnce(Response.json({ detail: 'Unavailable' }, { status: 503 }));
+  act(() => result.current.refresh());
+  await waitFor(() => expect(result.current.failed).toBe(true));
+  expect(result.current.session).toEqual(guest);
 });
 
 test('an older refresh cannot replace a newer session and unmount closes the listener', async () => {

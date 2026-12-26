@@ -3,6 +3,7 @@ import { teaDetails } from '@/shared/models/tasting';
 import type { Summary } from '@/shared/types/tasting';
 
 import type { Filters } from '@/features/history/models/historyFilters';
+import { trashEntry } from '@/features/history/models/trash';
 import type {
   HistoryQuery,
   HistoryResponse,
@@ -10,6 +11,7 @@ import type {
   RestoreId,
   TeaTypesResponse,
   TimelineData,
+  TrashItem,
   TrashPageResponse,
   TrashRow,
 } from '@/features/history/types/history.types';
@@ -63,11 +65,11 @@ export async function loadHistory(filters: Filters, page: number) {
   return [timeline, types] as const;
 }
 
-export async function loadTrash(current: () => boolean) {
+export async function loadTrash(current: () => boolean): Promise<TrashItem[]> {
   const rows = await readList<TrashRow>(readTrashPage, 'trash/', current);
-  return rows.map(summary);
+  return rows.map((row) => ({ ...summary(row), ...trashEntry(row) }));
 }
 
 export function restoreTasting(id: RestoreId): Promise<void> {
-  return sendRequest('tastings/' + id + '/restore/', {});
+  return sendRequest('tastings/' + id + '/restore/', undefined, 'POST');
 }

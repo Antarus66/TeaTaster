@@ -1,4 +1,5 @@
 from datetime import date
+from uuid import uuid4
 
 from django.contrib.auth.models import AnonymousUser, User
 from django.test import TestCase
@@ -48,7 +49,9 @@ class QueryTests(TestCase):
         first = self.save(payload())
         second = self.save(payload())
         self.save(payload(), self.other)
-        Tasting.objects.filter(pk=second).update(deleted_at=now())
+        Tasting.objects.filter(pk=second).update(
+            deleted_at=now(), entry_version=uuid4()
+        )
         self.assertFalse(active_tastings(AnonymousUser()).exists())
         self.assertEqual(
             active_tastings(self.owner).select_for_update().get().pk, first
@@ -65,7 +68,9 @@ class QueryTests(TestCase):
         owned = self.save(payload())
         foreign = self.save(payload(), self.other)
         deleted = self.save(payload())
-        Tasting.objects.filter(pk=deleted).update(deleted_at=now())
+        Tasting.objects.filter(pk=deleted).update(
+            deleted_at=now(), entry_version=uuid4()
+        )
         link = ShareLink.objects.create(tasting_id=foreign)
         for rows, expected in (
             (Tasting.objects.none(), []),
@@ -95,7 +100,9 @@ class QueryTests(TestCase):
         other["groups"][0]["picks"].append(lime)
         self.save(other, self.other)
         deleted = self.save(other)
-        Tasting.objects.filter(pk=deleted).update(deleted_at=now())
+        Tasting.objects.filter(pk=deleted).update(
+            deleted_at=now(), entry_version=uuid4()
+        )
 
         timeline = self.timeline()
         cards = {c["id"]: c for c in timeline["results"]}

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { session, sampleWheel } = require('#browser/shared/contracts.js');
+const { session, sampleWheel, choiceId } = require('#browser/shared/contracts.js');
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -182,7 +182,7 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   await expect(page.getByLabel('Add infusion')).toBeDisabled();
   expect(
     await page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0].picks),
-  ).toEqual({ a: [1] });
+  ).toEqual({ [choiceId(1)]: [1] });
   const first = page.locator('.tray .disclose');
   await expect(first).toHaveAttribute('aria-expanded', 'false');
   expect((await first.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -284,7 +284,7 @@ test('Save cannot submit an earlier pick while a removal waits for local storage
   await page.getByLabel('Lemon', { exact: true }).press('Enter');
   await save.tap();
   await expect.poll(() => requests.length).toBe(1);
-  expect(requests[0].groups[0].picks).toEqual(['a']);
+  expect(requests[0].groups[0].picks).toEqual([choiceId(1)]);
 });
 
 test('tapping a curved taste word toggles its sector', async ({ page }) => {

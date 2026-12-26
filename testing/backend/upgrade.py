@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from uuid import UUID
 
 import compatibility
 
@@ -38,8 +39,7 @@ def compare(first, second):
         raise ValueError(f"Populated installation differs at {path}.")
 
 
-def original_shape(report, *, translated=False):
-    """Check only the declared migration additions and remove them."""
+def check_translations(report, translated):
     inventory = report["inventory"]
     rows = inventory["rows"]
     name = "tea.WheelTranslation"
@@ -82,23 +82,142 @@ def original_shape(report, *, translated=False):
             report["http"] = old
         else:
             assert not maps
+
+
+def new_permissions(rows, model):
     types = rows["contenttypes.ContentType"]
-    (kind,) = [
-        v for v in types if v["app_label"] == "tea" and v["model"] == "wheeltranslation"
-    ]
+    (kind,) = [v for v in types if v["app_label"] == "tea" and v["model"] == model]
     types.remove(kind)
     perms = rows["auth.Permission"]
     extra = [v for v in perms if v["content_type_id"] == kind["id"]]
+    assert len(extra) == 4
     assert {v["codename"] for v in extra} == {
-        f"{a}_wheeltranslation" for a in ("add", "change", "delete", "view")
+        f"{a}_{model}" for a in ("add", "change", "delete", "view")
     }
     for row in extra:
         perms.remove(row)
+    return kind, extra
+
+
+def checked_identities(inventory, state):
+    rows = inventory["rows"]
+    identities = rows["tea.Identity"]
+    users = rows["auth.User"]
+    assert len(identities) == len(users) == 4
+    assert {r["user_id"] for r in identities} == {u["id"] for u in users}
+    assert len({UUID(row["id"]) for row in identities}) == 4
+    original = {"user_id": state["owner"], "id": state["identity"]}
+    assert original in identities
+    labels = inventory["models"]["tea.Identity"]["labels"]
+    assert labels == [f"Identity object ({row['id']})" for row in identities]
+    rows["tea.Identity"] = [original]
+    labels[:] = [f"Identity object ({state['identity']})"]
+    return identities
+
+
+def check_deletion_evidence(report, storage, rollback):
+    inventory = report["inventory"]
+    models = inventory["models"]
+    rows = inventory["rows"]
+    name = "tea.PurgedReceipt"
+    versions = storage["versions"]
+    trashed = {key: value for key, value in versions.items() if value is not None}
+    assert len({UUID(v) for v in trashed.values()}) == len(trashed)
+    assert {str(row["id"]) for row in rows["tea.Tasting"]} == set(versions)
+    assert {str(row["id"]) for row in rows["tea.Tasting"] if row["deleted_at"]} == set(
+        trashed
+    )
+    if rollback:
+        assert name not in models
+        return
+    inventory["order"].remove(name)
+    model = models.pop(name)
+    assert model["table"] == "tea_purgedreceipt"
+    assert set(model["fields"]) == {
+        "id",
+        "owner",
+        "draft_id",
+        "tasting_id",
+        "fingerprint",
+    }
+    assert "one_purged_receipt" in model["options"]
+    compare(storage["receipts"], rows.pop(name))
+    field = models["tea.Tasting"]["fields"].pop("entry_version")
+    assert field == "models.UUIDField(editable=False, null=True)"
+    for row in rows["tea.Tasting"]:
+        assert row.pop("entry_version") == versions[str(row["id"])]
+    entries = report["http"]["trash"]["results"]
+    assert {str(row["id"]): row.pop("entry_version") for row in entries} == trashed
+
+
+def original_shape(report, state, *, translated=False, rollback=False):
+    """Compare reviewed additions separately from historical rows."""
+    inventory = report["inventory"]
+    rows = inventory["rows"]
+    storage = report.pop("storage")
+    check_deletion_evidence(report, storage, rollback)
+    storage["identities"] = checked_identities(inventory, state)
+    check_translations(report, translated)
+    for model in ("wheeltranslation", "purgedreceipt"):
+        storage[model] = new_permissions(rows, model)
     ledger = rows["migrations.Migration"]
-    for migration in ("0010_czech_labels", "0011_wheel_translations"):
+    storage["migrations"] = []
+    for migration in (
+        "0010_czech_labels",
+        "0011_wheel_translations",
+        "0012_api_receipts",
+        "0013_backfill_identities",
+    ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
-    return report
+        storage["migrations"].append(entry)
+    return report, storage
+
+
+def check_purged_receipt(baseline, previous, current, pk):
+    rows = baseline["inventory"]["rows"]
+    (old,) = [row for row in rows["tea.Tasting"] if row["id"] == pk]
+    (receipt,) = current["receipts"]
+    assert type(receipt["id"]) is int and receipt["id"] > 0
+    expected = {
+        "id": receipt["id"],
+        "tasting_id": pk,
+        "draft_id": old["draft_id"],
+        "owner_id": old["owner_id"],
+        "fingerprint": old["fingerprint"],
+    }
+    versions = previous["versions"].copy()
+    assert versions.pop(str(pk))
+    compare(previous | {"versions": versions, "receipts": [expected]}, current)
+
+
+def check_writes(baseline, updated, state):
+    """Allow one rating edit, one tea creation and one purge."""
+    rows = baseline["inventory"]["rows"].copy()
+    result = state["receipt"]["id"]
+    removed = state["removed"]["id"]
+    rows["tea.Tasting"] = [
+        row | {"rating": 5} if row["id"] == result else row
+        for row in rows["tea.Tasting"]
+        if row["id"] != removed
+    ]
+    groups = rows["tea.ObservationGroup"]
+    (group,) = [row for row in groups if row["tasting_id"] == removed]
+    rows["tea.ObservationGroup"] = [row for row in groups if row != group]
+    rows["tea.Pick"] = [
+        row for row in rows["tea.Pick"] if row["group_id"] != group["id"]
+    ]
+    extra = {
+        "id": rows["tea.Tea"][-1]["id"] + 1,
+        "owner_id": state["owner"],
+        "type_id": 1,
+        "name": "Young",
+        "producer": "",
+        "year": None,
+        "archived_at": None,
+    }
+    rows["tea.Tea"] = [*rows["tea.Tea"], extra]
+    compare(rows, updated["inventory"]["rows"])
 
 
 def import_labels(stack):
@@ -130,25 +249,55 @@ def check(root):
         before.manage("migrate", "--noinput")
         before.manage("seed_wheel")
         state = probe(before, "populate")
-        baseline = probe(before, "read", state)
+        baseline = probe(before, "baseline", state)
         clone(before, candidate)
         candidate.manage("migrate", "--noinput")
         candidate.manage("seed_wheel")
-        compare(baseline, original_shape(probe(candidate, "read", state)))
+        migrated, evidence = original_shape(probe(candidate, "review", state), state)
+        compare(baseline, migrated)
+        assert not evidence["receipts"]
+        state["versions"] = {
+            key: value for key, value in evidence["versions"].items() if value
+        }
+        assert len(state["versions"]) == 2
+        print("Three identities added, two entries versioned, legacy writes denied.")
         import_labels(candidate)
-        compare(
-            baseline, original_shape(probe(candidate, "read", state), translated=True)
+        translated, checked = original_shape(
+            probe(candidate, "read", state), state, translated=True
         )
+        compare(baseline, translated)
+        compare(evidence, checked)
         print(
             "Original data, sessions, links, draft, cursor and model inventory match."
         )
-        updated = original_shape(probe(candidate, "write", state), translated=True)
+        report = probe(candidate, "write", state)
+        counts = {key: len(rows) for key, rows in report["inventory"]["rows"].items()}
+        updated, confirmed = original_shape(report, state, translated=True)
+        check_purged_receipt(baseline, evidence, confirmed, state["removed"]["id"])
+        check_writes(baseline, updated, state)
         assert updated["http"]["detail"]["rating"] == 5
+        print("Confirmed purge and exact replay preserved the original receipt.")
         with compatibility.fresh_stack(original) as rollback:
             clone(candidate, rollback)
-            compare(updated, original_shape(probe(rollback, "read", state)))
-            print("Original code read the candidate writes without migrations.")
-        return {key: len(rows) for key, rows in updated["inventory"]["rows"].items()}
+            rollback.compose(
+                "exec",
+                "-T",
+                "db",
+                "psql",
+                "-X",
+                "-U",
+                "tea",
+                "tea",
+                "-c",
+                "ALTER DATABASE tea SET default_transaction_read_only = on",
+            )
+            previous, retained = original_shape(
+                probe(rollback, "rollback", state), state, rollback=True
+            )
+            compare(updated, previous)
+            compare(confirmed, retained)
+            print("Read-only rollback retained versions, identities and receipts.")
+        return counts
 
 
 if __name__ == "__main__":
@@ -157,4 +306,4 @@ if __name__ == "__main__":
     except subprocess.SubprocessError as error:
         # Keep database output and signed state out of the report.
         sys.exit(f"Check the disposable database ({type(error).__name__}).")
-    print("Matching row counts after rollback", counts)
+    print("Candidate row counts before read-only rollback", counts)

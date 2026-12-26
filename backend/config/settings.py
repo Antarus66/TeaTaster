@@ -143,6 +143,10 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
     "COMPONENT_SPLIT_REQUEST": True,
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "config.contracts.v1_contract",
+    ],
 }
 
 LOCAL_GITHUB_CALLBACK = DEBUG and os.getenv("LOCAL_GITHUB_CALLBACK") == "1"

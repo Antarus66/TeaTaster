@@ -1,6 +1,8 @@
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from drf_spectacular.utils import OpenApiExample, extend_schema
 from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.parsers import JSONParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -24,6 +26,7 @@ class DraftConflictAPIError(APIException):
 
 
 class TastingListCreateView(APIView):
+    parser_classes = [JSONParser]
     name = "Tastings"
 
     @extend_schema(
@@ -56,8 +59,11 @@ class TastingListCreateView(APIView):
             raise DraftConflictAPIError(str(error)) from error
         except TastingInputError as error:
             raise ValidationError(str(error)) from error
-        receipt = TastingReceiptSerializer(result.tasting)
-        return Response(receipt.data, status=201 if result.created else 200)
+        receipt = TastingReceiptSerializer(result)
+        if result.created:
+            location = reverse("tasting-detail", args=[result.id])
+            return Response(receipt.data, status=201, headers={"Location": location})
+        return Response(receipt.data)
 
 
 class TastingDetailView(APIView):

@@ -68,7 +68,9 @@ class RevocationTests(TestCase):
                 )
             link = services.issue_link(tasting, original)
             active = str(tasting.share_revision)
-            self.assertEqual(services.issue_link(tasting, None), link)
+            with self.assertRaises(services.ShareConflictError):
+                services.issue_link(tasting, None)
+            self.assertEqual(services.issue_link(tasting, active), link)
             with self.assertRaises(services.ShareConflictError):
                 services.change_note_consent(
                     tasting, original, read_consent=must_not_parse
@@ -77,5 +79,7 @@ class RevocationTests(TestCase):
             self.assertFalse(ShareLink.objects.get().include_notes)
             services.withdraw_link(tasting, active)
             removed = tasting.share_revision
-            services.withdraw_link(tasting, active)
+            with self.assertRaises(services.ShareConflictError):
+                services.withdraw_link(tasting, active)
+            services.withdraw_link(tasting, str(removed))
             self.assertEqual(tasting.share_revision, removed)

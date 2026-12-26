@@ -51,7 +51,9 @@ export async function saveTasting(
 
   const receipt = await submitTasting(request, pending);
 
-  if (receipt.draft_id !== draft.id || !receipt.id) throw Error('Unexpected receipt');
+  if (receipt.draft_id !== draft.id || !Number.isSafeInteger(receipt.id) || receipt.id < 1) {
+    throw Error('Unexpected receipt');
+  }
 
   await acknowledge(draft.id, pendingRevision, receipt.id);
 

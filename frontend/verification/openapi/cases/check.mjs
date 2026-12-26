@@ -16,7 +16,7 @@ export function checkExamples(operations, cases = examples) {
 
     if (sample.media === null) {
       assert.equal(row.validate, null, id);
-      assert.ok(row.status === '204' || row.status === '409', id);
+      assert.ok(row.status === '204', id);
     } else {
       assert.ok(sample.valid.length && sample.invalid.length, 'Missing controls for ' + id);
       assert.equal(typeof row.validate, 'function', 'Missing validator ' + id);
@@ -32,10 +32,19 @@ export function checkExamples(operations, cases = examples) {
         const before = structuredClone(invalid);
         assert.equal(row.validate(invalid), false, 'Invalid response accepted ' + id);
         assert.ok(row.validate.errors?.length, id);
+
+        if (invalid?.detail === 1) {
+          assert.equal(row.validate.errors[0].instancePath, '/detail', id);
+        }
+
         assert.deepEqual(invalid, before, 'Mutated response ' + id);
       }
 
-      if (row.method === 'POST' && row.path === '/api/v1/tastings/') {
+      if (
+        row.method === 'POST' &&
+        row.path === '/api/v1/tastings/' &&
+        ['200', '201'].includes(row.status)
+      ) {
         const [receipt] = sample.valid;
         assert.equal(
           row.validate({ ...receipt, id: String(receipt.id) }),

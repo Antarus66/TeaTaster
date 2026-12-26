@@ -63,6 +63,50 @@ test('a different account cannot finish a pending save', async () => {
   expect(actions.acknowledge).not.toHaveBeenCalled();
 });
 
+test('an unsafe or invalid receipt cannot clear a pending revision', async () => {
+  for (const id of [-1, 0, '8', Number.MAX_SAFE_INTEGER + 1]) {
+    const actions = operations();
+    actions.request.mockResolvedValueOnce({ draft_id: draft.id, id });
+    await expect(saveTasting({ ...draft, pending }, actions)).rejects.toThrow('Unexpected receipt');
+    expect(actions.acknowledge).not.toHaveBeenCalled();
+  }
+});
+
+test('a changed replay preserves local work and an exact purged receipt acknowledges once', async () => {
+  const owner = '23acdd77-5a8d-4c28-92cb-1256585286b9';
+  const id = 'a4d912da-645f-4464-90f4-4a2d5a4ce300';
+  const source = { ...draft, owner, id, picks: { '1187b1ea-5453-42e5-b19c-0f54857cf029': [1] } };
+  const original = submission(source);
+  const changed = { ...original, notes: 'Changed' };
+  const session = {
+    csrf: 'sample',
+    user: { id: owner, role: 'member', name: 'Owner', image: null },
+  };
+  const transport = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(session))
+    .mockResolvedValueOnce(Response.json({ detail: 'Conflict' }, { status: 409 }))
+    .mockResolvedValueOnce(Response.json(session))
+    .mockResolvedValueOnce(Response.json({ draft_id: id, id: 8 }, { status: 200 }));
+  vi.stubGlobal('fetch', transport);
+  const actions = { ...operations(), request: api };
+  const locked = { ...source, pending: changed };
+  const before = structuredClone(locked);
+  await expect(saveTasting(locked, actions)).rejects.toMatchObject({ status: 409 });
+  expect(locked).toEqual(before);
+  expect(actions.acknowledge).not.toHaveBeenCalled();
+  expect(transport).toHaveBeenCalledTimes(2);
+  expect(await saveTasting({ ...source, pending: original }, actions)).toBe('saved');
+  expect(transport.mock.calls.map(([url, options]) => [url, options?.body])).toEqual([
+    ['/api/v1/session/', undefined],
+    ['/api/v1/tastings/', JSON.stringify(changed)],
+    ['/api/v1/session/', undefined],
+    ['/api/v1/tastings/', JSON.stringify(original)],
+  ]);
+  expect(actions.edit).not.toHaveBeenCalled();
+  expect(actions.acknowledge).toHaveBeenCalledExactlyOnceWith(id, 4, 8);
+});
+
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.removeItem(key);

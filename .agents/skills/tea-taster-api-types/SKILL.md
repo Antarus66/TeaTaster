@@ -105,6 +105,14 @@ container. Check fresh request objects with a typed parameter or `satisfies`
 before passing them into shared HTTP. Commands exposing no data declare
 `Promise<void>`. Keep ignored JSON subject to validation. See the checklist for 204s.
 
+For a v1 grant write, require the exact ETag in the first-party service.
+The generated operation lists optional `If-Match` and `X-Share-Revision`
+alternatives. Select the required first-party field with
+`Required<Share[Method]['parameters']['header']>['If-Match']`.
+Consent requires a literal boolean including false. Use the generated JSON
+body directly. Pair every purge ID with its frozen `entry_version` in
+`entry_versions`. Never reconstruct a lost confirmation.
+
 ## Feature completion gate
 
 For **each affected feature**, put a verification task after regeneration during

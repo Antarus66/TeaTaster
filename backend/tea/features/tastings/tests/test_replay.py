@@ -8,7 +8,7 @@ from django.utils.timezone import now
 from rest_framework.test import APIClient
 
 from tea.features.collection.models import Tea, TeaType
-from tea.features.tastings.models import ObservationGroup, Pick, Tasting
+from tea.features.tastings.models import ObservationGroup, Pick, PurgedReceipt, Tasting
 from tea.tests.fixtures import TASTINGS_URL, payload
 
 
@@ -20,6 +20,64 @@ class ReplayTests(TestCase):
 
     def send(self, body):
         return self.client.post(TASTINGS_URL, body, format="json")
+
+    def test_only_a_fresh_save_points_to_the_detail(self):
+        body = payload()
+        created = self.send(body)
+        location = f"{TASTINGS_URL}{created.json()['id']}/"
+        self.assertEqual(created.get("Location"), location)
+        self.assertEqual(self.client.get(location).status_code, 200)
+        self.assertNotIn("Location", self.send(body))
+
+    def purge(self, receipt):
+        pk = receipt["id"]
+        path = f"{TASTINGS_URL}{pk}/"
+        self.assertEqual(self.client.post(path + "trash/").status_code, 204)
+        item = self.client.get("/api/v1/trash/").json()["results"][0]
+        version = item["entry_version"]
+        confirmation = {"ids": [pk], "entry_versions": {str(pk): version}}
+        purge = self.client.post("/api/v1/trash/empty/", confirmation, format="json")
+        self.assertEqual(purge.status_code, 204)
+        self.assertEqual(self.client.get(path).status_code, 404)
+
+    def test_replay_after_purge_returns_the_original_receipt(self):
+        body = payload()
+        receipt = self.send(body).json()
+        fingerprint = Tasting.objects.get().fingerprint
+        self.purge(receipt)
+        stored = PurgedReceipt.objects.get(owner=self.owner)
+        self.assertEqual(stored.fingerprint, fingerprint)
+        self.assertEqual(stored.tasting_id, receipt["id"])
+        self.assertEqual(str(stored.draft_id), body["draft_id"])
+        replay = self.send(body)
+        self.assertEqual(replay.status_code, 200)
+        self.assertEqual(replay.json(), receipt)
+        self.assertNotIn("Location", replay)
+        self.assertEqual(self.send(body | {"groups": []}).status_code, 409)
+        self.assertEqual(Tea.objects.count(), 1)
+        for model in (Tasting, ObservationGroup, Pick):
+            self.assertFalse(model.objects.exists())
+        self.client.force_authenticate(User.objects.create_user("other"))
+        other = self.send(body | {"rating": 4})
+        self.assertEqual(other.status_code, 201)
+        self.assertNotEqual(other.json()["id"], receipt["id"])
+
+    def test_purged_receipt_skips_validation_of_archived_tea(self):
+        body = payload()
+        tea = Tea.objects.create(
+            name="Tea", owner=self.owner, type_id=body.pop("inline")["type"]
+        )
+        body["tea"] = tea.pk
+        receipt = self.send(body).json()
+        self.purge(receipt)
+        tea.archived_at = now()
+        tea.save()
+        replay = self.send(body)
+        self.assertEqual(replay.status_code, 200)
+        self.assertEqual(replay.json(), receipt)
+        self.assertEqual(self.send(body | {"rating": 4}).status_code, 409)
+        self.assertFalse(Tasting.objects.exists())
+        self.assertEqual(Tea.objects.count(), 1)
 
     def test_existing_tea_replays_after_archive_and_trash(self):
         body = payload()

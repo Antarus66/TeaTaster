@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import { api, Failure, sendRequest } from '@/shared/http/client';
+import { api, Failure, sendRequest, type ResponseMetadata } from '@/shared/http/client';
 import { readList } from '@/shared/http/privateLists';
 import {
   ContractError,
@@ -26,6 +26,61 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   document.cookie = 'csrftoken=; max-age=0';
+});
+
+test('validated response metadata belongs only to its own request, even out of order', async () => {
+  const slow = Promise.withResolvers<Response>();
+  const grantMetadata = vi.fn<(response: ResponseMetadata) => void>();
+  const receiptMetadata = vi.fn<(response: ResponseMetadata) => void>();
+  reply
+    .mockReturnValueOnce(slow.promise)
+    .mockResolvedValueOnce(
+      Response.json(receipt, { status: 201, headers: { Location: '/api/v1/tastings/8/' } }),
+    );
+  const pending = api('tastings/9/share/', undefined, 'GET', { onResponse: grantMetadata });
+  await expect(api('tastings/', {}, 'POST', { onResponse: receiptMetadata })).resolves.toEqual(
+    receipt,
+  );
+  expect(grantMetadata).not.toHaveBeenCalled();
+  slow.resolve(Response.json(grant, { headers: { ETag: '"current"' } }));
+  await expect(pending).resolves.toEqual(grant);
+  expect(grantMetadata).toHaveBeenCalledOnce();
+  expect(receiptMetadata).toHaveBeenCalledOnce();
+  const [read] = grantMetadata.mock.calls[0];
+  const [write] = receiptMetadata.mock.calls[0];
+  expect([read.status, read.headers.get('etag')]).toEqual([200, '"current"']);
+  expect([write.status, write.headers.get('location')]).toEqual([201, '/api/v1/tastings/8/']);
+});
+
+test('empty responses and errors expose metadata while malformed and aborted successes do not', async () => {
+  const onResponse = vi.fn<(response: ResponseMetadata) => void>();
+  const abort = new DOMException('Aborted', 'AbortError');
+  reply
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(Response.json({ detail: 'Stale' }, { status: 412 }))
+    .mockResolvedValueOnce(Response.json({}))
+    .mockRejectedValueOnce(abort);
+  await sendRequest('logout/', undefined, 'POST', { onResponse });
+  await expect(
+    api('tastings/8/share/', undefined, 'DELETE', { ifMatch: '"stale"', onResponse }),
+  ).rejects.toMatchObject({ status: 412, message: 'Stale' });
+  await expect(api('tastings/8/share/', undefined, 'GET', { onResponse })).rejects.toBeInstanceOf(
+    ContractError,
+  );
+  await expect(api('tastings/8/share/', undefined, 'GET', { onResponse })).rejects.toBe(abort);
+  expect(onResponse.mock.calls.map(([response]) => response.status)).toEqual([204, 412]);
+  expect(reply.mock.calls[1][1]?.headers).toHaveProperty('If-Match', '"stale"');
+});
+
+test('only one specific strong condition can be sent', async () => {
+  for (const ifMatch of ['', 'raw', '*', 'W/"weak"', '"multi", "value"', '"bad\nvalue"']) {
+    await expect(api('tastings/8/share/', undefined, 'POST', { ifMatch })).rejects.toThrow();
+  }
+
+  await expect(
+    api('tastings/8/share/', undefined, 'POST', { ifMatch: '"dual"', revision }),
+  ).rejects.toThrow();
+  expect(reply).not.toHaveBeenCalled();
 });
 
 test('CSRF, share revision, request body and response data survive the transport', async () => {
@@ -67,7 +122,7 @@ test('204 has no data and errors preserve status and detail', async () => {
   for (const [path, body] of [
     ['tastings/3/trash/', {}],
     ['tastings/3/restore/', {}],
-    ['trash/empty/', { ids: [3] }],
+    ['trash/empty/', { ids: [3], entry_versions: { '3': revision } }],
   ] as const) {
     const response = new Response(null, { status: 204 });
     const bodyRead = vi.spyOn(response, 'text');
@@ -89,7 +144,7 @@ test('204 has no data and errors preserve status and detail', async () => {
   await expect(api('ready/')).rejects.toMatchObject({ status: 503, message: 'Later' });
   expect(events.map((event) => event.outcome)).toEqual([
     ...Array(5).fill('empty'),
-    'gap',
+    'valid',
     'invalid',
   ]);
 });
@@ -143,7 +198,13 @@ test('documented and unexpected errors keep Failure even when validation fails',
     await expect(api(path, status === 409 ? {} : undefined)).rejects.toMatchObject({ status });
   }
 
-  expect(events.map((e) => e.outcome)).toEqual(['valid', 'invalid', 'unmatched', 'gap', 'invalid']);
+  expect(events.map((e) => e.outcome)).toEqual([
+    'valid',
+    'invalid',
+    'unmatched',
+    'valid',
+    'invalid',
+  ]);
 });
 
 test('aborted fetch and body reads are transport failures', async () => {
@@ -197,10 +258,15 @@ test('a missing required private wheel fails before review while a partial root 
     tracking: false,
     groups: [],
   };
-  const wheel = { id: 1, published: result.started_at, root: null };
+  const wheel = { id: 1, revision: 2, published: result.started_at, root: null };
+  const leaf = { id: revision, kind: 'leaf', en: 'Tea', ua: 'Чай', color: '' };
+  const duplicate = { ...wheel, root: { color: 'white', children: [leaf, leaf] } };
   reply
     .mockResolvedValueOnce(Response.json({ ...result, wheel: null }))
-    .mockResolvedValueOnce(Response.json({ ...result, wheel }));
+    .mockResolvedValueOnce(Response.json({ ...result, wheel }))
+    .mockResolvedValueOnce(Response.json({ ...result, wheel: duplicate }));
   await expect(api('tastings/1/')).rejects.toBeInstanceOf(ContractError);
-  await expect(api('tastings/1/')).resolves.toEqual({ ...result, wheel });
+  await expect(api('tastings/1/')).rejects.toBeInstanceOf(ContractError);
+  // Node identity remains a separate domain guard after the recursive type check.
+  await expect(api('tastings/1/')).resolves.toEqual({ ...result, wheel: duplicate });
 });

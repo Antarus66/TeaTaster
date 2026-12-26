@@ -164,14 +164,13 @@ out of evidence. A failed, missing, skipped or stale result blocks completion.
 - `valid` means the matching JSON validator accepted the actual response.
   Wheel roots also pass the shared tree guard, public projections match an
   exact allowlist with and without consent, and purge errors match the expected
-  field errors independently of their permissive object schema.
+  field errors independently of the schema. Conflicts preserve HTTP failure
+  status after exactly one successful detail check.
 - `empty` requires a real 204 with no representation. A discarded JSON write
   still needs a successful body check.
-- `gap` is limited to the four reviewed 409 cases. The suite checks actual
-  error handling and detail separately. The save conflict is undocumented.
-  The three sharing mutations return JSON despite bodyless descriptions.
-  Neither counts as a validated body. Once documented, remove the respective
-  exception and require successful validation.
+- `protocol` checks HTTP behavior outside the generated inventory, including
+  HEAD, OPTIONS, unsupported methods, redirects and the development readers.
+  It cannot satisfy a required JSON or empty operation case.
 
 To add a case, update the [reviewed operation list](api/coverage.mjs) and
 [real requests](api/live/scenarios.mjs). Add a valid example and a failing

@@ -19,7 +19,10 @@ class CorrectionTests(TestCase):
         self.client.force_authenticate(User.objects.create_user("owner"))
         saved = self.client.post(TASTINGS_URL, payload(), format="json").json()
         self.path = f"{TASTINGS_URL}{saved['id']}/"
-        self.grant = self.client.post(self.path + "share/").json()
+        share = self.path + "share/"
+        revision = self.client.get(share).json()["revision"]
+        self.grant = self.client.post(share, HTTP_X_SHARE_REVISION=revision).json()
+        self.assertIsNotNone(self.grant["path"])
         self.original = self.client.get(self.path).json()
 
     def correct(self):

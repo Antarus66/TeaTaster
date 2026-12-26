@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import czech_contract
+import v1_contract
 from contracts import Stage, fingerprint
 from inventory import (
     compare_tests,
@@ -428,7 +429,9 @@ def check(root, reference):
             for name in STAGES
         ]
     czech_contract.extend_runtime(runtime)
-    return Run(root).run(runtime, czech_contract.expected_schema(schema))
+    v1_contract.extend_runtime(runtime)
+    expected = v1_contract.expected_schema(czech_contract.expected_schema(schema))
+    return Run(root).run(runtime, expected)
 
 
 def capture(root, destination):

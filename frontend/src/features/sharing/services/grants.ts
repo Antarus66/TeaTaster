@@ -1,51 +1,75 @@
-import { api } from '@/shared/http';
+import { api, strongETag, type ResponseObserver } from '@/shared/http';
 import type {
   ConsentBody,
   ConsentResponse,
-  ConsentRevision,
   Grant,
   GrantId,
   GrantManager,
+  GrantResponse,
+  IfMatch,
   IssueResponse,
-  IssueRevision,
   RevokeResponse,
-  RevokeRevision,
 } from '@/features/sharing/types/api';
 
 export type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
-function readGrant(id: GrantId<'get'>): Promise<Grant> {
-  return api<Grant>('tastings/' + id + '/share/', undefined, 'GET');
+function readGrant(id: GrantId<'get'>, onResponse: ResponseObserver): Promise<GrantResponse> {
+  return api<GrantResponse>('tastings/' + id + '/share/', undefined, 'GET', { onResponse });
 }
 
-function issueGrant(id: GrantId<'post'>, revision?: IssueRevision): Promise<IssueResponse> {
-  return api<IssueResponse>('tastings/' + id + '/share/', undefined, 'POST', revision);
+function issueGrant(
+  id: GrantId<'post'>,
+  ifMatch: IfMatch<'post'>,
+  onResponse: ResponseObserver,
+): Promise<IssueResponse> {
+  return api<IssueResponse>('tastings/' + id + '/share/', undefined, 'POST', {
+    ifMatch,
+    onResponse,
+  });
 }
 
 function changeConsent(
   id: GrantId<'patch'>,
-  revision: ConsentRevision,
+  ifMatch: IfMatch<'patch'>,
   body: ConsentBody,
+  onResponse: ResponseObserver,
 ): Promise<ConsentResponse> {
-  return api<ConsentResponse>('tastings/' + id + '/share/', body, 'PATCH', revision);
+  return api<ConsentResponse>('tastings/' + id + '/share/', body, 'PATCH', { ifMatch, onResponse });
 }
 
-function revokeGrant(id: GrantId<'delete'>, revision: RevokeRevision): Promise<RevokeResponse> {
-  return api<RevokeResponse>('tastings/' + id + '/share/', undefined, 'DELETE', revision);
+function revokeGrant(
+  id: GrantId<'delete'>,
+  ifMatch: IfMatch<'delete'>,
+  onResponse: ResponseObserver,
+): Promise<RevokeResponse> {
+  return api<RevokeResponse>('tastings/' + id + '/share/', undefined, 'DELETE', {
+    ifMatch,
+    onResponse,
+  });
+}
+
+async function withTag(
+  request: (observe: ResponseObserver) => Promise<GrantResponse>,
+): Promise<Grant> {
+  let tag: string | null = null;
+  const grant = await request(({ headers }) => {
+    tag = headers.get('ETag');
+  });
+  return { ...grant, etag: strongETag(tag) };
 }
 
 export function manageGrant(id: GrantId<'get'>): GrantManager {
-  return (method: Method, revision?: string, include?: boolean) => {
-    if (method === 'GET') return readGrant(id);
+  return (method: Method, etag?: string, include?: boolean) => {
+    if (method === 'GET') return withTag((observe) => readGrant(id, observe));
 
-    if (method === 'POST') return issueGrant(id, revision);
+    const proof = strongETag(etag);
 
-    if (!revision) throw Error('Missing sharing revision');
+    if (method === 'POST') return withTag((observe) => issueGrant(id, proof, observe));
 
-    if (method === 'DELETE') return revokeGrant(id, revision);
+    if (method === 'DELETE') return withTag((observe) => revokeGrant(id, proof, observe));
 
     if (typeof include !== 'boolean') throw Error('Missing note consent');
 
-    return changeConsent(id, revision, { include_notes: include });
+    return withTag((observe) => changeConsent(id, proof, { include_notes: include }, observe));
   };
 }

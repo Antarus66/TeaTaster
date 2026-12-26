@@ -1,10 +1,10 @@
-from django.utils import timezone
 from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from tea.common.serializers import StrictFieldsMixin
 
 from .models import Tea, TeaType
+from .services import update_tea
 
 
 @extend_schema_serializer(component_name="TypeData")
@@ -35,8 +35,4 @@ class TeaUpdateSerializer(TeaSerializer):
         fields = TeaSerializer.Meta.fields + ("archive",)
 
     def update(self, instance, validated_data):
-        if "archive" in validated_data:
-            validated_data["archived_at"] = (
-                timezone.now() if validated_data.pop("archive") else None
-            )
-        return super().update(instance, validated_data)
+        return update_tea(instance, validated_data)

@@ -89,8 +89,12 @@ test('missing historical wheel can retry without losing details, readings or arc
   await write(page, 'teas/' + tea.id + '/', { archive: true }, 'PATCH');
   const before = await read();
   const endpoint = '**/api/v1/' + path;
+  // Use broken identity to reach the domain fallback. Strict validation rejects a null root
+  // before the rest of the response can be displayed.
+  const root = before.wheel.root;
+  const unusable = { ...root, children: [...root.children, root.children[0]] };
   await page.route(endpoint, (route) =>
-    route.fulfill({ json: { ...before, wheel: { ...before.wheel, root: null } } }),
+    route.fulfill({ json: { ...before, wheel: { ...before.wheel, root: unusable } } }),
   );
   await page.goto('/' + path.slice(0, -1));
   await expect(page.getByText('First impressions')).toBeVisible();
