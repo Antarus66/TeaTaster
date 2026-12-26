@@ -89,3 +89,34 @@ def check_inputs(method, path, operation):
     if "{token}" in path and "token" not in parameters:
         return "public token"
     return None
+
+
+def expected_methods():
+    """Use the declared matrix, independently of Django discovery."""
+    methods = {
+        "v2-current-wheel": ["GET", "HEAD", "OPTIONS"],
+        "v2-pinned-wheel": ["GET", "HEAD", "OPTIONS"],
+    }
+    for item in RESOURCES:
+        allowed = [verb.upper() for verb in item.methods] + ["OPTIONS"]
+        if "GET" in allowed:
+            allowed.append("HEAD")
+        methods["v2-" + item.name] = sorted(allowed)
+    return {
+        name: [
+            200,
+            allowed,
+            JSON if "PATCH" in allowed else None,
+            405,
+            PROBLEM,
+            None,
+            {
+                "type": "urn:tea-taster:problem:method-not-allowed",
+                "status": 405,
+                "title": "Method Not Allowed",
+                "detail": "Use a supported request method.",
+            },
+            True,
+        ]
+        for name, allowed in methods.items()
+    }

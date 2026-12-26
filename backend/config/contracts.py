@@ -1,4 +1,4 @@
-"""Common HTTP metadata and errors for the v1 serializer projections."""
+"""HTTP metadata for versioned serializer projections."""
 
 from http import HTTPStatus
 
@@ -79,6 +79,41 @@ def describe(route, method, operation):
                 "schema": {"type": "string"},
             }
         )
+
+
+def resource_headers(path, method, operation):
+    """Describe the metadata sent by the versioned views."""
+    responses = operation["responses"]
+    if method != "get":
+        parameters = operation.setdefault("parameters", [])
+        for name in (
+            ["X-CSRFToken", "If-Match"] if method == "patch" else ["X-CSRFToken"]
+        ):
+            parameters.append(
+                {
+                    "name": name,
+                    "in": "header",
+                    "required": True,
+                    "schema": {"type": "string"},
+                }
+            )
+    if method in {"patch", "post"}:
+        operation["requestBody"]["required"] = True
+    if "201" in responses:
+        responses["201"]["headers"] = {
+            "Location": {"required": True, "schema": {"type": "string"}}
+        }
+    if "{id}" in path:
+        responses["200"]["headers"] = {
+            "ETag": {"required": True, "schema": {"type": "string"}}
+        }
+    elif method == "get" and path in ("tastings/", "teas/", "trash/"):
+        responses["200"]["headers"] = {
+            "Link": {
+                "description": "Relative next or prev links when available.",
+                "schema": {"type": "string"},
+            }
+        }
 
 
 def http_contract(result, **kwargs):
@@ -163,6 +198,9 @@ def http_contract(result, **kwargs):
         if path.startswith("/api/v1/"):
             for method, operation in methods.items():
                 describe(path.removeprefix("/api/v1/"), method, operation)
+        elif path.startswith("/api/v2/") and not path.startswith("/api/v2/wheels/"):
+            for method, operation in methods.items():
+                resource_headers(path.removeprefix("/api/v2/"), method, operation)
     return result
 
 

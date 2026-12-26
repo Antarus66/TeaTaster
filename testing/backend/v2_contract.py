@@ -4,6 +4,7 @@ import json
 from copy import deepcopy
 from pathlib import Path
 
+import resource_contract
 from contracts import fingerprint
 
 SCHEMA_DIGEST = "7996e0293a73f33f9425cb4515533fe68f255ca03763e542c9a381a3cd33e37e"
@@ -74,6 +75,7 @@ def expected_schema(original):
 
 def extend_http(data):
     data["routes"].extend(ROUTES)
+    data["methods"] = resource_contract.expected_methods()
     reads = {}
     for index in ("005 GET", "006 GET"):
         body = data["requests"][index]["body"]
