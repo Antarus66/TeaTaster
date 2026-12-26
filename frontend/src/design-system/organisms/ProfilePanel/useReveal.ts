@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 
-import type { PanelTab, ProfileGroup, Selection } from '@/domain/profile';
+import type { PanelTab, ProfileGroup, Selection } from '@/shared/types/profile';
 
 export type Rows = {
   groups: readonly ProfileGroup[];

@@ -5,13 +5,13 @@ import { useTranslation } from 'react-i18next';
 
 import { SessionContext } from '@/features/account';
 import { DraftContext } from '@/features/tasting';
-import { Layout } from '@/shell';
+import { Layout } from '@/features/shell';
 import HistoryResults from '@/features/history/components/HistoryResults';
 import MemberHeading from '@/features/history/components/MemberHeading';
 import HistoryFilters, {
   type Filters,
 } from '@/features/history/components/HistoryFilters/HistoryFilters';
-import { projectReview } from '@/domain/tasting';
+import { projectReview } from '@/shared/models/tasting';
 import { tastingDate } from '@/shared/i18n/format';
 import { ChipList, FlavorChip, Heading, Panel, Text } from '@/design-system';
 import Home from '@/pages';

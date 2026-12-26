@@ -5,7 +5,7 @@ import { useTheme } from '@mui/material/styles';
 
 import { tokens } from '@/design-system/tokens';
 import App from '@/pages/_app';
-import { AromaTree } from '@/domain/wheel';
+import { AromaTree } from '@/shared/models/wheel';
 
 vi.mock('@/features/account', () => ({
   useSession: () => ({ user: null }),
@@ -17,7 +17,7 @@ vi.mock('@/features/tasting', () => ({
   Drafts: ({ children }) => <div data-drafts>{children}</div>,
 }));
 
-vi.mock('@/shell', () => ({
+vi.mock('@/features/shell', () => ({
   Layout: ({ children }) => <main>{children}</main>,
 }));
 

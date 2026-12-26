@@ -1,4 +1,4 @@
-import { maxInfusions } from '@/domain/tasting';
+import { maxInfusions } from '@/shared/constants/tasting';
 
 export function shortcuts(current: number) {
   const first = Math.max(1, Math.min(current - 1, maxInfusions - 2));

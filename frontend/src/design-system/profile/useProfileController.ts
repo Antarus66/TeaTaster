@@ -1,15 +1,7 @@
 import { useCallback, useState } from 'react';
 
-import {
-  all,
-  group,
-  initial,
-  reconcile,
-  repeated,
-  type Input,
-  type ProfileEvent,
-  type ProfileProps,
-} from '@/domain/profile';
+import { all, group, initial, reconcile, repeated, type Input } from '@/shared/models/profile';
+import type { ProfileEvent, ProfileProps } from '@/shared/types/profile';
 
 export function useProfileController(
   route: Input,

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'vitest';
 
-import { submission } from '@/domain/tasting';
+import { submission } from '@/features/tasting/models/draft';
 
 import { key, load } from '@/features/tasting/services/drafts';
 

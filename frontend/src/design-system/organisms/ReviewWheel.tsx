@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import type { AromaTree } from '@/domain/wheel';
+import type { AromaTree } from '@/shared/models/wheel';
 import { useSquare } from '@/shared/hooks';
 
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';

@@ -3,8 +3,14 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { locale } from '@/shared/i18n/format';
-import { layout } from '@/domain/wheel';
-import type { PanelProps, PanelTab, ProfileData, ProfileGroup, Selection } from '@/domain/profile';
+import { layout } from '@/shared/models/wheel';
+import type {
+  PanelProps,
+  PanelTab,
+  ProfileData,
+  ProfileGroup,
+  Selection,
+} from '@/shared/types/profile';
 
 import { AllControl, Heading, ScrollPanel, TabPanel, Tabs, TraceSelect } from '@/design-system';
 import { profileIntensity } from '@/design-system/labels/profile';

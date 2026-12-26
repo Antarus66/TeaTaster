@@ -2,7 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ActionRow, Button, Dialog, FilterChip, Heading, IconButton } from '@/design-system';
-import type { Kind } from '@/domain/tea';
+import type { Kind } from '@/shared/types/tea';
 
 import { FilterFields } from '@/features/history/components/HistoryFilters/FilterFields';
 import type { TimelineData } from '@/features/history/types/history.types';

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { MenuItem } from '@/design-system/overlays';
 import { Menu } from '@/design-system';
 
-import { useSession } from '@/features/account/hooks/session';
+import { useSession } from '@/features/account/hooks/useSession';
 
 import navigationStyles from '@/design-system/styles/layout/navigation.module.css';
 

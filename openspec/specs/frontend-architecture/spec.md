@@ -8,6 +8,7 @@ Give contributors predictable locations for Tea Taster frontend code and enforce
 
 ### Requirement: Discoverable ownership
 The frontend SHALL publish a single architecture guide and enforce the documented source roots, feature names and directory roles. Agent guidance and frontend change plans MUST identify ownership, shared dependencies and verification obligations using that guide.
+Code specific to one workflow SHALL stay with its feature. The frontend SHALL organize shared logic, contracts and infrastructure by role under `src/shared`. Reusable interface controls SHALL remain in the design system.
 
 #### Scenario: New feature work
 - **WHEN** a contributor plans a change to history filters
@@ -16,8 +17,23 @@ The frontend SHALL publish a single architecture guide and enforce the documente
 
 #### Scenario: Application and infrastructure roots
 - **WHEN** a contributor checks a tree with application code under `frontend/src/`
-- **THEN** the check accepts the documented pages, shell, features, domain, design-system, shared and styles roots
+- **THEN** the check accepts only `pages`, `features`, `design-system`, `shared` and `styles` as source roots
+- **AND** Next.js route entries stay in `src/pages` and the shell owns home, navigation, language controls and privacy composition in `src/features/shell`
+- **AND** the check rejects the former `src/shell` and `src/domain` roots
 - **AND** it permits project configuration, public assets, tooling, shared scenarios and integration suites outside that tree
+
+#### Scenario: Choosing between a feature and shared code
+- **WHEN** a contributor reviews where to place a calculation or contract
+- **THEN** the reviewer identifies the production workflows that need the same rule and excludes tests and stories from that decision
+- **AND** draft submission, inline tea creation, infusion grouping and live profile projection stay in `features/tasting/models`
+- **AND** the live and saved workspaces share wheel layout, profile geometry and measurement formatting through `shared/models`
+
+#### Scenario: Shared directory roles
+- **WHEN** a contributor places code under `src/shared`
+- **THEN** the verifier accepts the same roles as features (`components`, `hooks`, `services`, `models`, `types`, `constants`, `enums`, `utils` and `fixtures`) plus the dedicated `http` and `i18n` infrastructure modules
+- **AND** shared contracts belong in `types`, common values in `constants`, React hooks in `hooks` and pure helpers such as phone wheel sizing in `utils`
+- **AND** the verifier rejects loose source files at the shared root and unregistered roles such as `shared/wheel`
+- **AND** it requires each shared model subject to expose `shared/models/<subject>/index.ts` and rejects loose source files in `shared/models`
 
 #### Scenario: Misplaced source
 - **WHEN** a contributor adds a feature under a global components or models directory, creates an unregistered feature, or places a test or story among routes
@@ -78,10 +94,15 @@ That directory SHALL use the component name. Shared scenario coverage MAY remain
 - **AND** authored source alongside those files still counts
 
 #### Scenario: Single-file components
-- **WHEN** a feature, shell or design system component has no dedicated files
+- **WHEN** a feature or design system component has no dedicated files
 - **THEN** the verifier accepts it directly in its parent directory
 - **AND** the verifier rejects a directory that contains only the implementation
 - **AND** a grouped story elsewhere does not require a separate directory
+
+#### Scenario: Providers that render interface controls
+- **WHEN** a feature provider renders a form or dialog, as `SessionProvider` and `Drafts` do
+- **THEN** the verifier accepts the provider in the feature's `components` directory and rejects it in `hooks`
+- **AND** the feature keeps its context access hook in `hooks` and exposes the provider and hook through its public entry when other modules need them
 
 #### Scenario: Component ownership
 - **WHEN** a component has its own test, style module and typed story
@@ -143,8 +164,24 @@ The verifier SHALL enforce dependency direction, public entry points and acyclic
 - **AND** it checks the resolved target against the same dependency rules
 
 #### Scenario: Permitted composition
-- **WHEN** a page or the application shell composes two features through their public exports and each feature uses its own private code and approved lower layers
-- **THEN** verification accepts the imports without making the private code public
+- **WHEN** a page composes features through their public exports or the shell composes the public APIs of `account`, `history`, `sharing` and `tasting`
+- **THEN** verification accepts those imports while keeping each feature's implementation private
+- **AND** the verifier rejects imports of the shell by other features and limits the shell to those four feature APIs
+- **AND** `_app` passes logout cleanup callbacks from tasting to account so that tasting retains ownership of draft storage and revision checks
+
+#### Scenario: Route-specific screen entries
+- **WHEN** a page imports the registered `Home`, `LiveWorkspace` or `SharedResult` screen directly
+- **THEN** the verifier accepts the page import and rejects loading the screen through a feature entry, a provider or `_app`
+- **AND** importing the shell layout in `_app` keeps the home stylesheet scoped to its routes
+
+#### Scenario: Shared model boundaries
+- **WHEN** a feature, a design-system component or another shared model uses the wheel model
+- **THEN** the verifier accepts `@/shared/models/wheel` and rejects direct imports of private files such as `@/shared/models/wheel/layout`
+
+#### Scenario: Pure dependencies
+- **WHEN** feature or shared code in `models`, `types`, `constants` or `utils` needs another local module
+- **THEN** it may use other permitted pure modules and `@/shared/i18n/format`
+- **AND** the verifier rejects dependencies on views, hooks, services, HTTP transport or translation initialization
 
 #### Scenario: Private or unapproved dependency
 - **WHEN** a consumer reaches into another feature's internals or a feature consumes another feature without a documented public dependency

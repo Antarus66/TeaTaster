@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Layout } from '@/shell';
+import { LangControls, Layout } from '@/features/shell';
 import { SessionContext } from '@/features/account';
-import LangControls from '@/shell/components/LangControls';
-import { phoneWheel, useSquare } from '@/shared/hooks';
-import type { PanelProps, SceneProps } from '@/domain/profile';
+import { phoneWheel } from '@/shared/utils/wheelSize';
+import { useSquare } from '@/shared/hooks';
+import type { PanelProps, SceneProps } from '@/shared/types/profile';
 
 import ProfileWorkspace, {
   ProfileHeaderScope,

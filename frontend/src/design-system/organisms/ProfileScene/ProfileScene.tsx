@@ -1,7 +1,7 @@
 import { memo, useCallback, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { SceneProps } from '@/domain/profile';
+import type { SceneProps } from '@/shared/types/profile';
 
 import { useStage, type StageProps } from '@/design-system/organisms/ProfileScene/useStage';
 import { Alert, Button, CameraControls, Text } from '@/design-system';

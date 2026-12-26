@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import type { Aroma } from '@/domain/wheel';
+import type { Aroma } from '@/shared/models/wheel';
 
 import { ArcLabel } from '@/design-system';
 import { tokens } from '@/design-system/tokens';

@@ -1,5 +1,7 @@
-import { isInfusionNumber, type Draft } from '@/domain/tasting';
-import { validateWheel, type Wheel } from '@/domain/wheel';
+import { isInfusionNumber } from '@/shared/models/tasting';
+import type { Draft } from '@/features/tasting/models/draft';
+import { validateWheel } from '@/shared/models/wheel';
+import type { Wheel } from '@/shared/types/wheel';
 
 export const key = 'tea.drafts';
 
@@ -214,3 +216,5 @@ export function claim(store: Store, owner: string) {
 
   return combined;
 }
+
+export const draftCleanup = { beforeLogout: signOutSnapshot, afterLogout: clearOrdinary };

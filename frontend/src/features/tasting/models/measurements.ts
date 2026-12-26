@@ -1,4 +1,4 @@
-import { numbers, type Draft } from '@/domain/tasting';
+import { numbers, type Draft } from '@/features/tasting/models/draft';
 
 export function invalidMeasurement(draft: Draft) {
   for (const k of numbers(draft)) {

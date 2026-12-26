@@ -60,8 +60,6 @@ export function measure(file, size, report, allowed = exceptions) {
 
 // These modules supply context or a portal slot. They have no independent display.
 const providers = new Set([
-  'src/features/account/hooks/session.tsx',
-  'src/features/tasting/hooks/Drafts.tsx',
   'src/design-system/profile/header.tsx',
   'src/design-system/theme/theme.tsx',
   'src/design-system/theme/DocumentTheme.tsx',
@@ -104,7 +102,9 @@ export function components(files, report, edges) {
 
     if (file.startsWith('src/pages/') || providers.has(file)) continue;
 
-    const visualRole = /\/(?:components|elements|molecules|organisms|templates)\//.test(file);
+    const visualRole = file.startsWith('src/design-system/')
+      ? /\/(?:elements|molecules|organisms|templates)\//.test(file)
+      : /^src\/(?:features\/[^/]+|shared)\/components\//.test(file);
 
     if (!visualRole && !/\.[jt]sx$/.test(file)) continue;
 

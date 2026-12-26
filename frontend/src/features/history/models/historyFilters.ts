@@ -1,5 +1,5 @@
 import { tastingDate } from '@/shared/i18n/format';
-import type { Kind } from '@/domain/tea';
+import type { Kind } from '@/shared/types/tea';
 
 import type { TimelineData } from '@/features/history/types/history.types';
 

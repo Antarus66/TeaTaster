@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, ChipList, FlavorChip, InfusionGroup, ScrollTray, Text } from '@/design-system';
 import { intensityLabel } from '@/design-system/labels/intensity';
-import type { GroupDisclosure, visibleGroups } from '@/domain/tasting';
+import type { GroupDisclosure, visibleGroups } from '@/features/tasting/models/infusions/groups';
 
 import listingStyles from '@/design-system/styles/layout/listing.module.css';
 import trayStyles from '@/features/tasting/components/SelectionTray/SelectionTray.module.css';

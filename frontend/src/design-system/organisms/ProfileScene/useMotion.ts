@@ -1,6 +1,7 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
-import { mix, type SceneProps } from '@/domain/profile';
+import { mix } from '@/shared/models/profile';
+import type { SceneProps } from '@/shared/types/profile';
 
 import { clamp, ease, stops } from '@/design-system/profile/projection/projection';
 

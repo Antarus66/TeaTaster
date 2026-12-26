@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 import { BrewingFields, Input } from '@/design-system';
-import { units, type Metrics } from '@/domain/tasting';
+import { units } from '@/shared/constants/tasting';
+import type { Metrics } from '@/shared/types/tasting';
 
 import formsStyles from '@/design-system/styles/layout/forms.module.css';
 

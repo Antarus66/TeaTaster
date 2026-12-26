@@ -1,7 +1,7 @@
 import { useRouter } from 'next/router';
 
 import { SharedResult } from '@/features/sharing/components/SharedResult';
-import { LangControls } from '@/shell';
+import { LangControls } from '@/features/shell';
 
 export default function Shared() {
   const { query } = useRouter();

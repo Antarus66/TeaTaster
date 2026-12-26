@@ -1,12 +1,5 @@
-import {
-  maxRadius,
-  polar,
-  turn,
-  type Geometry,
-  type ProfilePoint,
-  type ProfileState,
-  type Vertex,
-} from '@/domain/profile';
+import { maxRadius, polar, turn, type Geometry, type Vertex } from '@/shared/models/profile';
+import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
 
 import { tokens } from '@/design-system/tokens';
 import {

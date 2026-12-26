@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { Draft } from '@/domain/tasting';
+import type { Draft } from '@/features/tasting/models/draft';
 
 import {
   claim,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { Kind } from '@/domain/tea';
+import type { Kind } from '@/shared/types/tea';
 
 import { loadHistory } from '@/features/history/services/historyService';
 import type { TimelineData } from '@/features/history/types/history.types';

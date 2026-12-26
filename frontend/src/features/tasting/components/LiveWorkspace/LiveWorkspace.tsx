@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 
 import { Heading, Landscape, ScrollPanel, ScrollToolbar, Text } from '@/design-system';
-import { phoneWheel, useSquare } from '@/shared/hooks';
+import { phoneWheel } from '@/shared/utils/wheelSize';
+import { useSquare } from '@/shared/hooks';
 import type { api } from '@/shared/http';
 import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
@@ -13,7 +14,7 @@ import { useAssignments } from '@/features/tasting/components/LiveWorkspace/useA
 import { useWorkspacePanes } from '@/features/tasting/components/LiveWorkspace/useWorkspacePanes';
 import { PaneSwitch } from '@/design-system/molecules/scroll/PaneSwitch';
 import { LiveWheel } from '@/features/tasting/components/LiveWorkspace/LiveWheel';
-import { useDraft } from '@/features/tasting/hooks/Drafts';
+import { useDraft } from '@/features/tasting/hooks/useDraft';
 import Save from '@/features/tasting/components/Save/Save';
 import { useLiveProfile } from '@/features/tasting/components/LiveWorkspace/useLiveProfile';
 import { AssignmentDialog } from '@/features/tasting/components/AssignmentDialog';

@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, FormField, Select } from '@/design-system';
 import { TeaForm } from '@/design-system/organisms/TeaForm/TeaForm';
-import type { Draft } from '@/domain/tasting';
-import { empty, type Details } from '@/domain/tea';
+import type { Draft } from '@/features/tasting/models/draft';
+import { empty } from '@/features/tasting/models/inlineTea';
+import type { Details } from '@/shared/types/tea';
 
-import { useDraft } from '@/features/tasting/hooks/Drafts';
+import { useDraft } from '@/features/tasting/hooks/useDraft';
 import type { useTeaOptions } from '@/features/tasting/hooks/useTeaOptions';
 
 type TeaPickerProps = {

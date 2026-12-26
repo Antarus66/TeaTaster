@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 
-import type { PanelProps, ProfileData, ProfileRoute, SceneProps } from '@/domain/profile';
+import type { PanelProps, ProfileData, ProfileRoute, SceneProps } from '@/shared/types/profile';
 
 export type WorkspaceProps = Readonly<
   ProfileRoute & {

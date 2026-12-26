@@ -4,7 +4,8 @@ import { expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
-import { numbers, parameters, submission } from '@/domain/tasting';
+import { numbers, submission } from '@/features/tasting/models/draft';
+import { parameters } from '@/shared/models/tasting';
 
 test('submission projects only active strengths, while corrections omit observations', () => {
   const draft = {

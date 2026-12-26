@@ -1,5 +1,5 @@
 import { api } from '@/shared/http';
-import type { Kind } from '@/domain/tea';
+import type { Kind } from '@/shared/types/tea';
 
 import type { TimelineData } from '@/features/history/types/history.types';
 import type { Filters } from '@/features/history/models/historyFilters';

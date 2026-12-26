@@ -15,7 +15,7 @@ in the frontend directory and the affected gateway journeys.
 ## Choose an owner
 
 Use `src/pages` for Next Pages Router entry points, parameters and document hooks.
-Use `src/shell` to compose providers, navigation and workflows. Keep only document defaults in `src/styles/globals.css`.
+Use `src/features/shell` for navigation, home and workflow composition. Keep only document defaults in `src/styles/globals.css`.
 Load shared tokens, fonts and the page background once. Use CSS Modules for controls,
 layouts and views. Keep styles with the owner. Share design system styles when the
 consumers must change together. Keep a literal class when an existing browser check
@@ -33,12 +33,27 @@ journeys, multi-component stories, Storybook and verification at the frontend ro
 | tasting | Drafts, infusions, selections, live workspace and submission |
 | review | Private results, correction, repeat and trash actions |
 | sharing | Grants, note consent and public results |
+| shell | Home, navigation, language controls and privacy composition |
 
-Use `src/domain/{tea,tasting,wheel,profile}` for contracts and deterministic
-calculations. Use `src/shared` for HTTP, generic hooks, translations, storage
-primitives and utilities with no workflow policy. Use `src/design-system` for
-elements (Atoms), molecules, organisms, templates, tokens, theme and assets.
-Put a reusable control in elements before using it. Keep page layout with its owner.
+Start with the feature that owns a rule. For example, draft submission, grouping
+and live profile projection belong to tasting. Count production consumers when
+deciding what to share. For code used across workflows, choose a role under
+`src/shared`. Create a directory only when it has a responsibility.
+
+| Directory under `src/shared` | Responsibility |
+| --- | --- |
+| types | Contracts for tea, tastings, wheel data and profile views |
+| constants | Shared infusion limits and measurement keys |
+| models | Pure calculations grouped by subject, each with a public `index.ts` |
+| hooks | Reusable React hooks such as `useSquare` |
+| utils | Pure helpers such as the phone wheel sizing calculation |
+| http | HTTP transport, CSRF, response validation and pagination |
+| i18n | Translation resources, language selection and locale formatting |
+
+Keep HTTP and i18n in their own infrastructure modules. Other shared code uses
+the same roles as features. Keep reusable interface controls in `src/design-system`
+under elements (Atoms), molecules, organisms and templates. Keep tokens, theme
+and assets there too. Keep page layout with its owner.
 
 Register a new kebab-case feature and its public `index.ts` in this table and
 [policy](verification/architecture/policy.mjs). Record the reason and test the
@@ -65,14 +80,16 @@ src/features/history/
 ```
 
 Put a single-file component directly in its parent directory. For example, use
-`components/Timeline.tsx`. Apply this rule to the shell, features, design system
+`components/Timeline.tsx`. Apply this rule to features, the design system
 and private views. When you add a dedicated test, story, style, type or helper,
 move the implementation and its companions into one directory with the component
 name. Keep only the primary view and its private views there. Remove that directory
 when the last companion goes away. Keep the seven-file limit after each move.
 Keep a grouped scenario intact when it covers a composition. Identify the
 components in that scenario through real imports and the catalog inventory.
-Routes and providers without standalone UI do not need a component folder.
+Put providers that render forms or dialogs in `components` and their context
+hooks in `hooks`. Page entries, design system theme providers and portal
+infrastructure keep their framework or design system locations.
 
 ## Imports
 
@@ -88,17 +105,19 @@ Use `@/` in CSS module `composes` declarations. Keep file discovery patterns and
 
 | Source | Permitted targets outside its module |
 | --- | --- |
-| pages | Shell, features and lower layers |
-| shell | Features, design system, domain and shared |
-| features | Design system, domain and shared |
-| design-system | Domain contracts and shared infrastructure |
-| domain | Other domain APIs and pure shared utilities |
+| pages | Features and lower layers, including the document stylesheet |
+| features/shell | Account, history, sharing and tasting public APIs for Header, Privacy and Home, plus the normal feature dependencies |
+| other features | Design system and shared APIs |
+| design-system | Shared APIs |
 | shared | Other shared APIs and appropriate libraries |
-| models | Pure calculations and contracts only |
+| models, types, constants, utils | Pure modules and locale formatting only |
 
 Keep imports acyclic. Use props for Start, repeat, account state and logout
 callbacks. Register and justify any directed feature dependency before use.
-Public examples include `@/features/history`, `@/domain/tea`, `@/shared/http`
+The shell may compose its four registered dependencies. No other feature may
+import the shell. Shared model subjects are separate modules. Use their public
+entries even when importing from another model. Public examples include
+`@/features/history`, `@/shared/models/wheel`, `@/shared/types/tea`, `@/shared/http`
 and `@/design-system`. Secondary design system entries cover overlays, theme,
 token CSS and lazy rendering. The policy also lists three public screens.
 Import Home, LiveWorkspace and SharedResult directly from their registered
@@ -158,6 +177,9 @@ record the exact path, reason, upper bound and review condition in the policy.
 Remove it when the reason expires. No exception applies by default.
 
 ## Review record
+
+See the [shell and shared code review](verification/architecture/ownership.md)
+for the file moves, dependency decisions and verification results.
 
 For each checkpoint record the affected paths, owner, preserved behavior,
 decisions below, checks and gaps. For a finding include the line, consequence

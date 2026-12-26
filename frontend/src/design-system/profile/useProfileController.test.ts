@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import type { ProfileEvent, ProfileRoute, Selection, View } from '@/domain/profile';
+import type { ProfileEvent, ProfileRoute, Selection, View } from '@/shared/types/profile';
 
 import { useProfileController } from '@/design-system/profile/useProfileController';
 import { profileFixtures as fixtures } from '@stories/profile/profileFixtures';

@@ -4,7 +4,7 @@ import type {
   IconButtonProps,
   RatingProps,
 } from '@/design-system/contracts';
-import type { Intensity } from '@/domain/tasting';
+import type { Intensity } from '@/shared/types/tasting';
 
 function accept<T>(value: T) {
   return value;

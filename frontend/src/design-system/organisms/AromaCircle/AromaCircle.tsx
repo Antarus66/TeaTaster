@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { layout, type Aroma, type AromaTree } from '@/domain/wheel';
+import { layout, type Aroma, type AromaTree } from '@/shared/models/wheel';
 
 import { ChoiceRing } from '@/design-system/organisms/AromaCircle/ChoiceRing';
 import { band, outerDividerWidth, rimRadius } from '@/design-system/organisms/AromaCircle/geometry';

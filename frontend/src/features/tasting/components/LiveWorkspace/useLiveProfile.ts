@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { liveProfile } from '@/domain/profile';
-import type { Draft } from '@/domain/tasting';
-import { AromaTree } from '@/domain/wheel';
+import { liveProfile } from '@/features/tasting/models/infusions/liveProfile';
+import type { Draft } from '@/features/tasting/models/draft';
+import { AromaTree } from '@/shared/models/wheel';
 
-import { useDraft } from '@/features/tasting/hooks/Drafts';
+import { useDraft } from '@/features/tasting/hooks/useDraft';
 
 export function useLiveProfile(draft: Draft | undefined, showSelections: () => void) {
   const {

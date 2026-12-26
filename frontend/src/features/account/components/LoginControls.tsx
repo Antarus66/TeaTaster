@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { MenuTrigger, ProfileAvatar } from '@/design-system/overlays';
 import { Button } from '@/design-system';
 
-import { useSession } from '@/features/account/hooks/session';
+import { useSession } from '@/features/account/hooks/useSession';
 import ProfileMenu from '@/features/account/components/ProfileMenu';
 import ProfileCard from '@/features/account/components/ProfileCard/ProfileCard';
 

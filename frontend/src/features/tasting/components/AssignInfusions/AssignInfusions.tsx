@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Button, Dialog, InfusionRanges, Text } from '@/design-system';
 import { DialogActions, DialogContent, DialogTitle } from '@/design-system/overlays';
 import { locale } from '@/shared/i18n/format';
-import type { Aroma } from '@/domain/wheel';
-import { maxInfusions, type Draft } from '@/domain/tasting';
+import type { Aroma } from '@/shared/models/wheel';
+import { maxInfusions } from '@/shared/constants/tasting';
+import type { Draft } from '@/features/tasting/models/draft';
 
 import { AssignmentRow } from '@/features/tasting/components/AssignInfusions/AssignmentRow';
 import styles from '@/features/tasting/components/AssignInfusions/AssignInfusions.module.css';

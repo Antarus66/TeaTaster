@@ -1,6 +1,7 @@
-import type { Display, Draft } from '@/domain/tasting';
-import { AromaTree, layout } from '@/domain/wheel';
-import type { ProfileData, ProfileGroup, ProfileState } from '@/domain/profile';
+import type { Display } from '@/shared/types/tasting';
+import type { Draft } from '@/features/tasting/models/draft';
+import { AromaTree, layout } from '@/shared/models/wheel';
+import type { ProfileData, ProfileGroup, ProfileState } from '@/shared/types/profile';
 
 import { historicalWheel, selected } from '@stories/review/historicalWheel';
 import { comparison } from '@stories/review/springMist';

@@ -4,19 +4,23 @@ import {
   owner,
   production,
   screens,
+  shellDependencies,
   source,
 } from '#verification/architecture/policy.mjs';
 import { references, resolver } from '#verification/architecture/graph/resolve.mjs';
 
-const pure = (file) => file.startsWith('src/domain/') || file.includes('/models/');
-const view = (file) => /\.[jt]sx$|\.css$|\/(?:components|hooks|services|http|storage)\//.test(file);
+const pure = (file) =>
+  /^src\/(?:features\/[^/]+|shared)\/(?:models|types|constants|utils)\//.test(file) ||
+  file === 'src/shared/i18n/format.ts';
 
 export function boundary(file, target) {
   if (!production(file)) return;
 
   if (!production(target)) return 'remove dependencies on fixtures, tests, or tooling';
 
-  if (pure(file) && view(target)) return 'keep models pure';
+  if (pure(file) && (!pure(target) || /\.[jt]sx$|\.css$/.test(target))) {
+    return 'keep models pure';
+  }
 
   const from = owner(file);
   const to = owner(target);
@@ -30,7 +34,13 @@ export function boundary(file, target) {
 
   if (from === to) return;
 
-  if (!layers[layer]?.includes(to.split('/')[0])) return 'move composition to the shell';
+  const [targetLayer, feature] = to.split('/');
+  const composition =
+    from === 'features/shell' && targetLayer === 'features' && shellDependencies.includes(feature);
+
+  if (!composition && !layers[layer]?.includes(targetLayer)) {
+    return 'move composition to the page or an approved features/shell dependency';
+  }
 
   if (!entry(target)) return 'use the public API of ' + to;
 }

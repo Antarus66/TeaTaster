@@ -6,10 +6,10 @@ import ProfileWorkspace, {
   ProfileHeaderSlot,
   useRequestFullWheel,
 } from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
-import { Layout } from '@/shell';
+import { Layout } from '@/features/shell';
 import { Button, Input } from '@/design-system';
 import '@/shared/i18n';
-import type { PanelProps, SceneProps } from '@/domain/profile';
+import type { PanelProps, SceneProps } from '@/shared/types/profile';
 import { profileFixtures } from '@stories/profile/profileFixtures';
 
 vi.mock('next/router', () => ({ useRouter: () => ({ pathname: '/' }) }));

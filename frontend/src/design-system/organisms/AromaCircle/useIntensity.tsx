@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
-import type { Aroma } from '@/domain/wheel';
+import type { Aroma } from '@/shared/models/wheel';
 
 import {
   IntensitySlider,

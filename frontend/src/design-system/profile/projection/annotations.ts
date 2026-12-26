@@ -1,4 +1,5 @@
-import type { Plane, Selection } from '@/domain/profile';
+import type { Plane } from '@/shared/models/profile';
+import type { Selection } from '@/shared/types/profile';
 
 import { tokens } from '@/design-system/tokens';
 import {

@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 
-import type { Intensity } from '@/domain/tasting';
+import type { Intensity } from '@/shared/types/tasting';
 
 import { intensityLabel } from '@/design-system/labels/intensity';
 

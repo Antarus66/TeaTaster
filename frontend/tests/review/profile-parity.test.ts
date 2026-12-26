@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
 
-import { projectReview, submission } from '@/domain/tasting';
+import { projectReview } from '@/shared/models/tasting';
+import { submission } from '@/features/tasting/models/draft';
 import i18n from '@/shared/i18n';
 import { setIntensity, toggle } from '@/features/tasting/models/selections';
-import { liveProfile, profileGeometry, reviewProfile } from '@/domain/profile';
+import { liveProfile } from '@/features/tasting/models/infusions/liveProfile';
+import { profileGeometry, reviewProfile } from '@/shared/models/profile';
 
 import { profileDraft, profileResult, profileTree } from '@stories/profile/profileFixtures';
 

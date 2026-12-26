@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { StatusMessage } from '@/design-system/molecules/feedback/StatusMessage/StatusMessage';
-import { Layout } from '@/shell';
+import { Layout } from '@/features/shell';
 
 const meta = {
   title: 'Pages/Errors',

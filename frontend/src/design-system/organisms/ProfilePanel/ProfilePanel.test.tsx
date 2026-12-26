@@ -5,8 +5,8 @@ import { I18nextProvider } from 'react-i18next';
 
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
-import { AromaTree } from '@/domain/wheel';
-import type { ProfileData, ProfileState } from '@/domain/profile';
+import { AromaTree } from '@/shared/models/wheel';
+import type { ProfileData, ProfileState } from '@/shared/types/profile';
 
 import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';

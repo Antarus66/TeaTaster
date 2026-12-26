@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { CheckboxCell, IconButton } from '@/design-system';
-import type { Aroma } from '@/domain/wheel';
+import type { Aroma } from '@/shared/models/wheel';
 
 import styles from '@/features/tasting/components/AssignInfusions/AssignInfusions.module.css';
 

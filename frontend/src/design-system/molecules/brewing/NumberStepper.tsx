@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { isInfusionNumber, maxInfusions } from '@/domain/tasting';
+import { isInfusionNumber } from '@/shared/models/tasting';
+import { maxInfusions } from '@/shared/constants/tasting';
 
 import { IconButton } from '@/design-system/elements/actions/IconButton';
 import { Input } from '@/design-system/elements/fields/Input';

@@ -1,4 +1,4 @@
-import type { Summary } from '@/domain/tasting';
+import type { Summary } from '@/shared/types/tasting';
 
 type Choice = { id: string; en: string; ua: string };
 

@@ -10,7 +10,8 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { profileGeometry, type ProfilePoint, type SceneProps } from '@/domain/profile';
+import { profileGeometry } from '@/shared/models/profile';
+import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
 import { levels } from '@/design-system/profile/projection/annotations';
 import { paint } from '@/design-system/profile/projection/paint';

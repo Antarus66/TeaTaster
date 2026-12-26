@@ -1,5 +1,5 @@
 import { api, readList, sendRequest } from '@/shared/http';
-import type { Kind, Tea } from '@/domain/tea';
+import type { Kind, Tea } from '@/shared/types/tea';
 
 export type TeaChange =
   { archive: boolean } | { name: string; type: number; producer: FormDataEntryValue | null };

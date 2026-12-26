@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import type { ProfileGroup } from '@/domain/profile';
+import type { ProfileGroup } from '@/shared/types/profile';
 
 import { Button, ReadingLine } from '@/design-system';
 import type { Rows } from '@/design-system/organisms/ProfilePanel/useReveal';

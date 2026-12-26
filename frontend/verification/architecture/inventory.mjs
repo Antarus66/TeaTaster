@@ -9,6 +9,7 @@ import {
   production,
   roles,
   roots,
+  sharedRoles,
   source,
   subfeatures,
 } from '#verification/architecture/policy.mjs';
@@ -101,7 +102,7 @@ export function inventory(report, root = '.') {
 }
 
 export function checkOwner(folder, names, report) {
-  const [, layer, name, role] = folder.split('/');
+  const [, layer, name, role, child] = folder.split('/');
   const invalid = (message) => report('OWNER', folder, 1, message);
 
   if (!Object.hasOwn(layers, layer)) invalid('use a registered src layer');
@@ -112,12 +113,18 @@ export function checkOwner(folder, names, report) {
     }
   }
 
-  if (['domain', 'shared'].includes(layer) && !name && names.length) {
-    invalid('use a module directory');
-  }
+  if (layer === 'shared') {
+    if (!name && names.length) invalid('move shared files into a role');
 
-  if (layer === 'domain' && name && !['tea', 'wheel', 'tasting', 'profile'].includes(name)) {
-    invalid('register the domain');
+    if (name && !sharedRoles.includes(name)) {
+      invalid('choose a shared role from ' + sharedRoles.join(', '));
+    }
+
+    if (name === 'models' && !child) {
+      if (!role && names.length) invalid('group shared models by subject');
+
+      if (role && !names.includes('index.ts')) invalid('expose the shared model through index.ts');
+    }
   }
 
   if (layer !== 'features') return;

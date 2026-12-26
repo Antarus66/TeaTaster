@@ -1,5 +1,5 @@
 import type { TimelineData } from '@/features/history';
-import type { Display } from '@/domain/tasting';
+import type { Display } from '@/shared/types/tasting';
 
 import schema from '#aroma-schema';
 

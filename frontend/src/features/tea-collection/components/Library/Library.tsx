@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { Button, IconButton, Input, ListingLayout, Select, TeaRow } from '@/design-system';
-import type { Tea } from '@/domain/tea';
+import type { Tea } from '@/shared/types/tea';
 
 import { TeaArchive } from '@/features/tea-collection/components/Library/TeaArchive';
 import { useCollection } from '@/features/tea-collection/hooks/useCollection';

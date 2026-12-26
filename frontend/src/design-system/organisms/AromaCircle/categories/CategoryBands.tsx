@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ArcLabel } from '@/design-system';
-import type { layout } from '@/domain/wheel';
+import type { layout } from '@/shared/models/wheel';
 import { categoryLabel, lowerHalf } from '@/design-system/organisms/AromaCircle/labels';
 import { band, outerDividerWidth, rimRadius } from '@/design-system/organisms/AromaCircle/geometry';
 

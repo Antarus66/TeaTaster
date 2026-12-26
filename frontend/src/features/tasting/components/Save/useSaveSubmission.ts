@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useRequestFullWheel } from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
-import { isInfusionNumber, type Draft } from '@/domain/tasting';
+import { isInfusionNumber } from '@/shared/models/tasting';
+import type { Draft } from '@/features/tasting/models/draft';
 import { Failure, type api } from '@/shared/http';
 
-import { useDraft } from '@/features/tasting/hooks/Drafts';
+import { useDraft } from '@/features/tasting/hooks/useDraft';
 import { invalidMeasurement } from '@/features/tasting/models/measurements';
 import { receiptRevision, saveTasting } from '@/features/tasting/services/saveTasting';
 

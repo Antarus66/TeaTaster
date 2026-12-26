@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import type { projectReview } from '@/domain/tasting';
+import type { projectReview } from '@/shared/models/tasting';
 
 import {
   ChipList,

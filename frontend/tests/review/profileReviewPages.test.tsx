@@ -3,8 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import '@/shared/i18n';
 import { OwnerReview } from '@/features/review';
-import { LangControls, Privacy } from '@/shell';
-import type { Display } from '@/domain/tasting';
+import { LangControls, Privacy } from '@/features/shell';
+import type { Display } from '@/shared/types/tasting';
 import { PublicReview } from '@/features/sharing/components/PublicReview';
 import { profileResult } from '@stories/profile/profileFixtures';
 

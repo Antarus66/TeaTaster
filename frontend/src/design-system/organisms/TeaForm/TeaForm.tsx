@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 
-import type { Details, Kind } from '@/domain/tea';
+import type { Details, Kind } from '@/shared/types/tea';
 
 import { Input, Select } from '@/design-system';
 

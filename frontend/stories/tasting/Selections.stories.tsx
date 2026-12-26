@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { AromaTree } from '@/domain/wheel';
-import type { Draft } from '@/domain/tasting';
+import { AromaTree } from '@/shared/models/wheel';
+import type { Draft } from '@/features/tasting/models/draft';
 
 import { liveDraft, LiveFixture } from '@stories/tasting/LiveFixture';
 

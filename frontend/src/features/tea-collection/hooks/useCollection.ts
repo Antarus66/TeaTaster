@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { Kind, Tea } from '@/domain/tea';
+import type { Kind, Tea } from '@/shared/types/tea';
 
 import {
   loadArchive,

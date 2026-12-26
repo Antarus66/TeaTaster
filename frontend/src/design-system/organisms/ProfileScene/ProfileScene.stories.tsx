@@ -3,7 +3,7 @@ import { expect, waitFor } from 'storybook/test';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { ProfileEvent, ProfileState, Selection, View } from '@/domain/profile';
+import type { ProfileEvent, ProfileState, Selection, View } from '@/shared/types/profile';
 
 import { TabPanel, Tabs } from '@/design-system';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';

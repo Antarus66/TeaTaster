@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { readList, type api } from '@/shared/http';
-import type { Kind, Tea } from '@/domain/tea';
+import type { Kind, Tea } from '@/shared/types/tea';
 
 export function useTeaOptions(owner: string, attempt: number, request: typeof api) {
   const [loaded, loadedSet] = useState(false);

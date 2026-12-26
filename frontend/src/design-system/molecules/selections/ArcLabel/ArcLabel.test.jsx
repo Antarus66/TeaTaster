@@ -1,7 +1,7 @@
 import React from 'react';
 import { categoryLabel, lowerHalf } from '@/design-system/organisms/AromaCircle/labels';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
-import { adapt } from '@/domain/tasting';
+import { adapt } from '@/shared/models/tasting';
 import '@/shared/i18n';
 import { render } from '@testing-library/react';
 import { expect, test } from 'vitest';

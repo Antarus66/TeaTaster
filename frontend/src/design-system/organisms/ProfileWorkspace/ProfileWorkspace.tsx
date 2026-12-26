@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useId, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { View } from '@/domain/profile';
+import type { View } from '@/shared/types/profile';
 
 import { TabPanel, Tabs } from '@/design-system';
 import type { WorkspaceProps } from '@/design-system/profile/workspace';

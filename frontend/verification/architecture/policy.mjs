@@ -1,9 +1,21 @@
 export const skills = ['frontend-fundamentals', 'google-typescript-style'];
-export const features = ['history', 'tea-collection', 'tasting', 'account', 'review', 'sharing'];
+export const features = [
+  'history',
+  'tea-collection',
+  'tasting',
+  'account',
+  'review',
+  'sharing',
+  'shell',
+];
+
+// Home, Header and Privacy coordinate these workflows through their feature entries.
+export const shellDependencies = ['account', 'history', 'sharing', 'tasting'];
 
 export const roles = 'components hooks services models types constants enums utils fixtures'.split(
   ' ',
 );
+export const sharedRoles = [...roles, 'http', 'i18n'];
 
 export const subfeatures = [];
 export const limits = {
@@ -19,18 +31,16 @@ export const exceptions = {};
 export const roots = ['src', 'tests', 'browser', 'stories', '.storybook', 'verification'];
 
 export const layers = {
-  pages: ['shell', 'features', 'design-system', 'domain', 'shared', 'styles'],
-  shell: ['features', 'design-system', 'domain', 'shared', 'styles'],
-  features: ['domain', 'design-system', 'shared'],
-  'design-system': ['shared', 'domain'],
-  domain: ['domain', 'shared'],
+  pages: ['features', 'design-system', 'shared', 'styles'],
+  features: ['design-system', 'shared'],
+  'design-system': ['shared'],
   shared: ['shared'],
   styles: ['design-system'],
 };
 
 // Loading these through the provider entries moves route CSS into _app.
 export const screens = [
-  'shell/components/Home/Home.tsx',
+  'features/shell/components/Home/Home.tsx',
   'features/tasting/components/LiveWorkspace/LiveWorkspace.tsx',
   'features/sharing/components/SharedResult.tsx',
 ];
@@ -52,7 +62,6 @@ export const secondary = [
   'design-system/organisms/TeaForm/TeaForm.tsx',
   'design-system/profile/header.tsx',
 
-  'shared/i18n/format.ts',
   'design-system/labels/intensity.ts',
   'design-system/labels/profile.ts',
   'design-system/overlays.tsx',
@@ -62,6 +71,13 @@ export const secondary = [
   'design-system/tokens/fonts/fonts.css',
   'design-system/assets/paper/page.css',
   'design-system/organisms/AromaCircle/AromaCircle.tsx',
+  'shared/i18n/format.ts',
+  'shared/constants/tasting.ts',
+  'shared/types/profile.ts',
+  'shared/types/tasting.ts',
+  'shared/types/tea.ts',
+  'shared/types/wheel.ts',
+  'shared/utils/wheelSize.ts',
   'styles/globals.css',
 ];
 
@@ -72,8 +88,11 @@ export const production = (file) =>
 export const source = /\.(?:[mc]?[jt]sx?|css)$/;
 
 export function owner(file) {
-  const [, layer, name] = file.split('/');
-  return ['features', 'domain', 'shared'].includes(layer) ? layer + '/' + name : layer;
+  const [, layer, name, topic] = file.split('/');
+
+  if (layer === 'shared' && name === 'models') return 'shared/models/' + topic;
+
+  return ['features', 'shared'].includes(layer) ? layer + '/' + name : layer;
 }
 
 export function entry(file) {

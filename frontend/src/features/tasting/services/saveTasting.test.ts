@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 
-import { submission, type Draft } from '@/domain/tasting';
+import { submission, type Draft } from '@/features/tasting/models/draft';
 
 import { saveTasting } from '@/features/tasting/services/saveTasting';
 

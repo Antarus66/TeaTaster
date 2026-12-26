@@ -3,7 +3,8 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
 import { ListingLayout } from '@/design-system';
-import type { parameters, Saved } from '@/domain/tasting';
+import type { parameters } from '@/shared/models/tasting';
+import type { Saved } from '@/shared/types/tasting';
 
 import OwnerReview, { type PrivacyControl } from '@/features/review/components/OwnerReview';
 import { correctTasting, readTasting, trashTasting } from '@/features/review/services/tastings';

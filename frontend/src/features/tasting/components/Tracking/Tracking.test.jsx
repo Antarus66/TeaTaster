@@ -3,10 +3,10 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import '@/shared/i18n';
-import { DraftContext } from '@/features/tasting/hooks/Drafts';
+import { DraftContext } from '@/features/tasting/hooks/useDraft';
 import { AssignmentDialog } from '@/features/tasting/components/AssignmentDialog';
 import Tracking from '@/features/tasting/components/Tracking/Tracking';
-import { AromaTree } from '@/domain/wheel';
+import { AromaTree } from '@/shared/models/wheel';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 

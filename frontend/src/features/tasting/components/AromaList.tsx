@@ -1,12 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Aroma } from '@/domain/wheel';
-import { visibleGroups, type GroupDisclosure } from '@/domain/tasting';
+import type { Aroma } from '@/shared/models/wheel';
+import { visibleGroups, type GroupDisclosure } from '@/features/tasting/models/infusions/groups';
 
 import { SelectionTray } from '@/features/tasting/components/SelectionTray/SelectionTray';
 import { toggle } from '@/features/tasting/models/selections';
-import { useDraft } from '@/features/tasting/hooks/Drafts';
+import { useDraft } from '@/features/tasting/hooks/useDraft';
 
 export default function AromaList({
   selected,

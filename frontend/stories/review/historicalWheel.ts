@@ -1,4 +1,4 @@
-import type { RawAroma } from '@/domain/wheel';
+import type { RawAroma } from '@/shared/types/wheel';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 

@@ -1,5 +1,6 @@
 import { api, sendRequest } from '@/shared/http';
-import type { parameters, Saved } from '@/domain/tasting';
+import type { parameters } from '@/shared/models/tasting';
+import type { Saved } from '@/shared/types/tasting';
 
 export function readTasting(id: number) {
   return api<Saved>('tastings/' + id + '/');

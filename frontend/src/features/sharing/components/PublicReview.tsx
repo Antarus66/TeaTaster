@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Heading, ListingLayout, Surface } from '@/design-system';
 import { Result } from '@/design-system/organisms/Result/Result';
-import type { Display } from '@/domain/tasting';
+import type { Display } from '@/shared/types/tasting';
 import { ProfileHeaderScope, ProfileHeaderSlot } from '@/design-system/profile/header';
 
 import navigationStyles from '@/design-system/styles/layout/navigation.module.css';

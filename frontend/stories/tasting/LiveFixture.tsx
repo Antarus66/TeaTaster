@@ -4,9 +4,9 @@ import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveW
 import { SessionContext, SignInContext, SignInDialog, SignInOptions } from '@/features/account';
 import { DraftContext } from '@/features/tasting';
 import type { SignInProvider } from '@/design-system';
-import { Layout } from '@/shell';
-import type { Draft } from '@/domain/tasting';
-import type { RawAroma } from '@/domain/wheel';
+import { Layout } from '@/features/shell';
+import type { Draft } from '@/features/tasting/models/draft';
+import type { RawAroma } from '@/shared/types/wheel';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 

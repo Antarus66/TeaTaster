@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { projectReview, selectReview, type Display } from '@/domain/tasting';
-import { reviewProfile } from '@/domain/profile';
+import { projectReview, selectReview } from '@/shared/models/tasting';
+import type { Display } from '@/shared/types/tasting';
+import { reviewProfile } from '@/shared/models/profile';
 import { tastingDate } from '@/shared/i18n/format';
-import { phoneWheel } from '@/shared/hooks';
+import { phoneWheel } from '@/shared/utils/wheelSize';
 
 import ReviewWheel from '@/design-system/organisms/ReviewWheel';
 import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';

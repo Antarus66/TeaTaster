@@ -1,5 +1,5 @@
 import type { api } from '@/shared/http';
-import { submission, type Draft } from '@/domain/tasting';
+import { submission, type Draft } from '@/features/tasting/models/draft';
 
 type SaveOperations = {
   request: typeof api;

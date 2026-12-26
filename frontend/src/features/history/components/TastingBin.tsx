@@ -11,7 +11,7 @@ import {
   Text,
 } from '@/design-system';
 import { DialogActions, DialogTitle } from '@/design-system/overlays';
-import type { Summary } from '@/domain/tasting';
+import type { Summary } from '@/shared/types/tasting';
 import { api, readList, sendRequest } from '@/shared/http';
 import { tastingDate } from '@/shared/i18n/format';
 

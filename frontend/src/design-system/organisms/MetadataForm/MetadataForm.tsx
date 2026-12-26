@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 
-import type { Metadata } from '@/domain/tasting';
+import type { Metadata } from '@/shared/types/tasting';
 
 import { Rating, Select, Textarea } from '@/design-system';
 

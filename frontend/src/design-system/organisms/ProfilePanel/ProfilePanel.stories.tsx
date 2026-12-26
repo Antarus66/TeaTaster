@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { PanelProps, ProfileState } from '@/domain/profile';
-import { readings } from '@/domain/tasting';
+import type { PanelProps, ProfileState } from '@/shared/types/profile';
+import { readings } from '@/shared/models/tasting';
 
 import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';

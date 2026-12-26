@@ -1,4 +1,5 @@
-export { SessionProvider, useSession, SessionContext } from '@/features/account/hooks/session';
+export { SessionProvider } from '@/features/account/components/SessionProvider';
+export { useSession, SessionContext } from '@/features/account/hooks/useSession';
 export { SignInContext } from '@/features/account/hooks/signInContext';
 export { SignInOptions } from '@/features/account/components/SignInOptions';
 export { SignInDialog } from '@/features/account/components/SignInDialog';

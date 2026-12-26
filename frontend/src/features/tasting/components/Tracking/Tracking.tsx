@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Checkbox, InfusionSelector } from '@/design-system';
-import { maxInfusions, type Draft } from '@/domain/tasting';
+import { maxInfusions } from '@/shared/constants/tasting';
+import type { Draft } from '@/features/tasting/models/draft';
 
 import { shortcuts } from '@/features/tasting/models/phone';
-import { useDraft } from '@/features/tasting/hooks/Drafts';
+import { useDraft } from '@/features/tasting/hooks/useDraft';
 import Counter from '@/features/tasting/components/Counter/Counter';
 
 import styles from '@/design-system/styles/phone.module.css';

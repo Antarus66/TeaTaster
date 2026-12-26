@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import type { Plane, Selection } from '@/domain/profile';
+import type { Plane } from '@/shared/models/profile';
+import type { Selection } from '@/shared/types/profile';
 
 import { ProfileNumber } from '@/design-system';
 import { matches } from '@/design-system/profile/projection/projection';

@@ -1,13 +1,5 @@
-import {
-  mix,
-  polar,
-  wheelSize,
-  type ProfilePoint,
-  type ProfileState,
-  type Selection,
-  type Vertex,
-  type View,
-} from '@/domain/profile';
+import { mix, polar, wheelSize, type Vertex } from '@/shared/models/profile';
+import type { ProfilePoint, ProfileState, Selection, View } from '@/shared/types/profile';
 
 export const stops: Record<View, number> = { wheel: 0, profile: 960, tower: 2410 };
 export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x));

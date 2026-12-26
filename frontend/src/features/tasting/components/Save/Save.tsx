@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { Button, ScrollForm } from '@/design-system';
 import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
 import { api } from '@/shared/http';
-import type { Draft, Metadata } from '@/domain/tasting';
+import type { Draft } from '@/features/tasting/models/draft';
+import type { Metadata } from '@/shared/types/tasting';
 import { TeaPicker } from '@/features/tasting/components/Save/TeaPicker';
 
 import { useSaveSubmission } from '@/features/tasting/components/Save/useSaveSubmission';
 import { useTeaOptions } from '@/features/tasting/hooks/useTeaOptions';
-import { useDraft } from '@/features/tasting/hooks/Drafts';
+import { useDraft } from '@/features/tasting/hooks/useDraft';
 
 import styles from '@/design-system/styles/phone.module.css';
 import formsStyles from '@/design-system/styles/layout/forms.module.css';

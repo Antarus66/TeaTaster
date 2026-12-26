@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { phoneWheel } from '@/shared/hooks';
+import { phoneWheel } from '@/shared/utils/wheelSize';
 
 import { shortcuts, showDetails, toggleGroup } from '@/features/tasting/models/phone';
 

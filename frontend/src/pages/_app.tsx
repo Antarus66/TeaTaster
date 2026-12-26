@@ -8,7 +8,7 @@ import { SessionProvider, useSession } from '@/features/account';
 import { useEffect } from 'react';
 
 import { restoreLanguage } from '@/shared/i18n';
-import { Layout } from '@/shell';
+import { Layout } from '@/features/shell';
 
 function DraftScope({ children }: { children: React.ReactNode }) {
   const { user } = useSession();

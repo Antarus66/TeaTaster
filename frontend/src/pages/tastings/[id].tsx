@@ -5,7 +5,7 @@ import { ListingLayout } from '@/design-system';
 import { useDraft } from '@/features/tasting';
 import { useSession } from '@/features/account';
 import { PrivateReview } from '@/features/review';
-import { Privacy } from '@/shell';
+import { Privacy } from '@/features/shell';
 
 export default function Detail() {
   const { t } = useTranslation();

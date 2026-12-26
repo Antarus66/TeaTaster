@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { groups } from '@/domain/tasting';
+import { groups } from '@/features/tasting/models/infusions/groups';
 
 import {
   claim,

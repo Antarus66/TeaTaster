@@ -9,6 +9,8 @@ const page = 'src/pages/index.tsx';
 const api = 'src/features/history/index.ts';
 const privateFile = 'src/features/history/models/filter.ts';
 const fixture = 'src/features/history/fixtures/demo.ts';
+const shell = 'src/features/shell/index.ts';
+const home = 'src/features/shell/components/Home/Home.tsx';
 
 const source = (file, text) => ({
   text,
@@ -19,8 +21,9 @@ test('valid public composition and forbidden targets', () => {
   const screen = 'src/features/tasting/components/LiveWorkspace/LiveWorkspace.tsx';
   expect(boundary(page, screen)).toBeUndefined();
   expect(boundary('src/pages/_app.tsx', screen)).toMatch(/route/);
-  expect(boundary('src/shell/index.ts', 'src/shell/components/Home/Home.tsx')).toMatch(/route/);
-  expect(boundary('src/shell/index.ts', screen)).toMatch(/route/);
+  expect(boundary(page, home)).toBeUndefined();
+  expect(boundary(shell, home)).toMatch(/route/);
+  expect(boundary(shell, screen)).toMatch(/route/);
   expect(boundary(page, api)).toBeUndefined();
   expect(boundary(api, privateFile)).toBeUndefined();
   expect(boundary(page, privateFile)).toMatch(/public/);
@@ -29,6 +32,36 @@ test('valid public composition and forbidden targets', () => {
   expect(boundary(api, 'src/features/history/Thing.stories.tsx')).toBeTruthy();
   expect(boundary(privateFile, 'src/shared/http/index.ts')).toBeTruthy();
   expect(boundary('src/features/history/X.test.ts', privateFile)).toBeUndefined();
+});
+
+test('only the shell composes the approved feature APIs', () => {
+  expect(boundary(page, shell)).toBeUndefined();
+
+  for (const name of ['account', 'history', 'sharing', 'tasting']) {
+    const feature = 'src/features/' + name + '/index.ts';
+    expect(boundary(home, feature)).toBeUndefined();
+    expect(boundary(feature, shell)).toBeTruthy();
+  }
+
+  expect(boundary(shell, privateFile)).toMatch(/public/);
+  expect(boundary(shell, 'src/features/review/index.ts')).toBeTruthy();
+  expect(boundary('src/shared/hooks/index.ts', shell)).toBeTruthy();
+});
+
+test('shared roles expose contracts and separate pure model APIs', () => {
+  const wheel = 'src/shared/models/wheel/index.ts';
+  const geometry = 'src/shared/models/profile/geometry/index.ts';
+  const profile = 'src/shared/types/profile.ts';
+  expect(boundary(geometry, wheel)).toBeUndefined();
+  expect(boundary(privateFile, profile)).toBeUndefined();
+  expect(boundary('src/design-system/index.ts', wheel)).toBeUndefined();
+  expect(boundary(wheel, geometry)).toMatch(/public/);
+  expect(boundary(api, geometry)).toMatch(/public/);
+  expect(boundary(geometry, 'src/shared/i18n/format.ts')).toBeUndefined();
+  expect(boundary(geometry, 'src/shared/i18n/index.ts')).toBeTruthy();
+  expect(boundary(profile, 'src/shared/http/index.ts')).toBeTruthy();
+  expect(boundary(wheel, 'src/shared/hooks/index.ts')).toBeTruthy();
+  expect(boundary(wheel, api)).toBeTruthy();
 });
 
 test('visits re-exports, type references, lazy imports, requires and CSS', () => {
@@ -85,9 +118,7 @@ test('aliases work internally but cannot bypass a feature boundary', () => {
 
 test('the source root, tooling and CSS aliases resolve to real paths', () => {
   const resolveModule = resolver();
-  expect(resolveModule(page, '@/shell/components/Home/Home')).toBe(
-    'src/shell/components/Home/Home.tsx',
-  );
+  expect(resolveModule(page, '@/features/shell/components/Home/Home')).toBe(home);
   expect(resolveModule(page, '@stories/review/springMist')).toBe('stories/review/springMist.ts');
   expect(resolveModule(page, '#browser/shared/login.js')).toBe('browser/shared/login.js');
   expect(resolveModule(page, '~@public/paper-fibre.png')).toBe('public/paper-fibre.png');

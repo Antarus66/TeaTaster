@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { ActionRow, Alert, Button, Dialog, IconButton } from '@/design-system';
 import { DialogContent, DialogTitle } from '@/design-system/overlays';
 import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
-import { parameters, type Display, type Metadata } from '@/domain/tasting';
+import { parameters } from '@/shared/models/tasting';
+import type { Display, Metadata } from '@/shared/types/tasting';
 import { Result } from '@/design-system/organisms/Result/Result';
 
 import styles from '@/design-system/styles/review.module.css';

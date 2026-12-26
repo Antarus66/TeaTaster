@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '@/shared/http';
-import type { Display } from '@/domain/tasting';
+import type { Display } from '@/shared/types/tasting';
 
 import { PublicReview } from '@/features/sharing/components/PublicReview';
 

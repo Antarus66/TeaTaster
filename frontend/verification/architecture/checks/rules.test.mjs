@@ -76,6 +76,43 @@ test('locations and roles', () => {
   expect(issues).toHaveLength(4);
 });
 
+test('shell belongs to features and shared code has a role or infrastructure owner', () => {
+  const issues = [];
+  const report = (...item) => issues.push(item);
+  checkOwner('src/features/shell', ['index.ts'], report);
+  checkOwner('src/features/shell/components', ['Header.tsx'], report);
+  checkOwner('src/shared/models', [], report);
+  checkOwner('src/shared/models/wheel', ['index.ts', 'layout.ts'], report);
+  checkOwner('src/shared/types', ['tea.ts'], report);
+
+  for (const role of ['hooks', 'http', 'i18n', 'utils', 'constants']) {
+    checkOwner('src/shared/' + role, ['index.ts'], report);
+  }
+
+  expect(issues).toEqual([]);
+
+  for (const folder of [
+    'src/shell',
+    'src/domain',
+    'src/shared',
+    'src/shared/wheel',
+    'src/shared/models',
+    'src/shared/models/wheel',
+    'src/features/shell/navigation',
+  ]) {
+    checkOwner(folder, ['loose.ts'], report);
+    expect(issues.pop()).toMatchObject({ 0: 'OWNER', 1: folder });
+  }
+});
+
+test('feature providers with UI belong in components alongside other views', () => {
+  const provider = 'export function Drafts() {return <dialog/>}';
+  const tasting = 'src/features/tasting/';
+  expect(inspect({ [tasting + 'components/Drafts.tsx']: provider })).toEqual([]);
+  expect(inspect({ [tasting + 'hooks/Drafts.tsx']: provider })).toHaveLength(1);
+  expect(inspect({ [tasting + 'hooks/elements/Drafts.tsx']: provider })).toHaveLength(1);
+});
+
 test('physical line boundaries and scoped size exception', () => {
   const issues = [];
   const report = (...item) => issues.push(item);
@@ -204,7 +241,7 @@ test('formatting separates guards and loops and keeps each compound statement in
 
 test('JSX references handlers and precomputed lists across components, stories and tests', () => {
   for (const path of [
-    'src/shell/components/List.tsx',
+    'src/features/shell/components/List.tsx',
     'stories/List.stories.tsx',
     'tests/list.test.jsx',
   ]) {
@@ -235,11 +272,15 @@ test('one advisory per outer JSX block above 100 lines', () => {
 test('global CSS is reserved for document defaults and shared assets', () => {
   const reset = 'src/styles/globals.css';
   expect(
-    inspect({ [reset]: 'html,body{} button:disabled{}', 'src/shell/list.module.css': '.list{}' }),
+    inspect({
+      [reset]: 'html,body{} button:disabled{}',
+      'src/features/shell/components/list.module.css': '.list{}',
+    }),
   ).toEqual([]);
   expect(
-    inspect({ [reset]: '@media print {body, .list {}}', 'src/shell/list.css': '.list{}' }).map(
-      ([rule]) => rule,
-    ),
+    inspect({
+      [reset]: '@media print {body, .list {}}',
+      'src/features/shell/components/list.css': '.list{}',
+    }).map(([rule]) => rule),
   ).toEqual(['STYLE', 'STYLE']);
 });

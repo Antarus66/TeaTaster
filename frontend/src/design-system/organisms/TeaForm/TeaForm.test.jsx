@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { TeaForm } from '@/design-system/organisms/TeaForm/TeaForm';
-import { empty, fields } from '@/domain/tea';
+import { empty, fields } from '@/features/tasting/models/inlineTea';
 
 test('minimal tea and optional metadata with validation feedback', () => {
   let data;

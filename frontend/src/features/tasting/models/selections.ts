@@ -1,5 +1,6 @@
-import type { Draft, Intensity } from '@/domain/tasting';
-import { validateWheel } from '@/domain/wheel';
+import type { Draft } from '@/features/tasting/models/draft';
+import type { Intensity } from '@/shared/types/tasting';
+import { validateWheel } from '@/shared/models/wheel';
 
 export function toggle(d: Draft, id: string, number = d.current): Draft {
   if (d.pending) return d;

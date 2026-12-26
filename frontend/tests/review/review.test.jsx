@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect, test } from 'vitest';
-import { adapt } from '@/domain/tasting';
+import { adapt } from '@/shared/models/tasting';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { Result } from '@/design-system/organisms/Result/Result';

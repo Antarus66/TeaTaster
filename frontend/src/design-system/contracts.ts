@@ -1,8 +1,8 @@
 import type { ComponentPropsWithRef as Props, ReactElement, ReactNode } from 'react';
 
-import type { Intensity, Measurement } from '@/domain/tasting';
+import type { Intensity, Measurement } from '@/shared/types/tasting';
 
-export type { Intensity, Measurement } from '@/domain/tasting';
+export type { Intensity, Measurement } from '@/shared/types/tasting';
 
 export type ButtonProps = Props<'button'> & {
   variant?: 'primary' | 'secondary' | 'quiet' | 'icon';

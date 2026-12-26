@@ -1,7 +1,7 @@
 import { useRef, useState, type RefObject } from 'react';
 
-import type { Aroma } from '@/domain/wheel';
-import type { Draft } from '@/domain/tasting';
+import type { Aroma } from '@/shared/models/wheel';
+import type { Draft } from '@/features/tasting/models/draft';
 
 export function useAssignments(
   draft: Draft | undefined,

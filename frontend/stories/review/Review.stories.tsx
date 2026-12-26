@@ -3,9 +3,11 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 
-import { submission, type parameters, type Display } from '@/domain/tasting';
+import { submission } from '@/features/tasting/models/draft';
+import type { parameters } from '@/shared/models/tasting';
+import type { Display } from '@/shared/types/tasting';
 import { SessionContext } from '@/features/account';
-import { LangControls, Layout, Privacy } from '@/shell';
+import { LangControls, Layout, Privacy } from '@/features/shell';
 import { OwnerReview } from '@/features/review';
 import { PublicReview } from '@/features/sharing/components/PublicReview';
 import language from '@/shared/i18n';

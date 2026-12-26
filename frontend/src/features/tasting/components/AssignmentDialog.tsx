@@ -1,7 +1,7 @@
-import type { Draft } from '@/domain/tasting';
-import type { Aroma } from '@/domain/wheel';
+import type { Draft } from '@/features/tasting/models/draft';
+import type { Aroma } from '@/shared/models/wheel';
 
-import { useDraft } from '@/features/tasting/hooks/Drafts';
+import { useDraft } from '@/features/tasting/hooks/useDraft';
 import AssignInfusions from '@/features/tasting/components/AssignInfusions/AssignInfusions';
 import { withPicks } from '@/features/tasting/models/selections';
 
