@@ -115,6 +115,9 @@ test('versioned routes have distinct rows and reject unregistered versions', () 
   const current = '/api/v2/wheels/current/';
   doc.paths[current] = doc.paths['/api/v1/wheels/current/'];
   doc.paths['/api/v2/wheels/{id}/'] = doc.paths['/api/v1/wheels/{id}/'];
+  assert.throws(() => inventory(review(doc)), /operation/);
+  doc.paths[current].get.operationId = 'v2_current_wheel';
+  doc.paths['/api/v2/wheels/{id}/'].get.operationId = 'v2_pinned_wheel';
   const paths = inventory(review(doc)).map((row) => row.path);
   assert.ok(paths.includes(current) && paths.includes('/api/v1/wheels/current/'));
 
@@ -123,4 +126,23 @@ test('versioned routes have distinct rows and reject unregistered versions', () 
     invalid.paths['/api/' + version + '/wheels/current/'] = doc.paths[current];
     assert.throws(() => inventory(review(invalid)), /Unsupported route/);
   }
+});
+
+test('only an exact contract with its own operation ID may share a dispatch identity', () => {
+  const doc = fixture();
+  const first = { ...doc.paths[path].get, operationId: 'v2_read' };
+  const alternate = {
+    ...structuredClone(first),
+    operationId: 'v2_moved',
+    'x-tea-operation': 'v2_read',
+  };
+  doc.paths['/api/v2/first/'] = { get: first };
+  doc.paths['/api/v2/second/'] = { get: alternate };
+  const rows = inventory(review(doc)).filter((row) => row.path.startsWith('/api/v2/'));
+  assert.ok(rows.every((row) => row.operation === 'v2_read'));
+  alternate.operationId = 'v2_read';
+  assert.throws(() => inventory(review(doc)), /operation/);
+  alternate.operationId = 'v2_moved';
+  alternate.responses[200] = response({ type: 'integer' });
+  assert.throws(() => inventory(review(doc)), /operation/);
 });
