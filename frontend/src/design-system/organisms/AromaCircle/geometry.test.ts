@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { choiceGeometry, ringLayout } from './geometry';
+import { choiceGeometry, ringLayout } from '@/design-system/organisms/AromaCircle/geometry';
 
 test('only outer selections extend beyond the normal rim', () => {
   for (const ring of ['outer', 'taste', 'character'] as const) {

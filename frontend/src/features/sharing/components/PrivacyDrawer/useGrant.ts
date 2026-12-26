@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { Grant, manageGrant, Method } from '../../services/grants';
+import type { Grant, manageGrant, Method } from '@/features/sharing/services/grants';
 
 export type ManageGrant = ReturnType<typeof manageGrant>;
 
@@ -15,6 +15,7 @@ function useOpeningGrant(
 
   useEffect(() => {
     let live = true;
+
     if (opening.manage) {
       opening
         .manage('GET')
@@ -56,13 +57,16 @@ export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
 
   async function change(method: Method, notes?: boolean) {
     if (!manage || busy) return;
+
     setBusy(true);
     failLink(false);
     tell('');
     try {
       let result = await manage(method, grant?.revision, notes);
+
       // A new grant starts private to notes even if the second write fails.
       if (method === 'POST' && include) result = await manage('PATCH', result.revision, true);
+
       receive(result);
     } catch {
       setGrant(undefined);
@@ -74,6 +78,7 @@ export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
 
   function changeNotes(checked: boolean) {
     if (!url) return setInclude(checked);
+
     void change('PATCH', checked);
   }
 

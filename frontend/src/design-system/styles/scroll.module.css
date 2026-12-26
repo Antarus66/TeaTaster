@@ -27,7 +27,7 @@ section.panel {
     var(--paper) padding-box,
     var(--shade) padding-box,
     linear-gradient(var(--tt-color-panel), var(--tt-color-panel)) padding-box,
-    url('../assets/paper/weave.svg') center / 24px 12px repeat,
+    url('~@/design-system/assets/paper/weave.svg') center / 24px 12px repeat,
     var(--silk);
   box-shadow: 0 3px 7px var(--shadow);
 }
@@ -37,7 +37,7 @@ section.panel > h2 {
   text-wrap: balance;
   font-size: var(--tt-type-card);
   padding-bottom: var(--tt-space-24);
-  background: url('../assets/paper/divider.svg') center bottom / 156px auto no-repeat;
+  background: url('~@/design-system/assets/paper/divider.svg') center bottom / 156px auto no-repeat;
 }
 
 /* Both rollers stay outside the scrolling section. */

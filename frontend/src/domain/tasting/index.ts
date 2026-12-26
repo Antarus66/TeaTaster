@@ -1,3 +1,3 @@
-export * from './contracts';
-export * from './groups';
-export * from './review';
+export * from '@/domain/tasting/contracts';
+export * from '@/domain/tasting/groups';
+export * from '@/domain/tasting/review';

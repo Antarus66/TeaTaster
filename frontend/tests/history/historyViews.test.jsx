@@ -3,10 +3,10 @@ import { expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import '@/shared/i18n';
-import MemberHeading from '@/features/history/components/MemberHeading/MemberHeading';
-import HistoryResults from '@/features/history/components/HistoryResults/HistoryResults';
+import MemberHeading from '@/features/history/components/MemberHeading';
+import HistoryResults from '@/features/history/components/HistoryResults';
 import HistoryFilters from '@/features/history/components/HistoryFilters/HistoryFilters';
-import { occurrences, spring } from '../../stories/review/springMist';
+import { occurrences, spring } from '@stories/review/springMist';
 
 it('keeps start and applied criteria independent of empty results', () => {
   const start = vi.fn();

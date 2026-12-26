@@ -8,10 +8,13 @@ export function useWheelBounds() {
   useLayoutEffect(() => {
     const frame = full.current;
     const circle = frame?.querySelector<HTMLElement>('.workspace > .circle');
+
     if (!frame || !circle) return;
+
     const observer = new ResizeObserver(() => {
       const { x, y, width, height } = circle.getBoundingClientRect();
       const size = Math.floor(Math.min(width, height));
+
       if (size) {
         setBounds(new DOMRectReadOnly(x + (width - size) / 2, y + (height - size) / 2, size, size));
       }
@@ -33,12 +36,16 @@ export function useRevealGroup(
 ) {
   useLayoutEffect(() => {
     const tray = full.current?.querySelector<HTMLElement>('.picks .tray');
+
     if (!active || !tray) return;
+
     const reveal = () => {
       const selected = tray.querySelector<HTMLElement>(
         '[aria-current=true], button[aria-pressed=true]',
       );
+
       if (!selected || !tray.clientHeight) return;
+
       // A short screen can nest a scrolling tray in a scrolling sheet.
       // Adjust only these regions, never the outer viewport during native zoom.
       for (
@@ -47,8 +54,10 @@ export function useRevealGroup(
         box = box.parentElement
       ) {
         if (box.scrollHeight <= box.clientHeight) continue;
+
         const top = box.getBoundingClientRect().top + box.clientTop;
         const row = selected.getBoundingClientRect();
+
         if (row.top < top || row.bottom > top + box.clientHeight) {
           box.scrollTop += row.top - top;
         }

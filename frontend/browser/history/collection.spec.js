@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const { login } = require('../shared/login');
-const { write, allTeas } = require('../shared/fixture');
+const { login } = require('#browser/shared/login.js');
+const { write, allTeas } = require('#browser/shared/fixture.js');
 
 test('manage a tea independently', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
@@ -57,7 +57,7 @@ test('archiving with unsaved edits keeps them intact and leaves old results read
 }) => {
   test.skip(!process.env.MOCK_OAUTH);
 
-  const { fixture } = require('../shared/fixture');
+  const { fixture } = require('#browser/shared/fixture.js');
   const { name, get, id, path } = await fixture(page);
   const saved = await get('tastings/' + id + '/');
   const link = await write(page, 'tastings/' + id + '/share/');

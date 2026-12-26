@@ -10,8 +10,8 @@ import type { RawAroma } from '@/domain/wheel';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 
-import schema from '../../aroma-schema.json';
-import { spring } from '../review/springMist';
+import schema from '#aroma-schema';
+import { spring } from '@stories/review/springMist';
 
 type Node = { name: string; color?: string; ring?: string; children?: Node[] };
 
@@ -67,8 +67,11 @@ export const liveDraft: Draft = {
 
 async function request<T>(path: string): Promise<T> {
   if (path === 'teas/') return { results: [spring.tea], next: null } as T;
+
   if (path === 'tea-types/') return [{ id: spring.tea.type, name: spring.tea.type_name }] as T;
+
   if (path === 'session/') return { user } as T;
+
   throw new Error('Offline preview');
 }
 

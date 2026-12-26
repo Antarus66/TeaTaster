@@ -15,7 +15,11 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "~@/*": ["./src/*"],
+      "@public/*": ["./public/*"],
+      "~@public/*": ["./public/*"],
+      "@stories/*": ["./stories/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],

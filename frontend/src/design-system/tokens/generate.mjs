@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
-import { tokens } from './index.ts';
+import { tokens } from '#tokens/index.ts';
 
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 
@@ -18,10 +18,11 @@ const css = [
   '',
 ].join('\n');
 
-const file = new URL('./tokens.css', import.meta.url);
+const file = new URL(import.meta.resolve('#tokens/tokens.css'));
+
 if (process.argv.includes('--check')) {
   if (readFileSync(file, 'utf8') !== css) {
-    throw new Error('Regenerate tokens.css with node design-system/tokens/generate.mjs');
+    throw new Error('Regenerate tokens.css with npm run tokens');
   }
 } else {
   writeFileSync(file, css);

@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 
 import { layout, type Aroma, type AromaTree } from '@/domain/wheel';
 
-import { ChoiceRing } from './ChoiceRing/ChoiceRing';
-import { band, rimRadius } from './geometry';
-import { ArcLabel } from '../..';
-import { categoryLabel, lowerHalf } from './labels';
-import { useIntensity, type Editor } from './useIntensity';
+import { ChoiceRing } from '@/design-system/organisms/AromaCircle/ChoiceRing';
+import { band, rimRadius } from '@/design-system/organisms/AromaCircle/geometry';
+import { ArcLabel } from '@/design-system';
+import { categoryLabel, lowerHalf } from '@/design-system/organisms/AromaCircle/labels';
+import { useIntensity, type Editor } from '@/design-system/organisms/AromaCircle/useIntensity';
 
-import styles from './AromaCircle.module.css';
+import styles from '@/design-system/organisms/AromaCircle/AromaCircle.module.css';
 
 const outerDividerWidth = 2;
 const tipLengths = [90, 57, 77, 46, 68, 86, 53, 74, 50, 83, 62, 88, 59, 75];
@@ -33,7 +33,9 @@ export default function AromaCircle(props: Props) {
 
   function showHint(node: Aroma, el: SVGGElement) {
     const wheel = el.ownerSVGElement?.getBoundingClientRect();
+
     if (!wheel) return;
+
     const box = el.getBoundingClientRect();
     setHint({
       node,
@@ -79,7 +81,9 @@ export default function AromaCircle(props: Props) {
         onClickCapture={(e) => {
           const target = touchTarget.current;
           touchTarget.current = null;
+
           if (!e.detail) return;
+
           if (
             target &&
             e.currentTarget.contains(target) &&

@@ -5,7 +5,9 @@ import { expect, fireEvent, within } from 'storybook/test';
 
 import { Heading, ListingLayout } from '@/design-system';
 
-import HistoryFilters, { type Filters } from './HistoryFilters';
+import HistoryFilters, {
+  type Filters,
+} from '@/features/history/components/HistoryFilters/HistoryFilters';
 
 function Fixture({ initial }: { initial: Filters }) {
   const { t } = useTranslation();

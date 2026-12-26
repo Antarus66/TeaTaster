@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { SessionContext } from '@/features/account';
 import { DraftContext } from '@/features/tasting';
 import { Layout } from '@/shell';
-import HistoryResults from '@/features/history/components/HistoryResults/HistoryResults';
-import MemberHeading from '@/features/history/components/MemberHeading/MemberHeading';
+import HistoryResults from '@/features/history/components/HistoryResults';
+import MemberHeading from '@/features/history/components/MemberHeading';
 import HistoryFilters, {
   type Filters,
 } from '@/features/history/components/HistoryFilters/HistoryFilters';
@@ -16,11 +16,11 @@ import { tastingDate } from '@/shared/i18n/format';
 import { ChipList, FlavorChip, Heading, Panel, Text } from '@/design-system';
 import Home from '@/pages';
 import Collection from '@/pages/collection';
-import TastingBin from '@/features/history/components/TastingBin/TastingBin';
+import TastingBin from '@/features/history/components/TastingBin';
 
-import { choices, comparison, spring } from '../review/springMist';
-import { liveDraft } from '../tasting/LiveFixture';
-import { historicalWheel } from '../review/historicalWheel';
+import { choices, comparison, spring } from '@stories/review/springMist';
+import { liveDraft } from '@stories/tasting/LiveFixture';
+import { historicalWheel } from '@stories/review/historicalWheel';
 
 const noop = () => {};
 
@@ -67,6 +67,7 @@ function History({
   );
   const filtered = !!Object.keys(query).length;
   const { t, i18n } = useTranslation();
+
   if (comparisonMode) {
     const model = projectReview({ ...comparison, wheel: historicalWheel }, i18n.language, (key) =>
       t(key),
@@ -148,21 +149,29 @@ const meta = {
     };
     window.fetch = async (input, init) => {
       if (typeof input !== 'string' || !input.startsWith('/api/v1/')) return original(input, init);
+
       const key = input.slice(8);
+
       if (key === 'trash/' || key === 'teas/?archived=true') {
         if (parameters.archiveState === 'empty') return Response.json({ results: [], next: null });
+
         if (parameters.archiveState === 'error') return new Response(null, { status: 503 });
+
         if (parameters.archiveState === 'loading') return new Promise<Response>(() => {});
       }
+
       if (key === 'teas/9001/' && init?.method === 'PATCH') {
         if (parameters.archiveState === 'restoreError') return new Response(null, { status: 503 });
+
         responses['teas/?archived=true'] = [];
         responses['teas/'] = [...teas, archivedTea];
         return Response.json(archivedTea);
       }
+
       if (key === 'trash/empty/' || key === 'tastings/1/restore/') {
         return new Response(null, { status: 204 });
       }
+
       if (key === 'teas/' || key === 'trash/' || key === 'teas/?archived=true') {
         return Response.json({ results: responses[key], next: null });
       }

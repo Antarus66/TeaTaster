@@ -1,4 +1,4 @@
-import type { ProfilePoint } from '../contracts';
+import type { ProfilePoint } from '@/domain/profile/contracts';
 
 export type Vertex = Readonly<{ x: number; y: number; z: number }>;
 export const turn = 2 * Math.PI;
@@ -27,6 +27,7 @@ function fold(p: ProfilePoint, q: ProfilePoint, span: number) {
   const m = Math.min(p.radius, q.radius);
   const a = smooth(Math.min(1, Math.abs(180 - d) / 45));
   const b = 0.57 * a;
+
   if (d >= 180 - 1e-10) {
     // At and beyond a half turn, return around the missing side. At the
     // bisector both flanks have the same positive radius and zero slope.
@@ -45,6 +46,7 @@ function fold(p: ProfilePoint, q: ProfilePoint, span: number) {
   const k = 0.49 * s;
   const base = m / (1 + (d / 30) ** 2);
   const depth = mix(m * (c + 0.75 * k * s), base + Math.min(8.5, 0.114 * (m - base)), b);
+
   if (p.radius !== q.radius) {
     // Monotone polar halves prevent overshoot even between adjacent 1 and 5.
     return (u: number) =>
@@ -88,6 +90,7 @@ export function sampleGap(p: ProfilePoint, q: ProfilePoint): Vertex[] {
       tangent &&
       Math.abs(tangent.x * dx + tangent.z * dz) >
         0.05 * Math.hypot(tangent.x, tangent.z) * Math.hypot(dx, dz);
+
     if (depth < 2 || (depth < 17 && (steep || error > 0.065 || (v - u) * span > turn / 144))) {
       append(u, t, left, mid, depth + 1);
       append(t, v, mid, right, depth + 1);

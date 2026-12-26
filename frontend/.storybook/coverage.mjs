@@ -21,9 +21,11 @@ export function missingStories(entries, barrel = resolve('src/design-system/inde
       if (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) {
         symbols.add(original(checker.getSymbolAtLocation(node.tagName)));
       }
+
       if (ts.isPropertyAssignment(node) && node.name.getText() === 'component') {
         symbols.add(original(checker.getSymbolAtLocation(node.initializer)));
       }
+
       ts.forEachChild(node, visit);
     }
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api } from '@/shared/http';
 
-import type { Session } from '../types/session';
+import type { Session } from '@/features/account/types/session';
 
 export function useSessionState(show: (open: boolean) => void) {
   const [session, set] = useState<Session>();
@@ -13,6 +13,7 @@ export function useSessionState(show: (open: boolean) => void) {
     api<Session>('session/')
       .then((data) => {
         if (request !== sequence.current) return;
+
         set(data);
         fail(false);
       })
@@ -23,9 +24,11 @@ export function useSessionState(show: (open: boolean) => void) {
 
   useEffect(() => {
     refresh();
+
     if (new URLSearchParams(location.search).get('signin') === 'retry') {
       queueMicrotask(() => show(true));
     }
+
     const channel = new BroadcastChannel('tea.session');
     channel.postMessage('check');
     channel.onmessage = refresh;

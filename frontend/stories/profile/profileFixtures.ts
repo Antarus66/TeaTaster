@@ -2,8 +2,8 @@ import type { Display, Draft } from '@/domain/tasting';
 import { AromaTree, layout } from '@/domain/wheel';
 import type { ProfileData, ProfileGroup, ProfileState } from '@/domain/profile';
 
-import { historicalWheel, selected } from '../review/historicalWheel';
-import { comparison } from '../review/springMist';
+import { historicalWheel, selected } from '@stories/review/historicalWheel';
+import { comparison } from '@stories/review/springMist';
 
 export const profileTree = new AromaTree(historicalWheel.root);
 
@@ -74,9 +74,11 @@ export function profileDraft(record: Display = profileResult): Draft {
   for (const { number, picks: ids, intensities: scores, ...metrics } of record.groups) {
     for (const id of ids) {
       const numbers = (picks[id] ??= []);
+
       if (number) numbers.push(number);
     }
     brewing[number ?? 0] = metrics;
+
     if (scores) intensities[number ?? 0] = scores;
   }
 

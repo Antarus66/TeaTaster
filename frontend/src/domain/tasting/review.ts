@@ -1,7 +1,7 @@
 import { locale } from '@/shared/i18n/format';
 import { AromaTree, validateWheel } from '@/domain/wheel';
 
-import type { Display, Measurement, Metrics } from './contracts';
+import type { Display, Measurement, Metrics } from '@/domain/tasting/contracts';
 
 export function adapt(wheel: Display['wheel']) {
   try {
@@ -17,7 +17,9 @@ export function readings(group: Metrics, label: (key: string) => string): Measur
 
   return keys.flatMap((key) => {
     const value = group[key];
+
     if (value == null || value === '') return [];
+
     // Metadata labels carry units in parentheses (English) or after a comma (Ukrainian).
     const [name, unit] = label('ui.' + key)
       .replace(/\)$/, '')
@@ -49,7 +51,9 @@ export function projectReview(result: Display, language: string, label: (key: st
   const choices = new Map<string, ReviewChoice>();
   for (const [id, numbers] of used) {
     const leaf = leaves.get(id);
+
     if (!leaf) continue;
+
     choices.set(id, { id, numbers, label: leaf.label(language), color: leaf.getColor() });
   }
   const collator = new Intl.Collator(locale(language));

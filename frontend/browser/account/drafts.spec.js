@@ -36,7 +36,7 @@ test('guarded Start, direct resume and failed initialization', async ({ page }) 
   expect((await active(page)).id).not.toBe(original.id);
 });
 
-const { login } = require('../shared/login');
+const { login } = require('#browser/shared/login.js');
 
 test('cancel, claim, switch accounts and resolve guest collision', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
@@ -250,6 +250,7 @@ test('only successful sign-out clears opted-in work and reports blocked removal'
     const original = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
       if (key === 'tea.drafts') throw Error('blocked');
+
       original.call(this, key, value);
     };
   });

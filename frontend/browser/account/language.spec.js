@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { fixture } = require('../shared/fixture');
+const { fixture } = require('#browser/shared/fixture.js');
 
 async function choose(page, language) {
   await page.getByLabel(language === 'UA' ? 'Switch language' : 'Змінити мову').click();
@@ -51,6 +51,7 @@ test('an invalid preference or denied storage does not prevent language switchin
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
       if (key === 'tea.language') throw new Error('blocked');
+
       return write.call(this, key, value);
     };
   });

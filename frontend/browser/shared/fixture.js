@@ -1,4 +1,4 @@
-const { login } = require('./login');
+const { login } = require('#browser/shared/login.js');
 
 async function write(page, path, data = {}, method = 'POST') {
   const session = await (await page.request.get('/api/v1/session/')).json();
@@ -7,7 +7,9 @@ async function write(page, path, data = {}, method = 'POST') {
     headers: { 'X-CSRFToken': session.csrf },
     data,
   });
+
   if (!res.ok()) throw Error(await res.text());
+
   return res.status() === 204 ? null : res.json();
 }
 
@@ -43,7 +45,9 @@ async function allTeas(page) {
   let cursor = null;
   do {
     const response = await page.request.get('/api/v1/teas/', { params: cursor ? { cursor } : {} });
+
     if (!response.ok()) throw Error('Could not read teas');
+
     const data = await response.json();
     rows.push(...data.results);
     cursor = data.next;

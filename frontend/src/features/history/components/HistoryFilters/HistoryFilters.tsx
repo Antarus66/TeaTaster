@@ -14,7 +14,7 @@ import {
 } from '@/design-system';
 import type { Kind } from '@/domain/tea';
 
-import type { TimelineData } from '../../types/history.types';
+import type { TimelineData } from '@/features/history/types/history.types';
 import {
   applyFilters,
   criteria,
@@ -26,11 +26,11 @@ import {
   removeFilter,
   type Filters,
   type Key,
-} from '../../models/historyFilters';
+} from '@/features/history/models/historyFilters';
 
-import styles from './HistoryFilters.module.css';
+import styles from '@/features/history/components/HistoryFilters/HistoryFilters.module.css';
 
-export type { Filters } from '../../models/historyFilters';
+export type { Filters } from '@/features/history/models/historyFilters';
 
 const phone = '(max-width: 600px)';
 const matchesPhone = () => !!window.matchMedia?.(phone).matches;
@@ -63,6 +63,7 @@ export default function HistoryFilters({ query, types, data, onApply }: HistoryF
   function close() {
     setDraft(null);
     setInvalid(false);
+
     if (!compact || !draft) trigger.current?.focus();
   }
 
@@ -81,6 +82,7 @@ export default function HistoryFilters({ query, types, data, onApply }: HistoryF
       onSubmit={(e) => {
         e.preventDefault();
         const next = applyFilters(draft);
+
         if (next) return commit(next);
 
         setInvalid(true);
@@ -100,6 +102,7 @@ export default function HistoryFilters({ query, types, data, onApply }: HistoryF
             value: draft[k] ?? '',
             onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
               setDraft({ ...draft, [k]: e.target.value });
+
               if (isDate(k)) setInvalid(false);
             },
           };

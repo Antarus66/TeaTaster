@@ -2,7 +2,7 @@ import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import { useState, type ReactNode } from 'react';
 
-import { TeaThemeProvider } from './theme';
+import { TeaThemeProvider } from '@/design-system/theme/theme';
 
 // Next uses this same marker for styles loaded on client transitions. Only the
 // server render receives a prop. A later route can never set the document nonce.

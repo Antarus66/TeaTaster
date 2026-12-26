@@ -1,7 +1,7 @@
 import { tastingDate } from '@/shared/i18n/format';
 import type { Kind } from '@/domain/tea';
 
-import type { TimelineData } from '../types/history.types';
+import type { TimelineData } from '@/features/history/types/history.types';
 
 export const criteria = {
   name: 'teaName',
@@ -38,7 +38,9 @@ export function filterValue(
 ) {
   // Date-only criteria describe the viewer's local day.
   if (isDate(key)) return tastingDate(value + 'T12:00', language);
+
   if (!isChoice(key)) return value;
+
   return options[key].find((option) => option.value === value)?.label ?? value;
 }
 
@@ -53,6 +55,7 @@ export function applyFilters(draft: Filters): Filters | null {
   const query: Filters = {};
   for (const key of keys) {
     const value = draft[key]?.trim();
+
     if (value) query[key] = value;
   }
   const reversedRange = query.start && query.end && query.start > query.end;

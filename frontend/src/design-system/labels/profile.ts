@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 
 import type { Intensity } from '@/domain/tasting';
 
-import { intensityLabel } from './intensity';
+import { intensityLabel } from '@/design-system/labels/intensity';
 
 // Only use this for plotted picks. A chip still takes the recorded intensityLabel.
 export function profileIntensity(t: TFunction, recorded?: Intensity) {

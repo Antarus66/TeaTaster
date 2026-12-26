@@ -17,18 +17,18 @@ import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/Profile
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
 
-import { useWorkspaceSize } from '../../hooks/useWorkspaceSize';
-import { useWorkspacePanes } from './useWorkspacePanes';
-import { LiveWheel } from './LiveWheel/LiveWheel';
-import { useDraft } from '../../hooks/Drafts';
-import Save from '../Save/Save';
-import { useLiveProfile } from './useLiveProfile';
-import { AssignmentDialog } from '../AssignmentDialog/AssignmentDialog';
-import Tracking from '../Tracking/Tracking';
-import AromaList from '../AromaList/AromaList';
+import { useWorkspaceSize } from '@/features/tasting/hooks/useWorkspaceSize';
+import { useWorkspacePanes } from '@/features/tasting/components/LiveWorkspace/useWorkspacePanes';
+import { LiveWheel } from '@/features/tasting/components/LiveWorkspace/LiveWheel';
+import { useDraft } from '@/features/tasting/hooks/Drafts';
+import Save from '@/features/tasting/components/Save/Save';
+import { useLiveProfile } from '@/features/tasting/components/LiveWorkspace/useLiveProfile';
+import { AssignmentDialog } from '@/features/tasting/components/AssignmentDialog';
+import Tracking from '@/features/tasting/components/Tracking/Tracking';
+import AromaList from '@/features/tasting/components/AromaList';
 
 import styles from '@/design-system/styles/phone.module.css';
-import signInStyles from './signIn.module.css';
+import signInStyles from '@/features/tasting/components/LiveWorkspace/signIn.module.css';
 
 type LiveWorkspaceProps = {
   owner?: string;
@@ -63,9 +63,12 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
     // Rotation can unmount the element to which Dialog normally returns focus.
     requestAnimationFrame(() => {
       if (document.activeElement !== document.body) return;
+
       const selector = 'input[type=checkbox], button';
       const target = trackingRef.current?.querySelector<HTMLElement>(selector);
+
       if (target?.getClientRects().length) return target.focus();
+
       area.current?.querySelector<HTMLButtonElement>('.switch')?.focus();
     });
   }

@@ -1,7 +1,7 @@
 import React, { type ReactNode } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
-import { tokens } from '../tokens';
+import { tokens } from '@/design-system/tokens';
 
 const { color, font, type, lineHeight, weight, state, radius } = tokens;
 const heading = { fontFamily: font.heading, fontWeight: weight.heading };

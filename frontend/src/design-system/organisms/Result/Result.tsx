@@ -6,15 +6,23 @@ import { reviewProfile } from '@/domain/profile';
 import { tastingDate } from '@/shared/i18n/format';
 import { phoneWheel } from '@/shared/hooks';
 
-import ReviewWheel from '../ReviewWheel/ReviewWheel';
-import ProfileWorkspace from '../ProfileWorkspace/ProfileWorkspace';
-import ProfileScene from '../ProfileScene/ProfileScene';
-import ProfilePanel from '../ProfilePanel/ProfilePanel';
-import { ActionRow, Heading, Landscape, Rating, ScrollPanel, ScrollSummary, Text } from '../..';
-import { ReviewSelections } from './ReviewSelections/ReviewSelections';
+import ReviewWheel from '@/design-system/organisms/ReviewWheel';
+import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
+import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
+import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
+import {
+  ActionRow,
+  Heading,
+  Landscape,
+  Rating,
+  ScrollPanel,
+  ScrollSummary,
+  Text,
+} from '@/design-system';
+import { ReviewSelections } from '@/design-system/organisms/Result/ReviewSelections';
 
-import styles from '../../styles/review.module.css';
-import phoneStyles from '../../styles/phone.module.css';
+import styles from '@/design-system/styles/review.module.css';
+import phoneStyles from '@/design-system/styles/phone.module.css';
 
 function useReviewSize() {
   const [size, set] = useState({ width: 0, height: 0 });

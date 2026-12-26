@@ -4,10 +4,15 @@ import { useTranslation } from 'react-i18next';
 
 import type { Aroma } from '@/domain/wheel';
 
-import { IntensitySlider, type Intensity, type IntensityHandle, type SliderPosition } from '../..';
-import { intensityLabel, strengthLabels } from '../../labels/intensity';
+import {
+  IntensitySlider,
+  type Intensity,
+  type IntensityHandle,
+  type SliderPosition,
+} from '@/design-system';
+import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity';
 
-import styles from './AromaCircle.module.css';
+import styles from '@/design-system/organisms/AromaCircle/AromaCircle.module.css';
 
 export type Editor = {
   values?: Record<string, Intensity>;
@@ -55,9 +60,12 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
 
   const release = useCallback(() => {
     const current = press.current;
+
     if (!current) return;
+
     press.current = undefined;
     window.clearTimeout(current.timer);
+
     if (current.root.hasPointerCapture(current.pointer)) {
       current.root.releasePointerCapture(current.pointer);
     }
@@ -66,6 +74,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
   const close = useCallback(() => {
     release();
     show(undefined);
+
     if (popup.current?.contains(document.activeElement)) {
       opener.current?.focus({ preventScroll: true });
     }
@@ -78,6 +87,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
 
     function outside(e: PointerEvent) {
       dismissal.current = null;
+
       if (popup.current && e.target instanceof Node && !popup.current.contains(e.target)) {
         dismissal.current = e;
         close();
@@ -106,7 +116,9 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
 
   useLayoutEffect(() => {
     const panel = popup.current;
+
     if (!panel || !anchor) return;
+
     const { width, height } = panel.getBoundingClientRect();
     const clamp = (n: number, max: number) => Math.max(8, Math.min(n, max - 8));
     panel.style.left = clamp(anchor.x - width / 2, window.innerWidth - width) + 'px';
@@ -125,25 +137,34 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
   const handlers: React.HTMLAttributes<HTMLDivElement> = {
     onPointerDownCapture(e) {
       if (e.target instanceof Node && popup.current?.contains(e.target)) return;
+
       if (dismissal.current === e.nativeEvent) {
         suppress.current = true;
         return;
       }
+
       if (!e.isPrimary || e.button !== 0) {
         close();
         return;
       }
+
       suppress.current = false;
       release();
       const { clientX: x, clientY: y, pointerId, currentTarget: root } = e;
       const hit = document.elementFromPoint(x, y);
+
       if (!hit || !root.contains(hit)) return;
+
       const node = outerLeaf(hit, outer);
+
       if (!node) return;
+
       opener.current = hit.closest('g[data-ring]');
       const timer = window.setTimeout(() => {
         const current = press.current;
+
         if (!current || !root.isConnected) return;
+
         current.open = true;
         suppress.current = true;
         root.setPointerCapture(pointerId);
@@ -154,13 +175,17 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
 
     onPointerMove(e) {
       const current = press.current;
+
       if (!current || current.pointer !== e.pointerId) return;
+
       if (!current.open) {
         if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > cancelPressDistance) {
           release();
         }
+
         return;
       }
+
       const preview = slider.current?.at(e.clientX, e.clientY);
       show((a) => (a && a.preview !== preview ? { ...a, preview } : a));
     },
@@ -171,10 +196,15 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
 
     onPointerUp(e) {
       const current = press.current;
+
       if (!current || current.pointer !== e.pointerId) return;
+
       release();
+
       if (!current.open || !anchor) return;
+
       const n = slider.current?.at(e.clientX, e.clientY);
+
       if (n !== undefined) {
         commit(anchor.node, n || undefined);
       } else if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > dismissSliderDistance) {
@@ -214,8 +244,11 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || !/^[0-5]$/.test(e.key)) {
         return;
       }
+
       const node = e.target instanceof Element ? outerLeaf(e.target, outer) : undefined;
+
       if (!node) return;
+
       e.preventDefault();
       // Zero clears the recorded strength.
       commit(node, keyboardStrength[e.key]);

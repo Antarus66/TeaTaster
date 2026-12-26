@@ -1,5 +1,5 @@
 .chartAnchor {
-  composes: deepGrain from '../../assets/paper/deepGrain.module.css';
+  composes: deepGrain from '@/design-system/assets/paper/deepGrain.module.css';
   color: var(--tt-wheel-ink);
   flex: none;
 }

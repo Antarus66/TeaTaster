@@ -45,6 +45,7 @@ Prefer literal unions when callers need no runtime enumeration.
 ```text
 src/features/history/
   index.ts
+  components/Timeline.tsx
   components/HistoryFilters/
     HistoryFilters.tsx
     HistoryFilters.module.css
@@ -57,16 +58,27 @@ src/features/history/
   types/history.types.ts
 ```
 
-Keep one primary visual component per named folder. Put its dedicated tests,
-styles, stories and private helpers there. Keep small private views local.
+Put a single-file component directly in its parent directory. For example, use
+`components/Timeline.tsx`. Apply this rule to the shell, features, design system
+and private views. When you add a dedicated test, story, style, type or helper,
+move the implementation and its companions into one directory with the component
+name. Keep only the primary view and its private views there. Remove that directory
+when the last companion goes away. Keep the seven-file limit after each move.
 Keep a grouped scenario intact when it covers a composition. Identify the
 components in that scenario through real imports and the catalog inventory.
 Routes and providers without standalone UI do not need a component folder.
 
 ## Imports
 
-Use `@/*` for `src/*`. Use relative imports internally. Import other modules
-through their public API. This includes types, re-exports and lazy imports.
+Use `@/*` for `src/*`, including sibling files, styles, types, re-exports and
+lazy imports. For example, import `@/features/history/components/Timeline`.
+Import other modules through their public API. Never use relative module paths.
+
+Use the package aliases in [package.json](package.json) for native Node scripts,
+test tools and the shared schema. Use `@stories/` for grouped stories.
+For CSS imports and asset URLs, the webpack loader needs a leading tilde.
+Use `~@/` for source files and `~@public/` for public assets.
+Use `@/` in CSS module `composes` declarations. Keep file discovery patterns and output paths in the tool configuration.
 
 | Source | Permitted targets outside its module |
 | --- | --- |
@@ -100,10 +112,13 @@ the same module. Preserve stylesheet order and imports that initialize a module.
 Use one variable per declaration. Give multiline branches and loops braces.
 
 Use one blank line between independent declarations, effects, handlers and the
-rendered view. Keep related statements together. Separate CSS rules and test cases.
+rendered view. Use one blank line before and after each `if` when another
+statement is present. This includes consecutive guards. Keep an `else if` or
+`else` with its `if`. Leave block boundaries free of extra lines.
+Separate CSS rules and test cases.
 Do not squeeze code together to meet an advisory line count.
 
-Run `npm run format` in `frontend/` to apply Prettier. Use `npm run format:check`
+Run `npm run format` in `frontend/` to apply Prettier and the ESLint spacing rules. Use `npm run format:check`
 and `npm run lint` for read-only checks. The [ignore list](.prettierignore)
 excludes framework output and the generated token stylesheet.
 
@@ -114,8 +129,8 @@ excludes framework output and the generated token stylesheet.
 | FILES | Fail above 7 direct JS, JSX, TS, TSX, module variants or CSS files, including companions. Split by responsibility. |
 | WIDTH / DEPTH | Warn above 7 direct subdirectories or 5 levels below a feature. |
 | COMPONENT / FUNCTION | Warn above 200 physical component lines or 50 production function lines. Fail above 300 component lines. |
-| OWNER / LOCATION | Register each root, feature and role. Keep primary views and companions together. |
-| IMPORT / EDGE / CYCLE | Resolve local targets. Use public APIs and remove forbidden dependencies. |
+| OWNER / LOCATION | Register each root, feature and role. Flatten single-file views. Group dedicated companions. |
+| IMPORT / EDGE / CYCLE | Use absolute imports. Resolve local targets. Use public APIs and remove forbidden dependencies. |
 | SKILL / COVERAGE | Restore the intended local guidance or the missing identity. |
 
 The line count includes comments and blanks. A final newline adds no line.

@@ -19,9 +19,12 @@ export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: 
   useEffect(() => {
     const el = tray.current;
     const heading = el?.querySelector<HTMLElement>('[aria-current=true] > :first-child');
+
     if (!el || !heading) return;
+
     const frame = el.getBoundingClientRect();
     const box = heading.getBoundingClientRect();
+
     if (box.top < frame.top || box.bottom > frame.bottom) el.scrollTop += box.top - frame.top - 12;
   }, [active]);
 
@@ -31,9 +34,11 @@ export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: 
       ? Array.from(el.querySelectorAll('button')).findIndex((b) => b === document.activeElement)
       : -1;
     remove(id, infusion);
+
     if (index >= 0 && el) {
       requestAnimationFrame(() => {
         if (document.activeElement !== document.body) return;
+
         const buttons = el.querySelectorAll('button');
         (buttons[Math.min(index, buttons.length - 1)] ?? el).focus();
       });
@@ -78,7 +83,9 @@ function SelectionRow({ row, expanded, onToggle, remove }: RowProps) {
   const collapsible = !!(number && !current && expanded && onToggle);
   const open = !collapsible || expanded?.has(number);
   const chips = <SelectionChips row={row} remove={remove} name={name} />;
+
   if (!number) return chips;
+
   const heading = collapsible ? (
     <Button className="disclose" aria-expanded={open} onClick={() => onToggle?.(number)}>
       {label}
@@ -87,6 +94,7 @@ function SelectionRow({ row, expanded, onToggle, remove }: RowProps) {
   ) : (
     <div>{label}</div>
   );
+
   if (!open) return <div className="folded">{heading}</div>;
 
   return (

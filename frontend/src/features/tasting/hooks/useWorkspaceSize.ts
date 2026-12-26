@@ -9,12 +9,15 @@ export function useWorkspaceSize() {
 
     function resize() {
       if (!area.current) return;
+
       measure({
         width: window.innerWidth,
         wide: window.matchMedia('(min-width: 1121px) and (min-height: 491px)').matches,
         height: viewport?.height ?? window.innerHeight,
       });
+
       if (!viewport) return;
+
       if (viewport.scale === 1) {
         area.current.style.setProperty('--visible-height', viewport.height + 'px');
       } else {
@@ -35,6 +38,7 @@ export function useWorkspaceSize() {
   // The new grid rows must be in the DOM before scrolling the focused field.
   useEffect(() => {
     const field = document.activeElement;
+
     if (field?.matches('input, textarea, select') && area.current?.contains(field)) {
       field.scrollIntoView({ block: 'center' });
     }

@@ -1,6 +1,6 @@
 import type { Aroma } from '@/domain/wheel';
 
-import type { Draft } from './contracts';
+import type { Draft } from '@/domain/tasting/contracts';
 
 export function groups(draft: Draft, selected: Aroma[], lang: string) {
   const collator = new Intl.Collator(lang === 'ua' ? 'uk' : 'en');
@@ -24,6 +24,7 @@ export type GroupDisclosure = {
 
 export function visibleGroups(draft: Draft, selected: Aroma[], lang: string) {
   const rows = groups(draft, selected, lang);
+
   if (draft.tracking && !rows.some((row) => row.number === draft.current)) {
     rows.push({ number: draft.current, items: [], intensities: undefined });
     rows.sort((a, b) => a.number - b.number);

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { fixture, write } = require('../shared/fixture');
+const { fixture, write } = require('#browser/shared/fixture.js');
 const { randomUUID } = require('node:crypto');
 
 test.skip(!process.env.MOCK_OAUTH);
@@ -137,6 +137,7 @@ for (const signedIn of [false, true]) {
           const original = Storage.prototype[name];
           Storage.prototype[name] = function (key, ...args) {
             if (key === 'tea.drafts') window.drafts.push(name);
+
             return original.call(this, key, ...args);
           };
         }
@@ -150,6 +151,7 @@ for (const signedIn of [false, true]) {
             name: /Sign in|Privacy|Edit metadata|Move to trash|Taste again/,
           }),
         ).toHaveCount(0);
+
         if (!signedIn) {
           await visitor.getByLabel('Switch language').tap();
           await visitor.getByRole('menuitem', { name: 'UA' }).tap();
@@ -166,6 +168,7 @@ for (const signedIn of [false, true]) {
         } else {
           await tab(visitor, 'Taste profile').click();
         }
+
         await tab(visitor, signedIn ? 'Taste evolution 3D' : 'Розвиток смаку 3D').click();
         await expect(visitor.locator('[data-ready="3d"]')).toHaveAttribute('data-labels', /^[1-9]/);
         await expect(

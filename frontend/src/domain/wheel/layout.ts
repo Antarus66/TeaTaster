@@ -1,4 +1,4 @@
-import { Aroma, type AromaTree } from './AromaTree';
+import { Aroma, type AromaTree } from '@/domain/wheel/AromaTree';
 
 export type Span = { node: AromaTree; start: number; end: number; depth: number };
 
@@ -13,12 +13,15 @@ export function layout(tree: AromaTree) {
       outer.push(node);
       return;
     }
+
     if (node.ring) {
       (node.ring === 'taste' ? taste : character).push(...node.leaves());
       return;
     }
+
     const start = outer.length;
     node.children.forEach((child) => visit(child, depth + 1));
+
     if (outer.length > start) spans.push({ node, start, end: outer.length, depth });
   }
 

@@ -5,7 +5,7 @@ import i18n from '@/shared/i18n';
 import { setIntensity, toggle } from '@/features/tasting/models/selections';
 import { liveProfile, profileGeometry, reviewProfile } from '@/domain/profile';
 
-import { profileDraft, profileResult, profileTree } from '../../stories/profile/profileFixtures';
+import { profileDraft, profileResult, profileTree } from '@stories/profile/profileFixtures';
 
 it.each([true, false])(
   'keeps the same geometry after serialization and a locale change, tracking %s',

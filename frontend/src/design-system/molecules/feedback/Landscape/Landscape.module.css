@@ -12,42 +12,42 @@
 }
 
 .art[data-landscape='hills'] {
-  background-image: url('../../../assets/paper/hills.svg');
+  background-image: url('~@/design-system/assets/paper/hills.svg');
 }
 
 .art[data-landscape='valley'] {
-  background-image: url('../../../assets/paper/valley.svg');
+  background-image: url('~@/design-system/assets/paper/valley.svg');
   transform: scaleX(-1);
 }
 
 .art[data-landscape='sail'] {
-  background-image: url('../../../assets/paper/sail.svg');
+  background-image: url('~@/design-system/assets/paper/sail.svg');
 }
 
 .art[data-landscape='bridge'] {
-  background-image: url('../../../assets/paper/bridge.svg');
+  background-image: url('~@/design-system/assets/paper/bridge.svg');
 }
 
 .art[data-landscape='pagoda'] {
-  background-image: url('../../../assets/paper/pagoda.svg');
+  background-image: url('~@/design-system/assets/paper/pagoda.svg');
 }
 
 .art[data-landscape='bamboo'] {
-  background-image: url('../../../assets/paper/bamboo.svg');
+  background-image: url('~@/design-system/assets/paper/bamboo.svg');
 }
 
 .art[data-landscape='terraces'] {
-  background-image: url('../../../assets/paper/terraces.svg');
+  background-image: url('~@/design-system/assets/paper/terraces.svg');
 }
 
 .art[data-landscape='pine'] {
-  background-image: url('../../../assets/paper/pine.svg');
+  background-image: url('~@/design-system/assets/paper/pine.svg');
 }
 
 .art[data-landscape='village'] {
-  background-image: url('../../../assets/paper/village.svg');
+  background-image: url('~@/design-system/assets/paper/village.svg');
 }
 
 .art[data-landscape='plum'] {
-  background-image: url('../../../assets/paper/plum.svg');
+  background-image: url('~@/design-system/assets/paper/plum.svg');
 }

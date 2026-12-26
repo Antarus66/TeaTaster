@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import i18n from '@/shared/i18n';
 import { FlavorChip } from '@/design-system';
-import LangControls from '@/shell/components/LangControls/LangControls';
+import LangControls from '@/shell/components/LangControls';
 
 test('chip removal', () => {
   const remove = vi.fn();

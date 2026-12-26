@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import type { PanelProps, ProfileState } from '@/domain/profile';
 import { readings } from '@/domain/tasting';
 
-import ProfilePanel from './ProfilePanel';
-import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
+import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
+import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
 type ExampleProps = {
   title?: string;
@@ -29,6 +29,7 @@ function Example({
   // Show the requested intent without starting a timer or importing a route.
   const dispatch: PanelProps['dispatch'] = (event) => {
     if (event.type === 'select') set({ ...state, selection: event.selection });
+
     if (event.type === 'panel') set({ ...state, panel: event.panel });
   };
   const groups = data.groups.map((group) => ({

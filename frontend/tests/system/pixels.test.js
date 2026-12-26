@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
-import { compare } from '../../verification/pixels.mjs';
+import { compare } from '#verification/pixels.mjs';
 
 test('one altered pixel preserves reference and writes a diff', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'tea-pixel-'));

@@ -7,9 +7,9 @@ import { api } from '@/shared/http';
 import { empty } from '@/domain/tea';
 import { TeaForm } from '@/design-system/organisms/TeaForm/TeaForm';
 
-import { useSaveSubmission } from './useSaveSubmission';
-import { useTeaOptions } from '../../hooks/useTeaOptions';
-import { useDraft } from '../../hooks/Drafts';
+import { useSaveSubmission } from '@/features/tasting/components/Save/useSaveSubmission';
+import { useTeaOptions } from '@/features/tasting/hooks/useTeaOptions';
+import { useDraft } from '@/features/tasting/hooks/Drafts';
 
 import styles from '@/design-system/styles/phone.module.css';
 
@@ -58,6 +58,7 @@ function OwnerSave({
   }, [id, teaName, facts, setTea]);
 
   if (!draft || !owner) return null;
+
   const unavailable = draft.tea && loaded && !savedTea;
   const locked = sending || !!draft.pending;
   const hasPicks = Object.keys(draft.picks).length > 0;
@@ -90,9 +91,12 @@ function OwnerSave({
       }
       onInvalidCapture={(event) => {
         if (!phone) return;
+
         event.preventDefault();
         const field = event.currentTarget.querySelector<HTMLElement>(':invalid:not(fieldset)');
+
         if (!field || field !== event.target) return;
+
         reveal?.();
         reportInvalidData();
         requestAnimationFrame(() => {

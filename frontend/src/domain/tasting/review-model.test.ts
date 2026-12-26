@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 
 import i18n from '@/shared/i18n';
 
-import type { Display, Saved } from './index';
-import { projectReview, selectReview } from './review';
+import type { Display, Saved } from '@/domain/tasting/index';
+import { projectReview, selectReview } from '@/domain/tasting/review';
 
 function freeze<T extends object>(value: T): T {
   for (const child of Object.values(value)) {

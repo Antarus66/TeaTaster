@@ -1,11 +1,11 @@
 import { useId, type ReactNode } from 'react';
 
-import { Heading } from '../../../elements/content/Heading/Heading';
-import { IconButton } from '../../../elements/actions/IconButton/IconButton';
-import { Text } from '../../../elements/content/Text/Text';
-import { Dialog } from '../../../portals';
+import { Heading } from '@/design-system/elements/content/Heading';
+import { IconButton } from '@/design-system/elements/actions/IconButton';
+import { Text } from '@/design-system/elements/content/Text';
+import { Dialog } from '@/design-system/portals';
 
-import styles from './PaperDialog.module.css';
+import styles from '@/design-system/molecules/feedback/PaperDialog/PaperDialog.module.css';
 
 export function PaperDialog({
   open,

@@ -1,4 +1,4 @@
-@import '../design-system/assets/paper/page.css';
+@import '~@/design-system/assets/paper/page.css';
 
 html,
 body {

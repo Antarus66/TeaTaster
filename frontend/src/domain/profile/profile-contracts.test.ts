@@ -2,8 +2,8 @@ import { expect, it } from 'vitest';
 
 import { layout } from '@/domain/wheel';
 
-import type { ProfilePoint, ProfileRoute } from './contracts';
-import { profileFixtures as fixtures, profileTree } from '../../../stories/profile/profileFixtures';
+import type { ProfilePoint, ProfileRoute } from '@/domain/profile/contracts';
+import { profileFixtures as fixtures, profileTree } from '@stories/profile/profileFixtures';
 
 it('keeps observations optional and route permissions separate', () => {
   const point: ProfilePoint = {

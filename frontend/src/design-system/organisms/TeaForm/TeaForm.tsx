@@ -3,7 +3,7 @@ import React from 'react';
 
 import type { Details, Kind } from '@/domain/tea';
 
-import { Input, Select } from '../..';
+import { Input, Select } from '@/design-system';
 
 export function TeaForm({
   value,

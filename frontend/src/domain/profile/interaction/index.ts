@@ -1,4 +1,9 @@
-import type { ProfileData, ProfileRoute, ProfileState, Selection } from '../contracts';
+import type {
+  ProfileData,
+  ProfileRoute,
+  ProfileState,
+  Selection,
+} from '@/domain/profile/contracts';
 
 export type Input = ProfileRoute & { identity: string; data: ProfileData; current?: number };
 
@@ -42,10 +47,13 @@ export function repeated(a: Selection, b: Selection) {
 // Only the live working number can be intentionally empty.
 export function reconcile(inspection: Inspection, route: Input) {
   const { data, identity } = route;
+
   if (identity !== inspection.identity || (!data.tree && inspection.view !== 'wheel')) {
     return initial(identity);
   }
+
   if (inspection.view === 'wheel') return inspection;
+
   const { selection, manual } = inspection;
   const exists = (n: number) => data.tracking && data.groups.some((g) => g.number === n);
   const valid =
@@ -59,6 +67,7 @@ export function reconcile(inspection: Inspection, route: Input) {
             g.picks.includes(selection.id),
         ));
   const keepManual = manual === undefined || (exists(manual) && !route.pending);
+
   if (valid && keepManual) return inspection;
 
   return {

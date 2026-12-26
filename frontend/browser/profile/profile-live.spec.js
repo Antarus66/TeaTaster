@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { login } = require('../shared/login');
+const { login } = require('#browser/shared/login.js');
 
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
 const leaf = (page, name = 'Lemon') => page.locator('[data-ring=outer][aria-label="' + name + '"]');
@@ -31,6 +31,7 @@ test('held pointer and unconfirmed slider release cannot edit a profile, includi
     const path = leaf(page).locator('path').first();
     await path.hover();
     await page.mouse.down();
+
     if (waitForSlider) {
       const slider = page.getByRole('slider');
       await expect(slider).toBeVisible();
@@ -38,6 +39,7 @@ test('held pointer and unconfirmed slider release cannot edit a profile, includi
       await page.mouse.move(bounds.x + bounds.width - 34, bounds.y + bounds.height / 2);
       await expect(slider).toHaveValue('5');
     }
+
     await tab(page, 'Full wheel').press('ArrowRight');
     await expect(tab(page, 'Taste profile')).toBeFocused();
     await expect(page.getByRole('slider')).toHaveCount(0);
@@ -70,6 +72,7 @@ test('returning applies only an explicit group once and reveals its wrapped chip
   await expect(page.getByLabel('Track infusions')).toBeChecked();
   for (let n = 1; n <= 6; n++) {
     if (n > 1) await choose(page, n);
+
     for (const name of ['Lemon', 'Dark honey', 'Jasmine', 'Roasted chestnut', 'Light honey']) {
       await leaf(page, name).press('3');
       await expect(

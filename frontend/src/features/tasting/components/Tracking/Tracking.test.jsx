@@ -3,9 +3,9 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import '@/shared/i18n';
-import { DraftContext } from '../../hooks/Drafts';
-import { AssignmentDialog } from '../AssignmentDialog/AssignmentDialog';
-import Tracking from './Tracking';
+import { DraftContext } from '@/features/tasting/hooks/Drafts';
+import { AssignmentDialog } from '@/features/tasting/components/AssignmentDialog';
+import Tracking from '@/features/tasting/components/Tracking/Tracking';
 import { AromaTree } from '@/domain/wheel';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';

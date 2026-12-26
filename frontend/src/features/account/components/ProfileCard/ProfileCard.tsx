@@ -3,9 +3,9 @@ import React from 'react';
 
 import { ProfileAvatar } from '@/design-system/overlays';
 
-import type User from '../../types/User';
+import type User from '@/features/account/types/User';
 
-import styles from './ProfileCard.module.css';
+import styles from '@/features/account/components/ProfileCard/ProfileCard.module.css';
 
 interface ProfileCardProps {
   user: User;

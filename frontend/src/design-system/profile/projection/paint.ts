@@ -8,9 +8,15 @@ import {
   type Vertex,
 } from '@/domain/profile';
 
-import { tokens } from '../../tokens';
-import { clamp, matches, type Mark, type Projection, type XY } from './projection';
-import { leaders, type Level } from './annotations';
+import { tokens } from '@/design-system/tokens';
+import {
+  clamp,
+  matches,
+  type Mark,
+  type Projection,
+  type XY,
+} from '@/design-system/profile/projection/projection';
+import { leaders, type Level } from '@/design-system/profile/projection/annotations';
 
 const { green, paper, panel, ink, muted } = tokens.color;
 
@@ -34,6 +40,7 @@ function drawing(ctx: CanvasRenderingContext2D, frame: Projection) {
       const p = project(v);
       ctx.lineTo(p.x, p.y);
     }
+
     if (close) ctx.closePath();
   }
 
@@ -52,7 +59,9 @@ function drawing(ctx: CanvasRenderingContext2D, frame: Projection) {
 
   function ring(radius: number, y: number, opacity: number, dashed = false) {
     path(Array.from({ length: 192 }, (_, i) => polar((i * turn) / 192, radius, y)));
+
     if (dashed) ctx.setLineDash([3 * scale, 4 * scale]);
+
     stroke(dashed ? green : muted, (dashed ? 1 : 0.6) * scale, opacity);
     ctx.setLineDash([]);
   }
@@ -72,7 +81,9 @@ function drawGrid(
 ) {
   const { lift, scale } = frame;
   const flat = (1 - lift) ** 3;
+
   if (flat > 0) ring(maxRadius, 0, flat * 0.36 * reveal, true);
+
   if (lift > 0) {
     for (const radius of [maxRadius * 0.42, maxRadius * 0.72, maxRadius]) {
       ring(radius, 0, lift * 0.44);
@@ -103,8 +114,10 @@ function drawSurface(
   body: number,
 ) {
   const { lift, scale } = frame;
+
   if (emphasis > 0 && plane.outline.length) {
     if (strong && lift) ring(maxRadius, plane.height, lift * 0.4, true);
+
     path(plane.outline);
     fill(panel, body * (0.18 + 0.45 * lift));
     fill(green, body * 0.045);
@@ -116,12 +129,14 @@ function drawSurface(
       fill(color, body * (clockwise ? 0.5 : 0.86));
       path([ridge, ...side]);
       fill(color, body * (clockwise ? 0.28 : 0.64));
+
       if (clockwise) {
         path([root, side[0], side[side.length - 1]]);
         fill(paper, body * 0.24);
         path([root, side[0]], false);
         stroke(paper, 0.85 * scale, body * 0.76);
       }
+
       path(side, false);
       stroke(color, 6 * scale, body * 0.95);
     }
@@ -144,17 +159,21 @@ function drawPoints(
   const { width, scale, lift, unfold } = frame;
   for (const point of plane.points) {
     const active = matches(selection, point);
+
     if (!active && lift === 0) continue;
+
     const mark = { point, ...frame.mark(point), ...labels.get(point.id)! };
     marks.push(mark);
     const focus = active && !!trace;
     const alpha = (active ? 1 : 0.15 * lift) * clamp(unfold * 3);
     const r = (focus ? 6.7 : strong ? 4.25 : 3.55 + 0.25 * lift) * scale * (width < 560 ? 1.09 : 1);
+
     if (focus) {
       dot(mark, r + 5 * scale);
       fill(paper, alpha * 0.91);
       stroke(green, 1.5 * scale, alpha);
     }
+
     dot(mark, r + 0.85 * scale);
     fill(ink, alpha);
     dot(mark, r);
@@ -172,7 +191,9 @@ function drawAnnotations(
   hover?: ProfilePoint,
 ) {
   const { height } = frame;
+
   if (names) leaders(ctx, frame, marks, selection, hover?.id);
+
   if (hover) {
     for (const mark of marks) {
       if (mark.point.id === hover.id) {
@@ -182,6 +203,7 @@ function drawAnnotations(
       }
     }
   }
+
   if (slots.length && frame.columns === 1) {
     if (names) {
       ctx.beginPath();

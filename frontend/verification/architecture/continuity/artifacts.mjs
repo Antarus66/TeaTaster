@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 
-import { missingStories } from '../../../.storybook/coverage.mjs';
-import { boards } from '../../boards.mjs';
+import { missingStories } from '#storybook/coverage.mjs';
+import { boards } from '#verification/boards.mjs';
 
 export const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 

@@ -12,8 +12,8 @@ import {
   Text,
 } from '@/design-system';
 
-import { useGrant, type ManageGrant } from './useGrant';
-import { GrantControls } from './GrantControls/GrantControls';
+import { useGrant, type ManageGrant } from '@/features/sharing/components/PrivacyDrawer/useGrant';
+import { GrantControls } from '@/features/sharing/components/PrivacyDrawer/GrantControls';
 
 type Controls = {
   close: () => void;
@@ -48,6 +48,7 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
 
   useEffect(() => {
     let live = true;
+
     if (readOnOpen) {
       readOnOpen()
         .then((value) => live && setForget(value))

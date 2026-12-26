@@ -16,7 +16,7 @@ import {
   TeaRow,
 } from '@/design-system';
 
-import { choices } from './springMist';
+import { choices } from '@stories/review/springMist';
 
 function Archive({
   collection = false,

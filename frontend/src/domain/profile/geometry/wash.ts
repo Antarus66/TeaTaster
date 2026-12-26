@@ -1,5 +1,5 @@
-import type { Plane } from './types';
-import { mix, polar, smooth, turn, type Vertex } from './folds';
+import type { Plane } from '@/domain/profile/geometry/types';
+import { mix, polar, smooth, turn, type Vertex } from '@/domain/profile/geometry/folds';
 
 type Tint = Readonly<{ id: string; opacity: number; path: readonly Vertex[] }>;
 
@@ -26,6 +26,7 @@ function section({ outline }: Plane) {
     let high = edges.length;
     while (low < high) {
       const i = (low + high) >>> 1;
+
       if (edges[i].angle < theta) {
         low = i + 1;
       } else {
@@ -47,6 +48,7 @@ function tintWidth(angle: number, direction: number, angles: Iterable<number>) {
   let width = (turn * 12.5) / 360;
   for (const other of angles) {
     if (other === angle) continue;
+
     const gap = (direction * (other - angle) + turn) % turn;
     width = Math.min(width, gap / 2);
   }

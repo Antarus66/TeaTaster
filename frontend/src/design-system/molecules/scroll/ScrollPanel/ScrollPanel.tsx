@@ -1,11 +1,11 @@
-import type { ScrollPanelProps } from '../../../contracts';
-import { classes } from '../../../utils/classes';
-import { Heading } from '../../../elements/content/Heading/Heading';
-import { Panel } from '../../../templates/Panel/Panel';
-import { Closing } from '../Closing/Closing';
+import type { ScrollPanelProps } from '@/design-system/contracts';
+import { classes } from '@/design-system/utils/classes';
+import { Heading } from '@/design-system/elements/content/Heading';
+import { Panel } from '@/design-system/templates/Panel';
+import { Closing } from '@/design-system/molecules/scroll/Closing';
 
-import scroll from '../../../styles/scroll.module.css';
-import styles from './ScrollPanel.module.css';
+import scroll from '@/design-system/styles/scroll.module.css';
+import styles from '@/design-system/molecules/scroll/ScrollPanel/ScrollPanel.module.css';
 
 export function ScrollPanel({
   title,

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 
 import { phoneWheel } from '@/shared/hooks';
 
-import { shortcuts, showDetails, toggleGroup } from './phone';
+import { shortcuts, showDetails, toggleGroup } from '@/features/tasting/models/phone';
 
 test('window follows sparse direct entry and stops at 20', () => {
   expect(shortcuts(2)).toEqual({ numbers: [1, 2, 3], next: 3 });

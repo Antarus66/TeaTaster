@@ -18,6 +18,7 @@ export async function saveTasting(
 ) {
   const pendingRevision = receiptRevision(draft);
   const pending = draft.pending || submission(draft);
+
   if (!draft.pending) {
     // The wheel publishes picks after persistence. Never attach a payload
     // validated against an older render to a newer in-memory revision.
@@ -30,19 +31,27 @@ export async function saveTasting(
       ) {
         return current;
       }
+
       matched = true;
       return { ...current, pending };
     });
+
     if (!matched) return 'changed';
+
     if (!persisted) throw Error('Local write failed');
   }
+
   const session = await request<{ user: { id: string } | null }>('session/');
+
   if (session.user?.id !== draft.owner) {
     refresh();
     throw Error('Sign in again to save');
   }
+
   const receipt = await request<{ draft_id: string; id: number }>('tastings/', pending);
+
   if (receipt.draft_id !== draft.id || !receipt.id) throw Error('Unexpected receipt');
+
   await acknowledge(draft.id, pendingRevision, receipt.id);
 
   return 'saved';

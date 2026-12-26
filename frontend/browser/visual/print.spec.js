@@ -1,4 +1,4 @@
-const { expectWheelPaper } = require('../shared/wheelPaper');
+const { expectWheelPaper } = require('#browser/shared/wheelPaper.js');
 const { test, expect } = require('@playwright/test');
 
 test('printed labels fit in all weights and languages', async ({ page }, info) => {
@@ -12,6 +12,7 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
       await page.getByRole('menuitem', { name: 'UA' }).click();
       await expect(page.getByRole('menuitem', { name: 'UA' })).toHaveCount(0);
     }
+
     await page.locator('#basic-menu').waitFor({ state: 'hidden' });
     await svg.screenshot({ path: info.outputPath(lang + '.png') });
     for (const weight of ['450', '525', '700']) {
@@ -25,6 +26,7 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
         // Separating-axis test on oriented text rectangles in screen coordinates.
         const labels = [...el.querySelectorAll('text')].map((t) => {
           if (t.closest('[data-ring]')) t.style.fontWeight = w;
+
           const { x, y, width, height } = t.getBBox();
           const points = [
             [x, y],
@@ -49,6 +51,7 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
                 return Math.max(...u) <= Math.min(...v) || Math.max(...v) <= Math.min(...u);
               }),
             );
+
             if (!separate) conflicts.push([a.name, b.name]);
           }
         }
@@ -115,6 +118,7 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
       await page.getByRole('menuitem', { name: 'UA' }).click();
       await page.locator('#basic-menu').waitFor({ state: 'hidden' });
     }
+
     for (const [width, height] of [
       [1440, 900],
       [900, 1200],
@@ -134,12 +138,14 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
               .querySelector('.workspace label:has(input[type=checkbox])')
               .getBoundingClientRect();
             const wide = matchMedia('(min-width: 1121px) and (min-height: 491px)').matches;
+
             if (
               (!wide && controls.bottom > panel.top) ||
               controls.top < document.querySelector('header').getBoundingClientRect().bottom
             ) {
               return false;
             }
+
             if (
               wheel.left < 0 ||
               wheel.right > innerWidth ||
@@ -148,6 +154,7 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
             ) {
               return false;
             }
+
             if (wide) return controls.right <= wheel.left && panel.left >= wheel.right;
 
             return innerWidth <= innerHeight

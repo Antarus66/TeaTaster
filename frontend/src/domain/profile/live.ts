@@ -1,7 +1,7 @@
 import type { AromaTree } from '@/domain/wheel';
 import { groups, readings, type Draft } from '@/domain/tasting';
 
-import type { ProfileData } from './contracts';
+import type { ProfileData } from '@/domain/profile/contracts';
 
 // The route supplies its current number separately, even if it is still empty.
 export function liveProfile(

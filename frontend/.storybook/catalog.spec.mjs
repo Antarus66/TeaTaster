@@ -3,8 +3,8 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { serveCatalog } from './static.mjs';
-import { missingStories } from './coverage.mjs';
+import { serveCatalog } from '#storybook/static.mjs';
+import { missingStories } from '#storybook/coverage.mjs';
 
 const root = resolve('storybook-static');
 
@@ -48,16 +48,19 @@ for (const story of entries) {
     await page.goto('http://catalog.local/iframe.html?viewMode=story&id=' + story.id);
     await expect(page.locator('#storybook-root')).toBeVisible();
     await expect(page.locator('.sb-show-errordisplay')).toHaveCount(0);
+
     // Measure contrast after the profile's entrance fade has completed.
     if (story.id === 'pages-history--profile') {
       await expect(page.locator('.account')).toHaveCSS('opacity', '1');
     }
+
     // The assignment stories open a dialog from their play function.
     if (story.id.startsWith('pages-live-tasting-assign-infusions--')) {
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       await expect(dialog.locator('..')).toHaveCSS('opacity', '1');
     }
+
     expect(await violations(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -256,11 +259,13 @@ for (const story of ['flavor-chip', 'wrapped-flavor-chip', 'filter-chip']) {
     const face = action.locator(':scope > span');
     const icon = action.locator('svg');
     const box = await face.boundingBox();
+
     if (story === 'wrapped-flavor-chip') {
       expect(box.height).toBeGreaterThan(26);
     } else {
       expect(box.height).toBe(26);
     }
+
     const centered = async () => {
       const mark = await icon.boundingBox();
       expect(mark.y + mark.height / 2).toBeCloseTo(box.y + box.height / 2, 1);
@@ -376,6 +381,7 @@ test.describe('developer landscape gallery', () => {
           await page.evaluate(() => document.fonts.ready);
           for (let i = 0; i < 10; i++) {
             const tile = tiles.nth(i);
+
             if (width === 390) {
               await tile.tap();
             } else if (i % 2) {
@@ -383,6 +389,7 @@ test.describe('developer landscape gallery', () => {
             } else {
               await tile.press('Enter');
             }
+
             const picture = tile.locator('[data-landscape]');
             await expect(tile).toHaveAttribute('aria-pressed', 'true');
             await expect(art).toHaveAttribute(
@@ -396,11 +403,13 @@ test.describe('developer landscape gallery', () => {
             await expect(art).not.toHaveCSS('background-image', 'none');
             await expect(caption).toHaveText((await tile.textContent()).slice(2).trim());
           }
+
           if (width === 390) {
             await page.getByRole('button', { name: /Next landscape|Наступний пейзаж/ }).tap();
             await expect(art).toHaveAttribute('data-landscape', 'hills');
             await page.getByRole('button', { name: /Previous landscape|Попередній пейзаж/ }).tap();
           }
+
           const frame = await panel.boundingBox();
           await expect(wash).toBeVisible();
           const toggle = page.locator('aside button[aria-pressed]');

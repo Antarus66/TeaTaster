@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { filter } = require('./filters');
+const { filter } = require('#browser/history/filters.js');
 
 test('staged dates and options survive rotation, apply once and preserve criteria', async ({
   page,
@@ -74,7 +74,9 @@ test('all seven criteria remain stable across locale changes and stale results',
   await page.route('**/api/v1/tastings/?*', async (r) => {
     const query = Object.fromEntries(new URL(r.request().url()).searchParams);
     requests.push(query);
+
     if (query.name === 'Old') await delayed;
+
     await r.fulfill({
       json: {
         total: query.name === 'Old' ? 0 : 22,
@@ -103,6 +105,7 @@ test('all seven criteria remain stable across locale changes and stale results',
   };
   for (const [name, value] of Object.entries(all)) {
     const field = form.locator('[name=' + name + ']');
+
     if (['rating', 'type', 'aroma'].includes(name)) {
       await field.selectOption(value);
     } else {

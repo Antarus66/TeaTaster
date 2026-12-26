@@ -4,12 +4,15 @@ import { useTranslation } from 'react-i18next';
 
 import { Layout } from '@/shell';
 import { SessionContext } from '@/features/account';
-import LangControls from '@/shell/components/LangControls/LangControls';
+import LangControls from '@/shell/components/LangControls';
 import { phoneWheel, useSquare } from '@/shared/hooks';
 import type { PanelProps, SceneProps } from '@/domain/profile';
 
-import ProfileWorkspace, { ProfileHeaderScope, ProfileHeaderSlot } from './ProfileWorkspace';
-import AromaCircle from '../AromaCircle/AromaCircle';
+import ProfileWorkspace, {
+  ProfileHeaderScope,
+  ProfileHeaderSlot,
+} from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
+import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import {
   Heading,
   ProfileNumber,
@@ -19,10 +22,10 @@ import {
   ScrollTray,
   Surface,
   Textarea,
-} from '../..';
-import { profileFixtures } from '../../../../stories/profile/profileFixtures';
+} from '@/design-system';
+import { profileFixtures } from '@stories/profile/profileFixtures';
 
-import phone from '../../styles/phone.module.css';
+import phone from '@/design-system/styles/phone.module.css';
 
 // Controlled slots isolate header and layout behavior from drawing and data adapters.
 function Scene({ state, onRest }: SceneProps) {
@@ -141,6 +144,7 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
       )}
     </ProfileWorkspace>
   );
+
   if (shared) {
     return (
       <ProfileHeaderScope>

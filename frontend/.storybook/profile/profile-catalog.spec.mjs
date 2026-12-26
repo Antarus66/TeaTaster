@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 
-import { serveCatalog } from '../static.mjs';
+import { serveCatalog } from '#storybook/static.mjs';
 
 test.beforeEach(serveCatalog);
 

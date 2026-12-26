@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { login } = require('../shared/login');
+const { login } = require('#browser/shared/login.js');
 
 test.skip(!process.env.MOCK_OAUTH);
 

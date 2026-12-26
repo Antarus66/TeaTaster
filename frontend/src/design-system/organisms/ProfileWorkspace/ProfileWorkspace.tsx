@@ -3,15 +3,15 @@ import { useTranslation } from 'react-i18next';
 
 import type { View } from '@/domain/profile';
 
-import { TabPanel, Tabs } from '../..';
-import type { WorkspaceProps } from '../../profile/workspace';
-import { useProfileController } from '../../profile/useProfileController';
-import { HeaderTabs } from '../../profile/header';
-import { useRevealGroup, useWheelBounds } from './layout';
+import { TabPanel, Tabs } from '@/design-system';
+import type { WorkspaceProps } from '@/design-system/profile/workspace';
+import { useProfileController } from '@/design-system/profile/useProfileController';
+import { HeaderTabs } from '@/design-system/profile/header';
+import { useRevealGroup, useWheelBounds } from '@/design-system/organisms/ProfileWorkspace/layout';
 
-import styles from './ProfileWorkspace.module.css';
+import styles from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace.module.css';
 
-export { ProfileHeaderScope, ProfileHeaderSlot } from '../../profile/header';
+export { ProfileHeaderScope, ProfileHeaderSlot } from '@/design-system/profile/header';
 
 const Recovery = createContext<() => void>(() => {});
 export const useRequestFullWheel = () => useContext(Recovery);
@@ -24,9 +24,11 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
   const id = useId();
   const wheel = state.view === 'wheel';
   const [projecting, setProjecting] = useState<string>();
+
   if (projecting !== undefined && (projecting !== identity || !data.tree)) {
     setProjecting(undefined);
   }
+
   // Release the editor immediately on departure. Wait for the reverse animation
   // to settle before restoring it, even when the user interrupts the transition.
   const active = wheel && projecting === undefined;
@@ -60,6 +62,7 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
             value={state.view}
             onChange={(view) => {
               if (view !== 'wheel') setProjecting(identity);
+
               dispatch({ type: 'view', view });
             }}
           />

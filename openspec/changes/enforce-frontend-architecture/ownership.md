@@ -1,4 +1,4 @@
-# Frontend ownership at 399c05d
+# Frontend ownership
 
 Paths start at `frontend/`. The first table maps the 275 files at `e902b86`
 and the draft replay test from the first phase. For a split file, the table
@@ -16,7 +16,7 @@ file by owner. Static assets under `public/` and reference images stay in place.
 - The owner route supplies callbacks to PrivateReview. The share route loads SharedResult.
   The shell connects draft preferences and grant requests to PrivacyDrawer.
 - Home moves to the shell. Routes load screen entries separately from the shared providers.
-- The former Atoms, Molecules, layout and compound control files split into named visual folders.
+- Single-file components share their parent directory. Components with dedicated files keep a named directory.
   ProfilePanel separates Infusions, Table and useReveal. ProfileScene delegates canvas effects to useStage.
 - The old aroma list stylesheet had no importer at the base revision. Removing it leaves the rendered selection tray unchanged.
 
@@ -76,35 +76,35 @@ file by owner. Static assets under `public/` and reference images stay in place.
 | `components/HistoryFilters.module.css` | `src/features/history/components/HistoryFilters/HistoryFilters.module.css` |
 | `components/HistoryFilters.stories.tsx` | `src/features/history/components/HistoryFilters/HistoryFilters.stories.tsx` |
 | `components/HistoryFilters.tsx` | `src/features/history/components/HistoryFilters/HistoryFilters.tsx` |
-| `components/HistoryResults.tsx` | `src/features/history/components/HistoryResults/HistoryResults.tsx` |
-| `components/Layout.tsx` | `src/shell/components/Layout/Layout.tsx` |
-| `components/MemberHeading.tsx` | `src/features/history/components/MemberHeading/MemberHeading.tsx` |
+| `components/HistoryResults.tsx` | `src/features/history/components/HistoryResults.tsx` |
+| `components/Layout.tsx` | `src/shell/components/Layout.tsx` |
+| `components/MemberHeading.tsx` | `src/features/history/components/MemberHeading.tsx` |
 | `components/Metadata.tsx` | `src/design-system/organisms/MetadataForm/MetadataForm.tsx` |
-| `components/OwnerReview.tsx` | `src/features/review/components/OwnerReview/OwnerReview.tsx` |
+| `components/OwnerReview.tsx` | `src/features/review/components/OwnerReview.tsx` |
 | `components/Phone.module.css` | `src/design-system/styles/phone.module.css` |
-| `components/Privacy.tsx` | `src/shell/components/Privacy/Privacy.tsx` |
+| `components/Privacy.tsx` | `src/shell/components/Privacy.tsx` |
 | `components/Result.tsx` | `src/design-system/organisms/Result/Result.tsx` |
 | `components/Review.module.css` | `src/design-system/styles/review.module.css` |
-| `components/ReviewWheel.tsx` | `src/design-system/organisms/ReviewWheel/ReviewWheel.tsx` |
+| `components/ReviewWheel.tsx` | `src/design-system/organisms/ReviewWheel.tsx` |
 | `components/Save.tsx` | `src/features/tasting/components/Save/Save.tsx` |
 | `components/SignIn.module.css` | `src/features/tasting/components/LiveWorkspace/signIn.module.css` |
-| `components/SignIn.tsx` | `src/features/account/components/SignInOptions/SignInOptions.tsx` |
-| `components/TastingBin.tsx` | `src/features/history/components/TastingBin/TastingBin.tsx` |
+| `components/SignIn.tsx` | `src/features/account/components/SignInOptions.tsx` |
+| `components/TastingBin.tsx` | `src/features/history/components/TastingBin.tsx` |
 | `components/TeaForm.tsx` | `src/design-system/organisms/TeaForm/TeaForm.tsx` |
-| `components/Timeline.tsx` | `src/features/history/components/Timeline/Timeline.tsx` |
+| `components/Timeline.tsx` | `src/features/history/components/Timeline.tsx` |
 | `components/Tracking.tsx` | `src/features/tasting/components/Tracking/Tracking.tsx` |
 | `components/degustation/aroma-circle/AromaCircle.module.css` | `src/design-system/organisms/AromaCircle/AromaCircle.module.css` |
 | `components/degustation/aroma-circle/AromaCircle.tsx` | `src/design-system/organisms/AromaCircle/AromaCircle.tsx` |
 | `components/degustation/aroma-circle/labels.ts` | `src/design-system/organisms/AromaCircle/labels.ts` |
 | `components/degustation/aroma-circle/useIntensity.tsx` | `src/design-system/organisms/AromaCircle/useIntensity.tsx` |
 | `components/degustation/aroma-list/AromaList.module.css` | Removed unused stylesheet |
-| `components/degustation/aroma-list/AromaList.tsx` | `src/features/tasting/components/AromaList/AromaList.tsx` |
-| `components/header/Header.tsx` | `src/shell/components/Header/Header.tsx` |
-| `components/header/LangControls.tsx` | `src/shell/components/LangControls/LangControls.tsx` |
-| `components/header/auth/LoginControls.tsx` | `src/features/account/components/LoginControls/LoginControls.tsx` |
+| `components/degustation/aroma-list/AromaList.tsx` | `src/features/tasting/components/AromaList.tsx` |
+| `components/header/Header.tsx` | `src/shell/components/Header.tsx` |
+| `components/header/LangControls.tsx` | `src/shell/components/LangControls.tsx` |
+| `components/header/auth/LoginControls.tsx` | `src/features/account/components/LoginControls.tsx` |
 | `components/header/auth/ProfileCard.module.css` | `src/features/account/components/ProfileCard/ProfileCard.module.css` |
 | `components/header/auth/ProfileCard.tsx` | `src/features/account/components/ProfileCard/ProfileCard.tsx` |
-| `components/header/auth/ProfileMenu.tsx` | `src/features/account/components/ProfileMenu/ProfileMenu.tsx` |
+| `components/header/auth/ProfileMenu.tsx` | `src/features/account/components/ProfileMenu.tsx` |
 | `components/header/auth/User.ts` | `src/features/account/types/User.ts` |
 | `components/historyFilterModel.ts` | `src/features/history/models/historyFilters.ts` |
 | `components/profile/panel/Panel.module.css` | `src/design-system/organisms/ProfilePanel/ProfilePanel.module.css` |
@@ -135,26 +135,26 @@ file by owner. Static assets under `public/` and reference images stay in place.
 | `design-system/PaperDialog.stories.tsx` | `src/design-system/molecules/feedback/PaperDialog/PaperDialog.stories.tsx` |
 | `design-system/PaperDialog.tsx` | `src/design-system/molecules/feedback/PaperDialog/PaperDialog.tsx` |
 | `design-system/ProfileControls.module.css` | `src/design-system/styles/profileControls.module.css` |
-| `design-system/ProfileControls.tsx` | `src/design-system/molecules/navigation/CameraControls/CameraControls.tsx` |
+| `design-system/ProfileControls.tsx` | `src/design-system/molecules/navigation/CameraControls.tsx` |
 | `design-system/ProviderActions.module.css` | `src/design-system/molecules/forms/ProviderActions/ProviderActions.module.css` |
 | `design-system/ProviderActions.stories.tsx` | `src/design-system/molecules/forms/ProviderActions/ProviderActions.stories.tsx` |
 | `design-system/ProviderActions.tsx` | `src/design-system/molecules/forms/ProviderActions/ProviderActions.tsx` |
 | `design-system/ReviewControls.module.css` | `src/design-system/styles/reviewControls.module.css` |
-| `design-system/ReviewControls.tsx` | `src/design-system/molecules/records/ReviewRow/ReviewRow.tsx` |
+| `design-system/ReviewControls.tsx` | `src/design-system/molecules/records/ReviewRow.tsx` |
 | `design-system/Scroll.module.css` | `src/design-system/styles/scroll.module.css` |
 | `design-system/Scroll.stories.tsx` | `stories/catalog/Scroll.stories.tsx` |
 | `design-system/ScrollPanel.module.css` | `src/design-system/molecules/scroll/ScrollPanel/ScrollPanel.module.css` |
 | `design-system/ScrollPanel.stories.tsx` | `src/design-system/molecules/scroll/ScrollPanel/ScrollPanel.stories.tsx` |
-| `design-system/ScrollPanel.tsx` | `src/design-system/molecules/scroll/ScrollToolbar/ScrollToolbar.tsx` |
+| `design-system/ScrollPanel.tsx` | `src/design-system/molecules/scroll/ScrollToolbar.tsx` |
 | `design-system/StatusMessage.module.css` | `src/design-system/molecules/feedback/StatusMessage/StatusMessage.module.css` |
 | `design-system/StatusMessage.tsx` | `src/design-system/molecules/feedback/StatusMessage/StatusMessage.tsx` |
-| `design-system/Tabs.tsx` | `src/design-system/molecules/navigation/TabPanel/TabPanel.tsx` |
-| `design-system/atoms.tsx` | `src/design-system/elements/content/Chip/Chip.tsx` |
+| `design-system/Tabs.tsx` | `src/design-system/molecules/navigation/TabPanel.tsx` |
+| `design-system/atoms.tsx` | `src/design-system/elements/content/Chip.tsx` |
 | `design-system/components.module.css` | `src/design-system/styles/components.module.css` |
 | `design-system/contracts.ts` | `src/design-system/contracts.ts` |
 | `design-system/index.ts` | `src/design-system/index.ts` |
-| `design-system/layout.tsx` | `src/design-system/templates/WorkspaceLayout/WorkspaceLayout.tsx` |
-| `design-system/molecules.tsx` | `src/design-system/molecules/feedback/Alert/Alert.tsx` |
+| `design-system/layout.tsx` | `src/design-system/templates/WorkspaceLayout.tsx` |
+| `design-system/molecules.tsx` | `src/design-system/molecules/feedback/Alert.tsx` |
 | `design-system/overlays.tsx` | `src/design-system/overlays.tsx` |
 | `design-system/paper/DeepGrain.module.css` | `src/design-system/assets/paper/deepGrain.module.css` |
 | `design-system/paper/README.md` | `src/design-system/assets/paper/README.md` |
@@ -307,60 +307,26 @@ Each path is relative to the directory in the first column.
 
 | Directory | Additional files |
 | --- | --- |
-| `.` | `ARCHITECTURE.md`, `vitest.config.mjs` |
+| `.` | `.prettierignore`, `.prettierrc.json`, `ARCHITECTURE.md`, `vitest.config.mjs` |
 | `src/design-system` | `portals.ts` |
-| `src/design-system/elements/actions/Button` | `Button.tsx` |
-| `src/design-system/elements/actions/IconButton` | `IconButton.tsx` |
-| `src/design-system/elements/actions/Link` | `Link.tsx` |
-| `src/design-system/elements/content/Avatar` | `Avatar.tsx` |
-| `src/design-system/elements/content/Heading` | `Heading.tsx` |
-| `src/design-system/elements/content/Icon` | `Icon.tsx` |
-| `src/design-system/elements/content/Star` | `Star.tsx` |
-| `src/design-system/elements/content/Text` | `Text.tsx` |
-| `src/design-system/elements/fields/Checkbox` | `Checkbox.tsx` |
-| `src/design-system/elements/fields/Input` | `Input.tsx` |
-| `src/design-system/elements/fields/Select` | `Select.tsx` |
-| `src/design-system/elements/fields/Textarea` | `Textarea.tsx` |
-| `src/design-system/elements/layout/Divider` | `Divider.tsx` |
-| `src/design-system/elements/layout/Surface` | `Surface.tsx` |
-| `src/design-system/molecules/brewing/BrewingFields` | `BrewingFields.tsx` |
-| `src/design-system/molecules/brewing/BrewingSummary` | `BrewingSummary.tsx` |
-| `src/design-system/molecules/brewing/InfusionGroup` | `InfusionGroup.tsx` |
-| `src/design-system/molecules/brewing/InfusionRanges` | `InfusionRanges.tsx` |
-| `src/design-system/molecules/brewing/InfusionSelector` | `InfusionSelector.tsx` |
-| `src/design-system/molecules/brewing/NumberStepper` | `NumberStepper.tsx` |
-| `src/design-system/molecules/feedback/EmptyState` | `EmptyState.tsx` |
-| `src/design-system/molecules/forms/CheckboxCell` | `CheckboxCell.tsx` |
-| `src/design-system/molecules/forms/FormField` | `FormField.tsx` |
-| `src/design-system/molecules/forms/NavigationItem` | `NavigationItem.tsx` |
-| `src/design-system/molecules/forms/Rating` | `Rating.tsx` |
-| `src/design-system/molecules/navigation/AllControl` | `AllControl.tsx` |
-| `src/design-system/molecules/navigation/ProfileAroma` | `ProfileAroma.tsx` |
-| `src/design-system/molecules/navigation/ProfileNumber` | `ProfileNumber.tsx` |
-| `src/design-system/molecules/navigation/Tabs` | `Tabs.tsx` |
-| `src/design-system/molecules/navigation/TraceSelect` | `TraceSelect.tsx` |
-| `src/design-system/molecules/records/ArchiveButton` | `ArchiveButton.tsx` |
-| `src/design-system/molecules/records/ArchiveDrawer` | `ArchiveDrawer.tsx` |
-| `src/design-system/molecules/records/ReadingLine` | `ReadingLine.tsx` |
-| `src/design-system/molecules/records/RestoreButton` | `RestoreButton.tsx` |
-| `src/design-system/molecules/records/TeaRow` | `TeaRow.tsx` |
-| `src/design-system/molecules/scroll/Closing` | `Closing.tsx` |
-| `src/design-system/molecules/scroll/ScrollForm` | `ScrollForm.tsx` |
+| `src/design-system/elements/actions` | `Button.tsx`, `IconButton.tsx`, `Link.tsx` |
+| `src/design-system/elements/content` | `Avatar.tsx`, `Heading.tsx`, `Icon.tsx`, `Star.tsx`, `Text.tsx` |
+| `src/design-system/elements/fields` | `Checkbox.tsx`, `Input.tsx`, `Select.tsx`, `Textarea.tsx` |
+| `src/design-system/elements/layout` | `Divider.tsx`, `Surface.tsx` |
+| `src/design-system/molecules/brewing` | `BrewingFields.tsx`, `BrewingSummary.tsx`, `InfusionGroup.tsx`, `InfusionRanges.tsx`, `InfusionSelector.tsx`, `NumberStepper.tsx` |
+| `src/design-system/molecules/feedback` | `EmptyState.tsx` |
+| `src/design-system/molecules/forms` | `CheckboxCell.tsx`, `FormField.tsx`, `NavigationItem.tsx`, `Rating.tsx` |
+| `src/design-system/molecules/navigation` | `AllControl.tsx`, `ProfileAroma.tsx`, `ProfileNumber.tsx`, `Tabs.tsx`, `TraceSelect.tsx` |
+| `src/design-system/molecules/records` | `ArchiveButton.tsx`, `ArchiveDrawer.tsx`, `ReadingLine.tsx`, `RestoreButton.tsx`, `TeaRow.tsx` |
+| `src/design-system/molecules/scroll` | `Closing.tsx`, `ScrollForm.tsx`, `ScrollSummary.tsx`, `ScrollTray.tsx` |
 | `src/design-system/molecules/scroll/ScrollPanel` | `ScrollPanel.tsx` |
-| `src/design-system/molecules/scroll/ScrollSummary` | `ScrollSummary.tsx` |
-| `src/design-system/molecules/scroll/ScrollTray` | `ScrollTray.tsx` |
-| `src/design-system/molecules/selections/ChipList` | `ChipList.tsx` |
-| `src/design-system/molecules/selections/FilterChip` | `FilterChip.tsx` |
-| `src/design-system/molecules/selections/FlavorChip` | `FlavorChip.tsx` |
-| `src/design-system/molecules/selections/RemovableChip` | `RemovableChip.tsx` |
-| `src/design-system/organisms/ProfilePanel/Infusions` | `Infusions.tsx` |
-| `src/design-system/organisms/ProfilePanel/Table` | `Table.tsx` |
+| `src/design-system/molecules/selections` | `ChipList.tsx`, `FilterChip.tsx`, `FlavorChip.tsx`, `RemovableChip.tsx` |
+| `src/design-system/organisms/AromaCircle` | `ChoiceRing.tsx`, `geometry.test.ts`, `geometry.ts` |
+| `src/design-system/organisms/ProfilePanel` | `Infusions.tsx`, `Table.tsx` |
 | `src/design-system/organisms/ProfileScene` | `useStage.ts` |
+| `src/design-system/organisms/Result` | `ReviewSelections.tsx` |
 | `src/design-system/profile` | `useProfileController.ts`, `workspace.ts` |
-| `src/design-system/templates/ActionRow` | `ActionRow.tsx` |
-| `src/design-system/templates/ListingLayout` | `ListingLayout.tsx` |
-| `src/design-system/templates/Panel` | `Panel.tsx` |
-| `src/design-system/templates/RecordCard` | `RecordCard.tsx` |
+| `src/design-system/templates` | `ActionRow.tsx`, `ListingLayout.tsx`, `Panel.tsx`, `RecordCard.tsx` |
 | `src/design-system/utils` | `classes.ts`, `selectionAction.ts`, `withDecoration.ts` |
 | `src/domain/profile` | `index.ts` |
 | `src/domain/profile/geometry` | `types.ts` |
@@ -368,7 +334,7 @@ Each path is relative to the directory in the first column.
 | `src/domain/tea` | `index.ts` |
 | `src/domain/wheel` | `index.ts`, `validation.ts` |
 | `src/features/account` | `index.ts` |
-| `src/features/account/components/SignInDialog` | `SignInDialog.tsx` |
+| `src/features/account/components` | `SignInDialog.tsx` |
 | `src/features/account/hooks` | `signInContext.ts`, `useSessionState.ts` |
 | `src/features/account/types` | `session.ts` |
 | `src/features/history` | `index.ts` |
@@ -376,29 +342,30 @@ Each path is relative to the directory in the first column.
 | `src/features/history/services` | `historyService.ts` |
 | `src/features/history/types` | `history.types.ts` |
 | `src/features/review` | `index.ts` |
-| `src/features/review/components/PrivateReview` | `PrivateReview.tsx` |
+| `src/features/review/components` | `PrivateReview.tsx` |
 | `src/features/review/services` | `tastings.ts` |
 | `src/features/sharing` | `index.ts` |
-| `src/features/sharing/components/PrivacyDrawer` | `PrivacyDrawer.tsx` |
-| `src/features/sharing/components/PublicReview` | `PublicReview.tsx` |
-| `src/features/sharing/components/SharedResult` | `SharedResult.tsx` |
+| `src/features/sharing/components` | `PublicReview.tsx`, `SharedResult.tsx` |
+| `src/features/sharing/components/PrivacyDrawer` | `GrantControls.tsx`, `PrivacyDrawer.tsx`, `useGrant.ts` |
 | `src/features/sharing/services` | `grants.ts` |
 | `src/features/tasting` | `index.ts` |
-| `src/features/tasting/components/AssignmentDialog` | `AssignmentDialog.tsx` |
-| `src/features/tasting/components/LiveWorkspace` | `LiveWorkspace.tsx` |
+| `src/features/tasting/components` | `AssignmentDialog.tsx` |
+| `src/features/tasting/components/LiveWorkspace` | `LiveWheel.tsx`, `LiveWorkspace.tsx`, `useLiveProfile.ts`, `useWorkspacePanes.ts` |
+| `src/features/tasting/components/Save` | `useSaveSubmission.ts` |
 | `src/features/tasting/components/SelectionTray` | `SelectionTray.tsx` |
 | `src/features/tasting/hooks` | `useTeaOptions.ts`, `useWorkspaceSize.ts` |
 | `src/features/tasting/models` | `measurements.ts`, `selections.ts` |
 | `src/features/tasting/services` | `saveTasting.test.ts`, `saveTasting.ts` |
 | `src/features/tea-collection` | `index.ts` |
-| `src/features/tea-collection/components/Library` | `Library.tsx` |
+| `src/features/tea-collection/components` | `Library.tsx` |
 | `src/features/tea-collection/hooks` | `useCollection.ts` |
 | `src/features/tea-collection/services` | `teaService.ts` |
 | `src/shared/hooks` | `index.ts`, `wheelSize.ts` |
 | `src/shared/http` | `client.test.ts`, `client.ts`, `index.ts`, `privateLists.ts` |
 | `src/shared/i18n` | `index.ts` |
 | `src/shell` | `index.ts` |
-| `src/shell/components/Home` | `Home.tsx` |
+| `src/shell/components` | `Home.tsx` |
+| `verification` | `aliases.mjs` |
 | `verification/architecture` | `components.mjs`, `index.mjs`, `inventory.mjs`, `policy.mjs`, `skills.mjs` |
 | `verification/architecture/checks` | `graph.test.mjs`, `rules.test.mjs`, `skills.test.mjs` |
 | `verification/architecture/continuity` | `artifacts.mjs`, `check.mjs`, `expected.json`, `identities.mjs`, `register.mjs` |

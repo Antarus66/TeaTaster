@@ -1,4 +1,4 @@
-import styles from './StatusMessage.module.css';
+import styles from '@/design-system/molecules/feedback/StatusMessage/StatusMessage.module.css';
 
 const messages: Record<number, string> = {
   400: 'Bad Request',

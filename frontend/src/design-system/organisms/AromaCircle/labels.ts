@@ -1,4 +1,4 @@
-import { tokens } from '../../tokens';
+import { tokens } from '@/design-system/tokens';
 
 const radians = Math.PI / 180;
 

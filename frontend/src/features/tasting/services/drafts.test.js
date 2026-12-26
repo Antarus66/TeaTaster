@@ -16,8 +16,8 @@ import {
   signOutSnapshot,
   Stale,
   write,
-} from './drafts';
-import { setIntensity, toggle, withPicks } from '../models/selections';
+} from '@/features/tasting/services/drafts';
+import { setIntensity, toggle, withPicks } from '@/features/tasting/models/selections';
 
 const wheel = {
   id: 1,

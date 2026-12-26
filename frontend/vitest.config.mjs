@@ -1,7 +1,8 @@
 import { defineConfig } from 'vitest/config';
-import { fileURLToPath } from 'node:url';
+
+import { aliases } from '#verification/aliases.mjs';
 
 export default defineConfig({
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  resolve: { alias: aliases },
   test: { include: ['{tests,src,verification/architecture}/**/*.test.{ts,tsx,js,jsx,mjs}'] },
 });

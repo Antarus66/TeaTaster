@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { Landscape } from '../../..';
+import { Landscape } from '@/design-system';
 
 const meta = {
   title: 'Atoms/Landscape',

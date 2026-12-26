@@ -18,7 +18,7 @@ import {
 } from '@/design-system';
 import { tokens } from '@/design-system/tokens';
 
-import { choices } from '../review/springMist';
+import { choices } from '@stories/review/springMist';
 
 function Example({ details = false, crowded = false }: { details?: boolean; crowded?: boolean }) {
   const { t, i18n } = useTranslation();

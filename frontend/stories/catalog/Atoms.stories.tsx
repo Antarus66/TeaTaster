@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import * as D from '@/design-system';
 
-import schema from '../../aroma-schema.json';
+import schema from '#aroma-schema';
 
 const meta = { title: 'Atoms' };
 

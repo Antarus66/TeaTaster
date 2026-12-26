@@ -3,8 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import type { ProfileEvent, ProfileRoute, Selection, View } from '@/domain/profile';
 
-import { useProfileController } from './useProfileController';
-import { profileFixtures as fixtures } from '../../../stories/profile/profileFixtures';
+import { useProfileController } from '@/design-system/profile/useProfileController';
+import { profileFixtures as fixtures } from '@stories/profile/profileFixtures';
 
 afterEach(() => {
   cleanup();

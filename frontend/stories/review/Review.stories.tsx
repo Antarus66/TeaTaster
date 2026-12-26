@@ -7,14 +7,14 @@ import { submission, type Display } from '@/domain/tasting';
 import { SessionContext } from '@/features/account';
 import { LangControls, Layout, Privacy } from '@/shell';
 import { OwnerReview } from '@/features/review';
-import { PublicReview } from '@/features/sharing/components/PublicReview/PublicReview';
+import { PublicReview } from '@/features/sharing/components/PublicReview';
 import language from '@/shared/i18n';
 
-import { verifyWheelPaper } from '../tasting/verifyWheelPaper';
-import { liveDraft } from '../tasting/LiveFixture';
-import { comparison } from './springMist';
-import { longProfile, profileResult } from '../profile/profileFixtures';
-import { selected, historicalWheel as wheel } from './historicalWheel';
+import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
+import { liveDraft } from '@stories/tasting/LiveFixture';
+import { comparison } from '@stories/review/springMist';
+import { longProfile, profileResult } from '@stories/profile/profileFixtures';
+import { selected, historicalWheel as wheel } from '@stories/review/historicalWheel';
 
 const spring: Display = {
   ...comparison,
@@ -99,6 +99,7 @@ function Review({
           }}
           update={async (body) => {
             if (fail) throw new Error(t('ui.fetchError'));
+
             set({
               ...record,
               notes: body.notes,
@@ -125,10 +126,14 @@ type Story = StoryObj<typeof meta>;
 function verify(index: number, ids: string[]): Story['play'] {
   return async ({ canvasElement }) => {
     const cards = canvasElement.querySelectorAll('.picks button[aria-pressed]');
+
     if (index) await userEvent.click(cards[index]);
+
     await waitFor(async () => {
       await expect(canvasElement.querySelector('.details')).not.toHaveTextContent('85 °C');
+
       if (ids.length < 4) await expect(cards[1]).toHaveTextContent('85 °C');
+
       await expect(cards[2]).not.toHaveTextContent('85 °C');
       await expect(cards[0].children).toHaveLength(1);
       await expect(cards[index]).toHaveAttribute('aria-pressed', 'true');
@@ -300,6 +305,7 @@ function projection(view: '2d' | '3d', third = false): Story['play'] {
     if (third) {
       await userEvent.click(await canvas.findByRole('button', { name: /^(Infusion|Пролив) 3\b/ }));
     }
+
     await userEvent.click(
       await canvas.findByRole('tab', {
         name:
@@ -308,10 +314,12 @@ function projection(view: '2d' | '3d', third = false): Story['play'] {
             : /^(Taste evolution 3D|Розвиток смаку 3D)$/,
       }),
     );
+
     if (third) {
       await userEvent.click(await canvas.findByRole('tab', { name: /Infusions|Проливи/ }));
       await expect(canvasElement.querySelector('[data-reveal=true]')).toHaveTextContent('89 °C');
     }
+
     await waitFor(
       () => expect(canvasElement.querySelector('[data-ready="' + view + '"]')).toBeVisible(),
       { timeout: 8000 },

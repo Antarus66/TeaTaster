@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { AromaTree } from '@/domain/wheel';
 import type { Draft } from '@/domain/tasting';
 
-import { liveDraft, LiveFixture } from './LiveFixture';
+import { liveDraft, LiveFixture } from '@stories/tasting/LiveFixture';
 
 const leaves = new AromaTree(liveDraft.wheel.root).leaves();
 

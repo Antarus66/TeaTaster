@@ -22,9 +22,9 @@ export const layers = {
 
 // Loading these through the provider entries moves route CSS into _app.
 export const screens = [
-  'shell/components/Home/Home.tsx',
+  'shell/components/Home.tsx',
   'features/tasting/components/LiveWorkspace/LiveWorkspace.tsx',
-  'features/sharing/components/SharedResult/SharedResult.tsx',
+  'features/sharing/components/SharedResult.tsx',
 ];
 
 export const secondary = [

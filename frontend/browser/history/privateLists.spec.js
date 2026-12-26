@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const { fixture, write } = require('../shared/fixture');
-const { login } = require('../shared/login');
+const { fixture, write } = require('#browser/shared/fixture.js');
+const { login } = require('#browser/shared/login.js');
 
 test.skip(!process.env.MOCK_OAUTH);
 
@@ -56,7 +56,9 @@ test('Save offers later teas after a throttled page is retried', async ({ page }
     if (!route.request().url().includes('cursor=')) {
       return route.fulfill({ json: { results: [{ ...tea, name: 'First', id: 1 }], next: 'more' } });
     }
+
     if (fail) return route.fulfill({ status: 429, json: {} });
+
     return route.fulfill({ json: { results: [tea], next: null } });
   });
   await page.reload();
@@ -80,15 +82,20 @@ test('a failed purge and failed reload require a fresh confirmation', async ({ p
   let unavailable = false;
   await page.route('**/api/v1/trash/**', async (route) => {
     const req = route.request();
+
     if (req.method() === 'POST') {
       batches.push(req.postDataJSON().ids);
+
       if (batches.length === 2) {
         unavailable = true;
         return route.abort();
       }
+
       return route.fulfill({ status: 204 });
     }
+
     if (unavailable) return route.fulfill({ status: 503 });
+
     const start = Number(new URL(req.url()).searchParams.get('cursor'));
     const items = batches.length ? rows.slice(200) : rows;
 

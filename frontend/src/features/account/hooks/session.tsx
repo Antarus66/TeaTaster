@@ -6,10 +6,10 @@ import { sendRequest } from '@/shared/http';
 import type { Draft } from '@/domain/tasting';
 import { Alert, Input, type SignInProvider } from '@/design-system';
 
-import type { User } from '../types/session';
-import { useSessionState } from './useSessionState';
-import { SignInContext } from './signInContext';
-import { SignInDialog } from '../components/SignInDialog/SignInDialog';
+import type { User } from '@/features/account/types/session';
+import { useSessionState } from '@/features/account/hooks/useSessionState';
+import { SignInContext } from '@/features/account/hooks/signInContext';
+import { SignInDialog } from '@/features/account/components/SignInDialog';
 
 const Context = createContext<{
   // Undefined while resolving, null for a guest and User for a member.
@@ -39,7 +39,9 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
 
   async function logout() {
     const owner = session?.user?.id;
+
     if (!owner) return;
+
     notify('');
     // A storage failure must never prevent server-side logout.
     const expected = await beforeLogout(owner).catch(() => null);
@@ -49,16 +51,19 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
       const channel = new BroadcastChannel('tea.session');
       channel.postMessage('logout');
       channel.close();
+
       if (!expected) {
         notify('ui.cleanupFailed');
       } else if (expected.length) {
         try {
           const retained = await afterLogout(owner, expected);
+
           if (retained.length) notify('ui.pendingRetained');
         } catch {
           notify('ui.cleanupFailed');
         }
       }
+
       await router.replace('/');
       refresh();
     } catch {
@@ -68,7 +73,9 @@ export function SessionProvider({ children, beforeLogout, afterLogout }: Session
 
   function start(provider: SignInProvider) {
     const form = providerForm.current;
+
     if (!session?.csrf || failed || !form || !returnPath.current) return;
+
     form.action = '/accounts/' + provider + '/login/';
     returnPath.current.value = location.pathname;
     form.requestSubmit();

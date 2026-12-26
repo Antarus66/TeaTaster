@@ -3,7 +3,7 @@ import React from 'react';
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import Counter from './Counter';
+import Counter from '@/features/tasting/components/Counter/Counter';
 
 test('bounds and gaps', () => {
   const set = vi.fn();

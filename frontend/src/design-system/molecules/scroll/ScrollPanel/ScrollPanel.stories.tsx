@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Input, Landscape, Panel, ScrollPanel } from '../../..';
-import { tokens } from '../../../tokens';
+import { Button, Input, Landscape, Panel, ScrollPanel } from '@/design-system';
+import { tokens } from '@/design-system/tokens';
 
 function Example({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();

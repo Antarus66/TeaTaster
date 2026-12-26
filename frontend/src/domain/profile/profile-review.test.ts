@@ -3,8 +3,8 @@ import { expect, it, vi } from 'vitest';
 import { projectReview, selectReview, type Display } from '@/domain/tasting';
 import i18n from '@/shared/i18n';
 
-import { reviewProfile } from './review';
-import { profileResult } from '../../../stories/profile/profileFixtures';
+import { reviewProfile } from '@/domain/profile/review';
+import { profileResult } from '@stories/profile/profileFixtures';
 
 const saved: Display = {
   ...profileResult,

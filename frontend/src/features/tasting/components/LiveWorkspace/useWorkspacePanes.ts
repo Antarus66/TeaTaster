@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import type { Draft } from '@/domain/tasting';
 
-import { showDetails, toggleGroup } from '../../models/phone';
+import { showDetails, toggleGroup } from '@/features/tasting/models/phone';
 
 export function useWorkspacePanes(
   draft: Draft | undefined,

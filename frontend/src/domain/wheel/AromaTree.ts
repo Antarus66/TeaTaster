@@ -1,4 +1,4 @@
-import type { RawAroma, RawAromaTree } from './RawAromaTree';
+import type { RawAroma, RawAromaTree } from '@/domain/wheel/RawAromaTree';
 
 export class Aroma {
   constructor(

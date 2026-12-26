@@ -1,6 +1,6 @@
-const { filter } = require('./filters');
+const { filter } = require('#browser/history/filters.js');
 const { test, expect } = require('@playwright/test');
-const { fixture, write } = require('../shared/fixture');
+const { fixture, write } = require('#browser/shared/fixture.js');
 
 test.skip(!process.env.MOCK_OAUTH);
 

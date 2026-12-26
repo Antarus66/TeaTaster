@@ -1,8 +1,8 @@
-import { checkRegister } from './continuity/register.mjs';
-import { verifySkills } from './skills.mjs';
-import { inventory } from './inventory.mjs';
-import { components } from './components.mjs';
-import { cycles, graph } from './graph/check.mjs';
+import { checkRegister } from '#verification/architecture/continuity/register.mjs';
+import { verifySkills } from '#verification/architecture/skills.mjs';
+import { inventory } from '#verification/architecture/inventory.mjs';
+import { components } from '#verification/architecture/components.mjs';
+import { cycles, graph } from '#verification/architecture/graph/check.mjs';
 
 const findings = [];
 
@@ -32,6 +32,7 @@ try {
     findings.filter((f) => f.warning).length,
     'warnings',
   );
+
   if (findings.some((f) => !f.warning)) process.exitCode = 1;
 } catch (error) {
   console.error('Architecture scan incomplete. Restore the required inputs.', error);

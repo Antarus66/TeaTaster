@@ -1,4 +1,4 @@
-import type { ButtonProps } from '../contracts';
+import type { ButtonProps } from '@/design-system/contracts';
 
 export type SelectionAction = Omit<
   ButtonProps,

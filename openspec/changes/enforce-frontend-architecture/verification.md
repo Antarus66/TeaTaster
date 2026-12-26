@@ -184,9 +184,9 @@ Each checkpoint has a clean source snapshot from the same frontend worktree. The
 - Tasting at 0662112 passed combined verification, 43 journeys and 32 live examples. `features/tasting/services/drafts.ts` owns the storage key, schema, lock and compare-and-swap. `hooks/Drafts.tsx:192` initializes an empty verified slot once. Repeating the effect on each function identity change could start a second tasting. The retained dependency suppression limits this effect to the route, records and error. The tests cover guest claim, collisions, stale tabs, navigation, discard and logout.
 - `features/tasting/models/selections.ts` separates pick and intensity changes from the display rows. AssignInfusions names incomplete and occupied groups. Tracking retains hidden values and cancels unconfirmed assignments. LiveWorkspace delegates resizing and tea lookup to separate hooks. The shell supplies identity and sign-in controls. The phone, keyboard, intensity and profile journeys check active groups after transitions and resizing.
 - `features/tasting/services/saveTasting.ts:13` checks the draft owner, ID and revision before recording a pending request. It rechecks the account before the POST and validates the receipt before acknowledgement. `Save.tsx:108` handles a 400 only for that pending revision. A 403 refreshes identity. A 409 or uncertain outcome keeps the pending record. Unit and browser cases cover tracked, untracked and inline tea payloads, invalid measurements, duplicate submission, owner changes, stale revisions and wrong receipts.
-- Review at b3b71bb passed combined verification, eight journeys and 16 live examples. `features/review/components/PrivateReview/PrivateReview.tsx` owns request lifetime. It narrows unknown failures and supplies update, repeat and trash callbacks. `services/tastings.ts` takes the correction type from the existing parameter builder. The result view cannot initiate owner writes. Tests cover retained edits, archived tea, immutable picks, missing wheels, historic labels, trash navigation and read-only strength.
-- Sharing at 18124d5 passed combined verification, 10 journeys and 28 live examples. `features/sharing/services/grants.ts` keeps revision and note consent with grant mutations. `shell/components/Privacy/Privacy.tsx` supplies recovery operations separately. `PrivacyDrawer.tsx:67` reads once on mount and ignores late replies on close. A read on every callback change could overwrite edits. Tests cover a closed drawer, failures, copying, consent, cancellation and revocation.
-- `features/sharing/components/SharedResult/SharedResult.tsx:10` numbers requests across focus and pageshow. Without the sequence check, a late success could reveal a revoked result. An extra regression test reproduces this order. Undefined indicates loading and null indicates unavailability. The token keys the view. Public rendering uses no session or draft provider. Browser checks cover public profile parity and the effect of trash and restore on old links.
+- Review at b3b71bb passed combined verification, eight journeys and 16 live examples. `features/review/components/PrivateReview.tsx` owns request lifetime. It narrows unknown failures and supplies update, repeat and trash callbacks. `services/tastings.ts` takes the correction type from the existing parameter builder. The result view cannot initiate owner writes. Tests cover retained edits, archived tea, immutable picks, missing wheels, historic labels, trash navigation and read-only strength.
+- Sharing at 18124d5 passed combined verification, 10 journeys and 28 live examples. `features/sharing/services/grants.ts` keeps revision and note consent with grant mutations. `shell/components/Privacy.tsx` supplies recovery operations separately. `PrivacyDrawer.tsx:67` reads once on mount and ignores late replies on close. A read on every callback change could overwrite edits. Tests cover a closed drawer, failures, copying, consent, cancellation and revocation.
+- `features/sharing/components/SharedResult.tsx:10` numbers requests across focus and pageshow. Without the sequence check, a late success could reveal a revoked result. An extra regression test reproduces this order. Undefined indicates loading and null indicates unavailability. The token keys the view. Public rendering uses no session or draft provider. Browser checks cover public profile parity and the effect of trash and restore on old links.
 - Shell and routes at 45d8c2c passed combined verification, 15 journeys and 28 live examples. `src/pages/_app.tsx` retains document styling and passes account identity into Drafts on private routes. The header composes the session, draft and language controls. The routes retain their default exports for Next, including the trash alias. The document and error handlers preserve the per-response nonce and status. Navigation, locale restoration, guest preview, drawer focus and retained edits passed.
 
 ## Integration review
@@ -331,10 +331,10 @@ The [advisory review](advisory-review.md) links to the updated locations.
 
 | Decision | Change and reason |
 | --- | --- |
-| Readability | Separate imports, declarations, effects, handlers, test cases and CSS rules. Name the [tint width calculation](../../../frontend/src/domain/profile/geometry/wash.ts#L46) so the drawing loop shows how it uses the angle. |
+| Readability | Separate imports, declarations, effects, handlers, test cases and CSS rules. Name the [tint width calculation](../../../frontend/src/domain/profile/geometry/wash.ts#L47) so the drawing loop shows how it uses the angle. |
 | Predictability | Retain the same events, storage keys, request sequence and visual states. Keep [filter submission](../../../frontend/src/features/history/components/HistoryFilters/HistoryFilters.tsx#L53) separate from invalid-date focus. |
-| Cohesion | Keep [refresh](../../../frontend/src/features/history/hooks/useHistory.ts#L51) with the other history actions. Keep the [live workspace](../../../frontend/src/features/tasting/components/LiveWorkspace/LiveWorkspace.tsx#L42) pane commands together. |
-| Coupling | Keep the [grant options](../../../frontend/src/features/sharing/components/PrivacyDrawer/useGrant.ts#L42) private to the drawer. Name the inputs at the call site so their order is immaterial. |
+| Cohesion | Keep [refresh](../../../frontend/src/features/history/hooks/useHistory.ts#L54) with the other history actions. Keep the [live workspace](../../../frontend/src/features/tasting/components/LiveWorkspace/LiveWorkspace.tsx#L42) pane commands together. |
+| Coupling | Keep the [grant options](../../../frontend/src/features/sharing/components/PrivacyDrawer/useGrant.ts#L43) private to the drawer. Name the inputs at the call site so their order is immaterial. |
 | TypeScript | Mark type imports explicitly. Give each local binding its own declaration. Keep the original public prop names and defaults. Add no suppressions. |
 
 ### Checks after formatting
@@ -360,3 +360,65 @@ The [advisory review](advisory-review.md) links to the updated locations.
 - Verification used Chromium and simulated phones. Physical devices, live sign-in
   providers and external staging were outside the check. The existing compact
   wordmark discrepancy described above remains.
+
+## Single-file components, absolute imports and spacing
+
+The frontend owner applied group 16 to the source at `3480133`.
+The [ownership table](ownership.md) lists the current destinations.
+The [advisory review](advisory-review.md#review-after-the-directory-and-spacing-changes) explains all nine new size warnings.
+
+### Rules and review
+
+- Readability. Move 81 single-file components to their parent directories.
+  Separate each `if` from adjacent statements. Keep each `else` with its `if`.
+- Predictability. Next, Storybook and Vitest use the directory aliases in `tsconfig.json`.
+  Webpack removes the tilde from CSS URLs. Turbopack uses the full alias.
+  Both forms point to the same files.
+- Cohesion. Keep each dedicated story, test, style and private helper with its component.
+  Keep grouped stories in `stories`. No directory exceeds seven direct source files.
+- Coupling. Require absolute imports inside each module. Keep checks for public entry points,
+  dependency direction, cycles and route styles. Native Node tools use package imports.
+- TypeScript. Preserve type imports, export names, module order, type narrowing and existing public interfaces.
+
+### Checks
+
+The new rules rejected 81 redundant directories and 648 relative references before the move.
+The final scan covers 362 sources. It reports 43 advisories and no errors.
+A second formatting pass produced no changes.
+A separate syntax check found no missing blank lines at 756 statement boundaries around conditions.
+
+The comparison with `3480133` covered 340 files, including 27 stylesheets.
+It compared syntax trees and CSS after resolving the old and new paths.
+All 980 local references pointed to the same targets after the moves.
+The comparison excluded configuration, the token generator and verification tools.
+
+| Check | Result |
+| --- | --- |
+| Frontend | 22 architecture tests, formatting, lint, type checks, 157 unit tests and the production build passed. |
+| Design | All 275 Storybook checks and 19 visual boards passed. All story and export identities matched. |
+| Gateway | All 100 Chromium journeys passed with mock sign-in. |
+| Backend | 47 harness tests and 102 application tests passed. All 180 HTTP requests matched the reference. |
+| Local production | Browser checks passed in both policy modes and after rollback. No application violations or page errors occurred. |
+
+An initial comparison of board 18 found 917 pixels in columns 25 through 30.
+Each channel differed by at most one level. Five isolated repeats and the final full run passed.
+The reference images and tolerances stayed unchanged.
+
+### Browser observations
+
+Before the moves, manual checks covered history filters, guest selection, keyboard intensity,
+assignment cancellation, multiple infusion ranges, draft recovery and both profile views.
+The Ukrainian layout fit a 390 × 844 viewport. Mock sign-in retained the guest selections.
+Saving, corrections, public note consent, revocation, trash, restoration, tea edits, archive and repeat tasting worked.
+The test records used an isolated database.
+
+After the moves, manual checks covered the history filters, guest resume, keyboard intensity,
+reload and the transition between the profile and the wheel.
+The local gateway served the updated web container with the original database volume.
+The readiness endpoint passed.
+
+Both `main` at `e902b86` and the frontend branch showed a development hydration warning on the language icon.
+The server used the `css-` class prefix and the client used `tea-`.
+The compact wordmark still uses weight 700. The [token specification](../../specs/design-tokens/spec.md) specifies 500.
+This change preserves both existing behaviors.
+These local checks exclude physical phones, live identity providers and external staging.

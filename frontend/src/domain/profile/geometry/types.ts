@@ -1,5 +1,5 @@
-import type { Vertex } from './folds';
-import type { ProfilePoint } from '../contracts';
+import type { Vertex } from '@/domain/profile/geometry/folds';
+import type { ProfilePoint } from '@/domain/profile/contracts';
 
 export type Face = Readonly<{
   id: string;

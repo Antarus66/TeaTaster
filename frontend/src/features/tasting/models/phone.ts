@@ -7,11 +7,13 @@ export function shortcuts(current: number) {
 
 export function toggleGroup(expanded: ReadonlySet<number>, number: number) {
   const next = new Set(expanded);
+
   if (next.has(number)) {
     next.delete(number);
   } else {
     next.add(number);
   }
+
   return next;
 }
 

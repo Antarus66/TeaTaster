@@ -1,3 +1,3 @@
-export { default as Timeline } from './components/Timeline/Timeline';
-export { default as MemberHeading } from './components/MemberHeading/MemberHeading';
-export type { TimelineData } from './types/history.types';
+export { default as Timeline } from '@/features/history/components/Timeline';
+export { default as MemberHeading } from '@/features/history/components/MemberHeading';
+export type { TimelineData } from '@/features/history/types/history.types';

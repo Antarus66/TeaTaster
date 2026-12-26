@@ -3,7 +3,7 @@ import { expect, within } from 'storybook/test';
 
 import { AromaTree } from '@/domain/wheel';
 
-import { liveDraft, LiveFixture } from '../../../../../stories/tasting/LiveFixture';
+import { liveDraft, LiveFixture } from '@stories/tasting/LiveFixture';
 
 const draft = {
   ...liveDraft,

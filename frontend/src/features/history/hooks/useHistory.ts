@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 
 import type { Kind } from '@/domain/tea';
 
-import { loadHistory } from '../services/historyService';
-import type { TimelineData } from '../types/history.types';
-import type { Filters } from '../models/historyFilters';
+import { loadHistory } from '@/features/history/services/historyService';
+import type { TimelineData } from '@/features/history/types/history.types';
+import type { Filters } from '@/features/history/models/historyFilters';
 
 export function useHistory() {
   const [revision, setRevision] = useState(0);
@@ -20,9 +20,12 @@ export function useHistory() {
     // Skip a superseded effect before dispatching its requests (including Strict Mode remounts).
     queueMicrotask(async () => {
       if (!active) return;
+
       try {
         const [rows, kinds] = await loadHistory(query, page);
+
         if (!active) return;
+
         setData(rows);
         setTypes(kinds);
         setError(false);

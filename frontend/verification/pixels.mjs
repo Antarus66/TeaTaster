@@ -6,9 +6,11 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
   const expected = await readFile(expectedPath);
   const decode = (image) => sharp(image).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const [a, b] = await Promise.all([decode(expected), decode(actual)]);
+
   if (a.info.width === b.info.width && a.info.height === b.info.height && a.data.equals(b.data)) {
     return;
   }
+
   const width = Math.max(a.info.width, b.info.width);
   const height = Math.max(a.info.height, b.info.height);
   const diff = Buffer.alloc(width * height * 3);
@@ -18,6 +20,7 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
     for (let x = 0; x < width; x++) {
       const i = (y * a.info.width + x) * 4;
       const j = (y * b.info.width + x) * 4;
+
       if (
         x >= a.info.width ||
         x >= b.info.width ||
@@ -33,6 +36,7 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
         ) {
           continue;
         }
+
         // Chromium occasionally rounds antialiased digit edges by one channel level.
         if (
           desktopStepper &&
@@ -48,12 +52,15 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
           rounding++;
           continue;
         }
+
         diff[(y * width + x) * 3] = 255;
         changed++;
       }
     }
   }
+
   if (!changed) return;
+
   await Promise.all(
     ['expected', 'actual'].map((name, i) =>
       writeFile(outputPath(name + '.png'), i ? actual : expected),

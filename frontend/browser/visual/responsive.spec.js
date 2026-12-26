@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { filter } = require('../history/filters');
+const { filter } = require('#browser/history/filters.js');
 
 const sizes = [
   [1440, 900],
@@ -46,7 +46,9 @@ async function fit(page, width, height, workspace = false) {
       .map((n) => n.outerHTML.slice(0, 100)),
   }));
   expect(overflow.x, width + ' document width').toBe(0);
+
   if (workspace) expect(overflow.y, height + ' workspace height').toBe(0);
+
   expect(overflow.outside, 'outside ' + width).toEqual([]);
 }
 
@@ -285,6 +287,7 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
     await page.locator('.switch').click();
     await expect(page.locator('.tray [aria-current=true]')).toContainText('Infusion 2');
     const frames = page.locator('.panel > span[aria-hidden=true]:visible');
+
     if (w === 390) {
       await box(svg, { x: 16, width: 358, height: 358 });
       await box(page.locator('.switch'), { height: 44 });
@@ -294,13 +297,16 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
       await expect(frames).toHaveCount(1);
       await expect(page.locator('.picks [data-landscape=valley]')).toHaveCount(1);
     }
+
     const wheel = await svg.boundingBox();
     const picks = await page.locator('.picks').boundingBox();
+
     if (w < h) {
       expect(picks.y).toBeGreaterThanOrEqual(wheel.y + wheel.height);
     } else {
       expect(picks.x).toBeGreaterThanOrEqual(wheel.x + wheel.width);
     }
+
     await page.screenshot({ path: info.outputPath('workspace-' + w + '.png') });
     await page.locator('.switch').click();
   }
@@ -320,10 +326,12 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await locale(page);
   for (const [w, h] of sizes) {
     await fit(page, w, h, true);
+
     if (await page.locator('.switch').isVisible()) {
       if ((await page.locator('.switch').getAttribute('aria-expanded')) !== 'true') {
         await page.locator('.switch').click();
       }
+
       await fit(page, w, h, true);
       await expect(fields.first()).toHaveValue('95');
       await expect(page.locator('textarea')).toHaveValue('Light floral start, sweet finish.');
@@ -331,8 +339,11 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
       await expect(page.locator('button[form=save-tasting]')).toBeInViewport();
       await page.locator('.switch').click();
     }
+
     const hidden = page.locator('.tray .disclose[aria-expanded=false]');
+
     if (await hidden.isVisible()) await hidden.click();
+
     await expect(page.locator('.tray .pill')).toHaveCount(3);
   }
   await page.locator('.switch').click();
@@ -348,7 +359,9 @@ test('history paging, loading failure, empty results and filter retention', asyn
   await page.route('**/api/v1/tastings/?*', (route) => {
     const params = new URL(route.request().url()).searchParams;
     const number = params.get('page');
+
     if (state === 'failed') return route.abort();
+
     const results =
       state === 'empty'
         ? []

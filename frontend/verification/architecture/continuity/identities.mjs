@@ -15,6 +15,7 @@ export function unitResults(report) {
 
 export function journeys(report, root) {
   if (report.errors.length) throw Error(report.errors[0].message);
+
   const items = [];
 
   function collect(suite, parents) {
@@ -45,7 +46,9 @@ export function compare(expected, actual) {
   const available = new Map();
   for (const entry of actual) {
     const id = typeof entry === 'string' ? entry : entry.id;
+
     if (typeof entry !== 'string' && !entry.passed) throw Error('COVERAGE failed or skipped ' + id);
+
     available.set(id, (available.get(id) ?? 0) + 1);
   }
   const missing = [];
@@ -56,5 +59,6 @@ export function compare(expected, actual) {
       available.set(id, available.get(id) - 1);
     }
   }
+
   if (missing.length) throw Error('COVERAGE restore missing identities\n' + missing.join('\n'));
 }

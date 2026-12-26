@@ -3,7 +3,7 @@ import { expect, waitFor, within } from 'storybook/test';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Landscape, PaperDialog } from '../../..';
+import { Button, Landscape, PaperDialog } from '@/design-system';
 
 function Example() {
   const { t } = useTranslation();

@@ -6,6 +6,11 @@ export default [
   {
     rules: {
       curly: ['error', 'multi-line', 'consistent'],
+      'padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: '*', next: 'if' },
+        { blankLine: 'always', prev: 'if', next: '*' },
+      ],
       'one-var': ['error', 'never'],
       'import/first': 'error',
       'import/newline-after-import': 'error',

@@ -3,7 +3,7 @@
   font-weight: 200 900;
   font-style: normal;
   font-display: swap;
-  src: url('./source-sans-3-latin-wght-normal.woff2') format('woff2');
+  src: url('~@/design-system/tokens/fonts/source-sans-3-latin-wght-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+2000-206F;
 }
 
@@ -12,7 +12,7 @@
   font-weight: 200 900;
   font-style: normal;
   font-display: swap;
-  src: url('./source-sans-3-cyrillic-wght-normal.woff2') format('woff2');
+  src: url('~@/design-system/tokens/fonts/source-sans-3-cyrillic-wght-normal.woff2') format('woff2');
   unicode-range: U+0400-04FF;
 }
 
@@ -21,7 +21,7 @@
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src: url('./lora-cyrillic-500-normal.woff2') format('woff2');
+  src: url('~@/design-system/tokens/fonts/lora-cyrillic-500-normal.woff2') format('woff2');
   unicode-range: U+0400-04FF;
 }
 
@@ -30,7 +30,7 @@
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src: url('./lora-latin-500-normal.woff2') format('woff2');
+  src: url('~@/design-system/tokens/fonts/lora-latin-500-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+2000-206F;
 }
 
@@ -39,7 +39,7 @@
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src: url('./shippori-mincho-latin-500-normal.woff2') format('woff2');
+  src: url('~@/design-system/tokens/fonts/shippori-mincho-latin-500-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+2000-206F;
 }
 
@@ -48,6 +48,6 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  src: url('./shippori-mincho-latin-700-normal.woff2') format('woff2');
+  src: url('~@/design-system/tokens/fonts/shippori-mincho-latin-700-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+2000-206F;
 }

@@ -5,8 +5,8 @@ import '@/shared/i18n';
 import { OwnerReview } from '@/features/review';
 import { LangControls, Privacy } from '@/shell';
 import type { Display } from '@/domain/tasting';
-import { PublicReview } from '@/features/sharing/components/PublicReview/PublicReview';
-import { profileResult } from '../../stories/profile/profileFixtures';
+import { PublicReview } from '@/features/sharing/components/PublicReview';
+import { profileResult } from '@stories/profile/profileFixtures';
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
-import { violations } from '../../verification/boundaries.mjs';
-import { boards } from '../../verification/boards.mjs';
+import { violations } from '#verification/boundaries.mjs';
+import { boards } from '#verification/boards.mjs';
 
 test('reference states have distinct IDs and sizes', () => {
   expect(new Set(boards.map((b) => b.name)).size).toBe(19);

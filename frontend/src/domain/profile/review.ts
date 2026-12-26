@@ -1,6 +1,6 @@
 import type { projectReview } from '@/domain/tasting';
 
-import type { ProfileData } from './contracts';
+import type { ProfileData } from '@/domain/profile/contracts';
 
 // Keep every saved row. Filtering the wheel must never shorten a trace.
 export function reviewProfile(

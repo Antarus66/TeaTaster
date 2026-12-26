@@ -172,3 +172,12 @@ After group 14, use the same frontend worktree. No separate backend merge is nec
 - [x] 15.4 Run `npm run verify:frontend` in frontend and `python3 testing/backend/verify.py` at the root. Compare HTTP operations, tests, migration and schema results with group 2. Block integration on any missing stage or contract difference.
 - [x] 15.5 Check the gateway evidence for account isolation, callbacks, inline tea creation, draft replay, publication and profile parity. Check history queries, corrections, trash, restore, consent and revocation. Repeat affected journeys if the candidate changed since 14.7.
 - [x] 15.6 Reconcile all scenarios and quality reviews with the evidence. Run `openspec validate --all --strict`. Report the worktree, branch, candidate SHA, results, skips and staging gaps. Keep unresolved regressions and missing evidence open.
+
+## 16. Refine the frontend rules and apply them
+
+- [x] 16.1 Update the guide, component checks and fixtures. Keep the seven-file limit.
+- [x] 16.2 Require absolute imports. Check source aliases, Node aliases, CSS, re-exports and lazy imports.
+- [x] 16.3 Add formatting and lint checks for blank lines around each `if` statement.
+- [x] 16.4 Move each single-file component to its parent. Update the imports, screen entries and ownership records.
+- [x] 16.5 Format the frontend. Check that the formatter preserves comments, branch order and application behavior.
+- [x] 16.6 Run frontend, browser, backend and OpenSpec checks. Check the development containers and record the results.

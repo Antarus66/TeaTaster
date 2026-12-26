@@ -2,11 +2,18 @@
   "name": "tea-taster",
   "version": "0.0.1",
   "private": true,
+  "imports": {
+    "#tokens/*": "./src/design-system/tokens/*",
+    "#aroma-schema": "./aroma-schema.json",
+    "#storybook/*": "./.storybook/*",
+    "#browser/*": "./browser/*",
+    "#verification/*": "./verification/*"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "format": "prettier --write \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,css}\"",
+    "format": "prettier --write \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,css}\" && eslint --fix --fix-type layout src tests browser stories .storybook verification",
     "format:check": "prettier --check \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,css}\"",
     "lint": "eslint src tests browser stories .storybook verification && node verification/boundaries.mjs",
     "test": "vitest run tests src --environment jsdom --reporter=default --reporter=json --outputFile.json=test-results/unit.json",

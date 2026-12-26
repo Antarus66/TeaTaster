@@ -1,7 +1,13 @@
 import type { Plane, Selection } from '@/domain/profile';
 
-import { tokens } from '../../tokens';
-import { clamp, matches, type Mark, type Projection, type XY } from './projection';
+import { tokens } from '@/design-system/tokens';
+import {
+  clamp,
+  matches,
+  type Mark,
+  type Projection,
+  type XY,
+} from '@/design-system/profile/projection/projection';
 
 const { green, paper, ink, muted } = tokens.color;
 
@@ -14,7 +20,9 @@ function stack(anchors: number[], gap: number, height: number) {
     while (blocks.length > 1) {
       const current = blocks[blocks.length - 1];
       const previous = blocks[blocks.length - 2];
+
       if (previous.center <= current.center) break;
+
       const total = previous.count + current.count;
       previous.center += ((current.center - previous.center) * current.count) / total;
       previous.count = total;
@@ -74,7 +82,9 @@ export function leaders(
   hover?: string,
 ) {
   const { span: width, height, lift } = frame;
+
   if (lift <= 0.65) return;
+
   const { columns, small, gap, font, inset, maxWidth } = labelLayout(frame, marks, selection);
   const opacity = clamp((lift - 0.65) / 0.35);
   ctx.save();

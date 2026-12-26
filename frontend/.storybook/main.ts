@@ -1,5 +1,7 @@
 import type { StorybookConfig } from '@storybook/nextjs-vite';
 
+import { aliases } from '#verification/aliases.mjs';
+
 const config: StorybookConfig = {
   framework: '@storybook/nextjs-vite',
   stories: ['../{stories,src}/**/*.stories.tsx'],
@@ -8,7 +10,7 @@ const config: StorybookConfig = {
     const { mergeConfig } = await import('vite');
 
     return mergeConfig(config, {
-      resolve: { alias: { '@': new URL('../src', import.meta.url).pathname } },
+      resolve: { alias: aliases },
     });
   },
 

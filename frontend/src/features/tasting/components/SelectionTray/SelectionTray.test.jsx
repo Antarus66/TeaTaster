@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, expect, test, vi } from 'vitest';
 
 import '@/shared/i18n';
-import { SelectionTray } from './SelectionTray';
+import { SelectionTray } from '@/features/tasting/components/SelectionTray/SelectionTray';
 
 afterEach(cleanup);
 

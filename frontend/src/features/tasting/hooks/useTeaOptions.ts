@@ -11,6 +11,7 @@ export function useTeaOptions(owner: string, attempt: number, request: typeof ap
 
   useEffect(() => {
     if (!owner) return;
+
     let current = true;
     Promise.all([readList<Tea>(request, 'teas/', () => current), request<Kind[]>('tea-types/')])
       .then(([a, b]) => {

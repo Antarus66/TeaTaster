@@ -1,4 +1,4 @@
-export * from './AromaTree';
-export type * from './RawAromaTree';
-export * from './layout';
-export { validateWheel } from './validation';
+export * from '@/domain/wheel/AromaTree';
+export type * from '@/domain/wheel/RawAromaTree';
+export * from '@/domain/wheel/layout';
+export { validateWheel } from '@/domain/wheel/validation';

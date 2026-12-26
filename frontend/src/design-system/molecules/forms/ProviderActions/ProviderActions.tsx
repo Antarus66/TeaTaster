@@ -2,10 +2,10 @@ import Google from '@mui/icons-material/Google';
 import Facebook from '@mui/icons-material/Facebook';
 import GitHub from '@mui/icons-material/GitHub';
 
-import { IconButton } from '../../../elements/actions/IconButton/IconButton';
-import { Tooltip } from '../../../overlays';
+import { IconButton } from '@/design-system/elements/actions/IconButton';
+import { Tooltip } from '@/design-system/overlays';
 
-import styles from './ProviderActions.module.css';
+import styles from '@/design-system/molecules/forms/ProviderActions/ProviderActions.module.css';
 
 const providers = [
   { id: 'google', name: 'Google', Mark: Google },

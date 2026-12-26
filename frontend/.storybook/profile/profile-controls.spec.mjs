@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 
-import { serveCatalog } from '../static.mjs';
+import { serveCatalog } from '#storybook/static.mjs';
 
 test.beforeEach(serveCatalog);
 

@@ -1,11 +1,11 @@
 import { layout } from '@/domain/wheel';
 
-import type { Face, Plane } from './types';
-import type { ProfileData, ProfilePoint } from '../contracts';
-import { polar, sampleGap, turn, type Vertex } from './folds';
-import { betweenPlanes, type Wash } from './wash';
+import type { Face, Plane } from '@/domain/profile/geometry/types';
+import type { ProfileData, ProfilePoint } from '@/domain/profile/contracts';
+import { polar, sampleGap, turn, type Vertex } from '@/domain/profile/geometry/folds';
+import { betweenPlanes, type Wash } from '@/domain/profile/geometry/wash';
 
-export type { Face, Plane } from './types';
+export type { Face, Plane } from '@/domain/profile/geometry/types';
 
 // 586 / 2120 of the disk is open. Leave 15 model units for the focused marker.
 export const wheelSize = 674;
@@ -64,6 +64,7 @@ export function profileGeometry({ tree, groups }: ProfileData) {
     const points: ProfilePoint[] = [];
     outer.forEach(({ id }, index) => {
       if (!picked.has(id)) return;
+
       const recorded = intensities?.[id];
       const level = recorded ?? 4;
       const radius = (maxRadius * level) / 5;
@@ -77,6 +78,7 @@ export function profileGeometry({ tree, groups }: ProfileData) {
   for (let i = 1; i < planes.length; i++) {
     const lower = planes[i - 1];
     const upper = planes[i];
+
     if (
       lower.number &&
       upper.number === lower.number + 1 &&

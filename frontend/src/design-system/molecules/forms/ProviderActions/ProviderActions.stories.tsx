@@ -3,7 +3,7 @@ import { expect, within } from 'storybook/test';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ProviderActions, Text, type SignInProvider } from '../../..';
+import { ProviderActions, Text, type SignInProvider } from '@/design-system';
 
 function Example() {
   const { t } = useTranslation();

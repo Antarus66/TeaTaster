@@ -88,11 +88,19 @@ features/history/
   types/history.types.ts
 ```
 
-Keep existing JS tests valid. Each independently maintained visual unit owns a folder and one named primary implementation. Colocate its dedicated companions, including private helpers. Small private render helpers stay local. Keep a multi-component story or integration test together when splitting it would lose the scenario. Register its covered symbols in the coverage inventory. Check actual production references in the static catalog, including overlays. Preserve the public visual exports, Storybook titles and IDs. A second consumer triggers a review. Share an invariant when the consumers must evolve together. Keep small independent policies local when sharing would bind unrelated workflows. Generic controls belong in the design system from the outset. Treat the approved limits as repository checks. Split around an actual responsibility, retain dedicated companion files and use the existing bounded component exception process if extraction would harm clarity. Reject arbitrary overflow folders, pass-through hooks and line compression.
+Keep existing JS tests valid. Put a single-file component directly in its parent directory.
+Use a directory with the component name only when it has dedicated files.
+Keep its tests, styles, stories, types and private helpers there.
+Apply the same rule to nested components and the design system.
+Keep each `if` statement separate from adjacent statements with one blank line.
+Treat an `if` and its `else` branches as one statement. Small private render helpers stay local. Keep a multi-component story or integration test together when splitting it would lose the scenario. Register its covered symbols in the coverage inventory. Check actual production references in the static catalog, including overlays. Preserve the public visual exports, Storybook titles and IDs. A second consumer triggers a review. Share an invariant when the consumers must evolve together. Keep small independent policies local when sharing would bind unrelated workflows. Generic controls belong in the design system from the outset. Treat the approved limits as repository checks. Split around an actual responsibility, retain dedicated companion files and use the existing bounded component exception process if extraction would harm clarity. Reject arbitrary overflow folders, pass-through hooks and line compression.
 
 ### 2. Make ownership enforceable at module boundaries
 
-Use `@/*` for `src/*` in TypeScript, Next, Storybook, Vitest and the catalog symbol checker. Use explicit entry points such as `@/features/history`, `@/domain/tea`, `@/shared/http` and `@/design-system`. Keep relative imports internal. Enumerate necessary public secondary entries for overlays, theme, token styles and lazy renderers. Import the lazy wheel directly from its documented entry to preserve client-only loading.
+Use `@/*` for `src/*` in TypeScript, Next, Storybook, Vitest and the catalog symbol checker. Use explicit entry points such as `@/features/history`, `@/domain/tea`, `@/shared/http` and `@/design-system`. Use the source alias inside each module too.
+Use package aliases for Node scripts and files outside the source tree.
+Reject relative imports before checking their resolved targets.
+Keep the existing checks for public entry points, cycles and ownership. Enumerate necessary public secondary entries for overlays, theme, token styles and lazy renderers. Import the lazy wheel directly from its documented entry to preserve client-only loading.
 
 | Importer | Permitted targets outside its own module |
 | --- | --- |

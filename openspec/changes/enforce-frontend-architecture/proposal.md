@@ -26,7 +26,10 @@ The checks must enforce these rules.
 - Each source file has a clear owner.
 - Other modules use the owner's public entry points.
 - Dependencies follow the direction that the guide specifies.
-- Each component shares a directory with its own styles, stories and tests.
+- Store each single-file component directly in its parent directory.
+- Give a component its own directory when it has dedicated files.
+- Use absolute paths for local imports.
+- Separate each `if` statement from adjacent statements with one blank line.
 - Files and directories meet the limits in the guide.
 
 ### Phase 2 — Restructure the entire frontend

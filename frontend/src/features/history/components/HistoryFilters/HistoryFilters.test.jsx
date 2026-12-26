@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import '@/shared/i18n';
-import HistoryFilters from './HistoryFilters';
+import HistoryFilters from '@/features/history/components/HistoryFilters/HistoryFilters';
 
 afterEach(() => {
   cleanup();

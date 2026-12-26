@@ -15,7 +15,7 @@ import {
 } from '@/design-system';
 import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
 
-import { choices } from '../review/springMist';
+import { choices } from '@stories/review/springMist';
 
 const meta = { title: 'Molecules/Profile controls' } satisfies Meta;
 

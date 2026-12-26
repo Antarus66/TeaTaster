@@ -2,7 +2,7 @@ import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { mix, type SceneProps } from '@/domain/profile';
 
-import { clamp, ease, stops } from '../../profile/projection/projection';
+import { clamp, ease, stops } from '@/design-system/profile/projection/projection';
 
 // One clock for both legs. Reversals start from the last committed pose, even
 // before the first frame or while zoom is returning to its default.
@@ -25,6 +25,7 @@ export function useMotion({ state: { view }, onRest }: SceneProps, unavailable: 
 
     function finish() {
       if (frame) cancelAnimationFrame(frame);
+
       setPose({ time: end, zoom: 1 });
       rest();
       reduced?.removeEventListener('change', finish);
@@ -32,7 +33,9 @@ export function useMotion({ state: { view }, onRest }: SceneProps, unavailable: 
 
     function step(now: number) {
       const t = clamp((now - start) / duration);
+
       if (t >= 1) return finish();
+
       setPose({ time: mix(from.time, end, t), zoom: mix(from.zoom, 1, ease(t)) });
       frame = requestAnimationFrame(step);
     }
@@ -46,6 +49,7 @@ export function useMotion({ state: { view }, onRest }: SceneProps, unavailable: 
 
     return () => {
       reduced?.removeEventListener('change', finish);
+
       if (frame) cancelAnimationFrame(frame);
     };
   }, [end, unavailable]);

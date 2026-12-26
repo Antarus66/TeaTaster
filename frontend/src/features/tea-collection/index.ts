@@ -1,1 +1,1 @@
-export { Library } from './components/Library/Library';
+export { Library } from '@/features/tea-collection/components/Library';

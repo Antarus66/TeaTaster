@@ -5,9 +5,9 @@ import i18n from '@/shared/i18n';
 import { key, load } from '@/features/tasting/services/drafts';
 import { setIntensity, toggle, withPicks } from '@/features/tasting/models/selections';
 
-import { liveProfile } from './index';
-import { historicalWheel } from '../../../stories/review/historicalWheel';
-import { profileTree } from '../../../stories/profile/profileFixtures';
+import { liveProfile } from '@/domain/profile/index';
+import { historicalWheel } from '@stories/review/historicalWheel';
+import { profileTree } from '@stories/profile/profileFixtures';
 
 const initial: Draft = {
   id: 'local',

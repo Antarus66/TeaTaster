@@ -3,7 +3,7 @@ import React from 'react';
 
 import { units, type Metadata, type Metrics } from '@/domain/tasting';
 
-import { BrewingFields, Input, Rating, Select, Textarea } from '../..';
+import { BrewingFields, Input, Rating, Select, Textarea } from '@/design-system';
 
 export function MetadataForm({
   live = false,

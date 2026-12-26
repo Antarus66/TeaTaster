@@ -9,6 +9,7 @@ export async function purgeConfirmed(
   const snapshot = [...confirmed];
   for (let i = 0; i < snapshot.length; i += limit) {
     if (!current()) return;
+
     await request('trash/empty/', { ids: snapshot.slice(i, i + limit) });
   }
 }

@@ -3,9 +3,9 @@ import { expect, test } from 'vitest';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 
-import { layout } from './layout';
-import { AromaTree } from './AromaTree';
-import schema from '../../../aroma-schema.json';
+import { layout } from '@/domain/wheel/layout';
+import { AromaTree } from '@/domain/wheel/AromaTree';
+import schema from '#aroma-schema';
 
 function adapt(n) {
   return {

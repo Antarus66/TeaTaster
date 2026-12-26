@@ -15,9 +15,11 @@ async function login(page, provider = 'github', cancel = false, source = 'header
     back.searchParams.set(cancel ? 'error' : 'code', cancel ? 'access_denied' : 'fixture');
     await route.fulfill({ status: 302, headers: { location: back.href } });
   });
+
   if (source === 'header') {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   }
+
   const surface =
     source === 'details'
       ? page.getByRole('group', { name: 'Sign in to keep your history' })
@@ -25,6 +27,7 @@ async function login(page, provider = 'github', cancel = false, source = 'header
   await surface
     .getByRole('button', { name: new RegExp('^Sign in with ' + provider + '$', 'i') })
     .click();
+
   if (!cancel) await expect(page.getByLabel('Profile menu')).toBeVisible();
 }
 

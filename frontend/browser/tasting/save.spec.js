@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const { allTeas } = require('../shared/fixture');
-const { login } = require('../shared/login');
+const { allTeas } = require('#browser/shared/fixture.js');
+const { login } = require('#browser/shared/login.js');
 
 test.skip(!process.env.MOCK_OAUTH);
 
@@ -80,7 +80,9 @@ test('lost response retries the original body once and clears matching draft', a
     bodies.push(r.request().postDataJSON());
     const res = await r.fetch();
     responses.push(await res.json());
+
     if (bodies.length === 1) return r.abort();
+
     await r.fulfill({ response: res });
   });
   await page.getByText('Save tasting').click();

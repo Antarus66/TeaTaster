@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 
 import type { Kind, Tea } from '@/domain/tea';
 
-import { loadArchive, loadCollection, writeTea, type TeaChange } from '../services/teaService';
+import {
+  loadArchive,
+  loadCollection,
+  writeTea,
+  type TeaChange,
+} from '@/features/tea-collection/services/teaService';
 
 function useArchive(revision: number) {
   const [expanded, setExpanded] = useState(false);
@@ -12,6 +17,7 @@ function useArchive(revision: number) {
 
   useEffect(() => {
     if (!expanded) return;
+
     let active = true;
     loadArchive(() => active)
       .then((rows) => {
@@ -91,8 +97,11 @@ export function useCollection() {
     setError(false);
     try {
       await writeTea(id, data);
+
       if (!('archive' in data)) setEditing(undefined);
+
       if (restoring) archive.remove(id);
+
       refresh();
     } catch {
       if (restoring) {

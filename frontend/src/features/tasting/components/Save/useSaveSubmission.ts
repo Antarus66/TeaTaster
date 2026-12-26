@@ -4,9 +4,9 @@ import { useRequestFullWheel } from '@/design-system/organisms/ProfileWorkspace/
 import { isInfusionNumber, type Draft } from '@/domain/tasting';
 import { Failure, type api } from '@/shared/http';
 
-import { useDraft } from '../../hooks/Drafts';
-import { invalidMeasurement } from '../../models/measurements';
-import { receiptRevision, saveTasting } from '../../services/saveTasting';
+import { useDraft } from '@/features/tasting/hooks/Drafts';
+import { invalidMeasurement } from '@/features/tasting/models/measurements';
+import { receiptRevision, saveTasting } from '@/features/tasting/services/saveTasting';
 
 type Options = {
   request: typeof api;
@@ -37,6 +37,7 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
 
   useEffect(() => {
     if (!error || !revealError.current) return;
+
     revealError.current = false;
     alert.current?.scrollIntoView?.({ block: 'nearest' });
   }, [error]);
@@ -44,6 +45,7 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
   async function handleFailure(error: unknown, draft: Draft, pendingRevision: number) {
     requestFullWheel();
     revealError.current = true;
+
     if (error instanceof Failure && error.status === 400) {
       // Keep the rejection visible when the pending lock releases on a compact screen.
       reveal?.();
@@ -64,6 +66,7 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
       setError('ui.offline');
       return;
     }
+
     if (!draft.pending) {
       if (!draft.tea && !creating) {
         setMissingTea(true);
@@ -71,10 +74,14 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
         requestAnimationFrame(() => document.getElementById('tea-choice')?.focus());
         return;
       }
+
       const invalidGroup = invalidMeasurement(draft);
+
       if (invalidGroup !== undefined) {
         reveal?.();
+
         if (isInfusionNumber(invalidGroup)) await edit((d) => ({ ...d, current: invalidGroup }));
+
         requestAnimationFrame(() =>
           document.querySelector<HTMLInputElement>('.saveForm input:invalid')?.focus(),
         );
@@ -82,11 +89,13 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
         return;
       }
     }
+
     setSending(true);
     setError('');
     const pendingRevision = receiptRevision(draft);
     try {
       const result = await saveTasting(draft, { request, edit, acknowledge, refresh });
+
       if (result === 'changed') {
         requestFullWheel();
         reveal?.();
@@ -104,6 +113,7 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
   function submit(draft: Draft, creating: boolean) {
     // Two submissions can arrive before React commits the disabled state.
     if (submitting.current || sending) return;
+
     submitting.current = true;
     void send(draft, creating).finally(() => {
       submitting.current = false;

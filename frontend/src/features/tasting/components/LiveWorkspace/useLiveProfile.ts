@@ -5,7 +5,7 @@ import { liveProfile } from '@/domain/profile';
 import type { Draft } from '@/domain/tasting';
 import { AromaTree } from '@/domain/wheel';
 
-import { useDraft } from '../../hooks/Drafts';
+import { useDraft } from '@/features/tasting/hooks/Drafts';
 
 export function useLiveProfile(draft: Draft | undefined, showSelections: () => void) {
   const {
@@ -27,9 +27,11 @@ export function useLiveProfile(draft: Draft | undefined, showSelections: () => v
 
   function changeInfusion(current: number) {
     if (!draft || draft.pending || !draft.tracking || draft.current === current) return;
+
     showSelections();
     void edit((latest) => {
       const sameDraft = latest.id === draft.id && latest.owner === draft.owner;
+
       if (!sameDraft || !latest.tracking || latest.pending || latest.current === current) {
         return latest;
       }

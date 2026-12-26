@@ -1,6 +1,12 @@
 import { expect, test } from 'vitest';
 
-import { applyFilters, filterOptions, filterValue, keys, removeFilter } from './historyFilters';
+import {
+  applyFilters,
+  filterOptions,
+  filterValue,
+  keys,
+  removeFilter,
+} from '@/features/history/models/historyFilters';
 
 test('all criteria, including stable retired aroma IDs with localized labels', () => {
   expect(keys).toEqual(['name', 'producer', 'type', 'aroma', 'start', 'end', 'rating']);

@@ -1,9 +1,16 @@
 import { execFileSync } from 'node:child_process';
 
-import { artifacts, read } from './artifacts.mjs';
-import { compare, journeys, unitCases, unitResults } from './identities.mjs';
+import { artifacts, read } from '#verification/architecture/continuity/artifacts.mjs';
+import {
+  compare,
+  journeys,
+  unitCases,
+  unitResults,
+} from '#verification/architecture/continuity/identities.mjs';
 
-const expected = read(new URL('./expected.json', import.meta.url));
+const expected = read(
+  new URL(import.meta.resolve('#verification/architecture/continuity/expected.json')),
+);
 
 function check(group, items) {
   compare(expected[group], items);

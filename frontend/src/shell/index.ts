@@ -1,3 +1,3 @@
-export { default as Privacy } from './components/Privacy/Privacy';
-export { default as LangControls } from './components/LangControls/LangControls';
-export { default as Layout } from './components/Layout/Layout';
+export { default as Privacy } from '@/shell/components/Privacy';
+export { default as LangControls } from '@/shell/components/LangControls';
+export { default as Layout } from '@/shell/components/Layout';

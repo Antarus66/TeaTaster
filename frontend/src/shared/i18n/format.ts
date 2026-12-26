@@ -1,5 +1,5 @@
-import en from './locales/en.json';
-import ua from './locales/ua.json';
+import en from '@/shared/i18n/locales/en.json';
+import ua from '@/shared/i18n/locales/ua.json';
 
 // ua is the persisted preference and catalog key. Intl expects Ukrainian as uk.
 export const locale = (language: string) => (language === 'ua' ? 'uk-UA' : 'en-GB');

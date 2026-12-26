@@ -3,7 +3,7 @@ import React from 'react';
 import { expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
-import { MetadataForm } from './MetadataForm';
+import { MetadataForm } from '@/design-system/organisms/MetadataForm/MetadataForm';
 import { numbers, parameters, submission } from '@/domain/tasting';
 
 test('submission projects only active strengths, while corrections omit observations', () => {

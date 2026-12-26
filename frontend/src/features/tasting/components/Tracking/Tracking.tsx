@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, InfusionSelector } from '@/design-system';
 import { maxInfusions, type Draft } from '@/domain/tasting';
 
-import { shortcuts } from '../../models/phone';
-import { useDraft } from '../../hooks/Drafts';
-import Counter from '../Counter/Counter';
+import { shortcuts } from '@/features/tasting/models/phone';
+import { useDraft } from '@/features/tasting/hooks/Drafts';
+import Counter from '@/features/tasting/components/Counter/Counter';
 
 import styles from '@/design-system/styles/phone.module.css';
 
@@ -29,6 +29,7 @@ export default function Tracking({
   function change() {
     const needsAssignments =
       !draft.tracking && Object.values(draft.picks).some((numbers) => numbers.length === 0);
+
     if (needsAssignments) {
       onAssign();
     } else {

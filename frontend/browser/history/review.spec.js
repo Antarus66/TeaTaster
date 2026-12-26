@@ -1,6 +1,6 @@
-const { expectWheelPaper } = require('../shared/wheelPaper');
+const { expectWheelPaper } = require('#browser/shared/wheelPaper.js');
 const { test, expect } = require('@playwright/test');
-const { fixture } = require('../shared/fixture');
+const { fixture } = require('#browser/shared/fixture.js');
 
 test.skip(!process.env.MOCK_OAUTH);
 
@@ -141,7 +141,9 @@ test('admin login and missing pages load the same paper tile as the application'
         page.evaluate(async () => {
           const tile = new Image();
           const background = getComputedStyle(document.body).backgroundImage;
+
           if (!background.includes('paper-fibre')) return null;
+
           tile.src = background.slice(5, -2);
           await tile.decode();
 

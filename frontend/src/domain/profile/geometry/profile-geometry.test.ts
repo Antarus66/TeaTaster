@@ -3,10 +3,10 @@ import { expect, it } from 'vitest';
 import type { Intensity } from '@/domain/tasting';
 import { AromaTree } from '@/domain/wheel';
 
-import type { ProfilePoint } from '../contracts';
-import { maxRadius, profileGeometry } from './index';
-import { polar, sampleGap, turn, type Vertex } from './folds';
-import { profileFixtures as fixtures } from '../../../../stories/profile/profileFixtures';
+import type { ProfilePoint } from '@/domain/profile/contracts';
+import { maxRadius, profileGeometry } from '@/domain/profile/geometry/index';
+import { polar, sampleGap, turn, type Vertex } from '@/domain/profile/geometry/folds';
+import { profileFixtures as fixtures } from '@stories/profile/profileFixtures';
 
 const radius = (v: Vertex) => Math.hypot(v.x, v.z);
 const angle = (v: Vertex) => (Math.atan2(v.x, -v.z) + turn) % turn;
@@ -167,11 +167,13 @@ it('joins the Spring Mist shoulders smoothly and closes the 135° and wide retur
     const p = points.find((v) => v.id === first)!;
     const q = points.find((v) => v.id === last)!;
     const degrees = (((q.angle - p.angle + turn) % turn) * 360) / turn;
+
     if (index === 2) {
       expect(degrees).toBeCloseTo(135);
     } else {
       expect(degrees).toBeGreaterThan(180);
     }
+
     const gap = checkGap(p, q);
     expect(sampleGap(p, q)).toEqual(gap);
     for (const [a, b] of [

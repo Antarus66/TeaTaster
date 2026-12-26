@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { login } = require('../shared/login');
+const { login } = require('#browser/shared/login.js');
 
 const leaf = (page) => page.locator('[data-ring=outer][aria-label=Lemon]');
 const marker = (page) => page.locator('.tray [data-intensity]');
@@ -150,10 +150,15 @@ test('tracked and session values survive offline edits, guest claim, rejection a
   const bodies = [];
   await page.route('**/api/v1/tastings/', async (route) => {
     if (route.request().method() !== 'POST') return route.continue();
+
     bodies.push(route.request().postDataJSON());
+
     if (bodies.length === 1) return route.fulfill({ status: 400, json: { detail: 'Rejected' } });
+
     const response = await route.fetch();
+
     if (bodies.length === 2) return route.abort();
+
     await route.fulfill({ response });
   });
   const save = page.getByText('Save tasting', { exact: true });

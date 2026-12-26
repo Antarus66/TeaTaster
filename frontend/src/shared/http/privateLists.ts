@@ -34,19 +34,26 @@ export async function readList<T extends Item>(
   let url = path;
   for (;;) {
     const page = await request(url);
+
     if (!current()) throw new Error('Obsolete request');
+
     if (!hasRows(page) || page.results.length > limit) throw new Error('Invalid list page');
+
     for (const row of page.results) {
       if (!hasId(row) || ids.has(row.id)) throw new Error('Invalid record ID');
+
       // The endpoint contract supplies the remaining fields of T.
       rows.push(row as T);
       ids.add(row.id);
     }
     const cursor = page.next;
+
     if (cursor === null) return rows;
+
     if (!page.results.length || typeof cursor !== 'string' || !cursor || cursors.has(cursor)) {
       throw new Error('Invalid continuation');
     }
+
     cursors.add(cursor);
     url = path + (path.includes('?') ? '&' : '?') + 'cursor=' + encodeURIComponent(cursor);
   }

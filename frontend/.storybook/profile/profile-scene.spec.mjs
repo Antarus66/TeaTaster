@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { serveCatalog } from '../static.mjs';
+import { serveCatalog } from '#storybook/static.mjs';
 
 test.beforeEach(serveCatalog);
 
@@ -53,6 +53,7 @@ test('the first infusion stays on the wheel through orbit and zoom', async ({ pa
   await expect(first).toHaveAttribute('aria-pressed', 'true');
   for (const key of [null, 'ArrowRight', '=']) {
     if (key) await canvas.press(key);
+
     // Locate the level-one Lemon on the transformed disk independently of the canvas.
     const position = await stage.evaluate((el) => {
       const disk = el.querySelector('[style*="matrix("]');

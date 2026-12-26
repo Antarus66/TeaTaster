@@ -1,11 +1,11 @@
 import React, { useImperativeHandle, useRef, useState } from 'react';
 
-import { Input } from '../../../elements/fields/Input/Input';
-import { Surface } from '../../../elements/layout/Surface/Surface';
-import { Text } from '../../../elements/content/Text/Text';
-import type { Intensity, IntensityHandle, SliderPosition } from '../../../contracts';
+import { Input } from '@/design-system/elements/fields/Input';
+import { Surface } from '@/design-system/elements/layout/Surface';
+import { Text } from '@/design-system/elements/content/Text';
+import type { Intensity, IntensityHandle, SliderPosition } from '@/design-system/contracts';
 
-import s from './IntensitySlider.module.css';
+import s from '@/design-system/molecules/selections/IntensitySlider/IntensitySlider.module.css';
 
 type Props = {
   ref?: React.Ref<IntensityHandle>;
@@ -34,6 +34,7 @@ export function IntensitySlider({ ref, label, labels, value, preview, onChange, 
   useImperativeHandle(ref, () => ({
     at(x, y) {
       const rect = input.current!.getBoundingClientRect();
+
       if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return level(x);
     },
 
@@ -92,6 +93,7 @@ export function IntensitySlider({ ref, label, labels, value, preview, onChange, 
           }}
           onPointerDown={(e) => {
             if (!e.isPrimary || e.button !== 0) return;
+
             e.preventDefault();
             e.currentTarget.setPointerCapture(e.pointerId);
             set(level(e.clientX));
@@ -105,7 +107,9 @@ export function IntensitySlider({ ref, label, labels, value, preview, onChange, 
           }}
           onPointerUp={(e) => {
             if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+
             const b = e.currentTarget.getBoundingClientRect();
+
             if (
               e.clientY < b.top ||
               e.clientY > b.bottom ||

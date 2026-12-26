@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const { login } = require('../shared/login');
-const { write } = require('../shared/fixture');
+const { login } = require('#browser/shared/login.js');
+const { write } = require('#browser/shared/fixture.js');
 
 // Run only in a disposable Compose project. Publication appends immutable versions.
 test('admin publication during a guest tasting preserves the historical public result', async ({

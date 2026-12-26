@@ -112,6 +112,7 @@ test('hover previews picks and selection stays stronger across rings after a fam
   for (const name of ['Sweet', 'Fresh', 'Lemon']) {
     const choice = svg.locator('[data-ring]').filter({ hasText: new RegExp('^' + name + '$') });
     const label = choice.locator('text');
+
     if (name === 'Sweet') {
       const arc = label.locator('textPath');
       await expect(arc).toHaveText(name);
@@ -121,6 +122,7 @@ test('hover previews picks and selection stays stronger across rings after a fam
       await expect(label).toHaveCSS('text-decoration-line', 'underline');
       await choice.press('Space');
     }
+
     const highlight = choice.locator('path[pointer-events="none"]');
     const box = await label.boundingBox();
     const x = box.x + box.width / 2;
@@ -182,11 +184,13 @@ for (const touch of [false, true]) {
         const point = new DOMPoint(0, -987).matrixTransform(sector.getScreenCTM());
         return { x: point.x, y: point.y };
       });
+
       if (touch) {
         await page.touchscreen.tap(x, y);
       } else {
         await page.mouse.click(x, y);
       }
+
       await expect(lemon).toHaveAttribute('aria-pressed', 'false');
       await expect(fill).toHaveAttribute('d', /A980,980/);
     });

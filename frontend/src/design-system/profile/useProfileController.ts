@@ -17,6 +17,7 @@ export function useProfileController(
   const { identity, data } = route;
   const [inspection, set] = useState(() => initial(identity));
   const checked = reconcile(inspection, route);
+
   if (checked !== inspection) set(checked);
 
   // An asynchronous save failure must reveal the form without applying a pending choice.
@@ -39,8 +40,10 @@ export function useProfileController(
 
   function dispatch(event: ProfileEvent) {
     if (!data.tree) return;
+
     if (event.type === 'view') {
       if (event.view === state.view) return;
+
       if (event.view !== 'wheel') {
         set({ ...state, view: event.view });
         return;
@@ -48,6 +51,7 @@ export function useProfileController(
 
       // Never derive a draft update from a traced occurrence.
       const manual = inspection.manual;
+
       if (route.mode === 'live') {
         if (!route.pending && manual && manual !== current && numbers.includes(manual)) {
           route.onCurrent(manual);
@@ -55,11 +59,13 @@ export function useProfileController(
       } else if (number !== current) {
         route.onFilter(number);
       }
+
       requestFullWheel();
       return;
     }
 
     if (state.view === 'wheel') return;
+
     switch (event.type) {
       case 'panel':
         set({ ...state, panel: event.panel });
@@ -70,7 +76,9 @@ export function useProfileController(
         break;
       case 'select': {
         const choice = repeated(selection, event.selection) ? all : event.selection;
+
         if (choice.kind === 'group' && !numbers.includes(choice.number)) return;
+
         set({
           ...state,
           selection: choice,

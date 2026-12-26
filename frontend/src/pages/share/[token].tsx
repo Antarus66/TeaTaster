@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router';
 
-import { SharedResult } from '@/features/sharing/components/SharedResult/SharedResult';
+import { SharedResult } from '@/features/sharing/components/SharedResult';
 import { LangControls } from '@/shell';
 
 export default function Shared() {

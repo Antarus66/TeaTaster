@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { expect, test } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { TeaForm } from './TeaForm';
+import { TeaForm } from '@/design-system/organisms/TeaForm/TeaForm';
 import { empty, fields } from '@/domain/tea';
 
 test('minimal tea and optional metadata with validation feedback', () => {

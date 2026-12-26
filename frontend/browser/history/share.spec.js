@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { fixture, write } = require('../shared/fixture');
+const { fixture, write } = require('#browser/shared/fixture.js');
 
 test.skip(!process.env.MOCK_OAUTH);
 
@@ -9,7 +9,9 @@ async function share(page, path, existing = false) {
   await privacy.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Include my notes');
+
   if (!existing) await dialog.getByText('Create new link').click();
+
   const url = await dialog.getByLabel('Public link').inputValue();
   await dialog.getByText('Copy link').click();
   await expect(dialog.getByText(/Copied|Select and copy/)).toBeVisible();
@@ -37,6 +39,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
     window.draftReads = 0;
     Storage.prototype.getItem = function (key) {
       if (key === 'tea.drafts') window.draftReads++;
+
       return read.call(this, key);
     };
   });
@@ -81,11 +84,13 @@ test('a separate visitor sees trash, restoration, and purge', async ({ page, bro
 
   async function verify(available) {
     await guest.goto(url);
+
     if (available) {
       await expect(guest.getByRole('heading', { name })).toBeVisible();
     } else {
       await expect(guest.getByText('Unavailable')).toBeVisible();
     }
+
     await expect(guest.locator('.tray [data-intensity]')).toHaveText(available ? ['4', '2'] : []);
   }
 

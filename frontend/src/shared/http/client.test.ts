@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { api, Failure, sendRequest } from './client';
+import { api, Failure, sendRequest } from '@/shared/http/client';
 
 afterEach(() => {
   vi.unstubAllGlobals();

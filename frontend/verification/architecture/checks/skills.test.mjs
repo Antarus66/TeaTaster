@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 
-import { verifySkills } from '../skills.mjs';
-import { skills } from '../policy.mjs';
+import { verifySkills } from '#verification/architecture/skills.mjs';
+import { skills } from '#verification/architecture/policy.mjs';
 
 const root = resolve('..');
 

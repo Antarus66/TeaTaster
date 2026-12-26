@@ -7,7 +7,7 @@ import { locale } from '@/shared/i18n/format';
 import type { Aroma } from '@/domain/wheel';
 import { maxInfusions, type Draft } from '@/domain/tasting';
 
-import styles from './AssignInfusions.module.css';
+import styles from '@/features/tasting/components/AssignInfusions/AssignInfusions.module.css';
 
 const rangeSize = 5;
 

@@ -72,6 +72,7 @@ export function submission(d: Draft) {
   if (d.tracking && Object.values(d.picks).some((nums) => !nums.length)) {
     throw Error('Missing assignments');
   }
+
   const data = parameters(d, numbers(d));
 
   return {

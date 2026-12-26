@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { DialogActions, DialogContent, DialogTitle, MenuItem } from '@/design-system/overlays';
 import * as D from '@/design-system';
 
-import { BrewingSummary, ChipList, Rating } from './Molecules.stories';
+import { BrewingSummary, ChipList, Rating } from '@stories/catalog/Molecules.stories';
 
 const meta = { title: 'Organisms' };
 

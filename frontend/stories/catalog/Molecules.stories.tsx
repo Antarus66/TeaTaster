@@ -6,7 +6,7 @@ import { tokens } from '@/design-system/tokens';
 import * as D from '@/design-system';
 import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity';
 
-import schema from '../../aroma-schema.json';
+import schema from '#aroma-schema';
 
 const meta = { title: 'Molecules' } satisfies Meta;
 
@@ -48,6 +48,7 @@ export function AromaStrengths() {
       {([1, 2, 3, 4, 5, undefined] as const).map((value, i) => {
         const label = t(i === 3 ? 'aromas.roasted-sesame-seeds' : 'aromas.rose');
         const color = schema.children[i].color ?? tokens.color.field;
+
         if (hidden.includes(i)) return null;
 
         return (

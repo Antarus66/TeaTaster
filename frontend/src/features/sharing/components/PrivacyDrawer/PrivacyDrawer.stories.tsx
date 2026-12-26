@@ -7,8 +7,8 @@ import { Result } from '@/design-system/organisms/Result/Result';
 import { Layout } from '@/shell';
 import { SessionContext } from '@/features/account';
 
-import { PrivacyDrawer, type Grant } from '../..';
-import { profileResult } from '../../../../../stories/profile/profileFixtures';
+import { PrivacyDrawer, type Grant } from '@/features/sharing';
+import { profileResult } from '@stories/profile/profileFixtures';
 
 const noop = () => {};
 type State = 'active' | 'private' | 'pending' | 'loading' | 'error' | 'guest' | 'visible';
@@ -52,16 +52,20 @@ function PrivacyExample({ state }: { state: State }) {
               ? undefined
               : async (method, _, include) => {
                   if (state === 'loading') return new Promise<Grant>(() => {});
+
                   if (failed.current) {
                     failed.current = false;
                     throw Error();
                   }
+
                   if (method === 'DELETE') {
                     grant.current = { ...grant.current, path: null, include_notes: false };
                   }
+
                   if (method === 'POST') {
                     grant.current = { ...grant.current, path: '/share/mist-2' };
                   }
+
                   if (method === 'PATCH') {
                     grant.current = { ...grant.current, include_notes: !!include };
                   }

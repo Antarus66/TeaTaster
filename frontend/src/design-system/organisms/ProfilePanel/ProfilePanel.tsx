@@ -5,13 +5,13 @@ import { locale } from '@/shared/i18n/format';
 import { layout } from '@/domain/wheel';
 import type { PanelProps, PanelTab, ProfileData, ProfileGroup, Selection } from '@/domain/profile';
 
-import { AllControl, Heading, ScrollPanel, TabPanel, Tabs, TraceSelect } from '../..';
-import { profileIntensity } from '../../labels/profile';
-import { Infusions } from './Infusions/Infusions';
-import { Table } from './Table/Table';
-import { useReveal } from './useReveal';
+import { AllControl, Heading, ScrollPanel, TabPanel, Tabs, TraceSelect } from '@/design-system';
+import { profileIntensity } from '@/design-system/labels/profile';
+import { Infusions } from '@/design-system/organisms/ProfilePanel/Infusions';
+import { Table } from '@/design-system/organisms/ProfilePanel/Table';
+import { useReveal } from '@/design-system/organisms/ProfilePanel/useReveal';
 
-import s from './ProfilePanel.module.css';
+import s from '@/design-system/organisms/ProfilePanel/ProfilePanel.module.css';
 
 const compact =
   '(max-width: 760px), (max-width: 1120px) and (orientation: portrait), (max-height: 490px)';
@@ -71,6 +71,7 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
   const noAromas = !groups.length || (panel === 'table' && !rows.length);
   let summary = tracking ? t('ui.allInfusions') : t('ui.allAromas');
   let detail = t(tracking ? 'profile.guidance' : 'profile.sessionGuidance');
+
   if (aroma) {
     summary = [aroma.label, groupName].filter(Boolean).join(' · ');
     detail =

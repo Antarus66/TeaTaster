@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'vitest';
 
 import { submission } from '@/domain/tasting';
 
-import { key, load } from './drafts';
+import { key, load } from '@/features/tasting/services/drafts';
 
 afterEach(() => localStorage.removeItem(key));
 

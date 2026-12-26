@@ -15,9 +15,9 @@ import {
   type LandscapeScene,
 } from '@/design-system';
 
-import { choices, spring } from '../review/springMist';
+import { choices, spring } from '@stories/review/springMist';
 
-import css from './InkLandscapes.module.css';
+import css from '@stories/foundations/InkLandscapes.module.css';
 
 const scenes = [
   ['hills', 'Morning mist', 'Ранковий туман'],
@@ -79,6 +79,7 @@ function Gallery() {
                 aria-pressed={i === picked}
                 onClick={(e) => {
                   choose(i);
+
                   if (e.detail && window.matchMedia('(max-width:900px)').matches) {
                     sample.current?.scrollIntoView({ block: 'start' });
                   }

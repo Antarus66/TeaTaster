@@ -3,8 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import '@/shared/i18n';
 import { AromaTree } from '@/domain/wheel';
-import AromaCircle from '../AromaCircle/AromaCircle';
-import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
+import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
+import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 import { profileGeometry, wheelSize } from '@/domain/profile';
 import {
   hitTest,
@@ -12,11 +12,11 @@ import {
   projection,
   stops,
   type Mark,
-} from '../../profile/projection/projection';
-import { levels } from '../../profile/projection/annotations';
-import { paint } from '../../profile/projection/paint';
-import { tokens } from '../../tokens';
-import ProfileScene from './ProfileScene';
+} from '@/design-system/profile/projection/projection';
+import { levels } from '@/design-system/profile/projection/annotations';
+import { paint } from '@/design-system/profile/projection/paint';
+import { tokens } from '@/design-system/tokens';
+import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 
 afterEach(() => {
   cleanup();
@@ -84,6 +84,7 @@ it('keeps the lone first contour, markers and infusion leader on the disk throug
     for (const point of first.points) {
       expect(frame.mark(point)).toEqual(frame.project({ ...point, y: 0 }));
     }
+
     if (time === stops.tower) {
       expect(frame.cy).toBeCloseTo(viewport.height / 2 - 16 * frame.scale * Math.cos(camera.tilt));
       expect(levels(frame, planes, true)[0].anchor.y).toBe(frame.cy);

@@ -1,7 +1,7 @@
 import type { TimelineData } from '@/features/history';
 import type { Display } from '@/domain/tasting';
 
-import schema from '../../aroma-schema.json';
+import schema from '#aroma-schema';
 
 const names = [
   ['Lemon', 'Лимон', 'fruits'],

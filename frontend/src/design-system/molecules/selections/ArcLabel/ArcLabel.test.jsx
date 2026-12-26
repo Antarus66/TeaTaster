@@ -1,12 +1,12 @@
 import React from 'react';
-import { categoryLabel, lowerHalf } from '../../../organisms/AromaCircle/labels';
-import AromaCircle from '../../../organisms/AromaCircle/AromaCircle';
+import { categoryLabel, lowerHalf } from '@/design-system/organisms/AromaCircle/labels';
+import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { adapt } from '@/domain/tasting';
 import '@/shared/i18n';
 import { render } from '@testing-library/react';
 import { expect, test } from 'vitest';
 
-import { ArcLabel } from './ArcLabel';
+import { ArcLabel } from '@/design-system/molecules/selections/ArcLabel/ArcLabel';
 
 test('independent arc references preserve centered text order across locale changes', () => {
   const pair = (label) =>

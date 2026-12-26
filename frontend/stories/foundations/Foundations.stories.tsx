@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { tokens } from '@/design-system/tokens';
 import * as D from '@/design-system';
 
-import schema from '../../aroma-schema.json';
-import * as A from '../catalog/Atoms.stories';
-import * as M from '../catalog/Molecules.stories';
-import * as O from '../catalog/Organisms.stories';
+import schema from '#aroma-schema';
+import * as A from '@stories/catalog/Atoms.stories';
+import * as M from '@stories/catalog/Molecules.stories';
+import * as O from '@stories/catalog/Organisms.stories';
 
 const meta = { title: 'Foundations/Tokens' } satisfies Meta;
 

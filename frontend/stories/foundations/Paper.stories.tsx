@@ -47,6 +47,7 @@ export const PageBackground: StoryObj<typeof meta> = {
   play: async ({ canvasElement }) => {
     const body = canvasElement.ownerDocument.body;
     const texture = getComputedStyle(body).backgroundImage;
+
     if (
       texture === 'none' ||
       getComputedStyle(canvasElement.firstElementChild!.lastElementChild!).backgroundImage ===

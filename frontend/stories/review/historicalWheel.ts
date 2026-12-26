@@ -2,8 +2,8 @@ import type { RawAroma } from '@/domain/wheel';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 
-import schema from '../../aroma-schema.json';
-import { comparison } from './springMist';
+import schema from '#aroma-schema';
+import { comparison } from '@stories/review/springMist';
 
 // Preserve the IDs of the shared timeline fixture while rendering all three rings.
 export const selected = [

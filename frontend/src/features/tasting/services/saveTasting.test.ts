@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 
 import { submission, type Draft } from '@/domain/tasting';
 
-import { saveTasting } from './saveTasting';
+import { saveTasting } from '@/features/tasting/services/saveTasting';
 
 const draft: Draft = {
   owner: 'owner',

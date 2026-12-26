@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 import Detail from '@/pages/tastings/[id]';
 import Shared from '@/pages/share/[token]';
-import { comparison } from '../../stories/review/springMist';
+import { comparison } from '@stories/review/springMist';
 import '@/shared/i18n';
 
 const { api, start } = vi.hoisted(() => ({ api: vi.fn(), start: vi.fn() }));

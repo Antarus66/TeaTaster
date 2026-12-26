@@ -1,12 +1,13 @@
 import { expect, test } from 'vitest';
 import ts from 'typescript';
+import { ESLint } from 'eslint';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-import { checkOwner, inventory } from '../inventory.mjs';
-import { components, measure } from '../components.mjs';
-import { features, roots } from '../policy.mjs';
+import { checkOwner, inventory } from '#verification/architecture/inventory.mjs';
+import { components, measure } from '#verification/architecture/components.mjs';
+import { features, roots } from '#verification/architecture/policy.mjs';
 
 function inspect(data) {
   const issues = [];
@@ -33,7 +34,7 @@ test('one wrapped or default primary, private helper and dedicated companions', 
   };
   expect(inspect(valid)).toEqual([]);
   expect(inspect({ ...valid, 'tests/HistoryFilters.test.jsx': '' })).toHaveLength(1);
-  expect(inspect({ [file]: 'export const HistoryFilters=memo(()=>null)' })).toEqual([]);
+  expect(inspect({ ...valid, [file]: 'export const HistoryFilters=memo(()=>null)' })).toEqual([]);
   expect(inspect({ [file]: 'export default memo(function Other(){})' })).toHaveLength(1);
   expect(
     inspect({
@@ -43,6 +44,21 @@ test('one wrapped or default primary, private helper and dedicated companions', 
       [dir + 'Second.tsx']: 'export function Second(){}',
     }),
   ).toHaveLength(3);
+});
+
+test('single-file views share a parent until they acquire a companion', () => {
+  const parent = 'src/features/history/components/';
+  const flat = {
+    [parent + 'HistoryFilters.tsx']: 'export default function HistoryFilters(){}',
+    [parent + 'Timeline.tsx']: 'export const Timeline=memo(()=>null)',
+    'stories/History.stories.tsx': '',
+  };
+  expect(inspect(flat)).toEqual([]);
+  expect(inspect({ ...flat, [parent + 'Timeline.test.tsx']: '' })).toHaveLength(1);
+  expect(inspect({ [file]: 'export const HistoryFilters=memo(()=>null)' })).toHaveLength(1);
+  const design = 'src/design-system/elements/actions/';
+  expect(inspect({ [design + 'Button.tsx']: 'export function Button(){}' })).toEqual([]);
+  expect(inspect({ [design + 'Button/Button.tsx']: 'export function Button(){}' })).toHaveLength(1);
 });
 
 test('locations and roles', () => {
@@ -138,4 +154,27 @@ test('rejects a misplaced view or a story disconnected from the primary componen
   edges.set('fixture.tsx', [story]);
   check();
   expect(issues).toEqual(['LOCATION']);
+});
+
+test('formatting separates adjacent guards and keeps the else branch attached', async () => {
+  const format = new ESLint({ fix: true, fixTypes: ['layout'] });
+  const expected = `function check(value) {
+  const length = value.length;
+
+  if (!length) return 0;
+
+  if (length === 1) return 1;
+  else if (length === 2) return 2;
+
+  return 3;
+}
+`;
+  const compact = expected.replaceAll('\n\n', '\n');
+
+  for (const filePath of ['src/example.ts', 'browser/example.js']) {
+    const [result] = await format.lintText(compact, { filePath });
+    expect(result.output).toBe(expected);
+    const [again] = await format.lintText(expected, { filePath });
+    expect(again.output).toBeUndefined();
+  }
 });

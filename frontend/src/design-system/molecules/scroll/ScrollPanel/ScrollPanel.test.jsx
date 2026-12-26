@@ -2,8 +2,8 @@ import React, { createRef } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 
-import { ScrollPanel } from './ScrollPanel';
-import { Input } from '../../..';
+import { ScrollPanel } from '@/design-system/molecules/scroll/ScrollPanel/ScrollPanel';
+import { Input } from '@/design-system';
 
 afterEach(cleanup);
 

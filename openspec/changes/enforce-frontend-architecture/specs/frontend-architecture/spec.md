@@ -61,7 +61,9 @@ Each changed frontend area SHALL have a review covering readability, predictabil
 - **AND** any retained assertion or suppression has a specific justification and supporting evidence
 
 ### Requirement: Cohesive directories and components
-The verifier SHALL limit each governed directory to seven direct source files. Each independently maintained visual component SHALL have a named directory with its implementation and dedicated styles, tests, stories, types and helpers together when present. Shared scenario coverage MAY remain outside the component directory.
+The verifier SHALL limit each governed directory to seven direct source files. A single-file component SHALL sit in its parent directory.
+A component with dedicated files SHALL share a directory with those files.
+That directory SHALL use the component name. Shared scenario coverage MAY remain outside the component directory.
 
 #### Scenario: Seven files and an eighth
 - **WHEN** a directory contains seven direct source files including tests, stories or styles
@@ -75,10 +77,18 @@ The verifier SHALL limit each governed directory to seven direct source files. E
 - **THEN** those files do not consume its source allowance
 - **AND** authored source alongside those files still counts
 
+#### Scenario: Single-file components
+- **WHEN** a feature, shell or design system component has no dedicated files
+- **THEN** the verifier accepts it directly in its parent directory
+- **AND** the verifier rejects a directory that contains only the implementation
+- **AND** a grouped story elsewhere does not require a separate directory
+
 #### Scenario: Component ownership
 - **WHEN** a component has its own test, style module and typed story
 - **THEN** verification accepts them next to the named implementation
-- **AND** it rejects a component-specific companion filed under a different owner or a second independent primary component placed in the same folder
+- **AND** it rejects a companion outside the directory with the component name
+- **AND** it rejects a second independent component inside that directory
+- **AND** it accepts a single-file view that only this component uses
 
 #### Scenario: Component size
 - **WHEN** a component implementation has 201 through 300 lines
@@ -91,8 +101,25 @@ The verifier SHALL limit each governed directory to seven direct source files. E
 - **THEN** verification reports a warning for each crossing
 - **AND** these warnings alone leave the check successful
 
+### Requirement: Spacing around conditions
+The frontend formatter SHALL separate each `if` statement from adjacent statements with one blank line.
+The linter SHALL reject missing separation.
+
+#### Scenario: Consecutive guards
+- **WHEN** a function contains two guards and a return statement
+- **THEN** the formatter inserts one blank line between each pair of statements
+- **AND** it keeps each `else if` or `else` with its corresponding `if`
+- **AND** it adds no padding against a block boundary
+
 ### Requirement: Public module boundaries
 The verifier SHALL enforce dependency direction, public entry points and acyclic source dependencies against resolved project files, including aliases, relative paths, type references, re-exports and lazy imports. Production code MUST remain independent of test, fixture, story and verification code.
+
+#### Scenario: Absolute local imports
+- **WHEN** code imports a source module, including a sibling module
+- **THEN** the verifier requires `@/` to resolve from `frontend/src/`
+- **AND** it accepts named aliases for native Node scripts and files outside `src`
+- **AND** it rejects relative imports, re-exports, type references, lazy imports, local requires and stylesheet dependencies
+- **AND** it checks the resolved target against the same dependency rules
 
 #### Scenario: Permitted composition
 - **WHEN** a page or the application shell composes two features through their public exports and each feature uses its own private code and approved lower layers

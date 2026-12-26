@@ -10,11 +10,13 @@ async function workspace(page, member = true) {
   const submissions = [];
   await page.route('**/api/v1/**', (r) => {
     const path = new URL(r.request().url()).pathname;
+
     if (path.endsWith('/session/')) {
       return r.fulfill({
         json: { user: member ? { id: 'p', name: 'Pat' } : null, csrf: 'fixture' },
       });
     }
+
     if (path.endsWith('/wheels/current/')) {
       return r.fulfill({
         json: {
@@ -26,10 +28,12 @@ async function workspace(page, member = true) {
         },
       });
     }
+
     if (path.endsWith('/tastings/') && r.request().method() === 'POST') {
       submissions.push(r.request().postDataJSON());
       return r.abort();
     }
+
     if (path.endsWith('/teas/')) {
       return r.fulfill({
         json: { results: [{ id: 1, name: 'Spring Mist', type_name: 'Oolong' }], next: null },

@@ -24,6 +24,7 @@ async function request<T>(
     },
     body: JSON.stringify(body),
   });
+
   if (!res.ok) {
     const data = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Failure(res.status, data.detail || JSON.stringify(data));
@@ -39,7 +40,9 @@ export async function api<T>(
   revision?: string,
 ): Promise<T> {
   const data = await request<T>(path, body, method, revision);
+
   if (data === undefined) throw new Failure(204, 'Expected response data');
+
   return data;
 }
 

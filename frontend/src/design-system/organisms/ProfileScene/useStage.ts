@@ -12,8 +12,8 @@ import { useTranslation } from 'react-i18next';
 
 import { profileGeometry, type ProfilePoint, type SceneProps } from '@/domain/profile';
 
-import { levels } from '../../profile/projection/annotations';
-import { paint } from '../../profile/projection/paint';
+import { levels } from '@/design-system/profile/projection/annotations';
+import { paint } from '@/design-system/profile/projection/paint';
 import {
   clamp,
   hitTest,
@@ -22,8 +22,8 @@ import {
   projection,
   type Mark,
   type XY,
-} from '../../profile/projection/projection';
-import type { useMotion } from './useMotion';
+} from '@/design-system/profile/projection/projection';
+import type { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
 
 // A pointer crossing this distance must never also select a point on release.
 const dragThreshold = 6;
@@ -47,7 +47,9 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
 
   useLayoutEffect(() => {
     const el = canvas.current;
+
     if (!el) return;
+
     const measure = () => {
       resize(el.getBoundingClientRect());
     };
@@ -91,6 +93,7 @@ function useStageModel(data: SceneProps['data'], state: SceneProps['state']) {
     () =>
       data.groups.flatMap((group) => {
         if ('number' in selection && group.number !== selection.number) return [];
+
         return group.picks.filter((id) => !('id' in selection) || id === selection.id);
       }),
     [data.groups, selection],
@@ -128,6 +131,7 @@ function useStageHint(
     }),
     [view, bounds, language, state.names, state.infusions, data],
   );
+
   if (hint && hint.context !== context) {
     show(undefined);
   } else if (hint && hint.selection !== selection) {
@@ -143,6 +147,7 @@ function useStageHint(
 
   useEffect(() => {
     if (!hint?.touch) return;
+
     const timeout = window.setTimeout(() => show(undefined), 4500);
     return () => window.clearTimeout(timeout);
   }, [hint]);
@@ -194,29 +199,37 @@ export function useStage({
 
     return () => {
       const press = drag.current;
+
       if (press && el.hasPointerCapture(press.id)) el.releasePointerCapture(press.id);
+
       drag.current = null;
     };
   }, [view]);
 
   useLayoutEffect(() => {
     if (!frame || !frame.width || !frame.height) return;
+
     const el = canvas.current!;
     try {
       const ctx = el.getContext('2d');
+
       if (!ctx) return failed();
+
       const dpr = Math.min(window.devicePixelRatio || 1, frame.width < 550 ? 2.3 : 2);
       const width = Math.round(frame.width * dpr);
       const height = Math.round(frame.height * dpr);
+
       if (el.width !== width || el.height !== height) {
         el.width = width;
         el.height = height;
       }
+
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point);
       const stage = el.parentElement!;
       stage.dataset.points = String(marks.current.length);
       stage.dataset.labels = String(marks.current.filter((m) => m.label).length);
+
       if (hint && tip.current) {
         const output = tip.current;
         const above = hint.y - output.offsetHeight - 14;
@@ -240,6 +253,7 @@ export function useStage({
 
   function down(e: PointerEvent<HTMLCanvasElement>) {
     if (moving || e.button !== 0 || drag.current) return;
+
     show(undefined);
     drag.current = { ...camera, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -247,15 +261,22 @@ export function useStage({
 
   function move(e: PointerEvent<HTMLCanvasElement>) {
     if (moving) return;
+
     const start = drag.current;
+
     if (!start) {
       if (e.pointerType !== 'touch') show(find(e));
+
       return;
     }
+
     if (start.id !== e.pointerId) return;
+
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
+
     if (Math.hypot(dx, dy) >= dragThreshold) start.moved = true;
+
     if (tower && start.moved) {
       orient({
         ...camera,
@@ -267,11 +288,15 @@ export function useStage({
 
   function release(e: PointerEvent<HTMLCanvasElement>) {
     const start = drag.current;
+
     if (!start || e.pointerId !== start.id) return;
+
     drag.current = null;
+
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
+
     if (
       moving ||
       e.type !== 'pointerup' ||
@@ -280,14 +305,18 @@ export function useStage({
     ) {
       return;
     }
+
     const target = find(e);
+
     if (!target) return;
+
     show({ ...target, tapped: true });
     dispatch({ type: 'select', selection: { kind: 'aroma', id: target.point.id } });
   }
 
   function act(key: string) {
     if (moving) return;
+
     show(undefined);
     const { tilt, azimuth } = camera;
     switch (key) {

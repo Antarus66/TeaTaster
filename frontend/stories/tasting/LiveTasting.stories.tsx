@@ -3,9 +3,9 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { submission } from '@/domain/tasting';
 
-import { profileDraft, sparseProfile } from '../profile/profileFixtures';
-import { verifyWheelPaper } from './verifyWheelPaper';
-import { liveDraft, LiveFixture } from './LiveFixture';
+import { profileDraft, sparseProfile } from '@stories/profile/profileFixtures';
+import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
+import { liveDraft, LiveFixture } from '@stories/tasting/LiveFixture';
 
 const meta = {
   title: 'Pages/Live tasting',
@@ -41,7 +41,9 @@ export const HangingScrolls: Story = {
 
       for (const landscape of art) {
         const bounds = landscape.getBoundingClientRect();
+
         if (!bounds.height) continue;
+
         const paper = landscape.closest<HTMLElement>('section[aria-label]')!;
         const left = paper.getBoundingClientRect().left + paper.clientLeft;
         await expect(bounds.left).toBeCloseTo(left, 0);
@@ -291,7 +293,9 @@ function openProfile(tower = false, all = false): NonNullable<Story['play']> {
         name: tower ? /^(Taste evolution 3D|Розвиток смаку 3D)$/ : /Taste profile|Профіль смаку/,
       }),
     );
+
     if (all) await userEvent.click(await canvas.findByRole('button', { name: /^(All|Усі)$/ }));
+
     await waitFor(
       () =>
         expect(

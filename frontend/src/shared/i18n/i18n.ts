@@ -1,8 +1,8 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import * as enLocale from './locales/en.json';
-import * as uaLocale from './locales/ua.json';
+import * as enLocale from '@/shared/i18n/locales/en.json';
+import * as uaLocale from '@/shared/i18n/locales/ua.json';
 
 i18n
   .use(initReactI18next) // passes i18n down to react-i18next
@@ -46,6 +46,7 @@ export function restoreLanguage() {
   updateDocument(i18n.language);
   try {
     const saved = localStorage.getItem(languageKey);
+
     if (saved && languages.some((lang) => lang === saved) && saved !== i18n.language) {
       void i18n.changeLanguage(saved);
     }

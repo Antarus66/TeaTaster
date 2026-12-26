@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import type { SceneProps } from '@/domain/profile';
 
-import { useStage, type StageProps } from './useStage';
-import { Alert, Button, CameraControls, ProfileNumber, Text } from '../..';
-import { cameraLabels, occurrenceLabel } from '../../labels/profile';
-import AromaCircle from '../AromaCircle/AromaCircle';
-import { matches, type Projection } from '../../profile/projection/projection';
-import { useMotion } from './useMotion';
+import { useStage, type StageProps } from '@/design-system/organisms/ProfileScene/useStage';
+import { Alert, Button, CameraControls, ProfileNumber, Text } from '@/design-system';
+import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
+import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
+import { matches, type Projection } from '@/design-system/profile/projection/projection';
+import { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
 
-import s from './ProfileScene.module.css';
+import s from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 
 const Disk = memo(AromaCircle);
 type DiskStyle = CSSProperties & { '--unfold': number; '--inner-opacity': number };
@@ -83,6 +83,7 @@ function Stage(props: StageProps) {
           aria-describedby={help}
           onKeyDown={(e) => {
             if (e.ctrlKey || e.metaKey || e.altKey || moving) return;
+
             if (
               ['+', '-', '=', 'Home', 'Escape'].includes(e.key) ||
               (tower && e.key.startsWith('Arrow'))
@@ -167,7 +168,9 @@ export default function ProfileScene(props: SceneProps) {
   const fail = useCallback(() => setFailed(true), []);
   const unavailable = !props.data.tree || failed;
   const motion = useMotion(props, unavailable);
+
   if (props.state.view === 'wheel' && (!motion.moving || unavailable)) return null;
+
   if (unavailable) {
     return (
       <div className={s.fallback}>

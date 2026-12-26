@@ -9,7 +9,9 @@ const font = /(?:serif|arial|georgia|system-ui|roboto|monospace|helvetica)/i;
 
 export function violations(file, source) {
   file = file.replace(/^src\//, '');
+
   if (/^design-system\/tokens\//.test(file)) return [];
+
   const library = file.startsWith('design-system/');
   const errors = [];
   const fail = (line, message) => errors.push(file + ':' + line + ' ' + message);
@@ -17,6 +19,7 @@ export function violations(file, source) {
   function inspect(prop, value, line) {
     const key = prop.replaceAll('-', '').toLowerCase();
     const stripped = value.replace(/var\(--tt-[\w-]+\)/g, '');
+
     if (
       (/^(?:fontfamily|font)$/.test(key) &&
         !value.includes('var(--tt-font-') &&
@@ -25,6 +28,7 @@ export function violations(file, source) {
     ) {
       fail(line, 'Use a --tt-font role');
     }
+
     if (colors.test(stripped) && !key.includes('content')) {
       fail(line, 'Use a semantic --tt-color token');
     }
@@ -39,6 +43,7 @@ export function violations(file, source) {
 
     function walk(node) {
       const line = () => ast.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+
       if (
         !library &&
         ts.isImportDeclaration(node) &&
@@ -46,6 +51,7 @@ export function violations(file, source) {
       ) {
         fail(line(), 'Use the design-system adapter');
       }
+
       if (
         !library &&
         (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) &&
@@ -53,11 +59,13 @@ export function violations(file, source) {
       ) {
         fail(line(), 'Use the matching design-system atom');
       }
+
       if ((ts.isJsxAttribute(node) || ts.isPropertyAssignment(node)) && node.initializer) {
         const v = ts.isJsxExpression(node.initializer)
           ? node.initializer.expression
           : node.initializer;
         const prop = node.name.getText();
+
         if (
           v &&
           ts.isStringLiteralLike(v) &&
@@ -66,6 +74,7 @@ export function violations(file, source) {
           inspect(prop, v.text, line());
         }
       }
+
       ts.forEachChild(node, walk);
     }
 
@@ -86,6 +95,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       )
       .flatMap((p) => violations(dir + '/' + p, readFileSync(dir + '/' + p, 'utf8'))),
   );
+
   if (errors.length) {
     console.error(errors.join('\n'));
     process.exitCode = 1;

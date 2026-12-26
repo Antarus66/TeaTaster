@@ -5,10 +5,10 @@ import { useTranslation } from 'react-i18next';
 
 import type { ProfileEvent, ProfileState, Selection, View } from '@/domain/profile';
 
-import { TabPanel, Tabs } from '../..';
-import ProfileScene from './ProfileScene';
-import AromaCircle from '../AromaCircle/AromaCircle';
-import { profileFixtures, profileState } from '../../../../stories/profile/profileFixtures';
+import { TabPanel, Tabs } from '@/design-system';
+import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
+import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
+import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
 type Example = {
   fixture: keyof typeof profileFixtures;
@@ -55,9 +55,11 @@ function SceneExample({
       setRest(undefined);
       set({ ...state, view: event.view });
     }
+
     if (event.type === 'names' || event.type === 'infusions') {
       set({ ...state, [event.type]: !state[event.type] });
     }
+
     if (event.type === 'select') {
       const current = state.selection;
       const next = event.selection;
