@@ -61,6 +61,12 @@ test('empty filters omit the query and ignored responses still require the timel
   expect(request.mock.calls[0][0]).toBe('/api/v2/tastings/');
 });
 
+test('a wider query object cannot put private fields into the URL', async () => {
+  const wider = { name: 'Tea', notes: 'private' };
+  await expect(readTimelineV2(wider)).rejects.toThrow('Unknown timeline filter');
+  expect(request).not.toHaveBeenCalled();
+});
+
 test('invalid numeric filters fail before fetching', async () => {
   for (const query of [
     { type: 0 },

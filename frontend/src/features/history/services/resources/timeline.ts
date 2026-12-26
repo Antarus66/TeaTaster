@@ -1,6 +1,19 @@
 import type { TimelineQueryV2, TimelineResponseV2 } from '@/features/history/types/resources';
 import { api, type ResponseObserver } from '@/shared/http';
 
+// A caller can pass a structurally compatible object with extra private fields.
+const timelineFilters = {
+  aroma: true,
+  end: true,
+  name: true,
+  page: true,
+  producer: true,
+  rating: true,
+  start: true,
+  type: true,
+  zone: true,
+} satisfies Record<keyof TimelineQueryV2, true>;
+
 function timelinePath(query: TimelineQueryV2) {
   for (const value of [query.page, query.type, query.rating]) {
     if (value !== undefined && (!Number.isSafeInteger(value) || value < 1)) {
@@ -13,6 +26,8 @@ function timelinePath(query: TimelineQueryV2) {
   const params = new URLSearchParams();
 
   for (const [key, value] of Object.entries(query)) {
+    if (!Object.hasOwn(timelineFilters, key)) throw Error('Unknown timeline filter');
+
     if (value !== undefined) params.set(key, String(value));
   }
 
