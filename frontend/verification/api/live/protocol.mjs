@@ -22,7 +22,18 @@ export function checkResponse(expected, response) {
     assert.match(headers.get('vary'), /\bCookie\b/i);
   }
 
-  if (status === 200 && expected.path.endsWith('/share/') && expected.method !== 'OPTIONS') {
+  if (
+    status === 200 &&
+    (expected.path.endsWith('/share/') ||
+      /^\/api\/v2\/(teas|tastings)\/\{id\}\/(sharing\/|state\/)?$/.test(expected.path)) &&
+    expected.method !== 'OPTIONS'
+  ) {
+    if (expected.path.startsWith('/api/v2/')) {
+      assert.match(headers.get('cache-control'), /\bno-transform\b/);
+      assert.equal(headers.has('content-encoding'), false);
+      assert.deepEqual(methods(headers, 'accept-patch'), new Set(['application/json']));
+    }
+
     assert.match(headers.get('etag'), /^"[\x21\x23-\x7e\x80-\xff]+"$/);
   } else {
     assert.equal(headers.has('etag'), false);
