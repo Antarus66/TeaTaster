@@ -51,6 +51,7 @@ test('retry uses the persisted payload and only acknowledges its own receipt', a
   expect(await saveTasting(locked, actions)).toBe('saved');
   expect(actions.request.mock.calls[1][1]).toBe(pending);
   expect(actions.request.mock.calls[3][1]).toBe(pending);
+  expect(actions.request.mock.calls[3]).toEqual(['tastings/', pending, 'POST', { version: 'v1' }]);
   expect(actions.acknowledge).toHaveBeenCalledExactlyOnceWith('local', 4, 8);
 });
 
