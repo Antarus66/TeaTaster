@@ -173,12 +173,13 @@ class TrashResourceTests(PrivateResourceTests):
         self.wheel = seed()
         self.stamp = now()
 
-    def create_rows(self, count):
+    def create_rows(self, count, *, tea=None):
+        tea = tea or self.tea
         return Tasting.objects.bulk_create(
             [
                 Tasting(
-                    owner=self.owner,
-                    tea=self.tea,
+                    owner=tea.owner,
+                    tea=tea,
                     wheel=self.wheel,
                     draft_id=uuid4(),
                     started_at=self.stamp,
@@ -264,11 +265,10 @@ class TrashResourceTests(PrivateResourceTests):
         self.assertEqual(
             self.client.post(f"{TASTINGS_URL}{active.pk}/restore/").status_code, 204
         )
-        self.owner = User.objects.create_user("other")
-        self.tea = Tea.objects.create(
-            owner=self.owner, name="Other", type=self.tea.type
+        tea = Tea.objects.create(
+            owner=User.objects.create_user("other"), name="Other", type=self.tea.type
         )
-        foreign = self.create_rows(1)[0]
+        foreign = self.create_rows(1, tea=tea)[0]
         missing = Tasting(pk=foreign.pk + 1, entry_version=uuid4())
         self.assertEqual(self.purge([foreign, own, active, missing]).status_code, 204)
         self.assertEqual(PurgedReceipt.objects.get().tasting_id, own.pk)
