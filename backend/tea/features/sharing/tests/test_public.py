@@ -8,7 +8,7 @@ from tea.tests.fixtures import TASTINGS_URL, payload
 
 from ..queries import get_shared_tasting
 from ..serializers import PublicTastingSerializer
-from .fixtures import issue as issue_grant
+from .fixtures import issue_grant
 
 
 class PublicResponseTests(TestCase):

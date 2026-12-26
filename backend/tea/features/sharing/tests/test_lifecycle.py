@@ -9,7 +9,7 @@ from rest_framework.test import APIClient
 from tea.features.sharing.models import ShareLink
 from tea.tests.fixtures import TASTINGS_URL, payload
 
-from .fixtures import issue as issue_grant
+from .fixtures import issue_grant, purge_entry
 
 
 class Sharing(TransactionTestCase):
@@ -71,7 +71,7 @@ class Sharing(TransactionTestCase):
         self.client.post(private + "restore/")
         self.assertEqual(anon.get(path).status_code, 404)
         self.client.post(private + "trash/")
-        self.client.post("/api/v1/trash/empty/", {"ids": [pk]}, format="json")
+        self.assertEqual(purge_entry(self.client, pk).status_code, 204)
         self.assertEqual(anon.get(path).status_code, 404)
 
     def test_public_lifecycle(self):
@@ -101,7 +101,7 @@ class Sharing(TransactionTestCase):
         self.client.post(self.path + "restore/")
         self.assertEqual(anon.get(path).json(), unknown.json())
         self.client.post(self.path + "trash/")
-        self.client.post("/api/v1/trash/empty/", {"ids": [self.id]}, format="json")
+        self.assertEqual(purge_entry(self.client, self.id).status_code, 204)
         self.assertEqual(anon.get(path).json(), unknown.json())
         self.assertFalse(ShareLink.objects.exists())
 

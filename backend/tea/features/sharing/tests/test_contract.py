@@ -13,7 +13,7 @@ from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import Tasting
 from tea.tests.fixtures import TASTINGS_URL, payload
 
-from .fixtures import issue as issue_grant
+from .fixtures import issue_grant, purge_entry
 
 
 class SharingContractTests(TestCase):
@@ -219,12 +219,7 @@ class SharingContractTests(TestCase):
         unavailable(second)
         self.client.post(self.tasting + "trash/")
         pk = int(self.tasting.rstrip("/").split("/")[-1])
-        self.assertEqual(
-            self.client.post(
-                "/api/v1/trash/empty/", {"ids": [pk]}, format="json"
-            ).status_code,
-            204,
-        )
+        self.assertEqual(purge_entry(self.client, pk).status_code, 204)
         for path in (first, second, third):
             unavailable(path)
 
