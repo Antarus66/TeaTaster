@@ -6,12 +6,26 @@ from django.test import TestCase
 from django.utils.timezone import now
 
 from tea.features.collection.models import Tea, TeaType
-from tea.features.tastings.models import ObservationGroup, Pick, Tasting
+from tea.features.tastings.models import ObservationGroup, Pick, PurgedReceipt, Tasting
 from tea.features.wheels.models import CatalogNode
 from tea.features.wheels.seeding import seed
 
 
 class Constraints(TestCase):
+    def test_purged_receipts_are_minimal_unique_and_erased_with_the_owner(self):
+        owner = User.objects.create_user("test")
+        other = User.objects.create_user("other")
+        values = {"draft_id": uuid.uuid4(), "fingerprint": "a" * 64, "tasting_id": 42}
+        PurgedReceipt.objects.create(owner=owner, **values)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PurgedReceipt.objects.create(owner=owner, **values)
+        PurgedReceipt.objects.create(owner=other, **values)
+        owner.delete()
+        self.assertEqual(PurgedReceipt.objects.get().owner, other)
+        self.assertEqual(
+            set(PurgedReceipt.objects.values().get()), {"owner_id", "id", *values}
+        )
+
     def test_group_and_pick(self):
         user = User.objects.create_user("test")
         tea = Tea.objects.create(name="Test", owner=user, type=TeaType.objects.first())
