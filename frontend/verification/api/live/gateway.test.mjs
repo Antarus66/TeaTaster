@@ -20,6 +20,7 @@ import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.
 import { createSession } from '#verification/api/live/session.mjs';
 import { exercise } from '#verification/api/live/scenarios.mjs';
 import { checkProblem } from '#verification/api/live/versioned/problems.mjs';
+import { vendor } from '#verification/api/live/negotiated/cases.mjs';
 import { compose, originFor } from '#verification/api/stack.mjs';
 
 async function request(path, expected, { body, service }, options) {
@@ -103,6 +104,10 @@ function collector(session, events, results, executions) {
 
       if (input.accept) outgoing.headers.Accept = input.accept;
 
+      if (expected.name.startsWith('vendor-')) {
+        assert.equal(new Headers(outgoing.headers).get('accept'), vendor);
+      }
+
       if (input.omitCsrf) delete outgoing.headers['X-CSRFToken'];
 
       if (input.legacy) outgoing.headers['X-Share-Revision'] = 'invalid';
@@ -121,7 +126,8 @@ function collector(session, events, results, executions) {
         received.data = data;
 
         if (response.status === 201) {
-          assert.equal(response.headers.get('location'), expected.path + data.id + '/');
+          const created = expected.media === vendor ? data.data : data;
+          assert.equal(response.headers.get('location'), expected.path + created.id + '/');
         }
 
         if (expected.media === 'application/problem+json') {

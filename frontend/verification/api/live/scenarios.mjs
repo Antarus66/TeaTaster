@@ -13,6 +13,7 @@ import { api } from '@/shared/http';
 import { publishedWheel, validateWheel } from '@/shared/models/wheel';
 import { share } from '#verification/api/live/sharing.mjs';
 import { history, retryPending } from '#verification/api/live/history.mjs';
+import { exerciseNegotiation } from '#verification/api/live/negotiated/scenarios.mjs';
 
 import {
   resourceReader,
@@ -225,6 +226,7 @@ export async function exercise(call, login, { removeFixtures, stopDatabase, seed
   await archive(call, tea);
   await seedTeas();
   await exerciseResources(read, login, member, wheel, leaf, call);
+  await exerciseNegotiation(call, login, member, wheel, leaf);
   await removeFixtures();
   await read('session', 'unavailable');
   await call('missingCurrent');

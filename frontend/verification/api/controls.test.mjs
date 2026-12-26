@@ -9,6 +9,7 @@ import {
   requireExecution,
 } from '#verification/api/coverage.mjs';
 import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.mjs';
+import { envelope, teaPage } from '#verification/api/live/negotiated/controls.mjs';
 
 test('the collector selects only supported full versioned templates', () => {
   for (const version of ['v1', 'v2']) {
@@ -94,7 +95,9 @@ test('protocol checks supplement the exact published inventory', () => {
 
     const resource = (paths[path] ??= {});
     const operation = (resource[method.toLowerCase()] ??= { responses: {} });
-    operation.responses[status] = media ? { content: { [media]: {} } } : {};
+    const response = (operation.responses[status] ??= media ? { content: {} } : {});
+
+    if (media) response.content[media] = {};
   }
 
   checkInventory({ paths });
@@ -176,4 +179,70 @@ test('resource proof, method and empty outcomes cannot substitute for one anothe
   const [method, path] = cases['resource-move-Trashed'].split(' ');
   const actual = { method, path, status: 200, media: 'application/json', outcome: 'valid' };
   assert.throws(() => requireExecution(actual, [{ ...actual, method: 'GET', passed: true }]));
+});
+
+test('all negotiated successes have independent JSON and envelope observations', () => {
+  const media = 'application/vnd.tea-taster+json';
+  const variants = plan.filter((item) => item.media === media && item.outcome === 'valid');
+  const key = ({ method, path, status }) => [method, path, status].join(' ');
+  assert.equal(new Set(variants.map(key)).size, 19);
+
+  for (const variant of variants) {
+    const json = plan.find(
+      (item) => key(item) === key(variant) && item.media === 'application/json',
+    );
+    assert.ok(json);
+    assert.throws(() => requireExecution(variant, [{ ...json, passed: true }]));
+    assert.throws(() => requireExecution(json, [{ ...variant, passed: true }]));
+  }
+});
+
+test('tea creation supplies a strong validator for both representations', () => {
+  for (const media of ['application/json', 'application/vnd.tea-taster+json']) {
+    const expected = { method: 'POST', path: '/api/v2/teas/', status: 201, media };
+    const headers = {
+      'content-type': media,
+      'cache-control': 'no-store, no-transform',
+      vary: 'Accept, Cookie',
+      etag: '"tea"',
+    };
+    const check = (values) =>
+      checkResponse(
+        expected,
+        new Response('{}', { status: 201, headers: { ...headers, ...values } }),
+      );
+    check({});
+
+    for (const change of [
+      { etag: '' },
+      { etag: 'W/"weak"' },
+      { 'cache-control': 'no-store' },
+      { 'content-encoding': 'gzip' },
+    ]) {
+      assert.throws(() => check(change));
+    }
+  }
+});
+
+test('negotiated controls preserve cursor scope and public responses stay terminal', () => {
+  const query = '?archived=false';
+  const href = '/api/v2/teas/' + query;
+  const next = href + '&cursor=opaque';
+  const value = {
+    data: { results: [], next: 'opaque' },
+    _links: { self: { href }, next: { href: next } },
+    _items: {},
+    _actions: {},
+  };
+  const page = { data: value, link: '<' + next + '>; rel="next"' };
+  teaPage(page, query);
+  assert.throws(() => teaPage({ ...page, link: null }, query));
+  assert.throws(() => teaPage({ ...page, data: { ...value, _items: undefined } }, query));
+  value.data.next = 'different';
+  assert.throws(() => teaPage(page, query));
+
+  const terminal = { data: {}, _links: {}, _actions: {} };
+  envelope(terminal, {});
+  assert.throws(() => envelope({ ...terminal, _links: { self: { href } } }, {}));
+  assert.throws(() => envelope({ ...terminal, _actions: { share: {} } }, {}));
 });
