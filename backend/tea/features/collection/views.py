@@ -1,3 +1,4 @@
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema
@@ -16,9 +17,9 @@ from .serializers import (
     TeaSerializer,
     TeaTypeSerializer,
     TeaUpdateSerializer,
-    parse_tea_patch,
+    parse_tea,
 )
-from .services import locked_teas, update_locked_tea
+from .services import create_tea, locked_tea, update_locked_tea
 
 TEA_TYPES = TeaType.objects.order_by("name")
 TEA_PAGE = page_schema("TeaPage", TeaSerializer)
@@ -138,11 +139,11 @@ class TeasResourceView(V2APIView):
         responses={201: TeaSerializer, **problem_responses(400, 403, 406, 415)},
     )
     def post(self, request):
-        serializer = TeaSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        tea = serializer.save(owner=request.user)
+        tea = create_tea(request.user.pk, request.data, parse=parse_tea)
         location = reverse("v2-tea-detail", args=[tea.pk])
-        return Response(serializer.data, status=201, headers={"Location": location})
+        return Response(
+            TeaSerializer(tea).data, status=201, headers={"Location": location}
+        )
 
 
 class TeaResourceView(V2APIView):
@@ -183,8 +184,10 @@ class TeaResourceView(V2APIView):
         },
     )
     def patch(self, request, pk):
-        with locked_teas(request.user.pk) as rows:
-            tea = get_object_or_404(rows, pk=pk)
-            require_current(request, self.representation(request, tea))
-            update_locked_tea(tea, parse_tea_patch(request.data))
-            return self.representation(request, tea)
+        try:
+            with locked_tea(request.user.pk, pk) as tea:
+                require_current(request, self.representation(request, tea))
+                update_locked_tea(tea, parse_tea(request.data, partial=True))
+                return self.representation(request, tea)
+        except Tea.DoesNotExist as error:
+            raise Http404 from error
