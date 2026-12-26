@@ -113,10 +113,16 @@ def verified_head():
         raise ValueError("Missing published head")
     visible = CatalogNode.objects.filter(retired=False).order_by("position", "id")
     current = build_snapshot(visible)
-    published = list(named_nodes(head.root))
-    for before, after in zip(published, named_nodes(current), strict=False):
-        for language in LANGUAGES.keys() - before.keys():
-            after.pop(language)
+    for before, after in zip(
+        named_nodes(head.root), named_nodes(current), strict=False
+    ):
+        for key in LANGUAGES:
+            if key not in before:
+                # The publication predates this catalog field.
+                after.pop(key)
+            elif after[key] is None:
+                # A rollback can drop a field kept in the snapshot.
+                after[key] = before[key]
     if current != head.root:
         raise ValueError("Current catalog disagrees with the published head")
     return head.pk

@@ -131,6 +131,24 @@ class CzechTests(TestCase):
         with self.assertRaisesRegex(CommandError, "disagrees"):
             call_command("wheel_czech", "check", stdout=StringIO())
 
+    def test_restore_missing_catalog_field_from_full_publication(self):
+        seed()
+        published = print_edition()
+        CatalogNode.objects.update(cs=None)
+        with self.assertRaises(CommandError):
+            call_command("wheel_translations", "check", stdout=StringIO())
+        manifest = export_review()
+        self.assertEqual(import_review(manifest, dry_run=True), (0, 170))
+        self.assertEqual(CatalogNode.objects.filter(cs=None).count(), 170)
+        self.assertEqual(import_review(manifest), (0, 170))
+        self.assertEqual(import_review(manifest), (0, 0))
+        self.assertEqual(Head.objects.get().current_id, published.pk)
+        self.assertFalse(WheelTranslation.objects.exists())
+        self.assertEqual(CatalogNode.objects.get(seed="lemon").cs, "Citron")
+        CatalogNode.objects.filter(seed="lemon").update(cs="Citronová kůra")
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            export_review()
+
     def test_original_only_upgrade_waits_for_review(self):
         root = deepcopy(seed().root)
         for node in named_nodes(root):

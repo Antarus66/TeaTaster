@@ -18,7 +18,7 @@ The active wheel SHALL visually mark selected leaves for the current infusion or
 - **THEN** the highlight clears until 1 is active again
 
 ### Requirement: Historical wheel
-Saved sessions SHALL use the latest interactive renderer with the complete original hierarchy, names in both languages, order, colors and leaf set. Browsing a result SHALL be read-only.
+Saved sessions SHALL use the latest interactive renderer with the complete original hierarchy, original English and Ukrainian names plus the Czech names reviewed for that exact version, order, colors and leaf set. Browsing a result SHALL be read-only.
 
 #### Scenario: Redesign and catalog drift
 - **WHEN** the renderer changes and an administrator subsequently renames, moves and retires nodes
@@ -27,6 +27,11 @@ Saved sessions SHALL use the latest interactive renderer with the complete origi
 #### Scenario: Explore history
 - **WHEN** a viewer resizes the window, switches language or clicks a historical leaf
 - **THEN** the viewer can inspect the wheel without changing the saved record or any active draft
+
+#### Scenario: Consistent Czech names
+- **WHEN** a viewer selects Čeština on a historical result whose categories, leaves and colors changed later
+- **THEN** the wheel, chips, accessible descriptions, profile table, trace selector and 3D labels use the historical Czech names for the same IDs
+- **AND** the viewer can inspect unselected and retired choices without editing the saved tasting or substituting the current catalog
 
 ### Requirement: Historical filtering
 Tracked history SHALL offer All infusions by default and a filter for each recorded number. Untracked history SHALL show all picks without numbered filters.
@@ -123,7 +128,7 @@ In Full wheel a tracked review SHALL keep All infusions and each recorded infusi
 - **AND** all three rings use their saved labels and colors, with no removal controls
 
 #### Scenario: Language, identity and ordering
-- **WHEN** the viewer switches between English and Ukrainian with a numbered row selected
+- **WHEN** the viewer switches among English, Ukrainian and Czech with a numbered row selected
 - **THEN** each group orders its choices by localized label with stable ID ordering for ties, keeping distinct choices with identical labels
 - **AND** the groups retain their numbers, colors and occurrences, the same row stays pressed and the wheel highlights the same IDs
 - **AND** user-entered names and notes keep their original text
@@ -145,7 +150,7 @@ Live, saved and shared wheels SHALL center each family, subgroup and taste or te
 - **AND** captions centered exactly at three or nine o’clock retain the clockwise direction
 
 #### Scenario: Language and available space
-- **WHEN** a viewer switches between English and Ukrainian at 1440 × 900 or 390 × 844
+- **WHEN** a viewer switches among English, Ukrainian and Czech at 1440 × 900 or 390 × 844
 - **THEN** even long captions and narrow subgroups show their complete words inside their sectors without clipping or overlap
 - **AND** the circle, dividers and selection positions stay fixed at each viewport size
 
@@ -172,6 +177,11 @@ Live, saved and shared wheels SHALL center each family, subgroup and taste or te
 #### Scenario: Consistent choice emphasis
 - **WHEN** a viewer compares taste, character and aroma choices
 - **THEN** each uses 0.035em letter spacing and weight 450 at rest, 525 during unselected pointer preview and 700 when selected
+
+#### Scenario: Czech sector fit
+- **WHEN** a taster views long Czech labels with diacritics on the guest, live, private and shared wheels at desktop and phone sizes
+- **THEN** the text stays legible at rest, on focus or hover and when selected with no clipped accents or overlapping neighbors
+- **AND** the same node IDs keep their angles, hit areas, version colors and emphasis and the two profile views keep their underlying points
 
 ### Requirement: Deep paper grain on the tasting wheel
 Live, saved and publicly shared tasting wheels SHALL show the same paper fibres as the page at the stronger Deep grain intensity approved in revision 1. The treatment SHALL cover only the colored category and outer aroma bands and the pink half of the inner character ring, preserve each wheel version’s segment colors and opacity, and leave the underlying wheel usable when the texture is unavailable.

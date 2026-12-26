@@ -35,6 +35,11 @@ If an installation still has only the original edition and missing labels,
 the first seed waits at that edition. Run `seed_wheel` again after the import
 to add the print edition. Repeat `wheel_translations check` and review the new head.
 
+If a restored database has lost an editable name that survived in the
+published snapshot, the export proposes the name from that exact snapshot.
+Review it and import it as above. A conflicting nonempty name blocks export.
+Rows outside the publication still require individual review.
+
 On failure keep the old client. Export to a new file, reconcile the reported
 version and ID, then repeat validation. Import locks the head and commits all
 mappings together. An identical retry is safe. For later catalog edits inspect
@@ -42,7 +47,7 @@ the whole affected subtree in the new context before saving. Saving publishes
 immediately. A correction belongs to a new version.
 
 The project owner accepted the documented desktop and phone AI review for
-[task 5.7](../openspec/changes/add-czech-language/evidence/ceremony-walkthrough.md).
+[task 5.7](../openspec/changes/archive/2026-12-26-add-czech-language/evidence/ceremony-walkthrough.md).
 It covers the recorded resources and both standard editions only. Deployment
 requires separate approval, full stored coverage on each target, contextual
 review of changed labels and custom versions, and successful private, public
