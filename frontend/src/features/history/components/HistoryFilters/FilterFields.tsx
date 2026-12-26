@@ -15,7 +15,7 @@ import {
 import styles from '@/features/history/components/HistoryFilters/HistoryFilters.module.css';
 
 const compactKeys: Key[] = ['name', 'producer', 'type', 'rating', 'start', 'end', 'aroma'];
-const prompts = { type: 'allTypes', aroma: 'allAromas', rating: 'allRatings' };
+const prompts = { type: 'allTypes', aroma: 'allWheelChoices', rating: 'allRatings' };
 
 type Props = {
   draft: Filters;

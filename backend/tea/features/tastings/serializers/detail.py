@@ -48,7 +48,7 @@ class TastingSummarySerializer(serializers.ModelSerializer):
 @extend_schema_serializer(component_name="Result")
 class TastingResultSerializer(TastingSummarySerializer):
     groups = ObservationGroupSerializer(many=True)
-    wheel = WheelSerializer()
+    wheel = WheelSerializer(source="display_wheel")
 
     class Meta(TastingSummarySerializer.Meta):
         fields = TastingSummarySerializer.Meta.fields + (

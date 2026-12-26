@@ -69,6 +69,8 @@ class PublicResponseTests(TestCase):
                     },
                 }
                 leaf = CatalogNode.objects.get(pk=lemon)
+                self.assertIn("Citron", str(expected["wheel"]))
+                leaf.cs = "Citronová kůra"
                 leaf.color = "#999999" if tracked else "#111111"
                 publish(leaf, data["wheel"])
                 with self.assertNumQueries(3):

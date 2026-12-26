@@ -108,3 +108,17 @@ ID to the new ID under `supplemental_moves/django/` or
 per source. Check the original assertions, run the complete suite and verify
 only the destination runs. The original 38 retain their separate test_moves
 directory. See test_inventory.py for a working relocation and failure controls.
+
+## Czech additions
+
+Keep the original nine files and original capture. The candidate adds
+0010_czech_labels and 0011_wheel_translations. CatalogNode.cs may be null
+during upgrade. New seed versions contain all names and need zero mapping
+rows. Older versions can have one immutable WheelTranslation per missing
+language. The wheel_translations command retains wheel_czech as an alias.
+The new seed resource
+has its own digest. The HTTP comparison builds expected seed rows from the
+original UUIDs, checks source identity and all labels, and accounts for the
+resulting byte lengths. The only schema changes are optional cs on Choice
+and CardChoice and Čaj in the two published wheel examples. Public and private
+roots remain JSON objects. No routes, permissions, writes or errors change.

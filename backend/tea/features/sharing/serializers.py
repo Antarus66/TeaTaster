@@ -36,6 +36,8 @@ class PublicTeaSerializer(serializers.ModelSerializer):
 
 @extend_schema_serializer(component_name="PublicWheel")
 class PublicWheelSerializer(serializers.ModelSerializer):
+    root = serializers.JSONField(source="display_root")
+
     class Meta:
         model = WheelVersion
         fields = ("revision", "root")
@@ -45,7 +47,7 @@ class PublicWheelSerializer(serializers.ModelSerializer):
 class PublicTastingSerializer(serializers.ModelSerializer):
     notes = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     tea = PublicTeaSerializer()
-    wheel = PublicWheelSerializer()
+    wheel = PublicWheelSerializer(source="display_wheel")
     groups = ObservationGroupSerializer(many=True)
 
     class Meta:

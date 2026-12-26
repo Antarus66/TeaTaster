@@ -1,8 +1,8 @@
-export type RawAroma = {
+import type { WheelLabels } from '@/shared/i18n/format';
+
+export type RawAroma = WheelLabels & {
   id: string;
   ring?: 'taste' | 'character';
-  en: string;
-  ua: string;
   color: string;
   kind: 'leaf' | 'category';
   children?: RawAroma[];

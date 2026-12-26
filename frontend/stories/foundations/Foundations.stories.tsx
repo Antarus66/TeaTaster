@@ -100,10 +100,14 @@ export const Typography: StoryObj<typeof meta> = {
         <D.Panel>
           <D.Heading size="brand">Tea Taster</D.Heading>
           <D.Heading size="page">
-            {i18n.language === 'ua' ? 'Весняний туман' : 'Spring Mist'}
+            {i18n.language === 'cs'
+              ? 'Jarní mlha'
+              : i18n.language === 'ua'
+                ? 'Весняний туман'
+                : 'Spring Mist'}
           </D.Heading>
           <D.Heading level={3} size="card">
-            Ґґ Єє Іі Її · Spring Mist
+            Ґґ Єє Іі Її · Spring Mist · Čč Ďď Ěě Ňň Řř Šš Ťť Ůů Žž
           </D.Heading>
           <WheelLettering />
           <D.Heading level={3}>{t('ui.notes')}</D.Heading>

@@ -10,8 +10,8 @@ test('printed labels fit in all weights and languages', async ({ page }, info) =
   for (const lang of ['en', 'ua']) {
     if (lang === 'ua') {
       await page.getByLabel('Switch language').click();
-      await page.getByRole('menuitem', { name: 'UA' }).click();
-      await expect(page.getByRole('menuitem', { name: 'UA' })).toHaveCount(0);
+      await page.getByRole('menuitem', { name: 'Українська' }).click();
+      await expect(page.getByRole('menuitem', { name: 'Українська' })).toHaveCount(0);
     }
 
     await page.locator('#basic-menu').waitFor({ state: 'hidden' });
@@ -76,7 +76,7 @@ test('paper stays behind all controls', async ({ page }, info) => {
   await expect(page.locator('.panel')).toHaveCount(2);
   await page.screenshot({ path: info.outputPath('paper.png') });
   await page.getByLabel('Switch language').click();
-  await expect(page.getByRole('menuitem', { name: 'UA' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Українська' })).toBeVisible();
 });
 
 test.describe('touch', () => {
@@ -121,7 +121,7 @@ test('all choices fit with scrolling tray', async ({ page }, info) => {
   for (const lang of ['en', 'ua']) {
     if (lang === 'ua') {
       await page.getByLabel('Switch language').click();
-      await page.getByRole('menuitem', { name: 'UA' }).click();
+      await page.getByRole('menuitem', { name: 'Українська' }).click();
       await page.locator('#basic-menu').waitFor({ state: 'hidden' });
     }
 
@@ -228,7 +228,7 @@ test('infusion controls stay left of the wheel without reducing full-height SVG'
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/new-degustation');
   await page.getByLabel('Switch language').click();
-  await page.getByRole('menuitem', { name: 'UA' }).click();
+  await page.getByRole('menuitem', { name: 'Українська' }).click();
   const wheel = page.locator('svg[data-aroma-wheel]');
   await expect(wheel).toBeVisible();
   const original = await wheel.boundingBox();

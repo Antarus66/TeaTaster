@@ -1,9 +1,10 @@
+import { locale } from '@/shared/i18n/format';
 import type { Aroma } from '@/shared/models/wheel';
 
 import type { Draft } from '@/features/tasting/models/draft';
 
 export function groups(draft: Draft, selected: Aroma[], lang: string) {
-  const collator = new Intl.Collator(lang === 'ua' ? 'uk' : 'en');
+  const collator = new Intl.Collator(locale(lang));
   const numbers = draft.tracking
     ? [...new Set(Object.values(draft.picks).flat())].sort((a, b) => a - b)
     : [0];

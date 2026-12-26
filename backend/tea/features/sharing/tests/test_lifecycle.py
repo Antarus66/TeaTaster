@@ -195,6 +195,7 @@ class Sharing(TransactionTestCase):
             links.create(tasting_id=other)
         finally:
             MigrationExecutor(connection).migrate(target)
+            MigrationExecutor(connection).migrate([("tea", "0011_wheel_translations")])
         self.assertIn(target[0], MigrationRecorder(connection).applied_migrations())
         self.assertEqual(ShareLink.objects.get().token, token)
         self.assertFalse(ShareLink.objects.get().include_notes)

@@ -21,7 +21,7 @@ async function inspectFonts(page) {
   };
 }
 
-for (const locale of ['en', 'ua']) {
+for (const locale of ['en', 'ua', 'cs']) {
   test('wheel lettering in the offline catalog · ' + locale, async ({ page }) => {
     await page.goto(
       'http://catalog.local/iframe.html?viewMode=story&id=pages-live-tasting--wheel-typography&globals=locale:' +
@@ -35,14 +35,14 @@ for (const locale of ['en', 'ua']) {
         weights.map(async (weight) => {
           const faces = await document.fonts.load(
             weight + ' 16px "Source Sans 3"',
-            'Tea Ґґ Єє Іі Її',
+            'Tea Ґґ Єє Іі Її ČĎĚŇŘŠŤŮŽ',
           );
 
           return faces.length;
         }),
       );
     });
-    expect(loaded).toEqual([2, 2, 2, 2]);
+    expect(loaded).toEqual([3, 3, 3, 3]);
     const rendered = await inspectFonts(page);
 
     for (const selector of [

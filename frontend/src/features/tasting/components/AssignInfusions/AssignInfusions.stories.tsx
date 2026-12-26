@@ -30,7 +30,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const openEditor: Story['play'] = async ({ canvas, canvasElement }) => {
-  const edit = await canvas.findByRole('checkbox', { name: /Track infusions|Відстежувати/ });
+  const edit = await canvas.findByRole('checkbox', {
+    name: /Track infusions|Відстежувати|Sledovat nálevy/,
+  });
   edit.focus();
   edit.click();
   const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog');
@@ -51,9 +53,9 @@ export const Partial: Story = {
     const dialog = within(within(context.canvasElement.ownerDocument.body).getByRole('dialog'));
 
     for (const name of [
-      /^(Jasmine|Жасмин) [12]$/,
-      /^(Light honey|Світлий мед) [23]$/,
-      /^(Raspberry|Малина) 3$/,
+      /^(Jasmine|Жасмин|Jasmín) [12]$/,
+      /^(Light honey|Світлий мед|Světlý med) [23]$/,
+      /^(Raspberry|Малина|Malina) 3$/,
     ]) {
       for (const box of dialog.getAllByRole('checkbox', { name })) {
         box.click();
@@ -61,7 +63,7 @@ export const Partial: Story = {
     }
 
     dialog.getByRole('button', { name: '16–20' }).click();
-    (await dialog.findByRole('checkbox', { name: /^(Raspberry|Малина) 17$/ })).click();
+    (await dialog.findByRole('checkbox', { name: /^(Raspberry|Малина|Malina) 17$/ })).click();
     dialog.getByRole('button', { name: '1–5' }).click();
     await dialog.findByRole('button', { name: '1–5', pressed: true });
   },
@@ -70,10 +72,12 @@ export const Partial: Story = {
 export const FirstEnable: Story = {
   args: { draft: { ...draft, tracking: false, picks: { lemon: [], rose: [] } } },
   play: async ({ canvas, canvasElement }) => {
-    (await canvas.findByRole('checkbox', { name: /Track infusions|Відстежувати/ })).click();
+    (
+      await canvas.findByRole('checkbox', { name: /Track infusions|Відстежувати|Sledovat nálevy/ })
+    ).click();
     const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog');
     await expect(
-      within(dialog).getByRole('button', { name: /Confirm|Підтвердити/ }),
+      within(dialog).getByRole('button', { name: /Confirm|Підтвердити|Potvrdit/ }),
     ).toBeDisabled();
   },
 };
@@ -84,7 +88,9 @@ export const Empty: Story = {
     await openEditor(context);
     const dialog = within(context.canvasElement.ownerDocument.body).getByRole('dialog');
     within(dialog)
-      .getByRole('button', { name: /Remove Lemon|Прибрати «Лимон»/ })
+      .getByRole('button', {
+        name: /Remove Lemon|Прибрати «Лимон»|Odebrat ze všech nálevů položku „Citron“/,
+      })
       .click();
     await within(dialog).findByRole('status');
   },

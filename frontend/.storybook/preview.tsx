@@ -7,14 +7,13 @@ import { TeaThemeProvider } from '@/design-system/theme/theme';
 import '@/design-system/tokens/fonts/fonts.css';
 import '@/design-system/tokens/tokens.css';
 import '@/styles/globals.css';
-import en from '@/shared/i18n/locales/en.json';
-import ua from '@/shared/i18n/locales/ua.json';
+import { languageFor, options, resources } from '@/shared/i18n/format';
 
 function Providers({ language, children }: { language: string; children: ReactNode }) {
   const instance = useMemo(() => {
     const local = createInstance();
     void local.init({
-      resources: { en: { translation: en }, ua: { translation: ua } },
+      resources,
       lng: language,
       fallbackLng: 'en',
       interpolation: { escapeValue: false },
@@ -24,8 +23,15 @@ function Providers({ language, children }: { language: string; children: ReactNo
   }, [language]);
 
   useEffect(() => {
-    document.documentElement.lang = language === 'ua' ? 'uk' : 'en';
-  }, [language]);
+    const sync = (value: string) => {
+      document.documentElement.lang = languageFor(value).lang;
+    };
+    sync(instance.language);
+    instance.on('languageChanged', sync);
+    return () => {
+      instance.off('languageChanged', sync);
+    };
+  }, [instance]);
 
   return (
     <TeaThemeProvider>
@@ -40,10 +46,7 @@ const preview: Preview = {
       description: 'Interface language',
       toolbar: {
         icon: 'globe',
-        items: [
-          { value: 'en', title: 'English' },
-          { value: 'ua', title: 'Українська' },
-        ],
+        items: options.map(({ key, name }) => ({ value: key, title: name })),
         dynamicTitle: true,
       },
     },

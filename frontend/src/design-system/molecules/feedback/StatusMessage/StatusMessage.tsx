@@ -1,23 +1,18 @@
+import { useTranslation } from 'react-i18next';
 import styles from '@/design-system/molecules/feedback/StatusMessage/StatusMessage.module.css';
 
-const messages: Record<number, string> = {
-  400: 'Bad Request',
-  404: 'This page could not be found',
-  405: 'Method Not Allowed',
-  500: 'Internal Server Error',
-};
-
-export function statusTitle(statusCode: number) {
-  return messages[statusCode] ?? 'An unexpected error has occurred';
+export function statusKey(code: number) {
+  return [400, 404, 405, 500].includes(code) ? 'status.' + code : 'status.unknown';
 }
 
 export function StatusMessage({ statusCode }: { statusCode: number }) {
+  const { t } = useTranslation();
   return (
     <main className={styles.page}>
       <div>
         <h1>{statusCode}</h1>
         <div>
-          <h2>{statusTitle(statusCode)}.</h2>
+          <h2>{t(statusKey(statusCode))}.</h2>
         </div>
       </div>
     </main>

@@ -165,7 +165,7 @@ test.describe('phone profile', () => {
     await leaf(page).press('3');
     await expect(page.locator('.tray [data-intensity]')).toHaveText('3');
     await page.getByLabel('Switch language').tap();
-    await page.getByRole('menuitem', { name: 'UA' }).tap();
+    await page.getByRole('menuitem', { name: 'Українська' }).tap();
     await tab(page, 'Профіль смаку').tap();
     await expect(page.locator('[data-ready="2d"]')).toBeVisible();
     await tab(page, 'Розвиток смаку 3D').tap();

@@ -1,1 +1,1 @@
-export { default, languages, restoreLanguage, selectLanguage } from '@/shared/i18n/i18n';
+export { default, languages, restoreLanguage } from '@/shared/i18n/i18n';

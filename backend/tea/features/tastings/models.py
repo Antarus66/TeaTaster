@@ -30,6 +30,12 @@ class Tasting(models.Model):
     def __str__(self):
         return f"Tasting object ({self.pk})"
 
+    @property
+    def display_wheel(self):
+        if hasattr(self, "wheel_translations"):
+            self.wheel.loaded_translations = self.wheel_translations
+        return self.wheel
+
 
 class ObservationGroup(models.Model):
     tasting = models.ForeignKey(

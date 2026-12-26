@@ -5,6 +5,7 @@ from tea.common.admin import InspectionAdmin
 
 from .models import CatalogNode, Head, WheelVersion
 from .services import lock_head, publish
+from .types import LANGUAGES
 
 
 class CatalogForm(forms.ModelForm):
@@ -12,6 +13,13 @@ class CatalogForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        for key, name in LANGUAGES.items():
+            field = self.fields[key]
+            field.label = name
+            field.help_text = (
+                "Check the meaning against the other names, ring, parent and nearby "
+                "choices. Check descendants before moving. Saving publishes it."
+            )
         self.fields["revision"].initial = Head.objects.get(pk=1).current_id
         self.fields["parent"].queryset = CatalogNode.objects.filter(
             kind="category"
@@ -26,9 +34,9 @@ class CatalogForm(forms.ModelForm):
 
 class CatalogAdmin(admin.ModelAdmin):
     form = CatalogForm
-    list_display = ("en", "ua", "parent", "position", "kind", "color", "retired")
+    list_display = (*LANGUAGES, "parent", "position", "kind", "color", "retired")
     list_filter = ("kind", "retired")
-    search_fields = ("en", "ua")
+    search_fields = tuple(LANGUAGES)
     actions = None
 
     def get_readonly_fields(self, request, obj=None):

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/shared/http';
-import { publishedWheel } from '@/shared/models/wheel';
+import { missingLanguages, publishedWheel } from '@/shared/models/wheel';
 import { readPinnedWheel } from '@/features/tasting/services/api';
 import type { Wheel } from '@/shared/types/wheel';
 import type { Draft } from '@/features/tasting/models/draft';
@@ -18,7 +18,7 @@ export function useWheelLabels(draft?: Draft, request = api) {
   }>();
   const [attempt, setAttempt] = useState(0);
   const retry = () => setAttempt((value) => value + 1);
-  const needsLabels = wheel && !wheel.root.children[0]?.cs;
+  const needsLabels = wheel && missingLanguages(wheel).length > 0;
   const active =
     result?.original === wheel && result?.id === id && result?.owner === owner ? result : undefined;
   useEffect(() => {

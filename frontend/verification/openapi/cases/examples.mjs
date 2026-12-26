@@ -3,7 +3,13 @@ const uuid = 'eccf929a-094f-4fb9-84d9-58c0ef71e8a4';
 const date = '2026-08-15T14:00:00Z';
 const tea = { id: 4, name: 'Spring', type: 2, type_name: 'Green', archived_at: null };
 const summary = { id: 7, tea, started_at: date, tracking: true, rating: null };
-const wheel = { id: 1, revision: 2, published: date, root: { children: [], color: '#765432' } };
+const choice = { id: uuid, en: 'Tea', ua: 'Чай', cs: 'Čaj' };
+const wheel = {
+  id: 1,
+  revision: 2,
+  published: date,
+  root: { children: [{ ...choice, kind: 'leaf', color: '' }], color: '#765432' },
+};
 const groups = [{ number: 1, picks: [uuid], intensities: { [uuid]: 3 }, volume: 95.5 }];
 const result = { ...summary, saved_at: date, groups, wheel };
 const publicResult = {
@@ -19,7 +25,6 @@ const receipt = { id: 7, draft_id: uuid };
 const link = { path: '/shared/synthetic', include_notes: false, revision: uuid };
 const empty = { results: [], next: null };
 const cursorError = { detail: 'Invalid cursor' };
-const choice = { id: uuid, en: 'Tea', ua: 'Чай', cs: 'Čaj' };
 const history = {
   aromas: [choice],
   total: 1,
@@ -106,6 +111,13 @@ export const examples = [
     [
       { ...history, total: '1' },
       { ...history, aromas: [{ ...choice, id: 'invalid' }] },
+      ...['en', 'ua', 'cs'].flatMap((language) => {
+        const invalid = { ...choice, [language]: 42 };
+        return [
+          { ...history, aromas: [invalid] },
+          { ...history, results: [{ ...summary, choices: [{ ...invalid, color: '#765432' }] }] },
+        ];
+      }),
     ],
   ),
   ...[200, 201].map((status) =>

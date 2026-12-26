@@ -47,7 +47,8 @@ export function Infusions({ groups, rows, selection, select, names }: InfusionPr
       <>
         {number && (
           <b>
-            <span className={s.hidden}>{t('ui.shortInfusion')}</span> {number}
+            <span className={s.hidden}>{t('ui.infusion', { number })}</span>
+            <span aria-hidden>{number}</span>
           </b>
         )}{' '}
         <AromaSwatches rows={rows} picks={picks} trace={trace} />

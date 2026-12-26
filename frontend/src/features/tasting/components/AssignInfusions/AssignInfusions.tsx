@@ -23,7 +23,11 @@ type Props = {
 function assignmentSummary(aromas: Aroma[], picks: Draft['picks'], language: string) {
   const rows = aromas
     .filter(({ id }) => picks[id])
-    .sort((a, b) => a.label(language).localeCompare(b.label(language), locale(language)));
+    .sort(
+      (a, b) =>
+        a.label(language).localeCompare(b.label(language), locale(language)) ||
+        a.id.localeCompare(b.id),
+    );
   const incomplete = rows.some(({ id }) => !picks[id].length);
   // On re-enable the draft can also contain previously assigned, hidden aromas.
   const occupied = Array<boolean>(Math.ceil(maxInfusions / rangeSize)).fill(false);
@@ -130,7 +134,7 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
           <table className={styles.matrix} aria-label={t('ui.assign')}>
             <thead>
               <tr>
-                <th scope="col">{t('ui.aroma')}</th>
+                <th scope="col">{t('ui.wheelChoice')}</th>
                 {headings}
                 <th scope="col" aria-label={t('ui.aromaActions')} />
               </tr>

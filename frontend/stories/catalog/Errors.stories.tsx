@@ -19,3 +19,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const NotFound: Story = { args: { statusCode: 404 } };
 export const ServerError: Story = { args: { statusCode: 500 } };
+export const Invalid: Story = { args: { statusCode: 400 } };
+export const Method: Story = { args: { statusCode: 405 } };
+export const Unexpected: Story = { args: { statusCode: 503 } };

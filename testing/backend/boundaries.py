@@ -37,6 +37,9 @@ INTERFACES = {
     ("tastings", "collection"): {"models.Tea", "serializers.TeaSerializer"},
     ("tastings", "wheels"): {
         "models.WheelVersion",
+        "queries.published_wheels",
+        "queries.translation_rows",
+        "serializers.AromaChoiceSerializer",
         "serializers.WheelSerializer",
         "snapshots.iter_colored_leaves",
         "snapshots.iter_leaf_eligibility",

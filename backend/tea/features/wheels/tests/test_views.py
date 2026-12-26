@@ -38,7 +38,7 @@ class WheelTests(TestCase):
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
             self.assertIn("no-store", response["Cache-Control"])
-            self.assertEqual(response.json()["root"], version.root)
+            self.assertEqual(response.json()["root"], version.display_root)
             self.assertEqual(self.client.options(url).json()["name"], "Wheel")
         missing = self.client.get(f"/api/v1/wheels/{version.pk + 1}/")
         self.assertEqual(missing.status_code, 404)

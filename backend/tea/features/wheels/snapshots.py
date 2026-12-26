@@ -1,6 +1,11 @@
 """Build and read wheel snapshots without database access."""
 
+import json
 from collections import defaultdict
+from copy import deepcopy
+from hashlib import sha256
+
+from .types import LANGUAGES, available_labels, catalog_labels
 
 
 def build_snapshot(nodes):
@@ -15,8 +20,7 @@ def build_snapshot(nodes):
             item = {
                 "id": str(node.pk),
                 "kind": node.kind,
-                "en": node.en,
-                "ua": node.ua,
+                **catalog_labels(node),
                 "color": node.color,
             }
             if node.ring:
@@ -39,15 +43,50 @@ def iter_leaf_eligibility(root, outer=True):
 
 
 def iter_colored_leaves(root, inherited="white"):
-    """Yield bilingual leaf records with the nearest available color."""
+    """Yield localized leaf records with the nearest available color."""
     color = root.get("color") or inherited
     for node in root["children"]:
         if node["kind"] == "leaf":
             yield {
                 "id": node["id"],
-                "en": node["en"],
-                "ua": node["ua"],
+                **available_labels(node),
                 "color": node.get("color") or color,
             }
         else:
             yield from iter_colored_leaves(node, color)
+
+
+def named_nodes(root):
+    for child in root.get("children", []):
+        yield child
+        yield from named_nodes(child)
+
+
+def project_root(root, translations):
+    """Add missing languages without overwriting published names."""
+    if not translations:
+        return root
+    result = deepcopy(root)
+    for entry in translations:
+        language = entry["language"]
+        if language not in LANGUAGES:
+            continue
+        for node in named_nodes(result):
+            node.setdefault(language, entry["labels"][node["id"]])
+    return result
+
+
+def source_id(data):
+    encoded = json.dumps(data, sort_keys=True, ensure_ascii=False)
+    return sha256(encoded.encode()).hexdigest()
+
+
+def version_source(version):
+    return source_id(
+        {
+            "id": version.pk,
+            "revision": version.revision,
+            "published": str(version.published),
+            "root": version.root,
+        }
+    )

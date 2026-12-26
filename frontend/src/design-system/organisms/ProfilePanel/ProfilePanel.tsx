@@ -127,6 +127,7 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
           {t(mode === 'live' ? 'profile.current' : 'profile.review')}
           {facts && (
             <>
+              {' '}
               <span aria-hidden="true" />
               {facts}
             </>

@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 
-import { tastingDate } from '@/shared/i18n/format';
+import { localizedLabel, tastingDate } from '@/shared/i18n/format';
 import {
   ActionRow,
   Alert,
@@ -30,12 +30,12 @@ type HistoryResultsProps = {
 
 function HistoryRecord({ record }: { record: TimelineData['results'][number] }) {
   const { t, i18n } = useTranslation();
-  const language = i18n.language === 'ua' ? 'ua' : 'en';
+  const { language } = i18n;
   const chips = record.choices.map((choice) => (
     <FlavorChip
       key={choice.id}
       variant="history"
-      label={choice[language]}
+      label={localizedLabel(choice, language)}
       color={choice.color}
       className="pill"
     />

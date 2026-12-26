@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fn, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { submission } from '@/features/tasting/models/draft';
 
 import { profileDraft, sparseProfile } from '@stories/profile/profileFixtures';
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
-import { liveDraft, LiveFixture } from '@stories/tasting/LiveFixture';
+import { liveDraft, LiveFixture, teaCeremony } from '@stories/tasting/LiveFixture';
 
 const meta = {
   title: 'Pages/Live tasting',
@@ -89,7 +89,7 @@ export const ChangeInfusion: Story = {
   globals: { viewport: { value: 'desktop' } },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const previous = await canvas.findByRole('button', {
-      name: /Previous infusion|Попередній пролив/,
+      name: /Previous infusion|Попередній пролив|Předchozí nálev/,
     });
     const temperature = canvasElement.querySelector('input[name=temperature]');
     await expect(temperature).toHaveValue(85);
@@ -98,10 +98,10 @@ export const ChangeInfusion: Story = {
     await waitFor(async () => {
       await expect(canvasElement.querySelector('input[name=temperature]')).toHaveValue(null);
       await expect(canvasElement.querySelector('.tray [aria-current=true]')).toHaveTextContent(
-        /(Infusion|Пролив) 1/,
+        /(Infusion|Пролив) 1|1\. nálev/,
       );
       await expect(canvasElement.querySelector('.details legend')).toHaveTextContent(
-        /(Infusion|Пролив) 1/,
+        /(Infusion|Пролив) 1|1\. nálev/,
       );
       await expect(canvasElement.querySelector('[data-id=rose]')).toHaveAttribute(
         'data-selected',
@@ -128,13 +128,13 @@ export const GuestDetails: Story = {
   globals: { viewport: { value: 'desktop' } },
   play: async ({ args, canvas, userEvent }) => {
     const details = canvas.getByRole('region', {
-      name: /Tasting details|Деталі дегустації/,
+      name: /Tasting details|Деталі дегустації|Podrobnosti degustace/,
     });
     const footer = within(details).getByRole('group', {
-      name: /Sign in to keep|Увійдіть/,
+      name: /Sign in to keep|Увійдіть|Přihlaste se a ukládejte/,
     });
     const github = await within(footer).findByRole('button', {
-      name: /Sign in with GitHub|Увійти через GitHub/,
+      name: /Sign in with GitHub|Увійти через GitHub|Přihlásit se přes GitHub/,
     });
     github.focus();
     await userEvent.keyboard('{Enter}');
@@ -164,14 +164,16 @@ export const GuestDetailsUkrainian: Story = {
 export const GuestSignIn: Story = {
   args: { draft: guestDraft, expanded: true, onProvider: fn() },
   play: async ({ canvas, canvasElement, userEvent }) => {
-    const trigger = canvas.getByRole('button', { name: /^(Sign in|Увійти)$/ });
+    const trigger = canvas.getByRole('button', { name: /^(Sign in|Увійти|Přihlásit se)$/ });
     trigger.focus();
     await userEvent.keyboard('{Enter}');
     const body = within(canvasElement.ownerDocument.body);
     const dialog = await body.findByRole('dialog', {
-      name: /^(Sign in|Увійти)$/,
+      name: /^(Sign in|Увійти|Přihlásit se)$/,
     });
-    await expect(within(dialog).getByRole('button', { name: /Close|Закрити/ })).toHaveFocus();
+    await expect(
+      within(dialog).getByRole('button', { name: /Close|Закрити|Zavřít/ }),
+    ).toHaveFocus();
     await expect(
       within(dialog)
         .getAllByRole('button')
@@ -193,17 +195,17 @@ export const GuestSignInSessionFailure: Story = {
   args: { draft: guestDraft, expanded: true, sessionFailed: true },
   play: async ({ canvas, userEvent }) => {
     const footer = canvas.getByRole('group', {
-      name: /Sign in to keep|Увійдіть/,
+      name: /Sign in to keep|Увійдіть|Přihlaste se a ukládejte/,
     });
     await expect(within(footer).getByRole('alert')).toBeVisible();
     await userEvent.click(
       within(footer).getByRole('button', {
-        name: /Retry session|Повторити вхід/,
+        name: /Retry session|Повторити вхід|Obnovit relaci/,
       }),
     );
     await expect(
       within(footer).getByRole('button', {
-        name: /Sign in with Google|Увійти через Google/,
+        name: /Sign in with Google|Увійти через Google|Přihlásit se přes Google/,
       }),
     ).toBeVisible();
   },
@@ -286,15 +288,17 @@ const springProfile = profileDraft();
 
 function openProfile(tower = false, all = false): NonNullable<Story['play']> {
   return async ({ canvas, canvasElement, userEvent }) => {
-    await canvas.findByRole('tab', { name: /Full wheel|Повне коло/ });
+    await canvas.findByRole('tab', { name: /Full wheel|Повне коло|Celé kolo vůní/ });
     await waitFor(() => expect(canvasElement.querySelector('[data-aroma-wheel]')).toBeVisible());
     await userEvent.click(
       canvas.getByRole('tab', {
-        name: tower ? /^(Taste evolution 3D|Розвиток смаку 3D)$/ : /Taste profile|Профіль смаку/,
+        name: tower
+          ? /^(Taste evolution 3D|Розвиток смаку 3D|Vývoj chuti ve 3D)$/
+          : /Taste profile|Профіль смаку|Chuťový profil/,
       }),
     );
 
-    if (all) await userEvent.click(await canvas.findByRole('button', { name: /^(All|Усі)$/ }));
+    if (all) await userEvent.click(await canvas.findByRole('button', { name: /^(All|Усі|Vše)$/ }));
 
     await waitFor(
       () =>
@@ -338,4 +342,28 @@ export const GuestProfile: Story = {
 export const PendingProfile: Story = {
   args: { draft: { ...springProfile, pending: submission(springProfile) } },
   play: openProfile(true),
+};
+
+export const CzechCeremony: Story = { globals: { locale: 'cs' }, args: { draft: teaCeremony } };
+export const CzechOffline: Story = {
+  globals: { locale: 'cs' },
+  args: {
+    draft: JSON.parse(
+      JSON.stringify(teaCeremony, (key, value) => (key === 'cs' ? undefined : value)),
+    ),
+  },
+};
+export const CzechAssignment: Story = {
+  globals: { locale: 'cs' },
+  args: {
+    draft: {
+      ...teaCeremony,
+      tracking: false,
+      picks: { lime: [], 'lime-fruit': [], 'taste-astringent': [], 'taste-bitter': [] },
+      intensities: undefined,
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByText('Sledovat nálevy'));
+  },
 };

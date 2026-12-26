@@ -136,7 +136,13 @@ function Rows({ centered = false }: { centered?: boolean }) {
           <>
             <FlavorChip
               variant="review"
-              label={i18n.language === 'ua' ? choices[0].ua : choices[0].en}
+              label={
+                i18n.language === 'cs'
+                  ? choices[0].cs
+                  : i18n.language === 'ua'
+                    ? choices[0].ua
+                    : choices[0].en
+              }
               color={choices[0].color}
             />
             <ReadingLine

@@ -1,3 +1,5 @@
+import type { api } from '@/shared/http';
+import { useWheelLabels } from '@/features/tasting/hooks/useWheelLabels';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,13 +9,18 @@ import { AromaTree } from '@/shared/models/wheel';
 
 import { useDraft } from '@/features/tasting/hooks/useDraft';
 
-export function useLiveProfile(draft: Draft | undefined, showSelections: () => void) {
+export function useLiveProfile(
+  draft: Draft | undefined,
+  showSelections: () => void,
+  request?: typeof api,
+) {
   const {
     t,
     i18n: { language },
   } = useTranslation();
   const { edit } = useDraft();
-  const wheel = draft?.wheel;
+  const recovery = useWheelLabels(draft, request);
+  const { wheel } = recovery;
   const tree = useMemo(() => wheel && new AromaTree(wheel.root), [wheel]);
   const profile = useMemo(
     () =>
@@ -40,5 +47,5 @@ export function useLiveProfile(draft: Draft | undefined, showSelections: () => v
     });
   }
 
-  return { tree, profile, picks, group, changeInfusion };
+  return { recovery, tree, profile, picks, group, changeInfusion };
 }

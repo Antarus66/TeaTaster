@@ -48,7 +48,7 @@ export const SignIn: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.hover(google);
     await expect(await body.findByRole('tooltip')).toHaveTextContent(
-      /(Sign in with|Увійти через) Google/,
+      /(Sign in with|Увійти через|Přihlásit se přes) Google/,
     );
     await expect(google).toHaveStyle({ boxShadow: 'none' });
     await userEvent.unhover(google);

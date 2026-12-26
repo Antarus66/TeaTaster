@@ -11,6 +11,7 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
+import czech_contract
 from contracts import Stage, fingerprint
 from inventory import (
     compare_tests,
@@ -221,6 +222,8 @@ def seed_inventory(stack):
         raise ValueError("The second seed changed the data.")
     nodes = first.pop("identifiers")
     first["keys"] = sorted(nodes.values())
+    if czech_contract.TRANSLATIONS in first["applied"]:
+        czech_contract.check_published_names(first["wheels"])
     first["wheels"] = fingerprint(json.dumps(first["wheels"], sort_keys=True))
     return first
 
@@ -424,7 +427,8 @@ def check(root, reference):
             Stage(name, "blocked", ("Missing or invalid compatibility reference.",))
             for name in STAGES
         ]
-    return Run(root).run(runtime, schema)
+    czech_contract.extend_runtime(runtime)
+    return Run(root).run(runtime, czech_contract.expected_schema(schema))
 
 
 def capture(root, destination):

@@ -1,4 +1,4 @@
-import { tastingDate } from '@/shared/i18n/format';
+import { localizedLabel, tastingDate } from '@/shared/i18n/format';
 import type { Kind } from '@/shared/types/tea';
 
 import type { TimelineData } from '@/features/history/types/history.types';
@@ -7,7 +7,7 @@ export const criteria = {
   name: 'teaName',
   producer: 'producer',
   type: 'type',
-  aroma: 'aroma',
+  aroma: 'wheelChoice',
   start: 'from',
   end: 'through',
   rating: 'rating',
@@ -18,12 +18,10 @@ export type Filters = Partial<Record<Key, string>>;
 export const keys = Object.keys(criteria) as Key[];
 
 export function filterOptions(types: Kind[], aromas: TimelineData['aromas'], language: string) {
-  const lang = language === 'ua' ? 'ua' : 'en';
-
   return {
     type: types.map((o) => ({ value: String(o.id), label: o.name })),
     rating: [1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) })),
-    aroma: aromas.map((a) => ({ value: a.id, label: a[lang] })),
+    aroma: aromas.map((a) => ({ value: a.id, label: localizedLabel(a, language) })),
   };
 }
 

@@ -15,6 +15,7 @@ MODEL_OWNERS = {
     "CatalogNode": "wheels",
     "WheelVersion": "wheels",
     "Head": "wheels",
+    "WheelTranslation": "wheels",
     "TeaType": "collection",
     "Tea": "collection",
     "Tasting": "tastings",

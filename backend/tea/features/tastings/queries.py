@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.db.models import Exists, OuterRef, Prefetch
 
 from tea.common.permissions import filter_by_owner
-from tea.features.wheels.models import WheelVersion
+from tea.features.wheels.queries import published_wheels, translation_rows
 from tea.features.wheels.snapshots import iter_colored_leaves
 
 from .exceptions import TastingInputError
@@ -21,7 +21,11 @@ def with_tasting_details(rows):
     """Keep the caller's access scope when loading result relations."""
     # Match the saved pick order used by history across query plans.
     picks = Prefetch("groups__picks", queryset=Pick.objects.order_by("pk"))
-    return rows.select_related("tea__type", "wheel").prefetch_related(picks)
+    return (
+        rows.select_related("tea__type", "wheel")
+        .annotate(wheel_translations=translation_rows("wheel_id"))
+        .prefetch_related(picks)
+    )
 
 
 def tasting_details(user):
@@ -41,12 +45,12 @@ def _historical_choices(rows):
 
     choices = {}
     colors = {}
-    versions = WheelVersion.objects.filter(pk__in=by_version).order_by("pk")
+    versions = published_wheels().filter(pk__in=by_version).order_by("pk")
     for version in versions:
-        for node in iter_colored_leaves(version.root):
+        for node in iter_colored_leaves(version.display_root):
             if node["id"] in by_version[version.pk]:
                 colors[version.pk, node["id"]] = node
-                choices[node["id"]] = {key: node[key] for key in ("id", "en", "ua")}
+                choices[node["id"]] = {k: v for k, v in node.items() if k != "color"}
     return list(choices.values()), colors
 
 

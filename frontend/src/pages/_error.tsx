@@ -1,16 +1,18 @@
+import { useTranslation } from 'react-i18next';
 import Head from 'next/head';
 import type { NextPageContext } from 'next';
 
 import {
   StatusMessage,
-  statusTitle,
+  statusKey,
 } from '@/design-system/molecules/feedback/StatusMessage/StatusMessage';
 
 function ErrorPage({ statusCode }: { statusCode: number }) {
+  const { t } = useTranslation();
   return (
     <>
       <Head>
-        <title>{statusCode + ': ' + statusTitle(statusCode)}</title>
+        <title>{statusCode + ': ' + t(statusKey(statusCode))}</title>
       </Head>
       <StatusMessage statusCode={statusCode} />
     </>

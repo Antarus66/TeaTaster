@@ -5,7 +5,12 @@ import { ArcLabel } from '@/design-system';
 
 function Sample({ narrow }: { narrow: boolean }) {
   const { i18n } = useTranslation();
-  const label = i18n.language === 'ua' ? 'ГОРІХИ І НАСІННЯ' : 'NUTS / SEEDS';
+  const label =
+    i18n.language === 'cs'
+      ? 'OŘECHY A SEMENA'
+      : i18n.language === 'ua'
+        ? 'ГОРІХИ І НАСІННЯ'
+        : 'NUTS / SEEDS';
   const props = { label, radius: 100, length: narrow ? 85 : 156, size: 15, weight: 400 };
 
   return (

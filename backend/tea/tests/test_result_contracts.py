@@ -154,8 +154,10 @@ class ResultContracts(TestCase):
 
     def test_lazy_picks_trip_the_serialization_check(self):
         row, _, _ = self.save(5)
-        lazy = Tasting.objects.select_related("tea__type", "wheel").prefetch_related(
-            "groups"
+        lazy = (
+            tasting_details(self.owner)
+            .prefetch_related(None)
+            .prefetch_related("groups")
         )
         record = lazy.get(pk=row.pk)
         with self.assertRaisesRegex(AssertionError, "5 queries executed, 0 expected"):
@@ -218,7 +220,7 @@ class ResultContracts(TestCase):
                     "producer": "",
                     "year": None,
                 }
-                wheel = {"revision": pinned.revision, "root": pinned.root}
+                wheel = {"revision": pinned.revision, "root": pinned.display_root}
                 self.assertEqual(
                     self.client.get(path).json(),
                     {

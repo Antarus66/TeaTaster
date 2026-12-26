@@ -40,17 +40,19 @@ type Story = StoryObj<typeof meta>;
 
 export const Plum: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
-    const trigger = canvas.getByRole('button', { name: /^(Sign in|Увійти)$/ });
+    const trigger = canvas.getByRole('button', { name: /^(Sign in|Увійти|Přihlásit se)$/ });
     trigger.focus();
     await userEvent.keyboard('{Enter}');
     const body = within(canvasElement.ownerDocument.body);
     const dialog = await body.findByRole('dialog', {
-      name: /^(Sign in|Увійти)$/,
+      name: /^(Sign in|Увійти|Přihlásit se)$/,
     });
-    const close = within(dialog).getByRole('button', { name: /Close|Закрити/ });
+    const close = within(dialog).getByRole('button', { name: /Close|Закрити|Zavřít/ });
     await expect(close).toHaveFocus();
     await userEvent.tab({ shift: true });
-    await expect(within(dialog).getByRole('button', { name: /Cancel|Скасувати/ })).toHaveFocus();
+    await expect(
+      within(dialog).getByRole('button', { name: /Cancel|Скасувати|Zrušit/ }),
+    ).toHaveFocus();
     await userEvent.tab();
     await expect(close).toHaveFocus();
     await userEvent.keyboard('{Escape}');

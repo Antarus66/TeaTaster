@@ -75,6 +75,8 @@ class Transcript:
 
     def metadata(self, guest, owner, foreign, paths):
         for path in paths:
+            if path == "tastings/":
+                self.send(owner, "get", path, 200)
             for method in ("head", "options", "put"):
                 self.send(owner, method, path, case=f"owner {method}")
             for client in (guest, foreign):

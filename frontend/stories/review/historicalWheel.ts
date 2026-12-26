@@ -1,4 +1,5 @@
 import type { RawAroma } from '@/shared/types/wheel';
+import cs from '@/shared/i18n/locales/cs.json';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 
@@ -36,6 +37,7 @@ function historicalNode(node: Node): RawAroma {
     color: node.color ?? '',
     ring: node.ring === 'taste' || node.ring === 'character' ? node.ring : undefined,
     en: en.aromas[name],
+    cs: cs.aromas[name],
     ua: ua.aromas[name],
     children: node.children?.map(historicalNode),
   };
