@@ -8,6 +8,8 @@ from drf_spectacular.utils import OpenApiParameter
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
+from config.navigation import page_controls
+
 PAGE_SIZE = 100
 CURSOR = OpenApiParameter(
     "cursor", str, description="Opaque next value for this list and filter."
@@ -28,26 +30,29 @@ def _cursor_signer(request, scope, version):
     return signing.Signer(salt="tea.list.v2." + context)
 
 
-def _link(request, key, value, relation):
+def _link(request, key, value):
     params = request.query_params.copy()
     params[key] = str(value)
-    return f'<{request.path}?{params.urlencode()}>; rel="{relation}"'
+    return f"{request.path}?{params.urlencode()}"
 
 
-def page_response(request, data, *, page_number=None, page_size=None):
+def page_response(request, data, *, page_number=None, page_size=None, rows=None):
     """Provide same-origin navigation without changing the JSON page."""
-    links = []
+    links = {}
     if page_number is None:
         if data["next"]:
-            links.append(_link(request, "cursor", data["next"], "next"))
+            links["next"] = _link(request, "cursor", data["next"])
     else:
         if page_number > 1:
-            links.append(_link(request, "page", page_number - 1, "prev"))
+            links["prev"] = _link(request, "page", page_number - 1)
         if page_number * page_size < data["total"]:
-            links.append(_link(request, "page", page_number + 1, "next"))
+            links["next"] = _link(request, "page", page_number + 1)
     response = Response(data)
     if links:
-        response["Link"] = ", ".join(links)
+        response["Link"] = ", ".join(
+            f'<{href}>; rel="{rel}"' for rel, href in links.items()
+        )
+    page_controls(request, response, links, rows=rows)
     return response
 
 
@@ -76,4 +81,6 @@ def page(request, rows, serializer, *, order, scope, version="v1"):
         "results": serializer(items, many=True).data,
         "next": signer.sign(str(items[-1].pk)) if more else None,
     }
-    return page_response(request, data) if version == "v2" else Response(data)
+    return (
+        page_response(request, data, rows=items) if version == "v2" else Response(data)
+    )

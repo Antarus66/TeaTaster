@@ -79,6 +79,9 @@ def expected_schema(original):
 
 
 def extend_http(data):
+    # Name the unchanged provider form so controls use Django reversal.
+    provider = ["accounts/<str:provider>/login/", None, ["provider"]]
+    data["routes"][data["routes"].index(provider)][1] = "provider-login"
     data["routes"].extend(ROUTES)
     data["methods"] = resource_contract.expected_methods()
     data["routes"].extend(item.django() for item in resource_contract.RESOURCES)

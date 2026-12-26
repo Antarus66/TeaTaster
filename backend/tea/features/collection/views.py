@@ -7,6 +7,8 @@ from rest_framework.response import Response
 
 from config.conditions import conditional_response, require_current
 from config.contracts import problem_responses
+from config.controls import controls, present, route
+from config.controls import tea as tea_controls
 from config.views import V2APIView
 from tea.common.pagination import CURSOR, page
 from tea.common.permissions import filter_by_owner
@@ -91,7 +93,10 @@ class TeaTypesResourceView(V2APIView):
         responses={200: TeaTypeSerializer(many=True), **problem_responses(403, 406)},
     )
     def get(self, request):
-        return Response(TeaTypeSerializer(TEA_TYPES.all(), many=True).data)
+        data = TeaTypeSerializer(TEA_TYPES.all(), many=True).data
+        return Response(
+            present(request, data, lambda _: controls({"self": route("tea-types")}))
+        )
 
 
 class TeasResourceView(V2APIView):
@@ -141,9 +146,14 @@ class TeasResourceView(V2APIView):
     def post(self, request):
         tea = create_tea(request.user.pk, request.data, parse=parse_tea)
         location = reverse("v2-tea-detail", args=[tea.pk])
-        return Response(
-            TeaSerializer(tea).data, status=201, headers={"Location": location}
+        response = conditional_response(
+            request,
+            present(request, TeaSerializer(tea).data, tea_controls),
+            target=location,
+            status=201,
         )
+        response["Location"] = location
+        return response
 
 
 class TeaResourceView(V2APIView):
@@ -152,7 +162,7 @@ class TeaResourceView(V2APIView):
     def representation(self, request, tea):
         return conditional_response(
             request,
-            TeaSerializer(tea).data,
+            present(request, TeaSerializer(tea).data, tea_controls),
             target=reverse("v2-tea-detail", args=[tea.pk]),
         )
 

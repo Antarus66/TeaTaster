@@ -21,6 +21,7 @@ from config.conditions import (
     strong_etag,
 )
 from config.contracts import problem_responses
+from config.controls import controls, present, sharing
 from config.views import V2APIView
 from tea.features.tastings.services import locked_tastings
 
@@ -162,10 +163,11 @@ class GrantConflict(APIException):
 
 def _sharing_response(request, tasting, link):
     state = {"enabled": link is not None, **_link_fields(link)}
+    target = reverse("v2-sharing", args=[tasting.pk])
     return conditional_response(
         request,
-        SharingStateSerializer(state).data,
-        target=reverse("v2-sharing", args=[tasting.pk]),
+        present(request, SharingStateSerializer(state).data, sharing, target),
+        target=target,
         generation=tasting.share_revision,
     )
 
@@ -232,4 +234,6 @@ class PublicTastingResourceView(V2APIView):
         row = get_shared_tasting(token)
         if not row:
             raise Http404
-        return Response(PublicTastingSerializer(row).data)
+        return Response(
+            present(request, PublicTastingSerializer(row).data, lambda _: controls())
+        )

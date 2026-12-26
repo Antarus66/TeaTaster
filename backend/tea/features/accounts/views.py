@@ -13,6 +13,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from config.contracts import problem_responses
+from config.controls import discovery, present
 from config.social import SIGN_IN_RETRY
 from config.views import V2APIView
 
@@ -41,7 +42,7 @@ class SessionUnavailable(APIException):
     default_detail = "Session unavailable"
 
 
-def _session_response(request):
+def _session_response(request, *, versioned=False):
     user = request.user
     data = None
     if user.is_authenticated:
@@ -56,7 +57,10 @@ def _session_response(request):
             "image": social.get_avatar_url() if social else None,
             "role": "admin" if user.is_staff and user.is_superuser else "member",
         }
-    return Response({"user": data, "csrf": get_token(request)})
+    session_data = {"user": data, "csrf": get_token(request)}
+    return Response(
+        present(request, session_data, discovery) if versioned else session_data
+    )
 
 
 def _end_session(request):
@@ -90,7 +94,7 @@ class SessionView(V2APIView):
         responses={200: SessionSerializer, **problem_responses(406, 503)},
     )
     def get(self, request):
-        return _session_response(request)
+        return _session_response(request, versioned=True)
 
     @extend_schema(
         operation_id="v2_delete_session",
