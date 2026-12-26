@@ -1,4 +1,6 @@
-# Private API v1
+# Private API
+
+## Version 1
 
 Use the same-origin `/api/v1/` routes below with their trailing slashes.
 Send and accept JSON. Include the session cookie and `X-CSRFToken` on
@@ -179,3 +181,51 @@ replacement give the same 404 as an unknown token.
    readers disabled and roll forward. Read-only compatibility does not
    authorize old writers. Reconcile completed batches separately.
    Switching builds cannot recover a committed purge.
+
+## HTTP v2
+
+During overlap the browser selects v1 by default. Explicit v2 callers use
+the same origin, session and CSRF cookie. Development serves a **combined**
+OpenAPI document at the existing v1 schema URL. Production hides readiness,
+the schema and both readers. Both prefixes share each workload's rate limit.
+Unknown versions have no product routes. Responses under v2 use no-store
+and vary on Cookie and Accept. Never log concrete targets or cursors.
+
+GET `/api/v2/wheels/current/` and GET `/api/v2/wheels/{id}/` return
+the same published tree as their v1 equivalents. Use the literal current
+route for a new tasting and the pinned positive numeric ID for a saved one.
+GET returns 200 with application/json. HEAD returns the same headers without
+a body. OPTIONS lists GET, HEAD and OPTIONS. An unavailable tree returns
+404, an unsupported Accept value returns 406 and a wrong method returns
+405 with Allow. Versions never repair or translate a snapshot on read.
+
+Application failures use `application/problem+json`. A stable type such as
+`urn:tea-taster:problem:not-found`, title, numeric HTTP status and safe
+detail describe the failure. Optional errors contain declared field pointers
+and codes. No submitted value, token, instance or exception is returned.
+Expect identical unavailable results on hidden targets. Intermediaries
+can send non-JSON failures such as 429 or 502. Retain status and Retry-After.
+Do not replay writes automatically.
+
+### Rules for subsequent resources
+
+The protocol fixtures in `tea/tests/test_v2_protocol.py` exercise these
+rules independently of product route registration.
+
+- Return 200 on representation updates and exact replay, 201 and a
+  same-origin relative Location on creation, or 204 with no representation.
+- Advertise Accept-Patch for PATCH. An application/json object changes
+  only supplied fields and clears only nullable values with null.
+  Validate all fields and commit the change atomically.
+- Check access and CSRF first. Compare If-Match against the selected
+  representation under lock. Missing proof requires a specific
+  validator (428). Reject wildcard, malformed or legacy proof (400). Weak or stale
+  tags cannot match (412). A list must include a current strong tag.
+  Refresh before reconsidering the write. Business conflicts use 409.
+- Follow relative Link targets with rel="next" or rel="prev". Keep the
+  original filters, reject unsafe or repeated continuations and stop when
+  the target is absent. A forward-only page omits prev.
+
+To revert this boundary, serve the verified v1 release with its matching
+schema and client pair. Disable the v2 route include and keep both ingress
+and cache protections. The wheel change has no data migration.

@@ -116,3 +116,14 @@ the seven answers and scenario evidence before acceptance.
 
 For a new rule, include passing and failing examples. Resolve every confirmed
 finding and preserve all previous tests, references and expectations.
+
+### Versioned comparison
+
+Keep the original v1 reference, Czech extension and reviewed v1 corrections.
+Review the independent v2 inventory in `v2_contract.py` before changing routes.
+The first two entries compare current and pinned GET with the same published
+data on v1, plus HEAD length and empty body, OPTIONS, Allow and an impossible
+Accept. `v2_schema.json` pins the exact additions. Check paths, operation IDs,
+components and problem media before updating its digest. Missing legacy
+operations, extra versions and unrelated changes fail closed. Keep protocol
+fixture results separate from exercised production routes.

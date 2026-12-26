@@ -76,7 +76,7 @@ function readTimeline(params: URLSearchParams): Promise<HistoryResponse> {
 ```
 
 Check page, rating and tea type as numbers against `HistoryQuery` before encoding
-them with the dates and viewer zone. The client adds `/api/v1/`. In `loadHistory`
+them with the dates and viewer zone. The default client adds `/api/v1/`. Select `{ version: "v2" }` for a v2 operation and derive its own alias from the combined schema. In `loadHistory`
 combine this request with a separately typed tea-types read. In `hooks/useHistory.ts`
 use the inferred result and ignore obsolete loads. Exercise the history tests
 and gateway filters. Assert query encoding, totals, rows, optional Czech labels

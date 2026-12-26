@@ -69,7 +69,7 @@ erDiagram
 6. **Commit.** Derive owner from the session. Validate at least one picked leaf against the server's pinned snapshot, the tea, ranges and mode. Atomically persist the inline tea if needed, session, groups and picks. Replaying a confirmed draft with the same request returns its result. A differing retry is a conflict. After an uncertain response retain the submitted payload for retry. Clear local state only after matching acknowledgment.
 7. **Review.** Fetch the saved session and its pinned tree. A missing version is a recoverable display error. Substituting today's catalog would misrepresent the tasting. Only metadata edits are allowed. The historical wheel supports zoom, highlighting and filters.
 
-## Proposed HTTP surface
+## HTTP surface
 
 Paths below share /api/v1/. Generate documentation from the backend contract as each operation lands.
 
@@ -85,7 +85,7 @@ Paths below share /api/v1/. Generate documentation from the backend contract as 
 | GET, POST, PATCH, DELETE tastings/{id}/share/ | Read state and strong ETag. Condition each grant write on the observed version |
 | GET public/tastings/{token}/ | Public allowlisted result with the original tree |
 
-See the [v1 interface and recovery guide](../backend/PRIVATE_API.md) for proof formats, retries and rollback.
+Versioned reads under `/api/v2/` share the published wheel projection. Ingress budgets and cache protections span both versions. Development publishes one combined schema. See the [interface and recovery guide](../backend/PRIVATE_API.md) for proof formats, retries and rollback.
 
 Administrators use Django Admin for user, catalog and tea type management and inspection of all private records. Ordinary collection and tasting API operations always use owner scope. Public output excludes owner identity and omits notes unless the owner explicitly includes them for the current link. Display the shared fields before link creation.
 
