@@ -25,3 +25,5 @@ urlpatterns += [
     path("api/v1/session/", views.session),
     path("api/v1/logout/", views.sign_out),
 ]
+
+versioned = [path("session/", views.SessionView.as_view(), name="v2-session")]

@@ -65,6 +65,9 @@ class SocialTests(TestCase):
                 )
                 ids.add(self.client.session["_auth_user_id"])
                 session_user = self.client.get("/api/v1/session/").json()["user"]
+                self.assertEqual(
+                    self.client.get("/api/v2/session/").json()["user"], session_user
+                )
                 identities.add(session_user["id"])
                 self.client.logout()
             self.assertEqual(len(identities), 1)
