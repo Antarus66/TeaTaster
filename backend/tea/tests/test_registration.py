@@ -21,6 +21,7 @@ MODEL_OWNERS = {
     "Tasting": "tastings",
     "ObservationGroup": "tastings",
     "Pick": "tastings",
+    "PurgedReceipt": "tastings",
     "ShareLink": "sharing",
 }
 REGISTERED = [

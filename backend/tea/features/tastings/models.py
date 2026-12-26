@@ -13,6 +13,7 @@ class Tasting(models.Model):
     wheel = models.ForeignKey("tea.WheelVersion", on_delete=models.PROTECT)
     started_at = models.DateTimeField()
     deleted_at = models.DateTimeField(null=True)
+    entry_version = models.UUIDField(null=True, editable=False)
     saved_at = models.DateTimeField(auto_now_add=True)
     tracking = models.BooleanField()
     rating = models.PositiveSmallIntegerField(null=True)
@@ -79,3 +80,20 @@ class Pick(models.Model):
 
     def __str__(self):
         return f"Pick object ({self.pk})"
+
+
+class PurgedReceipt(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    draft_id = models.UUIDField()
+    tasting_id = models.BigIntegerField()
+    fingerprint = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "draft_id"], name="one_purged_receipt"
+            )
+        ]
+
+    def __str__(self):
+        return f"PurgedReceipt object ({self.pk})"

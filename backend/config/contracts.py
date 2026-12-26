@@ -71,7 +71,7 @@ def describe(route, method, operation):
                 "name": "X-CSRFToken",
                 "in": "header",
                 "required": True,
-                "description": "Use the session CSRF token for a cookie-authenticated request.",
+                "description": "Send the CSRF token with the session cookie.",
                 "schema": {"type": "string"},
             }
         )
@@ -86,7 +86,7 @@ def v1_contract(result, **kwargs):
         "properties": {"detail": text},
         "additionalProperties": False,
     }
-    # DRF serializes object, non-field and nested index errors differently.
+    # DRF emits field, non-field and indexed errors.
     schemas["ErrorValue"] = {
         "anyOf": [
             text,
@@ -129,6 +129,9 @@ def v1_contract(result, **kwargs):
         wheel["required"] = sorted(wheel["properties"])
     for name in ("PublicResult", "PublicWheel", "PublicTea", "GroupData"):
         schemas[name]["additionalProperties"] = False
+    proof = schemas["ConfirmationRequest"]
+    proof["properties"]["entry_versions"].update(minProperties=1, maxProperties=100)
+    proof["additionalProperties"] = False
     schemas["PatchedConsentRequest"].update(
         required=["include_notes"], additionalProperties=False
     )
