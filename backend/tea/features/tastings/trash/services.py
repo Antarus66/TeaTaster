@@ -11,11 +11,18 @@ from tea.features.tastings.services import (
     record_purged_receipts,
 )
 
-from .queries import trashed_tastings
+from .queries import owner_tastings, trashed_tastings
 
 
 class StaleEntryError(Exception):
     """A confirmed tasting was restored and moved to trash again."""
+
+
+@contextmanager
+def locked_state_candidates(user):
+    """Lock either state before testing the requested transition."""
+    with transaction.atomic():
+        yield owner_tastings(user).select_for_update()
 
 
 @contextmanager
