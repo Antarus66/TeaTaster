@@ -6,7 +6,7 @@ The backend passes its current checks even though a query can import a write ser
 
 ## What Changes
 
-- **Build the safeguards first.** Extend the [backend verifier](../../../testing/backend/verify.py) with mandatory checks for dependency direction, narrow interfaces, policy ownership, duplicated logic and complexity. Add behavioral tests for substitution and a repeatable review of the design decisions that require judgment.
+- **Build the safeguards first.** Extend the [backend verifier](../../../../testing/backend/verify.py) with mandatory checks for dependency direction, narrow interfaces, policy ownership, duplicated logic and complexity. Add behavioral tests for substitution and a repeatable review of the design decisions that require judgment.
 - Protect existing application and harness tests by identity. Retain the original references, every assertion and the empty legacy list. Demonstrate that each new check catches a broken example before editing production code.
 - Audit the entire backend and its verifier against all five SOLID principles, DRY and KISS. Resolve every confirmed violation, including findings beyond the initial review. Record the evidence for intentional differences.
 - Start with the verifier itself. Then isolate production settings, simplify database jobs and wheel seeding, centralize provider policy, separate observation input and output, reuse result loading and clarify sharing and trash writes. Keep changes small enough to test and revert separately.
@@ -24,7 +24,7 @@ None.
 
 ## Impact
 
-The verification owner maintains `testing/backend/`, `backend/pyproject.toml`, `backend/AGENTS.md` and the backend section of [the architecture](../../architecture.md#backend-architecture). The infrastructure owner handles `backend/config/`. Within `backend/tea/features/`, accounts owns sign-in, wheels owns publication and seeding, collection owns tea inputs, tastings owns saves and results, sharing owns grants and public reads, and tastings/trash owns deletion. Review `tea/common/`, discovery, commands and tests with their callers.
+The verification owner maintains `testing/backend/`, `backend/pyproject.toml`, `backend/AGENTS.md` and the backend section of [the architecture](../../../architecture.md#backend-architecture). The infrastructure owner handles `backend/config/`. Within `backend/tea/features/`, accounts owns sign-in, wheels owns publication and seeding, collection owns tea inputs, tastings owns saves and results, sharing owns grants and public reads, and tastings/trash owns deletion. Review `tea/common/`, discovery, commands and tests with their callers.
 
 Preserve Django Admin, the browser client, `testing/mock_wsgi.py`, deployment jobs and fixtures, OAuth callbacks, API and OpenAPI contracts, sessions, signed cursors, saved data and all migration and seed identities. Keep the existing dependencies, design system, Storybook stories and visual references. This change introduces no user interface, deployment or business rule change.
 

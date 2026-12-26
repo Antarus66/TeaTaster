@@ -34,7 +34,7 @@ Use the exact heading order in the [added requirements](specs/backend-architectu
 
 ## Existing verification requirements
 
-The 15 [existing scenarios](../../specs/backend-architecture-verification/spec.md) are separate from the 396 application rows.
+The 15 [existing scenarios](../../../specs/backend-architecture-verification/spec.md) are separate from the 396 application rows.
 
 | Scenarios in document order | Procedure |
 | --- | --- |
@@ -47,29 +47,29 @@ The 15 [existing scenarios](../../specs/backend-architecture-verification/spec.m
 
 ## Application reconciliation
 
-The [archived scenario ledger](../archive/2026-12-24-refactor-backend-by-feature/coverage.md) supplies the row IDs, requirement and scenario names and individual test or manual steps. Matched each row in order to the capability, requirement and scenario in [the frozen index](../../../testing/backend/reference/scenarios.json), stripping only Markdown code markers. All 396 matched. The headings alone do not prove compliance.
+The [archived scenario ledger](../2026-12-24-refactor-backend-by-feature/coverage.md) supplies the row IDs, requirement and scenario names and individual test or manual steps. Matched each row in order to the capability, requirement and scenario in [the frozen index](../../../../testing/backend/reference/scenarios.json), stripping only Markdown code markers. All 396 matched. The headings alone do not prove compliance.
 
 The table preserves original result counts and links to the individual cases. The three evidence columns count rows by their primary test procedure. For the new execution and limitations, see [acceptance results](verification.md#acceptance-candidate) on 3b38d87. The client, backend, testing, deployment and existing specs at the start of this work were identical to the earlier ledger's d1d9487d. Current results use fresh backend, gateway, upgrade and client runs. Historical supplemental observations for unchanged UI-only details remain attributed to that earlier review. They do not represent a second manual run of every unrelated gesture or visual state.
 
 | Capability and test steps | IDs | Backend | Platform | Client | Original passes | Existing discrepancies |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| [account-access](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#account-access) | 001–011 | 7 | 0 | 4 | 11 | None |
-| [application-platform](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#application-platform) | 012–033 | 5 | 17 | 0 | 22 | None |
-| [aroma-tasting-layout](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#aroma-tasting-layout) | 034–075 | 0 | 0 | 42 | 42 | None |
-| [atomic-components](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#atomic-components) | 076–108 | 0 | 0 | 33 | 33 | None |
-| [component-catalog](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#component-catalog) | 109–115 | 0 | 0 | 7 | 7 | None |
-| [design-system-verification](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#design-system-verification) | 116–119 | 0 | 0 | 4 | 4 | None |
-| [design-tokens](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#design-tokens) | 120–130 | 0 | 0 | 11 | 10 | 123 |
-| [frontend-compatibility](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#frontend-compatibility) | 131–165 | 0 | 0 | 35 | 33 | 157, 159 |
-| [infusion-selection](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#infusion-selection) | 166–200 | 0 | 0 | 35 | 35 | None |
-| [tasting-drafts](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#tasting-drafts) | 201–221 | 0 | 0 | 21 | 21 | None |
-| [tasting-history](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#tasting-history) | 222–262 | 0 | 0 | 41 | 41 | None |
-| [tasting-profiles](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#tasting-profiles) | 263–287 | 0 | 0 | 25 | 25 | None |
-| [tasting-sharing](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#tasting-sharing) | 288–303 | 10 | 0 | 6 | 16 | None |
-| [tasting-storage](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#tasting-storage) | 304–337 | 10 | 0 | 24 | 34 | None |
-| [tasting-wheel](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#tasting-wheel) | 338–371 | 0 | 0 | 34 | 34 | None |
-| [tea-collection](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#tea-collection) | 372–389 | 7 | 0 | 11 | 18 | None |
-| [wheel-catalog](../archive/2026-12-24-refactor-backend-by-feature/coverage.md#wheel-catalog) | 390–396 | 7 | 0 | 0 | 7 | None |
+| [account-access](../2026-12-24-refactor-backend-by-feature/coverage.md#account-access) | 001–011 | 7 | 0 | 4 | 11 | None |
+| [application-platform](../2026-12-24-refactor-backend-by-feature/coverage.md#application-platform) | 012–033 | 5 | 17 | 0 | 22 | None |
+| [aroma-tasting-layout](../2026-12-24-refactor-backend-by-feature/coverage.md#aroma-tasting-layout) | 034–075 | 0 | 0 | 42 | 42 | None |
+| [atomic-components](../2026-12-24-refactor-backend-by-feature/coverage.md#atomic-components) | 076–108 | 0 | 0 | 33 | 33 | None |
+| [component-catalog](../2026-12-24-refactor-backend-by-feature/coverage.md#component-catalog) | 109–115 | 0 | 0 | 7 | 7 | None |
+| [design-system-verification](../2026-12-24-refactor-backend-by-feature/coverage.md#design-system-verification) | 116–119 | 0 | 0 | 4 | 4 | None |
+| [design-tokens](../2026-12-24-refactor-backend-by-feature/coverage.md#design-tokens) | 120–130 | 0 | 0 | 11 | 10 | 123 |
+| [frontend-compatibility](../2026-12-24-refactor-backend-by-feature/coverage.md#frontend-compatibility) | 131–165 | 0 | 0 | 35 | 33 | 157, 159 |
+| [infusion-selection](../2026-12-24-refactor-backend-by-feature/coverage.md#infusion-selection) | 166–200 | 0 | 0 | 35 | 35 | None |
+| [tasting-drafts](../2026-12-24-refactor-backend-by-feature/coverage.md#tasting-drafts) | 201–221 | 0 | 0 | 21 | 21 | None |
+| [tasting-history](../2026-12-24-refactor-backend-by-feature/coverage.md#tasting-history) | 222–262 | 0 | 0 | 41 | 41 | None |
+| [tasting-profiles](../2026-12-24-refactor-backend-by-feature/coverage.md#tasting-profiles) | 263–287 | 0 | 0 | 25 | 25 | None |
+| [tasting-sharing](../2026-12-24-refactor-backend-by-feature/coverage.md#tasting-sharing) | 288–303 | 10 | 0 | 6 | 16 | None |
+| [tasting-storage](../2026-12-24-refactor-backend-by-feature/coverage.md#tasting-storage) | 304–337 | 10 | 0 | 24 | 34 | None |
+| [tasting-wheel](../2026-12-24-refactor-backend-by-feature/coverage.md#tasting-wheel) | 338–371 | 0 | 0 | 34 | 34 | None |
+| [tea-collection](../2026-12-24-refactor-backend-by-feature/coverage.md#tea-collection) | 372–389 | 7 | 0 | 11 | 18 | None |
+| [wheel-catalog](../2026-12-24-refactor-backend-by-feature/coverage.md#wheel-catalog) | 390–396 | 7 | 0 | 0 | 7 | None |
 | Total | 001–396 | 46 | 17 | 333 | 393 | 123, 157, 159 |
 
 The active wheel delta and production hardening deltas are outside these totals. Existing wheel geometry and review journeys still run on this client. The deployment rehearsal supplies only local evidence. This change carries no staging or release approval.

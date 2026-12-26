@@ -2,19 +2,19 @@
 
 ## Context
 
-See the [proposal](proposal.md), [verification delta](specs/backend-architecture-verification/spec.md) and [current architecture](../../architecture.md#backend-architecture). The feature split is already present in `e902b865a32f632d0c814690b4bd64e5d701575f`. Preserve the single Django application, feature ownership, import paths used by external callers and one migration history.
+See the [proposal](proposal.md), [verification delta](specs/backend-architecture-verification/spec.md) and [current architecture](../../../architecture.md#backend-architecture). The feature split is already present in `e902b865a32f632d0c814690b4bd64e5d701575f`. Preserve the single Django application, feature ownership, import paths used by external callers and one migration history.
 
 The following observations describe the planning revision. Repeat them at Apply start and record the actual base commit.
 
 | Evidence | Observed result |
 | --- | --- |
-| [Verifier](../../../testing/backend/verify.py), normal and strict | Both passed with the pinned Ruff version, 47 harness tests and 102 Django tests. Eight deployment unit tests also passed separately. |
-| [Compatibility comparison](../../../testing/backend/compatibility.py) | 38 original Django test IDs are protected after relocation. The test comparator accepted a simulated report missing all 64 later additions. The harness checks a positive count and success text. |
-| [HTTP](../../../testing/backend/http_contract.py) and [upgrade](../../../testing/backend/upgrade.py) | 180 requests, 23 operations, 112 routes and ten model snapshots matched. Populated data survived forward and backward reads. |
-| [Boundary policy](../../../testing/backend/boundaries.py) | Synthetic imports from queries into services, validators into DRF, accounts into collection and sharing into a private tasting helper escaped detection. |
+| [Verifier](../../../../testing/backend/verify.py), normal and strict | Both passed with the pinned Ruff version, 47 harness tests and 102 Django tests. Eight deployment unit tests also passed separately. |
+| [Compatibility comparison](../../../../testing/backend/compatibility.py) | 38 original Django test IDs are protected after relocation. The test comparator accepted a simulated report missing all 64 later additions. The harness checks a positive count and success text. |
+| [HTTP](../../../../testing/backend/http_contract.py) and [upgrade](../../../../testing/backend/upgrade.py) | 180 requests, 23 operations, 112 routes and ten model snapshots matched. Populated data survived forward and backward reads. |
+| [Boundary policy](../../../../testing/backend/boundaries.py) | Synthetic imports from queries into services, validators into DRF, accounts into collection and sharing into a private tasting helper escaped detection. |
 | Complexity and duplication | Ruff at complexity 10 flagged three verifier functions and no application function. No two executable function bodies with five or more top-level statements matched exactly. Repeated decisions still need review. |
-| [Rating correction](../../../backend/tea/features/tastings/views.py) | For 1, 5 and 20 groups, PATCH used 9, 13 and 28 statements including transaction control. GET used 3 each time. Responses matched on both the original and current code. |
-| [Production settings](../../../backend/config/production.py) | Importing the API job with synthetic inputs changed the base middleware, logging, databases and social provider objects in memory. |
+| [Rating correction](../../../../backend/tea/features/tastings/views.py) | For 1, 5 and 20 groups, PATCH used 9, 13 and 28 statements including transaction control. GET used 3 each time. Responses matched on both the original and current code. |
+| [Production settings](../../../../backend/config/production.py) | Importing the API job with synthetic inputs changed the base middleware, logging, databases and social provider objects in memory. |
 
 ## Goals / Non-Goals
 
@@ -45,7 +45,7 @@ During Apply keep a concise `verification.md` alongside this plan. Give each fin
 
 ### 2. Extend the existing checks
 
-Keep [Stage and Finding](../../../testing/backend/contracts.py), the existing command and its deterministic, repository-relative report. Reuse the current AST import resolver and pinned Ruff. A second CLI or external quality service would duplicate execution and failure handling.
+Keep [Stage and Finding](../../../../testing/backend/contracts.py), the existing command and its deterministic, repository-relative report. Reuse the current AST import resolver and pinned Ruff. A second CLI or external quality service would duplicate execution and failure handling.
 
 | Principle | Required automatic evidence | Review question |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ Use this direct production dependency table. Broader transitive access would per
 | Sharing | Tasting model, authorized read helpers, lock operation and observation output. Collection tea and wheel version models only for explicit public representations. |
 | Tastings/trash | Tasting model, active owner scope, lock operation and summary. Sharing's locked revocation operation. |
 
-The two model imports in sharing are intentional direct dependencies visible in [the public serializers](../../../backend/tea/features/sharing/serializers.py). The architecture overview omits them. Document these narrow interfaces and preserve the public allowlist. Avoid adding forwarding wrappers solely to match a simplified diagram.
+The two model imports in sharing are intentional direct dependencies visible in [the public serializers](../../../../backend/tea/features/sharing/serializers.py). The architecture overview omits them. Document these narrow interfaces and preserve the public allowlist. Avoid adding forwarding wrappers solely to match a simplified diagram.
 
 Resolve absolute, relative, local, aliased and package imports. Check symbols as well as modules for private cross-feature access. Report a rule even for an acyclic violation. Retain cycle detection, root discovery, dynamic import diagnostics, placement rules and valid test imports. A new independent feature can exist without cross-feature access. Require an explicit policy and fixtures before adding an edge.
 
@@ -90,17 +90,17 @@ Keep the original `4e258406b4abc115227e2259398ab947a5edc74b` references, digests
 
 Use the actual test runner's started IDs and outcomes for both suites. Preserve normal test discovery. Record count disagreements, duplicates, skips, failures, errors and unexpected successes. Detect a missing or malformed inventory and protect its baseline membership with an independently reviewed digest. Accept additional passing tests and require their registration before acceptance. Review migrations of tests against their original assertions. A count floor alone accepts unrelated replacements. A checked-in list alone cannot detect weakened assertions.
 
-Keep the unchanged [HTTP probe](../../../testing/backend/http_probe.py) as a control. Compare the candidate with the frozen application and the exact Apply base for any additional cases. Use separate synthetic fixtures, fixed clock and entropy, one Python hash order, and disposable PostgreSQL databases. Cover all original request cases, headers, cookies, errors, route reversals, OPTIONS names, redirects, schema examples and the resulting rows. A reduced comparison run on both sides could hide a regression. Preserve the existing coverage checks and compare the probe and case inventory with the starting revision.
+Keep the unchanged [HTTP probe](../../../../testing/backend/http_probe.py) as a control. Compare the candidate with the frozen application and the exact Apply base for any additional cases. Use separate synthetic fixtures, fixed clock and entropy, one Python hash order, and disposable PostgreSQL databases. Cover all original request cases, headers, cookies, errors, route reversals, OPTIONS names, redirects, schema examples and the resulting rows. A reduced comparison run on both sides could hide a regression. Preserve the existing coverage checks and compare the probe and case inventory with the starting revision.
 
 ### 5. Correct the verifier and production findings
 
-**Verifier.** After activating the checks, simplify `definitions` and `forbidden` in [boundaries.py](../../../testing/backend/boundaries.py) by separating classification and policy decisions. Separate mapping and sequence comparison in `changed_path` in [compatibility.py](../../../testing/backend/compatibility.py). Preserve the first difference, mapping order independence, list order, type distinctions and anonymized schema paths. Keep tightly coupled test sequences in order.
+**Verifier.** After activating the checks, simplify `definitions` and `forbidden` in [boundaries.py](../../../../testing/backend/boundaries.py) by separating classification and policy decisions. Separate mapping and sequence comparison in `changed_path` in [compatibility.py](../../../../testing/backend/compatibility.py). Preserve the first difference, mapping order independence, list order, type distinctions and anonymized schema paths. Keep tightly coupled test sequences in order.
 
 **Infrastructure and accounts.** Give the provider names and retry destination one dependency-free configuration owner available to preflight and Django. Keep explicit provider imports and one accounts decision for selecting the local GitHub adapter. Preserve import-time route assembly, request-time host checks, callback names, the exact three return destinations and the existing retry response. Test both steps with stubbed providers, including the production host and the localhost exception. Preserve the mock WSGI fixture and deployment caller.
 
 Construct job-specific settings without mutating nested base objects. Copy or rebuild only the four affected structures. Keep host and job validation before shared settings, credential sources, middleware order and redacted diagnostics. Retain the `config.database` module entry point and `verify_runtime` import used by deployment. Separate role provisioning, migration grants, effective privilege checks and process dispatch into focused functions or modules. Preserve advisory lock lifetime, transaction boundaries, startup order and error handling. Independently test applied grants against expected effective privileges. Reusing the grant operation itself as its verifier could mask a mistake.
 
-**Wheel catalog.** In [seeding.py](../../../backend/tea/features/wheels/seeding.py) read the original schema once per print expansion. Separate conditional color and label updates, new branch insertion and recursive position reversal. Keep the existing head lock, seed sentinel, historical ordering, user edits, stable IDs and single publication within the transaction. Preserve the two snapshot readers' separate eligibility and color rules. Share traversal only if tests prove identical ordering and inheritance.
+**Wheel catalog.** In [seeding.py](../../../../backend/tea/features/wheels/seeding.py) read the original schema once per print expansion. Separate conditional color and label updates, new branch insertion and recursive position reversal. Keep the existing head lock, seed sentinel, historical ordering, user edits, stable IDs and single publication within the transaction. Preserve the two snapshot readers' separate eligibility and color rules. Share traversal only if tests prove identical ordering and inheritance.
 
 **Tasting inputs and results.** Share just the observation field definitions needed for schema parity. Give submission its validators and give the output its own representation without inheriting submission validation. Preserve the exported serializer names, `GroupData`, request/response component split, metadata restrictions, unchanged error shapes, raw fingerprint and existing callback order. Keep explicit, independent private and public field lists. Deriving public output by subtracting private fields would expose future additions by default.
 
@@ -125,14 +125,14 @@ The integrator owns `verify.py`, stage contracts, supplemental test IDs, common 
 
 After that point, infrastructure/accounts, wheel seeding and tasting representation work have disjoint production paths. Publish the scoped tasting loader and output interface before switching sharing. Serialize sharing and trash writes with tasting lock changes. The owners of collection and common helpers coordinate any edit consumed by tastings. Each feature owner supplies tests and evidence. The integrator registers new test IDs, reconciles remaining findings and reruns the combined checks. Keep finding IDs and evidence local to this change. Preserve explicit backend review instructions after archive.
 
-Coordinate [production hardening](../harden-production-deployment/proposal.md) for shared configuration and deployment fixtures. Preserve its pending staging checks. Leave root workflow guidance, Compose mounts, renderer files and browser expectations to their existing owners. Use the original client on this candidate. If the frontend change is combined later, record its exact commit and compare both clients with the same backend candidate. Do not require another active change to land first.
+Coordinate [production hardening](../../harden-production-deployment/proposal.md) for shared configuration and deployment fixtures. Preserve its pending staging checks. Leave root workflow guidance, Compose mounts, renderer files and browser expectations to their existing owners. Use the original client on this candidate. If the frontend change is combined later, record its exact commit and compare both clients with the same backend candidate. Do not require another active change to land first.
 
 ## Risks / Trade-offs
 
 - **Green automation can miss design drift.** Pair each rule with positive and negative controls. Record an explicit review of all seven principles and each distinct consumer.
 - **Protection can become self-referential.** Compare original assertions, case identities, reference digests and observed behavior independently. Keep the review record separate from execution.
 - **Query changes can alter concurrency or output order.** Test PostgreSQL races, ordering, rollback, access denial and consent, including multiple picks in the same group.
-- **Unrelated specification discrepancies can be mistaken for regressions.** Reproduce the [previously reported UI differences](../archive/2026-12-24-refactor-backend-by-feature/verification.md) on the recorded base where applicable. Keep them separate from newly introduced failures. Never change expectations to hide a difference.
+- **Unrelated specification discrepancies can be mistaken for regressions.** Reproduce the [previously reported UI differences](../2026-12-24-refactor-backend-by-feature/verification.md) on the recorded base where applicable. Keep them separate from newly introduced failures. Never change expectations to hide a difference.
 - **Automated rules can misclassify legitimate code.** Correct an inaccurate rule with both counterexamples and rerun the full scan. Document the owner, scope, reason, evidence and removal condition for any existing compatibility exception. Keep every confirmed violation blocking.
 
 ## Migration Plan
