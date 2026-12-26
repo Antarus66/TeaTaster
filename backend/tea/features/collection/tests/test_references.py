@@ -43,7 +43,9 @@ class CollectionReferenceTests(TestCase):
             self.assertEqual(self.save_tasting().status_code, 201)
 
         detail = f"{TASTINGS_URL}{first.json()['id']}/"
-        link = self.client.post(detail + "share/").json()["path"]
+        share = detail + "share/"
+        tag = self.client.get(share)["ETag"]
+        link = self.client.post(share, HTTP_IF_MATCH=tag).json()["path"]
         public = "/api/v1/public/tastings/" + link.removeprefix("/share/") + "/"
         visitor = Client()
         self.assertEqual(visitor.get(public).json()["tea"]["producer"], "")

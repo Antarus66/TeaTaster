@@ -26,9 +26,9 @@ def client():
     return Client(enforce_csrf_checks=True, HTTP_HOST=host, HTTP_X_FORWARDED_PROTO="https")
 
 
-def write(browser, path, body, code=200):
+def write(browser, path, body, code=200, **headers):
     response = browser.post(path, body, HTTP_ORIGIN=origin, content_type="application/json",
-                            HTTP_X_CSRFTOKEN=browser.cookies["csrftoken"].value)
+                            HTTP_X_CSRFTOKEN=browser.cookies["csrftoken"].value, **headers)
     assert response.status_code == code, response.status_code
     return response
 
@@ -90,7 +90,8 @@ def exercise_data():
         assert browser.post(path, data, content_type="application/json", **headers).status_code == 403
     assert not Tasting.objects.exists()
     pk = write(browser, path, data, 201).json()["id"]
-    write(browser, f"{path}{pk}/share/", {})
+    share = f"{path}{pk}/share/"
+    write(browser, share, {}, HTTP_IF_MATCH=browser.get(share)["ETag"])
     lemon = CatalogNode.objects.get(seed="lemon")
     lemon.en = "Rehearsal"
     lemon.cs = "Citronová kůra"

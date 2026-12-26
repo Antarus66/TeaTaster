@@ -1,7 +1,12 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from threading import Barrier
+
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.db import connections
 from django.db.models import ProtectedError
-from django.test import TestCase
+from django.test import Client, TestCase, TransactionTestCase
 
 from tea.features.collection.models import Tea, TeaType
 
@@ -37,6 +42,8 @@ class TeaTests(TestCase):
         response = self.client.post(url, {"name": "Tea", "type": self.kind.pk})
         self.assertEqual(response.status_code, 201)
         path = url + str(response.json()["id"]) + "/"
+        self.assertEqual(response["Location"], path)
+        self.assertEqual(self.client.get(path).json(), response.json())
         self.client.force_login(User.objects.create_user("other"))
         self.assertEqual(self.client.get(url).json(), {"results": [], "next": None})
         self.assertEqual(self.client.get(path).status_code, 404)
@@ -88,14 +95,20 @@ class TeaTests(TestCase):
         def patch(**fields):
             return self.client.patch(path, fields, content_type="application/json")
 
-        self.assertEqual(patch(archive=True).status_code, 200)
-        self.assertIsNotNone(patch(producer="Farm").json()["archived_at"])
+        archived = patch(archive=True)
+        self.assertEqual(archived.status_code, 200)
+        stamp = archived.json()["archived_at"]
+        self.assertIsNotNone(stamp)
+        correction = patch(archive=True, producer="Farm").json()
+        self.assertEqual(correction["archived_at"], stamp)
+        self.assertEqual(correction["producer"], "Farm")
         self.client.force_login(User.objects.create_user("other"))
         self.assertEqual(patch(archive=False).status_code, 404)
         self.client.logout()
         self.assertIn(patch(archive=False).status_code, [401, 403])
         self.client.force_login(self.member)
         self.assertEqual(self.client.get(url).json(), {"results": [], "next": None})
+        self.assertIsNone(patch(archive=False).json()["archived_at"])
         self.assertIsNone(patch(archive=False).json()["archived_at"])
         self.assertEqual(
             self.client.get(url + "?archived=true").json(),
@@ -105,6 +118,10 @@ class TeaTests(TestCase):
         self.assertEqual(
             (restored["id"], restored["year"], restored["producer"]),
             (tea.pk, 2025, "Farm"),
+        )
+        next_stamp = patch(archive=True).json()["archived_at"]
+        self.assertGreater(
+            datetime.fromisoformat(next_stamp), datetime.fromisoformat(stamp)
         )
 
 
@@ -178,3 +195,48 @@ class CollectionAccessTests(TestCase):
             directives = set(response["Cache-Control"].split(", "))
             self.assertTrue({"private", "no-store"} <= directives)
             self.assertNotIn("public", directives)
+
+
+class ConcurrentTeaTests(TransactionTestCase):
+    def setUp(self):
+        self.member = User.objects.create_user("owner")
+        kind, _ = TeaType.objects.get_or_create(name="Green")
+        self.tea = Tea.objects.create(
+            name="Jasmine", owner=self.member, type=kind, year=2025
+        )
+
+    def race(self, other):
+        ready = Barrier(2, timeout=10)
+
+        def change(data):
+            try:
+                client = Client()
+                client.force_login(self.member)
+                ready.wait()
+                response = client.patch(
+                    f"/api/v1/teas/{self.tea.pk}/",
+                    data,
+                    content_type="application/json",
+                )
+                self.assertEqual(response.status_code, 200)
+                return response.json()
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(2) as pool:
+            results = list(pool.map(change, ({"archive": True}, other)))
+        self.tea.refresh_from_db()
+        self.assertIsNotNone(self.tea.archived_at)
+        self.assertEqual(self.tea.year, 2025)
+        return results
+
+    def test_archive_retries_share_the_first_timestamp(self):
+        first, retry = self.race({"archive": True})
+        self.assertEqual(first["archived_at"], retry["archived_at"])
+        self.assertEqual(
+            datetime.fromisoformat(first["archived_at"]), self.tea.archived_at
+        )
+
+    def test_edit_and_archive_both_persist(self):
+        self.race({"producer": "Farm"})
+        self.assertEqual(self.tea.producer, "Farm")
