@@ -1,18 +1,27 @@
 from functools import partial
 from uuid import UUID
 
+from django.http import Http404
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
-from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.exceptions import ParseError
+from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema
+from rest_framework.exceptions import APIException, ParseError
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from config.conditions import require_match, strong_etag
+from config.conditions import (
+    conditional_response,
+    require_current,
+    require_match,
+    strong_etag,
+)
+from config.contracts import problem_responses
+from config.views import V2APIView
 from tea.features.tastings.services import locked_tastings
 
 from .queries import get_shared_tasting, owner_tastings_with_grants
@@ -20,8 +29,16 @@ from .serializers import (
     NoteConsentSerializer,
     PublicTastingSerializer,
     ShareStateSerializer,
+    SharingChangeSerializer,
+    SharingStateSerializer,
 )
-from .services import ShareConflictError, change_note_consent, issue_link, withdraw_link
+from .services import (
+    ShareConflictError,
+    change_note_consent,
+    issue_link,
+    update_sharing,
+    withdraw_link,
+)
 
 REVISION_HEADER = "X-Share-Revision"
 
@@ -59,12 +76,15 @@ def _reviewed_revision(request, tasting):
     return str(tasting.share_revision)
 
 
-def _share_state(request, tasting, link):
-    state = {
+def _link_fields(link):
+    return {
         "path": "/share/" + link.token if link else None,
-        "revision": tasting.share_revision,
         "include_notes": bool(link and link.include_notes),
     }
+
+
+def _share_state(request, tasting, link):
+    state = {**_link_fields(link), "revision": tasting.share_revision}
     data = ShareStateSerializer(state).data
     content = request.accepted_renderer.render(data, request.accepted_media_type)
     tag = strong_etag("share-v1", tasting.share_revision, content)
@@ -133,4 +153,83 @@ class PublicTastingView(APIView):
         row = get_shared_tasting(token)
         if not row:
             return Response({"detail": "Unavailable"}, status=404)
+        return Response(PublicTastingSerializer(row).data)
+
+
+class GrantConflict(APIException):
+    status_code = 409
+
+
+def _sharing_response(request, tasting, link):
+    state = {"enabled": link is not None, **_link_fields(link)}
+    return conditional_response(
+        request,
+        SharingStateSerializer(state).data,
+        target=reverse("v2-sharing", args=[tasting.pk]),
+        generation=tasting.share_revision,
+    )
+
+
+class SharingResourceView(V2APIView):
+    problem_fields = {"enabled", "include_notes"}
+
+    @extend_schema(
+        operation_id="v2_sharing",
+        responses={200: SharingStateSerializer, **problem_responses(403, 404, 406)},
+    )
+    def get(self, request, pk):
+        tasting = get_object_or_404(owner_tastings_with_grants(request.user), pk=pk)
+        return _sharing_response(request, tasting, getattr(tasting, "sharelink", None))
+
+    @extend_schema(
+        operation_id="v2_update_sharing",
+        description=(
+            "Send the observed sharing ETag with exactly one boolean. "
+            "Enable first, then use the returned tag for note consent. "
+            "On conflict, read sharing state and ask for a fresh decision."
+        ),
+        examples=[
+            OpenApiExample("Enable", value={"enabled": True}, request_only=True),
+            OpenApiExample(
+                "Publish notes", value={"include_notes": True}, request_only=True
+            ),
+            OpenApiExample("Revoke", value={"enabled": False}, request_only=True),
+        ],
+        request=SharingChangeSerializer,
+        responses={
+            200: SharingStateSerializer,
+            **problem_responses(400, 403, 404, 406, 409, 412, 415, 428),
+        },
+    )
+    def patch(self, request, pk):
+        with locked_tastings(request.user) as rows:
+            tasting = get_object_or_404(rows, pk=pk)
+            current = _sharing_response(
+                request, tasting, getattr(tasting, "sharelink", None)
+            )
+            require_current(request, current)
+            serializer = SharingChangeSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            try:
+                link = update_sharing(
+                    tasting, str(tasting.share_revision), serializer.validated_data
+                )
+            except ShareConflictError as error:
+                raise GrantConflict from error
+            return _sharing_response(request, tasting, link)
+
+
+class PublicTastingResourceView(V2APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(
+        operation_id="v2_public_tasting",
+        auth=[],
+        responses={200: PublicTastingSerializer, **problem_responses(404, 406)},
+    )
+    def get(self, request, token):
+        row = get_shared_tasting(token)
+        if not row:
+            raise Http404
         return Response(PublicTastingSerializer(row).data)
