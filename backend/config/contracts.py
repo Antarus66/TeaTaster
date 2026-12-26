@@ -81,7 +81,7 @@ def describe(route, method, operation):
         )
 
 
-def v1_contract(result, **kwargs):
+def http_contract(result, **kwargs):
     schemas = result["components"]["schemas"]
     text = {"type": "string"}
     schemas["Detail"] = {
@@ -156,8 +156,17 @@ def v1_contract(result, **kwargs):
     schemas["ObservationRequest"]["properties"]["picks"].update(
         minItems=1, uniqueItems=True
     )
+    for component in ("FieldProblem", "Problem"):
+        if component in schemas:
+            schemas[component]["additionalProperties"] = False
     for path, methods in result["paths"].items():
         if path.startswith("/api/v1/"):
             for method, operation in methods.items():
                 describe(path.removeprefix("/api/v1/"), method, operation)
     return result
+
+
+def problem_responses(*statuses):
+    from .serializers import ProblemSerializer
+
+    return {(code, "application/problem+json"): ProblemSerializer for code in statuses}

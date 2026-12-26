@@ -3,11 +3,25 @@ import { strict as assert } from 'node:assert';
 
 import {
   plan,
+  operationPath,
   checkEvidence,
   checkInventory,
   requireExecution,
 } from '#verification/api/coverage.mjs';
 import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.mjs';
+
+test('the collector selects only supported full versioned templates', () => {
+  for (const version of ['v1', 'v2']) {
+    assert.deepEqual(operationPath('/api/' + version + '/wheels/current/'), {
+      version,
+      relative: 'wheels/current/',
+    });
+  }
+
+  for (const path of ['/api/v3/wheels/current/', '/api/v2beta/', '/api//', 'wheels/current/']) {
+    assert.throws(() => operationPath(path), /Unsupported API version/);
+  }
+});
 
 test('strict evidence must include every named case, including replay and conflicts', () => {
   checkEvidence(plan, 'strict');
@@ -130,4 +144,24 @@ test('HEAD and OPTIONS cannot pass with body or discovery regressions', async ()
   await inspect('teaOptions', '{}');
   await assert.rejects(inspect('teaOptions', '{}', { 'accept-patch': 'application/json' }));
   await assert.rejects(inspect('teaOptions', '{}', { allow: 'GET, HEAD, OPTIONS' }));
+});
+
+test('problem details cannot count as legacy JSON or a different version', () => {
+  const expected = {
+    method: 'GET',
+    path: '/api/v2/wheels/current/',
+    status: 404,
+    media: 'application/problem+json',
+    outcome: 'valid',
+  };
+  const observed = { ...expected, passed: true };
+  requireExecution(expected, [observed]);
+
+  for (const override of [
+    { path: '/api/v1/wheels/current/' },
+    { media: 'application/json' },
+    { status: 200 },
+  ]) {
+    assert.throws(() => requireExecution(expected, [{ ...observed, ...override }]));
+  }
 });

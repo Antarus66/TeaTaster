@@ -143,9 +143,11 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
     "COMPONENT_SPLIT_REQUEST": True,
+    # Preserve the original operation names as versions are added.
+    "SCHEMA_PATH_PREFIX": r"/api/v[12]",
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",
-        "config.contracts.v1_contract",
+        "config.contracts.http_contract",
     ],
 }
 

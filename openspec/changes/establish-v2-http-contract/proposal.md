@@ -2,7 +2,7 @@
 
 ## Why
 
-Once [the v1 corrections](../fix-v1-api-contracts/proposal.md) pass, the service needs a consistent HTTP contract for new clients. Introducing it beside v1 allows existing tabs and pending submissions to keep working through the migration.
+Once [the v1 corrections](../archive/2026-12-27-fix-v1-api-contracts/proposal.md) pass, the service needs a consistent HTTP contract for new clients. Introducing it beside v1 allows existing tabs and pending submissions to keep working through the migration.
 
 ## What Changes
 

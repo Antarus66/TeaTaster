@@ -8,6 +8,7 @@ import { operations } from '@/shared/http/validation/validators.mjs';
 import { mode as effectiveMode } from '@/shared/http/validation/policy';
 import { observeContracts } from '@/shared/http/validation/dispatch';
 import {
+  operationPath,
   checkEvidence,
   checkInventory,
   plan,
@@ -29,6 +30,11 @@ async function request(path, expected, { body, service }, options) {
     return await api(path, body, expected.method, options);
   } catch (error) {
     if (error instanceof Failure && expected.status >= 400 && error.status === expected.status) {
+      if (expected.media === 'application/problem+json') {
+        assert.equal(error.problem?.status, expected.status);
+        assert.equal(error.problem?.detail, error.message);
+      }
+
       return error.message;
     }
 
@@ -94,6 +100,8 @@ function collector(session, events, results, executions) {
         outgoing.body = 'include_notes=false';
       }
 
+      if (input.accept) outgoing.headers.Accept = input.accept;
+
       const response = await session.send(url, outgoing, anonymous);
       checkResponse(expected, response);
       const content = await response.clone().text();
@@ -109,7 +117,19 @@ function collector(session, events, results, executions) {
           assert.equal(response.headers.get('location'), expected.path + data.id + '/');
         }
 
-        if ([403, 404, 409, 412, 415, 428].includes(response.status)) {
+        if (expected.media === 'application/problem+json') {
+          assert.equal(data.status, expected.status);
+          assert.deepEqual(Object.keys(data).sort(), ['detail', 'status', 'title', 'type']);
+          const code = expected.status === 404 ? 'not-found' : 'not-acceptable';
+          assert.equal(data.type, 'urn:tea-taster:problem:' + code);
+          assert.equal(data.title, expected.status === 404 ? 'Not Found' : 'Not Acceptable');
+          assert.equal(
+            data.detail,
+            expected.status === 404
+              ? 'The requested resource is unavailable.'
+              : 'Request application/json.',
+          );
+        } else if ([403, 404, 409, 412, 415, 428].includes(response.status)) {
           assert.deepEqual(Object.keys(data), ['detail']);
           assert.ok(typeof data.detail === 'string' && data.detail.length);
         }
@@ -121,7 +141,9 @@ function collector(session, events, results, executions) {
 
       return response;
     });
-    const data = await request(path.slice('/api/v1/'.length), expected, input, {
+    const { version, relative } = operationPath(path);
+    const data = await request(relative, expected, input, {
+      version,
       revision,
       ifMatch,
       onResponse: (meta) => observed.push(meta),

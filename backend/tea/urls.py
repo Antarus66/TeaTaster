@@ -1,5 +1,7 @@
 from django.urls import include, path
 
+from tea.features.wheels.urls import versioned as wheels
+
 urlpatterns = [
     path("", include("tea.features.accounts.urls")),
     path("", include("tea.features.wheels.urls")),
@@ -7,4 +9,5 @@ urlpatterns = [
     path("", include("tea.features.tastings.urls")),
     path("", include("tea.features.tastings.trash.urls")),
     path("", include("tea.features.sharing.urls")),
+    path("api/v2/", include(wheels)),
 ]

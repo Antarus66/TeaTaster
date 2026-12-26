@@ -116,7 +116,18 @@ function inspect(key: ResponseKey, value: unknown, issue?: ParseIssue): Contract
 
   if (!validator) return { ...key, outcome: 'invalid', rule: 'unexpected-representation' };
 
-  if (validator(value)) return { ...key, outcome: 'valid' };
+  if (validator(value)) {
+    // The shared problem schema permits multiple error statuses. Only the
+    // status of this particular HTTP response is correct at the call site.
+    if (
+      key.media === 'application/problem+json' &&
+      (!value || typeof value !== 'object' || !('status' in value) || value.status !== key.status)
+    ) {
+      return { ...key, outcome: 'invalid', rule: 'problem-status' };
+    }
+
+    return { ...key, outcome: 'valid' };
+  }
 
   // schemaPath only names the compiled contract. instancePath and params can contain user input.
   const problem = validator.errors?.[0];

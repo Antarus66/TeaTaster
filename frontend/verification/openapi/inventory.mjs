@@ -21,7 +21,7 @@ function checkRoute(routes, path, method) {
   const parts = path.split('/');
   const dynamic = (part) => /^\{[^{}]+\}$/.test(part);
 
-  if (!path.startsWith('/api/v1/') || parts.some((part) => /[{}]/.test(part) && !dynamic(part))) {
+  if (!/^\/api\/v[12]\//.test(path) || parts.some((part) => /[{}]/.test(part) && !dynamic(part))) {
     throw Error('Unsupported route ' + path);
   }
 

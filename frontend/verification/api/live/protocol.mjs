@@ -12,6 +12,12 @@ export function checkResponse(expected, response) {
     assert.match(headers.get('cache-control'), /\bno-store\b/);
   }
 
+  if (expected.path.startsWith('/api/v2/')) {
+    assert.match(headers.get('cache-control'), /\bno-store\b/);
+    const vary = methods(headers, 'vary');
+    assert.ok(vary.has('Cookie') && vary.has('Accept'));
+  }
+
   if (expected.path === '/api/v1/session/') {
     assert.match(headers.get('vary'), /\bCookie\b/i);
   }
@@ -62,7 +68,9 @@ export async function inspectProtocol(session, expected, path, { anonymous, etag
 
   const allowed = ['GET', 'HEAD', 'OPTIONS'];
 
-  if (name !== 'sessionOptions') allowed.push('PATCH');
+  if (name !== 'sessionOptions' && !expected.path.startsWith('/api/v2/wheels/')) {
+    allowed.push('PATCH');
+  }
 
   if (name === 'grantOptions') allowed.push('POST', 'DELETE');
 
@@ -81,5 +89,10 @@ export async function inspectProtocol(session, expected, path, { anonymous, etag
     assert.equal(response.headers.has('accept-patch'), false);
   }
 
-  if (method === 'PUT') assert.match(JSON.parse(body).detail, /not allowed/);
+  if (method === 'PUT' && expected.path.startsWith('/api/v2/')) {
+    assert.equal(JSON.parse(body).status, 405);
+    assert.equal(JSON.parse(body).type, 'urn:tea-taster:problem:method-not-allowed');
+  } else if (method === 'PUT') {
+    assert.match(JSON.parse(body).detail, /not allowed/);
+  }
 }

@@ -149,3 +149,18 @@ These three require JSON and reject form data with 415.
 Review the specific response, header, media and constraint before changing
 the digest. A new endpoint, changed response or weakened constraint must fail.
 Keep test IDs and the original reference hashes intact.
+
+## Versioned operations
+
+Before enabling a new version, enumerate the supported operation and route
+sets independently in v2_contract.py. Keep v1 in the historical comparison.
+A missing old case, extra version or changed error representation fails even
+when an operation count is unchanged. Check HEAD and OPTIONS as protocol
+behavior separately from the OpenAPI JSON response body inventory.
+
+For the first two v2 operations run VersionedWheelTests against current and
+historical publications, compare bytes with v1 and require a distinct 404 and
+406 problem contract. A route without an inventoried operation or a changed
+problem media type fails independently. Production ingress tests use a
+disposable upstream before exercising the real stack. No artificial write
+route belongs in a serving application.

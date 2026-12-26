@@ -8,6 +8,7 @@ from pathlib import Path
 import compatibility
 import czech_contract
 import v1_contract
+import v2_contract
 from contracts import Stage
 
 
@@ -19,7 +20,9 @@ def program(guarded):
         + extension
         + (
             f"\nconfigure()\ninstall({guarded!r}, Transcript)"
-            "\nprint(json.dumps(run(), default=str))"
+            "\nresult = run()"
+            f"\nif {guarded!r}: result['versioned'] = exercise_versions()"
+            "\nprint(json.dumps(result, default=str))"
         )
     )
 
@@ -71,6 +74,7 @@ def compare(original, candidate, schema):
     expected = original
     if "tea.CatalogNode" in original["database"]:
         expected = v1_contract.expected_http(czech_contract.expected_http(original))
+        v2_contract.extend_http(expected)
     if change := compatibility.changed_path(expected, candidate, "http"):
         return Stage("http", "fail", (f"Contract differs at {change}.",))
     return Stage(
@@ -78,7 +82,7 @@ def compare(original, candidate, schema):
         "pass",
         (
             f"{len(original['requests'])} requests, 23 operations, "
-            "112 routes with reviewed Czech and v1 deltas.",
+            "112 original routes plus reviewed Czech, v1 and v2 changes.",
         ),
     )
 

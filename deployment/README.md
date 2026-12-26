@@ -76,6 +76,38 @@ Provision an independent staff access service before rollout. It must issue a sh
 
 Each positive integer `*_RATE` is requests per minute per peer. `*_BURST` is the additional immediate burst before a 429. Example values are starting points only. Test concurrent logins, saves, focus changes, independent clients and shared networks before selecting staging values. Assets and probes are excluded. The 2 MiB body cap and share privacy headers remain in force.
 
+### API version matrix
+
+Install the dual-version gateway before enabling v2 wheel reads in Django.
+An older API image continues to serve v1 until the route group is enabled.
+Keep the browser on corrected v1 for this step. To revert, restore the prior
+API image and its matching generated client pair. The gateway still denies
+unregistered versions and does not redirect API traffic to the frontend.
+
+| Request | Development gateway | Production HTTPS |
+| --- | --- | --- |
+| `/api/v1/` product routes | Django, corrected v1 | Same service |
+| `/api/v2/` product routes | Django, current and pinned wheels first | Same service |
+| `/api/v1/ready/` | Development probe | 404 at ingress. Internal health checks still call the API directly. |
+| `/api/v1/schema/`, `swagger/`, `redoc/` | One DEBUG schema describing both versions and its two readers | 404 at ingress |
+| v2 readiness or reader aliases, unregistered versions | 404 at ingress | 404 at ingress |
+
+Neither API version adds a rate-limit zone. The same peer consumes one
+`DATA` budget across both versions of teas, tastings and trash and one
+`SHARE` budget across share pages and both public tasting paths. Login
+and callback budgets remain independent. Preserve encoded queries, CSRF,
+If-Match, ETag, Link, Vary and same-origin locations across the proxy.
+Keep personal data and redirects private and non-cacheable. Django supplies
+cookie variance. The production gateway sets private, no-store for API
+responses without an upstream cache policy, including local errors.
+Static frontend assets keep their own cache lifetime.
+
+The [ingress rehearsal](../testing/deployment/rehearse.py) checks mixed
+traffic limits and bounded event logs. Its final forwarding check places
+a temporary upstream behind both gateway configurations on an isolated
+container network. This tests routing separately from route availability.
+Use strict API verification for published operations on the candidate.
+
 ## Monitoring and release decision
 
 Send the gateway's JSON events from container stdout to a restricted collector. Allow only `event` (denied, authentication_failed, throttled or server_error), `class`, numeric `status` and the generated `request_id`. Drop non-event lines. Django signals failed login redirects and application denials through a private response header that the gateway removes. The gateway emits one record for each matching request. Deduplicate by request ID before alerting. Alert on individual server errors, staff policy failures and sustained denials or throttling. Supervise container exits and unhealthy services independently. Raw web and request diagnostics are suppressed. Keep body, header, URL, database parameter and traceback capture disabled in all external agents. Restrict retention and test the actual paging destination with controlled failures, including one share error. Confirm one receipt and no fixture values across logs, traces and alerts.

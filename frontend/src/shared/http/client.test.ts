@@ -93,6 +93,9 @@ test('CSRF, share revision, request body and response data survive the transport
   expect(await api('tastings/9/share/', { include_notes: true }, 'PATCH', 'a')).toEqual(grant);
   expect(reply).toHaveBeenCalledWith('/api/v1/tastings/9/share/', {
     method: 'PATCH',
+    mode: 'same-origin',
+    credentials: 'same-origin',
+    redirect: 'error',
     cache: 'no-store',
     body: '{"include_notes":true}',
     headers: {

@@ -189,3 +189,14 @@ repository root, replacing the project variable with that exact name.
 docker compose --env-file /dev/null -p "${GATE_PROJECT:?set the disposable project name}" \
   -f compose.yaml -f compose.test.yaml down --volumes --remove-orphans --rmi local
 ```
+
+### Versioned operations
+
+Use the single development schema URL under v1 for both prefixes. Review
+both generated files in one diff. Require unchanged older operation IDs,
+the exact supported version, literal before parameter, actual response
+media and a separate invalid control per key. A v2 problem belongs to
+`application/problem+json`. Use the version option on the shared HTTP
+client and keep full versioned templates in live evidence. The first
+v2 checks compare both wheel reads against v1, including historical data.
+Keep HEAD, OPTIONS and method denial distinct from body validators.
