@@ -115,6 +115,24 @@ def checked_identities(inventory, state):
     return identities
 
 
+def check_lifecycles(inventory, storage, rollback):
+    generations = storage["lifecycles"]
+    rows = inventory["rows"]["tea.Tasting"]
+    assert set(generations) == {str(row["id"]) for row in rows}
+    assert len({UUID(value) for value in generations.values()}) == len(rows)
+    assert set(generations.values()).isdisjoint(storage["versions"].values())
+    assert set(generations.values()).isdisjoint(row["share_revision"] for row in rows)
+    if rollback:
+        return
+    fields = inventory["models"]["tea.Tasting"]["fields"]
+    assert fields.pop("lifecycle_version") == (
+        "models.UUIDField(db_default=django.contrib.postgres.functions.RandomUUID(), "
+        "editable=False)"
+    )
+    for row in rows:
+        assert row.pop("lifecycle_version") == generations[str(row["id"])]
+
+
 def check_deletion_evidence(report, storage, rollback):
     inventory = report["inventory"]
     models = inventory["models"]
@@ -155,6 +173,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
     inventory = report["inventory"]
     rows = inventory["rows"]
     storage = report.pop("storage")
+    check_lifecycles(inventory, storage, rollback)
     check_deletion_evidence(report, storage, rollback)
     storage["identities"] = checked_identities(inventory, state)
     check_translations(report, translated)
@@ -167,6 +186,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0011_wheel_translations",
         "0012_api_receipts",
         "0013_backfill_identities",
+        "0014_lifecycle_version",
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
@@ -188,7 +208,13 @@ def check_purged_receipt(baseline, previous, current, pk):
     }
     versions = previous["versions"].copy()
     assert versions.pop(str(pk))
-    compare(previous | {"versions": versions, "receipts": [expected]}, current)
+    generations = previous["lifecycles"].copy()
+    assert generations.pop(str(pk))
+    compare(
+        previous
+        | {"versions": versions, "lifecycles": generations, "receipts": [expected]},
+        current,
+    )
 
 
 def check_writes(baseline, updated, state):
@@ -260,6 +286,8 @@ def check(root):
             key: value for key, value in evidence["versions"].items() if value
         }
         assert len(state["versions"]) == 2
+        assert len(evidence["lifecycles"]) == 5
+        print("Distinct generations on active, shared and trashed tastings.")
         print("Three identities added, two entries versioned, legacy writes denied.")
         import_labels(candidate)
         translated, checked = original_shape(
@@ -296,7 +324,7 @@ def check(root):
             )
             compare(updated, previous)
             compare(confirmed, retained)
-            print("Read-only rollback retained versions, identities and receipts.")
+            print("Read-only rollback retained generations, versions and receipts.")
         return counts
 
 

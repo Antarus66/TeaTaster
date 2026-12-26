@@ -29,19 +29,29 @@ def locked_move_candidates(user, *, restore):
             yield rows
 
 
+def set_tasting_state(tasting, *, trashed: bool):
+    """Apply a transition in the caller's locked transaction."""
+    if (tasting.deleted_at is not None) == trashed:
+        return
+    fields = ["deleted_at", "entry_version", "lifecycle_version"]
+    if trashed:
+        tasting.deleted_at = now()
+        tasting.entry_version = uuid4()
+        revoke_locked_link(tasting)
+        fields.append("share_revision")
+    else:
+        tasting.deleted_at = None
+        tasting.entry_version = None
+    tasting.lifecycle_version = uuid4()
+    tasting.save(update_fields=fields)
+
+
 def trash_tasting(tasting):
-    """Trash a locked tasting and permanently invalidate its link."""
-    tasting.deleted_at = now()
-    tasting.entry_version = uuid4()
-    revoke_locked_link(tasting)
-    tasting.save(update_fields=["deleted_at", "entry_version", "share_revision"])
+    set_tasting_state(tasting, trashed=True)
 
 
 def restore_tasting(tasting):
-    """Restore a locked tasting without creating a grant."""
-    tasting.deleted_at = None
-    tasting.entry_version = None
-    tasting.save(update_fields=["deleted_at", "entry_version"])
+    set_tasting_state(tasting, trashed=False)
 
 
 @transaction.atomic

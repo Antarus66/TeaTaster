@@ -1,11 +1,13 @@
 import uuid
 
 from django.conf import settings
+from django.contrib.postgres.functions import RandomUUID
 from django.db import models
 
 
 class Tasting(models.Model):
     share_revision = models.UUIDField(default=uuid.uuid4, editable=False)
+    lifecycle_version = models.UUIDField(db_default=RandomUUID(), editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     draft_id = models.UUIDField()
     fingerprint = models.CharField(max_length=64)

@@ -14,6 +14,9 @@ MIGRATIONS = {
     "0013_backfill_identities": (
         "fad02f7cfe4bd244b643c73b3ef0b235ab77404000a6609d9600f7ec98c55ad9"
     ),
+    "0014_lifecycle_version": (
+        "79c76664caa70173c1ead14eff0770345caa1780e4a7a5f8e18dd814c965b4ad"
+    ),
 }
 SCHEMA_DIGEST = "84a6e967e6417e7277d1436fbc9419af66c43e27511d2f0d039866de9e1d4e95"
 PATCH = "application/json, application/x-www-form-urlencoded, multipart/form-data"
