@@ -219,6 +219,8 @@
     "test_style.StyleTests.test_lint_coverage_and_stable_findings",
     "test_style.StyleTests.test_missing_tool_blocks_both_checks",
     "test_style.StyleTests.test_valid_and_historical_migrations",
+    "test_v2_contract.VersionTests.test_exact_inventory",
+    "test_v2_contract.VersionTests.test_problem_media",
     "test_verify.VerificationTests.test_both_commands_require_the_clean_policy",
     "test_verify.VerificationTests.test_empty_reference_and_reintroduced_allowances",
     "test_verify.VerificationTests.test_exact_legacy_and_removal",

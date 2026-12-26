@@ -8,6 +8,7 @@ import { operations } from '@/shared/http/validation/validators.mjs';
 import { mode as effectiveMode } from '@/shared/http/validation/policy';
 import { observeContracts } from '@/shared/http/validation/dispatch';
 import {
+  operationPath,
   checkEvidence,
   checkInventory,
   plan,
@@ -121,7 +122,9 @@ function collector(session, events, results, executions) {
 
       return response;
     });
-    const data = await request(path.slice('/api/v1/'.length), expected, input, {
+    const { version, relative } = operationPath(path);
+    const data = await request(relative, expected, input, {
+      version,
       revision,
       ifMatch,
       onResponse: (meta) => observed.push(meta),

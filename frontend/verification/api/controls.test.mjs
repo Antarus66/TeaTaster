@@ -3,11 +3,25 @@ import { strict as assert } from 'node:assert';
 
 import {
   plan,
+  operationPath,
   checkEvidence,
   checkInventory,
   requireExecution,
 } from '#verification/api/coverage.mjs';
 import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.mjs';
+
+test('the collector selects only supported full versioned templates', () => {
+  for (const version of ['v1', 'v2']) {
+    assert.deepEqual(operationPath('/api/' + version + '/wheels/current/'), {
+      version,
+      relative: 'wheels/current/',
+    });
+  }
+
+  for (const path of ['/api/v3/wheels/current/', '/api/v2beta/', '/api//', 'wheels/current/']) {
+    assert.throws(() => operationPath(path), /Unsupported API version/);
+  }
+});
 
 test('strict evidence must include every named case, including replay and conflicts', () => {
   checkEvidence(plan, 'strict');

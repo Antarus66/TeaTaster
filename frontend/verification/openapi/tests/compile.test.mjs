@@ -109,3 +109,18 @@ test('comparison detects dropped lookup keys and validators including empty-body
   emitted.find((row) => row.status === '204').validate = 'function';
   assert.throws(() => compare(rows, emitted), /validator/);
 });
+
+test('versioned routes have distinct rows and reject unregistered versions', () => {
+  const doc = fixture();
+  const current = '/api/v2/wheels/current/';
+  doc.paths[current] = doc.paths['/api/v1/wheels/current/'];
+  doc.paths['/api/v2/wheels/{id}/'] = doc.paths['/api/v1/wheels/{id}/'];
+  const paths = inventory(review(doc)).map((row) => row.path);
+  assert.ok(paths.includes(current) && paths.includes('/api/v1/wheels/current/'));
+
+  for (const version of ['v3', 'v02', 'v2beta']) {
+    const invalid = structuredClone(doc);
+    invalid.paths['/api/' + version + '/wheels/current/'] = doc.paths[current];
+    assert.throws(() => inventory(review(invalid)), /Unsupported route/);
+  }
+});
