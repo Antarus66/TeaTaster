@@ -32,7 +32,8 @@ def complete(paths, legacy):
 def wheel_contract(operation):
     responses = operation["responses"]
     return set(responses) == WHEEL_RESPONSES.keys() and all(
-        list(responses[status]["content"]) == [media]
+        set(responses[status]["content"]) == resource_contract.media_set(media)
+        and "Vary" in responses[status].get("headers", {})
         for status, media in WHEEL_RESPONSES.items()
     )
 

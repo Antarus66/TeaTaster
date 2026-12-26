@@ -21,7 +21,10 @@ class VersionTests(TestCase):
 
     def test_problem_media(self):
         responses = {
-            status: {"content": {media: {}}}
+            status: {
+                "content": {m: {} for m in contract.resource_contract.media_set(media)},
+                "headers": {"Vary": {}},
+            }
             for status, media in contract.WHEEL_RESPONSES.items()
         }
         self.assertTrue(contract.wheel_contract({"responses": responses}))
