@@ -27,6 +27,46 @@ editing token values and commit the regenerated stylesheet with its source.
 
 Use **Pages / Review / Saved Workspace** for Spring Mist with the live tasting wheel. Select infusion 2, reset to All infusions and switch Details on a phone. Compare Archived, Public, Untracked, Twenty Groups and Missing Wheel. In Correction Failure, open Edit metadata and apply to inspect the retained form. The catalog uses local fixtures. Real link creation, repeat tasting and trash are covered by browser journeys. **Foundations / Paper / Page Background** shows the shared canvas behind both surfaces.
 
+## Live prototypes
+
+Run `npm run storybook` from `frontend/` and open **Pages → Prototypes**. Keep
+these 28 stories and their fixtures available under their existing IDs, including
+after a design is selected or implemented. The [continuity inventory](../verification/architecture/continuity/expected.json)
+checks for missing entries. Each study uses local sample data. Reloading resets edits.
+
+### Aroma atlas
+
+Open a wheel to compare **Full wheel**, **Taste profile** and **Taste evolution 3D**.
+Choose a numbered link to start directly in 3D. Drag to rotate or choose **Play infusions**.
+Use English or Ukrainian for the study's own labels.
+
+| Wheel and profile | 3D option 1 | 3D option 2 | 3D option 3 |
+| --- | --- | --- | --- |
+| [A · Lotus folio](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--a) | [A1 · Open blooms](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--a-1) | [A2 · Floating leaves](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--a-2) | [A3 · Silk lantern](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--a-3) |
+| [F · Ink currents](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--f) | [F1 · Brush wakes](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--f-1) | [F2 · Waterfall](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--f-2) | [F3 · Ripple pools](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--f-3) |
+| [D · Mountain fan](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--d) | [D1 · Paper folds](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--d-1) | [D2 · Painted peaks](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--d-2) | [D3 · Silk tassels](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--d-3) |
+| [G · Celadon seals](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--g) | [G1 · Tea bowls](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--g-1) | [G2 · Carved seals](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--g-2) | [G3 · Glazed vase](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--g-3) |
+| [H · Lunar almanac](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--h) | [H1 · Orrery](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--h-1) | [H2 · Star globe](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--h-2) | [H3 · Moon gates](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--h-3) |
+| [I · Bamboo crown](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--i) | [I1 · Bamboo grove](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--i-1) | [I2 · Bound slips](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--i-2) | [I3 · Basket weave](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--i-3) |
+
+The [Aroma Atlas archive](../../design-handoff/prototypes/aroma-atlas/README.md)
+also keeps the earlier revisions, editable source snapshots and offline galleries.
+
+### Design system
+
+Compare [A · Tea Journal](http://127.0.0.1:6024/?path=/story/pages-prototypes-design-system--a),
+[B · Japanese Porcelain](http://127.0.0.1:6024/?path=/story/pages-prototypes-design-system--b) and
+[C · Contemporary Tea House](http://127.0.0.1:6024/?path=/story/pages-prototypes-design-system--c).
+Switch between the tasting workspace and component examples to see the same inputs in each design.
+
+### Launch
+
+Open [A · One page](http://127.0.0.1:6024/?path=/story/pages-prototypes-launch--a) to try
+the account drawer, legal reader, export preview and deletion confirmation.
+Use **Sign out** to try registration. All actions run in memory. The original launch
+plan treated these files as temporary. Keep the Launch story and its fixtures
+available for comparison when the production account and legal stories ship.
+
 ## Tasting profiles
 
 These six permanent stories open the same Spring Mist tasting on a pinned wheel with six infusions. Use the language and viewport menus to compare the desktop and phone layouts in English and Ukrainian.

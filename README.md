@@ -22,6 +22,8 @@ This sample tasting follows Spring Mist oolong through six infusions.
 
 ## Design handoff
 
+For live comparisons, run `npm run storybook` from `frontend/` and open [Pages → Prototypes](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--a). The [live index](frontend/stories/README.md#live-prototypes) links all 28 Aroma Atlas, design system and launch stories.
+
 Open the [18 interactive 3D taste evolution prototypes](design-handoff/prototypes/aroma-atlas/revision-3/Gallery.html) locally in a browser. The [Aroma Atlas collection](design-handoff/prototypes/aroma-atlas/README.md) keeps all three revisions together, from the first aroma wheels to the 2D taste profiles and three 3D options for each wheel. Browse the [prototype library](design-handoff/prototypes/README.md) for other UI studies.
 
 The [design brief and UI inventory](design-handoff/Tea-Taster.md) opens with the requested redesign, followed by the current screens and feature specifications. Keep the Markdown and its `screens/` folder together. To export the committed package from the repository root, run

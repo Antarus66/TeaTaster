@@ -1,0 +1,132 @@
+.frame {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.main,
+.sheet {
+  color: var(--tt-color-ink);
+  font: var(--tt-type-body)/var(--tt-line-height-lead) var(--tt-font-body);
+  overflow-wrap: anywhere;
+}
+.main {
+  width: min(calc(100% - var(--tt-space-24)), 660px);
+  margin: var(--tt-space-24) auto;
+}
+.main[data-mode='join'] {
+  max-width: 520px;
+}
+.hero,
+.row,
+.links,
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-12);
+  flex-wrap: wrap;
+}
+.hero {
+  justify-content: space-between;
+  align-items: end;
+  gap: 0;
+  flex-wrap: nowrap;
+}
+.hero h1 {
+  margin: 0 0 var(--tt-space-16);
+  line-height: var(--tt-line-height-review);
+}
+.hero > div {
+  width: 40%;
+  max-width: 250px;
+  flex-shrink: 0;
+}
+.main section,
+.sheet {
+  background: var(--tt-color-panel);
+  padding: var(--tt-space-18) var(--tt-space-24);
+}
+.main section {
+  border: 1px solid var(--tt-color-rule);
+  border-radius: var(--tt-radius-panel);
+  margin-bottom: var(--tt-space-12);
+}
+.main h2,
+.sheet h2 {
+  margin: 0;
+  color: var(--tt-color-green);
+}
+.main dl {
+  margin: var(--tt-space-8) 0 0;
+}
+.main dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--tt-space-8);
+  padding: var(--tt-space-6) 0;
+}
+.main dl > div + div {
+  border-top: 1px solid var(--tt-color-card-rule);
+}
+.main dt,
+.sheet p,
+.main p {
+  color: var(--tt-color-muted);
+}
+.main dd {
+  margin: 0;
+  font-weight: var(--tt-weight-heading);
+}
+.main p:last-child {
+  margin-bottom: 0;
+}
+.links {
+  justify-content: center;
+  gap: var(--tt-space-4);
+}
+.footer {
+  text-align: center;
+  padding: var(--tt-space-12);
+  margin-top: auto;
+  border-top: 1px solid var(--tt-color-rule);
+}
+.links button {
+  color: var(--tt-color-green);
+  padding: var(--tt-space-6) var(--tt-space-10);
+}
+.frame button,
+.sheet button {
+  min-height: var(--tt-size-target);
+}
+button.danger {
+  color: var(--tt-color-error);
+}
+.person {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--tt-radius-round);
+  width: 20px;
+  height: 20px;
+  margin-right: var(--tt-space-12);
+  font: var(--tt-type-caption) var(--tt-font-heading);
+  background: var(--tt-color-green);
+  color: var(--tt-color-on-green);
+}
+.choice {
+  margin: var(--tt-space-18) 0;
+  flex-wrap: nowrap;
+  min-height: var(--tt-size-target);
+}
+@media (max-width: 720px) {
+  .main {
+    margin: var(--tt-space-16) auto;
+  }
+  .main section,
+  .sheet {
+    padding: var(--tt-space-16);
+  }
+  .hero h1 {
+    font-size: var(--tt-type-phone-page);
+  }
+}
