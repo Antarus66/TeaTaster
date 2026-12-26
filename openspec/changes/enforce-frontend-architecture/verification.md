@@ -422,3 +422,33 @@ The server used the `css-` class prefix and the client used `tea-`.
 The compact wordmark still uses weight 700. The [token specification](../../specs/design-tokens/spec.md) specifies 500.
 This change preserves both existing behaviors.
 These local checks exclude physical phones, live identity providers and external staging.
+
+## Comparison with the updated backend
+
+The frontend branch is `codex/enforce-frontend-architecture`.
+Its original base was `e902b865a32f632d0c814690b4bd64e5d701575f`.
+During the review, `main` advanced to `ae947892f44f65215bb42007458f1fb4cc7ed93b`.
+The frontend code under review is `7904d1528e6940810321ffb817d58bc0b7d60695`.
+
+The update changed backend configuration, account access, tasting operations, sharing, wheel seeding and verification.
+It kept the frontend, gateway, mock sign-in fixture and HTTP reference files unchanged.
+The changes to `openspec/architecture.md` applied cleanly in a disposable copy.
+The local frontend branch keeps its original backend.
+
+| Frontend caller | Check against the updated backend |
+| --- | --- |
+| Account session and draft loader | Check mock login, account changes, logout and the current wheel. |
+| History and tea collection | Check filters, pagination, corrections, archive, trash and restore. |
+| Save and review | Check session ownership, retry after a lost response and saved infusion values. |
+| Sharing and public review | Check note consent, link revocation and access after trash and restore. |
+
+Use separate Compose projects, test identities and databases for each frontend version.
+The combined copy used the frontend from `7904d15` and the backend and backend tests from `ae94789`.
+The backend check passed all 17 stages, including 99 harness tests and 135 application tests.
+All 180 HTTP requests, 23 operations, 112 routes and 10 model snapshots matched the reference.
+The inventory covered 438 scenarios. An inventory count cannot establish behavior for each scenario.
+
+Both versions passed all 100 gateway journeys with mock sign-in. The test names and counts matched.
+Local production checks passed with the updated backend, including rollback.
+The browser reported no application policy violations or page errors in those checks.
+No external staging or live provider checks ran.

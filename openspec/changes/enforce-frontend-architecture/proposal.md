@@ -93,8 +93,10 @@ This proposal excludes schema migrations and deployment.
 ### Parallel implementation
 
 Both phases belong to one OpenSpec change.
-The backend refactor is part of `main` at `e902b86`.
-The frontend owner can start without a separate backend merge.
+The frontend migration started from `main` at `e902b86`.
+The backend design changes reached `main` at `ae94789`.
+Compare both frontend versions with that backend before integration.
+See the [comparison](verification.md#comparison-with-the-updated-backend).
 
 1. Create one frontend worktree from a recorded revision of `main`.
 2. Include this plan and both local skills in the worktree.

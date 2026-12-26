@@ -182,7 +182,9 @@ Keep the reviewed case inventory separate from the temporary violation list. Gen
 
 ### 6. Frontend worktree and integration
 
-The backend refactor landed on `main` at `e902b86`. Its implementation and verification rules now form the baseline.
+Use `e902b86` as the original migration baseline.
+The backend changed again in `ae94789`.
+Use the same backend for both versions in the [integration comparison](verification.md#comparison-with-the-updated-backend).
 Keep one frontend owner and one isolated frontend worktree for both phases.
 Other work can continue independently. No backend branch or separate integration worktree is necessary.
 
