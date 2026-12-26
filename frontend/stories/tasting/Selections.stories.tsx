@@ -51,7 +51,11 @@ export const Unnumbered: Story = {
 export const Workspace: Story = {
   args: { draft: { ...liveDraft, tea: undefined } },
   play: async ({ canvas }) => {
-    (await canvas.findByRole('button', { name: /Save tasting|Зберегти дегустацію/ })).click();
+    (
+      await canvas.findByRole('button', {
+        name: /Save tasting|Зберегти дегустацію|Uložit degustaci/,
+      })
+    ).click();
     await canvas.findByRole('alert');
   },
 };
@@ -82,9 +86,11 @@ export const ProfileStrengths: Story = {
     },
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('tab', { name: /Taste profile|Профіль смаку/ }));
+    await userEvent.click(
+      await canvas.findByRole('tab', { name: /Taste profile|Профіль смаку|Chuťový profil/ }),
+    );
     await canvas.findByRole('button', {
-      name: /Light honey.*Intensity unset|Світлий мед.*Інтенсивність не вказано/,
+      name: /Light honey.*Intensity unset|Світлий мед.*Інтенсивність не вказано|Světlý med.*Intenzita není zadaná/,
     });
   },
 };
@@ -95,8 +101,12 @@ export const UntrackedTower: Story = {
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
-      await canvas.findByRole('tab', { name: /^(Taste evolution 3D|Розвиток смаку 3D)$/ }),
+      await canvas.findByRole('tab', {
+        name: /^(Taste evolution 3D|Розвиток смаку 3D|Vývoj chuti ve 3D)$/,
+      }),
     );
-    await canvas.findByRole('button', { name: /Lemon.*Intensity 3|Лимон.*Інтенсивність 3/ });
+    await canvas.findByRole('button', {
+      name: /Lemon.*Intensity 3|Лимон.*Інтенсивність 3|Citron.*Intenzita 3/,
+    });
   },
 };

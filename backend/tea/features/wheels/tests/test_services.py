@@ -1,18 +1,47 @@
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, Event
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
-from django.db import connections
+from django.db import connections, transaction
 from django.test import TestCase, TransactionTestCase
 
 from tea.features.wheels.models import CatalogNode, Head, WheelVersion
 
+from ..queries import export_review
 from ..seeding import seed
-from ..services import publish
+from ..services import import_review, publish
+from ..snapshots import named_nodes
 
 
 class PublicationTests(TransactionTestCase):
+    def test_review_racing_a_new_publication(self):
+        base = seed()
+        manifest = export_review()
+        started = Event()
+
+        def apply_review():
+            try:
+                started.set()
+                import_review(manifest)
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(1) as pool:
+            with transaction.atomic():
+                Head.objects.select_for_update().get(pk=1)
+                task = pool.submit(apply_review)
+                self.assertTrue(started.wait(5))
+                leaf = CatalogNode.objects.get(seed="lemon")
+                leaf.cs = "Citronová kůra"
+                latest = publish(leaf, base.pk)
+            with self.assertRaisesRegex(ValueError, "Stale head"):
+                task.result(timeout=10)
+        self.assertEqual(Head.objects.get().current_id, latest.pk)
+        for version, expected in [(latest, leaf.cs), (base, "Citron")]:
+            labels = {n["id"]: n["cs"] for n in named_nodes(version.root)}
+            self.assertEqual(labels[str(leaf.pk)], expected)
+
     def test_race_and_rollback(self):
         base = seed().pk
         original = CatalogNode.objects.get(seed="lemon").en
@@ -55,6 +84,10 @@ class ValidationTests(TestCase):
         for field, value in [
             ("en", "  "),
             ("ua", ""),
+            ("cs", "  "),
+            ("cs", "a\u0301"),
+            ("en", "a\u0301"),
+            ("ua", "a\u0301"),
             ("kind", "category"),
             ("parent", lemon),
         ]:

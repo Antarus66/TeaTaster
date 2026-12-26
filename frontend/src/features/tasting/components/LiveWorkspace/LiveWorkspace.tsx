@@ -1,7 +1,17 @@
 import { useTranslation } from 'react-i18next';
+import { languageFor } from '@/shared/i18n/format';
+import { missingLanguages } from '@/shared/models/wheel';
 import { useState } from 'react';
 
-import { Heading, Landscape, ScrollPanel, ScrollToolbar, Text } from '@/design-system';
+import {
+  Alert,
+  Button,
+  Heading,
+  Landscape,
+  ScrollPanel,
+  ScrollToolbar,
+  Text,
+} from '@/design-system';
 import { phoneWheel } from '@/shared/utils/wheelSize';
 import { useSquare } from '@/shared/hooks';
 import type { api } from '@/shared/http';
@@ -36,7 +46,7 @@ type LiveWorkspaceProps = {
 
 export function LiveWorkspace(props: LiveWorkspaceProps) {
   const { owner, refresh, signIn, initialDetails = null, remember, request } = props;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { draft } = useDraft();
   const { ref, size } = useSquare();
   const guest = !!draft && !owner;
@@ -48,14 +58,29 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
   const showArt = dimensions.width > 570;
   const tea = selection?.id === draft?.id ? selection : undefined;
   const teaName = tea?.name || t('ui.selectTea');
-  const live = useLiveProfile(draft, panes.showSelections);
+  const live = useLiveProfile(draft, panes.showSelections, request);
   const { tree, picks, group } = live;
-  const diameter = phoneWheel(dimensions.width, dimensions.height, panes.active);
-  const { trackingRef, assigning, startAssignment, closeAssignment } = useAssignments(
-    draft,
-    picks,
-    area,
+  const showRetry =
+    live.recovery.unavailable &&
+    draft &&
+    missingLanguages(draft.wheel).includes(languageFor(i18n.language).key);
+  const notice = showRetry && (
+    <Alert role="status">
+      {t('ui.legacyWheel')} <Button onClick={live.recovery.retry}>{t('ui.retry')}</Button>
+    </Alert>
   );
+  const noticeInDetails = !phone && !dimensions.wide && panes.active;
+  const diameter = phoneWheel(dimensions.width, dimensions.height, panes.active, !!notice);
+  const paneSwitch = (
+    <PaneSwitch
+      pending={!!draft?.pending}
+      active={panes.active}
+      phone={phone}
+      teaName={teaName}
+      onSwitch={panes.switchPane}
+    />
+  );
+  const { trackingRef, assigning, startAssignment, closeAssignment } = useAssignments(draft, area);
 
   const tracking = draft && !draft.pending && (
     <ScrollToolbar ref={trackingRef}>
@@ -86,6 +111,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
         )
       }
     >
+      {noticeInDetails && notice}
       {guest && <Text tone="muted">{t('ui.shortLocal')}</Text>}
       {draft && owner && (
         <Save
@@ -111,6 +137,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       compact={phone}
       toolbar={!dimensions.wide && tracking}
     >
+      {!phone && !noticeInDetails && notice}
       {draft && !draft.pending && (
         <AromaList
           selected={picks}
@@ -136,21 +163,21 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
           <LiveWheel draft={draft} size={size} tree={tree} picks={picks} group={group} />
         )}
       </div>
-      <PaneSwitch
-        pending={!!draft?.pending}
-        active={panes.active}
-        phone={phone}
-        teaName={teaName}
-        onSwitch={panes.switchPane}
-      />
-      {selectionsPanel}
-      {assigning && assigning.draft.id === draft?.id && !draft?.pending && (
-        <AssignmentDialog
-          draft={assigning.draft}
-          selected={assigning.picks}
-          onClose={closeAssignment}
-        />
+      {phone && notice ? (
+        <div className={styles.summaryWithNotice}>
+          {paneSwitch}
+          {notice}
+        </div>
+      ) : (
+        paneSwitch
       )}
+      {selectionsPanel}
+      {assigning &&
+        assigning.id === draft?.id &&
+        assigning.owner === draft.owner &&
+        !draft.pending && (
+          <AssignmentDialog draft={assigning} selected={picks} onClose={closeAssignment} />
+        )}
     </div>
   );
 

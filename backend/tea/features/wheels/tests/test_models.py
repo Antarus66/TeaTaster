@@ -7,9 +7,11 @@ from tea.features.wheels.models import CatalogNode, WheelVersion
 
 class TreeTests(TestCase):
     def test_structure(self):
-        a = CatalogNode.objects.create(en="A", ua="А", kind="category", position=0)
+        a = CatalogNode.objects.create(
+            cs="A", en="A", ua="А", kind="category", position=0
+        )
         b = CatalogNode.objects.create(
-            en="B", ua="Б", kind="category", position=0, parent=a
+            cs="B", en="B", ua="Б", kind="category", position=0, parent=a
         )
         self.assertNotEqual(a.id, b.id)
         a.parent = b

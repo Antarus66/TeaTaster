@@ -11,7 +11,7 @@ Place dedicated typed `*.stories.tsx` examples with their component in `src/`.
 Keep grouped stories in `stories/` by purpose. Disposable prototypes use
 `stories/<Topic>Prototype.stories.tsx`. Keep stories outside `src/pages/`. Use local fixtures and the framework's mock Pages Router.
 
-Use the language toolbar to change between English and Ukrainian. The viewport menu
+Use the language toolbar to change among English, Ukrainian and Czech. The viewport menu
 offers 1440 × 900 and 390 × 844. The preview loads the production tokens and theme,
 with isolated translations and no session or draft provider. Use useTranslation for UI strings.
 Choose a sidebar path starting with Foundations, Atoms, Molecules, Organisms,
@@ -47,6 +47,16 @@ The catalog tests exercise camera controls, reduced motion, accessibility, touch
 
 ## Privacy
 
-Open [Pages / Privacy / Active](http://127.0.0.1:6024/?path=/story/pages-privacy--active) at 390 × 844 and 1440 × 900 in both languages. Toggle notes, cancel and confirm revocation, issue a replacement, change the sign-out preference, cancel and confirm draft deletion. Check keyboard focus after each confirmation and Escape. The story uses the production drawer with in-memory callbacks and a simulated clipboard.
+Open [Pages / Privacy / Active](http://127.0.0.1:6024/?path=/story/pages-privacy--active) at 390 × 844 and 1440 × 900 in all three languages. Toggle notes, cancel and confirm revocation, issue a replacement, change the sign-out preference, cancel and confirm draft deletion. Check keyboard focus after each confirmation and Escape. The story uses the production drawer with in-memory callbacks and a simulated clipboard.
 
 Notes Visible, Private And Empty, Pending Save, Loading, Retry and Guest Draft isolate the other states. Retry restores the controls. Pending Save explains why deletion is unavailable. Use Pages / History / Drawer for the draft entry, Pages / History / Bin for purge confirmation and Pages / Review for owner actions.
+
+## Czech ceremony
+
+Use Pages / Live tasting / Czech ceremony to compare Limetka and Vápno in
+two nálevy. Change the intensity, open the details, read the notes, then use
+the profile and 3D tabs. Compare Pages / Review / Czech review and Czech
+public. Czech offline shows the temporary English fallback for a legacy
+wheel. Czech assignment opens the matrix. Pages / History / Czech history
+shows Citron and Citronová kůra under one ID. Preview language changes are
+local to the catalog. See the [review guide](../../openspec/changes/add-czech-language/terminology.md).

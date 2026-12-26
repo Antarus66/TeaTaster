@@ -1,6 +1,8 @@
 from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
+from tea.features.wheels.serializers import AromaChoiceSerializer
+
 from .detail import TastingSummarySerializer
 
 
@@ -16,16 +18,10 @@ class TimelineFiltersSerializer(serializers.Serializer):
     page = serializers.IntegerField(min_value=1, required=False)
 
 
-@extend_schema_serializer(component_name="Choice")
-class AromaChoiceSerializer(serializers.Serializer):
-    id = serializers.UUIDField()
-    en = serializers.CharField()
-    ua = serializers.CharField()
-
-
 @extend_schema_serializer(component_name="CardChoice")
 class CardChoiceSerializer(AromaChoiceSerializer):
-    color = serializers.CharField()
+    def get_fields(self):
+        return {**super().get_fields(), "color": serializers.CharField()}
 
 
 @extend_schema_serializer(component_name="Card")

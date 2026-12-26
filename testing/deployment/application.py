@@ -8,7 +8,10 @@ from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client
-from tea.features.wheels.services import publish
+from tea.features.wheels.queries import export_review
+from tea.features.wheels.services import import_review, publish
+from tea.features.wheels.snapshots import named_nodes
+from tea.features.wheels.validators import validate_review
 from tea.models import CatalogNode, Head, ShareLink, Tasting, WheelVersion
 from tea.tests.fixtures import payload, profile
 
@@ -70,6 +73,12 @@ def oauth(provider):
 
 def exercise_data():
     assert WheelVersion.objects.count() == 2
+    # The rollback removed the added catalog field. The snapshots retain all labels.
+    manifest = export_review()
+    assert all(v["approved"] for v in manifest["versions"])
+    import_review(manifest, dry_run=True)
+    import_review(manifest)
+    assert import_review(manifest) == (0, 0)
     browser = client()
     browser.force_login(User.objects.create_user("owner"))
     token = browser.get("/api/v1/session/").json()["csrf"]
@@ -84,18 +93,28 @@ def exercise_data():
     write(browser, f"{path}{pk}/share/", {})
     lemon = CatalogNode.objects.get(seed="lemon")
     lemon.en = "Rehearsal"
-    publish(lemon, Head.objects.get().current_id)
+    lemon.cs = "Citronová kůra"
+    renamed = publish(lemon, Head.objects.get().current_id)
+    assert any(n["id"] == str(lemon.pk) and n["cs"] == "Citronová kůra"
+               for n in named_nodes(renamed.root))
+    lemon.retired = True
+    retired = publish(lemon, renamed.pk)
+    assert all(n["id"] != str(lemon.pk) for n in named_nodes(retired.root))
     User.objects.create_superuser("operator")
     verify_data()
 
 
 def verify_data():
     assert User.objects.filter(username="owner").exists()
-    assert WheelVersion.objects.count() == 3
+    assert WheelVersion.objects.count() == 4
+    stored = export_review(stored_only=True)
+    validate_review(stored, stored)
     assert Tasting.objects.get().wheel_id != Head.objects.get().current_id
     route = "/api/v1/public/tastings/" + ShareLink.objects.get().token + "/"
     result = client().get(route)
     assert result.status_code == 200 and "notes" not in result.json()
+    assert "Citron" in str(result.json()["wheel"])
+    assert "Citronová kůra" not in str(result.json()["wheel"])
     assert Tasting.objects.get().notes == "fixture-private-notes"
 
 

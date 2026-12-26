@@ -104,7 +104,12 @@ export function Rating() {
 
   return (
     <D.ActionRow>
-      <D.Rating label={t('ui.rating')} value={rating} onChange={setRating} />
+      <D.Rating
+        label={t('ui.rating')}
+        value={rating}
+        onChange={setRating}
+        unratedLabel={t('ui.unrated')}
+      />
       <D.Rating readOnly spaced label={t('ui.rating')} value={4} />
       <D.Rating label={t('ui.rating')} value={5} />
       <D.Rating label={t('ui.rating')} value={null} unratedLabel={t('ui.unrated')} />

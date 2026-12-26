@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { submission } from '@/features/tasting/models/draft';
 import type { parameters } from '@/shared/models/tasting';
@@ -10,10 +10,9 @@ import { SessionContext } from '@/features/account';
 import { LangControls, Layout, Privacy } from '@/features/shell';
 import { OwnerReview } from '@/features/review';
 import { PublicReview } from '@/features/sharing/components/PublicReview';
-import language from '@/shared/i18n';
 
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
-import { liveDraft } from '@stories/tasting/LiveFixture';
+import { liveDraft, teaCeremony } from '@stories/tasting/LiveFixture';
 import { comparison } from '@stories/review/springMist';
 import { longProfile, profileResult } from '@stories/profile/profileFixtures';
 import { selected, historicalWheel as wheel } from '@stories/review/historicalWheel';
@@ -62,17 +61,8 @@ function Review({
   ready?: boolean;
   fail?: boolean;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [record, set] = useState(result);
-
-  useEffect(() => {
-    const change = (lng: string) => void i18n.changeLanguage(lng);
-    language.on('languageChanged', change);
-
-    return () => {
-      language.off('languageChanged', change);
-    };
-  }, [i18n]);
 
   if (shared) return <PublicReview language={<LangControls />} result={result} />;
 
@@ -309,20 +299,22 @@ export const PublicUnavailable: Story = {
 function projection(view: '2d' | '3d', third = false): Story['play'] {
   return async ({ canvas, canvasElement, userEvent }) => {
     if (third) {
-      await userEvent.click(await canvas.findByRole('button', { name: /^(Infusion|Пролив) 3\b/ }));
+      await userEvent.click(
+        await canvas.findByRole('button', { name: /^((Infusion|Пролив) 3\b|3\. nálev)/ }),
+      );
     }
 
     await userEvent.click(
       await canvas.findByRole('tab', {
         name:
           view === '2d'
-            ? /Taste profile|Профіль смаку/
-            : /^(Taste evolution 3D|Розвиток смаку 3D)$/,
+            ? /Taste profile|Профіль смаку|Chuťový profil/
+            : /^(Taste evolution 3D|Розвиток смаку 3D|Vývoj chuti ve 3D)$/,
       }),
     );
 
     if (third) {
-      await userEvent.click(await canvas.findByRole('tab', { name: /Infusions|Проливи/ }));
+      await userEvent.click(await canvas.findByRole('tab', { name: /Infusions|Проливи|Nálevy/ }));
       await expect(canvasElement.querySelector('[data-reveal=true]')).toHaveTextContent('89 °C');
     }
 
@@ -338,7 +330,7 @@ export const SpringWheel: Story = {
   args: { result: profileResult },
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByRole('button', { name: /All infusions|Усі проливи/ }),
+      await canvas.findByRole('button', { name: /All infusions|Усі проливи|Všechny nálevy/ }),
     ).toHaveAttribute('aria-pressed', 'true');
   },
 };
@@ -371,3 +363,15 @@ export const SharedTower: Story = {
 
 export const PendingDraft: Story = { args: { result: profileResult, ready: false } };
 export const SharedMissingWheel: Story = { args: { ...MissingWheel.args, shared: true } };
+
+const ceremony: Display = {
+  ...spring,
+  wheel: teaCeremony.wheel,
+  groups: submission(teaCeremony).groups,
+  notes: teaCeremony.notes,
+};
+export const CzechReview: Story = { globals: { locale: 'cs' }, args: { result: ceremony } };
+export const CzechPublic: Story = {
+  globals: { locale: 'cs' },
+  args: { result: ceremony, shared: true },
+};

@@ -6,7 +6,7 @@ Proposed system for the [implementation roadmap](roadmap.md). The change specs d
 
 | Information | Authority | What the viewer sees later |
 | --- | --- | --- |
-| Wheel hierarchy, sibling order, colors, availability and bilingual labels | Immutable wheel version chosen at Start | Everything offered at that time, including unselected and subsequently retired aromas |
+| Wheel hierarchy, sibling order, colors, availability and versioned labels | Immutable wheel version chosen at Start | Everything offered at that time, including unselected and subsequently retired aromas |
 | Wheel markup and interaction | Current frontend renderer | The latest visualization of the pinned tree |
 | Selected leaves and optional infusion assignments | Saved observation groups | Original picks, with All infusions and individual filters when tracked |
 | Tea name, type, producer and harvest year | Live personal tea record | Corrections propagate to all sessions, including shared results |
@@ -34,7 +34,9 @@ The proposed monorepo has frontend/, backend/, openspec/ and root Compose config
 
 Follow the [frontend architecture guide](../frontend/ARCHITECTURE.md) for source ownership, public entry points and verification.
 
-Use the current English and Ukrainian interface resources. Import the aroma translations from `frontend/src/shared/i18n/locales/en.json` and `ua.json`. Every named wheel node requires both. The localization commitment covers the existing interface and aroma catalog. It does not impose a bilingual requirement on tea types, new validation messages or every public page.
+The browser offers English, Ukrainian and Czech through the same language registry. The API keys are en, ua and cs. The document tag for ua is uk. Keep entered values and stored tea types verbatim. Each publication freezes every configured label alongside the ID, hierarchy and color. The two original seed editions remain unchanged.
+
+A version that predates a language may have an immutable WheelTranslation for the exact version and language. The wheel reader merges these additions without replacing any published name. Tastings uses wheels.queries.published_wheels for the timeline and wheels.queries.translation_rows for the scoped detail query. Only labels leave that boundary. The owner and public result use their own field allowlists. The history serializer uses wheels.serializers.AromaChoiceSerializer to emit the same language fields for filters and cards. See [the upgrade procedure](../backend/CZECH.md).
 
 ## Relational model
 
@@ -52,7 +54,7 @@ erDiagram
 ```
 
 - **Catalog.** Administrators edit a relational tree with stable IDs. A transaction checks the expected head, validates the edit, writes the complete ordered active tree as an immutable JSONB snapshot and advances the head. Restore an existing identity for the same aroma. Allocate a new identity for a different aroma. Keep historical versions available for drafts that have never contacted the save API.
-- **Version format.** Each version has an ID, publication time, data schema revision and nested root. A node carries its ID, category or leaf kind, both labels, color and ordered children where applicable. The synthetic root has no display name. An adapter translates older data revisions into the latest renderer. Stored content contains no markup or executable code.
+- **Version format.** Each version has an ID, publication time, data schema revision and nested root. A node carries its ID, category or leaf kind, localized labels, color and ordered children where applicable. The synthetic root has no display name. An adapter translates older data revisions into the latest renderer. Stored content contains no markup or executable code.
 - **Tea.** Enforce matching owners between tea and tasting. Required fields are name and predefined type. Archiving hides a tea from active choices while preserving its historical references.
 - **Session.** Each tasting has a unique owner and draft ID pair, one tea, one wheel version and one tracking mode. A group holds a unique set of leaf IDs plus optional temperature (°C), water volume (ml), tea weight (g) and steeping duration (seconds). Tracked sessions have one group per used number from 1 through 20, allowing gaps. Untracked sessions have one unnumbered group. Scope aroma search by stable identity and resolve labels from each version.
 - **Sharing.** One optional current token per active tasting grants read-only access to the result. Revoke and trash permanently invalidate it. Restore leaves the tasting private. Reissue creates a fresh link with notes hidden by default.
@@ -128,7 +130,7 @@ backend/
     common/        admin.py  serializers.py  pagination.py  permissions.py  tests/
     tests/         fixtures.py  test_private_api.py  test_admin.py
                    test_registration.py  test_routes.py
-    management/commands/seed_wheel.py
+    management/commands/seed_wheel.py, wheel_translations.py, wheel_czech.py (legacy command name)
     migrations/
     seed/
   templates/admin/
@@ -138,7 +140,7 @@ backend/
 | --- | --- | --- |
 | Accounts | Identity | OAuth, identity, session and logout |
 | Collection | Tea, TeaType | Owner access, edits and archiving |
-| Wheels | CatalogNode, Head, WheelVersion | Publication, seed data, snapshots and pinned versions |
+| Wheels | CatalogNode, Head, WheelVersion, WheelTranslation | Publication, seed data, snapshots and pinned versions |
 | Tastings | Tasting, ObservationGroup, Pick | Submission, history and corrections |
 | Tastings / trash | None | Move, restore and bounded purge |
 | Sharing | ShareLink | Consent, grant revisions, revocation and public reads |

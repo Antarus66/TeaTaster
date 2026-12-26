@@ -33,6 +33,10 @@ for a recorded strength. Include the localized strength and phrase in
 that label. ChipList reserves marker clearance automatically and supports
 `inline` inside a read-only review row.
 
+For an empty Rating, pass a complete accessible name as `unratedLabel`.
+It also serves as the live announcement when the taster clears the stars.
+The individual star buttons retain the numbered `label`.
+
 ## Assignment controls
 
 Use `CheckboxCell` with the same props as Checkbox, including a localized
@@ -183,3 +187,12 @@ ink is hidden from assistive technology and yields on short viewports.
 order. Pass `label={(provider) => t('ui.provider', { provider })}` and
 `onSelect` for the provider ID. Only the provider mark is visible at rest. Each icon button has a 44 px target,
 a visible keyboard focus ring and a tooltip on hover and keyboard focus. The caller owns provider initiation and recovery.
+
+### LanguagePicker
+
+Use the controlled LanguagePicker with a localized label, options from the
+shared locale registry, the active value and onSelect. The globe opens the
+native names in registry order. Each row has its own language tag and a
+44 px target. The current row receives focus, a check and aria-current.
+Selection and dismissal restore focus. The caller owns language changes.
+See Molecules / Language picker / Native names and Czech phone.

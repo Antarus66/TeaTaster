@@ -20,7 +20,14 @@ function Fixture({ initial }: { initial: Filters }) {
         query={query}
         onApply={apply}
         types={[{ id: 2, name: 'Oolong' }]}
-        data={{ results: [], total: 0, aromas: [{ id: 'rose', en: 'Rose', ua: 'Троянда' }] }}
+        data={{
+          results: [],
+          total: 0,
+          aromas: [
+            { id: 'rose', cs: 'Růže', en: 'Rose', ua: 'Троянда' },
+            { id: 'taste-bitter', cs: 'Hořký', en: 'Bitter', ua: 'Гіркий' },
+          ],
+        }}
       />
     </ListingLayout>
   );
@@ -39,7 +46,7 @@ type Story = StoryObj<typeof Fixture>;
 const open: Story['play'] = async ({ canvasElement }) => {
   const trigger = within(canvasElement).getByRole('button', {
     expanded: false,
-    name: /Filters|Фільтри/,
+    name: /Filters|Фільтри|Filtry/,
   });
   await expect(trigger.querySelector('svg')).toBeTruthy();
   fireEvent.click(trigger);
@@ -57,13 +64,21 @@ export const Applied: Story = { args: { initial: { type: '2', rating: '4' } } };
 export const RemoveOne: Story = {
   ...Applied,
   play: async ({ canvas }) => {
-    const type = canvas.getByRole('button', { name: /^(Remove Type|Прибрати Тип) · Oolong$/ });
+    const type = canvas.getByRole('button', {
+      name: /^((Remove Type|Прибрати Тип) · Oolong|Odebrat položku „Druh · Oolong“)$/,
+    });
     await expect(type).toHaveAccessibleName(type.title);
-    fireEvent.click(canvas.getByText(/^(Type|Тип) · Oolong$/));
+    fireEvent.click(canvas.getByText(/^(Type|Тип|Druh) · Oolong$/));
     await expect(type).not.toBeInTheDocument();
-    await expect(canvas.getByRole('button', { name: / · 4$/ })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: / · 4“?$/ })).toBeVisible();
     await expect(canvas.getByRole('button', { expanded: false })).toHaveFocus();
   },
+};
+
+export const CzechSensoryFilter: Story = {
+  globals: { locale: 'cs' },
+  args: { initial: { aroma: 'taste-bitter' } },
+  play: open,
 };
 
 export const Overflow: Story = {

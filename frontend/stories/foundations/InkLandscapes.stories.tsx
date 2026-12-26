@@ -20,28 +20,29 @@ import { choices, spring } from '@stories/review/springMist';
 import css from '@stories/foundations/InkLandscapes.module.css';
 
 const scenes = [
-  ['hills', 'Morning mist', 'Ранковий туман'],
-  ['valley', 'Birds over the valley', 'Птахи над долиною'],
-  ['sail', 'A single sail', 'Самотнє вітрило'],
-  ['bridge', 'Moon bridge', 'Місячний міст'],
-  ['pagoda', 'Hillside pagoda', 'Пагода на схилі'],
-  ['bamboo', 'Bamboo in rain', 'Бамбук під дощем'],
-  ['terraces', 'Tea terraces', 'Чайні тераси'],
-  ['pine', 'Pine above the clouds', 'Сосна над хмарами'],
-  ['village', 'Riverside village', 'Село над річкою'],
-  ['plum', 'Winter plum', 'Зимова слива'],
-] as const satisfies readonly [LandscapeScene, string, string][];
+  ['hills', 'Morning mist', 'Ранковий туман', 'Ranní mlha'],
+  ['valley', 'Birds over the valley', 'Птахи над долиною', 'Ptáci nad údolím'],
+  ['sail', 'A single sail', 'Самотнє вітрило', 'Osamělá plachta'],
+  ['bridge', 'Moon bridge', 'Місячний міст', 'Měsíční most'],
+  ['pagoda', 'Hillside pagoda', 'Пагода на схилі', 'Pagoda na svahu'],
+  ['bamboo', 'Bamboo in rain', 'Бамбук під дощем', 'Bambus v dešti'],
+  ['terraces', 'Tea terraces', 'Чайні тераси', 'Čajové terasy'],
+  ['pine', 'Pine above the clouds', 'Сосна над хмарами', 'Borovice nad mraky'],
+  ['village', 'Riverside village', 'Село над річкою', 'Vesnice u řeky'],
+  ['plum', 'Winter plum', 'Зимова слива', 'Slivoň v zimě'],
+] as const satisfies readonly [LandscapeScene, string, string, string][];
 
 function Gallery() {
   const { t, i18n } = useTranslation();
   const ua = i18n.language === 'ua';
-  const lang = ua ? 'ua' : 'en';
+  const cs = i18n.language === 'cs';
+  const lang = cs ? 'cs' : ua ? 'ua' : 'en';
   const sample = useRef<HTMLElement>(null);
   const [picked, choose] = useState(2);
   const [busy, fill] = useState(false);
-  const [scene, en, uk] = scenes[picked];
-  const title = ua ? uk : en;
-  const label = ua ? 'Пейзаж унизу' : 'Closing wash';
+  const [scene, en, uk, czech] = scenes[picked];
+  const title = cs ? czech : ua ? uk : en;
+  const label = cs ? 'Krajina v dolní části' : ua ? 'Пейзаж унизу' : 'Closing wash';
   const group = (i: number) => {
     const chips = [0, 1, 2].map((j) => {
       const item = choices[[1, 4, 0, 9, 7, 5, 3, 2, 6, 8, 11, 12][(3 * i + j) % 12]];
@@ -56,7 +57,7 @@ function Gallery() {
     );
   };
 
-  const options = scenes.map(([id, name, local], i) => {
+  const options = scenes.map(([id, name, local, cz], i) => {
     const selectScene = (e: React.MouseEvent<HTMLButtonElement>) => {
       choose(i);
 
@@ -69,7 +70,7 @@ function Gallery() {
       <Button key={id} aria-pressed={i === picked} onClick={selectScene} className={css.tile}>
         <span className={css.caption}>
           <span>{String(i + 1).padStart(2, '0')}</span>
-          {ua ? local : name}
+          {cs ? cz : ua ? local : name}
         </span>
         <Landscape scene={id} />
       </Button>
@@ -90,16 +91,16 @@ function Gallery() {
         <header className={css.top}>
           <div>
             <Heading level={1} size="page">
-              {ua ? 'Пейзажі тушшю' : 'Ink landscapes'}
+              {cs ? 'Krajiny kreslené tuší' : ua ? 'Пейзажі тушшю' : 'Ink landscapes'}
             </Heading>
           </div>
-          <span>{ua ? 'Десять краєвидів' : 'Ten views'}</span>
+          <span>{cs ? 'Deset výhledů' : ua ? 'Десять краєвидів' : 'Ten views'}</span>
         </header>
         <div className={css.sheet}>
           <div
             className={css.gallery}
             role="group"
-            aria-label={ua ? 'Вибрати пейзаж' : 'Choose a landscape'}
+            aria-label={cs ? 'Vybrat krajinu' : ua ? 'Вибрати пейзаж' : 'Choose a landscape'}
           >
             {options}
           </div>
@@ -117,21 +118,28 @@ function Gallery() {
                 <Rating readOnly value={spring.rating ?? null} label={t('ui.rating')} />
               </div>
               <p className={css.note}>
-                {ua
-                  ? 'Жасмин і пелюстки троянди. З кожним проливом виразніше відчувається мед.'
-                  : 'Jasmine and rose petals. A little more honey comes through with each infusion.'}
+                {cs
+                  ? 'Jasmín a růžové lístky. S každým nálevem je medový tón výraznější.'
+                  : ua
+                    ? 'Жасмин і пелюстки троянди. З кожним проливом виразніше відчувається мед.'
+                    : 'Jasmine and rose petals. A little more honey comes through with each infusion.'}
               </p>
               <div className={css.groups}>{groups}</div>
             </ScrollPanel>
             <div className={css.controls}>
               <div className={css.arrows}>
                 <Button
-                  aria-label={ua ? 'Попередній пейзаж' : 'Previous landscape'}
+                  aria-label={
+                    cs ? 'Předchozí krajina' : ua ? 'Попередній пейзаж' : 'Previous landscape'
+                  }
                   onClick={previousScene}
                 >
                   ‹
                 </Button>
-                <Button aria-label={ua ? 'Наступний пейзаж' : 'Next landscape'} onClick={nextScene}>
+                <Button
+                  aria-label={cs ? 'Další krajina' : ua ? 'Наступний пейзаж' : 'Next landscape'}
+                  onClick={nextScene}
+                >
                   ›
                 </Button>
               </div>
@@ -140,7 +148,17 @@ function Gallery() {
                 <span>{label}</span>
               </div>
               <Button aria-pressed={busy} onClick={toggleBusy}>
-                {busy ? (ua ? 'Менше' : 'Show less') : ua ? 'Більше' : 'Show more'}
+                {busy
+                  ? cs
+                    ? 'Zobrazit méně'
+                    : ua
+                      ? 'Менше'
+                      : 'Show less'
+                  : cs
+                    ? 'Zobrazit více'
+                    : ua
+                      ? 'Більше'
+                      : 'Show more'}
               </Button>
             </div>
           </aside>

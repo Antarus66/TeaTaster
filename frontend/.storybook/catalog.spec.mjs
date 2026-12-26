@@ -55,7 +55,10 @@ for (const story of entries) {
     }
 
     // The assignment stories open a dialog from their play function.
-    if (story.id.startsWith('pages-live-tasting-assign-infusions--')) {
+    if (
+      story.id.startsWith('pages-live-tasting-assign-infusions--') ||
+      story.id === 'pages-live-tasting--czech-assignment'
+    ) {
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       await expect(dialog.locator('..')).toHaveCSS('opacity', '1');
@@ -367,7 +370,7 @@ test('one crowded scroll keeps its footer and leaves its neighbor alone', async 
 test.describe('developer landscape gallery', () => {
   test.use({ hasTouch: true });
 
-  for (const locale of ['en', 'ua']) {
+  for (const locale of ['en', 'ua', 'cs']) {
     for (const width of [1440, 390]) {
       test(
         locale + ' at ' + width + ' preserves the selected scene through overflow',
@@ -384,7 +387,13 @@ test.describe('developer landscape gallery', () => {
           const caption = page.locator('aside [aria-live] strong');
           await expect(tiles).toHaveCount(10);
           await expect(art).toHaveAttribute('data-landscape', 'sail');
-          await expect(caption).toHaveText(locale === 'en' ? 'A single sail' : 'Самотнє вітрило');
+          await expect(caption).toHaveText(
+            locale === 'cs'
+              ? 'Osamělá plachta'
+              : locale === 'en'
+                ? 'A single sail'
+                : 'Самотнє вітрило',
+          );
           await page.evaluate(() => document.fonts.ready);
 
           for (let i = 0; i < 10; i++) {
@@ -413,9 +422,15 @@ test.describe('developer landscape gallery', () => {
           }
 
           if (width === 390) {
-            await page.getByRole('button', { name: /Next landscape|Наступний пейзаж/ }).tap();
+            await page
+              .getByRole('button', { name: /Next landscape|Наступний пейзаж|Další krajina/ })
+              .tap();
             await expect(art).toHaveAttribute('data-landscape', 'hills');
-            await page.getByRole('button', { name: /Previous landscape|Попередній пейзаж/ }).tap();
+            await page
+              .getByRole('button', {
+                name: /Previous landscape|Попередній пейзаж|Předchozí krajina/,
+              })
+              .tap();
           }
 
           const frame = await panel.boundingBox();
@@ -436,7 +451,8 @@ test.describe('developer landscape gallery', () => {
           expect(extraHeight).toBe(0);
           expect(await panel.boundingBox()).toEqual(frame);
           const last = panel.locator('section').last();
-          await last.scrollIntoViewIfNeeded();
+          // Explicitly center the group even when only a fractional edge is clipped.
+          await last.evaluate((node) => node.scrollIntoView({ block: 'center' }));
           await expect(last).toBeInViewport({ ratio: 1 });
           await toggle.click();
           await expect(panel.locator('section')).toHaveCount(2);
@@ -450,7 +466,7 @@ test.describe('developer landscape gallery', () => {
 });
 
 test('saved review keeps the same paper and highlights on phone and desktop', async ({ page }) => {
-  for (const locale of ['en', 'ua']) {
+  for (const locale of ['en', 'ua', 'cs']) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(
       'http://catalog.local/iframe.html?viewMode=story&id=pages-review--saved-workspace&globals=locale:' +
@@ -477,4 +493,60 @@ test('saved review keeps the same paper and highlights on phone and desktop', as
     await rows.first().press('Space');
     await expect(wheel.locator('[data-selected=true]')).toHaveCount(7);
   }
+});
+
+test('Czech selection remains local to Storybook and restores focus', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('tea.language', 'ua');
+    localStorage.setItem('tea.drafts', 'untouched');
+  });
+  const requests = [];
+  page.on('request', (req) => {
+    if (req.url().includes('/api/v1/')) requests.push(req.url());
+  });
+  await page.goto(
+    'http://catalog.local/iframe.html?viewMode=story&id=pages-review--public-unavailable',
+  );
+  await page.getByRole('button', { name: 'Switch language' }).press('Enter');
+  const items = page.getByRole('menuitem');
+  await expect(items).toHaveText(['English✓', 'Українська', 'Čeština']);
+  expect(await items.evaluateAll((nodes) => nodes.map((node) => node.lang))).toEqual([
+    'en',
+    'uk',
+    'cs',
+  ]);
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Změnit jazyk' })).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
+  expect(
+    await page.evaluate(() => [localStorage['tea.language'], localStorage['tea.drafts']]),
+  ).toEqual(['ua', 'untouched']);
+  expect(requests).toEqual([]);
+});
+
+test('Czech ceremony announces rating, tea details and mixed sensory choices', async ({ page }) => {
+  const live = 'http://catalog.local/iframe.html?viewMode=story&id=pages-live-tasting--czech-';
+  await page.goto(live + 'ceremony');
+  await page.getByRole('button', { name: 'Hodnocení 4' }).click();
+  const rating = page.getByRole('group', { name: 'Bez hodnocení', exact: true });
+  await expect(rating.locator('[aria-live]')).toHaveText('Bez hodnocení');
+
+  await page.getByRole('tab', { name: 'Chuťový profil' }).click();
+  await expect(page.getByText('Probíhající degustace Oolong · 2026')).toBeVisible();
+
+  await page.goto(live + 'assignment');
+  const dialog = page.getByRole('dialog', { name: 'Přiřadit k nálevům' });
+  await expect(dialog.getByRole('columnheader', { name: 'Vjem', exact: true })).toBeVisible();
+  await expect(dialog.getByText('U každého vjemu označte alespoň jeden nálev.')).toBeVisible();
+  const confirm = dialog.getByRole('button', { name: 'Potvrdit' });
+  await expect(confirm).toBeDisabled();
+
+  for (const name of ['Limetka 1', 'Limetka 2', 'Svíravý 1', 'Vápno 2', 'Hořký 2']) {
+    await dialog.getByRole('checkbox', { name, exact: true }).click();
+  }
+
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await expect(dialog).toHaveCount(0);
 });

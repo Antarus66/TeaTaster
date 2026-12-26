@@ -14,7 +14,13 @@ class AdminTests(TestCase):
         self.assertEqual(self.client.get(path).status_code, 302)
         self.client.force_login(User.objects.create_superuser("admin"))
         data = dict(
-            en="New", ua="Нове", kind="leaf", position=1, color="#ffeeaa", revision=base
+            en="New",
+            cs="Nový",
+            ua="Нове",
+            kind="leaf",
+            position=1,
+            color="#ffeeaa",
+            revision=base,
         )
         self.assertEqual(self.client.post(path + "add/", data).status_code, 302)
         node = CatalogNode.objects.get(en="New")
@@ -27,6 +33,7 @@ class AdminTests(TestCase):
         self.assertEqual(node.en, "New")
         for index, change in enumerate(
             [
+                dict(cs="Novinka"),
                 dict(en="Edited", ua="Зміна"),
                 dict(parent=CatalogNode.objects.get(seed="berries").pk),
                 dict(position=0),

@@ -1,3 +1,4 @@
+import { languageFor } from '@/shared/i18n/format';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,7 +30,7 @@ function Example({ details = false, crowded = false }: { details?: boolean; crow
   const [picks, setPicks] = useState([0, 9, 12]);
   const [value, setValue] = useState('-1');
   const infusion = t('ui.infusion', { number: 2 });
-  const locale = i18n.language === 'ua' ? 'ua' : 'en';
+  const locale = languageFor(i18n.language).key;
 
   const toggleForm = () => showForm(!form);
 

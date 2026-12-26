@@ -241,7 +241,10 @@
     "clearFields": "Clear",
     "closeFilters": "Close filters",
     "invalidDates": "Choose an end date on or after the start date.",
-    "ratingOf": "Rating {{value}} of 5"
+    "ratingOf": "Rating {{value}} of 5",
+    "wheelChoice": "Aroma",
+    "allWheelChoices": "All aromas",
+    "legacyWheel": "Labels for this wheel are unavailable in the selected language. English labels are shown for now."
   },
   "aromas": {
     "chemical": "Chemical",
@@ -414,5 +417,12 @@
     "character-full": "Full",
     "character-fresh": "Fresh",
     "character-refined": "Refined"
+  },
+  "status": {
+    "400": "Bad Request",
+    "404": "This page could not be found",
+    "405": "Method Not Allowed",
+    "500": "Internal Server Error",
+    "unknown": "An unexpected error has occurred"
   }
 }

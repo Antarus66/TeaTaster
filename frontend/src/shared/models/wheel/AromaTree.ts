@@ -1,3 +1,4 @@
+import { localizedLabel } from '@/shared/i18n/format';
 import type { RawAroma, RawAromaTree } from '@/shared/types/wheel';
 
 export class Aroma {
@@ -15,7 +16,7 @@ export class Aroma {
   }
 
   label(lang: string) {
-    return lang === 'ua' ? this.raw.ua : this.raw.en;
+    return localizedLabel(this.raw, lang);
   }
 
   getColor(): string {
@@ -48,7 +49,7 @@ export class AromaTree {
   }
 
   label(lang: string) {
-    return 'en' in this.raw ? (lang === 'ua' ? this.raw.ua : this.raw.en) : '';
+    return 'en' in this.raw ? localizedLabel(this.raw, lang) : '';
   }
 
   get color() {

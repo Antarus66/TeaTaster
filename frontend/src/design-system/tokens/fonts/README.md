@@ -10,12 +10,12 @@ These normal-style WOFF2 subsets are unmodified files from the
 | Family | Subsets | Source | License |
 | --- | --- | --- | --- |
 | Shippori Mincho | Latin | [@fontsource/shippori-mincho 5.3.1](https://www.npmjs.com/package/@fontsource/shippori-mincho/v/5.3.1) | [SIL OFL 1.1](shippori-mincho-LICENSE.txt) |
-| Lora | Latin, Cyrillic | [@fontsource/lora 5.3.1](https://www.npmjs.com/package/@fontsource/lora/v/5.3.1) | [SIL OFL 1.1](lora-LICENSE.txt) |
-| Source Sans 3 | Latin, Cyrillic | [@fontsource-variable/source-sans-3 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-sans-3/v/5.3.2) | [SIL OFL 1.1](source-sans-3-LICENSE.txt) |
+| Lora | Latin, Latin Extended, Cyrillic | [@fontsource/lora 5.3.1](https://www.npmjs.com/package/@fontsource/lora/v/5.3.1) | [SIL OFL 1.1](lora-LICENSE.txt) |
+| Source Sans 3 | Latin, Latin Extended, Cyrillic | [@fontsource-variable/source-sans-3 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-sans-3/v/5.3.2) | [SIL OFL 1.1](source-sans-3-LICENSE.txt) |
 
 Headings use Lora 500. The wordmark uses Shippori Mincho 500, with 700 for the header and drawer links.
 Source Sans 3 covers 200–900. Wheel families and subgroups use 400,
 with choice weights 450 at rest, 525 on hover and 700 when selected.
 
 When updating, keep each package's LICENSE with its font files, check the
-Unicode ranges, and verify both English and Ukrainian in the offline catalog.
+Unicode ranges, and verify English, Ukrainian and Czech in the offline catalog.

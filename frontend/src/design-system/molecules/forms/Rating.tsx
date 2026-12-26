@@ -14,7 +14,7 @@ export function Rating({
   className,
   unratedLabel,
 }: C.RatingProps) {
-  const name = label + ' ' + (value ? value + '/5' : (unratedLabel ?? '—'));
+  const name = value ? label + ' ' + value + '/5' : (unratedLabel ?? label + ' —');
 
   const stars = [1, 2, 3, 4, 5].map((n) => {
     const toggleRating = () => onChange?.(n === value ? null : n);

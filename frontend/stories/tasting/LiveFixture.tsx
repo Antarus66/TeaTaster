@@ -7,6 +7,7 @@ import type { SignInProvider } from '@/design-system';
 import { Layout } from '@/features/shell';
 import type { Draft } from '@/features/tasting/models/draft';
 import type { RawAroma } from '@/shared/types/wheel';
+import cs from '@/shared/i18n/locales/cs.json';
 import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 
@@ -23,6 +24,7 @@ function adapt(node: Node, color: string): RawAroma {
     kind: node.children ? 'category' : 'leaf',
     color: node.color ?? color,
     en: en.aromas[key],
+    cs: cs.aromas[key],
     ua: ua.aromas[key],
     ring: node.ring === 'taste' || node.ring === 'character' ? node.ring : undefined,
     children: node.children?.map((child) => adapt(child, node.color ?? color)),
@@ -146,3 +148,14 @@ export function LiveFixture({
     </SessionContext.Provider>
   );
 }
+
+export const teaCeremony: Draft = {
+  ...liveDraft,
+  picks: { 'lime-fruit': [1, 2], lime: [2], 'taste-astringent': [1], 'taste-bitter': [2] },
+  intensities: { 1: { 'lime-fruit': 3 }, 2: { 'lime-fruit': 2, lime: 1 } },
+  brewing: {
+    1: { temperature: 85, volume: 150, weight: 4, seconds: 20 },
+    2: { temperature: 90, volume: 150, weight: 4, seconds: 30 },
+  },
+  notes: 'V prvním nálevu vyniká limetka. Druhý má lehce minerální tón.',
+};

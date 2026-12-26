@@ -2,6 +2,28 @@ const { test, expect } = require('@playwright/test');
 const { login } = require('#browser/shared/login.js');
 const { write } = require('#browser/shared/fixture.js');
 
+const languages = [
+  ['Switch language', 'Українська', 'Лимон'],
+  ['Змінити мову', 'English', 'Lemon'],
+  ['Switch language', 'Čeština', 'Citron'],
+];
+
+async function checkPinnedNames(view, check) {
+  for (const [trigger, name, label] of languages) {
+    await view.getByLabel(trigger).click();
+    await view.getByRole('menuitem', { name }).click();
+    await view.locator('#basic-menu').waitFor({ state: 'hidden' });
+    await check(label);
+  }
+}
+
+async function checkSavedResult(view) {
+  await checkPinnedNames(view, async (label) => {
+    await expect(view.locator('[data-selected=true]')).toHaveText(label);
+    await expect(view.locator('.tray [data-intensity]')).toHaveText(['4', '2']);
+  });
+}
+
 // Run only in a disposable Compose project. Publication appends immutable versions.
 test('admin publication during a guest tasting preserves the historical public result', async ({
   page,
@@ -9,6 +31,9 @@ test('admin publication during a guest tasting preserves the historical public r
 }) => {
   test.skip(!process.env.MOCK_OAUTH || !process.env.TEST_ADMIN_PASSWORD);
 
+  // Three admin publications and separate owner and visitor journeys.
+  test.setTimeout(60_000);
+  page.setDefaultTimeout(10_000);
   const admin = await browser.newPage();
   const current = async () => (await page.request.get('/api/v1/wheels/current/')).json();
   const before = await current();
@@ -18,6 +43,7 @@ test('admin publication during a guest tasting preserves the historical public r
   const edit = async (label, retired) => {
     await admin.goto('/admin/tea/catalognode/' + lemon.id + '/change/');
     await admin.locator('#id_en').fill(label);
+    await admin.locator('#id_cs').fill(label === 'Lemon' ? 'Citron' : 'Citronová kůra');
     await admin.locator('#id_retired').setChecked(retired);
     await admin.locator('[name=_save]').click();
     await expect(admin.locator('.success')).toBeVisible();
@@ -44,6 +70,7 @@ test('admin publication during a guest tasting preserves the historical public r
   try {
     await edit('Changed lemon', false);
     expect(JSON.stringify(await current())).toContain('Changed lemon');
+    expect(JSON.stringify(await current())).toContain('Citronová kůra');
     await edit('Changed lemon', true);
     expect(JSON.stringify(await current())).not.toContain(lemon.id);
     await page.reload();
@@ -76,11 +103,40 @@ test('admin publication during a guest tasting preserves the historical public r
     ]);
     const link = await write(page, 'tastings/' + id + '/share/');
     const guest = await browser.newPage();
+    guest.setDefaultTimeout(10_000);
     await guest.goto(link.path);
     await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon');
     await expect(guest.locator('[data-ring]')).toHaveCount(142);
     await expect(guest.locator('.tray [data-intensity]')).toHaveText(['4', '2']);
+    const requests = [];
+    guest.on('request', (req) => {
+      if (req.url().includes('/api/v1/')) requests.push(req.url());
+    });
+    await checkSavedResult(guest);
+    expect(requests.filter((url) => !url.includes('/public/tastings/'))).toEqual([]);
     await guest.close();
+    await page.goto('/');
+    const card = page
+      .locator('.record')
+      .filter({ has: page.locator('a[href="/tastings/' + id + '"]') });
+    await expect(card).toContainText('Lemon');
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    const aroma = page.getByRole('form').locator('[name=aroma]');
+    await aroma.selectOption(lemon.id);
+    await checkPinnedNames(page, async (label) => {
+      await expect(card).toContainText(label);
+      await expect(aroma).toHaveValue(lemon.id);
+      await expect(aroma.locator(':checked')).toHaveText(label);
+    });
+    await page.getByLabel('Změnit jazyk').click();
+    await page.getByRole('menuitem', { name: 'English' }).click();
+    await expect(card).toContainText('Lemon');
+    await page.goto('/tastings/' + id);
+    await expect(page.locator('[data-selected=true]')).toHaveText('Lemon');
+    await checkSavedResult(page);
+    await page.getByRole('button', { name: 'Ochutnat znovu' }).click();
+    await expect(page.locator('[data-ring]')).toHaveCount(141);
+    await expect(page.getByLabel('Citron', { exact: true })).toHaveCount(0);
   } finally {
     await edit('Lemon', false);
     await admin.close();

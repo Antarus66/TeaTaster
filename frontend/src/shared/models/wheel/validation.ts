@@ -1,3 +1,4 @@
+import { languages, requiredLabels } from '@/shared/i18n/format';
 import type { RawAromaTree, Wheel } from '@/shared/types/wheel';
 
 type TreeSource = { root: unknown; revision?: number; id?: number };
@@ -10,18 +11,34 @@ function label(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+// Validation guarantees that each language is either complete or absent.
+export function missingLanguages(wheel: Wheel) {
+  const first = wheel.root.children[0];
+  return languages.filter((key) => !first?.[key]);
+}
+
+function countLabels(node: Record<string, unknown>, counts: Map<string, number>) {
+  for (const key of languages) {
+    if (!(key in node)) continue;
+
+    if (!label(node[key])) throw Error('Invalid wheel label');
+
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+}
+
 // Existing persisted drafts can omit inherited colors. Only newly received trees
 // are narrowed to RawAromaTree, for which each color must be a string.
 function checkNodes(items: unknown, colors: boolean, outer?: Set<string>) {
   const leaves = new Set<string>();
-  let translated = 0;
+  const counts = new Map<string, number>();
   const ids = new Set<string>();
 
   function check(children: unknown, eligible = true) {
     if (!Array.isArray(children) || children.length === 0) throw Error('Missing tree');
 
     for (const n of children) {
-      if (!record(n) || !label(n.id) || ids.has(n.id) || !label(n.en) || !label(n.ua)) {
+      if (!record(n) || !label(n.id) || ids.has(n.id)) {
         throw Error('Invalid wheel');
       }
 
@@ -33,12 +50,7 @@ function checkNodes(items: unknown, colors: boolean, outer?: Set<string>) {
         throw Error('Invalid ring');
       }
 
-      if ('cs' in n) {
-        if (!label(n.cs)) throw Error('Invalid Czech label');
-
-        translated++;
-      }
-
+      countLabels(n, counts);
       ids.add(n.id);
 
       if (n.kind === 'category') {
@@ -55,7 +67,11 @@ function checkNodes(items: unknown, colors: boolean, outer?: Set<string>) {
 
   check(items);
 
-  if (translated && translated !== ids.size) throw Error('Incomplete Czech wheel');
+  if (requiredLabels.some((key) => !counts.has(key))) throw Error('Invalid wheel');
+
+  if ([...counts.values()].some((count) => count !== ids.size)) {
+    throw Error('Incomplete wheel labels');
+  }
 
   return leaves;
 }

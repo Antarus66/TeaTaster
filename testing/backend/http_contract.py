@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import compatibility
+import czech_contract
 from contracts import Stage
 
 
@@ -53,14 +54,17 @@ def coverage(data, schema):
 def compare(original, candidate, schema):
     if not coverage(original, schema):
         return Stage("http", "fail", ("Original HTTP comparison is incomplete.",))
-    if change := compatibility.changed_path(original, candidate, "http"):
+    expected = original
+    if "tea.CatalogNode" in original["database"]:
+        expected = czech_contract.expected_http(original)
+    if change := compatibility.changed_path(expected, candidate, "http"):
         return Stage("http", "fail", (f"Contract differs at {change}.",))
     return Stage(
         "http",
         "pass",
         (
             f"{len(original['requests'])} requests, 23 operations, "
-            "112 routes and 10 model snapshots match the original.",
+            "112 routes and original models plus reviewed Czech additions.",
         ),
     )
 

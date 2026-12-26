@@ -1,11 +1,11 @@
-"""Discover the ten tea models and preserve historical imports.
+"""Discover the tea models and preserve historical imports.
 
 Keep registration order stable for fresh content types and permissions.
 Migration 0007 imports share_token from here.
 """
 
 from .features.accounts.models import Identity
-from .features.wheels.models import CatalogNode, Head, WheelVersion
+from .features.wheels.models import CatalogNode, Head, WheelTranslation, WheelVersion
 
 # isort: split
 from .features.collection.models import Tea, TeaType
@@ -24,6 +24,7 @@ __all__ = [
     "Tasting",
     "Tea",
     "TeaType",
+    "WheelTranslation",
     "WheelVersion",
     "share_token",
 ]

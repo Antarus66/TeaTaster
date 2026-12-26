@@ -62,7 +62,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   await expect(toggle).toBeFocused();
   await expect(page.getByText('Plum')).toBeVisible();
   await page.getByLabel('Switch language').click();
-  await page.getByRole('menuitem', { name: 'UA' }).click();
+  await page.getByRole('menuitem', { name: 'Українська' }).click();
   await expect(family).toHaveText('Ягоди');
   await expect(svg.locator('[data-selected=true]')).toHaveText('Лимон');
   await page.locator('.workspace .switch').press('Enter');

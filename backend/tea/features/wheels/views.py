@@ -5,7 +5,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from .models import Head, WheelVersion
+from .models import Head
+from .queries import published_wheels
 from .serializers import WheelSerializer
 
 PUBLISHED_WHEEL = OpenApiExample(
@@ -21,6 +22,7 @@ PUBLISHED_WHEEL = OpenApiExample(
                     "kind": "leaf",
                     "en": "Tea",
                     "ua": "Чай",
+                    "cs": "Čaj",
                     "color": "#de9982",
                     "id": "6378393b-aaa4-42a8-93c0-020c49f57962",
                 }
@@ -37,4 +39,4 @@ PUBLISHED_WHEEL = OpenApiExample(
 def wheel(request, pk=None):
     if pk is None:
         pk = get_object_or_404(Head, pk=1).current_id
-    return Response(WheelSerializer(get_object_or_404(WheelVersion, pk=pk)).data)
+    return Response(WheelSerializer(get_object_or_404(published_wheels(), pk=pk)).data)

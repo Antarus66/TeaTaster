@@ -7,6 +7,7 @@ import { tokens } from '@/design-system/tokens';
 
 function Example({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();
+  const cs = i18n.language === 'cs';
   const ua = i18n.language === 'ua';
   const [small, setSmall] = useState(compact);
   const [more, setMore] = useState(false);
@@ -28,13 +29,13 @@ function Example({ compact = false }: { compact?: boolean }) {
     <div style={{ display: 'grid', gap: tokens.space[16] }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.space[8] }}>
         <Button aria-pressed={small} onClick={toggleSize}>
-          {ua ? 'Компактно' : 'Compact'}
+          {cs ? 'Kompaktní' : ua ? 'Компактно' : 'Compact'}
         </Button>
         <Button aria-pressed={more} onClick={toggleContent}>
-          {ua ? 'Додаткові поля' : 'More fields'}
+          {cs ? 'Další pole' : ua ? 'Додаткові поля' : 'More fields'}
         </Button>
         <Button aria-pressed={paint} onClick={togglePaint}>
-          {ua ? 'Малюнок' : 'Artwork'}
+          {cs ? 'Obrázek' : ua ? 'Малюнок' : 'Artwork'}
         </Button>
       </div>
       <div
@@ -61,9 +62,11 @@ function Example({ compact = false }: { compact?: boolean }) {
           decoration={<Landscape scene="pine" />}
         >
           <span>
-            {ua
-              ? 'Зелений чай з ароматом жасмину та пелюсток троянди'
-              : 'Green tea with hints of jasmine and rose petals'}
+            {cs
+              ? 'Zelený čaj s tóny jasmínu a růžových lístků'
+              : ua
+                ? 'Зелений чай з ароматом жасмину та пелюсток троянди'
+                : 'Green tea with hints of jasmine and rose petals'}
           </span>
         </ScrollPanel>
         <Panel>Spring Mist</Panel>

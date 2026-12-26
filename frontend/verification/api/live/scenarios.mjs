@@ -8,9 +8,16 @@ function check(condition) {
   if (!condition) throw Error('Unexpected API behavior');
 }
 
+function checkLemon(leaf) {
+  check(leaf.en === 'Lemon' && leaf.ua === 'Лимон' && leaf.cs === 'Citron');
+}
+
 function lemonId(nodes) {
   for (const node of nodes) {
-    if (node.kind === 'leaf' && node.en === 'Lemon') return node.id;
+    if (node.kind === 'leaf' && node.en === 'Lemon') {
+      checkLemon(node);
+      return node.id;
+    }
 
     const found = lemonId(node.children ?? []);
 
@@ -62,6 +69,8 @@ async function save(call, tea, wheel, leaf) {
   const timeline = await call('timeline', { query: '?zone=UTC&page=1' });
   check(timeline.total === 1 && timeline.results[0].id === receipt.id);
   check(timeline.results[0].choices[0].id === leaf);
+  checkLemon(timeline.results[0].choices[0]);
+  checkLemon(timeline.aromas.find(({ id }) => id === leaf));
   const id = receipt.id;
   const detail = await call('detail', { id });
   publishedWheel(detail.wheel);

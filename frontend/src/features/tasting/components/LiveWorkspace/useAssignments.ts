@@ -1,14 +1,9 @@
 import { useRef, useState, type RefObject } from 'react';
 
-import type { Aroma } from '@/shared/models/wheel';
 import type { Draft } from '@/features/tasting/models/draft';
 
-export function useAssignments(
-  draft: Draft | undefined,
-  picks: Aroma[],
-  area: RefObject<HTMLDivElement | null>,
-) {
-  const [assigning, setAssigning] = useState<{ draft: Draft; picks: Aroma[] }>();
+export function useAssignments(draft: Draft | undefined, area: RefObject<HTMLDivElement | null>) {
+  const [assigning, setAssigning] = useState<Draft>();
   const trackingRef = useRef<HTMLDivElement>(null);
 
   function closeAssignment() {
@@ -27,7 +22,7 @@ export function useAssignments(
   }
 
   const startAssignment = () => {
-    if (draft) setAssigning({ draft, picks });
+    if (draft) setAssigning(draft);
   };
 
   return { trackingRef, assigning, startAssignment, closeAssignment };

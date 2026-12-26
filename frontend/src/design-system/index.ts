@@ -62,3 +62,4 @@ export {
   ProviderActions,
   type SignInProvider,
 } from '@/design-system/molecules/forms/ProviderActions/ProviderActions';
+export { LanguagePicker } from '@/design-system/molecules/navigation/LanguagePicker/LanguagePicker';

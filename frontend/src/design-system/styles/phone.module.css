@@ -26,6 +26,12 @@
     grid-template-rows: auto minmax(32px, 46%) minmax(0, 1fr) auto;
   }
 
+  .workspace .summaryWithNotice {
+    grid-area: 1/1;
+    display: grid;
+    gap: var(--tt-space-4);
+  }
+
   .workspace .summary.summary {
     grid-area: 1/1;
     min-height: var(--tt-size-target);

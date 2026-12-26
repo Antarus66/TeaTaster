@@ -1,3 +1,4 @@
+import { languageFor } from '@/shared/i18n/format';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -95,7 +96,7 @@ type Demo = { long?: boolean; empty?: boolean };
 
 function Inspector({ long, empty }: Demo) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language === 'ua' ? 'ua' : 'en';
+  const locale = languageFor(i18n.language).key;
   const options = [choices[0], choices[9], choices[12]].map((choice) => ({
     ...choice,
     label:

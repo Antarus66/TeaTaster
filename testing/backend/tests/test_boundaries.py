@@ -180,6 +180,29 @@ class BoundaryTests(unittest.TestCase):
         (cycle,) = [item for item in findings if item.rule == "CYCLE"]
         self.assertIn("a -> b -> c -> a", cycle.correction)
 
+    def test_history_can_read_published_labels_but_not_review_data(self):
+        self.write(
+            "tea/features/tastings/queries.py",
+            "from ..wheels.queries import published_wheels, translation_rows",
+        )
+        self.write(
+            "tea/features/tastings/serializers/history.py",
+            "from ...wheels.serializers import AromaChoiceSerializer",
+        )
+        self.findings()
+        self.write(
+            "tea/features/tastings/queries.py",
+            "from ..wheels.queries import export_review\n"
+            "from ..wheels.models import WheelTranslation\n"
+            "from ..wheels.services import import_review",
+        )
+        self.findings(
+            "FEATURE_INTERFACE",
+            "FEATURE_INTERFACE",
+            "FEATURE_INTERFACE",
+            "QUERY_SERVICE",
+        )
+
     def test_public_interfaces_are_narrow_and_direct(self):
         self.write(
             "tea/features/tastings/validators.py",
