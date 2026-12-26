@@ -15,7 +15,7 @@ const post = (value: string, input: string) => ({
 });
 const member = {
   data: {
-    user: { id: 'b692fbee-dece-4ba2-93e6-7a82aefffe42', name: 'Tea', role: 'member' },
+    user: { id: 'b692fbee-dece-4ba2-93e6-7a82aefffe42', name: 'Tea', image: null, role: 'member' },
     csrf: 'proof',
   },
   _links: {
