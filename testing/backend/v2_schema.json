@@ -1,5 +1,30 @@
 {
   "components": {
+    "ConditionalProofs": {
+      "items": {
+        "enum": [
+          "csrf",
+          "if-match"
+        ],
+        "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "CsrfProof": {
+      "items": {
+        "enum": [
+          "csrf"
+        ],
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
     "FieldProblem": {
       "additionalProperties": false,
       "properties": {
@@ -15,6 +40,24 @@
         "code",
         "pointer"
       ],
+      "type": "object"
+    },
+    "NavigationLink": {
+      "additionalProperties": false,
+      "properties": {
+        "href": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "href"
+      ],
+      "type": "object"
+    },
+    "NoControls": {
+      "additionalProperties": false,
+      "properties": {},
       "type": "object"
     },
     "PatchedSharingChangeRequest": {
@@ -100,6 +143,696 @@
       ],
       "type": "object"
     },
+    "PublicTastingEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "$ref": "#/components/schemas/NoControls"
+        },
+        "_links": {
+          "$ref": "#/components/schemas/NoControls"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PublicResult"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions"
+      ],
+      "type": "object"
+    },
+    "ReceiptEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "$ref": "#/components/schemas/NoControls"
+        },
+        "_links": {
+          "additionalProperties": false,
+          "properties": {
+            "review": {
+              "$ref": "#/components/schemas/NavigationLink"
+            }
+          },
+          "type": "object"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Receipt"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions"
+      ],
+      "type": "object"
+    },
+    "RowRestore": {
+      "additionalProperties": false,
+      "properties": {
+        "href": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "input": {
+          "enum": [
+            "restore"
+          ],
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "PATCH"
+          ],
+          "type": "string"
+        },
+        "requires": {
+          "$ref": "#/components/schemas/ConditionalProofs"
+        },
+        "type": {
+          "enum": [
+            "application/json"
+          ],
+          "type": "string"
+        },
+        "validator": {
+          "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "active"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "href",
+        "method",
+        "type",
+        "input",
+        "values",
+        "requires",
+        "validator"
+      ],
+      "type": "object"
+    },
+    "RowTeaEditor": {
+      "additionalProperties": false,
+      "properties": {
+        "href": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "input": {
+          "enum": [
+            "edit-tea"
+          ],
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "PATCH"
+          ],
+          "type": "string"
+        },
+        "requires": {
+          "$ref": "#/components/schemas/ConditionalProofs"
+        },
+        "type": {
+          "enum": [
+            "application/json"
+          ],
+          "type": "string"
+        },
+        "validator": {
+          "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+          "type": "string"
+        },
+        "values": {
+          "$ref": "#/components/schemas/NoControls"
+        }
+      },
+      "required": [
+        "href",
+        "method",
+        "type",
+        "input",
+        "values",
+        "requires",
+        "validator"
+      ],
+      "type": "object"
+    },
+    "SessionEnvelope": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "sign-in-facebook": {
+                  "$ref": "#/components/schemas/SignInForm"
+                },
+                "sign-in-github": {
+                  "$ref": "#/components/schemas/SignInForm"
+                },
+                "sign-in-google": {
+                  "$ref": "#/components/schemas/SignInForm"
+                }
+              },
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "current-wheel": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "wheel": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "current-wheel",
+                "wheel"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Session"
+                },
+                {
+                  "properties": {
+                    "user": {
+                      "enum": [
+                        null
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "create-tea": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "create-tea"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "POST"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/CsrfProof"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "$ref": "#/components/schemas/NoControls"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires"
+                  ],
+                  "type": "object"
+                },
+                "save-tasting": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "save-tasting"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "POST"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/CsrfProof"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "$ref": "#/components/schemas/NoControls"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires"
+                  ],
+                  "type": "object"
+                },
+                "sign-out": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "sign-out"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "DELETE"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/CsrfProof"
+                    },
+                    "type": {
+                      "enum": [
+                        "none"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "$ref": "#/components/schemas/NoControls"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "sign-out",
+                "create-tea",
+                "save-tasting"
+              ],
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "current-wheel": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "tasting": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "tea-types": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "teas": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "timeline": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "trash": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "wheel": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "current-wheel",
+                "wheel",
+                "tea-types",
+                "teas",
+                "timeline",
+                "tasting",
+                "trash"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Session"
+                },
+                {
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/Account"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "SharingEnvelope": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "enable-sharing": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "sharing-enabled"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "PATCH"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/ConditionalProofs"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "validator": {
+                      "enum": [
+                        "self"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "enabled": {
+                          "enum": [
+                            true
+                          ],
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires",
+                    "validator"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "enable-sharing"
+              ],
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SharingState"
+                },
+                {
+                  "properties": {
+                    "enabled": {
+                      "enum": [
+                        false
+                      ],
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "change-note-consent": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "change-note-consent"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "PATCH"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/ConditionalProofs"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "validator": {
+                      "enum": [
+                        "self"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "$ref": "#/components/schemas/NoControls"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires",
+                    "validator"
+                  ],
+                  "type": "object"
+                },
+                "disable-sharing": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "sharing-enabled"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "PATCH"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/ConditionalProofs"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "validator": {
+                      "enum": [
+                        "self"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "enabled": {
+                          "enum": [
+                            false
+                          ],
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires",
+                    "validator"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "change-note-consent",
+                "disable-sharing"
+              ],
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SharingState"
+                },
+                {
+                  "properties": {
+                    "enabled": {
+                      "enum": [
+                        true
+                      ],
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "SharingState": {
       "additionalProperties": false,
       "properties": {
@@ -121,6 +854,48 @@
       ],
       "type": "object"
     },
+    "SignInForm": {
+      "additionalProperties": false,
+      "properties": {
+        "href": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "input": {
+          "enum": [
+            "sign-in"
+          ],
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "POST"
+          ],
+          "type": "string"
+        },
+        "requires": {
+          "$ref": "#/components/schemas/CsrfProof"
+        },
+        "type": {
+          "enum": [
+            "application/x-www-form-urlencoded"
+          ],
+          "type": "string"
+        },
+        "values": {
+          "$ref": "#/components/schemas/NoControls"
+        }
+      },
+      "required": [
+        "href",
+        "method",
+        "type",
+        "input",
+        "values",
+        "requires"
+      ],
+      "type": "object"
+    },
     "StateEnum": {
       "description": "* `active` - active\n* `trashed` - trashed",
       "enum": [
@@ -128,6 +903,392 @@
         "trashed"
       ],
       "type": "string"
+    },
+    "StateEnvelope": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "move-to-trash": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "move-to-trash"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "PATCH"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/ConditionalProofs"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "validator": {
+                      "enum": [
+                        "self"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "state": {
+                          "enum": [
+                            "trashed"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires",
+                    "validator"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "move-to-trash"
+              ],
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "review": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self",
+                "review"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TastingState"
+                },
+                {
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "active"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "restore": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "restore"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "PATCH"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/ConditionalProofs"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "validator": {
+                      "enum": [
+                        "self"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "state": {
+                          "enum": [
+                            "active"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires",
+                    "validator"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "restore"
+              ],
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TastingState"
+                },
+                {
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "trashed"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TastingEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "additionalProperties": false,
+          "properties": {
+            "edit-metadata": {
+              "additionalProperties": false,
+              "properties": {
+                "href": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "input": {
+                  "enum": [
+                    "edit-metadata"
+                  ],
+                  "type": "string"
+                },
+                "method": {
+                  "enum": [
+                    "PATCH"
+                  ],
+                  "type": "string"
+                },
+                "requires": {
+                  "$ref": "#/components/schemas/ConditionalProofs"
+                },
+                "type": {
+                  "enum": [
+                    "application/json"
+                  ],
+                  "type": "string"
+                },
+                "validator": {
+                  "enum": [
+                    "self"
+                  ],
+                  "type": "string"
+                },
+                "values": {
+                  "$ref": "#/components/schemas/NoControls"
+                }
+              },
+              "required": [
+                "href",
+                "method",
+                "type",
+                "input",
+                "values",
+                "requires",
+                "validator"
+              ],
+              "type": "object"
+            },
+            "move-to-trash": {
+              "additionalProperties": false,
+              "properties": {
+                "href": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "input": {
+                  "enum": [
+                    "move-to-trash"
+                  ],
+                  "type": "string"
+                },
+                "method": {
+                  "enum": [
+                    "PATCH"
+                  ],
+                  "type": "string"
+                },
+                "requires": {
+                  "$ref": "#/components/schemas/ConditionalProofs"
+                },
+                "type": {
+                  "enum": [
+                    "application/json"
+                  ],
+                  "type": "string"
+                },
+                "validator": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                },
+                "values": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "trashed"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "href",
+                "method",
+                "type",
+                "input",
+                "values",
+                "requires",
+                "validator"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "edit-metadata",
+            "move-to-trash"
+          ],
+          "type": "object"
+        },
+        "_links": {
+          "additionalProperties": false,
+          "properties": {
+            "self": {
+              "$ref": "#/components/schemas/NavigationLink"
+            },
+            "sharing": {
+              "$ref": "#/components/schemas/NavigationLink"
+            },
+            "state": {
+              "$ref": "#/components/schemas/NavigationLink"
+            },
+            "wheel": {
+              "$ref": "#/components/schemas/NavigationLink"
+            }
+          },
+          "required": [
+            "self",
+            "wheel",
+            "sharing",
+            "state"
+          ],
+          "type": "object"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Result"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions"
+      ],
+      "type": "object"
     },
     "TastingState": {
       "additionalProperties": false,
@@ -138,6 +1299,846 @@
       },
       "required": [
         "state"
+      ],
+      "type": "object"
+    },
+    "TeaEditor": {
+      "additionalProperties": false,
+      "properties": {
+        "href": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "input": {
+          "enum": [
+            "edit-tea"
+          ],
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "PATCH"
+          ],
+          "type": "string"
+        },
+        "requires": {
+          "$ref": "#/components/schemas/ConditionalProofs"
+        },
+        "type": {
+          "enum": [
+            "application/json"
+          ],
+          "type": "string"
+        },
+        "validator": {
+          "enum": [
+            "self"
+          ],
+          "type": "string"
+        },
+        "values": {
+          "$ref": "#/components/schemas/NoControls"
+        }
+      },
+      "required": [
+        "href",
+        "method",
+        "type",
+        "input",
+        "values",
+        "requires",
+        "validator"
+      ],
+      "type": "object"
+    },
+    "TeaEnvelope": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "archive": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "archive"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "PATCH"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/ConditionalProofs"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "validator": {
+                      "enum": [
+                        "self"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "archive": {
+                          "enum": [
+                            true
+                          ],
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "archive"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires",
+                    "validator"
+                  ],
+                  "type": "object"
+                },
+                "edit-tea": {
+                  "$ref": "#/components/schemas/TeaEditor"
+                }
+              },
+              "required": [
+                "edit-tea",
+                "archive"
+              ],
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TeaFields"
+                },
+                {
+                  "properties": {
+                    "archived_at": {
+                      "enum": [
+                        null
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "edit-tea": {
+                  "$ref": "#/components/schemas/TeaEditor"
+                },
+                "reactivate": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "reactivate"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "PATCH"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/ConditionalProofs"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "validator": {
+                      "enum": [
+                        "self"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "archive": {
+                          "enum": [
+                            false
+                          ],
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "archive"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires",
+                    "validator"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "edit-tea",
+                "reactivate"
+              ],
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TeaFields"
+                },
+                {
+                  "properties": {
+                    "archived_at": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TeaPageEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "$ref": "#/components/schemas/NoControls"
+        },
+        "_items": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "_actions": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "archive": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "href": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "input": {
+                            "enum": [
+                              "archive"
+                            ],
+                            "type": "string"
+                          },
+                          "method": {
+                            "enum": [
+                              "PATCH"
+                            ],
+                            "type": "string"
+                          },
+                          "requires": {
+                            "$ref": "#/components/schemas/ConditionalProofs"
+                          },
+                          "type": {
+                            "enum": [
+                              "application/json"
+                            ],
+                            "type": "string"
+                          },
+                          "validator": {
+                            "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                            "type": "string"
+                          },
+                          "values": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "archive": {
+                                "enum": [
+                                  true
+                                ],
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "archive"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "href",
+                          "method",
+                          "type",
+                          "input",
+                          "values",
+                          "requires",
+                          "validator"
+                        ],
+                        "type": "object"
+                      },
+                      "edit-tea": {
+                        "$ref": "#/components/schemas/RowTeaEditor"
+                      }
+                    },
+                    "required": [
+                      "edit-tea",
+                      "archive"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "edit-tea": {
+                        "$ref": "#/components/schemas/RowTeaEditor"
+                      },
+                      "reactivate": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "href": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "input": {
+                            "enum": [
+                              "reactivate"
+                            ],
+                            "type": "string"
+                          },
+                          "method": {
+                            "enum": [
+                              "PATCH"
+                            ],
+                            "type": "string"
+                          },
+                          "requires": {
+                            "$ref": "#/components/schemas/ConditionalProofs"
+                          },
+                          "type": {
+                            "enum": [
+                              "application/json"
+                            ],
+                            "type": "string"
+                          },
+                          "validator": {
+                            "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                            "type": "string"
+                          },
+                          "values": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "archive": {
+                                "enum": [
+                                  false
+                                ],
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "archive"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "href",
+                          "method",
+                          "type",
+                          "input",
+                          "values",
+                          "requires",
+                          "validator"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "edit-tea",
+                      "reactivate"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "_links": {
+                "additionalProperties": false,
+                "properties": {
+                  "self": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "self"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "_links",
+              "_actions"
+            ],
+            "type": "object"
+          },
+          "description": "One entry per result keyed by its positive decimal ID.",
+          "maxProperties": 100,
+          "type": "object"
+        },
+        "_links": {
+          "additionalProperties": false,
+          "properties": {
+            "next": {
+              "$ref": "#/components/schemas/NavigationLink"
+            },
+            "self": {
+              "$ref": "#/components/schemas/NavigationLink"
+            }
+          },
+          "required": [
+            "self"
+          ],
+          "type": "object"
+        },
+        "data": {
+          "$ref": "#/components/schemas/TeaPage"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions",
+        "_items"
+      ],
+      "type": "object"
+    },
+    "TeaTypesEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "$ref": "#/components/schemas/NoControls"
+        },
+        "_links": {
+          "additionalProperties": false,
+          "properties": {
+            "self": {
+              "$ref": "#/components/schemas/NavigationLink"
+            }
+          },
+          "required": [
+            "self"
+          ],
+          "type": "object"
+        },
+        "data": {
+          "items": {
+            "$ref": "#/components/schemas/TypeData"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions"
+      ],
+      "type": "object"
+    },
+    "TimelineEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "$ref": "#/components/schemas/NoControls"
+        },
+        "_items": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "_actions": {
+                "$ref": "#/components/schemas/NoControls"
+              },
+              "_links": {
+                "additionalProperties": false,
+                "properties": {
+                  "review": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "review"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "_links",
+              "_actions"
+            ],
+            "type": "object"
+          },
+          "description": "One entry per result keyed by its positive decimal ID.",
+          "maxProperties": 20,
+          "type": "object"
+        },
+        "_links": {
+          "additionalProperties": false,
+          "properties": {
+            "next": {
+              "$ref": "#/components/schemas/NavigationLink"
+            },
+            "prev": {
+              "$ref": "#/components/schemas/NavigationLink"
+            },
+            "self": {
+              "$ref": "#/components/schemas/NavigationLink"
+            }
+          },
+          "required": [
+            "self"
+          ],
+          "type": "object"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Timeline"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions",
+        "_items"
+      ],
+      "type": "object"
+    },
+    "TrashEnvelope": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "$ref": "#/components/schemas/NoControls"
+            },
+            "_items": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "properties": {
+                  "_actions": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "restore": {
+                        "$ref": "#/components/schemas/RowRestore"
+                      }
+                    },
+                    "required": [
+                      "restore"
+                    ],
+                    "type": "object"
+                  },
+                  "_links": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "_links",
+                  "_actions"
+                ],
+                "type": "object"
+              },
+              "description": "One entry per result keyed by its positive decimal ID.",
+              "maxProperties": 0,
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TrashPage"
+                },
+                {
+                  "properties": {
+                    "results": {
+                      "items": {
+                        "$ref": "#/components/schemas/TrashEntry"
+                      },
+                      "maxItems": 0,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions",
+            "_items"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "purge": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "purge"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "POST"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/CsrfProof"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "$ref": "#/components/schemas/NoControls"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "purge"
+              ],
+              "type": "object"
+            },
+            "_items": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "properties": {
+                  "_actions": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "restore": {
+                        "$ref": "#/components/schemas/RowRestore"
+                      }
+                    },
+                    "required": [
+                      "restore"
+                    ],
+                    "type": "object"
+                  },
+                  "_links": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "_links",
+                  "_actions"
+                ],
+                "type": "object"
+              },
+              "description": "One entry per result keyed by its positive decimal ID.",
+              "maxProperties": 100,
+              "minProperties": 1,
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": false,
+              "properties": {
+                "next": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TrashPage"
+                },
+                {
+                  "properties": {
+                    "results": {
+                      "items": {
+                        "$ref": "#/components/schemas/TrashEntry"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions",
+            "_items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "WheelEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "$ref": "#/components/schemas/NoControls"
+        },
+        "_links": {
+          "additionalProperties": false,
+          "properties": {
+            "self": {
+              "$ref": "#/components/schemas/NavigationLink"
+            }
+          },
+          "required": [
+            "self"
+          ],
+          "type": "object"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Wheel"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions"
       ],
       "type": "object"
     }
@@ -163,9 +2164,23 @@
                 "schema": {
                   "$ref": "#/components/schemas/PublicResult"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTastingEnvelope"
+                }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -175,7 +2190,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -185,7 +2209,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -209,7 +2242,16 @@
         ],
         "responses": {
           "204": {
-            "description": "No response body"
+            "description": "No response body",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -219,7 +2261,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -229,7 +2280,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -239,7 +2299,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -261,9 +2330,23 @@
                 "schema": {
                   "$ref": "#/components/schemas/Session"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionEnvelope"
+                }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -273,7 +2356,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "503": {
             "content": {
@@ -283,7 +2375,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -383,12 +2484,24 @@
                 "schema": {
                   "$ref": "#/components/schemas/Timeline"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "Link": {
                 "description": "Relative next or prev links when available.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
                 "schema": {
                   "type": "string"
                 }
@@ -403,7 +2516,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -413,7 +2535,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -423,7 +2554,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -464,9 +2604,23 @@
                 "schema": {
                   "$ref": "#/components/schemas/Receipt"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptEnvelope"
+                }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "201": {
             "content": {
@@ -474,11 +2628,23 @@
                 "schema": {
                   "$ref": "#/components/schemas/Receipt"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -494,7 +2660,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -504,7 +2679,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -514,7 +2698,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "409": {
             "content": {
@@ -524,7 +2717,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "415": {
             "content": {
@@ -534,7 +2736,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -567,11 +2778,25 @@
                 "schema": {
                   "$ref": "#/components/schemas/Result"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TastingEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "ETag": {
+                "description": "Strong validator for this target and media type.",
+                "required": true,
+                "schema": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -587,7 +2812,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -597,7 +2831,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -607,7 +2850,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -677,11 +2929,25 @@
                 "schema": {
                   "$ref": "#/components/schemas/Result"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TastingEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "ETag": {
+                "description": "Strong validator for this target and media type.",
+                "required": true,
+                "schema": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -697,7 +2963,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -707,7 +2982,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -717,7 +3001,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -727,7 +3020,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "412": {
             "content": {
@@ -737,7 +3039,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "415": {
             "content": {
@@ -747,7 +3058,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "428": {
             "content": {
@@ -757,7 +3077,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -790,11 +3119,25 @@
                 "schema": {
                   "$ref": "#/components/schemas/SharingState"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "ETag": {
+                "description": "Strong validator for this target and media type.",
+                "required": true,
+                "schema": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -810,7 +3153,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -820,7 +3172,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -830,7 +3191,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -906,11 +3276,25 @@
                 "schema": {
                   "$ref": "#/components/schemas/SharingState"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "ETag": {
+                "description": "Strong validator for this target and media type.",
+                "required": true,
+                "schema": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -926,7 +3310,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -936,7 +3329,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -946,7 +3348,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -956,7 +3367,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "409": {
             "content": {
@@ -966,7 +3386,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "412": {
             "content": {
@@ -976,7 +3405,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "415": {
             "content": {
@@ -986,7 +3424,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "428": {
             "content": {
@@ -996,7 +3443,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1029,11 +3485,25 @@
                 "schema": {
                   "$ref": "#/components/schemas/TastingState"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "ETag": {
+                "description": "Strong validator for this target and media type.",
+                "required": true,
+                "schema": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -1049,7 +3519,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -1059,7 +3538,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1069,7 +3557,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1153,11 +3650,25 @@
                 "schema": {
                   "$ref": "#/components/schemas/TastingState"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "ETag": {
+                "description": "Strong validator for this target and media type.",
+                "required": true,
+                "schema": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -1173,7 +3684,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -1183,7 +3703,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -1193,7 +3722,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1203,7 +3741,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "412": {
             "content": {
@@ -1213,7 +3760,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "415": {
             "content": {
@@ -1223,7 +3779,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "428": {
             "content": {
@@ -1233,7 +3798,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1259,9 +3833,23 @@
                   },
                   "type": "array"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeaTypesEnvelope"
+                }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -1271,7 +3859,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1281,7 +3878,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1342,12 +3948,24 @@
                 "schema": {
                   "$ref": "#/components/schemas/TeaPage"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeaPageEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "Link": {
                 "description": "Relative next or prev links when available.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
                 "schema": {
                   "type": "string"
                 }
@@ -1362,7 +3980,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -1372,7 +3999,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1382,7 +4018,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1433,11 +4078,31 @@
                 "schema": {
                   "$ref": "#/components/schemas/TeaFields"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeaEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
+              "ETag": {
+                "description": "Strong validator for this target and media type.",
+                "required": true,
+                "schema": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                }
+              },
               "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -1453,7 +4118,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -1463,7 +4137,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1473,7 +4156,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "415": {
             "content": {
@@ -1483,7 +4175,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1516,11 +4217,25 @@
                 "schema": {
                   "$ref": "#/components/schemas/TeaFields"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeaEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "ETag": {
+                "description": "Strong validator for this target and media type.",
+                "required": true,
+                "schema": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -1536,7 +4251,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -1546,7 +4270,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1556,7 +4289,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1628,11 +4370,25 @@
                 "schema": {
                   "$ref": "#/components/schemas/TeaFields"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeaEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "ETag": {
+                "description": "Strong validator for this target and media type.",
+                "required": true,
+                "schema": {
+                  "pattern": "^\"[\\x21\\x23-\\x7e\\x80-\\xff]+\"$",
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -1648,7 +4404,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -1658,7 +4423,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -1668,7 +4442,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1678,7 +4461,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "412": {
             "content": {
@@ -1688,7 +4480,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "415": {
             "content": {
@@ -1698,7 +4499,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "428": {
             "content": {
@@ -1708,7 +4518,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1766,12 +4585,24 @@
                 "schema": {
                   "$ref": "#/components/schemas/TrashPage"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrashEnvelope"
+                }
               }
             },
             "description": "",
             "headers": {
               "Link": {
                 "description": "Relative next or prev links when available.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
                 "schema": {
                   "type": "string"
                 }
@@ -1786,7 +4617,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -1796,7 +4636,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1806,7 +4655,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1858,7 +4716,16 @@
         },
         "responses": {
           "204": {
-            "description": "No response body"
+            "description": "No response body",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -1868,7 +4735,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
             "content": {
@@ -1878,7 +4754,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1888,7 +4773,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "409": {
             "content": {
@@ -1898,7 +4792,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "415": {
             "content": {
@@ -1908,7 +4811,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1931,9 +4843,23 @@
                 "schema": {
                   "$ref": "#/components/schemas/Wheel"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WheelEnvelope"
+                }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -1943,7 +4869,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -1953,7 +4888,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1981,9 +4925,23 @@
                 "schema": {
                   "$ref": "#/components/schemas/Wheel"
                 }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WheelEnvelope"
+                }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -1993,7 +4951,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "406": {
             "content": {
@@ -2003,7 +4970,16 @@
                 }
               }
             },
-            "description": ""
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "tags": [

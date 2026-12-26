@@ -7,7 +7,7 @@ from pathlib import Path
 import resource_contract
 from contracts import fingerprint
 
-SCHEMA_DIGEST = "385bfedc523710d6d12ae5fb4e64b5f76becfb758986fac415f87e366eb6df6d"
+SCHEMA_DIGEST = "fb2c3266d28faaf34d1d9bb3f07f4f46f9f1f1fb9f121379006359bae3efc524"
 PREFIX = "/api/v2/"
 WHEELS = ("wheels/current/", "wheels/{id}/")
 WHEEL_OPERATIONS = {("get", PREFIX + route) for route in WHEELS}
