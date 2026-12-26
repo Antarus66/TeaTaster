@@ -94,11 +94,22 @@ class Edge:
         for secure in (True, False):
             self.request("/", 421, secure=secure, headers={"Host": "another.example.test"})
         self.request("/", 200)
-        for endpoint in ("ready", "schema", "swagger", "redoc"):
-            self.request("/api/v1/" + endpoint + "/", 404)
+        for version in ("v1", "v2"):
+            for endpoint in ("ready", "schema", "swagger", "redoc"):
+                for suffix in ("", "/", "/nested?format=json"):
+                    headers, _ = self.request(f"/api/{version}/{endpoint}{suffix}", 404)
+                    assert "Location" not in headers and "no-store" in headers["Cache-Control"]
+            path = f"/api/{version}/wheels/current/?cursor=fixture-cursor"
+            headers, _ = self.request(path, 308, secure=False)
+            assert headers["Location"] == ORIGIN + path
+            assert headers.get_all("Cache-Control") == ["private, no-store"]
+        for path in ("/api", "/api/v0/session/", "/api/v20/teas/", "/api/v3/wheels/current/"):
+            headers, _ = self.request(path, 404)
+            assert "Location" not in headers and "no-store" in headers["Cache-Control"]
         self.request("/api/v1/tastings/", 413, form={"notes": "x" * (2 * 1024 * 1024)})
         headers, body = self.request("/api/v1/session/", 200)
         assert "Secure" in headers["Set-Cookie"]
+        assert "Cookie" in headers["Vary"] and "no-store" in headers["Cache-Control"]
         csrf = json.loads(body)["csrf"]
         for provider in ("github", "google", "facebook"):
             path = f"/accounts/{provider}/login/"
@@ -158,9 +169,15 @@ print(client.cookies['sessionid'].value)
                   ("/accounts/google/login/callback/?error=access_denied", 302),
                   (public, 200), ("/api/v1/teas/", 403)]
         for path, status in routes:
-            for index in range(5):
-                self.request(path, status if index < 4 else 429,
-                             headers={"X-Forwarded-For": f"192.0.2.{index}"})
+            for index in range(4):
+                self.request(path, status, headers={"X-Forwarded-For": f"192.0.2.{index}"})
+            if path.startswith("/api/"):
+                # The fifth call must hit the same budget before either
+                # version reaches Django, even on an older API image.
+                mixed = path.replace("/api/v1/", "/api/v2/") + "?cursor=fixture-cursor"
+                denied, _ = self.request(mixed, 429)
+                assert "no-store" in denied["Cache-Control"]
+            self.request(path, 429, headers={"X-Forwarded-For": "192.0.2.4"})
         # A second network peer can still use the same class immediately.
         self.candidate.compose("exec", "-T", "api", "python", "-c", """
 import http.client, socket, ssl, sys
@@ -179,11 +196,32 @@ assert c.getresponse().status == 403
         return token
 
 
+def verify_version_routes(candidate):
+    """Test both gateway configs independently of installed Django routes."""
+    assert candidate.name.startswith("tea-release-check-")
+    assert candidate.config["BIND_IP"] == "127.0.0.1"
+    fixture = Path(__file__).with_name("version_routes.py")
+    development = (fixture.resolve().parents[2] / "gateway.conf").read_text()
+    # The disposable gateway is removed after this exercise. Keep the
+    # development listener internal and point only API traffic to the probe.
+    candidate.compose("exec", "-T", "gateway", "sh", "-ec", """
+        cd /etc/nginx/conf.d
+        sed 's/listen 80;/listen 8088;/' >development.conf
+        sed -i 's|http://api:8000|http://api:8001|g' development.conf default.conf
+        nginx -t && nginx -s reload
+    """, data=development.encode())
+    result = candidate.compose("exec", "-T", "api", "python", "-c", fixture.read_text(),
+                               data=(candidate.folder / "TLS_CERT").read_bytes())
+    assert result.strip() == b"Version routing passed"
+    print("Both gateways forwarded versioned headers and encoded queries", flush=True)
+
+
 def events(candidate, private):
     logs = candidate.compose("logs", "--no-color", "--no-log-prefix", "gateway", "api",
                              "db", "migrate", "provision").decode()
     for value in [*private, "fixture-code", "fixture-untrusted-id", "fixture-denied",
-                  "fixture-private-notes", "fixture-bearer", "tea_staff=", "/share/",
+                  "fixture-private-notes", "fixture-bearer", "fixture-cursor", "tea_staff=", "/share/",
+                  "fixture-session", "fixture-proof", "fixture-query",
                   "/public/tastings/", "state=", "code="]:
         assert value not in logs, "Private data found in diagnostics"
     records = [json.loads(line) for line in logs.splitlines() if line.startswith('{"event":')]
@@ -217,6 +255,7 @@ def exercise(candidate):
     _, body = edge.request("/api/v1/session/", 200, headers={"Cookie": owner})
     assert json.loads(body)["user"]["role"] == "member"
     edge.request("/", 200)
+    verify_version_routes(candidate)
     candidate.compose("stop", "web")
     time.sleep(1.2)
     error, _ = edge.request("/share/fixture-bearer", (502, 504))
