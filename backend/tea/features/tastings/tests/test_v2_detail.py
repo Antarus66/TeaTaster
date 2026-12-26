@@ -53,7 +53,7 @@ class VersionedDetailTests(TestCase):
         self.assertEqual(len(locks), 2)
         self.assertIn('FROM "tea_tasting"', locks[0])
         self.assertIn("FOR UPDATE", locks[0])
-        self.assertIn('FROM "tea_tea"', locks[1])
+        self.assertIn('JOIN "tea_tea"', locks[1])
         self.assertIn('JOIN "tea_teatype"', locks[1])
         self.assertIn("FOR NO KEY UPDATE", locks[1])
         self.assertEqual(response.status_code, 200)
@@ -70,6 +70,15 @@ class VersionedDetailTests(TestCase):
         replay = self.client.post("/api/v2/tastings/", self.body, format="json")
         self.assertEqual(replay.status_code, 200)
         self.assertEqual(self.client.get(self.original).json(), expected)
+
+    def test_rating_only_reuses_locked_detail_within_four_selects(self):
+        with CaptureQueriesContext(connection) as captured:
+            response = self.correct({"rating": 4}, self.tag)
+        reads = [q for q in captured if q["sql"].startswith("SELECT ")]
+        self.assertEqual(len(reads), 4)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), self.initial.json() | {"rating": 4})
+        self.assertEqual(response["ETag"], self.client.get(self.path)["ETag"])
 
     def test_ownership_precedes_proof_and_proof_precedes_input_validation(self):
         def malformed(**headers):
