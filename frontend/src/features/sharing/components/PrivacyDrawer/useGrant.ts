@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Grant } from '@/features/sharing/types/api';
 import type { manageGrant, Method } from '@/features/sharing/services/grants';
@@ -13,8 +13,10 @@ function useOpeningGrant(
   failed: () => void,
 ) {
   const [opening] = useState({ manage, receive, failed });
+  const mounted = useRef(false);
 
   useEffect(() => {
+    mounted.current = true;
     let live = true;
 
     if (opening.manage) {
@@ -29,9 +31,12 @@ function useOpeningGrant(
     }
 
     return () => {
+      mounted.current = false;
       live = false;
     };
   }, [opening]);
+
+  return () => mounted.current;
 }
 
 type GrantOptions = {
@@ -49,15 +54,15 @@ function requestChange(
 ) {
   if (method === 'GET') return manage('GET');
 
-  if (method === 'POST') return manage('POST', grant?.revision);
-
   if (!grant) throw Error('Missing grant');
 
-  if (method === 'DELETE') return manage('DELETE', grant.revision);
+  if (method === 'POST') return manage('POST', grant.etag);
+
+  if (method === 'DELETE') return manage('DELETE', grant.etag);
 
   if (notes === undefined) throw Error('Missing consent');
 
-  return manage('PATCH', grant.revision, notes);
+  return manage('PATCH', grant.etag, notes);
 }
 
 export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
@@ -73,7 +78,7 @@ export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
     tell('');
   }
 
-  useOpeningGrant(manage, receive, () => failLink(true));
+  const isMounted = useOpeningGrant(manage, receive, () => failLink(true));
 
   async function change(method: Method, notes?: boolean) {
     if (!manage || busy) return;
@@ -84,15 +89,19 @@ export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
     try {
       let result = await requestChange(manage, grant, method, notes);
 
-      // A new grant starts private to notes even if the second write fails.
-      if (method === 'POST' && include) result = await manage('PATCH', result.revision, true);
+      if (!isMounted()) return;
 
-      receive(result);
+      // A new grant starts private to notes even if the second write fails.
+      if (method === 'POST' && include) result = await manage('PATCH', result.etag, true);
+
+      if (isMounted()) receive(result);
     } catch {
-      setGrant(undefined);
-      failLink(true);
+      if (isMounted()) {
+        setGrant(undefined);
+        failLink(true);
+      }
     } finally {
-      setBusy(false);
+      if (isMounted()) setBusy(false);
     }
   }
 

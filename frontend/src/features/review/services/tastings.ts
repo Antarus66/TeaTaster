@@ -33,5 +33,5 @@ export function correctTasting(
 }
 
 export function trashTasting(id: TrashId): Promise<void> {
-  return sendRequest('tastings/' + id + '/trash/', {});
+  return sendRequest('tastings/' + id + '/trash/', undefined, 'POST');
 }

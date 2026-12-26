@@ -2,9 +2,20 @@ const { login } = require('#browser/shared/login.js');
 
 async function write(page, path, data = {}, method = 'POST') {
   const session = await (await page.request.get('/api/v1/session/')).json();
+  const headers = { 'X-CSRFToken': session.csrf };
+
+  if (path.endsWith('/share/')) {
+    const grant = await page.request.get('/api/v1/' + path);
+    const etag = grant.headers().etag;
+
+    if (!grant.ok() || !etag) throw Error('Cannot read sharing state');
+
+    headers['If-Match'] = etag;
+  }
+
   const res = await page.request.fetch('/api/v1/' + path, {
     method,
-    headers: { 'X-CSRFToken': session.csrf },
+    headers,
     data,
   });
 

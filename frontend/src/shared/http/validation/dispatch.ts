@@ -14,7 +14,7 @@ type Validator = ((value: unknown) => boolean) & {
 type Operation = Omit<ResponseKey, 'status'> & { status: string; validate: Validator | null };
 
 export type ContractEvent = ResponseKey & {
-  outcome: 'valid' | 'empty' | 'gap' | 'invalid' | 'unmatched';
+  outcome: 'valid' | 'empty' | 'invalid' | 'unmatched';
   rule?: string;
   schemaPath?: string;
   expected?: string;
@@ -81,14 +81,6 @@ function statusRoutes({ method, path, status }: ResponseKey) {
   return [];
 }
 
-function knownConflict({ method, path, status }: ResponseKey) {
-  return (
-    status === 409 &&
-    ((method === 'POST' && path === '/api/v1/tastings/') ||
-      (['POST', 'PATCH', 'DELETE'].includes(method) && path === '/api/v1/tastings/{id}/share/'))
-  );
-}
-
 type ParseIssue = 'invalid-json' | 'missing-body';
 
 // Follow the JSON pointer locally. Never include a map key or the value in an event.
@@ -111,10 +103,6 @@ function categories(issue: SchemaIssue | undefined, value: unknown) {
 
 function inspect(key: ResponseKey, value: unknown, issue?: ParseIssue): ContractEvent {
   const variants = statusRoutes(key);
-
-  if (knownConflict(key) && !variants.some((variant) => variant.validate)) {
-    return { ...key, outcome: 'gap', rule: 'undocumented-conflict' };
-  }
 
   if (!variants.length) return { ...key, outcome: 'unmatched', rule: 'missing-contract' };
 

@@ -32,9 +32,11 @@ export function checkExamples(operations, cases = examples) {
         const before = structuredClone(invalid);
         assert.equal(row.validate(invalid), false, 'Invalid response accepted ' + id);
         assert.ok(row.validate.errors?.length, id);
+
         if (invalid?.detail === 1) {
           assert.equal(row.validate.errors[0].instancePath, '/detail', id);
         }
+
         assert.deepEqual(invalid, before, 'Mutated response ' + id);
       }
 

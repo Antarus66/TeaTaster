@@ -138,8 +138,10 @@ function inspect(schema, doc, at, seen, issue) {
 
 export function inventory(doc) {
   const rows = responses(doc);
+
   for (const row of rows) {
     if (!row.schema) continue;
+
     inspect(row.schema, doc, 'response', new Set(), (at) => {
       throw Error('Unreviewed schema gap ' + key(row) + ' ' + at);
     });

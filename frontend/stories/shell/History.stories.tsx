@@ -13,6 +13,7 @@ import HistoryFilters, {
 } from '@/features/history/components/HistoryFilters/HistoryFilters';
 import { projectReview } from '@/shared/models/tasting';
 import { tastingDate } from '@/shared/i18n/format';
+import type { RawAroma } from '@/shared/types/wheel';
 import { ChipList, FlavorChip, Heading, Panel, Text } from '@/design-system';
 import Home from '@/pages';
 import Collection from '@/pages/collection';
@@ -152,11 +153,26 @@ const meta = {
     const lemon = { ...choices[0], id: '5086bd2e-6454-414e-93d6-9c60ddba48c1' };
     const archivedTea = { ...spring.tea, id: 9001, name: 'Osmanthus' };
     const teas = data.results.map((r) => ({ ...r.tea, id: r.id }));
+    let nodeId = 0;
+    function wireNode(node: RawAroma): RawAroma {
+      nodeId += 1;
+      return {
+        ...node,
+        id: '78f98764-c264-47fb-8504-' + String(nodeId).padStart(12, '0'),
+        children: node.children?.map(wireNode),
+      };
+    }
+
+    const root = liveDraft.wheel.root;
     const responses: Record<string, unknown> = {
-      'wheels/current/': { ...liveDraft.wheel, published: started },
+      'wheels/current/': {
+        ...liveDraft.wheel,
+        published: started,
+        root: { ...root, children: root.children.map(wireNode) },
+      },
       'teas/': teas,
       'tea-types/': types,
-      'trash/': [card],
+      'trash/': [{ ...card, entry_version: '101cf6c7-4546-40cf-9923-c87ac07c8c0c' }],
       'teas/?archived=true': [archivedTea],
     };
     window.fetch = async (input, init) => {
