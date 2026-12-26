@@ -14,6 +14,12 @@ import { publishedWheel, validateWheel } from '@/shared/models/wheel';
 import { share } from '#verification/api/live/sharing.mjs';
 import { history, retryPending } from '#verification/api/live/history.mjs';
 
+import {
+  resourceReader,
+  denialCases,
+  exerciseResources,
+} from '#verification/api/live/versioned/resources.mjs';
+
 function check(condition) {
   // Assertion libraries may include the compared values in failure messages.
   if (!condition) throw Error('Unexpected API behavior');
@@ -192,7 +198,7 @@ async function guestAccess(call) {
   }
 }
 
-export async function exercise(call, login, { removeFixtures, stopDatabase }) {
+export async function exercise(call, login, { removeFixtures, stopDatabase, seedTeas }) {
   check((await call('ready')).ready === true);
   await call('headReady');
   await call('swagger');
@@ -203,6 +209,8 @@ export async function exercise(call, login, { removeFixtures, stopDatabase }) {
   await call('headGuest');
   await call('sessionOptions');
   await guestAccess(call);
+  const read = resourceReader(call);
+  await denialCases(read);
   const { wheel, leaf } = await readWheel(call);
   await login(guest.csrf);
   const member = await call('member');
@@ -210,10 +218,15 @@ export async function exercise(call, login, { removeFixtures, stopDatabase }) {
   await call('headMember');
   const tea = await createTea(call);
   const saved = await save(call, tea, wheel, leaf, member.user.id);
+  assert.deepEqual(await call('versionTwoReplay', { body: saved.body }), saved.receipt);
   await share(call, saved.detail);
   await history(call, saved, tea, member.user.id);
+  assert.deepEqual(await call('versionTwoPurged', { body: saved.body }), saved.receipt);
   await archive(call, tea);
+  await seedTeas();
+  await exerciseResources(read, login, member, wheel, leaf, call);
   await removeFixtures();
+  await read('session', 'unavailable');
   await call('missingCurrent');
   await call('v2MissingCurrent');
   await call('headMissingCurrent');

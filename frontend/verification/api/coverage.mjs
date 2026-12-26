@@ -1,5 +1,11 @@
+import { resourceCases } from '#verification/api/resources.mjs';
+
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
 const cases = {
+  ...resourceCases(),
+  versionOneReplay: 'POST /api/v1/tastings/ 200',
+  versionTwoReplay: 'POST /api/v2/tastings/ 200',
+  versionTwoPurged: 'POST /api/v2/tastings/ 200',
   v2Current: 'GET /api/v2/wheels/current/ 200',
   v2CurrentTasting: 'GET /api/v2/wheels/current/ 200',
   v2Pinned: 'GET /api/v2/wheels/{id}/ 200',

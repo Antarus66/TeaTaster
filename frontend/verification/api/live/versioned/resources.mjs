@@ -161,7 +161,7 @@ async function bin(read, id) {
   await read('purge', 'Confirmed', proof(replacement));
 }
 
-export async function exerciseResources(read, login, member, wheel, leaf) {
+export async function exerciseResources(read, login, member, wheel, leaf, call) {
   assert.deepEqual((await read('session', 'Member')).user, member.user);
   await invalidRequests(read);
   await read('leave', 'csrf', { omitCsrf: true });
@@ -177,6 +177,7 @@ export async function exerciseResources(read, login, member, wheel, leaf) {
     groups: [{ number: 1, picks: [leaf], intensities: { [leaf]: 4 } }],
   };
   const { detail, receipt } = await submit(read, tea.data, body);
+  assert.deepEqual(await call('versionOneReplay', { body }), receipt);
   await permissions(read, detail);
   await bin(read, receipt.id);
   assert.deepEqual(await read('save', 'Purged', { body }), receipt);

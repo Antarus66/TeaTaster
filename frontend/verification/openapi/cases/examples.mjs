@@ -330,4 +330,4 @@ export function resourceExamples() {
   return [...versionedWheels, ...resourceCases(legacy)];
 }
 
-export const examples = [...legacy, ...versionedWheels];
+export const examples = [...legacy, ...resourceExamples()];

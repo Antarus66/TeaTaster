@@ -211,6 +211,17 @@ test('disposable Django gateway satisfies the published contract and product beh
 
   try {
     await exercise(call, session.login, {
+      seedTeas: () =>
+        compose(project, [
+          'exec',
+          '-T',
+          'api',
+          'python',
+          'manage.py',
+          'shell',
+          '-c',
+          'from tea.models import Identity, Tea, TeaType; owner=Identity.objects.get().user; kind=TeaType.objects.first(); Tea.objects.bulk_create([Tea(owner=owner,type=kind,name=f"Fixture {n:03d}") for n in range(100)])',
+        ]),
       removeFixtures: () =>
         compose(project, [
           'exec',
