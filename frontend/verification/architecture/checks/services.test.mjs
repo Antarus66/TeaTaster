@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import ts from 'typescript';
 
-import { schema } from '#verification/architecture/policy.mjs';
+import { schema, validators } from '#verification/architecture/policy.mjs';
+import { generatedImport } from '#verification/architecture/graph/generated.mjs';
 import { checkServices } from '#verification/architecture/graph/services.mjs';
 
 const root = 'src/features/history/';
@@ -213,4 +214,168 @@ test('compile the local skill examples and independently check each invalid use 
     return file.getLineAndCharacterOfPosition(start).line;
   });
   expect(lines).toEqual(negative.map((_, index) => positive.split('\n').length - 1 + index));
+});
+
+// Mirror generated paths and operation references before enabling negotiation.
+// Several operations deliberately return indistinguishable envelopes.
+const negotiatedSchema = `
+  type Link = {href:string};
+  type Action = Link & {
+    method:'PATCH'; input:'restore'; type:'application/json';
+    values:{state:'active'}; requires:['csrf','if-match']; validator:'self';
+  };
+  type State = {state:'active'|'trashed'};
+  type Envelope = {data:State; _links:{self:Link}; _actions:{restore:Action}};
+  type Representation = {content:{
+    'application/json':State;
+    'application/vnd.tea-taster+json':Envelope;
+    'application/other+json':Envelope;
+    'application/problem+json':Envelope;
+  }};
+  type Result = {responses:{200:Representation; 404:Representation}};
+  type Empty = {responses:{204:{content?:never}; 403:Representation}};
+  export interface paths {
+    '/api/v2/tastings/{id}/state/': {get:operations['v2_state']; patch:operations['v2_set_state']};
+    '/api/v2/tastings/{id}/': {get:operations['v2_tasting_detail']};
+    '/api/v2/tastings/': {post:operations['v2_save_tasting']};
+    '/api/v2/session/': {delete:operations['v2_delete_session']};
+    '/api/v2/trash/purges/': {post:operations['v2_purge']};
+  }
+  export interface operations {
+    v2_state:Result;
+    v2_set_state:Result & {requestBody:{content:{'application/json':State}}};
+    v2_tasting_detail:Result;
+    v2_save_tasting:{responses:{200:Representation;201:Representation;409:Representation}};
+    v2_delete_session:Empty;
+    v2_purge:Empty;
+  }
+`;
+const negotiatedTypes = `
+  import type {paths} from '@/shared/types/schema';
+  type State = paths['/api/v2/tastings/{id}/state/'];
+  type Content = State['get']['responses'][200]['content'];
+  type Detail = paths['/api/v2/tastings/{id}/']['get'];
+  type Save = paths['/api/v2/tastings/']['post']['responses'];
+  export type Read = Content['application/vnd.tea-taster+json'];
+  export type Duplicate = Read;
+  export type Updated = State['patch']['responses'][200]['content']['application/vnd.tea-taster+json'];
+  export type Other = Detail['responses'][200]['content']['application/vnd.tea-taster+json'];
+  export type Receipt = Save[200 | 201]['content']['application/vnd.tea-taster+json'];
+  export type Created = Save[201]['content']['application/vnd.tea-taster+json'];
+  export type Replay = Save[200]['content']['application/vnd.tea-taster+json'];
+  export type Inner = Read['data'];
+  export type Plain = Content['application/json'];
+  export type Problem = Content['application/problem+json'];
+  export type Unsupported = Content['application/other+json'];
+  export type ErrorBody = State['get']['responses'][404]['content']['application/vnd.tea-taster+json'];
+  export type Input = State['patch']['requestBody']['content']['application/json'];
+`;
+const negotiatedClient = `
+  export declare function api<T>(url:string, body?:unknown, method?:string, options?:{version:'v1'|'v2'}):Promise<T>;
+  export declare function navigate<T>(operation:string, control:unknown, body?:unknown):Promise<T>;
+  export declare function command(operation:string, control:unknown, body?:unknown):Promise<void>;
+`;
+
+test('negotiated readers bind the complete alias to the exact generated operation and statuses', () => {
+  const valid = `
+    import { api, navigate as follow, command } from '@/shared/http';
+    import type {Read,Duplicate,Updated,Other,Receipt,Created,Replay,Inner,Plain,Problem,Unsupported,ErrorBody,Input} from '@/features/history/types/api';
+    declare const record:Read;
+    const link = record._links.self;
+    const restore = record._actions.restore;
+    const data:Input = {state:'active'};
+    const read = () => ():Promise<Read> => follow<Read>('v2_state',link);
+    function write(request:typeof follow):Promise<Updated>{return request<Updated>('v2_set_state',restore,data)}
+    function save():Promise<Receipt>{return follow<Receipt>('v2_save_tasting',link)}
+    function remove(send:typeof command):Promise<void>{return send('v2_purge',link)}
+    const signOut = ():Promise<void> => command('v2_delete_session',link);
+    function load():Promise<Plain>{return api<Plain>('tastings/1/state/',undefined,'GET',{version:'v2'})}
+    const request = follow;
+    const bound = ():Promise<Read> => request<Read>('v2_state',link);
+    declare const dynamic:string;
+  `;
+  const invalid = [
+    "function inferred(){return follow<Read>('v2_state',link)}",
+    "function untyped():Promise<Read>{return follow('v2_state',link)}",
+    "function duplicate():Promise<Duplicate>{return follow<Read>('v2_state',link)}",
+    "const returned = () => ():Promise<Inner> => follow<Inner>('v2_state',link);",
+    "function injected(request:typeof follow):Promise<Updated>{return request<Updated>('v2_state',link)}",
+    "function template():Promise<Other>{return follow<Other>('v2_state',link)}",
+    "function ordinary():Promise<Plain>{return follow<Plain>('v2_state',link)}",
+    "function plain():Promise<Read>{return api<Read>('tastings/1/state/',undefined,'GET',{version:'v2'})}",
+    "function unrelated():Promise<Unsupported>{return follow<Unsupported>('v2_state',link)}",
+    "function problem():Promise<Problem>{return follow<Problem>('v2_state',link)}",
+    "function error():Promise<ErrorBody>{return request<ErrorBody>('v2_state',link)}",
+    "function missingReplay():Promise<Created>{return follow<Created>('v2_save_tasting',link)}",
+    "function missingCreated():Promise<Replay>{return follow<Replay>('v2_save_tasting',link)}",
+    "function unknown():Promise<Read>{return follow<Read>('v2_missing',link)}",
+    'function variable():Promise<Read>{return follow<Read>(dynamic,link)}',
+    "function empty():Promise<Read>{return follow<Read>('v2_purge',link)}",
+    "function ignored():Promise<void>{return command('v2_state',link)}",
+    "function omitted(send:typeof command){return send('v2_delete_session',link)}",
+    "function unresolved():Promise<void>{return command('v2_missing',link)}",
+  ];
+  const issues = inspect('', {
+    [schema]: negotiatedSchema,
+    'src/shared/http/client.ts': negotiatedClient,
+    [root + 'types/api.ts']: negotiatedTypes,
+    [service]: valid + invalid.join('\n'),
+  });
+  expect(issues.map(([, , line]) => line)).toEqual(
+    invalid.map((_, index) => valid.split('\n').length + index),
+  );
+});
+
+test('negotiated compile controls reject missing controls, wrong actions and ordinary data', () => {
+  const valid = `
+    import type {Read, Input} from '@/features/history/types/api';
+    type Restore = Read['_actions']['restore'];
+    const link = {href:'/api/v2/tastings/1/state/'};
+    const restore:Restore = {...link,method:'PATCH',input:'restore',type:'application/json',values:{state:'active'},requires:['csrf','if-match'],validator:'self'};
+    const data:Input = restore.values;
+    const value:Read = {data,_links:{self:link},_actions:{restore}};
+  `;
+  const invalid = [
+    'const noLinks:Read = {data,_actions:{restore}};',
+    'const noActions:Read = {data,_links:{self:link}};',
+    'const noRestore:Read = {...value,_actions:{}};',
+    "const wrongMethod:Restore = {...restore,method:'GET'};",
+    "const wrongInput:Restore = {...restore,input:'archive'};",
+    "const wrongMedia:Restore = {...restore,type:'text/plain'};",
+    "const wrongState:Input = {state:'restored'};",
+    "const noProof:Restore = {...restore,requires:['csrf']};",
+    'const inner:Read = value.data;',
+  ];
+  const program = compile({
+    [schema]: negotiatedSchema,
+    [root + 'types/api.ts']: negotiatedTypes,
+    [service]: valid + invalid.join('\n'),
+  });
+  const errors = program.getSemanticDiagnostics().map(({ file, start }) => {
+    expect(file.fileName).toBe(resolve(service));
+    return file.getLineAndCharacterOfPosition(start).line + 1;
+  });
+  expect(errors).toEqual(invalid.map((_, index) => valid.split('\n').length + index));
+});
+
+test('only services can follow controls and only shared dispatch can import validators', () => {
+  const code = `
+    import {navigate,command} from '@/shared/http';
+    import type {Read} from '@/features/history/types/api';
+    declare const control:unknown;
+    function read():Promise<Read>{return navigate<Read>('v2_state',control)}
+    function purge():Promise<void>{return command('v2_purge',control)}
+  `;
+  const hook = root + 'hooks/useHistory.ts';
+  const issues = inspect('', {
+    [schema]: negotiatedSchema,
+    'src/shared/http/client.ts': negotiatedClient,
+    [root + 'types/api.ts']: negotiatedTypes,
+    [service]: code,
+    [hook]: code,
+  });
+  expect(issues.map(([, file]) => file)).toEqual([hook, hook]);
+  const direct = "import {operations as routes} from '@/shared/http/validation/validators.mjs';";
+  const file = ts.createSourceFile(service, direct, ts.ScriptTarget.Latest, true);
+  expect(generatedImport(service, validators, file.statements[0])).toContain('private');
 });
