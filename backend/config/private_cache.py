@@ -2,12 +2,15 @@
 
 from django.utils.cache import add_never_cache_headers, patch_vary_headers
 
+from .problems import normalize_error
+
 
 def private_cache(get_response):
     def handle(request):
         response = get_response(request)
         path = request.path_info
         if path.startswith("/api/v2/"):
+            response = normalize_error(response)
             add_never_cache_headers(response)
             patch_vary_headers(response, ("Accept", "Cookie"))
         elif path.startswith("/api/v1/") and path.split("/", 4)[3] in {
