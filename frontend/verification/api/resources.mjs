@@ -65,7 +65,7 @@ const successes = {
   session: ['Guest', 'Member', 'AfterDenial', 'Reconnect'],
   leave: ['Logout'],
   types: ['Types'],
-  teas: ['Page', 'Next', 'Archived'],
+  teas: ['Page', 'Next', 'Archived', 'Options'],
   create: ['Created'],
   tea: ['Detail'],
   edit: ['Updated', 'Archive'],

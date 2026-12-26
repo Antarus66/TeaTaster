@@ -1,11 +1,16 @@
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 
+import { featureRequest } from '#verification/api/live/versioned/services.mjs';
 import { errors } from '#verification/api/resources.mjs';
 import { checkPublic } from '#verification/api/live/sharing.mjs';
 
 export function resourceReader(call) {
-  return (key, variant, options) => call('resource-' + key + '-' + variant, options);
+  return (key, variant, options) =>
+    call('resource-' + key + '-' + variant, {
+      ...options,
+      service: featureRequest(key, variant, options),
+    });
 }
 
 export async function denialCases(read) {
@@ -61,6 +66,8 @@ async function collection(read) {
   assert.notEqual(updated.etag, detail.etag);
   await read('edit', 'earlier', { id, ifMatch: detail.etag, body: { name: 'Lost' } });
   const first = await read('teas', 'Page', { query: '?archived=false', capture: true, link: true });
+  const options = await read('teas', 'Options');
+  assert.deepEqual(options.results, first.data.results);
   const cursor = first.data.next;
   assert.equal(first.data.results.length, 100);
   assert.ok(cursor);
