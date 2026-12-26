@@ -36,3 +36,15 @@ class TeaUpdateSerializer(TeaSerializer):
 
     def update(self, instance, validated_data):
         return update_tea(instance, validated_data)
+
+
+def parse_tea_patch(data):
+    """Check JSON field types before DRF converts v1 form values."""
+    if isinstance(data, dict):
+        if not data:
+            raise serializers.ValidationError("Expected at least one change")
+        if "archive" in data and type(data["archive"]) is not bool:
+            raise serializers.ValidationError({"archive": ["Expected a boolean"]})
+    serializer = TeaUpdateSerializer(data=data, partial=True)
+    serializer.is_valid(raise_exception=True)
+    return serializer.validated_data
