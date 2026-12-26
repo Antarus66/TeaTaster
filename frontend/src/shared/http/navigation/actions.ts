@@ -1,0 +1,124 @@
+import {
+  fields,
+  list,
+  tea,
+  correction,
+  submission,
+  purge,
+  consent,
+} from '@/shared/http/navigation/fields';
+
+type Contract = {
+  operation: string;
+  method: 'POST' | 'PATCH' | 'DELETE';
+  input?: string;
+  fixed?: Record<string, string | boolean>;
+  check?: (body: unknown) => boolean;
+};
+
+const contracts = new Map<string, Contract>([
+  ['sign-out', { operation: 'v2_delete_session', method: 'DELETE' }],
+  ['create-tea', { operation: 'v2_create_tea', method: 'POST', check: tea }],
+  ['edit-tea', { operation: 'v2_update_tea', method: 'PATCH', check: (body) => tea(body, true) }],
+  ['archive', { operation: 'v2_update_tea', method: 'PATCH', fixed: { archive: true } }],
+  ['reactivate', { operation: 'v2_update_tea', method: 'PATCH', fixed: { archive: false } }],
+  ['save-tasting', { operation: 'v2_save_tasting', method: 'POST', check: submission }],
+  ['edit-metadata', { operation: 'v2_correct_tasting', method: 'PATCH', check: correction }],
+  ['move-to-trash', { operation: 'v2_set_state', method: 'PATCH', fixed: { state: 'trashed' } }],
+  ['restore', { operation: 'v2_set_state', method: 'PATCH', fixed: { state: 'active' } }],
+  [
+    'enable-sharing',
+    {
+      operation: 'v2_update_sharing',
+      method: 'PATCH',
+      input: 'sharing-enabled',
+      fixed: { enabled: true },
+    },
+  ],
+  [
+    'disable-sharing',
+    {
+      operation: 'v2_update_sharing',
+      method: 'PATCH',
+      input: 'sharing-enabled',
+      fixed: { enabled: false },
+    },
+  ],
+  ['change-note-consent', { operation: 'v2_update_sharing', method: 'PATCH', check: consent }],
+  ['purge', { operation: 'v2_purge', method: 'POST', check: purge }],
+]);
+
+const keys = ['href', 'method', 'type', 'input', 'values', 'requires'];
+const patchKeys = [...keys, 'validator'];
+
+function proof(operation: string, validator: unknown, tag: string | null, targeted: boolean) {
+  const rowAction = operation === 'v2_update_tea' || operation === 'v2_set_state';
+
+  if (targeted ? !rowAction : validator !== 'self') throw Error('Unexpected action proof source');
+
+  const source = targeted ? validator : tag;
+
+  if (typeof source !== 'string' || !/^"[\x21\x23-\x7e\x80-\xff]+"$/.test(source)) {
+    throw Error('Expected one strong ETag');
+  }
+
+  return source;
+}
+
+function checkValues(contract: Contract, values: unknown, body: unknown) {
+  const fixed = contract.fixed ?? {};
+
+  if (
+    !fields(values, Object.keys(fixed)) ||
+    Object.entries(fixed).some(([key, value]) => values[key] !== value)
+  ) {
+    throw Error('Unexpected fixed action values');
+  }
+
+  if (contract.check ? !contract.check(body) : body !== undefined) {
+    throw Error('Invalid action input');
+  }
+}
+
+export function actionInput(
+  operation: string,
+  relation: string,
+  action: unknown,
+  body: unknown,
+  tag: string | null,
+  targeted: boolean,
+): { href: string; method: string; body?: unknown; ifMatch?: string } {
+  const contract = contracts.get(relation);
+
+  if (!contract || contract.operation !== operation) throw Error('Unexpected action operation');
+
+  const { method } = contract;
+  const patch = method === 'PATCH';
+  const required = patch ? ['csrf', 'if-match'] : ['csrf'];
+
+  if (!fields(action, patch ? patchKeys : keys)) throw Error('Invalid action control');
+
+  const { href, input, requires, type, values } = action;
+
+  if (
+    typeof href !== 'string' ||
+    !href ||
+    action.method !== method ||
+    input !== (contract.input ?? relation) ||
+    type !== (method === 'DELETE' ? 'none' : 'application/json') ||
+    !list(requires) ||
+    requires.length !== required.length ||
+    required.some((name, index) => requires[index] !== name)
+  ) {
+    throw Error('Unexpected action control');
+  }
+
+  checkValues(contract, values, body);
+
+  if (method === 'DELETE') return { href, method };
+
+  if (!patch) return { href, method, body };
+
+  const ifMatch = proof(operation, action.validator, tag, targeted);
+  return { href, method, body: contract.fixed ? { ...contract.fixed } : body, ifMatch };
+}
