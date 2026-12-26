@@ -143,6 +143,28 @@ class TeaResourceTests(TestCase):
         self.assertEqual(self.client.get(self.path).json(), self.created.json())
         self.assertEqual(self.client.get(self.path)["ETag"], tag)
 
+    def test_type_id_requires_a_json_integer_after_access_and_proof(self):
+        tag = self.client.get(self.path)["ETag"]
+        for invalid in (
+            self.kind.pk + 0.5,
+            float(self.kind.pk),
+            str(self.kind.pk),
+            True,
+            False,
+            2**63,
+            0,
+            -1,
+        ):
+            with self.subTest(value=invalid):
+                fields = {**self.fields, "type": invalid}
+                self.problem(self.client.post(TEAS, fields, format="json"), 400)
+                self.problem(self.patch(tag, type=invalid, year=None), 400)
+        self.problem(self.patch('"old"', type=1.5), 412)
+        self.assertEqual(Tea.objects.count(), 1)
+        self.assertEqual(self.client.get(self.path)["ETag"], tag)
+        self.client.force_login(self.other)
+        self.problem(self.patch(tag, type=1.5), 404)
+
     def test_archive_repeat_restore_and_save_eligibility(self):
         body = payload()
         del body["inline"]
