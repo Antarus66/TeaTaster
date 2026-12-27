@@ -16,7 +16,7 @@ type Props = {
 function GrantActions({ link, busy, primary, revoke, onRevoke }: Props) {
   const { t } = useTranslation();
 
-  const createLink = () => link.change('POST');
+  const createLink = () => link.change('issue');
 
   return (
     <ActionRow>
@@ -43,7 +43,7 @@ export function GrantControls(props: Props) {
   const { grant, url, include, change, changeNotes, message, linkError } = props.link;
 
   if (linkError) {
-    const refreshLink = () => change('GET');
+    const refreshLink = () => change('read');
 
     return (
       <Alert>

@@ -8,7 +8,7 @@ import { Layout } from '@/features/shell';
 import { SessionContext } from '@/features/account';
 
 import { PrivacyDrawer, type Grant } from '@/features/sharing';
-import type { Method } from '@/features/sharing/services/grants';
+import type { GrantAction } from '@/features/sharing/types/api';
 import { profileResult } from '@stories/profile/profileFixtures';
 
 const noop = () => {};
@@ -24,7 +24,7 @@ function PrivacyExample({ state }: { state: State }) {
   const forget = useRef(false);
   const sequence = useRef(1);
   const grant = useRef<Grant>({
-    revision: 'a71e1db0-2c17-44ab-b04b-000000000001',
+    enabled: state !== 'private',
     etag: '"grant-1"',
     path: state === 'private' ? null : '/share/mist-1',
     include_notes: state === 'visible',
@@ -41,7 +41,7 @@ function PrivacyExample({ state }: { state: State }) {
 
   const copyLink = async () => {};
 
-  const manageLink = async (method: Method, etag?: string, include?: boolean) => {
+  const manageLink = async (action: GrantAction, etag?: string, include?: boolean) => {
     if (state === 'loading') return new Promise<Grant>(() => {});
 
     if (failed.current) {
@@ -49,27 +49,28 @@ function PrivacyExample({ state }: { state: State }) {
       throw Error();
     }
 
-    if (method === 'GET') return grant.current;
+    if (action === 'read') return grant.current;
 
     if (etag !== grant.current.etag) throw Error('Stale grant');
 
     sequence.current += 1;
     grant.current = {
       ...grant.current,
-      revision: 'a71e1db0-2c17-44ab-b04b-' + String(sequence.current).padStart(12, '0'),
       etag: '"grant-' + sequence.current + '"',
     };
 
-    if (method === 'DELETE') {
-      grant.current = { ...grant.current, path: null, include_notes: false };
+    if (action === 'revoke') {
+      grant.current = { ...grant.current, enabled: false, path: null, include_notes: false };
     }
 
-    if (method === 'POST') {
-      grant.current = { ...grant.current, path: '/share/mist-2' };
+    if (action === 'issue') {
+      grant.current = { ...grant.current, enabled: true, path: '/share/mist-2' };
     }
 
-    if (method === 'PATCH') {
-      grant.current = { ...grant.current, include_notes: !!include };
+    if (action === 'consent') {
+      if (typeof include !== 'boolean') throw Error('Missing consent');
+
+      grant.current = { ...grant.current, include_notes: include };
     }
 
     return grant.current;

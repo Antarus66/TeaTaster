@@ -3,24 +3,25 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import { useGrant } from '@/features/sharing/components/PrivacyDrawer/useGrant';
 import { manageGrant } from '@/features/sharing/services/grants';
-
-const grant = {
-  revision: '6a0ad388-b61a-4508-ae81-a2d1994a73c2',
-  path: null,
-  include_notes: false,
-};
-const issued = {
-  ...grant,
-  path: '/share/sample',
-  revision: '799f6cd9-4aea-41c5-8533-426314aa9e93',
-};
+import { navigate, resetDiscovery } from '@/shared/http';
+import {
+  discovery,
+  parentDetail,
+  grant,
+  hidden,
+  shared,
+  staleGrant,
+} from '@/features/sharing/fixtures/grants';
 
 async function openGrant() {
   const request = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json(grant, { headers: { ETag: '"private"' } }));
+    .mockResolvedValueOnce(discovery())
+    .mockResolvedValueOnce(parentDetail())
+    .mockResolvedValueOnce(grant(hidden, '"private"'));
   vi.stubGlobal('fetch', request);
-  const manage = manageGrant(8);
+  await navigate('v2_session');
+  const manage = manageGrant(7);
   const actions = { manage, copy: vi.fn(), busy: false, setBusy: vi.fn() };
   const { result, unmount } = renderHook(() => useGrant(actions));
   await waitFor(() => expect(result.current.grant?.etag).toBe('"private"'));
@@ -30,16 +31,19 @@ async function openGrant() {
 
 afterEach(() => {
   cleanup();
+  resetDiscovery();
   vi.unstubAllGlobals();
 });
 
 test('consent uses the issue response tag and stale consent requires an explicit read', async () => {
   const { result, request } = await openGrant();
   request
-    .mockResolvedValueOnce(Response.json(issued, { headers: { ETag: '"issued"' } }))
-    .mockResolvedValueOnce(Response.json({ detail: 'Stale' }, { status: 412 }))
-    .mockResolvedValueOnce(Response.json(issued, { headers: { ETag: '"updated"' } }));
-  await act(() => result.current.change('POST'));
+    .mockResolvedValueOnce(grant(shared, '"issued"'))
+    .mockResolvedValueOnce(staleGrant())
+    .mockResolvedValueOnce(parentDetail())
+    .mockResolvedValueOnce(grant(shared, '"updated"'))
+    .mockResolvedValueOnce(grant({ ...shared, include_notes: true }, '"visible"'));
+  await act(() => result.current.change('issue'));
   expect(result.current.linkError).toBe(true);
   expect(result.current.grant).toBeUndefined();
   expect(
@@ -50,22 +54,34 @@ test('consent uses the issue response tag and stale consent requires an explicit
     ]),
   ).toEqual([
     ['GET', null, undefined],
-    ['POST', '"private"', undefined],
+    ['GET', null, undefined],
+    ['GET', null, undefined],
+    ['PATCH', '"private"', '{"enabled":true}'],
     ['PATCH', '"issued"', '{"include_notes":true}'],
   ]);
-  await act(() => result.current.change('GET'));
-  expect(result.current.grant).toEqual({ ...issued, etag: '"updated"' });
+  await act(() => result.current.change('read'));
+  expect(result.current.grant).toEqual({ ...shared, etag: '"updated"' });
   expect(result.current.include).toBe(false);
-  expect(request).toHaveBeenCalledTimes(4);
+  expect(request).toHaveBeenCalledTimes(7);
+  await act(() => result.current.change('consent', true));
+  expect(result.current.include).toBe(true);
+  expect(request).toHaveBeenLastCalledWith(
+    '/api/v2/tastings/7/sharing/',
+    expect.objectContaining({
+      method: 'PATCH',
+      headers: expect.objectContaining({ 'If-Match': '"updated"' }),
+      body: '{"include_notes":true}',
+    }),
+  );
 });
 
 test('a late issue cannot opt into sharing notes after the owner leaves', async () => {
   const { request, result, unmount } = await openGrant();
   const delayed = Promise.withResolvers<Response>();
   request.mockReturnValueOnce(delayed.promise);
-  const changed = act(() => result.current.change('POST'));
+  const changed = act(() => result.current.change('issue'));
   unmount();
-  delayed.resolve(Response.json(issued, { headers: { ETag: '"issued"' } }));
+  delayed.resolve(grant(shared, '"issued"'));
   await changed;
-  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenCalledTimes(4);
 });
