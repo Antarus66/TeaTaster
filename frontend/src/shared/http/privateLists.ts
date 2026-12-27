@@ -63,7 +63,7 @@ export async function readList<T extends Item>(
 
 type Page = {
   data: { results: Item[]; next: string | null };
-  _links: { next?: { href: string } };
+  _links: { self: { href: string }; next?: { href: string } };
 };
 
 // Keep the observed page with each row until its owner has accepted the

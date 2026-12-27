@@ -215,3 +215,48 @@ test('binds a row proof to its own ID before attaching CSRF in every mode', asyn
   ).rejects.toThrow();
   expect(mock).toHaveBeenCalledTimes(4);
 });
+
+test('a session bound to the displayed owner cannot authorize work after another discovery', async () => {
+  const session = await entry();
+
+  if (!session || typeof session !== 'object') throw Error('Expected an observation');
+
+  await entry({
+    ...member,
+    data: {
+      ...member.data,
+      user: { ...member.data.user, id: 'cbb0125a-1cf7-4e3a-a21a-330fe101ec69' },
+    },
+  });
+  await expect(
+    navigate('v2_create_tea', {
+      relation: 'create-tea',
+      body: { type: 1, name: 'T' },
+      from: session,
+    }),
+  ).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(2);
+});
+
+test('a pending identity refresh fences even the response of an earlier request', async () => {
+  await entry();
+  const types = Promise.withResolvers<Response>();
+  const identity = Promise.withResolvers<Response>();
+  mock.mockReturnValueOnce(types.promise).mockReturnValueOnce(identity.promise);
+  const result = navigate('v2_tea_types', { relation: 'tea-types' });
+  await Promise.resolve();
+  const refresh = navigate('v2_session');
+  types.resolve(respond({ data: [], _links: { self: href('tea-types/') }, _actions: {} }));
+  await new Promise((resolve) => setTimeout(resolve, 1));
+  identity.resolve(
+    respond({
+      ...member,
+      data: {
+        ...member.data,
+        user: { ...member.data.user, id: 'cbb0125a-1cf7-4e3a-a21a-330fe101ec69' },
+      },
+    }),
+  );
+  await refresh;
+  await expect(result).rejects.toThrow();
+});

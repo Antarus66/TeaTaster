@@ -87,6 +87,17 @@ export function registered(operation: string, method: string, href: string, subj
   );
 }
 
+export function knownSuccess(method: string, href: string, status: number) {
+  const path = templateFor(href);
+  return routes.some(
+    (row) =>
+      row.method === method &&
+      row.path === path &&
+      row.status === String(status) &&
+      (row.media === 'application/vnd.tea-taster+json' || status === 204),
+  );
+}
+
 function safeKey(key: ResponseKey): ResponseKey {
   const method = key.method.toUpperCase();
   const media = key.media?.split(';', 1)[0].trim().toLowerCase() || null;

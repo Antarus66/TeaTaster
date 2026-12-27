@@ -114,6 +114,14 @@ export function published(
   });
 }
 
+export async function confirmOwner(source: Observation) {
+  // A focus or cross-tab identity check may have started during a write.
+  // Do not acknowledge that write until the check has finished.
+  while (pending) await pending;
+
+  assertCurrent(source);
+}
+
 export function assertCurrent(source: Observation) {
   if (source.epoch !== generation) throw Error('Account changed');
 }

@@ -1,9 +1,9 @@
 import { Failure, responseFailure } from '@/shared/http/failure';
-import { checkResponse } from '@/shared/http/validation/dispatch';
+import { checkResponse, knownSuccess } from '@/shared/http/validation/dispatch';
 
 import { rejectDuplicateNames } from '@/shared/http/validation/json';
 import {
-  assertCurrent,
+  confirmOwner,
   beginSession,
   observation,
   published,
@@ -204,6 +204,9 @@ async function follow<T>(
   }
 
   const data = await readResponse<T>(response, href, method, 'v2', undefined, true);
+
+  if (!knownSuccess(method, href, response.status)) throw Error('Unexpected success status');
+
   return { data, headers: response.headers };
 }
 
@@ -247,7 +250,7 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
   const { context, csrf } = await observation(visit.from);
   const selected = target(operation, visit, context);
   const { data, headers } = await follow<T>(selected, visit.signal, csrf);
-  assertCurrent(context);
+  await confirmOwner(context);
 
   if (!data) throw Error('Expected a representation');
 
@@ -285,7 +288,7 @@ export async function command(
   const { context, csrf } = await observation(visit.from);
   const selected = target(operation, visit, context);
   const { data } = await follow(selected, visit.signal, csrf);
-  assertCurrent(context);
+  await confirmOwner(context);
 
   if (data !== undefined) throw Error('Expected no content');
 
