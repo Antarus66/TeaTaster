@@ -168,16 +168,44 @@ def check_deletion_evidence(report, storage, rollback):
     assert {str(row["id"]): row.pop("entry_version") for row in entries} == trashed
 
 
+def check_outbox(inventory, storage, rollback):
+    expected = len(storage["receipts"])
+    assert len(storage["outbox"]) == len(storage["counter"]) == expected
+    if expected:
+        (event,) = storage["outbox"]
+        assert event["kind"] == "tasting" and event["position"] == 1
+        assert UUID(event["reference"]) and event["expires"]
+        assert storage["counter"] == [{"id": 1, "committed": 1, "delivered": 0}]
+    for name, key, fields in (
+        ("tea.RecoveryPosition", "counter", {"id", "committed", "delivered"}),
+        ("tea.RemovalEvent", "outbox", {"position", "kind", "reference", "expires"}),
+    ):
+        if rollback:
+            assert name not in inventory["models"]
+            continue
+        model = inventory["models"].pop(name)
+        inventory["order"].remove(name)
+        assert set(model["fields"]) == fields
+        assert model["table"] == name.lower().replace(".", "_")
+        compare(storage[key], inventory["rows"].pop(name))
+
+
 def original_shape(report, state, *, translated=False, rollback=False):
     """Compare reviewed additions separately from historical rows."""
     inventory = report["inventory"]
     rows = inventory["rows"]
     storage = report.pop("storage")
+    check_outbox(inventory, storage, rollback)
     check_lifecycles(inventory, storage, rollback)
     check_deletion_evidence(report, storage, rollback)
     storage["identities"] = checked_identities(inventory, state)
     check_translations(report, translated)
-    for model in ("wheeltranslation", "purgedreceipt"):
+    for model in (
+        "wheeltranslation",
+        "purgedreceipt",
+        "recoveryposition",
+        "removalevent",
+    ):
         storage[model] = new_permissions(rows, model)
     ledger = rows["migrations.Migration"]
     storage["migrations"] = []
@@ -187,6 +215,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0012_api_receipts",
         "0013_backfill_identities",
         "0014_lifecycle_version",
+        "0015_retention",
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
@@ -210,6 +239,8 @@ def check_purged_receipt(baseline, previous, current, pk):
     assert versions.pop(str(pk))
     generations = previous["lifecycles"].copy()
     assert generations.pop(str(pk))
+    assert not previous["counter"] and not previous["outbox"]
+    previous = previous | {"counter": current["counter"], "outbox": current["outbox"]}
     compare(
         previous
         | {"versions": versions, "lifecycles": generations, "receipts": [expected]},
