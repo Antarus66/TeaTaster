@@ -7,7 +7,7 @@ from pathlib import Path
 import resource_contract
 from contracts import fingerprint
 
-SCHEMA_DIGEST = "385bfedc523710d6d12ae5fb4e64b5f76becfb758986fac415f87e366eb6df6d"
+SCHEMA_DIGEST = "aaf6d92936a75c989353800c1a2968ce4b64d74de61c5d6e6f3d0b591c3ce014"
 PREFIX = "/api/v2/"
 WHEELS = ("wheels/current/", "wheels/{id}/")
 WHEEL_OPERATIONS = {("get", PREFIX + route) for route in WHEELS}
@@ -32,7 +32,8 @@ def complete(paths, legacy):
 def wheel_contract(operation):
     responses = operation["responses"]
     return set(responses) == WHEEL_RESPONSES.keys() and all(
-        list(responses[status]["content"]) == [media]
+        set(responses[status]["content"]) == resource_contract.media_set(media)
+        and "Vary" in responses[status].get("headers", {})
         for status, media in WHEEL_RESPONSES.items()
     )
 
@@ -79,6 +80,9 @@ def expected_schema(original):
 
 
 def extend_http(data):
+    # Name the unchanged provider form so controls use Django reversal.
+    provider = ["accounts/<str:provider>/login/", None, ["provider"]]
+    data["routes"][data["routes"].index(provider)][1] = "provider-login"
     data["routes"].extend(ROUTES)
     data["methods"] = resource_contract.expected_methods()
     data["routes"].extend(item.django() for item in resource_contract.RESOURCES)

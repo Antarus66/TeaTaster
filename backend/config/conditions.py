@@ -64,12 +64,16 @@ def reject_legacy(request):
         raise ParseError
 
 
-def conditional_response(request, data, *, target, generation="", status=200):
+def representation_tag(request, data, target, generation):
     """Bind the negotiated bytes to the target and its generation."""
     renderer = request.accepted_renderer
     content = renderer.render(data, request.accepted_media_type)
     identity = json.dumps([str(target), renderer.media_type, str(generation)])
-    tag = strong_etag("v2", identity, content)
+    return strong_etag("v2", identity, content)
+
+
+def conditional_response(request, data, *, target, generation="", status=200):
+    tag = representation_tag(request, data, target, generation)
     return Response(
         data,
         status=status,

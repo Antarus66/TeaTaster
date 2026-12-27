@@ -11,7 +11,11 @@ type SchemaIssue = {
 type Validator = ((value: unknown) => boolean) & {
   errors?: SchemaIssue[] | null;
 };
-type Operation = Omit<ResponseKey, 'status'> & { status: string; validate: Validator | null };
+type Operation = Omit<ResponseKey, 'status'> & {
+  status: string;
+  validate: Validator | null;
+  operation?: string;
+};
 
 export type ContractEvent = ResponseKey & {
   outcome: 'valid' | 'empty' | 'invalid' | 'unmatched';
@@ -56,6 +60,42 @@ function templateFor(path: string) {
         parameter.test(part) ? parts[index] !== '' : part === parts[index],
       ),
   )?.path;
+}
+
+// Only expose the match decision. The table remains private, even with validation off.
+export function registered(operation: string, method: string, href: string, subject?: string) {
+  const path = templateFor(href);
+
+  if (!path || !path.startsWith('/api/v2/')) return false;
+
+  const supplied = href.split('?', 1)[0].split('/');
+  const parts = path.split('/');
+  const bindings = parts.flatMap((part, index) => (parameter.test(part) ? [supplied[index]] : []));
+
+  if (
+    subject === undefined ? bindings.length !== 0 : bindings.length !== 1 || bindings[0] !== subject
+  ) {
+    return false;
+  }
+
+  return routes.some(
+    (row) =>
+      row.operation === operation &&
+      row.method === method &&
+      row.path === path &&
+      (row.media === 'application/vnd.tea-taster+json' || row.status === '204'),
+  );
+}
+
+export function knownSuccess(method: string, href: string, status: number) {
+  const path = templateFor(href);
+  return routes.some(
+    (row) =>
+      row.method === method &&
+      row.path === path &&
+      row.status === String(status) &&
+      (row.media === 'application/vnd.tea-taster+json' || status === 204),
+  );
 }
 
 function safeKey(key: ResponseKey): ResponseKey {

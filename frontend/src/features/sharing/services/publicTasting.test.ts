@@ -22,8 +22,46 @@ const response: PublicResponse = {
 };
 
 afterEach(() => {
+  delete document.documentElement.dataset.teaApi;
+  document.cookie = 'csrftoken=; max-age=0';
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
+
+test.each(['', 'csrftoken=private'])(
+  'negotiated public visits are terminal with cookie %s',
+  async (cookie) => {
+    document.documentElement.dataset.teaApi = 'v2';
+    document.cookie = cookie || 'csrftoken=; max-age=0';
+    const media = 'application/vnd.tea-taster+json';
+    const headers = { 'Content-Type': media };
+    const envelope = { data: response, _links: {}, _actions: {} };
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(envelope, { headers }))
+      .mockResolvedValueOnce(
+        Response.json({ ...envelope, _links: { self: { href: '/' } } }, { headers }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ ...envelope, data: { ...response, id: 8 } }, { headers }),
+      );
+    vi.stubGlobal('fetch', request);
+    expect(await readPublicTasting('one-part')).toEqual(response);
+    expect(request).toHaveBeenCalledExactlyOnceWith(
+      '/api/v2/public/tastings/one-part/',
+      expect.objectContaining({ method: 'GET', credentials: 'omit', headers: { Accept: media } }),
+    );
+    vi.stubEnv('NEXT_PUBLIC_API_VALIDATION', 'off');
+    vi.resetModules();
+    const isolated = await import('@/features/sharing/services/publicTasting');
+    await expect(isolated.readPublicTasting('one-part')).rejects.toThrow(
+      'Unexpected public controls',
+    );
+    await expect(isolated.readPublicTasting('one-part')).rejects.toThrow('Unexpected private data');
+    await expect(isolated.readPublicTasting('bad/token')).rejects.toThrow('Invalid public token');
+    expect(request).toHaveBeenCalledTimes(3);
+  },
+);
 
 test('public reads encode the token as one segment and never project unexpected private fields', async () => {
   const unexpected = {

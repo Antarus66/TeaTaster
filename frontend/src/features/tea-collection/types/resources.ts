@@ -20,3 +20,11 @@ export type UpdateTeaId = Edit['parameters']['path']['id'];
 export type TeaValidator = Edit['parameters']['header']['If-Match'];
 export type UpdateTeaBody = Edit['requestBody']['content']['application/json'];
 export type UpdatedTeaResponse = Edit['responses'][200]['content']['application/json'];
+
+export type TeaTypesEnvelope =
+  Types['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type TeaPageEnvelope = List['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type CreatedTeaEnvelope =
+  Create['responses'][201]['content']['application/vnd.tea-taster+json'];
+export type UpdatedTeaEnvelope =
+  Edit['responses'][200]['content']['application/vnd.tea-taster+json'];

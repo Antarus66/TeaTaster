@@ -1,5 +1,7 @@
+const { pattern } = require('#browser/shared/api/protocol.js');
+const { respond } = require('#browser/shared/api/mocks.js');
 const { expectWheelPaper } = require('#browser/shared/wheelPaper.js');
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { fixture } = require('#browser/shared/fixture.js');
 
 test.skip(!process.env.MOCK_OAUTH);
@@ -24,7 +26,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   edited.id++;
   edited.root.children[0].en = 'Changed';
   edited.root.children.pop();
-  await page.route('**/wheels/current/', (r) => r.fulfill({ json: edited }));
+  await page.route(pattern('wheels/current/'), (r) => respond(r, edited));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(path);
   const svg = page.locator('svg[data-aroma-wheel]');

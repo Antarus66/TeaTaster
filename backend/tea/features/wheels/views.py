@@ -6,6 +6,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from config.contracts import problem_responses
+from config.controls import present
+from config.controls import wheel as wheel_controls
 from config.views import V2APIView
 
 from .models import Head
@@ -43,10 +45,11 @@ def wheel(request, pk=None):
     return published_response(pk)
 
 
-def published_response(pk):
+def published_response(pk, request=None):
     if pk is None:
         pk = get_object_or_404(Head, pk=1).current_id
-    return Response(WheelSerializer(get_object_or_404(published_wheels(), pk=pk)).data)
+    data = WheelSerializer(get_object_or_404(published_wheels(), pk=pk)).data
+    return Response(present(request, data, wheel_controls) if request else data)
 
 
 WHEEL_READ = {200: WheelSerializer, **problem_responses(404, 406)}
@@ -57,7 +60,7 @@ class CurrentWheelView(V2APIView):
 
     @extend_schema(operation_id="v2_current_wheel", responses=WHEEL_READ, auth=[])
     def get(self, request):
-        return published_response(None)
+        return published_response(None, request)
 
 
 class PinnedWheelView(V2APIView):
@@ -65,4 +68,4 @@ class PinnedWheelView(V2APIView):
 
     @extend_schema(operation_id="v2_pinned_wheel", responses=WHEEL_READ, auth=[])
     def get(self, request, pk):
-        return published_response(pk)
+        return published_response(pk, request)

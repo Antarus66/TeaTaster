@@ -1,4 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { pattern } = require('#browser/shared/api/protocol.js');
+const { respond, reject } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { sampleWheel } = require('#browser/shared/contracts.js');
 
 const paper = 'rgb(245, 241, 230)';
@@ -13,6 +15,7 @@ test('the language switch uses the document theme before and after hydration', a
 
   const response = await page.goto('/');
   const selector = 'button[aria-label="Switch language"]';
+  await expect(page.getByRole('button', { name: 'Start a degustation' })).toBeEnabled();
   await page.locator(selector).click();
   await expect(page.getByRole('menu')).toBeVisible();
 
@@ -42,7 +45,7 @@ test('the public entry loads design tokens without a session', async ({ page }) 
   page.on('request', (req) => {
     if (req.url().includes('/api/')) requests.push(req.url());
   });
-  await page.route('**/api/v1/**', (r) => r.fulfill({ status: 404, json: {} }));
+  await page.route(pattern('**'), (r) => reject(r, 404));
   await page.goto('/share/token-test');
   await expect(page.getByLabel('Switch language')).toBeVisible();
   await expect(page.locator('.brand')).toHaveCSS('font-family', /^"Shippori Mincho",/);
@@ -54,12 +57,11 @@ test('theme survives portals, keyboard focus and client navigation', async ({ pa
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
-  await page.route('**/api/v1/**', (route) =>
-    route.fulfill({
-      json: route.request().url().endsWith('/session/')
-        ? { user: null, csrf: 'fixture' }
-        : sampleWheel,
-    }),
+  await page.route(pattern('**'), (route) =>
+    respond(
+      route,
+      route.request().url().endsWith('/session/') ? { user: null, csrf: 'fixture' } : sampleWheel,
+    ),
   );
   await page.goto('/');
   const title = page.getByRole('heading', { level: 1 });

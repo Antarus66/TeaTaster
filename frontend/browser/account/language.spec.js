@@ -1,4 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { pattern, matches } = require('#browser/shared/api/protocol.js');
+const { respond, reject } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, choiceId } = require('#browser/shared/contracts.js');
 const { fixture } = require('#browser/shared/fixture.js');
 
@@ -106,13 +108,17 @@ test('tentative fields and applied history criteria retain their IDs and page', 
   page,
 }) => {
   const requests = [];
-  await page.route('**/api/v1/session/', (r) => r.fulfill({ json: session('Owner') }));
-  await page.route('**/api/v1/tea-types/', (r) => r.fulfill({ json: [] }));
-  await page.route('**/api/v1/tastings/?*', (r) => {
+  await page.route(pattern('session/'), (r) => respond(r, session('Owner')));
+  await page.route(pattern('tea-types/'), (r) => respond(r, []));
+  await page.route(matches('tastings/'), (r) => {
+    if (r.request().method() !== 'GET') return r.fallback();
+
     requests.push(new URL(r.request().url()).searchParams);
 
-    return r.fulfill({
-      json: { total: 22, results: [], aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }] },
+    return respond(r, {
+      total: 22,
+      results: [],
+      aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }],
     });
   });
   await page.goto('/');
@@ -181,9 +187,11 @@ test('rejected save changes language without re-submission or data loss', async 
   await page.getByLabel('Tea name').fill('Recovery');
   await page.getByLabel('Tea type').selectOption({ label: 'Green' });
   const requests = [];
-  await page.route('**/api/v1/tastings/', (r) => {
+  await page.route(pattern('tastings/'), (r) => {
+    if (r.request().method() !== 'POST') return r.fallback();
+
     requests.push(r.request().postDataJSON());
-    return r.fulfill({ status: 400, json: { detail: 'invalid' } });
+    return reject(r, 400, 'invalid');
   });
   await button(page, 'Save tasting').click();
   await expect(page.getByText(/Could not save/)).toBeVisible();
@@ -207,6 +215,8 @@ test('Czech keyboard selection persists and editing survives a language round tr
   context,
 }) => {
   await page.goto('/');
+  // The header can appear before hydration. Wait for the resolved guest session.
+  await expect(button(page, 'Start a degustation')).toBeEnabled();
   const globe = button(page, 'Switch language');
   await globe.press('Enter');
   const items = page.getByRole('menuitem');
@@ -285,7 +295,7 @@ test('Czech recovers a legacy wheel after reconnect and reuses its labels offlin
   const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
   let online = false;
   let requests = 0;
-  await page.route('**/api/v1/wheels/' + id + '/', (route) => {
+  await page.route(pattern('wheels/' + id + '/'), (route) => {
     requests++;
     return online ? route.continue() : route.abort();
   });

@@ -39,6 +39,8 @@ services:
       retries: 10
   web:
     build: frontend
+    environment:
+      TEA_API_VERSION: ${TEA_API_VERSION:-v1}
   gateway:
     image: nginx:alpine
     ports: ["127.0.0.1:${PORT:-8080}:80"]

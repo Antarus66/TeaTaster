@@ -1,6 +1,7 @@
-const { test, expect } = require('@playwright/test');
+const { pattern } = require('#browser/shared/api/protocol.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
-const { write, allTeas } = require('#browser/shared/fixture.js');
+const { write, issue, allTeas } = require('#browser/shared/fixture.js');
 
 test('manage a tea independently', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
@@ -33,7 +34,7 @@ test('manage a tea independently', async ({ page }) => {
   await expect(row).toBeVisible();
   const restore = row.getByRole('button', { name: 'Restore ' + name });
   await expect(restore.locator('svg')).toBeVisible();
-  await page.route('**/teas/' + id + '/', (route) => route.abort(), { times: 1 });
+  await page.route(pattern('teas/' + id + '/'), (route) => route.abort(), { times: 1 });
   await restore.click();
   await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
   await restore.click();
@@ -53,14 +54,14 @@ test('manage a tea independently', async ({ page }) => {
 
 test('archiving with unsaved edits keeps them intact and leaves old results readable', async ({
   page,
-  browser,
+  newPage,
 }) => {
   test.skip(!process.env.MOCK_OAUTH);
 
   const { fixture } = require('#browser/shared/fixture.js');
   const { name, get, id, path } = await fixture(page);
   const saved = await get('tastings/' + id + '/');
-  const link = await write(page, 'tastings/' + id + '/share/');
+  const link = await issue(page, 'tastings/' + id + '/');
   await page.goto('/collection');
   const active = page.getByRole('article').filter({ hasText: name });
   await active.getByRole('button', { name: /^Edit / }).click();
@@ -74,7 +75,7 @@ test('archiving with unsaved edits keeps them intact and leaves old results read
   await page.getByRole('button', { name: 'Show archived teas' }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Show archived teas' })).toBeFocused();
-  await page.route('**/teas/' + saved.tea.id + '/', (route) => route.abort(), { times: 1 });
+  await page.route(pattern('teas/' + saved.tea.id + '/'), (route) => route.abort(), { times: 1 });
   await active.getByRole('button', { name: /^Archive / }).click();
   await expect(page.locator('.listing [role=alert]')).toBeVisible();
   await active.getByRole('button', { name: /^Archive / }).click();
@@ -86,7 +87,7 @@ test('archiving with unsaved edits keeps them intact and leaves old results read
   await page.goto(path);
   await expect(page.getByRole('heading', { name })).toBeVisible();
   await expect(page.getByText('Taste again')).toHaveCount(0);
-  const guest = await browser.newPage();
+  const guest = await newPage();
   await guest.goto(link.path);
   await expect(guest.getByRole('heading', { name })).toBeVisible();
   await guest.close();

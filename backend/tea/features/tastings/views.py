@@ -8,11 +8,13 @@ from rest_framework.views import APIView
 
 from config.conditions import conditional_response, require_current
 from config.contracts import problem_responses
+from config.controls import negotiated, present
+from config.navigation import detail, review
 from config.views import V2APIView
 from tea.common.pagination import page_response
 
 from .exceptions import DraftConflictError, TastingInputError
-from .queries import PAGE_SIZE, get_timeline, tasting_details
+from .queries import PAGE_SIZE, active_tastings, get_timeline, tasting_details
 from .serializers import (
     TastingMetadataSerializer,
     TastingReceiptSerializer,
@@ -65,11 +67,17 @@ def _submit_tasting(request, detail_name):
         raise DraftConflictAPIError(str(error)) from error
     except TastingInputError as error:
         raise ValidationError(str(error)) from error
-    receipt = TastingReceiptSerializer(result)
+    receipt = TastingReceiptSerializer(result).data
+    if negotiated(request):
+        available = (
+            result.created
+            or active_tastings(request.user).filter(pk=result.id).exists()
+        )
+        receipt = present(request, receipt, review, available)
     if result.created:
         location = reverse(detail_name, args=[result.id])
-        return Response(receipt.data, status=201, headers={"Location": location})
-    return Response(receipt.data)
+        return Response(receipt, status=201, headers={"Location": location})
+    return Response(receipt)
 
 
 class TastingListCreateView(APIView):
@@ -126,7 +134,10 @@ def _detail_response(request, row, *, conditional):
     data = TastingResultSerializer(row).data
     if conditional:
         return conditional_response(
-            request, data, target=request.path, generation=row.lifecycle_version
+            request,
+            present(request, data, detail, request, row.lifecycle_version),
+            target=reverse("v2-tasting-detail", args=[row.pk]),
+            generation=row.lifecycle_version,
         )
     return Response(data)
 

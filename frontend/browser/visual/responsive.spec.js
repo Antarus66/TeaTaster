@@ -1,4 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { pattern, matches } = require('#browser/shared/api/protocol.js');
+const { respond } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, choiceId } = require('#browser/shared/contracts.js');
 const { filter } = require('#browser/history/filters.js');
 
@@ -123,14 +125,17 @@ async function member(page) {
       [7, 8, 9, 10, 11],
     ][i].map((j) => aromas[j]),
   }));
-  const stub = (path, json) => page.route('**/api/v1/' + path, (r) => r.fulfill({ json }));
+  const stub = (path, json) =>
+    page.route(matches(path), (r) =>
+      r.request().method() === 'GET' ? respond(r, json) : r.fallback(),
+    );
   await stub('session/', session('[Account name]', { email: '[email, if shared]' }));
   await stub('tea-types/', [
     { id: 1, name: 'Oolong' },
     { id: 2, name: 'Green' },
   ]);
   await stub('teas/', { results: teas, next: null });
-  await stub('tastings/?*', { results: cards, aromas, total: 3 });
+  await stub('tastings/', { results: cards, aromas, total: 3 });
 }
 
 async function locale(page) {
@@ -370,7 +375,9 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
 test('history paging, loading failure, empty results and filter retention', async ({ page }) => {
   await member(page);
   let state = 'paged';
-  await page.route('**/api/v1/tastings/?*', (route) => {
+  await page.route(matches('tastings/'), (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+
     const params = new URL(route.request().url()).searchParams;
     const number = params.get('page');
 
@@ -395,7 +402,7 @@ test('history paging, loading failure, empty results and filter retention', asyn
             },
           ];
 
-    return route.fulfill({ json: { total: results.length ? 21 : 0, results, aromas: [] } });
+    return respond(route, { total: results.length ? 21 : 0, results, aromas: [] });
   });
   await page.goto('/');
   await filter(page, 'name', 'Spring');
@@ -474,8 +481,8 @@ test('short screens keep long profile details and all drawer destinations access
 }) => {
   await member(page);
   const name = 'Олександр'.repeat(24);
-  await page.route('**/api/v1/session/', (r) =>
-    r.fulfill({ json: session(name, { email: 'a'.repeat(120) + '@example.test' }) }),
+  await page.route(pattern('session/'), (r) =>
+    respond(r, session(name, { email: 'a'.repeat(120) + '@example.test' })),
   );
   await page.setViewportSize({ width: 320, height: 230 });
   await page.goto('/');

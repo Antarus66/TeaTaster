@@ -2,6 +2,8 @@
 
 from http import HTTPStatus
 
+from .media_schema import describe_media, media_components, reference
+
 PUBLIC = {
     "ready/",
     "session/",
@@ -10,10 +12,6 @@ PUBLIC = {
     "public/tastings/{token}/",
 }
 SHARE = "tastings/{id}/share/"
-
-
-def reference(name):
-    return {"$ref": f"#/components/schemas/{name}"}
 
 
 def error(code, name="Detail"):
@@ -83,6 +81,8 @@ def describe(route, method, operation):
 
 def resource_headers(path, method, operation):
     """Describe the metadata sent by the versioned views."""
+    if path.startswith("wheels/"):
+        return
     responses = operation["responses"]
     if method != "get":
         parameters = operation.setdefault("parameters", [])
@@ -221,13 +221,15 @@ def http_contract(result, **kwargs):
         if component in schemas:
             schemas[component]["additionalProperties"] = False
     resource_schemas(schemas)
+    schemas.update(media_components())
     for path, methods in result["paths"].items():
         if path.startswith("/api/v1/"):
             for method, operation in methods.items():
                 describe(path.removeprefix("/api/v1/"), method, operation)
-        elif path.startswith("/api/v2/") and not path.startswith("/api/v2/wheels/"):
+        elif path.startswith("/api/v2/"):
             for method, operation in methods.items():
                 resource_headers(path.removeprefix("/api/v2/"), method, operation)
+                describe_media(operation, schemas)
     return result
 
 

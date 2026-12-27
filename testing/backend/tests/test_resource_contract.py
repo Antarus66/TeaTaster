@@ -33,14 +33,21 @@ class ResourceTests(TestCase):
                 {"name": name} for name in ("X-CSRFToken", "If-Match", "id")
             ],
             "responses": {
-                code: {"content": {media: {}}}
+                code: {
+                    "content": {m: {} for m in matrix.media_set(media)},
+                    "headers": {"Vary": {}},
+                }
                 for code, media in matrix.response_keys()[key].items()
             },
             "requestBody": {"required": True, "content": {matrix.JSON: {}}},
         }
         responses = operation["responses"]
-        responses["200"]["headers"] = {"ETag": {}}
+        responses["200"]["headers"]["ETag"] = {}
         self.assertIsNone(matrix.check_resource(*key, operation))
+        for kind in (matrix.JSON, matrix.VENDOR):
+            del responses["200"]["content"][kind]
+            self.assertEqual(matrix.check_resource(*key, operation), "response media")
+            responses["200"]["content"][kind] = {}
         responses["404"]["content"] = {matrix.JSON: {}}
         self.assertEqual(matrix.check_resource(*key, operation), "response media")
         responses["302"] = {}

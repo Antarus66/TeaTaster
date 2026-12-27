@@ -6,6 +6,7 @@ import { line } from '#verification/architecture/components.mjs';
 
 const fileOf = (node) => relative('.', node.getSourceFile().fileName);
 const client = 'src/shared/http/client.ts';
+const negotiated = 'application/vnd.tea-taster+json';
 
 function declaration(checker, type) {
   if (!type || !ts.isTypeReferenceNode(type)) return;
@@ -27,9 +28,54 @@ function requestVersion(checker, call) {
   return version ? checker.getTypeOfSymbolAtLocation(version, options).value : 'v1';
 }
 
+// Read the operation ID from paths[path][method]: operations['...'].
+// Comparing the resolved types alone loses this identity for identical schemas.
+function navigationContracts(program, checker) {
+  const contracts = new Map();
+  const paths = program
+    .getSourceFile(schema)
+    ?.statements.find((node) => ts.isInterfaceDeclaration(node) && node.name.text === 'paths');
+
+  for (const route of paths?.members ?? []) {
+    const path = route.name?.text;
+
+    if (!path?.startsWith('/api/v2/')) continue;
+
+    for (const member of route.type?.members ?? []) {
+      const { type } = member;
+
+      if (!type || !ts.isIndexedAccessTypeNode(type)) continue;
+
+      const source = declaration(checker, type.objectType);
+      const id = type.indexType.literal?.text;
+
+      if (!id || !source || fileOf(source) !== schema || source.name.text !== 'operations') {
+        continue;
+      }
+
+      const responses = checker.getTypeAtLocation(type).getProperty('responses');
+
+      if (!responses) continue;
+
+      const success = checker
+        .getTypeOfSymbolAtLocation(responses, type)
+        .getProperties()
+        .map((status) => status.name)
+        .filter((status) => /^2\d\d$/.test(status));
+      const operation = { path, method: member.name.text, success };
+      // A repeated ID can no longer identify a single target.
+      contracts.set(id, contracts.has(id) ? undefined : operation);
+    }
+  }
+
+  return contracts;
+}
+
 // Follow declared aliases rather than comparing assignability. The compiler
 // erases distinct names for many structurally identical response shapes.
-function responseAlias(checker, alias, folder, version) {
+function responseAlias(checker, alias, folder, version, operation) {
+  const selected = new Set();
+
   function trace(node, keys, seen) {
     if (ts.isParenthesizedTypeNode(node)) return trace(node.type, keys, seen);
 
@@ -52,6 +98,18 @@ function responseAlias(checker, alias, folder, version) {
     if (fileOf(target) === schema && target.name.text === 'paths') {
       const [path, method, responses, status, content, media] = keys;
 
+      if (operation) {
+        if (
+          path !== operation.path ||
+          method !== operation.method ||
+          !operation.success.includes(status)
+        ) {
+          return false;
+        }
+
+        selected.add(status);
+      }
+
       return (
         keys.length === 6 &&
         ['v1', 'v2'].includes(version) &&
@@ -60,7 +118,7 @@ function responseAlias(checker, alias, folder, version) {
         responses === 'responses' &&
         /^2\d\d$/.test(status) &&
         content === 'content' &&
-        media === 'application/json'
+        media === (operation ? negotiated : 'application/json')
       );
     }
 
@@ -73,18 +131,19 @@ function responseAlias(checker, alias, folder, version) {
     alias &&
     ts.isTypeAliasDeclaration(alias) &&
     fileOf(alias).startsWith(folder) &&
-    trace(alias.type, [], new Set([alias]))
+    trace(alias.type, [], new Set([alias])) &&
+    (!operation || selected.size === operation.success.length)
   );
 }
 
-function checkCall(checker, file, call, report) {
+function checkCall(checker, file, call, contracts, report) {
   const reader = checker.getResolvedSignature(call)?.getDeclaration();
 
   if (!reader || fileOf(reader) !== client) return;
 
   const name = reader.name?.text;
 
-  if (name !== 'api' && name !== 'sendRequest') return;
+  if (!['api', 'sendRequest', 'navigate', 'command'].includes(name)) return;
 
   const feature = file.split('/').slice(0, 3).join('/');
   const types = feature + '/types/';
@@ -96,11 +155,22 @@ function checkCall(checker, file, call, report) {
     ts.isTypeReferenceNode(annotation) &&
     annotation.typeName.getText() === 'Promise' &&
     annotation.typeArguments?.[0];
-  const expected = name === 'api' ? 'Promise<ResponseAlias>' : 'Promise<void>';
+  const empty = name === 'sendRequest' || name === 'command';
+  const expected = empty ? 'Promise<void>' : 'Promise<ResponseAlias>';
   const hint = 'request in ' + service + ' with an explicit ' + expected;
   const error = (why) => report('API', file, line(call.getSourceFile(), call), hint + why);
 
-  if (name === 'sendRequest') {
+  const linked = name === 'navigate' || name === 'command';
+  const id = call.arguments[0];
+  const operation = linked && id && ts.isStringLiteralLike(id) && contracts.get(id.text);
+
+  if (linked && !operation) return error(' and a literal operation ID from the generated v2 paths');
+
+  if (empty) {
+    if (linked && (operation.success.length !== 1 || operation.success[0] !== '204')) {
+      return error(' for a registered 204 operation');
+    }
+
     if (!file.startsWith(service) || output?.kind !== ts.SyntaxKind.VoidKeyword) error('');
 
     return;
@@ -108,19 +178,25 @@ function checkCall(checker, file, call, report) {
 
   const input = call.typeArguments?.[0];
   const alias = declaration(checker, input);
+  const version = linked ? 'v2' : requestVersion(checker, call);
 
   if (
     !file.startsWith(service) ||
     !output ||
     declaration(checker, output) !== alias ||
-    !responseAlias(checker, alias, types, requestVersion(checker, call))
+    !responseAlias(checker, alias, types, version, operation)
   ) {
-    error(' and the same schema response alias from ' + types + ' for the selected API version');
+    error(
+      ' and the same complete schema response alias from ' +
+        types +
+        ' for the selected operation, version and media',
+    );
   }
 }
 
 export function checkServices(program, report) {
   const checker = program.getTypeChecker();
+  const contracts = navigationContracts(program, checker);
 
   for (const ast of program.getSourceFiles()) {
     const file = fileOf(ast);
@@ -128,7 +204,7 @@ export function checkServices(program, report) {
     if (!file.startsWith('src/features/') || !production(file)) continue;
 
     function walk(node) {
-      if (ts.isCallExpression(node)) checkCall(checker, file, node, report);
+      if (ts.isCallExpression(node)) checkCall(checker, file, node, contracts, report);
 
       ts.forEachChild(node, walk);
     }

@@ -42,7 +42,47 @@ function checkRoute(routes, path, method) {
   routes.push({ path, method, parts });
 }
 
+// Shared dispatch identity is opt-in. Registered aliases must implement
+// exactly the same method, parameters, bodies and responses as their source.
+function bindings(doc) {
+  const identities = new Map();
+  const names = new Map();
+
+  for (const [path, entry] of Object.entries(doc.paths)) {
+    if (!path.startsWith('/api/v2/')) continue;
+
+    const route = resolve(doc, entry);
+
+    for (const method of methods) {
+      const current = route[method];
+
+      if (!current) continue;
+
+      const { operationId: id, 'x-tea-operation': alias, ...definition } = current;
+
+      if (!id || identities.has(id)) throw Error('Missing or repeated operation identity');
+
+      const signature = { method, parameters: route.parameters, definition };
+      identities.set(id, { signature, alias });
+      names.set(current, alias ?? id);
+    }
+  }
+
+  for (const { signature, alias } of identities.values()) {
+    if (alias === undefined) continue;
+
+    const source = identities.get(alias);
+
+    if (source?.alias !== undefined || !isDeepStrictEqual(source?.signature, signature)) {
+      throw Error('Unmatched operation alias');
+    }
+  }
+
+  return names;
+}
+
 function responses(doc) {
+  const operations = bindings(doc);
   const routes = [];
   const rows = [];
 
@@ -63,7 +103,12 @@ function responses(doc) {
 
       for (const [status, ref] of Object.entries(op.responses)) {
         const response = resolve(doc, ref);
-        const row = { method, path, status };
+        const row = {
+          method,
+          path,
+          status,
+          ...(operations.has(op) && { operation: operations.get(op) }),
+        };
 
         if (!/^(?:[1-5](?:\d\d|XX)|default)$/.test(status)) {
           throw Error('Invalid status ' + key(row));
@@ -161,7 +206,11 @@ export function compare(rows, emitted) {
     );
   }
 
+  const names = new Map(rows.map((row) => [key(row), row.operation]));
+
   for (const row of emitted) {
+    if (names.get(key(row)) !== row.operation) throw Error('Changed operation identity');
+
     if (row.media ? row.validate !== 'function' : row.validate !== null) {
       throw Error('Missing or unexpected validator ' + key(row));
     }

@@ -1,5 +1,6 @@
-const { test, expect } = require('@playwright/test');
-const { fixture, write } = require('#browser/shared/fixture.js');
+const { pattern, endpoint, negotiated } = require('#browser/shared/api/protocol.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
+const { fixture, write, issue, move } = require('#browser/shared/fixture.js');
 const { randomUUID } = require('node:crypto');
 
 test.skip(!process.env.MOCK_OAUTH);
@@ -39,7 +40,7 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
   const original = await draft();
   const lookups = [];
-  await page.route('**/wheels/current/', (route) => {
+  await page.route(pattern('wheels/current/'), (route) => {
     lookups.push(route.request().url());
     return route.abort();
   });
@@ -88,19 +89,23 @@ test('missing historical wheel can retry without losing details, readings or arc
   const { path, read, tea } = await record(page);
   await write(page, 'teas/' + tea.id + '/', { archive: true }, 'PATCH');
   const before = await read();
-  const endpoint = '**/api/v1/' + path;
+  const detail = pattern(path);
   // Use broken identity to reach the domain fallback. Strict validation rejects a null root
   // before the rest of the response can be displayed.
   const root = before.wheel.root;
   const unusable = { ...root, children: [...root.children, root.children[0]] };
-  await page.route(endpoint, (route) =>
-    route.fulfill({ json: { ...before, wheel: { ...before.wheel, root: unusable } } }),
-  );
+  await page.route(detail, async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const data = negotiated ? body.data : body;
+    data.wheel.root = unusable;
+    await route.fulfill({ response, body: JSON.stringify(body) });
+  });
   await page.goto('/' + path.slice(0, -1));
   await expect(page.getByText('First impressions')).toBeVisible();
   await expect(page.getByText('95 °C')).toBeVisible();
   await expect(page.getByRole('tab')).toHaveCount(0);
-  await page.unroute(endpoint);
+  await page.unroute(detail);
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(tab(page, 'Taste profile')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Taste again' })).toHaveCount(0);
@@ -121,14 +126,14 @@ for (const signedIn of [false, true]) {
   test(
     'public profile access is permanently revoked on trash without private access · ' +
       (signedIn ? 'member' : 'anonymous'),
-    async ({ page, browser }) => {
+    async ({ page, newPage }) => {
       const { path, read, tea } = await record(page);
       const before = await read();
-      const share = await write(page, path + 'share/');
+      const share = await issue(page, path);
       const url = new URL(share.path, page.url()).href;
       const visitor = signedIn
         ? await page.context().newPage()
-        : await browser.newPage({
+        : await newPage({
             hasTouch: true,
             viewport: { width: 390, height: 844 },
             reducedMotion: 'reduce',
@@ -187,7 +192,7 @@ for (const signedIn of [false, true]) {
         });
         await first.click();
         await expect(first).toHaveAttribute('aria-pressed', 'true');
-        await write(page, path + 'trash/');
+        await move(page, path, 'trashed');
         await visitor.evaluate(() => window.dispatchEvent(new Event('focus')));
         await expect(
           visitor.getByText(signedIn ? 'Unavailable' : 'Недоступно', { exact: true }),
@@ -196,7 +201,7 @@ for (const signedIn of [false, true]) {
           visitor.locator('canvas, [data-level], output, [role=tab], table, [data-aroma-wheel]'),
         ).toHaveCount(0);
         await expect(visitor.getByText(tea.name)).toHaveCount(0);
-        await write(page, path + 'restore/');
+        await move(page, path, 'active');
         await Promise.all([
           visitor.waitForResponse(
             (r) => r.url().includes('/public/tastings/') && r.status() === 404,
@@ -204,7 +209,7 @@ for (const signedIn of [false, true]) {
           visitor.evaluate(() => window.dispatchEvent(new Event('pageshow'))),
         ]);
         await expect(visitor.getByText(signedIn ? 'Unavailable' : 'Недоступно')).toBeVisible();
-        const replacement = await write(page, path + 'share/');
+        const replacement = await issue(page, path);
         expect(replacement.path).not.toBe(share.path);
         await visitor.goto(new URL(replacement.path, page.url()).href);
         await expect(visitor.getByRole('tab', { selected: true })).toHaveText(
@@ -213,7 +218,7 @@ for (const signedIn of [false, true]) {
         await expect(visitor.locator('.tray [data-intensity]')).toHaveText(['4', '2']);
         expect(await visitor.evaluate(() => window.drafts)).toEqual([]);
         expect(calls.length).toBeGreaterThanOrEqual(3);
-        expect(calls.every((path) => path.startsWith('/api/v1/public/tastings/'))).toBe(true);
+        expect(calls.every((path) => path.startsWith(endpoint('public/tastings/')))).toBe(true);
         expect((await read()).groups).toEqual(before.groups);
       } finally {
         await visitor.close();

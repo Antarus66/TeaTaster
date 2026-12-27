@@ -1,4 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { pattern } = require('#browser/shared/api/protocol.js');
+const { reject } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
@@ -130,9 +132,11 @@ test('a pending save stays locked and a rejection returns to the intact form', a
   await page.getByLabel('Tea type').selectOption({ label: 'Green' });
   await page.getByLabel('Notes').fill('Keep the notes');
   const response = Promise.withResolvers();
-  await page.route('**/api/v1/tastings/', async (route) => {
+  await page.route(pattern('tastings/'), async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+
     await response.promise;
-    await route.fulfill({ status: 400, json: { detail: 'Rejected' } });
+    await reject(route, 400, 'Rejected');
   });
   await page.getByRole('button', { name: 'Save tasting' }).click();
   await expect(page.getByLabel('Tea name')).toBeDisabled();

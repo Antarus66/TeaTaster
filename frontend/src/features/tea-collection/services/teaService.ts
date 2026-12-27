@@ -1,5 +1,11 @@
-import { api, readList, sendRequest } from '@/shared/http';
+import { api, readList, sendRequest, usingControls } from '@/shared/http';
 import { teaDetails } from '@/shared/models/tasting';
+import type { Tea } from '@/shared/types/tea';
+import {
+  applyTeaChange,
+  discoverTeas,
+  discoverTypes,
+} from '@/features/tea-collection/services/navigation';
 
 import type {
   CreateTeaBody,
@@ -21,20 +27,27 @@ function readTeaTypes(): Promise<TeaTypesResponse> {
 }
 
 async function loadTeas({ archived }: Pick<TeaQuery, 'archived'>, current: () => boolean) {
+  if (usingControls()) return discoverTeas({ archived }, current);
+
   const path = archived ? 'teas/?archived=' + archived : 'teas/';
   const rows = await readList<TeaRow>(readTeaPage, path, current);
   return rows.map(teaDetails);
 }
 
 export function loadCollection(current: () => boolean) {
-  return Promise.all([loadTeas({}, current), readTeaTypes()]);
+  return Promise.all([
+    loadTeas({}, current),
+    usingControls() ? discoverTypes().then(({ data }) => data) : readTeaTypes(),
+  ]);
 }
 
 export function loadArchive(current: () => boolean) {
   return loadTeas({ archived: true }, current);
 }
 
-export async function writeTea(id: TeaId, data: TeaChange): Promise<void> {
+export async function writeTea(id: TeaId, data: TeaChange, reviewed?: Tea): Promise<void> {
+  if (usingControls()) return applyTeaChange(id, data, reviewed);
+
   if (id) return sendRequest('teas/' + id + '/', data satisfies UpdateTeaBody, 'PATCH');
 
   if ('archive' in data) throw Error('Archiving requires an existing tea');

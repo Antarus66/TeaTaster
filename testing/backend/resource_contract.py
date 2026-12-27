@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 PREFIX = "/api/v2/"
 JSON = "application/json"
+VENDOR = "application/vnd.tea-taster+json"
 PROBLEM = "application/problem+json"
 DETAIL = (200, 403, 404)
 UPDATE = (*DETAIL, 400, 412, 415, 428)
@@ -57,6 +58,12 @@ def response_keys():
     }
 
 
+def media_set(media):
+    if media == JSON:
+        return {JSON, VENDOR}
+    return {media} if media else set()
+
+
 def check_resource(method, path, operation):
     expected = response_keys()[method, path]
     responses = operation["responses"]
@@ -64,8 +71,16 @@ def check_resource(method, path, operation):
         return "response status"
     for status, media in expected.items():
         response = responses[status]
-        if list(response.get("content", {})) != ([media] if media else []):
+        if set(response.get("content", {})) != media_set(media):
             return "response media"
+        if "Vary" not in response.get("headers", {}):
+            return "response variance"
+        if (
+            status == "201"
+            and path.endswith("/teas/")
+            and "ETag" not in response["headers"]
+        ):
+            return "creation validator"
         if status == "201" and "Location" not in response.get("headers", {}):
             return "creation target"
         if status == "200" and "{id}" in path:

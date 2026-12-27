@@ -8,13 +8,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView, set_rollback
 
 from .conditions import reject_legacy
+from .controls import ControlRenderer
 from .health import database_is_ready
 from .problems import PROBLEM_MEDIA, problem
 from .serializers import ReadinessSerializer
 
 
 class V2APIView(APIView):
-    renderer_classes = [JSONRenderer]
+    renderer_classes = [JSONRenderer, ControlRenderer]
     parser_classes = [JSONParser]
     problem_fields = ()
 

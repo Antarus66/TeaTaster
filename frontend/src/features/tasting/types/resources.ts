@@ -12,3 +12,17 @@ export type TeaTypesResponse = Types['responses'][200]['content']['application/j
 export type SessionResponse = Session['responses'][200]['content']['application/json'];
 export type SaveBody = Save['requestBody']['content']['application/json'];
 export type ReceiptResponse = Save['responses'][200 | 201]['content']['application/json'];
+
+type Current = paths['/api/v2/wheels/current/']['get'];
+type Pinned = paths['/api/v2/wheels/{id}/']['get'];
+export type CurrentWheelEnvelope =
+  Current['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type PinnedWheelEnvelope =
+  Pinned['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type TeaPageEnvelope = List['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type TeaTypesEnvelope =
+  Types['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type SessionEnvelope =
+  Session['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type ReceiptEnvelope = Save['responses'][
+  200 | 201]['content']['application/vnd.tea-taster+json'];

@@ -9,6 +9,8 @@ from rest_framework.views import APIView
 
 from config.conditions import conditional_response, require_current
 from config.contracts import problem_responses
+from config.controls import present, route
+from config.navigation import state as state_controls
 from config.views import V2APIView
 from tea.common.pagination import CURSOR, page
 from tea.common.serializers import INVALID, page_schema
@@ -111,7 +113,10 @@ def _state_response(request, row):
     state = "trashed" if row.deleted_at is not None else "active"
     data = TastingStateSerializer({"state": state}).data
     return conditional_response(
-        request, data, target=request.path, generation=row.lifecycle_version
+        request,
+        present(request, data, state_controls, row.pk),
+        target=route("state", row.pk),
+        generation=row.lifecycle_version,
     )
 
 
