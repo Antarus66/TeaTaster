@@ -73,7 +73,7 @@ def request(tls, method, path, status, *, plain=False, retired=False):
     sock = socket.create_connection(("gateway", port), timeout=5)
     conn.sock = tls.wrap_socket(sock, server_hostname=HOST) if tls else sock
     try:
-        conn.request(method, path, b"{}" if method in ("PATCH", "POST") else None, headers={
+        conn.request(method, path, b"{}" if method in ("PATCH", "POST", "PUT", "DELETE") else None, headers={
             "Content-Type": "application/json", "If-Match": PROOF,
             "Cookie": "sessionid=fixture-session", "X-CSRFToken": "fixture-csrf",
             "Accept": "application/json, application/problem+json",
@@ -96,11 +96,13 @@ def request(tls, method, path, status, *, plain=False, retired=False):
 
 
 def check_retired(tls):
-    assert sum(map(len, RETIRED.values())) == 22
+    methods = ("GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE")
+    assert len(RETIRED) == 15 and sum(map(len, RETIRED.values())) == 22
+    assert all(set(previous) <= set(methods) for previous in RETIRED.values())
     before = Probe.forwarded
     for context, plain in ((None, False), (None, True), (tls, False)):
-        for path, methods in RETIRED.items():
-            for method in (*methods, "HEAD", "OPTIONS"):
+        for path in RETIRED:
+            for method in methods:
                 for suffix in ("", "/"):
                     target = "/api/v1/" + path + suffix + QUERY
                     request(context, method, target, 404, plain=plain, retired=True)

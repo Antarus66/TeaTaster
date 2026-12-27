@@ -105,7 +105,8 @@ Static frontend assets keep their own cache lifetime.
 
 The [ingress rehearsal](../testing/deployment/rehearse.py) checks workload
 limits and bounded event logs. Its [denial checks](../testing/deployment/version_routes.py)
-cover all 22 retired operations plus HEAD and OPTIONS, both slash forms and
+cover GET, HEAD, OPTIONS, POST, PUT, PATCH and DELETE on each of the 15
+retired paths, including all 22 former operations. Check both slash forms and
 encoded query strings over development HTTP and production HTTP and HTTPS. Its final forwarding check places
 a temporary upstream behind both gateway configurations on an isolated
 container network. This tests routing separately from route availability.
