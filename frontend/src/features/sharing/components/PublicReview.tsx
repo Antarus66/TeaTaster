@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import { useTranslation } from 'react-i18next';
 
 import { Heading, ListingLayout, Surface } from '@/design-system';
@@ -21,7 +22,7 @@ export function PublicReview({
       <Surface variant="paper">
         <header className={`bar ${navigationStyles.bar}`}>
           <Heading size="brand" className={`brand ${navigationStyles.brand}`}>
-            Tea Taster
+            {publicIdentity.displayName}
           </Heading>
           <ProfileHeaderSlot />
           {language}
