@@ -11,15 +11,15 @@ import {
   Heading,
   Text,
 } from '@/design-system';
-
-import { useGrant, type ManageGrant } from '@/features/sharing/components/PrivacyDrawer/useGrant';
+import { useGrant } from '@/features/sharing/components/PrivacyDrawer/useGrant';
+import type { GrantManager } from '@/features/sharing/types/api';
 import { ConfirmAction } from '@/features/sharing/components/PrivacyDrawer/ConfirmAction';
 import { GrantControls } from '@/features/sharing/components/PrivacyDrawer/GrantControls';
 
 type Controls = {
   close: () => void;
   tea?: string;
-  manage?: ManageGrant;
+  manage?: GrantManager;
   onExit?: (value?: boolean) => Promise<boolean>;
   draft: 'empty' | 'available' | 'pending' | 'unavailable';
   clear: () => Promise<void>;
@@ -104,7 +104,7 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
     });
   }
 
-  const requestRevoke = () => ask({ action: 'revoke', run: () => link.change('DELETE') });
+  const requestRevoke = () => ask({ action: 'revoke', run: () => link.change('revoke') });
 
   const sharing = manage && (
     <>
