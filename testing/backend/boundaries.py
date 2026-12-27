@@ -34,6 +34,13 @@ FEATURE_LAYERS = COMMON_LAYERS | {
 }
 API_LAYERS = {"serializers", "fields", "views", "urls"}
 INTERFACES = {
+    ("accounts", "accounts.terms"): {
+        "adapters.pending_registration",
+        "snapshots.Notice",
+        "snapshots.notice",
+        "snapshots.current_terms",
+        "adapters.start_registration",
+    },
     ("tastings.trash", "retention"): {
         "services.record_tasting_removals",
         "services.policy.deletion_cutoff",
@@ -118,7 +125,8 @@ class Module:
         if name == "tea.features":
             return cls(name)
         if parts[:2] == ["tea", "features"] and len(parts) >= 3:
-            end = 4 if parts[2:4] == ["tastings", "trash"] else 3
+            nested = parts[2:4] in (["tastings", "trash"], ["accounts", "terms"])
+            end = 4 if nested else 3
             feature = ".".join(parts[2:end])
             return cls(name, feature, parts[end] if len(parts) > end else "")
         if parts[:2] == ["tea", "common"]:

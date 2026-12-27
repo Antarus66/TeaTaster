@@ -6,8 +6,9 @@ from django.middleware.csrf import get_token
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
 from drf_spectacular.utils import extend_schema
-from rest_framework.exceptions import APIException, ParseError
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.exceptions import APIException, ParseError, PermissionDenied
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from config.contracts import problem_responses
@@ -19,6 +20,7 @@ from .adapters import local_github_adapter
 from .models import Identity
 from .serializers import SessionSerializer
 from .services import start_verification
+from .terms.adapters import pending_registration
 
 REAUTH_PARAMS = {
     "github": {"prompt": "select_account"},
@@ -79,11 +81,14 @@ def _session_response(request):
             "role": "admin" if user.is_staff and user.is_superuser else "member",
         }
     session_data = {"user": data, "csrf": get_token(request)}
-    return Response(present(request, session_data, discovery))
+    return Response(
+        present(request, session_data, discovery, pending_registration(request))
+    )
 
 
 class SessionView(V2APIView):
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [AllowAny]
+    terms_exempt = True
 
     @extend_schema(
         operation_id="v2_session",
@@ -106,6 +111,10 @@ class SessionView(V2APIView):
         responses={204: None, **problem_responses(400, 403, 406)},
     )
     def delete(self, request):
+        if not request.user.is_authenticated:
+            if not pending_registration(request):
+                raise PermissionDenied
+            SessionAuthentication().enforce_csrf(request)
         if request.stream is not None:
             raise ParseError
         logout(request)

@@ -1,6 +1,5 @@
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from django.contrib.auth.models import User
 from django.core import signing
 from django.test import TestCase
 from rest_framework import serializers
@@ -10,6 +9,7 @@ from rest_framework.test import APIRequestFactory
 
 from tea.common.pagination import page, page_response
 from tea.features.collection.models import Tea, TeaType
+from tea.tests.fixtures import accepted_member
 
 TEAS = "/api/v2/teas/"
 
@@ -28,8 +28,8 @@ def target(link, relation):
 class NavigationTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.owner = User.objects.create_user("test")
-        cls.other = User.objects.create_user("other")
+        cls.owner = accepted_member("test")
+        cls.other = accepted_member("other")
         kind = TeaType.objects.first()
         cls.ids = [
             row.pk

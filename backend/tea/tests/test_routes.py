@@ -6,6 +6,7 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import resolve, reverse
 
 from tea.tests import fixtures
+from tea.tests.fixtures import accepted_member
 
 
 class RoutingTests(SimpleTestCase):
@@ -39,9 +40,7 @@ class ReadinessTests(TestCase):
         self.assertEqual(response.json(), {"ready": True})
 
     def test_options_patch(self):
-        from django.contrib.auth.models import User
-
-        self.client.force_login(User.objects.create_user("member"))
+        self.client.force_login(accepted_member("member"))
         for resource in ("teas/1", "tastings/1", "tastings/1/share"):
             for method in (self.client.options, self.client.put):
                 response = method(f"/api/v1/{resource}/")

@@ -25,6 +25,7 @@ MODEL_OWNERS = {
     "ShareLink": "sharing",
     "RecoveryPosition": "retention",
     "RemovalEvent": "retention",
+    "TermsReceipt": "accounts.terms",
 }
 REGISTERED = [
     models.CatalogNode,

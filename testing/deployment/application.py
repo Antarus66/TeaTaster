@@ -13,7 +13,7 @@ from tea.features.wheels.services import import_review, publish
 from tea.features.wheels.snapshots import named_nodes
 from tea.features.wheels.validators import validate_review
 from tea.models import CatalogNode, Head, ShareLink, Tasting, WheelVersion
-from tea.tests.fixtures import payload, profile
+from tea.tests.fixtures import accepted_member, payload, profile
 
 origin = os.environ["PUBLIC_ORIGIN"]
 host = urlparse(origin).hostname
@@ -64,6 +64,15 @@ def oauth(provider):
             response = browser.get(callback, {"code": "fixture", "state": authorize(destination)})
         assert response.url == expected
         session = browser.get("/api/v2/session/").json()
+        if session["user"] is None:
+            terms_path = "/api/v2/account/terms/"
+            current = browser.get(terms_path).json()
+            assert current["state"] == "registration"
+            terms = next(row for row in current["documents"] if row["locale"] == "en")
+            decision = {key: terms[key] for key in ("kind", "locale", "version", "digest")}
+            accepted = write(browser, terms_path, {**decision, "accepted": True}).json()
+            assert accepted["state"] == "current" and accepted["receipt"]["digest"] == terms["digest"]
+            session = browser.get("/api/v2/session/").json()
         users.add(session["user"]["id"])
         assert browser.cookies["sessionid"]["secure"] and browser.cookies["sessionid"]["httponly"]
         assert browser.cookies["csrftoken"]["secure"]
@@ -83,7 +92,7 @@ def exercise_data():
     import_review(manifest)
     assert import_review(manifest) == (0, 0)
     browser = client()
-    browser.force_login(User.objects.create_user("owner"))
+    browser.force_login(accepted_member("owner"))
     token = browser.get("/api/v2/session/").json()["csrf"]
     path = "/api/v2/tastings/"
     data = payload()

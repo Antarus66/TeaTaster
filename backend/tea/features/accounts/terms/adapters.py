@@ -1,0 +1,71 @@
+"""Resume a provider exchange only in the verified guest session."""
+
+from allauth.socialaccount.adapter import get_adapter
+from allauth.socialaccount.internal.flows.signup import complete_social_signup
+from allauth.socialaccount.models import SocialAccount, SocialLogin
+from django.contrib.sessions.models import Session
+from django.core.exceptions import PermissionDenied
+from django.middleware.csrf import rotate_token
+from django.utils.crypto import salted_hmac
+from django.utils.timezone import now
+
+_PENDING = "tea_registration"
+_SECONDS = 900
+
+
+def _binding(session):
+    return salted_hmac("tea.registration", session.session_key).hexdigest()
+
+
+def start_registration(request, sociallogin):
+    session = request.session
+    session.cycle_key()
+    session.set_expiry(_SECONDS)
+    rotate_token(request)
+    sociallogin.token = None
+    destination = sociallogin.state.get("next", "/")
+    sociallogin.state = {"process": "login", "next": destination}
+    session[_PENDING] = {
+        "binding": _binding(session),
+        "issued": now().timestamp(),
+        "verified": sociallogin.serialize(),
+    }
+    return destination
+
+
+def pending_registration(request):
+    if request.user.is_authenticated:
+        return False
+    attempt = request.session.get(_PENDING)
+    return bool(
+        attempt
+        and attempt["binding"] == _binding(request.session)
+        and 0 <= now().timestamp() - attempt["issued"] < _SECONDS
+    )
+
+
+def register(request):
+    stored = (
+        Session.objects.select_for_update()
+        .filter(session_key=request.session.session_key, expire_date__gt=now())
+        .first()
+    )
+    if not stored or not pending_registration(request):
+        raise PermissionDenied
+    attempt = request.session[_PENDING]
+    if stored.get_decoded().get(_PENDING) != attempt:
+        raise PermissionDenied
+    sociallogin = SocialLogin.deserialize(attempt["verified"])
+    account = sociallogin.account
+    if SocialAccount.objects.filter(
+        provider=account.provider, uid=account.uid
+    ).exists():
+        raise PermissionDenied
+    get_adapter().save_user(request, sociallogin)
+    return sociallogin
+
+
+def complete_registration(request, sociallogin):
+    request.session.pop(_PENDING)
+    request.session.set_expiry(None)
+    complete_social_signup(request, sociallogin)

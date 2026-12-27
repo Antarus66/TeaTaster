@@ -2,7 +2,6 @@
 
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from django.contrib.auth.models import User
 from django.core import signing
 from django.db import transaction
 from django.http import Http404, HttpResponse
@@ -19,6 +18,7 @@ from rest_framework.test import APIClient
 from config.conditions import conditional_response, require_current
 from config.views import V2APIView
 from tea.features.collection.models import Tea, TeaType
+from tea.tests.fixtures import accepted_member
 
 RESOURCE = "/api/v2/protocol/items/"
 PAGES = "/api/v2/protocol/pages/"
@@ -211,7 +211,7 @@ class LegacyCacheTests(TestCase):
 @override_settings(ROOT_URLCONF=__name__)
 class ProtocolTests(TestCase):
     def setUp(self):
-        self.owner = User.objects.create_user("test")
+        self.owner = accepted_member("test")
         self.client.force_login(self.owner)
         self.row = Tea.objects.create(
             owner=self.owner, name="Test", type=TeaType.objects.first(), year=2000
@@ -307,7 +307,7 @@ class ProtocolTests(TestCase):
         self.problem(guest.patch(self.url), 403, "forbidden")
         guest.force_login(self.owner)
         self.problem(guest.patch(self.url), 403, "forbidden")
-        self.client.force_login(User.objects.create_user("other"))
+        self.client.force_login(accepted_member("other"))
         self.problem(self.update(), 404, "not-found")
         for proof in (None, self.tag, "*"):
             denied = self.update(proof, HTTP_X_SHARE_REVISION=PRIVATE)
@@ -434,5 +434,5 @@ class ProtocolTests(TestCase):
             response = self.client.get(PAGES, {"cursor": cursor})
             self.problem(response, 400, "invalid-input")
         self.problem(self.client.get(second + "&q=other"), 400, "invalid-input")
-        self.client.force_login(User.objects.create_user("other"))
+        self.client.force_login(accepted_member("other"))
         self.problem(self.client.get(second), 400, "invalid-input")

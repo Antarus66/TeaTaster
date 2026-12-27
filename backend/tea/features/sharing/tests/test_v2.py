@@ -3,7 +3,6 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from unittest.mock import patch
 
-from django.contrib.auth.models import User
 from django.db import connections
 from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
@@ -11,7 +10,7 @@ from rest_framework.test import APIClient
 
 from config.redaction import PrivatePaths
 from tea.features.tastings.models import Tasting
-from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.fixtures import TASTINGS_URL, accepted_member, payload
 
 from ..models import ShareLink
 
@@ -27,7 +26,7 @@ def create_grant_fixture(client):
 
 class SharingResourceTests(TestCase):
     def setUp(self):
-        self.owner = User.objects.create_user("test")
+        self.owner = accepted_member("test")
         self.client = APIClient()
         self.client.force_login(self.owner)
         self.pk = create_grant_fixture(self.client)
@@ -103,7 +102,7 @@ class SharingResourceTests(TestCase):
         csrf.force_login(self.owner)
         self.problem(csrf.patch(self.path, HTTP_IF_MATCH=initial["ETag"]), 403)
         other = APIClient()
-        other.force_login(User.objects.create_user("other"))
+        other.force_login(accepted_member("other"))
         self.problem(other.get(self.path), 404)
         self.problem(other.patch(self.path, HTTP_X_SHARE_REVISION="bad"), 404)
         self.problem(self.client.patch(self.path), 428)
@@ -173,7 +172,7 @@ class SharingResourceTests(TestCase):
         legacy = public.replace("/v2/", "/v1/")
         visitor = APIClient()
         other = APIClient()
-        other.force_login(User.objects.create_user("other"))
+        other.force_login(accepted_member("other"))
         hidden = visitor.get(public)
         expected = visitor.get(legacy).json()
         self.assertEqual(hidden.json(), expected)
@@ -236,7 +235,7 @@ class SharingResourceTests(TestCase):
 
 class GrantRaceTests(TransactionTestCase):
     def setUp(self):
-        self.owner = User.objects.create_user("test")
+        self.owner = accepted_member("test")
         self.client = APIClient()
         self.client.force_authenticate(self.owner)
         self.pk = create_grant_fixture(self.client)

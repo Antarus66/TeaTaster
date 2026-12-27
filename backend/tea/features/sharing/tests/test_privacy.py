@@ -3,13 +3,12 @@
 import secrets
 from unittest.mock import patch
 
-from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from rest_framework.test import APIClient
 
 from tea.features.sharing.models import ShareLink, share_token
-from tea.tests.fixtures import payload
+from tea.tests.fixtures import accepted_member, payload
 
 NOTES = "fixture-hidden-note"
 VENDOR = "application/vnd.tea-taster+json"
@@ -18,7 +17,7 @@ VENDOR = "application/vnd.tea-taster+json"
 class SharedPrivacyTests(TestCase):
     def setUp(self):
         self.member = APIClient()
-        self.member.force_authenticate(User.objects.create_user("private-owner"))
+        self.member.force_authenticate(accepted_member("private-owner"))
         self.visitor = APIClient()
         self.detail = self.submit()
         self.path = self.detail + "sharing/"
@@ -59,7 +58,7 @@ class SharedPrivacyTests(TestCase):
 
     def test_consent_revocation_and_restore(self):
         other = APIClient()
-        other.force_authenticate(User.objects.create_user("other"))
+        other.force_authenticate(accepted_member("other"))
         self.assertFalse(self.member.get(self.path).json()["enabled"])
         for client, denied in ((other, 404), (self.visitor, 403)):
             self.assertEqual(client.get(self.path).status_code, denied)
