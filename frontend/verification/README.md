@@ -242,3 +242,49 @@ The [transition evidence](../../testing/transition/README.md) and
 dual-version coverage. Rehearse recovery with the matched older artifacts
 and the populated database. Never add those earlier operations to the
 current generated inventory.
+
+### Linux visual checks
+
+The reference selector accepts only darwin-arm64 and linux-x64. The Linux
+set was captured from the unchanged UI at 9f11f9b, with
+[the CI image](../../testing/deployment/browser.Dockerfile), the locked
+Chromium shell and its Bookworm dependencies. All 19 pairs were reviewed
+against the Mac captures. Text rasterization and line boxes vary. The single
+alert-edge rounding exception has the same 7-level limit at x=25 and y=190
+on Linux, y=178 on Mac. All other comparisons, Mac hashes and tolerances
+are unchanged. Review the Linux SHA256SUMS in the same diff as any approved
+change. CI only reads these files.
+
+Boards 1, 4, 8, 10, 12, 13, 16 and 18 now use Linux captures from an
+independent build of the approved tasting styles on `44d164d`. Compared
+with the previous Linux references, only the Style control at rows 15–32
+changed. The combined build matched these captures except for the known
+rounding at (25, 190) on board 18. The existing limit still applies.
+
+Run the image from the repository root on x64, with a clean checkout.
+
+```sh
+docker build --platform linux/amd64 -t tea-browser -f testing/deployment/browser.Dockerfile frontend
+docker run --rm --shm-size=1g -v "$PWD:/repo" -w /repo/frontend -e NEXT_PUBLIC_API_VALIDATION=strict tea-browser sh -ec '
+  (cd verification/references/linux-x64 && sha256sum -c SHA256SUMS)
+  cp -r /app/node_modules .
+  node --test verification/visual/reference-host.test.mjs
+  npm run verify:frontend'
+```
+
+The verification owner keeps host selection in one named function,
+rejects other hosts explicitly, groups runner tests together and keeps
+platform dependencies out of the product. This change adds no TS or TSX,
+no components, tokens, product states, stories or routes. The existing
+typed examples remain the source of all 19 boards. A missing catalog entry
+fails before capture. The one-pixel regression fixture verifies that the
+expected, actual and diff artifacts survive a mismatch.
+
+Board 3 still exercises the same history drawer. The selected A revision 1
+adds the member initial and Account after My teas. The local drafts link
+remains above the four legal links. Reviewed the Mac and Linux captures
+against the approved desktop menu and the previous board. The fixture
+keeps history active, Pat's initial and the keyboard focus ring. Linux font
+metrics allow all four links on the first line. The original 3-drawer.png
+and its hash are retained on each platform. Compare the active drawer with
+3-member-drawer.png. No other board changed for this menu.

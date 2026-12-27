@@ -2,7 +2,6 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from django.contrib.auth.models import User
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -10,14 +9,14 @@ from tea.features.collection.models import Tea
 from tea.features.tastings.models import ObservationGroup, Pick, Tasting
 from tea.features.wheels.models import CatalogNode
 from tea.features.wheels.services import publish
-from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.fixtures import TASTINGS_URL, accepted_member, payload
 
 TASTINGS = "/api/v2/tastings/"
 
 
 class VersionedSubmissionTests(TestCase):
     def setUp(self):
-        self.owner = User.objects.create_user("owner")
+        self.owner = accepted_member("owner")
         self.client = APIClient()
         self.client.force_authenticate(self.owner)
         self.body = payload()
@@ -57,7 +56,7 @@ class VersionedSubmissionTests(TestCase):
         )
         self.assertEqual(Tea.objects.count(), 1)
         self.assertFalse(Tasting.objects.exists())
-        self.client.force_authenticate(User.objects.create_user("other"))
+        self.client.force_authenticate(accepted_member("other"))
         other = self.send(self.body | {"rating": 5})
         self.assertEqual(other.status_code, 201)
         self.assertNotEqual(other.json()["id"], pk)
@@ -168,6 +167,6 @@ class VersionedSubmissionTests(TestCase):
         self.assertEqual(
             self.client.get(TASTINGS, {"zone": "invalid"}).status_code, 400
         )
-        self.client.force_authenticate(User.objects.create_user("other"))
+        self.client.force_authenticate(accepted_member("other"))
         foreign = self.client.get(link).json()
         self.assertEqual(foreign, {"results": [], "total": 0, "aromas": []})

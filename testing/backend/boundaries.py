@@ -34,6 +34,46 @@ FEATURE_LAYERS = COMMON_LAYERS | {
 }
 API_LAYERS = {"serializers", "fields", "views", "urls"}
 INTERFACES = {
+    ("accounts.data", "accounts"): {
+        "models.Identity",
+        "services.consume_recent_proof",
+        "services.deletion_confirmation",
+        "services.expire_owner_sessions",
+        "services.has_recent_proof",
+        "services.session_provider",
+    },
+    ("accounts.data", "accounts.terms"): {
+        "queries.receipts_for",
+        "serializers.TermsReceiptSerializer",
+    },
+    ("accounts.data", "collection"): {"models.Tea"},
+    ("accounts.data", "tastings"): {
+        "models.Tasting",
+        "models.PurgedReceipt",
+        "models.ObservationGroup",
+        "models.Pick",
+        "services.lock_save_owner",
+    },
+    ("accounts.data", "sharing"): {"models.ShareLink"},
+    ("accounts.data", "retention"): {
+        "services.RecoveryGapError",
+        "services.record_account_erasure",
+    },
+    ("accounts", "accounts.terms"): {
+        "adapters.pending_registration",
+        "snapshots.Notice",
+        "snapshots.notice",
+        "snapshots.current_terms",
+        "adapters.start_registration",
+    },
+    ("tastings.trash", "retention"): {
+        "services.record_tasting_removals",
+        "services.policy.deletion_cutoff",
+    },
+    ("sharing", "retention"): {
+        "services.record_grant_revocation",
+        "services.ensure_delivery",
+    },
     ("tastings", "collection"): {"models.Tea", "serializers.TeaSerializer"},
     ("tastings", "wheels"): {
         "models.WheelVersion",
@@ -110,7 +150,12 @@ class Module:
         if name == "tea.features":
             return cls(name)
         if parts[:2] == ["tea", "features"] and len(parts) >= 3:
-            end = 4 if parts[2:4] == ["tastings", "trash"] else 3
+            nested = parts[2:4] in (
+                ["tastings", "trash"],
+                ["accounts", "terms"],
+                ["accounts", "data"],
+            )
+            end = 4 if nested else 3
             feature = ".".join(parts[2:end])
             return cls(name, feature, parts[end] if len(parts) > end else "")
         if parts[:2] == ["tea", "common"]:

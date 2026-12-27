@@ -1,0 +1,6 @@
+# Install as the restricted rootless Docker operator's crontab on a UTC host.
+CRON_TZ=UTC
+PATH=/usr/bin:/bin
+0 2 * * * docker compose --env-file /etc/tea-taster/retention.env -f /opt/tea-taster/deployment/retention/compose.yaml run --rm --no-deps -T retention sessions
+10 2 * * * docker compose --env-file /etc/tea-taster/retention.env -f /opt/tea-taster/deployment/retention/compose.yaml run --rm --no-deps -T retention deliver
+20 2 * * * docker compose --env-file /etc/tea-taster/retention.env -f /opt/tea-taster/deployment/retention/compose.yaml run --rm --no-deps -T retention expire

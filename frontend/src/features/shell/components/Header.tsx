@@ -1,10 +1,11 @@
+import { publicIdentity } from '@/shared/constants';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 
 import { Drawer } from '@/design-system/overlays';
-import { Button, IconButton, NavigationItem } from '@/design-system';
+import { Button, IconButton, LegalLinks, NavigationItem } from '@/design-system';
 import { LoginControls, useSession } from '@/features/account';
 import { useDraft } from '@/features/tasting';
 import { ProfileHeaderSlot } from '@/design-system/profile/header';
@@ -16,29 +17,35 @@ import navigationStyles from '@/design-system/styles/layout/navigation.module.cs
 
 export default function Header() {
   const { t } = useTranslation();
-  const { user, failed } = useSession();
+  const { user, failed, checking } = useSession();
   const { ready, start } = useDraft();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const currentPage = router.pathname === '/trash' ? '/' : router.pathname;
-  const sessionResolved = user !== undefined && !failed;
+  const sessionResolved = user !== undefined && !failed && !checking;
 
   const closeMenu = () => setOpen(false);
 
   const brand = (
     <Link className={`brand ${navigationStyles.brand}`} href="/" onClick={closeMenu}>
-      Tea Taster
+      {publicIdentity.displayName}
     </Link>
   );
 
-  const link = (href: string, label: string) => {
+  const link = (href: '/' | '/collection' | '/account', label: string) => {
     return (
       <Link
         href={href}
         aria-current={currentPage === href ? 'page' : undefined}
         onClick={closeMenu}
       >
-        {user ? <NavigationItem icon={href === '/' ? 'History' : 'Leaf'} label={label} /> : label}
+        {!sessionResolved || !user ? (
+          label
+        ) : href === '/account' ? (
+          <NavigationItem memberName={user.name} label={label} />
+        ) : (
+          <NavigationItem icon={href === '/' ? 'History' : 'Leaf'} label={label} />
+        )}
       </Link>
     );
   };
@@ -56,7 +63,7 @@ export default function Header() {
       {brand}
       <ProfileHeaderSlot />
       <LangControls />
-      <LoginControls className={`profile ${navigationStyles.profile}`} />
+      {!checking && <LoginControls className={`profile ${navigationStyles.profile}`} />}
       <Drawer
         open={open}
         onClose={closeMenu}
@@ -70,14 +77,16 @@ export default function Header() {
             <IconButton autoFocus glyph="X" aria-label={t('ui.close')} onClick={closeMenu} />
             {brand}
           </div>
-          {link('/', t(user ? 'ui.tastings' : 'ui.home'))}
+          {link('/', t(sessionResolved && user ? 'ui.tastings' : 'ui.home'))}
           {sessionResolved && user && link('/collection', t('ui.myTeas'))}
+          {sessionResolved && user && link('/account', t('memberAccount.title'))}
           {sessionResolved && user === null && (
             <Button disabled={!ready} onClick={startTasting}>
               {t('degustation.start-degustation')}
             </Button>
           )}
           {sessionResolved && <Privacy />}
+          <LegalLinks />
         </nav>
       </Drawer>
     </header>

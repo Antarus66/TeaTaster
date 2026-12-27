@@ -32,7 +32,8 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
         if (
           desktopStepper &&
           x === 25 &&
-          y === 178 &&
+          // The same alert edge is 12 CSS pixels lower with Linux fonts.
+          y === (process.platform === 'linux' ? 190 : 178) &&
           [0, 1, 2, 3].every((k) => Math.abs(a.data[i + k] - b.data[j + k]) <= 7)
         ) {
           continue;

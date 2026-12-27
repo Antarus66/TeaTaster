@@ -6,6 +6,8 @@ from django.test import TestCase, override_settings
 
 from tea.tests.fixtures import PROVIDERS, profile
 
+from .registration import complete_pending
+
 
 @override_settings(SOCIALACCOUNT_PROVIDERS=PROVIDERS)
 class SocialTests(TestCase):
@@ -63,6 +65,7 @@ class SocialTests(TestCase):
                 self.assertRedirects(
                     response, "/new-degustation", fetch_redirect_response=False
                 )
+                complete_pending(self, self.client)
                 ids.add(self.client.session["_auth_user_id"])
                 session_user = self.client.get("/api/v1/session/").json()["user"]
                 self.assertEqual(

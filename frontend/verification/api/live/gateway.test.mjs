@@ -224,14 +224,18 @@ test('disposable Django gateway satisfies the published contract and product beh
         compose(project, [
           'exec',
           '-T',
+          '-e',
+          'TEST_IDENTITY=' + id,
+          '-e',
+          'TEST_ACCESS=' + action,
           'api',
           'python',
           'manage.py',
-          ...(action === 'admin'
+          ...(action === 'admin' || action === 'member'
             ? [
                 'shell',
                 '-c',
-                'from tea.models import Identity; user = Identity.objects.get().user; user.is_staff = user.is_superuser = True; user.save()',
+                'import os; from tea.models import Identity; user = Identity.objects.get(pk=os.environ["TEST_IDENTITY"]).user; user.is_staff = user.is_superuser = os.environ["TEST_ACCESS"] == "admin"; user.save()',
               ]
             : ['tasting_styles', action, id]),
         ]),

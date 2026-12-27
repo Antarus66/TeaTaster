@@ -1,5 +1,5 @@
 const { pattern, matches } = require('#browser/shared/api/protocol.js');
-const { respond } = require('#browser/shared/api/mocks.js');
+const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, choiceId } = require('#browser/shared/contracts.js');
 const { filter } = require('#browser/history/filters.js');
@@ -129,6 +129,7 @@ async function member(page) {
     page.route(matches(path), (r) =>
       r.request().method() === 'GET' ? respond(r, json) : r.fallback(),
     );
+  await currentTerms(page);
   await stub('session/', session('[Account name]', { email: '[email, if shared]' }));
   await stub('tea-types/', [
     { id: 1, name: 'Oolong' },
@@ -498,7 +499,11 @@ test('short screens keep long profile details and all drawer destinations access
   await expect(profile).toBeFocused();
   await page.setViewportSize({ width: 320, height: 180 });
   await page.getByLabel('Open menu').click();
-  await expect(page.locator('nav > a')).toHaveCount(2);
+  await expect(page.locator('nav > a')).toHaveCount(3);
+  const account = page.getByRole('link', { name: 'Account', exact: true });
+  await expect(account).toHaveAttribute('href', '/account');
+  await account.scrollIntoViewIfNeeded();
+  await expect(account).toBeInViewport({ ratio: 1 });
   await expect(page.locator('nav')).not.toContainText(/Trash|Library/);
   const teas = page.getByRole('link', { name: 'My teas' });
   await teas.scrollIntoViewIfNeeded();

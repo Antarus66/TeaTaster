@@ -42,7 +42,9 @@ def form(name, href, *, proof=None, **values):
     media = "application/json"
     if name == "sign-out":
         method, media = "DELETE", "none"
-    if name == "sign-in":
+    if name == "delete-account":
+        method = "DELETE"
+    if name in {"sign-in", "verify"}:
         media = "application/x-www-form-urlencoded"
     action = {
         "href": href,
@@ -58,8 +60,12 @@ def form(name, href, *, proof=None, **values):
     return action
 
 
-def discovery(data):
+def discovery(data, pending=False):
     links = {"current-wheel": route("current-wheel"), "wheel": template("pinned-wheel")}
+    if pending or data["user"] is not None:
+        links["terms"] = route("terms")
+    if pending:
+        return controls(links, {"sign-out": form("sign-out", route("session"))})
     if data["user"] is None:
         return controls(
             links,
@@ -72,6 +78,7 @@ def discovery(data):
         )
     links.update(
         {
+            "account": route("account"),
             "tea-types": route("tea-types"),
             "teas": route("teas") + "{?archived}",
             "timeline": route("tastings")

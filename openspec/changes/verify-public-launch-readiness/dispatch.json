@@ -1,0 +1,537 @@
+{
+  "schemaVersion": 1,
+  "mode": "planning-only",
+  "observedRevision": "d48bb5f693fe5c3a4cfe6f7b9e0415d40643406e",
+  "instructions": "Recheck the integrated v2 base and parallel-plan.md. Serialize new operations and require strict live evidence without restoring v1 products. Require verified predecessor checkpoints, unique changes and exclusive locks per running worker. Never deploy from this plan.",
+  "stages": [
+    {
+      "id": "identity",
+      "change": "centralize-application-identity",
+      "tasks": [
+        "1.1",
+        "1.2",
+        "1.3",
+        "2.1",
+        "2.2",
+        "2.3",
+        "3.1"
+      ],
+      "requires": [],
+      "locks": [
+        "brand",
+        "public-inputs"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Default and renamed builds pass. Release brand imports."
+    },
+    {
+      "id": "rights",
+      "change": "protect-proprietary-source-code",
+      "tasks": [
+        "1.1",
+        "1.2",
+        "2.1",
+        "2.2",
+        "2.3"
+      ],
+      "requires": [],
+      "locks": [
+        "readme-notices"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Rights boundary and required attributions reviewed."
+    },
+    {
+      "id": "policy",
+      "change": "implement-data-retention",
+      "tasks": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "requires": [],
+      "locks": [
+        "privacy-inventory"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Approved fixed table and safe inventory available."
+    },
+    {
+      "id": "recovery",
+      "change": "implement-data-retention",
+      "tasks": [
+        "3.1",
+        "3.2",
+        "3.3"
+      ],
+      "requires": [
+        "policy"
+      ],
+      "locks": [
+        "journal",
+        "migrations"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Idempotent recovery events and fail-closed restore fixture pass."
+    },
+    {
+      "id": "expiry",
+      "change": "implement-data-retention",
+      "tasks": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5"
+      ],
+      "requires": [
+        "recovery"
+      ],
+      "locks": [
+        "trash",
+        "scheduler"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Bounded cleanup and restore races pass. Require the proven replay guard before scheduling."
+    },
+    {
+      "id": "delivery",
+      "change": "complete-sharing-privacy",
+      "tasks": [
+        "1.1",
+        "1.2",
+        "1.3",
+        "1.4"
+      ],
+      "requires": [],
+      "locks": [
+        "share-edge"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Verify redaction and effective headers through the gateway."
+    },
+    {
+      "id": "withdrawal",
+      "change": "complete-sharing-privacy",
+      "tasks": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "4.1",
+        "4.2",
+        "4.3"
+      ],
+      "requires": [
+        "delivery",
+        "recovery",
+        "documents"
+      ],
+      "locks": [
+        "sharing",
+        "api-slot"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Specific grant revocation and stale revision tests pass."
+    },
+    {
+      "id": "providers",
+      "change": "complete-production-authentication",
+      "tasks": [
+        "1.1",
+        "1.2",
+        "1.3",
+        "2.1"
+      ],
+      "requires": [],
+      "locks": [
+        "settings",
+        "adapter"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Provide same-account verification and provider fixture."
+    },
+    {
+      "id": "documents",
+      "change": "publish-legal-information",
+      "tasks": [
+        "1.1",
+        "1.2",
+        "1.3",
+        "1.4",
+        "1.5",
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "3.1",
+        "3.2",
+        "3.3"
+      ],
+      "requires": [
+        "identity",
+        "rights",
+        "policy"
+      ],
+      "locks": [
+        "brand",
+        "design",
+        "locales",
+        "public-inputs",
+        "manifest"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Require verified Czech support. Publish the exact manifest fixture, legal reader and shared shell."
+    },
+    {
+      "id": "document-comparison",
+      "change": "publish-legal-information",
+      "tasks": [
+        "4.1",
+        "4.2",
+        "4.3"
+      ],
+      "requires": [
+        "documents"
+      ],
+      "locks": [
+        "design-tests"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Legal story comparison complete. Defer shared retirement."
+    },
+    {
+      "id": "agreement",
+      "change": "implement-legal-document-acceptance",
+      "tasks": [
+        "1.1",
+        "1.2",
+        "1.3",
+        "1.4",
+        "2.1",
+        "2.2",
+        "2.3",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4"
+      ],
+      "requires": [
+        "documents",
+        "providers",
+        "recovery"
+      ],
+      "locks": [
+        "migrations",
+        "adapter",
+        "account-routes",
+        "api-slot",
+        "locales",
+        "design",
+        "design-tests"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Verified pending identity, receipt reader, strict real requests and approved card."
+    },
+    {
+      "id": "account-layout",
+      "change": "implement-account-data-management",
+      "tasks": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "requires": [
+        "documents"
+      ],
+      "locks": [
+        "brand",
+        "design",
+        "locales"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Finished shared account composition and member navigation."
+    },
+    {
+      "id": "account-actions",
+      "change": "implement-account-data-management",
+      "tasks": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "5.1",
+        "5.2",
+        "5.3",
+        "5.4"
+      ],
+      "requires": [
+        "account-layout",
+        "agreement",
+        "withdrawal",
+        "expiry"
+      ],
+      "locks": [
+        "account-routes",
+        "api-slot",
+        "locales",
+        "design-tests",
+        "journal-integration"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Verified export, erasure, account page and recovery event producers."
+    },
+    {
+      "id": "provider-integration",
+      "change": "complete-production-authentication",
+      "tasks": [
+        "2.2",
+        "2.3",
+        "2.4",
+        "3.1",
+        "3.2",
+        "3.3"
+      ],
+      "requires": [
+        "account-actions"
+      ],
+      "locks": [
+        "adapter",
+        "settings",
+        "api-slot"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Mock journeys and scoped removal work. Leave live proof open."
+    },
+    {
+      "id": "retention-check",
+      "change": "implement-data-retention",
+      "tasks": [
+        "4.1",
+        "4.2"
+      ],
+      "requires": [
+        "account-actions"
+      ],
+      "locks": [
+        "restore-test"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Combined erasure and expired-record fixture passes."
+    },
+    {
+      "id": "catalog-cleanup",
+      "change": "implement-account-data-management",
+      "tasks": [
+        "5.5",
+        "5.6"
+      ],
+      "requires": [
+        "document-comparison",
+        "account-actions"
+      ],
+      "locks": [
+        "design-tests",
+        "prototype"
+      ],
+      "owner": "coordinator",
+      "requiresAuthorizedStaging": false,
+      "exit": "Coordinator alone compares all permanent stories, removes approved temporary files if safe and records the rebuilt catalog."
+    },
+    {
+      "id": "documents-close",
+      "change": "publish-legal-information",
+      "tasks": [
+        "4.4"
+      ],
+      "requires": [
+        "catalog-cleanup"
+      ],
+      "locks": [
+        "documents-review"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Reference the single cleanup result."
+    },
+    {
+      "id": "agreement-close",
+      "change": "implement-legal-document-acceptance",
+      "tasks": [
+        "4.5"
+      ],
+      "requires": [
+        "catalog-cleanup"
+      ],
+      "locks": [
+        "agreement-review"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Reference the single cleanup result."
+    },
+    {
+      "id": "release-tests",
+      "change": "verify-public-launch-readiness",
+      "tasks": [
+        "1.1",
+        "1.2",
+        "1.3",
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5"
+      ],
+      "requires": [],
+      "locks": [
+        "release-controls",
+        "security-tests"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Preflight and denial fixtures pass without live operations."
+    },
+    {
+      "id": "recovery-drill",
+      "change": "verify-public-launch-readiness",
+      "tasks": [
+        "3.1",
+        "3.2",
+        "3.3"
+      ],
+      "requires": [
+        "retention-check",
+        "release-tests"
+      ],
+      "locks": [
+        "restore-test"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "A disposable restore and rollback drill passes."
+    },
+    {
+      "id": "distribution",
+      "change": "protect-proprietary-source-code",
+      "tasks": [
+        "3.1"
+      ],
+      "requires": [
+        "documents-close",
+        "agreement-close"
+      ],
+      "locks": [
+        "readme-notices"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Check the built distribution against approved notices. Recheck if the bundle changes."
+    },
+    {
+      "id": "integrate",
+      "change": "verify-public-launch-readiness",
+      "tasks": [
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5"
+      ],
+      "requires": [
+        "distribution",
+        "provider-integration",
+        "recovery-drill"
+      ],
+      "locks": [
+        "integration",
+        "api-slot",
+        "design-tests"
+      ],
+      "owner": "coordinator",
+      "requiresAuthorizedStaging": false,
+      "exit": "Exact integrated revision passes local checks. External evidence stays pending."
+    },
+    {
+      "id": "live-providers",
+      "change": "complete-production-authentication",
+      "tasks": [
+        "3.4"
+      ],
+      "requires": [
+        "integrate"
+      ],
+      "locks": [
+        "staging"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": true,
+      "exit": "Authorized live OAuth observations for this exact private candidate."
+    },
+    {
+      "id": "live-decision",
+      "change": "verify-public-launch-readiness",
+      "tasks": [
+        "5.1",
+        "5.2",
+        "5.3"
+      ],
+      "requires": [
+        "live-providers",
+        "reporting-decision"
+      ],
+      "locks": [
+        "staging",
+        "release-controls"
+      ],
+      "owner": "coordinator",
+      "requiresAuthorizedStaging": true,
+      "exit": "Staging evidence and hardening 5.3–5.4 required. Stop before production authorization."
+    },
+    {
+      "id": "reporting-decision",
+      "change": "complete-sharing-privacy",
+      "tasks": [
+        "3.1",
+        "3.2"
+      ],
+      "requires": [
+        "withdrawal"
+      ],
+      "locks": [
+        "applicability"
+      ],
+      "owner": "change-worker",
+      "requiresAuthorizedStaging": false,
+      "exit": "Confirm mandatory handling or justified omission. An unresolved duty blocks the release decision."
+    }
+  ]
+}

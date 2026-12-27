@@ -1,0 +1,30 @@
+name: Deploy production
+run-name: tea ${{ inputs.operation }} ${{ inputs.revision }} ${{ inputs.candidate }}
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Fingerprint of the verified private candidate
+        type: string
+        required: true
+      revision:
+        description: Full SHA of the candidate
+        type: string
+        required: true
+      operation:
+        description: Owner decision
+        type: choice
+        options: [publish, rollback]
+        required: true
+permissions: {}
+jobs:
+  admit:
+    uses: ./.github/workflows/protected-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      revision: ${{ inputs.revision }}
+      candidate: ${{ inputs.candidate }}
+      action: ${{ inputs.operation }}

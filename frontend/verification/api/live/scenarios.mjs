@@ -10,6 +10,12 @@ import { publishedWheel, validateWheel } from '@/shared/models/wheel';
 import { vendor } from '#verification/api/live/negotiated/cases.mjs';
 import { session } from '#verification/api/live/negotiated/controls.mjs';
 import { exerciseNegotiation } from '#verification/api/live/negotiated/scenarios.mjs';
+import {
+  emptyAccount,
+  populatedAccount,
+  unavailableAccount,
+} from '#verification/api/live/negotiated/account.mjs';
+import { registration } from '#verification/api/live/negotiated/registration.mjs';
 
 import {
   resourceReader,
@@ -75,7 +81,11 @@ export async function exercise(
   const read = resourceReader(call);
   const guest = await denialCases(read);
   const { wheel, leaf } = await readWheel(call);
+  await call('termsGuest');
+  await call('rightsGuest');
   await login(guest.csrf);
+  await registration(call);
+  await emptyAccount(call, login);
   await seedTeas();
   const member = await exerciseResources(read, login, wheel, leaf, retire);
   await exerciseNegotiation(call, login, member, wheel, leaf);
@@ -96,7 +106,11 @@ export async function exercise(
     session(await call('vendor-' + label, { accept: vendor }), expected);
   }
 
+  // The protected admin fixture cannot exercise ordinary member erasure.
+  await changeAccess('member', member.user.id);
+  await populatedAccount(call, login, member.user);
   await removeFixtures();
+  await unavailableAccount(call);
   await read('session', 'unavailable');
   await call('v2MissingCurrent');
   await stopDatabase();

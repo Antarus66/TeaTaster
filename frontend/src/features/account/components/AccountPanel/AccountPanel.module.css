@@ -1,0 +1,133 @@
+.frame {
+  min-height: calc(100dvh - var(--tt-size-header));
+  display: flex;
+  flex-direction: column;
+}
+
+.main,
+.sheet {
+  font: var(--tt-type-body)/var(--tt-line-height-lead) var(--tt-font-body);
+  overflow-wrap: anywhere;
+  color: var(--tt-color-ink);
+}
+
+.main {
+  width: min(calc(100% - var(--tt-space-24)), 660px);
+  margin: var(--tt-space-24) auto;
+  flex-grow: 1;
+}
+
+.hero,
+.row,
+.contact {
+  display: flex;
+  align-items: center;
+}
+
+.hero {
+  justify-content: space-between;
+  align-items: end;
+}
+
+.hero h1 {
+  margin-bottom: var(--tt-space-16);
+  line-height: var(--tt-line-height-review);
+}
+
+.hero > div {
+  width: 40%;
+  max-width: 250px;
+  flex: none;
+}
+
+.main .card,
+.sheet {
+  padding: var(--tt-space-18) var(--tt-space-24);
+  background: var(--tt-color-panel);
+}
+
+.main .card {
+  display: block;
+  line-height: var(--tt-line-height-lead);
+  margin-bottom: var(--tt-space-12);
+}
+
+.card h2,
+.sheet h2 {
+  color: var(--tt-color-green);
+}
+
+.card dl {
+  margin: var(--tt-space-8) 0 0;
+}
+
+.card dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--tt-space-8);
+  padding-block: var(--tt-space-6);
+}
+
+.card dl > div + div {
+  border-top: 1px solid var(--tt-color-card-rule);
+}
+
+.card dd {
+  margin: 0;
+  min-width: 0;
+  font-weight: var(--tt-weight-heading);
+}
+
+.card dt,
+.card p,
+.sheet p,
+.contact {
+  color: var(--tt-color-muted);
+}
+
+.row {
+  flex-wrap: wrap;
+  gap: var(--tt-space-12);
+}
+
+.contact {
+  flex-wrap: wrap;
+  gap: var(--tt-space-4) var(--tt-space-10);
+  margin-top: var(--tt-space-8);
+}
+
+.contact summary,
+.contact a {
+  cursor: pointer;
+  min-height: var(--tt-size-target);
+  align-content: center;
+}
+
+.contact a {
+  max-width: 100%;
+}
+
+.contact summary:focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: var(--tt-state-focus-offset);
+}
+
+.card button,
+.sheet button {
+  min-height: var(--tt-size-target);
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .main {
+    margin-block: var(--tt-space-16);
+  }
+  .main .card,
+  .sheet {
+    padding: var(--tt-space-16);
+  }
+  .hero h1 {
+    font-size: var(--tt-type-phone-page);
+  }
+}

@@ -1,5 +1,5 @@
 const { STATUS_CODES } = require('node:http');
-const { vendor, endpoint } = require('#browser/shared/api/protocol.js');
+const { vendor, endpoint, pattern } = require('#browser/shared/api/protocol.js');
 
 const href = (path) => ({ href: endpoint(path) });
 
@@ -36,6 +36,8 @@ function sessionControls(user) {
   return {
     _links: {
       ...versions,
+      terms: href('account/terms/'),
+      account: href('account/'),
       'tea-types': href('tea-types/'),
       teas: href('teas/{?archived}'),
       timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),
@@ -116,6 +118,14 @@ function controls(url, data, headers) {
     return sessionControls(data.user);
   }
 
+  if (path === 'account/terms/') {
+    const accept = ['registration', 'required'].includes(data.state);
+    return {
+      _links: { self: href(path) },
+      _actions: accept ? { 'accept-terms': action(path, 'accept-terms') } : {},
+    };
+  }
+
   if (path === 'wheels/current/' || path === 'wheels/' + data.id + '/') {
     return { _links: { self: href('wheels/' + data.id + '/') }, _actions: {} };
   }
@@ -150,4 +160,25 @@ function reject(route, status, detail) {
   return route.fulfill({ status, body, contentType: 'application/problem+json' });
 }
 
-module.exports = { respond, reject };
+function terms(state) {
+  const entry = {
+    kind: 'terms',
+    locale: 'en',
+    version: '1.0.0',
+    digest: 'bcddf2ef67fefc1e7f0702d593f0f91a5cfa1590b2b3408da38f89deea44cbc2',
+  };
+  return {
+    state,
+    version: entry.version,
+    documents: [{ ...entry, language: 'en', path: '/terms?lang=en&version=1.0.0' }],
+    receipt: state === 'current' ? { ...entry, accepted_at: '2026-12-27T09:00:00Z' } : null,
+  };
+}
+
+function currentTerms(page) {
+  return page.route(pattern('account/terms/'), (route) =>
+    route.request().method() === 'GET' ? respond(route, terms('current')) : route.fallback(),
+  );
+}
+
+module.exports = { respond, reject, currentTerms, terms };

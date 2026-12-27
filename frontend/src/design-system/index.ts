@@ -1,4 +1,7 @@
 export type * from '@/design-system/contracts';
+export { LegalLinks } from '@/design-system/templates/Legal/LegalLinks';
+export { LegalFooter } from '@/design-system/templates/Legal/LegalFooter';
+export { NoticeBody } from '@/design-system/templates/Legal/NoticeBody';
 export { Button } from '@/design-system/elements/actions/Button';
 export { IconButton } from '@/design-system/elements/actions/IconButton';
 export { Link } from '@/design-system/elements/actions/Link';
@@ -36,7 +39,10 @@ export { RecordCard } from '@/design-system/templates/RecordCard';
 export { ActionRow } from '@/design-system/templates/ActionRow';
 export { ListingLayout } from '@/design-system/templates/ListingLayout';
 export { WorkspaceLayout } from '@/design-system/templates/WorkspaceLayout';
-export { NavigationItem } from '@/design-system/molecules/forms/NavigationItem';
+export {
+  NavigationItem,
+  type NavigationItemProps,
+} from '@/design-system/molecules/forms/NavigationItem';
 export { ArchiveButton } from '@/design-system/molecules/records/ArchiveButton';
 export { ArchiveDrawer } from '@/design-system/molecules/records/ArchiveDrawer';
 export { RestoreButton } from '@/design-system/molecules/records/RestoreButton';

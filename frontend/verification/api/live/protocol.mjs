@@ -16,6 +16,13 @@ export function checkResponse(expected, response) {
     assert.ok(vary.has('Cookie') && vary.has('Accept'));
   }
 
+  if (expected.path === '/api/v2/account/export/' && expected.status === 200) {
+    assert.equal(
+      headers.get('content-disposition'),
+      expected.media === 'application/json' ? 'attachment; filename="tea-taster.json"' : null,
+    );
+  }
+
   const teaCreated = status === 201 && expected.path === '/api/v2/teas/';
 
   if (

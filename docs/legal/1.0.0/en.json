@@ -1,0 +1,39 @@
+{
+  "legal": [
+    "Operator",
+    "{displayName} is operated from Czechia by {operatorName}, an independent provider. The service address is {origin}",
+    "For support, write to {supportEmail}. For privacy and account requests, write to {privacyEmail}.",
+    "© 2022–2026 {rightsHolder} for original work. Contributors, licensors and users retain their own rights."
+  ],
+  "privacy": [
+    "Privacy policy",
+    "{operatorName} is the controller for {displayName}. Contact {privacyEmail} about your information or open Operator for contact details.",
+    "When you visit, your browser sends its IP address, request details and browser information to the server. We need these to respond. Our legitimate interest in preventing abuse and diagnosing failures supports limited operational and security records.",
+    "You can taste as a guest. Drafts remain in your browser. To keep an account, choose Google, Facebook or GitHub. They receive the login request and may send an identifier, name, email and profile details. We need an identifier to sign you in. Without it we cannot provide an account. Provider services have their own policies.",
+    "To provide the service you request, we use session and provider information, terms receipts, your teas, tasting selections, ratings, notes and sharing choices. We process these to take requested steps and perform our agreement. Support uses the information you send to help you. We process rights requests and disclosures required by law to meet legal obligations.",
+    "Saved records are private until you share. Anyone with an active link can see the shared tasting, including notes only if enabled. Revoking a link or moving the tasting to trash stops future access through that link. Copies may remain elsewhere.",
+    "Only authorized operators and providers for hosting, databases, backup and support process records as needed. We may disclose data to competent authorities when required. For this preview, no production hosting or transfers are active. Before launch, we will identify providers, transfers outside the EEA and any applicable safeguards. Request a copy of safeguards at {privacyEmail}.",
+    "We protect access with encrypted transport in production, session controls and checks on record ownership. No automated decision with legal or similar effect is used.",
+    "Account records, linked provider data, saved teas, terms receipts and tasting records stay until deletion or account closure unless a specific legal duty applies. Archiving keeps a tea. You can permanently delete a trashed tasting sooner. Otherwise daily cleanup removes it after 30 days in trash, with a full initial period for old entries. A retry receipt remains until account erasure. Restoring a tasting does not restore its links.",
+    "Ordinary logs expire within 30 days, security events within 90 days and backups within 30 days of creation. Protected recovery records are kept until delivery and until older affected backups are gone, for at least the backup window after delivery. We replay removals before restoring access. See Cookies for browser storage.",
+    "Contact {privacyEmail} to close your account, get a copy, correct or erase information, restrict processing, object to legitimate interests or request portability where applicable. We may verify identity. Rights requests remain available if you decline revised terms. You can withdraw any separate consent for future use and complain to your local supervisory authority or the Czech Office for Personal Data Protection at https://uoou.gov.cz"
+  ],
+  "terms": [
+    "Terms of use",
+    "{operatorName} provides {displayName} for tasting tea. Access is free. Any future charge requires your separate order. Accepting these terms never authorizes payment.",
+    "Sign in through your own provider account to save records. Keep access secure and report misuse to {supportEmail}. You may use the service lawfully. Do not impersonate others, upload unlawful content, infringe rights, evade controls, overload the service or collect private data.",
+    "Your content remains yours. You give us a limited, non-exclusive permission to store, process, back up and display it only to operate the service and share it as you direct. This ends upon deletion after necessary backup and legal retention.",
+    "Tastings are private by default. Anyone with a link can read and copy shared material. Notes are shared only when you choose. Withdraw the link to stop further access. Copies outside the service cannot be recalled.",
+    "Using the service grants no right to redistribute, adapt, deploy or commercially reuse proprietary source or original assets. Obtain prior written permission from the rights holder. Mandatory legal rights, existing permissions, applicable platform rights and separate third-party licences remain intact.",
+    "We may interrupt service for maintenance or suspend access to prevent harm or address a breach. We cannot guarantee uninterrupted access. Keep your own copies. We will explain material changes and request fresh agreement where needed. Declining changes does not prevent privacy requests or closure.",
+    "To close an account, contact {privacyEmail}. Delete browser drafts separately on every device. Czech law governs subject to mandatory protections where you live. Nothing here limits liability that the law does not allow us to exclude or your rights as a consumer. Contact {supportEmail} for disputes. You may use competent courts and, where applicable, the Czech Trade Inspection Authority for out-of-court resolution at https://coi.gov.cz"
+  ],
+  "cookies": [
+    "Cookies and device storage",
+    "{operatorName} uses the following storage for your requested features. No advertising or analytics storage is enabled. You can block or clear storage in your browser. This can prevent sign-in, saving and draft recovery. See Privacy for rights and contact {privacyEmail}.",
+    "sessionid keeps a login or provider handoff for up to 14 days from session update. Logout ends the session. csrftoken protects submissions against forgery and lasts up to 364 days from issue or renewal. Sign-in providers may use their own cookies after you choose them.",
+    "tea.language remembers a language you select until changed or cleared. tea.details remembers the open tea panel in this tab until closed or cleared. tea.wheel-labels stores up to four sets of public labels per language for offline draft recovery until replaced or cleared.",
+    "tea.drafts stores guest and account drafts, including notes, selections, pending submissions and per-account logout preferences on this device. Recovery removes ordinary drafts 30 days after the last saved edit. Opening them does not restart this period. Unconfirmed saves stay locked for retry.",
+    "Use Local drafts to remove a draft. Signing out usually hides account drafts. Choose to clear drafts on successful sign-out to remove eligible drafts on this browser. Check cleanup on shared devices. Other people with browser access can read local data. Clearing the site can lose pending work. Account deletion cannot clear other devices."
+  ]
+}

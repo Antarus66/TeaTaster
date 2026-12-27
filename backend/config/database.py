@@ -11,24 +11,28 @@ from .database_access import (
     verify_relations,
     verify_sequences,
 )
-from .database_roles import provision_roles
+from .database_roles import grant_reader, provision_reader, provision_roles
 from .deployment import DATABASE_KEYS, DATABASE_USERS, InvalidSetting, credentials
+from .managed import connection_options
 
 # Lock the session through migrations and catalog setup.
 LOCK = "SELECT pg_advisory_lock(791530421)"
 
 
 def provision():
-    passwords = credentials(DATABASE_KEYS)
+    managed = os.environ.get("TEA_DATABASE") == "neon"
+    keys = (*DATABASE_KEYS, "BACKUP_PASSWORD") if managed else DATABASE_KEYS
+    passwords = credentials(keys)
     with psycopg.connect(
-        host="db",
+        **{"connect_timeout": 5, **connection_options(os.environ)},
         dbname="tea",
         user=DATABASE_USERS["bootstrap"],
         password=passwords["BOOTSTRAP_PASSWORD"],
-        connect_timeout=5,
     ) as conn:
         conn.execute(LOCK)
         provision_roles(conn, passwords)
+        if managed:
+            provision_reader(conn, passwords["BACKUP_PASSWORD"])
 
 
 def tables():
@@ -53,7 +57,16 @@ def migrate():
         call_command("seed_wheel")
         with transaction.atomic():
             grant_runtime_access(cursor, tables())
+            if os.environ.get("TEA_DATABASE") == "neon":
+                grant_reader(cursor)
     connection.close()
+
+
+def verify_runtime_access(cursor):
+    verify_identity(cursor)
+    expected = tables()
+    verify_relations(cursor, expected)
+    verify_sequences(cursor, expected)
 
 
 def verify_runtime():
@@ -62,10 +75,7 @@ def verify_runtime():
 
     django.setup()
     with connection.cursor() as cursor:
-        verify_identity(cursor)
-        expected = tables()
-        verify_relations(cursor, expected)
-        verify_sequences(cursor, expected)
+        verify_runtime_access(cursor)
     connection.close()
 
 

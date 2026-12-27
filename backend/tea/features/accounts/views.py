@@ -6,6 +6,7 @@ from django.middleware.csrf import get_token
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
 from drf_spectacular.utils import extend_schema
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.exceptions import APIException, ParseError
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
@@ -20,6 +21,14 @@ from config.views import V2APIView
 from .adapters import local_github_adapter
 from .models import Identity
 from .serializers import SessionSerializer
+from .services import start_verification
+from .terms.adapters import pending_registration
+
+REAUTH_PARAMS = {
+    "github": {"prompt": "select_account"},
+    "google": {"prompt": "select_account consent"},
+    "facebook": {"auth_type": "reauthenticate"},
+}
 
 
 @require_POST
@@ -27,13 +36,29 @@ def login(request, provider):
     if provider not in settings.PROVIDERS:
         raise Http404
     destination = request.POST.get("next")
-    if destination not in ("/new-degustation", "/collection", "/"):
-        destination = "/"
     service = get_adapter().get_provider(request, provider)
     if adapter := local_github_adapter(provider):
         service.oauth2_adapter_class = adapter
     if not service.app.client_id or not service.app.secret:
         return redirect(SIGN_IN_RETRY)
+    if "purpose" in request.POST:
+        if (
+            request.POST.getlist("next") != ["/account"]
+            or len(request.POST.getlist("purpose")) != 1
+        ):
+            return redirect(SIGN_IN_RETRY)
+        challenge = start_verification(request, provider, request.POST["purpose"])
+        if not challenge:
+            return redirect(SIGN_IN_RETRY)
+        return service.redirect(
+            request,
+            process="login",
+            next_url=destination,
+            data={"challenge": challenge},
+            auth_params=REAUTH_PARAMS[provider].copy(),
+        )
+    if destination not in ("/new-degustation", "/collection", "/"):
+        destination = "/"
     return service.redirect(request, process="login", next_url=destination)
 
 
@@ -66,11 +91,20 @@ def _session_response(request):
             key: is_enabled(key, subject_id=subject_id) for key in BROWSER_FLAGS
         },
     }
-    return Response(present(request, session_data, discovery))
+    return Response(
+        present(request, session_data, discovery, pending_registration(request))
+    )
 
 
 class SessionView(V2APIView):
     permission_classes = [IsAuthenticatedOrReadOnly]
+    terms_exempt = True
+
+    def check_permissions(self, request):
+        if request.method == "DELETE" and pending_registration(request):
+            SessionAuthentication().enforce_csrf(request)
+            return
+        super().check_permissions(request)
 
     @extend_schema(
         operation_id="v2_session",

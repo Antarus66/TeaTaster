@@ -15,6 +15,12 @@ The default command rejects all findings. The explicit `--strict` form has the s
 Keep `legacy.json` empty of findings. The command rejects a restored entry, including an obsolete one.
 Both modes require every stage to run. Neither mode updates the reference.
 
+Run `python3 testing/backend/upgrade.py` for the populated upgrade and
+read-only rollback. This also starts separate disposable databases at
+`0015_identity_premium_styles` and `0016_terms_receipt`, verifies identity
+and access preservation, and checks consent and removal history through
+the empty `0017_merge_styles_and_terms` merge migration.
+
 ## Active and historical verification
 
 Both commands need local Git history for the original

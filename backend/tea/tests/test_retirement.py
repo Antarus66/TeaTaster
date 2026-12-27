@@ -1,6 +1,5 @@
 """Verify the retired surface without installing any old routes."""
 
-from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import Resolver404, resolve
 from drf_spectacular.generators import SchemaGenerator
@@ -10,7 +9,7 @@ from config import settings
 from tea.features.collection.models import Tea
 from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import Tasting
-from tea.tests.fixtures import payload
+from tea.tests.fixtures import accepted_member, payload
 
 RETIRED = (
     "session",
@@ -36,7 +35,7 @@ METHODS = ("GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE")
 class RetirementTests(TestCase):
     def setUp(self):
         self.client = APIClient()
-        self.client.force_login(User.objects.create_user("owner"))
+        self.client.force_login(accepted_member("owner"))
         draft = payload()
         response = self.client.post("/api/v2/tastings/", draft, format="json")
         self.assertEqual(response.status_code, 201)

@@ -22,7 +22,7 @@ function sample(method, route, status = 200) {
 
 test('each negotiated success keeps its plain data, method and status, adding bad controls', () => {
   const plain = resourceExamples().filter((row) => row.media === 'application/json');
-  assert.equal(vendor.length, 19);
+  assert.equal(vendor.length, 23);
   assert.equal(plain.length, vendor.length);
 
   for (const row of plain) {
@@ -126,7 +126,7 @@ test('both negotiated receipts reject a string at /data/id, even when the data i
 
 test('generated validators check each vendor example and reject the plain representation', () => {
   const validators = operations.filter((row) => row.media === media);
-  assert.equal(checkExamples(validators, vendor), 19);
+  assert.equal(checkExamples(validators, vendor), 23);
 
   for (const row of vendor) {
     const matching = validators.find((candidate) => key(candidate) === key(row));

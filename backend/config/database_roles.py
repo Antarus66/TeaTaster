@@ -44,3 +44,20 @@ def provision_roles(conn, passwords):
         raise RuntimeError(
             "Unexpected object owner. Restore into a clean database as the migrator."
         )
+
+
+def provision_reader(conn, password):
+    """Grant no ownership or elevated role to the backup login."""
+    configure_role(conn, "tea_backup", password)
+    conn.execute("REVOKE ALL ON DATABASE tea FROM tea_backup")
+    conn.execute("REVOKE ALL ON SCHEMA public FROM tea_backup")
+    conn.execute("GRANT CONNECT ON DATABASE tea TO tea_backup")
+    conn.execute("GRANT USAGE ON SCHEMA public TO tea_backup")
+    conn.execute("ALTER ROLE tea_backup SET default_transaction_read_only = on")
+
+
+def grant_reader(cursor):
+    for kind in ("TABLES", "SEQUENCES"):
+        target = sql.SQL(" ON ALL {} IN SCHEMA public ").format(sql.SQL(kind))
+        cursor.execute(sql.SQL("REVOKE ALL") + target + sql.SQL("FROM tea_backup"))
+        cursor.execute(sql.SQL("GRANT SELECT") + target + sql.SQL("TO tea_backup"))

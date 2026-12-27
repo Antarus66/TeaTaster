@@ -25,6 +25,8 @@ None.
 
 ## Impact
 
+Remaining staging verification targets the integrated v2 product gateway. Preserve earlier evidence as historical and repeat affected checks on the actual candidate.
+
 This change covers the production Compose configuration, PostgreSQL provisioning, Django settings, gateway policy, deployment tests and operator instructions. Hosting stays portable. Staff MFA belongs to the access provider. Existing application controls, design system and Storybook examples supply regression coverage. Findings 4–9 have separate remediation paths.
 
 **Parallel implementation.** No prerequisite change is known. This change owns `compose.production.yaml`, `deployment/`, production settings and logging under `backend/config/`, relevant backend tests, `testing/deployment/` and the deployment section of `README.md`. Agree on the host, credential and proxy contracts first. Database provisioning and gateway work can then proceed independently. One integrator owns Compose and shared settings. Coordinate README edits with `refine-tasting-view-tabs`, which owns the UI documentation. Both that change and `extend-selected-wheel-segments` own their frontend work and can use the existing API contracts.

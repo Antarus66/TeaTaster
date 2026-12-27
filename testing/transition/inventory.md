@@ -40,6 +40,20 @@ Case names below identify examples in [the strict live plan](../../frontend/veri
 | `GET /api/v1/trash/` | `GET /api/v2/trash/` | history | bin | vendor-bin |
 | `POST /api/v1/trash/empty/` | `POST /api/v2/trash/purges/` | history | purge | vendor-purge |
 
+## Account operations added after retirement
+
+These five v2 operations have no historical v1 counterparts. Verify them
+against the current generated contract and live success cases. Keep them
+out of the evidence for the earlier dual release.
+
+| Account operation | Consumer | Live case |
+| --- | --- | --- |
+| `GET /api/v2/account/` | account | rights |
+| `GET /api/v2/account/export/` | account | exportNegotiated |
+| `DELETE /api/v2/account/` | account | erase |
+| `GET /api/v2/account/terms/` | registration | vendor-terms |
+| `POST /api/v2/account/terms/` | registration | vendor-acceptTerms |
+
 ## Caller and distribution review
 
 The tracked-file review covered `git ls-files`, references to both API prefixes, the version selector, legacy headers, relative API calls, generated operation IDs and browser helpers. Service paths below are relative to `frontend/src/features/<owner>/services/`. Each feature also owns its generated aliases in `types/` and tests alongside the callers. B removes the browser selector and all product v1 types, mocks and inputs. Denial and recovery fixtures remain independent of supported cases.

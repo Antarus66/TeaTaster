@@ -64,13 +64,22 @@ def validate_services(model, folder):
                 raise ValueError(key)
         if service.get("network_mode") or (service.get("ports") and name != "gateway"):
             raise ValueError(name + " ports")
-        if any(name != "db" or volume["type"] != "volume" for volume in service.get("volumes", [])):
+        volumes = [(v.get("type"), v.get("source"), v.get("target")) for v in service.get("volumes", [])]
+        expected = {
+            "db": [("volume", "tea-data", "/var/lib/postgresql/data")],
+            "api": [("volume", "tea-removals", "/var/lib/tea-removals")],
+        }
+        if volumes != expected.get(name, []):
             raise ValueError(name + " mounts")
         env = service.get("environment", {})
         if env.get("DEBUG", "0") != "0" or "LOCAL_GITHUB_CALLBACK" in env:
             raise ValueError(name + " environment")
         if secret_names.intersection(env):
             raise ValueError(name + " secret environment")
+        if name == "api" and service.get("healthcheck", {}).get("test") != [
+            "CMD", "python", "-m", "config.liveness"
+        ]:
+            raise ValueError("api liveness")
         if name in jobs and service.get("command") != ["python", "-m", "config.database", jobs[name]]:
             raise ValueError(name + " command")
         if name in ("api", "migrate") and (

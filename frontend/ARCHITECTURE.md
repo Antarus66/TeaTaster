@@ -43,7 +43,7 @@ deciding what to share. For code used across workflows, choose a role under
 | Directory under `src/shared` | Responsibility |
 | --- | --- |
 | types | Contracts for tea, tastings, wheel data and profile views |
-| constants | Shared infusion limits and measurement keys |
+| constants | Public identity, shared infusion limits and measurement keys |
 | models | Pure calculations grouped by subject, each with a public `index.ts` |
 | hooks | Reusable React hooks such as `useSquare` |
 | utils | Pure helpers such as the phone wheel sizing calculation |
@@ -156,6 +156,31 @@ Do not squeeze code together to meet an advisory line count.
 Run `npm run format` in `frontend/` to apply Prettier and the ESLint spacing rules. Use `npm run format:check`
 and `npm run lint` for read-only checks. The [ignore list](.prettierignore)
 excludes framework output and the generated token stylesheet.
+
+## Public identity
+
+The shell and sharing features import `publicIdentity` from `@/shared/constants`.
+Use `documentSubstitutions(publicIdentity)` once when publishing a notice.
+Save the rendered text, effective date and digest with its version. A later
+rename must leave published versions intact.
+
+Local builds without profile inputs use the Tea Taster development fixture.
+For a release, export the following values and run `npm run identity:check`
+from this directory before building. Pass the same values as Docker build
+arguments. A change requires a new image. Only supply approved public data.
+
+| Input | Purpose |
+| --- | --- |
+| `PUBLIC_ORIGIN` | Gateway origin used for the release comparison |
+| `TEA_PUBLIC_ORIGIN` | Same canonical HTTPS origin, without a trailing slash |
+| `TEA_PUBLIC_DISPLAY_NAME` | Both headers and page metadata |
+| `TEA_PUBLIC_SUPPORT_EMAIL`, `TEA_PUBLIC_PRIVACY_EMAIL` | Verified contact addresses |
+| `TEA_PUBLIC_OPERATOR_NAME`, `TEA_PUBLIC_RIGHTS_HOLDER` | Operator and copyright attribution, independently assigned |
+| `TEA_PUBLIC_BUSINESS_ADDRESS`, `TEA_PUBLIC_BUSINESS_ICO`, `TEA_PUBLIC_BUSINESS_REGISTRY` | Supply all three only for an approved business profile. Otherwise omit all three. |
+
+Preflight checks the format and the origin match. Confirm domain ownership,
+mail delivery and the approved publication details separately. Keep credentials
+and unrelated personal data out of the build arguments.
 
 ## Local checks
 

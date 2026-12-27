@@ -64,7 +64,7 @@ Production SHALL separate bootstrap, migration and application identities. The r
 Production SHALL serve the application on one HTTPS origin. It SHALL reject unknown hosts, derive the external scheme and client address only from a trusted path, and keep the database, API and web origins private.
 
 #### Scenario: Canonical origin
-- **WHEN** a browser navigates to the configured host over HTTP
+- **WHEN** a browser navigates to an application page on the configured host over HTTP
 - **THEN** the edge redirects to the canonical HTTPS origin before application handling
 - **AND** HTTPS requests reach the intended service without a redirect loop
 
@@ -72,6 +72,11 @@ Production SHALL serve the application on one HTTPS origin. It SHALL reject unkn
 - **WHEN** the requested host is outside the configured domain or a request arrives outside the permitted ingress path
 - **THEN** the application is unavailable through that request
 - **AND** client-supplied forwarding information cannot change the trusted host, protocol, client identity or administrative admission
+
+#### Scenario: Retired product traffic
+- **WHEN** a retired v1 product request reaches the HTTP or HTTPS gateway with or without a trailing slash
+- **THEN** it receives a non-cacheable 404 before redirection or forwarding
+- **AND** ordinary browser navigation still follows the canonical HTTPS policy
 
 ### Requirement: Bounded production traffic
 Production SHALL enforce finite, configurable per-client rates and bursts for login, callbacks, public share pages and reads, and costly API operations. Limits SHALL protect these workloads independently of static asset delivery and internal health checks.

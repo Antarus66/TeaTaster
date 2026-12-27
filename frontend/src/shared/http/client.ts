@@ -1,5 +1,5 @@
 import { Failure, responseFailure } from '@/shared/http/failure';
-import { checkResponse, knownSuccess } from '@/shared/http/validation/dispatch';
+import { checkResponse, isAccountRead, knownSuccess } from '@/shared/http/validation/dispatch';
 
 import { rejectDuplicateNames } from '@/shared/http/validation/json';
 import {
@@ -138,13 +138,11 @@ async function readResponse<T>(
 
   checkResponse(key, data);
 
-  if (negotiated && res.ok) {
-    if (key.media?.split(';', 1)[0].trim().toLowerCase() !== vendor) {
-      throw Error('Expected negotiated response');
-    }
-
-    rejectDuplicateNames(text);
+  if (negotiated && res.ok && key.media?.split(';', 1)[0].trim().toLowerCase() !== vendor) {
+    throw Error('Expected negotiated response');
   }
+
+  if (res.ok && (negotiated || isAccountRead(key))) rejectDuplicateNames(text);
 
   onResponse?.(metadata);
 
@@ -249,7 +247,9 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
 
   if (operation === 'v2_public_tasting') return entry<T>(operation, visit);
 
-  if (['v2_delete_session', 'v2_purge'].includes(operation)) throw Error('Expected a command');
+  if (['v2_delete_session', 'v2_delete_account', 'v2_purge'].includes(operation)) {
+    throw Error('Expected a command');
+  }
 
   const { context, csrf } = await observation(visit.from);
   const selected = target(operation, visit, context);
@@ -286,15 +286,16 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
 }
 
 export async function command(
-  operation: 'v2_purge' | 'v2_delete_session',
+  operation: 'v2_purge' | 'v2_delete_session' | 'v2_delete_account',
   visit: Visit,
 ): Promise<void> {
   const { context, csrf } = await observation(visit.from);
   const selected = target(operation, visit, context);
   const { data } = await follow(selected, visit.signal, csrf);
-  await confirmOwner(context, operation === 'v2_delete_session');
+  const ended = operation === 'v2_delete_session' || operation === 'v2_delete_account';
+  await confirmOwner(context, ended);
 
   if (data !== undefined) throw Error('Expected no content');
 
-  if (operation === 'v2_delete_session') resetDiscovery();
+  if (ended) resetDiscovery();
 }

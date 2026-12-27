@@ -4,7 +4,7 @@ import unittest
 
 from fixtures import ROOT
 sys.path.insert(0, str(ROOT / "deployment"))
-from release import CONTROLS, decision, template
+from release import CONTROLS, hardening_decision as decision, hardening_template as template
 
 
 class Release(unittest.TestCase):

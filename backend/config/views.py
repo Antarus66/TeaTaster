@@ -1,11 +1,15 @@
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import SAFE_METHODS, AllowAny
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView, set_rollback
+
+from tea.features.accounts.terms.queries import needs_acceptance, receipts_for
 
 from .conditions import reject_legacy
 from .controls import ControlRenderer
@@ -14,13 +18,33 @@ from .problems import PROBLEM_MEDIA, problem
 from .serializers import ReadinessSerializer
 
 
+def check_locked_write(user, rows, pk):
+    """Check terms in the same query that locks the owned resource."""
+    latest = receipts_for(user).values("version")[:1]
+    row = get_object_or_404(rows.only("pk").annotate(terms_version=latest), pk=pk)
+    version = row.terms_version
+    if needs_acceptance({"version": version} if version else None):
+        raise PermissionDenied
+
+
 class V2APIView(APIView):
+    terms_exempt = False
+    terms_checked_under_lock = ()
     renderer_classes = [JSONRenderer, ControlRenderer]
     parser_classes = [JSONParser]
     problem_fields = ()
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
+        if (
+            request.method not in SAFE_METHODS
+            and request.method in self.allowed_methods
+            and not self.terms_exempt
+            and request.method not in self.terms_checked_under_lock
+            and request.user.is_authenticated
+            and needs_acceptance(receipts_for(request.user).first())
+        ):
+            raise PermissionDenied
         # Conditional updates resolve ownership under lock first.
         if request.method not in SAFE_METHODS and request.method != "PATCH":
             reject_legacy(request)

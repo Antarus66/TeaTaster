@@ -28,9 +28,16 @@ const guest = {
   csrf: 'test',
   feature_flags: { tea_taster_probe: false, tasting_styles: false },
 };
-const account = { id: uuid, name: 'Tester', image: null, role: 'member' };
-const member = { csrf: 'test', user: { ...account, premium_styles: false } };
+const sessionUser = { id: uuid, name: 'Tester', image: null, role: 'member' };
+const member = { csrf: 'test', user: { ...sessionUser, premium_styles: false } };
 const receipt = { id: 7, draft_id: uuid };
+const reviewed = { kind: 'terms', locale: 'en', version: '1.0.0', digest: '3'.repeat(64) };
+const terms = {
+  state: 'current',
+  version: reviewed.version,
+  documents: [{ ...reviewed, language: 'en', path: '/terms?version=1.0.0' }],
+  receipt: { ...reviewed, accepted_at: date },
+};
 const empty = { results: [], next: null };
 const history = {
   aromas: [choice],
@@ -60,7 +67,86 @@ const readiness = [200, 503].map((status) =>
     ['/ready', '/ready'],
   ),
 );
+const account = {
+  id: uuid,
+  name: 'Member',
+  email: null,
+  method: 'github',
+  receipt: terms.receipt,
+  protected: false,
+};
+const snapshot = {
+  schema_version: 1,
+  created_at: date,
+  account,
+  terms: [terms.receipt],
+  teas: [],
+  tastings: [],
+  observations: [],
+  picks: [],
+  grants: [],
+  purged: [],
+};
 const successes = [
+  example(
+    'GET',
+    'account/',
+    200,
+    [
+      account,
+      { ...account, name: null, method: null, receipt: null },
+      { ...account, email: 'owner@example.org', protected: true },
+    ],
+    [
+      { ...account, id: 'x' },
+      { ...account, protected: 'yes' },
+      { ...account, receipt: {} },
+      { ...account, identity: uuid },
+    ],
+    ['/id', '/protected', '/receipt/accepted_at', '/identity'],
+  ),
+  example(
+    'GET',
+    'account/export/',
+    200,
+    [
+      snapshot,
+      {
+        ...snapshot,
+        grants: [{ tasting_id: 4, include_notes: true }],
+        purged: [{ draft_id: uuid, tasting_id: 7 }],
+      },
+    ],
+    [
+      { ...snapshot, schema_version: 2 },
+      { ...snapshot, picks: [{}] },
+      { ...snapshot, grants: [{ tasting_id: 4, include_notes: false, token: 'x' }] },
+      { ...snapshot, _actions: {} },
+    ],
+    ['/schema_version', '/picks/0/group_id', '/grants/0/token', '/_actions'],
+  ),
+  ...['GET', 'POST'].map((method) =>
+    example(
+      method,
+      'account/terms/',
+      200,
+      method === 'POST'
+        ? [terms]
+        : [
+            terms,
+            { ...terms, state: 'registration', receipt: null },
+            { ...terms, state: 'required', receipt: null },
+            { ...terms, state: 'notice' },
+          ],
+      [
+        { ...terms, state: 'unknown' },
+        { ...terms, receipt: { ...terms.receipt, accepted_at: 'today' } },
+        { ...terms, documents: [reviewed] },
+        { ...terms, owner: 'foreign' },
+      ],
+      ['/state', '/receipt/accepted_at', '/documents/0/language', '/owner'],
+    ),
+  ),
   example(
     'GET',
     'session/',
@@ -69,7 +155,7 @@ const successes = [
       guest,
       { ...member, feature_flags: { tea_taster_probe: true } },
       { ...member, feature_flags: { tea_taster_probe: false, tasting_styles: true } },
-      { ...member, user: { ...account, premium_styles: true } },
+      { ...member, user: { ...sessionUser, premium_styles: true } },
     ],
     [
       { csrf: 'test' },
@@ -78,9 +164,9 @@ const successes = [
       { ...guest, user: {} },
       { ...member, user: { ...member.user, id: 'invalid' } },
       { ...member, user: { ...member.user, role: 'owner' } },
-      { ...member, user: account },
-      { ...member, user: { ...account, premium_styles: null } },
-      { ...member, user: { ...account, premium_styles: 'true' } },
+      { ...member, user: sessionUser },
+      { ...member, user: { ...sessionUser, premium_styles: null } },
+      { ...member, user: { ...sessionUser, premium_styles: 'true' } },
       { ...guest, feature_flags: null },
       { ...guest, feature_flags: {} },
       { ...guest, feature_flags: { tea_taster_probe: 'true' } },

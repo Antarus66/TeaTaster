@@ -17,6 +17,18 @@ MIGRATIONS = {
     "0014_lifecycle_version": (
         "79c76664caa70173c1ead14eff0770345caa1780e4a7a5f8e18dd814c965b4ad"
     ),
+    "0015_identity_premium_styles": (
+        "91c7d55df854ce247b627a9af93077d19a85a3ebf64f0d8c910c18fd90adec09"
+    ),
+    "0015_retention": (
+        "0225bfebe8485077c23f249f593ee50825e68283161836a519de4993b102d12d"
+    ),
+    "0016_terms_receipt": (
+        "dea1cb13f0104f173b18d86177b901af9335a73370d840459e215c86f5b5a091"
+    ),
+    "0017_merge_styles_and_terms": (
+        "5ab014206f6e74fe3a8b97ac91599640e97517cb56ddf7e8cdff51eea5aeea98"
+    ),
 }
 SCHEMA_DIGEST = "84a6e967e6417e7277d1436fbc9419af66c43e27511d2f0d039866de9e1d4e95"
 PATCH = "application/json, application/x-www-form-urlencoded, multipart/form-data"

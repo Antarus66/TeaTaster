@@ -10,18 +10,22 @@ import { files } from '#verification/openapi/pair.mjs';
 
 const { operations } = createRequire(import.meta.url)(resolve(files.validators));
 
-test('the v2 resource matrix names 20 operations, with only logout and purge empty', () => {
+test('the v2 resource matrix names 25 operations, with logout, erasure and purge empty', () => {
   const cases = resourceExamples();
   const routes = cases.map(({ method, path }) => method + ' ' + path);
-  assert.equal(new Set(routes).size, 20);
-  assert.equal(cases.length, 98);
+  assert.equal(new Set(routes).size, 25);
+  assert.equal(cases.length, 121);
   assert.equal(new Set(cases.map(key)).size, cases.length);
   assert.deepEqual(
     cases
       .filter((row) => row.media === null)
       .map(key)
       .sort(),
-    ['DELETE /api/v2/session/ 204 -', 'POST /api/v2/trash/purges/ 204 -'],
+    [
+      'DELETE /api/v2/account/ 204 -',
+      'DELETE /api/v2/session/ 204 -',
+      'POST /api/v2/trash/purges/ 204 -',
+    ],
   );
 
   for (const route of new Set(routes)) {

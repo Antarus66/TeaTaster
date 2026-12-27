@@ -23,7 +23,7 @@ export type Observation = {
 
 const observations = new WeakMap<object, Observation>();
 let discovery: Observation | undefined;
-let owner: string | undefined;
+let owner: string | symbol | undefined;
 let generation = 0;
 let sequence = 0;
 let pending: Promise<unknown> | undefined;
@@ -38,29 +38,38 @@ export function resetDiscovery() {
   csrf = '';
 }
 
+function sessionOwner(user: unknown, links: unknown) {
+  if (user === null) {
+    // Pending registrations expose no stable identity. Even an unchanged terms
+    // link can now belong to another applicant after a provider callback.
+    return Object.hasOwn(record(links), 'terms') ? Symbol('registration') : undefined;
+  }
+
+  const { id } = record(user);
+
+  if (typeof id !== 'string' || !id) throw Error('Invalid session');
+
+  return id;
+}
+
 export function beginSession<T>(read: () => Promise<T>) {
   const ticket = ++sequence;
   const task = read()
     .then((value) => {
       if (ticket !== sequence) throw Error('Outdated session');
 
-      const data = record(record(value).data);
-      const identity = data.user === null ? undefined : record(data.user).id;
+      const envelope = record(value);
+      const data = record(envelope.data);
+      const identity = sessionOwner(data.user, envelope._links);
 
-      if (
-        (data.user !== null && (typeof identity !== 'string' || !identity)) ||
-        typeof data.csrf !== 'string' ||
-        !data.csrf
-      ) {
-        throw Error('Invalid session');
-      }
+      if (typeof data.csrf !== 'string' || !data.csrf) throw Error('Invalid session');
 
       if (identity !== owner || !discovery) generation++;
 
-      owner = typeof identity === 'string' ? identity : undefined;
+      owner = identity;
       csrf = data.csrf;
       discovery = {
-        controls: structuredClone(record(value)),
+        controls: structuredClone(envelope),
         epoch: generation,
         operation: 'v2_session',
         href: '/api/v2/session/',
@@ -164,4 +173,39 @@ export function providerTarget(name: string, next: string) {
   }
 
   return action.href;
+}
+
+export async function verificationTarget(from: object, purpose: 'delete' | 'export') {
+  const { context, csrf } = await observation(from);
+  assertCurrent(context);
+  const data = record(context.controls.data);
+
+  if (
+    context.operation !== 'v2_account' ||
+    !owner ||
+    data.id !== owner ||
+    typeof data.method !== 'string' ||
+    !['github', 'google', 'facebook'].includes(data.method)
+  ) {
+    throw Error('Refresh your account');
+  }
+
+  const action = record(record(context.controls._actions)['verify-' + purpose]);
+  only(action, ['href', 'method', 'type', 'input', 'requires', 'values']);
+  const values = record(action.values);
+  only(values, ['purpose', 'next']);
+
+  if (
+    action.href !== '/accounts/' + data.method + '/login/' ||
+    action.method !== 'POST' ||
+    action.input !== 'verify' ||
+    action.type !== 'application/x-www-form-urlencoded' ||
+    JSON.stringify(action.requires) !== '["csrf"]' ||
+    values.purpose !== purpose ||
+    values.next !== '/account'
+  ) {
+    throw Error('Invalid verification');
+  }
+
+  return { href: action.href, csrf, next: values.next, purpose };
 }

@@ -7,6 +7,9 @@ export const SessionContext = createContext<{
   user: User | null | undefined;
   featureFlags?: Session['feature_flags'];
   failed: boolean;
+  checking?: boolean;
+  erased?: boolean;
+  onAccountErased?: () => void;
   refresh: () => void;
   login: () => void;
   logout: () => void;

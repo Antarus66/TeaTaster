@@ -20,7 +20,7 @@ async function rehearse(stack) {
   try {
     const context = await browser.newContext({ baseURL: stack.origin });
     const page = await context.newPage();
-    const audit = await track(page, stack.origin, 'v2');
+    const audit = await track(page, stack.origin, 'v2', { registration: true });
     step = 'create tasting and lose v2 success';
     const owner = await begin(page, 'v2');
     const receipt = await audit.submit(1);

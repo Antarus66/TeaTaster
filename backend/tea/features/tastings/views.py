@@ -8,7 +8,7 @@ from config.conditions import conditional_response, require_current
 from config.contracts import problem_responses
 from config.controls import negotiated, present
 from config.navigation import detail, review
-from config.views import V2APIView
+from config.views import V2APIView, check_locked_write
 from tea.common.pagination import page_response
 
 from .exceptions import DraftConflictError, TastingInputError
@@ -119,7 +119,7 @@ def _detail_response(request, row):
 
 def _correct_tasting(request, pk):
     with locked_tastings(request.user) as rows:
-        get_object_or_404(rows.only("pk"), pk=pk)
+        check_locked_write(request.user, rows, pk)
         row = get_object_or_404(locked_tasting_details(request.user), pk=pk)
         require_current(request, _detail_response(request, row))
         serializer = TastingMetadataSerializer(data=request.data)
@@ -135,6 +135,7 @@ def _correct_tasting(request, pk):
 
 
 class VersionedTastingDetailView(V2APIView):
+    terms_checked_under_lock = ("PATCH",)
     problem_fields = frozenset(TastingMetadataSerializer().fields)
 
     @extend_schema(

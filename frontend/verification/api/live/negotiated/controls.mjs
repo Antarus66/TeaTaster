@@ -41,6 +41,8 @@ export function session(value, user) {
   const links = user
     ? {
         ...wheel,
+        terms: link(root + 'account/terms/'),
+        account: link(root + 'account/'),
         'tea-types': link(root + 'tea-types/'),
         teas: link(root + 'teas/{?archived}'),
         timeline: link(root + 'tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),

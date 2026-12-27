@@ -116,7 +116,27 @@ reviewed schema translations and their removal conditions.
 
 ### Production
 
+See the [managed hosting and CI guide](deployment/HOSTING.md) for Lightsail Small, Neon Free and owner-controlled releases.
+Run `python3 -B deployment/preflight.py` from the root to check the local
+revision, public inputs and workflow hashes without signing in. The
+[offline release guide](deployment/DELIVERY.md) covers rehearsal, costs
+and the remaining provider connections.
+
+Pull requests and main run **Tea Taster CI**. A pass never changes the running service.
+Only the owner can start **Prepare release**, which closes access for maintenance
+and requires a verified recovery point before changing existing data. The service
+stays private during testing. The owner separately starts **Deploy production**
+for the verified candidate. Check the workflow summary and protected evidence
+before admission or rollback. The planned node costs $15 per month with a target
+of about $20 total. Recheck all charges before provisioning. The live setup and
+[recovery drill](deployment/DRILL.md) still need verification.
+
 Follow the [production runbook](deployment/README.md) with a dedicated project, private inputs and a verified backup. From the repository root run `python3 deployment/launch.py /secure/tea tea-release-main check` before building. Keep public access closed until the release checks and operator approval are recorded.
+
+Before opening public access, review the [launch checks](testing/deployment/LAUNCH.md),
+[fixed retention rules](docs/privacy/retention.md) and [isolated recovery procedure](docs/privacy/recovery.md).
+The development profile uses preview notices. Keep public access closed until the
+operator has verified the production settings and approved the tested candidate.
 
 In production, readiness is internal to the API container. In development, check `/api/v1/ready/` for database and migration readiness. Development also serves `/api/v1/schema/`, `/api/v1/swagger/` and `/api/v1/redoc/`.
 
@@ -161,3 +181,15 @@ For the publication journey, create a superuser named `browser-admin` only in th
 ### Existing local GitHub OAuth app
 
 If GitHub still lists `http://localhost:3000/api/auth/callback/github` for the previous NextAuth app, use `docker compose -f compose.yaml -f compose.github.yaml up -d --build` with development settings and open `http://localhost:8080`. The additional loopback listener forwards only the GitHub callback to Django. Keep port 3000 available. Use the standard Compose configuration once the provider is registered for the new URL.
+
+## Source and redistribution
+
+The [proprietary notice](LICENSE) permits portfolio inspection and professional
+review. Public visibility and GitHub's [platform permissions](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content)
+do not grant general permission to ship a copy. Contact the repository owner
+for written permission before reuse outside that scope, including a free
+public deployment. Do not include private data in a public request.
+
+See the [third-party inventory](THIRD_PARTY_NOTICES.md) before distribution.
+The source notice is separate from the service terms and users' rights in
+their content.

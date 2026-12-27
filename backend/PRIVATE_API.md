@@ -12,7 +12,7 @@ The [Django routes](tea/urls.py), serializers and view annotations publish
 the authoritative OpenAPI document. With the development stack running,
 read `/api/v1/schema/?format=json` or use `/api/v1/swagger/` or
 `/api/v1/redoc/`. Keep the [generated types and validators](../README.md#api-types-and-response-checks)
-together. The document covers the 20 v2 product operations and the
+together. The document covers the v2 product operations and the
 operational GET probe. The documentation paths are development tools.
 
 | Request | Development gateway | Production ingress |
@@ -31,11 +31,11 @@ and `/share/{token}` browser bookmarks still work for available results.
 
 Use the Django session cookie for private requests. GET `/api/v2/session/`
 after login to obtain a fresh CSRF token. Send `X-CSRFToken` on private
-writes. Login provisions the account identity. Session GET and HEAD
+writes. Completed registration provisions the account identity. Session GET and HEAD
 only read it. A guest receives a null user and a token. If an authenticated
 account has no identity, the read returns 503. Preserve pending work and
 check provisioning and migrations. DELETE the session without a body to
-sign out.
+sign out or cancel a pending registration.
 
 The v2 session also returns `feature_flags` beside `user` and `csrf` in
 ordinary JSON and under `data` in negotiated JSON. The server publishes boolean
@@ -55,7 +55,8 @@ Record only route templates and redacted outcomes.
 
 | Target | Operations and result |
 | --- | --- |
-| session/ | GET 200 with user or null and CSRF. DELETE 204 for a member. |
+| session/ | GET 200 with user or null and CSRF. DELETE 204 for a member or pending registration. |
+| account/terms/ | GET 200 with the decision state and documents. POST 200 with the recorded receipt. |
 | wheels/current/ and wheels/{id}/ | GET 200 with the selected publication. |
 | tea-types/ | GET 200 with the ordered type array. |
 | teas/ | GET 200 with results and next. POST 201 with tea and Location. |
@@ -67,6 +68,27 @@ Record only route templates and redacted outcomes.
 | public/tastings/{token}/ | Anonymous GET 200 with the public projection. |
 | trash/ | GET 200 with trashed summaries and entry versions. |
 | trash/purges/ | POST 204 with no representation. |
+
+### Terms and pending registration
+
+A verified new applicant remains a guest. Follow the session’s `terms` link
+only when offered. GET the state, version, localized documents and latest
+receipt or null. HEAD has no body. A negotiated response has `_links.self`,
+`_actions` and `data`. Plain JSON returns the same data without controls.
+Only `registration` and `required` offer `accept-terms`. An existing
+`current` receipt or an informational `notice` needs no decision.
+Pending approval of revised terms blocks ordinary member writes. The
+member can still sign out and exercise data rights.
+
+After an affirmative choice POST the reviewed document’s `kind` (terms),
+`locale`, `version` and `digest` with `accepted` set to true and a fresh
+CSRF header. Omit timestamps and identity fields. Repeat submissions
+preserve the first receipt and UTC time. Rediscover the session after
+success. A malformed choice returns 400, an invalid session or CSRF
+returns 403 and an outdated review returns 409. Verify the problem type
+and status, then refresh stale documents and require a new choice.
+
+### Tasting and collection operations
 
 Use the current publication for a new tasting and its pinned positive
 numeric ID for a saved tasting. If that publication is unavailable, report
@@ -296,6 +318,36 @@ instead of repeating a write. Finish and freeze a complete traversal
 before confirming a purge. Server authorization is independent of every
 control. Use the [relocation rehearsal](../testing/relocation/README.md)
 to check compatible route moves in a disposable contract.
+
+## Private account rights
+
+A member session advertises `account`. These operations remain available
+during a required terms update. All replies vary on Cookie and Accept and
+use private no-store caching. GET supports bodyless HEAD. Failures are
+`application/problem+json`, with 403 for denied access, 406 for an unsupported
+response type and 503 for unavailable identity or incomplete processing.
+
+- GET `/api/v2/account/` returns 200 with the signed-in identity, nullable
+  name, verified email, provider and latest receipt, plus protected status.
+  Follow only the negotiated controls offered on this observation.
+- POST the offered `verify-export` or `verify-delete` provider form, including
+  its fixed purpose, `next=/account` and CSRF token. Return to Account and
+  read the controls again. Proof expires after five minutes and is bound to
+  the session, provider identity and purpose.
+- GET `/api/v2/account/export/` follows `export-account` and returns 200.
+  Plain JSON is an attachment. For negotiated JSON save only the validated
+  data after comparing the identity. Schema 1 includes stable references
+  for archived and active teas, saved and trashed tastings, groups, picks,
+  grants, receipts and purge retry records. The service encodes a consistent
+  snapshot in a private buffer limited to 16 MiB. Incomplete files fail
+  with 503. Browser drafts remain local.
+- DELETE `/api/v2/account/` requires the observed `delete-account` action,
+  CSRF and a JSON object with literal `confirm: true` and the offered opaque
+  `confirmation` value. No target owner is accepted. Invalid input returns
+  400, an unsupported body type 415 and stale proof 403. Only explicit final
+  confirmation can produce an empty 204. Do not retry automatically.
+  Recheck the session after failure because journal delivery can fail after
+  database commit. Staff and superusers need separate administrator recovery.
 
 ## Upgrade and rollback
 

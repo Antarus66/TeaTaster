@@ -57,9 +57,12 @@ startup. Refocus or reload the tab to refresh its session. Inspect
 `GET /api/v2/session/` for `feature_flags.tea_taster_probe` in JSON or
 `data.feature_flags.tea_taster_probe` in the negotiated representation.
 
-For [production](../deployment/README.md#configure-a-private-candidate), supply
-the Production SDK key in the optional API-only file `LAUNCHDARKLY_SDK_KEY`.
-Remove that file and redeploy to disable the provider. Each connected Django
+For [production Compose](../deployment/README.md#configure-a-private-candidate),
+use the optional API-only file `LAUNCHDARKLY_SDK_KEY`. For the managed
+[Lightsail profile](../deployment/DELIVERY.md), the controller maps this
+optional API credential to `TEA_INPUT_LAUNCHDARKLY_SDK_KEY` in the serving
+container only. Leave it absent until secret handling is verified. Remove
+the credential and redeploy to disable the provider. Each connected Django
 worker counts toward LaunchDarkly service connections. The Developer plan
 currently includes five averaged over a month. Check the linked plan before
 scaling workers, replicas or environments.

@@ -23,6 +23,9 @@ MODEL_OWNERS = {
     "Pick": "tastings",
     "PurgedReceipt": "tastings",
     "ShareLink": "sharing",
+    "RecoveryPosition": "retention",
+    "RemovalEvent": "retention",
+    "TermsReceipt": "accounts.terms",
 }
 REGISTERED = [
     models.CatalogNode,

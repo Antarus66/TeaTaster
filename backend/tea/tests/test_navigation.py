@@ -1,10 +1,9 @@
 """Check the media vocabulary independently of the schema generator."""
 
-from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
-from tea.tests.fixtures import payload
+from tea.tests.fixtures import accepted_member, payload
 
 VENDOR = "application/vnd.tea-taster+json"
 SESSION = "/api/v2/session/"
@@ -15,7 +14,7 @@ TASTINGS = "/api/v2/tastings/"
 class NavigationTests(TestCase):
     def setUp(self):
         self.client = APIClient(HTTP_ACCEPT=VENDOR)
-        self.owner = User.objects.create_user("navigator")
+        self.owner = accepted_member("navigator")
         self.client.force_login(self.owner)
 
     def read(self, url):
@@ -29,6 +28,7 @@ class NavigationTests(TestCase):
     @override_settings(PROVIDERS=("github",))
     def test_guest_and_owner_controls_are_disjoint(self):
         member = self.read(SESSION)
+        self.assertEqual(member["_links"]["terms"]["href"], "/api/v2/account/terms/")
         self.assertEqual(
             set(member["_actions"]), {"create-tea", "save-tasting", "sign-out"}
         )
@@ -42,6 +42,8 @@ class NavigationTests(TestCase):
                 "timeline",
                 "tasting",
                 "trash",
+                "terms",
+                "account",
             },
         )
         self.client.logout()

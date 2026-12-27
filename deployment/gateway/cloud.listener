@@ -1,0 +1,54 @@
+# Validation maps are evaluated before accepting any forwarded identity.
+map $http_host $origin_host {
+    default 0;
+    ${LIGHTSAIL_ORIGIN} 1;
+}
+map $http_x_tea_origin $origin_key {
+    default 0;
+    include /etc/nginx/tea/origin.map;
+}
+map $http_x_tea_deployment $deployment_match {
+    default 0;
+    "~^${TEA_DEPLOYMENT}$" 1;
+}
+# The geo module treats invalid addresses as 255.255.255.255.
+geo $http_x_tea_viewer $viewer_address {
+    default 1;
+    255.255.255.254/31 0;
+}
+map "$request_method|$request_uri" $liveness {
+    default 0;
+    "~^GET[|]/healthz$" 1;
+}
+map "$liveness:$origin_host:$origin_key:$deployment_match:$viewer_address:$http_cloudfront_forwarded_proto" $admission {
+    default deny;
+    ~^1: health;
+    ~^0:1:1:1:1:https$ accept;
+    ~^0:1:1:1:1:http$ redirect;
+}
+
+server {
+    listen 8080 default_server;
+    resolver_timeout 2s;
+    server_tokens off;
+    default_type application/json;
+    if ($admission = deny) { return 403 '{}'; }
+    if ($uri ~ "^/api/v1(/|$)") { return 404 '{}'; }
+    if ($admission = redirect) { return 308 https://${PUBLIC_HOST}$request_uri; }
+
+    location = /healthz {
+        if ($liveness = 0) { return 404; }
+        access_log off;
+        proxy_pass_request_headers off;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host localhost;
+        proxy_connect_timeout 1s;
+        proxy_read_timeout 2s;
+        proxy_intercept_errors on;
+        error_page 400 403 404 500 502 503 504 =503 @offline;
+        proxy_pass http://127.0.0.1:8000/healthz;
+    }
+    location @offline {
+        return 503 '{}';
+    }

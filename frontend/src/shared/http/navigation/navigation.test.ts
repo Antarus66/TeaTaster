@@ -1,6 +1,11 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { command, navigate } from '@/shared/http/client';
-import { providerTarget, resetDiscovery } from '@/shared/http/navigation/session';
+import {
+  observation,
+  providerTarget,
+  resetDiscovery,
+  verificationTarget,
+} from '@/shared/http/navigation/session';
 
 const media = 'application/vnd.tea-taster+json';
 const base = '/api/v2/';
@@ -28,6 +33,8 @@ const member = {
     'current-wheel': href('wheels/current/'),
     wheel: href('wheels/{id}/'),
     teas: href('teas/{?archived}'),
+    terms: href('account/terms/'),
+    account: href('account/'),
     'tea-types': href('tea-types/'),
     timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),
     tasting: href('tastings/{id}/'),
@@ -45,7 +52,7 @@ const mock = vi.fn<typeof fetch>();
 function entry(value: unknown = member) {
   vi.stubGlobal('fetch', mock);
   mock.mockResolvedValueOnce(respond(value));
-  return navigate('v2_session');
+  return navigate<object>('v2_session');
 }
 afterEach(() => {
   resetDiscovery();
@@ -310,4 +317,183 @@ test('a guest refresh after logout still acknowledges the completed deletion', a
   });
   result.resolve(new Response(null, { status: 204 }));
   await expect(logout).resolves.toBeUndefined();
+});
+
+function accountOffer() {
+  const identity = member.data.user;
+  return {
+    data: {
+      id: identity.id,
+      name: identity.name,
+      email: null,
+      method: 'github',
+      receipt: null,
+      protected: false,
+    },
+    _links: { self: href('account/') },
+    _actions: {
+      'verify-export': {
+        ...post('unused', 'verify'),
+        type: 'application/x-www-form-urlencoded',
+        href: '/accounts/github/login/',
+        values: { next: '/account', purpose: 'export' },
+      },
+      'delete-account': {
+        ...post('account/', 'delete-account'),
+        method: 'DELETE',
+        values: { confirmation: 'a'.repeat(64) },
+      },
+    },
+  };
+}
+
+test('erasure requires an observed confirmation and discards all controls on a single 204', async () => {
+  await entry();
+  const offer = accountOffer();
+  mock.mockResolvedValueOnce(respond(offer));
+  const from = await navigate<object>('v2_account', { relation: 'account' });
+  expect(await verificationTarget(from, 'export')).toEqual({
+    href: '/accounts/github/login/',
+    purpose: 'export',
+    next: '/account',
+    csrf: 'proof',
+  });
+  await expect(verificationTarget(from, 'delete')).rejects.toThrow();
+  const relation = 'delete-account';
+  const body = { confirm: true, confirmation: offer._actions[relation].values.confirmation };
+
+  for (const invalid of [
+    { ...body, confirm: false },
+    { ...body, owner: 'foreign' },
+    { ...body, confirmation: 'b'.repeat(64) },
+  ]) {
+    await expect(command('v2_delete_account', { from, relation, body: invalid })).rejects.toThrow();
+  }
+
+  expect(mock).toHaveBeenCalledTimes(2);
+  mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  await command('v2_delete_account', { from, relation, body });
+  expect(mock).toHaveBeenLastCalledWith(
+    base + 'account/',
+    expect.objectContaining({ method: 'DELETE', body: JSON.stringify(body) }),
+  );
+  await expect(command('v2_delete_account', { from, relation, body })).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(3);
+});
+
+test('verification rejects foreign form actions, cloned controls and session replacement', async () => {
+  await entry();
+  const offer = accountOffer();
+  offer._actions['verify-export'].href = '//fake.example/login/';
+  mock.mockResolvedValueOnce(respond(offer));
+  const from = await navigate<object>('v2_account', { relation: 'account' });
+  await expect(verificationTarget(from, 'export')).rejects.toThrow();
+  await expect(verificationTarget(offer, 'export')).rejects.toThrow();
+  await entry({
+    ...member,
+    data: {
+      ...member.data,
+      user: { ...member.data.user, id: 'cbb0125a-1cf7-4e3a-a21a-330fe101ec69' },
+    },
+  });
+  await expect(
+    command('v2_delete_account', {
+      from,
+      relation: 'delete-account',
+      body: { confirm: true, confirmation: 'a'.repeat(64) },
+    }),
+  ).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(3);
+});
+
+const guest = {
+  data: { user: null, csrf: 'guest' },
+  _links: { wheel: member._links.wheel, 'current-wheel': member._links['current-wheel'] },
+  _actions: {},
+};
+
+function registration(csrf: string) {
+  return {
+    data: { user: null, csrf },
+    _links: { ...guest._links, terms: member._links.terms },
+    _actions: { 'sign-out': member._actions['sign-out'] },
+  };
+}
+
+test.each(['agree', 'cancel'])(
+  'never sends a pending %s with a replacement session',
+  async (action) => {
+    const session = await entry(registration('first'));
+    const document = {
+      kind: 'terms',
+      locale: 'en',
+      version: '1.0.0',
+      digest: 'a'.repeat(64),
+    };
+    mock.mockResolvedValueOnce(
+      respond({
+        data: {
+          state: 'registration',
+          version: document.version,
+          receipt: null,
+          documents: [{ ...document, language: 'en', path: '/terms?lang=en&version=1.0.0' }],
+        },
+        _links: { self: member._links.terms },
+        _actions: { 'accept-terms': post('account/terms/', 'accept-terms') },
+      }),
+    );
+    const review = await navigate<object>('v2_terms', { relation: 'terms', from: session });
+    const decide = () =>
+      action === 'cancel'
+        ? command('v2_delete_session', { relation: 'sign-out', from: session })
+        : navigate('v2_accept_terms', {
+            relation: 'accept-terms',
+            from: review,
+            body: { ...document, accepted: true },
+          });
+    const second = Promise.withResolvers<Response>();
+    mock.mockReturnValueOnce(second.promise);
+    const refresh = navigate<object>('v2_session');
+    const queued = decide();
+    second.resolve(respond(registration('second')));
+    const replacement = await refresh;
+    await expect(queued).rejects.toThrow('Account changed');
+    await expect(decide()).rejects.toThrow('Refresh this view');
+    expect((await observation(replacement)).csrf).toBe('second');
+    expect(mock.mock.calls.map(([, options]) => options?.method)).toEqual(['GET', 'GET', 'GET']);
+  },
+);
+
+test('only a pending guest always needs a new review, even with an unchanged CSRF value', async () => {
+  const ordinary = await entry(guest);
+  await entry(guest);
+  await expect(observation(ordinary)).resolves.toBeDefined();
+  const first = await entry(registration('guest'));
+  await expect(observation(ordinary)).rejects.toThrow();
+  const second = await entry(registration('guest'));
+  await expect(observation(first)).rejects.toThrow();
+  await entry(guest);
+  await expect(observation(second)).rejects.toThrow();
+  const signedIn = await entry();
+  await entry({ ...member, data: { ...member.data, csrf: 'fresh' } });
+  expect((await observation(signedIn)).csrf).toBe('fresh');
+});
+
+test('a late cancellation response cannot clear the next pending registration', async () => {
+  const first = await entry(registration('first'));
+  const response = Promise.withResolvers<Response>();
+  mock.mockReturnValueOnce(response.promise);
+  const cancel = command('v2_delete_session', { relation: 'sign-out', from: first });
+  await Promise.resolve();
+  expect(mock).toHaveBeenLastCalledWith(
+    base + 'session/',
+    expect.objectContaining({
+      method: 'DELETE',
+      headers: expect.objectContaining({ 'X-CSRFToken': 'first' }),
+    }),
+  );
+  const replacement = await entry(registration('second'));
+  response.resolve(new Response(null, { status: 204 }));
+  await expect(cancel).rejects.toThrow('Account changed');
+  expect((await observation(replacement)).csrf).toBe('second');
 });

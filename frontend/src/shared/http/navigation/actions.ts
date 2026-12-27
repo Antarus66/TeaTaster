@@ -1,4 +1,5 @@
 import {
+  acceptance,
   fields,
   list,
   tea,
@@ -17,6 +18,8 @@ type Contract = {
 };
 
 const contracts = new Map<string, Contract>([
+  ['accept-terms', { operation: 'v2_accept_terms', method: 'POST', check: acceptance }],
+  ['delete-account', { operation: 'v2_delete_account', method: 'DELETE' }],
   ['sign-out', { operation: 'v2_delete_session', method: 'DELETE' }],
   ['create-tea', { operation: 'v2_create_tea', method: 'POST', check: tea }],
   ['edit-tea', { operation: 'v2_update_tea', method: 'PATCH', check: (body) => tea(body, true) }],
@@ -105,12 +108,27 @@ export function actionInput(
     !href ||
     action.method !== method ||
     input !== (contract.input ?? relation) ||
-    type !== (method === 'DELETE' ? 'none' : 'application/json') ||
+    type !== (relation === 'sign-out' ? 'none' : 'application/json') ||
     !list(requires) ||
     requires.length !== required.length ||
     required.some((name, index) => requires[index] !== name)
   ) {
     throw Error('Unexpected action control');
+  }
+
+  if (relation === 'delete-account') {
+    if (
+      !fields(values, ['confirmation']) ||
+      typeof values.confirmation !== 'string' ||
+      !/^[0-9a-f]{64}$/.test(values.confirmation) ||
+      !fields(body, ['confirm', 'confirmation']) ||
+      body.confirm !== true ||
+      body.confirmation !== values.confirmation
+    ) {
+      throw Error('Confirm the reviewed account again');
+    }
+
+    return { href, method, body };
   }
 
   checkValues(contract, values, body);

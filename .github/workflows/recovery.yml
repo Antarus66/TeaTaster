@@ -1,0 +1,21 @@
+name: Protected recovery
+on:
+  schedule:
+    - cron: '17 3 * * *'
+    - cron: '17 4 1 * *'
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        options: [backup, drill]
+        required: true
+permissions: {}
+concurrency:
+  group: tea-production
+  cancel-in-progress: false
+jobs:
+  recovery:
+    uses: ./.github/workflows/protected-recovery.yml
+    permissions:
+      contents: read
+      id-token: write

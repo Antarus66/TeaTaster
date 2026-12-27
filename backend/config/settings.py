@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
-from .social import PROVIDERS
+from .social import PROVIDERS, provider_options
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -30,6 +30,8 @@ FEATURE_FLAG_SDK_KEY = os.getenv("LAUNCHDARKLY_SDK_KEY", "").strip()
 FEATURE_FLAGS_FILE = os.getenv("FEATURE_FLAGS_FILE", "").strip() if DEBUG else ""
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+# Keep provider and admin notices in the server session until logout.
+MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 INSTALLED_APPS = [
     "tea.site.TeaAdminConfig",
     "django.contrib.auth",
@@ -168,15 +170,19 @@ AUTHENTICATION_BACKENDS = [
 ]
 SOCIALACCOUNT_PROVIDERS = {
     name: {
+        **options,
         "APP": {
             "client_id": os.getenv(name.upper() + "_ID", ""),
             "secret": os.getenv(name.upper() + "_SECRET", ""),
-        }
+        },
     }
-    for name in PROVIDERS
+    for name, options in provider_options().items()
 }
 SOCIALACCOUNT_ADAPTER = "tea.features.accounts.adapters.SocialAccountAdapter"
+SOCIALACCOUNT_STORE_TOKENS = False
+SOCIALACCOUNT_QUERY_EMAIL = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
 ACCOUNT_UNIQUE_EMAIL = False
 ACCOUNT_EMAIL_VERIFICATION = "none"
 LOGIN_REDIRECT_URL = "/"

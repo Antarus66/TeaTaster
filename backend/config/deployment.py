@@ -108,15 +108,26 @@ def validate_config(values):
 
 
 def credentials(keys, folder=Path("/run/secrets")):
+    return validate_inputs(values_from_files(keys, folder))
+
+
+def values_from_files(keys, folder):
     result = {}
     for key in keys:
         try:
             value = (folder / key).read_text().rstrip("\n")
         except (OSError, UnicodeError):
             raise InvalidSetting(key) from None
+        result[key] = value
+    return result
+
+
+def validate_inputs(values):
+    result = {}
+    for key, value in values.items():
         if key == "DJANGO_SECRET_KEY":
             minimum = 50
-        elif key in DATABASE_KEYS:
+        elif key in DATABASE_KEYS or key == "BACKUP_PASSWORD":
             minimum = 32
         elif key.endswith("_ID"):
             minimum = 1

@@ -97,3 +97,15 @@ button.review.centered {
 .readings {
   position: relative;
 }
+
+.initial {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--tt-radius-round);
+  background: var(--tt-color-green);
+  color: var(--tt-color-on-green);
+  font: var(--tt-type-caption) var(--tt-font-heading);
+}

@@ -168,11 +168,62 @@ def check_deletion_evidence(report, storage, rollback):
     assert {str(row["id"]): row.pop("entry_version") for row in entries} == trashed
 
 
+def check_outbox(inventory, storage, rollback):
+    expected = len(storage["receipts"])
+    assert len(storage["outbox"]) == len(storage["counter"]) == expected
+    if expected:
+        (event,) = storage["outbox"]
+        assert event["kind"] == "tasting" and event["position"] == 1
+        assert UUID(event["reference"]) and event["expires"]
+        assert storage["counter"] == [{"id": 1, "committed": 1, "delivered": 0}]
+    for name, key, fields in (
+        ("tea.RecoveryPosition", "counter", {"id", "committed", "delivered"}),
+        ("tea.RemovalEvent", "outbox", {"position", "kind", "reference", "expires"}),
+    ):
+        if rollback:
+            assert name not in inventory["models"]
+            continue
+        model = inventory["models"].pop(name)
+        inventory["order"].remove(name)
+        assert set(model["fields"]) == fields
+        assert model["table"] == name.lower().replace(".", "_")
+        compare(storage[key], inventory["rows"].pop(name))
+
+
+def check_terms(inventory, storage, state, rollback):
+    name = "tea.TermsReceipt"
+    (receipt,) = storage["terms"]
+    assert receipt["user_id"] == state["owner"]
+    assert receipt["kind"] == "terms" and receipt["locale"] == "en"
+    assert (
+        len(receipt["digest"]) == 64 and receipt["version"] and receipt["accepted_at"]
+    )
+    if rollback:
+        assert name not in inventory["models"]
+        return
+    model = inventory["models"].pop(name)
+    inventory["order"].remove(name)
+    assert model["table"] == "tea_termsreceipt"
+    assert set(model["fields"]) == {
+        "id",
+        "user",
+        "kind",
+        "locale",
+        "version",
+        "digest",
+        "accepted_at",
+    }
+    assert "terms_once" in model["options"]
+    compare(storage["terms"], inventory["rows"].pop(name))
+
+
 def original_shape(report, state, *, translated=False, rollback=False):
     """Compare reviewed additions separately from historical rows."""
     inventory = report["inventory"]
     rows = inventory["rows"]
     storage = report.pop("storage")
+    check_terms(inventory, storage, state, rollback)
+    check_outbox(inventory, storage, rollback)
     check_lifecycles(inventory, storage, rollback)
     check_deletion_evidence(report, storage, rollback)
     if not rollback:
@@ -185,7 +236,13 @@ def original_shape(report, state, *, translated=False, rollback=False):
         assert report["http"]["user"].pop("premium_styles") is False
     storage["identities"] = checked_identities(inventory, state)
     check_translations(report, translated)
-    for model in ("wheeltranslation", "purgedreceipt"):
+    for model in (
+        "wheeltranslation",
+        "purgedreceipt",
+        "recoveryposition",
+        "removalevent",
+        "termsreceipt",
+    ):
         storage[model] = new_permissions(rows, model)
     ledger = rows["migrations.Migration"]
     storage["migrations"] = []
@@ -196,6 +253,9 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0013_backfill_identities",
         "0014_lifecycle_version",
         "0015_identity_premium_styles",
+        "0015_retention",
+        "0016_terms_receipt",
+        "0017_merge_styles_and_terms",
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
@@ -219,6 +279,8 @@ def check_purged_receipt(baseline, previous, current, pk):
     assert versions.pop(str(pk))
     generations = previous["lifecycles"].copy()
     assert generations.pop(str(pk))
+    assert not previous["counter"] and not previous["outbox"]
+    previous = previous | {"counter": current["counter"], "outbox": current["outbox"]}
     compare(
         previous
         | {"versions": versions, "lifecycles": generations, "receipts": [expected]},
@@ -273,6 +335,14 @@ def import_labels(stack):
         )
         print(result.strip())
     print(stack.manage("wheel_translations", "check").strip())
+
+
+def check_merge_paths(root):
+    source = Path(__file__).with_name("merge_upgrade.py").read_text()
+    for history in ("STYLES", "LAUNCH"):
+        with compatibility.fresh_stack(root) as candidate:
+            output = candidate.python(source + f"\ncheck_history({history})\n")
+            print(output.strip())
 
 
 def check(root):
@@ -338,7 +408,9 @@ def check(root):
 
 if __name__ == "__main__":
     try:
-        counts = check(Path(__file__).resolve().parents[2])
+        root = Path(__file__).resolve().parents[2]
+        check_merge_paths(root)
+        counts = check(root)
     except subprocess.SubprocessError as error:
         # Keep database output and signed state out of the report.
         sys.exit(f"Check the disposable database ({type(error).__name__}).")

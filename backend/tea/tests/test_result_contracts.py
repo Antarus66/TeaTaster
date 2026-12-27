@@ -2,7 +2,6 @@
 
 from uuid import UUID
 
-from django.contrib.auth.models import User
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
@@ -18,7 +17,7 @@ from tea.features.tastings.queries import tasting_details
 from tea.features.tastings.serializers import TastingResultSerializer
 from tea.features.wheels.models import CatalogNode
 from tea.features.wheels.services import publish
-from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.fixtures import TASTINGS_URL, accepted_member, payload
 
 SIZES = (1, 5, 20)
 
@@ -83,7 +82,7 @@ def patch_counts(queries):
 
 class ResultContracts(TestCase):
     def setUp(self):
-        self.owner = User.objects.create_user("owner")
+        self.owner = accepted_member("owner")
         self.client = APIClient()
         self.client.force_authenticate(self.owner)
 

@@ -1,30 +1,180 @@
 name: Frontend architecture
-on: pull_request
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+  merge_group:
 permissions:
   contents: read
+concurrency:
+  group: tea-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  NEXT_PUBLIC_API_VALIDATION: strict
+  NEXT_TELEMETRY_DISABLED: '1'
+  OPENSPEC_TELEMETRY: '0'
 jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: |
+          docker compose version
+          python3 -m pip install -r testing/backend/requirements-dev.txt
+          PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests
+          python3 testing/backend/verify.py
+          python3 testing/backend/verify.py --strict
+          python3 testing/backend/upgrade.py
   architecture:
     name: Frontend architecture
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      NEXT_PUBLIC_API_VALIDATION: strict
-    defaults:
-      run:
-        working-directory: frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run verify:architecture
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - name: Check generated pair and real Django responses
-        run: npm run api:verify
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Locked Linux browser, visual references and strict build
+        run: |
+          docker build --platform linux/amd64 -t tea-browser -f testing/deployment/browser.Dockerfile frontend
+          docker run --rm --shm-size=1g -v "$PWD:/repo" -w /repo/frontend \
+            -e NEXT_PUBLIC_API_VALIDATION -e NEXT_TELEMETRY_DISABLED tea-browser sh -ec '
+              (cd verification/references/linux-x64 && sha256sum -c SHA256SUMS)
+              cp -r /app/node_modules .
+              node --test verification/visual/reference-host.test.mjs
+              npm run verify:frontend'
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: synthetic-boards
+          path: frontend/test-results/boards/**/*.png
+          retention-days: 2
+  journeys:
+    name: Browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.17.0'
+          package-manager-cache: false
+      - run: bash testing/deployment/journeys.sh
+      - run: cd frontend && node ../testing/deployment/free-journey.cjs
+  contract:
+    name: Live API contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.17.0'
+          package-manager-cache: false
+      - run: cd frontend && npm ci && TEA_TEST_FLAGS=on npm run api:verify
+      - run: node --test testing/transition/inventory.test.mjs testing/recovery/protection.test.mjs
+      - run: cd frontend && TEA_TEST_FLAGS=off npm run api:verify
+      - run: cd frontend && node ../testing/deployment/contract.mjs
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == 1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: contract-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/contract.json
+          retention-days: 3
+          if-no-files-found: error
+  production:
+    name: Containers and recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.17.0'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: |
+          (cd frontend && npm ci && npx playwright install --with-deps chromium)
+          docker compose -f compose.yaml -f compose.test.yaml config --quiet
+          python3 -B -m unittest discover -s testing/deployment -v
+          docker pull postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+          image=$(docker build --quiet backend)
+          python3 -B testing/deployment/managed_tls.py "$image"
+          python3 -B testing/deployment/managed_roles.py "$image"
+          python3 -B testing/deployment/test_recovery.py --offline "$image"
+          python3 -B testing/deployment/rehearse.py
+          python3 -B testing/deployment/restore_privacy.py
+          python3 -B testing/deployment/rehearse_retention.py
+          python3 -B testing/deployment/privacy.py
+      - id: images
+        env:
+          TEA_REVIEWED_PROFILE: ${{ vars.TEA_REVIEWED_PROFILE }}
+        run: bash testing/deployment/images.sh
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.images.outputs.eligible == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tea-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tea-release/
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+  policy:
+    name: Workflow integrity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.17.0'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: |
+          npm exec --yes --package=@fission-ai/openspec@2.4.1 -- openspec validate --all --strict
+          python3 -m pip install PyYAML==6.0.3
+          python3 testing/deployment/workflows.py
+          python3 -m pip install pip-audit==2.10.1
+          python3 -B testing/deployment/audit.py
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o lint.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  lint.tar.gz" | sha256sum -c -
+          tar xzf lint.tar.gz actionlint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/actionlint" .github/workflows/*.yml
+  required:
+    name: Tea Taster CI
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [backend, architecture, journeys, contract, production, policy]
+    steps:
+      - name: Reject failed, cancelled, missing and skipped jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -e 'keys == ["architecture","backend","contract","journeys","policy","production"] and all(.[]; .result == "success")'

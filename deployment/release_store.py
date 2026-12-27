@@ -1,0 +1,121 @@
+"""Versioned release records. The workflow token cannot read or write this store."""
+
+from contextlib import contextmanager
+import json
+import re
+from uuid import uuid4
+
+from journal import unique
+from monitor import checksum
+from recovery import storage
+
+
+class Store:
+    def __init__(self, client, bucket, target):
+        if not re.fullmatch("[a-z][a-z0-9-]{0,50}", target):
+            raise ValueError("Invalid release target")
+        storage(client, bucket)
+        self.client, self.bucket, self.target = client, bucket, target
+
+    def path(self, key):
+        if not re.fullmatch("[a-z0-9-]+(?:/[a-z0-9-]+)*", key):
+            raise ValueError("Invalid storage key")
+        return f"releases/{self.target}/{key}.json"
+
+    def read(self, key):
+        row = self.client.get_object(
+            Bucket=self.bucket, Key=self.path(key), ChecksumMode="ENABLED"
+        )
+        with row["Body"] as stream:
+            raw = stream.read(2**20 + 1)
+        if (
+            len(raw) > 2**20
+            or row["ContentLength"] != len(raw)
+            or row.get("VersionId") in (None, "", "null")
+            or not row.get("ETag")
+            or row.get("ServerSideEncryption") != "AES256"
+            or row.get("ChecksumSHA256") != checksum(raw)
+        ):
+            raise ValueError("Unverified release evidence")
+        return json.loads(raw, object_pairs_hook=unique), row["ETag"], row["VersionId"]
+
+    def write(self, key, value, *, etag=None):
+        data = json.dumps(
+            value, allow_nan=False, sort_keys=True, separators=(",", ":")
+        ).encode()
+        if len(data) > 2**20 or (etag is not None and (not etag or etag == "*")):
+            raise ValueError("Invalid release write")
+        condition = {"IfNoneMatch": "*"} if etag is None else {"IfMatch": etag}
+        row = self.client.put_object(
+            Bucket=self.bucket,
+            Key=self.path(key),
+            Body=data,
+            ChecksumSHA256=checksum(data),
+            ServerSideEncryption="AES256",
+            **condition,
+        )
+        if (
+            not row.get("ETag")
+            or row.get("VersionId") in (None, "", "null")
+            or row.get("ChecksumSHA256") != checksum(data)
+            or row.get("ServerSideEncryption") != "AES256"
+        ):
+            raise ValueError("Unverified release write")
+        return row["ETag"]
+
+    def initialize(self):
+        """One-time protected setup only. Never auto-create an unknown state."""
+        return self.write(
+            "state", dict(mode="closed", candidate="", generation=uuid4().hex)
+        )
+
+
+class Lease:
+    def __init__(self, store, event):
+        self.store, self.event = store, event
+        self.outcome = None
+
+    @contextmanager
+    def hold(self):
+        event = self.event
+        run = event["run"]
+        # A failed or overlapping attempt also consumes the dispatch.
+        self.store.write(
+            "decisions/" + run,
+            dict(
+                run=run,
+                action=event["action"],
+                revision=event["revision"],
+                candidate=event["candidate"],
+                issued=event["issued"],
+                owner=event["actor"],
+            ),
+        )
+        self.previous, etag, _ = self.store.read("state")
+        if self.previous["mode"] not in ("private", "public", "closed"):
+            raise ValueError("Target is busy or requires reconciliation")
+        if event["action"] != "prepare" and (
+            self.previous["mode"] != "private"
+            or self.previous["candidate"] != event["candidate"]
+        ):
+            raise ValueError("Superseded private candidate")
+        self.etag = self.store.write(
+            "state", dict(mode="locked", run=run, previous=self.previous), etag=etag
+        )
+        # A crash leaves a durable lock. No timer is allowed to break it.
+        try:
+            yield
+        finally:
+            if self.outcome is not None:
+                self.store.write(
+                    "state", self.outcome | {"generation": uuid4().hex}, etag=self.etag
+                )
+
+    def verify(self):
+        state, etag, _ = self.store.read("state")
+        if (
+            etag != self.etag
+            or state.get("mode") != "locked"
+            or state.get("run") != self.event["run"]
+        ):
+            raise ValueError("Lock no longer held")

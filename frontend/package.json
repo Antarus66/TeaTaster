@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "imports": {
+    "#identity-profile": "./src/shared/constants/publicProfile.ts",
     "#tokens/*": "./src/design-system/tokens/*",
     "#aroma-schema": "./aroma-schema.json",
     "#storybook/*": "./.storybook/*",
@@ -11,6 +12,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "identity:check": "node -e \"require('#identity-profile').readPublicIdentity(process.env, process.env.PUBLIC_ORIGIN ?? '')\"",
     "build": "next build --webpack",
     "start": "next start",
     "format": "prettier --write \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,css}\" && eslint --fix --fix-type layout src tests browser stories .storybook verification",

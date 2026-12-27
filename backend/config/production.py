@@ -4,21 +4,19 @@ import os
 import secrets
 from copy import deepcopy
 
-from .deployment import (
-    DATABASE_USERS,
-    SDK_KEY_FILE,
-    api_keys,
-    credentials,
-    production_host,
-)
+from .deployment import DATABASE_USERS, SDK_KEY_FILE, credentials, production_host
+from .managed import configure_database, serving_inputs
+from .social import check_providers
 
 host = production_host(os.environ)
 job = os.environ["TEA_JOB"]
 if job == "api":
-    inputs = credentials(api_keys())
+    inputs = serving_inputs(os.environ)
     password = inputs["RUNTIME_PASSWORD"]
 elif job == "migrate":
     password = credentials(["MIGRATE_PASSWORD"])["MIGRATE_PASSWORD"]
+elif job == "retention":
+    password = credentials(["RUNTIME_PASSWORD"])["RUNTIME_PASSWORD"]
 else:
     raise ValueError("TEA_JOB")
 
@@ -46,10 +44,14 @@ PROVIDERS = base.PROVIDERS
 AUTHENTICATION_BACKENDS = base.AUTHENTICATION_BACKENDS
 SOCIALACCOUNT_PROVIDERS = deepcopy(base.SOCIALACCOUNT_PROVIDERS)
 SOCIALACCOUNT_ADAPTER = base.SOCIALACCOUNT_ADAPTER
+SOCIALACCOUNT_STORE_TOKENS = False
+SOCIALACCOUNT_QUERY_EMAIL = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = base.SOCIALACCOUNT_EMAIL_AUTHENTICATION
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
 ACCOUNT_UNIQUE_EMAIL = base.ACCOUNT_UNIQUE_EMAIL
 ACCOUNT_EMAIL_VERIFICATION = base.ACCOUNT_EMAIL_VERIFICATION
 LOGIN_REDIRECT_URL = base.LOGIN_REDIRECT_URL
+MESSAGE_STORAGE = base.MESSAGE_STORAGE
 LOGGING = deepcopy(base.LOGGING)
 
 DEBUG = False
@@ -67,15 +69,15 @@ SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Lax"
 DATABASES["default"].update(
-    HOST="db",
-    PORT="5432",
     NAME="tea",
-    USER=DATABASE_USERS[job],
+    USER=DATABASE_USERS["api" if job == "retention" else job],
     PASSWORD=password,
 )
+configure_database(DATABASES["default"], os.environ)
 if job == "api":
     for provider in PROVIDERS:
         SOCIALACCOUNT_PROVIDERS[provider]["APP"] = {
             "client_id": inputs[provider.upper() + "_ID"],
             "secret": inputs[provider.upper() + "_SECRET"],
         }
+    check_providers(SOCIALACCOUNT_PROVIDERS)

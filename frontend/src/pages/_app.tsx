@@ -1,3 +1,6 @@
+import Head from 'next/head';
+import { publicIdentity } from '@/shared/constants';
+import { isNoticeRoute } from '@/shared/models/notices';
 import { draftCleanup, Drafts } from '@/features/tasting';
 import '@/design-system/tokens/fonts/fonts.css';
 import '@/design-system/tokens/tokens.css';
@@ -17,13 +20,23 @@ function DraftScope({ children }: { children: React.ReactNode }) {
 }
 
 function MyApp({ Component, pageProps, router, styleNonce }: AppProps & { styleNonce?: string }) {
-  useEffect(restoreLanguage, []);
+  const noticePage = isNoticeRoute(router.pathname);
+  const explicitLanguage = noticePage && router.query.lang !== undefined;
+  useEffect(() => {
+    if (!explicitLanguage) return restoreLanguage();
+  }, [explicitLanguage]);
 
   const page = <Component {...pageProps} />;
 
   return (
     <DocumentTheme nonce={styleNonce}>
-      {router.pathname === '/share/[token]' ? (
+      <Head>
+        <title>{publicIdentity.displayName}</title>
+        <meta name="application-name" content={publicIdentity.displayName} />
+        <meta property="og:site_name" content={publicIdentity.displayName} />
+        {noticePage && <meta name="referrer" content="no-referrer" />}
+      </Head>
+      {router.pathname === '/share/[token]' || noticePage ? (
         page
       ) : (
         <SessionProvider {...draftCleanup}>

@@ -6,6 +6,8 @@ import { serveCatalog } from '#storybook/static.mjs';
 import { boards } from '#verification/boards.mjs';
 import { compare } from '#verification/pixels.mjs';
 
+import { referenceHost } from '#verification/visual/reference-host.mjs';
+
 const { entries } = JSON.parse(readFileSync('storybook-static/index.json'));
 
 test.beforeEach(serveCatalog);
@@ -72,13 +74,13 @@ for (const { id, name, story, viewport, locale } of boards) {
       caret: 'hide',
       fullPage: false,
     });
-    const file = id + '-' + name + '.png';
+    const file = id === 3 ? '3-member-drawer.png' : id + '-' + name + '.png';
 
     if (process.env.TEA_CANDIDATES === '1') {
       await writeFile(info.outputPath(file), png);
     } else {
       await compare(
-        'verification/references/' + file,
+        referenceHost() + file,
         png,
         (n) => info.outputPath(n),
         [1, 10, 16, 18].includes(id),

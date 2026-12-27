@@ -1,5 +1,5 @@
 const { pattern } = require('#browser/shared/api/protocol.js');
-const { respond } = require('#browser/shared/api/mocks.js');
+const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
 const { read } = require('#browser/shared/fixture.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session } = require('#browser/shared/contracts.js');
@@ -16,6 +16,7 @@ test('guest starts', async ({ page }) => {
 });
 
 test('profile menu', async ({ page }) => {
+  await currentTerms(page);
   await page.route(pattern('session/'), (route) =>
     respond(route, session('Pat', { email: 'pat@example.org' })),
   );

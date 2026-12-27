@@ -1,0 +1,69 @@
+"""Test both migration paths in fresh databases."""
+
+import os
+from datetime import timedelta
+from uuid import uuid4
+
+STYLES = ("tea", "0015_identity_premium_styles")
+LAUNCH = ("tea", "0016_terms_receipt")
+MERGED = ("tea", "0017_merge_styles_and_terms")
+
+
+def check_history(start):
+    import django
+    from django.db import connection
+    from django.db.migrations.executor import MigrationExecutor
+    from django.utils.timezone import now
+
+    os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
+    django.setup()
+    executor = MigrationExecutor(connection)
+    assert not executor.loader.applied_migrations
+    assert start in (STYLES, LAUNCH)
+    targets = [start, *executor.loader.graph.leaf_nodes("auth")]
+    executor.migrate(targets)
+    models = executor.loader.project_state(targets).apps
+    user = models.get_model("auth", "User").objects.create(username="merge-test")
+    identities = models.get_model("tea", "Identity").objects
+    identity = identities.create(user=user)
+    reference = uuid4()
+    if start == STYLES:
+        assert identity.premium_styles is False
+        identities.filter(pk=identity.pk).update(premium_styles=True)
+    else:
+        models.get_model("tea", "TermsReceipt").objects.create(
+            user=user, version="1.0.0", locale="en", digest="a" * 64, accepted_at=now()
+        )
+        models.get_model("tea", "RecoveryPosition").objects.create(
+            pk=1, committed=1, delivered=1
+        )
+        models.get_model("tea", "RemovalEvent").objects.create(
+            position=1,
+            kind="grant",
+            reference=reference,
+            expires=now() + timedelta(days=1),
+        )
+
+    executor = MigrationExecutor(connection)
+    other = LAUNCH if start == STYLES else STYLES
+    assert other not in executor.loader.applied_migrations
+    assert not executor.loader.graph.nodes[MERGED].operations
+    assert executor.loader.graph.leaf_nodes("tea") == [MERGED]
+    executor.migrate([MERGED])
+    executor = MigrationExecutor(connection)
+    assert not executor.migration_plan([MERGED])
+    assert {STYLES, LAUNCH, MERGED} <= executor.loader.applied_migrations.keys()
+    models = executor.loader.project_state([MERGED]).apps
+    restored = models.get_model("tea", "Identity").objects.get(user_id=user.pk)
+    assert restored.pk == identity.pk and restored.premium_styles is (start == STYLES)
+    terms = models.get_model("tea", "TermsReceipt").objects
+    events = models.get_model("tea", "RemovalEvent").objects
+    if start == LAUNCH:
+        assert terms.get(user_id=user.pk).digest == "a" * 64
+        assert events.get(position=1).reference == reference
+        assert (
+            models.get_model("tea", "RecoveryPosition").objects.get(pk=1).delivered == 1
+        )
+    else:
+        assert not terms.exists() and not events.exists()
+    print("Verified", start[1], "through", MERGED[1])

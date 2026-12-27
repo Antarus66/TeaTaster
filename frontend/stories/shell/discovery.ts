@@ -52,6 +52,8 @@ export function session(guest: boolean) {
   return send(data, {
     _links: {
       ...links,
+      terms: link('account/terms/'),
+      account: link('account/'),
       'tea-types': link('tea-types/'),
       teas: link('teas/{?archived}'),
       timeline: link('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),

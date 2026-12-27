@@ -1,0 +1,297 @@
+"""Keep untrusted code out of privileged Actions jobs."""
+
+import re
+import json
+import subprocess
+from copy import deepcopy
+from pathlib import Path
+
+import yaml
+
+
+def check(document):
+    required = {
+        "architecture",
+        "backend",
+        "contract",
+        "journeys",
+        "policy",
+        "production",
+    }
+    if document["permissions"] != {"contents": "read"}:
+        raise ValueError("CI must be read only")
+    events = document["on"]
+    if (
+        set(events) != {"pull_request", "merge_group", "push"}
+        or events["push"] != {"branches": ["main"]}
+        or events["pull_request"]
+        != {"types": ["opened", "reopened", "synchronize", "ready_for_review"]}
+    ):
+        raise ValueError("CI must run on every change")
+    jobs = document["jobs"]
+    if (
+        set(jobs) != required | {"required"}
+        or set(jobs["required"]["needs"]) != required
+    ):
+        raise ValueError("Missing check")
+    if jobs["required"]["if"] != "always()":
+        raise ValueError("Missing aggregate")
+    for name, commands in {
+        "contract": {
+            "cd frontend && npm ci && TEA_TEST_FLAGS=on npm run api:verify",
+            "node --test testing/transition/inventory.test.mjs testing/recovery/protection.test.mjs",
+            "cd frontend && TEA_TEST_FLAGS=off npm run api:verify",
+            "cd frontend && node ../testing/deployment/contract.mjs",
+        },
+        "journeys": {
+            "bash testing/deployment/journeys.sh",
+            "cd frontend && node ../testing/deployment/free-journey.cjs",
+        },
+        "production": {
+            'python3 -B testing/deployment/managed_tls.py "$image"',
+            "python3 -B testing/deployment/restore_privacy.py",
+            "python3 -B testing/deployment/rehearse_retention.py",
+        },
+    }.items():
+        lines = {
+            line.strip()
+            for step in jobs[name]["steps"]
+            if "if" not in step and "continue-on-error" not in step
+            for line in step.get("run", "").splitlines()
+        }
+        if not commands <= lines:
+            raise ValueError("Missing required launch check")
+    for job in jobs.values():
+        if {"permissions", "environment", "secrets", "uses"} & job.keys() or job[
+            "runs-on"
+        ] != "ubuntu-24.04":
+            raise ValueError("Unsafe CI job")
+        for step in job["steps"]:
+            pin(step)
+            if step.get("with", {}).get("path", "").endswith("tea-release/"):
+                if (
+                    step.get("if")
+                    != "github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.images.outputs.eligible == 'true'"
+                ):
+                    raise ValueError("PR releases are forbidden")
+
+
+def pin(step):
+    if "uses" in step and not re.fullmatch(
+        r"[a-zA-Z0-9._/-]+@[0-9a-f]{40}", step["uses"]
+    ):
+        raise ValueError("Pin actions to a full SHA")
+
+
+def privileged(flows):
+    recovery_permissions = {"contents": "read", "id-token": "write"}
+    release_permissions = recovery_permissions | {"actions": "read"}
+    for name in ("prepare", "deploy", "recovery"):
+        backup = name == "recovery"
+        target = "protected-recovery" if backup else "protected-release"
+        (job,) = flows[name]["jobs"].values()
+        if (
+            job.get("uses") != f"./.github/workflows/{target}.yml"
+            or "secrets" in job
+            or job.get("permissions")
+            != (recovery_permissions if backup else release_permissions)
+        ):
+            raise ValueError("Unexpected caller privileges")
+    for name in ("protected-release", "recovery"):
+        if flows[name]["concurrency"] != {
+            "group": "tea-production",
+            "cancel-in-progress": "false",
+        }:
+            raise ValueError("Maintenance must be serialized")
+    dispatch = flows["protected-release"]["jobs"]["dispatch"]
+    if (
+        dispatch["permissions"] != release_permissions
+        or dispatch["environment"]
+        != "${{ inputs.action == 'prepare' && 'tea-prepare' || 'tea-admission' }}"
+        or any("checkout" in step.get("uses", "") for step in dispatch["steps"])
+    ):
+        raise ValueError("Unexpected controller invocation permissions")
+    (worker,) = flows["protected-recovery"]["jobs"].values()
+    if (
+        worker["permissions"] != recovery_permissions
+        or worker["environment"]
+        != "${{ (github.event.schedule == '17 4 1 * *' || github.event.inputs.operation == 'drill') && 'tea-drill' || 'tea-backup' }}"
+        or worker["steps"][0]["with"].get("persist-credentials") != "false"
+        or [v["cron"] for v in flows["recovery"]["on"]["schedule"]]
+        != ["17 3 * * *", "17 4 1 * *"]
+    ):
+        raise ValueError("Unexpected recovery job")
+    conditions = worker["if"]
+    for term in (
+        "github.repository == 'Antarus66/TeaTaster'",
+        "github.repository_id == '451509933'",
+        "github.repository_owner_id == '7629380'",
+        "github.ref == 'refs/heads/main'",
+        "github.workflow_ref == 'Antarus66/TeaTaster/.github/workflows/recovery.yml@refs/heads/main'",
+        "github.ref_protected",
+        "github.run_attempt == 1",
+        "vars.TEA_RECOVERY_ENABLED == 'true'",
+        "github.event_name == 'schedule'",
+        "github.event_name == 'workflow_dispatch'",
+        "github.actor_id == '7629380'",
+        "github.actor == github.triggering_actor",
+        "github.actor == 'Antarus66'",
+    ):
+        if term not in conditions or conditions.count("||") != 3:
+            raise ValueError("Missing recovery authority")
+
+
+def summary_checks(command):
+    """Run only the output filter against synthetic replies. Never execute a workflow shell."""
+    selector = command.rsplit('--arg run "$GITHUB_RUN_ID"', 1)[1].split("'")[1]
+    revision, candidate = "a" * 40, "b" * 64
+    for action, state, checks in (
+        ("prepare", "private", "private-ready"),
+        ("rollback", "public", "admission-verified"),
+        ("publish", "public", "admission-verified"),
+    ):
+        result = dict(
+            action=action,
+            state=state,
+            run="1",
+            revision=revision,
+            candidate=candidate,
+            checks=checks,
+            verified=True,
+            migrations="verified",
+            risk="single-node",
+            rollback="c" * 64,
+            within_plan=True,
+            monthly_cents=1950,
+            initial_cents=2700,
+            backup_age_seconds=14,
+            protected="never-print-this",
+        )
+        for mutation in (
+            {},
+            {"verified": False},
+            {"state": "closed"},
+            {"run": "7"},
+            {"within_plan": False},
+        ):
+            output = subprocess.run(
+                [
+                    "jq",
+                    "-er",
+                    "--arg",
+                    "action",
+                    action,
+                    "--arg",
+                    "revision",
+                    revision,
+                    "--arg",
+                    "id",
+                    "" if action == "prepare" else candidate,
+                    "--arg",
+                    "run",
+                    "1",
+                    selector,
+                ],
+                text=True,
+                input=json.dumps(result | mutation),
+                capture_output=True,
+                timeout=5,
+            )
+            if mutation:
+                if output.returncode == 0 or output.stdout:
+                    raise ValueError("Unsafe release summary")
+            elif (
+                output.returncode
+                or "never-print-this" in output.stdout
+                or candidate not in output.stdout
+            ):
+                raise ValueError("Invalid owner summary")
+
+
+if __name__ == "__main__":
+    directory = Path(".github/workflows")
+    for path in directory.glob("*.yml"):
+        flow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+        for job in flow["jobs"].values():
+            for step in job.get("steps", []):
+                pin(step)
+    ci = yaml.load(
+        (directory / "frontend-architecture.yml").read_text(), Loader=yaml.BaseLoader
+    )
+    check(ci)
+    for mutate in (
+        lambda d: d["jobs"].pop("backend"),
+        lambda d: d["jobs"]["production"].update(environment="production"),
+        lambda d: d["permissions"].update({"id-token": "write"}),
+        lambda d: d["jobs"]["production"]["steps"][-1].pop("if"),
+        lambda d: d["on"].update(pull_request_target={}),
+        lambda d: d["on"]["pull_request"].update(paths=["frontend/**"]),
+        lambda d: d["jobs"]["journeys"]["steps"].pop(),
+        lambda d: d["jobs"]["production"]["steps"][-3].update({"if": "false"}),
+    ):
+        modified = deepcopy(ci)
+        mutate(modified)
+        try:
+            check(modified)
+        except ValueError:
+            continue
+        raise SystemExit("Unsafe workflow accepted")
+    print("Workflow policy and eight denial cases passed")
+
+    release = {}
+    for name, triggers in {
+        "prepare": {"workflow_dispatch"},
+        "deploy": {"workflow_dispatch"},
+        "protected-release": {"workflow_call"},
+        "recovery": {"schedule", "workflow_dispatch"},
+        "protected-recovery": {"workflow_call"},
+    }.items():
+        flow = yaml.load(
+            (directory / (name + ".yml")).read_text(), Loader=yaml.BaseLoader
+        )
+        if set(flow["on"]) != triggers or flow["permissions"]:
+            raise ValueError("Unexpected privileged workflow trigger or permissions")
+        release[name] = flow
+    privileged(release)
+    for mutate in (
+        lambda d: d["prepare"]["jobs"]["prepare"].update(secrets="inherit"),
+        lambda d: d["recovery"]["concurrency"].update({"cancel-in-progress": "true"}),
+        lambda d: d["protected-recovery"]["jobs"]["recovery"].update({"if": "true"}),
+        lambda d: d["protected-release"]["jobs"]["dispatch"].update(
+            environment="tea-admission"
+        ),
+        lambda d: d["protected-recovery"]["jobs"]["recovery"]["permissions"].update(
+            contents="write"
+        ),
+        lambda d: d["protected-release"]["jobs"]["dispatch"]["steps"].append(
+            {"uses": "actions/checkout@main"}
+        ),
+    ):
+        modified = deepcopy(release)
+        mutate(modified)
+        try:
+            privileged(modified)
+        except ValueError:
+            continue
+        raise SystemExit("Unsafe privileged workflow accepted")
+    jobs = release["protected-release"]["jobs"]
+    if set(jobs) != {"guard", "dispatch"} or jobs["dispatch"]["needs"] != "guard":
+        raise ValueError("Guard missing")
+    if jobs["guard"].get("permissions") or "environment" in jobs["guard"]:
+        raise ValueError("Privileged guard")
+    policy = jobs["guard"]["steps"][0]["env"]["AUTHORIZED"]
+    for clause in (
+        "github.ref_protected",
+        "github.run_attempt == 1",
+        "github.event_name == 'workflow_dispatch'",
+        "github.actor_id == '7629380'",
+        "github.repository_id == '451509933'",
+        "github.repository_owner_id == '7629380'",
+        "github.actor == github.triggering_actor",
+        "github.ref == 'refs/heads/main'",
+        "vars.TEA_RELEASE_ENABLED == 'true'",
+    ):
+        if clause not in policy or "||" in policy:
+            raise ValueError("Owner control missing")
+    summary_checks(jobs["dispatch"]["steps"][-1]["run"])
+    print("Release owner, dispatch, protection, recovery policy and summaries passed")

@@ -130,11 +130,14 @@ backend/
   config/
     settings.py  urls.py  health.py  views.py  serializers.py  probe.py
     database.py  deployment.py  ingress.py  private_cache.py
-    production.py  redaction.py  asgi.py  wsgi.py
+    production.py  redaction.py  retention.py  asgi.py  wsgi.py
   tea/
     apps.py  models.py  admin.py  site.py  urls.py
     features/
       accounts/    models.py  adapters.py  serializers.py  views.py  urls.py  tests/
+        terms/     adapters.py  models.py  queries.py  serializers.py  services.py  snapshots.py  urls.py  views.py
+        data/      queries.py  serializers.py  services.py  urls.py  views.py
+      retention/   models.py  services/  tests/
       collection/  models.py  admin.py  serializers.py  views.py  urls.py  tests/
       wheels/      models.py  admin.py  serializers.py  views.py  urls.py  tests/
                    services.py  seeding.py  snapshots.py
@@ -155,7 +158,10 @@ backend/
 
 | Feature | Models | Responsibilities |
 | --- | --- | --- |
-| Accounts | Identity | OAuth, identity, session and logout |
+| Accounts | Identity | OAuth, identity verification, session and logout |
+| Accounts / terms | TermsReceipt | Registration, notice versions, acceptance and receipts |
+| Accounts / data | None | Private details, export snapshot and confirmed erasure |
+| Retention | RecoveryPosition, RemovalEvent | Fixed lifetimes, removal journal and replay |
 | Collection | Tea, TeaType | Owner access, edits and archiving |
 | Wheels | CatalogNode, Head, WheelVersion, WheelTranslation | Publication, seed data, snapshots and pinned versions |
 | Tastings | Tasting, ObservationGroup, Pick, PurgedReceipt | Submission, replay, history and corrections |
@@ -177,6 +183,10 @@ backend/
 An arrow points to a dependency. Each arrow permits only the interfaces that the caller needs.
 
 ```text
+accounts.data --> accounts --> accounts.terms
+accounts.data --> collection, tastings, sharing, accounts.terms, retention
+tastings.trash --> retention
+sharing --> retention
 tastings.trash --> sharing --> tastings --> collection
 tastings.trash --> tastings --> wheels
 views --> serializers --> validators
@@ -218,10 +228,12 @@ The diagram above summarizes the workflows. An edge grants access only to the li
 
 | Caller | Direct dependencies |
 | --- | --- |
-| Accounts, wheels, collection | No other feature |
+| Wheels, collection, accounts/terms, retention | No other feature |
+| Accounts | Terms registration adapters and notice snapshots |
+| Accounts/data | Account identity, session expiry, provider, proof and confirmation operations. Terms receipt query and representation. Tea, tasting, observation group, pick, purge receipt and grant models. Save owner lock. Retention erasure event and recovery error. |
 | Tastings | Collection tea model and serializer, wheel version model, snapshot readers and wheel serializer |
-| Sharing | Tasting model, active scope, result loading, lock and observation output. Public serializers alone also use the tea and wheel version models. |
-| Tastings/trash | Tasting model, active scope, lock, owner lock, receipt writer and summary, sharing's locked revocation operation |
+| Sharing | Tasting model, active scope, result loading, lock and observation output. Public serializers alone also use the tea and wheel version models. Retention records grant revocation and ensures delivery. |
+| Tastings/trash | Tasting model, active scope, lock, owner lock, receipt writer and summary, sharing's locked revocation operation, retention cutoff and tasting removal events |
 
 Keep Django discovery, admin and command paths stable. Review string references
 and lazy relations alongside direct imports. Follow the [verification procedure](../testing/backend/README.md#design-review).

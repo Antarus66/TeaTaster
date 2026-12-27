@@ -21,23 +21,39 @@ const prior = Object.entries(original.paths).flatMap(([path, resource]) =>
     .filter((name) => /^(get|post|patch|delete|put)$/.test(name))
     .map((name) => name.toUpperCase() + ' ' + path),
 );
-const rows = read('inventory.md')
-  .split('\n')
-  .filter((line) => line.startsWith('| `') && line.includes('/api/v2/'))
-  .map((line) =>
-    line
-      .split('|')
-      .slice(1, -1)
-      .map((field) => field.trim().replaceAll('`', '')),
-  );
+const [historicalMap, accountMap] = read('inventory.md').split(
+  '## Account operations added after retirement',
+);
+function entries(section) {
+  return section
+    .split('\n')
+    .filter((line) => line.startsWith('| `') && line.includes('/api/v2/'))
+    .map((line) =>
+      line
+        .split('|')
+        .slice(1, -1)
+        .map((field) => field.trim().replaceAll('`', '')),
+    );
+}
+const rows = entries(historicalMap);
+const accounts = entries(accountMap.split('## Caller and distribution review')[0]);
 
-function check(table) {
+function check(table, added = accounts) {
   const sources = table.map(([source]) => source).filter((source) => source !== 'New');
   const legacy = prior.filter((item) => item !== ready);
   assert.deepEqual(sources.sort(), legacy.sort());
   assert.equal(table.length, 23);
   const targets = new Set(table.map(([, target]) => target));
   assert.equal(targets.size, 20);
+  assert.equal(added.length, 5);
+  for (const [route, owner, name] of added) {
+    assert.ok(owner && route.includes(' /api/v2/account/'));
+    assert.ok(!targets.has(route), 'Duplicate operation ' + route);
+    const probe = plan.find((item) => item.name === name);
+    assert.ok(probe && probe.status < 300, 'Missing success case ' + name);
+    assert.equal(key(probe), route);
+    targets.add(route);
+  }
   assert.deepEqual(current, new Set([ready, ...targets, ...(overlap ? sources : [])]));
 
   for (const [source, target, owner, oldCase, caseName] of table) {
@@ -85,4 +101,12 @@ test('rejects gaps, duplicated legacy operations and wrong live case bindings', 
   const changed = structuredClone(rows);
   changed[0][4] = changed[1][4];
   assert.throws(() => check(changed));
+});
+
+test('requires distinct account operations with matching live cases', () => {
+  assert.throws(() => check(rows, accounts.slice(1)));
+  assert.throws(() => check(rows, [accounts[1], ...accounts.slice(1)]));
+  const changed = structuredClone(accounts);
+  changed[0][2] = accounts[1][2];
+  assert.throws(() => check(rows, changed));
 });

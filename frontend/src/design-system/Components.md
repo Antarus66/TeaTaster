@@ -178,6 +178,13 @@ The projection actions accept `disabled`. Localized helpers come from
 
 ## Paper dialogs and sign-in actions
 
+Use `LegalLinks` before sign-in actions and in navigation. It opens the
+localized notice in a scrollable dialog with Escape and focus return.
+Pass `version` for an immutable document set. `LegalFooter` adds attribution
+and accepts `shared` for the public copy warning. `NoticeBody` renders the
+exact plain text, version, date and language of an entry. A missing entry
+shows an unavailable message. See Templates / Legal.
+
 Use `PaperDialog` with `open`, `onClose`, a localized `title` and `closeLabel`.
 Pass optional `description` and `decoration`, such as `<Landscape scene="plum" />`.
 The shared modal manages keyboard focus, dismissal and focus return. Decorative
@@ -218,3 +225,13 @@ From frontend, start `npm run storybook` on port 6024 and run
 Czech Spring Mist stills. The script accepts a local STORYBOOK_PORT, uses an
 empty browser context with API traffic blocked and checks the pinned wheel
 and point counts. Publish materially changed images under a new version.
+
+## Member navigation
+
+Supply a visible localized `label` to `NavigationItem` and either
+`icon="History"`, `icon="Leaf"` or `memberName={user.name}`. An empty or
+missing name uses the label's initial. Screen readers hear the label once.
+The parent link owns keyboard focus, destination and `aria-current="page"`.
+Use `Button` with `Text tone="error"` for destructive confirmation and
+place a focused Cancel button first. See the member navigation and Account
+stories for examples.

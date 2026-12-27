@@ -2,13 +2,12 @@
 
 from urllib.parse import parse_qs, urlsplit
 
-from django.contrib.auth.models import User
 from django.test import TestCase
 from drf_spectacular.generators import SchemaGenerator
 from rest_framework.test import APIClient
 
 from tea.features.tastings.models import Tasting
-from tea.tests.fixtures import payload
+from tea.tests.fixtures import accepted_member, payload
 
 MEDIA = "application/vnd.tea-taster+json"
 ROOT = "/api/v2/tastings/"
@@ -18,12 +17,13 @@ ALTERNATE = "/api/v2/corrections/"
 class RelocationTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.owner = User.objects.create_user("test-owner")
+        cls.owner = accepted_member("test-owner")
 
     def setUp(self):
         self.client = APIClient(HTTP_ACCEPT=MEDIA)
         self.client.force_authenticate(self.owner)
         saved = self.client.post(ROOT, payload(), format="json")
+        self.assertEqual(saved.status_code, 201)
         self.pk = saved.json()["data"]["id"]
         self.original = f"{ROOT}{self.pk}/"
         self.moved = f"{ALTERNATE}{self.pk}/"

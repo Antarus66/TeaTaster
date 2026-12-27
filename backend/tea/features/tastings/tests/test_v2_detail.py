@@ -1,6 +1,5 @@
 from unittest.mock import patch
 
-from django.contrib.auth.models import User
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
@@ -10,14 +9,14 @@ from config.conditions import conditional_response
 from tea.features.collection.models import Tea, TeaType
 from tea.features.wheels.models import CatalogNode
 from tea.features.wheels.services import publish
-from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.fixtures import TASTINGS_URL, accepted_member, payload
 
 from .. import views
 
 
 class VersionedDetailTests(TestCase):
     def setUp(self):
-        self.owner = User.objects.create_user("owner")
+        self.owner = accepted_member("owner")
         self.client = APIClient()
         self.client.force_authenticate(self.owner)
         self.body = payload()
@@ -80,6 +79,12 @@ class VersionedDetailTests(TestCase):
         self.assertEqual(response.json(), self.initial.json() | {"rating": 4})
         self.assertEqual(response["ETag"], self.client.get(self.path)["ETag"])
 
+    def test_locked_correction_requires_a_current_receipt(self):
+        self.owner.termsreceipt_set.all().delete()
+        response = self.correct({"rating": 4}, self.tag)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.client.get(self.path).json(), self.initial.json())
+
     def test_ownership_precedes_proof_and_proof_precedes_input_validation(self):
         def malformed(**headers):
             return self.client.patch(
@@ -94,7 +99,7 @@ class VersionedDetailTests(TestCase):
             self.path, "{}", content_type="text/plain", HTTP_IF_MATCH=self.tag
         )
         self.assertEqual(media.status_code, 415)
-        self.client.force_authenticate(User.objects.create_user("other"))
+        self.client.force_authenticate(accepted_member("other"))
         for result in (malformed(), self.client.get(self.path)):
             self.assertEqual(result.status_code, 404)
             self.assertNotIn("ETag", result)

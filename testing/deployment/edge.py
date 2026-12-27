@@ -187,11 +187,12 @@ print(client.cookies['sessionid'].value)
         sample = (usage, "sample")
         token = self.candidate.sql("SELECT token FROM tea_sharelink").decode()
         public = "/api/v2/public/tastings/" + token + "/"
-        headers, _ = self.request("/share/" + token, 200)
-        assert "no-store" in headers["Cache-Control"] and headers["Referrer-Policy"] == "no-referrer"
+        headers, page = self.request("/share/" + token, 200,
+                                     headers={"Referer": "https://example.test/fixture-referrer"})
+        check_headers(headers, "report-only", Document(page).nonce, shared=True)
         for _ in range(3):
             headers, _ = self.request(public, 200, observation=sample)
-            assert "no-store" in headers["Cache-Control"]
+            check_headers(headers, "report-only", shared=True)
         for version in ("v1", "v2"):
             self.request(f"/api/{version}/ready/", 404, observation=sample)
         self.request("/api/v2/session/", 200, observation=sample)
@@ -211,6 +212,8 @@ print(client.cookies['sessionid'].value)
                 # A changed query must still consume the same workload budget.
                 denied, _ = self.request(path + "?cursor=fixture-cursor", 429, observation=burst)
                 assert "no-store" in denied["Cache-Control"]
+                if path == public:
+                    check_headers(denied, "report-only", shared=True)
             self.request(path, 429, headers={"X-Forwarded-For": "192.0.2.4"},
                          observation=burst)
         # A second network peer can still use the same class immediately.
@@ -234,6 +237,25 @@ assert c.getresponse().status == 403
         print("Synthetic HTTPS counts", json.dumps(rows, separators=(",", ":")), flush=True)
         return token
 
+    def public_privacy(self, token):
+        # Wait for the shared request budget after the throttle test.
+        time.sleep(4.1)
+        path = "/api/v2/public/tastings/" + token + "/"
+        referrer = {"Referer": ORIGIN + "/share/fixture-referrer"}
+        headers, _ = self.request(path, 308, secure=False, headers=referrer)
+        check_headers(headers, "report-only", shared=True)
+        for media in ("application/json", "application/vnd.tea-taster+json"):
+            headers, body = self.request(path, 200, headers={**referrer, "Accept": media})
+            check_headers(headers, "report-only", shared=True)
+            assert "Accept" in headers["Vary"] and "Cookie" in headers["Vary"]
+            assert b"fixture-private-notes" not in body and token.encode() not in body
+        missing = "/api/v2/public/tastings/fixture-bearer/"
+        headers, body = self.request(missing, 404, headers=referrer)
+        check_headers(headers, "report-only", shared=True)
+        assert b"fixture-bearer" not in body and b"fixture-referrer" not in body
+        headers, _ = self.request(path, 406, headers={"Accept": "text/html", **referrer})
+        check_headers(headers, "report-only", shared=True)
+
 
 def verify_version_routes(candidate):
     """Test both gateway configs independently of installed Django routes."""
@@ -256,11 +278,11 @@ def verify_version_routes(candidate):
 
 
 def events(candidate, private):
-    logs = candidate.compose("logs", "--no-color", "--no-log-prefix", "gateway", "api",
+    logs = candidate.compose("logs", "--no-color", "--no-log-prefix", "gateway", "api", "web",
                              "db", "migrate", "provision").decode()
     for value in [*private, "fixture-code", "fixture-untrusted-id", "fixture-denied",
                   "fixture-private-notes", "fixture-bearer", "fixture-cursor", "tea_staff=", "/share/",
-                  "fixture-session", "fixture-proof", "fixture-query",
+                  "fixture-session", "fixture-proof", "fixture-query", "fixture-referrer",
                   "/public/tastings/", "state=", "code="]:
         assert value not in logs, "Private data found in diagnostics"
     records = [json.loads(line) for line in logs.splitlines() if line.startswith('{"event":')]
@@ -289,6 +311,7 @@ def exercise(candidate):
         operator, owner = edge.admin()
         edge.resource_metadata(owner)
         token = edge.limits()
+        edge.public_privacy(token)
     finally:
         subprocess.run(["docker", "rm", "-f", staff], check=True, stdout=subprocess.DEVNULL)
     edge.request("/admin/", 500, headers={"Cookie": "tea_staff=verified; " + operator})
@@ -299,9 +322,7 @@ def exercise(candidate):
     candidate.compose("stop", "web")
     time.sleep(1.2)
     error, _ = edge.request("/share/fixture-bearer", (502, 504))
-    assert error.get_all("X-Frame-Options") == ["DENY"]
-    assert error.get_all("Referrer-Policy") == ["no-referrer"]
-    assert error.get_all("Cache-Control") == ["private, no-store"]
+    check_headers(error, "report-only", shared=True)
     events(candidate, [operator.split("=")[1], owner.split("=")[1], token,
                        (candidate.folder / "DJANGO_SECRET_KEY").read_text()])
     print("HTTPS, forwarded headers, staff policy, limits, recovery and local events passed")

@@ -45,7 +45,7 @@ export async function begin(page, version) {
 
 // Only explicit button clicks can reach the real save endpoint.
 // Drop responses after commit, keeping the real requests and receipts in memory.
-export async function track(page, origin, initial) {
+export async function track(page, origin, initial, { registration = false } = {}) {
   let version = initial;
   let next;
   let unexpected = false;
@@ -62,6 +62,17 @@ export async function track(page, origin, initial) {
       (version === 'v1' || request.headers().accept === media.v2)
     ) {
       if (request.method() === 'GET') return route.continue();
+
+      // Only the first new member must accept terms before making a save.
+      if (
+        registration &&
+        version === 'v2' &&
+        request.method() === 'POST' &&
+        url.pathname === '/api/v2/account/terms/'
+      ) {
+        registration = false;
+        return route.continue();
+      }
 
       if (next && request.method() === 'POST' && url.pathname === prefix + 'tastings/') {
         const { deliver, status } = next;
@@ -85,7 +96,7 @@ export async function track(page, origin, initial) {
   });
 
   function verify(count) {
-    assert.ok(!unexpected && !next);
+    assert.ok(!unexpected && !next && !registration);
     assert.equal(saves.length, count);
   }
 
