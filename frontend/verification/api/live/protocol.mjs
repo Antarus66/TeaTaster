@@ -10,18 +10,10 @@ export function checkResponse(expected, response) {
   assert.equal(status, expected.status);
   assert.equal(media, expected.media);
 
-  if (/^\/api\/v1\/(teas|tastings|trash|session|public|wheels)\//.test(expected.path)) {
-    assert.match(headers.get('cache-control'), /\bno-store\b/);
-  }
-
   if (expected.path.startsWith('/api/v2/')) {
     assert.match(headers.get('cache-control'), /\bno-store\b/);
     const vary = methods(headers, 'vary');
     assert.ok(vary.has('Cookie') && vary.has('Accept'));
-  }
-
-  if (expected.path === '/api/v1/session/') {
-    assert.match(headers.get('vary'), /\bCookie\b/i);
   }
 
   const teaCreated = status === 201 && expected.path === '/api/v2/teas/';
@@ -29,17 +21,14 @@ export function checkResponse(expected, response) {
   if (
     teaCreated ||
     (status === 200 &&
-      (expected.path.endsWith('/share/') ||
-        /^\/api\/v2\/(teas|tastings)\/\{id\}\/(sharing\/|state\/)?$/.test(expected.path)) &&
+      /^\/api\/v2\/(teas|tastings)\/\{id\}\/(sharing\/|state\/)?$/.test(expected.path) &&
       expected.method !== 'OPTIONS')
   ) {
-    if (expected.path.startsWith('/api/v2/')) {
-      assert.match(headers.get('cache-control'), /\bno-transform\b/);
-      assert.equal(headers.has('content-encoding'), false);
+    assert.match(headers.get('cache-control'), /\bno-transform\b/);
+    assert.equal(headers.has('content-encoding'), false);
 
-      if (!teaCreated) {
-        assert.deepEqual(methods(headers, 'accept-patch'), new Set(['application/json']));
-      }
+    if (!teaCreated) {
+      assert.deepEqual(methods(headers, 'accept-patch'), new Set(['application/json']));
     }
 
     assert.match(headers.get('etag'), /^"[\x21\x23-\x7e\x80-\xff]+"$/);
@@ -47,7 +36,7 @@ export function checkResponse(expected, response) {
     assert.equal(headers.has('etag'), false);
   }
 
-  if (status !== 201 && status !== 301) {
+  if (status !== 201) {
     assert.equal(headers.has('location'), false);
   }
 }
@@ -78,11 +67,6 @@ export async function inspectProtocol(session, expected, path, { anonymous, etag
   }
 
   if (method === 'GET') {
-    if (name === 'slash') {
-      assert.equal(response.headers.get('location'), '/api/v1/session/');
-      return;
-    }
-
     assert.match(body, /\/api\/v1\/schema\//);
     assert.match(body, name === 'swagger' ? /SwaggerUIBundle/ : /redoc/i);
     return;
@@ -97,35 +81,16 @@ export async function inspectProtocol(session, expected, path, { anonymous, etag
 
   if (allowed.includes('GET')) allowed.push('HEAD');
 
-  if (
-    !name.startsWith('resource-') &&
-    name !== 'sessionOptions' &&
-    !expected.path.startsWith('/api/v2/wheels/')
-  ) {
-    allowed.push('PATCH');
-  }
-
-  if (name === 'grantOptions') allowed.push('POST', 'DELETE');
-
   assert.deepEqual(allow, new Set(allowed));
 
   if (allow.has('PATCH')) {
-    assert.deepEqual(
-      methods(response.headers, 'accept-patch'),
-      new Set(
-        name === 'grantOptions' || name.startsWith('resource-')
-          ? ['application/json']
-          : ['application/json', 'application/x-www-form-urlencoded', 'multipart/form-data'],
-      ),
-    );
+    assert.deepEqual(methods(response.headers, 'accept-patch'), new Set(['application/json']));
   } else {
     assert.equal(response.headers.has('accept-patch'), false);
   }
 
-  if (method === 'PUT' && expected.path.startsWith('/api/v2/')) {
+  if (method === 'PUT') {
     assert.equal(JSON.parse(body).status, 405);
     assert.equal(JSON.parse(body).type, 'urn:tea-taster:problem:method-not-allowed');
-  } else if (method === 'PUT') {
-    assert.match(JSON.parse(body).detail, /not allowed/);
   }
 }

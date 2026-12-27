@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { candidate } from '#verification/api/candidate.mjs';
 import { checkEvidence, requireStrict } from '#verification/api/coverage.mjs';
+import { checkRetired } from '#verification/api/live/retired.mjs';
 import { compose, waitForGateway } from '#verification/api/stack.mjs';
 
 const project = 'tea-api-' + randomUUID().replaceAll('-', '');
@@ -63,6 +64,7 @@ async function verify() {
     );
     evidence = JSON.parse(readFileSync(temporary, 'utf8'));
     checkEvidence(evidence.results, evidence.mode);
+    checkRetired(evidence.retired);
   } finally {
     rmSync(temporary, { force: true });
     await compose(project, ['down', '--volumes', '--remove-orphans', '--rmi', 'local']).catch(
@@ -82,6 +84,7 @@ async function verify() {
   writeFileSync(report, JSON.stringify(result, null, 2) + '\n');
   console.log('Strict API verification passed', start);
   console.table(result.results);
+  console.log('Verified retired route denials', result.retired.length);
 }
 
 verify().catch(() => {
