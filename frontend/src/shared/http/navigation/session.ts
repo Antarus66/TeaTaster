@@ -165,3 +165,37 @@ export function providerTarget(name: string, next: string) {
 
   return action.href;
 }
+
+export async function verificationTarget(from: object, purpose: 'delete' | 'export') {
+  const { context, csrf } = await observation(from);
+  assertCurrent(context);
+  const data = record(context.controls.data);
+
+  if (
+    context.operation !== 'v2_account' ||
+    !owner ||
+    data.id !== owner ||
+    typeof data.method !== 'string' ||
+    !['github', 'google', 'facebook'].includes(data.method)
+  ) {
+    throw Error('Refresh your account');
+  }
+
+  const action = record(record(context.controls._actions)['verify-' + purpose]);
+  only(action, ['href', 'method', 'type', 'input', 'requires', 'values']);
+  const values = record(action.values);
+  only(values, ['purpose', 'next']);
+
+  if (
+    action.href !== '/accounts/' + data.method + '/login/' ||
+    action.method !== 'POST' ||
+    action.input !== 'verify' ||
+    action.type !== 'application/x-www-form-urlencoded' ||
+    JSON.stringify(action.requires) !== '["csrf"]' ||
+    values.purpose !== purpose ||
+    values.next !== '/account'
+  )
+    throw Error('Invalid verification');
+
+  return { href: action.href, csrf, next: values.next, purpose };
+}

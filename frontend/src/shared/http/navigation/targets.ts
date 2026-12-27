@@ -5,6 +5,8 @@ import { registered } from '@/shared/http/validation/dispatch';
 const filters = 'aroma,end,name,page,producer,rating,start,type,zone';
 const links: Record<string, string[]> = {
   v2_terms: ['terms'],
+  v2_account: ['account'],
+  v2_export_account: ['export-account'],
   v2_current_wheel: ['current-wheel'],
   v2_pinned_wheel: ['wheel'],
   v2_tea_types: ['tea-types'],
@@ -162,6 +164,7 @@ function selected(context: Observation, id?: number) {
 const origins: Record<string, string[]> = {
   v2_session: [
     'terms',
+    'account',
     'current-wheel',
     'wheel',
     'tea-types',
@@ -174,6 +177,7 @@ const origins: Record<string, string[]> = {
     'sign-out',
   ],
   v2_terms: ['accept-terms'],
+  v2_account: ['export-account', 'delete-account'],
   v2_teas: ['next', 'self', 'edit-tea', 'archive', 'reactivate'],
   v2_tea_detail: ['edit-tea', 'archive', 'reactivate'],
   v2_create_tea: ['edit-tea', 'archive', 'reactivate'],

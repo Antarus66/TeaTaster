@@ -37,6 +37,7 @@ function sessionControls(user) {
     _links: {
       ...versions,
       terms: href('account/terms/'),
+      account: href('account/'),
       'tea-types': href('tea-types/'),
       teas: href('teas/{?archived}'),
       timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),

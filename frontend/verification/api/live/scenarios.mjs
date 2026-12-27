@@ -8,6 +8,11 @@ import {
 import { api } from '@/shared/http';
 import { publishedWheel, validateWheel } from '@/shared/models/wheel';
 import { exerciseNegotiation } from '#verification/api/live/negotiated/scenarios.mjs';
+import {
+  emptyAccount,
+  populatedAccount,
+  unavailableAccount,
+} from '#verification/api/live/negotiated/account.mjs';
 import { registration } from '#verification/api/live/negotiated/registration.mjs';
 
 import {
@@ -71,12 +76,16 @@ export async function exercise(call, login, { removeFixtures, stopDatabase, seed
   const guest = await denialCases(read);
   const { wheel, leaf } = await readWheel(call);
   await call('termsGuest');
+  await call('rightsGuest');
   await login(guest.csrf);
   await registration(call);
+  await emptyAccount(call, login);
   await seedTeas();
   const member = await exerciseResources(read, login, wheel, leaf, retire);
   await exerciseNegotiation(call, login, member, wheel, leaf);
+  await populatedAccount(call, login, member.user);
   await removeFixtures();
+  await unavailableAccount(call);
   await read('session', 'unavailable');
   await call('v2MissingCurrent');
   await stopDatabase();

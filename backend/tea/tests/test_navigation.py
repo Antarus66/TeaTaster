@@ -43,6 +43,7 @@ class NavigationTests(TestCase):
                 "tasting",
                 "trash",
                 "terms",
+                "account",
             },
         )
         self.client.logout()

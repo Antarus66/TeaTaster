@@ -2,4 +2,9 @@ export { api, sendRequest, Failure, strongETag, type ResponseObserver } from '@/
 export { submission as validSubmission } from '@/shared/http/navigation/fields';
 export { readList, traverse } from '@/shared/http/privateLists';
 export { command, navigate } from '@/shared/http/client';
-export { observedTag, providerTarget, resetDiscovery } from '@/shared/http/navigation/session';
+export {
+  observedTag,
+  providerTarget,
+  verificationTarget,
+  resetDiscovery,
+} from '@/shared/http/navigation/session';

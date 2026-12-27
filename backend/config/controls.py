@@ -42,7 +42,9 @@ def form(name, href, *, proof=None, **values):
     media = "application/json"
     if name == "sign-out":
         method, media = "DELETE", "none"
-    if name == "sign-in":
+    if name == "delete-account":
+        method = "DELETE"
+    if name in {"sign-in", "verify"}:
         media = "application/x-www-form-urlencoded"
     action = {
         "href": href,
@@ -76,6 +78,7 @@ def discovery(data, pending=False):
         )
     links.update(
         {
+            "account": route("account"),
             "tea-types": route("tea-types"),
             "teas": route("teas") + "{?archived}",
             "timeline": route("tastings")

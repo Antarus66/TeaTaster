@@ -288,6 +288,36 @@ before confirming a purge. Server authorization is independent of every
 control. Use the [relocation rehearsal](../testing/relocation/README.md)
 to check compatible route moves in a disposable contract.
 
+## Private account rights
+
+A member session advertises `account`. These operations remain available
+during a required terms update. All replies vary on Cookie and Accept and
+use private no-store caching. GET supports bodyless HEAD. Failures are
+`application/problem+json`, with 403 for denied access, 406 for an unsupported
+response type and 503 for unavailable identity or incomplete processing.
+
+- GET `/api/v2/account/` returns 200 with the signed-in identity, nullable
+  name, verified email, provider and latest receipt, plus protected status.
+  Follow only the negotiated controls offered on this observation.
+- POST the offered `verify-export` or `verify-delete` provider form, including
+  its fixed purpose, `next=/account` and CSRF token. Return to Account and
+  read the controls again. Proof expires after five minutes and is bound to
+  the session, provider identity and purpose.
+- GET `/api/v2/account/export/` follows `export-account` and returns 200.
+  Plain JSON is an attachment. For negotiated JSON save only the validated
+  data after comparing the identity. Schema 1 includes stable references
+  for archived and active teas, saved and trashed tastings, groups, picks,
+  grants, receipts and purge retry records. The service encodes a consistent
+  snapshot in a private buffer limited to 16 MiB. Incomplete files fail
+  with 503. Browser drafts remain local.
+- DELETE `/api/v2/account/` requires the observed `delete-account` action,
+  CSRF and a JSON object with literal `confirm: true` and the offered opaque
+  `confirmation` value. No target owner is accepted. Invalid input returns
+  400, an unsupported body type 415 and stale proof 403. Only explicit final
+  confirmation can produce an empty 204. Do not retry automatically.
+  Recheck the session after failure because journal delivery can fail after
+  database commit. Staff and superusers need separate administrator recovery.
+
 ## Upgrade and rollback
 
 1. Rehearse on isolated data with `python3 testing/backend/upgrade.py`
