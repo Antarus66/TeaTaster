@@ -13,8 +13,8 @@ Start independently in backend/tea/features/sharing/tests and share-specific gat
 
 After group 1 use the sharing service and a dedicated management command. Coordinate lock order and the recovery hook with retention.
 
-- [ ] 2.1 Restrict the command to a verified administrator and confirm only the identified grant revision. Verify denied callers disclose no state.
-- [ ] 2.2 Withdraw under lock and record the recovery event. Check stale, repeated, concurrent and replacement requests. Confirm the private record remains unchanged.
+- [x] 2.1 Restrict the command to a verified administrator and confirm only the identified grant revision. Verify denied callers disclose no state.
+- [x] 2.2 Withdraw under lock and record the recovery event. Check stale, repeated, concurrent and replacement requests. Confirm the private record remains unchanged.
 - [ ] 2.3 Verify the owner-facing explanation through publish-legal-information. Test anonymous viewing and note exposure without automatic publication.
 
 ## 3. Strict reporting condition
