@@ -69,15 +69,24 @@ The default Compose override, GitHub callback stack and isolated browser-test st
 
 ### API types and response checks
 
+The [product API](backend/PRIVATE_API.md) uses `/api/v2/`. The browser
+discovers links and actions with `GET /api/v2/session/` and
+`Accept: application/vnd.tea-taster+json`. A public bookmark opens only
+its anonymous result. Direct clients can request `application/json`.
+The gateways return 404 for retired v1 product paths. Reload old tabs
+and retry pending work explicitly as the same owner. There is no API
+version selector in this build.
+
 Use Node 24 and run `npm ci` in `frontend/`. Confirm the development gateway serves
 your checkout. The default source is `http://127.0.0.1:8080/api/v1/schema/?format=json`.
 For a different loopback port, prefix the generation and comparison commands with
-`TEA_SCHEMA_PORT=8321`. Production keeps this endpoint private.
+`TEA_SCHEMA_PORT=8321`. The development schema describes the v2 product and
+the retained `GET /api/v1/ready/` probe. Production hides the schema.
 
 | Command from `frontend/` | Purpose |
 | --- | --- |
 | `npm run api:generate` | Read the development schema once, verify the operation inventory and write both generated files. |
-| `npm run api:check` | Reproduce and compare both outputs without writing. Review partial schemas and observed 409 gaps. |
+| `npm run api:check` | Reproduce both outputs without writing and check for drift in the paired contract. |
 | `npm run api:test` | Exercise each checked-in validator and strict transport tests offline. |
 | `npm run api:verify` | Run the [feature completion check](frontend/verification/README.md) with a disposable backend after regeneration and before sign-off. |
 
@@ -87,11 +96,12 @@ ensure no writer is running, clear any stale `node_modules/.cache/tea-api-genera
 directory and regenerate. Startup and offline checks reject missing or mixed pairs.
 Do not hand-edit these files or change the backend reference.
 
-For each new status and media type, add a reviewed example and a failing control in
-[examples.mjs](frontend/verification/openapi/cases/examples.mjs). Derive expected
-values from product behavior. Cover bodyless successes in the transport tests
-and add a real gateway case. [Compatibility rules](frontend/verification/openapi/README.md)
-document the remaining gaps and when to remove them.
+For each new response body, add an independent example and failing control
+for its method, route template, status and media in the
+[offline cases](frontend/verification/openapi/cases/examples.mjs). Check
+bodyless successes in the transport tests and add a real gateway case.
+[Compatibility rules](frontend/verification/openapi/README.md) document
+reviewed schema translations and their removal conditions.
 
 ### Production
 
@@ -100,8 +110,11 @@ Follow the [production runbook](deployment/README.md) with a dedicated project, 
 In production, readiness is internal to the API container. In development, check `/api/v1/ready/` for database and migration readiness. Development also serves `/api/v1/schema/`, `/api/v1/swagger/` and `/api/v1/redoc/`.
 
 ```sh
-docker compose exec api python manage.py test
-docker compose exec api python manage.py spectacular --validate --fail-on-warn
+# The full backend suite mounts historical and current contract fixtures.
+python3 testing/backend/verify.py
+# Optional focused check against the development API container.
+docker compose exec api python manage.py test tea.tests.test_retirement
+docker compose exec api python manage.py spectacular --validate --fail-on-warn --format openapi-json
 cd frontend # Node 24
 npm ci
 npm run lint && npm run typecheck && npm test && npm run build

@@ -192,7 +192,7 @@ and correction. State which project constraint determines a trade-off.
 | Cohesion | Keep draft criteria, controls and interaction tests together. | Keep CSRF and response handling with transport. |
 | Coupling | Accept the history contract without importing Timeline. | Do not import session state. Keep cursor size and purge batch size independent even when both equal 100. |
 | TypeScript | Narrow the field key before indexing criteria. | Narrow unknown envelopes. Never present an empty response as data. |
-| Evidence | Check invalid dates, removal, cancel, apply and both filter boards. | Check 204, JSON, CSRF, revision headers and failures. |
+| Evidence | Check invalid dates, removal, cancel, apply and both filter boards. | Check 204, negotiated JSON, CSRF, ETag, If-Match and failures. |
 
 Review names, exports, public types, effects, narrowing and every retained cast
 or suppression. Review a second consumer before sharing an invariant. Share only
@@ -210,34 +210,33 @@ Require `npm run api:test` and strict real requests through `npm run api:verify`
 after regeneration during implementation and again before completion.
 Record current evidence for every changed variant. Missing or failing checks block sign-off.
 
+The [development OpenAPI document](../README.md#api-types-and-response-checks)
+is the source for both generated files. Its `/api/v1/schema/?format=json`
+address remains stable. Only GET `/api/v1/ready/` survives in that namespace
+as a generated operation. All product methods use `/api/v2/`. There is no
+browser version selector. The gateway rejects retired product paths with
+404. Never use a second API version to retry a failed operation.
+
 Only a feature's `types/` may import `paths` and `components` as types from
-`@/shared/types/schema`. Keep related aliases in the feature. In `services/`
-declare `Promise<ResponseAlias>` and pass that same alias to `api<ResponseAlias>`
-or its injected reader. Select the operation's successful JSON response. Check
-path, query, header and body inputs before dispatch. Declare `Promise<void>` on
-commands that expose no data. Convert or narrow after the typed service and
-preserve domain rules, presentation models and stored drafts.
+`@/shared/types/schema`. Derive separate response aliases for the exact
+operation, success statuses and media. For example, a save accepts 200
+or 201. Its browser alias selects `application/vnd.tea-taster+json` for
+both. Its ordinary JSON probe selects `application/json`. Keep path,
+query, header and body types tied to the same operation. Check inputs
+before dispatch and narrow validated data into domain models afterwards.
 
 Only `src/shared/http/validation/dispatch.ts` consumes the private
 `@/shared/http/validation/validators.mjs` table in production. Never forward a
 raw generated module. The two tracked generated files remain in the dependency
 graph. Each containing directory can still hold seven authored source files.
 
-For the dual API, keep the full operation's version, status and media in
-the alias. Only a command that exposes no result returns void. A conditional
-state update returns the selected state. Use the latest tag that the user
-actually reviewed for that resource, including its response variant.
-Preserve the pending owner, draft ID and payload across a retry. The
-[interface guide](../backend/PRIVATE_API.md) lists the supported resources.
-
 ### Server-directed requests
 
-Select the API once on document load through the server environment
-`TEA_API_VERSION`. The default is `v2`. Set `v1` explicitly for the protected
-compatibility client. Never retry a failed operation on another version.
-Keep the [control vocabulary](../backend/PRIVATE_API.md#negotiated-navigation)
-at the HTTP boundary. Read discovery before private operations. For a
-public entry omit credentials and skip session and draft access.
+Use the [control vocabulary](../backend/PRIVATE_API.md#negotiated-navigation)
+at the HTTP boundary. Discover the guest or member through
+`GET /api/v2/session/`. A public bookmark uses one anonymous
+`GET /api/v2/public/tastings/{token}/` and skips session and draft access.
+Keep public tokens, concrete targets, cookies and payloads out of logs.
 
 In feature services, call `navigate<ResponseAlias>` with a literal OpenAPI
 operation ID and return `Promise<ResponseAlias>` for the full negotiated
@@ -249,8 +248,22 @@ unchanged. Keep controls, CSRF, ETags, URLs and continuation state in
 memory and out of drafts. Recheck owner and pending bytes at explicit
 retry. Warn and off modes keep origin, binding and proof checks enabled.
 
-Use `traverse` for complete private lists. Never infer a continuation or
-replace a missing action with a constructed path. Refuse uncertain
-pagination, discard stale results and require a new confirmation after
-conflict. Distinct resource functions still exercise the ordinary JSON
-contract separately in the verification suite.
+Use the tag for the exact target and media the user reviewed. The
+session sign-out and confirmed purge commands expect 204. State changes,
+including restore and grant withdrawal, require a 200 response with
+the new state and a strong tag. After a stale proof, refresh and wait for
+a new user decision. Never replace a missing action with a constructed path.
+
+Use `traverse` for complete private lists. Follow offered continuations
+only when they match the `Link` header, filter and current owner.
+Refuse partial results. Freeze the reviewed trash entries and their
+versions for explicit confirmation. Stop on any uncertain batch and
+require a new review. Preserve the owner, draft ID, pending revision and
+exact payload across an interrupted save or reload.
+
+Keep direct JSON probes separate in `services/`. Declare
+`Promise<ResponseAlias>` and pass the same successful response alias to
+`api<ResponseAlias>` or its injected reader. A `Promise<void>` command
+may discard a JSON result only after the transport validates the body.
+See the [verification guide](verification/README.md#versioned-operations)
+for live evidence and retirement checks.
