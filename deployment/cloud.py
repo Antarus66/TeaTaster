@@ -10,17 +10,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from config.deployment import API_KEYS, BUDGETS, domain
 from config.managed import connection_options
 from performance import verify
+from release import decision, digest as fingerprint
 
 IMAGES = {"api", "web", "gateway"}
 OWNER = "7629380"
 REPOSITORY = "451509933"
 HEX = r"[a-f0-9]{64}"
-
-
-def fingerprint(record):
-    return hashlib.sha256(
-        json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
 
 
 def setup_action(*, authenticated, approved, existing, wanted, owner_verified):
@@ -216,7 +211,12 @@ def run(event, controls):
         ):
             raise ValueError("Readiness or compatibility failed")
         verify(target, controls.performance(target), controls.observations(target))
-        if not controls.approved_after_checks(identity, event):
+        # A local checklist, a passing CI run or a truthy adapter cannot approve a release.
+        submitted = controls.submitted_record(target)
+        trusted = controls.protected_record(target, event)
+        if decision(identity, submitted, verified=trusted) != "Approved":
+            raise ValueError("Incomplete launch checklist")
+        if controls.approved_after_checks(identity, event) is not True:
             raise ValueError("Missing independent launch evidence")
         try:
             controls.admit_conditionally(target)

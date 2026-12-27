@@ -10,7 +10,7 @@ from uuid import uuid4
 from fixtures import ROOT, inputs
 sys.path.insert(0, str(ROOT / "deployment"))
 from launch import Deployment
-from release import candidate, decision, template
+from release import candidate, hardening_decision as decision, hardening_template as template
 from config.deployment import BUDGETS, MOUNTS
 
 HERE = Path(__file__).parent.resolve()

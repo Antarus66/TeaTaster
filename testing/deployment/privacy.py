@@ -8,7 +8,7 @@ import tempfile
 from edge import Edge
 from policy_edge import documents, start_upstream, upstream_checks
 from rehearse import BUDGETS, Candidate, Deployment, HERE, ROOT
-from release import candidate as identity, decision, template
+from release import candidate as identity, hardening_decision as decision, hardening_template as template
 
 
 def configure(candidate, mode=None):

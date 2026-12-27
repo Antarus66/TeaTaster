@@ -43,10 +43,18 @@ class Launch(unittest.TestCase):
         self.controls = Mock()
         self.controls.lock_once.return_value = nullcontext()
         self.controls.register_verified_images.return_value = {"api": "versioned-api"}
-        self.identity = {"revision": "c" * 40, "release": 5}
+        from test_launch import LaunchTests
+
+        fixture = LaunchTests()
+        fixture.setUp()
+        self.identity = fixture.identity
+        self.controls.submitted_record.return_value = fixture.record
+        self.controls.protected_record.return_value = fixture.trusted
+        self.controls.approved_after_checks.return_value = True
         self.controls.inspect_private.return_value = self.identity
         self.publish = self.event | dict(
             action="publish",
+            revision=self.identity["revision"],
             caller=".github/workflows/deploy.yml",
             candidate=fingerprint(self.identity),
         )
@@ -134,6 +142,32 @@ class Launch(unittest.TestCase):
         self.controls.smoke.return_value = True
         run(self.publish | {"action": "rollback"}, self.controls)
         self.controls.record_public.assert_called_once()
+
+    @patch("cloud.verify")
+    def test_launch_checklist_is_mandatory_even_after_performance_passes(self, verify):
+        original = self.controls.protected_record.return_value
+        for key in (
+            "terms",
+            "rights",
+            "documents",
+            "account",
+            "retention",
+            "staging-github",
+            "reporting-duty",
+            "restore-and-rollback",
+        ):
+            altered = deepcopy(original)
+            del altered["checks"][key]
+            self.controls.protected_record.return_value = altered
+            for action in ("publish", "rollback"):
+                with self.assertRaisesRegex(ValueError, "Incomplete launch"):
+                    run(self.publish | {"action": action}, self.controls)
+        self.controls.protected_record.return_value = (
+            self.controls.submitted_record.return_value
+        )
+        with self.assertRaisesRegex(ValueError, "Incomplete launch"):
+            run(self.publish, self.controls)
+        self.controls.admit_conditionally.assert_not_called()
 
     def test_render_and_reinspect(self):
         config = dict(
