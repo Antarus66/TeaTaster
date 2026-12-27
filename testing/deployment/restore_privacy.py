@@ -19,7 +19,9 @@ def run_fixture(stack, mode, data=b""):
         return stack.compose("exec", "-T", "api", "python", "-c", source, mode, data=data)
     except subprocess.CalledProcessError as error:
         # Only synthetic inputs. Avoid printing the command, journal or dump.
-        raise RuntimeError(f"Fixture failed during {mode}") from error
+        lines = [line for line in error.stderr.decode().splitlines() if 'File "<string>", line ' in line]
+        location = lines[-1].strip() if lines else "see fixture setup"
+        raise RuntimeError(f"Fixture failed during {mode} at {location}") from None
 
 
 def replay(stack, position, *, fail=False):
