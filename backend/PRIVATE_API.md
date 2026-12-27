@@ -287,3 +287,59 @@ For migration 0014 schedule a write pause for the PostgreSQL table rewrite.
 Verify distinct lifecycle_version values across existing rows. Keep this
 column through rollback. Use a protected release whose writers still rotate
 it or disable writes until that release is restored.
+
+## Negotiated navigation
+
+Send `Accept: application/vnd.tea-taster+json` on each product request,
+including conditional writes. The default `application/json` contracts
+still work. Input bodies use JSON. Errors keep `application/problem+json`.
+A successful logout or purge has no body. A client starts with GET
+`/api/v2/session/`. Public bookmarks use only GET
+`/api/v2/public/tastings/{token}/`, with one encoded token segment and
+no credentials. Session cookies and CSRF are still required for private
+writes. Never log the token, cursor, cookie, headers, URLs or content.
+
+Read the validated envelope as a unit. The ordinary representation is
+in `data`. Named `_links` offer GET targets and `_actions` offer forms.
+Pages add `_items`, one pair of control sets per positive decimal row ID.
+A link contains one `href`. Substitute positive integer `{id}` segments
+only where offered. Expand a terminal `{?archived}` or
+`{?aroma,end,name,page,producer,rating,start,type,zone}` with the selected
+typed filters, encoded once. Treat next and prev destinations as opaque.
+They must agree with Link, the resource, filters, order and requested page.
+
+| Source | Navigation | Actions |
+| --- | --- | --- |
+| Guest | current-wheel, wheel | sign-in for each configured provider |
+| Member or admin | current-wheel, wheel, tea-types, teas, timeline, tasting, trash | sign-out, create-tea, save-tasting |
+| Wheel and type list | self | None |
+| Tea page | self and next when present | None |
+| Tea row and tea | self | edit-tea, archive or reactivate |
+| Timeline | self, next and prev when present, review for each row | None |
+| Receipt | review while available | None |
+| Active detail | self, wheel, state, sharing | edit-metadata, move-to-trash |
+| State | self and review only while active | move-to-trash or restore |
+| Trash | self, next and state for each row | restore per row and purge when nonempty |
+| Sharing | self | enable-sharing or separate change-note-consent and disable-sharing |
+| Public | None | None |
+
+Each form has a target, method, type, input name, fixed values and required
+proofs. Use the relation name for input except `sign-in` for the provider
+and `sharing-enabled` for issue or withdrawal. The provider form remains
+a CSRF-protected form POST with an approved next path. Session DELETE
+has type `none`. POST accepts creation, submission or the confirmed purge
+body. Send only editable fields that its OpenAPI operation accepts.
+PATCH requires CSRF and If-Match, in that proof order. The form fixes
+archive, state or enabled when applicable. Consent edits expose only
+include_notes. Issue never implies consent.
+
+For example, GET a tea using the vendor media and observe 200 and ETag.
+A self action uses this exact tag. The same action in a list carries the
+quoted tag of that tea. The detail's trash action carries the state
+resource tag. Send the offered action with its own proof. A successful
+PATCH returns 200 with refreshed data and controls. A different variant
+or stale proof gives 412. A missing proof gives 428. Restart review
+instead of repeating a write. Finish and freeze a complete traversal
+before confirming a purge. Server authorization is independent of every
+control. Use the [relocation rehearsal](../testing/relocation/README.md)
+to check compatible route moves in a disposable contract.

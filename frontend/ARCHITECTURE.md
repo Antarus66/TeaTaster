@@ -229,3 +229,28 @@ state update returns the selected state. Use the latest tag that the user
 actually reviewed for that resource, including its response variant.
 Preserve the pending owner, draft ID and payload across a retry. The
 [interface guide](../backend/PRIVATE_API.md) lists the supported resources.
+
+### Server-directed requests
+
+Select the API once on document load through the server environment
+`TEA_API_VERSION`. Use `v2` for navigation and `v1` for the protected
+compatibility client. Never retry a failed operation on another version.
+Keep the [control vocabulary](../backend/PRIVATE_API.md#negotiated-navigation)
+at the HTTP boundary. Read discovery before private operations. For a
+public entry omit credentials and skip session and draft access.
+
+In feature services, call `navigate<ResponseAlias>` with a literal OpenAPI
+operation ID and return `Promise<ResponseAlias>` for the full negotiated
+response. Extract its data afterwards. Use `command` only for an expected
+204. A visit selects a relation, typed fields and subject, with the
+original envelope in `from` for row and detail actions. The shared reader
+binds that observation to an account generation. Pass the observation
+unchanged. Keep controls, CSRF, ETags, URLs and continuation state in
+memory and out of drafts. Recheck owner and pending bytes at explicit
+retry. Warn and off modes keep origin, binding and proof checks enabled.
+
+Use `traverse` for complete private lists. Never infer a continuation or
+replace a missing action with a constructed path. Refuse uncertain
+pagination, discard stale results and require a new confirmation after
+conflict. Distinct resource functions still exercise the ordinary JSON
+contract separately in the verification suite.
