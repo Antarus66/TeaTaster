@@ -50,7 +50,7 @@ the combined account and sharing revision and the coordinator's API checks.
   Complete private exports covered both log classes, object versions,
   duplicates, provider snapshots and verified disposal. Checks rejected wrong
   deadlines, stale or incomplete evidence, duplicate references and mismatches.
-  See [the read-only procedure](../../../docs/privacy/retention.md).
+  See [the read-only procedure](../../../../docs/privacy/retention.md).
 - Both modes of `python3 testing/backend/verify.py` passed all 17 stages.
   Each checked 111 harness tests, 293 Django tests and 21 without historical
   adapters with no skips. All 15 migrations, seeds, 181 historical requests,
