@@ -55,6 +55,10 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.getByText(/Corrected/)).toBeVisible();
   await expect(guest.getByText('Plum')).toHaveCount(0);
   await expect(guest.locator('[data-ring]')).toHaveCount(142);
+  await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
+  await expect(guest.locator('svg[data-artwork]')).toHaveAttribute('data-artwork', 'classic');
+  expect(new URL(url).search).toBe('');
+  expect(JSON.stringify(saved)).not.toMatch(/premium_styles|tasting_style/);
   const levels = guest.locator('.tray [data-intensity]');
   await expect(levels).toHaveText(['4', '2']);
   await expect(guest.getByRole('slider')).toHaveCount(0);

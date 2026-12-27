@@ -54,6 +54,7 @@ def _session_response(request):
             "name": user.get_full_name() or user.username,
             "image": social.get_avatar_url() if social else None,
             "role": "admin" if user.is_staff and user.is_superuser else "member",
+            "premium_styles": identity.premium_styles,
         }
     session_data = {"user": data, "csrf": get_token(request)}
     return Response(present(request, session_data, discovery))

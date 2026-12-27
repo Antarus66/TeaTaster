@@ -89,9 +89,12 @@ class VersionedSessionTests(TestCase):
                         "image": None,
                         "role": "admin" if staff and admin else "member",
                     },
+                        "premium_styles": False,
                 )
                 self.assertEqual(
-                    user, self.client.get("/api/v1/session/").json()["user"]
+                    user,
+                    self.client.get("/api/v1/session/").json()["user"]
+                    | {"premium_styles": False},
                 )
                 self.client.logout()
 

@@ -6,7 +6,12 @@ import type { ResponseObserver } from '@/shared/http';
 import { ContractError, observeContracts } from '@/shared/http/validation/dispatch';
 
 const request = vi.fn<typeof fetch>();
-const account = { id: '1063c1a8-a2b7-4ee2-8c94-71fadb8e3441', name: 'Owner', image: null };
+const account = {
+  id: '1063c1a8-a2b7-4ee2-8c94-71fadb8e3441',
+  name: 'Owner',
+  image: null,
+  premium_styles: false,
+};
 
 beforeEach(() => {
   vi.stubGlobal('fetch', request.mockReset());

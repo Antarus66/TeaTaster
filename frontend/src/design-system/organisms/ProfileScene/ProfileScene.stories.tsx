@@ -8,9 +8,12 @@ import type { ProfileEvent, ProfileState, Selection, View } from '@/shared/types
 import { TabPanel, Tabs } from '@/design-system';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
+import { AppearanceContext } from '@/design-system/profile/styles/appearance';
+import type { TastingStyle } from '@/design-system/profile/styles/catalog';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
 type Example = {
+  style?: TastingStyle;
   fixture: keyof typeof profileFixtures;
   view: View;
   selection?: Selection;
@@ -19,6 +22,7 @@ type Example = {
 };
 
 function SceneExample({
+  style = 'classic',
   fixture,
   view,
   selection = { kind: 'all' },
@@ -75,57 +79,59 @@ function SceneExample({
   const selections = data.groups.flatMap((g) => [...g.picks]);
 
   return (
-    <main
-      style={{
-        display: 'grid',
-        gridTemplateRows: 'auto minmax(0,1fr)',
-        gridTemplateColumns: 'minmax(0,1fr)',
-        width: 'min(100%,1024px)',
-        height: 'min(100dvh,900px)',
-        marginInline: 'auto',
-        boxSizing: 'border-box',
-        padding: 'var(--tt-space-8)',
-        justifyItems: 'center',
-      }}
-    >
-      <Tabs<View>
-        id={id}
-        placement="header"
-        label={t('profile.view')}
-        value={state.view}
-        onChange={switchView}
-        items={[
-          { value: 'wheel', icon: 'wheel', label: t('profile.wheel') },
-          { value: 'profile', icon: 'plan', label: t('profile.plan') },
-          { value: 'tower', icon: 'tower', label: t('profile.tower') },
-        ]}
-      />
-      <TabPanel
-        ref={el}
-        id={id}
-        value={state.view}
-        tabIndex={-1}
+    <AppearanceContext.Provider value={{ style }}>
+      <main
         style={{
-          width: '100%',
-          height: '100%',
           display: 'grid',
-          placeItems: 'center',
+          gridTemplateRows: 'auto minmax(0,1fr)',
           gridTemplateColumns: 'minmax(0,1fr)',
-          gridTemplateRows: 'minmax(0,1fr)',
+          width: 'min(100%,1024px)',
+          height: 'min(100dvh,900px)',
+          marginInline: 'auto',
+          boxSizing: 'border-box',
+          padding: 'var(--tt-space-8)',
+          justifyItems: 'center',
         }}
       >
-        {data.tree && state.view === 'wheel' && rest === 'wheel' && wheelRect && (
-          <AromaCircle width={wheelRect.width} aromaTree={data.tree} selected={selections} />
-        )}
-        <ProfileScene
-          data={data}
-          state={state}
-          dispatch={dispatch}
-          onRest={setRest}
-          wheelRect={wheelRect}
+        <Tabs<View>
+          id={id}
+          placement="header"
+          label={t('profile.view')}
+          value={state.view}
+          onChange={switchView}
+          items={[
+            { value: 'wheel', icon: 'wheel', label: t('profile.wheel') },
+            { value: 'profile', icon: 'plan', label: t('profile.plan') },
+            { value: 'tower', icon: 'tower', label: t('profile.tower') },
+          ]}
         />
-      </TabPanel>
-    </main>
+        <TabPanel
+          ref={el}
+          id={id}
+          value={state.view}
+          tabIndex={-1}
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'grid',
+            placeItems: 'center',
+            gridTemplateColumns: 'minmax(0,1fr)',
+            gridTemplateRows: 'minmax(0,1fr)',
+          }}
+        >
+          {data.tree && state.view === 'wheel' && rest === 'wheel' && wheelRect && (
+            <AromaCircle width={wheelRect.width} aromaTree={data.tree} selected={selections} />
+          )}
+          <ProfileScene
+            data={data}
+            state={state}
+            dispatch={dispatch}
+            onRest={setRest}
+            wheelRect={wheelRect}
+          />
+        </TabPanel>
+      </main>
+    </AppearanceContext.Provider>
   );
 }
 
@@ -133,7 +139,7 @@ const meta = {
   title: 'Organisms/Profile scene',
   component: SceneExample,
   parameters: { layout: 'fullscreen' },
-  args: { fixture: 'spring', view: 'tower' },
+  args: { fixture: 'spring', view: 'tower', style: 'classic', names: true },
 } satisfies Meta<typeof SceneExample>;
 
 export default meta;
@@ -174,4 +180,17 @@ export const Empty: Story = { args: { fixture: 'inner', view: 'profile' } };
 export const MissingWheel: Story = { args: { fixture: 'unavailable' } };
 export const Twenty: Story = { globals: phone, args: { fixture: 'many' } };
 export const Phone: Story = { globals: phone };
+export const LotusFolio: Story = { args: { style: 'lotus', view: 'wheel' } };
+export const Petals: Story = {
+  args: { style: 'lotus', view: 'profile', selection: { kind: 'group', number: 3 } },
+};
+export const OpenBlooms: Story = { args: { style: 'lotus', names: false } };
+export const InkCurrents: Story = { args: { style: 'brush', view: 'wheel' } };
+export const BrushWakes: Story = { args: { style: 'brush', names: false } };
+export const RipplePools: Story = { args: { style: 'ripple', names: false } };
+export const MountainFan: Story = { args: { style: 'folds', view: 'wheel' } };
+export const PaperFolds: Story = { args: { style: 'folds', names: false } };
+export const LotusSession: Story = { args: { style: 'lotus', fixture: 'session' } };
+export const SparseInk: Story = { args: { style: 'brush', fixture: 'sparse' } };
+export const EmptyFan: Story = { args: { style: 'folds', fixture: 'inner' } };
 export const Transition: Story = { args: { view: 'wheel' } };

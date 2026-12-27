@@ -51,12 +51,14 @@ const noop = () => {};
 function Review({
   result,
   shared,
+  granted = false,
   archived,
   ready = true,
   fail,
 }: {
   result: Display;
   shared?: boolean;
+  granted?: boolean;
   archived?: boolean;
   ready?: boolean;
   fail?: boolean;
@@ -84,7 +86,7 @@ function Review({
   return (
     <SessionContext.Provider
       value={{
-        user: { id: '1', name: 'Pat', role: 'member', image: null },
+        user: { id: '1', name: 'Pat', premium_styles: granted, role: 'member', image: null },
         failed: false,
         login: noop,
         logout: noop,
@@ -370,6 +372,8 @@ const ceremony: Display = {
   groups: submission(teaCeremony).groups,
   notes: teaCeremony.notes,
 };
+export const PrivateStyles: Story = { args: { result: profileResult, granted: true } };
+export const EmptyStyles: Story = { args: { result: { ...spring, groups: [] } } };
 export const CzechReview: Story = { globals: { locale: 'cs' }, args: { result: ceremony } };
 export const CzechPublic: Story = {
   globals: { locale: 'cs' },

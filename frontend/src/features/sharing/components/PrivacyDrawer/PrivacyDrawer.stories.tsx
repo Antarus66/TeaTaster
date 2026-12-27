@@ -19,7 +19,9 @@ function PrivacyExample({ state }: { state: State }) {
   const [open, show] = useState(true);
   const [draft, setDraft] = useState(state !== 'private');
   const guest = state === 'guest';
-  const user = guest ? null : { id: '1', name: 'Pat', role: 'member' as const, image: null };
+  const user = guest
+    ? null
+    : { id: '1', name: 'Pat', premium_styles: false, role: 'member' as const, image: null };
   const failed = useRef(state === 'error');
   const forget = useRef(false);
   const sequence = useRef(1);

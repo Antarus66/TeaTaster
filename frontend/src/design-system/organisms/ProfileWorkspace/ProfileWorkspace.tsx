@@ -1,12 +1,15 @@
 import { createContext, useCallback, useContext, useId, useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import type { View } from '@/shared/types/profile';
 
-import { TabPanel, Tabs } from '@/design-system';
+import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
+import { AppearanceContext, useAppearanceChoice } from '@/design-system/profile/styles/appearance';
+import { Alert, TabPanel, Tabs } from '@/design-system';
 import type { WorkspaceProps } from '@/design-system/profile/workspace';
 import { useProfileController } from '@/design-system/profile/useProfileController';
-import { HeaderTabs } from '@/design-system/profile/header';
+import { HeaderTabs, useStyleHeader } from '@/design-system/profile/header';
 import { useRevealGroup, useWheelBounds } from '@/design-system/organisms/ProfileWorkspace/layout';
 
 import styles from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace.module.css';
@@ -22,6 +25,9 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
   const { data, state, dispatch } = profile;
   const { t, i18n } = useTranslation();
   const id = useId();
+  const { access, slot } = useStyleHeader();
+  const scope = [access?.generation, identity].join(':');
+  const appearance = useAppearanceChoice(scope, access?.granted === true);
   const wheel = state.view === 'wheel';
   const [projecting, setProjecting] = useState<string>();
 
@@ -53,7 +59,19 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
   };
 
   return (
-    <>
+    <AppearanceContext.Provider value={appearance}>
+      {data.tree &&
+        access &&
+        slot &&
+        createPortal(
+          <StyleGallery
+            key={scope}
+            style={appearance.style}
+            granted={access.granted}
+            change={appearance.change}
+          />,
+          slot,
+        )}
       {data.tree ? (
         <HeaderTabs>
           <Tabs<View>
@@ -97,7 +115,12 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
             )}
           </div>
         )}
+        {appearance.failed && (
+          <div className={styles.failure}>
+            <Alert>{t('styleGallery.fallback')}</Alert>
+          </div>
+        )}
       </TabPanel>
-    </>
+    </AppearanceContext.Provider>
   );
 }

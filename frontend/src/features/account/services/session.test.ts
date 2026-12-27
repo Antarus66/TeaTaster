@@ -19,6 +19,7 @@ const user = {
   id: '1063c1a8-a2b7-4ee2-8c94-71fadb8e3441',
   name: 'Owner',
   image: null,
+  premium_styles: false,
   role: 'member',
 } as const;
 const session: Session = { user, csrf: 'sample' };
@@ -51,7 +52,12 @@ afterEach(() => {
 });
 
 test('session accepts an explicit guest, member and admin through the shared client', async () => {
-  for (const data of [guest, session, { ...session, user: { ...user, role: 'admin' } }]) {
+  for (const data of [
+    guest,
+    session,
+    { ...session, user: { ...user, premium_styles: true } },
+    { ...session, user: { ...user, role: 'admin' } },
+  ]) {
     request.mockResolvedValueOnce(response(data));
     await expect(readSession()).resolves.toEqual(data);
   }
@@ -67,6 +73,10 @@ test('session requires both fields and a valid account independently of nullabil
     { user: null },
     { csrf: 'sample' },
     { ...session, user: { ...user, role: 'unknown' } },
+    ...[undefined, null, 'true'].map((premium_styles) => ({
+      ...session,
+      user: { ...user, premium_styles },
+    })),
   ]) {
     request.mockResolvedValueOnce(response(data));
     await expect(readSession()).rejects.toBeInstanceOf(ContractError);

@@ -9,6 +9,7 @@ ACTIVE_MODULES = (
     "tea.tests.test_media_schema",
     "tea.tests.test_navigation",
     "tea.features.accounts.tests.test_callbacks",
+    "tea.features.accounts.tests.test_styles",
     "tea.features.accounts.tests.test_providers",
 )
 PRODUCT = (
@@ -47,6 +48,9 @@ def active_schema(dual):
         del expected["paths"]["/api/v1/" + resource]
     for name in COMPONENTS:
         del expected["components"]["schemas"][name]
+    account = expected["components"]["schemas"]["Account"]
+    account["properties"]["premium_styles"] = {"type": "boolean"}
+    account["required"] = sorted([*account["required"], "premium_styles"])
     return expected
 
 

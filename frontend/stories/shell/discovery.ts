@@ -40,6 +40,7 @@ export function session(guest: boolean) {
   const links = { 'current-wheel': link('wheels/current/'), wheel: link('wheels/{id}/') };
   const user = {
     id: 'd407d6b6-9d95-4d87-af8b-545ea98fc304',
+    premium_styles: false,
     role: 'member',
     image: null,
     name: 'Pat',

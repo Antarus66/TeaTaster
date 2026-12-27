@@ -196,3 +196,20 @@ native names in registry order. Each row has its own language tag and a
 44 px target. The current row receives focus, a check and aria-current.
 Selection and dismissal restore focus. The caller owns language changes.
 See Molecules / Language picker / Native names and Czech phone.
+
+## Tasting styles
+
+Use `StyleGallery` with the active `style`, a validated `granted` boolean and a
+`change` callback. The closed catalog links the wheel and both profiles. Its
+locked cards open SampleSheet with local fixed images only. The shared Lock
+glyph is decorative beside the Preview label. The profile workspace owns
+the active style and passes it through AppearanceContext. Use the same
+AromaCircle, ProfileScene and ProfilePanel for every choice.
+
+The Organisms / Profile scene stories exercise all linked views. Organisms /
+Style gallery covers free, unlocked, phone, sample and unavailable states.
+From frontend, start `npm run storybook` on port 6024 and run
+`node verification/stylePrints.mjs` to reproduce the English, Ukrainian and
+Czech Spring Mist stills. The script accepts a local STORYBOOK_PORT, uses an
+empty browser context with API traffic blocked and checks the pinned wheel
+and point counts. Publish materially changed images under a new version.

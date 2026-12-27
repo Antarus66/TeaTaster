@@ -36,7 +36,7 @@ const draft: Draft = {
 const pending = submission(draft) satisfies SaveBody;
 const session: SessionResponse = {
   csrf: 'sample',
-  user: { id: draft.owner, role: 'member', image: null, name: 'Owner' },
+  user: { id: draft.owner, premium_styles: false, role: 'member', image: null, name: 'Owner' },
 };
 const receipt: ReceiptResponse = { draft_id: draft.id, id: 4 };
 const tea = { id: 7, type: 2, name: 'Spring', type_name: 'Green', archived_at: null };

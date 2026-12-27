@@ -7,6 +7,8 @@ import {
 } from '@/features/tasting/services/api';
 import { api } from '@/shared/http';
 import { publishedWheel, validateWheel } from '@/shared/models/wheel';
+import { vendor } from '#verification/api/live/negotiated/cases.mjs';
+import { session } from '#verification/api/live/negotiated/controls.mjs';
 import { exerciseNegotiation } from '#verification/api/live/negotiated/scenarios.mjs';
 
 import {
@@ -61,7 +63,11 @@ async function readWheel(call) {
   return { wheel, leaf };
 }
 
-export async function exercise(call, login, { removeFixtures, stopDatabase, seedTeas, retire }) {
+export async function exercise(
+  call,
+  login,
+  { removeFixtures, stopDatabase, seedTeas, retire, changeAccess },
+) {
   check((await call('ready')).ready === true);
   await call('headReady');
   await call('swagger');
@@ -73,6 +79,23 @@ export async function exercise(call, login, { removeFixtures, stopDatabase, seed
   await seedTeas();
   const member = await exerciseResources(read, login, wheel, leaf, retire);
   await exerciseNegotiation(call, login, member, wheel, leaf);
+  check(member.user.premium_styles === false);
+
+  for (const [action, label] of [
+    ['grant', 'Granted'],
+    ['revoke', 'Revoked'],
+    ['admin', 'Admin'],
+  ]) {
+    await changeAccess(action, member.user.id);
+    const expected = {
+      ...member.user,
+      premium_styles: action === 'grant',
+      role: action === 'admin' ? 'admin' : 'member',
+    };
+    assert.deepEqual((await read('session', label)).user, expected);
+    session(await call('vendor-' + label, { accept: vendor }), expected);
+  }
+
   await removeFixtures();
   await read('session', 'unavailable');
   await call('v2MissingCurrent');

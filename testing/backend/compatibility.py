@@ -460,6 +460,10 @@ def check(root, reference):
     czech_contract.extend_runtime(runtime)
     v1_contract.extend_runtime(runtime)
     expected = v1_contract.expected_schema(czech_contract.expected_schema(schema))
+    runtime["migrations"]["0015_identity_premium_styles.py"] = (
+        "91c7d55df854ce247b627a9af93077d19a85a3ebf64f0d8c910c18fd90adec09"
+    )
+    runtime["seed"]["applied"].append("0015_identity_premium_styles")
     runtime["mixed"] = True
     return Run(root).run(
         runtime, retirement.active_schema(v2_contract.expected_schema(expected))

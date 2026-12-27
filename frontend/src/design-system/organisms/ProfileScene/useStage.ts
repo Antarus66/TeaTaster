@@ -14,6 +14,7 @@ import { profileGeometry } from '@/shared/models/profile';
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
 import { levels } from '@/design-system/profile/projection/annotations';
+import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import {
   clamp,
@@ -234,6 +235,7 @@ export function useStage({
   moving,
   failed,
 }: StageProps) {
+  const { style, recover } = useAppearance();
   const { t, i18n } = useTranslation();
   const { view, selection } = state;
   const tower = view === 'tower';
@@ -281,9 +283,13 @@ export function useStage({
     try {
       const ctx = prepareCanvas(el, frame);
 
-      if (!ctx) return failed();
+      if (!ctx) {
+        if (style !== 'classic' && recover) return recover();
 
-      marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point);
+        return failed();
+      }
+
+      marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, style);
       const stage = el.parentElement!;
       stage.dataset.points = String(marks.current.length);
       stage.dataset.labels = String(marks.current.filter((m) => m.label).length);
@@ -292,7 +298,8 @@ export function useStage({
         positionHint(tip.current, hint, frame);
       }
     } catch {
-      failed();
+      if (style !== 'classic' && recover) recover();
+      else failed();
     }
   });
 

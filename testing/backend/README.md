@@ -181,3 +181,23 @@ Accept. `v2_schema.json` pins the exact additions. Check paths, operation IDs,
 components and problem media before updating its digest. Missing legacy
 operations, extra versions and unrelated changes fail closed. Keep protocol
 fixture results separate from exercised production routes.
+
+## Tasting style access
+
+A trusted operator with application shell access can enable all three extra
+styles for one existing application identity. Confirm the account's exact UUID
+(the authenticated session's user ID). From the repository root, substitute
+that UUID for ID in either command.
+
+```sh
+docker compose exec api python manage.py tasting_styles grant ID
+docker compose exec api python manage.py tasting_styles revoke ID
+```
+
+The operation is idempotent and takes effect at the next successful session
+read. GET /api/v2/session/ includes the required boolean `user.premium_styles`
+inside the account in both representations. Guests still have a null user.
+Roles confer no grant. No operator endpoint, purchase or provider change is
+involved. Deploy the new API and client together after migration 0015.
+For rollback keep the additive column and its database default, restore the
+compatible application pair, and verify the account and its saved results.

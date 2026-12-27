@@ -1,0 +1,105 @@
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { layout, type AromaTree, type Aroma } from '@/shared/models/wheel';
+import { maxRadius, wheelSize } from '@/shared/models/profile';
+import { families, type Plate } from '@/design-system/organisms/AromaCircle/Illustrated/families';
+import { Petals } from '@/design-system/organisms/AromaCircle/Illustrated/Petals';
+import { Currents } from '@/design-system/organisms/AromaCircle/Illustrated/Currents';
+import { Mountain } from '@/design-system/organisms/AromaCircle/Illustrated/Mountain';
+import {
+  gilt,
+  paper,
+  rad,
+  sector,
+  series,
+  soot,
+} from '@/design-system/organisms/AromaCircle/Illustrated/art/geometry';
+import s from '@/design-system/organisms/AromaCircle/Illustrated/Illustrated.module.css';
+
+const designs = { lotus: Petals, ink: Currents, mountain: Mountain };
+type Props = {
+  tree: AromaTree;
+  selected: string[];
+  onPick?: (a: Aroma) => void;
+  motif: keyof typeof designs;
+  projection?: boolean;
+};
+
+function MeasuredRing({ plate, outer, step }: { plate: Plate; outer: Aroma[]; step: number }) {
+  const unit = 1000 / wheelSize;
+  const inner = maxRadius * unit + 10;
+  const rim = 246 * unit;
+  const sectorPath = sector(inner, rim - 4, step * 0.477);
+  const guides = series(5).map((i) => (
+    <circle
+      key={i}
+      r={((i + 1) * maxRadius * unit) / 5}
+      stroke={gilt}
+      fill="none"
+      strokeOpacity=".41"
+      strokeDasharray={i % 2 ? '3 3' : undefined}
+    />
+  ));
+  const labels = outer.map((leaf, index) => {
+    const angle = (index + 0.5) * step;
+    const active = plate.selected.includes(leaf.id);
+    const color = leaf.getColor();
+    const label = leaf.label(plate.language);
+    return (
+      <g key={leaf.id} data-slot={leaf.id} data-angle={angle} transform={`rotate(${angle})`}>
+        <path
+          d={sectorPath}
+          fill={color}
+          fillOpacity={active ? 1 : 0.33}
+          stroke={active ? gilt : paper}
+        />
+        <text
+          transform={`translate(0 -312) rotate(${angle < 180 ? -90 : 90})`}
+          fill={soot}
+          fontWeight={active ? 700 : 400}
+          dominantBaseline="central"
+          textAnchor="middle"
+          fontSize={Math.min(13.4, inner * step * rad * 0.92)}
+          textLength={label.length > 12 ? 86 : undefined}
+          lengthAdjust="spacingAndGlyphs"
+        >
+          {label}
+        </text>
+        <circle
+          cy={-rim}
+          r={active ? 6 : 2.5}
+          fill={active ? soot : paper}
+          stroke={active ? paper : soot}
+        />
+      </g>
+    );
+  });
+  return (
+    <g pointerEvents="none" aria-hidden="true">
+      <circle r={rim} stroke={gilt} strokeWidth="1.8" fill={paper} />
+      {guides}
+      {labels}
+    </g>
+  );
+}
+
+export function Illustrated({ tree, selected, onPick, motif, projection }: Props) {
+  const { i18n } = useTranslation();
+  const model = useMemo(() => layout(tree), [tree]);
+  const groups = useMemo(() => families(tree, model), [tree, model]);
+  const plate = { ...groups, selected, onPick, language: i18n.language };
+  const Design = designs[motif];
+  return (
+    <g className={s.art}>
+      <g className={projection ? s.source : undefined}>
+        <Design plate={plate} />
+      </g>
+      {projection && (
+        <g className={s.project}>
+          <Design plate={plate} open />
+          <MeasuredRing plate={plate} outer={model.outer} step={model.step} />
+        </g>
+      )}
+    </g>
+  );
+}

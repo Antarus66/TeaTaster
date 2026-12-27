@@ -143,6 +143,10 @@ test('a pending save stays locked and a rejection returns to the intact form', a
   await tab(page, 'Taste evolution 3D').click();
   await expect(page.locator('[data-ready="3d"]')).toBeVisible();
   const pending = (await draft(page)).pending;
+  await page.locator('[data-trigger=gallery]').click();
+  await page.locator('[data-style=lotus]').click();
+  await expect(page.locator('[data-ready="3d"] svg[data-artwork=lotus]')).toBeAttached();
+  expect((await draft(page)).pending).toEqual(pending);
   await tab(page, 'Taste profile').click();
   expect((await draft(page)).pending).toEqual(pending);
   await page.setViewportSize({ width: 740, height: 360 });

@@ -55,6 +55,10 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   await expect(page.locator("[data-ready='2d']")).toHaveAttribute('data-points', '4');
   await table.getByRole('button', { name: 'Lemon', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('1, 3, 20');
+  await page.locator('[data-trigger=gallery]').click();
+  await page.locator('[data-style=lotus]').click();
+  await expect(page.locator('[data-ready="2d"] svg[data-artwork=lotus]')).toBeAttached();
+  await expect(page.getByRole('status')).toContainText('1, 3, 20');
   await table.getByRole('button', { name: /^Lemon · Infusion 1 · Intensity 4 of 5/ }).click();
   await expect(page.getByRole('status')).toContainText('Leading note');
   await table.getByRole('button', { name: /^Lemon · Infusion 3 · Intensity unset/ }).click();

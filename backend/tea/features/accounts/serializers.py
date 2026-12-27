@@ -7,6 +7,7 @@ class AccountSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     image = serializers.CharField(allow_null=True)
+    premium_styles = serializers.BooleanField()
     role = serializers.ChoiceField(["admin", "member"])
 
 

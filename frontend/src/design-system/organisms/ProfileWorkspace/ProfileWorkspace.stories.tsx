@@ -189,7 +189,9 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
     <SessionContext.Provider
       value={{
         user:
-          access === 'member' ? { id: 'preview', name: 'Pat', role: 'member', image: null } : null,
+          access === 'member'
+            ? { id: 'preview', name: 'Pat', premium_styles: false, role: 'member', image: null }
+            : null,
         failed: false,
         login: noop,
         logout: noop,

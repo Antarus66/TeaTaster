@@ -219,6 +219,21 @@ test('disposable Django gateway satisfies the published contract and product beh
           'api',
           'python',
           'manage.py',
+      changeAccess: (action, id) =>
+        compose(project, [
+          'exec',
+          '-T',
+          'api',
+          'python',
+          'manage.py',
+          ...(action === 'admin'
+            ? [
+                'shell',
+                '-c',
+                'from tea.models import Identity; user = Identity.objects.get().user; user.is_staff = user.is_superuser = True; user.save()',
+              ]
+            : ['tasting_styles', action, id]),
+        ]),
           'shell',
           '-c',
           'from tea.models import Identity, Tea, TeaType; owner=Identity.objects.get().user; kind=TeaType.objects.first(); Tea.objects.bulk_create([Tea(owner=owner,type=kind,name=f"Fixture {n:03d}") for n in range(100)])',

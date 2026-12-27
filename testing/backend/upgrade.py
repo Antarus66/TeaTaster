@@ -175,6 +175,14 @@ def original_shape(report, state, *, translated=False, rollback=False):
     storage = report.pop("storage")
     check_lifecycles(inventory, storage, rollback)
     check_deletion_evidence(report, storage, rollback)
+    if not rollback:
+        fields = inventory["models"]["tea.Identity"]["fields"]
+        assert fields.pop("premium_styles") == (
+            "models.BooleanField(db_default=False, default=False)"
+        )
+        for identity in rows["tea.Identity"]:
+            assert identity.pop("premium_styles") is False
+        assert report["http"]["user"].pop("premium_styles") is False
     storage["identities"] = checked_identities(inventory, state)
     check_translations(report, translated)
     for model in ("wheeltranslation", "purgedreceipt"):
@@ -187,6 +195,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0012_api_receipts",
         "0013_backfill_identities",
         "0014_lifecycle_version",
+        "0015_identity_premium_styles",
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)

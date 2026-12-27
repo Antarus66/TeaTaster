@@ -1,6 +1,8 @@
 import { maxRadius, polar, turn, type Geometry, type Vertex } from '@/shared/models/profile';
 import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
 
+import type { TastingStyle } from '@/design-system/profile/styles/catalog';
+import { paintSurface } from '@/design-system/profile/styles/surfaces';
 import { tokens } from '@/design-system/tokens';
 import {
   clamp,
@@ -233,6 +235,7 @@ export function paint(
   labels: Labels,
   slots: Level[],
   hover?: ProfilePoint,
+  style: TastingStyle = 'classic',
 ) {
   const { width, height, lift, unfold } = frame;
   const { selection } = state;
@@ -247,7 +250,8 @@ export function paint(
   ctx.lineCap = 'round';
 
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
-  drawGrid(canvas, model, reveal);
+
+  if (style === 'classic') drawGrid(canvas, model, reveal);
 
   // Paint points with their plane. Later planes must occlude earlier points.
   for (const plane of model.planes) {
@@ -255,7 +259,23 @@ export function paint(
     const weight = !group || strong ? 1 : 0.15 * lift;
     const emphasis = weight * reveal * (trace ? 0.4 : 1);
     const body = emphasis * (!trace && !group && model.planes.length > 1 ? 1 - 0.78 * flat : 1);
-    drawSurface(canvas, plane, strong, emphasis, body);
+
+    if (style === 'classic') {
+      drawSurface(canvas, plane, strong, emphasis, body);
+    } else {
+      const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;
+      const opacity = weight * reveal * (!group && model.planes.length > 1 ? 1 - 0.64 * flat : 1);
+      paintSurface(
+        ctx,
+        frame,
+        style,
+        points,
+        trace ? [] : plane.outline,
+        (id) => labels.get(id)!.color,
+        opacity,
+      );
+    }
+
     drawPoints(canvas, plane, strong, marks);
   }
 

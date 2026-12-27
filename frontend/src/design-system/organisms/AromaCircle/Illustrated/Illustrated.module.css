@@ -1,0 +1,56 @@
+.art {
+  font-family: var(--tt-font-wheel);
+  fill: var(--tt-wheel-ink);
+  color: var(--tt-wheel-ink);
+  user-select: none;
+  text-transform: none;
+}
+.art text {
+  pointer-events: none;
+}
+.art [data-category] text {
+  letter-spacing: 0.02em;
+}
+.art .choice {
+  font-weight: var(--tt-weight-wheel-choice);
+}
+.art .hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.55;
+}
+.art .choice[data-selected='true'] {
+  font-weight: var(--tt-weight-wheel-selected);
+}
+.art .choice:is([data-selected='true'], :focus-visible) .hit {
+  fill: var(--tt-wheel-highlight);
+  fill-opacity: 0.73;
+  stroke: var(--tt-wheel-border);
+}
+.art .choice:focus-visible .hit,
+.art [role='button']:focus-visible > path:first-child {
+  stroke: var(--tt-wheel-focus);
+  stroke-width: 2.6;
+}
+.art [role='button'] {
+  cursor: pointer;
+}
+.art [role='button']:focus {
+  outline: none;
+}
+@media (hover: hover) {
+  .art .choice[aria-pressed='false']:hover .hit {
+    fill: var(--tt-color-panel);
+    fill-opacity: 0.6;
+    stroke: var(--tt-color-star);
+  }
+  .art [role='button'][data-category]:hover {
+    filter: brightness(0.92);
+  }
+}
+.project {
+  opacity: var(--unfold);
+}
+.source {
+  opacity: var(--inner-opacity);
+}

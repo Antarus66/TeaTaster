@@ -4,6 +4,7 @@ const choiceId = (index) => 'aa525161-5007-408c-aed0-' + String(index).padStart(
 function session(name, extra = {}) {
   const user = {
     id: '2276aa51-3371-40c4-80e7-3466f7198b1c',
+    premium_styles: false,
     role: 'member',
     image: null,
     name,

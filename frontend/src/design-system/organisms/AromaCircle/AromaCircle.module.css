@@ -43,6 +43,11 @@
   mask-repeat: no-repeat;
 }
 
+.chartAnchor:has([data-artwork]:not([data-artwork='classic']))::after {
+  mask-image: radial-gradient(circle closest-side, currentColor 96%, transparent 98%);
+  mask-size: 100% 100%;
+}
+
 .chartAnchor svg {
   display: block;
   -webkit-tap-highlight-color: transparent;
@@ -86,7 +91,7 @@
   display: inline;
 }
 
-.chartAnchor [data-ring] text {
+.chartAnchor [data-artwork='classic'] [data-ring] text {
   letter-spacing: var(--tt-tracking-wheel-choice);
 }
 
@@ -141,13 +146,16 @@
 }
 
 .chartAnchor[data-projection='true']
-  svg
+  svg[data-artwork='classic']
   > g:first-child
   > :is([data-category], [data-ring='taste'], [data-ring='character'], g[aria-hidden], path) {
   opacity: var(--inner-opacity);
 }
 
-.chartAnchor[data-projection='true'] [data-ring='outer'][data-selected='false'] > path:first-child {
+.chartAnchor[data-projection='true']
+  [data-artwork='classic']
+  [data-ring='outer'][data-selected='false']
+  > path:first-child {
   fill-opacity: calc(0.86 - 0.68 * var(--unfold));
 }
 

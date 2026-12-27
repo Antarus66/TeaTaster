@@ -24,7 +24,8 @@ const publicResult = {
   wheel: { revision: 2, root: wheel.root },
 };
 const guest = { user: null, csrf: 'test' };
-const member = { csrf: 'test', user: { id: uuid, name: 'Tester', image: null, role: 'member' } };
+const account = { id: uuid, name: 'Tester', image: null, role: 'member' };
+const member = { csrf: 'test', user: { ...account, premium_styles: false } };
 const receipt = { id: 7, draft_id: uuid };
 const empty = { results: [], next: null };
 const history = {
@@ -60,7 +61,11 @@ const successes = [
     'GET',
     'session/',
     200,
-    [guest, member],
+    [
+      guest,
+      member,
+      { ...member, user: { ...account, premium_styles: true } },
+    ],
     [
       { csrf: 'test' },
       { user: null },
@@ -68,8 +73,21 @@ const successes = [
       { ...guest, user: {} },
       { ...member, user: { ...member.user, id: 'invalid' } },
       { ...member, user: { ...member.user, role: 'owner' } },
+      { ...member, user: account },
+      { ...member, user: { ...account, premium_styles: null } },
+      { ...member, user: { ...account, premium_styles: 'true' } },
     ],
-    ['/user', '/csrf', '/user', '/user/id', '/user/id', '/user/role'],
+    [
+      '/user',
+      '/csrf',
+      '/user',
+      '/user/id',
+      '/user/id',
+      '/user/role',
+      '/user/premium_styles',
+      '/user/premium_styles',
+      '/user/premium_styles',
+    ],
   ),
   example(
     'GET',

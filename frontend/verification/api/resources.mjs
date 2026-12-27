@@ -80,7 +80,7 @@ function tuple(key, status) {
 }
 
 const successes = {
-  session: ['Guest', 'Member', 'AfterDenial', 'Reconnect'],
+  session: ['Guest', 'Member', 'AfterDenial', 'Reconnect', 'Granted', 'Revoked', 'Admin'],
   leave: ['Logout'],
   types: ['Types'],
   teas: ['Page', 'Next', 'Archived', 'Options'],

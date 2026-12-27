@@ -35,6 +35,7 @@ function adapt(node: Node, color: string): RawAroma {
 const user = {
   id: 'member',
   name: 'Pat',
+  premium_styles: false,
   role: 'member' as const,
   image: null,
 };
@@ -94,12 +95,14 @@ const noop = () => {};
 export function LiveFixture({
   draft: initial,
   expanded = false,
+  granted = false,
   sessionFailed = false,
   rejectSave = false,
   onProvider = noop,
 }: {
   draft: Draft;
   expanded?: boolean;
+  granted?: boolean;
   sessionFailed?: boolean;
   rejectSave?: boolean;
   onProvider?: (provider: SignInProvider) => void;
@@ -123,7 +126,7 @@ export function LiveFixture({
   return (
     <SessionContext.Provider
       value={{
-        user: draft.owner === 'guest' ? null : user,
+        user: draft.owner === 'guest' ? null : { ...user, premium_styles: granted },
         failed,
         login: openDialog,
         logout: noop,

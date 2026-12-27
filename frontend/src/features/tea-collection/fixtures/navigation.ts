@@ -18,7 +18,10 @@ function post(path: string, input: string) {
 export function session(id = owner) {
   return Response.json(
     {
-      data: { user: { id, name: 'Owner', role: 'member', image: null }, csrf: 'proof' },
+      data: {
+        user: { id, name: 'Owner', premium_styles: false, role: 'member', image: null },
+        csrf: 'proof',
+      },
       _links: {
         'current-wheel': href('wheels/current/'),
         wheel: href('wheels/{id}/'),

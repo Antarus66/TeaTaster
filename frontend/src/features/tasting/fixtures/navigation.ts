@@ -14,7 +14,10 @@ export function post(path: string, input: string) {
 }
 
 export function sessionData(id = owner) {
-  return { user: { id, name: 'Owner', role: 'member', image: null }, csrf: 'proof' };
+  return {
+    user: { id, name: 'Owner', premium_styles: false, role: 'member', image: null },
+    csrf: 'proof',
+  };
 }
 
 export function session(id = owner) {

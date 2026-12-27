@@ -49,6 +49,7 @@ const member = {
   name: 'Pat',
   email: 'pat@example.invalid',
   image: null,
+  premium_styles: false,
   role: 'member' as const,
 };
 

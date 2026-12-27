@@ -29,7 +29,10 @@ function reply(value: unknown, headers: HeadersInit = {}) {
 async function member(id = version(1)) {
   request.mockResolvedValueOnce(
     reply({
-      data: { user: { id, name: 'Test', role: 'member', image: null }, csrf: 'proof' },
+      data: {
+        user: { id, name: 'Test', premium_styles: false, role: 'member', image: null },
+        csrf: 'proof',
+      },
       _links: {
         'current-wheel': href('wheels/current/'),
         wheel: href('wheels/{id}/'),
