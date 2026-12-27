@@ -1,4 +1,4 @@
-const { pattern, endpoint, grant, dataOf, negotiated } = require('#browser/shared/api/protocol.js');
+const { pattern, endpoint, grant, dataOf } = require('#browser/shared/api/protocol.js');
 const { respond, reject } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { fixture, readResponse, send } = require('#browser/shared/fixture.js');
@@ -27,9 +27,7 @@ test('gateway separates private responses across sign-out and a different member
   privateResponse(current, 200);
   const tag = current.headers().etag;
   expect(tag).toMatch(/^"[^"]+"$/);
-  const issued = negotiated
-    ? await send(page, grant(id), 'PATCH', { enabled: true }, tag)
-    : await send(page, grant(id), 'POST', {}, tag);
+  const issued = await send(page, grant(id), 'PATCH', { enabled: true }, tag);
   privateResponse(issued, 200);
   expect(issued.headers().etag).toMatch(/^"[^"]+"$/);
   expect(issued.headers().etag).not.toBe(tag);
@@ -38,9 +36,7 @@ test('gateway separates private responses across sign-out and a different member
   const asset = await page.request.get('/static/admin/css/base.css');
   expect(asset.status()).toBe(200);
   expect(asset.headers()['cache-control'] || '').not.toContain('private');
-  const logout = negotiated
-    ? await send(page, 'session/', 'DELETE')
-    : await send(page, 'logout/', 'POST', {});
+  const logout = await send(page, 'session/', 'DELETE');
   expect(logout.status()).toBe(204);
   privateResponse(await readResponse(page, path), 403);
   await page.unroute('**/accounts/*/login/');
@@ -91,9 +87,7 @@ test('a failed purge and failed reload require a fresh confirmation', async ({ p
     const req = route.request();
 
     if (req.method() === 'POST') {
-      expect(new URL(req.url()).pathname).toBe(
-        endpoint(negotiated ? 'trash/purges/' : 'trash/empty/'),
-      );
+      expect(new URL(req.url()).pathname).toBe(endpoint('trash/purges/'));
       const { ids, entry_versions } = req.postDataJSON();
       expect(entry_versions).toEqual(
         Object.fromEntries(ids.map((id) => [id, rows[id - 1].entry_version])),

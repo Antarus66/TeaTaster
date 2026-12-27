@@ -185,6 +185,7 @@ test('compile the local skill examples and independently check each invalid use 
   `;
   const negative = [
     "type Missing = paths['/api/v2/absent/'];",
+    "type Retired = paths['/api/v1/tastings/']['get'];",
     "type WrongMethod = paths['/api/v2/session/']['post']['responses'];",
     "const consent: Body = {include_notes:'no'};",
     "const bad: Read['parameters']['query'] = {rating:'1'};",

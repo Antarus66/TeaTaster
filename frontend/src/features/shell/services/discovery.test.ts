@@ -6,7 +6,6 @@ test('negotiated discovery supplies the wheel without legacy requests', async ()
   const request = vi.fn<typeof fetch>();
   vi.stubGlobal('fetch', request);
   const guest = { user: null, csrf: 'test' };
-  document.documentElement.dataset.teaApi = 'v2';
   const { readCurrentWheel } = await import('@/features/shell/services/wheel');
   const vendor = 'application/vnd.tea-taster+json';
   const link = (href: string) => ({ href: '/api/v2/' + href });
@@ -32,6 +31,5 @@ test('negotiated discovery supplies the wheel without legacy requests', async ()
   } finally {
     resetDiscovery();
     vi.unstubAllGlobals();
-    delete document.documentElement.dataset.teaApi;
   }
 });

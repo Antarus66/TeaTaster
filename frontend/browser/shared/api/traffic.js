@@ -14,7 +14,7 @@ function requestViolation(request, origin) {
     return 'Unapproved product origin or version';
   }
 
-  if (version === 'v2' && request.headers().accept?.split(',')[0].trim() !== vendor) {
+  if (request.headers().accept?.split(',')[0].trim() !== vendor) {
     return 'Missing negotiated Accept';
   }
 }
@@ -30,7 +30,7 @@ function operation(request) {
     .replace(/\/[0-9]+\//, '/{id}/');
 
   if (
-    !/^\/api\/v[12]\/(?:session|logout|tea-types|teas|wheels|tastings|public\/tastings|trash)\/(?:(?:current|empty|purges|\{token\}|\{id\})\/)?(?:(?:state|sharing|trash|share|restore)\/)?$/.test(
+    !/^\/api\/v2\/(?:session|logout|tea-types|teas|wheels|tastings|public\/tastings|trash)\/(?:(?:current|empty|purges|\{token\}|\{id\})\/)?(?:(?:state|sharing|trash)\/)?$/.test(
       path,
     )
   ) {

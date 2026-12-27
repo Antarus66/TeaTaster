@@ -1,5 +1,5 @@
 const { login } = require('#browser/shared/login.js');
-const { endpoint, negotiated, dataOf, accept } = require('#browser/shared/api/protocol.js');
+const { endpoint, dataOf, accept } = require('#browser/shared/api/protocol.js');
 
 function readResponse(page, path, params) {
   return page.request.get(endpoint(path), { params, headers: { Accept: accept }, maxRedirects: 0 });
@@ -22,7 +22,7 @@ async function send(page, path, method, data, etag) {
 async function write(page, path, data = {}, method = 'POST') {
   let etag;
 
-  if (negotiated && method === 'PATCH') {
+  if (method === 'PATCH') {
     const response = await readResponse(page, path);
     etag = response.headers().etag;
 
@@ -33,22 +33,18 @@ async function write(page, path, data = {}, method = 'POST') {
 }
 
 async function issue(page, path) {
-  const target = path + (negotiated ? 'sharing/' : 'share/');
+  const target = path + 'sharing/';
   const current = await readResponse(page, target);
   const proof = current.headers().etag;
 
   if (!current.ok() || !proof) throw Error('Cannot read sharing state');
 
-  const issued = negotiated
-    ? await send(page, target, 'PATCH', { enabled: true }, proof)
-    : await send(page, target, 'POST', {}, proof);
+  const issued = await send(page, target, 'PATCH', { enabled: true }, proof);
   return dataOf(issued);
 }
 
 async function move(page, path, state) {
-  if (negotiated) return write(page, path + 'state/', { state }, 'PATCH');
-
-  return write(page, path + (state === 'active' ? 'restore/' : 'trash/'));
+  return write(page, path + 'state/', { state }, 'PATCH');
 }
 
 async function fixture(page, provider = 'github', rated = false) {

@@ -1,5 +1,5 @@
 const { STATUS_CODES } = require('node:http');
-const { negotiated, vendor, endpoint } = require('#browser/shared/api/protocol.js');
+const { vendor, endpoint } = require('#browser/shared/api/protocol.js');
 
 const href = (path) => ({ href: endpoint(path) });
 
@@ -130,8 +130,6 @@ function controls(url, data, headers) {
 }
 
 function respond(route, data) {
-  if (!negotiated) return route.fulfill({ json: data });
-
   const headers = { Vary: 'Accept, Cookie', 'Cache-Control': 'private, no-store' };
   const url = new URL(route.request().url());
   const body = JSON.stringify({ data, ...controls(url, data, headers) });
@@ -139,8 +137,6 @@ function respond(route, data) {
 }
 
 function reject(route, status, detail) {
-  if (!negotiated) return route.fulfill({ status, json: detail ? { detail } : {} });
-
   const code = {
     400: 'invalid-input',
     404: 'not-found',

@@ -10,7 +10,7 @@ python3 testing/relocation/verify.py
 Add `--fixture` to check only Django, schema validation, generation,
 pair freshness, incompatible aliases and Playwright test discovery.
 The full command needs the v2 browser. It builds the strict web image
-once and sets `TEA_API_VERSION=v2` at runtime.
+once. All browser product requests use v2.
 
 The runner copies tracked frontend files into a temporary directory.
 It publishes the two-target pair only in that copy, starts a new
