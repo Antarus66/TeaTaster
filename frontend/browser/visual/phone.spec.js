@@ -36,7 +36,9 @@ async function workspace(page, member = true) {
 
     return respond(r, [{ id: 1, name: 'Oolong' }]);
   });
+
   if (member) await currentTerms(page);
+
   await page.goto('/new-degustation');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('height', '358px');
