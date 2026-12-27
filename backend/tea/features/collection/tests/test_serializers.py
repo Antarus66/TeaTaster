@@ -2,7 +2,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 
 from tea.features.collection.models import Tea, TeaType
-from tea.features.collection.serializers import TeaSerializer, TeaUpdateSerializer
+from tea.features.collection.serializers import TeaSerializer, parse_tea
+from tea.features.collection.services import locked_tea, update_locked_tea
 
 
 class TeaSerializerTests(TestCase):
@@ -48,11 +49,10 @@ class TeaSerializerTests(TestCase):
         )
 
         def update(**fields):
-            serializer = TeaUpdateSerializer(tea, data=fields, partial=True)
-            self.assertTrue(serializer.is_valid(), serializer.errors)
-            serializer.save()
+            with locked_tea(tea.owner_id, tea.pk) as locked:
+                update_locked_tea(locked, parse_tea(fields, partial=True))
             tea.refresh_from_db()
-            return serializer.data
+            return TeaSerializer(tea).data
 
         self.assertIsNotNone(update(archive=True)["archived_at"])
         stamp = tea.archived_at

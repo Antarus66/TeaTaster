@@ -31,7 +31,8 @@ docker compose --env-file /dev/null -p PROJECT -f compose.yaml down --volumes --
    Compare the stable seed names, tea types, revisions and snapshot digest with the original application.
    Use seed names in place of random node IDs only for this cross-installation digest.
 3. Run Django system checks. Run `makemigrations --check --dry-run --noinput`.
-4. Run Django tests with the normal discovery process.
+4. Run [mixed discovery and independent active checks](README.md#active-and-historical-verification).
+   The production process has no archived routes.
    The result collector records each test when it starts.
    Reject failures, skips, missing tests, duplicate IDs and count discrepancies.
    Accept additional passing tests. Review the assertions when a test moves.
@@ -73,8 +74,11 @@ Keep any proposed contract change separate from verification.
 
 ## HTTP behavior
 
-Keep Git history for the original commit available. The HTTP stage exports that revision with `git archive`.
-It runs the same probe in two independent disposable projects. Each job uses the original seed command.
+Keep Git history for the original and protected releases. The HTTP stage
+exports both revisions with `git archive` and runs the same probe in two
+independent disposable projects. A third project verifies the active route
+inventory, reverse names, wheel results and method behavior. Each job uses
+the original seed command.
 The test process fixes time, random inputs and Python hash order. These settings apply only to synthetic test data.
 
 Compare the resolved routes, selected reverse names and successful methods against the original schema.
@@ -89,7 +93,7 @@ Report obsolete allowances to the integrator. Only the integrator removes them.
 
 Run the two real suites. Use verbose unittest discovery from the root as
 described in README.md and inspect the started Django IDs from
-`compatibility.test_inventory` on a fresh stack. Compare ID sets, outcomes
+`compatibility.test_inventory(stack, mixed=True)` on a fresh stack. Compare ID sets, outcomes
 and the assertions in the diff. The Django runner uses the same result
 collector as unittest. Only dotted IDs and counts appear in failure reports.
 
@@ -126,7 +130,7 @@ roots remain JSON objects. No routes, permissions, writes or errors change.
 ## Guarded v1
 
 Keep the original probe and its 181 requests. Run the same synthetic identity
-sequence and independent UUID stream in both jobs. The candidate adapter
+sequence and independent UUID stream in both jobs. The protected adapter
 supplies a current legacy revision on cases 034–035, a stale one on 037
 and the actual trash proof on 163. Isolate the extra HEAD token draw. Preserve
 all other assertions including original invalid inputs, response bytes, routes,

@@ -1,11 +1,12 @@
 """Verify the retired surface without installing any old routes."""
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import Resolver404, resolve
 from drf_spectacular.generators import SchemaGenerator
 from rest_framework.test import APIClient
 
+from config import settings
 from tea.features.collection.models import Tea
 from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import Tasting
@@ -31,6 +32,7 @@ RETIRED = (
 METHODS = ("GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE")
 
 
+@override_settings(ROOT_URLCONF=settings.ROOT_URLCONF, MIDDLEWARE=settings.MIDDLEWARE)
 class RetirementTests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -63,6 +65,10 @@ class RetirementTests(TestCase):
                     self.assertNotIn("Location", response)
                     self.assertNotIn("text/html", response.get("Content-Type", ""))
                     self.assertIn("no-store", response["Cache-Control"])
+                    if method == "HEAD":
+                        self.assertEqual(response.content, b"")
+                    else:
+                        self.assertEqual(response.json(), {"detail": "Not found."})
         self.assertEqual(self.snapshot(), before)
         self.assertEqual(self.client.get("/api/v2/teas/").status_code, 200)
 
