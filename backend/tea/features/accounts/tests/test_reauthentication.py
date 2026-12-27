@@ -131,6 +131,26 @@ class VerificationTests(TestCase):
             self.assertFalse(has_recent_proof(repeated.wsgi_request, "delete"))
             self.client.logout()
 
+    def test_wrong_principal_cannot_update_another_profile(self):
+        for provider in PROVIDERS:
+            with self.subTest(provider=provider):
+                avatar = "https://example.org/original"
+                other = self.login(
+                    provider, uid="other", picture=avatar, avatar_url=avatar
+                )
+                account = SocialAccount.objects.get(user_id=other)
+                original = (account.extra_data, account.last_login)
+                self.client.logout()
+                owner = self.login(provider)
+                query = self.begin(provider)
+                result = self.callback(provider, query, uid="other")
+                self.assertEqual(result.url, "/?signin=retry")
+                self.assertFalse(has_recent_proof(result.wsgi_request, "delete"))
+                self.assertEqual(self.client.session["_auth_user_id"], owner)
+                account.refresh_from_db()
+                self.assertEqual((account.extra_data, account.last_login), original)
+                self.client.logout()
+
     def test_no_account_switch_on_mismatch_or_cancel(self):
         self.login(uid="other")
         self.client.logout()
