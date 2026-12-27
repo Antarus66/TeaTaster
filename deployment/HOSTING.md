@@ -188,3 +188,32 @@ non-networked PostgreSQL container. Complete candidate-specific
 [reconciliation](../docs/privacy/recovery.md), consistent snapshot counts,
 sequence writes, permission and readiness checks before any cutover.
 No automatic restore to the original database is supported.
+
+## Launch handoff and promotion
+
+Run local CI and closed rehearsals while the [launch work](../openspec/changes/verify-public-launch-readiness/parallel-plan.md)
+continues. Consume the approved account, authentication, notice and removal
+contracts on a single reviewed revision before enabling protected jobs.
+Use the [launch scope](../openspec/changes/verify-public-launch-readiness/coverage.md)
+for applicable controls. Keep the public profile in preview while any field
+or permission is unverified. Keep private details and provider receipts outside Git.
+
+After confirming public contact delivery, operator details and rights,
+review the effective notice version and public profile together. Verify the
+legal builder against the same public environment with its release option.
+Run `python3 -B deployment/promotion.py` from the reviewed checkout. It
+prints the public profile fingerprint for complete, non-preview inputs.
+An offline run exits nonzero because it cannot be a trusted production build.
+After approval, the authorized administrator sets TEA_REVIEWED_PROFILE to
+that fingerprint as a repository variable. Only the first protected main
+push for the expected repository can upload images. A new notice, identity
+or contact change invalidates this review. A passing PR or preview still
+builds all three images without issuing a release artifact.
+
+Admission and rollback must read the submitted checklist and separately
+protected observations for the exact inspected identity. The cloud adapter
+runs the same launch decision as Compose. A positive flag, an unreviewed
+conditional requirement, or local fixtures cannot substitute for protected
+receipts and the later owner decision. Verify both private reauthentication
+and export/erasure before exposing the service. Invalidate the release if
+the revision, evidence, runtime settings or active notices change.
