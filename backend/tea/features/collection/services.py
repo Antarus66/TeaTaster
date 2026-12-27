@@ -36,14 +36,6 @@ def locked_tea(owner_id, pk):
         yield tea
 
 
-def update_tea(instance, changes):
-    """Reload a v1 serializer's instance before applying changes."""
-    with locked_tea(instance.owner_id, instance.pk) as tea:
-        if "type" in changes:
-            changes = {**changes, "type": lock_tea_type(changes["type"].pk)}
-        return update_locked_tea(tea, changes)
-
-
 def update_locked_tea(tea, changes):
     """Apply only supplied fields after any required version check."""
     fields = changes.copy()

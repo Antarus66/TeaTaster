@@ -2,9 +2,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from drf_spectacular.utils import OpenApiExample, extend_schema
 from rest_framework.exceptions import APIException, ValidationError
-from rest_framework.parsers import JSONParser
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from config.conditions import conditional_response, require_current
 from config.contracts import problem_responses
@@ -55,7 +53,7 @@ def _read_timeline(request):
     return TimelineSerializer(timeline).data, filters
 
 
-def _submit_tasting(request, detail_name):
+def _submit_tasting(request):
     try:
         result = save_tasting(
             request.user.pk,
@@ -75,30 +73,9 @@ def _submit_tasting(request, detail_name):
         )
         receipt = present(request, receipt, review, available)
     if result.created:
-        location = reverse(detail_name, args=[result.id])
+        location = reverse("v2-tasting-detail", args=[result.id])
         return Response(receipt, status=201, headers={"Location": location})
     return Response(receipt)
-
-
-class TastingListCreateView(APIView):
-    parser_classes = [JSONParser]
-    name = "Tastings"
-
-    @extend_schema(
-        operation_id="timeline",
-        parameters=[TimelineFiltersSerializer],
-        responses=TimelineSerializer,
-    )
-    def get(self, request):
-        data, _ = _read_timeline(request)
-        return Response(data)
-
-    @extend_schema(
-        request=TastingSubmissionSerializer,
-        responses={200: TastingReceiptSerializer, 201: TastingReceiptSerializer},
-    )
-    def post(self, request):
-        return _submit_tasting(request, "tasting-detail")
 
 
 class VersionedTastingListView(V2APIView):
@@ -127,27 +104,24 @@ class VersionedTastingListView(V2APIView):
         },
     )
     def post(self, request):
-        return _submit_tasting(request, "v2-tasting-detail")
+        return _submit_tasting(request)
 
 
-def _detail_response(request, row, *, conditional):
+def _detail_response(request, row):
     data = TastingResultSerializer(row).data
-    if conditional:
-        return conditional_response(
-            request,
-            present(request, data, detail, request, row.lifecycle_version),
-            target=reverse("v2-tasting-detail", args=[row.pk]),
-            generation=row.lifecycle_version,
-        )
-    return Response(data)
+    return conditional_response(
+        request,
+        present(request, data, detail, request, row.lifecycle_version),
+        target=reverse("v2-tasting-detail", args=[row.pk]),
+        generation=row.lifecycle_version,
+    )
 
 
-def _correct_tasting(request, pk, *, conditional):
+def _correct_tasting(request, pk):
     with locked_tastings(request.user) as rows:
         get_object_or_404(rows.only("pk"), pk=pk)
         row = get_object_or_404(locked_tasting_details(request.user), pk=pk)
-        if conditional:
-            require_current(request, _detail_response(request, row, conditional=True))
+        require_current(request, _detail_response(request, row))
         serializer = TastingMetadataSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
@@ -157,24 +131,7 @@ def _correct_tasting(request, pk, *, conditional):
         # Group writes use queryset updates outside the prefetched rows.
         if "groups" in serializer.validated_data:
             row = tasting_details(request.user).get(pk=pk)
-        return _detail_response(request, row, conditional=conditional)
-
-
-class TastingDetailView(APIView):
-    name = "Detail"
-
-    @extend_schema(responses=TastingResultSerializer)
-    def get(self, request, pk):
-        row = get_object_or_404(tasting_details(request.user), pk=pk)
-        return _detail_response(request, row, conditional=False)
-
-    @extend_schema(
-        request=TastingMetadataSerializer,
-        responses=TastingResultSerializer,
-        examples=[CORRECTION],
-    )
-    def patch(self, request, pk):
-        return _correct_tasting(request, pk, conditional=False)
+        return _detail_response(request, row)
 
 
 class VersionedTastingDetailView(V2APIView):
@@ -186,7 +143,7 @@ class VersionedTastingDetailView(V2APIView):
     )
     def get(self, request, pk):
         row = get_object_or_404(tasting_details(request.user), pk=pk)
-        return _detail_response(request, row, conditional=True)
+        return _detail_response(request, row)
 
     @extend_schema(
         operation_id="v2_correct_tasting",
@@ -198,4 +155,4 @@ class VersionedTastingDetailView(V2APIView):
         examples=[CORRECTION],
     )
     def patch(self, request, pk):
-        return _correct_tasting(request, pk, conditional=True)
+        return _correct_tasting(request, pk)

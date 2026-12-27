@@ -8,23 +8,6 @@ from tea.features.tastings.serializers import ObservationGroupSerializer
 from tea.features.wheels.models import WheelVersion
 
 
-@extend_schema_serializer(component_name="LinkData")
-class ShareStateSerializer(serializers.Serializer):
-    path = serializers.CharField(allow_null=True)
-    revision = serializers.UUIDField()
-    include_notes = serializers.BooleanField()
-
-
-@extend_schema_serializer(component_name="Consent")
-class NoteConsentSerializer(StrictFieldsMixin, serializers.Serializer):
-    include_notes = serializers.BooleanField()
-
-    def to_internal_value(self, data):
-        if not isinstance(data, dict) or type(data.get("include_notes")) is not bool:
-            raise serializers.ValidationError({"include_notes": "Expected a boolean"})
-        return super().to_internal_value(data)
-
-
 class SharingStateSerializer(serializers.Serializer):
     enabled = serializers.BooleanField()
     include_notes = serializers.BooleanField()
