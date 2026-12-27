@@ -5,7 +5,14 @@ const { test, expect } = require('#browser/shared/api/traffic.js');
 
 const active = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('tea.drafts'))?.slots.guest?.[0]);
-const pick = (page) => page.locator('svg [data-ring]').filter({ hasText: 'Lemon' }).press('Enter');
+
+async function pick(page) {
+  // The URL can change while the home preview still exposes its own Lemon button.
+  const lemon = page.getByRole('tabpanel').getByRole('button', { name: 'Lemon', exact: true });
+
+  await expect(lemon).toBeVisible();
+  await lemon.press('Enter');
+}
 
 test('guarded Start, direct resume and failed initialization', async ({ page }) => {
   await page.goto('/');
