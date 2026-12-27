@@ -182,7 +182,9 @@ Schedule monitor.handler hourly in AWS independently of GitHub. Give it
 BACKUP_BUCKET, DATABASE_FINGERPRINT and ALERT_TOPIC plus read-only access to
 receipt records and archive metadata, publish permissions to the selected
 topic and write permission for the recovery metric. Check the Fresh alarm
-on a missed job, a copy older than 26 hours and an overdue drill. The job
+on a missed job, a copy aged 26 hours or more and an overdue drill.
+Follow the [drill runbook](DRILL.md) for the separate removal bucket,
+independent head publisher, freshness and replay. A protected drill
 validates archive readability and restores only inside a newly created
 non-networked PostgreSQL container. Complete candidate-specific
 [reconciliation](../docs/privacy/recovery.md), consistent snapshot counts,
@@ -195,8 +197,13 @@ Run local CI and closed rehearsals while the [launch work](../openspec/changes/v
 continues. Consume the approved account, authentication, notice and removal
 contracts on a single reviewed revision before enabling protected jobs.
 Use the [launch scope](../openspec/changes/verify-public-launch-readiness/coverage.md)
-for applicable controls. Keep the public profile in preview while any field
-or permission is unverified. Keep private details and provider receipts outside Git.
+for applicable controls. Keep the public profile in preview while a needed field
+or permission is unverified. In operator.json, businessDisclosure explicitly
+records the selected profile. The approved business profile uses applicable
+and requires all three register fields once the public address is approved.
+An inapplicable decision requires its own review and omits the entire trio
+from legal inputs. A missing address never changes the decision. Both
+profiles require the six core fields, including working contact routes. Keep private details and provider receipts outside Git.
 
 After confirming public contact delivery, operator details and rights,
 review the effective notice version and public profile together. Verify the
@@ -209,6 +216,13 @@ that fingerprint as a repository variable. Only the first protected main
 push for the expected repository can upload images. A new notice, identity
 or contact change invalidates this review. A passing PR or preview still
 builds all three images without issuing a release artifact.
+
+For both staging and admission, re-inspect the three live image digests.
+Read the provision and migrate receipts independently from protected job
+history. Each receipt must name its job, revision, successful status, exact
+API digest and the fingerprint of the inspected three-image identity.
+Associate those receipts only after verifying the private deployment.
+Never synthesize successful jobs from the serving image.
 
 Admission and rollback must read the submitted checklist and separately
 protected observations for the exact inspected identity. The cloud adapter

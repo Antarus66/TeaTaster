@@ -131,7 +131,10 @@ class Copies(unittest.TestCase):
         record(33)
         self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
         record(1)
-        self.assertTrue(fresh(self.s3, "bucket", DATABASE, NOW + timedelta(hours=26)))
+        self.assertTrue(
+            fresh(self.s3, "bucket", DATABASE, NOW + timedelta(hours=26, seconds=-1))
+        )
+        self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW + timedelta(hours=26)))
         self.assertFalse(
             fresh(self.s3, "bucket", DATABASE, NOW + timedelta(hours=26, seconds=1))
         )

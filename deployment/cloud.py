@@ -182,6 +182,28 @@ def inspect_service(client, desired, digests):
     return current["version"]
 
 
+def inspected_identity(controls, identity, revision):
+    """Bind the two one-shot job receipts to the three running image digests."""
+    images = identity.get("images", {})
+    if identity.get("revision") != revision or set(images) != IMAGES:
+        raise ValueError("Expected the three running service images")
+    if not all(re.fullmatch("sha256:" + HEX, value) for value in images.values()):
+        raise ValueError("Missing running image digest")
+    jobs = {}
+    for job in ("provision", "migrate"):
+        receipt = controls.setup_receipt(job, identity)
+        if receipt != {
+            "job": job,
+            "deployment": fingerprint(identity),
+            "revision": revision,
+            "image": images["api"],
+            "status": "succeeded",
+        }:
+            raise ValueError("Missing or mismatched setup receipt")
+        jobs[job] = receipt["image"]
+    return identity | {"images": images | jobs}
+
+
 def run(event, controls):
     """The trusted controller obtains event and proof from independent readers."""
     authorize(event)
@@ -195,14 +217,18 @@ def run(event, controls):
                     raise ValueError("No current recovery point")
                 images = controls.register_verified_images(archive)
                 controls.setup_and_migrate(images["api"])
-                identity = controls.stage_private(images)
+                identity = inspected_identity(
+                    controls, controls.stage_private(images), event["revision"]
+                )
                 if not controls.ready(identity) or not controls.recover(identity):
                     raise ValueError("Private verification failed")
                 return controls.store_private(identity, backup)
             except BaseException:
                 controls.close_and_drain()
                 raise
-        identity = controls.inspect_private(event["candidate"])
+        identity = inspected_identity(
+            controls, controls.inspect_private(event["candidate"]), event["revision"]
+        )
         target = fingerprint(identity)
         if target != event["candidate"] or identity["revision"] != event["revision"]:
             raise ValueError("Changed candidate")

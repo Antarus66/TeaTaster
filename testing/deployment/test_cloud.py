@@ -51,13 +51,53 @@ class Launch(unittest.TestCase):
         self.controls.submitted_record.return_value = fixture.record
         self.controls.protected_record.return_value = fixture.trusted
         self.controls.approved_after_checks.return_value = True
-        self.controls.inspect_private.return_value = self.identity
+        self.runtime = self.identity | {
+            "images": {k: self.identity["images"][k] for k in ("api", "web", "gateway")}
+        }
+        self.controls.stage_private.return_value = self.runtime | {
+            "revision": self.event["revision"]
+        }
+        self.controls.inspect_private.return_value = self.runtime
+        self.controls.setup_receipt.side_effect = self.receipt
         self.publish = self.event | dict(
             action="publish",
             revision=self.identity["revision"],
             caller=".github/workflows/deploy.yml",
             candidate=fingerprint(self.identity),
         )
+
+    def receipt(self, job, identity):
+        return dict(
+            job=job,
+            deployment=fingerprint(identity),
+            revision=identity["revision"],
+            image=identity["images"]["api"],
+            status="succeeded",
+        )
+
+    def test_provision_and_migration_are_independently_observed(self):
+        for change in (
+            {"image": "sha256:" + "0" * 64},
+            {"status": "failed"},
+            {"job": "provision"},
+            {"deployment": "1" * 64},
+            {"revision": "f" * 40},
+        ):
+
+            def observed(job, identity):
+                receipt = self.receipt(job, identity)
+                return receipt | change if job == "migrate" else receipt
+
+            self.controls.setup_receipt.side_effect = observed
+            for event in (self.event, self.publish):
+                with self.assertRaisesRegex(ValueError, "setup receipt"):
+                    run(event, self.controls)
+        self.controls.setup_receipt.side_effect = None
+        self.controls.setup_receipt.return_value = None
+        with self.assertRaisesRegex(ValueError, "setup receipt"):
+            run(self.publish, self.controls)
+        self.controls.store_private.assert_not_called()
+        self.controls.admit_conditionally.assert_not_called()
 
     def test_denials_precede_role(self):
         authorize(self.event)
