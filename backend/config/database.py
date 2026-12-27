@@ -11,7 +11,7 @@ from .database_access import (
     verify_relations,
     verify_sequences,
 )
-from .database_roles import provision_roles
+from .database_roles import grant_reader, provision_reader, provision_roles
 from .deployment import DATABASE_KEYS, DATABASE_USERS, InvalidSetting, credentials
 from .managed import connection_options
 
@@ -20,7 +20,9 @@ LOCK = "SELECT pg_advisory_lock(791530421)"
 
 
 def provision():
-    passwords = credentials(DATABASE_KEYS)
+    managed = os.environ.get("TEA_DATABASE") == "neon"
+    keys = (*DATABASE_KEYS, "BACKUP_PASSWORD") if managed else DATABASE_KEYS
+    passwords = credentials(keys)
     with psycopg.connect(
         **{"connect_timeout": 5, **connection_options(os.environ)},
         dbname="tea",
@@ -29,6 +31,8 @@ def provision():
     ) as conn:
         conn.execute(LOCK)
         provision_roles(conn, passwords)
+        if managed:
+            provision_reader(conn, passwords["BACKUP_PASSWORD"])
 
 
 def tables():
@@ -53,6 +57,8 @@ def migrate():
         call_command("seed_wheel")
         with transaction.atomic():
             grant_runtime_access(cursor, tables())
+            if os.environ.get("TEA_DATABASE") == "neon":
+                grant_reader(cursor)
     connection.close()
 
 

@@ -96,3 +96,95 @@ including errors. Match run IDs to protected observations in performance.py.
 The nearest-rank p75 must be at most 2500 ms in each group with zero errors.
 Record separate synthetic save latency, cleanup, CPU, RSS, errors, restarts,
 region and transfer against the same candidate. A local run grants no approval.
+
+## Enablement remains blocked
+
+PR checks can run with no cloud identity. **Do not enable either privileged
+switch yet.** The checkout supplies GitHub-side workflows, a local controller
+interface and tested recovery operations. No production controller endpoint,
+deployment credentials, edge binding, independent alerts or storage have
+been installed. A preview of the legal text builds for CI and yields no
+eligible image archive. The first public document release needs the approved
+versioned public.json and matching source snapshots in both images.
+
+Before enablement the agent reads the owner and repository IDs, protected
+ref, audiences, reviewer availability and permissions back from the provider.
+Select the common approved region. Create restricted environments tea-prepare,
+tea-admission, tea-backup and tea-drill. Pin the approved reusable workflow
+identity in AWS trust. Check that the OIDC subject is unique to this
+repository and environment, audience is sts.amazonaws.com, owner and actor
+are correct for release roles, and the trusted ref and caller cannot be
+substituted. Test denied assumptions with synthetic inputs. Restrict changes
+to workflow definitions and protected environment variables. If the provider
+cannot enforce that boundary leave TEA_RELEASE_ENABLED and TEA_RECOVERY_ENABLED
+unset. Branch protection alone does not establish this trust.
+
+Set TEA_REGION, TEA_AWS_ACCOUNT and the individual TEA_ROLE_ARN in each
+protected environment. The two release roles may invoke only their own
+reviewed, version-qualified TEA_CONTROLLER_VERSION_ARN. They cannot modify
+the function or the edge directly. Each controller must independently load
+the GitHub run by ID, verify the authenticated dispatch, repository, actor,
+triggering account, revision, attempt and maintenance decision and bind
+immutable evidence and role policies. The Actions payload is a lookup hint.
+Do not allow the caller to supply trusted observations. The protected
+controller implementation, IAM bindings and real deny tests remain a setup
+dependency. The tests in test_cloud.py use doubles, not an installed controller.
+
+The controller owns a persistent conditional lock keyed by target, plus a
+unique consumed decision ID. Keep admission closed on an interrupted lease
+and require operator reconciliation before unlocking. A separate admission
+role can open only the private deployment it freshly inspected. Compare the
+downloaded artifact SHA-256 with the protected push run before extracting
+regular files into an isolated folder. Use verify_archive to validate the
+exact file set, checksums and image IDs before registering immutable service
+versions. Never execute release-archive code under admission credentials.
+Use fresh protected receipts from independent sources with release.decision
+and all four performance groups. Keep the prior compatible rollback manifest.
+
+Using TEA_SECRET_SOURCE=lightsail is a separate, explicit credential channel
+for the API. Only the exact API input names prefixed TEA_INPUT_ are accepted.
+No privilege from bootstrap, migration or backup belongs on the serving node.
+Secrets in deployment history, stale credentials and journal access are live
+blockers. Verify historical read restrictions, CloudTrail and logs with
+canaries. Demonstrate renewable credentials for the restricted removal journal
+before relying on session credentials, including rotation without loss of
+delivery. Fail closed if the provider cannot supply those guarantees.
+
+## Recovery jobs
+
+Use recovery-storage.yaml only after cost authorization. It creates private
+versioned storage with SSE-S3 encryption, TLS-only access, an alarm and no
+automatic destruction on stack removal. Use a separate bucket for the
+independent removal journal. Archive keys are unique and conditional. Current
+copies enter expiration after day 29 and noncurrent data after one more day.
+S3 processing is asynchronous. Verify actual deletion of every generation
+and reconcile with the applicable retention obligation before public use.
+
+Configure TEA_BACKUP_BUCKET, TEA_NEON_HOST and TEA_ALERT_TOPIC in both
+backup environments. Only the backup writer may read the one SecureString
+named by TEA_BACKUP_PARAMETER. Use an independently generated URL-safe
+32 to 128 character password. Provision the restricted tea_backup role through
+the setup path with BACKUP_PASSWORD, grant read access after migration, and
+verify the effective grants. Permit PutObject on new archives and receipts,
+bucket protection checks and failure notification. Deny deletes, policy
+changes and access to other parameters. In the drill role allow only list,
+read the specific versions, write drill results and publish a failure. Never
+grant access to the production database to the restore role.
+
+The daily job runs at 03:17 UTC. The monthly isolated restore runs at 04:17
+UTC on the first. Rehearse a backup and restore with the protected workflow
+before enabling scheduling. A valid versioned receipt records the database
+fingerprint, time, size, PostgreSQL version, tables, S3 version and SHA-256.
+No dump enters Git or Actions artifacts. Mount the backup credential only
+in a private temporary file. The job reports only a sanitized failure.
+
+Schedule monitor.handler hourly in AWS independently of GitHub. Give it
+BACKUP_BUCKET, DATABASE_FINGERPRINT and ALERT_TOPIC plus read-only access to
+receipt records and archive metadata, publish permissions to the selected
+topic and write permission for the recovery metric. Check the Fresh alarm
+on a missed job, a copy older than 26 hours and an overdue drill. The job
+validates archive readability and restores only inside a newly created
+non-networked PostgreSQL container. Complete candidate-specific
+[reconciliation](../docs/privacy/recovery.md), consistent snapshot counts,
+sequence writes, permission and readiness checks before any cutover.
+No automatic restore to the original database is supported.

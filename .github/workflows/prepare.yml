@@ -1,0 +1,25 @@
+name: Prepare release
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full successful main SHA
+        type: string
+        required: true
+      maintenance:
+        description: I authorize a maintenance window and private preparation
+        type: boolean
+        default: false
+        required: true
+permissions: {}
+jobs:
+  prepare:
+    uses: ./.github/workflows/protected-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      revision: ${{ inputs.revision }}
+      maintenance: ${{ inputs.maintenance }}
+      action: prepare

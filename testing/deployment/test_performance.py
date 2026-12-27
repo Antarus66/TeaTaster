@@ -2,6 +2,7 @@ import sys
 import unittest
 
 from fixtures import ROOT
+
 sys.path.insert(0, str(ROOT / "deployment"))
 from performance import verify, percentile
 
@@ -15,15 +16,30 @@ class Interaction(unittest.TestCase):
                 for _ in range(4):
                     run = f"{len(self.bursts):032x}"
                     self.proof[run] = ("candidate", state)
-                    self.bursts.append(dict(
-                        candidate="candidate", run=run, device=device, state=state,
-                        browser="chromium", region="eu", visits=[
-                            dict(response=100, visible=1000, selection=2500, selected=True, errors=[])
-                            for _ in range(5)]))
+                    self.bursts.append(
+                        dict(
+                            candidate="candidate",
+                            run=run,
+                            device=device,
+                            state=state,
+                            browser="chromium",
+                            region="eu",
+                            visits=[
+                                dict(
+                                    response=100,
+                                    visible=1000,
+                                    selection=2500,
+                                    selected=True,
+                                    errors=[],
+                                )
+                                for _ in range(5)
+                            ],
+                        )
+                    )
 
     def test_exact_limit(self):
         self.assertEqual(len(verify("candidate", self.bursts, self.proof)), 4)
-        self.assertEqual(percentile([2900]*5 + [2499]*15), 2499)
+        self.assertEqual(percentile([2900] * 5 + [2499] * 15), 2499)
         for block in self.bursts[-2:]:
             for visit in block["visits"]:
                 visit["selection"] = 2500.01

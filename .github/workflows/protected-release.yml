@@ -1,0 +1,106 @@
+name: Protected release
+on:
+  workflow_call:
+    inputs:
+      action:
+        type: string
+        required: true
+      revision:
+        type: string
+        required: true
+      candidate:
+        type: string
+        default: ''
+      maintenance:
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: tea-production
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require a fresh personal decision on protected main
+        env:
+          AUTHORIZED: >-
+            ${{ github.repository == 'Antarus66/TeaTaster' && github.repository_id == '451509933' &&
+                github.repository_owner_id == '7629380' && github.ref == 'refs/heads/main' &&
+                github.ref_protected && github.run_attempt == 1 && github.event_name == 'workflow_dispatch' &&
+                github.actor_id == '7629380' && github.actor == github.triggering_actor &&
+                github.actor == 'Antarus66' && vars.TEA_RELEASE_ENABLED == 'true' }}
+          ACTION: ${{ inputs.action }}
+          REVISION: ${{ inputs.revision }}
+          MAINTENANCE: ${{ inputs.maintenance }}
+          CANDIDATE: ${{ inputs.candidate }}
+          CALLER: ${{ github.workflow_ref }}
+        run: |
+          test "$AUTHORIZED" = true
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$ACTION" == prepare ]]; then
+            test "$MAINTENANCE" = true
+            test "$GITHUB_SHA" = "$REVISION"
+            test "$CALLER" = "Antarus66/TeaTaster/.github/workflows/prepare.yml@refs/heads/main"
+          else
+            [[ "$ACTION" == publish || "$ACTION" == rollback ]]
+            [[ "$CANDIDATE" =~ ^[0-9a-f]{64}$ ]]
+            test "$CALLER" = "Antarus66/TeaTaster/.github/workflows/deploy.yml@refs/heads/main"
+          fi
+  dispatch:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: ${{ inputs.action == 'prepare' && 'tea-prepare' || 'tea-admission' }}
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - name: Resolve only the successful trusted push and immutable image archive
+        if: inputs.action == 'prepare'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          run="$(gh api "$api/actions/workflows/frontend-architecture.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" |
+            jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | select(.head_sha==$sha and .repository.id==451509933 and .head_repository.id==451509933 and .event=="push" and .head_branch=="main" and .path==".github/workflows/frontend-architecture.yml" and .status=="completed" and .conclusion=="success")')"
+          id="$(jq -er .id <<< "$run")"
+          attempt="$(jq -er .run_attempt <<< "$run")"
+          gh api "$api/actions/runs/$id/jobs" |
+            jq -e '(.jobs | map(.name) | sort) == ["Backend","Browser","Containers and recovery","Frontend architecture","Live API contract","Tea Taster CI","Workflow integrity"] and all(.jobs[]; .conclusion=="success")'
+          artifact="$(gh api "$api/actions/runs/$id/artifacts" |
+            jq -e --arg name "tea-$GITHUB_SHA-$attempt" '[.artifacts[] | select(.name==$name and .expired==false and (.digest | test("^sha256:[0-9a-f]{64}$")))] | select(length==1) | .[0]')"
+          jq -n --arg id "$id" --argjson art "$artifact" '{run:$id,artifact:$art.id,digest:$art.digest}' > "$RUNNER_TEMP/ci.json"
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: ${{ vars.TEA_ROLE_ARN }}
+          aws-region: ${{ vars.TEA_REGION }}
+          allowed-account-ids: ${{ vars.TEA_AWS_ACCOUNT }}
+          role-duration-seconds: 1800
+          mask-aws-account-id: true
+      - name: Invoke only the pinned protected controller for this environment
+        env:
+          ACTION: ${{ inputs.action }}
+          CANDIDATE: ${{ inputs.candidate }}
+          REVISION: ${{ inputs.revision }}
+          CONTROLLER: ${{ vars.TEA_CONTROLLER_VERSION_ARN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          [[ "$CONTROLLER" =~ ^arn:aws:lambda:eu-[a-z]+-[0-9]:[0-9]{12}:function:tea-[a-z-]+:[1-9][0-9]*$ ]]
+          if [[ "$ACTION" != prepare ]]; then echo '{}' > ci.json; fi
+          jq -n --arg action "$ACTION" --arg candidate "$CANDIDATE" --arg revision "$REVISION" \
+            --arg owner "$GITHUB_ACTOR_ID" --arg run "$GITHUB_RUN_ID" --slurpfile ci ci.json \
+            '{action:$action, candidate:$candidate, revision:$revision, owner:$owner, run:$run, ci:$ci[0]}' > intent.json
+          aws lambda invoke --function-name "$CONTROLLER" --cli-read-timeout 910 --payload fileb://intent.json result.json |
+            jq -e '.StatusCode==200 and .FunctionError==null'
+          jq -er --arg action "$ACTION" --arg revision "$REVISION" --arg id "$CANDIDATE" \
+            'select(.action==$action and .revision==$revision and .verified==true and
+              (.candidate | test("^[0-9a-f]{64}$")) and
+              (if $action=="prepare" then .state=="private" else (.candidate==$id and .state=="public") end)) |
+             "Verified candidate " + .candidate + " at " + .revision + " (" + .state + ")"' result.json >> "$GITHUB_STEP_SUMMARY"

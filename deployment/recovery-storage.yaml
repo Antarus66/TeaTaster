@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private Tea Taster recovery bucket and independent failure alarm
+Parameters:
+  AlertTopic:
+    Type: String
+Resources:
+  Recovery:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      VersioningConfiguration: {Status: Enabled}
+      LifecycleConfiguration:
+        Rules:
+          - Id: PurgeArchives
+            Prefix: archives/
+            Status: Enabled
+            ExpirationInDays: 29
+            NoncurrentVersionExpiration: {NoncurrentDays: 1}
+          - Id: PurgeReceipts
+            Prefix: receipts/
+            Status: Enabled
+            ExpirationInDays: 29
+            NoncurrentVersionExpiration: {NoncurrentDays: 1}
+          - Id: DrillRecords
+            Prefix: drills/
+            Status: Enabled
+            ExpirationInDays: 60
+            NoncurrentVersionExpiration: {NoncurrentDays: 1}
+  Secure:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Recovery
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: [!GetAtt Recovery.Arn, !Sub '${Recovery.Arn}/*']
+            Condition:
+              Bool: {'aws:SecureTransport': 'false'}
+  Missing:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: TeaTaster/Recovery
+      MetricName: Fresh
+      Statistic: Minimum
+      Period: 7200
+      EvaluationPeriods: 1
+      ComparisonOperator: LessThanThreshold
+      Threshold: 1
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopic]
+Outputs:
+  Bucket: {Value: !Ref Recovery}
