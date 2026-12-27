@@ -43,6 +43,28 @@ function operations(current = draft) {
   };
 }
 
+test('invalid new input stays editable without writing a pending payload or contacting the server', async () => {
+  const request = vi.fn<typeof fetch>();
+  vi.stubGlobal('fetch', request);
+  const source: Draft = {
+    ...draft,
+    id: 'a4d912da-645f-4464-90f4-4a2d5a4ce300',
+    picks: { '1187b1ea-5453-42e5-b19c-0f54857cf029': [1] },
+  };
+
+  for (const invalid of [
+    { ...source, tea: undefined, inline: { name: '  ', type: '5', producer: '', year: '' } },
+    { ...source, notes: 'x'.repeat(20001) },
+  ]) {
+    const actions = { ...operations(invalid), request: api };
+    expect(await saveTasting(invalid, actions)).toBe('invalid');
+    expect(actions.edit).not.toHaveBeenCalled();
+    expect(actions.acknowledge).not.toHaveBeenCalled();
+  }
+
+  expect(request).not.toHaveBeenCalled();
+});
+
 test('a later revision cannot acquire the pending payload or post an old selection', async () => {
   const actions = operations({ ...draft, revision: 5 });
   expect(await saveTasting(draft, actions)).toBe('changed');
