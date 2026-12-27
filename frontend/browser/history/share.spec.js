@@ -73,9 +73,13 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(levels).toHaveText(['4', '2']);
   expect(await guest.evaluate(() => window.draftReads)).toBe(0);
   expect(calls.every((path) => path.includes('/public/tastings/'))).toBe(true);
-  await expect(guest.getByText(/Sign in|Privacy|Edit metadata|Move to trash|My teas/)).toHaveCount(
-    0,
+  await expect(guest.getByText(/Sign in|Edit metadata|Move to trash|My teas/)).toHaveCount(0);
+  await expect(guest.getByText(/Privacy/)).toHaveCount(1);
+  await expect(guest.locator('footer').getByRole('link', { name: 'Privacy' })).toHaveAttribute(
+    'href',
+    /^\/privacy\?lang=en&version=[\d.]+$/,
   );
+  await expect(guest.getByRole('button', { name: 'Privacy' })).toHaveCount(0);
   await guest.close();
 });
 

@@ -7,16 +7,16 @@ Draft public content independently. Integrate after centralize-application-ident
 - [x] 1.1 Create versioned en, ua and cs sources for /legal, /privacy, /terms and /cookies. Verify all twelve combinations, document digests, effective dates, historic access and language mapping. Compare generated frontend and backend snapshots with the reviewed source in both build contexts.
 - [ ] 1.2 Populate approved contact, operator and applicable register details. Check source ownership wording and copyright attribution with protect-proprietary-source-code. Reject placeholders and unapproved personal fields.
 - [ ] 1.3 Describe actual data flows, transfers, purposes, rights, complaints, deletion and retention. Check notices against the inventory and fixed periods from implement-data-retention.
-- [ ] 1.4 Cover service rules, user content, IP restrictions, private defaults, copied links, account closure and changes. Verify the free terms require a separate future purchase and preserve rights access.
+- [x] 1.4 Cover service rules, user content, IP restrictions, private defaults, copied links, account closure and changes. Verify the free terms require a separate future purchase and preserve rights access.
 - [x] 1.5 Verify publication fails on incomplete translations, changed historical bytes or invalid content. Supply a fixture and manifest lookup test to the acceptance worker.
 
 ## 2. Storage and components
 
 After the shared identity contract reserve the design system and legal translation keys. Group 1 text review may continue independently.
 
-- [ ] 2.1 Audit actual browser reads and writes for guests, providers, owners and public visitors. Compare purpose, expiry, access timing and shared-device behavior with every inventory row.
-- [ ] 2.2 Remove unnecessary browser operations. Test the necessary-only configuration without a banner. Block non-exempt operations until refusal, withdrawal and prior opt-in work.
-- [ ] 2.3 Verify manual draft removal, the 30-day recovery boundary, pending retry preservation and per-device logout preferences. Confirm no shared-device promise exceeds actual behavior.
+- [x] 2.1 Audit actual browser reads and writes for guests, providers, owners and public visitors. Compare purpose, expiry, access timing and shared-device behavior with every inventory row.
+- [x] 2.2 Remove unnecessary browser operations. Test the necessary-only configuration without a banner. Block non-exempt operations until refusal, withdrawal and prior opt-in work.
+- [x] 2.3 Verify manual draft removal, the 30-day recovery boundary, pending retry preservation and per-device logout preferences. Confirm no shared-device promise exceeds actual behavior.
 - [x] 2.4 Compose the paper reader, shared link group and footer using existing theme controls. Update the component API and typed Storybook examples. Verify long content, keyboard close and focus return before route work.
 
 ## 3. Routes and entry points
@@ -31,7 +31,7 @@ After groups 1 and 2 own legal pages, public footer and document links in shell,
 
 After group 3 coordinate the shared prototype with the acceptance and account workers.
 
-- [ ] 4.1 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
+- [x] 4.1 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
 - [ ] 4.2 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
 - [ ] 4.3 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
 - [ ] 4.4 Give the permanent legal story IDs and comparison evidence to the coordinator. Verify the shared final cleanup receipt from implement-account-data-management before closing this task.

@@ -1,4 +1,23 @@
 const { test, expect } = require('#browser/shared/api/traffic.js');
+const { login } = require('#browser/shared/login.js');
+
+test('provider messages stay out of device storage and logout drops the session', async ({
+  page,
+}) => {
+  test.skip(!process.env.MOCK_OAUTH);
+
+  const keys = async () => (await page.context().cookies()).map((item) => item.name).sort();
+  await page.goto('/share/token-test');
+  await expect(page.locator('footer')).toBeVisible();
+  expect(await keys()).toEqual([]);
+  await page.goto('/');
+  await login(page);
+  expect(await keys()).toEqual(['csrftoken', 'sessionid']);
+  await page.getByLabel('Profile menu').click();
+  await page.getByText('Sign out').click();
+  await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  expect(await keys()).toEqual(['csrftoken']);
+});
 
 test('twelve anonymous documents keep exact language, version and no session or drafts', async ({
   page,
