@@ -165,7 +165,3 @@ export function providerTarget(name: string, next: string) {
 
   return action.href;
 }
-
-export function usingControls() {
-  return typeof document !== 'undefined' && document.documentElement?.dataset.teaApi === 'v2';
-}
