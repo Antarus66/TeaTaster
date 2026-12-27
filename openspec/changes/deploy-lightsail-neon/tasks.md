@@ -8,6 +8,8 @@ Start here. One integrator owns the setting names, candidate schema, state trans
 - [ ] 1.2 Define the Compose and Lightsail profiles, secret recipients, health endpoints, release fingerprint, backup receipt and closed/private/public transitions. Add valid and invalid fixture tests, including mismatched controls and concurrent attempts. Document these contracts in the deployment guide.
 - [ ] 1.3 Add restartable setup checks with browser and CLI instructions for the implementing agent. Simulate an existing resource, interrupted login, denied charge and resource collision. Verify no duplicate provisioning, unrelated changes, leaked values or inferred authorization.
 
+- [ ] 1.4 Record the reviewed launch handoff and combined revision. Match all nine outcomes in the [launch schedule](../verify-public-launch-readiness/parallel-plan.md) to the responsible changes. Check for duplicate migrations, generated contracts, announcement versions and conflicting shared fixtures. Keep isolated local work moving during review.
+
 ## 2. Continuous verification
 
 After group 1, the CI owner can work alongside groups 3 and 4. Own CI workflows and `frontend/verification/` runner selection only. Coordinate architecture checks and reference captures with current frontend work. Leave product stories, locale fixtures and wheel revisions with their owners.
@@ -18,6 +20,8 @@ After group 1, the CI owner can work alongside groups 3 and 4. Own CI workflows 
 - [ ] 2.4 Run Node 24, locked npm dependencies and Chromium in CI. Verify `npm run verify:frontend` including `verify:design`, build, Storybook and coverage continuity. Run `npm run verify:journeys` against the disposable mock gateway with its generated admin. Preserve strict build and `NEXT_PUBLIC_API_VALIDATION=strict npm run api:verify` with its non-writing pair comparison, offline cases and real gateway tests. Reject stale or incomplete contract reports. Record platform, design-system coverage, four frontend quality decisions, TypeScript review, results and gaps.
 - [ ] 2.5 Build all three production images for `linux/amd64`, validate Compose isolation, and run `python3 -B -m unittest discover -s testing/deployment -v`, `python3 -B testing/deployment/rehearse.py` and `python3 -B testing/deployment/privacy.py`. Test cleanup after failure and deny PR promotion. Verify only trusted main builds produce eligible image archives and a digest manifest.
 - [ ] 2.6 Wire strict OpenSpec and workflow policy validation. Document job ownership and cost measurement. Demonstrate an intentional failure blocks the aggregate result without suppressing independent suites.
+
+- [ ] 2.7 On the combined revision, compare approved operator and contact inputs, upstream rights and notice digest with the UI and API. Rebuild and run all checks. Prove a passing PR, preview build, stale document or different revision cannot be promoted. This blocks promotion, not fixture testing.
 
 ## 3. Runtime, Neon and the HTTPS edge
 
@@ -39,6 +43,8 @@ After group 1, the recovery owner can work alongside groups 2 and 3 in dedicated
 - [ ] 4.2 Implement immediate failure alerts and an independent AWS freshness monitor. Simulate a skipped run, a copy older than 26 hours and an overdue drill. Verify a fresh valid receipt clears the alarm and invalid receipts do not.
 - [ ] 4.3 Automate the pre-launch and monthly restore drill using a separate recovery identity and an isolated empty database. Test refusal of populated targets and untrusted copies, validate record counts, links, history, grants, sequences and readiness. Verify cleanup and record elapsed time and the rollback procedure for newer writes.
 
+- [ ] 4.4 Integrate the retention replay from the launch work. Exercise an older private backup with an independently verified watermark, account deletion, trash purge, grant revocation and restored sessions. Verify idempotence, isolation, preserved unrelated data and no success receipt on missing or inconsistent evidence. Repeat on the authorized host before launch.
+
 ## 5. Owner-controlled delivery
 
 After groups 2–4, the integrator owns release workflows, role policies, the cloud adapter to `deployment/release.py`, final CI wiring and operator instructions. Use disposable environments until group 6.
@@ -52,7 +58,7 @@ After groups 2–4, the integrator owns release workflows, role policies, the cl
 
 ## 6. Agent-led provider setup
 
-After group 5, the agent performs the actual configuration via authenticated tools and browser sessions. Resume from 1.1 and 1.3. Pause dependent work only for owner authorization, account challenges, spending or release decisions. Keep public access closed.
+After the local controls in group 5, the agent performs the actual configuration via authenticated tools and browser sessions. Resume from 1.1 and 1.3. Pause dependent work only for owner authorization, account challenges, spending or release decisions. Keep public access closed.
 
 - [ ] 6.1 Verify the intended remote and reviewed revisions before publishing any authorized changes. Configure Actions, restricted workflow access, available branch rules and required checks. Record any plan limitations. Confirm enforcement on a real passing and failing PR and compare actual usage with the budget.
 - [ ] 6.2 Check current regional prices and free allowances. Present grouped authorizations for the exact resources, domain and recurring charges. Configure approved budgets and alerts. Verify no unapproved purchase, plan upgrade, second node or unrelated DNS change.
@@ -63,7 +69,7 @@ After group 5, the agent performs the actual configuration via authenticated too
 
 ## 7. Combined verification and owner decisions
 
-Requires groups 1–6. Use the actual candidate and intended host for live controls. Leave any unobserved result pending. The owner alone initiates both decisions. The agent operates the tests, collects evidence and verifies the outcome.
+Require the integrated handoff, promotable revision and authorized private setup before preparation. Collect host-dependent outcomes from groups 1–6 while access stays closed. Before admission, reconcile the launch checklist, conditional decisions and hardening evidence with the exact current candidate. Use the actual candidate and intended host for live controls. Leave any unobserved result pending. The owner alone initiates both decisions. The agent operates the tests, collects evidence and verifies the outcome.
 
 - [ ] 7.1 Confirm all required checks on the exact main revision, artifact integrity, billing and restore readiness. Present the candidate, estimated interruption and recovery target. Verify that CI completion leaves the running service unchanged.
 - [ ] 7.2 After the owner invokes **Prepare release**, verify closed access, a fresh pre-change recovery point for existing data, serial setup, private readiness, backup and successful isolated recovery. Compare deployed identities to the release manifest.
