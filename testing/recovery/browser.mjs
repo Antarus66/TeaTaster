@@ -139,6 +139,47 @@ export async function track(page, origin, initial) {
   };
 }
 
+// Keep a real v1 document open while the gateway and both upstreams change.
+// Its retry must stop at session discovery before sending any protected body.
+export async function staleTab(browser, origin, source, draft) {
+  const page = await browser.newPage({
+    baseURL: origin,
+    storageState: await source.context().storageState(),
+  });
+  await page.goto('/new-degustation');
+  await expect(retry(page)).toBeVisible();
+  assert.equal(await page.locator('html').getAttribute('data-tea-api'), 'v1');
+  const requests = [];
+  await page.route('**/api/**', (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    requests.push([req.method(), url.pathname]);
+    if (url.origin !== origin || req.method() !== 'GET') return route.abort();
+    return route.continue();
+  });
+  return async () => {
+    const denial = page.waitForResponse('**/api/v1/session/');
+    await retry(page).click();
+    const response = await denial;
+    assert.equal(response.status(), 404);
+    assert.equal(response.headers().location, undefined);
+    assert.deepEqual(await response.json(), {});
+    await expect(page.getByText(/Save not confirmed/)).toBeVisible();
+    assert.deepEqual(requests, [['GET', '/api/v1/session/']]);
+    assert.deepEqual((await slots(page))[draft.owner], [draft]);
+    requests.length = 0;
+    await page.reload();
+    await expect(retry(page)).toBeVisible();
+    assert.equal(await member(page, 'v2'), draft.owner);
+    assert.deepEqual((await slots(page))[draft.owner], [draft]);
+    assert.ok(
+      requests.length &&
+        requests.every(([method, path]) => method === 'GET' && path.startsWith('/api/v2/')),
+    );
+    await page.close();
+  };
+}
+
 // Simulate a stale tab with a real second provider session. Clone the browser
 // state in memory so the primary tab keeps its original cookies throughout.
 export async function guardOwner(browser, origin, page, version, draft) {
