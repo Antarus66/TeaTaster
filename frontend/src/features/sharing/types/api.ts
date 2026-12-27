@@ -1,4 +1,5 @@
 import type { paths } from '@/shared/types/schema';
+import type { ObservedGrant } from '@/features/sharing/types/controls';
 
 type Share = paths['/api/v1/tastings/{id}/share/'];
 type Public = paths['/api/v1/public/tastings/{token}/']['get'];
@@ -17,7 +18,9 @@ export type IfMatch<Method extends 'post' | 'patch' | 'delete'> = Required<
 >['If-Match'];
 export type ConsentBody = Share['patch']['requestBody']['content']['application/json'];
 
-export type Grant = GrantResponse & { etag: Share['get']['responses'][200]['headers']['ETag'] };
+type LegacyGrant = GrantResponse & { etag: Share['get']['responses'][200]['headers']['ETag'] };
+export type Grant = LegacyGrant | ObservedGrant;
+export type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 export interface GrantManager {
   (method: 'GET'): Promise<Grant>;

@@ -36,7 +36,7 @@ function useOpeningGrant(
     };
   }, [opening]);
 
-  return () => mounted.current;
+  return { manage: opening.manage, isMounted: () => mounted.current };
 }
 
 type GrantOptions = {
@@ -65,7 +65,7 @@ function requestChange(
   return manage('PATCH', grant.etag, notes);
 }
 
-export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
+export function useGrant({ manage: initialManager, copy, busy, setBusy }: GrantOptions) {
   const [grant, setGrant] = useState<Grant>();
   const [include, setInclude] = useState(false);
   const [message, tell] = useState('');
@@ -78,7 +78,7 @@ export function useGrant({ manage, copy, busy, setBusy }: GrantOptions) {
     tell('');
   }
 
-  const isMounted = useOpeningGrant(manage, receive, () => failLink(true));
+  const { manage, isMounted } = useOpeningGrant(initialManager, receive, () => failLink(true));
 
   async function change(method: Method, notes?: boolean) {
     if (!manage || busy) return;

@@ -1,4 +1,5 @@
-import { api, strongETag, type ResponseObserver } from '@/shared/http';
+import { api, strongETag, usingControls, type ResponseObserver } from '@/shared/http';
+import { manageControlledGrant } from '@/features/sharing/services/controls';
 import type {
   ConsentBody,
   ConsentResponse,
@@ -8,10 +9,11 @@ import type {
   GrantResponse,
   IfMatch,
   IssueResponse,
+  Method,
   RevokeResponse,
 } from '@/features/sharing/types/api';
 
-export type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export type { Method };
 
 function readGrant(id: GrantId<'get'>, onResponse: ResponseObserver): Promise<GrantResponse> {
   return api<GrantResponse>('tastings/' + id + '/share/', undefined, 'GET', { onResponse });
@@ -59,6 +61,8 @@ async function withTag(
 }
 
 export function manageGrant(id: GrantId<'get'>): GrantManager {
+  if (usingControls()) return manageControlledGrant(id);
+
   return (method: Method, etag?: string, include?: boolean) => {
     if (method === 'GET') return withTag((observe) => readGrant(id, observe));
 
