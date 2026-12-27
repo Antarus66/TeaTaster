@@ -215,6 +215,8 @@ test('Czech keyboard selection persists and editing survives a language round tr
   context,
 }) => {
   await page.goto('/');
+  // The header can appear before hydration. Wait for the resolved guest session.
+  await expect(button(page, 'Start a degustation')).toBeEnabled();
   const globe = button(page, 'Switch language');
   await globe.press('Enter');
   const items = page.getByRole('menuitem');
