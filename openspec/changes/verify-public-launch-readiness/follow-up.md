@@ -30,3 +30,32 @@ In this record use only status, date, revision and a redacted evidence reference
 The local mock provider, preview notices and synthetic recovery database are
 useful regression fixtures. They cannot establish production facts. Keep paid
 features, advertising, optional tracking and new data uses disabled during this review.
+
+## Checks for the hosting integration
+
+The parallel hosting branch records the approved name. Keep the public domain,
+public address and monitored aliases unset until verified. The hosting owner
+reported local checks at `394968f`. Repeat them on the combined revision.
+
+- Review the six required public inputs. Require an explicit decision about
+  business disclosure. Include the address, registration number and register
+  together when applicable. Reject a partial set or an unresolved decision.
+- Check independent setup receipts for provision and migration against the
+  digest of the serving API. Confirm the effective database grants for each
+  identity. Rehearse on an isolated project before scheduling the job.
+- Map `TEA_JOB=retention` to the direct connection with `RUNTIME_PASSWORD` as
+  its only application or database secret. Check `verify_runtime_access`, the
+  independent removal store permissions, failure alerts, preview, sessions,
+  delivery and two expiry runs. Do not start a timer in recovery.
+- Fail the independent freshness check at exactly 26 hours. Verify encryption
+  and read permissions on a real restored object. Check actual deletion by
+  day 30 for each version, including noncurrent objects and snapshots. A
+  configured lifecycle rule alone cannot prove the last copy disappeared.
+- Check the independent watermark and replay on an isolated restore of the
+  protected backup. After rollback, derive a fresh candidate fingerprint and
+  reject earlier evidence and approval. Recheck the closed gate before traffic.
+
+The local account route works during a mandatory terms update. Confirm the
+privacy mailbox can receive and answer requests before closing account 4.2.
+Review the selected production notice digest and effective translations
+again after replacing the preview values.
