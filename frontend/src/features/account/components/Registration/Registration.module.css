@@ -1,3 +1,11 @@
+.viewport {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--tt-size-header));
+}
+.viewport > footer {
+  margin-top: auto;
+}
 .main {
   width: min(calc(100% - var(--tt-space-24)), 520px);
   margin: var(--tt-space-24) auto;
