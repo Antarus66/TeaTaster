@@ -1,5 +1,10 @@
-import { api, readList } from '@/shared/http';
+import { api, readList, usingControls } from '@/shared/http';
 import { teaDetails } from '@/shared/models/tasting';
+import {
+  currentWheel,
+  pinnedWheel,
+  discoverOptions,
+} from '@/features/tasting/services/navigation/controls';
 import type {
   CurrentWheelResponse,
   CurrentWheelV2Response,
@@ -15,15 +20,22 @@ import type {
   TeaTypesResponse,
 } from '@/features/tasting/types/api';
 
-export function readCurrentWheel(): Promise<CurrentWheelResponse> {
+function currentWheelV1(): Promise<CurrentWheelResponse> {
   return api<CurrentWheelResponse>('wheels/current/');
 }
 
-export function readPinnedWheel(
-  request: typeof api,
-  id: PinnedWheelId,
-): Promise<PinnedWheelResponse> {
+export function readCurrentWheel() {
+  return usingControls() ? currentWheel().then(({ data }) => data) : currentWheelV1();
+}
+
+function pinnedWheelV1(request: typeof api, id: PinnedWheelId): Promise<PinnedWheelResponse> {
   return request<PinnedWheelResponse>('wheels/' + id + '/');
+}
+
+export function readPinnedWheel(request: typeof api, id: PinnedWheelId) {
+  return request === api && usingControls()
+    ? pinnedWheel(id).then(({ data }) => data)
+    : pinnedWheelV1(request, id);
 }
 
 export function readCurrentWheelV2(): Promise<CurrentWheelV2Response> {
@@ -52,6 +64,8 @@ function readTeaTypes(request: typeof api): Promise<TeaTypesResponse> {
 }
 
 export async function loadTeaOptions(request: typeof api, current: () => boolean) {
+  if (request === api && usingControls()) return discoverOptions(current);
+
   function readPage(path: string): Promise<TeaPageResponse> {
     return request<TeaPageResponse>(path);
   }
