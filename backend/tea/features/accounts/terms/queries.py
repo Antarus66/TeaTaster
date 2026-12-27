@@ -1,7 +1,7 @@
 """Read existing evidence without creating receipts or permissions."""
 
-from ..snapshots import current_terms
 from .models import TermsReceipt
+from .snapshots import current_terms
 
 
 def receipts_for(user):

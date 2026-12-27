@@ -34,9 +34,11 @@ FEATURE_LAYERS = COMMON_LAYERS | {
 }
 API_LAYERS = {"serializers", "fields", "views", "urls"}
 INTERFACES = {
-    ("accounts.terms", "accounts"): {"snapshots.current_terms", "snapshots.notice"},
     ("accounts", "accounts.terms"): {
         "adapters.pending_registration",
+        "snapshots.Notice",
+        "snapshots.notice",
+        "snapshots.current_terms",
         "adapters.start_registration",
     },
     ("tastings.trash", "retention"): {

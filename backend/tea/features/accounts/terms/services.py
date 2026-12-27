@@ -1,10 +1,10 @@
 from django.contrib.auth.models import User
 from django.db import transaction
 
-from ..snapshots import notice
 from .adapters import complete_registration, register
 from .models import TermsReceipt
 from .queries import decision, receipts_for
+from .snapshots import notice
 
 
 class SupersededTermsError(Exception):
