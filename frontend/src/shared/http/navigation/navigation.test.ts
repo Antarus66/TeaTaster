@@ -22,6 +22,7 @@ const member = {
     'current-wheel': href('wheels/current/'),
     wheel: href('wheels/{id}/'),
     teas: href('teas/{?archived}'),
+    terms: href('account/terms/'),
     'tea-types': href('tea-types/'),
     timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),
     tasting: href('tastings/{id}/'),

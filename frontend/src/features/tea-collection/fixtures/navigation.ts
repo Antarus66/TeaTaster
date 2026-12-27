@@ -22,6 +22,7 @@ export function session(id = owner) {
       _links: {
         'current-wheel': href('wheels/current/'),
         wheel: href('wheels/{id}/'),
+        terms: href('account/terms/'),
         'tea-types': href('tea-types/'),
         teas: href('teas/{?archived}'),
         tasting: href('tastings/{id}/'),
