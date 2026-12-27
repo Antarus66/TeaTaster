@@ -4,11 +4,11 @@
 
 Draft public content independently. Integrate after centralize-application-identity and verified add-czech-language resources. Own docs/legal and the document loader.
 
-- [ ] 1.1 Create versioned en, ua and cs sources for /legal, /privacy, /terms and /cookies. Verify all twelve combinations, document digests, effective dates, historic access and language mapping. Compare generated frontend and backend snapshots with the reviewed source in both build contexts.
+- [x] 1.1 Create versioned en, ua and cs sources for /legal, /privacy, /terms and /cookies. Verify all twelve combinations, document digests, effective dates, historic access and language mapping. Compare generated frontend and backend snapshots with the reviewed source in both build contexts.
 - [ ] 1.2 Populate approved contact, operator and applicable register details. Check source ownership wording and copyright attribution with protect-proprietary-source-code. Reject placeholders and unapproved personal fields.
 - [ ] 1.3 Describe actual data flows, transfers, purposes, rights, complaints, deletion and retention. Check notices against the inventory and fixed periods from implement-data-retention.
 - [ ] 1.4 Cover service rules, user content, IP restrictions, private defaults, copied links, account closure and changes. Verify the free terms require a separate future purchase and preserve rights access.
-- [ ] 1.5 Verify publication fails on incomplete translations, changed historical bytes or invalid content. Supply a fixture and manifest lookup test to the acceptance worker.
+- [x] 1.5 Verify publication fails on incomplete translations, changed historical bytes or invalid content. Supply a fixture and manifest lookup test to the acceptance worker.
 
 ## 2. Storage and components
 
