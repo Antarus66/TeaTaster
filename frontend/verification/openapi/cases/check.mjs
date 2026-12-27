@@ -42,28 +42,24 @@ export function checkExamples(operations, cases = examples) {
         assert.deepEqual(valid, before, 'Mutated response ' + id);
       }
 
-      if (sample.invalidPaths || row.path.startsWith('/api/v2/')) {
-        assert.equal(
-          sample.invalidPaths?.length,
-          sample.invalid.length,
-          'Missing rejection fields ' + id,
-        );
-      }
+      assert.equal(
+        sample.invalidPaths?.length,
+        sample.invalid.length,
+        'Missing rejection fields ' + id,
+      );
 
       for (const [index, invalid] of sample.invalid.entries()) {
         const before = structuredClone(invalid);
         assert.equal(row.validate(invalid), false, 'Invalid response accepted ' + id);
         assert.ok(row.validate.errors?.length, id);
 
-        if (sample.invalidPaths) {
-          // Ajv reports failures from every branch of a rejected oneOf. The
-          // matching variant need not precede the unrelated control variants.
-          const errors = row.validate.errors;
-          const variants =
-            row.media === vendorMedia && errors.some((error) => error.keyword === 'oneOf');
-          const fields = variants ? errors.map(rejectionField) : [rejectionField(errors[0])];
-          assert.ok(fields.includes(sample.invalidPaths[index]), 'Wrong rejection field ' + id);
-        }
+        // Ajv reports failures from every branch of a rejected oneOf. The
+        // matching variant need not precede the unrelated control variants.
+        const errors = row.validate.errors;
+        const variants =
+          row.media === vendorMedia && errors.some((error) => error.keyword === 'oneOf');
+        const fields = variants ? errors.map(rejectionField) : [rejectionField(errors[0])];
+        assert.ok(fields.includes(sample.invalidPaths[index]), 'Wrong rejection field ' + id);
 
         if (invalid?.detail === 1) {
           assert.equal(row.validate.errors[0].instancePath, '/detail', id);
@@ -74,7 +70,7 @@ export function checkExamples(operations, cases = examples) {
 
       if (
         row.method === 'POST' &&
-        ['/api/v1/tastings/', '/api/v2/tastings/'].includes(row.path) &&
+        row.path === '/api/v2/tastings/' &&
         ['200', '201'].includes(row.status)
       ) {
         const [body] = sample.valid;

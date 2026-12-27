@@ -56,11 +56,7 @@ test('identical tasting shapes cannot substitute a different method or rejection
   const read = detail.find((row) => row.method === 'GET');
   const write = detail.find((row) => row.method === 'PATCH');
   assert.deepEqual(read.valid, write.valid);
-  // Use the existing compatible shape to exercise the checker before publication.
-  const source = operations.find(
-    (row) => key(row) === 'GET /api/v1/tastings/{id}/ 200 application/json',
-  );
-  const compatible = [{ ...source, path }];
+  const compatible = [operations.find((row) => key(row) === key(read))];
   assert.equal(checkExamples(compatible, [read]), 1);
   assert.throws(
     () => checkExamples(compatible, [write]),
@@ -91,7 +87,7 @@ test('a v2 problem must match its documented HTTP status', () => {
 test('independent example coverage detects broken, omitted and skipped controls', () => {
   assert.equal(checkExamples(operations), operations.length);
   const receipt = operations.find(
-    (row) => row.path === '/api/v1/tastings/' && row.status === '201',
+    (row) => key(row) === 'POST /api/v2/tastings/ 201 application/json',
   );
   const altered = (validate) =>
     operations.map((row) => (row === receipt ? { ...row, validate } : row));
@@ -124,9 +120,21 @@ test('204 dispatch must actually execute', () => {
 });
 
 test('wheel roots require structural checks before the separate domain check', () => {
-  const wheel = operations.find((row) => row.path === '/api/v1/wheels/current/');
+  const wheel = operations.find(
+    (row) => key(row) === 'GET /api/v2/wheels/current/ 200 application/json',
+  );
   assert.equal(
     wheel.validate({ id: 1, published: '2026-01-01T10:00:00Z', revision: 2, root: 7 }),
     false,
   );
+});
+
+test('readiness is the only supported v1 contract and retired validators fail coverage', () => {
+  const retained = examples.filter((row) => row.path.startsWith('/api/v1/'));
+  assert.deepEqual(retained.map(key), [
+    'GET /api/v1/ready/ 200 application/json',
+    'GET /api/v1/ready/ 503 application/json',
+  ]);
+  const retired = { ...retained[0], path: '/api/v1/session/', validate: () => true };
+  assert.throws(() => checkExamples([...operations, retired]), /Missing required cases/);
 });

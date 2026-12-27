@@ -26,9 +26,7 @@ const publicResult = {
 const guest = { user: null, csrf: 'test' };
 const member = { csrf: 'test', user: { id: uuid, name: 'Tester', image: null, role: 'member' } };
 const receipt = { id: 7, draft_id: uuid };
-const link = { path: '/shared/synthetic', include_notes: false, revision: uuid };
 const empty = { results: [], next: null };
-const cursorError = { detail: 'Invalid cursor' };
 const history = {
   aromas: [choice],
   total: 1,
@@ -38,7 +36,7 @@ const history = {
 function example(method, route, status, valid, invalid, invalidPaths) {
   return {
     method,
-    path: '/api/v1/' + route,
+    path: route === 'ready/' ? '/api/v1/ready/' : '/api/v2/' + route,
     status: String(status),
     media: 'application/json',
     valid,
@@ -47,90 +45,17 @@ function example(method, route, status, valid, invalid, invalidPaths) {
   };
 }
 
-function noBody(method, route, status) {
-  return { method, path: '/api/v1/' + route, status: String(status), media: null };
-}
-
-// The expected error matrix is independent of the schema and live runner.
-const grant = 'tastings/{id}/share/';
-const privateReads = [
-  'tea-types/',
-  'teas/',
-  'teas/{id}/',
-  'tastings/',
-  'tastings/{id}/',
-  grant,
-  'trash/',
-];
-const privatePosts = [
-  'logout/',
-  'teas/',
-  'tastings/',
-  'trash/empty/',
-  'tastings/{id}/restore/',
-  'tastings/{id}/trash/',
-  grant,
-];
-const patches = ['teas/{id}/', 'tastings/{id}/', grant];
-const detail = (method, path, status) =>
-  example(method, path, status, [{ detail: 'Rejected' }], [{ detail: 1 }, {}]);
-const validation = (method, path) =>
+const readiness = [200, 503].map((status) =>
   example(
-    method,
-    path,
-    400,
-    [{ field: ['Invalid'] }, ['Invalid'], { groups: [{ 0: ['Invalid'] }] }],
-    [{ field: 42 }, [], {}, null],
-  );
-const errors = [
-  detail('GET', 'session/', 503),
-  ...privateReads.map((path) => detail('GET', path, 403)),
-  ...privatePosts.map((path) => detail('POST', path, 403)),
-  ...patches.map((path) => detail('PATCH', path, 403)),
-  detail('DELETE', grant, 403),
-  ...[
-    'wheels/current/',
-    'wheels/{id}/',
-    'public/tastings/{token}/',
-    'teas/{id}/',
-    'tastings/{id}/',
-    grant,
-  ].map((path) => detail('GET', path, 404)),
-  ...['tastings/{id}/trash/', 'tastings/{id}/restore/', grant].map((path) =>
-    detail('POST', path, 404),
+    'GET',
+    'ready/',
+    status,
+    [{ ready: status === 200 }],
+    [{ ready: 'yes' }, {}],
+    ['/ready', '/ready'],
   ),
-  ...patches.map((path) => detail('PATCH', path, 404)),
-  detail('DELETE', grant, 404),
-  validation('GET', 'tastings/'),
-  validation('POST', 'tastings/'),
-  validation('POST', 'teas/'),
-  ...patches.map((path) => validation('PATCH', path)),
-  example(
-    'POST',
-    'trash/empty/',
-    400,
-    [{ ids: ['Required'] }, { entry_versions: ['Invalid'] }, { ids: { 0: ['Invalid'] } }],
-    [{ ids: [42] }, { entry_versions: 3 }, null, {}],
-  ),
-  detail('POST', 'tastings/', 409),
-  detail('POST', 'tastings/', 415),
-  detail('POST', 'trash/empty/', 415),
-  detail('PATCH', grant, 415),
-  detail('POST', 'trash/empty/', 409),
-  ...['POST', 'DELETE'].map((method) => detail(method, grant, 400)),
-  ...['POST', 'PATCH', 'DELETE'].flatMap((method) =>
-    [409, 412, 428].map((status) => detail(method, grant, status)),
-  ),
-];
-
-const legacy = [
-  ...errors,
-  noBody('POST', 'logout/', 204),
-  noBody('POST', 'tastings/{id}/restore/', 204),
-  noBody('POST', 'tastings/{id}/trash/', 204),
-  noBody('POST', 'trash/empty/', 204),
-  example('GET', 'ready/', 200, [{ ready: true }], [{ ready: 'yes' }]),
-  example('GET', 'ready/', 503, [{ ready: false }], [{}]),
+);
+const successes = [
   example(
     'GET',
     'session/',
@@ -186,7 +111,6 @@ const legacy = [
       '/next',
     ],
   ),
-  ...['teas/', 'trash/'].map((path) => example('GET', path, 400, [cursorError], [{ detail: 1 }])),
 
   example('POST', 'teas/', 201, [tea], [{ ...tea, id: '4' }], ['/id']),
   example('GET', 'teas/{id}/', 200, [tea], [{ ...tea, year: 10000 }], ['/year']),
@@ -258,19 +182,6 @@ const legacy = [
       ],
     ),
   ),
-  ...['GET', 'POST', 'PATCH', 'DELETE'].map((method) =>
-    example(
-      method,
-      'tastings/{id}/share/',
-      200,
-      [method === 'DELETE' ? { ...link, path: null } : link],
-      [
-        { ...link, include_notes: 0 },
-        { ...link, revision: 'invalid' },
-      ],
-    ),
-  ),
-
   example(
     'GET',
     'public/tastings/{token}/',
@@ -320,16 +231,15 @@ const legacy = [
   ),
 ];
 
-const versionedWheels = legacy
-  .filter((row) => row.path.startsWith('/api/v1/wheels/') && row.status === '200')
-  .flatMap((read) => {
-    const path = read.path.replace('/v1/', '/v2/');
-    return [{ ...read, path }, problemExample('GET', path, 404), problemExample('GET', path, 406)];
-  });
-
 export function resourceExamples() {
-  return [...versionedWheels, ...resourceCases(legacy)];
+  const wheels = successes
+    .filter((row) => row.path.startsWith('/api/v2/wheels/'))
+    .flatMap((read) => [
+      read,
+      problemExample('GET', read.path, 404),
+      problemExample('GET', read.path, 406),
+    ]);
+  return [...wheels, ...resourceCases(successes)];
 }
-
 const resources = resourceExamples();
-export const examples = [...legacy, ...resources, ...vendorCases(resources)];
+export const examples = [...readiness, ...resources, ...vendorCases(resources)];
