@@ -233,7 +233,7 @@ Preserve the pending owner, draft ID and payload across a retry. The
 ### Server-directed requests
 
 Select the API once on document load through the server environment
-`TEA_API_VERSION`. Use `v2` for navigation and `v1` for the protected
+`TEA_API_VERSION`. The default is `v2`. Set `v1` explicitly for the protected
 compatibility client. Never retry a failed operation on another version.
 Keep the [control vocabulary](../backend/PRIVATE_API.md#negotiated-navigation)
 at the HTTP boundary. Read discovery before private operations. For a

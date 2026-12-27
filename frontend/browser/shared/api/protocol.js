@@ -1,4 +1,4 @@
-const version = process.env.TEA_API_VERSION ?? 'v1';
+const version = process.env.TEA_API_VERSION ?? 'v2';
 
 if (!['v1', 'v2'].includes(version)) throw Error('Expected TEA_API_VERSION v1 or v2');
 
