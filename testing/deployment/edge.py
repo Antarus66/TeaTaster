@@ -10,6 +10,7 @@ import subprocess
 import time
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from aggregate import Usage, verify
 from csp import HEADER, check_headers, sample
 
 HOST = "tea.example.test"
@@ -44,7 +45,8 @@ class Edge:
         self.candidate = candidate
         self.tls = ssl.create_default_context(cafile=str(candidate.folder / "TLS_CERT"))
 
-    def request(self, path, status, *, secure=True, headers=None, form=None):
+    def request(self, path, status, *, secure=True, headers=None, form=None,
+                observation=None):
         port = self.candidate.config["HTTPS_PORT" if secure else "HTTP_PORT"]
         conn = http.client.HTTPConnection(HOST, timeout=10)
         sock = socket.create_connection(("127.0.0.1", port), timeout=10)
@@ -63,6 +65,10 @@ class Edge:
             allowed = status if isinstance(status, tuple) else (status,)
             assert res.status in allowed, (path.split("/")[1], res.status, status)
             assert not res.getheader("X-Tea-Outcome")
+            if observation:
+                usage, interval = observation
+                assert secure and "no-store" in res.getheader("Cache-Control", "")
+                usage.observe(interval, path, "GET" if form is None else "POST", res.status)
             return res.headers, body
         finally:
             conn.close()
@@ -177,27 +183,40 @@ print(client.cookies['sessionid'].value)
         time.sleep(4.1)
 
     def limits(self):
+        usage = Usage()
+        sample = (usage, "sample")
         token = self.candidate.sql("SELECT token FROM tea_sharelink").decode()
         public = "/api/v1/public/tastings/" + token + "/"
         headers, _ = self.request("/share/" + token, 200)
         assert "no-store" in headers["Cache-Control"] and headers["Referrer-Policy"] == "no-referrer"
         for _ in range(2):
-            headers, _ = self.request(public, 200)
+            headers, _ = self.request(public, 200, observation=sample)
             assert "no-store" in headers["Cache-Control"]
+        self.request(public.replace("/v1/", "/v2/"), 200, observation=sample)
+        for version in ("v1", "v2"):
+            root = "/api/" + version + "/"
+            self.request(root + "session/", 200, observation=sample)
+            self.request(root + "ready/", 404, observation=sample)
+            self.request(root + "teas/?cursor=fixture-cursor", 403, observation=sample)
+            self.request(root + "tastings/", 403, form={"notes": "fixture-private-notes"},
+                         observation=sample)
         time.sleep(4.1)
         routes = [("/accounts/google/login/", 405),
                   ("/accounts/google/login/callback/?error=access_denied", 302),
                   (public, 200), ("/api/v1/teas/", 403)]
         for path, status in routes:
+            burst = (usage, "burst") if path.startswith("/api/") else None
             for index in range(4):
-                self.request(path, status, headers={"X-Forwarded-For": f"192.0.2.{index}"})
+                self.request(path, status, headers={"X-Forwarded-For": f"192.0.2.{index}"},
+                             observation=burst)
             if path.startswith("/api/"):
                 # The fifth call must hit the same budget before either
                 # version reaches Django, even on an older API image.
                 mixed = path.replace("/api/v1/", "/api/v2/") + "?cursor=fixture-cursor"
-                denied, _ = self.request(mixed, 429)
+                denied, _ = self.request(mixed, 429, observation=burst)
                 assert "no-store" in denied["Cache-Control"]
-            self.request(path, 429, headers={"X-Forwarded-For": "192.0.2.4"})
+            self.request(path, 429, headers={"X-Forwarded-For": "192.0.2.4"},
+                         observation=burst)
         # A second network peer can still use the same class immediately.
         self.candidate.compose("exec", "-T", "api", "python", "-c", """
 import http.client, socket, ssl, sys
@@ -212,7 +231,11 @@ assert c.getresponse().status == 403
         self.candidate.compose("exec", "-T", "api", "python", "-m", "config.probe")
         time.sleep(1.2)
         for path, status in routes:
-            self.request(path, status)
+            recovery = (usage, "recovery") if path.startswith("/api/") else None
+            self.request(path, status, observation=recovery)
+        rows = usage.rows()
+        verify(rows)
+        print("Synthetic HTTPS counts", json.dumps(rows, separators=(",", ":")), flush=True)
         return token
 
 
