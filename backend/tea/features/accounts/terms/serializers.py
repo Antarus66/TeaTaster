@@ -15,6 +15,9 @@ class TermsAcceptanceSerializer(StrictFieldsMixin, serializers.Serializer):
             raise serializers.ValidationError(
                 {"accepted": "Explicit acceptance required."}
             )
+        for field in ("version", "digest"):
+            if not isinstance(data.get(field), str):
+                raise serializers.ValidationError({field: "Expected a string."})
         return super().to_internal_value(data)
 
 

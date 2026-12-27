@@ -1,7 +1,7 @@
 """Read existing evidence without creating receipts or permissions."""
 
 from .models import TermsReceipt
-from .snapshots import current_terms
+from .snapshots import current_terms, renewal_required
 
 
 def receipts_for(user):
@@ -17,7 +17,7 @@ def decision(receipt, document):
         return "required"
     if receipt["version"] == document.version:
         return "current"
-    return "required" if document.requires_acceptance else "notice"
+    return "required" if renewal_required(receipt["version"], document) else "notice"
 
 
 def needs_acceptance(receipt):
