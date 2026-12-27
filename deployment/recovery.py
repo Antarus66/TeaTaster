@@ -1,17 +1,22 @@
 """Private, version-bound PostgreSQL backups. Do not log client exceptions."""
 
 import base64
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tempfile
 import time
 import uuid
+
+from journal import verified_events, verified_head
+from monitor import latest
 
 POSTGRES = (
     "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
@@ -27,6 +32,10 @@ REQUIRED = {
     "tea_purgedreceipt",
     "tea_removalevent",
     "tea_recoveryposition",
+    "tea_termsreceipt",
+    "django_session",
+    "tea_tea",
+    "tea_observationgroup",
 }
 UTC = timezone.utc
 
@@ -196,22 +205,35 @@ def verified_copy(s3, bucket, db, receipt, now, max_age=timedelta(days=30)):
     return data
 
 
-def restore(data):
-    # No external networking, published ports, shared volumes or live targets.
-    name = "tea-drill-" + uuid.uuid4().hex
+def remove_container(name):
+    subprocess.run(["docker", "rm", "-fv", name], capture_output=True, timeout=60)
+    if checked(["docker", "ps", "-aq", "--filter", f"name=^/{name}$"]).strip():
+        raise ValueError("Incomplete drill cleanup")
+
+
+@contextmanager
+def isolated_postgres():
+    # A unique socket volume is the only shared mount. No network or ports.
+    name = "ttd27recovery-" + uuid.uuid4().hex
+    socket = name + "-socket"
     run = ["docker", "exec", "-i", "-u", "postgres", name]
     sql = run + ["psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-d", "postgres"]
-    try:
+    with ExitStack() as cleanup:
+        checked(["docker", "volume", "create", socket])
+        cleanup.callback(checked, ["docker", "volume", "rm", socket])
+        cleanup.callback(remove_container, name)
         checked(
             [
                 "docker",
                 "run",
-                "--network",
-                "none",
-                "--rm",
+                "--pull=never",
+                "--network=none",
+                "--log-driver=none",
                 "-d",
                 "--name",
                 name,
+                "-v",
+                socket + ":/var/run/postgresql",
                 "-e",
                 "POSTGRES_HOST_AUTH_METHOD=trust",
                 POSTGRES,
@@ -225,11 +247,18 @@ def restore(data):
         )
         for _ in range(60):
             try:
-                if checked(run + ["pg_isready"]).endswith(b"accepting connections\n"):
+                # The entrypoint starts a temporary server during initialization.
+                if checked(
+                    run + ["cat", "/proc/1/comm"]
+                ).strip() == b"postgres" and checked(run + ["pg_isready"]).endswith(
+                    b"accepting connections\n"
+                ):
                     break
             except subprocess.CalledProcessError:
                 pass
             time.sleep(1)
+        else:
+            raise ValueError("Restore database unavailable")
         if (
             checked(
                 sql, b"SELECT count(*) FROM pg_tables WHERE schemaname='public'"
@@ -237,36 +266,126 @@ def restore(data):
             != b"0"
         ):
             raise ValueError("Refusing non-empty target")
-        checked(sql, b"CREATE ROLE drill; GRANT CREATE ON SCHEMA public TO drill;")
         checked(
-            run
-            + [
-                "pg_restore",
-                "--single-transaction",
-                "--exit-on-error",
-                "--no-owner",
-                "--no-acl",
-                "--role=drill",
-                "-d",
-                "postgres",
+            sql, b"CREATE ROLE drill LOGIN; GRANT CREATE ON SCHEMA public TO drill;"
+        )
+        yield run, sql, socket
+
+
+def physical_restore(run, sql, data):
+    checked(
+        run
+        + [
+            "pg_restore",
+            "--single-transaction",
+            "--exit-on-error",
+            "--no-owner",
+            "--no-acl",
+            "--role=drill",
+            "-d",
+            "postgres",
+        ],
+        data,
+    )
+    if (
+        checked(
+            sql,
+            b"""SELECT EXISTS (SELECT 1 FROM tea_wheelversion) AND
+         EXISTS (SELECT 1 FROM django_migrations WHERE app='tea') AND
+         NOT EXISTS (SELECT 1 FROM tea_tasting t LEFT JOIN auth_user u ON t.owner_id=u.id
+          LEFT JOIN tea_wheelversion w ON t.wheel_id=w.id WHERE u.id IS NULL OR w.id IS NULL)
+         AND NOT EXISTS (SELECT 1 FROM tea_sharelink s LEFT JOIN tea_tasting t
+          ON t.id=s.tasting_id WHERE t.id IS NULL)""",
+        ).strip()
+        != b"t"
+    ):
+        raise ValueError("Invalid restored history")
+
+
+def worker(image, socket, program, *args, data=b""):
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+        raise ValueError("Expected local image ID")
+    name = "ttd27recovery-worker-" + uuid.uuid4().hex
+    try:
+        return checked(
+            [
+                "docker",
+                "run",
+                "-i",
+                "--name",
+                name,
+                "--pull=never",
+                "--network=none",
+                "--log-driver=none",
+                "--read-only",
+                "--cap-drop=ALL",
+                "--security-opt=no-new-privileges",
+                "--user=65534:65534",
+                "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777",
+                "-v",
+                socket + ":/var/run/postgresql:ro",
+                "--entrypoint=python",
+                image,
+                "-c",
+                program,
+                *args,
             ],
             data,
         )
-        if (
-            checked(
-                sql,
-                b"""SELECT EXISTS (SELECT 1 FROM tea_wheelversion) AND
-             EXISTS (SELECT 1 FROM django_migrations WHERE app='tea') AND
-             NOT EXISTS (SELECT 1 FROM tea_tasting t LEFT JOIN auth_user u ON t.owner_id=u.id
-              LEFT JOIN tea_wheelversion w ON t.wheel_id=w.id WHERE u.id IS NULL OR w.id IS NULL)
-             AND NOT EXISTS (SELECT 1 FROM tea_sharelink s LEFT JOIN tea_tasting t
-              ON t.id=s.tasting_id WHERE t.id IS NULL)""",
-            ).strip()
-            != b"t"
-        ):
-            raise ValueError("Invalid restored history")
     finally:
-        subprocess.run(["docker", "rm", "-fv", name], capture_output=True, timeout=60)
+        remove_container(name)
+
+
+def restore(data, image, head, events):
+    with isolated_postgres() as (run, sql, socket):
+        physical_restore(run, sql, data)
+        output = worker(
+            image,
+            socket,
+            Path(__file__).with_name("drill.py").read_text(),
+            str(head.watermark),
+            head.sha256,
+            data=events,
+        )
+        if output != b"verified-twice\n":
+            raise ValueError("Missing replay result")
+        if checked(sql, b"SELECT count(*) FROM django_session").strip() != b"0":
+            raise ValueError("Restored sessions remain")
+
+
+def drill(s3, bucket, db, journal, image, started):
+    if not journal or bucket == journal:
+        raise ValueError("Independent journal required")
+    storage(s3, bucket)
+    storage(s3, journal)
+    receipt = latest(s3, bucket, "receipts")
+    backup_at = datetime.fromisoformat(receipt["created"])
+    head = verified_head(s3, journal, db, backup_at, started)
+    data = verified_copy(s3, bucket, db, receipt, started, timedelta(hours=26))
+    events = verified_events(s3, journal, head)
+    restore(data, image, head, events)
+    finished = datetime.now(UTC)
+    if (
+        finished <= started
+        or finished - backup_at >= timedelta(hours=26)
+        or head != verified_head(s3, journal, db, backup_at, finished)
+    ):
+        raise ValueError("Recovery evidence changed")
+    result = dict(
+        database=db,
+        created=finished.isoformat(),
+        run=receipt["run"],
+        seconds=(finished - started).total_seconds(),
+        head_version=head.version,
+        verified_at=head.verified_at,
+        watermark=head.watermark,
+        journal_sha256=head.sha256,
+        image=image,
+        replays=2,
+        sessions=0,
+    )
+    put(s3, bucket, f"drills/{uuid.uuid4().hex}.json", json.dumps(result).encode())
+    return result
 
 
 def main():
@@ -284,30 +403,26 @@ def main():
         )["Parameter"]["Value"]
         backup(s3, bucket, db, dump(host, value), started)
     elif mode == "drill":
-        storage(s3, bucket)
-        receipts = s3.list_objects_v2(Bucket=bucket, Prefix="receipts/")["Contents"]
-        latest = max(receipts, key=lambda row: row["LastModified"])
-        receipt = json.loads(
-            s3.get_object(Bucket=bucket, Key=latest["Key"])["Body"].read()
-        )
-        restore(verified_copy(s3, bucket, db, receipt, started, timedelta(hours=26)))
-        put(
+        drill(
             s3,
             bucket,
-            f"drills/{uuid.uuid4().hex}.json",
-            json.dumps(
-                dict(
-                    created=started.isoformat(),
-                    run=receipt["run"],
-                    seconds=(datetime.now(UTC) - started).total_seconds(),
-                )
-            ).encode(),
+            db,
+            os.environ["TEA_REMOVAL_BUCKET"],
+            os.environ["TEA_DRILL_IMAGE"],
+            started,
         )
     else:
         raise ValueError("Unsupported operation")
 
 
+def interrupt_drill(signum, frame):
+    # Unwind the socket and container contexts on runner cancellation.
+    raise InterruptedError
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["drill"]:
+        signal.signal(signal.SIGTERM, interrupt_drill)
     try:
         main()
     except Exception:
