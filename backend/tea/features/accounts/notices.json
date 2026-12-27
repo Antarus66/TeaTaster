@@ -1,0 +1,138 @@
+{
+  "current": "1.0.0",
+  "preview": true,
+  "documents": [
+    {
+      "kind": "terms",
+      "version": "1.0.0",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/terms?lang=en&version=1.0.0",
+      "digest": "bcddf2ef67fefc1e7f0702d593f0f91a5cfa1590b2b3408da38f89deea44cbc2",
+      "requiresAcceptance": true
+    },
+    {
+      "kind": "privacy",
+      "version": "1.0.0",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/privacy?lang=en&version=1.0.0",
+      "digest": "7018a7c5f06cd461c173f19c74c6b07608b5f39081966de3fc906eed8c5ab1b7",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "cookies",
+      "version": "1.0.0",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/cookies?lang=en&version=1.0.0",
+      "digest": "d2c386141d3aa3a6746007c73a220740008dfbf46417752f3ce8661e5b951f7b",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "legal",
+      "version": "1.0.0",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/legal?lang=en&version=1.0.0",
+      "digest": "299293c30213ac7d776c5bba748263c920ea18ce4e347084db143452e630fe8e",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "terms",
+      "version": "1.0.0",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/terms?lang=uk&version=1.0.0",
+      "digest": "92d4b6d71f116f52553ab618dc52870118f8d46fa74e854c8829275a54d5cdba",
+      "requiresAcceptance": true
+    },
+    {
+      "kind": "privacy",
+      "version": "1.0.0",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/privacy?lang=uk&version=1.0.0",
+      "digest": "a47ee89a34a48ef22b7c5633a03b4444e09cc659cc4f58945db8fbc3cb003aec",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "cookies",
+      "version": "1.0.0",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/cookies?lang=uk&version=1.0.0",
+      "digest": "b1579f280962fa745e6d4567848ef7d0e1788bf8d8948edcdff9e0f32868892a",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "legal",
+      "version": "1.0.0",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/legal?lang=uk&version=1.0.0",
+      "digest": "6398395ff4e2cc682d43cc9227055378a81f3a3716ae7802bf927ee96b8168fd",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "terms",
+      "version": "1.0.0",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/terms?lang=cs&version=1.0.0",
+      "digest": "5da200ba9c4856344aef4275d1505768a7970f43d855904e40750dc21ed38960",
+      "requiresAcceptance": true
+    },
+    {
+      "kind": "privacy",
+      "version": "1.0.0",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/privacy?lang=cs&version=1.0.0",
+      "digest": "0f1b6153b9b4bfc86eee70bf84b2ffb2b07678086c0505514fef1d8832cc517e",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "cookies",
+      "version": "1.0.0",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/cookies?lang=cs&version=1.0.0",
+      "digest": "8233633020c57e2290f0708cfa15eb6d21a79d5c72955ee9e83aba70108d9df9",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "legal",
+      "version": "1.0.0",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-26T00:00:00Z",
+      "preview": true,
+      "path": "/legal?lang=cs&version=1.0.0",
+      "digest": "8bec0af9776d58e4f95ad7928ee634f7dd7e0a3d283cf85b4475a5aa46185bd3",
+      "requiresAcceptance": false
+    }
+  ]
+}
