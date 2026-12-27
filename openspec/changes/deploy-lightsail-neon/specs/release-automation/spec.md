@@ -79,3 +79,15 @@ The release system SHALL require successful automated and live checks followed b
 - **WHEN** two releases overlap, a completed decision is replayed or a switch fails partway through
 - **THEN** the conflicting operation cannot change the approved target and an uncertain or unsafe candidate remains closed to visitors
 - **AND** restoring public access or publishing an earlier version requires a fresh owner decision for a verified compatible candidate
+
+### Requirement: Combined launch evidence
+The release controller SHALL require approved public inputs for promotion and all applicable launch and hardening outcomes for the exact inspected candidate before admitting traffic. It MUST permit isolated verification with development fixtures while preventing preview promotion and automated release.
+
+#### Scenario: Preview or incomplete release inputs
+- **WHEN** CI passes with preview notices, unverified contact details or mismatched application and document identities
+- **THEN** the checks remain available for review and no promotable artifact or production approval is issued
+
+#### Scenario: A private candidate awaits evidence
+- **WHEN** an authorized private preparation succeeds but a launch control, conditional determination, recovery proof, security check or performance group is missing, expired or for a different candidate
+- **THEN** both publication and rollback remain blocked and a successful rehearsal cannot supply the missing evidence
+- **AND** admission requires complete current observations followed by a separate owner decision for the same candidate

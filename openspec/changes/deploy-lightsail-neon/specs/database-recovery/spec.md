@@ -46,3 +46,15 @@ The service SHALL verify a restore before launch and at least monthly thereafter
 - **WHEN** the destination contains existing application data, validation fails, or the live database has received newer writes
 - **THEN** the procedure refuses an in-place replacement and leaves production data intact
 - **AND** any later cutover requires reconciliation, a compatible application version and fresh owner authorization
+
+### Requirement: Recovery respects removals
+Every pre-launch and scheduled restore drill and every proposed recovery cutover SHALL verify an independent removal watermark and complete, ordered removal records in isolation before accepting restored data. The service MUST invalidate restored sessions and preserve the removal history for every recoverable copy.
+
+#### Scenario: An older backup contains erased data
+- **WHEN** a private restore predates an account erasure, permanent tasting removal or grant revocation
+- **THEN** reconciliation applies every subsequent removal through the verified watermark and repeating it preserves the same result
+- **AND** the erased account, removed history, former links and restored sessions cannot be used while unrelated records remain intact
+
+#### Scenario: Incomplete reconciliation
+- **WHEN** the watermark is unavailable, behind the restored state or inconsistent with a missing, altered or out-of-order event, or session invalidation fails
+- **THEN** recovery fails without advancing the verified drill receipt or admitting traffic and the original installation remains intact
