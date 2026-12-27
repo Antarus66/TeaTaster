@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from config.deployment import API_KEYS, BUDGETS, domain
-from config.managed import connection_options
+from config.managed import connection_options, serving_inputs
 from authority import OWNER, REPOSITORY
 from performance import verify
 from release import decision, digest as fingerprint
@@ -115,6 +115,7 @@ def deployment(config, images, secrets):
     api.update(secrets["journal"])
     if not all(isinstance(v, str) and v for v in api.values()):
         raise ValueError("Missing credential")
+    serving_inputs(api)
     return dict(
         serviceName=name,
         containers={

@@ -240,6 +240,19 @@ class Launch(unittest.TestCase):
         self.assertEqual(edge["healthCheck"]["path"], "/healthz")
         api = desired["containers"]["api"]["environment"]
         self.assertEqual(serving_inputs(api), creds["api"])
+        for key in API_KEYS:
+            missing = deepcopy(creds)
+            del missing["api"][key]
+            with self.assertRaisesRegex(ValueError, "^Invalid secret recipients$"):
+                deployment(config, images, missing)
+            with self.assertRaisesRegex(ValueError, "^TEA_SECRET_SOURCE$"):
+                serving_inputs(
+                    {k: v for k, v in api.items() if k != "TEA_INPUT_" + key}
+                )
+        invalid = deepcopy(creds)
+        invalid["api"]["RUNTIME_PASSWORD"] = "too-short"
+        with self.assertRaisesRegex(ValueError, "^RUNTIME_PASSWORD$"):
+            deployment(config, images, invalid)
         with self.assertRaises(ValueError):
             serving_inputs(api | {"TEA_INPUT_MIGRATE_PASSWORD": "no"})
         with self.assertRaises(ValueError):
@@ -265,9 +278,18 @@ class Launch(unittest.TestCase):
             ]
         }
         self.assertEqual(inspect_service(client, desired, digests), 17)
+        rotated = deepcopy(creds)
+        rotated["api"]["RUNTIME_PASSWORD"] = secrets.token_hex(32)
+        updated = deployment(config, images, rotated)
+        with self.assertRaises(ValueError) as error:
+            inspect_service(client, updated, digests)
+        for inputs in (creds, rotated):
+            self.assertNotIn(inputs["api"]["RUNTIME_PASSWORD"], str(error.exception))
+        current["containers"] = deepcopy(updated["containers"])
+        self.assertEqual(inspect_service(client, updated, digests), 17)
         current["containers"]["api"]["environment"]["TEA_JOB"] = "migrate"
         with self.assertRaises(ValueError):
-            inspect_service(client, desired, digests)
+            inspect_service(client, updated, digests)
 
     def test_gate_requires_exact_generation(self):
         from cloud import edge_transition

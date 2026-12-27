@@ -40,6 +40,7 @@ def check(document):
             "cd frontend && node ../testing/deployment/free-journey.cjs",
         },
         "production": {
+            'python3 -B testing/deployment/managed_tls.py "$image"',
             "python3 -B testing/deployment/restore_privacy.py",
             "python3 -B testing/deployment/rehearse_retention.py",
         },
