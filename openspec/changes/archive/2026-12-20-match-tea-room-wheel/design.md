@@ -14,7 +14,7 @@ Keep geometry independent of translation and selection. Preserve category naviga
 
 Render a React SVG with D3 arcs. Increasing maxLevels would still put deeper leaves at different radii. A photograph with hotspots would bake in the Ukrainian text and perspective.
 
-Walk the outer tree depth first in sibling order. Allocate 360° divided by leaf count per choice, currently 3°, starting clockwise from north. Record each ancestor’s first and last slot for its caption and separator. Preserve original leaf objects. Use these reference checkpoints and approximate print colors, tuning against the [card](../../../../examples/tea-room-aroma-wheel-uk.jpg).
+Walk the outer tree depth first in sibling order. Allocate 360° divided by leaf count per choice, currently 3°, starting clockwise from north. Record each ancestor’s first and last slot for its caption and separator. Preserve original leaf objects. Use these reference checkpoints and approximate print colors, tuning against the card ([reference withdrawn](../../../../docs/ip-audit.md#wheel-provenance)).
 
 | Family | Start angle | Fill |
 | --- | ---: | --- |

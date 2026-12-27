@@ -2,7 +2,7 @@
 
 ## Why
 
-The current wheel hides nested aromas until a taster zooms in. The [Tea Room card](../../../../examples/tea-room-aroma-wheel-uk.jpg) shows every aroma together and lets the eye move inward from specific aromas to taste, texture and character.
+The current wheel hides nested aromas until a taster zooms in. The Tea Room card ([reference withdrawn](../../../../docs/ip-audit.md#wheel-provenance)) shows every aroma together and lets the eye move inward from specific aromas to taste, texture and character.
 
 ## What Changes
 

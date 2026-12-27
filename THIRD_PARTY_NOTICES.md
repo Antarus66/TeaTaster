@@ -1,13 +1,14 @@
 # Distribution inventory
 
-**Release blocked. Commercial compatibility has not been established.** This
-manual review covers the repository at `90e8e703ded2f826257935c6010df5f65d173ea8`
-and local Linux amd64 builds of the [web](frontend/Dockerfile),
-[API](backend/Dockerfile) and [gateway](deployment/gateway/Dockerfile)
-images. The web and API comparison also covers Linux arm64. These are
-review copies only.
-Do not publish the source archive, images or service with the unresolved
-material below. Recheck the final integrated revision and target architecture.
+**Release blocked. Commercial compatibility has not been established.**
+Read the [27 December rights review](docs/ip-audit.md) for wheel provenance,
+brand and font issues, the eight additional server credit checks and the
+latest Linux amd64 comparison at `c9b45c7` of the [web](frontend/Dockerfile),
+[API](backend/Dockerfile) and [gateway](deployment/gateway/Dockerfile).
+The original comparison at `90e8e703ded2f826257935c6010df5f65d173ea8`
+also covered Linux arm64 for the web and API. All were review builds.
+Withhold unresolved material from the service, source archives and image
+distributions. Verify the approved final artifacts separately.
 
 | Distributed notice | Location in the local build |
 | --- | --- |
@@ -28,15 +29,15 @@ two application images.
 
 | Withhold from release | Where it appears | Evidence needed to remove the hold |
 | --- | --- | --- |
-| Both reference photos in [examples](examples/) and the Tea Room design | The [wheel specification](openspec/specs/aroma-tasting-layout/spec.md#requirement-printed-wheel-overview) calls for reproducing the card. Check the rendered wheel, its artwork, data, selection, layout, marks and colors together. | Establish origin and applicable permissions for each use or replace and review the affected work. |
-| [Catalog](backend/tea/seed/), including `aroma-schema.json`, `print.json`, `cs.json`, `en.json`, `ua.json` | API image at `/app/tea/seed`, seeded data, exports, translations and views. Check the frontend schema copy and fixtures too. | Document the source of the selection, arrangement, translations and color data and the right to publish them. |
-| [Public art](frontend/public/) and [paper vectors](frontend/src/design-system/assets/paper/) | `favicon.ico`, `grain.svg`, `vercel.svg` and `paper-fibre.png` are copied even without imports. The tile and 12 SVGs also appear in `/_next/static/media/`. | Confirm rights for the originals and derivations. The [artwork notes](frontend/src/design-system/assets/paper/README.md) identify local studies. A design selection alone does not establish title. Review brand icon use separately. |
+| [Wheel references and print treatment](docs/ip-audit.md#wheel-provenance) | The two JPEGs were removed from the local tree. The history, print data, screenshots and previews remain separate issues. The renderer uses a star where older documentation describes an emblem. | Obtain applicable rights for the card-derived elements or replace them. Check archived views and captures independently. |
+| [Catalog](backend/tea/seed/) | The original 120 choices and their grouping trace to 2022. The later edition changed the palette, ordering and labels and added two rings. Review the API, frontend, exports and historical versions. | Retain evidence of independent selection and resolve the later adaptations and translations separately. |
+| [Public art](frontend/public/) and [paper vectors](frontend/src/design-system/assets/paper/) | The web server returned 33 public files, including 27 gallery previews, the favicon and Vercel wordmark. The tile and 12 SVGs also appear in `/_next/static/media/`. | Check [illustration and brand rights](docs/ip-audit.md#what-users-can-receive) and replace the template branding. |
 | Reference captures and derivatives | [Design handoff](design-handoff/), [screenshots](docs/screenshots/), OpenSpec captures and [visual references](frontend/verification/references/). The archived Profile Atlas and Studio HTML embed vendor notices. | Retain embedded texts and review the underlying images, artwork and third-party material before sharing the repository or a standalone study. |
 
 ## Browser and server review
 
 - The web image contains `/app/public`, standalone server files and
-  `/app/.next/static`. A separate webpack module trace reproduced all 21
+  `/app/.next/static`. The latest webpack module trace reproduced all 22
   browser chunk digests. The build also emitted two manifests, nine stylesheets
   and 21 media files. The [browser notices](frontend/public/third-party.txt)
   belong at `/third-party.txt` alongside these assets. They include some
@@ -45,7 +46,8 @@ two application images.
   byte for byte. Lora 5.3.1 and Source Sans 3 5.3.2 each supply three subsets.
   Shippori Mincho 5.3.1 supplies two weights. Keep the three Fontsource
   copyright and [OFL 1.1](https://openfontlicense.org/open-font-license-official-text/)
-  texts. Bundling is allowed subject to those terms. Do not sell the fonts on
+  texts. Resolve the [Source Sans 3 credit discrepancy](docs/ip-audit.md#what-users-can-receive).
+  Bundling is allowed subject to those terms. Do not sell the fonts on
   their own and check reserved names before changing them.
 - [Generated validators](frontend/src/shared/http/validation/validators.mjs)
   contain Ajv 8.21.0 and ajv-formats 3.0.1 code even though both are
@@ -73,6 +75,7 @@ the builder. The supplement preserves these 96 texts, the license from
 `@edge-runtime/cookies` 6.0.0 and the shared Linux arm64 and x64 libvips
 license table and version list. Resolve the remaining directories below against
 exact upstream sources and embedded texts before shipping the image.
+See the [new package-level findings](docs/ip-audit.md#nextjs-bundled-credits).
 
 - `@modelcontextprotocol/sdk`, `@mswjs/interceptors`,
   `@next/font`, `@next/react-refresh-utils`, `babel-packages`, `constants-browserify`,
