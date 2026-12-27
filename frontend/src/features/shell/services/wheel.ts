@@ -1,7 +1,17 @@
-import { api } from '@/shared/http';
-import type { CurrentWheelResponse, CurrentWheelV2Response } from '@/features/shell/types/api';
+import { api, navigate, usingControls } from '@/shared/http';
+import type {
+  CurrentWheelEnvelope,
+  CurrentWheelResponse,
+  CurrentWheelV2Response,
+} from '@/features/shell/types/api';
 
-export function readCurrentWheel(): Promise<CurrentWheelResponse> {
+function followCurrent(): Promise<CurrentWheelEnvelope> {
+  return navigate<CurrentWheelEnvelope>('v2_current_wheel', { relation: 'current-wheel' });
+}
+
+export async function readCurrentWheel(): Promise<CurrentWheelResponse> {
+  if (usingControls()) return (await followCurrent()).data;
+
   return api<CurrentWheelResponse>('wheels/current/');
 }
 

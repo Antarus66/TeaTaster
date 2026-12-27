@@ -68,6 +68,9 @@ export function beginSession<T>(read: () => Promise<T>) {
         href: '/api/v2/session/',
         tag: null,
       };
+
+      if (value && typeof value === 'object') observations.set(value, discovery);
+
       return value;
     })
     .catch((error: unknown) => {

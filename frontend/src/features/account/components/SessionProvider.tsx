@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useRef, useState, type ReactNode } from 'react';
 
+import { providerTarget, usingControls } from '@/shared/http';
 import { Alert, Input, type SignInProvider } from '@/design-system';
 
 import { useSessionState } from '@/features/account/hooks/useSessionState';
@@ -28,8 +29,18 @@ export function SessionProvider<Item>({
 
     if (!session?.csrf || failed || !form || !returnPath.current) return;
 
-    form.action = '/accounts/' + provider + '/login/';
-    returnPath.current.value = location.pathname;
+    const next = ['/new-degustation', '/collection'].includes(location.pathname)
+      ? location.pathname
+      : '/';
+    try {
+      form.action = usingControls()
+        ? providerTarget(provider, next)
+        : '/accounts/' + provider + '/login/';
+    } catch {
+      refresh();
+      return;
+    }
+    returnPath.current.value = next;
     form.requestSubmit();
   }
 
