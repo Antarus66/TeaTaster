@@ -8,7 +8,7 @@ Start with the [154-item scope matrix](coverage.md). Use [dispatch.json](dispatc
 
 ID | Proposal | Work | Technical decisions | First dependencies
 --- | --- | --- | --- | ---
-1 | [Application identity](../centralize-application-identity/proposal.md) | [7 tasks](../centralize-application-identity/tasks.md) | [Design](../centralize-application-identity/design.md) | None
+1 | [Application identity](../archive/2026-12-27-centralize-application-identity/proposal.md) | [7 tasks](../archive/2026-12-27-centralize-application-identity/tasks.md) | [Design](../archive/2026-12-27-centralize-application-identity/design.md) | None
 2 | [Source ownership](../protect-proprietary-source-code/proposal.md) | [6 tasks](../protect-proprietary-source-code/tasks.md) | [Design](../protect-proprietary-source-code/design.md) | None
 3 | [Public legal information](../publish-legal-information/proposal.md) | [16 tasks](../publish-legal-information/tasks.md) | [Design](../publish-legal-information/design.md) | 1, 2, 6 policy, integrated Czech support
 4 | [Terms acceptance](../implement-legal-document-acceptance/proposal.md) | [16 tasks](../implement-legal-document-acceptance/tasks.md) | [Design](../implement-legal-document-acceptance/design.md) | 3 documents, 8 provider proof, 6 recovery

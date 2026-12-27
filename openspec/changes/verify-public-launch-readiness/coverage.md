@@ -15,12 +15,12 @@ Each link points to the responsible change. The number after the change name is 
 
 ID | Scope | Decision | Primary task
 --- | --- | --- | ---
-1.1 | Public application name | Include | [centralize-application-identity · 1.2](../centralize-application-identity/tasks.md)
-1.2 | Canonical domain | Include | [centralize-application-identity · 1.2](../centralize-application-identity/tasks.md)
-1.3 | Support and privacy addresses | Include | [centralize-application-identity · 1.2](../centralize-application-identity/tasks.md)
-1.4 | Independent operator identity | Include | [centralize-application-identity · 1.2](../centralize-application-identity/tasks.md)
-1.5 | Remove active display literals | Include | [centralize-application-identity · 2.1](../centralize-application-identity/tasks.md)
-1.6 | Resolve new document placeholders once | Include | [centralize-application-identity · 2.2](../centralize-application-identity/tasks.md)
+1.1 | Public application name | Include | [centralize-application-identity · 1.2](../archive/2026-12-27-centralize-application-identity/tasks.md)
+1.2 | Canonical domain | Include | [centralize-application-identity · 1.2](../archive/2026-12-27-centralize-application-identity/tasks.md)
+1.3 | Support and privacy addresses | Include | [centralize-application-identity · 1.2](../archive/2026-12-27-centralize-application-identity/tasks.md)
+1.4 | Independent operator identity | Include | [centralize-application-identity · 1.2](../archive/2026-12-27-centralize-application-identity/tasks.md)
+1.5 | Remove active display literals | Include | [centralize-application-identity · 2.1](../archive/2026-12-27-centralize-application-identity/tasks.md)
+1.6 | Resolve new document placeholders once | Include | [centralize-application-identity · 2.2](../archive/2026-12-27-centralize-application-identity/tasks.md)
 
 ## 2. Source code protection
 
