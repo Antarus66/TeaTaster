@@ -40,11 +40,9 @@ _CURRENT, _DOCUMENTS = _load()
 
 
 def notice(kind: str, locale: str, version: str | None = None) -> Notice | None:
-    """Use the internal application locale. Missing versions never fall back."""
+    """Look up one exact locale and version without fallback."""
     return _DOCUMENTS.get((kind, locale, _CURRENT if version is None else version))
 
 
 def current_terms() -> tuple[Notice, ...]:
-    return tuple(
-        _DOCUMENTS["terms", locale, _CURRENT] for locale in ("en", "ua", "cs")
-    )
+    return tuple(_DOCUMENTS["terms", locale, _CURRENT] for locale in ("en", "ua", "cs"))
