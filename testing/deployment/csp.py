@@ -50,5 +50,6 @@ def check_headers(headers, mode, nonce=None, shared=False):
     assert headers.get_all("X-Frame-Options") == ["DENY"]
     assert headers.get_all("X-Content-Type-Options") == ["nosniff"]
     assert headers.get_all("Referrer-Policy") == ["no-referrer" if shared else "same-origin"]
+    assert headers.get_all("X-Robots-Tag", []) == (["noindex"] if shared else [])
     if shared or nonce:
         assert headers.get_all("Cache-Control") == ["private, no-store"]

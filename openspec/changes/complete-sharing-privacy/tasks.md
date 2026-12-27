@@ -4,10 +4,10 @@
 
 Start independently in backend/tea/features/sharing/tests and share-specific gateway tests. Reserve the shared template before editing.
 
-- [ ] 1.1 Verify private defaults, explicit creation, note visibility, irreversible revocation, trash, restore and reissue with a member, another owner and an anonymous reader.
-- [ ] 1.2 Check the random token generator and unique grant constraint. Test public allowlisted fields, hidden notes and absence of owner identity on success and unavailable results.
-- [ ] 1.3 Add noindex for shared pages and public API responses. Verify no-store, no-referrer, browser headers, 404 handling and unchanged static cache behavior through the gateway.
-- [ ] 1.4 Test log redaction across application and gateway paths using synthetic markers. Verify no raw token, personal note or sensitive referrer reaches diagnostics.
+- [x] 1.1 Verify private defaults, explicit creation, note visibility, irreversible revocation, trash, restore and reissue with a member, another owner and an anonymous reader.
+- [x] 1.2 Check the random token generator and unique grant constraint. Test public allowlisted fields, hidden notes and absence of owner identity on success and unavailable results.
+- [x] 1.3 Add noindex for shared pages and public API responses. Verify no-store, no-referrer, browser headers, 404 handling and unchanged static cache behavior through the gateway.
+- [x] 1.4 Test log redaction across application and gateway paths using synthetic markers. Verify no raw token, personal note or sensitive referrer reaches diagnostics.
 
 ## 2. Administrative withdrawal
 
