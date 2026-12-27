@@ -56,16 +56,20 @@ def migrate():
     connection.close()
 
 
+def verify_runtime_access(cursor):
+    verify_identity(cursor)
+    expected = tables()
+    verify_relations(cursor, expected)
+    verify_sequences(cursor, expected)
+
+
 def verify_runtime():
     import django
     from django.db import connection
 
     django.setup()
     with connection.cursor() as cursor:
-        verify_identity(cursor)
-        expected = tables()
-        verify_relations(cursor, expected)
-        verify_sequences(cursor, expected)
+        verify_runtime_access(cursor)
     connection.close()
 
 

@@ -65,6 +65,9 @@ def record_grant_revocation(tasting):
 
 
 def _storage(journal):
+    if isinstance(journal, FileJournal):
+        # Recheck the mounted directory at delivery and replay.
+        journal = journal.root
     if isinstance(journal, (str, Path)):
         return FileJournal(journal)
     if not isinstance(journal, S3Journal):

@@ -1,13 +1,10 @@
 """The application fixes these deadlines. Jobs cannot override them."""
 
-from datetime import timedelta
-
 from django.db.migrations.recorder import MigrationRecorder
 
-TRASH = timedelta(days=30)
-LOGS = timedelta(days=30)
-SECURITY = timedelta(days=90)
-COPIES = timedelta(days=30)
+from .. import COPIES, LOGS, SECURITY, TRASH
+
+__all__ = ["COPIES", "LOGS", "SECURITY", "TRASH", "activation", "deletion_cutoff"]
 
 
 def activation():
