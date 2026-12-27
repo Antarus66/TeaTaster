@@ -34,6 +34,11 @@ FEATURE_LAYERS = COMMON_LAYERS | {
 }
 API_LAYERS = {"serializers", "fields", "views", "urls"}
 INTERFACES = {
+    ("tastings.trash", "retention"): {
+        "services.record_tasting_removals",
+        "services.policy.deletion_cutoff",
+    },
+    ("sharing", "retention"): {"services.record_grant_revocation", "services.ensure_delivery"},
     ("tastings", "collection"): {"models.Tea", "serializers.TeaSerializer"},
     ("tastings", "wheels"): {
         "models.WheelVersion",
