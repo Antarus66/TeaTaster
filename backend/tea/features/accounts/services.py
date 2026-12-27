@@ -46,6 +46,20 @@ def _principal(request):
     }
 
 
+def session_provider(request):
+    principal = _principal(request)
+    return principal and principal["provider"]
+
+
+def deletion_confirmation(request):
+    """Bind the final prompt to this verified session and purpose."""
+    if not has_recent_proof(request, "delete"):
+        return None
+    return salted_hmac(
+        "tea.account.delete", request.session[_PROOF]["marker"], algorithm="sha256"
+    ).hexdigest()
+
+
 def _issue(request, kind, principal, purpose):
     # A separate expiring row makes consumption atomic across workers.
     # Keep personal data and actual session keys out of this row.
@@ -72,6 +86,14 @@ def _discard(request, kind):
     record = request.session.pop(kind, None)
     if record:
         _marker(record).delete()
+
+
+def remove_verification_markers(session):
+    """Remove proof and challenge rows linked to a closing session."""
+    for kind in (_CHALLENGE, _PROOF):
+        record = session.get(kind)
+        if record:
+            _marker(record).delete()
 
 
 def start_verification(request, provider, purpose):

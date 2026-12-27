@@ -30,7 +30,7 @@ def literal(value):
 
 LINK_RELATIONS = frozenset(
     "self current-wheel wheel tea-types teas timeline tasting trash "
-    "next prev review sharing state terms".split()
+    "next prev review sharing state terms account export-account".split()
 )
 
 
@@ -152,6 +152,7 @@ def session(data):
             "tasting",
             "trash",
             "terms",
+            "account",
         ),
         closed(
             {
@@ -162,6 +163,28 @@ def session(data):
         ),
     )
     return {"oneOf": [guest, pending, owner]}
+
+
+def account(data):
+    delete = action("delete-account", method="DELETE")
+    delete["properties"]["values"] = closed(
+        {"confirmation": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+    )
+    actions = {
+        "verify-" + purpose: action(
+            "verify",
+            media="application/x-www-form-urlencoded",
+            next="/account",
+            purpose=purpose,
+        )
+        for purpose in ("delete", "export")
+    }
+    actions["delete-account"] = delete
+    return envelope(
+        data,
+        links("self", optional=("export-account",)),
+        closed(optional=actions),
+    )
 
 
 def terms(data):
@@ -296,6 +319,8 @@ def public_tasting(data):
 
 
 REPRESENTATIONS = {
+    "v2_account": ("AccountDetailsEnvelope", account),
+    "v2_export_account": ("AccountExportEnvelope", public_tasting),
     "v2_terms": ("TermsEnvelope", terms),
     "v2_accept_terms": ("TermsEnvelope", terms),
     "v2_session": ("SessionEnvelope", session),

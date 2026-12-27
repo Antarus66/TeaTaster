@@ -10,6 +10,29 @@ function validEnvelopes(row) {
     valid.push({ data: row.valid[0], _links: {}, _actions: {} });
   }
 
+  if (row.path === '/api/v2/account/') {
+    const { data, _links, _actions } = valid[0];
+    valid.push({
+      data,
+      _links: { ..._links, 'export-account': { href: '/api/v2/account/export/' } },
+      _actions: { 'verify-delete': _actions['verify-delete'] },
+    });
+    valid.push({
+      data,
+      _links,
+      _actions: {
+        'verify-export': _actions['verify-export'],
+        'delete-account': {
+          href: row.path,
+          method: 'DELETE',
+          type: 'application/json',
+          input: 'delete-account',
+          requires: ['csrf'],
+          values: { confirmation: 'a'.repeat(64) },
+        },
+      },
+    });
+  }
   return valid;
 }
 

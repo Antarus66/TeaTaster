@@ -1,0 +1,1058 @@
+{
+  "components": {
+    "AccountDetails": {
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "format": "email",
+          "nullable": true,
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "method": {
+          "nullable": true,
+          "type": "string"
+        },
+        "name": {
+          "nullable": true,
+          "type": "string"
+        },
+        "protected": {
+          "type": "boolean"
+        },
+        "receipt": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/TermsReceipt"
+            },
+            {
+              "enum": [
+                null
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "email",
+        "id",
+        "method",
+        "name",
+        "protected",
+        "receipt"
+      ],
+      "type": "object"
+    },
+    "AccountDetailsEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "additionalProperties": false,
+          "properties": {
+            "delete-account": {
+              "additionalProperties": false,
+              "properties": {
+                "href": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "input": {
+                  "enum": [
+                    "delete-account"
+                  ],
+                  "type": "string"
+                },
+                "method": {
+                  "enum": [
+                    "DELETE"
+                  ],
+                  "type": "string"
+                },
+                "requires": {
+                  "$ref": "#/components/schemas/CsrfProof"
+                },
+                "type": {
+                  "enum": [
+                    "application/json"
+                  ],
+                  "type": "string"
+                },
+                "values": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "confirmation": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "confirmation"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "href",
+                "method",
+                "type",
+                "input",
+                "values",
+                "requires"
+              ],
+              "type": "object"
+            },
+            "verify-delete": {
+              "additionalProperties": false,
+              "properties": {
+                "href": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "input": {
+                  "enum": [
+                    "verify"
+                  ],
+                  "type": "string"
+                },
+                "method": {
+                  "enum": [
+                    "POST"
+                  ],
+                  "type": "string"
+                },
+                "requires": {
+                  "$ref": "#/components/schemas/CsrfProof"
+                },
+                "type": {
+                  "enum": [
+                    "application/x-www-form-urlencoded"
+                  ],
+                  "type": "string"
+                },
+                "values": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "next": {
+                      "enum": [
+                        "/account"
+                      ],
+                      "type": "string"
+                    },
+                    "purpose": {
+                      "enum": [
+                        "delete"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "next",
+                    "purpose"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "href",
+                "method",
+                "type",
+                "input",
+                "values",
+                "requires"
+              ],
+              "type": "object"
+            },
+            "verify-export": {
+              "additionalProperties": false,
+              "properties": {
+                "href": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "input": {
+                  "enum": [
+                    "verify"
+                  ],
+                  "type": "string"
+                },
+                "method": {
+                  "enum": [
+                    "POST"
+                  ],
+                  "type": "string"
+                },
+                "requires": {
+                  "$ref": "#/components/schemas/CsrfProof"
+                },
+                "type": {
+                  "enum": [
+                    "application/x-www-form-urlencoded"
+                  ],
+                  "type": "string"
+                },
+                "values": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "next": {
+                      "enum": [
+                        "/account"
+                      ],
+                      "type": "string"
+                    },
+                    "purpose": {
+                      "enum": [
+                        "export"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "next",
+                    "purpose"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "href",
+                "method",
+                "type",
+                "input",
+                "values",
+                "requires"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "_links": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/NavigationLink"
+          },
+          "not": {
+            "anyOf": [
+              {
+                "properties": {
+                  "account": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "account"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "current-wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "current-wheel"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "next": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "next"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "prev": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "prev"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "review": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "review"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "sharing": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "sharing"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "state": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tasting": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tasting"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tea-types": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tea-types"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "teas": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "teas"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "terms": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "terms"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "timeline": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "timeline"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "trash": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "trash"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "wheel"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "properties": {
+            "export-account": {
+              "$ref": "#/components/schemas/NavigationLink"
+            },
+            "self": {
+              "$ref": "#/components/schemas/NavigationLink"
+            }
+          },
+          "required": [
+            "self"
+          ],
+          "type": "object"
+        },
+        "data": {
+          "$ref": "#/components/schemas/AccountDetails"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions"
+      ],
+      "type": "object"
+    },
+    "AccountExport": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "$ref": "#/components/schemas/AccountDetails"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "grants": {
+          "items": {
+            "$ref": "#/components/schemas/ExportGrant"
+          },
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/components/schemas/ExportObservation"
+          },
+          "type": "array"
+        },
+        "picks": {
+          "items": {
+            "$ref": "#/components/schemas/ExportPick"
+          },
+          "type": "array"
+        },
+        "purged": {
+          "items": {
+            "$ref": "#/components/schemas/ExportPurged"
+          },
+          "type": "array"
+        },
+        "schema_version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        },
+        "tastings": {
+          "items": {
+            "$ref": "#/components/schemas/ExportTasting"
+          },
+          "type": "array"
+        },
+        "teas": {
+          "items": {
+            "$ref": "#/components/schemas/ExportTea"
+          },
+          "type": "array"
+        },
+        "terms": {
+          "items": {
+            "$ref": "#/components/schemas/TermsReceipt"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "account",
+        "created_at",
+        "grants",
+        "observations",
+        "picks",
+        "purged",
+        "schema_version",
+        "tastings",
+        "teas",
+        "terms"
+      ],
+      "type": "object"
+    },
+    "AccountExportEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "$ref": "#/components/schemas/NoControls"
+        },
+        "_links": {
+          "$ref": "#/components/schemas/NoControls"
+        },
+        "data": {
+          "$ref": "#/components/schemas/AccountExport"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions"
+      ],
+      "type": "object"
+    },
+    "DeletionRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "confirm": {
+          "enum": [
+            true
+          ],
+          "type": "boolean"
+        },
+        "confirmation": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "confirm",
+        "confirmation"
+      ],
+      "type": "object"
+    },
+    "ExportGrant": {
+      "additionalProperties": false,
+      "properties": {
+        "include_notes": {
+          "type": "boolean"
+        },
+        "tasting_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "include_notes",
+        "tasting_id"
+      ],
+      "type": "object"
+    },
+    "ExportObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "key": {
+          "type": "integer"
+        },
+        "seconds": {
+          "format": "double",
+          "nullable": true,
+          "type": "number"
+        },
+        "tasting_id": {
+          "type": "integer"
+        },
+        "temperature": {
+          "format": "double",
+          "nullable": true,
+          "type": "number"
+        },
+        "volume": {
+          "format": "double",
+          "nullable": true,
+          "type": "number"
+        },
+        "weight": {
+          "format": "double",
+          "nullable": true,
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "seconds",
+        "tasting_id",
+        "temperature",
+        "volume",
+        "weight"
+      ],
+      "type": "object"
+    },
+    "ExportPick": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "type": "integer"
+        },
+        "intensity": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "node_id": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "intensity",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "ExportPurged": {
+      "additionalProperties": false,
+      "properties": {
+        "draft_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "tasting_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "draft_id",
+        "tasting_id"
+      ],
+      "type": "object"
+    },
+    "ExportTasting": {
+      "additionalProperties": false,
+      "properties": {
+        "deleted_at": {
+          "format": "date-time",
+          "nullable": true,
+          "type": "string"
+        },
+        "draft_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "rating": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "saved_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "tea_id": {
+          "type": "integer"
+        },
+        "tracking": {
+          "type": "boolean"
+        },
+        "wheel_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "deleted_at",
+        "draft_id",
+        "id",
+        "notes",
+        "rating",
+        "saved_at",
+        "started_at",
+        "tea_id",
+        "tracking",
+        "wheel_id"
+      ],
+      "type": "object"
+    },
+    "ExportTea": {
+      "additionalProperties": false,
+      "properties": {
+        "archived_at": {
+          "format": "date-time",
+          "nullable": true,
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "producer": {
+          "type": "string"
+        },
+        "type_id": {
+          "type": "integer"
+        },
+        "type_name": {
+          "type": "string"
+        },
+        "year": {
+          "nullable": true,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "archived_at",
+        "id",
+        "name",
+        "producer",
+        "type_id",
+        "type_name",
+        "year"
+      ],
+      "type": "object"
+    }
+  },
+  "paths": {
+    "/api/v2/account/": {
+      "delete": {
+        "operationId": "v2_delete_account",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No response body",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "account"
+        ]
+      },
+      "get": {
+        "operationId": "v2_account",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDetails"
+                }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDetailsEnvelope"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v2/account/export/": {
+      "get": {
+        "operationId": "v2_export_account",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountExport"
+                }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountExportEnvelope"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "account"
+        ]
+      }
+    }
+  }
+}
