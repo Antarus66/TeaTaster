@@ -4,6 +4,14 @@ Use a disposable checkout, a loopback-only gateway, temporary databases
 and synthetic accounts. The release owner decides if all supported
 consumers can change versions. Check each release independently.
 
+The [protected release evidence](protected-release.md) records the dual
+candidate and the local decision that preceded removal. The current
+application serves the 20 v2 product operations and retains the operational
+probe. The initial gate below uses the scripts at the protected revision.
+For a release after removal run the [cross-release rehearsal](../recovery/README.md)
+from the candidate checkout. Compare its deployment counts with the
+[appropriate version inventory](../deployment/AGGREGATES.md).
+
 ## Evidence required before removing any product operation
 
 1. Reconcile the [consumer map](inventory.md) with the served contract,

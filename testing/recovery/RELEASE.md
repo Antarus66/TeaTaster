@@ -2,13 +2,13 @@
 
 ## Identity and evidence
 
-Candidate A serves corrected v1 and v2. Its normal browser uses v2. The dual
-source used to develop this rehearsal is
-`5afc4509ce8bec6cc6361fdb63396784f5de8ba4`. Its OpenAPI input SHA-256 is
+[Candidate A](../transition/protected-release.md) serves corrected v1 and
+v2. Its normal browser uses v2. The protected source is
+`5bfebf322192629e5f1f7eea5fdb62735a4b1a11`. Its OpenAPI input SHA-256 is
 `e376acf6f5d804ee6efa3ccebd3829c6d515e9da02b798e1a48dbbb031aef025`.
-This identifies the baseline only. Record the final integrated revision and
-repeat the gates after any change. Candidate B is the proposed v2-only
-release and remains gated by the [transition plan](../../openspec/changes/retire-v1-product-api/design.md).
+Candidate B serves v2 product operations only. Its development schema still
+includes readiness. The [transition decision](../transition/README.md)
+applies to local development only. Use the complete release on each side.
 
 Before testing removal, the release owner must retain A in protected release
 storage. Keep a restorable copy of the source, locked dependencies, built
@@ -52,9 +52,9 @@ the release owner before reopening it.
    versions. Refresh grants and edits before a deliberate action. Reload the
    complete bin and reconfirm current versions after any uncertainty.
 4. Verify the [rehearsal outcomes](README.md) and strict checks on a private
-   candidate before a release decision. A future B-to-A test must populate
-   data under B, restore A on that same data, and exercise the old tab and
-   protected retry. The A selector test alone covers browser rollback only.
+   candidate before a release decision. The B-to-A test populates data under B,
+   restores A on that data and exercises stale tabs and protected retries.
+   Run it again against the release inputs for a new environment.
    Repeat the consumer and observation gates before another removal attempt.
 
 ## Authentication assessment
