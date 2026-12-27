@@ -86,6 +86,14 @@ jobs:
           node-version: '24.17.0'
           package-manager-cache: false
       - run: cd frontend && npm ci && npm run api:verify
+      - run: cd frontend && node ../testing/deployment/contract.mjs
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == 1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: contract-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/contract.json
+          retention-days: 3
+          if-no-files-found: error
   production:
     name: Containers and recovery
     runs-on: ubuntu-24.04

@@ -67,14 +67,20 @@ jobs:
           api="repos/$GITHUB_REPOSITORY"
           test "$(gh api "$api/commits/main" --jq .sha)" = "$GITHUB_SHA"
           run="$(gh api "$api/actions/workflows/frontend-architecture.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" |
-            jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | select(.head_sha==$sha and .repository.id==451509933 and .head_repository.id==451509933 and .event=="push" and .head_branch=="main" and .path==".github/workflows/frontend-architecture.yml" and .status=="completed" and .conclusion=="success")')"
+            jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | select(.head_sha==$sha and .repository.id==451509933 and .head_repository.id==451509933 and .event=="push" and .head_branch=="main" and .path==".github/workflows/frontend-architecture.yml" and .run_attempt==1 and .status=="completed" and .conclusion=="success")')"
           id="$(jq -er .id <<< "$run")"
           attempt="$(jq -er .run_attempt <<< "$run")"
           gh api "$api/actions/runs/$id/jobs" |
             jq -e '(.jobs | map(.name) | sort) == ["Backend","Browser","Containers and recovery","Frontend architecture","Live API contract","Tea Taster CI","Workflow integrity"] and all(.jobs[]; .conclusion=="success")'
-          artifact="$(gh api "$api/actions/runs/$id/artifacts" |
-            jq -e --arg name "tea-$GITHUB_SHA-$attempt" '[.artifacts[] | select(.name==$name and .expired==false and (.digest | test("^sha256:[0-9a-f]{64}$")))] | select(length==1) | .[0]')"
-          jq -n --arg id "$id" --argjson art "$artifact" '{run:$id,artifact:$art.id,digest:$art.digest}' > "$RUNNER_TEMP/ci.json"
+          gh api "$api/actions/runs/$id/artifacts" |
+            jq -e --arg sha "$GITHUB_SHA" --arg attempt "$attempt" --arg run "$id" '
+              def single($prefix):
+                [.artifacts[] | select(.name==($prefix+"-"+$sha+"-"+$attempt) and .expired==false and
+                  (.digest | test("^sha256:[0-9a-f]{64}$")) and .id>0)] |
+                if length==1 then .[0] else error("Missing or duplicate artifact") end;
+              single("tea") as $image | single("contract") as $api |
+              {run:$run,artifact:$image.id,digest:$image.digest,contract:$api.id,contractDigest:$api.digest}
+            ' > "$RUNNER_TEMP/ci.json"
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ vars.TEA_ROLE_ARN }}
