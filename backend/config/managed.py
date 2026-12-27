@@ -1,0 +1,35 @@
+"""Restrict external connections to a direct, verified Neon endpoint."""
+
+import re
+
+from .deployment import InvalidSetting
+
+
+def connection_options(values):
+    profile = values.get("TEA_DATABASE", "compose")
+    endpoint = values.get("TEA_NEON_HOST")
+    if profile == "compose" and endpoint is None:
+        return {"host": "db"}
+    if profile != "neon" or not endpoint:
+        raise InvalidSetting("TEA_DATABASE")
+    if (
+        not re.fullmatch(r"ep-[a-z0-9-]+(?:\.[a-z0-9-]+)+\.aws\.neon\.tech", endpoint)
+        or "-pooler." in endpoint
+    ):
+        raise InvalidSetting("TEA_NEON_HOST")
+    return {
+        "host": endpoint,
+        "port": "5432",
+        "sslmode": "verify-full",
+        "sslrootcert": "/etc/ssl/certs/ca-certificates.crt",
+        "connect_timeout": 8,
+    }
+
+
+def configure_database(database, values):
+    options = connection_options(values)
+    database["HOST"] = options.pop("host")
+    database["PORT"] = options.pop("port", "5432")
+    if options:
+        database["OPTIONS"] = options
+        database["CONN_MAX_AGE"] = 0

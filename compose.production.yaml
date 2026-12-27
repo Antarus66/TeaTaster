@@ -48,10 +48,11 @@ services:
     command: ["python", "-m", "config.database", "serve"]
     secrets: [RUNTIME_PASSWORD, DJANGO_SECRET_KEY, GITHUB_ID, GITHUB_SECRET, GOOGLE_ID, GOOGLE_SECRET, FACEBOOK_ID, FACEBOOK_SECRET]
     networks: [database, api]
+    volumes: [tea-removals:/var/lib/tea-removals]
     depends_on:
       migrate: {condition: service_completed_successfully}
     healthcheck:
-      test: ["CMD", "python", "-m", "config.probe"]
+      test: ["CMD", "python", "-m", "config.liveness"]
       interval: 5s
       timeout: 4s
       retries: 15
@@ -95,6 +96,7 @@ networks:
   web:
 volumes:
   tea-data:
+  tea-removals:
 secrets:
   BOOTSTRAP_PASSWORD: {file: "${INPUT_DIR:?}/BOOTSTRAP_PASSWORD"}
   MIGRATE_PASSWORD: {file: "${INPUT_DIR:?}/MIGRATE_PASSWORD"}

@@ -5,6 +5,7 @@ import secrets
 from copy import deepcopy
 
 from .deployment import API_KEYS, DATABASE_USERS, credentials, production_host
+from .managed import configure_database
 from .social import check_providers
 
 host = production_host(os.environ)
@@ -63,12 +64,11 @@ SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Lax"
 DATABASES["default"].update(
-    HOST="db",
-    PORT="5432",
     NAME="tea",
     USER=DATABASE_USERS[job],
     PASSWORD=password,
 )
+configure_database(DATABASES["default"], os.environ)
 if job == "api":
     for provider in PROVIDERS:
         SOCIALACCOUNT_PROVIDERS[provider]["APP"] = {
