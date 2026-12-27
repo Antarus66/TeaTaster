@@ -1,3 +1,4 @@
+export { AccountPage } from '@/features/account/components/AccountPage/AccountPage';
 export { SessionProvider } from '@/features/account/components/SessionProvider';
 export { RegistrationGate } from '@/features/account/components/RegistrationGate';
 export { useSession, SessionContext } from '@/features/account/hooks/useSession';

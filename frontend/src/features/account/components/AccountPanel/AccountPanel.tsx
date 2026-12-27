@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -14,24 +14,10 @@ import {
 } from '@/design-system';
 import { publicIdentity } from '@/shared/constants';
 import { tastingDate } from '@/shared/i18n/format';
-import { downloadAccount } from '@/features/account/services/downloadAccount';
+import { useAccountActions } from '@/features/account/hooks/useAccountActions';
+import type { AccountAccess, AccountDetails } from '@/features/account/types/access';
 
 import styles from '@/features/account/components/AccountPanel/AccountPanel.module.css';
-
-export type AccountDetails = {
-  name: string | null;
-  email: string | null;
-  method: string | null;
-  receipt: { version: string; date: string } | null;
-};
-
-export type AccountAccess = {
-  details: AccountDetails;
-  exportData?: () => Promise<Blob>;
-  erase?: () => Promise<void>;
-  verify: () => void;
-  staff: boolean;
-};
 
 export type AccountState =
   | { kind: 'loading' | 'deleted' }
@@ -77,9 +63,6 @@ function Contact() {
   );
 }
 
-type Progress =
-  'idle' | 'confirm' | 'downloading' | 'done' | 'busy' | 'exportFailed' | 'deleteFailed';
-
 function Actions({
   access,
   refresh,
@@ -87,74 +70,39 @@ function Actions({
 }: {
   access: AccountAccess;
   refresh: () => void;
-  erased: () => void;
+  erased?: () => void;
 }) {
   const { t } = useTranslation();
   const title = useId();
   const message = useId();
-  const [progress, set] = useState<Progress>('idle');
-  const active = useRef(true);
-  const pending = useRef(false);
-  const busy = progress === 'busy' || progress === 'downloading';
-  const cancel = () => set('idle');
-  const confirm = () => set('confirm');
-  useEffect(() => {
-    active.current = true;
-    return () => {
-      active.current = false;
-    };
-  }, []);
-
-  async function exportData() {
-    if (pending.current || !access.exportData) return;
-
-    pending.current = true;
-    set('downloading');
-    try {
-      const file = await access.exportData();
-
-      if (!active.current) return;
-
-      downloadAccount(file);
-      set('done');
-    } catch {
-      if (active.current) set('exportFailed');
-    } finally {
-      pending.current = false;
-    }
-  }
-
-  async function erase() {
-    if (progress !== 'confirm' || pending.current || !access.erase || access.staff) return;
-
-    pending.current = true;
-    set('busy');
-    try {
-      await access.erase();
-
-      if (active.current) erased();
-    } catch {
-      if (active.current) set('deleteFailed');
-    } finally {
-      pending.current = false;
-    }
-  }
+  const { busy, progress, confirm, cancel, verifyExport, verifyDelete, exportData, erase } =
+    useAccountActions(access, erased);
 
   return (
     <>
       <Panel className={styles.card}>
         <Heading size="card">{t('memberAccount.data')}</Heading>
         <p>{t('memberAccount.hint')}</p>
-        {!access.exportData && <p>{t('memberAccount.proof')}</p>}
+        {!access.exportData && (
+          <p>{t(access.verifyExport ? 'memberAccount.proof' : 'memberAccount.unavailable')}</p>
+        )}
         <div className={styles.row}>
-          <Button
-            onClick={access.exportData ? exportData : access.verify}
-            disabled={busy}
-            busy={progress === 'downloading'}
-          >
-            {access.exportData ? t('memberAccount.export') : t('memberAccount.verify')}
-          </Button>
-          {progress === 'exportFailed' && <Alert>{t('memberAccount.exportFailed')}</Alert>}
+          {(access.exportData || access.verifyExport) && (
+            <Button
+              onClick={access.exportData ? exportData : verifyExport}
+              disabled={busy}
+              busy={progress === 'downloading'}
+            >
+              {access.exportData ? t('memberAccount.export') : t('memberAccount.verifyExport')}
+            </Button>
+          )}
+          {progress === 'exportFailed' && (
+            <>
+              <Alert>{t('memberAccount.exportFailed')}</Alert>
+              <Button onClick={refresh}>{t('ui.retry')}</Button>
+            </>
+          )}
+          {progress === 'verifying' && <span role="status">{t('ui.loading')}</span>}
           {progress === 'done' && <span role="status">{t('memberAccount.done')}</span>}
           {progress === 'downloading' && (
             <span role="status">{t('memberAccount.downloading')}</span>
@@ -171,19 +119,23 @@ function Actions({
             <Button onClick={refresh}>{t('ui.retry')}</Button>
           </div>
         ) : (
-          !access.staff && (
+          !access.staff &&
+          (access.erase || access.verifyDelete) && (
             <Button
-              onClick={access.erase ? confirm : access.verify}
+              onClick={access.erase ? confirm : verifyDelete}
               disabled={busy}
               busy={progress === 'busy'}
             >
               {access.erase ? (
                 <Text tone="error">{t('memberAccount.delete')}</Text>
               ) : (
-                t('memberAccount.verify')
+                t('memberAccount.verifyDelete')
               )}
             </Button>
           )
+        )}
+        {!access.staff && !access.erase && !access.verifyDelete && (
+          <p>{t('memberAccount.unavailable')}</p>
         )}
         {progress === 'busy' && <span role="status">{t('memberAccount.busy')}</span>}
       </Panel>
@@ -220,7 +172,7 @@ export function AccountPanel({
 }: {
   state: AccountState;
   refresh: () => void;
-  erased: () => void;
+  erased?: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -239,7 +191,12 @@ export function AccountPanel({
           </>
         )}
         {state.kind === 'loading' && <Panel role="status">{t('ui.loading')}</Panel>}
-        {state.kind === 'deleted' && <Panel role="status">{t('memberAccount.erased')}</Panel>}
+        {state.kind === 'deleted' && (
+          <Panel className={styles.card}>
+            <p role="status">{t('memberAccount.erased')}</p>
+            <Link href="/">{t('notices.home')}</Link>
+          </Panel>
+        )}
         {state.kind === 'failed' && (
           <Panel className={styles.card}>
             <Alert>{t('memberAccount.loadFailed')}</Alert>
