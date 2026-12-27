@@ -109,6 +109,15 @@ reviewed schema translations and their removal conditions.
 
 See the [managed hosting and CI guide](deployment/HOSTING.md) for Lightsail Small, Neon Free and owner-controlled releases.
 
+Pull requests and main run **Tea Taster CI**. A pass never changes the running service.
+Only the owner can start **Prepare release**, which closes access for maintenance
+and requires a verified recovery point before changing existing data. The service
+stays private during testing. The owner separately starts **Deploy production**
+for the verified candidate. Check the workflow summary and protected evidence
+before admission or rollback. The planned node costs $15 per month with a target
+of about $20 total. Recheck all charges before provisioning. The live setup and
+[recovery drill](deployment/DRILL.md) still need verification.
+
 Follow the [production runbook](deployment/README.md) with a dedicated project, private inputs and a verified backup. From the repository root run `python3 deployment/launch.py /secure/tea tea-release-main check` before building. Keep public access closed until the release checks and operator approval are recorded.
 
 In production, readiness is internal to the API container. In development, check `/api/v1/ready/` for database and migration readiness. Development also serves `/api/v1/schema/`, `/api/v1/swagger/` and `/api/v1/redoc/`.

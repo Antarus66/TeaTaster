@@ -34,6 +34,29 @@ Do not enable paid overages. Roll back only changes recorded in the protected
 checkpoint. Close admission before restoring an earlier configuration and
 preserve every database and recovery object.
 
+### Restarting a setup session
+
+Read the GitHub repository, branch and environment settings in the browser,
+or use the authenticated CLI with these read-only commands. Keep provider
+identifiers and any private output in the protected session.
+
+```sh
+gh api repos/Antarus66/TeaTaster --jq '[.id,.owner.id,.default_branch]'
+gh api repos/Antarus66/TeaTaster/branches/main --jq '[.commit.sha,.protected]'
+gh api repos/Antarus66/TeaTaster/actions/permissions
+gh api repos/Antarus66/TeaTaster/environments --jq '.environments[].name'
+aws sts get-caller-identity --query Account --output text
+aws lightsail get-container-services --region "$TEA_REGION" --query 'containerServices[].{name:containerServiceName,size:power,nodes:scale}'
+```
+
+In Neon, verify the project owner, plan, database version, region and
+connection limits before reviewing roles. In the domain console, verify the
+zone owner and current records. Record only the resource purpose, current
+state and planned differences in a restricted checkpoint. Resume each item
+by reading it again. A challenge pauses that operation. No cost approval
+means no purchase. Reuse an exact match, stop at a name collision and
+verify the result after each authorized change. Keep unrelated records intact.
+
 ## Continuous verification
 
 Require **Tea Taster CI**, retaining **Frontend architecture** during migration.
@@ -83,6 +106,11 @@ requires another owner decision, validated compatibility and reconciliation
 of newer writes. Never replace the database in place.
 
 ## Interaction evidence
+
+Use `node testing/deployment/test_burst.cjs PORT` against a disposable
+local gateway with the tasting page already compiled to exercise five
+simultaneous visits on desktop and phone, plus the timeout case. It accepts
+only a loopback port and emits no candidate measurements.
 
 Use testing/deployment/burst.cjs with a restricted JSON input on stdin
 on the private HTTPS origin. Set origin, candidate (SHA-256), region, run

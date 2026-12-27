@@ -63,4 +63,7 @@ async function burst() {
   } finally { await browser.close(); }
 }
 
-burst().catch(() => { console.error('Burst failed. Keep access closed.'); process.exitCode = 1; });
+module.exports = { visit };
+if (require.main === module) {
+  burst().catch(() => { console.error('Burst failed. Keep access closed.'); process.exitCode = 1; });
+}
