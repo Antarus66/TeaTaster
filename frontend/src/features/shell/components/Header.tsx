@@ -17,12 +17,12 @@ import navigationStyles from '@/design-system/styles/layout/navigation.module.cs
 
 export default function Header() {
   const { t } = useTranslation();
-  const { user, failed } = useSession();
+  const { user, failed, checking } = useSession();
   const { ready, start } = useDraft();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const currentPage = router.pathname === '/trash' ? '/' : router.pathname;
-  const sessionResolved = user !== undefined && !failed;
+  const sessionResolved = user !== undefined && !failed && !checking;
 
   const closeMenu = () => setOpen(false);
 
@@ -63,7 +63,7 @@ export default function Header() {
       {brand}
       <ProfileHeaderSlot />
       <LangControls />
-      <LoginControls className={`profile ${navigationStyles.profile}`} />
+      {!checking && <LoginControls className={`profile ${navigationStyles.profile}`} />}
       <Drawer
         open={open}
         onClose={closeMenu}

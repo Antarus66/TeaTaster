@@ -37,6 +37,34 @@ test('direct account access redirects guests without requesting private details'
 test.describe('member account', () => {
   test.skip(!process.env.MOCK_OAUTH);
 
+  test('the drawer and profile conceal the previous member during revalidation', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await login(page);
+    const profile = page.getByLabel('Profile menu');
+    await button(page, 'Open menu').click();
+    const account = page.getByRole('link', { name: 'Account', exact: true });
+    await expect(account).toBeVisible();
+    const pending = Promise.withResolvers();
+    await page.route(pattern('session/'), async (route) => {
+      await pending.promise;
+      await route.continue();
+    });
+    try {
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await expect(account).toHaveCount(0);
+      await expect(page.locator('nav a[href="/collection"]')).toHaveCount(0);
+      await expect(profile).toHaveCount(0);
+      await expect(page.locator('nav a[href^="/privacy"]')).toBeVisible();
+    } finally {
+      pending.resolve();
+    }
+    await expect(account).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(profile).toBeVisible();
+  });
+
   test('a restored account hides prior details until a fresh session and account read succeed', async ({
     page,
   }) => {
