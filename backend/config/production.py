@@ -15,6 +15,8 @@ if job == "api":
     password = inputs["RUNTIME_PASSWORD"]
 elif job == "migrate":
     password = credentials(["MIGRATE_PASSWORD"])["MIGRATE_PASSWORD"]
+elif job == "retention":
+    password = credentials(["RUNTIME_PASSWORD"])["RUNTIME_PASSWORD"]
 else:
     raise ValueError("TEA_JOB")
 
@@ -66,7 +68,7 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Lax"
 DATABASES["default"].update(
     NAME="tea",
-    USER=DATABASE_USERS[job],
+    USER=DATABASE_USERS["api" if job == "retention" else job],
     PASSWORD=password,
 )
 configure_database(DATABASES["default"], os.environ)

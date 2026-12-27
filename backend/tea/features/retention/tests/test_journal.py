@@ -19,6 +19,7 @@ from tea.features.retention.services import (
     record_account_erasure,
     record_tasting_removals,
 )
+from tea.features.retention.services.journal import FileJournal
 from tea.features.sharing.models import ShareLink
 from tea.features.sharing.services import revoke_locked_link
 from tea.features.tastings.models import PurgedReceipt, Tasting
@@ -74,14 +75,18 @@ class JournalTests(TestCase):
 
     def test_unprotected_directory_and_unknown_recovery_are_rejected(self):
         position = record_account_erasure(uuid4())
+        mounted = FileJournal(self.root)
         self.root.chmod(0o755)
         with self.assertRaises(RecoveryGapError):
             deliver_through(self.root, position)
+        with self.assertRaises(RecoveryGapError):
+            deliver_through(mounted, position)
         self.root.chmod(0o700)
         for watermark, isolated in ((None, True), (0, True), (1, False)):
             with self.assertRaises(RecoveryGapError):
                 recover(self.root, watermark, isolated=isolated)
         self.assertEqual(RecoveryPosition.objects.get().delivered, 0)
+        self.assertEqual(deliver_through(mounted, position), 1)
 
     def test_older_database_gap_replay_and_second_pass(self):
         identity = Identity.objects.create(user=User.objects.create_user("erased"))

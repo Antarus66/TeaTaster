@@ -19,8 +19,57 @@ These are service decisions. Never include a real account, token or payload in e
 ## Activation and daily operation
 
 Publish the rule and record the applied UTC time of `tea.0015_retention`.
-Preview using `python manage.py expire_trash --dry-run` with the restricted runtime
-identity on the target. Confirm the recovery drill and save replay checks before
-enabling daily execution. Invoke `python manage.py clearsessions` independently
-even if expiry fails. See [the recovery contract](recovery.md). Never pass data
-through cron arguments or save command output containing private information.
+Use the [restricted preview and daily jobs](recovery.md#run-daily). Confirm the
+recovery drill and save replay checks before enabling daily execution. Session
+cleanup runs independently even if expiry fails. Never pass private data through
+cron arguments or save command output containing private information.
+
+## Verify every destination
+
+Run this read-only check on a restricted workstation. Use the actual candidate
+fingerprint from the [release record](../../testing/deployment/LAUNCH.md).
+Keep both JSON files outside the checkout with mode 0600. Export them from
+independently controlled sources. The checker compares their contents. The
+operator must verify the source identities and access controls.
+
+```sh
+python3 -B testing/deployment/retention_evidence.py "$FINGERPRINT" "$INVENTORY" "$READBACK"
+```
+
+Both files contain exactly `candidate`, `captured`, `ordinary`, `security` and
+`backups`. Use UTC ISO 8601 timestamps and opaque references with a `ref-`
+prefix. Use a fresh inventory and then collect the storage readback. The
+check rejects exports a day old, future timestamps or different candidates.
+Never include log bodies, filenames, account details, paths or access keys.
+
+1. Export the inventory from the protected destination register, backup
+   creation receipts and verified disposal records. For each log class list
+   the destination references. Explicitly supply an empty list only after
+   verifying there are no destinations. Under `backups`, map every store
+   reference to a list of copies. Include daily and pre-change backups,
+   historical objects, replicas, offline exports and provider snapshots.
+   Each copy has `id` (unique version reference in the store), `kind`
+   (`current`, `noncurrent`, `duplicate` or `snapshot`), `created` and
+   `disposal`. Use null for a retained copy. A removed copy requires a
+   `disposal` object with the actual removal `time` and `receipt` reference.
+2. Read every page of the live collectors and storage inventories. Check all
+   versions including those hidden by delete markers. For each log class map
+   each destination reference to `complete` (true), `control` (effective rule
+   reference), `days`, `count` and `oldest` (minimum collection time, null
+   only for zero records). Check the configured rule and actual oldest
+   surviving record together. Never substitute the most recent event.
+3. In the readback map each backup store to `complete` (true), `control`
+   (verified storage control or operator disposal record reference) and
+   `copies`. For each surviving copy export `id`, `kind`, `created` and
+   the effective removal deadline `expires`. Use its original creation
+   time even after another version becomes current. If a listing is partial,
+   a control is unknown or a disposal cannot be proven, stop.
+4. Require a zero exit and verify that the retained count agrees with the
+   complete source listing. A missing, extra, duplicate or overdue copy
+   blocks acceptance. Check again after corrective action and before reopening.
+   Record the protected evidence reference for log applicability and the
+   all-generations backup check. The checker neither changes storage nor
+   authorizes a release.
+
+The [synthetic examples](../../testing/deployment/test_retention.py) exercise
+both exports and exact deadlines. Rehearsals supply no live evidence.

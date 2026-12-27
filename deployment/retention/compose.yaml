@@ -1,0 +1,29 @@
+# Run one command against the existing production target. No setup jobs.
+name: ${TEA_TARGET:?}-retention
+services:
+  retention:
+    image: ${TEA_BACKEND_IMAGE:?}
+    pull_policy: never
+    entrypoint: ["python", "-m", "config.retention"]
+    environment:
+      DJANGO_SETTINGS_MODULE: config.production
+      TEA_JOB: retention
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?}
+    user: nobody
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    secrets: [RUNTIME_PASSWORD]
+    networks: [database]
+    volumes: [tea-removals:/var/lib/tea-removals]
+secrets:
+  RUNTIME_PASSWORD:
+    file: ${INPUT_DIR:?}/RUNTIME_PASSWORD
+networks:
+  database:
+    external: true
+    name: ${TEA_TARGET:?}_database
+volumes:
+  tea-removals:
+    external: true
+    name: ${TEA_TARGET:?}_tea-removals
