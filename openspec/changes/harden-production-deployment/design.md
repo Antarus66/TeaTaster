@@ -16,6 +16,10 @@ Provider procurement, a new sign-in or admin UI, domain model changes, live depl
 
 ## Decisions
 
+### Current staging contract
+
+Use the [integrated API](../../../backend/PRIVATE_API.md) for staging. The canonical HTTP redirect excludes retired API traffic, which must receive a non-cacheable 404 before redirect. Forward v2 negotiation and proof headers without modification, keep session discovery read-only and use CSRF-protected session DELETE for logout. Verify v2 rate classes, conditional writes and anonymous sharing through the actual gateway. Keep the existing private readiness probe and hide operational and development paths publicly.
+
 ### 1. Validate a standalone production configuration
 
 Use a documented launcher under `deployment/` that selects only `compose.production.yaml` and an explicit production project and environment. A production overlay would inherit the base file's shared environment and defaults. A standalone file makes the credential recipients and published ports reviewable. Reuse the production Dockerfile targets. Test the effective service definitions for drift against the base build, local reload, GitHub compatibility and disposable mock stacks.
@@ -41,7 +45,7 @@ Use the existing readiness endpoint over container loopback with an explicit can
 
 The edge owns certificates, canonical host validation, HTTP redirect and the HSTS rollout decision. Reject unknown hosts before redirects. Keep the gateway reachable only by the trusted edge using a private binding and access rules. Give the API, web and database services no public listeners. Require protected transport between hosts. For the reference deployment, the edge forwards accepted HTTPS traffic only and strips client-supplied forwarding, staff and correlation headers. The gateway sets the canonical Host and verified HTTPS scheme consistently for all upstream locations. Configure Django proxy SSL trust only on this restricted path. Relaying the local HTTP scheme would reproduce the current callback and origin mismatch. [Django proxy settings](https://docs.djangoproject.com/en/5.2/ref/settings/#secure-proxy-ssl-header)
 
-Use a staff policy at the edge for the entire normalized admin path, including the bare root, login and nested routes. Require verified staff membership and MFA. Deny access when the policy is unavailable or unconfigured. Enforce routing parity between the edge and gateway so only the protected admin path can reach Django admin. A private MFA-gated access service can satisfy this contract. Keep authorization with [TeaAdmin](../../../backend/tea/site.py) and ordinary owner scope with [Django identity handling](../../../backend/tea/identity.py). Edge identity alone cannot grant Django privileges. This keeps MFA outside the application and preserves social login for members.
+Use a staff policy at the edge for the entire normalized admin path, including the bare root, login and nested routes. Require verified staff membership and MFA. Deny access when the policy is unavailable or unconfigured. Enforce routing parity between the edge and gateway so only the protected admin path can reach Django admin. A private MFA-gated access service can satisfy this contract. Keep authorization with [TeaAdmin](../../../backend/tea/site.py) and ordinary owner scope with [Django identity handling](../../../backend/tea/features/accounts/services.py). Edge identity alone cannot grant Django privileges. This keeps MFA outside the application and preserves social login for members.
 
 ### 4. Bound traffic and retain safe monitoring signals
 
