@@ -1,6 +1,14 @@
 const { test: base, expect } = require('@playwright/test');
 const { version, vendor, accept, endpoint } = require('#browser/shared/api/protocol.js');
 
+const { plan } = require('#verification/api/coverage.mjs');
+
+const supported = new Set(
+  plan
+    .filter((row) => row.path.startsWith(endpoint('')) && row.outcome !== 'protocol')
+    .map((row) => row.method + ' ' + row.path),
+);
+
 function product(path) {
   return path.startsWith('/api/') && !/^\/api\/v1\/(ready|schema|swagger|redoc)\/$/.test(path);
 }
@@ -13,6 +21,8 @@ function requestViolation(request, origin) {
   if (url.origin !== origin || !url.pathname.startsWith(endpoint(''))) {
     return 'Unapproved product origin or version';
   }
+
+  if (!operation(request)) return 'Unrecognized product operation';
 
   if (request.headers().accept?.split(',')[0].trim() !== vendor) {
     return 'Missing negotiated Accept';
@@ -29,15 +39,8 @@ function operation(request) {
     .replace(/\/public\/tastings\/[^/]+\/$/, '/public/tastings/{token}/')
     .replace(/\/[0-9]+\//, '/{id}/');
 
-  if (
-    !/^\/api\/v2\/(?:session|logout|tea-types|teas|wheels|tastings|public\/tastings|trash)\/(?:(?:current|empty|purges|\{token\}|\{id\})\/)?(?:(?:state|sharing|trash)\/)?$/.test(
-      path,
-    )
-  ) {
-    return 'unrecognized product route';
-  }
-
-  return request.method() + ' ' + path;
+  const name = request.method() + ' ' + path;
+  return supported.has(name) ? name : undefined;
 }
 
 const test = base.extend({
