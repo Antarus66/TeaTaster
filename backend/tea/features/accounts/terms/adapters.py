@@ -1,5 +1,6 @@
 """Resume a provider exchange only in the verified guest session."""
 
+from allauth.account.adapter import get_adapter as get_account_adapter
 from allauth.socialaccount.adapter import get_adapter
 from allauth.socialaccount.internal.flows.signup import complete_social_signup
 from allauth.socialaccount.models import SocialAccount, SocialLogin
@@ -61,6 +62,11 @@ def register(request):
         provider=account.provider, uid=account.uid
     ).exists():
         raise PermissionDenied
+    # A provider's suggested username is not a local identity. Allauth
+    # assumes populated usernames have already been checked for clashes.
+    user = sociallogin.user
+    if user.username:
+        user.username = get_account_adapter().generate_unique_username([user.username])
     get_adapter().save_user(request, sociallogin)
     return sociallogin
 
