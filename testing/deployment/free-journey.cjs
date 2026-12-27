@@ -363,10 +363,24 @@ async function verifyJourney() {
   stage = { step: 'disposable gateway' };
   try {
     await compose(project, ['up', '-d', '--build'], { timeout: 600000 });
-    origin = 'http://127.0.0.1:' + (await waitForGateway(project));
-    const home = await fetch(origin + '/', { redirect: 'error', signal: AbortSignal.timeout(60000) });
-    verify(home.ok, 'Homepage unavailable');
-    await home.body.cancel();
+    stage = { step: 'API readiness' };
+    origin = 'http://127.0.0.1:' + (await waitForGateway(project, AbortSignal.timeout(90000)));
+    // API readiness may precede the first Next.js compilation.
+    stage = { step: 'homepage readiness' };
+    await expect
+      .poll(
+        async () => {
+          const home = await fetch(origin + '/', {
+            redirect: 'error',
+            signal: AbortSignal.timeout(60000),
+          });
+          await home.body?.cancel();
+          return home.status;
+        },
+        { timeout: 90000, intervals: [1000] },
+      )
+      .toBe(200);
+    stage = { step: 'browser startup' };
     const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
     report('start', { head, node: process.version, mockOAuth: true, at: new Date().toISOString() });
     const browser = await chromium.launch({
