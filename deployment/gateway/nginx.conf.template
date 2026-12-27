@@ -1,4 +1,4 @@
-# This listener terminates TLS itself. Never trust a client-supplied proxy chain.
+# Common routing and policy for the two mutually exclusive ingress profiles.
 map $host $canonical {
     default 0;
     ${PUBLIC_HOST} 1;
@@ -66,30 +66,11 @@ map $uri $redirect_cache {
 map "$uri|$upstream_http_cache_control" $api_cache {
     default "";
     ~^/share/ "private, no-store";
-    ~^/api(/.*)?[|]$ "private, no-store";
+    ~^/(api|accounts|admin)(/.*)?[|]$ "private, no-store";
+    ~^/.*[|]$ "private, no-store";
 }
 
-server {
-    listen 80 default_server;
-    access_log off;
-    include /etc/nginx/browser.conf;
-    add_header Cache-Control $redirect_cache always;
-    error_log /dev/null;
-    if ($canonical = 0) { return 421; }
-    # Never redirect a retired request, including an unsafe write.
-    location ~ ^/api/v1(/|$) {
-        default_type application/json;
-        return 404 '{}';
-    }
-    location / { return 308 https://${PUBLIC_HOST}$request_uri; }
-}
-
-server {
-    listen 443 ssl default_server;
-    ssl_certificate /run/secrets/TLS_CERT;
-    ssl_certificate_key /run/secrets/TLS_KEY;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    if ($canonical = 0) { return 421; }
+# INSERT LISTENER
     error_log /dev/null;
     access_log /dev/stdout safe if=$outcome;
     add_header Referrer-Policy $page_referrer always;
@@ -111,6 +92,13 @@ server {
     proxy_set_header Forwarded "";
     proxy_set_header X-Forwarded-Port 443;
     proxy_set_header X-Request-ID $request_id;
+    proxy_set_header X-Tea-Origin "";
+    proxy_set_header X-Tea-Deployment "";
+    proxy_set_header X-Tea-Viewer "";
+    proxy_set_header CloudFront-Forwarded-Proto "";
+    proxy_hide_header X-Tea-Origin;
+    proxy_hide_header X-Tea-Deployment;
+    proxy_hide_header X-Tea-Viewer;
     proxy_set_header X-Tea-Staff $staff;
     proxy_set_header X-Tea-Outcome "";
     proxy_set_header X-Tea-Style-Nonce "";
@@ -122,6 +110,7 @@ server {
     proxy_set_header Cookie "sessionid=$cookie_sessionid; csrftoken=$cookie_csrftoken; messages=$cookie_messages";
 
     location = /_staff {
+        # INSERT STAFF CHECK
         internal;
         resolver 127.0.0.11 valid=30s;
         set $verifier ${STAFF_HOST};

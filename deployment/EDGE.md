@@ -1,0 +1,44 @@
+# Restricted Lightsail ingress
+
+Keep the service closed until the owner authorizes publication of the exact tested deployment. The files in [edge](edge/) build the CloudFront SDK inputs and the viewer program. They do not create resources, grant roles, deploy a candidate or open access by themselves.
+
+## Configure the private candidate
+
+1. Read the exact Lightsail endpoint and the verified canonical and staff-verifier domains. Require distinct lower-case DNS names. Provision a viewer certificate for the canonical domain. Confirm the trusted verifier has MFA and recovery, returns success only on verification, and has a publicly trusted certificate. A failed check blocks launch.
+2. Use one fresh, random 32-byte origin key encoded as 64 lower-case hex characters. Supply it privately to the origin header and the gateway. Use a distinct 64-character lower-case hex deployment identifier for the exact candidate. Keep both out of browser configuration. Restrict access to deployment history, distribution configuration, container environments and diagnostics. Verify redaction with harmless canaries before using credentials. Do not copy SDK request objects, raw exceptions, tester cookies, gateway config dumps or request details into logs or build reports.
+3. Start one Small service with the gateway as its sole endpoint on port 8080. The web and API processes share the node and listen on loopback ports 3000 and 8000. Supply `PUBLIC_HOST`, `STAFF_HOST`, `LIGHTSAIL_ORIGIN`, `TEA_EDGE_KEY`, `TEA_DEPLOYMENT`, `CSP_MODE` and the four rate/burst pairs for login, callback, share and data. A partial cloud profile fails startup. When all three cloud selectors are absent the image uses the Compose TLS profile.
+4. Initialize a dedicated KeyValueStore with a single `admission` entry in closed mode. Use `deployment.edge.policy.viewer_code(host)` and `function_config(kvs_arn)` to bind a CloudFront Functions JavaScript 2.0 viewer-request function to the canonical hostname and that store. Deploy the reviewed function version. Create a dedicated origin request policy using `request_policy(name)`. Use its ID, the published function ARN, the verified certificate ARN, the exact Lightsail DNS endpoint and the same origin key with `distribution(...)`. Compare the deployed resources to the expected configuration under the controller lock. Verify denial at the edge and origin before changing traffic.
+
+## Admission and revocation
+
+The KVS record has version 1, the canonical `host`, the exact `deployment` and a `mode` of `closed`, `test` or `open`. A missing record, read failure or unsupported version fails closed. The viewer rejects other hosts including the distribution hostname. It replaces the viewer address and deployment on admitted requests. CloudFront inserts the origin-only `X-Tea-Origin` header over HTTPS. The gateway checks the Lightsail Host, key, deployment, viewer address and protocol. A stale deployment cannot admit a replacement. Only an exact `GET /healthz` bypasses admission. It drops cookies and request data and tests the API worker on loopback without waking the database. Test private database readiness independently at startup and release.
+
+* Close conditionally using the latest store ETag. Confirm propagation at all required observation points and drain writers before changing the database. Never infer propagation from an accepted write. Bind the new closed record to the replacement before granting tester access.
+* Under the preparation lock, read back the candidate, the closed record and the matching ETag. Use `stage_tester` to replace the closed state conditionally. Only its SHA-256 digest and Unix expiry are added to the record as `testerDigest` and `expires`. Transfer the returned `__Host-tea_tester` cookie directly into an authorized isolated HTTPS browser context on the canonical domain. Keep it host-only, Secure, HttpOnly, SameSite=Lax, with path / and a maximum lifetime of 900 seconds. Never use a URL token. Only that browser should pass, including the provider redirect back. The viewer removes the cookie before forwarding.
+* Replace the record with closed state to revoke access. Verify denial after propagation and discard the browser context. Rotate the origin key under closure after suspected disclosure. Deployment retries and rollback need a fresh decision.
+* Publication requires a separate owner decision and controller validation of the tested candidate, current checks and unchanged state. Only the publisher may authorize an open transition. Restrict KVS writes to trusted controller code. A principal that can issue arbitrary writes to the same entry could also forge an open record. Never give raw write credentials to the preparation workflow, test browser or backup job.
+
+## Request handling
+
+The viewer returns a private 404 for retired v1 paths before any redirect. The distribution accepts both viewer protocols so the gateway can selectively redirect remaining admitted HTTP requests to the canonical HTTPS origin. It trusts only the protocol supplied by CloudFront through the origin request policy. Require HTTPS with TLS 1.2 to the origin. Verify the managed load balancer's final hop and exact forwarded values during commissioning. Reject any incompatible or unverified configuration.
+
+Disable shared caching and set minimum error TTLs to zero. Forward query strings, the application and staff cookies, negotiation and conditional-write headers, CSRF, Origin and the trusted metadata in the policy. Keep access logging and raw request tracing off. The gateway emits only event type, workload class, status and request ID on bounded events. The application receives canonical forwarding values and only its session and CSRF cookies. The staff verifier alone receives the staff cookie. Failed checks or an unavailable verifier cannot admit admin access. Both deployment profiles use the same routing and browser policies.
+
+AWS references cover [viewer fields](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-event-structure.html), [KVS helpers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-custom-methods.html), [CloudFront-generated headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html), [origin-only headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html), [cache settings](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html) and [custom origin request handling](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html).
+
+## Local verification
+
+From the repository root with Node 24, Python 3.12 and Docker, use disposable local images and fixture defaults.
+
+```sh
+docker build -t ttedge27-gateway deployment/gateway
+docker build -t ttedge27-web frontend
+docker build -t ttedge27-api backend
+python3 -B -m unittest discover -s testing/deployment
+python3 -B testing/deployment/cloud_smoke.py
+python3 -B testing/deployment/rehearse.py
+```
+
+The smoke also accepts existing local image tags through `--gateway`, `--web` and `--api`. It isolates the three application containers in one network namespace with no external network, no published ports and combined application limits of 0.5 CPU and 1 GiB. It uses real Nginx and Next.js plus the production API image with an in-memory WSGI fixture inside the actual liveness wrapper. It tests denial, startup ordering, v2 response metadata and conditional writes, limits, share policy, sanitized events, worker outage and recovery. The separate Compose rehearsal uses Django, PostgreSQL and TLS.
+
+These checks cannot establish managed ingress behavior, real provider callbacks, staff MFA, KVS propagation, certificate validation, secret redaction by cloud services, database suspension or user experience. Verify those on the exact closed candidate, including the v1 redirect order and the full v2 and browser journeys. Keep publication blocked until independent live evidence passes.
