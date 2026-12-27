@@ -1,7 +1,7 @@
 import { publicIdentity } from '@/shared/constants';
 import { useTranslation } from 'react-i18next';
 
-import { Heading, ListingLayout, Surface } from '@/design-system';
+import { Heading, LegalFooter, ListingLayout, Surface } from '@/design-system';
 import { Result } from '@/design-system/organisms/Result/Result';
 import type { Display } from '@/shared/types/tasting';
 import { ProfileHeaderScope, ProfileHeaderSlot } from '@/design-system/profile/header';
@@ -34,6 +34,7 @@ export function PublicReview({
         ) : (
           <ListingLayout>{t('ui.loading')}</ListingLayout>
         )}
+        <LegalFooter shared />
       </Surface>
     </ProfileHeaderScope>
   );

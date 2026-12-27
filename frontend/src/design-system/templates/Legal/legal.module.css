@@ -28,6 +28,16 @@
 .sheet {
   padding: var(--tt-space-18) var(--tt-space-24);
 }
+.sheet .document {
+  max-height: min(65dvh, calc(100dvh - 4 * var(--tt-size-target)));
+  overflow: auto;
+  margin-bottom: var(--tt-space-12);
+}
+@media (max-width: 480px) {
+  .sheet {
+    padding-inline: var(--tt-space-16);
+  }
+}
 .document h1,
 .document h2 {
   margin: 0;

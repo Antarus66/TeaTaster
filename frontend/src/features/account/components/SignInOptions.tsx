@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, ProviderActions, Text, type SignInProvider } from '@/design-system';
+import { Button, LegalLinks, ProviderActions, Text, type SignInProvider } from '@/design-system';
 
 import { SignInContext } from '@/features/account/hooks/signInContext';
 
@@ -23,6 +23,7 @@ export function SignInOptions() {
 
   return (
     <>
+      <LegalLinks />
       {status === 'failed' ? (
         <Text tone="error" role="alert">
           {t('ui.signInUnavailable')}

@@ -1,0 +1,17 @@
+.page {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding: var(--tt-space-12);
+  overflow-wrap: anywhere;
+}
+.page header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--tt-space-12);
+}
+.page article {
+  padding: var(--tt-space-24);
+  border: 1px solid var(--tt-color-rule);
+  border-radius: var(--tt-radius-panel);
+}

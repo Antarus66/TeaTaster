@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 
-import { Button } from '@/design-system';
+import { Button, LegalFooter } from '@/design-system';
 import { MemberHeading, Timeline } from '@/features/history';
 import { useDraft } from '@/features/tasting';
 import { readCurrentWheel } from '@/features/shell/services/wheel';
@@ -101,14 +101,17 @@ export default function Home() {
   );
 
   return (
-    <main className={`paper guest ${listingStyles.paper} ${homeStyles.guest}`}>
-      <section>
-        <h1>{t('ui.headline')}</h1>
-        <p>{t('ui.intro')}</p>
-        {actions}
-        <TastingSteps />
-      </section>
-      <Preview />
-    </main>
+    <>
+      <main className={`paper guest ${listingStyles.paper} ${homeStyles.guest}`}>
+        <section>
+          <h1>{t('ui.headline')}</h1>
+          <p>{t('ui.intro')}</p>
+          {actions}
+          <TastingSteps />
+        </section>
+        <Preview />
+      </main>
+      <LegalFooter />
+    </>
   );
 }

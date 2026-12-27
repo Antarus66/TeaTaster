@@ -23,9 +23,9 @@ After the shared identity contract reserve the design system and legal translati
 
 After groups 1 and 2 own legal pages, public footer and document links in shell, sign-in options and public review. Release Header afterwards.
 
-- [ ] 3.1 Connect direct routes and in-context readers. Test anonymous access, deep links, locale changes, immutable versions and safe errors without a session.
+- [x] 3.1 Connect direct routes and in-context readers. Test anonymous access, deep links, locale changes, immutable versions and safe errors without a session.
 - [ ] 3.2 Place links before both OAuth entry points and on the guest, drawer, shared and account surfaces. Check sign-in order, current draft, referrer protection and keyboard navigation.
-- [ ] 3.3 Add the holder notice and shared-link explanation. Verify the new footer cannot cover tasting controls. Confirm no share token reaches the reader.
+- [x] 3.3 Add the holder notice and shared-link explanation. Verify the new footer cannot cover tasting controls. Confirm no share token reaches the reader.
 
 ## 4. Integrated design checks
 
