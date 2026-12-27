@@ -13,6 +13,8 @@ class Promotion(unittest.TestCase):
         self.public = {
             "TEA_PUBLIC_" + key: self.operator[value] for key, value in FIELDS.items()
         }
+        self.public["TEA_PUBLIC_DISPLAY_NAME"] = "Tea Taster"
+        self.operator["businessDisclosure"] = "applicable"
         self.manifest = {"current": "1.0.0", "preview": False}
         self.reviewed = reviewed_inputs(self.operator, self.public, self.manifest)
 
@@ -25,6 +27,26 @@ class Promotion(unittest.TestCase):
                     reviewed_inputs(
                         self.operator | {key: value}, self.public, self.manifest
                     )
+
+    def test_business_trio_matches_explicit_applicability(self):
+        core = {
+            k: v
+            for k, v in self.public.items()
+            if not k.startswith("TEA_PUBLIC_BUSINESS_")
+        }
+        personal = self.operator | {"businessDisclosure": "inapplicable"}
+        self.assertNotEqual(
+            reviewed_inputs(personal, core, self.manifest), self.reviewed
+        )
+        for owner, profile in (
+            (self.operator, core),
+            (personal, self.public),
+            (personal, core | {"TEA_PUBLIC_BUSINESS_ICO": "partial"}),
+            (self.operator | {"businessDisclosure": "pending"}, self.public),
+            (self.operator, self.public | {"TEA_PUBLIC_UNRELATED": "extra"}),
+        ):
+            with self.assertRaises(ValueError):
+                reviewed_inputs(owner, profile, self.manifest)
 
     def test_only_reviewed_inputs_on_first_trusted_main_build(self):
         main = dict(

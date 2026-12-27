@@ -8,7 +8,11 @@ approved=false
 web_args=()
 version=$(jq -er '.current | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' docs/legal/releases.json)
 if jq -e --arg v "$version" 'any(.releases[]; .version==$v and .preview==false)' docs/legal/releases.json >/dev/null; then
-  for setting in DISPLAY_NAME ORIGIN SUPPORT_EMAIL PRIVACY_EMAIL OPERATOR_NAME RIGHTS_HOLDER BUSINESS_ADDRESS BUSINESS_ICO BUSINESS_REGISTRY; do
+  settings=(DISPLAY_NAME ORIGIN SUPPORT_EMAIL PRIVACY_EMAIL OPERATOR_NAME RIGHTS_HOLDER)
+  if jq -e 'keys | any(startswith("TEA_PUBLIC_BUSINESS_"))' "docs/legal/$version/public.json" >/dev/null; then
+    settings+=(BUSINESS_ADDRESS BUSINESS_ICO BUSINESS_REGISTRY)
+  fi
+  for setting in "${settings[@]}"; do
     key="TEA_PUBLIC_$setting"
     value="$(jq -er --arg key "$key" '.[$key]' "docs/legal/$version/public.json")"
     export "$key=$value"

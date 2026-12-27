@@ -50,7 +50,7 @@ def fresh(s3, bucket, database, now):
     drill = latest(s3, bucket, "drills")
     age = now - datetime.fromisoformat(copy["created"])
     if not (
-        timedelta(0) <= age <= timedelta(hours=26)
+        timedelta(0) <= age < timedelta(hours=26)
         and verified_drill(drill, database, now)
         and "tea_termsreceipt" in copy["tables"]
         and re.fullmatch(r"[a-f0-9]{32}", copy["run"])

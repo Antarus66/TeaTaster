@@ -23,7 +23,20 @@ def reviewed_inputs(operator, public, manifest):
     # The legal builder separately checks translations, field formats and dates.
     if manifest.get("preview") is not False:
         raise ValueError("Preview notices are for CI only")
-    for key, name in FIELDS.items():
+    disclosure = operator.get("businessDisclosure")
+    if disclosure not in ("applicable", "inapplicable"):
+        raise ValueError("Unresolved business disclosure")
+    fields = {
+        k: v
+        for k, v in FIELDS.items()
+        if not k.startswith("BUSINESS_") or disclosure == "applicable"
+    }
+    if set(public) != {
+        "TEA_PUBLIC_DISPLAY_NAME",
+        *("TEA_PUBLIC_" + key for key in fields),
+    }:
+        raise ValueError("Incomplete or unexpected public inputs")
+    for key, name in fields.items():
         value = operator.get(name)
         if (
             not isinstance(value, str)
