@@ -28,6 +28,8 @@ if os.getenv("DJANGO_SETTINGS_MODULE") != "config.production":
 DEBUG = os.getenv("DEBUG") == "1"
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+# Keep provider and admin notices in the server session until logout.
+MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 INSTALLED_APPS = [
     "tea.site.TeaAdminConfig",
     "django.contrib.auth",
