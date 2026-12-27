@@ -111,6 +111,7 @@ if __name__ == "__main__":
         "deploy": {"workflow_dispatch"},
         "protected-release": {"workflow_call"},
         "recovery": {"schedule", "workflow_dispatch"},
+        "protected-recovery": {"workflow_call"},
     }.items():
         flow = yaml.load(
             (directory / (name + ".yml")).read_text(), Loader=yaml.BaseLoader

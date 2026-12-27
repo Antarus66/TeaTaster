@@ -49,6 +49,8 @@ def verified_drill(drill, database, now):
             and bool(re.fullmatch(r"[a-f0-9]{64}", drill["journal_sha256"]))
             and bool(re.fullmatch(r"sha256:[a-f0-9]{64}", drill["image"]))
             and bool(re.fullmatch(r"[a-f0-9]{32}", drill["run"]))
+            and drill["snapshot_verified"] is True
+            and drill["runtime_verified"] is True
             and type(drill["replays"]) is int
             and drill["replays"] == 2
             and type(drill["sessions"]) is int
@@ -61,13 +63,23 @@ def verified_drill(drill, database, now):
         return False
 
 
-def fresh(s3, bucket, database, now):
+def fresh(s3, bucket, database, now, details=None):
     copy = latest(s3, bucket, "receipts")
-    drill = latest(s3, bucket, "drills")
     age = now - datetime.fromisoformat(copy["created"])
+    if (
+        details is not None
+        and copy.get("database") == database
+        and re.fullmatch(r"[a-f0-9]{32}", copy.get("run", ""))
+        and age >= timedelta()
+    ):
+        details.update(minutes=int(age.total_seconds() // 60), run=copy["run"])
+    drill = latest(s3, bucket, "drills")
     if not (
         timedelta(0) <= age < timedelta(hours=26)
         and verified_drill(drill, database, now)
+        and re.fullmatch(r"[a-f0-9]{64}", copy["counts"])
+        and isinstance(copy["migrations"], list)
+        and copy["migrations"]
         and "tea_termsreceipt" in copy["tables"]
         and re.fullmatch(r"[a-f0-9]{32}", copy["run"])
         and copy["key"] == f"archives/{copy['run']}.dump"
@@ -91,16 +103,34 @@ def fresh(s3, bucket, database, now):
     )
 
 
+def check_versions(s3, bucket, now):
+    """Warn before the day-30 deadline, including hidden noncurrent copies."""
+    pages = s3.get_paginator("list_object_versions").paginate(
+        Bucket=bucket, Prefix="archives/"
+    )
+    seen = False
+    for page in pages:
+        for copy in page.get("Versions", []):
+            seen = True
+            if (
+                not copy.get("VersionId")
+                or copy["VersionId"] == "null"
+                or not timedelta() <= now - copy["LastModified"] < timedelta(days=29)
+            ):
+                return False
+    return seen
+
+
 def handler(event, context):
     import boto3
 
+    details = dict(minutes="unknown", run="unavailable")
     try:
-        ok = fresh(
-            boto3.client("s3"),
-            os.environ["BACKUP_BUCKET"],
-            os.environ["DATABASE_FINGERPRINT"],
-            datetime.now(timezone.utc),
-        )
+        s3 = boto3.client("s3")
+        bucket = os.environ["BACKUP_BUCKET"]
+        now = datetime.now(timezone.utc)
+        ok = fresh(s3, bucket, os.environ["DATABASE_FINGERPRINT"], now, details)
+        ok = ok and check_versions(s3, bucket, now)
     except Exception:
         ok = False
     boto3.client("cloudwatch").put_metric_data(
@@ -110,5 +140,8 @@ def handler(event, context):
     if not ok:
         boto3.client("sns").publish(
             TopicArn=os.environ["ALERT_TOPIC"],
-            Message="Backup or restore receipt missing, stale or invalid. Keep admission closed.",
+            Message=(
+                f"Recovery unverified. Backup age {details['minutes']} minutes. "
+                f"Recovery reference {details['run']}. Keep admission closed."
+            ),
         )

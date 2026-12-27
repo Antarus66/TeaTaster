@@ -16,6 +16,7 @@ import uuid
 
 from journal import verified_events, verified_head
 from monitor import ENCRYPTION, checksum, latest
+from snapshot import capture, inventory
 
 POSTGRES = (
     "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
@@ -106,7 +107,8 @@ def dump(host, password):
                   ELSE false END) FROM pg_roles r WHERE rolname=current_user"""
         if checked(pg + ["psql", "-XAtw", "-c", query]).strip() != b"t":
             raise ValueError("Unsafe backup role")
-        return checked(pg + ["pg_dump", "-w", "-Fc", "--no-owner", "--no-acl"])
+        psql = [*pg[:-1], "-i", POSTGRES, "psql", "-XAtqw", "-v", "ON_ERROR_STOP=1"]
+        return capture(psql, [*pg, "pg_dump", "-w"])
 
 
 def inspect(data):
@@ -151,8 +153,11 @@ def put(s3, bucket, key, data):
     return version
 
 
-def backup(s3, bucket, db, data, now):
+def backup(s3, bucket, db, snapshot, now):
     storage(s3, bucket)
+    data = snapshot.archive
+    if not re.fullmatch("[a-f0-9]{64}", snapshot.counts) or not snapshot.migrations:
+        raise ValueError("Missing snapshot evidence")
     tables = inspect(data)
     run = uuid.uuid4().hex
     key = f"archives/{run}.dump"
@@ -165,6 +170,8 @@ def backup(s3, bucket, db, data, now):
         bytes=len(data),
         checksum=checksum(data),
         postgres=17,
+        counts=snapshot.counts,
+        migrations=snapshot.migrations,
         tables=tables,
         run=run,
     )
@@ -335,9 +342,20 @@ def worker(image, socket, program, *args, data=b""):
         remove_container(name)
 
 
-def restore(data, image, head, events):
+def restore(data, image, head, events, receipt):
     with isolated_postgres() as (run, sql, socket):
+        # No privileged login is passed to the replay worker.
+        checked(
+            sql,
+            b"""CREATE ROLE tea_runtime LOGIN;
+            REVOKE ALL ON DATABASE postgres FROM PUBLIC;
+            GRANT CONNECT ON DATABASE postgres TO drill, tea_runtime;
+            GRANT USAGE ON SCHEMA public TO tea_runtime;""",
+        )
         physical_restore(run, sql, data)
+        counts, migrations = inventory([*sql, "-q"], b"SET ROLE drill;\n")
+        if (counts, migrations) != (receipt["counts"], receipt["migrations"]):
+            raise ValueError("Restored snapshot differs")
         output = worker(
             image,
             socket,
@@ -362,7 +380,7 @@ def drill(s3, bucket, db, journal, image, started):
     head = verified_head(s3, journal, db, backup_at, started)
     data = verified_copy(s3, bucket, db, receipt, started, timedelta(hours=26))
     events = verified_events(s3, journal, head)
-    restore(data, image, head, events)
+    restore(data, image, head, events, receipt)
     finished = datetime.now(UTC)
     if (
         finished <= started
@@ -380,6 +398,8 @@ def drill(s3, bucket, db, journal, image, started):
         watermark=head.watermark,
         journal_sha256=head.sha256,
         image=image,
+        snapshot_verified=True,
+        runtime_verified=True,
         replays=2,
         sessions=0,
     )
@@ -420,8 +440,7 @@ def interrupt_drill(signum, frame):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["drill"]:
-        signal.signal(signal.SIGTERM, interrupt_drill)
+    signal.signal(signal.SIGTERM, interrupt_drill)
     try:
         main()
     except Exception:

@@ -184,8 +184,10 @@ Use recovery-storage.yaml only after cost authorization. It creates private
 versioned storage with SSE-S3 encryption, TLS-only access, an alarm and no
 automatic destruction on stack removal. Use a separate bucket for the
 independent removal journal. Archive keys are unique and conditional. Current
-copies enter expiration after day 29 and noncurrent data after one more day.
-S3 processing is asynchronous. Verify actual deletion of every generation
+copies enter expiration after day 27 and noncurrent data after one more day.
+Both steps can [round up to midnight UTC](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html).
+The hourly monitor flags any remaining archive version aged 29 days. S3
+processing is asynchronous. Verify actual deletion of every generation
 and reconcile with the applicable retention obligation before public use.
 
 Configure TEA_BACKUP_BUCKET, TEA_NEON_HOST and TEA_ALERT_TOPIC in both

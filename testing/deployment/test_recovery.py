@@ -12,7 +12,6 @@ from fixtures import ROOT
 sys.path.insert(0, str(ROOT / "deployment"))
 from recovery import (
     archive_tables,
-    checked,
     drill,
     isolated_postgres,
     restore,
@@ -26,6 +25,12 @@ from recovery import (
 )
 from monitor import fresh, latest, verified_drill
 from journal import Head
+from snapshot import Capture, capture
+
+
+def sample(data):
+    return Capture(data, "a" * 64, ["0016_terms_receipt"])
+
 
 IMAGE = "sha256:" + "a" * 64
 NOW = datetime(2026, 12, 27, tzinfo=timezone.utc)
@@ -95,10 +100,10 @@ class Copies(unittest.TestCase):
             k: v for k, v in write(**kw).items() if k != "ServerSideEncryption"
         }
         with self.assertRaises(ValueError):
-            backup(s3, "bucket", DATABASE, b"example", NOW)
+            backup(s3, "bucket", DATABASE, sample(b"example"), NOW)
         self.assertFalse(any(k.startswith("receipts/") for k in self.items))
         s3.put_object.side_effect = write
-        receipt = backup(s3, "bucket", DATABASE, b"example", NOW)
+        receipt = backup(s3, "bucket", DATABASE, sample(b"example"), NOW)
         for field in ("ServerSideEncryption", "ChecksumSHA256"):
             s3.get_object.side_effect = lambda **kw: {
                 k: v for k, v in load(**kw).items() if k != field
@@ -117,7 +122,7 @@ class Copies(unittest.TestCase):
     @patch("recovery.inspect", return_value=sorted(REQUIRED))
     def test_corruption_and_age(self, inspect):
         s3 = self.s3
-        receipt = backup(s3, "bucket", DATABASE, b"example", NOW)
+        receipt = backup(s3, "bucket", DATABASE, sample(b"example"), NOW)
         self.assertEqual(
             verified_copy(s3, "bucket", DATABASE, receipt, NOW), b"example"
         )
@@ -133,7 +138,7 @@ class Copies(unittest.TestCase):
 
     @patch("recovery.inspect", return_value=sorted(REQUIRED))
     def test_monitor_uses_independent_time(self, inspect):
-        copy = backup(self.s3, "bucket", DATABASE, b"sample", NOW)
+        copy = backup(self.s3, "bucket", DATABASE, sample(b"sample"), NOW)
 
         def record(age):
             self.items["drills/test"] = json.dumps(
@@ -142,6 +147,8 @@ class Copies(unittest.TestCase):
                     database=DATABASE,
                     seconds=5,
                     image=IMAGE,
+                    snapshot_verified=True,
+                    runtime_verified=True,
                     replays=2,
                     sessions=0,
                     verified_at=(NOW - timedelta(days=age)).isoformat(),
@@ -176,7 +183,7 @@ class Copies(unittest.TestCase):
     def test_reject_unsafe_storage(self):
         self.s3.get_bucket_versioning.return_value = {}
         with self.assertRaises(ValueError):
-            backup(self.s3, "bucket", DATABASE, b"sample", NOW)
+            backup(self.s3, "bucket", DATABASE, sample(b"sample"), NOW)
         self.s3.put_object.assert_not_called()
 
     @patch("recovery.remove_container")
@@ -216,7 +223,7 @@ class Copies(unittest.TestCase):
         self.modified = datetime.now(timezone.utc) - timedelta(minutes=1)
         if archive is None:
             with patch("recovery.inspect", return_value=sorted(REQUIRED)):
-                backup(self.s3, "backup", DATABASE, b"example", self.modified)
+                backup(self.s3, "backup", DATABASE, sample(b"example"), self.modified)
         else:
             backup(self.s3, "backup", DATABASE, archive, self.modified)
         self.head_key = "verified-heads/" + DATABASE + ".json"
@@ -300,7 +307,7 @@ class Copies(unittest.TestCase):
         receipt = self.run_drill()
         self.assertEqual(receipt["watermark"], 1)
         self.assertEqual(receipt["replays"], 2)
-        self.assertEqual(restore.call_args.args[-1], event + b"\n")
+        self.assertEqual(restore.call_args.args[3], event + b"\n")
         self.assertTrue(verified_drill(receipt, DATABASE, datetime.now(timezone.utc)))
         for change in (
             {"sessions": 1},
@@ -382,9 +389,9 @@ for i,(kind, reference) in enumerate([
 
 
 def offline(image):
-    with isolated_postgres() as (run, _, socket):
+    with isolated_postgres() as (run, sql, socket):
         events = worker(image, socket, SYNTHETIC)
-        data = checked(run + ["pg_dump", "-Fc", "--no-owner", "--no-acl", "postgres"])
+        data = capture([*sql, "-q"], [*run, "pg_dump", "postgres"])
     if len(events.splitlines()) != 3:
         raise ValueError("Missing synthetic records")
     fixture = Copies()
@@ -392,7 +399,9 @@ def offline(image):
     fixture.fixture(events.splitlines(), archive=data)
     stale = Head("synthetic", 2, hashlib.sha256(events).hexdigest(), NOW.isoformat())
     with fixture.assertRaises(subprocess.CalledProcessError):
-        restore(data, image, stale, events)
+        restore(data.archive, image, stale, events, vars(data))
+    with fixture.assertRaisesRegex(ValueError, "snapshot differs"):
+        restore(data.archive, image, stale, events, vars(data) | {"counts": "0" * 64})
     result = drill(
         fixture.s3, "backup", DATABASE, "journal", image, datetime.now(timezone.utc)
     )

@@ -184,11 +184,38 @@ def replay(root, mark, expected_digest):
         previous = current
 
 
+def check_runtime():
+    """Verify grants, pending migrations and a sequence-backed insert in isolation."""
+    from django.contrib.auth.models import User
+    from django.db import connection, transaction
+    from config.database import tables, verify_runtime_access
+    from config.database_access import grant_runtime_access
+    from config.health import database_is_ready
+
+    with connection.cursor() as cursor:
+        grant_runtime_access(cursor, tables())
+    connection.close()
+    connection.settings_dict["USER"] = "tea_runtime"
+    with connection.cursor() as cursor:
+        verify_runtime_access(cursor)
+    if not database_is_ready():
+        raise ValueError("Runtime is not ready")
+    with transaction.atomic():
+        probe = User.objects.create_user(username="probe-" + secrets.token_hex(18))
+        if not probe.pk:
+            raise ValueError("Sequence probe failed")
+        transaction.set_rollback(True)
+    if User.objects.filter(pk=probe.pk).exists():
+        raise ValueError("Probe survived rollback")
+    connection.close()
+
+
 if __name__ == "__main__":
     try:
         configure()
         with tempfile.TemporaryDirectory() as directory:
             replay(Path(directory), int(sys.argv[1]), sys.argv[2])
+        check_runtime()
     except Exception:
         sys.exit("Isolated replay failed")
     print("verified-twice")

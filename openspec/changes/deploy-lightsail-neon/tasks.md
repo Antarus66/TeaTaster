@@ -43,9 +43,9 @@ After group 1, the runtime owner edits `backend/config/`, the cloud gateway prof
 
 After group 1, the recovery owner can work alongside groups 2 and 3 in dedicated recovery scripts, workflows and fixtures. Consume the agreed read-only role and receipt. The runtime owner controls SQL grants.
 
-- [ ] 4.1 Add the daily and pre-migration backup workflow, encrypted private versioned storage configuration, 30-day lifecycle and integrity receipt. Document retention and restore commands. Test read-only access, writer delete denial, expected tables, checksums, truncation, expiry and cleanup after interruption.
-- [ ] 4.2 Implement immediate failure alerts and an independent AWS freshness monitor. Simulate a skipped run, a copy older than 26 hours and an overdue drill. Verify a fresh valid receipt clears the alarm and invalid receipts do not.
-- [ ] 4.3 Automate the pre-launch and monthly restore drill using a separate recovery identity and an isolated empty database. Test refusal of populated targets and untrusted copies, validate record counts, links, history, grants, sequences and readiness. Verify cleanup and record elapsed time and the rollback procedure for newer writes.
+- [x] 4.1 Add the daily and pre-migration backup workflow, encrypted private versioned storage configuration, 30-day lifecycle and integrity receipt. Document retention and restore commands. Test read-only access, writer delete denial, expected tables, checksums, truncation, expiry and cleanup after interruption.
+- [x] 4.2 Implement immediate failure alerts and an independent AWS freshness monitor. Simulate a skipped run, a copy older than 26 hours and an overdue drill. Verify a fresh valid receipt clears the alarm and invalid receipts do not.
+- [x] 4.3 Automate the pre-launch and monthly restore drill using a separate recovery identity and an isolated empty database. Test refusal of populated targets and untrusted copies, validate record counts, links, history, grants, sequences and readiness. Verify cleanup and record elapsed time and the rollback procedure for newer writes.
 
 - [ ] 4.4 Integrate the retention replay from the launch work. Exercise an older private backup with an independently verified watermark, account deletion, trash purge, grant revocation and restored sessions. Verify idempotence, isolation, preserved unrelated data and no success receipt on missing or inconsistent evidence. Repeat on the authorized host before launch.
 

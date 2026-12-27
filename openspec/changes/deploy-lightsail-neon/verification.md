@@ -88,3 +88,23 @@ published removal heads, private alert delivery, backup expiry, approved
 mail routes and real performance are pending. The controller adapters are
 tested locally with doubles. Keep release and recovery enablement off until
 the corresponding protected implementation, authorization and checks exist.
+
+## Local recovery automation after the launch handoff
+
+The deployment owner verified tasks 4.1–4.3 with a synthetic PostgreSQL 17
+database, isolated worker and simulated provider APIs. The 15 recovery tests
+included interrupted credential cleanup, corrupt and stale archives, policy
+separation, skipped jobs, an overdue drill, missing metrics, old versions
+and a differing source journal. The 81-test deployment suite passed.
+The isolated run took about 11 seconds including negative cases. A different
+row-count digest failed. Replaying twice, runtime grant verification, private
+readiness and a rolled-back sequence-backed insert passed. One transaction
+exports the snapshot for counts and the dump. A separate restricted worker
+checks the restored state before recording success. No private records
+enter the receipts. No new backend exceptions or product schema changes.
+
+See the [drill runbook](../../../deployment/DRILL.md) for reproduction.
+The rendered AWS policies and scheduler are local templates. Only provider
+checks can establish effective permissions, actual alert delivery, head
+publisher isolation and deletion by the 30-day deadline. These remain open
+in 4.4 and group 6. No scheduled job was enabled.

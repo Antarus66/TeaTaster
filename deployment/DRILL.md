@@ -108,3 +108,54 @@ continuity, consistent snapshot counts, sequence-backed inserts, grants and
 private readiness. Verify elapsed time, repeat the protected drill and
 reconcile newer writes before any proposed cutover. Preserve the original
 database and obtain a fresh owner decision for any traffic change.
+
+## Prepare and test recovery controls locally
+
+Run from the root. The following example renders IAM documents and an hourly
+monitor template with synthetic names. It never authenticates to AWS.
+
+```sh
+python3 -B deployment/recovery_setup.py \
+  --bucket example-tea-backups --journal example-tea-removals \
+  --parameter arn:aws:ssm:eu-central-1:123456789012:parameter/tea/backup \
+  --alert arn:aws:sns:eu-central-1:123456789012:tea \
+  --database "$(printf '0%.0s' {1..64})"
+python3 -B -m unittest discover -s testing/deployment -p 'test_recovery*.py'
+```
+
+The `tea-backup` and `tea-drill` roles trust the protected recovery worker
+for their own environments. The writer has conditional creation access to
+archives and receipts. Only the drill can read the specified archive version.
+Both deny deletion, retention changes and release operations. The independent
+monitor needs version reads for archive metadata, receipt reads and version
+listing. Treat it as sensitive. The template includes the hourly invocation
+rule and permission. Install it separately from the storage template only
+after verifying account restrictions, alarm routing and charges. Confirm
+scheduled and manual subjects with the real provider before activation.
+
+The backup exports a [PostgreSQL snapshot](https://www.postgresql.org/docs/17/functions-admin.html#FUNCTIONS-SNAPSHOT-SYNCHRONIZATION)
+while the exporter remains open. The inventory and [pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html)
+share this snapshot. The receipt includes a digest of sorted public table
+counts and the ordered application migration list. Reject older formats
+missing that evidence. Before replay, compare both in an empty target.
+After replay, reapply the restricted grants, verify the runtime identity and
+readiness, and roll back a sequence-backed insert. Destroy the temporary
+cluster, including any advanced sequence. Never run this probe against
+the source. No successful receipt is written if cleanup or verification fails.
+
+The independent verifier calls `attest.publish` with a read-only UTC source
+cursor, a protected source fence reader, the last backup time and the previous
+head ETag (absent only on first initialization). Keep the source fenced for
+the full comparison. Verify that the cursor is bound to the intended direct
+endpoint before supplying it. The verifier checks each event byte, prohibits
+a decreasing position and re-reads the written version. Give this role no
+event-write or release authority. On a race or any uncertainty, keep the gate
+closed and repeat verification before a drill. The independent publisher
+and its access to the actual fenced source remain to be configured.
+
+A failed or cancelled recovery job alerts the restricted topic. The hourly
+monitor checks copy freshness, the latest drill and every archive version,
+including hidden copies. A missing signal also alarms through CloudWatch.
+Verify actual disposal in both stores and any provider snapshots. A lifecycle
+rule or a good local check alone cannot prove disposal. Keep the original
+database and block routing until the operator reconciles newer writes.

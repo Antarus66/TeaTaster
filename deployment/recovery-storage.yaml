@@ -22,15 +22,19 @@ Resources:
       VersioningConfiguration: {Status: Enabled}
       LifecycleConfiguration:
         Rules:
+          - Id: AbortIncomplete
+            Prefix: ''
+            Status: Enabled
+            AbortIncompleteMultipartUpload: {DaysAfterInitiation: 1}
           - Id: PurgeArchives
             Prefix: archives/
             Status: Enabled
-            ExpirationInDays: 29
+            ExpirationInDays: 27
             NoncurrentVersionExpiration: {NoncurrentDays: 1}
           - Id: PurgeReceipts
             Prefix: receipts/
             Status: Enabled
-            ExpirationInDays: 29
+            ExpirationInDays: 27
             NoncurrentVersionExpiration: {NoncurrentDays: 1}
           - Id: DrillRecords
             Prefix: drills/
