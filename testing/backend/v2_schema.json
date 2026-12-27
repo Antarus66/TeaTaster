@@ -170,7 +170,145 @@
           "$ref": "#/components/schemas/NoControls"
         },
         "_links": {
-          "additionalProperties": false,
+          "additionalProperties": {
+            "$ref": "#/components/schemas/NavigationLink"
+          },
+          "not": {
+            "anyOf": [
+              {
+                "properties": {
+                  "current-wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "current-wheel"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "next": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "next"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "prev": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "prev"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "self": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "self"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "sharing": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "sharing"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "state": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tasting": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tasting"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tea-types": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tea-types"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "teas": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "teas"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "timeline": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "timeline"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "trash": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "trash"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "wheel"
+                ],
+                "type": "object"
+              }
+            ]
+          },
           "properties": {
             "review": {
               "$ref": "#/components/schemas/NavigationLink"
@@ -316,7 +454,134 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "self": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "self"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "current-wheel": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -497,7 +762,79 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "self": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "self"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "current-wheel": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -633,7 +970,145 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "self": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -794,7 +1269,145 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "self": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -980,7 +1593,134 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "review": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -1095,7 +1835,145 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "self": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -1256,7 +2134,112 @@
           "type": "object"
         },
         "_links": {
-          "additionalProperties": false,
+          "additionalProperties": {
+            "$ref": "#/components/schemas/NavigationLink"
+          },
+          "not": {
+            "anyOf": [
+              {
+                "properties": {
+                  "current-wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "current-wheel"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "next": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "next"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "prev": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "prev"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "review": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "review"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tasting": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tasting"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tea-types": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tea-types"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "teas": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "teas"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "timeline": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "timeline"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "trash": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "trash"
+                ],
+                "type": "object"
+              }
+            ]
+          },
           "properties": {
             "self": {
               "$ref": "#/components/schemas/NavigationLink"
@@ -1431,7 +2414,145 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "self": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -1545,7 +2666,145 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "self": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -1740,7 +2999,145 @@
                 ]
               },
               "_links": {
-                "additionalProperties": false,
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "current-wheel": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "current-wheel"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "next": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "next"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "prev": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "prev"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "review": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "review"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "sharing": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "sharing"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "state": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "tasting": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "tasting"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "tea-types": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "tea-types"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "teas": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "teas"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "timeline": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "timeline"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "trash": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "trash"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "wheel": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "wheel"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
                 "properties": {
                   "self": {
                     "$ref": "#/components/schemas/NavigationLink"
@@ -1763,7 +3160,134 @@
           "type": "object"
         },
         "_links": {
-          "additionalProperties": false,
+          "additionalProperties": {
+            "$ref": "#/components/schemas/NavigationLink"
+          },
+          "not": {
+            "anyOf": [
+              {
+                "properties": {
+                  "current-wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "current-wheel"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "prev": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "prev"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "review": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "review"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "sharing": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "sharing"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "state": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tasting": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tasting"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tea-types": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tea-types"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "teas": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "teas"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "timeline": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "timeline"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "trash": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "trash"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "wheel"
+                ],
+                "type": "object"
+              }
+            ]
+          },
           "properties": {
             "next": {
               "$ref": "#/components/schemas/NavigationLink"
@@ -1796,7 +3320,145 @@
           "$ref": "#/components/schemas/NoControls"
         },
         "_links": {
-          "additionalProperties": false,
+          "additionalProperties": {
+            "$ref": "#/components/schemas/NavigationLink"
+          },
+          "not": {
+            "anyOf": [
+              {
+                "properties": {
+                  "current-wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "current-wheel"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "next": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "next"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "prev": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "prev"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "review": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "review"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "sharing": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "sharing"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "state": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tasting": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tasting"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tea-types": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tea-types"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "teas": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "teas"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "timeline": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "timeline"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "trash": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "trash"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "wheel"
+                ],
+                "type": "object"
+              }
+            ]
+          },
           "properties": {
             "self": {
               "$ref": "#/components/schemas/NavigationLink"
@@ -1835,7 +3497,145 @@
                 "$ref": "#/components/schemas/NoControls"
               },
               "_links": {
-                "additionalProperties": false,
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "current-wheel": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "current-wheel"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "next": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "next"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "prev": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "prev"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "self": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "self"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "sharing": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "sharing"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "state": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "tasting": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "tasting"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "tea-types": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "tea-types"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "teas": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "teas"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "timeline": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "timeline"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "trash": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "trash"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "wheel": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "wheel"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
                 "properties": {
                   "review": {
                     "$ref": "#/components/schemas/NavigationLink"
@@ -1858,7 +3658,123 @@
           "type": "object"
         },
         "_links": {
-          "additionalProperties": false,
+          "additionalProperties": {
+            "$ref": "#/components/schemas/NavigationLink"
+          },
+          "not": {
+            "anyOf": [
+              {
+                "properties": {
+                  "current-wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "current-wheel"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "review": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "review"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "sharing": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "sharing"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "state": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tasting": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tasting"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tea-types": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tea-types"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "teas": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "teas"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "timeline": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "timeline"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "trash": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "trash"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "wheel"
+                ],
+                "type": "object"
+              }
+            ]
+          },
           "properties": {
             "next": {
               "$ref": "#/components/schemas/NavigationLink"
@@ -1912,7 +3828,145 @@
                     "type": "object"
                   },
                   "_links": {
-                    "additionalProperties": false,
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/NavigationLink"
+                    },
+                    "not": {
+                      "anyOf": [
+                        {
+                          "properties": {
+                            "current-wheel": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "current-wheel"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "next": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "next"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "prev": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "prev"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "review": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "review"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "self": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "self"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "sharing": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "sharing"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "tasting": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "tasting"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "tea-types": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "tea-types"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "teas": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "teas"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "timeline": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "timeline"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "trash": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "trash"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "wheel": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "wheel"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
                     "properties": {
                       "state": {
                         "$ref": "#/components/schemas/NavigationLink"
@@ -1935,7 +3989,145 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "self": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -2045,7 +4237,145 @@
                     "type": "object"
                   },
                   "_links": {
-                    "additionalProperties": false,
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/NavigationLink"
+                    },
+                    "not": {
+                      "anyOf": [
+                        {
+                          "properties": {
+                            "current-wheel": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "current-wheel"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "next": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "next"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "prev": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "prev"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "review": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "review"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "self": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "self"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "sharing": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "sharing"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "tasting": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "tasting"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "tea-types": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "tea-types"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "teas": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "teas"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "timeline": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "timeline"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "trash": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "trash"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "wheel": {
+                              "$ref": "#/components/schemas/NavigationLink"
+                            }
+                          },
+                          "required": [
+                            "wheel"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
                     "properties": {
                       "state": {
                         "$ref": "#/components/schemas/NavigationLink"
@@ -2069,7 +4399,134 @@
               "type": "object"
             },
             "_links": {
-              "additionalProperties": false,
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "properties": {
                 "next": {
                   "$ref": "#/components/schemas/NavigationLink"
@@ -2120,7 +4577,145 @@
           "$ref": "#/components/schemas/NoControls"
         },
         "_links": {
-          "additionalProperties": false,
+          "additionalProperties": {
+            "$ref": "#/components/schemas/NavigationLink"
+          },
+          "not": {
+            "anyOf": [
+              {
+                "properties": {
+                  "current-wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "current-wheel"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "next": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "next"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "prev": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "prev"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "review": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "review"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "sharing": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "sharing"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "state": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tasting": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tasting"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tea-types": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tea-types"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "teas": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "teas"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "timeline": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "timeline"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "trash": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "trash"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "wheel"
+                ],
+                "type": "object"
+              }
+            ]
+          },
           "properties": {
             "self": {
               "$ref": "#/components/schemas/NavigationLink"

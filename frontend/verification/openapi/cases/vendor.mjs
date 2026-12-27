@@ -80,6 +80,12 @@ function vendorCase(row) {
 
   if (!('_items' in first)) report({ ...first, _items: {} }, '/_items');
 
+  if (path === '/api/v2/session/') {
+    const guest = valid.find(({ data }) => data.user === null);
+    valid.push({ ...guest, _links: { ...guest._links, help: { href: '/help/' } } });
+    report({ ...guest, _links: { ...guest._links, trash: { href: '/api/v2/trash/' } } }, '/_links');
+  }
+
   if (path === '/api/v2/public/tastings/{token}/') {
     report({ ...first, _links: { self: { href: path } } }, '/_links/self');
     report({ ...first, _actions: { 'edit-metadata': {} } }, '/_actions/edit-metadata');

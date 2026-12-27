@@ -302,6 +302,9 @@ writes. Never log the token, cursor, cookie, headers, URLs or content.
 Read the validated envelope as a unit. The ordinary representation is
 in `data`. Named `_links` offer GET targets and `_actions` offer forms.
 Pages add `_items`, one pair of control sets per positive decimal row ID.
+Clients ignore unfamiliar link relations. Each extension must still be a
+link. Known relations stay restricted to their documented scopes. Action
+maps remain closed. The public projection never accepts any links or actions.
 A link contains one `href`. Substitute positive integer `{id}` segments
 only where offered. Expand a terminal `{?archived}` or
 `{?aroma,end,name,page,producer,rating,start,type,zone}` with the selected

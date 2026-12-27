@@ -118,7 +118,10 @@ class NavigationTests(TestCase):
         )
         self.assertEqual(set(self.read(grant)["_actions"]), {"enable-sharing"})
         self.assertFalse(self.read("/api/v2/trash/")["_actions"])
-        self.submit(self.client.get(action["href"]), "move-to-trash")
+        padded = self.client.get(f"{TASTINGS}00{key}/state/")
+        self.assertEqual(padded.json()["_links"]["self"]["href"], action["href"])
+        self.assertEqual(padded["ETag"], self.client.get(action["href"])["ETag"])
+        self.submit(padded, "move-to-trash")
         trash = self.read("/api/v2/trash/")
         purge = trash["_actions"]["purge"]
         body = {

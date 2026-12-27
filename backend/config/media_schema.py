@@ -28,11 +28,31 @@ def literal(value):
     return {"type": "boolean" if isinstance(value, bool) else "string", "enum": [value]}
 
 
+LINK_RELATIONS = frozenset(
+    "self current-wheel wheel tea-types teas timeline tasting trash "
+    "next prev review sharing state".split()
+)
+
+
 def links(*names, optional=()):
-    return closed(
+    """Allow inert extension links without accepting a misplaced known relation."""
+    shape = closed(
         {name: reference("NavigationLink") for name in names},
         {name: reference("NavigationLink") for name in optional},
     )
+    shape["additionalProperties"] = reference("NavigationLink")
+    misplaced = LINK_RELATIONS.difference(names, optional)
+    shape["not"] = {
+        "anyOf": [
+            {
+                "type": "object",
+                "properties": {name: reference("NavigationLink")},
+                "required": [name],
+            }
+            for name in sorted(misplaced)
+        ]
+    }
+    return shape
 
 
 def proofs(*required):

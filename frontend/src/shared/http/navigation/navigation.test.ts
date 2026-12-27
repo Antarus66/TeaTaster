@@ -77,7 +77,9 @@ test('rejects plain, malformed and ambiguous controls before dispatch', async ()
 });
 
 test('discards controls on logout and does not send an implicit body', async () => {
-  await entry();
+  await entry({ ...member, _links: { ...member._links, help: { href: 'https://example.org/' } } });
+  await expect(navigate('v2_tea_types', { relation: 'help' })).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(1);
   mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
   await command('v2_delete_session', { relation: 'sign-out' });
   expect(mock).toHaveBeenLastCalledWith(

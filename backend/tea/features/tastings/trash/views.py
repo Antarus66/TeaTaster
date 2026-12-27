@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from config.conditions import conditional_response, require_current
 from config.contracts import problem_responses
-from config.controls import present
+from config.controls import present, route
 from config.navigation import state as state_controls
 from config.views import V2APIView
 from tea.common.pagination import CURSOR, page
@@ -115,7 +115,7 @@ def _state_response(request, row):
     return conditional_response(
         request,
         present(request, data, state_controls, row.pk),
-        target=request.path,
+        target=route("state", row.pk),
         generation=row.lifecycle_version,
     )
 
