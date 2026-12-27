@@ -17,10 +17,21 @@ def revoke_locked_link(tasting):
 
     The caller must save the tasting in the same transaction.
     """
-    if ShareLink.objects.filter(tasting=tasting).delete()[0]:
+    if _invalidate(tasting):
         record_grant_revocation(tasting)
+
+
+def _invalidate(tasting):
+    count, _ = ShareLink.objects.filter(tasting=tasting).delete()
     tasting.sharelink = None
     _rotate_revision(tasting)
+    return count
+
+
+def invalidate_restored_link(tasting):
+    """Apply a confirmed event without generating a second one."""
+    _invalidate(tasting)
+    tasting.save(update_fields=["share_revision"])
 
 
 class ShareConflictError(Exception):
