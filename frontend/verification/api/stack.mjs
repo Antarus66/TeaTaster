@@ -25,7 +25,15 @@ export async function compose(project, args, { timeout = 60000, signal } = {}) {
     ],
     {
       cwd: '..',
-      env: { PATH, HOME, DOCKER_CONFIG, DOCKER_CONTEXT, TMPDIR, PORT: '0' },
+      env: {
+        PATH,
+        HOME,
+        DOCKER_CONFIG,
+        DOCKER_CONTEXT,
+        TMPDIR,
+        PORT: '0',
+        FEATURE_FLAGS_FILE: process.env.TEA_TEST_FLAGS === 'on' ? 'tea/tests/flags.json' : '',
+      },
       maxBuffer: 8 * 1024 * 1024,
       timeout,
       signal,

@@ -37,6 +37,15 @@ account has no identity, the read returns 503. Preserve pending work and
 check provisioning and migrations. DELETE the session without a body to
 sign out.
 
+The v2 session also returns `feature_flags` beside `user` and `csrf` in
+ordinary JSON and under `data` in negotiated JSON. The server publishes boolean
+`tea_taster_probe` and `tasting_styles` decisions. The latter controls the Style
+picker independently of `user.premium_styles`. Older sessions may omit the
+object or the style key. Missing decisions default to off. The server selects the
+subject and publishes keys from
+[`BROWSER_FLAGS`](config/flag_keys.py). A flag never
+authorizes an operation. See [release flags](../docs/feature-flags.md).
+
 Django marks v2 responses private and non-cacheable with `no-store`
 and varies them on `Cookie` and `Accept`. Keep cookies, CSRF tokens,
 public URLs, cursors, identifiers and submitted content out of logs.
@@ -305,7 +314,7 @@ to check compatible route moves in a disposable contract.
    only on trashed rows, preserved grants and consent, receipt discovery and
    permissions. Allow for the PostgreSQL table rewrite in migration 0014.
    Verify distinct lifecycle versions on all existing tastings.
-4. Release the matched API, gateway, generated pair and browser together.
+4. Release the matched API, gateway, generated API files and browser together.
    Reload cached clients. Check the original owner, historic results,
    bookmarks, creation locations and draft replay. Check missing proof
    (428), ID-only purge (400) and stale purge (409) on synthetic data.

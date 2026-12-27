@@ -60,6 +60,14 @@ Open **Taste profile** or **Taste evolution 3D** in a current tasting, saved res
 
 Copy `.env.example` to `.env` and set your own secrets. Run `docker compose up -d --build` at the repository root. Open http://localhost:8080. The migration job runs after PostgreSQL becomes healthy. Recreate with `docker compose down && docker compose up -d` to retain the named volume. Use `docker compose exec api python manage.py createsuperuser` for /admin/. This loopback stack uses development defaults. Outside development require HTTPS, DEBUG=0 and explicit hosts and secrets.
 
+### Feature flags
+
+Django evaluates [feature flags](docs/feature-flags.md) through OpenFeature
+and LaunchDarkly. React reads approved booleans from the session using
+`useFeatureFlag` and generated `FEATURE_FLAGS` constants. Leave both
+`LAUNCHDARKLY_SDK_KEY` and `FEATURE_FLAGS_FILE` empty to keep flags off.
+The guide covers development and production, offline testing and adding flags.
+
 ### Live reload
 
 The default Compose override, GitHub callback stack and isolated browser-test stack all use live reload. After upgrading an existing stack, run `docker compose up -d --build` and `docker compose restart gateway` once to load the new Nginx configuration. Refresh any tabs opened before the upgrade.
@@ -87,15 +95,16 @@ the retained `GET /api/v1/ready/` probe. Production hides the schema.
 
 | Command from `frontend/` | Purpose |
 | --- | --- |
-| `npm run api:generate` | Read the development schema once, verify the operation inventory and write both generated files. |
-| `npm run api:check` | Reproduce both outputs without writing and check for drift in the paired contract. |
+| `npm run api:generate` | Read the development schema once, verify the operation inventory and write the types, validators and flag constants. |
+| `npm run api:check` | Reproduce all three outputs in memory and check for drift. |
 | `npm run api:test` | Exercise each checked-in validator and strict transport tests offline. |
 | `npm run api:verify` | Run the [feature completion check](frontend/verification/README.md) with a disposable backend after regeneration and before sign-off. |
 
-Review and commit `src/shared/types/schema.ts` and `src/shared/http/validation/validators.mjs`
+Review and commit `src/shared/types/schema.ts`, `src/shared/http/validation/validators.mjs`
+and `src/shared/constants/featureFlags.ts`
 together. Run `npm run typecheck` for the consumers. If generation is interrupted,
 ensure no writer is running, clear any stale `node_modules/.cache/tea-api-generation`
-directory and regenerate. Startup and offline checks reject missing or mixed pairs.
+directory and regenerate. Startup and offline checks reject missing or mixed outputs.
 Do not hand-edit these files or change the backend reference.
 
 For each new response body, add an independent example and failing control

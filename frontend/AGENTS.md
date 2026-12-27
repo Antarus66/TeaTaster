@@ -29,6 +29,16 @@ Record the owner, boundaries, four quality decisions, TypeScript review, checks
 and gaps. Complete shared work before dependent views. Run `npm run verify:frontend`
 in the frontend directory and the affected gateway journeys.
 
+## Feature flags
+
+Read [release decisions](../docs/feature-flags.md) with `useFeatureFlag` and `FEATURE_FLAGS`
+from `@/features/account` in pages and the shell. Pass a boolean prop to
+other features. Use generated constants and derive key types from the
+session. Update the server allowlist and regenerate instead of copying strings. Keep missing,
+failed and invalidated decisions off. Preserve the session-free public pages.
+Avoid browser SDKs, separate flag requests and persistent copies of decisions.
+Test session transitions and both states of each gated behavior.
+
 ## API contracts
 
 For API, serializer, schema, service or validation work, follow the

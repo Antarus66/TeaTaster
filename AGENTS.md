@@ -63,6 +63,19 @@ Record the owner, boundaries, four quality decisions, TypeScript review, checks
 and gaps. Complete shared work before dependent views. Run `npm run verify:frontend`
 in the frontend directory and the affected gateway journeys.
 
+## Feature flags
+
+Follow the [feature flag guide](docs/feature-flags.md) and
+[specification](openspec/specs/feature-flags/spec.md). Keep vendor code in
+the Django provider factory. Declare keys in [flag_keys.py](backend/config/flag_keys.py).
+Publish browser keys via `BROWSER_FLAGS` and regenerate the shared `FEATURE_FLAGS`
+constants with the API types and validators.
+Only publish reviewed boolean decisions through the account session. Use
+`useFeatureFlag` in React and keep the existing behavior when a decision is
+unavailable. Keep authorization, consent and entitlements independent of flags.
+For a new browser flag, update the API contract and check both states through
+the gateway. Cover any visible states in the design system and Storybook.
+
 ## API contracts
 
 For API, serializer, schema, service or validation work, follow the

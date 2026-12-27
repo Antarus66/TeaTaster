@@ -50,6 +50,7 @@ export function SessionProvider<Item>({
     <SessionContext.Provider
       value={{
         user: session?.user,
+        featureFlags: status === 'ready' ? session?.feature_flags : undefined,
         failed,
         refresh,
         login: showLogin,

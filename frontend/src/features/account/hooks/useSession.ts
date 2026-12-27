@@ -1,10 +1,11 @@
 import { createContext, useContext } from 'react';
 
-import type { User } from '@/features/account/types/session';
+import type { Session, User } from '@/features/account/types/session';
 
 export const SessionContext = createContext<{
   // Undefined while resolving, null for a guest and User for a member.
   user: User | null | undefined;
+  featureFlags?: Session['feature_flags'];
   failed: boolean;
   refresh: () => void;
   login: () => void;

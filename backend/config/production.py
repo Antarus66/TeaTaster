@@ -4,12 +4,18 @@ import os
 import secrets
 from copy import deepcopy
 
-from .deployment import API_KEYS, DATABASE_USERS, credentials, production_host
+from .deployment import (
+    DATABASE_USERS,
+    SDK_KEY_FILE,
+    api_keys,
+    credentials,
+    production_host,
+)
 
 host = production_host(os.environ)
 job = os.environ["TEA_JOB"]
 if job == "api":
-    inputs = credentials(API_KEYS)
+    inputs = credentials(api_keys())
     password = inputs["RUNTIME_PASSWORD"]
 elif job == "migrate":
     password = credentials(["MIGRATE_PASSWORD"])["MIGRATE_PASSWORD"]
@@ -47,6 +53,8 @@ LOGIN_REDIRECT_URL = base.LOGIN_REDIRECT_URL
 LOGGING = deepcopy(base.LOGGING)
 
 DEBUG = False
+FEATURE_FLAG_SDK_KEY = inputs.get(SDK_KEY_FILE, "") if job == "api" else ""
+FEATURE_FLAGS_FILE = ""
 SECRET_KEY = inputs["DJANGO_SECRET_KEY"] if job == "api" else secrets.token_urlsafe(48)
 # The gateway logs one bounded event. Suppress other request logs.
 LOGGING["handlers"]["safe"] = {"class": "logging.NullHandler"}

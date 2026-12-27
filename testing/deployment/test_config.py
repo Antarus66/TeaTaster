@@ -116,6 +116,26 @@ class Configuration(unittest.TestCase):
         finally:
             path.write_text(json.dumps(self.config))
 
+    def test_optional_flag_key_is_a_secret_for_the_api_only(self):
+        key = "LAUNCHDARKLY_SDK_KEY"
+        path = self.folder / key
+        self.addCleanup(path.unlink, missing_ok=True)
+        path.write_text("invalid")
+        with self.assertRaisesRegex(ValueError, key):
+            load(self.folder)
+        value = "example-test-sdk-key-123"
+        path.write_text(value)
+        deployment = Deployment(self.folder, "tea-release-preflight")
+        model = json.loads(deployment.run("config", "--format", "json", capture_output=True).stdout)
+        self.assertNotIn(value, str(model))
+        for name, service in model["services"].items():
+            mounts = {mount["source"] for mount in service.get("secrets", [])}
+            self.assertEqual(key in mounts, name == "api")
+            self.assertNotIn(key, service.get("environment", {}))
+        model["services"]["web"]["environment"] = {key: value}
+        with self.assertRaisesRegex(ValueError, "web secret environment"):
+            validate_services(model, self.folder)
+
     def test_compose_modes(self):
         deployment = Deployment(self.folder, "tea-release-preflight")
         model = json.loads(deployment.run("config", "--format", "json", capture_output=True).stdout)

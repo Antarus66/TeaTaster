@@ -1,3 +1,4 @@
+const { enableStyles } = require('#browser/profile/styleFlag.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { pattern } = require('#browser/shared/api/protocol.js');
 const { fixture } = require('#browser/shared/fixture.js');
@@ -36,6 +37,7 @@ async function example(page) {
 test('the free gallery keeps the draft intact across editing, measured views and locked previews', async ({
   page,
 }) => {
+  await enableStyles(page);
   await page.goto('/new-degustation');
   await expect(trigger(page)).toHaveAccessibleName(/Classic/);
   await lemon(page).press('3');
@@ -83,7 +85,11 @@ test('one grant supports each private style and revocation immediately drops the
   const session = await get('session/');
   let granted = true;
   await page.route(pattern('session/'), (route) =>
-    respond(route, { ...session, user: { ...session.user, premium_styles: granted } }),
+    respond(route, {
+      ...session,
+      feature_flags: { ...session.feature_flags, tasting_styles: true },
+      user: { ...session.user, premium_styles: granted },
+    }),
   );
   await page.goto(path);
   await choose(page, 'brush');
@@ -108,6 +114,7 @@ test('one grant supports each private style and revocation immediately drops the
 });
 
 test('failed artwork restores Classic with the original measurements', async ({ page }) => {
+  await enableStyles(page);
   await page.goto('/new-degustation');
   await lemon(page).press('4');
   await choose(page, 'lotus');
@@ -129,6 +136,7 @@ test('failed artwork restores Classic with the original measurements', async ({ 
 test.describe('phone gallery', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
   test('touch selects a Lotus aroma and the tray removes it', async ({ page }) => {
+    await enableStyles(page);
     await page.goto('/new-degustation');
     await trigger(page).tap();
     await page.locator('[data-style=lotus]').tap();

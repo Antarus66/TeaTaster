@@ -11,7 +11,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from config.deployment import API_KEYS, DATABASE_KEYS, MOUNTS, credentials, validate_config
+from config.deployment import (
+    DATABASE_KEYS, MOUNTS, SDK_KEY_FILE, api_keys, credentials, validate_config,
+)
 
 
 def load(folder):
@@ -25,7 +27,7 @@ def load(folder):
         raise ValueError("config.json")
     values = {key: str(value) for key, value in data.items()}
     values["PUBLIC_HOST"] = validate_config(values)
-    credentials(dict.fromkeys(DATABASE_KEYS + API_KEYS), folder)
+    credentials(dict.fromkeys(DATABASE_KEYS + api_keys(folder)), folder)
     try:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(folder / "TLS_CERT", folder / "TLS_KEY", password=b"")
@@ -48,12 +50,14 @@ def load(folder):
 
 def validate_services(model, folder):
     services = model["services"]
+    mounts = MOUNTS | {"api": api_keys(folder)}
+    secret_names = {*DATABASE_KEYS, *MOUNTS["api"], SDK_KEY_FILE, "POSTGRES_PASSWORD"}
     jobs = {"api": "serve", "migrate": "migrate", "provision": "provision"}
-    if services.keys() != MOUNTS.keys():
+    if services.keys() != mounts.keys():
         raise ValueError("service inventory")
     for name, service in services.items():
         recipients = {item["source"] for item in service.get("secrets", [])}
-        if recipients != set(MOUNTS[name]):
+        if recipients != set(mounts[name]):
             raise ValueError(name + " secrets")
         for key in recipients:
             if model["secrets"][key]["file"] != str(folder / key):
@@ -65,7 +69,7 @@ def validate_services(model, folder):
         env = service.get("environment", {})
         if env.get("DEBUG", "0") != "0" or "LOCAL_GITHUB_CALLBACK" in env:
             raise ValueError(name + " environment")
-        if any(key in env for key in DATABASE_KEYS + API_KEYS + ("POSTGRES_PASSWORD",)):
+        if secret_names.intersection(env):
             raise ValueError(name + " secret environment")
         if name in jobs and service.get("command") != ["python", "-m", "config.database", jobs[name]]:
             raise ValueError(name + " command")
@@ -88,6 +92,8 @@ class Deployment:
         self.env.update(load(folder))
         self.base = ["docker", "compose", "--env-file", os.devnull, "-p", project,
                      "-f", str(ROOT / "compose.production.yaml")]
+        if SDK_KEY_FILE in api_keys(folder):
+            self.base.extend(["-f", str(ROOT / "deployment/compose.launchdarkly.yaml")])
         model = json.loads(self.run("config", "--format", "json", stdout=subprocess.PIPE,
                                     stdin=subprocess.DEVNULL).stdout)
         validate_services(model, folder)

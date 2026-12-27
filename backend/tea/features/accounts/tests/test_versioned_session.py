@@ -2,7 +2,7 @@
 
 from django.contrib.auth.models import User
 from django.db import connection
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
@@ -11,6 +11,7 @@ from tea.features.accounts.models import Identity
 SESSION = "/api/v2/session/"
 
 
+@override_settings(FEATURE_FLAG_SDK_KEY="", FEATURE_FLAGS_FILE="")
 class VersionedSessionTests(TestCase):
     def setUp(self):
         self.client = Client(enforce_csrf_checks=True)
@@ -44,7 +45,10 @@ class VersionedSessionTests(TestCase):
         self.assertEqual((head.status_code, head.content), (200, b""))
         self.assertEqual(head["Content-Length"], response["Content-Length"])
         data = response.json()
-        self.assertEqual(set(data), {"user", "csrf"})
+        self.assertEqual(set(data), {"user", "csrf", "feature_flags"})
+        self.assertEqual(
+            data["feature_flags"], {"tea_taster_probe": False, "tasting_styles": False}
+        )
         self.assertTrue(data["csrf"])
         self.assertIn("csrftoken", self.client.cookies)
         return data
@@ -87,9 +91,9 @@ class VersionedSessionTests(TestCase):
                         "id": str(identity.pk),
                         "name": account.username,
                         "image": None,
+                        "premium_styles": False,
                         "role": "admin" if staff and admin else "member",
                     },
-                        "premium_styles": False,
                 )
                 self.assertEqual(
                     user,

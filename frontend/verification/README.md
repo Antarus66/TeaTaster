@@ -127,7 +127,7 @@ Do not commit the local reports in `test-results/`.
 Use Node 24, Git, Docker with Compose v2 and a local daemon. Run these commands
 from `frontend/` after installing the locked dependencies with `npm ci`.
 For an intentional contract change, refresh from the updated development gateway
-first. See [generation commands](../../README.md). Never refresh the pair in CI.
+first. See [generation commands](../../README.md). Never regenerate the API files in CI.
 
 ```sh
 # For an intentional refresh only. Replace 8321 with the development port.
@@ -150,7 +150,7 @@ controls. It then builds a new Compose project from this checkout, using
 `compose.yaml` and `compose.test.yaml`, an empty environment file, a new
 PostgreSQL volume and a Docker-assigned loopback port. Startup is limited to
 ten minutes followed by bounded readiness checks. A blocking `api:check`
-against that gateway checks both generated files without writing either one.
+against that gateway checks the types, validators and flag constants without writing files.
 The live suite uses the shared HTTP client for supported operations.
 Node supplies same-origin fetch and cookies. Only the OAuth provider
 is simulated. A separate direct suite checks rejected routes. The final
@@ -183,7 +183,7 @@ To add a case, update the [reviewed operation list](api/coverage.mjs) and
 [real requests](api/live/scenarios.mjs). Add a valid example and a failing
 control to the offline suite too. Assert the intended field values, access,
 side effects and relevant variants independently of the schema. For a removal,
-verify absence in both outputs and test the retired route's expected HTTP
+verify absence in the types and validators and test the retired route's expected HTTP
 behavior before retiring its positive case. Added or missing methods, statuses,
 media or observations fail the gate. Run `node --test verification/api/controls.test.mjs`
 for focused offline failure controls.

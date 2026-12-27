@@ -12,6 +12,8 @@ from rest_framework.response import Response
 
 from config.contracts import problem_responses
 from config.controls import discovery, present
+from config.feature_flags import is_enabled
+from config.flag_keys import BROWSER_FLAGS
 from config.social import SIGN_IN_RETRY
 from config.views import V2APIView
 
@@ -53,10 +55,17 @@ def _session_response(request):
             "id": str(identity.pk),
             "name": user.get_full_name() or user.username,
             "image": social.get_avatar_url() if social else None,
-            "role": "admin" if user.is_staff and user.is_superuser else "member",
             "premium_styles": identity.premium_styles,
+            "role": "admin" if user.is_staff and user.is_superuser else "member",
         }
-    session_data = {"user": data, "csrf": get_token(request)}
+    subject_id = data["id"] if data else "guest"
+    session_data = {
+        "user": data,
+        "csrf": get_token(request),
+        "feature_flags": {
+            key: is_enabled(key, subject_id=subject_id) for key in BROWSER_FLAGS
+        },
+    }
     return Response(present(request, session_data, discovery))
 
 

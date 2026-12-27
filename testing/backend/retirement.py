@@ -6,9 +6,11 @@ from pathlib import Path
 PROTECTED = "5bfebf322192629e5f1f7eea5fdb62735a4b1a11"
 ACTIVE_MODULES = (
     "tea.tests.test_retirement",
+    "tea.tests.test_feature_flags",
     "tea.tests.test_media_schema",
     "tea.tests.test_navigation",
     "tea.features.accounts.tests.test_callbacks",
+    "tea.features.accounts.tests.test_session_flags",
     "tea.features.accounts.tests.test_styles",
     "tea.features.accounts.tests.test_providers",
 )
@@ -51,6 +53,19 @@ def active_schema(dual):
     account = expected["components"]["schemas"]["Account"]
     account["properties"]["premium_styles"] = {"type": "boolean"}
     account["required"] = sorted([*account["required"], "premium_styles"])
+    schemas = expected["components"]["schemas"]
+    schemas["BrowserFlags"] = {
+        "type": "object",
+        "properties": {
+            "tea_taster_probe": {"type": "boolean"},
+            "tasting_styles": {"type": "boolean"},
+        },
+        "required": ["tea_taster_probe"],
+        "description": "Only these keys may be evaluated for the browser.",
+    }
+    schemas["Session"]["properties"]["feature_flags"] = {
+        "$ref": "#/components/schemas/BrowserFlags"
+    }
     return expected
 
 

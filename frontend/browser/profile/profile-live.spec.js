@@ -1,3 +1,4 @@
+const { enableStyles } = require('#browser/profile/styleFlag.js');
 const { pattern } = require('#browser/shared/api/protocol.js');
 const { reject } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
@@ -123,6 +124,7 @@ test('returning applies only an explicit group once and reveals its wrapped chip
 test('a pending save stays locked and a rejection returns to the intact form', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
 
+  await enableStyles(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/new-degustation');
   await login(page);

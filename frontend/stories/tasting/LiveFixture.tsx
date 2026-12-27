@@ -2,7 +2,13 @@ import { useState } from 'react';
 
 import { Failure } from '@/shared/http';
 import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
-import { SessionContext, SignInContext, SignInDialog, SignInOptions } from '@/features/account';
+import {
+  FEATURE_FLAGS,
+  SessionContext,
+  SignInContext,
+  SignInDialog,
+  SignInOptions,
+} from '@/features/account';
 import { DraftContext } from '@/features/tasting';
 import type { SignInProvider } from '@/design-system';
 import { Layout } from '@/features/shell';
@@ -96,6 +102,7 @@ export function LiveFixture({
   draft: initial,
   expanded = false,
   granted = false,
+  stylesEnabled = true,
   sessionFailed = false,
   rejectSave = false,
   onProvider = noop,
@@ -103,6 +110,7 @@ export function LiveFixture({
   draft: Draft;
   expanded?: boolean;
   granted?: boolean;
+  stylesEnabled?: boolean;
   sessionFailed?: boolean;
   rejectSave?: boolean;
   onProvider?: (provider: SignInProvider) => void;
@@ -126,6 +134,10 @@ export function LiveFixture({
   return (
     <SessionContext.Provider
       value={{
+        featureFlags: {
+          [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
+          [FEATURE_FLAGS.TASTING_STYLES]: !failed && stylesEnabled,
+        },
         user: draft.owner === 'guest' ? null : { ...user, premium_styles: granted },
         failed,
         login: openDialog,

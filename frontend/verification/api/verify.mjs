@@ -80,7 +80,13 @@ async function verify() {
 
   if (!isDeepStrictEqual(start, candidate())) throw Error('Source changed during verification');
 
-  const result = { ...start, checkedAt: new Date().toISOString(), unit: 'passed', ...evidence };
+  const result = {
+    ...start,
+    checkedAt: new Date().toISOString(),
+    unit: 'passed',
+    sessionProbe: process.env.TEA_TEST_FLAGS === 'on',
+    ...evidence,
+  };
   writeFileSync(report, JSON.stringify(result, null, 2) + '\n');
   console.log('Strict API verification passed', start);
   console.table(result.results);

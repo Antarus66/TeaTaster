@@ -123,6 +123,14 @@ function collector(session, events, results, executions) {
         const data = JSON.parse(content);
         received.data = data;
 
+        if (path === '/api/v2/session/' && response.status === 200) {
+          const current = expected.media === vendor ? data.data : data;
+          assert.deepEqual(current.feature_flags, {
+            tea_taster_probe: process.env.TEA_TEST_FLAGS === 'on',
+            tasting_styles: process.env.TEA_TEST_FLAGS === 'on',
+          });
+        }
+
         if (response.status === 201) {
           const created = expected.media === vendor ? data.data : data;
           assert.equal(response.headers.get('location'), expected.path + created.id + '/');
@@ -212,13 +220,6 @@ test('disposable Django gateway satisfies the published contract and product beh
         current = 'retired routes';
         retired = await inspectRetired(session, ids, () => databaseSnapshot(project));
       },
-      seedTeas: () =>
-        compose(project, [
-          'exec',
-          '-T',
-          'api',
-          'python',
-          'manage.py',
       changeAccess: (action, id) =>
         compose(project, [
           'exec',
@@ -234,6 +235,13 @@ test('disposable Django gateway satisfies the published contract and product beh
               ]
             : ['tasting_styles', action, id]),
         ]),
+      seedTeas: () =>
+        compose(project, [
+          'exec',
+          '-T',
+          'api',
+          'python',
+          'manage.py',
           'shell',
           '-c',
           'from tea.models import Identity, Tea, TeaType; owner=Identity.objects.get().user; kind=TeaType.objects.first(); Tea.objects.bulk_create([Tea(owner=owner,type=kind,name=f"Fixture {n:03d}") for n in range(100)])',

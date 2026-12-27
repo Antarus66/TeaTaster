@@ -23,7 +23,11 @@ const publicResult = {
   groups,
   wheel: { revision: 2, root: wheel.root },
 };
-const guest = { user: null, csrf: 'test' };
+const guest = {
+  user: null,
+  csrf: 'test',
+  feature_flags: { tea_taster_probe: false, tasting_styles: false },
+};
 const account = { id: uuid, name: 'Tester', image: null, role: 'member' };
 const member = { csrf: 'test', user: { ...account, premium_styles: false } };
 const receipt = { id: 7, draft_id: uuid };
@@ -63,7 +67,8 @@ const successes = [
     200,
     [
       guest,
-      member,
+      { ...member, feature_flags: { tea_taster_probe: true } },
+      { ...member, feature_flags: { tea_taster_probe: false, tasting_styles: true } },
       { ...member, user: { ...account, premium_styles: true } },
     ],
     [
@@ -76,6 +81,14 @@ const successes = [
       { ...member, user: account },
       { ...member, user: { ...account, premium_styles: null } },
       { ...member, user: { ...account, premium_styles: 'true' } },
+      { ...guest, feature_flags: null },
+      { ...guest, feature_flags: {} },
+      { ...guest, feature_flags: { tea_taster_probe: 'true' } },
+      { ...member, feature_flags: { tea_taster_probe: 1 } },
+      { ...member, feature_flags: { tea_taster_probe: null } },
+      { ...guest, feature_flags: { tea_taster_probe: true, tasting_styles: 'false' } },
+      { ...member, feature_flags: { tea_taster_probe: false, tasting_styles: 1 } },
+      { ...member, feature_flags: { tea_taster_probe: true, tasting_styles: null } },
     ],
     [
       '/user',
@@ -87,6 +100,14 @@ const successes = [
       '/user/premium_styles',
       '/user/premium_styles',
       '/user/premium_styles',
+      '/feature_flags',
+      '/feature_flags/tea_taster_probe',
+      '/feature_flags/tea_taster_probe',
+      '/feature_flags/tea_taster_probe',
+      '/feature_flags/tea_taster_probe',
+      '/feature_flags/tasting_styles',
+      '/feature_flags/tasting_styles',
+      '/feature_flags/tasting_styles',
     ],
   ),
   example(

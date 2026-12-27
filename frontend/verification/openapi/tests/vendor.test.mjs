@@ -55,13 +55,23 @@ test('each negotiated success keeps its plain data, method and status, adding ba
 
 test('negotiated examples cover both sides of each ownership and lifecycle transition', () => {
   const actions = (row) => row.valid.map(({ _actions }) => Object.keys(_actions).sort());
-  assert.deepEqual(actions(sample('GET', 'session/')), [
-    ['sign-in-facebook', 'sign-in-github', 'sign-in-google'],
-    ['create-tea', 'save-tasting', 'sign-out'],
-    ['create-tea', 'save-tasting', 'sign-out'],
-    ['sign-in-facebook', 'sign-in-github', 'sign-in-google'],
+  const session = sample('GET', 'session/');
+  const guestActions = ['sign-in-facebook', 'sign-in-github', 'sign-in-google'];
+  const memberActions = ['create-tea', 'save-tasting', 'sign-out'];
+  assert.deepEqual(actions(session), [
+    guestActions,
+    memberActions,
+    memberActions,
+    memberActions,
+    guestActions,
   ]);
-  assert.equal(sample('GET', 'session/').valid.at(-1)._links.help.href, '/help/');
+  assert.ok(
+    session.valid.some(
+      ({ data }) =>
+        data.feature_flags?.tasting_styles === true && data.user?.premium_styles === false,
+    ),
+  );
+  assert.equal(session.valid.at(-1)._links.help.href, '/help/');
   assert.deepEqual(actions(sample('PATCH', 'tastings/{id}/state/')), [
     ['move-to-trash'],
     ['restore'],

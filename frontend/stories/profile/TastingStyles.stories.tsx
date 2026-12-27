@@ -44,3 +44,5 @@ export const Phone: Story = {
   play: apply('lotus'),
 };
 export const FailedRefresh: Story = { args: { granted: true, sessionFailed: true } };
+
+export const StylesOff: Story = { args: { granted: true, stylesEnabled: false } };

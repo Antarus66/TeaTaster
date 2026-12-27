@@ -1,0 +1,6 @@
+# The launcher selects this override only for a configured API.
+services:
+  api:
+    secrets: [LAUNCHDARKLY_SDK_KEY]
+secrets:
+  LAUNCHDARKLY_SDK_KEY: {file: "${INPUT_DIR:?}/LAUNCHDARKLY_SDK_KEY"}

@@ -29,6 +29,9 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
+/.env.production
+/LAUNCHDARKLY_SDK_KEY
+/backend/config/flags.local.json
 
 # vercel
 .vercel

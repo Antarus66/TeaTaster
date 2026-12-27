@@ -27,7 +27,7 @@ journeys, multi-component stories, Storybook and verification at the frontend ro
 
 | Directory under `src/features` | Responsibility |
 | --- | --- |
-| account | Session, sign-in and logout |
+| account | Session, [release decisions](../docs/feature-flags.md), sign-in and logout |
 | tea-collection | Tea list, editing, archive and restore |
 | history | Applied and editable filters, timeline, paging, trash and restore |
 | tasting | Drafts, infusions, selections, live workspace and submission |
@@ -211,7 +211,8 @@ after regeneration during implementation and again before completion.
 Record current evidence for every changed variant. Missing or failing checks block sign-off.
 
 The [development OpenAPI document](../README.md#api-types-and-response-checks)
-is the source for both generated files. Its `/api/v1/schema/?format=json`
+is the source for the types, response validators and shared flag constants.
+Regenerate them together. Its `/api/v1/schema/?format=json`
 address remains stable. Only GET `/api/v1/ready/` survives in that namespace
 as a generated operation. All product methods use `/api/v2/`. There is no
 browser version selector. The gateway rejects retired product paths with

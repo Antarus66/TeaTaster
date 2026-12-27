@@ -55,6 +55,18 @@ Each answer needs a caller and a test or review observation.
 
 A passing command covers the automated rules. Resolve review findings as well.
 
+## Release flags
+
+Use [the server adapter](config/feature_flags.py) for boolean release
+decisions. Use the existing identity UUID or the common guest subject.
+Define keys in [flag_keys.py](config/flag_keys.py). Only `BROWSER_FLAGS`
+feed the serializer and the browser. Keep LaunchDarkly behind the
+[OpenFeature provider factory](config/flag_provider.py).
+Keep credentials, rules, targeting attributes and server-only keys private.
+Preserve authorization and entitlement checks independently of flags.
+Test both session media, guest and member subjects, fallback and local SDK
+decisions. See the [integration guide](../docs/feature-flags.md).
+
 ## API contracts
 
 For API, serializer, schema, service or validation work, follow the

@@ -184,6 +184,9 @@ fixture results separate from exercised production routes.
 
 ## Tasting style access
 
+The `tasting_styles` release flag controls picker visibility. When it is off,
+the picker stays hidden for every account, even with a grant.
+
 A trusted operator with application shell access can enable all three extra
 styles for one existing application identity. Confirm the account's exact UUID
 (the authenticated session's user ID). From the repository root, substitute

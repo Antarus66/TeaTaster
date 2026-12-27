@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 export const files = {
   types: 'src/shared/types/schema.ts',
   validators: 'src/shared/http/validation/validators.mjs',
+  flags: 'src/shared/constants/featureFlags.ts',
 };
 const names = Object.keys(files);
 
@@ -20,7 +21,7 @@ export function assertPair(root = '.') {
       )?.[1],
   );
 
-  if (!fingerprints[0] || fingerprints[0] !== fingerprints[1]) {
+  if (!fingerprints[0] || fingerprints.some((value) => value !== fingerprints[0])) {
     throw Error('Missing or inconsistent API outputs. Run npm run api:generate');
   }
 
@@ -80,7 +81,7 @@ export function publish(pair, root = '.', replace = renameSync) {
         else writeFileSync(file, previous[name]);
       }
 
-      throw Error('Could not publish both outputs. Previous pair restored');
+      throw Error('Could not publish API outputs. Previous files restored');
     }
   } finally {
     rmSync(lock, { recursive: true });

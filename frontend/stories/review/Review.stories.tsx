@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { submission } from '@/features/tasting/models/draft';
 import type { parameters } from '@/shared/models/tasting';
 import type { Display } from '@/shared/types/tasting';
-import { SessionContext } from '@/features/account';
+import { FEATURE_FLAGS, SessionContext } from '@/features/account';
 import { LangControls, Layout, Privacy } from '@/features/shell';
 import { OwnerReview } from '@/features/review';
 import { PublicReview } from '@/features/sharing/components/PublicReview';
@@ -52,6 +52,7 @@ function Review({
   result,
   shared,
   granted = false,
+  stylesEnabled = true,
   archived,
   ready = true,
   fail,
@@ -59,6 +60,7 @@ function Review({
   result: Display;
   shared?: boolean;
   granted?: boolean;
+  stylesEnabled?: boolean;
   archived?: boolean;
   ready?: boolean;
   fail?: boolean;
@@ -86,6 +88,10 @@ function Review({
   return (
     <SessionContext.Provider
       value={{
+        featureFlags: {
+          [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
+          [FEATURE_FLAGS.TASTING_STYLES]: stylesEnabled,
+        },
         user: { id: '1', name: 'Pat', premium_styles: granted, role: 'member', image: null },
         failed: false,
         login: noop,
@@ -378,4 +384,8 @@ export const CzechReview: Story = { globals: { locale: 'cs' }, args: { result: c
 export const CzechPublic: Story = {
   globals: { locale: 'cs' },
   args: { result: ceremony, shared: true },
+};
+
+export const StylesOff: Story = {
+  args: { result: profileResult, granted: true, stylesEnabled: false },
 };

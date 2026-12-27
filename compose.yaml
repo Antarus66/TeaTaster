@@ -29,7 +29,10 @@ services:
     command: sh -c "python manage.py migrate --noinput && python manage.py seed_wheel"
   api:
     build: backend
-    environment: *backend
+    environment:
+      <<: *backend
+      LAUNCHDARKLY_SDK_KEY: ${LAUNCHDARKLY_SDK_KEY:-}
+      FEATURE_FLAGS_FILE: ${FEATURE_FLAGS_FILE:-}
     depends_on:
       migrate: {condition: service_completed_successfully}
     healthcheck:

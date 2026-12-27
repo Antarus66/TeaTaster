@@ -199,6 +199,11 @@ See Molecules / Language picker / Native names and Czech phone.
 
 ## Tasting styles
 
+The shell supplies `ProfileHeaderScope` access only when the session enables
+`tasting_styles`. Without access, the header omits the gallery slot and the
+workspace uses Classic. See Pages / Tasting styles / Styles Off and Pages /
+Review / Styles Off. Keep this release decision separate from premium access.
+
 Use `StyleGallery` with the active `style`, a validated `granted` boolean and a
 `change` callback. The closed catalog links the wheel and both profiles. Its
 locked cards open SampleSheet with local fixed images only. The shared Lock

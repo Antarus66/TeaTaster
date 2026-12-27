@@ -1,3 +1,4 @@
+const { enableStyles } = require('#browser/profile/styleFlag.js');
 const { pattern, endpoint } = require('#browser/shared/api/protocol.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { fixture, write, issue, move } = require('#browser/shared/fixture.js');
@@ -35,6 +36,7 @@ async function record(page) {
 test('saved review uses its own wheel, reads overlapping Lemon points and restores the last row', async ({
   page,
 }) => {
+  await enableStyles(page);
   const { path, read } = await record(page);
   const before = await read();
   const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));

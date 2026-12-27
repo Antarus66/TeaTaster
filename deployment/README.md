@@ -21,6 +21,7 @@ Supply one file per name from a secret manager, using single-line text for crede
 | `MIGRATE_PASSWORD`, `RUNTIME_PASSWORD` | Provisioner plus each corresponding job only. Use three unique random database passwords of at least 32 characters. |
 | `DJANGO_SECRET_KEY` | API only. Generate at least 50 random characters. |
 | `GITHUB_ID`, `GITHUB_SECRET`, `GOOGLE_ID`, `GOOGLE_SECRET`, `FACEBOOK_ID`, `FACEBOOK_SECRET` | API only. Use real registered pairs, with distinct secrets of at least 16 characters. |
+| `LAUNCHDARKLY_SDK_KEY` (optional) | API only. Use the LaunchDarkly Production server SDK key for [release flags](../docs/feature-flags.md). Omit the file to keep flags off. |
 | `TLS_CERT`, `TLS_KEY`, `STAFF_CA` | Gateway only. PEM chain for the application domain, matching unencrypted private key and trusted CA bundle for the staff verifier. |
 
 Run these commands from the repository root, using one project name beginning with `tea-release-`. Preflight validates configuration, local certificate matching, secret presence and the effective Compose model. A failed check exits nonzero before creating containers. A build may use a separate isolated set of fixture inputs. The build context excludes those files.
@@ -32,7 +33,9 @@ python3 deployment/launch.py /secure/tea tea-release-main up
 python3 deployment/launch.py /secure/tea tea-release-main deploy-check
 ```
 
-The launcher selects [compose.production.yaml](../compose.production.yaml) explicitly. It drains application services on upgrade, recreates containers, provisions roles, migrates, seeds, checks runtime authority and waits for readiness before serving TLS. Plan downtime. Run `stop` with the same arguments to stop the stack and retain volumes. For emergency isolation close ingress first, even if inputs are unavailable.
+The launcher selects [compose.production.yaml](../compose.production.yaml) explicitly.
+When the SDK key file exists, it adds [the API secret mount](compose.launchdarkly.yaml).
+It drains application services on upgrade, recreates containers, provisions roles, migrates, seeds, checks runtime authority and waits for readiness before serving TLS. Plan downtime. Run `stop` with the same arguments to stop the stack and retain volumes. For emergency isolation close ingress first, even if inputs are unavailable.
 
 Rotate credentials during a drained maintenance window. Back up first. Change the bootstrap password in PostgreSQL through a protected administrative connection and update its file together. Replacing the initializer file alone cannot rotate an existing database password. Update the migration and runtime files before rerunning provisioning. Update OAuth pairs together with the provider registrations. Changing the signing key can invalidate sessions. Recreate services, verify and retire superseded credentials. Rerun the release checks after any change.
 

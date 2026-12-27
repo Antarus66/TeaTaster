@@ -15,6 +15,7 @@ DATABASE_KEYS = ("BOOTSTRAP_PASSWORD", "MIGRATE_PASSWORD", "RUNTIME_PASSWORD")
 API_KEYS = ("RUNTIME_PASSWORD", "DJANGO_SECRET_KEY") + tuple(
     provider.upper() + suffix for provider in PROVIDERS for suffix in ("_ID", "_SECRET")
 )
+SDK_KEY_FILE = "LAUNCHDARKLY_SDK_KEY"
 MOUNTS = {
     "db": ("BOOTSTRAP_PASSWORD",),
     "provision": DATABASE_KEYS,
@@ -33,6 +34,13 @@ BUDGETS = tuple(
 # Keep the exception name in startup diagnostics and preflight code.
 class InvalidSetting(ValueError):  # noqa: N818
     """Report only the setting name at startup."""
+
+
+def api_keys(folder=Path("/run/secrets")):
+    """The feature flag credential is optional and API-only."""
+    if (folder / SDK_KEY_FILE).exists():
+        return (*API_KEYS, SDK_KEY_FILE)
+    return API_KEYS
 
 
 def domain(value, key):

@@ -1,0 +1,8 @@
+{
+  "flagValues": {
+    "tea_taster_probe": true,
+    "tasting_styles": true,
+    "disabled_probe": false,
+    "invalid_probe": "true"
+  }
+}
