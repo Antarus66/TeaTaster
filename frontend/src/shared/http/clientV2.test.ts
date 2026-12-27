@@ -45,7 +45,12 @@ test('only explicitly supported relative paths can receive credentials or proofs
     await expect(api(path, undefined, 'GET', options)).rejects.toThrow('relative API path');
   }
 
-  for (const invalid of [{ version: 'v3' }, { ...options, revision: 'PRIVATE' }]) {
+  for (const invalid of [
+    { version: 'v3' },
+    { version: 'v1' },
+    'legacy',
+    { ...options, revision: 'PRIVATE' },
+  ]) {
     await expect(
       Reflect.apply(api, null, ['wheels/current/', {}, 'POST', invalid]),
     ).rejects.toThrow();

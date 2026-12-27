@@ -21,11 +21,11 @@ function declaration(checker, type) {
 function requestVersion(checker, call) {
   const options = call.arguments[3];
 
-  if (!options) return 'v1';
+  if (!options) return 'v2';
 
   const version = checker.getTypeAtLocation(options).getProperty('version');
 
-  return version ? checker.getTypeOfSymbolAtLocation(version, options).value : 'v1';
+  return version ? checker.getTypeOfSymbolAtLocation(version, options).value : 'v2';
 }
 
 // Read the operation ID from paths[path][method]: operations['...'].
@@ -112,8 +112,8 @@ function responseAlias(checker, alias, folder, version, operation) {
 
       return (
         keys.length === 6 &&
-        ['v1', 'v2'].includes(version) &&
-        path?.startsWith('/api/' + version + '/') &&
+        version === 'v2' &&
+        path?.startsWith('/api/v2/') &&
         ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'].includes(method) &&
         responses === 'responses' &&
         /^2\d\d$/.test(status) &&

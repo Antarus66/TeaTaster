@@ -198,7 +198,7 @@ test('restricts generated modules by resolved target, importer, syntax and forwa
     return issues;
   }
 
-  expect(inspect(alias, typed + "export type T=P['/api/v1/session/']['get'];")).toEqual([]);
+  expect(inspect(alias, typed + "export type T=P['/api/v2/session/']['get'];")).toEqual([]);
   expect(inspect(alias, "import { type components } from '@/shared/types/schema'")).toEqual([]);
   expect(
     inspect(

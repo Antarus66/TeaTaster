@@ -24,14 +24,14 @@ function compile(sources) {
 
 const aliases = `
 import type {paths} from '@/shared/types/schema';
-type Read = paths['/api/v1/tastings/']['get'];
+type Read = paths['/api/v2/tastings/']['get'];
 export type HistoryResponse = Read['responses'][200]['content']['application/json'];
 export type Duplicate = HistoryResponse;
-export type Save = paths['/api/v1/tastings/']['post']['responses'][200 | 201]['content']['application/json'];
+export type Save = paths['/api/v2/tastings/']['post']['responses'][200 | 201]['content']['application/json'];
 export type Copy = {id:number; draft_id:string};
-export type Grant = paths['/api/v1/tastings/{id}/share/']['delete']['responses'][200]['content']['application/json'];
-export type Page = paths['/api/v1/teas/']['get']['responses'][200]['content']['application/json'];
-export type Wrong = paths['/api/v1/teas/']['get']['responses'][400]['content']['application/json'];
+export type Grant = paths['/api/v2/tastings/{id}/sharing/']['patch']['responses'][200]['content']['application/json'];
+export type Page = paths['/api/v2/teas/']['get']['responses'][200]['content']['application/json'];
+export type Wrong = paths['/api/v2/teas/']['get']['responses'][400]['content']['application/problem+json'];
 `;
 const imports = `
 import { api as load, sendRequest } from '@/shared/http';
@@ -42,7 +42,7 @@ function inspect(code, extra = {}) {
   const program = compile({
     'src/shared/http/client.ts': `
       export declare function api<T>(url:string, body?:unknown, method?:string, options?:{version:'v1'|'v2'}):Promise<T>;
-      export declare function sendRequest(url:string, body?:unknown):Promise<void>;
+      export declare function sendRequest(url:string, body?:unknown,method?:string):Promise<void>;
     `,
     'src/shared/http/index.ts': "export * from '@/shared/http/client';",
     [root + 'types/api.ts']: aliases,
@@ -59,11 +59,11 @@ function inspect(code, extra = {}) {
 test('direct, renamed and injected readers, returned functions, workflows and page callbacks', () => {
   const valid = `
     function get():Promise<HistoryResponse> {return load<HistoryResponse>('tastings/')}
-    const grant = () => ():Promise<Grant> => load<Grant>('share/');
+    const grant = () => ():Promise<Grant> => load<Grant>('tastings/1/sharing/',{enabled:true},'PATCH');
     function send(request:typeof load):Promise<Save> {return request<Save>('tastings/', {})}
     function page(path:string):Promise<Page>{return load<Page>(path)}
     async function combine(){return Promise.all([get(), send(load)])}
-    function logout():Promise<void>{return sendRequest('logout/',{})}
+    function logout():Promise<void>{return sendRequest('session/',undefined,'DELETE')}
     declare function unrelated<T>(x:T):T;
     const mock = <T>(x:T) => unrelated<T>(x);
     const obj = mock<{id: number}>({id: 1});
@@ -72,7 +72,7 @@ test('direct, renamed and injected readers, returned functions, workflows and pa
 });
 
 test('wheel aliases must match the selected version, successful JSON media and reader declaration', () => {
-  // Compile against a hypothetical inventory so the rule runs before enabling v2.
+  // A stale alias cannot use the retained readiness prefix to revive a product route.
   // Unsupported paths and problem media on 200 are deliberately invalid controls.
   const contracts = `
     type Wheel = {id:number};
@@ -101,8 +101,7 @@ test('wheel aliases must match the selected version, successful JSON media and r
   const valid = `
     import { api, api as load } from '@/shared/http';
     import type {First,Second,Pinned,Unknown,WrongMedia,Problem,Copy} from '@/features/history/types/api';
-    function current():Promise<First>{return api<First>('wheels/current/')}
-    function explicit():Promise<First>{return load<First>('wheels/current/',undefined,'GET',{version:'v1'})}
+    function current():Promise<Second>{return api<Second>('wheels/current/')}
     const read = () => ():Promise<Second> => load<Second>('wheels/current/',undefined,'GET',{version:'v2'});
     function pinned(request:typeof api):Promise<Pinned>{return request<Pinned>('wheels/1/',undefined,'GET',{version:'v2'})}
     function page(path:string):Promise<Pinned>{return api<Pinned>(path,undefined,'GET',{version:'v2'})}
@@ -113,7 +112,7 @@ test('wheel aliases must match the selected version, successful JSON media and r
     "function mismatch(request:typeof api):Promise<Pinned>{return request<Second>('wheels/1/',undefined,'GET',{version:'v2'})}",
     "function media():Promise<WrongMedia>{return api<WrongMedia>('wheels/current/',undefined,'GET',{version:'v2'})}",
     "function error():Promise<Problem>{return api<Problem>('wheels/current/',undefined,'GET',{version:'v2'})}",
-    "function omitted():Promise<Second>{return api<Second>('wheels/current/')}",
+    "function retired():Promise<First>{return api<First>('wheels/current/',undefined,'GET',{version:'v1'})}",
     "function crossed():Promise<First>{return api<First>('wheels/current/',undefined,'GET',{version:'v2'})}",
   ];
   const issues = inspect('', {
@@ -134,7 +133,7 @@ test('rejects inline types, explicit any, inferred output and structurally ident
     "function erased():Promise<Save>{return load<any>('tastings/')}",
     "function inline():Promise<Save>{return load<{id:number;draft_id:string}>('tastings/')}",
     "function status():Promise<Wrong>{return load<Wrong>('teas/')}",
-    "function logout(){return sendRequest('logout/',{})}",
+    "function logout(){return sendRequest('session/',undefined,'DELETE')}",
     "function inferred():Promise<Save>{return load('tastings/')}",
     "function session({request}:{request:typeof load}){return request<{user:{id:string}|null}>('session/')}",
     "function save(request:typeof load){return request<{draft_id:string;id:number}>('tastings/',{})}",
@@ -167,37 +166,37 @@ test('compile the local skill examples and independently check each invalid use 
   expect(blocks).toHaveLength(3);
   const positive = `
     import type {paths, components} from '@/shared/types/schema';
-    import type {GrantManager} from '@/features/sharing/types/api';
-    declare const grant: GrantManager;
-    grant('POST', '"current"');
-    grant('PATCH', '"current"', false);
-    type Read = paths['/api/v1/tastings/']['get'];
-    type Share = paths['/api/v1/tastings/{id}/share/']['patch'];
+    type Read = paths['/api/v2/tastings/']['get'];
+    type Share = paths['/api/v2/tastings/{id}/sharing/']['patch'];
     type Body = Share['requestBody']['content']['application/json'];
     type Headers = Pick<Required<Share['parameters']['header']>, 'If-Match'>;
-    type Page = paths['/api/v1/teas/']['get']['responses'][200]['content']['application/json'];
-    type Teas = paths['/api/v1/tea-types/']['get']['responses'][200]['content']['application/json'];
+    type Page = paths['/api/v2/teas/']['get']['responses'][200]['content']['application/json'];
+    type Teas = paths['/api/v2/tea-types/']['get']['responses'][200]['content']['application/json'];
     const query: Read['parameters']['query'] = {page: 1};
     const headers: Headers = {'If-Match':'"synthetic"'};
     const body: Body = {include_notes:false};
+    const enable: Body = {enabled: true};
+    type State = paths['/api/v2/tastings/{id}/state/']['patch']['responses'][200]['content']['application/vnd.tea-taster+json'];
+    const moved: State['data'] = {state:'trashed'};
+    const restored: State['data'] = {state:'active'};
     const session: components['schemas']['Session'] = {user:null,csrf:'test'};
     const page: Page = {next:null,results:[]};
     const list: Teas = [];
   `;
   const negative = [
-    "type Missing = paths['/api/v1/absent/'];",
-    "type WrongMethod = paths['/api/v1/session/']['post']['responses'];",
+    "type Missing = paths['/api/v2/absent/'];",
+    "type WrongMethod = paths['/api/v2/session/']['post']['responses'];",
     "const consent: Body = {include_notes:'no'};",
     "const bad: Read['parameters']['query'] = {rating:'1'};",
     'const missingHeader: Headers = {};',
     'const missingConsent: Body = {};',
-    "grant('POST');",
-    "grant('DELETE');",
-    "grant('PATCH', 'tag');",
-    "grant('PATCH', 'tag', 'false');",
+    "const absent: Headers = {'X-Share-Revision':'legacy'};",
+    "const mixed: Headers = {'If-Match':'tag','X-Share-Revision':'legacy'};",
+    'const wrong: Body = {enabled:1};',
+    "const target: State['data'] = {state:'deleted'};",
     "type Status = Read['responses'][201];",
     'const rows: Teas = page;',
-    "type Empty = paths['/api/v1/logout/']['post']['responses'][204]['content']['application/json'];",
+    "type Empty = paths['/api/v2/session/']['delete']['responses'][204]['content']['application/json'];",
     "const guest: components['schemas']['Session'] = {csrf:'test'};",
   ];
   const input = positive + negative.join('\n');
@@ -205,7 +204,8 @@ test('compile the local skill examples and independently check each invalid use 
     [root + 'types/history.types.ts']: blocks[0],
     [service]: blocks[1],
     [root + 'types/save.ts']: blocks[2],
-    'src/shared/http/index.ts': 'export declare function api<T>(path:string):Promise<T>;',
+    'src/shared/http/index.ts':
+      'export declare function navigate<T>(operation:string,visit:{relation:string,query:object}):Promise<T>;',
     'contracts.ts': input,
   });
   expect(program.getSourceFile(schema)).toBeDefined();

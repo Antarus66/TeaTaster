@@ -28,7 +28,7 @@ const wrong = { ...receipt, id: '12' };
 
 Require the matching validator to accept the first value unchanged and reject
 the second at `id`. Stub the transport only in the unit test and inspect the
-collector. A safe summary is `POST /api/v1/tastings/ 201 application/json id expected integer received string`.
+collector. A safe summary is `POST /api/v2/tastings/ 201 application/json id expected integer received string`.
 Keep user-supplied keys, URLs, queries, tokens, cookies, headers, notes, identifiers,
 raw payloads, stacks and Ajv errors out of reports and interface text.
 

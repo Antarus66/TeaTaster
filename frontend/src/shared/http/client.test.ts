@@ -9,7 +9,17 @@ import {
 } from '@/shared/http/validation/dispatch';
 
 const revision = '09dc8081-9963-4f20-9c93-2be2ffd17d36';
-const grant = { path: null, include_notes: true, revision };
+const grant = { path: '/share/example', include_notes: true, enabled: true };
+
+function problem(status: number, code: string, detail: string) {
+  return Response.json(
+    { type: 'urn:tea-taster:problem:' + code, title: 'Request failed', status, detail },
+    {
+      status,
+      headers: { 'Content-Type': 'application/problem+json' },
+    },
+  );
+}
 const receipt = { id: 8, draft_id: revision };
 const tea = { id: 1, type: 2, type_name: 'Tea', name: 'Leaf', archived_at: null };
 const events: ContractEvent[] = [];
@@ -35,9 +45,9 @@ test('validated response metadata belongs only to its own request, even out of o
   reply
     .mockReturnValueOnce(slow.promise)
     .mockResolvedValueOnce(
-      Response.json(receipt, { status: 201, headers: { Location: '/api/v1/tastings/8/' } }),
+      Response.json(receipt, { status: 201, headers: { Location: '/api/v2/tastings/8/' } }),
     );
-  const pending = api('tastings/9/share/', undefined, 'GET', { onResponse: grantMetadata });
+  const pending = api('tastings/9/sharing/', undefined, 'GET', { onResponse: grantMetadata });
   await expect(api('tastings/', {}, 'POST', { onResponse: receiptMetadata })).resolves.toEqual(
     receipt,
   );
@@ -49,7 +59,7 @@ test('validated response metadata belongs only to its own request, even out of o
   const [read] = grantMetadata.mock.calls[0];
   const [write] = receiptMetadata.mock.calls[0];
   expect([read.status, read.headers.get('etag')]).toEqual([200, '"current"']);
-  expect([write.status, write.headers.get('location')]).toEqual([201, '/api/v1/tastings/8/']);
+  expect([write.status, write.headers.get('location')]).toEqual([201, '/api/v2/tastings/8/']);
 });
 
 test('empty responses and errors expose metadata while malformed and aborted successes do not', async () => {
@@ -57,28 +67,35 @@ test('empty responses and errors expose metadata while malformed and aborted suc
   const abort = new DOMException('Aborted', 'AbortError');
   reply
     .mockResolvedValueOnce(new Response(null, { status: 204 }))
-    .mockResolvedValueOnce(Response.json({ detail: 'Stale' }, { status: 412 }))
+    .mockResolvedValueOnce(problem(412, 'precondition-failed', 'Stale'))
     .mockResolvedValueOnce(Response.json({}))
     .mockRejectedValueOnce(abort);
-  await sendRequest('logout/', undefined, 'POST', { onResponse });
+  await sendRequest('session/', undefined, 'DELETE', { onResponse });
   await expect(
-    api('tastings/8/share/', undefined, 'DELETE', { ifMatch: '"stale"', onResponse }),
+    api('tastings/8/sharing/', { enabled: false }, 'PATCH', { ifMatch: '"stale"', onResponse }),
   ).rejects.toMatchObject({ status: 412, message: 'Stale' });
-  await expect(api('tastings/8/share/', undefined, 'GET', { onResponse })).rejects.toBeInstanceOf(
+  await expect(api('tastings/8/sharing/', undefined, 'GET', { onResponse })).rejects.toBeInstanceOf(
     ContractError,
   );
-  await expect(api('tastings/8/share/', undefined, 'GET', { onResponse })).rejects.toBe(abort);
+  await expect(api('tastings/8/sharing/', undefined, 'GET', { onResponse })).rejects.toBe(abort);
   expect(onResponse.mock.calls.map(([response]) => response.status)).toEqual([204, 412]);
   expect(reply.mock.calls[1][1]?.headers).toHaveProperty('If-Match', '"stale"');
 });
 
 test('only one specific strong condition can be sent', async () => {
   for (const ifMatch of ['', 'raw', '*', 'W/"weak"', '"multi", "value"', '"bad\nvalue"']) {
-    await expect(api('tastings/8/share/', undefined, 'POST', { ifMatch })).rejects.toThrow();
+    await expect(
+      api('tastings/8/sharing/', { enabled: true }, 'PATCH', { ifMatch }),
+    ).rejects.toThrow();
   }
 
   await expect(
-    api('tastings/8/share/', undefined, 'POST', { ifMatch: '"dual"', revision }),
+    Reflect.apply(api, null, [
+      'tastings/8/sharing/',
+      { enabled: true },
+      'PATCH',
+      { ifMatch: '"dual"', revision },
+    ]),
   ).rejects.toThrow();
   expect(reply).not.toHaveBeenCalled();
 });
@@ -90,8 +107,10 @@ test('CSRF, share revision, request body and response data survive the transport
   });
   const read = vi.spyOn(response, 'text');
   reply.mockResolvedValue(response);
-  expect(await api('tastings/9/share/', { include_notes: true }, 'PATCH', 'a')).toEqual(grant);
-  expect(reply).toHaveBeenCalledWith('/api/v1/tastings/9/share/', {
+  expect(
+    await api('tastings/9/sharing/', { include_notes: true }, 'PATCH', { ifMatch: '"a"' }),
+  ).toEqual(grant);
+  expect(reply).toHaveBeenCalledWith('/api/v2/tastings/9/sharing/', {
     method: 'PATCH',
     mode: 'same-origin',
     credentials: 'same-origin',
@@ -101,14 +120,14 @@ test('CSRF, share revision, request body and response data survive the transport
     headers: {
       'Content-Type': 'application/json',
       'X-CSRFToken': 'sample',
-      'X-Share-Revision': 'a',
+      'If-Match': '"a"',
     },
   });
   expect(read).toHaveBeenCalledTimes(1);
   expect(events).toMatchObject([
     {
       method: 'PATCH',
-      path: '/api/v1/tastings/{id}/share/',
+      path: '/api/v2/tastings/{id}/sharing/',
       outcome: 'valid',
       media: 'application/json',
     },
@@ -119,34 +138,43 @@ test('204 has no data and errors preserve status and detail', async () => {
   const empty = new Response(null, { status: 204 });
   const read = vi.spyOn(empty, 'text');
   reply.mockResolvedValueOnce(empty);
-  await expect(sendRequest('logout/', {})).resolves.toBeUndefined();
+  await expect(sendRequest('session/', undefined, 'DELETE')).resolves.toBeUndefined();
   expect(read).not.toHaveBeenCalled();
 
-  for (const [path, body] of [
-    ['tastings/3/trash/', {}],
-    ['tastings/3/restore/', {}],
-    ['trash/empty/', { ids: [3], entry_versions: { '3': revision } }],
-  ] as const) {
-    const response = new Response(null, { status: 204 });
-    const bodyRead = vi.spyOn(response, 'text');
-    reply.mockResolvedValueOnce(response);
-    await expect(sendRequest(path, body)).resolves.toBeUndefined();
-    expect(bodyRead).not.toHaveBeenCalled();
-    expect(events.at(-1)).toMatchObject({ outcome: 'empty', method: 'POST', status: 204 });
+  for (const state of ['trashed', 'active']) {
+    reply.mockResolvedValueOnce(Response.json({ state }));
+    await sendRequest('tastings/3/state/', { state }, 'PATCH', { ifMatch: '"seen"' });
+    expect(events.at(-1)).toMatchObject({ outcome: 'valid', method: 'PATCH', status: 200 });
   }
+
+  const path = 'trash/purges/';
+  const body = { ids: [3], entry_versions: { '3': revision } };
+  const response = new Response(null, { status: 204 });
+  const bodyRead = vi.spyOn(response, 'text');
+  reply.mockResolvedValueOnce(response);
+  await expect(sendRequest(path, body)).resolves.toBeUndefined();
+  expect(bodyRead).not.toHaveBeenCalled();
+  expect(events.at(-1)).toMatchObject({ outcome: 'empty', method: 'POST', status: 204 });
 
   reply
     .mockResolvedValueOnce(new Response(null, { status: 204 }))
-    .mockResolvedValueOnce(Response.json({ detail: 'stale' }, { status: 409 }))
+    .mockResolvedValueOnce(problem(409, 'conflict', 'stale'))
     .mockResolvedValueOnce(new Response('oops', { status: 503, statusText: 'Later' }));
-  await expect(api('logout/', {})).rejects.toBeInstanceOf(Failure);
-  await expect(api('tastings/8/share/', {}, 'PATCH')).rejects.toMatchObject({
+  await expect(api('session/', undefined, 'DELETE')).rejects.toBeInstanceOf(Failure);
+  await expect(api('tastings/8/sharing/', {}, 'PATCH')).rejects.toMatchObject({
     status: 409,
     message: 'stale',
   });
-  await expect(api('ready/')).rejects.toMatchObject({ status: 503, message: 'Later' });
+  await expect(api('ready/', undefined, 'GET', { version: 'v1' })).rejects.toMatchObject({
+    status: 503,
+    message: 'Later',
+  });
   expect(events.map((event) => event.outcome)).toEqual([
-    ...Array(5).fill('empty'),
+    'empty',
+    'valid',
+    'valid',
+    'empty',
+    'empty',
     'valid',
     'invalid',
   ]);
@@ -181,7 +209,7 @@ test('strict validation checks every cursor page and discarded JSON', async () =
     .mockResolvedValueOnce(Response.json(tea, { status: 201 }))
     .mockResolvedValueOnce(Response.json({ id: 1 }));
   await expect(readList(api, 'teas/?archived=true')).rejects.toBeInstanceOf(ContractError);
-  expect(reply.mock.calls[1][0]).toBe('/api/v1/teas/?archived=true&cursor=a%2Fb');
+  expect(reply.mock.calls[1][0]).toBe('/api/v2/teas/?archived=true&cursor=a%2Fb');
   await sendRequest('teas/', { name: 'Leaf', type: 2 });
   await expect(sendRequest('teas/1/', { archive: true }, 'PATCH')).rejects.toBeInstanceOf(
     ContractError,
@@ -197,7 +225,11 @@ test('documented and unexpected errors keep Failure even when validation fails',
     [409, 'tastings/', { detail: 'Retry' }],
     [400, 'teas/', null],
   ] as const) {
-    reply.mockResolvedValueOnce(Response.json(body, { status }));
+    reply.mockResolvedValueOnce(
+      body && 'detail' in body
+        ? problem(status, status === 409 ? 'draft-conflict' : 'invalid-input', body.detail)
+        : Response.json(body, { status, headers: { 'Content-Type': 'application/problem+json' } }),
+    );
     await expect(api(path, status === 409 ? {} : undefined)).rejects.toMatchObject({ status });
   }
 
