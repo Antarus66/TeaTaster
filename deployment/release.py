@@ -47,6 +47,8 @@ def candidate(folder, project, policy, rotation):
         images[service] = state[0]
     if images["api"] != images["migrate"] or images["api"] != images["provision"]:
         raise ValueError("backend image mismatch")
+    stack.run("exec", "-T", "api", "python", "-m", "config.probe",
+              capture_output=True, stdin=subprocess.DEVNULL)
     config = json.loads((folder / "config.json").read_text())
     mode = config.get("CSP_MODE", "report-only")
     source = (ROOT / "deployment/gateway/browser.conf").read_bytes()

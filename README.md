@@ -107,6 +107,8 @@ reviewed schema translations and their removal conditions.
 
 ### Production
 
+See the [managed hosting and CI guide](deployment/HOSTING.md) for Lightsail Small, Neon Free and owner-controlled releases.
+
 Follow the [production runbook](deployment/README.md) with a dedicated project, private inputs and a verified backup. From the repository root run `python3 deployment/launch.py /secure/tea tea-release-main check` before building. Keep public access closed until the release checks and operator approval are recorded.
 
 In production, readiness is internal to the API container. In development, check `/api/v1/ready/` for database and migration readiness. Development also serves `/api/v1/schema/`, `/api/v1/swagger/` and `/api/v1/redoc/`.

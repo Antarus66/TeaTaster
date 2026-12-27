@@ -121,6 +121,7 @@ class Candidate:
         self.compose(*PROBE, fail=True)
         self.compose("stop", "db")
         self.compose(*PROBE, fail=True)
+        self.compose("exec", "-T", "api", "python", "-m", "config.liveness")
         self.launch("up")
         self.check_stack()
         self.application()

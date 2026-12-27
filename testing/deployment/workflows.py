@@ -1,0 +1,63 @@
+"""Keep untrusted code out of privileged Actions jobs."""
+
+import re
+from copy import deepcopy
+from pathlib import Path
+
+import yaml
+
+
+def check(document):
+    required = {"architecture", "backend", "contract", "journeys", "policy", "production"}
+    if document["permissions"] != {"contents": "read"}:
+        raise ValueError("CI must be read only")
+    events = document["on"]
+    if (set(events) != {"pull_request", "merge_group", "push"}
+            or events["push"] != {"branches": ["main"]}
+            or events["pull_request"] != {"types": ["opened", "reopened", "synchronize", "ready_for_review"]}):
+        raise ValueError("CI must run on every change")
+    jobs = document["jobs"]
+    if set(jobs) != required | {"required"} or set(jobs["required"]["needs"]) != required:
+        raise ValueError("Missing check")
+    if jobs["required"]["if"] != "always()":
+        raise ValueError("Missing aggregate")
+    for job in jobs.values():
+        if {"permissions", "environment", "secrets", "uses"} & job.keys() or job["runs-on"] != "ubuntu-24.04":
+            raise ValueError("Unsafe CI job")
+        for step in job["steps"]:
+            pin(step)
+            if step.get("with", {}).get("path", "").endswith("tea-release/"):
+                if step.get("if") != "github.event_name == 'push' && github.ref == 'refs/heads/main'":
+                    raise ValueError("PR releases are forbidden")
+
+
+def pin(step):
+    if "uses" in step and not re.fullmatch(r"[a-zA-Z0-9._/-]+@[0-9a-f]{40}", step["uses"]):
+        raise ValueError("Pin actions to a full SHA")
+
+
+if __name__ == "__main__":
+    directory = Path(".github/workflows")
+    for path in directory.glob("*.yml"):
+        flow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+        for job in flow["jobs"].values():
+            for step in job.get("steps", []):
+                pin(step)
+    ci = yaml.load((directory / "frontend-architecture.yml").read_text(), Loader=yaml.BaseLoader)
+    check(ci)
+    for mutate in (
+        lambda d: d["jobs"].pop("backend"),
+        lambda d: d["jobs"]["production"].update(environment="production"),
+        lambda d: d["permissions"].update({"id-token": "write"}),
+        lambda d: d["jobs"]["production"]["steps"][-1].pop("if"),
+        lambda d: d["on"].update(pull_request_target={}),
+        lambda d: d["on"]["pull_request"].update(paths=["frontend/**"]),
+    ):
+        modified = deepcopy(ci)
+        mutate(modified)
+        try:
+            check(modified)
+        except ValueError:
+            continue
+        raise SystemExit("Unsafe workflow accepted")
+    print("Workflow policy and six denial cases passed")

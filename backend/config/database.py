@@ -13,6 +13,7 @@ from .database_access import (
 )
 from .database_roles import provision_roles
 from .deployment import DATABASE_KEYS, DATABASE_USERS, InvalidSetting, credentials
+from .managed import connection_options
 
 # Lock the session through migrations and catalog setup.
 LOCK = "SELECT pg_advisory_lock(791530421)"
@@ -21,11 +22,10 @@ LOCK = "SELECT pg_advisory_lock(791530421)"
 def provision():
     passwords = credentials(DATABASE_KEYS)
     with psycopg.connect(
-        host="db",
+        **{"connect_timeout": 5, **connection_options(os.environ)},
         dbname="tea",
         user=DATABASE_USERS["bootstrap"],
         password=passwords["BOOTSTRAP_PASSWORD"],
-        connect_timeout=5,
     ) as conn:
         conn.execute(LOCK)
         provision_roles(conn, passwords)

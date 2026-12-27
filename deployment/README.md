@@ -1,5 +1,7 @@
 # Production runbook
 
+See [managed hosting and CI](HOSTING.md) for the cloud profile and decision gates.
+
 ## Czech language activation
 
 Keep the candidate private through the [catalog upgrade and release checks](../backend/CZECH.md).
@@ -90,7 +92,7 @@ verify the populated database and pending work before reopening ingress.
 | --- | --- | --- |
 | `/api/v1/` product routes, including slash variants | 404 | 404 |
 | `/api/v2/` product routes | Django, including public reads | Same service |
-| `/api/v1/ready/` | Development probe | 404 at ingress. Internal health checks still call the API directly. |
+| `/api/v1/ready/` | Development probe | 404 at ingress. Use a fresh private probe on demand. Only the worker liveness check repeats. |
 | `/api/v1/schema/`, `swagger/`, `redoc/` | DEBUG schema for v2 and the retained probe, plus the two readers | 404 at ingress |
 | v2 readiness or reader aliases, unregistered versions | 404 at ingress | 404 at ingress |
 
