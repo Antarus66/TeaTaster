@@ -53,6 +53,15 @@ Four of seven new regression tests failed on the original code.
 The focused Django run passed all 18 tests across
 `tea.features.accounts.terms.tests`, `tea.features.accounts.tests.test_terms`
 and `tea.features.accounts.tests.test_reauthentication`.
+The pending-session concurrency test passed three additional isolated runs.
+
+On the source committed as `d838e0e`, `python3 testing/backend/verify.py` and
+its `--strict` form each passed all 17 stages. Each run covered 111 harness
+tests, 307 application tests and 21 tests without historical adapters. Neither
+run reported failed, skipped, missing or duplicate tests. The checks included
+16 migrations, 181 historical requests, 111 routes and 23 schema operations.
+The inventory of 635 scenarios measures declared coverage only.
+Strict validation of `implement-legal-document-acceptance` also passed.
 
 The coordinator retains tasks 2.1 and 2.2 until the real browser journeys
 cover both provider entry points, guest draft preservation, public legal
