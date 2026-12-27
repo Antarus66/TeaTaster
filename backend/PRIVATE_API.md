@@ -12,7 +12,7 @@ The [Django routes](tea/urls.py), serializers and view annotations publish
 the authoritative OpenAPI document. With the development stack running,
 read `/api/v1/schema/?format=json` or use `/api/v1/swagger/` or
 `/api/v1/redoc/`. Keep the [generated types and validators](../README.md#api-types-and-response-checks)
-together. The document covers the 20 v2 product operations and the
+together. The document covers the v2 product operations and the
 operational GET probe. The documentation paths are development tools.
 
 | Request | Development gateway | Production ingress |
@@ -31,11 +31,11 @@ and `/share/{token}` browser bookmarks still work for available results.
 
 Use the Django session cookie for private requests. GET `/api/v2/session/`
 after login to obtain a fresh CSRF token. Send `X-CSRFToken` on private
-writes. Login provisions the account identity. Session GET and HEAD
+writes. Completed registration provisions the account identity. Session GET and HEAD
 only read it. A guest receives a null user and a token. If an authenticated
 account has no identity, the read returns 503. Preserve pending work and
 check provisioning and migrations. DELETE the session without a body to
-sign out.
+sign out or cancel a pending registration.
 
 Django marks v2 responses private and non-cacheable with `no-store`
 and varies them on `Cookie` and `Accept`. Keep cookies, CSRF tokens,
@@ -46,7 +46,8 @@ Record only route templates and redacted outcomes.
 
 | Target | Operations and result |
 | --- | --- |
-| session/ | GET 200 with user or null and CSRF. DELETE 204 for a member. |
+| session/ | GET 200 with user or null and CSRF. DELETE 204 for a member or pending registration. |
+| account/terms/ | GET 200 with the decision state and documents. POST 200 with the recorded receipt. |
 | wheels/current/ and wheels/{id}/ | GET 200 with the selected publication. |
 | tea-types/ | GET 200 with the ordered type array. |
 | teas/ | GET 200 with results and next. POST 201 with tea and Location. |
@@ -58,6 +59,27 @@ Record only route templates and redacted outcomes.
 | public/tastings/{token}/ | Anonymous GET 200 with the public projection. |
 | trash/ | GET 200 with trashed summaries and entry versions. |
 | trash/purges/ | POST 204 with no representation. |
+
+### Terms and pending registration
+
+A verified new applicant remains a guest. Follow the session’s `terms` link
+only when offered. GET the state, version, localized documents and latest
+receipt or null. HEAD has no body. A negotiated response has `_links.self`,
+`_actions` and `data`. Plain JSON returns the same data without controls.
+Only `registration` and `required` offer `accept-terms`. An existing
+`current` receipt or an informational `notice` needs no decision.
+Pending approval of revised terms blocks ordinary member writes. The
+member can still sign out and exercise data rights.
+
+After an affirmative choice POST the reviewed document’s `kind` (terms),
+`locale`, `version` and `digest` with `accepted` set to true and a fresh
+CSRF header. Omit timestamps and identity fields. Repeat submissions
+preserve the first receipt and UTC time. Rediscover the session after
+success. A malformed choice returns 400, an invalid session or CSRF
+returns 403 and an outdated review returns 409. Verify the problem type
+and status, then refresh stale documents and require a new choice.
+
+### Tasting and collection operations
 
 Use the current publication for a new tasting and its pinned positive
 numeric ID for a saved tasting. If that publication is unavailable, report

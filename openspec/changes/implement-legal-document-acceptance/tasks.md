@@ -15,7 +15,7 @@ After group 1 reserve the account adapter and access checks with complete-produc
 
 - [ ] 2.1 Bind new provider registrations to verified pending sessions. Exercise each provider chooser, direct tasting login and cancellation without moving a guest draft prematurely.
 - [ ] 2.2 Require a current decision on protected member writes. Test direct bypass attempts and continued access to exit, legal information, rights, export and erasure.
-- [ ] 2.3 Separate change notices from mandatory acceptance. Verify historical account entry, approved renewals and no extra prompt for current members.
+- [x] 2.3 Separate change notices from mandatory acceptance. Verify historical account entry, approved renewals and no extra prompt for current members.
 
 ## 3. Account frontend
 
@@ -30,8 +30,21 @@ After group 1 consume the public legal reader. Wait for group 2 before live inte
 
 After groups 2 and 3 supply a verified account contract to the data worker. Serialize the final run with other schema changes.
 
-- [ ] 4.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
+- [x] 4.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
 - [ ] 4.2 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
 - [ ] 4.3 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
 - [ ] 4.4 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
 - [ ] 4.5 Give the permanent registration story IDs and comparison evidence to the coordinator. Verify the shared final cleanup receipt from implement-account-data-management before closing this task.
+
+## Backend evidence
+
+At 88431ea plus the ownership-lock follow-up, `python3 testing/backend/verify.py`
+passed 299 application tests, 21 without legacy adapters and 111 harness tests
+with zero failures, skips, missing or duplicate IDs. It verified 16 migrations,
+181 historical requests, 23 operations and 627 inventoried scenarios.
+The inventory checks coverage declarations only. Dedicated tests cover
+provider registration, current and stale consent, distinct members, cancellation,
+atomic rollback, duplicate requests, receipt erasure and protected writes.
+Tasting correction verifies ownership and terms in its existing row lock,
+keeping the four-read budget. Account-rights integration still needs the
+separate export and erasure resources.

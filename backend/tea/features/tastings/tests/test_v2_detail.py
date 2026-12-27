@@ -79,6 +79,12 @@ class VersionedDetailTests(TestCase):
         self.assertEqual(response.json(), self.initial.json() | {"rating": 4})
         self.assertEqual(response["ETag"], self.client.get(self.path)["ETag"])
 
+    def test_locked_correction_requires_a_current_receipt(self):
+        self.owner.termsreceipt_set.all().delete()
+        response = self.correct({"rating": 4}, self.tag)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.client.get(self.path).json(), self.initial.json())
+
     def test_ownership_precedes_proof_and_proof_precedes_input_validation(self):
         def malformed(**headers):
             return self.client.patch(

@@ -20,8 +20,8 @@ def decision(receipt, document):
     return "required" if document.requires_acceptance else "notice"
 
 
-def needs_acceptance(user):
-    return decision(receipts_for(user).first(), current_terms()[0]) == "required"
+def needs_acceptance(receipt):
+    return decision(receipt, current_terms()[0]) == "required"
 
 
 def terms_state(user):
