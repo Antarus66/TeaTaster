@@ -35,7 +35,7 @@ LINK_RELATIONS = frozenset(
 
 
 def links(*names, optional=()):
-    """Allow inert extension links without accepting a misplaced known relation."""
+    """Allow new links and restrict known relations to their scopes."""
     shape = closed(
         {name: reference("NavigationLink") for name in names},
         {name: reference("NavigationLink") for name in optional},
