@@ -2,7 +2,13 @@
 
 from uuid import uuid4
 
+from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.utils.timezone import now
+
 from tea.features.retention.services import ensure_delivery, record_grant_revocation
+from tea.features.tastings.models import Tasting
 
 from .models import ShareLink
 
@@ -76,6 +82,33 @@ def withdraw_link(tasting, revision):
         return
     revoke_locked_link(tasting)
     tasting.save(update_fields=["share_revision"])
+
+
+def _fresh(verified_at):
+    return 0 <= now().timestamp() - verified_at < 300
+
+
+@transaction.atomic
+def withdraw_approved_grant(operator_id, tasting_id, revision, verified_at):
+    """Recheck the admitted operator before locking the exact grant."""
+    operator = User.objects.select_for_update().filter(
+        pk=operator_id, is_active=True, is_staff=True, is_superuser=True
+    )
+    if not operator.exists() or not _fresh(verified_at):
+        raise PermissionDenied
+    tasting = (
+        Tasting.objects.select_for_update()
+        .only("draft_id", "share_revision")
+        .filter(pk=tasting_id, deleted_at=None)
+        .first()
+    )
+    if (
+        tasting is None
+        or not _fresh(verified_at)
+        or getattr(tasting, "sharelink", None) is None
+    ):
+        raise ShareConflictError
+    withdraw_link(tasting, revision)
 
 
 def update_sharing(tasting, revision, change):
