@@ -58,7 +58,9 @@ test('negotiated examples cover both sides of each ownership and lifecycle trans
   assert.deepEqual(actions(sample('GET', 'session/')), [
     ['sign-in-facebook', 'sign-in-github', 'sign-in-google'],
     ['create-tea', 'save-tasting', 'sign-out'],
+    ['sign-in-facebook', 'sign-in-github', 'sign-in-google'],
   ]);
+  assert.equal(sample('GET', 'session/').valid[2]._links.help.href, '/help/');
   assert.deepEqual(actions(sample('PATCH', 'tastings/{id}/state/')), [
     ['move-to-trash'],
     ['restore'],
