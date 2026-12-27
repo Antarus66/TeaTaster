@@ -12,7 +12,7 @@ ROUTES = {
     ("POST", "tastings/"): "tasting-write",
 }
 
-# Independent expected totals. Both versions consume a shared budget.
+# Preserved candidate A totals. Both versions consumed a shared budget.
 # During the burst, four v1 reads precede one refusal for each version.
 EXPECTED = {
     ("sample", "v1", "public", "2xx"): 2,
@@ -30,6 +30,22 @@ for version in ("v1", "v2"):
     EXPECTED["sample", version, "reserved", "4xx"] = 1
     EXPECTED["sample", version, "collection-read", "4xx"] = 1
     EXPECTED["sample", version, "tasting-write", "4xx"] = 1
+
+
+# Candidate B permits only v2 product traffic. Both external probes are denied.
+ACTIVE = {
+    ("sample", "v2", "public", "2xx"): 3,
+    ("sample", "v2", "session", "2xx"): 1,
+    ("sample", "v1", "reserved", "4xx"): 1,
+    ("sample", "v2", "reserved", "4xx"): 1,
+    ("sample", "v2", "collection-read", "4xx"): 1,
+    ("sample", "v2", "tasting-write", "4xx"): 1,
+    ("burst", "v2", "public", "2xx"): 4,
+    ("burst", "v2", "public", "4xx"): 2,
+    ("burst", "v2", "collection-read", "4xx"): 6,
+    ("recovery", "v2", "public", "2xx"): 1,
+    ("recovery", "v2", "collection-read", "4xx"): 1,
+}
 
 
 class Usage:
@@ -57,10 +73,20 @@ class Usage:
 
 
 def verify(rows):
+    """Check only the preserved dual release fixture."""
+    _verify(rows, EXPECTED)
+
+
+def verify_active(rows):
+    """Require the current v2-only product workloads."""
+    _verify(rows, ACTIVE)
+
+
+def _verify(rows, expected):
     """Reject missing intervals, extra traffic or unbounded dimensions."""
-    if not isinstance(rows, list) or len(rows) != len(EXPECTED):
+    if not isinstance(rows, list) or len(rows) != len(expected):
         raise ValueError(INVALID)
-    remaining = EXPECTED.copy()
+    remaining = expected.copy()
     for row in rows:
         if not isinstance(row, dict) or set(row) != {*FIELDS, "count"}:
             raise ValueError(INVALID)
