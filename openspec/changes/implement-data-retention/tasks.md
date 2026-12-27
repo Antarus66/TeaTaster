@@ -12,9 +12,9 @@ Start independently. Own docs/privacy and fixed retention rules. Coordinate the 
 
 After group 1 own backend/tea/features/tastings/trash and the expiry command. Reuse the v2 purge service and PurgedReceipt.
 
-- [ ] 2.1 Implement dry-run and bounded automatic trash cleanup. Verify 0, 1, 100 and more than 100 eligible rows, protected records, count-only output and resumable failures.
-- [ ] 2.2 Recheck owner, current deletion instant and exact entry_version under locking. Test restore-first, expiry-first, overlapping workers and a fresh trash transition.
-- [ ] 2.3 Verify identical replay 200 without recreation, changed payload 409 and receipt removal at account erasure. Keep automatic removal disabled until this check passes.
+- [x] 2.1 Implement dry-run and bounded automatic trash cleanup. Verify 0, 1, 100 and more than 100 eligible rows, protected records, count-only output and resumable failures.
+- [x] 2.2 Recheck owner, current deletion instant and exact entry_version under locking. Test restore-first, expiry-first, overlapping workers and a fresh trash transition.
+- [x] 2.3 Verify identical replay 200 without recreation, changed payload 409 and receipt removal at account erasure. Keep automatic removal disabled until this check passes.
 - [ ] 2.4 Schedule daily cleanup of expired sessions and eligible trash using the restricted job identity. Verify repeated execution and no changes to manual purge confirmation.
 - [ ] 2.5 Verify 30-day regular log and 90-day security event expiration where those records exist. Check the existing backup expiry control against every copy without adding a rotation job.
 
@@ -24,7 +24,7 @@ After group 1 reserve the recovery journal and outbox migration. The account and
 
 - [x] 3.1 Define trusted event types, opaque references, commit ordering and a recovery watermark. Prove that replay is idempotent and journal data stays private.
 - [x] 3.2 Exercise durable event delivery with a failed transaction, lost receipt, delayed replay and missing watermark. Confirm a gap blocks reopening.
-- [ ] 3.3 Rehearse restoring an older copy into an empty isolated database. Verify removal of erased accounts and expired tastings and invalidation of restored sessions and revoked grants.
+- [x] 3.3 Rehearse restoring an older copy into an empty isolated database. Verify removal of erased accounts and expired tastings and invalidation of restored sessions and revoked grants.
 
 ## 4. Combined verification
 

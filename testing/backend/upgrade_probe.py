@@ -263,7 +263,19 @@ def storage():
         cursor.execute("SELECT * FROM tea_purgedreceipt ORDER BY id")
         columns = [field.name for field in cursor.description]
         receipts = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
-    return {"versions": versions, "lifecycles": lifecycles, "receipts": receipts}
+        cursor.execute("SELECT * FROM tea_recoveryposition")
+        columns = [field.name for field in cursor.description]
+        counter = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+        cursor.execute("SELECT * FROM tea_removalevent ORDER BY position")
+        columns = [field.name for field in cursor.description]
+        outbox = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+    return {
+        "versions": versions,
+        "lifecycles": lifecycles,
+        "receipts": receipts,
+        "counter": counter,
+        "outbox": outbox,
+    }
 
 
 def require_read_only():
