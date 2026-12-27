@@ -6,7 +6,7 @@ check the aggregate reader and its failure cases. Run
 Use only its synthetic identities, keys and loopback deployment.
 
 The rehearsal counts completed HTTPS responses at its client boundary.
-The `Synthetic HTTPS counts` line reports 17 aggregate rows. Each has
+Candidate B reports 22 responses in 11 aggregate rows on the `Synthetic HTTPS counts` line. Each has
 exactly five fields, `interval`, `version`, `operation`, `status` and
 `count`. The classifier discards query strings, maps known routes to a
 fixed vocabulary and increments counters immediately. It never saves
@@ -14,7 +14,17 @@ individual observations. The verifier rejects missing intervals, unknown
 or duplicate buckets, unexpected fields and incorrect counts. It reports
 only a fixed error on invalid evidence.
 
-| Synthetic interval | Expected HTTPS responses |
+| Candidate B interval | Expected HTTPS responses |
+| --- | --- |
+| sample | 8 responses. Three public reads and one session read succeed. A private read and write return 403. Both external readiness paths return 404. |
+| burst | 12 v2 responses. Each workload allows four requests before throttling two, including a changed query. |
+| recovery | A v2 public read returns 200 and a private read returns 403. |
+
+The [protected candidate A](../transition/protected-release.md) fixture
+retains 25 responses in 17 buckets. Separate tests ensure each candidate
+rejects the other candidate's totals.
+
+| Candidate A interval | Expected HTTPS responses |
 | --- | --- |
 | sample | 11 across both versions. Sessions and anonymous public reads succeed, private reads and writes fail with 403, and external readiness returns 404. |
 | burst | 12 across the shared public and data budgets. For each workload four v1 requests precede a throttled v2 and a throttled v1 request. |
