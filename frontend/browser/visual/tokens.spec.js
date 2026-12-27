@@ -15,6 +15,7 @@ test('the language switch uses the document theme before and after hydration', a
 
   const response = await page.goto('/');
   const selector = 'button[aria-label="Switch language"]';
+  await expect(page.getByRole('button', { name: 'Start a degustation' })).toBeEnabled();
   await page.locator(selector).click();
   await expect(page.getByRole('menu')).toBeVisible();
 

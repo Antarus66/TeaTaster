@@ -18,7 +18,9 @@ const sampleWheel = {
   published: '2026-01-02T03:04:05Z',
   root: {
     color: 'white',
-    children: [{ kind: 'leaf', id: choiceId(1), en: 'Lemon', ua: 'Лимон', color: '' }],
+    children: [
+      { kind: 'leaf', id: choiceId(1), en: 'Lemon', ua: 'Лимон', cs: 'Citron', color: '' },
+    ],
   },
 };
 

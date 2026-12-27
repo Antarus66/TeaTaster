@@ -18,7 +18,7 @@ async function workspace(page, member = true) {
       return respond(r, member ? session('Pat') : { user: null, csrf: 'fixture' });
     }
 
-    if (path.endsWith('/wheels/current/')) {
+    if (path.endsWith('/wheels/current/') || path.endsWith('/wheels/' + sampleWheel.id + '/')) {
       return respond(r, sampleWheel);
     }
 

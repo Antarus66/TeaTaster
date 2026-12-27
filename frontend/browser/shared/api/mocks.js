@@ -116,7 +116,7 @@ function controls(url, data, headers) {
     return sessionControls(data.user);
   }
 
-  if (path === 'wheels/current/') {
+  if (path === 'wheels/current/' || path === 'wheels/' + data.id + '/') {
     return { _links: { self: href('wheels/' + data.id + '/') }, _actions: {} };
   }
 
