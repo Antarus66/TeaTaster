@@ -1,5 +1,5 @@
 import { Failure, responseFailure } from '@/shared/http/failure';
-import { checkResponse, knownSuccess } from '@/shared/http/validation/dispatch';
+import { checkResponse, isAccountRead, knownSuccess } from '@/shared/http/validation/dispatch';
 
 import { rejectDuplicateNames } from '@/shared/http/validation/json';
 import {
@@ -138,13 +138,11 @@ async function readResponse<T>(
 
   checkResponse(key, data);
 
-  if (negotiated && res.ok) {
-    if (key.media?.split(';', 1)[0].trim().toLowerCase() !== vendor) {
-      throw Error('Expected negotiated response');
-    }
-
-    rejectDuplicateNames(text);
+  if (negotiated && res.ok && key.media?.split(';', 1)[0].trim().toLowerCase() !== vendor) {
+    throw Error('Expected negotiated response');
   }
+
+  if (res.ok && (negotiated || isAccountRead(key))) rejectDuplicateNames(text);
 
   onResponse?.(metadata);
 

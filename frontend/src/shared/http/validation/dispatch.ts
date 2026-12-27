@@ -42,6 +42,22 @@ export function observeContracts(observer: Observer) {
 }
 
 const routes: Operation[] = operations;
+const accountReads = new Set(
+  routes
+    .filter((row) => row.operation === 'v2_account' || row.operation === 'v2_export_account')
+    .map((row) => row.path),
+);
+
+// Account data must match the closed schema before display or download.
+export function isAccountRead({ method, status, path }: ResponseKey) {
+  return (
+    method.toUpperCase() === 'GET' &&
+    status >= 200 &&
+    status < 300 &&
+    accountReads.has(path.split(/[?#]/, 1)[0])
+  );
+}
+
 const parameter = /^\{[^/{}]+\}$/;
 const templates = Array.from(new Set(routes.map((route) => route.path)))
   .map((path) => ({ path, parts: path.split('/') }))
@@ -186,15 +202,21 @@ export function checkResponse(
   policy: typeof mode = mode,
   issue?: ParseIssue,
 ) {
-  if (policy === 'off') return;
+  const required = isAccountRead(key);
+
+  if (policy === 'off' && !required) return;
 
   const event = inspect(safeKey(key), value, issue);
 
-  for (const observer of observers) observer(event);
+  if (policy !== 'off') {
+    for (const observer of observers) observer(event);
+  }
 
   if (event.outcome === 'valid' || event.outcome === 'empty') return;
 
   if (policy === 'warn') console.warn('API contract', event);
 
-  if (policy === 'strict' && key.status >= 200 && key.status < 300) throw new ContractError();
+  if (required || (policy === 'strict' && key.status >= 200 && key.status < 300)) {
+    throw new ContractError();
+  }
 }
