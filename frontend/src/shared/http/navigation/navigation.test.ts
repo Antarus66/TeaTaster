@@ -1,6 +1,10 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { command, navigate } from '@/shared/http/client';
-import { providerTarget, resetDiscovery } from '@/shared/http/navigation/session';
+import {
+  providerTarget,
+  resetDiscovery,
+  verificationTarget,
+} from '@/shared/http/navigation/session';
 
 const media = 'application/vnd.tea-taster+json';
 const base = '/api/v2/';
@@ -23,6 +27,7 @@ const member = {
     wheel: href('wheels/{id}/'),
     teas: href('teas/{?archived}'),
     terms: href('account/terms/'),
+    account: href('account/'),
     'tea-types': href('tea-types/'),
     timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),
     tasting: href('tastings/{id}/'),
@@ -305,4 +310,89 @@ test('a guest refresh after logout still acknowledges the completed deletion', a
   });
   result.resolve(new Response(null, { status: 204 }));
   await expect(logout).resolves.toBeUndefined();
+});
+
+function accountOffer() {
+  const identity = member.data.user;
+  return {
+    data: {
+      id: identity.id,
+      name: identity.name,
+      email: null,
+      method: 'github',
+      receipt: null,
+      protected: false,
+    },
+    _links: { self: href('account/') },
+    _actions: {
+      'verify-export': {
+        ...post('unused', 'verify'),
+        type: 'application/x-www-form-urlencoded',
+        href: '/accounts/github/login/',
+        values: { next: '/account', purpose: 'export' },
+      },
+      'delete-account': {
+        ...post('account/', 'delete-account'),
+        method: 'DELETE',
+        values: { confirmation: 'a'.repeat(64) },
+      },
+    },
+  };
+}
+
+test('erasure requires an observed confirmation and discards all controls on a single 204', async () => {
+  await entry();
+  const offer = accountOffer();
+  mock.mockResolvedValueOnce(respond(offer));
+  const from = await navigate<object>('v2_account', { relation: 'account' });
+  expect(await verificationTarget(from, 'export')).toEqual({
+    href: '/accounts/github/login/',
+    purpose: 'export',
+    next: '/account',
+    csrf: 'proof',
+  });
+  await expect(verificationTarget(from, 'delete')).rejects.toThrow();
+  const relation = 'delete-account';
+  const body = { confirm: true, confirmation: offer._actions[relation].values.confirmation };
+  for (const invalid of [
+    { ...body, confirm: false },
+    { ...body, owner: 'foreign' },
+    { ...body, confirmation: 'b'.repeat(64) },
+  ]) {
+    await expect(command('v2_delete_account', { from, relation, body: invalid })).rejects.toThrow();
+  }
+  expect(mock).toHaveBeenCalledTimes(2);
+  mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  await command('v2_delete_account', { from, relation, body });
+  expect(mock).toHaveBeenLastCalledWith(
+    base + 'account/',
+    expect.objectContaining({ method: 'DELETE', body: JSON.stringify(body) }),
+  );
+  await expect(command('v2_delete_account', { from, relation, body })).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(3);
+});
+
+test('verification rejects foreign form actions, cloned controls and session replacement', async () => {
+  await entry();
+  const offer = accountOffer();
+  offer._actions['verify-export'].href = '//fake.example/login/';
+  mock.mockResolvedValueOnce(respond(offer));
+  const from = await navigate<object>('v2_account', { relation: 'account' });
+  await expect(verificationTarget(from, 'export')).rejects.toThrow();
+  await expect(verificationTarget(offer, 'export')).rejects.toThrow();
+  await entry({
+    ...member,
+    data: {
+      ...member.data,
+      user: { ...member.data.user, id: 'cbb0125a-1cf7-4e3a-a21a-330fe101ec69' },
+    },
+  });
+  await expect(
+    command('v2_delete_account', {
+      from,
+      relation: 'delete-account',
+      body: { confirm: true, confirmation: 'a'.repeat(64) },
+    }),
+  ).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(3);
 });

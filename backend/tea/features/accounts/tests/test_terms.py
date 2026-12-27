@@ -21,10 +21,13 @@ from tea.tests.fixtures import PROVIDERS, profile
 from .registration import MEDIA, SESSION, TERMS, agreement
 
 
-def verified_callback(client, provider, target):
+def verified_callback(client, provider, target, purpose=None):
     csrf = client.get(SESSION).json()["csrf"]
     path = f"/accounts/{provider}/login/"
-    response = client.post(path, {"next": target}, HTTP_X_CSRFTOKEN=csrf)
+    values = {"next": target}
+    if purpose:
+        values["purpose"] = purpose
+    response = client.post(path, values, HTTP_X_CSRFTOKEN=csrf)
     state = parse_qs(urlparse(response.url).query)["state"][0]
     adapter = get_adapter().get_provider(None, provider).get_oauth2_adapter(None)
     with (

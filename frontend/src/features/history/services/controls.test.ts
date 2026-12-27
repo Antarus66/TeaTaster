@@ -34,6 +34,7 @@ async function member(id = version(1)) {
         'current-wheel': href('wheels/current/'),
         wheel: href('wheels/{id}/'),
         terms: href('account/terms/'),
+        account: href('account/'),
         'tea-types': href('tea-types/'),
         teas: href('teas/{?archived}'),
         timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),

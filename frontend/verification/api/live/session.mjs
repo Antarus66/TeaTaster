@@ -31,10 +31,13 @@ export function createSession(origin) {
     return response;
   }
 
-  async function login(csrf) {
+  async function login(csrf, purpose) {
     const redirect = await send('/accounts/github/login/', {
       method: 'POST',
-      body: new URLSearchParams({ csrfmiddlewaretoken: csrf, next: '/' }),
+      body: new URLSearchParams({
+        csrfmiddlewaretoken: csrf,
+        ...(purpose ? { next: '/account', purpose } : { next: '/' }),
+      }),
     });
     const params = new URL(redirect.headers.get('location')).searchParams;
     const callback = new URL(params.get('redirect_uri'));
@@ -42,7 +45,8 @@ export function createSession(origin) {
     callback.searchParams.set('code', 'fixture');
     const result = await send(callback);
 
-    if (result.status !== 302) throw Error('Check disposable OAuth setup');
+    if (result.status !== 302 || (purpose && result.headers.get('location') !== '/account'))
+      throw Error('Check disposable OAuth setup');
   }
 
   return { document, send, login };

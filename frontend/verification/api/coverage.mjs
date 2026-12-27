@@ -3,6 +3,34 @@ import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases
 
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
 const cases = {
+  rightsGuest: 'GET /api/v2/account/ 403 application/problem+json',
+  rightsFormat: 'GET /api/v2/account/ 406 application/problem+json',
+  rightsUnavailable: 'GET /api/v2/account/ 503 application/problem+json',
+  rights: 'GET /api/v2/account/ 200',
+  rightsSession: 'GET /api/v2/session/ 200',
+  rightsOffer: 'GET /api/v2/account/ 200 ' + vendor,
+  rightsEmpty: 'GET /api/v2/account/export/ 200',
+  exportBeforeProof: 'GET /api/v2/account/export/ 403 application/problem+json',
+  exportFormat: 'GET /api/v2/account/export/ 406 application/problem+json',
+  exportUnavailable: 'GET /api/v2/account/export/ 503 application/problem+json',
+  exportSession: 'GET /api/v2/session/ 200',
+  exportOffer: 'GET /api/v2/account/ 200 ' + vendor,
+  exportPlain: 'GET /api/v2/account/export/ 200',
+  exportNegotiated: 'GET /api/v2/account/export/ 200 ' + vendor,
+  eraseSession: 'GET /api/v2/session/ 200',
+  eraseOffer: 'GET /api/v2/account/ 200 ' + vendor,
+  eraseStale: 'DELETE /api/v2/account/ 403 application/problem+json',
+  eraseCsrf: 'DELETE /api/v2/account/ 403 application/problem+json',
+  eraseInvalid: 'DELETE /api/v2/account/ 400 application/problem+json',
+  eraseFormat: 'DELETE /api/v2/account/ 406 application/problem+json',
+  eraseForm: 'DELETE /api/v2/account/ 415 application/problem+json',
+  eraseUnavailable: 'DELETE /api/v2/account/ 503 application/problem+json',
+  erase: 'DELETE /api/v2/account/ 204',
+  eraseRepeated: 'DELETE /api/v2/account/ 403 application/problem+json',
+  erasedSession: 'GET /api/v2/session/ 200',
+  returnTerms: 'GET /api/v2/account/terms/ 200',
+  returnAgreement: 'POST /api/v2/account/terms/ 200',
+  returnRights: 'GET /api/v2/account/ 200',
   termsPending: 'GET /api/v2/account/terms/ 200',
   termsGuest: 'GET /api/v2/account/terms/ 403 application/problem+json',
   termsFormat: 'GET /api/v2/account/terms/ 406 application/problem+json',
@@ -52,6 +80,8 @@ const contracts = Object.entries(cases).map(([name, description]) => {
 
 // These are HTTP protocol checks outside the generated JSON operations.
 const probes = {
+  headAccount: 'HEAD /api/v2/account/ 200',
+  headExport: 'HEAD /api/v2/account/export/ 200',
   ...resourceProbes(),
   vendorTeaHead: 'HEAD /api/v2/teas/{id}/ 200 ' + vendor,
   headV2Current: 'HEAD /api/v2/wheels/current/ 200',

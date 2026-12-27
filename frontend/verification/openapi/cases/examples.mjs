@@ -62,7 +62,64 @@ const readiness = [200, 503].map((status) =>
     ['/ready', '/ready'],
   ),
 );
+const account = {
+  id: uuid,
+  name: 'Member',
+  email: null,
+  method: 'github',
+  receipt: terms.receipt,
+  protected: false,
+};
+const snapshot = {
+  schema_version: 1,
+  created_at: date,
+  account,
+  terms: [terms.receipt],
+  teas: [],
+  tastings: [],
+  observations: [],
+  picks: [],
+  grants: [],
+  purged: [],
+};
 const successes = [
+  example(
+    'GET',
+    'account/',
+    200,
+    [
+      account,
+      { ...account, name: null, method: null, receipt: null },
+      { ...account, email: 'owner@example.org', protected: true },
+    ],
+    [
+      { ...account, id: 'x' },
+      { ...account, protected: 'yes' },
+      { ...account, receipt: {} },
+      { ...account, identity: uuid },
+    ],
+    ['/id', '/protected', '/receipt/accepted_at', '/identity'],
+  ),
+  example(
+    'GET',
+    'account/export/',
+    200,
+    [
+      snapshot,
+      {
+        ...snapshot,
+        grants: [{ tasting_id: 4, include_notes: true }],
+        purged: [{ draft_id: uuid, tasting_id: 7 }],
+      },
+    ],
+    [
+      { ...snapshot, schema_version: 2 },
+      { ...snapshot, picks: [{}] },
+      { ...snapshot, grants: [{ tasting_id: 4, include_notes: false, token: 'x' }] },
+      { ...snapshot, _actions: {} },
+    ],
+    ['/schema_version', '/picks/0/group_id', '/grants/0/token', '/_actions'],
+  ),
   ...['GET', 'POST'].map((method) =>
     example(
       method,

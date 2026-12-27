@@ -21,6 +21,11 @@ def resource_headers(path, method, operation):
                     "schema": {"type": "string"},
                 }
             )
+    if path == "account/" and method == "delete":
+        operation["requestBody"] = {
+            "required": True,
+            "content": {"application/json": {"schema": reference("DeletionRequest")}},
+        }
     if method in {"patch", "post"}:
         operation["requestBody"]["required"] = True
     if path == "teas/{id}/" and method == "patch":
@@ -41,6 +46,35 @@ def resource_headers(path, method, operation):
                 "schema": {"type": "string"},
             }
         }
+
+
+def account_schemas(schemas):
+    schemas["DeletionRequest"] = {
+        "type": "object",
+        "properties": {
+            "confirm": {"type": "boolean", "enum": [True]},
+            "confirmation": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        },
+        "required": ["confirm", "confirmation"],
+        "additionalProperties": False,
+    }
+    for name in (
+        "AccountDetails",
+        "AccountExport",
+        "ExportTea",
+        "ExportTasting",
+        "ExportObservation",
+        "ExportPick",
+        "ExportGrant",
+        "ExportPurged",
+    ):
+        if name in schemas:
+            schemas[name]["additionalProperties"] = False
+    if "AccountDetails" in schemas:
+        fields = schemas["AccountDetails"]["properties"]
+        fields["receipt"] = {"oneOf": [reference("TermsReceipt"), {"enum": [None]}]}
+    if "AccountExport" in schemas:
+        schemas["AccountExport"]["properties"]["schema_version"]["enum"] = [1]
 
 
 def resource_schemas(schemas):
@@ -133,6 +167,7 @@ def http_contract(result, **kwargs):
     for component in ("FieldProblem", "Problem"):
         if component in schemas:
             schemas[component]["additionalProperties"] = False
+    account_schemas(schemas)
     resource_schemas(schemas)
     schemas.update(media_components())
     for path, methods in result["paths"].items():
