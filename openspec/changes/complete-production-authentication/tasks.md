@@ -15,7 +15,7 @@ After group 1 own the provider adapter boundary. Supply verified contracts to th
 - [x] 2.1 Implement same-principal, action-bound verification with freshness and replay controls. Test canceled, expired, different-user and successful returns.
 - [x] 2.2 Verify production privacy, terms and deletion URLs against the public routes. Check each provider’s current requirements and record its selected deletion mechanism.
 - [x] 2.3 If required, implement a verified provider callback. Test forged requests, duplicate delivery, application mismatch and a valid scoped removal. Otherwise verify the instructions-only path.
-- [ ] 2.4 Use the integrated account erasure service for authorized full deletion. Test that unlinking an identity never erases another owner or unrelated account data.
+- [x] 2.4 Use the integrated account erasure service for authorized full deletion. Test that unlinking an identity never erases another owner or unrelated account data.
 
 ## 3. Combined verification
 
