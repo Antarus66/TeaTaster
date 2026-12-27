@@ -125,3 +125,57 @@ account background require the combined check by the coordinator.
   registration logout with the integrated account and acceptance workers.
 - The coordinator owns the combined drawer comparison, approved visual review
   and prototype cleanup. All historical reference images remain unchanged.
+
+## Local publication review at f8adf79
+
+Tasks 1.2 and 1.3 remain open. The only active version is the synthetic
+1.0.0 preview. No new public text, identity, release pointer, manifest
+or generated snapshot was committed. The publication owner changed the
+[generator](../../../docs/legal/build.mjs), its
+[tests](../../../docs/legal/build.test.mjs) and the
+[publication guide](../../../docs/legal/README.md). Application behavior,
+validation contracts and UI fixtures were outside this check.
+
+### Identity and translation findings
+
+- A public profile formerly required a business registration in every case.
+  The shared public identity contract accepts the six core fields and
+  requires all three additional fields when a business profile applies.
+  The generator now enforces the same boundary and rejects extra fields.
+- Comparing rendered values could hide a missing rights holder or privacy
+  contact when the corresponding names or addresses matched. Every operator
+  translation must now use each authorized field. The [source notice](../../../LICENSE)
+  covers © 2022–2026 Andrii Tarusin for his original work only.
+  The profile supplies the holder independently from the operator. Preserve
+  the separate rights of users and third parties in every locale.
+- Ukrainian and Czech preview text describes a business operator more
+  specifically than the English preview. The check rejects those existing
+  descriptions without a business profile and rejects the known preview
+  transfer statements in all three languages. Replace them in a new version.
+  Phrase detection cannot verify facts or translation quality.
+
+### Comparison with the current inventory
+
+| Subject | Findings across English, Ukrainian and Czech | Required public review |
+| --- | --- | --- |
+| Identity and support | The preview names a controller and separate support and privacy channels. | Confirm the public name, applicable address and register details, approved origin, monitored aliases, and handling and retention of requests. |
+| [Provider data](../../../backend/tea/features/accounts/README.md#production-provider-inventory) | All three texts describe possible provider data and the need for an identifier. The [adapter](../../../backend/tea/features/accounts/adapters.py) filters returned fields. | Distinguish GitHub and Google optional avatars from Facebook name fields. Separate incidental email, legacy records and short-lived provider credentials from retained account data. Check actual scopes and describe how to request provider-data removal independently of full closure. |
+| [Registration and proof](../../../docs/legal/README.md#storage-inventory) | The browser session upper bound is 14 days. The current pending registration and recent action proof expire after 15 and five minutes respectively. The [receipt](../../../backend/tea/features/accounts/terms/models.py) stores the owner, terms version, locale, digest and acceptance time. | Explain the shorter windows and check the final agreement, account export and deletion paths. Distinguish personal receipts from preserved public notice text. |
+| [Retention](../../../docs/privacy/retention.md) | The three privacy texts match the [fixed periods](../../../backend/tea/features/retention/__init__.py) for trash, ordinary logs, security events and backups at 30, 30, 90 and 30 days. They include initial trash grace, early deletion, retry receipts, revocation on trash and recovery replay. | Verify actual destinations and all backup generations. Keep undelivered removals until delivered. Retain delivered entries through the backup window and until affected older copies are gone. Verify the integrated account erasure flow. |
+| Storage and sharing | Every preview covers session, CSRF, language, panel, cached labels, drafts and pending saves. All mention the 364-day CSRF limit, 30-day draft recovery, local removal and shared devices. Records are private by default, notes require a choice and external copies may persist. | Recheck cookies and storage on the final origin. Confirm sign-out, deletion on each device and the deployed share withdrawal behavior. |
+| Processing, rights and transfers | All previews describe purposes, service performance, legitimate interests, legal duties, disclosure categories, safeguards requests, objections, correction, erasure, copies, portability and complaints to the Czech authority. | Replace preview assurances with the actual suppliers, transfer destinations, safeguards and how to obtain them. Confirm the basis for support, the final data flows and all three translations with the operator. |
+
+### Focused checks
+
+- Node 24.17.0 passed all seven tests with `node --test docs/legal/build.test.mjs`.
+  `node docs/legal/build.mjs --base f8adf79` verified all 12 paths and exact
+  digests against the source, frontend text and backend metadata. Adding
+  `--release` rejected the active preview as expected.
+- In two disposable copies, added a synthetic second version using six
+  and nine public fields respectively. Both runs of `--write --base f8adf79`
+  and the matching synthetic `--release --base f8adf79` retained all 12 old
+  records alongside the 12 new ones. A different operator, a mismatched
+  gateway origin and a changed historical Ukrainian terms title each failed.
+  The rejected rewrite left the generated metadata intact.
+- All production details, supplier evidence and approvals remain pending
+  with the operator. The coordinator owns combined application checks.
