@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
+import { exactDraft } from './lifecycle.mjs';
 
 const require = createRequire(new URL('../../frontend/package.json', import.meta.url));
 const { chromium, expect } = require('@playwright/test');
@@ -42,7 +43,7 @@ export async function begin(page, version) {
   return owner;
 }
 
-// Only the three explicit button clicks can reach the real save endpoint.
+// Only explicit button clicks can reach the real save endpoint.
 // Drop responses after commit, keeping the real requests and receipts in memory.
 export async function track(page, origin, initial) {
   let version = initial;
@@ -110,6 +111,7 @@ export async function track(page, origin, initial) {
       assert.equal(new URL(page.url()).searchParams.get('saved'), String(receipt.id));
       assert.equal(Object.values(await slots(page)).flat().length, 0);
     }
+    return receipt;
   }
 
   async function pending(owner, count) {
@@ -166,5 +168,87 @@ export async function guardOwner(browser, origin, page, version, draft) {
   } finally {
     await stale.close();
     await other.close();
+  }
+}
+
+export async function unsavedWork(browser, origin) {
+  const page = await browser.newPage({ baseURL: origin });
+  const audit = await track(page, origin, 'v2');
+  const owner = await begin(page, 'v2');
+  await expect.poll(async () => (await slots(page))[owner][0].notes).toBe('Honey');
+  const [draft] = (await slots(page))[owner];
+
+  async function verify(version) {
+    await expect(page.getByLabel('Tea name')).toHaveValue(draft.inline.name);
+    await expect(page.getByLabel('Notes')).toBeEditable();
+    assert.equal(await member(page, version), owner);
+    exactDraft(Object.values(await slots(page)).flat(), draft);
+    audit.verify(0);
+  }
+
+  await verify('v2');
+  return {
+    page,
+    select: audit.select,
+    verify,
+    async save() {
+      const receipt = await audit.submit(1, true);
+      assert.equal(receipt.draft_id, draft.id);
+    },
+  };
+}
+
+export async function reviewPurge(ownerPage, expected, interrupt) {
+  const bin = await ownerPage.context().newPage();
+  const origin = new URL(ownerPage.url()).origin;
+  let approved = false;
+  let unexpected = false;
+  let attempts = 0;
+  try {
+    await bin.route('**/api/**', async (route) => {
+      const req = route.request();
+      const url = new URL(req.url());
+      if (url.origin === origin && req.headers().accept === media.v2) {
+        if (req.method() === 'GET' && url.pathname.startsWith('/api/v2/')) return route.continue();
+        if (approved && req.method() === 'POST' && url.pathname === '/api/v2/trash/purges/') {
+          approved = false;
+          attempts++;
+          try {
+            assert.deepEqual(req.postDataJSON(), expected);
+            if (interrupt) return route.abort();
+            const response = await route.fetch({ maxRedirects: 0 });
+            assert.equal(response.status(), 204);
+            return route.fulfill({ response });
+          } catch {
+            unexpected = true;
+            return route.abort();
+          }
+        }
+      }
+      unexpected = true;
+      return route.abort();
+    });
+    await bin.goto('/trash');
+    const empty = bin.getByText('Empty trash', { exact: true });
+    const remove = bin.getByText('Delete permanently', { exact: true });
+    await expect(empty).toBeVisible();
+    await expect(remove).toHaveCount(0);
+    await empty.click();
+    await expect(remove).toBeVisible();
+    assert.ok(!unexpected && attempts === 0);
+    approved = true;
+    const refreshed = interrupt ? bin.waitForResponse('**/api/v2/trash/') : undefined;
+    await remove.click();
+    if (interrupt) {
+      assert.equal((await refreshed).status(), 200);
+      await expect(bin.getByRole('alert')).toBeVisible();
+      await expect(empty).toBeVisible();
+      await expect(remove).toHaveCount(0);
+    } else {
+      await expect(bin.getByText('Trash is empty.')).toBeVisible();
+    }
+    assert.ok(!unexpected && attempts === 1 && !approved);
+  } finally {
+    await bin.close();
   }
 }
