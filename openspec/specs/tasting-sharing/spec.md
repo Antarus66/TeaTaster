@@ -118,12 +118,12 @@ A public result SHALL carry the reviewed Czech labels of its own historical whee
 - **AND** invalid access leaves no tasting or translations from the previously visible result on the page
 
 ### Requirement: Conditional grant changes
-The active owner's sharing representation SHALL have a strong ETag even while private. Every issue, consent change and revocation MUST require proof of the specific version reviewed. All supported writers SHALL use If-Match, with a matching X-Share-Revision accepted as a temporary v1 compatibility input only.
+The active owner's sharing representation SHALL have a strong ETag even while private. Every issue, consent change and revocation MUST require proof of the specific version reviewed. All supported writers SHALL use If-Match. The retired X-Share-Revision header MUST be rejected even alongside a current If-Match.
 
 #### Scenario: An old issue arrives after withdrawal
 - **WHEN** a delayed issue arrives after revocation, replacement or a trash and restore cycle
 - **THEN** missing proof returns 428 and a stale If-Match returns 412 without creating a grant
-- **AND** a legacy v1 revision mismatch returns 409 and no prior URL becomes valid
+- **AND** no prior URL becomes valid
 
 #### Scenario: Current version and explicit consent
 - **WHEN** the owner issues against the current private version
@@ -136,7 +136,7 @@ The active owner's sharing representation SHALL have a strong ETag even while pr
 - **WHEN** concurrent changes use the same observed version
 - **THEN** at most one state change succeeds and a losing client must read the state again before another decision
 - **AND** an absent grant remains private after a repeated withdrawal
-- **WHEN** a wildcard, malformed proof or both header forms are sent
+- **WHEN** the owner sends a wildcard, malformed proof or X-Share-Revision alone or with If-Match
 - **THEN** the service rejects the request with 400 without mutation
 
 #### Scenario: Denial precedence

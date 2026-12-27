@@ -270,8 +270,9 @@ Verification MUST preserve the original API evidence and compare each candidate 
 - **THEN** the evidence distinguishes compatible reads and writes from deliberately refused legacy requests, verifies original and newly written data and prevents a fallback that can bypass purge or grant safeguards
 
 #### Scenario: An accepted gap becomes a documented failure
-- **WHEN** a changed draft or stale legacy share write produces its documented 409 JSON response
+- **WHEN** a changed draft produces a 409 problem or a stale grant change produces a 412 problem
 - **THEN** the matching contract checks the real error body and rejects an invalid detail, and the caller still receives the original failed HTTP status
+- **AND** the stale v1 revision 409 remains a historical check in the protected overlap fixture. It cannot authorize a legacy operation or validator in the active release
 - **AND** an obsolete gap allowance, missing validator execution or skipped case fails verification
 
 #### Scenario: The source and generated outputs disagree

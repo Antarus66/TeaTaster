@@ -265,7 +265,7 @@ History SHALL carry the same choice identities and saved colors into detail whil
 - **AND** following the tea link reveals a localized timestamp through seconds and Lemon in both original groups, each with the card's saved background color
 
 ### Requirement: Bounded trash review and confirmed purge
-Private trash SHALL list deleted tastings in descending deletion time and descending ID order. Emptying SHALL bind the complete owner-confirmed list to the current entry_version for each ID. Each `POST /api/v1/trash/empty/` SHALL accept 1 to 100 positive integer IDs and their entry_versions, deleting only matching entries still trashed by that owner at execution.
+Private trash SHALL list deleted tastings in descending deletion time and descending ID order. Emptying SHALL bind the complete owner-confirmed list to the current entry_version for each ID. Each `POST /api/v2/trash/purges/` SHALL accept 1 to 100 positive integer IDs and their entry_versions, deleting only matching entries still trashed by that owner at execution.
 
 #### Scenario: Invalid batch
 - **WHEN** the submitted array is empty, contains invalid IDs or exceeds 100 entries before deduplication
