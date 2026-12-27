@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import '@/shared/i18n';
 import { resetDiscovery } from '@/shared/http';
-import { RegistrationGate } from '@/features/account/components/RegistrationGate';
+import { RegistrationGate } from '@/features/account/components/RegistrationGate/RegistrationGate';
 import { RegistrationContext } from '@/features/account/hooks/registrationContext';
 import { readSession, termsSource } from '@/features/account/services/session';
 
