@@ -43,6 +43,10 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         account = sociallogin.account
         state = get_request_param(request, "state", "")
         verifying = state.startswith(_VERIFICATION_PREFIX)
+        # A guest callback can arrive after another tab signed in.
+        # Only a matching verification may continue in a member session.
+        if not verifying and request.user.is_authenticated:
+            raise ImmediateHttpResponse(redirect(SIGN_IN_RETRY))
         if verifying and not matches_verification(request, account):
             raise ImmediateHttpResponse(redirect(SIGN_IN_RETRY))
         key = {"github": "avatar_url", "google": "picture"}.get(account.provider)
