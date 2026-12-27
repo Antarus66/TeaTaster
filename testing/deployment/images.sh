@@ -25,9 +25,9 @@ fi
 for pair in web:frontend api:backend gateway:deployment/gateway; do
   service="${pair%%:*}"
   tag="tea-$service:$GITHUB_SHA"
-  args=()
-  if [[ "$service" == web ]]; then args=("${web_args[@]}"); fi
-  docker build --platform linux/amd64 "${args[@]}" -t "$tag" "${pair#*:}"
+  args=(--platform linux/amd64 -t "$tag")
+  if [[ "$service" == web ]]; then args+=("${web_args[@]}"); fi
+  docker build "${args[@]}" "${pair#*:}"
   test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$tag")" = linux/amd64
   if [[ "$approved" == true ]]; then
     docker image save -o "$release/$service.tar" "$tag"
