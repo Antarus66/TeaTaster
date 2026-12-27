@@ -2,6 +2,20 @@ import { maxInfusions, units } from '@/shared/constants/tasting';
 
 type Fields = Record<string, unknown>;
 
+export function acceptance(value: unknown): boolean {
+  return (
+    fields(value, ['accepted', 'kind', 'locale', 'version', 'digest']) &&
+    value.accepted === true &&
+    value.kind === 'terms' &&
+    (value.locale === 'en' || value.locale === 'ua' || value.locale === 'cs') &&
+    typeof value.version === 'string' &&
+    value.version.length > 0 &&
+    value.version.length <= 64 &&
+    typeof value.digest === 'string' &&
+    /^[0-9a-f]{64}$/.test(value.digest)
+  );
+}
+
 // Keep the exact supplied object for JSON serialization. Accessors and custom
 // serializers could send different values from the ones checked here.
 export function fields(value: unknown, allowed?: readonly string[]): value is Fields {

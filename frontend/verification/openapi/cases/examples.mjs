@@ -26,6 +26,13 @@ const publicResult = {
 const guest = { user: null, csrf: 'test' };
 const member = { csrf: 'test', user: { id: uuid, name: 'Tester', image: null, role: 'member' } };
 const receipt = { id: 7, draft_id: uuid };
+const reviewed = { kind: 'terms', locale: 'en', version: '1.0.0', digest: '3'.repeat(64) };
+const terms = {
+  state: 'current',
+  version: reviewed.version,
+  documents: [{ ...reviewed, language: 'en', path: '/terms?version=1.0.0' }],
+  receipt: { ...reviewed, accepted_at: date },
+};
 const empty = { results: [], next: null };
 const history = {
   aromas: [choice],
@@ -56,6 +63,28 @@ const readiness = [200, 503].map((status) =>
   ),
 );
 const successes = [
+  ...['GET', 'POST'].map((method) =>
+    example(
+      method,
+      'account/terms/',
+      200,
+      method === 'POST'
+        ? [terms]
+        : [
+            terms,
+            { ...terms, state: 'registration', receipt: null },
+            { ...terms, state: 'required', receipt: null },
+            { ...terms, state: 'notice' },
+          ],
+      [
+        { ...terms, state: 'unknown' },
+        { ...terms, receipt: { ...terms.receipt, accepted_at: 'today' } },
+        { ...terms, documents: [reviewed] },
+        { ...terms, owner: 'foreign' },
+      ],
+      ['/state', '/receipt/accepted_at', '/documents/0/language', '/owner'],
+    ),
+  ),
   example(
     'GET',
     'session/',

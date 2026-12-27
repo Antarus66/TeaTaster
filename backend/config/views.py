@@ -27,6 +27,7 @@ class V2APIView(APIView):
         super().initial(request, *args, **kwargs)
         if (
             request.method not in SAFE_METHODS
+            and request.method in self.allowed_methods
             and not self.terms_exempt
             and request.user.is_authenticated
             and needs_acceptance(request.user)

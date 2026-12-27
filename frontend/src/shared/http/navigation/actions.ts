@@ -1,4 +1,5 @@
 import {
+  acceptance,
   fields,
   list,
   tea,
@@ -17,6 +18,7 @@ type Contract = {
 };
 
 const contracts = new Map<string, Contract>([
+  ['accept-terms', { operation: 'v2_accept_terms', method: 'POST', check: acceptance }],
   ['sign-out', { operation: 'v2_delete_session', method: 'DELETE' }],
   ['create-tea', { operation: 'v2_create_tea', method: 'POST', check: tea }],
   ['edit-tea', { operation: 'v2_update_tea', method: 'PATCH', check: (body) => tea(body, true) }],

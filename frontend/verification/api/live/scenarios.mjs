@@ -8,6 +8,7 @@ import {
 import { api } from '@/shared/http';
 import { publishedWheel, validateWheel } from '@/shared/models/wheel';
 import { exerciseNegotiation } from '#verification/api/live/negotiated/scenarios.mjs';
+import { registration } from '#verification/api/live/negotiated/registration.mjs';
 
 import {
   resourceReader,
@@ -69,7 +70,9 @@ export async function exercise(call, login, { removeFixtures, stopDatabase, seed
   const read = resourceReader(call);
   const guest = await denialCases(read);
   const { wheel, leaf } = await readWheel(call);
+  await call('termsGuest');
   await login(guest.csrf);
+  await registration(call);
   await seedTeas();
   const member = await exerciseResources(read, login, wheel, leaf, retire);
   await exerciseNegotiation(call, login, member, wheel, leaf);

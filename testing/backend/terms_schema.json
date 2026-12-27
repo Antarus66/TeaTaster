@@ -1,0 +1,845 @@
+{
+  "components": {
+    "KindEnum": {
+      "description": "* `terms` - terms",
+      "enum": [
+        "terms"
+      ],
+      "type": "string"
+    },
+    "LocaleEnum": {
+      "description": "* `en` - en\n* `ua` - ua\n* `cs` - cs",
+      "enum": [
+        "en",
+        "ua",
+        "cs"
+      ],
+      "type": "string"
+    },
+    "Terms": {
+      "additionalProperties": false,
+      "properties": {
+        "documents": {
+          "items": {
+            "$ref": "#/components/schemas/TermsDocument"
+          },
+          "type": "array"
+        },
+        "receipt": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/TermsReceipt"
+            },
+            {
+              "enum": [
+                null
+              ]
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "registration",
+            "required",
+            "current",
+            "notice"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "documents",
+        "receipt",
+        "state",
+        "version"
+      ],
+      "type": "object"
+    },
+    "TermsAcceptanceRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {
+          "enum": [
+            true
+          ],
+          "type": "boolean"
+        },
+        "digest": {
+          "minLength": 1,
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/components/schemas/KindEnum"
+        },
+        "locale": {
+          "$ref": "#/components/schemas/LocaleEnum"
+        },
+        "version": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "accepted",
+        "digest",
+        "kind",
+        "locale",
+        "version"
+      ],
+      "type": "object"
+    },
+    "TermsDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "terms"
+          ],
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "locale": {
+          "enum": [
+            "en",
+            "ua",
+            "cs"
+          ],
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "kind",
+        "language",
+        "locale",
+        "path",
+        "version"
+      ],
+      "type": "object"
+    },
+    "TermsEnvelope": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "additionalProperties": false,
+              "properties": {
+                "accept-terms": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "href": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "input": {
+                      "enum": [
+                        "accept-terms"
+                      ],
+                      "type": "string"
+                    },
+                    "method": {
+                      "enum": [
+                        "POST"
+                      ],
+                      "type": "string"
+                    },
+                    "requires": {
+                      "$ref": "#/components/schemas/CsrfProof"
+                    },
+                    "type": {
+                      "enum": [
+                        "application/json"
+                      ],
+                      "type": "string"
+                    },
+                    "values": {
+                      "$ref": "#/components/schemas/NoControls"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "method",
+                    "type",
+                    "input",
+                    "values",
+                    "requires"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "accept-terms"
+              ],
+              "type": "object"
+            },
+            "_links": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "terms": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "terms"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "properties": {
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Terms"
+                },
+                {
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "registration",
+                        "required"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "_actions": {
+              "$ref": "#/components/schemas/NoControls"
+            },
+            "_links": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/NavigationLink"
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "current-wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "current-wheel"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "next": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "prev": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "prev"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "review": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "review"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "sharing": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "sharing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "state": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tasting": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tasting"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "tea-types": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "tea-types"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "teas": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "teas"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "terms": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "terms"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "timeline": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "timeline"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "trash": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "wheel": {
+                        "$ref": "#/components/schemas/NavigationLink"
+                      }
+                    },
+                    "required": [
+                      "wheel"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "properties": {
+                "self": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                }
+              },
+              "required": [
+                "self"
+              ],
+              "type": "object"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Terms"
+                },
+                {
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "notice",
+                        "current"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "data",
+            "_links",
+            "_actions"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TermsReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "terms"
+          ],
+          "type": "string"
+        },
+        "locale": {
+          "enum": [
+            "en",
+            "ua",
+            "cs"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "accepted_at",
+        "digest",
+        "kind",
+        "locale",
+        "version"
+      ],
+      "type": "object"
+    }
+  },
+  "resource": {
+    "get": {
+      "operationId": "v2_terms",
+      "responses": {
+        "200": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Terms"
+              }
+            },
+            "application/vnd.tea-taster+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsEnvelope"
+              }
+            }
+          },
+          "description": "",
+          "headers": {
+            "Vary": {
+              "description": "Varies on Accept and Cookie.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          },
+          "description": "",
+          "headers": {
+            "Vary": {
+              "description": "Varies on Accept and Cookie.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "406": {
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          },
+          "description": "",
+          "headers": {
+            "Vary": {
+              "description": "Varies on Accept and Cookie.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "cookieAuth": []
+        },
+        {}
+      ],
+      "tags": [
+        "account"
+      ]
+    },
+    "post": {
+      "operationId": "v2_accept_terms",
+      "parameters": [
+        {
+          "in": "header",
+          "name": "X-CSRFToken",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TermsAcceptanceRequest"
+            }
+          }
+        },
+        "required": true
+      },
+      "responses": {
+        "200": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Terms"
+              }
+            },
+            "application/vnd.tea-taster+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsEnvelope"
+              }
+            }
+          },
+          "description": "",
+          "headers": {
+            "Vary": {
+              "description": "Varies on Accept and Cookie.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "400": {
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          },
+          "description": "",
+          "headers": {
+            "Vary": {
+              "description": "Varies on Accept and Cookie.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          },
+          "description": "",
+          "headers": {
+            "Vary": {
+              "description": "Varies on Accept and Cookie.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "406": {
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          },
+          "description": "",
+          "headers": {
+            "Vary": {
+              "description": "Varies on Accept and Cookie.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          },
+          "description": "",
+          "headers": {
+            "Vary": {
+              "description": "Varies on Accept and Cookie.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "415": {
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          },
+          "description": "",
+          "headers": {
+            "Vary": {
+              "description": "Varies on Accept and Cookie.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "cookieAuth": []
+        },
+        {}
+      ],
+      "tags": [
+        "account"
+      ]
+    }
+  }
+}

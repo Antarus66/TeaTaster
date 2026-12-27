@@ -9,6 +9,8 @@ const page = [400, 403];
 // Each operation also supports a negotiation failure. Keep the two wheel
 // reads and these product cases independent of the served document and live plan.
 const operations = [
+  ['GET', 'account/terms/', [200], [403]],
+  ['POST', 'account/terms/', [200], [400, 403, 409, 415]],
   ['GET', 'session/', [200], [503]],
   ['DELETE', 'session/', [204], [400, 403]],
   ['GET', 'tea-types/', [200], [403]],

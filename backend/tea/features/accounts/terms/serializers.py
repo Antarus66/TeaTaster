@@ -36,9 +36,7 @@ class TermsReceiptSerializer(serializers.Serializer):
 
 
 class TermsSerializer(serializers.Serializer):
-    state = serializers.ChoiceField(
-        choices=["registration", "required", "current", "notice"]
-    )
+    state = serializers.CharField()
     version = serializers.CharField()
     documents = TermsDocumentSerializer(many=True)
     receipt = TermsReceiptSerializer(allow_null=True)

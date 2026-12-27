@@ -51,6 +51,17 @@ def resource_schemas(schemas):
     if "TermsAcceptanceRequest" in schemas:
         schemas["TermsAcceptanceRequest"]["properties"]["accepted"]["enum"] = [True]
     if "Terms" in schemas:
+        schemas["Terms"]["properties"]["state"]["enum"] = [
+            "registration",
+            "required",
+            "current",
+            "notice",
+        ]
+        for component in ("TermsDocument", "TermsReceipt"):
+            fields = schemas[component]["properties"]
+            fields["kind"]["enum"] = ["terms"]
+            fields["locale"]["enum"] = ["en", "ua", "cs"]
+            fields["digest"]["pattern"] = "^[0-9a-f]{64}$"
         schemas["Terms"]["properties"]["receipt"] = {
             "oneOf": [reference("TermsReceipt"), {"enum": [None]}]
         }

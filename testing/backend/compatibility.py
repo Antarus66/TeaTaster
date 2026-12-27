@@ -13,6 +13,7 @@ from pathlib import Path
 
 import czech_contract
 import retirement
+import terms_contract
 import v1_contract
 import v2_contract
 from contracts import Stage, fingerprint
@@ -462,7 +463,10 @@ def check(root, reference):
     expected = v1_contract.expected_schema(czech_contract.expected_schema(schema))
     runtime["mixed"] = True
     return Run(root).run(
-        runtime, retirement.active_schema(v2_contract.expected_schema(expected))
+        runtime,
+        terms_contract.extend_schema(
+            retirement.active_schema(v2_contract.expected_schema(expected))
+        ),
     )
 
 
