@@ -152,3 +152,15 @@ For the publication journey, create a superuser named `browser-admin` only in th
 ### Existing local GitHub OAuth app
 
 If GitHub still lists `http://localhost:3000/api/auth/callback/github` for the previous NextAuth app, use `docker compose -f compose.yaml -f compose.github.yaml up -d --build` with development settings and open `http://localhost:8080`. The additional loopback listener forwards only the GitHub callback to Django. Keep port 3000 available. Use the standard Compose configuration once the provider is registered for the new URL.
+
+## Source and redistribution
+
+The [proprietary notice](LICENSE) permits portfolio inspection and professional
+review. Public visibility and GitHub's [platform permissions](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content)
+do not grant general permission to ship a copy. Contact the repository owner
+for written permission before reuse outside that scope, including a free
+public deployment. Do not include private data in a public request.
+
+See the [third-party inventory](THIRD_PARTY_NOTICES.md) before distribution.
+The source notice is separate from the service terms and users' rights in
+their content.
