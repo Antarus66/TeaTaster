@@ -7,7 +7,7 @@ import {
   loadCollection,
   writeTea,
 } from '@/features/tea-collection/services/teaService';
-import type { TeaChange } from '@/features/tea-collection/types/api';
+import type { TeaChange } from '@/features/tea-collection/types/resources';
 
 function useArchive(revision: number) {
   const [expanded, setExpanded] = useState(false);

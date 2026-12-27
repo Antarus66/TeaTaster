@@ -38,7 +38,10 @@ test('retry and reconnect never alter the draft or its locked request', async ()
   expect(result.current.wheel).toBe(old);
   await act(async () => result.current.retry());
   expect(result.current.wheel).toEqual(JSON.parse(JSON.stringify(full)));
-  expect(read.mock.calls).toEqual([['wheels/7/'], ['wheels/7/']]);
+  expect(read.mock.calls).toEqual([
+    ['wheels/7/', undefined, 'GET', { version: 'v2' }],
+    ['wheels/7/', undefined, 'GET', { version: 'v2' }],
+  ]);
   expect(JSON.stringify(draft)).toBe(before);
   expect(localStorage.getItem('tea.drafts')).toBe(before);
   expect(submission(draft)).toEqual(draft.pending);
