@@ -21,21 +21,81 @@ test('only the complete reviewed Linux wheel raster matches its board', async ()
   const runner = Buffer.from(original);
   const pixel = (x, y) => (y * 1440 + x) * 4;
   runner[pixel(468, 361) + 1]++;
-  assert.equal(matchesRunnerWheel(path, original, runner), false);
+  assert.equal(matchesRunnerWheel(path, original, runner, 1440, 900), false);
   runner[pixel(942, 337) + 2]--;
   runner[pixel(930, 412) + 2]++;
   runner[pixel(974, 441) + 2]++;
-  assert.equal(matchesRunnerWheel(path, original, runner), true);
-  assert.equal(matchesRunnerWheel(root + '4-review-single.png', original, runner), false);
+  assert.equal(matchesRunnerWheel(path, original, runner, 1440, 900), true);
   assert.equal(
-    matchesRunnerWheel('verification/references/1-workspace.png', original, runner),
+    matchesRunnerWheel(root + '4-review-single.png', original, runner, 1440, 900),
+    false,
+  );
+  assert.equal(
+    matchesRunnerWheel('verification/references/1-workspace.png', original, runner, 1440, 900),
     false,
   );
   runner[pixel(469, 361)] ^= 1;
-  assert.equal(matchesRunnerWheel(path, original, runner), false);
+  assert.equal(matchesRunnerWheel(path, original, runner, 1440, 900), false);
   runner[pixel(469, 361)] ^= 1;
   runner[pixel(468, 361) + 1]++;
-  assert.equal(matchesRunnerWheel(path, original, runner), false);
+  assert.equal(matchesRunnerWheel(path, original, runner, 1440, 900), false);
+});
+
+test('runner edge patterns are exact and bound to the reviewed board size', async () => {
+  const root = referenceHost('linux', 'x64');
+
+  for (const [board, width, height, changes] of [
+    ['1-workspace.png', 1440, 900, [[942, 337, -1]]],
+    [
+      '5-guest.png',
+      1440,
+      900,
+      [
+        [1314, 410, -1],
+        [1113, 645, -1],
+        [1287, 654, 1],
+        [1186, 683, 1],
+        [1164, 747, -1],
+      ],
+    ],
+    [
+      '12-phone-tasting.png',
+      390,
+      844,
+      [
+        [110, 199, -1],
+        [312, 442, 1],
+      ],
+    ],
+    [
+      '13-phone-uk.png',
+      390,
+      844,
+      [
+        [110, 199, -1],
+        [312, 442, 1],
+      ],
+    ],
+  ]) {
+    const path = root + board;
+    const original = await sharp(path).ensureAlpha().raw().toBuffer();
+    const runner = Buffer.from(original);
+    const matches = () => matchesRunnerWheel(path, original, runner, width, height);
+
+    for (const [x, y, blue] of changes) {
+      assert.equal(matches(), false);
+      runner[(y * width + x) * 4 + 2] += blue;
+    }
+
+    assert.equal(matches(), true);
+    assert.equal(matchesRunnerWheel(path, original, runner, height, width), false);
+    const png = await sharp(runner, { raw: { width, height, channels: 4 } })
+      .png()
+      .toBuffer();
+    await compare(path, png, () => assert.fail('Reviewed frame rejected'));
+    runner[0] ^= 1;
+    assert.equal(matches(), false);
+  }
 });
 
 test('one unexpected pixel is a failure with all three artifacts', async () => {
