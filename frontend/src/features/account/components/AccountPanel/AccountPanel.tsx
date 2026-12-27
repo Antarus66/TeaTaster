@@ -49,17 +49,17 @@ function Details({ name, email, method, receipt }: AccountDetails) {
     [t('memberAccount.method'), method || t('memberAccount.noMethod')],
     [t('memberAccount.accepted'), accepted],
   ];
+  const fields = rows.map(([label, value]) => (
+    <div key={label}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  ));
+
   return (
     <Panel className={styles.card}>
       <Heading size="card">{t('memberAccount.details')}</Heading>
-      <dl>
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <dl>{fields}</dl>
     </Panel>
   );
 }
