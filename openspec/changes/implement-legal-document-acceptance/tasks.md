@@ -23,7 +23,7 @@ After group 1 consume the public legal reader. Wait for group 2 before live inte
 
 - [x] 3.1 Reuse or extend Checkbox, Button and paper layouts first. Add typed examples for unchecked, checked, unavailable, stale and submitted states. Verify keyboard behavior in the catalog.
 - [x] 3.2 Add narrow feature aliases, explicit service outputs and independent examples. Test request bodies, success, invalid payloads, stale versions and owner boundaries.
-- [ ] 3.3 Connect the approved registration card and change notice. Test disabled submit, legal reader focus return, retry, preserved drafts and the existing destination.
+- [x] 3.3 Connect the approved registration card and change notice. Test disabled submit, legal reader focus return, retry, preserved drafts and the existing destination.
 - [ ] 3.4 For account acceptance, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for terms lookup, initial acceptance, duplicate, stale and returning-member states. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
 
 ## 4. Combined verification
@@ -31,7 +31,7 @@ After group 1 consume the public legal reader. Wait for group 2 before live inte
 After groups 2 and 3 supply a verified account contract to the data worker. Serialize the final run with other schema changes.
 
 - [x] 4.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
-- [ ] 4.2 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
+- [x] 4.2 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
 - [ ] 4.3 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
 - [ ] 4.4 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
 - [ ] 4.5 Give the permanent registration story IDs and comparison evidence to the coordinator. Verify the shared final cleanup receipt from implement-account-data-management before closing this task.

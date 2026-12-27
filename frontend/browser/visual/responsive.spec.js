@@ -129,6 +129,7 @@ async function member(page) {
     page.route(matches(path), (r) =>
       r.request().method() === 'GET' ? respond(r, json) : r.fallback(),
     );
+  await currentTerms(page);
   await stub('session/', session('[Account name]', { email: '[email, if shared]' }));
   await stub('tea-types/', [
     { id: 1, name: 'Oolong' },
@@ -481,7 +482,6 @@ test('short screens keep long profile details and all drawer destinations access
 }) => {
   await member(page);
   const name = 'Олександр'.repeat(24);
-  await currentTerms(page);
   await page.route(pattern('session/'), (r) =>
     respond(r, session(name, { email: 'a'.repeat(120) + '@example.test' })),
   );

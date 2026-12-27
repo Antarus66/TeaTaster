@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, LegalFooter } from '@/design-system';
+import { Button } from '@/design-system';
 import { Failure } from '@/shared/http';
 import { languageFor } from '@/shared/i18n/format';
 import { useSession } from '@/features/account/hooks/useSession';
@@ -119,17 +119,14 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
 
   const available = review && (state === 'notice' || reviewedDocument(review, locale));
   return (
-    <>
-      <Registration
-        key={[locale, review?.data.version, stage === 'stale'].join('/')}
-        mode={state ?? (pending ? 'registration' : 'required')}
-        stage={!available || failed ? 'unavailable' : stage}
-        version={review?.data.version}
-        onAgree={agree}
-        onRetry={refresh}
-        onLeave={leave}
-      />
-      <LegalFooter />
-    </>
+    <Registration
+      key={[locale, review?.data.version, stage === 'stale'].join('/')}
+      mode={state ?? (pending ? 'registration' : 'required')}
+      stage={!available || failed ? 'unavailable' : stage}
+      version={review?.data.version}
+      onAgree={agree}
+      onRetry={refresh}
+      onLeave={leave}
+    />
   );
 }

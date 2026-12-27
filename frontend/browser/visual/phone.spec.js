@@ -1,5 +1,5 @@
 const { pattern } = require('#browser/shared/api/protocol.js');
-const { respond } = require('#browser/shared/api/mocks.js');
+const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, sampleWheel, choiceId } = require('#browser/shared/contracts.js');
 
@@ -36,6 +36,7 @@ async function workspace(page, member = true) {
 
     return respond(r, [{ id: 1, name: 'Oolong' }]);
   });
+  if (member) await currentTerms(page);
   await page.goto('/new-degustation');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('width', '358px');
   await expect(page.locator('[data-aroma-wheel]')).toHaveCSS('height', '358px');
