@@ -11,13 +11,7 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
   if (a.info.width === b.info.width && a.info.height === b.info.height) {
     if (a.data.equals(b.data)) return;
 
-    if (
-      a.info.width === 1440 &&
-      a.info.height === 900 &&
-      matchesRunnerWheel(expectedPath, a.data, b.data)
-    ) {
-      return;
-    }
+    if (matchesRunnerWheel(expectedPath, a.data, b.data, a.info.width, a.info.height)) return;
   }
 
   const width = Math.max(a.info.width, b.info.width);
