@@ -4,19 +4,19 @@
 
 Start independently in testing/deployment and the evidence extension for deployment/release.py. Serialize the final edit with the deployment owner.
 
-- [ ] 1.1 Map each accepted requirement in coverage.md to a test, existing evidence source or justified conditional decision. Verify every rejected item remains excluded.
-- [ ] 1.2 Bind revision, configuration, policy, document digest, host, image identities and rollback target. Test rejection of unknown, stale, forged, incomplete or local-only live evidence.
-- [ ] 1.3 Keep harden-production-deployment and deploy-lightsail-neon evidence owners intact. Test that preparation, approval and publication remain distinct.
+- [x] 1.1 Map each accepted requirement in coverage.md to a test, existing evidence source or justified conditional decision. Verify every rejected item remains excluded.
+- [x] 1.2 Bind revision, configuration, policy, document digest, host, image identities and rollback target. Test rejection of unknown, stale, forged, incomplete or local-only live evidence.
+- [x] 1.3 Keep harden-production-deployment and deploy-lightsail-neon evidence owners intact. Test that preparation, approval and publication remain distinct.
 
 ## 2. Security checks
 
 After group 1 reserve security fixtures and the relevant deployment configuration. Coordinate provider, gateway and API edits with their owners.
 
-- [ ] 2.1 Verify HTTPS redirects, domain allowlist, environment isolation, trusted forwarding, HSTS disposition, secure cookies, CSRF, CSP and permitted assets. Test unsafe alternatives fail closed.
-- [ ] 2.2 Verify retired product 404 before redirect, v2 negotiation, ETags, CSRF, private caches, development reader denial, internal /api/v1/ready/, private origins, staff MFA and database least privilege. Exercise a denied action for each protected boundary.
-- [ ] 2.3 Check throttling, cross-account isolation, CSRF failures, sensitive log markers and safe public errors. Confirm no shared token or private record reaches diagnostics.
-- [ ] 2.4 Automate dependency vulnerability checks and secret detection with safe synthetic fixtures. Confirm clean and failing outcomes without adding dependency license checks.
-- [ ] 2.5 Verify separate security and availability alerts reach a restricted destination. Confirm there is no new application error monitoring service.
+- [x] 2.1 Verify HTTPS redirects, domain allowlist, environment isolation, trusted forwarding, HSTS disposition, secure cookies, CSRF, CSP and permitted assets. Test unsafe alternatives fail closed.
+- [x] 2.2 Verify retired product 404 before redirect, v2 negotiation, ETags, CSRF, private caches, development reader denial, internal /api/v1/ready/, private origins, staff MFA and database least privilege. Exercise a denied action for each protected boundary.
+- [x] 2.3 Check throttling, cross-account isolation, CSRF failures, sensitive log markers and safe public errors. Confirm no shared token or private record reaches diagnostics.
+- [x] 2.4 Automate dependency vulnerability checks and secret detection with safe synthetic fixtures. Confirm clean and failing outcomes without adding dependency license checks.
+- [x] 2.5 Verify separate security and availability alerts reach a restricted destination. Confirm there is no new application error monitoring service.
 
 ## 3. Recovery and rollback
 
