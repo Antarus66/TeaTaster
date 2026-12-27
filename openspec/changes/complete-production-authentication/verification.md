@@ -62,11 +62,56 @@ the action. Storing only a flag in the caller session would allow
 concurrent consumers to read the same value. Database session markers
 avoid an additional model or migration. No exception was added.
 
+## Provider verification on 2026-12-27
+
+The local candidate based on `90e8e70` passed both modes of
+`python3 testing/backend/verify.py`. Each ran 111 harness tests,
+294 application tests and 21 without historical adapters. No tests
+failed or skipped. The harness compared 181 historical requests,
+110 routes, 15 migrations and 21 schema operations.
+
+Accounts owns verification. A mismatched Google return reproduced
+an unintended profile and login-time update before the existing
+proof check. Allauth verifies OAuth state before profile population
+and attaches the challenge after lookup. The adapter marks verification
+states while preserving allauth's randomness. That mark can only
+reject a profile update. The service rechecks the linked principal,
+owner, session and one-time challenge before issuing proof. The
+same rule serves both checks with bounded lookups and no new locks,
+schema, tokens, exemptions or automatic deletion. Each of the three
+providers now passes the mismatch regression with profile and time
+unchanged. All 15 focused callback, provider and renewal tests passed.
+
+The [provider decisions](../../../backend/tea/features/accounts/README.md#production-urls-and-removal)
+use the public privacy page for deletion instructions. No mandatory
+machine callback was identified for these app types. The URL tool
+uses the deployment validator and reads the notice inventory without
+provider credentials. All 35 deployment tests and three notice build
+tests passed. The preview emitted example URLs. Production mode
+correctly refused the preview, without printing registration values.
+
+The disposable gateway on port 8612 passed 19 Chromium journeys in
+`browser/account/{auth,notices,providers}.spec.js` with simulated
+identity providers. The home links and unversioned terms and privacy
+routes worked directly, including English, Ukrainian and Czech.
+Anonymous visits returned 200 without redirects or API calls. The
+privacy page described closure, contact and identity verification.
+All six provider and entry combinations preserved the guest draft
+on cancellation. Keyboard and visual order, login, draft handoff,
+explicit save and logout checks passed. Account browser tests own
+these assertions. Named helpers separate provider order from navigation,
+keep cancellation cases together and reuse the real session fixture.
+No TypeScript, component or public API changed. Frontend lint,
+typechecking and 358 unit tests passed with 93 architecture warnings.
+The full frontend run was still in progress at worker handoff.
+
 ## Outstanding integration
 
 No live provider, production data or dashboard was accessed. Verify
 registered callback, privacy, terms and deletion requirements for each
-app. Confirm the provider challenge behavior on the authorized candidate.
+app. Check the effective published instructions and delivery to the
+verified privacy address. Confirm the provider challenge behavior on
+the authorized candidate. Recheck API evidence on the integrated revision.
 Check pending acceptance, both chooser entry points, draft handoff,
 unlinking and full erasure with the integrated account service. A
 successful local return gives no authority to release the application.

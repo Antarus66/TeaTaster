@@ -39,19 +39,56 @@ The provider and UID identify the account. The session uses the name
 and optional avatar. Email is optional, discarded on receipt and never
 used to join accounts. Existing local email addresses remain unchanged.
 Provider access and refresh tokens are transient. For existing deployments,
-confirm returning logins, then count legacy tokens with
-`python manage.py remove_provider_tokens`. After approval, repeat with
-`--apply`. The command removes tokens only for the listed providers.
-It preserves accounts and does not revoke external grants. Old profile
-payloads are replaced with filtered fields on the next provider login.
+confirm returning logins, then count legacy rows with
+`python manage.py remove_provider_tokens`. Resolve the grant review
+below before approving `--apply`. This removes local token rows for
+the listed providers only. External grants and accounts remain intact.
+The next provider login replaces old payloads with filtered fields.
 
-Review existing app grants in the provider dashboards. GitHub may reuse
-prior permissions when scope is omitted. See
-[GitHub OAuth authorization](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps),
-[Google production verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification)
-and [Meta deletion requests](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/data-deletion-callback).
-Verify the actual privacy, terms and deletion pages on the registered
-origin and record which providers accept instructions before launch.
+## Production URLs and removal
+
+From the repository root use Node 24 and Python 3.12. Run
+`python3 deployment/provider_urls.py --preview` for illustrative URLs.
+For production, export the [approved public identity](../../../../frontend/ARCHITECTURE.md#public-identity)
+and run `python3 deployment/provider_urls.py --config /secure/tea/config.json`.
+The [registration tool](../../../../deployment/provider_urls.py) checks the
+gateway origin, effective release, profile and both notice snapshots.
+It prints public links only. It never contacts a provider or writes settings.
+
+Use the stable homepage, `/privacy` and `/terms` paths on the same origin.
+The privacy page also carries deletion instructions. Keep version links
+for historical documents. Check the actual app type and registration
+before enabling traffic. The following decisions use the public provider
+guidance reviewed on 2026-12-27.
+
+| Provider | Registration checks | Selected removal mechanism |
+| --- | --- | --- |
+| Google web OAuth | Verify domain and brand, homepage description, privacy and terms links, contact and redirect URI. Disclose Google data access, use, storage and sharing. [OAuth policies](https://developers.google.com/identity/protocols/oauth2/policies) and [brand verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification) | Use the privacy instructions. The reviewed web OAuth guidance specifies no mandatory deletion callback. |
+| Meta Facebook Login | Set app domain, monitored contact, privacy, terms and valid OAuth redirect URI. [App settings](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/basic-settings) | Select the **instructions** option for User Data Deletion and supply `/privacy` as an absolute URL. Meta permits instructions in the privacy policy and describes a [separate optional callback](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/data-deletion-callback). |
+| GitHub OAuth App | Set homepage and authorization callback. Verify prior permissions because omitting scope can reuse earlier grants. [OAuth registration](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) and [authorization](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) | Link the privacy instructions from the homepage. The reviewed OAuth App registration describes no deletion webhook field. |
+
+Open each link signed out. Verify the operator receives requests at
+the published privacy address, including after a provider is disconnected.
+Verify identity and clarify whether the requester wants only provider data
+removed or explicitly wants to close the whole account. Protect other
+owners and unrelated data. Full closure uses the account erasure service
+after verification and confirmation. A request, OAuth return or external
+unlink alone never authorizes full erasure. If the selected product
+requires a machine callback, stop release and implement the verified
+provider-specific contract before registration.
+
+### External grants
+
+Review Google project and client ownership before retiring permissions.
+[Google policy](https://developers.google.com/identity/protocols/oauth2/policies)
+requires revocation when access or previously granted scopes are no longer
+needed. Follow [Google's revocation procedure](https://developers.google.com/identity/protocols/oauth2/web-server#tokenrevoke)
+for the confirmed user and project before removing affected credentials.
+Revocation can invalidate that user's grants across **all** clients in
+the project. Local rows alone cannot establish that scope or intent.
+Never bulk-revoke grants on sign-in or logout. If a necessary revocation
+cannot be verified, keep it open and resolve it with the provider before
+sign-off. Keep credentials and personal information out of evidence.
 
 ## Recent identity confirmation
 

@@ -85,22 +85,30 @@ def start_verification(request, provider, purpose):
     return _issue(request, _CHALLENGE, principal, purpose)
 
 
+def matches_verification(request, account):
+    """Reject a mismatched principal before allauth profile updates."""
+    record = request.session.get(_CHALLENGE)
+    if not record:
+        return False
+    principal = record["principal"]
+    return (
+        account.provider == principal["provider"]
+        and account.uid == principal["uid"]
+        and principal == _principal(request)
+    )
+
+
 def finish_verification(request, account, challenge):
     record = request.session.get(_CHALLENGE)
     if not record or record["marker"] != challenge:
         return False
+    matches = matches_verification(request, account)
     request.session.pop(_CHALLENGE)
     if _marker(record).delete()[0] != 1:
         return False
-    principal = record["principal"]
-    if (
-        principal != _principal(request)
-        or account.user_id != request.user.pk
-        or account.provider != principal["provider"]
-        or account.uid != principal["uid"]
-    ):
+    if not matches or account.user_id != request.user.pk:
         return False
-    _issue(request, _PROOF, principal, record["purpose"])
+    _issue(request, _PROOF, record["principal"], record["purpose"])
     return True
 
 
