@@ -32,9 +32,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
       - run: |
           python3 -m pip install --only-binary=:all: boto3==1.45.8 botocore==1.45.8
           docker pull postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+      - name: Pin the isolated replay worker before authentication
+        if: github.event.schedule == '17 4 1 * *' || inputs.operation == 'drill'
+        run: |
+          image=$(docker build --quiet backend)
+          [[ "$image" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "TEA_DRILL_IMAGE=$image" >> "$GITHUB_ENV"
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ vars.TEA_ROLE_ARN }}
@@ -44,6 +53,7 @@ jobs:
           mask-aws-account-id: true
       - name: Check protected copy
         env:
+          TEA_REMOVAL_BUCKET: ${{ vars.TEA_REMOVAL_BUCKET }}
           BACKUP_BUCKET: ${{ vars.TEA_BACKUP_BUCKET }}
           BACKUP_PARAMETER: ${{ vars.TEA_BACKUP_PARAMETER }}
           NEON_HOST: ${{ vars.TEA_NEON_HOST }}

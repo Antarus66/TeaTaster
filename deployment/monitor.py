@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 import json
+import math
 import os
 import re
 
@@ -17,16 +18,41 @@ def latest(s3, bucket, prefix):
     return json.loads(data["Body"].read())
 
 
+def verified_drill(drill, database, now):
+    try:
+        completed = datetime.fromisoformat(drill["created"])
+        verified = datetime.fromisoformat(drill["verified_at"])
+        return (
+            timedelta() <= now - completed <= timedelta(days=32)
+            and timedelta() <= completed - verified <= timedelta(hours=1)
+            and drill["database"] == database
+            and type(drill["watermark"]) is int
+            and drill["watermark"] >= 0
+            and isinstance(drill["head_version"], str)
+            and drill["head_version"] not in ("", "null")
+            and bool(re.fullmatch(r"[a-f0-9]{64}", drill["journal_sha256"]))
+            and bool(re.fullmatch(r"sha256:[a-f0-9]{64}", drill["image"]))
+            and bool(re.fullmatch(r"[a-f0-9]{32}", drill["run"]))
+            and type(drill["replays"]) is int
+            and drill["replays"] == 2
+            and type(drill["sessions"]) is int
+            and drill["sessions"] == 0
+            and type(drill["seconds"]) in (int, float)
+            and math.isfinite(drill["seconds"])
+            and drill["seconds"] > 0
+        )
+    except (TypeError, ValueError, KeyError):
+        return False
+
+
 def fresh(s3, bucket, database, now):
     copy = latest(s3, bucket, "receipts")
     drill = latest(s3, bucket, "drills")
     age = now - datetime.fromisoformat(copy["created"])
-    since_drill = now - datetime.fromisoformat(drill["created"])
     if not (
         timedelta(0) <= age <= timedelta(hours=26)
-        and timedelta(0) <= since_drill <= timedelta(days=32)
-        and re.fullmatch(r"[a-f0-9]{32}", drill["run"])
-        and drill["seconds"] > 0
+        and verified_drill(drill, database, now)
+        and "tea_termsreceipt" in copy["tables"]
         and re.fullmatch(r"[a-f0-9]{32}", copy["run"])
         and copy["key"] == f"archives/{copy['run']}.dump"
         and copy["version"] not in (None, "null", "")
