@@ -273,3 +273,12 @@ no components, tokens, product states, stories or routes. The existing
 typed examples remain the source of all 19 boards. A missing catalog entry
 fails before capture. The one-pixel regression fixture verifies that the
 expected, actual and diff artifacts survive a mismatch.
+
+Board 3 still exercises the same history drawer. The selected A revision 1
+adds the member initial and Account after My teas. The local drafts link
+remains above the four legal links. Reviewed the Mac and Linux captures
+against the approved desktop menu and the previous board. The fixture
+keeps history active, Pat's initial and the keyboard focus ring. Linux font
+metrics allow all four links on the first line. The original 3-drawer.png
+and its hash are retained on each platform. Compare the active drawer with
+3-member-drawer.png. No other board changed for this menu.

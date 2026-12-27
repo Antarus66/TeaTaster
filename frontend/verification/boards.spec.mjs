@@ -74,7 +74,7 @@ for (const { id, name, story, viewport, locale } of boards) {
       caret: 'hide',
       fullPage: false,
     });
-    const file = id + '-' + name + '.png';
+    const file = id === 3 ? '3-member-drawer.png' : id + '-' + name + '.png';
 
     if (process.env.TEA_CANDIDATES === '1') {
       await writeFile(info.outputPath(file), png);

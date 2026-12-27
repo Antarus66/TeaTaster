@@ -23,7 +23,9 @@ export function artifacts() {
 }
 
 export function boardHashes() {
-  return boards.map(({ id, name }) => {
+  // Keep the original drawer digest alongside its reviewed replacement.
+  const references = [...boards, { id: 3, name: 'member-drawer' }];
+  return references.map(({ id, name }) => {
     const file = id + '-' + name + '.png';
 
     return (
