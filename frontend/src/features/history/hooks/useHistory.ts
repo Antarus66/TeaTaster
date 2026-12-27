@@ -46,14 +46,11 @@ export function useHistory() {
   }, [page, query, revision, turn]);
 
   function goToPage(next: number) {
-    if (source) {
-      const relation = next > page ? 'next' : 'prev';
+    const relation = next > page ? 'next' : 'prev';
 
-      if (Math.abs(next - page) !== 1 || !source._links[relation]) return;
+    if (Math.abs(next - page) !== 1 || !source?._links[relation]) return;
 
-      setTurn({ from: source, relation });
-    }
-
+    setTurn({ from: source, relation });
     setPending(true);
     setPage(next);
   }
@@ -69,10 +66,6 @@ export function useHistory() {
     setRevision((n) => n + 1);
   }
 
-  // Only legacy responses use a fixed page size to infer available navigation.
-  const legacySize = 20;
-  const canPrevious = source ? !!source._links.prev : page > 1 && (data?.total ?? 0) > legacySize;
-  const canNext = source ? !!source._links.next : page * legacySize < (data?.total ?? 0);
   return {
     query,
     types,
@@ -83,7 +76,7 @@ export function useHistory() {
     page,
     goToPage,
     refresh,
-    canPrevious,
-    canNext,
+    canPrevious: !!source?._links.prev,
+    canNext: !!source?._links.next,
   };
 }

@@ -73,10 +73,10 @@ test('purges only the confirmed snapshot in sequential batches', async () => {
   pending.push(entries[0]);
   expect(send).toHaveBeenCalledTimes(1);
   await done;
-  expect(send.mock.calls.map(([, body]) => body.ids.length)).toEqual([100, 100, 1]);
-  expect(send.mock.calls.flatMap(([, body]) => body.ids)).toEqual(ids);
+  expect(send.mock.calls.map(([body]) => body.ids.length)).toEqual([100, 100, 1]);
+  expect(send.mock.calls.flatMap(([body]) => body.ids)).toEqual(ids);
 
-  for (const [, body] of send.mock.calls) {
+  for (const [body] of send.mock.calls) {
     expect(Object.keys(body.entry_versions)).toEqual(body.ids.map(String));
 
     for (const id of body.ids) expect(body.entry_versions[id]).toBe(entries[id - 1].entry_version);
