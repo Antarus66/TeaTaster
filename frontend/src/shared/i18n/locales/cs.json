@@ -1,4 +1,17 @@
 {
+  "registration": {
+    "join": "Vytvořit účet",
+    "registration": "Než budete pokračovat, přečtěte si zásady ochrany osobních údajů.",
+    "agree": "Souhlasím s podmínkami používání.",
+    "title": "Podmínky používání",
+    "required": "Pro ukládání změn si přečtěte a přijměte platné podmínky. Svůj účet můžete dál spravovat nebo se odhlásit.",
+    "notice": "Podmínky se změnily. Nový souhlas není nutný.",
+    "accept": "Přijmout podmínky",
+    "later": "Pokračovat bez souhlasu",
+    "stale": "Podmínky se změnily. Před souhlasem si přečtěte nové znění.",
+    "unavailable": "Podmínky se nepodařilo ověřit. Zkuste to znovu.",
+    "submitted": "Souhlas byl uložen. Obnovujeme relaci…"
+  },
   "notices": {
     "legal": "Provozovatel",
     "privacy": "Soukromí",

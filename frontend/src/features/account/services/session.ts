@@ -13,6 +13,11 @@ export async function readSession(): Promise<Session> {
   return source.data;
 }
 
+export function termsSource(session: Session): Discovery | undefined {
+  const source = sources.get(session);
+  return source?._links.terms ? source : undefined;
+}
+
 export async function endSession(session: Session): Promise<void> {
   const from = sources.get(session);
 
