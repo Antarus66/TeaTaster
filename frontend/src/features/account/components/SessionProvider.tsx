@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/router';
 
 import { providerTarget } from '@/shared/http';
 import { Alert, Input, type SignInProvider } from '@/design-system';
@@ -18,6 +19,8 @@ export function SessionProvider<Item>({
 }: LogoutCleanup<Item> & { children: ReactNode }) {
   const { t } = useTranslation();
   const [open, show] = useState(false);
+  const [erased, setErased] = useState(false);
+  const router = useRouter();
   const providerForm = useRef<HTMLFormElement>(null);
   const returnPath = useRef<HTMLInputElement>(null);
   const sessionState = useSessionState(show);
@@ -25,6 +28,24 @@ export function SessionProvider<Item>({
   const { notice, logout } = useLogout(sessionState, cleanup);
   const failedSignIn = failed || (session && !session.csrf);
   const status = failedSignIn ? 'failed' : session ? 'ready' : 'loading';
+
+  useEffect(() => {
+    if (!erased) return;
+
+    const clear = () => setErased(false);
+    router.events.on('routeChangeStart', clear);
+    return () => router.events.off('routeChangeStart', clear);
+  }, [erased, router.events]);
+
+  function onAccountErased() {
+    // Completing erasure must not run the optional sign-out draft cleanup.
+    sessionState.invalidate();
+    setErased(router.pathname === '/account');
+    const channel = new BroadcastChannel('tea.session');
+    channel.postMessage('erased');
+    channel.close();
+    refresh();
+  }
 
   function start(provider: SignInProvider) {
     const form = providerForm.current;
@@ -53,6 +74,9 @@ export function SessionProvider<Item>({
       value={{
         user: session?.user,
         failed,
+        checking: sessionState.checking,
+        erased,
+        onAccountErased,
         refresh,
         login: showLogin,
         logout,

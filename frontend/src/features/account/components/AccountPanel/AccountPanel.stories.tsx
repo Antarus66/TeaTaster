@@ -12,6 +12,9 @@ type Scenario =
   | 'long'
   | 'offline'
   | 'stale'
+  | 'verifiedExport'
+  | 'verifiedDelete'
+  | 'unavailable'
   | 'staff'
   | 'loading'
   | 'failure'
@@ -54,14 +57,17 @@ function Fixture({ scenario }: { scenario: Scenario }) {
       access: {
         details,
         staff: mode === 'staff',
-        verify: retry,
-        erase: mode === 'stale' ? undefined : pending,
-        exportData: mode === 'stale' ? undefined : exportData,
+        verifyExport: mode === 'unavailable' ? undefined : async () => show('verifiedExport'),
+        verifyDelete: mode === 'unavailable' ? undefined : async () => show('verifiedDelete'),
+        erase: ['stale', 'verifiedExport', 'unavailable'].includes(mode) ? undefined : pending,
+        exportData: ['stale', 'verifiedDelete', 'unavailable'].includes(mode)
+          ? undefined
+          : exportData,
       },
     };
   }
 
-  return <AccountPanel state={state} erased={erased} refresh={retry} />;
+  return <AccountPanel key={mode} state={state} erased={erased} refresh={retry} />;
 }
 
 const meta = {
@@ -76,6 +82,9 @@ export const Missing: Story = { args: { scenario: 'missing' } };
 export const Long: Story = { args: { scenario: 'long' } };
 export const Offline: Story = { args: { scenario: 'offline' } };
 export const Verification: Story = { args: { scenario: 'stale' } };
+export const VerifiedExport: Story = { args: { scenario: 'verifiedExport' } };
+export const VerifiedDelete: Story = { args: { scenario: 'verifiedDelete' } };
+export const Unavailable: Story = { args: { scenario: 'unavailable' } };
 export const Staff: Story = { args: { scenario: 'staff' } };
 export const Loading: Story = { args: { scenario: 'loading' } };
 export const Failure: Story = { args: { scenario: 'failure' } };
