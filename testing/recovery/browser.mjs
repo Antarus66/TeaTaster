@@ -139,9 +139,9 @@ export async function track(page, origin, initial) {
   };
 }
 
-// Keep a real v1 document open while the gateway and both upstreams change.
-// Its retry must stop at session discovery before sending any protected body.
-export async function staleTab(browser, origin, source, draft) {
+// Hold one retry between the v1 session check and the write. A second tab
+// starts its retry only after cutover, so even session discovery must fail.
+export async function staleTab(browser, origin, source, draft, inFlight = false) {
   const page = await browser.newPage({
     baseURL: origin,
     storageState: await source.context().storageState(),
@@ -150,22 +150,42 @@ export async function staleTab(browser, origin, source, draft) {
   await expect(retry(page)).toBeVisible();
   assert.equal(await page.locator('html').getAttribute('data-tea-api'), 'v1');
   const requests = [];
-  await page.route('**/api/**', (route) => {
+  const release = Promise.withResolvers();
+  let held = false;
+  await page.route('**/api/**', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
     requests.push([req.method(), url.pathname]);
-    if (url.origin !== origin || req.method() !== 'GET') return route.abort();
+    if (url.origin !== origin) return route.abort();
+    if (req.method() === 'GET') return route.continue();
+    if (
+      !inFlight ||
+      held ||
+      req.method() !== 'POST' ||
+      url.pathname !== '/api/v1/tastings/' ||
+      req.postData() !== JSON.stringify(draft.pending)
+    )
+      return route.abort();
+    held = true;
+    await release.promise;
     return route.continue();
   });
-  return async () => {
-    const denial = page.waitForResponse('**/api/v1/session/');
+  if (inFlight) {
     await retry(page).click();
+    await expect.poll(() => held).toBe(true);
+  }
+  return async () => {
+    const denial = page.waitForResponse(inFlight ? '**/api/v1/tastings/' : '**/api/v1/session/');
+    if (inFlight) release.resolve();
+    else await retry(page).click();
     const response = await denial;
     assert.equal(response.status(), 404);
     assert.equal(response.headers().location, undefined);
     assert.deepEqual(await response.json(), {});
     await expect(page.getByText(/Save not confirmed/)).toBeVisible();
-    assert.deepEqual(requests, [['GET', '/api/v1/session/']]);
+    const expected = [['GET', '/api/v1/session/']];
+    if (inFlight) expected.push(['POST', '/api/v1/tastings/']);
+    assert.deepEqual(requests, expected);
     assert.deepEqual((await slots(page))[draft.owner], [draft]);
     requests.length = 0;
     await page.reload();

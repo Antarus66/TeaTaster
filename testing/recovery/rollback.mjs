@@ -65,10 +65,14 @@ async function rehearse(stack) {
 
     step = 'open a pending v1 tab';
     const recover = await staleTab(browser, stack.origin, page, draft);
+    const retryInFlight = await staleTab(browser, stack.origin, page, draft, true);
     await switchTo('v2', 2);
     step = 'reject stale v1 retry and reload on v2';
+    await retryInFlight();
     await recover();
-    console.log('Old tab hit a local 404, made no write and recovered its pending draft on v2');
+    console.log(
+      'Old session and in-flight POST got 404, no fallback, both pending drafts recovered on v2',
+    );
     step = 'deny stale owner retry';
     await guardOwner(browser, stack.origin, page, 'v2', draft);
     console.log('v2 changed owner, no write, original pending draft preserved');
