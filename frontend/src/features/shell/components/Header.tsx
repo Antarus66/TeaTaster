@@ -32,14 +32,20 @@ export default function Header() {
     </Link>
   );
 
-  const link = (href: string, label: string) => {
+  const link = (href: '/' | '/collection' | '/account', label: string) => {
     return (
       <Link
         href={href}
         aria-current={currentPage === href ? 'page' : undefined}
         onClick={closeMenu}
       >
-        {user ? <NavigationItem icon={href === '/' ? 'History' : 'Leaf'} label={label} /> : label}
+        {!sessionResolved || !user ? (
+          label
+        ) : href === '/account' ? (
+          <NavigationItem memberName={user.name} label={label} />
+        ) : (
+          <NavigationItem icon={href === '/' ? 'History' : 'Leaf'} label={label} />
+        )}
       </Link>
     );
   };
@@ -71,8 +77,9 @@ export default function Header() {
             <IconButton autoFocus glyph="X" aria-label={t('ui.close')} onClick={closeMenu} />
             {brand}
           </div>
-          {link('/', t(user ? 'ui.tastings' : 'ui.home'))}
+          {link('/', t(sessionResolved && user ? 'ui.tastings' : 'ui.home'))}
           {sessionResolved && user && link('/collection', t('ui.myTeas'))}
+          {sessionResolved && user && link('/account', t('memberAccount.title'))}
           {sessionResolved && user === null && (
             <Button disabled={!ready} onClick={startTasting}>
               {t('degustation.start-degustation')}
