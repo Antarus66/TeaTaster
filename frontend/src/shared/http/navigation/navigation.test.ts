@@ -354,6 +354,7 @@ test('erasure requires an observed confirmation and discards all controls on a s
   await expect(verificationTarget(from, 'delete')).rejects.toThrow();
   const relation = 'delete-account';
   const body = { confirm: true, confirmation: offer._actions[relation].values.confirmation };
+
   for (const invalid of [
     { ...body, confirm: false },
     { ...body, owner: 'foreign' },
@@ -361,6 +362,7 @@ test('erasure requires an observed confirmation and discards all controls on a s
   ]) {
     await expect(command('v2_delete_account', { from, relation, body: invalid })).rejects.toThrow();
   }
+
   expect(mock).toHaveBeenCalledTimes(2);
   mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
   await command('v2_delete_account', { from, relation, body });

@@ -249,8 +249,9 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
 
   if (operation === 'v2_public_tasting') return entry<T>(operation, visit);
 
-  if (['v2_delete_session', 'v2_delete_account', 'v2_purge'].includes(operation))
+  if (['v2_delete_session', 'v2_delete_account', 'v2_purge'].includes(operation)) {
     throw Error('Expected a command');
+  }
 
   const { context, csrf } = await observation(visit.from);
   const selected = target(operation, visit, context);
