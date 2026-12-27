@@ -217,3 +217,12 @@ conditional requirement, or local fixtures cannot substitute for protected
 receipts and the later owner decision. Verify both private reauthentication
 and export/erasure before exposing the service. Invalidate the release if
 the revision, evidence, runtime settings or active notices change.
+
+The live API job validates the actual variant and retirement inventories
+against the generated pair, revision, full source fingerprint and local
+completion time. The trusted push retains a separate contract receipt for
+three days. It contains only fingerprints, totals, time, run and attempt.
+Require a unique unexpired image archive and contract receipt from that same
+successful first run. The controller must re-fetch and verify both digests
+and match the receipt to the release source and input before storing
+protected evidence. The raw report stays on its disposable runner.
