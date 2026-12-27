@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -75,6 +75,16 @@ function Actions({
   const { t } = useTranslation();
   const title = useId();
   const message = useId();
+  const cancelButton = useRef<HTMLButtonElement>(null);
+
+  function focusCancel() {
+    const button = cancelButton.current;
+
+    if (button && document.activeElement === button.closest('[role="dialog"]')) {
+      button.focus();
+    }
+  }
+
   const { busy, progress, confirm, cancel, verifyExport, verifyDelete, exportData, erase } =
     useAccountActions(access, erased);
 
@@ -145,6 +155,7 @@ function Actions({
         aria-labelledby={title}
         aria-describedby={message}
         maxWidth="xs"
+        slotProps={{ transition: { onEntered: focusCancel } }}
       >
         <div className={styles.sheet}>
           <Heading id={title} size="card">
@@ -152,7 +163,7 @@ function Actions({
           </Heading>
           <p id={message}>{t('memberAccount.warning')}</p>
           <div className={styles.row}>
-            <Button autoFocus onClick={cancel}>
+            <Button ref={cancelButton} autoFocus onClick={cancel}>
               {t('ui.cancel')}
             </Button>
             <Button onClick={erase}>

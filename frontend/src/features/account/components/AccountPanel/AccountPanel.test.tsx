@@ -67,6 +67,14 @@ test('exports once per intent and releases the temporary URL on success and brow
   expect(revoke).toHaveBeenCalledTimes(3);
 });
 
+test('a protected account retains export without offering any deletion or verification command', () => {
+  const access = controls();
+  render(fixture({ ...access, staff: true }));
+  expect(screen.getByRole('button', { name: 'Export data' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /delete/i })).toBeNull();
+  expect(screen.getByText('Contact the privacy team to close a staff account.')).toBeTruthy();
+});
+
 test('a replaced account cannot download a previous export or confirm another deletion', async () => {
   const access = controls();
   const { create } = downloads();
