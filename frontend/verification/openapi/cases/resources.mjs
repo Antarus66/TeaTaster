@@ -65,9 +65,9 @@ function successBody(common, method, route, status) {
 
   if (route === sharing) return grant;
 
-  // Share only the reviewed fixtures for representations that are unchanged.
+  // Resolve the reviewed example for this operation and status.
   const source = common.find(
-    (row) => row.method === method && row.path === '/api/v1/' + route && row.status === status,
+    (row) => row.method === method && row.path === '/api/v2/' + route && row.status === status,
   );
 
   if (!source) throw Error('Missing product example for ' + method + ' ' + route + ' ' + status);
