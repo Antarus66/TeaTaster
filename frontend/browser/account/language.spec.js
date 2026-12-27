@@ -1,5 +1,5 @@
 const { pattern, matches } = require('#browser/shared/api/protocol.js');
-const { respond, reject } = require('#browser/shared/api/mocks.js');
+const { currentTerms, respond, reject } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, choiceId } = require('#browser/shared/contracts.js');
 const { fixture } = require('#browser/shared/fixture.js');
@@ -108,6 +108,7 @@ test('tentative fields and applied history criteria retain their IDs and page', 
   page,
 }) => {
   const requests = [];
+  await currentTerms(page);
   await page.route(pattern('session/'), (r) => respond(r, session('Owner')));
   await page.route(pattern('tea-types/'), (r) => respond(r, []));
   await page.route(matches('tastings/'), (r) => {

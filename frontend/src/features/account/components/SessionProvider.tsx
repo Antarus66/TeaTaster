@@ -9,6 +9,8 @@ import { useLogout, type LogoutCleanup } from '@/features/account/hooks/useLogou
 import { SessionContext } from '@/features/account/hooks/useSession';
 import { SignInContext } from '@/features/account/hooks/signInContext';
 import { SignInDialog } from '@/features/account/components/SignInDialog';
+import { RegistrationContext } from '@/features/account/hooks/registrationContext';
+import { termsSource } from '@/features/account/services/session';
 
 export function SessionProvider<Item>({
   children,
@@ -58,7 +60,9 @@ export function SessionProvider<Item>({
     >
       <SignInContext.Provider value={{ status, start, retry: refresh }}>
         {notice && <Alert>{t(notice)}</Alert>}
-        {children}
+        <RegistrationContext.Provider value={session && termsSource(session)}>
+          {children}
+        </RegistrationContext.Provider>
         <form ref={providerForm} method="post" hidden>
           <Input type="hidden" name="csrfmiddlewaretoken" value={session?.csrf ?? ''} />
           <Input type="hidden" name="next" ref={returnPath} />

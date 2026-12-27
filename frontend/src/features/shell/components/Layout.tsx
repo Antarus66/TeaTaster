@@ -4,6 +4,7 @@ import { Surface } from '@/design-system';
 import { ProfileHeaderScope } from '@/design-system/profile/header';
 
 import Header from '@/features/shell/components/Header';
+import { RegistrationGate } from '@/features/account';
 
 export default function Layout({
   children,
@@ -15,7 +16,7 @@ export default function Layout({
   const content = (
     <>
       <Header />
-      {children}
+      <RegistrationGate>{children}</RegistrationGate>
     </>
   );
 

@@ -1,5 +1,5 @@
 const { pattern, matches } = require('#browser/shared/api/protocol.js');
-const { respond } = require('#browser/shared/api/mocks.js');
+const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, choiceId } = require('#browser/shared/contracts.js');
 const { filter } = require('#browser/history/filters.js');
@@ -481,6 +481,7 @@ test('short screens keep long profile details and all drawer destinations access
 }) => {
   await member(page);
   const name = 'Олександр'.repeat(24);
+  await currentTerms(page);
   await page.route(pattern('session/'), (r) =>
     respond(r, session(name, { email: 'a'.repeat(120) + '@example.test' })),
   );
