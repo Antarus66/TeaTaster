@@ -20,6 +20,14 @@ The KVS record has version 1, the canonical `host`, the exact `deployment` and a
 
 ## Request handling
 
+After the owner's admission decision the controller first writes an
+`opening` record with a 120-second expiry. Verify the canonical public
+journey within that window. The permanent `open` record requires the same
+deployment and store ETag after successful smoke evidence. A failed check
+closes access. A crash during the test cannot extend the window. An expired
+or malformed window returns 503. Recheck real propagation and closure at
+the intended host before activation.
+
 The viewer returns a private 404 for retired v1 paths before any redirect. The distribution accepts both viewer protocols so the gateway can selectively redirect remaining admitted HTTP requests to the canonical HTTPS origin. It trusts only the protocol supplied by CloudFront through the origin request policy. Require HTTPS with TLS 1.2 to the origin. Verify the managed load balancer's final hop and exact forwarded values during commissioning. Reject any incompatible or unverified configuration.
 
 Disable shared caching and set minimum error TTLs to zero. Forward query strings, the application and staff cookies, negotiation and conditional-write headers, CSRF, Origin and the trusted metadata in the policy. Keep access logging and raw request tracing off. The gateway emits only event type, workload class, status and request ID on bounded events. The application receives canonical forwarding values and only its session and CSRF cookies. The staff verifier alone receives the staff cookie. Failed checks or an unavailable verifier cannot admit admin access. Both deployment profiles use the same routing and browser policies.

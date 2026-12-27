@@ -108,6 +108,10 @@ reviewed schema translations and their removal conditions.
 ### Production
 
 See the [managed hosting and CI guide](deployment/HOSTING.md) for Lightsail Small, Neon Free and owner-controlled releases.
+Run `python3 -B deployment/preflight.py` from the root to check the local
+revision, public inputs and workflow hashes without signing in. The
+[offline release guide](deployment/DELIVERY.md) covers rehearsal, costs
+and the remaining provider connections.
 
 Pull requests and main run **Tea Taster CI**. A pass never changes the running service.
 Only the owner can start **Prepare release**, which closes access for maintenance

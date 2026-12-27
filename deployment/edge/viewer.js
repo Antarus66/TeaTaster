@@ -21,10 +21,13 @@ function reject(statusCode, method) {
 }
 
 function allowed(state, cookie) {
-  if (state.mode === 'open') return true;
+  if (state.mode === 'open') return state.expires === undefined;
+  const now = Math.floor(Date.now() / 1000);
+  if (state.mode === 'opening') {
+    return Number.isInteger(state.expires) && state.expires > now && state.expires <= now + 120;
+  }
   if (state.mode !== 'test' || !cookie || cookie.multiValue) return false;
 
-  const now = Math.floor(Date.now() / 1000);
   if (!Number.isInteger(state.expires) || state.expires <= now || state.expires > now + 900) return false;
   if (!hex.test(cookie.value) || !hex.test(state.testerDigest)) return false;
   return crypto.createHash('sha256').update(cookie.value).digest('hex') === state.testerDigest;

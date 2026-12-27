@@ -301,13 +301,15 @@ class Launch(unittest.TestCase):
         for candidate, authority in (("b" * 64, True), ("a" * 64, False)):
             with self.assertRaises(ValueError):
                 edge_transition(
-                    client, "arn", "v2", state, candidate, "open", admission=authority
+                    client, "arn", "v2", state, candidate, "opening", admission=authority, epoch=1
                 )
+        with self.assertRaises(ValueError):
+            edge_transition(client,"arn","v2",state,"a"*64,"open",admission=True,epoch=1)
         client.put_key.assert_not_called()
         client.put_key.return_value = {"ETag": "v3"}
         self.assertEqual(
             edge_transition(
-                client, "arn", "v2", state, "a" * 64, "open", admission=True
+                client, "arn", "v2", state, "a" * 64, "opening", admission=True, epoch=1
             ),
             "v3",
         )

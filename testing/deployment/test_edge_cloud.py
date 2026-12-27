@@ -64,6 +64,13 @@ Date.now = () => 1000000;
 
 
 class ViewerTests(unittest.TestCase):
+    def test_interrupted_public_smoke_expires_without_controller_cleanup(self):
+        state = dict(CLOSED, mode="opening")
+        for expires in (None, 1000, 1121, "1100"):
+            self.assertEqual(evaluate(dict(state,expires=expires))["statusCode"],503)
+        self.assertEqual(evaluate(dict(state,expires=1120))["method"],"POST")
+        self.assertEqual(evaluate(dict(state,mode="open",expires=1000))["statusCode"],503)
+
     def test_denial_and_retirement_precede_forwarding(self):
         for state in (None, {}, CLOSED, {**CLOSED, "mode": "other"},
                       {**CLOSED, "mode": "open", "version": 2},

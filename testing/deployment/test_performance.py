@@ -4,7 +4,7 @@ import unittest
 from fixtures import ROOT
 
 sys.path.insert(0, str(ROOT / "deployment"))
-from performance import verify, percentile
+from performance import verify, percentile, PerformanceFailure, GROUPS
 
 
 class Interaction(unittest.TestCase):
@@ -55,3 +55,25 @@ class Interaction(unittest.TestCase):
         self.bursts[0]["visits"][1]["errors"].append("timeout")
         with self.assertRaises(ValueError):
             verify("candidate", self.bursts, self.proof)
+
+    def test_owner_gets_the_failing_group_without_request_details(self):
+        for i, group in enumerate(GROUPS):
+            with self.assertRaises(PerformanceFailure) as missing:
+                verify(
+                    "candidate",
+                    self.bursts[: i * 4] + self.bursts[i * 4 + 1 :],
+                    self.proof,
+                )
+            self.assertEqual(missing.exception.group, group)
+            self.assertIsNone(missing.exception.measured)
+            for burst in self.bursts[i * 4 : i * 4 + 4]:
+                for visit in burst["visits"]:
+                    visit["selection"] = 2600
+            with self.assertRaises(PerformanceFailure) as slow:
+                verify("candidate", self.bursts, self.proof)
+            self.assertEqual(
+                (slow.exception.group, slow.exception.measured), (group, 2600)
+            )
+            for burst in self.bursts[i * 4 : i * 4 + 4]:
+                for visit in burst["visits"]:
+                    visit["selection"] = 2500

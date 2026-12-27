@@ -1,4 +1,5 @@
 name: Deploy production
+run-name: tea ${{ inputs.operation }} ${{ inputs.revision }} ${{ inputs.candidate }}
 on:
   workflow_dispatch:
     inputs:

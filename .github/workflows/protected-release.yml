@@ -105,8 +105,26 @@ jobs:
             '{action:$action, candidate:$candidate, revision:$revision, owner:$owner, run:$run, ci:$ci[0]}' > intent.json
           aws lambda invoke --function-name "$CONTROLLER" --cli-read-timeout 910 --payload fileb://intent.json result.json |
             jq -e '.StatusCode==200 and .FunctionError==null'
-          jq -er --arg action "$ACTION" --arg revision "$REVISION" --arg id "$CANDIDATE" \
-            'select(.action==$action and .revision==$revision and .verified==true and
+          if ! jq -e '.verified==true' result.json >/dev/null; then
+            jq -r 'if (.performance_group // "" | test("^((desktop|phone)-(awake|suspended)|all)$")) then
+              "Wheel check failed for " + .performance_group + ". Require 20 visits, zero errors and p75 at most 2500 ms. " +
+              (if (.p75_ms|type)=="number" then "Measured " + (.p75_ms|tostring) + " ms." else "Missing or invalid visits." end)
+              else "Release blocked. Check the protected audit trail before starting a new run." end' result.json >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          jq -er --arg action "$ACTION" --arg revision "$REVISION" --arg id "$CANDIDATE" --arg run "$GITHUB_RUN_ID" \
+            'select(.action==$action and .revision==$revision and .verified==true and .run==$run and
+              .within_plan==true and .migrations=="verified" and
+              (.risk=="quota-warning" or .risk=="single-node") and
+              (.monthly_cents|type)=="number" and (.initial_cents|type)=="number" and
+              (.backup_age_seconds==null or (.backup_age_seconds|type)=="number") and
+              (.rollback | test("^[0-9a-f]{64}$")) and
               (.candidate | test("^[0-9a-f]{64}$")) and
-              (if $action=="prepare" then .state=="private" else (.candidate==$id and .state=="public") end)) |
-             "Verified candidate " + .candidate + " at " + .revision + " (" + .state + ")"' result.json >> "$GITHUB_STEP_SUMMARY"
+              (if $action=="prepare" then .state=="private" and .checks=="private-ready"
+               else (.candidate==$id and .state=="public" and .checks=="admission-verified") end)) |
+             "### Verified " + .action + " · run " + .run,
+             "* Candidate `" + .candidate + "` at `" + .revision + "` (" + .state + ")",
+             "* Checks " + .checks + ", migrations verified, risk " + .risk,
+             "* Pre-change backup " + (if .backup_age_seconds==null then "verified empty install" else (.backup_age_seconds|tostring) + " seconds old" end),
+             "* Estimated USD " + (.monthly_cents / 100 | tostring) + " monthly, USD " + (.initial_cents / 100 | tostring) + " first payment",
+             "* Recovery target `" + .rollback + "`"' result.json >> "$GITHUB_STEP_SUMMARY"

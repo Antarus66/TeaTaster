@@ -128,8 +128,8 @@ region and transfer against the same candidate. A local run grants no approval.
 ## Enablement remains blocked
 
 PR checks can run with no cloud identity. **Do not enable either privileged
-switch yet.** The checkout supplies GitHub-side workflows, a local controller
-interface and tested recovery operations. No production controller endpoint,
+switch yet.** The checkout supplies GitHub-side workflows, a locally tested
+[release controller](DELIVERY.md) and recovery operations. No production controller endpoint,
 deployment credentials, edge binding, independent alerts or storage have
 been installed. A preview of the legal text builds for CI and yields no
 eligible image archive. The first public document release needs the approved
@@ -154,9 +154,10 @@ the function or the edge directly. Each controller must independently load
 the GitHub run by ID, verify the authenticated dispatch, repository, actor,
 triggering account, revision, attempt and maintenance decision and bind
 immutable evidence and role policies. The Actions payload is a lookup hint.
-Do not allow the caller to supply trusted observations. The protected
-controller implementation, IAM bindings and real deny tests remain a setup
-dependency. The tests in test_cloud.py use doubles, not an installed controller.
+Do not allow the caller to supply trusted observations. The provider layer,
+IAM bindings and real denial tests remain setup dependencies. The controller
+and cloud tests use simulated provider responses. Review the
+[offline package and policies](DELIVERY.md) before installation.
 
 The controller owns a persistent conditional lock keyed by target, plus a
 unique consumed decision ID. Keep admission closed on an interrupted lease

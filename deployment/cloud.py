@@ -210,12 +210,12 @@ def run(event, controls):
     with controls.lock_once(event["run"]):
         if event["action"] == "prepare":
             archive = controls.trusted_push(event["revision"])
-            controls.close_and_drain()
+            images = controls.register_verified_images(archive)
             try:
+                controls.close_and_drain()
                 backup = controls.backup_before_change()
                 if not controls.verified_backup(backup):
                     raise ValueError("No current recovery point")
-                images = controls.register_verified_images(archive)
                 controls.setup_and_migrate(images["api"])
                 identity = inspected_identity(
                     controls, controls.stage_private(images), event["revision"]
@@ -254,20 +254,33 @@ def run(event, controls):
             raise
 
 
-def edge_transition(client, arn, etag, current, expected, target, *, admission):
+def edge_transition(
+    client, arn, etag, current, expected, target, *, admission, epoch=None
+):
     """Call under a controller lock with a protected deployment readback."""
     if current.get("deployment") != expected or current.get("version") != 1:
         raise ValueError("Stale deployment")
-    if target not in {"closed", "open"}:
+    if target not in {"closed", "opening", "open"}:
         raise ValueError("Unsupported transition")
-    if target == "open" and (not admission or current.get("mode") != "test"):
-        raise ValueError("Missing approval or verified private deployment")
+    if target != "closed":
+        if admission is not True or type(epoch) is not int or epoch < 1:
+            raise ValueError("Missing approval or clock")
+        if target == "opening" and current.get("mode") != "test":
+            raise ValueError("Missing verified private deployment")
+        if target == "open" and (
+            current.get("mode") != "opening"
+            or type(current.get("expires")) is not int
+            or not epoch < current["expires"] <= epoch + 120
+        ):
+            raise ValueError("Expired or missing smoke test window")
     state = {
         "deployment": expected,
         "host": domain(current["host"], "host"),
         "mode": target,
         "version": 1,
     }
+    if target == "opening":
+        state["expires"] = epoch + 120
     return client.put_key(
         KvsARN=arn,
         IfMatch=etag,

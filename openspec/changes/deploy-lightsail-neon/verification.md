@@ -108,3 +108,40 @@ The rendered AWS policies and scheduler are local templates. Only provider
 checks can establish effective permissions, actual alert delivery, head
 publisher isolation and deletion by the 30-day deadline. These remain open
 in 4.4 and group 6. No scheduled job was enabled.
+
+## Local delivery while tasting styles remain separate
+
+Group 5 uses disposable environments. The hosting integrator exercised
+owner preparation, private admission, rollback and interruption in
+[the controller suite](../../../testing/deployment/test_controller.py).
+The local deployment suite passed 115 tests. Workflow policy checks,
+actionlint, strict OpenSpec validation (34 items) and the checkout secret
+scan passed. The [offline guide](../../../deployment/DELIVERY.md) explains
+how to reproduce this work and which provider bindings are still absent.
+
+- The controller checks the dispatch, current branch policy, workflow
+  hashes, both GitHub artifacts, exact Docker IDs and independent registry
+  readback. The simulated workflows rejected unauthorized or replayed runs,
+  bad archives, unknown costs, overlapping attempts and a missing trusted
+  workflow boundary. The isolated package rejected absent account bindings.
+- Simulated cancellation between provision and migration, backup failure,
+  unhealthy startup, stale approval, changed protected observations,
+  expired trial and failed smoke checks blocked release. The edge program
+  rejected expired access without a controller cleanup callback. Timings
+  were synthetic. No real performance result was collected.
+- Backend verification and strict verification each passed 112 harness
+  tests, 322 Django tests and 21 without historical adapters. The populated
+  upgrade and read-only rollback passed through the existing 0016 path.
+  Two-database privacy restore, replay twice, scheduled retention, production
+  Compose rehearsal and browser privacy rollback passed on disposable data.
+  No application module, schema, user interface or generated type changed.
+- Preserve both applied migration paths when a reviewed styles handoff
+  arrives. Retest a fresh install and both upgrades, then regenerate the
+  contract and repeat verification on the combined revision. Current proof
+  excludes tasting styles.
+
+Groups 6 and 7 remain open. No account-specific layer was installed, no
+remote change was made and no charges were authorized. Real permission
+denials, all-version expiry, alert delivery, private candidate performance,
+OAuth, staff MFA and launch decisions still require the intended host.
+Preview notices, missing contact fields and upstream rights remain blockers.
