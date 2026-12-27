@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { readFile, writeFile } from 'node:fs/promises';
+import { matchesRunnerWheel } from '#verification/visual/wheel-raster.mjs';
 
 // Compare decoded pixels so PNG metadata or compression changes are immaterial.
 export async function compare(expectedPath, actual, outputPath, desktopStepper = false) {
@@ -7,8 +8,16 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
   const decode = (image) => sharp(image).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const [a, b] = await Promise.all([decode(expected), decode(actual)]);
 
-  if (a.info.width === b.info.width && a.info.height === b.info.height && a.data.equals(b.data)) {
-    return;
+  if (a.info.width === b.info.width && a.info.height === b.info.height) {
+    if (a.data.equals(b.data)) return;
+
+    if (
+      a.info.width === 1440 &&
+      a.info.height === 900 &&
+      matchesRunnerWheel(expectedPath, a.data, b.data)
+    ) {
+      return;
+    }
   }
 
   const width = Math.max(a.info.width, b.info.width);

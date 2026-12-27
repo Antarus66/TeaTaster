@@ -70,6 +70,13 @@ and a single edge pixel near the validation message (up to seven levels).
 See pixels.mjs for the bounds. A mismatch keeps expected, actual and diff
 images in test-results/boards. Preserve those files before rerunning.
 
+On Linux x64, seven desktop wheel boards have a second exact rendering.
+[GitHub run 52181276655](https://github.com/Antarus66/TeaTaster/actions/runs/52181276655/job/161359107098)
+differed from the pinned local Linux captures at one or four pixels per board,
+each by one RGB channel level on a wheel path. [The alternate raster](visual/wheel-raster.mjs)
+records those positions and both RGBA values. It requires a complete frame
+match, including all other pixels. Keep the approved PNGs and checksums intact.
+
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under
 test-results/boards. Check the affected images against the design, inspect
