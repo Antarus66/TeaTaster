@@ -50,7 +50,6 @@ async function member(id = version(1)) {
 }
 
 beforeEach(async () => {
-  document.documentElement.dataset.teaApi = 'v2';
   vi.stubGlobal('fetch', request.mockReset());
   await member();
   request.mockClear();
@@ -58,7 +57,6 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
-  delete document.documentElement.dataset.teaApi;
   resetDiscovery();
   vi.unstubAllGlobals();
 });
