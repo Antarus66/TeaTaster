@@ -2,7 +2,7 @@
 
 ## Context
 
-See [the proposal](proposal.md#why) and [HTTP requirements](specs/api-http/spec.md). [Production Nginx](../../../deployment/gateway/nginx.conf.template), [development routing](../../../gateway.conf), [cache middleware](../../../backend/config/private_cache.py) and [browser transport](../../../frontend/src/shared/http/client.ts) all identify v1 by path. The current schema and HTTP comparison also pin the historical inventory. A URL prefix alone would miss several protections.
+See [the proposal](proposal.md#why) and [HTTP requirements](specs/api-http/spec.md). [Production Nginx](../../../../deployment/gateway/nginx.conf.template), [development routing](../../../../gateway.conf), [cache middleware](../../../../backend/config/private_cache.py) and [browser transport](../../../../frontend/src/shared/http/client.ts) all identify v1 by path. The current schema and HTTP comparison also pin the historical inventory. A URL prefix alone would miss several protections.
 
 ## Goals / Non-Goals
 
@@ -12,7 +12,7 @@ Provide a repeatable HTTP boundary before adding write operations. Use the actua
 
 ### Version selection and safety
 
-Use explicit version paths to isolate incompatible status and payload contracts. Header-only version selection would complicate the existing route-based safeguards. Keep `/api/v1/ready/` internal and `/api/v1/schema/`, Swagger and ReDoc development-only. The development schema is a combined document with version-qualified operation IDs for v2 and stable v1 names. Use distinct component names only for genuinely different shapes. Preserve the existing schema input location for [generation](../../../frontend/verification/openapi/document.mjs).
+Use explicit version paths to isolate incompatible status and payload contracts. Header-only version selection would complicate the existing route-based safeguards. Keep `/api/v1/ready/` internal and `/api/v1/schema/`, Swagger and ReDoc development-only. The development schema is a combined document with version-qualified operation IDs for v2 and stable v1 names. Use distinct component names only for genuinely different shapes. Preserve the existing schema input location for [generation](../../../../frontend/verification/openapi/document.mjs).
 
 Extend both gateways and policy tests before registering v2 routes. Allow only the supported versions, deny reserved paths before general dispatch, check unknown versions cannot fall through as successful HTML, and share existing rate-limit buckets across versions. Include the same redaction for session, private paths, public URLs and query values. Verify read and error cache headers through the full middleware chain. Keep no-store on wheel reads for current publication and historical translation correctness. Public, authenticated and private errors remain non-cacheable even with validators.
 
@@ -38,7 +38,7 @@ Check both supported versions from a single candidate gateway. Extend the HTTP h
 
 ### Change the version checks before publishing v2
 
-The existing [response inventory](../../../frontend/verification/openapi/inventory.mjs) and [service rule](../../../frontend/verification/architecture/graph/services.mjs) only admit v1 paths. The shared client prepends v1, the [live plan](../../../frontend/verification/api/coverage.mjs) prefixes relative routes and assumes JSON, and the live collector strips a fixed prefix. Replace these assumptions with explicitly supported full templates, method, status and actual media. Keep the development fetch at `/api/v1/schema/?format=json` and require one combined pair. Review each v1 compatibility rule independently. Never extend a gap by version wildcard.
+The existing [response inventory](../../../../frontend/verification/openapi/inventory.mjs) and [service rule](../../../../frontend/verification/architecture/graph/services.mjs) only admit v1 paths. The shared client prepends v1, the [live plan](../../../../frontend/verification/api/coverage.mjs) prefixes relative routes and assumes JSON, and the live collector strips a fixed prefix. Replace these assumptions with explicitly supported full templates, method, status and actual media. Keep the development fetch at `/api/v1/schema/?format=json` and require one combined pair. Review each v1 compatibility rule independently. Never extend a gap by version wildcard.
 
 Use the same checked `api` and `sendRequest` entry points with explicit version selection. Preserve v1 defaults until browser migration. Verify architecture enforcement for direct, renamed, injected, nested and page readers. Keep negative controls for an unsupported version, a handwritten response, an alias from a different operation and an error media type used as a success. The alias checker cannot distinguish every structurally equal response. Verify method and URL separately in service tests.
 
@@ -48,9 +48,9 @@ Handle HEAD explicitly. Audit allowed methods, GET-equivalent headers, absent wi
 
 ### Type and verify current and pinned wheels
 
-Apply [API types](../../specs/api-types/spec.md) and [frontend ownership](../../../frontend/ARCHITECTURE.md#api-contracts). Only the consumer's `types/` imports `paths` and `components` as types. Select the operation's exact success status and media. Check path, query, header and body inputs before dispatch. In `services/` use `Promise<ResponseAlias>` and the same alias on `api<ResponseAlias>` or its injected reader, including page callbacks. Use `Promise<void>` for commands exposing no data. Convert after validation and keep application guards independent.
+Apply [API types](../../../specs/api-types/spec.md) and [frontend ownership](../../../../frontend/ARCHITECTURE.md#api-contracts). Only the consumer's `types/` imports `paths` and `components` as types. Select the operation's exact success status and media. Check path, query, header and body inputs before dispatch. In `services/` use `Promise<ResponseAlias>` and the same alias on `api<ResponseAlias>` or its injected reader, including page callbacks. Use `Promise<void>` for commands exposing no data. Convert after validation and keep application guards independent.
 
-Only `src/shared/http/validation/dispatch.ts` accesses the private validator table in production. Preserve strict, warn and explicit off behavior, HTTP failures and redacted diagnostics. Pair [independent examples](../../../frontend/verification/openapi/cases/examples.mjs) and minimal invalid controls with [real requests](../../../frontend/verification/api/live/scenarios.mjs). After generation and again at sign-off run `npm run api:test` and strict `npm run api:verify`. Check each JSON body exactly once, including errors and discarded data. Verify headers and bodyless cases separately.
+Only `src/shared/http/validation/dispatch.ts` accesses the private validator table in production. Preserve strict, warn and explicit off behavior, HTTP failures and redacted diagnostics. Pair [independent examples](../../../../frontend/verification/openapi/cases/examples.mjs) and minimal invalid controls with [real requests](../../../../frontend/verification/api/live/scenarios.mjs). After generation and again at sign-off run `npm run api:test` and strict `npm run api:verify`. Check each JSON body exactly once, including errors and discarded data. Verify headers and bodyless cases separately.
 
 ## Risks / Trade-offs
 

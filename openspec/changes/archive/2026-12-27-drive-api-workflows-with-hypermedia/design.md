@@ -2,7 +2,7 @@
 
 ## Context
 
-See [motivation](proposal.md#why), [control requirements](specs/api-hypermedia/spec.md) and [the v2 operation map](../model-v2-api-resources/design.md). Current [review](../../../frontend/src/features/review/services/tastings.ts), [history](../../../frontend/src/features/history/services/historyService.ts), [save](../../../frontend/src/features/tasting/services/saveTasting.ts) and [grant](../../../frontend/src/features/sharing/services/grants.ts) callers build paths. [Public review](../../../frontend/src/pages/_app.tsx) deliberately skips the session shell.
+See [motivation](proposal.md#why), [control requirements](specs/api-hypermedia/spec.md) and [the v2 operation map](../2026-12-27-model-v2-api-resources/design.md). Current [review](../../../../frontend/src/features/review/services/tastings.ts), [history](../../../../frontend/src/features/history/services/historyService.ts), [save](../../../../frontend/src/features/tasting/services/saveTasting.ts) and [grant](../../../../frontend/src/features/sharing/services/grants.ts) callers build paths. [Public review](../../../../frontend/src/pages/_app.tsx) deliberately skips the session shell.
 
 ## Goals / Non-Goals
 
@@ -67,7 +67,7 @@ In a disposable test schema register two allowed route templates for one action 
 
 ### Keep the negotiated envelope typed end to end
 
-Describe each envelope with its operation's data schema, typed navigation, row controls, allowed input forms and required proof fields. Declare dynamic maps with constrained values. Avoid unrestricted objects. Extend the [service rule](../../../frontend/verification/architecture/graph/services.mjs) to admit only the published success media for the selected operation, including `application/vnd.tea-taster+json`. Preserve ordinary JSON and reject problem documents as success aliases. A caller requiring the vendor format must also reject a plain JSON success before extraction, even if the actual media has its own passing validator. Update compile cases for missing controls, wrong media, incorrect action input and an alias for just the inner data.
+Describe each envelope with its operation's data schema, typed navigation, row controls, allowed input forms and required proof fields. Declare dynamic maps with constrained values. Avoid unrestricted objects. Extend the [service rule](../../../../frontend/verification/architecture/graph/services.mjs) to admit only the published success media for the selected operation, including `application/vnd.tea-taster+json`. Preserve ordinary JSON and reject problem documents as success aliases. A caller requiring the vendor format must also reject a plain JSON success before extraction, even if the actual media has its own passing validator. Update compile cases for missing controls, wrong media, incorrect action input and an alias for just the inner data.
 
 Use the complete negotiated success alias for both the feature request and its return. Keep envelope extraction, page aggregation and application conversion outside that function. Save accepts both receipt statuses. Request bodies still use the published application/json shape. Validate the offered relation, fixed values, editable fields, target identity and input against the feature's typed operation before dispatch. The effective URL must come from the server. Keep the existing reader signature recognizable to the architecture check or extend the check and its negative fixtures before adding a new reader.
 
@@ -77,9 +77,9 @@ Pair each plain JSON fixture with an independently authored envelope and a minim
 
 ### Type and verify negotiated envelopes
 
-Apply [API types](../../specs/api-types/spec.md) and [frontend ownership](../../../frontend/ARCHITECTURE.md#api-contracts). Only the consumer's `types/` imports `paths` and `components` as types. Select the operation's exact success status and media. Check path, query, header and body inputs before dispatch. In `services/` use `Promise<ResponseAlias>` and the same alias on `api<ResponseAlias>` or its injected reader, including page callbacks. Use `Promise<void>` for commands exposing no data. Convert after validation and keep application guards independent.
+Apply [API types](../../../specs/api-types/spec.md) and [frontend ownership](../../../../frontend/ARCHITECTURE.md#api-contracts). Only the consumer's `types/` imports `paths` and `components` as types. Select the operation's exact success status and media. Check path, query, header and body inputs before dispatch. In `services/` use `Promise<ResponseAlias>` and the same alias on `api<ResponseAlias>` or its injected reader, including page callbacks. Use `Promise<void>` for commands exposing no data. Convert after validation and keep application guards independent.
 
-Only `src/shared/http/validation/dispatch.ts` accesses the private validator table in production. Preserve strict, warn and explicit off behavior, HTTP failures and redacted diagnostics. Pair [independent examples](../../../frontend/verification/openapi/cases/examples.mjs) and minimal invalid controls with [real requests](../../../frontend/verification/api/live/scenarios.mjs). After generation and again at sign-off run `npm run api:test` and strict `npm run api:verify`. Check each JSON body exactly once, including errors and discarded data. Verify headers and bodyless cases separately.
+Only `src/shared/http/validation/dispatch.ts` accesses the private validator table in production. Preserve strict, warn and explicit off behavior, HTTP failures and redacted diagnostics. Pair [independent examples](../../../../frontend/verification/openapi/cases/examples.mjs) and minimal invalid controls with [real requests](../../../../frontend/verification/api/live/scenarios.mjs). After generation and again at sign-off run `npm run api:test` and strict `npm run api:verify`. Check each JSON body exactly once, including errors and discarded data. Verify headers and bodyless cases separately.
 
 ## Risks / Trade-offs
 
@@ -89,4 +89,4 @@ Only `src/shared/http/validation/dispatch.ts` accesses the private validator tab
 
 ## Migration Plan
 
-Publish and verify the media contract on the dual server. Complete shared transport tests, then migrate feature adapters and integrate the shell. Select the new client for the isolated candidate. Compare v1 and v2 journeys and verify zero v1 product traffic in v2 mode. Roll back by selecting the corrected browser on reload with existing stored drafts untouched. Keep corrected v1 available until the [retirement checks](../retire-v1-product-api/proposal.md) pass.
+Publish and verify the media contract on the dual server. Complete shared transport tests, then migrate feature adapters and integrate the shell. Select the new client for the isolated candidate. Compare v1 and v2 journeys and verify zero v1 product traffic in v2 mode. Roll back by selecting the corrected browser on reload with existing stored drafts untouched. Keep corrected v1 available until the [retirement checks](../2026-12-27-retire-v1-product-api/proposal.md) pass.

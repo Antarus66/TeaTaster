@@ -2,7 +2,7 @@
 
 ## Context
 
-See [motivation](proposal.md#why), [resource behavior](specs/api-resources/spec.md), [HTTP rules](../establish-v2-http-contract/design.md) and [the v1 safeguards](../fix-v1-api-contracts/design.md). The feature URL modules split terminal routes by owner. The current [tasting writer](../../../backend/tea/features/tastings/services.py) already serializes by owner and the [trash workflow](../../../backend/tea/features/tastings/trash/services.py) owns grant revocation.
+See [motivation](proposal.md#why), [resource behavior](specs/api-resources/spec.md), [HTTP rules](../2026-12-27-establish-v2-http-contract/design.md) and [the v1 safeguards](../2026-12-27-fix-v1-api-contracts/design.md). The feature URL modules split terminal routes by owner. The current [tasting writer](../../../../backend/tea/features/tastings/services.py) already serializes by owner and the [trash workflow](../../../../backend/tea/features/tastings/trash/services.py) owns grant revocation.
 
 ## Goals / Non-Goals
 
@@ -72,9 +72,9 @@ Keep v1 move and restore services typed as void. V2 services that expose the ret
 
 ### Type and verify state updates and receipts
 
-Apply [API types](../../specs/api-types/spec.md) and [frontend ownership](../../../frontend/ARCHITECTURE.md#api-contracts). Only the consumer's `types/` imports `paths` and `components` as types. Select the operation's exact success status and media. Check path, query, header and body inputs before dispatch. In `services/` use `Promise<ResponseAlias>` and the same alias on `api<ResponseAlias>` or its injected reader, including page callbacks. Use `Promise<void>` for commands exposing no data. Convert after validation and keep application guards independent.
+Apply [API types](../../../specs/api-types/spec.md) and [frontend ownership](../../../../frontend/ARCHITECTURE.md#api-contracts). Only the consumer's `types/` imports `paths` and `components` as types. Select the operation's exact success status and media. Check path, query, header and body inputs before dispatch. In `services/` use `Promise<ResponseAlias>` and the same alias on `api<ResponseAlias>` or its injected reader, including page callbacks. Use `Promise<void>` for commands exposing no data. Convert after validation and keep application guards independent.
 
-Only `src/shared/http/validation/dispatch.ts` accesses the private validator table in production. Preserve strict, warn and explicit off behavior, HTTP failures and redacted diagnostics. Pair [independent examples](../../../frontend/verification/openapi/cases/examples.mjs) and minimal invalid controls with [real requests](../../../frontend/verification/api/live/scenarios.mjs). After generation and again at sign-off run `npm run api:test` and strict `npm run api:verify`. Check each JSON body exactly once, including errors and discarded data. Verify headers and bodyless cases separately.
+Only `src/shared/http/validation/dispatch.ts` accesses the private validator table in production. Preserve strict, warn and explicit off behavior, HTTP failures and redacted diagnostics. Pair [independent examples](../../../../frontend/verification/openapi/cases/examples.mjs) and minimal invalid controls with [real requests](../../../../frontend/verification/api/live/scenarios.mjs). After generation and again at sign-off run `npm run api:test` and strict `npm run api:verify`. Check each JSON body exactly once, including errors and discarded data. Verify headers and bodyless cases separately.
 
 ## Risks / Trade-offs
 
