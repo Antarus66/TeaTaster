@@ -64,6 +64,39 @@ class BoundaryTests(unittest.TestCase):
             if item.rule == "APP_ROOT":
                 self.assertIn("tea/features/", item.correction)
 
+    def test_account_and_retention_interfaces(self):
+        for caller, imports in {
+            "accounts/data": (
+                "from tea.features.accounts.services import expire_owner_sessions",
+                "from tea.features.accounts.terms.queries import receipts_for",
+                "from tea.features.tastings.services import lock_save_owner",
+                "from tea.features.retention.services import record_account_erasure",
+            ),
+            "tastings/trash": (
+                "from tea.features.retention.services import record_tasting_removals",
+                "from tea.features.retention.services.policy import deletion_cutoff",
+            ),
+            "sharing": (
+                "from tea.features.retention.services import record_grant_revocation",
+            ),
+        }.items():
+            self.write(f"tea/features/{caller}/services.py", "\n".join(imports))
+        self.findings()
+        self.write(
+            "tea/features/accounts/data/services.py",
+            "from tea.features.accounts.services import remove_verification_markers\n"
+            "from tea.features.retention.services import deliver_pending",
+        )
+        self.write(
+            "tea/features/sharing/services.py",
+            "from tea.features.retention.services import record_account_erasure",
+        )
+        self.write(
+            "tea/features/tastings/trash/services.py",
+            "from tea.features.retention.services import reconcile",
+        )
+        self.findings(*(["FEATURE_INTERFACE"] * 4))
+
     def test_registries_cannot_replace_the_feature(self):
         self.write("tea/models.py", "class Order(models.Model): pass")
         self.write("tea/admin.py", "from .features.orders.services import save")

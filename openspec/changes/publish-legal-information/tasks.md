@@ -24,7 +24,7 @@ After the shared identity contract reserve the design system and legal translati
 After groups 1 and 2 own legal pages, public footer and document links in shell, sign-in options and public review. Release Header afterwards.
 
 - [x] 3.1 Connect direct routes and in-context readers. Test anonymous access, deep links, locale changes, immutable versions and safe errors without a session.
-- [ ] 3.2 Place links before both OAuth entry points and on the guest, drawer, shared and account surfaces. Check sign-in order, current draft, referrer protection and keyboard navigation.
+- [x] 3.2 Place links before both OAuth entry points and on the guest, drawer, shared and account surfaces. Check sign-in order, current draft, referrer protection and keyboard navigation.
 - [x] 3.3 Add the holder notice and shared-link explanation. Verify the new footer cannot cover tasting controls. Confirm no share token reaches the reader.
 
 ## 4. Integrated design checks
@@ -32,6 +32,23 @@ After groups 1 and 2 own legal pages, public footer and document links in shell,
 After group 3 coordinate the shared prototype with the acceptance and account workers.
 
 - [x] 4.1 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
-- [ ] 4.2 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
+- [x] 4.2 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
 - [x] 4.3 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
 - [ ] 4.4 Give the permanent legal story IDs and comparison evidence to the coordinator. Verify the shared final cleanup receipt from implement-account-data-management before closing this task.
+
+## Pending publication evidence
+
+See the [local review](verification.md#local-publication-review-at-f8adf79)
+for profile checks, preservation of all twelve preview documents and the
+three-language inventory comparison. Tasks 1.2 and 1.3 still require the
+approved operator information, applicable public address, domain, monitored
+contacts, production suppliers, transfer details and final review.
+
+## Combined retest
+
+Both sign-in selectors, the guest and signed-in menus, anonymous share
+and account surfaces passed the browser checks. Readers kept keyboard
+focus, the draft and the selected language. See the
+[combined evidence](../verify-public-launch-readiness/verification.md)
+and [story comparison](../implement-account-data-management/tasks.md#prototype-ownership).
+The preview remains unavailable for release.

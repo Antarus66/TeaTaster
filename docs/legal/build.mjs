@@ -37,7 +37,7 @@ function resolveText(value, profile) {
     ),
     "Unsafe or incomplete text",
   );
-  for (const link of resolved.matchAll(/https?:\/\/\S+/g)) {
+  for (const link of resolved.matchAll(/https?:\/\/\S+/gi)) {
     requireValid(
       [profile.origin, "https://uoou.gov.cz", "https://coi.gov.cz"].includes(
         link[0],
@@ -48,10 +48,57 @@ function resolveText(value, profile) {
   return resolved;
 }
 
+export function publicProfile(inputs) {
+  requireValid(
+    typeof inputs?.TEA_PUBLIC_ORIGIN === "string",
+    "Unapproved public profile",
+  );
+  const profile = readPublicIdentity(inputs);
+  const fields = documentSubstitutions(profile);
+  // The reader requires all six public fields and any business trio in full.
+  requireValid(
+    Object.keys(inputs).length === Object.keys(fields).length,
+    "Unapproved public profile",
+  );
+  return profile;
+}
+
+const previewMarkers = [
+  /example\.|\.invalid|localhost|preview|development (operator|rights holder)/i,
+  /before launch, we will/i,
+  /v tomto náhledu|před spuštěním uvedeme/iu,
+  /у цій попередній версії|перед запуском ми вкажемо/iu,
+];
+
+function checkPublicText(kind, blocks, fields, text) {
+  requireValid(
+    !previewMarkers.some((pattern) => pattern.test(text)),
+    "Fixture in release",
+  );
+  if (kind === "legal") {
+    if (!fields.ico) {
+      requireValid(
+        !/samostatný podnikatel|незалежний підприємець/iu.test(text),
+        "Business claim without a business profile",
+      );
+    }
+    // Equal names or mailboxes must not mask a missing attribution or contact.
+    const template = blocks.join("\n");
+    for (const key of Object.keys(fields)) {
+      requireValid(
+        template.includes("{" + key + "}"),
+        "Missing public identity",
+      );
+    }
+  }
+}
+
 export function documentsFor(release, translations, profile) {
   const { version, effectiveAt, requiresAcceptance, preview } = release;
   requireValid(
-    /^\d+\.\d+\.\d+$/.test(version) &&
+    typeof version === "string" &&
+      /^\d+\.\d+\.\d+$/.test(version) &&
+      typeof effectiveAt === "string" &&
       /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(effectiveAt) &&
       new Date(effectiveAt).toISOString() ===
         effectiveAt.replace("Z", ".000Z") &&
@@ -76,6 +123,7 @@ export function documentsFor(release, translations, profile) {
         resolveText(value, profile),
       );
       const text = [title, ...paragraphs].join("\n\n");
+      if (!preview) checkPublicText(kind, blocks, profile, text);
       requireValid(
         !output.some((entry) => entry.text === text),
         "Duplicate translation",
@@ -120,15 +168,10 @@ function build() {
   for (const release of releases) {
     const folder = release.version;
     requireValid(/^\d+\.\d+\.\d+$/.test(folder), "Invalid release path");
-    const inputs = release.preview ? {} : source(folder + "/public.json");
-    const profile = readPublicIdentity(inputs);
+    const profile = release.preview
+      ? readPublicIdentity({})
+      : publicProfile(source(folder + "/public.json"));
     const fields = documentSubstitutions(profile);
-    if (!release.preview) {
-      requireValid(
-        profile.business && Object.keys(inputs).length === 9,
-        "Unapproved public profile",
-      );
-    }
     if (publishing && release === active) {
       requireValid(
         !release.preview && Date.parse(release.effectiveAt) <= Date.now(),
@@ -150,20 +193,6 @@ function build() {
       ]),
     );
     const rows = documentsFor(release, translations, fields);
-    if (!release.preview) {
-      for (const row of rows) {
-        requireValid(
-          !/example\.|\.invalid|localhost|preview|development operator/i.test(
-            row.text,
-          ),
-          "Fixture in release",
-        );
-        if (row.kind === "legal") {
-          for (const value of Object.values(fields))
-            requireValid(row.text.includes(value), "Missing public identity");
-        }
-      }
-    }
     documents.push(...rows);
   }
   const manifest = { current, preview: active.preview, documents };

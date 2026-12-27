@@ -27,15 +27,48 @@ records or copy them into logs, tickets, artifacts or the repository.
 
 Use the restricted operational identity. Before enabling automatic removal,
 publish the [schedule](retention.md), record migration activation, preview
-`python manage.py expire_trash --dry-run` and check the isolated recovery drill
-and replay evidence. Run these commands as independent scheduled jobs in UTC.
-The suggested times keep maintenance outside the normal release window.
+the eligible count and check the isolated recovery drill and save replay
+evidence. The [UTC crontab](../../deployment/retention/tea-retention.cron)
+uses [one-shot containers](../../deployment/retention/compose.yaml).
 
-| UTC | Command | Expected result |
+| UTC | Job | Expected result |
 | --- | --- | --- |
-| 02:00 | `python manage.py clearsessions` | Expired session rows gone |
-| 02:10 | `python manage.py deliver_removals` | Verified position or zero before the first removal |
-| 02:20 | `python manage.py expire_trash --apply` | Number of expired rows |
+| 02:00 | `sessions` | Expired session rows gone |
+| 02:10 | `deliver` | Verified journal position or zero before the first removal |
+| 02:20 | `expire` | Recheck delivery, then print the count of removed tastings |
+
+Use the restricted rootless Docker operator on the existing UTC Compose host.
+Keep the reviewed checkout at `/opt/tea-taster`. Select the correct rootless
+Docker context for that account. Set these four non-secret inputs in the
+operator-controlled `/etc/tea-taster/retention.env` file with mode 0600.
+
+- Set `TEA_TARGET` to the full existing Compose project name.
+- Set `TEA_BACKEND_IMAGE` to the immutable `sha256:` image ID from the running
+  API container. Compare it with the verified candidate before each rollout.
+- Set `PUBLIC_ORIGIN` to the same validated HTTPS origin.
+- Set `INPUT_DIR` to the absolute protected directory containing only the
+  runtime password file `RUNTIME_PASSWORD`. Make it readable by the container
+  user. Keep all other deployment credentials outside the job.
+
+Run the following preview from the checkout. Verify that only this project's
+existing database network and removal volume are attached. A missing resource,
+wrong role, unexpected grants or pending migration must stop the job.
+
+```sh
+docker compose --env-file /etc/tea-taster/retention.env -f deployment/retention/compose.yaml run --rm --no-deps -T retention preview
+```
+
+Run `python3 -B testing/deployment/rehearse_retention.py` on a disposable
+engine first. It builds a separate image, tests the production job twice and
+removes its own synthetic database and journal. After the launch checks,
+merge the three entries into the dedicated operator's crontab. Preserve other
+jobs. For maintenance, remove the entries and wait for active jobs to finish.
+Recheck the target, image, preview and journal before resuming. Keep the
+schedule disabled on a restore target and during release or rollback.
+For managed hosting, the hosting owner must schedule the same
+`python -m config.retention` actions with `TEA_JOB=retention`, production
+settings, the direct Neon profile and the independent S3 journal.
+This Compose schedule installs nothing on Lightsail.
 
 Alert on nonzero exit. Pause expiry during a journal incident and keep session
 cleanup independent. Re-run delivery before resuming. New removals allocate
@@ -44,9 +77,9 @@ commit triggers independent delivery and readback before success. A lost
 acknowledgment can leave a committed removal pending. Retry delivery without
 repeating the deletion. Existing positions must match byte for byte.
 
-Check the oldest ordinary logs, security events, archive versions, duplicate
-objects and provider snapshots against each deadline. Record only the control,
-time, count, result and reviewer. Stop recovery for any overdue copy. Retirement
+Check the [protected expiry evidence](retention.md#verify-every-destination)
+before recovery. Record only the control, time, count, result and reviewer.
+Stop recovery for any overdue copy. Retirement
 of journal entries needs independent evidence that the final affected backup is
 gone and a verified replacement checkpoint. No automated truncation is enabled.
 Deleting an event breaks replay. Protect pending entries even past the window.

@@ -34,6 +34,24 @@ def check(document):
         raise ValueError("Missing check")
     if jobs["required"]["if"] != "always()":
         raise ValueError("Missing aggregate")
+    for name, commands in {
+        "journeys": {
+            "bash testing/deployment/journeys.sh",
+            "cd frontend && node ../testing/deployment/free-journey.cjs",
+        },
+        "production": {
+            "python3 -B testing/deployment/restore_privacy.py",
+            "python3 -B testing/deployment/rehearse_retention.py",
+        },
+    }.items():
+        lines = {
+            line.strip()
+            for step in jobs[name]["steps"]
+            if "if" not in step and "continue-on-error" not in step
+            for line in step.get("run", "").splitlines()
+        }
+        if not commands <= lines:
+            raise ValueError("Missing required launch check")
     for job in jobs.values():
         if {"permissions", "environment", "secrets", "uses"} & job.keys() or job[
             "runs-on"
@@ -74,6 +92,8 @@ if __name__ == "__main__":
         lambda d: d["jobs"]["production"]["steps"][-1].pop("if"),
         lambda d: d["on"].update(pull_request_target={}),
         lambda d: d["on"]["pull_request"].update(paths=["frontend/**"]),
+        lambda d: d["jobs"]["journeys"]["steps"].pop(),
+        lambda d: d["jobs"]["production"]["steps"][-3].update({"if": "false"}),
     ):
         modified = deepcopy(ci)
         mutate(modified)
@@ -82,7 +102,7 @@ if __name__ == "__main__":
         except ValueError:
             continue
         raise SystemExit("Unsafe workflow accepted")
-    print("Workflow policy and six denial cases passed")
+    print("Workflow policy and eight denial cases passed")
 
     release = {}
     for name, triggers in {

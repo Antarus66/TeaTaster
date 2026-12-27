@@ -221,9 +221,23 @@ No automatic restore to the original database is supported.
 
 ## Launch handoff and promotion
 
-Run local CI and closed rehearsals while the [launch work](../openspec/changes/verify-public-launch-readiness/parallel-plan.md)
-continues. Consume the approved account, authentication, notice and removal
-contracts on a single reviewed revision before enabling protected jobs.
+Review the [launch handoff](../openspec/changes/deploy-lightsail-neon/verification.md)
+and [open items](../openspec/changes/verify-public-launch-readiness/follow-up.md)
+before enabling any protected job. The Browser job includes the twelve
+localized registration-to-erasure journeys. Containers and recovery tests
+the restricted timer, isolated privacy restore and managed recovery code.
+All use disposable records. Repeat these checks on each candidate.
+
+Run each cleanup action separately with `python -m config.retention` and
+one of `preview`, `sessions`, `deliver` or `expire`. Follow the
+[retention procedure](../docs/privacy/retention.md) for scheduling.
+Use `TEA_JOB=retention`, the production settings module, the canonical
+origin and the direct Neon configuration. Mount only the runtime password
+at `/run/secrets/RUNTIME_PASSWORD`. Never reuse the API environment.
+The job rejects Lightsail input variables, backup credentials and extra
+secret files. Verify access to the independent removal journal before
+enabling expiration. Disable every timer during recovery.
+
 Use the [launch scope](../openspec/changes/verify-public-launch-readiness/coverage.md)
 for applicable controls. Keep the public profile in preview while a needed field
 or permission is unverified. In operator.json, businessDisclosure explicitly

@@ -15,7 +15,7 @@ After group 1 use the sharing service and a dedicated management command. Coordi
 
 - [x] 2.1 Restrict the command to a verified administrator and confirm only the identified grant revision. Verify denied callers disclose no state.
 - [x] 2.2 Withdraw under lock and record the recovery event. Check stale, repeated, concurrent and replacement requests. Confirm the private record remains unchanged.
-- [ ] 2.3 Verify the owner-facing explanation through publish-legal-information. Test anonymous viewing and note exposure without automatic publication.
+- [x] 2.3 Verify the owner-facing explanation through publish-legal-information. Test anonymous viewing and note exposure without automatic publication.
 
 ## 3. Strict reporting condition
 
@@ -28,6 +28,6 @@ Check this independently with the release owner. Keep item 8.14 inactive until l
 
 After groups 1–3 serialize schema checks with the other v2 operation owners. Keep catalog and owner workflows unchanged.
 
-- [ ] 4.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
-- [ ] 4.2 For v2 sharing and anonymous review, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for GET and conditional PATCH flows, changed media, 400/409/412/428 errors, 200 withdrawal, anonymous projections in both media and retired route denial. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
-- [ ] 4.3 Run the sharing gateway journeys for fresh, migrated, revoked and anonymous access. Record effective headers and redacted outcomes.
+- [x] 4.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
+- [x] 4.2 For v2 sharing and anonymous review, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for GET and conditional PATCH flows, changed media, 400/409/412/428 errors, 200 withdrawal, anonymous projections in both media and retired route denial. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
+- [x] 4.3 Run the sharing gateway journeys for fresh, migrated, revoked and anonymous access. Record effective headers and redacted outcomes.

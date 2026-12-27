@@ -4,6 +4,7 @@ from allauth.account.adapter import get_adapter as get_account_adapter
 from allauth.socialaccount.adapter import get_adapter
 from allauth.socialaccount.internal.flows.signup import complete_social_signup
 from allauth.socialaccount.models import SocialAccount, SocialLogin
+from django.contrib.auth import SESSION_KEY
 from django.contrib.sessions.models import Session
 from django.core.exceptions import PermissionDenied
 from django.middleware.csrf import rotate_token
@@ -35,26 +36,46 @@ def start_registration(request, sociallogin):
 
 
 def pending_registration(request):
-    if request.user.is_authenticated:
-        return False
     attempt = request.session.get(_PENDING)
-    return bool(
-        attempt
-        and attempt["binding"] == _binding(request.session)
+    if attempt is None:
+        return False
+    if (
+        not request.user.is_authenticated
+        and request.session.session_key
+        and isinstance(attempt, dict)
+        and attempt.get("binding") == _binding(request.session)
+        and isinstance(attempt.get("issued"), (int, float))
         and 0 <= now().timestamp() - attempt["issued"] < _SECONDS
+    ):
+        return True
+    request.session.pop(_PENDING)
+    request.session.set_expiry(None)
+    return False
+
+
+def _locked_session(request):
+    stored = (
+        Session.objects.select_for_update()
+        .filter(session_key=request.session.session_key)
+        .first()
     )
+    # Expiry or cancellation can occur while waiting for the lock.
+    if not stored or stored.expire_date <= now():
+        raise PermissionDenied
+    return stored.get_decoded()
+
+
+def verify_member_session(request, user):
+    if _locked_session(request).get(SESSION_KEY) != str(user.pk):
+        raise PermissionDenied
 
 
 def register(request):
-    stored = (
-        Session.objects.select_for_update()
-        .filter(session_key=request.session.session_key, expire_date__gt=now())
-        .first()
-    )
-    if not stored or not pending_registration(request):
+    stored = _locked_session(request)
+    if not pending_registration(request):
         raise PermissionDenied
     attempt = request.session[_PENDING]
-    if stored.get_decoded().get(_PENDING) != attempt:
+    if stored.get(_PENDING) != attempt:
         raise PermissionDenied
     sociallogin = SocialLogin.deserialize(attempt["verified"])
     account = sociallogin.account

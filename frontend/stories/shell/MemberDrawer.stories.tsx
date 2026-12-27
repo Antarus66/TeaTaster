@@ -8,7 +8,7 @@ const noop = () => {};
 function MemberDrawer({
   session,
 }: {
-  session: 'member' | 'missing' | 'guest' | 'pending' | 'failed';
+  session: 'member' | 'missing' | 'guest' | 'pending' | 'checking' | 'failed';
 }) {
   const member = {
     id: 'sample',
@@ -19,7 +19,14 @@ function MemberDrawer({
   const user = session === 'pending' ? undefined : session === 'guest' ? null : member;
   return (
     <SessionContext.Provider
-      value={{ user, failed: session === 'failed', login: noop, logout: noop, refresh: noop }}
+      value={{
+        user,
+        checking: session === 'checking',
+        failed: session === 'failed',
+        login: noop,
+        logout: noop,
+        refresh: noop,
+      }}
     >
       <Layout />
     </SessionContext.Provider>
@@ -38,3 +45,4 @@ export const Missing: Story = { args: { session: 'missing' } };
 export const Guest: Story = { args: { session: 'guest' } };
 export const Pending: Story = { args: { session: 'pending' } };
 export const Failure: Story = { args: { session: 'failed' } };
+export const Checking: Story = { args: { session: 'checking' } };

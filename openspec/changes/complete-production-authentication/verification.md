@@ -62,11 +62,107 @@ the action. Storing only a flag in the caller session would allow
 concurrent consumers to read the same value. Database session markers
 avoid an additional model or migration. No exception was added.
 
+## Provider verification on 2026-12-27
+
+The local candidate based on `90e8e70` passed both modes of
+`python3 testing/backend/verify.py`. Each ran 111 harness tests,
+294 application tests and 21 without historical adapters. No tests
+failed or skipped. The harness compared 181 historical requests,
+110 routes, 15 migrations and 21 schema operations.
+
+Accounts owns verification. A mismatched Google return reproduced
+an unintended profile and login-time update before the existing
+proof check. Allauth verifies OAuth state before profile population
+and attaches the challenge after lookup. The adapter marks verification
+states while preserving allauth's randomness. That mark can only
+reject a profile update. The service rechecks the linked principal,
+owner, session and one-time challenge before issuing proof. The
+same rule serves both checks with bounded lookups and no new locks,
+schema, tokens, exemptions or automatic deletion. Each of the three
+providers now passes the mismatch regression with profile and time
+unchanged. All 15 focused callback, provider and renewal tests passed.
+
+The [provider decisions](../../../backend/tea/features/accounts/README.md#production-urls-and-removal)
+use the public privacy page for deletion instructions. No mandatory
+machine callback was identified for these app types. The URL tool
+uses the deployment validator and reads the notice inventory without
+provider credentials. All 35 deployment tests and three notice build
+tests passed. The preview emitted example URLs. Production mode
+correctly refused the preview, without printing registration values.
+
+The disposable gateway on port 8612 passed 19 Chromium journeys in
+`browser/account/{auth,notices,providers}.spec.js` with simulated
+identity providers. The home links and unversioned terms and privacy
+routes worked directly, including English, Ukrainian and Czech.
+Anonymous visits returned 200 without redirects or API calls. The
+privacy page described closure, contact and identity verification.
+All six provider and entry combinations preserved the guest draft
+on cancellation. Keyboard and visual order, login, draft handoff,
+explicit save and logout checks passed. Account browser tests own
+these assertions. Named helpers separate provider order from navigation,
+keep cancellation cases together and reuse the real session fixture.
+No TypeScript, component or public API changed. Frontend lint,
+typechecking and 358 unit tests passed with 93 architecture warnings.
+The full frontend run later stopped on the 390 px profile controls
+hover check in Storybook. It passed 331 of 332 browser checks. No
+profile code or baseline changed in this provider work.
+
+## Integrated account checks on 2026-12-27
+
+The local worktree based on `f000a76` combined the provider adapter,
+pending registration, terms and account services. The
+[lifecycle tests](../../../backend/tea/features/accounts/tests/test_provider_lifecycle.py)
+use PostgreSQL, Django sessions, real CSRF checks and the application's
+routes. Only the OAuth exchange and returned profile are simulated.
+All 41 focused tests covering registration, provider configuration,
+callbacks, terms, verification and data management passed.
+
+| Scenario | Results for GitHub, Google and Facebook |
+| --- | --- |
+| New member | Discovery offered providers in that order. The callback returned to `/new-degustation`. Pending registration had no owner or save action. Acceptance alone saved no tasting. An explicit draft submission returned 201. |
+| Returning member | The sign-out action returned an empty 204, then guest discovery. A fresh login to `/collection` kept the same identity. After logout an intentional switch through `/` exposed only the new owner's tastings. |
+| Cancelled and delayed callbacks | Cancellation kept the owner and issued no permission. A delayed guest return could previously replace a member signed in from another tab. The new guard returns the retry destination and preserves both the active identity and the alternate profile's login time. |
+| Independent permissions | An export returned one owner and one tasting without offering deletion. Reverification for deletion withdrew export access. A callback alone never removed the record. A previous decision failed with 403 after a switch, on a second device and under another owner. |
+| Local unlink | Removing the current identity association invalidated its deletion confirmation. The spare association, users, receipts and both owners' tastings stayed intact. The test removes the local association directly because the selected provider mechanism is instructions only. |
+| Confirmed erasure | The offered DELETE returned an empty 204. Replay failed. The original and secondary session rows, local token, associations, identity, receipt, user and tasting disappeared. Both cookies remained anonymous after re-registration. The delayed verification was rejected and the unrelated account stayed unchanged. Signing up with the same provider created a fresh local identity with no access to the prior record. |
+
+Accounts owns the callback decision. The adapter rejects an ordinary
+guest return in an authenticated session before allauth can update a
+profile or switch owners. Same-principal verification still uses the
+shared challenge and proof checks. The account view consumes proof under
+the owner's existing transaction and calls the same erasure service.
+No new lock, credential storage, policy exception, schema or public
+response shape was needed. No external grant was revoked by these tests.
+
+The final local `python3 testing/backend/verify.py` run passed 111
+harness tests, 322 application tests and 21 without historical adapters,
+with zero failures, skips, missing IDs or duplicates. It checked 16
+migrations, 181 historical requests, 113 routes, 16 v2 resources and 26
+schema operations. The 635 scenario entries are inventory only.
+The overall command failed one dependency check in this worktree.
+`accounts.data.services` imported `remove_verification_markers` outside
+the declared interface. Integration commit `3f8b208` moves session
+expiry to its owner. Recheck the combined revision before sign-off.
+
 ## Outstanding integration
 
 No live provider, production data or dashboard was accessed. Verify
 registered callback, privacy, terms and deletion requirements for each
-app. Confirm the provider challenge behavior on the authorized candidate.
-Check pending acceptance, both chooser entry points, draft handoff,
-unlinking and full erasure with the integrated account service. A
-successful local return gives no authority to release the application.
+app. Check the effective published instructions and delivery to the
+verified privacy address. Confirm the provider challenge behavior on
+the authorized candidate. Recheck API evidence on the integrated revision.
+Keep 3.1 open until the combined browser run covers both chooser entry
+points and the actual guest draft handoff with registration and deletion.
+Local tests do not establish the live configuration required by 3.4.
+
+## Combined retest
+
+The integrated run includes the session ownership correction and the real
+browser controls. The normal and strict backend checks passed all boundaries
+and the 322 application tests. All 128 gateway journeys passed, including
+the two provider selectors, cancellation, draft recovery, required renewal
+and device changes. The twelve additional free journeys registered, exported
+and erased fresh accounts through both selectors in all three languages.
+Each private note stayed out of the visitor response. Reopening the link
+after erasure returned 404. This closes local item 3.1. The live checks
+in 3.4 still require the intended domain and real provider configuration.

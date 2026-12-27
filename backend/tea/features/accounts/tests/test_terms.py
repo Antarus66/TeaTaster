@@ -21,14 +21,18 @@ from tea.tests.fixtures import PROVIDERS, profile
 from .registration import MEDIA, SESSION, TERMS, agreement
 
 
-def verified_callback(client, provider, target, purpose=None):
+def begin_callback(client, provider, target, purpose=None):
     csrf = client.get(SESSION).json()["csrf"]
     path = f"/accounts/{provider}/login/"
     values = {"next": target}
     if purpose:
         values["purpose"] = purpose
     response = client.post(path, values, HTTP_X_CSRFTOKEN=csrf)
-    state = parse_qs(urlparse(response.url).query)["state"][0]
+    return parse_qs(urlparse(response.url).query)["state"][0]
+
+
+def finish_callback(client, provider, state):
+    path = f"/accounts/{provider}/login/callback/"
     adapter = get_adapter().get_provider(None, provider).get_oauth2_adapter(None)
     with (
         patch.object(type(adapter), "complete_login", profile),
@@ -38,9 +42,12 @@ def verified_callback(client, provider, target, purpose=None):
             return_value={"access_token": "private-token"},
         ),
     ):
-        return client.get(
-            path + "callback/", {"state": state, "code": "fixture"}
-        ), state
+        return client.get(path, {"state": state, "code": "fixture"})
+
+
+def verified_callback(client, provider, target, purpose=None):
+    state = begin_callback(client, provider, target, purpose)
+    return finish_callback(client, provider, state), state
 
 
 @override_settings(SOCIALACCOUNT_PROVIDERS=PROVIDERS)

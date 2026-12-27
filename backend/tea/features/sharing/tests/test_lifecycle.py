@@ -192,6 +192,7 @@ class Sharing(TransactionTestCase):
         from django.db import connection
         from django.db.migrations.executor import MigrationExecutor
         from django.db.migrations.recorder import MigrationRecorder
+        from django.urls import reverse
         from django.utils.timezone import now
 
         other = self.client.post(TASTINGS_URL, payload(), format="json").json()["id"]
@@ -207,14 +208,36 @@ class Sharing(TransactionTestCase):
             )
             links = old.get_model("tea", "ShareLink").objects
             token = links.create(tasting_id=self.id).token
-            links.create(tasting_id=other)
+            trashed = links.create(tasting_id=other).token
         finally:
             MigrationExecutor(connection).migrate(target)
             latest = MigrationExecutor(connection)
             latest.migrate(latest.loader.graph.leaf_nodes())
         self.assertIn(target[0], MigrationRecorder(connection).applied_migrations())
-        self.assertEqual(ShareLink.objects.get().token, token)
-        self.assertFalse(ShareLink.objects.get().include_notes)
+        link = ShareLink.objects.get()
+        self.assertTrue(link.token == token)
+        self.assertFalse(link.include_notes)
+        self.assertEqual(link.tasting.notes, "private note")
+        visitor = APIClient()
+        active = reverse("v2-public-tasting", args=[token])
+        removed = reverse("v2-public-tasting", args=[trashed])
+        unknown = reverse("v2-public-tasting", args=["unknown"])
+        for media in ("application/json", "application/vnd.tea-taster+json"):
+            result = visitor.get(active, HTTP_ACCEPT=media)
+            self.assertEqual(result.status_code, 200)
+            body = result.json()
+            if media != "application/json":
+                self.assertEqual(body["_links"], {})
+                self.assertEqual(body["_actions"], {})
+                body = body["data"]
+            self.assertTrue("notes" not in body and "owner" not in body)
+            unavailable = visitor.get(removed, HTTP_ACCEPT=media)
+            self.assertEqual(unavailable.status_code, 404)
+            expected = visitor.get(unknown, HTTP_ACCEPT=media)
+            self.assertTrue(unavailable.content == expected.content)
+            for response in (result, unavailable):
+                self.assertIn("no-store", response["Cache-Control"])
+                self.assertFalse(b"private note" in response.content)
 
     def test_log_filter_with_share_paths(self):
         import logging

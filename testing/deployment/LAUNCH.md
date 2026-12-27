@@ -91,3 +91,36 @@ python3 -B testing/deployment/alert_receipts.py "$RECORD" "$DESTINATION_REF" "$R
 
 Verify both receipts before recording the restricted alert checks. The verifier
 only reads the protected files. It installs no monitoring or rotation service.
+
+## Local privacy recovery check
+
+Run `python3 -B testing/deployment/restore_privacy.py` from the repository root.
+This test generates two local projects, synthetic identities and fresh secrets.
+Neither project starts an HTTP listener. The test restores a pre-erasure dump
+to the empty second database. It verifies refusal of an interrupted import,
+a populated target and a missing journal event. After complete replay it
+checks the erased account, expired tasting, grants, retry receipt and all
+restored sessions. A second replay must be safe. A stale watermark must fail.
+The source database and its independent journal must remain unchanged.
+
+This is a compatibility check with the same local build. The drill cannot
+establish the provenance, retention or encryption of a remote copy, approve
+an earlier image or authorize opening a listener. Repeat the checks against
+the protected backup and approved rollback manifest in the private environment.
+
+## Local free journey
+
+From `frontend/` with Node 24, the installed Chromium and Docker Compose, run
+`node ../testing/deployment/free-journey.cjs`. The command provisions a new
+loopback gateway with simulated OAuth and removes its own volumes afterward.
+It never uses an existing server or a real provider account.
+
+The twelve cases combine English with GitHub, Ukrainian with Google and Czech
+with Facebook at two widths and both sign-in entry points. Each case registers
+from a guest draft, saves a tasting, opens history, checks the public view and
+exports the owner's data. A second verification and explicit confirmation
+erase the account. The same visitor must then receive 404. The command checks
+for unexpected origins, payment and tracking requests, common tracking keys,
+private visitor calls and server errors. It reports counts and the failed step
+without printing account or link data. Run the separate restore check above
+to verify erasure after database recovery.

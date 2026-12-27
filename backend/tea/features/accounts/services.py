@@ -1,5 +1,6 @@
 from allauth.account.authentication import get_authentication_records
 from allauth.socialaccount.models import SocialToken
+from django.contrib.auth import SESSION_KEY
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
 from django.utils.crypto import salted_hmac
@@ -88,6 +89,23 @@ def _discard(request, kind):
         _marker(record).delete()
 
 
+def expire_owner_sessions(owner):
+    """Clear every device and its pending markers during erasure."""
+    for session in Session.objects.iterator(chunk_size=100):
+        data = session.get_decoded()
+        if data.get(SESSION_KEY) == str(owner.pk):
+            _remove_verification_markers(data)
+            session.delete()
+
+
+def _remove_verification_markers(session):
+    """Remove proof and challenge rows linked to a closing session."""
+    for kind in (_CHALLENGE, _PROOF):
+        record = session.get(kind)
+        if record:
+            _marker(record).delete()
+
+
 def start_verification(request, provider, purpose):
     principal = _principal(request)
     if not principal or principal["provider"] != provider:
@@ -99,22 +117,30 @@ def start_verification(request, provider, purpose):
     return _issue(request, _CHALLENGE, principal, purpose)
 
 
+def matches_verification(request, account):
+    """Reject a mismatched principal before allauth profile updates."""
+    record = request.session.get(_CHALLENGE)
+    if not record:
+        return False
+    principal = record["principal"]
+    return (
+        account.provider == principal["provider"]
+        and account.uid == principal["uid"]
+        and principal == _principal(request)
+    )
+
+
 def finish_verification(request, account, challenge):
     record = request.session.get(_CHALLENGE)
     if not record or record["marker"] != challenge:
         return False
+    matches = matches_verification(request, account)
     request.session.pop(_CHALLENGE)
     if _marker(record).delete()[0] != 1:
         return False
-    principal = record["principal"]
-    if (
-        principal != _principal(request)
-        or account.user_id != request.user.pk
-        or account.provider != principal["provider"]
-        or account.uid != principal["uid"]
-    ):
+    if not matches or account.user_id != request.user.pk:
         return False
-    _issue(request, _PROOF, principal, record["purpose"])
+    _issue(request, _PROOF, record["principal"], record["purpose"])
     return True
 
 

@@ -14,7 +14,7 @@ Start after publish-legal-information supplies the reviewed manifest. Own backen
 After group 1 reserve the account adapter and access checks with complete-production-authentication. Keep ordinary provider routing and legal reads intact.
 
 - [x] 2.1 Bind new provider registrations to verified pending sessions. Exercise each provider chooser, direct tasting login and cancellation without moving a guest draft prematurely.
-- [ ] 2.2 Require a current decision on protected member writes. Test direct bypass attempts and continued access to exit, legal information, rights, export and erasure.
+- [x] 2.2 Require a current decision on protected member writes. Test direct bypass attempts and continued access to exit, legal information, rights, export and erasure.
 - [x] 2.3 Separate change notices from mandatory acceptance. Verify historical account entry, approved renewals and no extra prompt for current members.
 
 ## 3. Account frontend
@@ -24,7 +24,7 @@ After group 1 consume the public legal reader. Wait for group 2 before live inte
 - [x] 3.1 Reuse or extend Checkbox, Button and paper layouts first. Add typed examples for unchecked, checked, unavailable, stale and submitted states. Verify keyboard behavior in the catalog.
 - [x] 3.2 Add narrow feature aliases, explicit service outputs and independent examples. Test request bodies, success, invalid payloads, stale versions and owner boundaries.
 - [x] 3.3 Connect the approved registration card and change notice. Test disabled submit, legal reader focus return, retry, preserved drafts and the existing destination.
-- [ ] 3.4 For account acceptance, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for terms lookup, initial acceptance, duplicate, stale and returning-member states. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
+- [x] 3.4 For account acceptance, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for terms lookup, initial acceptance, duplicate, stale and returning-member states. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
 
 ## 4. Combined verification
 
@@ -32,7 +32,7 @@ After groups 2 and 3 supply a verified account contract to the data worker. Seri
 
 - [x] 4.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
 - [x] 4.2 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
-- [ ] 4.3 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
+- [x] 4.3 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
 - [x] 4.4 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
 - [ ] 4.5 Give the permanent registration story IDs and comparison evidence to the coordinator. Verify the shared final cleanup receipt from implement-account-data-management before closing this task.
 
@@ -48,3 +48,17 @@ atomic rollback, duplicate requests, receipt erasure and protected writes.
 Tasting correction verifies ownership and terms in its existing row lock,
 keeping the four-read budget. Account-rights integration still needs the
 separate export and erasure resources.
+
+The [registration and write review](backend-review.md) records the focused
+server checks for 2.1 and 2.2, including expiration, replacement, duplicate
+submission, revocation and mandatory renewal. Keep both tasks open through
+the browser and account-rights checks on the combined candidate.
+
+## Combined retest
+
+The integrated Django tests verified protected writes and continued access
+to account reads, export and erasure. The required-update browser case
+verified navigation, the privacy route and exit. The terms API matrix
+covers pending, duplicate, stale and returning states. See the
+[combined evidence](../verify-public-launch-readiness/verification.md)
+and [story comparison](../implement-account-data-management/tasks.md#prototype-ownership).

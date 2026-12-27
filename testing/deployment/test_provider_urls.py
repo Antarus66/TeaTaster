@@ -1,0 +1,87 @@
+import json
+import subprocess
+import sys
+import unittest
+
+from fixtures import ROOT
+
+sys.path.insert(0, str(ROOT / "deployment"))
+from provider_urls import registration_urls
+
+
+class ProviderRegistrationTests(unittest.TestCase):
+    def setUp(self):
+        self.path = ROOT / "deployment/config.example.json"
+        self.config = json.loads(self.path.read_text())
+        self.manifest = json.loads((ROOT / "docs/legal/manifest.json").read_text())
+
+    def test_exact_urls_and_providers(self):
+        origin = "https://tea.example.test"
+        approved = [row | {"preview": False} for row in self.manifest["documents"]]
+        result = registration_urls(
+            self.config | {"PUBLIC_ORIGIN": origin},
+            self.manifest | {"preview": False, "documents": approved},
+            preview=False,
+        )
+        self.assertEqual(
+            result,
+            {
+                "preview": False,
+                "home": origin + "/",
+                "privacy": origin + "/privacy",
+                "terms": origin + "/terms",
+                "deletionInstructions": origin + "/privacy",
+                "callbacks": {
+                    name: f"{origin}/accounts/{name}/login/callback/"
+                    for name in ("google", "facebook", "github")
+                },
+            },
+        )
+
+    def test_origin_and_document_drift(self):
+        for change in (
+            {"PUBLIC_ORIGIN": "http://tea.example.test"},
+            {"PUBLIC_ORIGIN": "https://tea.example.test/other"},
+            {"ALLOWED_HOSTS": "other.example.test"},
+            {"LOCAL_GITHUB_CALLBACK": "1"},
+            {"PRIVACY_URL": "https://other.example.test"},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                registration_urls(self.config | change, self.manifest, preview=True)
+        for kind in ("privacy", "terms"):
+            for language in ("en", "uk", "cs"):
+                damaged = [
+                    row
+                    for row in self.manifest["documents"]
+                    if (row["kind"], row["language"]) != (kind, language)
+                ]
+                with (
+                    self.subTest(kind=kind, language=language),
+                    self.assertRaises(ValueError),
+                ):
+                    registration_urls(
+                        self.config,
+                        self.manifest | {"documents": damaged},
+                        preview=True,
+                    )
+
+    def test_preview_cannot_supply_production_urls(self):
+        with self.assertRaises(ValueError):
+            registration_urls(
+                self.config, self.manifest | {"preview": True}, preview=False
+            )
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                "deployment/provider_urls.py",
+                "--config",
+                str(self.path),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertNotIn(self.config["PUBLIC_ORIGIN"], result.stderr)

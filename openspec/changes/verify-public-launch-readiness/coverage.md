@@ -105,15 +105,15 @@ ID | Scope | Decision | Primary task
 
 ID | Scope | Decision | Primary task
 --- | --- | --- | ---
-7.1 | Retention rules | Include | [implement-data-retention · 1.1](../implement-data-retention/tasks.md)
-7.2 | Enforcement | Include | [implement-data-retention · 1.2](../implement-data-retention/tasks.md)
+7.1 | Retention rules | Include | [implement-data-retention · 1.1](../archive/2026-12-27-implement-data-retention/tasks.md)
+7.2 | Enforcement | Include | [implement-data-retention · 1.2](../archive/2026-12-27-implement-data-retention/tasks.md)
 7.3 | Configurable periods | Declined | —
-7.4 | Session cleanup | Include | [implement-data-retention · 2.4](../implement-data-retention/tasks.md)
-7.5 | Automatic trash expiry explicitly approved | Include | [implement-data-retention · 2.1](../implement-data-retention/tasks.md)
-7.6 | Log expiry when present | Conditional | [implement-data-retention · 2.5](../implement-data-retention/tasks.md)
-7.7 | Backup expiry | Include | [implement-data-retention · 2.5](../implement-data-retention/tasks.md)
-7.8 | Restore reconciliation | Include | [implement-data-retention · 3.3](../implement-data-retention/tasks.md)
-7.9 | Automated retention tests | Include | [implement-data-retention · 2.2](../implement-data-retention/tasks.md)
+7.4 | Session cleanup | Include | [implement-data-retention · 2.4](../archive/2026-12-27-implement-data-retention/tasks.md)
+7.5 | Automatic trash expiry explicitly approved | Include | [implement-data-retention · 2.1](../archive/2026-12-27-implement-data-retention/tasks.md)
+7.6 | Log expiry when present | Conditional | [implement-data-retention · 2.5](../archive/2026-12-27-implement-data-retention/tasks.md)
+7.7 | Backup expiry | Include | [implement-data-retention · 2.5](../archive/2026-12-27-implement-data-retention/tasks.md)
+7.8 | Restore reconciliation | Include | [implement-data-retention · 3.3](../archive/2026-12-27-implement-data-retention/tasks.md)
+7.9 | Automated retention tests | Include | [implement-data-retention · 2.2](../archive/2026-12-27-implement-data-retention/tasks.md)
 
 ## 8. Sharing
 
@@ -193,9 +193,9 @@ ID | Scope | Decision | Primary task
 
 ID | Scope | Decision | Primary task
 --- | --- | --- | ---
-12.1 | Data inventory | Include | [implement-data-retention · 1.1](../implement-data-retention/tasks.md)
+12.1 | Data inventory | Include | [implement-data-retention · 1.1](../archive/2026-12-27-implement-data-retention/tasks.md)
 12.2 | Separate processing register artifact | Declined | —
-12.3 | Retention documentation | Include | [implement-data-retention · 1.1](../implement-data-retention/tasks.md)
+12.3 | Retention documentation | Include | [implement-data-retention · 1.1](../archive/2026-12-27-implement-data-retention/tasks.md)
 12.4 | Request procedure | Declined | —
 12.5 | Deletion procedure | Declined | —
 12.6 | Backup procedure document | Declined | —
@@ -223,7 +223,7 @@ ID | Scope | Decision | Primary task
 14.1 | Backend privacy operations | Include | [implement-account-data-management · 5.1](../implement-account-data-management/tasks.md)
 14.2 | Cross-account denial | Include | [verify-public-launch-readiness · 2.3](../verify-public-launch-readiness/tasks.md)
 14.3 | Acceptance and revisions | Include | [implement-legal-document-acceptance · 1.2](../implement-legal-document-acceptance/tasks.md)
-14.4 | Retention and deletion | Include | [implement-data-retention · 4.2](../implement-data-retention/tasks.md)
+14.4 | Retention and deletion | Include | [implement-data-retention · 4.2](../archive/2026-12-27-implement-data-retention/tasks.md)
 14.5 | Sharing regressions | Verify | [complete-sharing-privacy · 1.1](../complete-sharing-privacy/tasks.md)
 14.6 | OpenAPI contracts | Include | [implement-legal-document-acceptance · 1.3](../implement-legal-document-acceptance/tasks.md)
 14.7 | Generated types and validators | Include | [verify-public-launch-readiness · 4.2](../verify-public-launch-readiness/tasks.md)

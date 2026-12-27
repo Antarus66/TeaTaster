@@ -2,10 +2,8 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import '@/shared/i18n';
-import {
-  AccountPanel,
-  type AccountAccess,
-} from '@/features/account/components/AccountPanel/AccountPanel';
+import type { AccountAccess } from '@/features/account/types/access';
+import { AccountPanel } from '@/features/account/components/AccountPanel/AccountPanel';
 
 afterEach(() => {
   cleanup();
@@ -18,7 +16,8 @@ function controls(): AccountAccess {
     details: { name: 'First', email: null, method: null, receipt: null },
     exportData: vi.fn(async () => new Blob(['{}'])),
     erase: vi.fn(async () => {}),
-    verify: vi.fn(),
+    verifyDelete: vi.fn(),
+    verifyExport: vi.fn(),
     staff: false,
   };
 }
@@ -26,7 +25,12 @@ function controls(): AccountAccess {
 function fixture(access: AccountAccess, onErased = vi.fn()) {
   const state = { kind: 'ready' as const, access };
   return (
-    <AccountPanel key={access.details.name} state={state} erased={onErased} refresh={vi.fn()} />
+    <AccountPanel
+      key={access.details.name + String(Boolean(access.erase))}
+      state={state}
+      erased={onErased}
+      refresh={vi.fn()}
+    />
   );
 }
 
@@ -63,6 +67,14 @@ test('exports once per intent and releases the temporary URL on success and brow
   expect(revoke).toHaveBeenCalledTimes(3);
 });
 
+test('a protected account retains export without offering any deletion or verification command', () => {
+  const access = controls();
+  render(fixture({ ...access, staff: true }));
+  expect(screen.getByRole('button', { name: 'Export data' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /delete/i })).toBeNull();
+  expect(screen.getByText('Contact the privacy team to close a staff account.')).toBeTruthy();
+});
+
 test('a replaced account cannot download a previous export or confirm another deletion', async () => {
   const access = controls();
   const { create } = downloads();
@@ -86,8 +98,9 @@ test('fresh confirmation remains mandatory after verification and cancellation',
   const stale = { ...access, erase: undefined };
   const erased = vi.fn();
   const view = render(fixture(stale, erased));
-  fireEvent.click(screen.getByRole('button', { name: 'Verify your identity' }));
-  expect(access.verify).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Verify to delete' }));
+  expect(access.verifyDelete).toHaveBeenCalledTimes(1);
+  expect(access.verifyExport).not.toHaveBeenCalled();
   view.rerender(fixture(access, erased));
   const button = screen.getByRole('button', { name: 'Delete account' });
   fireEvent.click(button);

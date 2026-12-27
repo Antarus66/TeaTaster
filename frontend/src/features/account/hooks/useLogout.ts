@@ -10,7 +10,11 @@ export type LogoutCleanup<Item> = {
 };
 
 export function useLogout<Item>(
-  { session, invalidate, refresh }: ReturnType<typeof useSessionState>,
+  {
+    session,
+    invalidate,
+    refresh,
+  }: Pick<ReturnType<typeof useSessionState>, 'session' | 'invalidate' | 'refresh'>,
   { beforeLogout, afterLogout }: LogoutCleanup<Item>,
 ) {
   const router = useRouter();

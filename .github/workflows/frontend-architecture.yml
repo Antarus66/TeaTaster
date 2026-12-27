@@ -72,6 +72,7 @@ jobs:
           node-version: '24.17.0'
           package-manager-cache: false
       - run: bash testing/deployment/journeys.sh
+      - run: cd frontend && node ../testing/deployment/free-journey.cjs
   contract:
     name: Live API contract
     runs-on: ubuntu-24.04
@@ -119,6 +120,8 @@ jobs:
           python3 -B testing/deployment/managed_roles.py "$image"
           python3 -B testing/deployment/test_recovery.py --offline "$image"
           python3 -B testing/deployment/rehearse.py
+          python3 -B testing/deployment/restore_privacy.py
+          python3 -B testing/deployment/rehearse_retention.py
           python3 -B testing/deployment/privacy.py
       - id: images
         env:

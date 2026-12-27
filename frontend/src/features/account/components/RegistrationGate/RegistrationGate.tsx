@@ -12,10 +12,17 @@ import type { Discovery } from '@/features/account/types/session';
 import type { TermsReview } from '@/features/account/types/terms';
 import { Registration } from '@/features/account/components/Registration/Registration';
 
-export function RegistrationGate({ children }: { children: ReactNode }) {
+export function RegistrationGate({
+  accountPage = false,
+  children,
+}: {
+  accountPage?: boolean;
+  children: ReactNode;
+}) {
   const source = useContext(RegistrationContext);
 
-  if (!source) return children;
+  // Existing members keep access to their data during a mandatory renewal.
+  if (!source || (accountPage && source.data.user !== null)) return children;
 
   return (
     <Review key={source.data.user?.id ?? 'registration'} source={source}>
@@ -30,7 +37,7 @@ type Stage = 'unchecked' | 'stale' | 'unavailable' | 'submitting' | 'submitted' 
 function Review({ source, children }: { source: Discovery; children: ReactNode }) {
   const { t, i18n } = useTranslation();
   const locale = languageFor(i18n.language).key;
-  const { refresh, failed } = useSession();
+  const { refresh, failed, checking } = useSession();
   const [read, setRead] = useState<Read>();
   const [stage, setStage] = useState<Stage>('unchecked');
   const [later, defer] = useState(false);
@@ -100,6 +107,8 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
 
   const resume = () => defer(false);
 
+  if (pending && checking) return null;
+
   if (read?.source !== source) return pending ? null : children;
 
   const state = review?.data.state;
@@ -118,6 +127,8 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
   }
 
   const available = review && (state === 'notice' || reviewedDocument(review, locale));
+  // Rediscovery cannot update the immutable notice manifest in this page's bundle.
+  const reloadPage = () => location.reload();
   return (
     <Registration
       key={[locale, review?.data.version, stage === 'stale'].join('/')}
@@ -125,7 +136,7 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
       stage={!available || failed ? 'unavailable' : stage}
       version={review?.data.version}
       onAgree={agree}
-      onRetry={refresh}
+      onRetry={review && !available ? reloadPage : refresh}
       onLeave={leave}
     />
   );

@@ -1,35 +1,330 @@
 # Distribution inventory
 
-Reviewed against the d48bb5f application and its lockfiles, including the
-backend recovery dependencies added in cca3c3b. Scope includes
-transitive packages. Runtime candidates include server-only and build inputs.
-Only a final comparison with the actual shipping artifacts can confirm inclusion.
+**Release blocked. Commercial compatibility has not been established.** This
+manual review covers the repository at `90e8e703ded2f826257935c6010df5f65d173ea8`
+and local Linux amd64 builds of the [web](frontend/Dockerfile),
+[API](backend/Dockerfile) and [gateway](deployment/gateway/Dockerfile)
+images. The web and API comparison also covers Linux arm64. These are
+review copies only.
+Do not publish the source archive, images or service with the unresolved
+material below. Recheck the final integrated revision and target architecture.
 
-- [Browser notices](frontend/public/third-party.txt) collect available runtime
-  package notices and the licenses for Lora, Shippori Mincho and Source Sans 3.
-  Keep them at /third-party.txt alongside the unchanged bundled fonts.
-  Retain notices for font distributions and check reserved names for modifications.
-- Preserve [tooling notices](.agents/THIRD_PARTY_NOTICES.md) and individual
-  skill licenses when redistributing repository tooling.
-- Original code in backend, frontend and deployment is covered by the [source
-  notice](LICENSE) only to the extent owned by its holder. No prior root LICENSE
-  was found in the reviewed local history. This does not establish chain of title.
-- **Release blockers.** Confirm authorization for the reference images in
-  examples and design-handoff, the catalog in backend/tea/seed, the paper,
-  icon and vector assets in frontend/public and any derived graphics.
-  Exclude unresolved assets from distribution. Check separately bundled Next,
-  Django admin and documentation vendor files, container base layers, and each
-  target-specific optional package before shipping a binary.
-- Retain upstream notices, copyright and permission texts. Review attribution
-  and change statements for CC-BY and Apache packages, file-level source duties
-  for MPL, and library source, modification and relinking conditions for LGPL
-  (including psycopg and bundled image libraries). Commercial clearance is
-  pending a review of actual artifacts and unresolved rights.
+| Distributed notice | Location in the local build |
+| --- | --- |
+| [Browser, app packages and fonts](frontend/public/third-party.txt) | Web image at `/app/public/third-party.txt`, served as `/third-party.txt` |
+| [Next.js and sharp supplements](frontend/public/third-party-next.txt) | Web image at `/app/public/third-party-next.txt`, served as `/third-party-next.txt` |
+| [Django and API static resources](backend/tea/static/third-party.txt) | API image at `/app/staticfiles/third-party.txt`, served as `/static/third-party.txt` |
+| [Swagger UI NOTICE](backend/tea/static/drf_spectacular_sidecar/swagger-ui-dist/NOTICE) and [standalone preset notices](backend/tea/static/drf_spectacular_sidecar/swagger-ui-dist/swagger-ui-standalone-preset.js.LICENSE.txt) | Alongside the JS under `/static/drf_spectacular_sidecar/swagger-ui-dist/` |
+
+## Ownership and exclusions
+
+The owner confirmed **© 2022–2026 Andrii Tarusin** for original work under
+the [source notice](LICENSE). Use this scope for the site attribution.
+It excludes users' content, third-party code, fonts, data and unverified art.
+The earlier local history review found no previous root LICENSE. Preserve
+existing grants, [tooling notices](.agents/THIRD_PARTY_NOTICES.md) and each
+skill's own terms. Repository tooling and design studies stay outside the
+two application images.
+
+| Withhold from release | Where it appears | Evidence needed to remove the hold |
+| --- | --- | --- |
+| Both reference photos in [examples](examples/) and the Tea Room design | The [wheel specification](openspec/specs/aroma-tasting-layout/spec.md#requirement-printed-wheel-overview) calls for reproducing the card. Check the rendered wheel, its artwork, data, selection, layout, marks and colors together. | Establish origin and applicable permissions for each use or replace and review the affected work. |
+| [Catalog](backend/tea/seed/), including `aroma-schema.json`, `print.json`, `cs.json`, `en.json`, `ua.json` | API image at `/app/tea/seed`, seeded data, exports, translations and views. Check the frontend schema copy and fixtures too. | Document the source of the selection, arrangement, translations and color data and the right to publish them. |
+| [Public art](frontend/public/) and [paper vectors](frontend/src/design-system/assets/paper/) | `favicon.ico`, `grain.svg`, `vercel.svg` and `paper-fibre.png` are copied even without imports. The tile and 12 SVGs also appear in `/_next/static/media/`. | Confirm rights for the originals and derivations. The [artwork notes](frontend/src/design-system/assets/paper/README.md) identify local studies. A design selection alone does not establish title. Review brand icon use separately. |
+| Reference captures and derivatives | [Design handoff](design-handoff/), [screenshots](docs/screenshots/), OpenSpec captures and [visual references](frontend/verification/references/). The archived Profile Atlas and Studio HTML embed vendor notices. | Retain embedded texts and review the underlying images, artwork and third-party material before sharing the repository or a standalone study. |
+
+## Browser and server review
+
+- The web image contains `/app/public`, standalone server files and
+  `/app/.next/static`. A separate webpack module trace reproduced all 21
+  browser chunk digests. The build also emitted two manifests, nine stylesheets
+  and 21 media files. The [browser notices](frontend/public/third-party.txt)
+  belong at `/third-party.txt` alongside these assets. They include some
+  development and optional packages for other targets.
+- All eight WOFF2 subsets matched the [local files](frontend/src/design-system/tokens/fonts/README.md)
+  byte for byte. Lora 5.3.1 and Source Sans 3 5.3.2 each supply three subsets.
+  Shippori Mincho 5.3.1 supplies two weights. Keep the three Fontsource
+  copyright and [OFL 1.1](https://openfontlicense.org/open-font-license-official-text/)
+  texts. Bundling is allowed subject to those terms. Do not sell the fonts on
+  their own and check reserved names before changing them.
+- [Generated validators](frontend/src/shared/http/validation/validators.mjs)
+  contain Ajv 8.21.0 and ajv-formats 3.0.1 code even though both are
+  development dependencies. Retain their MIT texts after regeneration.
+  Next 16.5.3 supplies path-to-regexp, process, webpack runtime and the
+  no-module polyfill with core-js 3.38.1. Material UI ships transformed icons.
+  Keep [Google's Material Icons terms](https://developers.google.com/fonts/docs/material_icons#licensing)
+  separate from the MIT component license. Check provider marks independently.
+- Preserve the copyright, permission and disclaimer texts for
+  [MIT](https://opensource.org/license/mit), ISC, BSD and similar licenses.
+  Check non-endorsement conditions. Retain the license, applicable NOTICE
+  attributions and modification statements for [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+  Credit Can I Use data and identify changes under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.en).
+  These terms do not by themselves prohibit paid use.
+
+### Binary redistribution holds
+
+The browser uses code from 40 lockfile locations, including the two generated
+validator inputs. Each web runner contains 83 locations, including three nested
+dependencies. Next's standalone trace keeps only part of each package.
+Preserve separate notices when copying the server. In Next 16.5.3, 96 of
+115 traced `next/dist/compiled/` directories have a top-level LICENSE in
+the builder. The supplement preserves these 96 texts, the license from
+`@edge-runtime/cookies` 6.0.0 and the shared Linux arm64 and x64 libvips
+license table and version list. Resolve the remaining directories below against
+exact upstream sources and embedded texts before shipping the image.
+
+- `@modelcontextprotocol/sdk`, `@mswjs/interceptors`,
+  `@next/font`, `@next/react-refresh-utils`, `babel-packages`, `constants-browserify`,
+  `cssnano-simple`, `data-uri-to-buffer`, `hash.js`, `http-proxy-agent`,
+  `https-proxy-agent`, `image-detector`, `next-devtools`, `next-server`,
+  `postcss-plugin-stub-for-cssnano-simple`, `punycode`, `setimmediate`, `unistore`.
+- The `client-only` marker ships its MIT declaration and an empty index.
+  The npm package contains no separate license file.
+- Review native library sources and replacement or relinking rights for
+  [LGPL 3](https://spdx.org/licenses/LGPL-3.0-only.html) distributions,
+  including libvips 8.18.8 and psycopg 3.3.10. Preserve GPL and LGPL texts.
+  Resolve each component in the sharp binary, including Cairo's MPL 1.1 terms,
+  and the 14 shared objects in `psycopg_binary.libs` (libpq, OpenSSL, LDAP, SASL,
+  Kerberos and supporting libraries). Retain notices and provide applicable
+  covered source for [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/FAQ/)
+  components such as certifi. Image redistribution remains on hold pending
+  these checks, bundled package-manager dependencies and base-layer source obligations.
+- In the web image, Node 24.24.0 retains `/usr/local/LICENSE` and npm
+  11.21.3 retains `/usr/local/lib/node_modules/npm/LICENSE`. The API retains
+  Python 3.12.16's `/usr/local/lib/python3.12/LICENSE.txt`. The 88 Debian
+  Bookworm packages in the web image and 87 Trixie packages in the API each
+  had a nonempty `/usr/share/doc/<package>/copyright`. Preserve these files
+  and `/usr/share/common-licenses`. Check the final image digests, including
+  Yarn and pip, before distributing any base layer.
+- The [gateway image](deployment/gateway/Dockerfile) includes NGINX
+  1.31.11 on Alpine 3.24.4. Keep `/usr/share/licenses/<package>/COPYRIGHT`
+  for nginx and its five modules. The 72 installed APK declarations alone
+  do not satisfy all distribution conditions. Review the other packages'
+  texts and applicable source requirements before shipping the image.
+
+<details>
+<summary>Linux amd64 base package versions and notice locations</summary>
+
+The Debian columns come from each image's dpkg database. Consult the per-file
+license and attribution information in `/usr/share/doc/<package>/copyright`
+for each installed version. A dash means the package was absent in that image.
+
+| Package | Web (Bookworm) | API (Trixie) |
+| --- | --- | --- |
+| adduser | 3.134 | 3.152 |
+| apt | 2.6.2 | 3.0.4 |
+| base-files | 12.4+deb12u15 | 13.8+deb13u8 |
+| base-passwd | 3.6.1 | 3.6.7 |
+| bash | 5.2.15-2+b13 | 5.2.37-2+b10 |
+| bsdutils | 1:2.38.1-5+deb12u4 | 1:2.41.5-0+deb13u1 |
+| ca-certificates | — | 20250419+deb13u1 |
+| coreutils | 9.1-1 | 9.7-3 |
+| dash | 0.5.12-2 | 0.5.12-12 |
+| debconf | 1.5.82 | 1.5.91 |
+| debian-archive-keyring | 2023.3+deb12u2 | 2025.1 |
+| debianutils | 5.7-0.5~deb12u1 | 5.23.2 |
+| diffutils | 1:3.8-4 | 1:3.10-4 |
+| dpkg | 1.21.23 | 1.22.22 |
+| e2fsprogs | 1.47.0-2+b2 | — |
+| findutils | 4.9.0-4 | 4.10.0-3 |
+| gcc-12-base | 12.2.0-14+deb12u1 | — |
+| gcc-14-base | — | 14.2.0-19 |
+| gpgv | 2.2.40-1.1+deb12u2 | — |
+| grep | 3.8-5 | 3.11-4 |
+| gzip | 1.12-1 | 1.13-1+deb13u1 |
+| hostname | 3.23+nmu1 | 3.25 |
+| init-system-helpers | 1.65.2+deb12u1 | 1.69~deb13u1 |
+| libacl1 | 2.3.1-3 | 2.3.2-2+b1 |
+| libapt-pkg6.0 | 2.6.2 | — |
+| libapt-pkg7.0 | — | 3.0.4 |
+| libattr1 | 1:2.5.1-4 | 1:2.5.2-3 |
+| libaudit-common | 1:3.0.9-1 | 1:4.0.2-2+deb13u1 |
+| libaudit1 | 1:3.0.9-1 | 1:4.0.2-2+deb13u1 |
+| libblkid1 | 2.38.1-5+deb12u4 | 2.41.5-0+deb13u1 |
+| libbsd0 | — | 0.12.2-2 |
+| libbz2-1.0 | 1.0.8-5+b1 | 1.0.8-6 |
+| libc-bin | 2.36-9+deb12u15 | 2.41-12+deb13u6 |
+| libc6 | 2.36-9+deb12u15 | 2.41-12+deb13u6 |
+| libcap-ng0 | 0.8.3-1+b3 | 0.8.5-4+b1 |
+| libcap2 | 1:2.66-4+deb12u3+b1 | 1:2.75-10+deb13u1+b3 |
+| libcom-err2 | 1.47.0-2+b2 | — |
+| libcrypt1 | 1:4.4.33-2 | 1:4.4.38-1 |
+| libdb5.3 | 5.3.28+dfsg2-1 | — |
+| libdb5.3t64 | — | 5.3.28+dfsg2-9 |
+| libdebconfclient0 | 0.270 | 0.280 |
+| libext2fs2 | 1.47.0-2+b2 | — |
+| libffi8 | 3.4.4-1 | 3.4.8-2 |
+| libgcc-s1 | 12.2.0-14+deb12u1 | 14.2.0-19 |
+| libgcrypt20 | 1.10.1-3+deb12u1 | — |
+| libgdbm6t64 | — | 1.24-2 |
+| libgmp10 | 2:6.2.1+dfsg1-1.1 | 2:6.3.0+dfsg-3 |
+| libgnutls30 | 3.7.9-2+deb12u7 | — |
+| libgpg-error0 | 1.46-1 | — |
+| libhogweed6 | 3.8.1-2 | — |
+| libhogweed6t64 | — | 3.10.1-1 |
+| libidn2-0 | 2.3.3-1+b1 | — |
+| liblastlog2-2 | — | 2.41.5-0+deb13u1 |
+| liblz4-1 | 1.9.4-1 | 1.10.0-4 |
+| liblzma5 | 5.4.1-1+deb12u2 | 5.8.1-1+deb13u2 |
+| libmd0 | 1.0.4-2 | 1.1.0-2+b1 |
+| libmount1 | 2.38.1-5+deb12u4 | 2.41.5-0+deb13u1 |
+| libncursesw6 | — | 6.5+20250216-2 |
+| libnettle8 | 3.8.1-2 | — |
+| libnettle8t64 | — | 3.10.1-1 |
+| libp11-kit0 | 0.24.1-2 | — |
+| libpam-modules | 1.5.2-6+deb12u3 | 1.7.0-5 |
+| libpam-modules-bin | 1.5.2-6+deb12u3 | 1.7.0-5 |
+| libpam-runtime | 1.5.2-6+deb12u3 | 1.7.0-5 |
+| libpam0g | 1.5.2-6+deb12u3 | 1.7.0-5 |
+| libpcre2-8-0 | 10.42-1+deb12u2 | 10.46-1~deb13u3 |
+| libreadline8t64 | — | 8.2-6 |
+| libseccomp2 | 2.5.4-1+deb12u1 | 2.6.0-2 |
+| libselinux1 | 3.4-1+b6 | 3.8.1-1 |
+| libsemanage-common | 3.4-1 | 3.8.1-1 |
+| libsemanage2 | 3.4-1+b5 | 3.8.1-1 |
+| libsepol2 | 3.4-2.1 | 3.8.1-1 |
+| libsmartcols1 | 2.38.1-5+deb12u4 | 2.41.5-0+deb13u1 |
+| libsqlite3-0 | — | 3.46.1-7+deb13u2 |
+| libss2 | 1.47.0-2+b2 | — |
+| libssl3t64 | — | 3.5.10-1~deb13u1 |
+| libstdc++6 | 12.2.0-14+deb12u1 | 14.2.0-19 |
+| libsystemd0 | 252.39-1~deb12u2 | 257.13-1~deb13u1 |
+| libtasn1-6 | 4.19.0-2+deb12u1 | — |
+| libtinfo6 | 6.4-4 | 6.5+20250216-2 |
+| libudev1 | 252.39-1~deb12u2 | 257.13-1~deb13u1 |
+| libunistring2 | 1.0-2 | — |
+| libuuid1 | 2.38.1-5+deb12u4 | 2.41.5-0+deb13u1 |
+| libxxhash0 | 0.8.1-1 | 0.8.3-2 |
+| libzstd1 | 1.5.4+dfsg2-5+deb12u1 | 1.5.7+dfsg-1+deb13u1 |
+| login | 1:4.13.1+dfsg1-0+deb12u1 | 1:4.16.0-2+really2.41.5-0+deb13u1 |
+| login.defs | — | 1:4.17.5-0+deb13u1 |
+| logsave | 1.47.0-2+b2 | — |
+| mawk | 1.3.4.20200120-3.1 | 1.3.4.20250131-1 |
+| mount | 2.38.1-5+deb12u4 | 2.41.5-0+deb13u1 |
+| ncurses-base | 6.4-4 | 6.5+20250216-2 |
+| ncurses-bin | 6.4-4 | 6.5+20250216-2 |
+| netbase | — | 6.5 |
+| openssl | — | 3.5.10-1~deb13u1 |
+| openssl-provider-legacy | — | 3.5.10-1~deb13u1 |
+| passwd | 1:4.13.1+dfsg1-0+deb12u1 | 1:4.17.5-0+deb13u1 |
+| perl-base | 5.36.0-7+deb12u4 | 5.40.1-6+deb13u1 |
+| readline-common | — | 8.2-6 |
+| sed | 4.9-1+deb12u1 | 4.9-2+deb13u1 |
+| sqv | — | 1.3.0-3+b2 |
+| sysvinit-utils | 3.06-4 | 3.14-4 |
+| tar | 1.34+dfsg-1.2+deb12u1 | 1.35+dfsg-3.1 |
+| tzdata | 2026f-0+deb12u1 | 2026f-0+deb13u1 |
+| usr-is-merged | 37~deb12u1 | — |
+| util-linux | 2.38.1-5+deb12u4 | 2.41.5-0+deb13u1 |
+| util-linux-extra | 2.38.1-5+deb12u4 | — |
+| zlib1g | 1:1.2.13.dfsg-1+deb12u1 | 1:1.3.dfsg+really1.3.1-1+deb13u1 |
+
+The Alpine rows preserve the package names, versions and license fields from
+the gateway's `/lib/apk/db/installed`.
+
+| Gateway package | Version | Declared terms |
+| --- | --- | --- |
+| alpine-baselayout | 3.7.2-r1 | GPL-2.0-only |
+| alpine-baselayout-data | 3.7.2-r1 | GPL-2.0-only |
+| alpine-keys | 2.6-r0 | MIT |
+| alpine-release | 3.24.4-r0 | MIT |
+| aom-libs | 3.14.1-r0 | BSD-2-Clause AND custom |
+| apk-tools | 3.0.9-r0 | GPL-2.0-only |
+| brotli-libs | 1.2.1-r0 | MIT |
+| busybox | 1.37.0-r31 | GPL-2.0-only |
+| busybox-binsh | 1.37.0-r31 | GPL-2.0-only |
+| c-ares | 1.34.9-r0 | MIT |
+| ca-certificates | 20261020-r0 | MPL-2.0 AND MIT |
+| ca-certificates-bundle | 20261020-r0 | MPL-2.0 AND MIT |
+| curl | 8.23.0-r0 | curl |
+| fontconfig | 2.17.1-r1 | MIT |
+| freetype | 2.14.3-r0 | FTL OR GPL-2.0-or-later |
+| geoip | 1.6.12-r6 | LGPL-2.1-or-later |
+| gettext-envsubst | 1.0-r0 | GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT |
+| libapk | 3.0.9-r0 | GPL-2.0-only |
+| libavif | 1.4.1-r0 | BSD-2-Clause |
+| libbsd | 0.12.2-r0 | BSD-3-Clause |
+| libbz2 | 1.0.8-r6 | bzip2-1.0.6 |
+| libcrypto3 | 3.5.10-r0 | Apache-2.0 |
+| libcurl | 8.23.0-r0 | curl |
+| libdav1d | 1.5.3-r0 | BSD-2-Clause |
+| libedit | 20260508.3.1-r1 | BSD-3-Clause |
+| libexpat | 2.11.0-r0 | MIT |
+| libgcc | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later |
+| libgd | 2.3.3-r10 | GD |
+| libice | 1.1.2-r0 | X11 |
+| libidn2 | 2.3.8-r0 | GPL-2.0-or-later OR LGPL-3.0-or-later |
+| libintl | 1.0-r0 | LGPL-2.1-or-later |
+| libjpeg-turbo | 3.1.3-r0 | BSD-3-Clause AND IJG AND Zlib |
+| libmaxminddb-libs | 1.13.3-r0 | Apache-2.0 |
+| libmd | 1.2.0-r0 | BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain |
+| libncursesw | 6.6_p20260516-r0 | X11 |
+| libpng | 1.6.59-r0 | Libpng |
+| libpsl | 0.21.5-r3 | MIT |
+| libsharpyuv | 1.6.0-r0 | BSD-3-Clause |
+| libsm | 1.2.6-r0 | MIT |
+| libssl3 | 3.5.10-r0 | Apache-2.0 |
+| libstdc++ | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later |
+| libunistring | 1.4.2-r0 | GPL-2.0-or-later OR LGPL-3.0-or-later |
+| libuuid | 2.42.3-r1 | BSD-3-Clause |
+| libwebp | 1.6.0-r0 | BSD-3-Clause |
+| libx11 | 1.8.14-r0 | X11 |
+| libxau | 1.0.12-r0 | MIT |
+| libxcb | 1.17.0-r2 | MIT |
+| libxdmcp | 1.1.5-r1 | MIT |
+| libxext | 1.3.7-r0 | MIT |
+| libxml2 | 2.13.9-r5 | MIT |
+| libxpm | 3.5.20-r0 | X11 |
+| libxslt | 1.1.43-r4 | X11 |
+| libxt | 1.3.1-r0 | MIT |
+| libyuv | 0.0.1928-r0 | BSD-3-Clause |
+| musl | 1.2.6-r3 | MIT |
+| musl-utils | 1.2.6-r3 | MIT AND BSD-2-Clause AND GPL-2.0-or-later |
+| ncurses-terminfo-base | 6.6_p20260516-r0 | X11 |
+| nghttp2-libs | 1.70.0-r0 | MIT |
+| nginx | 1.31.11-r1 | 2-clause BSD-like license |
+| nginx-module-acme | 1.31.11.0.4.2-r1 | 2-clause BSD-like license |
+| nginx-module-geoip | 1.31.11-r1 | 2-clause BSD-like license |
+| nginx-module-image-filter | 1.31.11-r1 | 2-clause BSD-like license |
+| nginx-module-njs | 1.31.11.1.0.2-r1 | 2-clause BSD-like license |
+| nginx-module-xslt | 1.31.11-r1 | 2-clause BSD-like license |
+| pcre2 | 10.49-r0 | BSD-3-Clause |
+| scanelf | 1.3.9-r1 | GPL-2.0-only |
+| ssl_client | 1.37.0-r31 | GPL-2.0-only |
+| tiff | 4.7.2-r0 | libtiff |
+| tzdata | 2026f-r0 | Public-Domain |
+| xz-libs | 5.8.5-r0 | GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later |
+| zlib | 1.3.2-r1 | Zlib |
+| zstd-libs | 1.6.0-r1 | BSD-3-Clause OR GPL-2.0-or-later |
+
+</details>
+
+## API static files
+
+The local build retained all 172 original files and added three notices.
+The production gateway configuration denies the API documentation routes
+but still proxies `/static/`. Preserve these notices when serving or
+copying `/app/staticfiles`.
+
+The two Swagger UI scripts matched [swagger-ui-dist 5.33.1](https://www.npmjs.com/package/swagger-ui-dist/v/5.33.1)
+byte for byte. Sidecar's `swagger-ui-bundle.js.LICENSE.txt` duplicates
+the Apache license. The separate `/static/third-party.txt` restores the
+upstream bundle credits without overwriting the vendor file. The missing
+NOTICE and preset license come from the same package. Redoc's standalone
+script, license and bundle credits matched [redoc 2.5.4](https://www.npmjs.com/package/redoc/v/2.5.4).
+
+| Path below `/static/` | Origin and review |
+| --- | --- |
+| `admin/` | Django 5.2.20, including jQuery 3.7.1, Select2 4.0.13, XRegExp 5.1.1 and Font Awesome SVG/PNG artwork. Retain the vendor licenses in `js/vendor/`, `css/vendor/` and `img/`. |
+| `account/`, `facebook/` | django-allauth 65.23.2. Preserve its MIT license. |
+| `drf_spectacular_sidecar/` | Sidecar 2026.10.1 includes Redoc 2.5.4 (MIT) and Swagger UI 5.33.1 (Apache 2.0). Retain both licenses, bundled JS license files and Swagger UI's NOTICE. Check the preset's separate license file too. |
+| `rest_framework/` | DRF 3.18.3 bundles Bootstrap 3.4.1, normalize.css 3.0.3 and jQuery 3.7.1 (MIT), [Font Awesome 4.0.3](https://fontawesome.com/v4/license/) (OFL fonts and MIT styles), [Glyphicons Halflings with Bootstrap](https://getbootstrap.com/docs/3.4/components/#glyphicons) and [Prettify](https://github.com/googlearchive/code-prettify#license) (Apache 2.0). Verify the exact Prettify revision, legacy PNGs and any independent redistribution of the glyphs before shipping separately. |
 
 ## Python environment
 
-Source versions from [requirements](backend/requirements.txt) and installed
-wheel metadata in the backend image. Preserve the indicated dist-info files.
+The table lists the 36 [pins](backend/requirements.txt) and pip from
+the installed wheel metadata. Preserve these files under `/usr/local/lib/python3.12/site-packages/`.
 
 Package | Version | Declared terms | License or notice files
 ---|---|---|---
@@ -45,7 +340,7 @@ Package | Version | Declared terms | License or notice files
 | django-allauth | 65.23.2 | MIT | django_allauth-65.23.2.dist-info/licenses/LICENSE |
 | djangorestframework | 3.18.3 | BSD-3-Clause | djangorestframework-3.18.3.dist-info/licenses/LICENSE.md |
 | drf-spectacular | 0.30.0 | BSD-3-Clause | drf_spectacular-0.30.0.dist-info/licenses/LICENSE |
-| drf-spectacular-sidecar | 2026.10.1 | BSD | drf_spectacular_sidecar-2026.10.1.dist-info/licenses/LICENSE |
+| drf-spectacular-sidecar | 2026.10.1 | BSD-3-Clause | drf_spectacular_sidecar-2026.10.1.dist-info/licenses/LICENSE |
 | gunicorn | 27.0.1 | MIT | gunicorn-27.0.1.dist-info/licenses/LICENSE |
 | idna | 3.22 | BSD-3-Clause | idna-3.22.dist-info/licenses/LICENSE.md |
 | inflection | 0.6.1 | MIT | inflection-0.6.1.dist-info/licenses/LICENSE |
@@ -53,7 +348,7 @@ Package | Version | Declared terms | License or notice files
 | jsonschema | 4.26.0 | MIT | jsonschema-4.26.0.dist-info/licenses/COPYING |
 | jsonschema-specifications | 2025.9.1 | MIT | jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING |
 | oauthlib | 4.0.1 | BSD-3-Clause | oauthlib-4.0.1.dist-info/licenses/LICENSE |
-| pip | 25.0.1 | MIT | pip-25.0.1.dist-info/LICENSE.txt |
+| pip | 25.0.1 | MIT | pip-25.0.1.dist-info/AUTHORS.txt, pip-25.0.1.dist-info/LICENSE.txt |
 | psycopg | 3.3.10 | LGPL-3.0-only | psycopg-3.3.10.dist-info/licenses/LICENSE.txt |
 | psycopg-binary | 3.3.10 | LGPL-3.0-only | psycopg_binary-3.3.10.dist-info/licenses/LICENSE.txt |
 | pycparser | 3.12 | BSD-3-Clause | pycparser-3.12.dist-info/licenses/LICENSE |
@@ -63,8 +358,8 @@ Package | Version | Declared terms | License or notice files
 | referencing | 0.37.0 | MIT | referencing-0.37.0.dist-info/licenses/COPYING |
 | requests | 2.34.2 | Apache-2.0 | requests-2.34.2.dist-info/licenses/LICENSE, requests-2.34.2.dist-info/licenses/NOTICE |
 | rpds-py | 2026.9.1 | MIT | rpds_py-2026.9.1.dist-info/licenses/LICENSE |
-| s3transfer | 0.19.5 | Apache License 2.0 | s3transfer-0.19.5.dist-info/LICENSE.txt, s3transfer-0.19.5.dist-info/NOTICE.txt |
-| sqlparse | 0.6.1 | see wheel notices | sqlparse-0.6.1.dist-info/licenses/AUTHORS, sqlparse-0.6.1.dist-info/licenses/LICENSE |
+| s3transfer | 0.19.5 | Apache-2.0 | s3transfer-0.19.5.dist-info/LICENSE.txt, s3transfer-0.19.5.dist-info/NOTICE.txt |
+| sqlparse | 0.6.1 | BSD-3-Clause | sqlparse-0.6.1.dist-info/licenses/AUTHORS, sqlparse-0.6.1.dist-info/licenses/LICENSE |
 | typing_extensions | 4.16.0 | PSF-2.0 | typing_extensions-4.16.0.dist-info/licenses/LICENSE |
 | tzdata | 2026.6 | Apache-2.0 | tzdata-2026.6.dist-info/licenses/LICENSE, tzdata-2026.6.dist-info/licenses/licenses/LICENSE_APACHE |
 | uritemplate | 4.2.0 | BSD 3-Clause OR Apache-2.0 | uritemplate-4.2.0.dist-info/licenses/LICENSE |
@@ -73,9 +368,14 @@ Package | Version | Declared terms | License or notice files
 
 ## Frontend dependency inventory
 
-See [locked package sources and integrity values](frontend/package-lock.json).
-“Check target” means no standalone notice was collected from this host.
-Inspect the actual package and bundled files before shipping that target.
+The [lockfile](frontend/package-lock.json) records package sources and
+integrity for 772 entries. Browser means observed in emitted chunks or
+the generated validator. Server means present under the standalone
+`/app/node_modules/`, even if only part of a package is copied. The two
+react-is 16.13.1 entries are nested under hoist-non-react-statics and
+prop-types respectively. Other rows describe build, development or
+optional inputs. Check target means the original notice collection
+lacked a separate text. Recheck optional packages on any other target.
 
 Package | Version | Declared terms | Scope | Collected file
 ---|---|---|---|---
@@ -97,7 +397,7 @@ Package | Version | Declared terms | Scope | Collected file
 | @babel/helper-validator-option | 7.29.17 | MIT | development | dev |
 | @babel/helpers | 7.29.20 | MIT | development | dev |
 | @babel/parser | 7.29.21 | MIT | runtime candidate | LICENSE |
-| @babel/runtime | 7.29.20 | MIT | runtime candidate | LICENSE |
+| @babel/runtime | 7.29.20 | MIT | browser + server | LICENSE |
 | @babel/template | 7.29.17 | MIT | runtime candidate | LICENSE |
 | @babel/traverse | 7.29.20 | MIT | runtime candidate | LICENSE |
 | @babel/types | 7.29.20 | MIT | runtime candidate | LICENSE |
@@ -112,18 +412,18 @@ Package | Version | Declared terms | Scope | Collected file
 | @emnapi/runtime | 1.11.3 | MIT | optional runtime | check target |
 | @emnapi/wasi-threads | 1.2.2 | MIT | development | dev |
 | @emotion/babel-plugin | 11.13.5 | MIT | runtime candidate | LICENSE |
-| @emotion/cache | 11.14.0 | MIT | runtime candidate | LICENSE |
-| @emotion/hash | 0.9.2 | MIT | runtime candidate | LICENSE |
-| @emotion/is-prop-valid | 1.4.0 | MIT | runtime candidate | LICENSE |
-| @emotion/memoize | 0.9.0 | MIT | runtime candidate | LICENSE |
-| @emotion/react | 11.14.0 | MIT | runtime candidate | LICENSE |
-| @emotion/serialize | 1.3.3 | MIT | runtime candidate | LICENSE |
-| @emotion/sheet | 1.4.0 | MIT | runtime candidate | LICENSE |
-| @emotion/styled | 11.14.1 | MIT | runtime candidate | LICENSE |
-| @emotion/unitless | 0.10.0 | MIT | runtime candidate | LICENSE |
-| @emotion/use-insertion-effect-with-fallbacks | 1.2.0 | MIT | runtime candidate | LICENSE |
-| @emotion/utils | 1.4.2 | MIT | runtime candidate | LICENSE |
-| @emotion/weak-memoize | 0.4.0 | MIT | runtime candidate | LICENSE |
+| @emotion/cache | 11.14.0 | MIT | browser + server | LICENSE |
+| @emotion/hash | 0.9.2 | MIT | browser + server | LICENSE |
+| @emotion/is-prop-valid | 1.4.0 | MIT | browser + server | LICENSE |
+| @emotion/memoize | 0.9.0 | MIT | browser + server | LICENSE |
+| @emotion/react | 11.14.0 | MIT | browser + server | LICENSE |
+| @emotion/serialize | 1.3.3 | MIT | browser + server | LICENSE |
+| @emotion/sheet | 1.4.0 | MIT | browser + server | LICENSE |
+| @emotion/styled | 11.14.1 | MIT | browser + server | LICENSE |
+| @emotion/unitless | 0.10.0 | MIT | browser + server | LICENSE |
+| @emotion/use-insertion-effect-with-fallbacks | 1.2.0 | MIT | browser + server | LICENSE |
+| @emotion/utils | 1.4.2 | MIT | browser + server | LICENSE |
+| @emotion/weak-memoize | 0.4.0 | MIT | server | LICENSE |
 | @esbuild/aix-ppc64 | 0.28.2 | MIT | development | dev |
 | @esbuild/android-arm | 0.28.2 | MIT | development | dev |
 | @esbuild/android-arm64 | 0.28.2 | MIT | development | dev |
@@ -166,26 +466,26 @@ Package | Version | Declared terms | Scope | Collected file
 | @humanfs/types | 0.15.0 | Apache-2.0 | development | dev |
 | @humanwhocodes/module-importer | 1.0.1 | Apache-2.0 | development | dev |
 | @humanwhocodes/retry | 0.4.3 | Apache-2.0 | development | dev |
-| @img/colour | 1.1.0 | MIT | runtime candidate | LICENSE.md |
+| @img/colour | 1.1.0 | MIT | server | LICENSE.md |
 | @img/sharp-darwin-arm64 | 0.35.6 | Apache-2.0 | optional runtime | LICENSE |
 | @img/sharp-darwin-x64 | 0.35.6 | Apache-2.0 | optional runtime | check target |
 | @img/sharp-freebsd-wasm32 | 0.35.6 | Apache-2.0 | optional runtime | check target |
 | @img/sharp-libvips-darwin-arm64 | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
 | @img/sharp-libvips-darwin-x64 | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
 | @img/sharp-libvips-linux-arm | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
-| @img/sharp-libvips-linux-arm64 | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
+| @img/sharp-libvips-linux-arm64 | 1.3.5 | LGPL-3.0-or-later | server (arm64) | README.md and versions.json |
 | @img/sharp-libvips-linux-ppc64 | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
 | @img/sharp-libvips-linux-riscv64 | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
 | @img/sharp-libvips-linux-s390x | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
-| @img/sharp-libvips-linux-x64 | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
+| @img/sharp-libvips-linux-x64 | 1.3.5 | LGPL-3.0-or-later | server (amd64) | README.md and versions.json |
 | @img/sharp-libvips-linuxmusl-arm64 | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
 | @img/sharp-libvips-linuxmusl-x64 | 1.3.5 | LGPL-3.0-or-later | optional runtime | check target |
 | @img/sharp-linux-arm | 0.35.6 | Apache-2.0 | optional runtime | check target |
-| @img/sharp-linux-arm64 | 0.35.6 | Apache-2.0 | optional runtime | check target |
+| @img/sharp-linux-arm64 | 0.35.6 | Apache-2.0 | server (arm64) | LICENSE |
 | @img/sharp-linux-ppc64 | 0.35.6 | Apache-2.0 | optional runtime | check target |
 | @img/sharp-linux-riscv64 | 0.35.6 | Apache-2.0 | optional runtime | check target |
 | @img/sharp-linux-s390x | 0.35.6 | Apache-2.0 | optional runtime | check target |
-| @img/sharp-linux-x64 | 0.35.6 | Apache-2.0 | optional runtime | check target |
+| @img/sharp-linux-x64 | 0.35.6 | Apache-2.0 | server (amd64) | LICENSE |
 | @img/sharp-linuxmusl-arm64 | 0.35.6 | Apache-2.0 | optional runtime | check target |
 | @img/sharp-linuxmusl-x64 | 0.35.6 | Apache-2.0 | optional runtime | check target |
 | @img/sharp-wasm32 | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later AND MIT | optional runtime | check target |
@@ -200,15 +500,15 @@ Package | Version | Declared terms | Scope | Collected file
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT | runtime candidate | LICENSE |
 | @jridgewell/trace-mapping | 0.3.31 | MIT | runtime candidate | LICENSE |
 | @mui/core-downloads-tracker | 7.3.11 | MIT | runtime candidate | LICENSE |
-| @mui/icons-material | 7.3.11 | MIT | runtime candidate | LICENSE |
-| @mui/material | 7.3.11 | MIT | runtime candidate | LICENSE |
-| @mui/private-theming | 7.3.11 | MIT | runtime candidate | LICENSE |
-| @mui/styled-engine | 7.3.10 | MIT | runtime candidate | LICENSE |
-| @mui/system | 7.3.11 | MIT | runtime candidate | LICENSE |
+| @mui/icons-material | 7.3.11 | MIT | browser | LICENSE |
+| @mui/material | 7.3.11 | MIT | browser | LICENSE |
+| @mui/private-theming | 7.3.11 | MIT | browser + server | LICENSE |
+| @mui/styled-engine | 7.3.10 | MIT | browser + server | LICENSE |
+| @mui/system | 7.3.11 | MIT | browser + server | LICENSE |
 | @mui/types | 7.4.12 | MIT | runtime candidate | LICENSE |
-| @mui/utils | 7.3.11 | MIT | runtime candidate | LICENSE |
+| @mui/utils | 7.3.11 | MIT | browser + server | LICENSE |
 | @napi-rs/wasm-runtime | 1.3.0 | MIT | development | dev |
-| @next/env | 16.5.3 | MIT | runtime candidate | license.md |
+| @next/env | 16.5.3 | MIT | server | license.md |
 | @next/eslint-plugin-next | 16.5.3 | MIT | development | dev |
 | @next/safe-image-optimization | 0.0.5 | MIT | runtime candidate | license.md |
 | @next/safe-image-optimization-darwin-arm64 | 0.0.5 | MIT | optional runtime | license.md |
@@ -275,7 +575,7 @@ Package | Version | Declared terms | Scope | Collected file
 | @oxc-resolver/binding-win32-arm64-msvc | 11.21.2 | MIT | development | dev |
 | @oxc-resolver/binding-win32-x64-msvc | 11.21.2 | MIT | development | dev |
 | @playwright/test | 1.66.1 | Apache-2.0 | runtime candidate | LICENSE, NOTICE |
-| @popperjs/core | 2.11.8 | MIT | runtime candidate | LICENSE.md |
+| @popperjs/core | 2.11.8 | MIT | browser + server | LICENSE.md |
 | @redocly/ajv | 8.11.2 | MIT | development | dev |
 | @redocly/config | 0.22.0 | MIT | development | dev |
 | @redocly/openapi-core | 1.34.25 | MIT | development | dev |
@@ -305,7 +605,7 @@ Package | Version | Declared terms | Scope | Collected file
 | @storybook/nextjs-vite | 11.0.7 | MIT | development | dev |
 | @storybook/react | 11.0.7 | MIT | development | dev |
 | @storybook/react-vite | 11.0.7 | MIT | development | dev |
-| @swc/helpers | 0.5.24 | Apache-2.0 | runtime candidate | LICENSE |
+| @swc/helpers | 0.5.24 | Apache-2.0 | browser + server | LICENSE |
 | @testing-library/dom | 10.4.2 | MIT | development | dev |
 | @testing-library/react | 16.3.3 | MIT | development | dev |
 | @tybys/wasm-util | 0.10.5 | MIT | development | dev |
@@ -396,8 +696,8 @@ Package | Version | Declared terms | Scope | Collected file
 | agent-base | 7.1.4 | MIT | development | dev |
 | ajv | 6.15.1 | MIT | development | dev |
 | ajv | 6.15.1 | MIT | development | dev |
-| ajv | 8.21.0 | MIT | development | dev |
-| ajv-formats | 3.0.1 | MIT | development | dev |
+| ajv | 8.21.0 | MIT | browser (generated) | LICENSE |
+| ajv-formats | 3.0.1 | MIT | browser (generated) | LICENSE |
 | ansi-colors | 4.1.3 | MIT | development | dev |
 | ansi-regex | 5.0.1 | MIT | development | dev |
 | ansi-styles | 4.3.0 | MIT | development | dev |
@@ -422,7 +722,7 @@ Package | Version | Declared terms | Scope | Collected file
 | babel-plugin-macros | 3.1.0 | MIT | runtime candidate | LICENSE |
 | balanced-match | 1.0.2 | MIT | development | dev |
 | balanced-match | 4.0.4 | MIT | development | dev |
-| baseline-browser-mapping | 2.11.45 | Apache-2.0 | runtime candidate | LICENSE.txt |
+| baseline-browser-mapping | 2.11.45 | Apache-2.0 | server | LICENSE.txt |
 | bidi-js | 1.1.0 | MIT | development | dev |
 | brace-expansion | 1.1.22 | MIT | development | dev |
 | brace-expansion | 2.1.8 | MIT | development | dev |
@@ -433,12 +733,12 @@ Package | Version | Declared terms | Scope | Collected file
 | call-bind-apply-helpers | 1.0.2 | MIT | development | dev |
 | call-bound | 1.0.4 | MIT | development | dev |
 | callsites | 3.1.0 | MIT | runtime candidate | license |
-| caniuse-lite | 1.0.30001835 | CC-BY-4.0 | runtime candidate | LICENSE |
+| caniuse-lite | 1.0.30001835 | CC-BY-4.0 | server | LICENSE |
 | chai | 6.3.0 | MIT | development | dev |
 | chalk | 4.1.2 | MIT | development | dev |
 | change-case | 5.4.4 | MIT | development | dev |
-| client-only | 0.0.1 | MIT | runtime candidate | check target |
-| clsx | 2.1.1 | MIT | runtime candidate | license |
+| client-only | 0.0.1 | MIT | server | package.json only |
+| clsx | 2.1.1 | MIT | browser + server | license |
 | color-convert | 2.0.1 | MIT | development | dev |
 | color-name | 1.1.4 | MIT | development | dev |
 | colorette | 1.4.0 | MIT | development | dev |
@@ -452,37 +752,37 @@ Package | Version | Declared terms | Scope | Collected file
 | css-tree | 3.2.1 | MIT | development | dev |
 | cssstyle | 5.3.7 | MIT | development | dev |
 | csstype | 3.2.4 | MIT | runtime candidate | LICENSE |
-| d3 | 7.9.2 | ISC | runtime candidate | LICENSE |
-| d3-array | 3.2.5 | ISC | runtime candidate | LICENSE |
-| d3-axis | 3.0.1 | ISC | runtime candidate | LICENSE |
-| d3-brush | 3.0.1 | ISC | runtime candidate | LICENSE |
-| d3-chord | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-color | 3.1.1 | ISC | runtime candidate | LICENSE |
-| d3-contour | 4.0.3 | ISC | runtime candidate | LICENSE |
-| d3-delaunay | 6.0.6 | ISC | runtime candidate | LICENSE |
-| d3-dispatch | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-drag | 3.0.1 | ISC | runtime candidate | LICENSE |
-| d3-dsv | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-ease | 3.0.2 | BSD-3-Clause | runtime candidate | LICENSE |
-| d3-fetch | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-force | 3.0.1 | ISC | runtime candidate | LICENSE |
-| d3-format | 3.1.3 | ISC | runtime candidate | LICENSE |
-| d3-geo | 3.1.2 | ISC | runtime candidate | LICENSE |
-| d3-hierarchy | 3.1.3 | ISC | runtime candidate | LICENSE |
-| d3-interpolate | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-path | 3.1.1 | ISC | runtime candidate | LICENSE |
-| d3-polygon | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-quadtree | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-random | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-scale | 4.0.3 | ISC | runtime candidate | LICENSE |
-| d3-scale-chromatic | 3.1.1 | ISC | runtime candidate | LICENSE |
-| d3-selection | 3.0.1 | ISC | runtime candidate | LICENSE |
-| d3-shape | 3.2.1 | ISC | runtime candidate | LICENSE |
-| d3-time | 3.1.1 | ISC | runtime candidate | LICENSE |
-| d3-time-format | 4.1.1 | ISC | runtime candidate | LICENSE |
-| d3-timer | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-transition | 3.0.2 | ISC | runtime candidate | LICENSE |
-| d3-zoom | 3.0.1 | ISC | runtime candidate | LICENSE |
+| d3 | 7.9.2 | ISC | server | LICENSE |
+| d3-array | 3.2.5 | ISC | server | LICENSE |
+| d3-axis | 3.0.1 | ISC | server | LICENSE |
+| d3-brush | 3.0.1 | ISC | server | LICENSE |
+| d3-chord | 3.0.2 | ISC | server | LICENSE |
+| d3-color | 3.1.1 | ISC | server | LICENSE |
+| d3-contour | 4.0.3 | ISC | server | LICENSE |
+| d3-delaunay | 6.0.6 | ISC | server | LICENSE |
+| d3-dispatch | 3.0.2 | ISC | server | LICENSE |
+| d3-drag | 3.0.1 | ISC | server | LICENSE |
+| d3-dsv | 3.0.2 | ISC | server | LICENSE |
+| d3-ease | 3.0.2 | BSD-3-Clause | server | LICENSE |
+| d3-fetch | 3.0.2 | ISC | server | LICENSE |
+| d3-force | 3.0.1 | ISC | server | LICENSE |
+| d3-format | 3.1.3 | ISC | server | LICENSE |
+| d3-geo | 3.1.2 | ISC | server | LICENSE |
+| d3-hierarchy | 3.1.3 | ISC | server | LICENSE |
+| d3-interpolate | 3.0.2 | ISC | server | LICENSE |
+| d3-path | 3.1.1 | ISC | browser + server | LICENSE |
+| d3-polygon | 3.0.2 | ISC | server | LICENSE |
+| d3-quadtree | 3.0.2 | ISC | server | LICENSE |
+| d3-random | 3.0.2 | ISC | server | LICENSE |
+| d3-scale | 4.0.3 | ISC | server | LICENSE |
+| d3-scale-chromatic | 3.1.1 | ISC | server | LICENSE |
+| d3-selection | 3.0.1 | ISC | server | LICENSE |
+| d3-shape | 3.2.1 | ISC | browser + server | LICENSE |
+| d3-time | 3.1.1 | ISC | server | LICENSE |
+| d3-time-format | 4.1.1 | ISC | server | LICENSE |
+| d3-timer | 3.0.2 | ISC | server | LICENSE |
+| d3-transition | 3.0.2 | ISC | server | LICENSE |
+| d3-zoom | 3.0.1 | ISC | server | LICENSE |
 | damerau-levenshtein | 1.0.8 | BSD-2-Clause | development | dev |
 | data-urls | 6.0.1 | MIT | development | dev |
 | data-view-buffer | 1.0.2 | MIT | development | dev |
@@ -499,10 +799,10 @@ Package | Version | Declared terms | Scope | Collected file
 | define-properties | 1.2.1 | MIT | development | dev |
 | delaunator | 5.1.0 | ISC | runtime candidate | LICENSE |
 | dequal | 2.0.3 | MIT | development | dev |
-| detect-libc | 2.1.2 | Apache-2.0 | runtime candidate | LICENSE |
+| detect-libc | 2.1.2 | Apache-2.0 | server | LICENSE |
 | doctrine | 2.1.0 | Apache-2.0 | development | dev |
 | dom-accessibility-api | 0.5.16 | MIT | development | dev |
-| dom-helpers | 5.2.1 | MIT | runtime candidate | LICENSE |
+| dom-helpers | 5.2.1 | MIT | server | LICENSE |
 | dunder-proto | 1.0.1 | MIT | development | dev |
 | electron-to-chromium | 1.5.513 | ISC | development | dev |
 | emoji-regex | 9.2.2 | MIT | development | dev |
@@ -582,12 +882,12 @@ Package | Version | Declared terms | Scope | Collected file
 | hasown | 2.0.4 | MIT | runtime candidate | LICENSE |
 | hermes-estree | 0.25.1 | MIT | development | dev |
 | hermes-parser | 0.25.1 | MIT | development | dev |
-| hoist-non-react-statics | 3.3.2 | BSD-3-Clause | runtime candidate | LICENSE.md |
+| hoist-non-react-statics | 3.3.2 | BSD-3-Clause | browser + server | LICENSE.md |
 | html-encoding-sniffer | 6.0.0 | MIT | development | dev |
-| html-parse-stringify | 3.1.0 | MIT | runtime candidate | LICENSE |
+| html-parse-stringify | 3.1.0 | MIT | browser + server | LICENSE |
 | http-proxy-agent | 7.0.2 | MIT | development | dev |
 | https-proxy-agent | 7.0.6 | MIT | development | dev |
-| i18next | 26.7.2 | MIT | runtime candidate | LICENSE |
+| i18next | 26.7.2 | MIT | browser + server | LICENSE |
 | iconv-lite | 0.4.24 | MIT | development | dev |
 | iconv-lite | 0.6.3 | MIT | runtime candidate | LICENSE |
 | ignore | 5.3.2 | MIT | development | dev |
@@ -667,7 +967,7 @@ Package | Version | Declared terms | Scope | Collected file
 | lru-cache | 11.6.3 | BlueOak-1.0.0 | development | dev |
 | lru-cache | 11.6.3 | BlueOak-1.0.0 | development | dev |
 | lru-cache | 5.1.1 | ISC | development | dev |
-| lucide-react | 1.94.0 | ISC | runtime candidate | LICENSE |
+| lucide-react | 1.94.0 | ISC | browser | LICENSE |
 | lz-string | 1.5.0 | MIT | development | dev |
 | magic-string | 0.30.21 | MIT | development | dev |
 | math-intrinsics | 1.1.0 | MIT | development | dev |
@@ -680,15 +980,15 @@ Package | Version | Declared terms | Scope | Collected file
 | minimist | 1.2.8 | MIT | development | dev |
 | module-alias | 2.3.5 | MIT | development | dev |
 | ms | 2.1.3 | MIT | runtime candidate | license.md |
-| nanoid | 3.3.20 | MIT | runtime candidate | LICENSE |
+| nanoid | 3.3.20 | MIT | server | LICENSE |
 | napi-postinstall | 0.3.8 | MIT | development | dev |
 | napi-windows-process-start-time | 0.1.0 | MIT | development | dev |
 | natural-compare | 1.4.0 | MIT | development | dev |
 | needle | 2.9.1 | MIT | development | dev |
-| next | 16.5.3 | MIT | runtime candidate | license.md |
+| next | 16.5.3 | MIT | browser + server | license.md |
 | node-exports-info | 1.6.2 | MIT | development | dev |
 | node-releases | 2.0.70 | MIT | development | dev |
-| object-assign | 4.1.1 | MIT | runtime candidate | license |
+| object-assign | 4.1.1 | MIT | server | license |
 | object-inspect | 1.14.0 | MIT | development | dev |
 | object-keys | 1.1.1 | MIT | development | dev |
 | object.assign | 4.1.7 | MIT | development | dev |
@@ -713,7 +1013,7 @@ Package | Version | Declared terms | Scope | Collected file
 | path-parse | 1.0.7 | MIT | runtime candidate | LICENSE |
 | path-type | 4.0.0 | MIT | runtime candidate | license |
 | pathe | 2.0.3 | MIT | development | dev |
-| picocolors | 1.1.1 | ISC | runtime candidate | LICENSE |
+| picocolors | 1.1.1 | ISC | server | LICENSE |
 | picomatch | 2.3.2 | MIT | development | dev |
 | picomatch | 4.0.7 | MIT | development | dev |
 | picomatch | 4.0.7 | MIT | development | dev |
@@ -723,23 +1023,23 @@ Package | Version | Declared terms | Scope | Collected file
 | playwright-core | 1.66.1 | Apache-2.0 | runtime candidate | LICENSE, NOTICE |
 | pluralize | 8.0.0 | MIT | development | dev |
 | possible-typed-array-names | 1.1.0 | MIT | development | dev |
-| postcss | 8.5.23 | MIT | runtime candidate | LICENSE |
+| postcss | 8.5.23 | MIT | server | LICENSE |
 | postcss | 8.5.35 | MIT | development | dev |
 | prelude-ls | 1.2.1 | MIT | development | dev |
 | prettier | 3.10.3 | MIT | development | dev |
 | pretty-format | 27.5.1 | MIT | development | dev |
 | probe-image-size | 7.5.0 | MIT | development | dev |
-| prop-types | 15.8.1 | MIT | runtime candidate | LICENSE |
+| prop-types | 15.8.1 | MIT | server | LICENSE |
 | punycode | 2.3.1 | MIT | development | dev |
 | queue-microtask | 1.2.3 | MIT | development | dev |
-| react | 19.3.1 | MIT | runtime candidate | LICENSE |
-| react-dom | 19.3.1 | MIT | runtime candidate | LICENSE |
-| react-i18next | 16.6.6 | MIT | runtime candidate | LICENSE |
-| react-is | 16.13.1 | MIT | runtime candidate | LICENSE |
-| react-is | 16.13.1 | MIT | runtime candidate | LICENSE |
+| react | 19.3.1 | MIT | browser + server | LICENSE |
+| react-dom | 19.3.1 | MIT | browser + server | LICENSE |
+| react-i18next | 16.6.6 | MIT | browser + server | LICENSE |
+| react-is | 16.13.1 | MIT | browser + server | LICENSE |
+| react-is | 16.13.1 | MIT | server | LICENSE |
 | react-is | 17.0.2 | MIT | development | dev |
-| react-is | 19.3.1 | MIT | runtime candidate | LICENSE |
-| react-transition-group | 4.4.5 | BSD-3-Clause | runtime candidate | LICENSE |
+| react-is | 19.3.1 | MIT | browser + server | LICENSE |
+| react-transition-group | 4.4.5 | BSD-3-Clause | browser + server | LICENSE |
 | reflect.getprototypeof | 1.0.10 | MIT | development | dev |
 | regexp.prototype.flags | 1.5.4 | MIT | development | dev |
 | require-from-string | 2.0.2 | MIT | development | dev |
@@ -759,16 +1059,16 @@ Package | Version | Declared terms | Scope | Collected file
 | safer-buffer | 2.1.2 | MIT | runtime candidate | LICENSE |
 | sax | 1.8.1 | BlueOak-1.0.0 | development | dev |
 | saxes | 6.0.0 | ISC | development | dev |
-| scheduler | 0.28.0 | MIT | runtime candidate | LICENSE |
+| scheduler | 0.28.0 | MIT | browser | LICENSE |
 | semver | 6.3.2 | ISC | development | dev |
 | semver | 7.8.6 | ISC | development | dev |
 | semver | 7.8.6 | ISC | development | dev |
 | semver | 7.8.6 | ISC | development | dev |
-| semver | 7.8.6 | ISC | runtime candidate | LICENSE |
+| semver | 7.8.6 | ISC | server | LICENSE |
 | set-function-length | 1.2.2 | MIT | development | dev |
 | set-function-name | 2.0.2 | MIT | development | dev |
 | set-proto | 1.0.0 | MIT | development | dev |
-| sharp | 0.35.6 | Apache-2.0 | runtime candidate | LICENSE |
+| sharp | 0.35.6 | Apache-2.0 | server | LICENSE |
 | shebang-command | 2.0.0 | MIT | development | dev |
 | shebang-regex | 3.0.0 | MIT | development | dev |
 | side-channel | 1.1.1 | MIT | development | dev |
@@ -777,7 +1077,7 @@ Package | Version | Declared terms | Scope | Collected file
 | side-channel-weakmap | 1.0.2 | MIT | development | dev |
 | siginfo | 2.0.0 | ISC | development | dev |
 | source-map | 0.5.7 | BSD-3-Clause | runtime candidate | LICENSE |
-| source-map-js | 1.3.0 | BSD-3-Clause | runtime candidate | LICENSE |
+| source-map-js | 1.3.0 | BSD-3-Clause | server | LICENSE |
 | stable-hash | 0.0.5 | MIT | development | dev |
 | stackback | 0.0.2 | MIT | development | dev |
 | std-env | 4.3.0 | MIT | development | dev |
@@ -791,8 +1091,8 @@ Package | Version | Declared terms | Scope | Collected file
 | string.prototype.trimstart | 1.0.8 | MIT | development | dev |
 | strip-bom | 3.0.0 | MIT | development | dev |
 | strip-json-comments | 3.1.1 | MIT | development | dev |
-| styled-jsx | 5.1.6 | MIT | runtime candidate | license.md |
-| stylis | 4.2.0 | MIT | runtime candidate | LICENSE |
+| styled-jsx | 5.1.6 | MIT | server | license.md |
+| stylis | 4.2.0 | MIT | browser + server | LICENSE |
 | supports-color | 10.2.2 | MIT | development | dev |
 | supports-color | 7.2.0 | MIT | development | dev |
 | supports-preserve-symlinks-flag | 1.0.0 | MIT | runtime candidate | LICENSE |
@@ -824,11 +1124,11 @@ Package | Version | Declared terms | Scope | Collected file
 | update-browserslist-db | 1.4.0 | MIT | development | dev |
 | uri-js | 4.4.1 | BSD-2-Clause | development | dev |
 | uri-js-replace | 1.0.4 | MIT | development | dev |
-| use-sync-external-store | 1.7.0 | MIT | runtime candidate | LICENSE |
+| use-sync-external-store | 1.7.0 | MIT | browser + server | LICENSE |
 | vite | 8.4.4 | MIT | development | dev |
 | vite-plugin-storybook-nextjs | 11.0.7 | MIT | development | dev |
 | vitest | 4.1.12 | MIT | development | dev |
-| void-elements | 3.1.0 | MIT | runtime candidate | LICENSE |
+| void-elements | 3.1.0 | MIT | browser + server | LICENSE |
 | w3c-xmlserializer | 5.0.0 | MIT | development | dev |
 | webidl-conversions | 8.0.1 | BSD-2-Clause | development | dev |
 | whatwg-mimetype | 4.0.0 | MIT | development | dev |

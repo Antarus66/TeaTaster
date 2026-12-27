@@ -177,6 +177,17 @@ class DataTests(TestCase):
         self.assertEqual(self.delete(fresh).status_code, 403)
         self.assertEqual(User.objects.count(), 2)
 
+    def test_erasure_removes_another_devices_export_proof(self):
+        second = Client()
+        verified_callback(second, "github", "/")
+        verified_callback(second, "github", "/account", "export")
+        self.assertIn(
+            "export-account", second.get(ACCOUNT, HTTP_ACCEPT=MEDIA).json()["_links"]
+        )
+        self.assertEqual(self.delete(self.authorize("delete")).status_code, 204)
+        self.assertFalse(Session.objects.exists())
+        self.assertEqual(second.get(EXPORT).status_code, 403)
+
     def test_rollback_sessions_purge_receipts_and_recreation(self):
         link = self.populate()
         public = "/api/v2/public/tastings/" + link.token + "/"

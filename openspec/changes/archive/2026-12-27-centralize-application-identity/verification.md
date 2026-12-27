@@ -5,7 +5,7 @@ Header, PublicReview and the Pages Router head use its display name. No
 control, layout, style, API contract or private setting changed. The legal
 publisher owns versioned text and uses a frozen substitution snapshot.
 Authentication and deployment retain ownership of callbacks and the gateway.
-See the [build inputs](../../../frontend/ARCHITECTURE.md#public-identity).
+See the [build inputs](../../../../frontend/ARCHITECTURE.md#public-identity).
 
 ## Inventory
 
