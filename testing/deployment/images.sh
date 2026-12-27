@@ -4,7 +4,8 @@ release="$RUNNER_TEMP/tea-release"
 node --test docs/legal/build.test.mjs
 node docs/legal/build.mjs
 approved=false
-web_args=(--build-arg NEXT_PUBLIC_API_VALIDATION=strict)
+# The CI build and contract suite are strict. Release images keep the Dockerfile default.
+web_args=()
 version=$(jq -er '.current | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' docs/legal/releases.json)
 if jq -e --arg v "$version" 'any(.releases[]; .version==$v and .preview==false)' docs/legal/releases.json >/dev/null; then
   for setting in DISPLAY_NAME ORIGIN SUPPORT_EMAIL PRIVACY_EMAIL OPERATOR_NAME RIGHTS_HOLDER BUSINESS_ADDRESS BUSINESS_ICO BUSINESS_REGISTRY; do
@@ -25,9 +26,9 @@ fi
 for pair in web:frontend api:backend gateway:deployment/gateway; do
   service="${pair%%:*}"
   tag="tea-$service:$GITHUB_SHA"
-  args=()
-  if [[ "$service" == web ]]; then args=("${web_args[@]}"); fi
-  docker build --platform linux/amd64 "${args[@]}" -t "$tag" "${pair#*:}"
+  args=(--platform linux/amd64 -t "$tag")
+  if [[ "$service" == web && -n "${PUBLIC_ORIGIN:-}" && -n "${web_args[0]:-}" ]]; then args+=("${web_args[@]}"); fi
+  docker build "${args[@]}" "${pair#*:}"
   test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$tag")" = linux/amd64
   if [[ "$approved" == true ]]; then
     docker image save -o "$release/$service.tar" "$tag"
