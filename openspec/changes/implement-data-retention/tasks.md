@@ -30,8 +30,8 @@ After group 1 reserve the recovery journal and outbox migration. The account and
 
 After groups 2 and 3 use a disposable candidate with the integrated erasure and sharing behaviors.
 
-- [ ] 4.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
-- [ ] 4.2 For history and tasting run `npm run api:generate`, `npm run api:check`, `npm run api:test` and `NEXT_PUBLIC_API_VALIDATION=strict npm run api:verify` from frontend against the updated development contract during implementation and again before completion. Require current results for restore, manual purge, occurrence conflicts and save replay. Run the real scheduled command twice against representative data. Check elapsed-time boundaries, replay protection, recovery proof and a safe stop before enabling any production schedule.
+- [x] 4.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
+- [x] 4.2 For history and tasting run `npm run api:generate`, `npm run api:check`, `npm run api:test` and `NEXT_PUBLIC_API_VALIDATION=strict npm run api:verify` from frontend against the updated development contract during implementation and again before completion. Require current results for restore, manual purge, occurrence conflicts and save replay. Run the real scheduled command twice against representative data. Check elapsed-time boundaries, replay protection, recovery proof and a safe stop before enabling any production schedule.
 
 ## Local evidence for 2.4 and 2.5
 
@@ -74,3 +74,29 @@ replay. Existing path and S3 behavior remains covered. The journal regression
 test rejects changed permissions, and the repeated real job verifies delivery.
 The independent commands reuse Django discovery and keep session cleanup
 available during a journal incident. No new daemon or backup rotation runs.
+
+## Combined verification on 27 December 2026
+
+The coordinator tested the integrated application with the account erasure
+and sharing services. This supersedes the earlier outstanding local tests.
+
+- The normal and strict backend checks passed on the application code in
+  `f5f03c0`. All 16 migrations, 181 compatibility requests, 113 routes,
+  26 schema operations, 322 tests and 21 tests without legacy adapters
+  passed. The 635 scenario entries describe inventory only. No test was
+  skipped. Migration 0015 follows 0014 and precedes the 0016 terms receipt.
+- The owner lock, occurrence check and receipt insert share a transaction.
+  Expiry uses the same service as explicit purge. Tests exercise competing
+  restore, repeat removal, interruption and new trash dates. The journal
+  callback runs after commit. The independent recovery command verifies a
+  contiguous position before release. It never trusts a restored session.
+- The scoped revisions `319065c` and `8092c3b` passed generation, pair checks,
+  146 response examples, 22 transport checks, strict requests for 258 cases
+  and 210 retired routes. The matrix includes save replay, purge conflict,
+  confirmed purge and restore. The same application contract is used in
+  both integration checkouts. Regenerate evidence for each new candidate.
+- The isolated rehearsal on `e25522a` ran the actual restricted jobs twice,
+  including the preview and refusal cases. Recovery replay passed twice
+  after importing a pre-erasure dump. A missing event blocked reconciliation
+  and the source stayed unchanged. Verify protected copies, host scheduling
+  and the real storage permissions separately before activation.
