@@ -154,3 +154,15 @@ the authorized candidate. Recheck API evidence on the integrated revision.
 Keep 3.1 open until the combined browser run covers both chooser entry
 points and the actual guest draft handoff with registration and deletion.
 Local tests do not establish the live configuration required by 3.4.
+
+## Combined retest
+
+The integrated run includes the session ownership correction and the real
+browser controls. The normal and strict backend checks passed all boundaries
+and the 322 application tests. All 128 gateway journeys passed, including
+the two provider selectors, cancellation, draft recovery, required renewal
+and device changes. The twelve additional free journeys registered, exported
+and erased fresh accounts through both selectors in all three languages.
+Each private note stayed out of the visitor response. Reopening the link
+after erasure returned 404. This closes local item 3.1. The live checks
+in 3.4 still require the intended domain and real provider configuration.

@@ -21,7 +21,7 @@ After group 1 own the provider adapter boundary. Supply verified contracts to th
 
 After group 2 integrate terms and account management. Keep live provider proof separate from local evidence.
 
-- [ ] 3.1 Exercise each provider with new and returning members, both entry points, cancellation, draft handoff, logout and account deletion. Verify provider order and safe return.
+- [x] 3.1 Exercise each provider with new and returning members, both entry points, cancellation, draft handoff, logout and account deletion. Verify provider order and safe return.
 - [x] 3.2 For account authentication, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for guest, member and staff discovery in both media, side-effect-free HEAD, missing identity 503, CSRF denial, bodyless DELETE 204 and retired logout 404, reauthentication and any new provider response contracts. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
 - [x] 3.3 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
 - [ ] 3.4 Verify the three live sign-ins, logout, callback configuration and deletion paths on the authorized candidate. Leave unverified provider cases pending and supply redacted proof to readiness.

@@ -59,3 +59,13 @@ The local account route works during a mandatory terms update. Confirm the
 privacy mailbox can receive and answer requests before closing account 4.2.
 Review the selected production notice digest and effective translations
 again after replacing the preview values.
+
+## Separate Storybook decision
+
+The original cleanup task predates the rule in `c107b2b` to keep all 28
+live prototype IDs. The selected Launch study is now required by the
+continuity inventory. The permanent screens and comparison checks are in
+place. The [file review](../implement-account-data-management/tasks.md#prototype-ownership)
+identifies the three retained files. Account 5.6, legal 4.4, acceptance 4.5
+and readiness 4.3 share this one decision. It does not expose a production
+route or include the prototype in the application.

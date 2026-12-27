@@ -111,6 +111,11 @@ See the [managed hosting and CI guide](deployment/HOSTING.md) for Lightsail Smal
 
 Follow the [production runbook](deployment/README.md) with a dedicated project, private inputs and a verified backup. From the repository root run `python3 deployment/launch.py /secure/tea tea-release-main check` before building. Keep public access closed until the release checks and operator approval are recorded.
 
+Before opening public access, review the [launch checks](testing/deployment/LAUNCH.md),
+[fixed retention rules](docs/privacy/retention.md) and [isolated recovery procedure](docs/privacy/recovery.md).
+The development profile uses preview notices. Keep public access closed until the
+operator has verified the production settings and approved the tested candidate.
+
 In production, readiness is internal to the API container. In development, check `/api/v1/ready/` for database and migration readiness. Development also serves `/api/v1/schema/`, `/api/v1/swagger/` and `/api/v1/redoc/`.
 
 ```sh

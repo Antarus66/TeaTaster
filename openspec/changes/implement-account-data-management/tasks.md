@@ -24,7 +24,7 @@ After group 2 require the tested retention journal, terms cleanup and provider p
 
 - [x] 3.1 Implement DELETE /api/v2/account/ with CSRF, explicit confirmation and recent same-identity proof. Test missing confirmation, wrong identity, stale sessions and a single empty 204 completion, removal of PurgedReceipt rows and invalidation of session controls.
 - [x] 3.2 Serialize account changes and remove dependent observations, trashed and active tastings, archived and active teas, receipts and provider records. Check PROTECT order, rollback and isolation of a second owner.
-- [ ] 3.3 Revoke active grants and server sessions on every device. Test concurrent save, public access, delayed callbacks, cross-tab expiry and login after deletion.
+- [x] 3.3 Revoke active grants and server sessions on every device. Test concurrent save, public access, delayed callbacks, cross-tab expiry and login after deletion.
 - [x] 3.4 Record erasure in the independent recovery process. Verify an older isolated restore cannot reintroduce the account, its grants or sessions.
 - [x] 3.5 For account deletion, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for DELETE success, empty response, CSRF, stale proof, invalid confirmation and repeated attempts. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
 
@@ -104,9 +104,65 @@ After group 1 build /account against deterministic fixtures. Connect live contro
 
 After group 4 integrate the three selected UI changes. Only the coordinator may perform the final cleanup after all comparisons pass.
 
-- [ ] 5.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
-- [ ] 5.2 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
-- [ ] 5.3 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
-- [ ] 5.4 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
-- [ ] 5.5 Compare the permanent legal, registration and account stories with the approved captures. Record the story IDs, source checkout, comparison results and outstanding differences.
+- [x] 5.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
+- [x] 5.2 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
+- [x] 5.3 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
+- [x] 5.4 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
+- [x] 5.5 Compare the permanent legal, registration and account stories with the approved captures. Record the story IDs, source checkout, comparison results and outstanding differences.
 - [ ] 5.6 Remove only the verified temporary LaunchPrototype story, words.ts and review.module.css documented in design.md. Check the original checkout and preserve unrelated edits. Rebuild and recheck the catalog, permanent stories and affected journeys. Record one shared cleanup result for all three changes.
+
+## Shared comparison and file review, 27 December 2026
+
+The coordinator checked the selected One page study, revision 1,
+`pages-prototypes-launch--a`, in the running Storybook on port 6069.
+The design recorded the original checkout at
+`/Users/Andrii/Code/Pet/tea-taster` on `e1c6671`. Its three study files are
+now tracked at `d48bb5f` with no local edits. Their contents match the
+integration checkout at `/Users/Andrii/Code/Pet/tea-launch-9apply/integration`.
+No change was made to the original checkout.
+
+The live study passed six comparisons at 1440 × 900 and 390 × 844 in English,
+Ukrainian and Czech. The reviewer opened the drawer, cancelled deletion,
+signed out, read a notice, confirmed that registration started unchecked
+and joined. The permanent stories passed 178 renders with no horizontal
+overflow. Two dedicated notice fixtures intentionally fix the language.
+The gateway checked all twelve document and language combinations.
+
+| Production story prefix | Verified IDs after the prefix |
+| --- | --- |
+| `pages-member-drawer--` | member, missing, guest, pending, failure, checking |
+| `pages-account--` | member, missing, long, offline, verification, verified-export, verified-delete, unavailable, staff, loading, failure, pending, deleted |
+| `account-registration--` | unchecked, checked, stale, unavailable, submitted, renewal, notice |
+| `pages-notices--` | operator, privacy, terms, cookies, unavailable |
+
+Compared with the approved captures, the drawer keeps Account third, below
+My teas. Local drafts and the legal links remain reachable. The standalone
+account story isolates the three panels. The real route uses the shared
+header. The small reader summary becomes a scrollable full document. The
+contact section expands to explain all six rights. Export and deletion have
+separate verification steps. Cancel receives initial focus. Escape returns
+focus to the opening button or link. Reading a notice preserves the choice.
+
+The integration checks at `f5f03c0` passed 384 unit cases, 364 Storybook
+cases, 19 visual boards and 128 gateway cases. The original drawer pixels
+remain available alongside the reviewed member board. See the
+[account review](frontend-review.md) for the six accessibility scans and
+[combined evidence](../verify-public-launch-readiness/verification.md) for
+the repeated checks. The account route remained usable during renewal.
+No monitored address has yet been confirmed.
+
+### Prototype ownership
+
+The repository subsequently committed all 28 studies in `c107b2b` and
+requires their original IDs to survive implementation. The
+[live catalog](../../../frontend/stories/README.md#live-prototypes), the
+[design library](../../../design-handoff/prototypes/README.md) and the
+continuity inventory still depend on this study. Its three sources are
+`frontend/stories/LaunchPrototype.stories.tsx`,
+`frontend/stories/LaunchPrototype/words.ts` and
+`frontend/stories/LaunchPrototype/review.module.css`.
+They are tracked catalog assets. There are no extra untracked launch studies.
+Retain these files and the original continuity check. The new checks add
+all five routes, three shared exports and 39 permanent story IDs. No
+temporary source was copied into the application bundle. The removal step
+is outstanding because it would break the protected catalog.
