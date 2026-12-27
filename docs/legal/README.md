@@ -41,12 +41,17 @@ fails verification. The two existing Docker contexts remain separate.
 2. Add the release and its `requiresAcceptance` decision to `releases.json`.
    Use a new version for any edit or rename. Keep the current pointer on the
    last verified release until the candidate is ready.
-3. For an approved public release, set its `preview` flag to false and supply
-   `public.json` in that version directory. Use exactly the nine approved
-   `TEA_PUBLIC_*` [public fields](../../frontend/ARCHITECTURE.md#public-identity).
-   Only the registered business details authorized for publication belong here.
-   Include `{address}`, `{ico}` and `{registry}` in each operator text. Remove
-   all preview wording. Never copy a private environment file or a credential.
+3. Only after approval, set `preview` to false and place `public.json` in
+   the new version directory. Use the six core [public fields](../../frontend/ARCHITECTURE.md#public-identity).
+   Include `{displayName}`, `{origin}`, `{operatorName}`, `{rightsHolder}`,
+   `{supportEmail}` and `{privacyEmail}` in every operator translation,
+   even when two values match. Use the confirmed [original-work attribution](../../LICENSE).
+   For an approved business profile add all three business fields and include
+   `{address}`, `{ico}` and `{registry}` in every operator translation.
+   Otherwise omit all three and remove the preview's business descriptions
+   in Ukrainian and Czech. Confirm the operator status in all three texts.
+   Replace the preview's supplier and transfer paragraph with reviewed facts.
+   Never copy a private environment file or a credential.
 4. Run `node docs/legal/build.mjs --write` and review the source, manifest,
    browser and server changes together. Verify against the previous release
    with `node docs/legal/build.mjs --base <previous-commit>`. Use its hexadecimal
@@ -58,6 +63,12 @@ fails verification. The two existing Docker contexts remain separate.
    date, mismatched public data and changed historical content. Build the web
    image with that same allowlist. Roll back by selecting a compatible previous
    release without deleting newer documents or changing existing receipts.
+
+The generator checks the input shape and rejects the known preview phrases.
+Human review must still confirm the operator, registered status if applicable,
+domain control, monitored contact channels, supplier and transfer arrangements,
+and translation accuracy before marking a new version public. No approved
+production profile is included in this preview.
 
 ## Review sources
 
@@ -87,7 +98,7 @@ withdrawal are implemented. An advertising choice cannot be bundled with terms.
 
 | Item | Access and purpose | Lifetime and effect of blocking |
 | --- | --- | --- |
-| `sessionid` | Provider handoff and signed-in session. Django holds transient messages server-side. | Up to 14 days from update, subject to logout, erasure or earlier expiry. Blocking prevents sign-in. |
+| `sessionid` | Provider handoff and signed-in session. Django holds transient messages server-side. | Up to 14 days from update, subject to logout, erasure or earlier expiry. A [pending registration](../../backend/tea/features/accounts/terms/adapters.py) has a 15-minute limit. [Recent action proofs](../../backend/tea/features/accounts/services.py) expire after five minutes. Blocking prevents sign-in. |
 | `csrftoken` | Issued for session discovery and refreshed to prevent forged submissions. | Up to 364 days from issue or renewal. Blocking can prevent sign-in and writes. |
 | `tea.language` | Read on loading to restore the chosen interface language and written when it changes. Explicit notice languages skip this read. | Until changed or cleared. With storage blocked, the language can still change in memory. |
 | `tea.details` | Tab storage for the active tasting's open panel. Read on workspace entry. | Removed when the panel resets or the tab ends. Without it a reload returns to selections. |

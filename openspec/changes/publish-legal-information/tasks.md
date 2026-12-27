@@ -35,3 +35,11 @@ After group 3 coordinate the shared prototype with the acceptance and account wo
 - [ ] 4.2 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
 - [x] 4.3 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
 - [ ] 4.4 Give the permanent legal story IDs and comparison evidence to the coordinator. Verify the shared final cleanup receipt from implement-account-data-management before closing this task.
+
+## Pending publication evidence
+
+See the [local review](verification.md#local-publication-review-at-f8adf79)
+for profile checks, preservation of all twelve preview documents and the
+three-language inventory comparison. Tasks 1.2 and 1.3 still require the
+approved operator information, applicable public address, domain, monitored
+contacts, production suppliers, transfer details and final review.
