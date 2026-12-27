@@ -3,7 +3,7 @@
 import json
 import unittest
 
-from aggregate import Usage, verify
+from aggregate import Usage, verify, verify_active
 
 
 def samples():
@@ -28,6 +28,34 @@ def samples():
 
 
 class AggregateTests(unittest.TestCase):
+    def test_protected_counts_cannot_satisfy_the_active_candidate(self):
+        with self.assertRaisesRegex(ValueError, "^Invalid synthetic coverage$"):
+            verify_active(samples().rows())
+        usage = Usage()
+        public = "/api/v2/public/tastings/private-token/"
+        collection = "/api/v2/teas/"
+        for _ in range(3):
+            usage.observe("sample", public, "GET", 200)
+        for version in ("v1", "v2"):
+            usage.observe("sample", f"/api/{version}/ready/", "GET", 404)
+        usage.observe("sample", "/api/v2/session/", "GET", 200)
+        usage.observe("sample", collection, "GET", 403)
+        usage.observe("sample", "/api/v2/tastings/", "POST", 403)
+        for path, status in ((public, 200), (collection, 403)):
+            for _ in range(4):
+                usage.observe("burst", path, "GET", status)
+            for _ in range(2):
+                usage.observe("burst", path, "GET", 429)
+            usage.observe("recovery", path, "GET", status)
+        rows = usage.rows()
+        verify_active(rows)
+        self.assertEqual(sum(row["count"] for row in rows), 22)
+        with self.assertRaisesRegex(ValueError, "^Invalid synthetic coverage$"):
+            verify(rows)
+        for altered in (rows[1:], rows + [rows[0]], [rows[0] | {"path": "private-token"}, *rows[1:]]):
+            with self.assertRaisesRegex(ValueError, "^Invalid synthetic coverage$"):
+                verify_active(altered)
+
     def test_only_bounded_dimensions_survive(self):
         usage = samples()
         rows = usage.rows()
