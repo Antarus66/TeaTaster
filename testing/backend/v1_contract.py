@@ -20,6 +20,9 @@ MIGRATIONS = {
     "0015_retention": (
         "0225bfebe8485077c23f249f593ee50825e68283161836a519de4993b102d12d"
     ),
+    "0016_terms_receipt": (
+        "dea1cb13f0104f173b18d86177b901af9335a73370d840459e215c86f5b5a091"
+    ),
 }
 SCHEMA_DIGEST = "84a6e967e6417e7277d1436fbc9419af66c43e27511d2f0d039866de9e1d4e95"
 PATCH = "application/json, application/x-www-form-urlencoded, multipart/form-data"

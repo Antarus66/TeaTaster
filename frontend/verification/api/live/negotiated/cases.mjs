@@ -2,6 +2,10 @@ export const vendor = 'application/vnd.tea-taster+json';
 
 // Keep each observed transition independent of generated operations and validator reuse.
 const variants = {
+  pending: 'GET session/ 200',
+  terms: 'GET account/terms/ 200',
+  acceptTerms: 'POST account/terms/ 200',
+  currentTerms: 'GET account/terms/ 200',
   discovery: 'GET session/ 200',
   guest: 'GET session/ 200',
   reconnect: 'GET session/ 200',

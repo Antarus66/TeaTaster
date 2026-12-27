@@ -4,10 +4,10 @@
 
 Start after publish-legal-information supplies the reviewed manifest. Own backend/tea/features/accounts/terms and its tests. Reserve one migration slot.
 
-- [ ] 1.1 Define version and receipt records with UTC time, exact locale and digest. Verify uniqueness, immutable historical lookup and no synthetic records for existing accounts.
-- [ ] 1.2 Implement verified pending registration and idempotent atomic acceptance. Test concurrent submit, changed terms, cancellation, rollback, expired attempts and repeated callbacks.
-- [ ] 1.3 Expose typed GET and POST /api/v2/account/terms/ with private no-store responses and CSRF on POST. Test the terms link, accept-terms action, absent or stale controls, pending guest isolation and new session discovery in both media. Verify 200, 400, 403 and 409 cases without leaking a different user’s history.
-- [ ] 1.4 Provide the receipt reader and erasure contract to account management. Test the read-only existing evidence path and absence of implicit optional permissions.
+- [x] 1.1 Define version and receipt records with UTC time, exact locale and digest. Verify uniqueness, immutable historical lookup and no synthetic records for existing accounts.
+- [x] 1.2 Implement verified pending registration and idempotent atomic acceptance. Test concurrent submit, changed terms, cancellation, rollback, expired attempts and repeated callbacks.
+- [x] 1.3 Expose typed GET and POST /api/v2/account/terms/ with private no-store responses and CSRF on POST. Test the terms link, accept-terms action, absent or stale controls, pending guest isolation and new session discovery in both media. Verify 200, 400, 403 and 409 cases without leaking a different user’s history.
+- [x] 1.4 Provide the receipt reader and erasure contract to account management. Test the read-only existing evidence path and absence of implicit optional permissions.
 
 ## 2. Enforce the registration contract
 

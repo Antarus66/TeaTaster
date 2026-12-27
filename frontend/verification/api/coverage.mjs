@@ -3,6 +3,15 @@ import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases
 
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
 const cases = {
+  termsPending: 'GET /api/v2/account/terms/ 200',
+  termsGuest: 'GET /api/v2/account/terms/ 403 application/problem+json',
+  termsFormat: 'GET /api/v2/account/terms/ 406 application/problem+json',
+  termsDuplicate: 'POST /api/v2/account/terms/ 200',
+  termsMalformed: 'POST /api/v2/account/terms/ 400 application/problem+json',
+  termsCsrf: 'POST /api/v2/account/terms/ 403 application/problem+json',
+  termsPostFormat: 'POST /api/v2/account/terms/ 406 application/problem+json',
+  termsStale: 'POST /api/v2/account/terms/ 409 application/problem+json',
+  termsForm: 'POST /api/v2/account/terms/ 415 application/problem+json',
   ...resourceCases(),
   ...negotiatedCases(),
   plainTea: 'GET /api/v2/teas/{id}/ 200',

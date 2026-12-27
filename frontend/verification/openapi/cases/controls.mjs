@@ -49,6 +49,7 @@ function discovery(user) {
   return controls(
     {
       ...versions,
+      terms: link(entry + 'account/terms/'),
       'tea-types': link(entry + 'tea-types/'),
       teas: link(teas + '{?archived}'),
       timeline: link(timeline + '{?aroma,end,name,page,producer,rating,start,type,zone}'),
@@ -148,6 +149,13 @@ export function offered({ path, method }, data) {
   switch (path) {
     case session:
       return discovery(data.user);
+    case entry + 'account/terms/':
+      return controls(
+        { self: link(path) },
+        ['registration', 'required'].includes(data.state)
+          ? { 'accept-terms': submit(path, 'accept-terms') }
+          : {},
+      );
     case entry + 'wheels/current/':
     case entry + 'wheels/{id}/':
       return controls({ self: link(wheel) });

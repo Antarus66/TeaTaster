@@ -7,8 +7,8 @@ from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
 from drf_spectacular.utils import extend_schema
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.exceptions import APIException, ParseError, PermissionDenied
-from rest_framework.permissions import AllowAny
+from rest_framework.exceptions import APIException, ParseError
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from config.contracts import problem_responses
@@ -87,8 +87,14 @@ def _session_response(request):
 
 
 class SessionView(V2APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticatedOrReadOnly]
     terms_exempt = True
+
+    def check_permissions(self, request):
+        if request.method == "DELETE" and pending_registration(request):
+            SessionAuthentication().enforce_csrf(request)
+            return
+        super().check_permissions(request)
 
     @extend_schema(
         operation_id="v2_session",
@@ -111,10 +117,6 @@ class SessionView(V2APIView):
         responses={204: None, **problem_responses(400, 403, 406)},
     )
     def delete(self, request):
-        if not request.user.is_authenticated:
-            if not pending_registration(request):
-                raise PermissionDenied
-            SessionAuthentication().enforce_csrf(request)
         if request.stream is not None:
             raise ParseError
         logout(request)
