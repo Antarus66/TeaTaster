@@ -7,28 +7,47 @@ from pathlib import Path
 
 import compatibility
 import czech_contract
+import retirement
 import v1_contract
 import v2_contract
 from contracts import Stage
 
 
-def program(guarded):
+def program(guarded, *, active=False):
     probe = Path(__file__).with_name("http_probe.py").read_text()
     extension = Path(__file__).with_name("guarded_probe.py").read_text()
-    return (
-        probe.split('if __name__ == "__main__":')[0]
-        + extension
-        + (
-            f"\nconfigure()\ninstall({guarded!r}, Transcript)"
-            "\nresult = run()"
-            f"\nif {guarded!r}: result['versioned'] = exercise_versions()"
-            f"\nif {guarded!r}: result['methods'] = exercise_methods(routes)"
-            "\nprint(json.dumps(result, default=str))"
+    base = probe.split('if __name__ == "__main__":')[0] + extension
+    if active:
+        return (
+            base
+            + """
+configure()
+from django.contrib.auth.models import User
+User.objects.create_user("owner")
+print(json.dumps({
+    "routes": list(routes(get_resolver())),
+    "reverse": {
+        name: reverse(name)
+        for name in [
+            "schema", "admin:index", "admin:tea_tea_changelist",
+            *(f"{name}_callback" for name in settings.PROVIDERS),
+        ]
+    },
+    "versioned": exercise_versions(),
+    "methods": exercise_methods(routes),
+}))
+"""
         )
+    return base + (
+        f"\nconfigure()\ninstall({guarded!r}, Transcript)"
+        "\nresult = run()"
+        f"\nif {guarded!r}: result['versioned'] = exercise_versions()"
+        f"\nif {guarded!r}: result['methods'] = exercise_methods(routes)"
+        "\nprint(json.dumps(result, default=str))"
     )
 
 
-def exercise(root, guarded=False):
+def exercise(root, guarded=False, *, active=False):
     with compatibility.fresh_stack(root) as stack:
         stack.manage("migrate", "--noinput")
         # DRF constructs some method lists from sets. Fix hash order in
@@ -43,9 +62,15 @@ def exercise(root, guarded=False):
             "api",
             "python",
             "-",
-            stdin=program(guarded),
+            stdin=program(guarded, active=active),
         )
-        return json.loads(output)
+        data = json.loads(output)
+        if guarded:
+            data["schema"] = json.loads(
+                stack.manage(*compatibility.COMMANDS["schema"]),
+                object_pairs_hook=compatibility.unique_pairs,
+            )
+        return data
 
 
 def coverage(data, schema):
@@ -88,12 +113,63 @@ def compare(original, candidate, schema):
     )
 
 
+def active_projection(dual):
+    """Remove exactly the retired product routes."""
+    retired = {
+        "api/v1/" + route.replace("{id}", "<int:pk>").replace("{token}", "<str:token>")
+        for route in retirement.PRODUCT
+    }
+    routes = []
+    for item in dual["routes"]:
+        if item[0] in retired:
+            retired.remove(item[0])
+        else:
+            routes.append(item)
+    if retired:
+        raise ValueError("Missing historical product routes.")
+    return {key: dual[key] for key in ("reverse", "versioned", "methods")} | {
+        "routes": routes,
+    }
+
+
+def compare_releases(before, dual, active, schema):
+    expected = v1_contract.expected_schema(czech_contract.expected_schema(schema))
+    if compatibility.changed_path(
+        v2_contract.expected_schema(expected), dual["schema"]
+    ):
+        return Stage("http", "fail", ("Protected dual-version schema differs.",))
+    historical = {key: value for key, value in dual.items() if key != "schema"}
+    stage = compare(before, historical, schema)
+    if stage.outcome != "pass":
+        return stage
+    if change := compatibility.changed_path(active_projection(dual), active, "active"):
+        return Stage(
+            "http", "fail", (f"Active production contract differs at {change}.",)
+        )
+    return Stage(
+        "http",
+        "pass",
+        (
+            f"{len(before['requests'])} historical requests, protected dual schema, "
+            f"{len(active['routes'])} routes, {len(active['methods'])} v2 resources.",
+        ),
+    )
+
+
 def check(root, reference):
     try:
         schema = compatibility.read_json(reference / "schema.json")
-        with compatibility.original(root) as source, ThreadPoolExecutor(2) as pool:
-            before, after = pool.map(exercise, (source, root), (False, True))
-            stage = compare(before, after, schema)
+        with (
+            compatibility.original(root) as source,
+            compatibility.original(root, retirement.PROTECTED) as protected,
+            ThreadPoolExecutor(3) as pool,
+        ):
+            before = pool.submit(exercise, source)
+            dual = pool.submit(exercise, protected, guarded=True)
+            active = pool.submit(exercise, root, active=True)
+            stage = compare_releases(
+                before.result(), dual.result(), active.result(), schema
+            )
     except (
         OSError,
         ValueError,

@@ -67,7 +67,7 @@ class CorrectionTests(TestCase):
             raise RuntimeError("response failed")
 
         with (
-            patch("tea.features.tastings.views.Response", side_effect=fail_response),
+            patch("protected.tastings.views.Response", side_effect=fail_response),
             self.assertRaisesMessage(RuntimeError, "response failed"),
         ):
             self.correct()

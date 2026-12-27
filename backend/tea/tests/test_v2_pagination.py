@@ -41,13 +41,16 @@ class NavigationTests(TestCase):
     def read(self, url, *, user=None, scope="active", version="v2", order="name"):
         request = Request(APIRequestFactory().get(url))
         request.user = user or self.owner
-        return page(
+        paginate = page
+        if version == "v1":
+            from protected.pagination import page as paginate
+
+        return paginate(
             request,
             Tea.objects.filter(owner=request.user),
             EntrySerializer,
             order=order,
             scope=scope,
-            version=version,
         )
 
     def test_scoped_navigation_traverses_ties_in_both_directions(self):
