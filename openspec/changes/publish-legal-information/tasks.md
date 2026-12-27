@@ -17,7 +17,7 @@ After the shared identity contract reserve the design system and legal translati
 - [ ] 2.1 Audit actual browser reads and writes for guests, providers, owners and public visitors. Compare purpose, expiry, access timing and shared-device behavior with every inventory row.
 - [ ] 2.2 Remove unnecessary browser operations. Test the necessary-only configuration without a banner. Block non-exempt operations until refusal, withdrawal and prior opt-in work.
 - [ ] 2.3 Verify manual draft removal, the 30-day recovery boundary, pending retry preservation and per-device logout preferences. Confirm no shared-device promise exceeds actual behavior.
-- [ ] 2.4 Compose the paper reader, shared link group and footer using existing theme controls. Update the component API and typed Storybook examples. Verify long content, keyboard close and focus return before route work.
+- [x] 2.4 Compose the paper reader, shared link group and footer using existing theme controls. Update the component API and typed Storybook examples. Verify long content, keyboard close and focus return before route work.
 
 ## 3. Routes and entry points
 

@@ -178,6 +178,13 @@ The projection actions accept `disabled`. Localized helpers come from
 
 ## Paper dialogs and sign-in actions
 
+Use `LegalLinks` before sign-in actions and in navigation. It opens the
+localized notice in a scrollable dialog with Escape and focus return.
+Pass `version` for an immutable document set. `LegalFooter` adds attribution
+and accepts `shared` for the public copy warning. `NoticeBody` renders the
+exact plain text, version, date and language of an entry. A missing entry
+shows an unavailable message. See Templates / Legal.
+
 Use `PaperDialog` with `open`, `onClose`, a localized `title` and `closeLabel`.
 Pass optional `description` and `decoration`, such as `<Landscape scene="plum" />`.
 The shared modal manages keyboard focus, dismissal and focus return. Decorative

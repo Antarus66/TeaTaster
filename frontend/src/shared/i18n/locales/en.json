@@ -1,4 +1,15 @@
 {
+  "notices": {
+    "legal": "Operator",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "cookies": "Cookies",
+    "preview": "Preview only",
+    "unavailable": "This document or version is unavailable.",
+    "share": "Anyone with the link can read and copy this tasting. Notes appear only when shared.",
+    "rights": "Original work only. Third-party and user rights are reserved.",
+    "home": "Home"
+  },
   "hello-world": "Hello world!",
   "navbar": {
     "profile-menu": "Profile menu",

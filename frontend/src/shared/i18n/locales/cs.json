@@ -1,4 +1,15 @@
 {
+  "notices": {
+    "legal": "Provozovatel",
+    "privacy": "Soukromí",
+    "terms": "Podmínky používání",
+    "cookies": "Cookies",
+    "preview": "Pouze náhled",
+    "unavailable": "Tento dokument nebo verze není dostupná.",
+    "share": "Každý s odkazem může degustaci číst a kopírovat. Poznámky se ukážou pouze při sdílení.",
+    "rights": "Pouze původní dílo. Práva třetích stran a uživatelů zůstávají zachována.",
+    "home": "Domů"
+  },
   "hello-world": "Ahoj, světe!",
   "navbar": {
     "profile-menu": "Nabídka profilu",

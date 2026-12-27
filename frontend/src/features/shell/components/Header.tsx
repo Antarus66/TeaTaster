@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 
 import { Drawer } from '@/design-system/overlays';
-import { Button, IconButton, NavigationItem } from '@/design-system';
+import { Button, IconButton, LegalLinks, NavigationItem } from '@/design-system';
 import { LoginControls, useSession } from '@/features/account';
 import { useDraft } from '@/features/tasting';
 import { ProfileHeaderSlot } from '@/design-system/profile/header';
@@ -79,6 +79,7 @@ export default function Header() {
             </Button>
           )}
           {sessionResolved && <Privacy />}
+          <LegalLinks />
         </nav>
       </Drawer>
     </header>
