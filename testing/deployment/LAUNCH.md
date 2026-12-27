@@ -107,3 +107,20 @@ This is a compatibility check with the same local build. The drill cannot
 establish the provenance, retention or encryption of a remote copy, approve
 an earlier image or authorize opening a listener. Repeat the checks against
 the protected backup and approved rollback manifest in the private environment.
+
+## Local free journey
+
+From `frontend/` with Node 24, the installed Chromium and Docker Compose, run
+`node ../testing/deployment/free-journey.cjs`. The command provisions a new
+loopback gateway with simulated OAuth and removes its own volumes afterward.
+It never uses an existing server or a real provider account.
+
+The twelve cases combine English with GitHub, Ukrainian with Google and Czech
+with Facebook at two widths and both sign-in entry points. Each case registers
+from a guest draft, saves a tasting, opens history, checks the public view and
+exports the owner's data. A second verification and explicit confirmation
+erase the account. The same visitor must then receive 404. The command checks
+for unexpected origins, payment and tracking requests, common tracking keys,
+private visitor calls and server errors. It reports counts and the failed step
+without printing account or link data. Run the separate restore check above
+to verify erasure after database recovery.
