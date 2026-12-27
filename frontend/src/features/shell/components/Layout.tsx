@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useRouter } from 'next/router';
 
 import { Surface } from '@/design-system';
 import { ProfileHeaderScope } from '@/design-system/profile/header';
@@ -13,10 +14,11 @@ export default function Layout({
   children?: ReactNode;
   tasting?: boolean;
 }) {
+  const { pathname } = useRouter();
   const content = (
     <>
       <Header />
-      <RegistrationGate>{children}</RegistrationGate>
+      <RegistrationGate accountPage={pathname === '/account'}>{children}</RegistrationGate>
     </>
   );
 

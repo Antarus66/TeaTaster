@@ -12,10 +12,17 @@ import type { Discovery } from '@/features/account/types/session';
 import type { TermsReview } from '@/features/account/types/terms';
 import { Registration } from '@/features/account/components/Registration/Registration';
 
-export function RegistrationGate({ children }: { children: ReactNode }) {
+export function RegistrationGate({
+  accountPage = false,
+  children,
+}: {
+  accountPage?: boolean;
+  children: ReactNode;
+}) {
   const source = useContext(RegistrationContext);
 
-  if (!source) return children;
+  // Existing members keep access to their data during a mandatory renewal.
+  if (!source || (accountPage && source.data.user !== null)) return children;
 
   return (
     <Review key={source.data.user?.id ?? 'registration'} source={source}>
