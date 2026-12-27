@@ -48,3 +48,8 @@ atomic rollback, duplicate requests, receipt erasure and protected writes.
 Tasting correction verifies ownership and terms in its existing row lock,
 keeping the four-read budget. Account-rights integration still needs the
 separate export and erasure resources.
+
+The [registration and write review](backend-review.md) records the focused
+server checks for 2.1 and 2.2, including expiration, replacement, duplicate
+submission, revocation and mandatory renewal. Keep both tasks open through
+the browser and account-rights checks on the combined candidate.

@@ -46,3 +46,17 @@ def notice(kind: str, locale: str, version: str | None = None) -> Notice | None:
 
 def current_terms() -> tuple[Notice, ...]:
     return tuple(_DOCUMENTS["terms", locale, _CURRENT] for locale in ("en", "ua", "cs"))
+
+
+def renewal_required(version: str, current: Notice) -> bool:
+    """A later notice cannot waive an earlier mandatory renewal."""
+    earlier = notice("terms", current.locale, version)
+    if current.requires_acceptance or earlier is None:
+        return True
+    return any(
+        entry.kind == "terms"
+        and entry.locale == current.locale
+        and entry.requires_acceptance
+        and earlier.effective_at < entry.effective_at <= current.effective_at
+        for entry in _DOCUMENTS.values()
+    )
