@@ -1,7 +1,5 @@
 """Reconcile a closed restore. This command never opens access."""
 
-from uuid import uuid4
-
 from django.contrib.sessions.models import Session
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -11,7 +9,7 @@ from tea.features.collection.models import Tea
 from tea.features.retention.models import RemovalEvent
 from tea.features.retention.services import reconcile, tasting_reference
 from tea.features.retention.services.journal import configured_journal
-from tea.features.sharing.models import ShareLink
+from tea.features.sharing.services import invalidate_restored_link
 from tea.features.tastings.models import Tasting
 from tea.features.tastings.services import record_purged_receipts
 
@@ -34,9 +32,7 @@ def _apply(event):
                 record_purged_receipts([row])
                 row.delete()
             else:
-                ShareLink.objects.filter(tasting=row).delete()
-                row.share_revision = uuid4()
-                row.save(update_fields=["share_revision"])
+                invalidate_restored_link(row)
             return
 
 
