@@ -17,5 +17,12 @@ Headings use Lora 500. The wordmark uses Shippori Mincho 500, with 700 for the h
 Source Sans 3 covers 200–900. Wheel families and subgroups use 400,
 with choice weights 450 at rest, 525 on hover and 700 when selected.
 
+The Source Sans 3 notice preserves the Adobe credit embedded in each 3.052
+subset (2023), Adobe's [release notice](https://github.com/adobe-fonts/source-sans/blob/3.052R/LICENSE.md)
+(2010–2022) and the original Fontsource notice beginning with Google Inc.
+Both notices use the same SIL OFL 1.1 terms. Adobe reserves the name “Source”.
+Copy the combined notice into [the browser notices](../../../../public/third-party.txt)
+when refreshing the fonts.
+
 When updating, keep each package's LICENSE with its font files, check the
 Unicode ranges, and verify English, Ukrainian and Czech in the offline catalog.

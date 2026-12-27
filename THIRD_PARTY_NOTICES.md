@@ -2,8 +2,8 @@
 
 **Release blocked. Commercial compatibility has not been established.**
 Read the [27 December rights review](docs/ip-audit.md) for wheel provenance,
-brand and font issues, the eight additional server credit checks and the
-latest Linux amd64 comparison at `c9b45c7` of the [web](frontend/Dockerfile),
+brand issues, the verified font and server credit corrections and the
+Linux amd64 comparison at `c9b45c7` of the [web](frontend/Dockerfile),
 [API](backend/Dockerfile) and [gateway](deployment/gateway/Dockerfile).
 The original comparison at `90e8e703ded2f826257935c6010df5f65d173ea8`
 also covered Linux arm64 for the web and API. All were review builds.
@@ -29,9 +29,9 @@ two application images.
 
 | Withhold from release | Where it appears | Evidence needed to remove the hold |
 | --- | --- | --- |
-| [Wheel references and print treatment](docs/ip-audit.md#wheel-provenance) | The two JPEGs were removed from the local tree. The history, print data, screenshots and previews remain separate issues. The renderer uses a star where older documentation describes an emblem. | Obtain applicable rights for the card-derived elements or replace them. Check archived views and captures independently. |
+| [Wheel references and print treatment](docs/ip-audit.md#wheel-provenance) | The two JPEGs were removed from main in `2e23e4c`. The app uses a star where older documentation describes an emblem. | Obtain applicable rights for the card-derived elements or replace them. Review affected captures and exports. |
 | [Catalog](backend/tea/seed/) | The original 120 choices and their grouping trace to 2022. The later edition changed the palette, ordering and labels and added two rings. Review the API, frontend, exports and historical versions. | Retain evidence of independent selection and resolve the later adaptations and translations separately. |
-| [Public art](frontend/public/) and [paper vectors](frontend/src/design-system/assets/paper/) | The web server returned 33 public files, including 27 gallery previews, the favicon and Vercel wordmark. The tile and 12 SVGs also appear in `/_next/static/media/`. | Check [illustration and brand rights](docs/ip-audit.md#what-users-can-receive) and replace the template branding. |
+| [Public art](frontend/public/) and [paper vectors](frontend/src/design-system/assets/paper/) | The 27 gallery images are local Storybook captures. Their content can include the wheel. The web server also serves the Vercel favicon and wordmark. The tile and 12 SVGs appear in `/_next/static/media/`. | Check [illustration and brand rights](docs/ip-audit.md#what-users-can-receive). Regenerate only affected images and replace the template branding. |
 | Reference captures and derivatives | [Design handoff](design-handoff/), [screenshots](docs/screenshots/), OpenSpec captures and [visual references](frontend/verification/references/). The archived Profile Atlas and Studio HTML embed vendor notices. | Retain embedded texts and review the underlying images, artwork and third-party material before sharing the repository or a standalone study. |
 
 ## Browser and server review
@@ -46,7 +46,8 @@ two application images.
   byte for byte. Lora 5.3.1 and Source Sans 3 5.3.2 each supply three subsets.
   Shippori Mincho 5.3.1 supplies two weights. Keep the three Fontsource
   copyright and [OFL 1.1](https://openfontlicense.org/open-font-license-official-text/)
-  texts. Resolve the [Source Sans 3 credit discrepancy](docs/ip-audit.md#what-users-can-receive).
+  texts. The [Source Sans 3 notice](frontend/src/design-system/tokens/fonts/source-sans-3-LICENSE.txt)
+  also preserves Adobe's release and embedded credits and the reserved name.
   Bundling is allowed subject to those terms. Do not sell the fonts on
   their own and check reserved names before changing them.
 - [Generated validators](frontend/src/shared/http/validation/validators.mjs)
@@ -73,15 +74,11 @@ Preserve separate notices when copying the server. In Next 16.5.3, 96 of
 115 traced `next/dist/compiled/` directories have a top-level LICENSE in
 the builder. The supplement preserves these 96 texts, the license from
 `@edge-runtime/cookies` 6.0.0 and the shared Linux arm64 and x64 libvips
-license table and version list. Resolve the remaining directories below against
-exact upstream sources and embedded texts before shipping the image.
-See the [new package-level findings](docs/ip-audit.md#nextjs-bundled-credits).
+license table and version list. The [follow-up](docs/ip-audit.md#nextjs-bundled-credits)
+resolved eight missing package notices and added credits for embedded code.
+Keep both web notices with the image. Review nested dependencies and
+distribution obligations again on the final release build.
 
-- `@modelcontextprotocol/sdk`, `@mswjs/interceptors`,
-  `@next/font`, `@next/react-refresh-utils`, `babel-packages`, `constants-browserify`,
-  `cssnano-simple`, `data-uri-to-buffer`, `hash.js`, `http-proxy-agent`,
-  `https-proxy-agent`, `image-detector`, `next-devtools`, `next-server`,
-  `postcss-plugin-stub-for-cssnano-simple`, `punycode`, `setimmediate`, `unistore`.
 - The `client-only` marker ships its MIT declaration and an empty index.
   The npm package contains no separate license file.
 - Review native library sources and replacement or relinking rights for
