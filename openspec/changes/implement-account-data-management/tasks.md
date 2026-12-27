@@ -95,10 +95,10 @@ and braces. Repeat the strict gate on the integrated UI before final sign-off.
 
 After group 1 build /account against deterministic fixtures. Connect live controls only after groups 2 and 3.
 
-- [ ] 4.1 Render the signed-in details, download action and deletion section in the selected order. Test direct access, missing data, long names, guest redirects and changing accounts.
+- [x] 4.1 Render the signed-in details, download action and deletion section in the selected order. Test direct access, missing data, long names, guest redirects and changing accounts.
 - [ ] 4.2 Expose the monitored route for access, portability, correction, erasure, restriction and objection. Verify the route remains usable during a required terms update.
-- [ ] 4.3 Handle export progress, verified download, error and retry. Confirm double clicks cannot issue overlapping requests or leak object URLs.
-- [ ] 4.4 Connect cancellation, reauthentication, final confirmation and completion. Verify no deletion occurs on redirect or Escape. Check return to guest state, local draft instructions and locked saves.
+- [x] 4.3 Handle export progress, verified download, error and retry. Confirm double clicks cannot issue overlapping requests or leak object URLs.
+- [x] 4.4 Connect cancellation, reauthentication, final confirmation and completion. Verify no deletion occurs on redirect or Escape. Check return to guest state, local draft instructions and locked saves.
 
 ## 5. Verification and prototype retirement
 
