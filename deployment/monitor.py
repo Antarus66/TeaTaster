@@ -1,10 +1,19 @@
 """Hourly AWS Lambda check, independent of GitHub scheduling."""
 
+import base64
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 import math
 import os
 import re
+
+
+ENCRYPTION = "AES256"
+
+
+def checksum(data):
+    return base64.b64encode(hashlib.sha256(data).digest()).decode()
 
 
 def latest(s3, bucket, prefix):
@@ -12,10 +21,17 @@ def latest(s3, bucket, prefix):
     if items.get("IsTruncated"):
         raise ValueError("Check retention")
     obj = max(items["Contents"], key=lambda row: row["LastModified"])
-    data = s3.get_object(Bucket=bucket, Key=obj["Key"])
-    if not data.get("VersionId") or data["VersionId"] == "null":
-        raise ValueError("Missing version")
-    return json.loads(data["Body"].read())
+    data = s3.get_object(Bucket=bucket, Key=obj["Key"], ChecksumMode="ENABLED")
+    with data["Body"] as stream:
+        body = stream.read()
+    if (
+        not data.get("VersionId")
+        or data["VersionId"] == "null"
+        or data.get("ServerSideEncryption") != ENCRYPTION
+        or data.get("ChecksumSHA256") != checksum(body)
+    ):
+        raise ValueError("Unverified recovery receipt")
+    return json.loads(body)
 
 
 def verified_drill(drill, database, now):
@@ -68,7 +84,8 @@ def fresh(s3, bucket, database, now):
         ChecksumMode="ENABLED",
     )
     return (
-        info["ContentLength"] == copy["bytes"]
+        info.get("ServerSideEncryption") == ENCRYPTION
+        and info["ContentLength"] == copy["bytes"]
         and info["ChecksumSHA256"] == copy["checksum"]
         and info["VersionId"] == copy["version"]
     )

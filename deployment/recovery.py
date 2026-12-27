@@ -1,6 +1,5 @@
 """Private, version-bound PostgreSQL backups. Do not log client exceptions."""
 
-import base64
 from contextlib import ExitStack, contextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -16,7 +15,7 @@ import time
 import uuid
 
 from journal import verified_events, verified_head
-from monitor import latest
+from monitor import ENCRYPTION, checksum, latest
 
 POSTGRES = (
     "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
@@ -38,10 +37,6 @@ REQUIRED = {
     "tea_observationgroup",
 }
 UTC = timezone.utc
-
-
-def checksum(data):
-    return base64.b64encode(hashlib.sha256(data).digest()).decode()
 
 
 def checked(command, data=None, *, timeout=900):
@@ -144,13 +139,15 @@ def put(s3, bucket, key, data):
         Body=data,
         IfNoneMatch="*",
         ChecksumSHA256=checksum(data),
-        ServerSideEncryption="AES256",
+        ServerSideEncryption=ENCRYPTION,
     )
     version = response.get("VersionId")
-    if version in (None, "", "null") or response.get("ChecksumSHA256") != checksum(
-        data
+    if (
+        version in (None, "", "null")
+        or response.get("ServerSideEncryption") != ENCRYPTION
+        or response.get("ChecksumSHA256") != checksum(data)
     ):
-        raise ValueError("Missing version or checksum")
+        raise ValueError("Unverified recovery write")
     return version
 
 
@@ -193,9 +190,11 @@ def verified_copy(s3, bucket, db, receipt, now, max_age=timedelta(days=30)):
         VersionId=receipt["version"],
         ChecksumMode="ENABLED",
     )
-    data = item["Body"].read()
+    with item["Body"] as stream:
+        data = stream.read()
     if (
         item.get("VersionId") != receipt["version"]
+        or item.get("ServerSideEncryption") != ENCRYPTION
         or item.get("ChecksumSHA256") != checksum(data)
         or len(data) != receipt["bytes"]
         or checksum(data) != receipt["checksum"]

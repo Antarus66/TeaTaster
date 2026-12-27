@@ -24,7 +24,7 @@ from recovery import (
     source,
     verified_copy,
 )
-from monitor import fresh, verified_drill
+from monitor import fresh, latest, verified_drill
 from journal import Head
 
 IMAGE = "sha256:" + "a" * 64
@@ -59,7 +59,11 @@ class Copies(unittest.TestCase):
             ):
                 raise ValueError
             self.items[key] = kwargs["Body"]
-            return dict(VersionId="version", ChecksumSHA256=checksum(kwargs["Body"]))
+            return dict(
+                VersionId="version",
+                ChecksumSHA256=checksum(kwargs["Body"]),
+                ServerSideEncryption="AES256",
+            )
 
         def load(Key, **kwargs):
             data = self.items[Key]
@@ -81,6 +85,28 @@ class Copies(unittest.TestCase):
                 if key.startswith(Prefix)
             ]
         }
+
+    @patch("recovery.inspect", return_value=sorted(REQUIRED))
+    def test_require_protection_on_write_and_readback(self, inspect):
+        s3 = self.s3
+        write = s3.put_object.side_effect
+        load = s3.get_object.side_effect
+        s3.put_object.side_effect = lambda **kw: {
+            k: v for k, v in write(**kw).items() if k != "ServerSideEncryption"
+        }
+        with self.assertRaises(ValueError):
+            backup(s3, "bucket", DATABASE, b"example", NOW)
+        self.assertFalse(any(k.startswith("receipts/") for k in self.items))
+        s3.put_object.side_effect = write
+        receipt = backup(s3, "bucket", DATABASE, b"example", NOW)
+        for field in ("ServerSideEncryption", "ChecksumSHA256"):
+            s3.get_object.side_effect = lambda **kw: {
+                k: v for k, v in load(**kw).items() if k != field
+            }
+            with self.assertRaises(ValueError):
+                verified_copy(s3, "bucket", DATABASE, receipt, NOW)
+            with self.assertRaises(ValueError):
+                latest(s3, "bucket", "receipts")
 
     def test_inventory(self):
         listing = "".join(f"123; 0 42 TABLE DATA public {t} role\n" for t in REQUIRED)
@@ -131,6 +157,12 @@ class Copies(unittest.TestCase):
         record(33)
         self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
         record(1)
+        head = self.s3.head_object.side_effect
+        self.s3.head_object.side_effect = lambda **kw: {
+            k: v for k, v in head(**kw).items() if k != "ServerSideEncryption"
+        }
+        self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
+        self.s3.head_object.side_effect = head
         self.assertTrue(
             fresh(self.s3, "bucket", DATABASE, NOW + timedelta(hours=26, seconds=-1))
         )

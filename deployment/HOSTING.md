@@ -203,6 +203,12 @@ The daily job runs at 03:17 UTC. The monthly isolated restore runs at 04:17
 UTC on the first. Rehearse a backup and restore with the protected workflow
 before enabling scheduling. A valid versioned receipt records the database
 fingerprint, time, size, PostgreSQL version, tables, S3 version and SHA-256.
+The writer checks the [upload response](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html)
+for SSE-S3, version and checksum. The monitor verifies
+[archive metadata](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html)
+and receipt checksums. The drill checks the [downloaded version](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)
+and refuses missing or different encryption metadata. Read back real objects
+with the intended roles before relying on these checks.
 No dump enters Git or Actions artifacts. Mount the backup credential only
 in a private temporary file. The job reports only a sanitized failure.
 
