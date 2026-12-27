@@ -1,6 +1,6 @@
 import { reviewGroup, reviewMetadata, teaDetails } from '@/shared/models/tasting';
 import type { Saved } from '@/shared/types/tasting';
-import type { CorrectionResponse, DetailResponse } from '@/features/review/types/api';
+import type { CorrectionResponse, DetailResponse } from '@/features/review/types/resources';
 
 export function savedTasting(value: DetailResponse | CorrectionResponse): Saved {
   return {

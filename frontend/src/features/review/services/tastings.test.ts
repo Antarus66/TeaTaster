@@ -2,13 +2,8 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { offered } from '#verification/openapi/cases/controls.mjs';
 
 import { savedTasting } from '@/features/review/models/savedTasting';
-import {
-  correctTasting,
-  readReview,
-  readTasting,
-  trashTasting,
-} from '@/features/review/services/tastings';
-import type { DetailResponse } from '@/features/review/types/api';
+import { readReview } from '@/features/review/services/tastings';
+import type { DetailResponse } from '@/features/review/types/resources';
 import { adapt } from '@/shared/models/tasting';
 import { navigate, resetDiscovery } from '@/shared/http';
 
@@ -32,21 +27,21 @@ const result: DetailResponse = {
 };
 
 afterEach(() => {
-  delete document.documentElement.dataset.teaApi;
   resetDiscovery();
   vi.unstubAllGlobals();
 });
 
 test('detail preserves the pinned wheel and dates and retains fallback for unusable trees', async () => {
-  const request = vi.fn().mockResolvedValueOnce(Response.json(result));
-  vi.stubGlobal('fetch', request);
-  const review = savedTasting(await readTasting(8));
-  expect(request).toHaveBeenCalledWith(
-    '/api/v1/tastings/8/',
-    expect.objectContaining({ method: 'GET' }),
+  const {
+    request,
+    review: { result: review },
+  } = await bookmark();
+  expect(request).toHaveBeenLastCalledWith(
+    detail,
+    expect.objectContaining({ method: 'GET', headers: { Accept: media } }),
   );
   expect(review).toMatchObject({
-    ...result,
+    ...data,
     rating: null,
     tea: { ...result.tea, producer: '', year: null },
   });
@@ -56,10 +51,10 @@ test('detail preserves the pinned wheel and dates and retains fallback for unusa
 });
 
 test('correction only serializes metadata, leaving observations and the source group intact', async () => {
-  const request = vi
-    .fn()
-    .mockResolvedValueOnce(Response.json({ ...result, notes: '', rating: null }));
-  vi.stubGlobal('fetch', request);
+  const { request, review } = await bookmark();
+  request.mockResolvedValueOnce(
+    reply('tastings/{id}/', { ...data, notes: '', rating: null }, '"updated"'),
+  );
   const changes = {
     notes: '',
     rating: null,
@@ -68,26 +63,29 @@ test('correction only serializes metadata, leaving observations and the source g
     groups: [{ ...result.groups[0], seconds: 20, weight: null }],
   };
   const before = structuredClone(changes);
-  const corrected = savedTasting(await correctTasting(8, changes));
-  expect(request).toHaveBeenCalledTimes(1);
-  const [[url, options]] = request.mock.calls;
-  expect([url, options.method]).toEqual(['/api/v1/tastings/8/', 'PATCH']);
-  expect(JSON.parse(options.body)).toEqual({
-    notes: '',
-    rating: null,
-    groups: [{ number: 1, seconds: 20, weight: null }],
-  });
+  await expect(review.correct(changes)).rejects.toThrow();
+  expect(request).toHaveBeenCalledTimes(2);
+  const metadata = { notes: '', rating: null, groups: [{ number: 1, seconds: 20, weight: null }] };
+  const corrected = await review.correct(metadata);
+  expect(request).toHaveBeenCalledTimes(3);
+  const [url, options] = request.mock.calls[2];
+  expect([url, options?.method]).toEqual([detail, 'PATCH']);
+  expect(options?.body).toBe(JSON.stringify(metadata));
   expect(changes).toEqual(before);
-  expect(corrected).toMatchObject({ notes: '', rating: null, groups: result.groups });
+  expect(corrected.result).toMatchObject({ notes: '', rating: null, groups: result.groups });
 });
 
-test('trash posts the transport placeholder and consumes the empty 204', async () => {
-  const request = vi.fn().mockResolvedValueOnce(new Response(null, { status: 204 }));
-  vi.stubGlobal('fetch', request);
-  await expect(trashTasting(8)).resolves.toBeUndefined();
-  expect(request).toHaveBeenCalledWith(
-    '/api/v1/tastings/8/trash/',
-    expect.objectContaining({ method: 'POST', body: undefined }),
+test('trash requires a state representation and strong response validator', async () => {
+  const { request, review } = await bookmark();
+  request
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(reply('tastings/{id}/state/', { state: 'trashed' }));
+  await expect(review.trash()).rejects.toThrow();
+  await expect(review.trash()).rejects.toThrow();
+  expect(request).toHaveBeenCalledTimes(4);
+  expect(request).toHaveBeenLastCalledWith(
+    detail + 'state/',
+    expect.objectContaining({ method: 'PATCH', body: '{"state":"trashed"}' }),
   );
 });
 
@@ -106,7 +104,6 @@ function reply(path: string, value: object, tag?: string) {
 }
 
 async function bookmark() {
-  document.documentElement.dataset.teaApi = 'v2';
   const user = { id: leaf, name: 'Owner', role: 'member', image: null };
   const request = vi
     .fn<typeof fetch>()
@@ -179,19 +176,9 @@ test('an unchanged active state must not navigate away from the review', async (
   expect(request).toHaveBeenCalledTimes(3);
 });
 
-test('the legacy selection still reads, corrects and trashes through v1', async () => {
-  const request = vi
-    .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json(result))
-    .mockResolvedValueOnce(Response.json({ ...result, notes: 'v1' }))
-    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+test('review does not synthesize private reads or writes without discovery', async () => {
+  const request = vi.fn<typeof fetch>();
   vi.stubGlobal('fetch', request);
-  const updated = await (await readReview(8)).correct({ notes: 'v1' });
-  expect(updated.result.notes).toBe('v1');
-  await updated.trash();
-  expect(request.mock.calls.map(([url, options]) => [url, options?.method])).toEqual([
-    ['/api/v1/tastings/8/', 'GET'],
-    ['/api/v1/tastings/8/', 'PATCH'],
-    ['/api/v1/tastings/8/trash/', 'POST'],
-  ]);
+  await expect(readReview(7)).rejects.toThrow();
+  expect(request).not.toHaveBeenCalled();
 });

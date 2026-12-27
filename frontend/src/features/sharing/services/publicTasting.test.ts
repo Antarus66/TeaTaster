@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import { publicDisplay } from '@/features/sharing/models/publicDisplay';
 import { readPublicTasting } from '@/features/sharing/services/publicTasting';
-import type { PublicResponse } from '@/features/sharing/types/api';
+import type { PublicResponse } from '@/features/sharing/types/resources';
 import { adapt } from '@/shared/models/tasting';
 import { ContractError } from '@/shared/http/validation/dispatch';
 
@@ -22,7 +22,6 @@ const response: PublicResponse = {
 };
 
 afterEach(() => {
-  delete document.documentElement.dataset.teaApi;
   document.cookie = 'csrftoken=; max-age=0';
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -31,7 +30,6 @@ afterEach(() => {
 test.each(['', 'csrftoken=private'])(
   'negotiated public visits are terminal with cookie %s',
   async (cookie) => {
-    document.documentElement.dataset.teaApi = 'v2';
     document.cookie = cookie || 'csrftoken=; max-age=0';
     const media = 'application/vnd.tea-taster+json';
     const headers = { 'Content-Type': media };
@@ -63,7 +61,7 @@ test.each(['', 'csrftoken=private'])(
   },
 );
 
-test('public reads encode the token as one segment and never project unexpected private fields', async () => {
+test('public reads require a token of one safe segment and never project unexpected private fields', async () => {
   const unexpected = {
     ...response,
     id: 8,
@@ -73,15 +71,19 @@ test('public reads encode the token as one segment and never project unexpected 
     wheel: { ...response.wheel, id: 5, published: response.started_at },
     groups: [{ ...response.groups[0], id: 3 }],
   };
+  const options = { headers: { 'Content-Type': 'application/vnd.tea-taster+json' } };
+  const envelope = { data: response, _links: {}, _actions: {} };
   const request = vi
-    .fn()
-    .mockResolvedValueOnce(Response.json(response))
-    .mockResolvedValueOnce(Response.json(unexpected));
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(envelope, options))
+    .mockResolvedValueOnce(Response.json({ ...envelope, data: unexpected }, options));
   vi.stubGlobal('fetch', request);
-  const display = publicDisplay(await readPublicTasting('one/part?#'));
+  await expect(readPublicTasting('one/part?#')).rejects.toThrow('Invalid public token');
+  expect(request).not.toHaveBeenCalled();
+  const display = publicDisplay(await readPublicTasting('one-part'));
   expect(request).toHaveBeenCalledWith(
-    '/api/v1/public/tastings/one%2Fpart%3F%23/',
-    expect.objectContaining({ method: 'GET' }),
+    '/api/v2/public/tastings/one-part/',
+    expect.objectContaining({ method: 'GET', credentials: 'omit' }),
   );
   expect(display).toEqual({
     ...response,
@@ -89,7 +91,7 @@ test('public reads encode the token as one segment and never project unexpected 
     tea: { ...response.tea, producer: '', year: null },
   });
   expect(display).not.toHaveProperty('notes');
-  await expect(readPublicTasting('one/part?#')).rejects.toBeInstanceOf(ContractError);
+  await expect(readPublicTasting('one-part')).rejects.toBeInstanceOf(ContractError);
   // The projection must strip these independently in warn and off modes.
   expect(publicDisplay(unexpected)).toEqual(display);
   expect(adapt(display.wheel)?.leaves()[0].id).toBe(leaf);
