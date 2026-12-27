@@ -60,7 +60,9 @@ privacy mailbox can receive and answer requests before closing account 4.2.
 Review the selected production notice digest and effective translations
 again after replacing the preview values.
 
-## Separate Storybook decision
+## Storybook decision recorded
+
+Keep Launch A · One page available for upcoming changes. No removal is pending.
 
 The original cleanup task predates the rule in `c107b2b` to keep all 28
 live prototype IDs. The selected Launch study is now required by the

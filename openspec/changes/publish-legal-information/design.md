@@ -50,7 +50,7 @@ The preview uses synthetic names, dates, a sample initial and abbreviated docume
 
 Use the real paper theme, shared controls and spacing. Match 1440 × 900 and 390 × 844. Reflow long Czech and Ukrainian labels. Maintain keyboard order, focus return and visible errors. Use the existing design system before any feature components. Add permanent typed stories with deterministic local data. Compare against these images before cleanup.
 
-The three changes share one temporary story. The coordinator compares all three production replacements together. Only the final account cleanup task removes the three listed files after verification. Record the shared result here. Keep any unrelated edits.
+Keep the shared Launch story and its fixtures available for upcoming design changes. The [account review](../implement-account-data-management/tasks.md#prototype-ownership) records the comparison with all three production replacements and the decision to retain the study.
 
 ## Risks / Trade-offs
 

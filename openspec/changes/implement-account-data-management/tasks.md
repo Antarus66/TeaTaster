@@ -61,7 +61,7 @@ Shared transport alone tracks observed controls and rejects stale generations,
 limiting coupling. Generated types stay in the feature types directory.
 The new backend data package has six files. The frontend verification harness
 checks the direct-file limit. Browser integration, visual review and the shared
-prototype cleanup belong to the combined UI check.
+prototype review belong to the combined UI check.
 
 ### Account API verification
 
@@ -100,16 +100,16 @@ After group 1 build /account against deterministic fixtures. Connect live contro
 - [x] 4.3 Handle export progress, verified download, error and retry. Confirm double clicks cannot issue overlapping requests or leak object URLs.
 - [x] 4.4 Connect cancellation, reauthentication, final confirmation and completion. Verify no deletion occurs on redirect or Escape. Check return to guest state, local draft instructions and locked saves.
 
-## 5. Verification and prototype retirement
+## 5. Verification and prototype retention
 
-After group 4 integrate the three selected UI changes. Only the coordinator may perform the final cleanup after all comparisons pass.
+After group 4 integrate the three selected UI changes. Record one comparison and retention decision for all three changes.
 
 - [x] 5.1 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
 - [x] 5.2 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
 - [x] 5.3 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
 - [x] 5.4 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
 - [x] 5.5 Compare the permanent legal, registration and account stories with the approved captures. Record the story IDs, source checkout, comparison results and outstanding differences.
-- [ ] 5.6 Remove only the verified temporary LaunchPrototype story, words.ts and review.module.css documented in design.md. Check the original checkout and preserve unrelated edits. Rebuild and recheck the catalog, permanent stories and affected journeys. Record one shared cleanup result for all three changes.
+- [x] 5.6 Confirm that the Launch story and both fixtures remain tracked under the existing story ID. Record the [shared retention decision](#prototype-ownership) for all three changes.
 
 ## Shared comparison and file review, 27 December 2026
 
@@ -164,5 +164,6 @@ continuity inventory still depend on this study. Its three sources are
 They are tracked catalog assets. There are no extra untracked launch studies.
 Retain these files and the original continuity check. The new checks add
 all five routes, three shared exports and 39 permanent story IDs. No
-temporary source was copied into the application bundle. The removal step
-is outstanding because it would break the protected catalog.
+temporary source was copied into the application bundle. The user chose to keep A · One page for upcoming design changes.
+This supersedes the original removal task. Revisit removal only if the user
+changes that decision and the catalog requirements are reviewed.

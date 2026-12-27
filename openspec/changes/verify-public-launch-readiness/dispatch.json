@@ -207,7 +207,7 @@
       ],
       "owner": "change-worker",
       "requiresAuthorizedStaging": false,
-      "exit": "Legal story comparison complete. Defer shared retirement."
+      "exit": "Legal story comparison complete. Keep the shared Launch study."
     },
     {
       "id": "agreement",
@@ -364,7 +364,7 @@
       ],
       "owner": "coordinator",
       "requiresAuthorizedStaging": false,
-      "exit": "Coordinator alone compares all permanent stories, removes approved temporary files if safe and records the rebuilt catalog."
+      "exit": "Coordinator compares permanent stories and records retention of the Launch story and both fixtures."
     },
     {
       "id": "documents-close",
@@ -380,7 +380,7 @@
       ],
       "owner": "change-worker",
       "requiresAuthorizedStaging": false,
-      "exit": "Reference the single cleanup result."
+      "exit": "Reference the shared comparison and retention decision."
     },
     {
       "id": "agreement-close",
@@ -396,7 +396,7 @@
       ],
       "owner": "change-worker",
       "requiresAuthorizedStaging": false,
-      "exit": "Reference the single cleanup result."
+      "exit": "Reference the shared comparison and retention decision."
     },
     {
       "id": "release-tests",

@@ -55,10 +55,10 @@ A missing reporting determination holds the live decision. Do not delay unrelate
 ## Dispatch and handoff rules
 
 - Select a stage only when its required stage results are integrated and verified. Reserve the listed locks and check for additional overlaps on the actual revision. Keep a single writer per shared resource. Run independent tests in isolated environments.
-- Run the sibling Apply skill for the exact change. Limit the worker to assigned checkboxes. Keep archive, synchronization, shared prototype cleanup, merging and release authorization with the coordinator. Do not delegate work to another worker.
+- Run the sibling Apply skill for the exact change. Limit the worker to assigned checkboxes. Keep archive, synchronization, shared prototype review, merging and release authorization with the coordinator. Do not delegate work to another worker.
 - Provide the worker with its absolute path, branch, revision, change ID, exact task list, owned paths, reserved resources, accepted predecessor evidence, local commands and expected results. Return a scoped diff, verification evidence and open decisions. Recheck ownership before every handoff.
 - A coordinator may release tested partial contracts for the next checkpoint. Never mark the whole change complete on that basis. If the tool can dispatch only complete changes, keep the same owner for all checkpoints and pause it at the indicated boundary.
-- A missing receipt reader must not hold up the account layout. Use deterministic fixtures until the real reader passes. A pending cleanup checkbox must not block consumption of already verified UI contracts.
+- A missing receipt reader must not hold up the account layout. Use deterministic fixtures until the real reader passes. A pending prototype review must not block consumption of already verified UI contracts.
 
 ## Shared resources
 
@@ -72,7 +72,7 @@ Django migrations | One slot for the latest leaf, model discovery and compatibil
 Generated API | Each operation owner reserves the same serialized slot. Regenerate schema and validators together at that revision. | Use the development gateway. Require api:generate, api:check, api:test and strict api:verify for each affected feature during work and before completion.
 Privacy writes | Retention owns journal and expiry. Sharing owns withdrawal. Account owns erasure. | Verify consistent locks, concurrent save and restore, journal continuity and isolated recovery.
 Release infrastructure | Readiness owns release-check extensions. Provider owns settings. Sharing owns share headers. Cloud worker owns infrastructure. | Serialize gateway templates, settings, build inputs, launcher and workflow edits. Use isolated ports for tests.
-Selected prototype | Only the coordinator retires the three named temporary files after the three permanent replacements pass. | Inspect both integration and original checkout. Leave unresolved edits intact. Record one shared result against changes 3, 4 and 5.
+Selected prototype | Keep Launch A · One page and both fixtures for upcoming changes. | Record the shared comparison and retention decision against changes 3, 4 and 5.
 
 ## Existing work outside the batch
 
