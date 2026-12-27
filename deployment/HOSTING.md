@@ -268,3 +268,25 @@ Require a unique unexpired image archive and contract receipt from that same
 successful first run. The controller must re-fetch and verify both digests
 and match the receipt to the release source and input before storing
 protected evidence. The raw report stays on its disposable runner.
+
+## Release roles for review
+
+Use `python3 deployment/authority.py --prepare "$PREPARE_ARN" --admission "$ADMISSION_ARN"`
+to render the proposed OIDC trust and permission documents locally. The
+template uses two separate functions named tea-prepare and tea-admission,
+each pinned to an immutable numbered version in the same AWS account and
+region. Each fresh GitHub role gets only its matching invoke policy.
+Keep the controller execution roles separate and verify all effective grants,
+boundaries, resource policies and denied actions in the authorized account.
+
+Before installation compare the actual claim names and values with the
+[GitHub reusable workflow identity](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-with-reusable-workflows)
+and [AWS condition keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html).
+The rendered subject assumes the standard repository and environment format.
+If subject customization, immutable IDs or claim availability differ, stop
+and review the exact trusted values. Never widen the conditions to a wildcard.
+The workflow guard and protected controller still need to verify the caller
+path, event, first attempt, triggering actor and independent run record.
+Recheck the [qualified Lambda permission](https://docs.aws.amazon.com/lambda/latest/dg/lambda-api-permissions-ref.html)
+when rotating versions. Preserve the previous role documents for rollback.
+This renderer neither installs a function nor configures a provider.

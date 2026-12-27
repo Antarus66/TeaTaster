@@ -9,12 +9,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from config.deployment import API_KEYS, BUDGETS, domain
 from config.managed import connection_options
+from authority import OWNER, REPOSITORY
 from performance import verify
 from release import decision, digest as fingerprint
 
 IMAGES = {"api", "web", "gateway"}
-OWNER = "7629380"
-REPOSITORY = "451509933"
 HEX = r"[a-f0-9]{64}"
 
 
