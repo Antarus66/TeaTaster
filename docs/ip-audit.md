@@ -58,8 +58,8 @@ Seek a qualified assessment before relying on an exception or a disputed claim.
 | Finding | Evidence and action |
 | --- | --- |
 | Gallery | Commit `0959972` introduced the [Spring Mist capture script](../frontend/verification/stylePrints.mjs) and [27 WebP previews](../frontend/public/styles/spring-mist-v1/). It captures the app's own Storybook examples in English, Ukrainian and Czech. Each language has four wheels, two profiles and three towers. Start with the three Classic captures and check other views for affected labels and artwork. Preserve independent designs. A disabled flag or a locked style leaves these files publicly readable. |
-| Template branding | [favicon.ico](../frontend/public/favicon.ico) and [vercel.svg](../frontend/public/vercel.svg) trace to the original Create Next App commit `87eabad`. Both ship. Replace the Vercel triangle favicon with an approved original and drop the unused wordmark. See [Vercel's guidelines](https://vercel.com/geist/brands). |
-| Sign-in buttons | [ProviderActions](../frontend/src/design-system/molecules/forms/ProviderActions/ProviderActions.tsx) renders three MUI glyphs with [the same green styling](../frontend/src/design-system/molecules/forms/ProviderActions/ProviderActions.module.css). Google's standard multicolor G is required. Use the approved icon-mode button and verify its boundary, contrast and states. Match the other buttons to their respective official assets and terms. See [Google](https://developers.google.com/identity/branding-guidelines), [GitHub](https://brand.github.com/foundations/logo) and [Meta](https://developers.facebook.com/docs/app-review/resources/logos). Component licensing alone does not establish brand permission. |
+| Template branding | Removed the unused Vercel wordmark and replaced the triangle from commit `87eabad`. The [favicon](../frontend/public/favicon.ico) uses the owner-selected single tea leaf from an original design study. Its [vector](../frontend/src/design-system/assets/favicon.svg) uses the project palette. Run the [build script](../frontend/src/design-system/assets/favicon.mjs) after editing it. Verify both public paths on the release candidate. |
+| Sign-in buttons | Both guest surfaces use [ProviderActions](../frontend/src/design-system/molecules/forms/ProviderActions/ProviderActions.tsx). See the [provider artwork review](#provider-artwork) for sources, usage limits and outstanding launch evidence. |
 | Paper and illustrations | The procedural grain entered at `72a2ac7`. The paper tile and drawings trace to `2c14b72` and `27605e9`. All 12 paper SVGs matched shipped files. The style gallery entered at `0959972`. Local pen drawings cite the [Aroma Atlas](../design-handoff/prototypes/aroma-atlas/README.md). |
 | Fonts | All eight [WOFF2 files](../frontend/src/design-system/tokens/fonts/) matched the three pinned Fontsource tarballs and the built web image. All three package notices were present in the browser notices. The Source Sans 3 attribution was supplemented below. |
 | Source and captures | The [root notice](../LICENSE) covers only rights actually held in original material. Preserve [tooling notices](../.agents/THIRD_PARTY_NOTICES.md) and individual upstream licenses. The design studies, OpenSpec history and screenshots are separate from the image build contexts. Review screenshots and embedded dependencies before redistribution. |
@@ -69,6 +69,29 @@ and illustrated versions. Code history alone does not establish authorship.
 The final name and logo still need a similarity search in the intended
 territories and service categories. This review does not certify availability.
 See [EUIPO's search guidance](https://www.euipo.europa.eu/en/trade-marks/before-applying/availability).
+
+### Provider artwork
+
+Reviewed 28 December 2026. The [local assets](../frontend/src/design-system/assets/providers/)
+match the official downloads byte for byte. The marks identify sign-in providers.
+They remain subject to their respective brand terms, separate from the software licenses.
+Use no recoloring, cropping or effects on the marks. Keep equal prominence and the
+localized action name on both the chooser and the tasting footer.
+
+| Source and original | Use and clear space | SHA-256 |
+| --- | --- | --- |
+| [Google sign-in](https://developers.google.com/identity/branding-guidelines), [button pack](https://developers.google.com/static/identity/images/signin-assets.zip), Android + Web light pill SVG without text | Use the complete 40 px approved icon-mode button. Preserve the white field, gradient, fixed padding and outline. | `01485c12740ba7b0eecb07f74a83d46d9e328d496c8e610640e6a705590ac325` |
+| [Meta logo pack](https://about.meta.com/brand/resources/facebook/logo/), `Facebook_Logo_Primary.png` | Use the primary blue mark with a white letter at 20 px, above the 16 px minimum. Leave at least one quarter of its width clear, or 5 px. | `2adfd474d91fd20c51084309ed000c1ae6cc7f5f70af14d375930f5a71301308` |
+| [GitHub brand toolkit](https://brand.github.com/foundations/logo), `GitHub_Invertocat_Black.svg` | Only use the standalone mark where GitHub is clearly identified. Keep it black on white at 20 px wide with its original proportions and at least 5 px clear around it. | `693d7abe6f899646cc2e96856723b45e95f71885a54910b2749f6decdf7e1ee1` |
+
+**Launch hold.** The owner must confirm the terms applicable to this app, including
+Meta's [Facebook Login](https://developers.facebook.com/docs/facebook-login/) requirements
+for a custom icon and GitHub's standalone mark in this context. Neither approval has
+been established. Keep launch blocked pending those confirmations, any required
+provider review and live sign-in checks for all three services. Google's supplied
+button is pre-approved artwork. It does not establish app verification.
+
+### Font attribution
 
 **Source Sans 3 attribution resolved.** The [local notice](../frontend/src/design-system/tokens/fonts/source-sans-3-LICENSE.txt)
 and [browser copy](../frontend/public/third-party.txt) identify the source of each date.

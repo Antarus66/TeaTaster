@@ -192,8 +192,13 @@ ink is hidden from assistive technology and yields on short viewports.
 
 `ProviderActions` presents Google, Facebook and GitHub in visual and keyboard
 order. Pass `label={(provider) => t('ui.provider', { provider })}` and
-`onSelect` for the provider ID. Only the provider mark is visible at rest. Each icon button has a 44 px target,
-a visible keyboard focus ring and a tooltip on hover and keyboard focus. The caller owns provider initiation and recovery.
+`onSelect` for the provider ID. Each 44 px target contains one 40 px white circle
+with a local [provider mark](assets/providers/). Google's light button includes
+its own outline. Use `--tt-color-provider-line` to match it on the other faces.
+Keep the 20 px Facebook and GitHub marks centered, with their
+original proportions and colors. Hover and keyboard focus show the localized
+action name. Keyboard focus adds a ring outside the mark. The caller owns
+provider initiation and recovery. See [artwork usage](../../../docs/ip-audit.md#provider-artwork).
 
 ### LanguagePicker
 

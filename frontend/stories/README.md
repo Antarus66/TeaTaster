@@ -85,6 +85,20 @@ The plan shows eight measured points. The tower shows 42 occurrences across 20 a
 
 The catalog tests exercise camera controls, reduced motion, accessibility, touch and drawing failure. The [browser journeys](../verification/README.md) additionally check draft persistence, saved geometry and public access with the disposable server.
 
+## Guest sign-in
+
+Open [Molecules / Provider actions](http://127.0.0.1:6024/?path=/story/molecules-provider-actions--sign-in)
+for the round buttons. Inspect each image, hover name and focus ring. Tab through Google,
+Facebook and GitHub, then use Enter. Repeat on the Ukrainian phone and Czech examples.
+The selection below the row is local to Storybook.
+
+In [Pages / Live tasting / Guest Sign In](http://127.0.0.1:6024/?path=/story/pages-live-tasting--guest-sign-in),
+open Sign in and check that all four notice links precede the same buttons. Escape
+returns focus to the trigger. In [Guest Details](http://127.0.0.1:6024/?path=/story/pages-live-tasting--guest-details)
+the buttons work directly. Check the Ukrainian and Czech examples, including the
+scrollable panel at 320 × 568. Guest Sign In Session Failure restores the choices
+after Retry with Lemon still selected. Use the mock gateway for the actual redirects.
+
 ## Privacy
 
 Open [Pages / Privacy / Active](http://127.0.0.1:6024/?path=/story/pages-privacy--active) at 390 × 844 and 1440 × 900 in all three languages. Toggle notes, cancel and confirm revocation, issue a replacement, change the sign-out preference, cancel and confirm draft deletion. Check keyboard focus after each confirmation and Escape. The story uses the production drawer with in-memory callbacks and a simulated clipboard.

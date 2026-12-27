@@ -403,7 +403,7 @@
     "6-library.png 45ee86b3c0b0760362258fe29f2653d5d4715dcac840d730d8755610223e0e0e",
     "7-profile.png a375d8ae567936fc0c0244d77a2d80ef4035958eff4e2bf3b44eafa574b90e6a",
     "8-review-all.png 480182d49c7597439174b5276cf154d54eace216e4e5ba7ed5c7baf11d64873e",
-    "9-overview.png 4f167d463387be3893c62246bad98694ceb28343e42668266d45a19641288411"
+    "9-overview.png c41abb8cb69ee3d0c44cf1162ebc8a14253eb15a386759f8b981753b8d2d52e5"
   ],
   "unit": [
     "src/design-system/molecules/scroll/ScrollPanel/ScrollPanel.test.jsx | a single frame keeps the same named scroll region, field and focus when compact",

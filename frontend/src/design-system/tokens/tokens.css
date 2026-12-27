@@ -23,6 +23,7 @@
   --tt-color-error: #96331e;
   --tt-color-avatar: #8c8678;
   --tt-color-scrim: rgba(43,36,29,.4);
+  --tt-color-provider-line: #747775;
   --tt-state-focus-width: 2px;
   --tt-state-focus-offset: 2px;
   --tt-state-disabled: 0.55;

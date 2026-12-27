@@ -268,6 +268,12 @@ with the previous Linux references, only the Style control at rows 15–32
 changed. The combined build matched these captures except for the known
 rounding at (25, 190) on board 18. The existing limit still applies.
 
+Board 9 adds the `providerLine` color sample after `scrim`. The round
+sign-in buttons use it to match the outline on Google's supplied artwork.
+Compared with `071ca55`, all changes are inside that one sample at x=804–946,
+y=309–367 on macOS and y=293–350 on Linux. Both 1440 × 3200 captures keep
+the other samples and examples in place. The comparison rules are unchanged.
+
 Run the image from the repository root on x64, with a clean checkout.
 
 ```sh
