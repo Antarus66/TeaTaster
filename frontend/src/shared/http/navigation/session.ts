@@ -194,8 +194,9 @@ export async function verificationTarget(from: object, purpose: 'delete' | 'expo
     JSON.stringify(action.requires) !== '["csrf"]' ||
     values.purpose !== purpose ||
     values.next !== '/account'
-  )
+  ) {
     throw Error('Invalid verification');
+  }
 
   return { href: action.href, csrf, next: values.next, purpose };
 }

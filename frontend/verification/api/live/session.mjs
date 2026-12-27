@@ -45,8 +45,9 @@ export function createSession(origin) {
     callback.searchParams.set('code', 'fixture');
     const result = await send(callback);
 
-    if (result.status !== 302 || (purpose && result.headers.get('location') !== '/account'))
+    if (result.status !== 302 || (purpose && result.headers.get('location') !== '/account')) {
       throw Error('Check disposable OAuth setup');
+    }
   }
 
   return { document, send, login };
