@@ -115,7 +115,9 @@ jobs:
           docker compose -f compose.yaml -f compose.test.yaml config --quiet
           python3 -B -m unittest discover -s testing/deployment -v
           docker pull postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
-          python3 -B testing/deployment/test_recovery.py --offline "$(docker build --quiet backend)"
+          image=$(docker build --quiet backend)
+          python3 -B testing/deployment/managed_roles.py "$image"
+          python3 -B testing/deployment/test_recovery.py --offline "$image"
           python3 -B testing/deployment/rehearse.py
           python3 -B testing/deployment/privacy.py
       - id: images
