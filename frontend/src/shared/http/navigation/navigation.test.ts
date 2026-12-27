@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { command, navigate } from '@/shared/http/client';
 import {
+  observation,
   providerTarget,
   resetDiscovery,
   verificationTarget,
@@ -45,7 +46,7 @@ const mock = vi.fn<typeof fetch>();
 function entry(value: unknown = member) {
   vi.stubGlobal('fetch', mock);
   mock.mockResolvedValueOnce(respond(value));
-  return navigate('v2_session');
+  return navigate<object>('v2_session');
 }
 afterEach(() => {
   resetDiscovery();
@@ -397,4 +398,96 @@ test('verification rejects foreign form actions, cloned controls and session rep
     }),
   ).rejects.toThrow();
   expect(mock).toHaveBeenCalledTimes(3);
+});
+
+const guest = {
+  data: { user: null, csrf: 'guest' },
+  _links: { wheel: member._links.wheel, 'current-wheel': member._links['current-wheel'] },
+  _actions: {},
+};
+
+function registration(csrf: string) {
+  return {
+    data: { user: null, csrf },
+    _links: { ...guest._links, terms: member._links.terms },
+    _actions: { 'sign-out': member._actions['sign-out'] },
+  };
+}
+
+test.each(['agree', 'cancel'])(
+  'never sends a pending %s with a replacement session',
+  async (action) => {
+    const session = await entry(registration('first'));
+    const document = {
+      kind: 'terms',
+      locale: 'en',
+      version: '1.0.0',
+      digest: 'a'.repeat(64),
+    };
+    mock.mockResolvedValueOnce(
+      respond({
+        data: {
+          state: 'registration',
+          version: document.version,
+          receipt: null,
+          documents: [{ ...document, language: 'en', path: '/terms?lang=en&version=1.0.0' }],
+        },
+        _links: { self: member._links.terms },
+        _actions: { 'accept-terms': post('account/terms/', 'accept-terms') },
+      }),
+    );
+    const review = await navigate<object>('v2_terms', { relation: 'terms', from: session });
+    const decide = () =>
+      action === 'cancel'
+        ? command('v2_delete_session', { relation: 'sign-out', from: session })
+        : navigate('v2_accept_terms', {
+            relation: 'accept-terms',
+            from: review,
+            body: { ...document, accepted: true },
+          });
+    const second = Promise.withResolvers<Response>();
+    mock.mockReturnValueOnce(second.promise);
+    const refresh = navigate<object>('v2_session');
+    const queued = decide();
+    second.resolve(respond(registration('second')));
+    const replacement = await refresh;
+    await expect(queued).rejects.toThrow('Account changed');
+    await expect(decide()).rejects.toThrow('Refresh this view');
+    expect((await observation(replacement)).csrf).toBe('second');
+    expect(mock.mock.calls.map(([, options]) => options?.method)).toEqual(['GET', 'GET', 'GET']);
+  },
+);
+
+test('only a pending guest always needs a new review, even with an unchanged CSRF value', async () => {
+  const ordinary = await entry(guest);
+  await entry(guest);
+  await expect(observation(ordinary)).resolves.toBeDefined();
+  const first = await entry(registration('guest'));
+  await expect(observation(ordinary)).rejects.toThrow();
+  const second = await entry(registration('guest'));
+  await expect(observation(first)).rejects.toThrow();
+  await entry(guest);
+  await expect(observation(second)).rejects.toThrow();
+  const signedIn = await entry();
+  await entry({ ...member, data: { ...member.data, csrf: 'fresh' } });
+  expect((await observation(signedIn)).csrf).toBe('fresh');
+});
+
+test('a late cancellation response cannot clear the next pending registration', async () => {
+  const first = await entry(registration('first'));
+  const response = Promise.withResolvers<Response>();
+  mock.mockReturnValueOnce(response.promise);
+  const cancel = command('v2_delete_session', { relation: 'sign-out', from: first });
+  await Promise.resolve();
+  expect(mock).toHaveBeenLastCalledWith(
+    base + 'session/',
+    expect.objectContaining({
+      method: 'DELETE',
+      headers: expect.objectContaining({ 'X-CSRFToken': 'first' }),
+    }),
+  );
+  const replacement = await entry(registration('second'));
+  response.resolve(new Response(null, { status: 204 }));
+  await expect(cancel).rejects.toThrow('Account changed');
+  expect((await observation(replacement)).csrf).toBe('second');
 });

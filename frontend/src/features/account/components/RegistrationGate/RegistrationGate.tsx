@@ -37,7 +37,7 @@ type Stage = 'unchecked' | 'stale' | 'unavailable' | 'submitting' | 'submitted' 
 function Review({ source, children }: { source: Discovery; children: ReactNode }) {
   const { t, i18n } = useTranslation();
   const locale = languageFor(i18n.language).key;
-  const { refresh, failed } = useSession();
+  const { refresh, failed, checking } = useSession();
   const [read, setRead] = useState<Read>();
   const [stage, setStage] = useState<Stage>('unchecked');
   const [later, defer] = useState(false);
@@ -106,6 +106,8 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
   }
 
   const resume = () => defer(false);
+
+  if (pending && checking) return null;
 
   if (read?.source !== source) return pending ? null : children;
 
