@@ -4,13 +4,13 @@ import os
 import secrets
 from copy import deepcopy
 
-from .deployment import API_KEYS, DATABASE_USERS, credentials, production_host
-from .managed import configure_database
+from .deployment import DATABASE_USERS, credentials, production_host
+from .managed import configure_database, serving_inputs
 
 host = production_host(os.environ)
 job = os.environ["TEA_JOB"]
 if job == "api":
-    inputs = credentials(API_KEYS)
+    inputs = serving_inputs(os.environ)
     password = inputs["RUNTIME_PASSWORD"]
 elif job == "migrate":
     password = credentials(["MIGRATE_PASSWORD"])["MIGRATE_PASSWORD"]

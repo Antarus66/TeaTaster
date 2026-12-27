@@ -1,0 +1,71 @@
+"""Hourly AWS Lambda check, independent of GitHub scheduling."""
+
+from datetime import datetime, timedelta, timezone
+import json
+import os
+import re
+
+
+def latest(s3, bucket, prefix):
+    items = s3.list_objects_v2(Bucket=bucket, Prefix=prefix + "/")
+    if items.get("IsTruncated"):
+        raise ValueError("Check retention")
+    obj = max(items["Contents"], key=lambda row: row["LastModified"])
+    data = s3.get_object(Bucket=bucket, Key=obj["Key"])
+    if not data.get("VersionId") or data["VersionId"] == "null":
+        raise ValueError("Missing version")
+    return json.loads(data["Body"].read())
+
+
+def fresh(s3, bucket, database, now):
+    copy = latest(s3, bucket, "receipts")
+    drill = latest(s3, bucket, "drills")
+    age = now - datetime.fromisoformat(copy["created"])
+    since_drill = now - datetime.fromisoformat(drill["created"])
+    if not (
+        timedelta(0) <= age <= timedelta(hours=26)
+        and timedelta(0) <= since_drill <= timedelta(days=32)
+        and re.fullmatch(r"[a-f0-9]{32}", drill["run"])
+        and drill["seconds"] > 0
+        and re.fullmatch(r"[a-f0-9]{32}", copy["run"])
+        and copy["key"] == f"archives/{copy['run']}.dump"
+        and copy["version"] not in (None, "null", "")
+        and copy["postgres"] == 17
+        and copy["database"] == database
+        and copy["bytes"] > 0
+    ):
+        return False
+    info = s3.head_object(
+        Bucket=bucket,
+        Key=copy["key"],
+        VersionId=copy["version"],
+        ChecksumMode="ENABLED",
+    )
+    return (
+        info["ContentLength"] == copy["bytes"]
+        and info["ChecksumSHA256"] == copy["checksum"]
+        and info["VersionId"] == copy["version"]
+    )
+
+
+def handler(event, context):
+    import boto3
+
+    try:
+        ok = fresh(
+            boto3.client("s3"),
+            os.environ["BACKUP_BUCKET"],
+            os.environ["DATABASE_FINGERPRINT"],
+            datetime.now(timezone.utc),
+        )
+    except Exception:
+        ok = False
+    boto3.client("cloudwatch").put_metric_data(
+        Namespace="TeaTaster/Recovery",
+        MetricData=[dict(MetricName="Fresh", Value=int(ok))],
+    )
+    if not ok:
+        boto3.client("sns").publish(
+            TopicArn=os.environ["ALERT_TOPIC"],
+            Message="Backup or restore receipt missing, stale or invalid. Keep admission closed.",
+        )

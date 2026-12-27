@@ -1,17 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 release="$RUNNER_TEMP/tea-release"
-mkdir -m 700 "$release"
+node --test docs/legal/build.test.mjs
+node docs/legal/build.mjs
+approved=false
+web_args=()
+version=$(jq -er '.current | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' docs/legal/releases.json)
+if jq -e --arg v "$version" 'any(.releases[]; .version==$v and .preview==false)' docs/legal/releases.json >/dev/null; then
+  for setting in DISPLAY_NAME ORIGIN SUPPORT_EMAIL PRIVACY_EMAIL OPERATOR_NAME RIGHTS_HOLDER BUSINESS_ADDRESS BUSINESS_ICO BUSINESS_REGISTRY; do
+    key="TEA_PUBLIC_$setting"
+    value="$(jq -er --arg key "$key" '.[$key]' "docs/legal/$version/public.json")"
+    export "$key=$value"
+    web_args+=(--build-arg "$key")
+  done
+  export PUBLIC_ORIGIN="$TEA_PUBLIC_ORIGIN"
+  web_args+=(--build-arg PUBLIC_ORIGIN)
+  (cd frontend && npm run identity:check)
+  node docs/legal/build.mjs --release
+  if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+    approved=true
+    mkdir -m 700 "$release"
+  fi
+fi
 for pair in web:frontend api:backend gateway:deployment/gateway; do
   service="${pair%%:*}"
   tag="tea-$service:$GITHUB_SHA"
-  docker build --platform linux/amd64 -t "$tag" "${pair#*:}"
+  args=()
+  if [[ "$service" == web ]]; then args=("${web_args[@]}"); fi
+  docker build --platform linux/amd64 "${args[@]}" -t "$tag" "${pair#*:}"
   test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$tag")" = linux/amd64
-  if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+  if [[ "$approved" == true ]]; then
     docker image save -o "$release/$service.tar" "$tag"
     docker image inspect -f '{{.Id}}' "$tag" > "$release/$service.id"
   fi
 done
-if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+if [[ "$approved" == true ]]; then
   (cd "$release" && printf '%s\n' "$GITHUB_SHA" > revision && sha256sum *.tar *.id revision > SHA256SUMS)
 fi
+echo "eligible=$approved" >> "$GITHUB_OUTPUT"

@@ -14,7 +14,9 @@ class ManagedTests(unittest.TestCase):
     def test_idle_traffic_never_checks_postgres(self):
         ready, app, respond = Mock(return_value=True), Mock(), Mock()
         handle = admit(app, ready)
-        request = dict(PATH_INFO="/healthz", REMOTE_ADDR="127.0.0.1", REQUEST_METHOD="GET")
+        request = dict(
+            PATH_INFO="/healthz", REMOTE_ADDR="127.0.0.1", REQUEST_METHOD="GET"
+        )
         for _ in range(100):
             self.assertEqual(handle(request, respond), [b""])
             self.assertEqual(respond.call_args.args[0], "200 OK")
@@ -46,7 +48,13 @@ class ManagedTests(unittest.TestCase):
         self.assertEqual(db["OPTIONS"]["sslmode"], "verify-full")
         self.assertIn("sslrootcert", db["OPTIONS"])
         self.assertEqual(connection_options({}), {"host": "db"})
-        for value in ("", "db", direct+"/", direct+".example", direct.replace("d27","d27-pooler")):
+        for value in (
+            "",
+            "db",
+            direct + "/",
+            direct + ".example",
+            direct.replace("d27", "d27-pooler"),
+        ):
             with self.assertRaises(ValueError):
                 connection_options(dict(TEA_DATABASE="neon", TEA_NEON_HOST=value))
         with self.assertRaises(ValueError):

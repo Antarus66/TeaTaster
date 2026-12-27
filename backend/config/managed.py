@@ -2,7 +2,7 @@
 
 import re
 
-from .deployment import InvalidSetting
+from .deployment import API_KEYS, InvalidSetting, credentials, validate_inputs
 
 
 def connection_options(values):
@@ -33,3 +33,25 @@ def configure_database(database, values):
     if options:
         database["OPTIONS"] = options
         database["CONN_MAX_AGE"] = 0
+
+
+def serving_inputs(values):
+    """Use one credential channel per recipient."""
+    mode = values.get("TEA_SECRET_SOURCE", "files")
+    prefix = "TEA_INPUT_"
+    fields = {
+        k.removeprefix(prefix): v for k, v in values.items() if k.startswith(prefix)
+    }
+    if mode == "files" and not fields:
+        return credentials(API_KEYS)
+    if (
+        mode != "lightsail"
+        or values.get("TEA_DATABASE") != "neon"
+        or set(fields) != set(API_KEYS)
+        or any(
+            k in values
+            for k in ("BOOTSTRAP_PASSWORD", "MIGRATE_PASSWORD", "BACKUP_PASSWORD")
+        )
+    ):
+        raise InvalidSetting("TEA_SECRET_SOURCE")
+    return validate_inputs(fields)
