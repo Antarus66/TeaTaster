@@ -139,6 +139,21 @@ class TermsTests(TestCase):
         user.delete()
         self.assertFalse(TermsReceipt.objects.exists())
 
+    def test_matching_provider_names_never_link_accounts(self):
+        for provider in ("facebook", "github"):
+            verified_callback(self.client, provider, "/")
+            self.assertEqual(self.submit(agreement()).status_code, 200)
+            identity = self.client.get(SESSION).json()["user"]["id"]
+            self.client.logout()
+
+            verified_callback(self.client, provider, "/")
+            self.assertEqual(self.client.get(SESSION).json()["user"]["id"], identity)
+            self.assertEqual(self.client.get(TERMS).json()["state"], "current")
+            self.client.logout()
+        self.assertEqual(User.objects.count(), 2)
+        self.assertEqual(SocialAccount.objects.values("user_id").distinct().count(), 2)
+        self.assertEqual(TermsReceipt.objects.count(), 2)
+
     def test_existing_accounts_not_backfilled_or_silently_renewed(self):
         member = User.objects.create_user("existing")
         self.client.force_login(member)
