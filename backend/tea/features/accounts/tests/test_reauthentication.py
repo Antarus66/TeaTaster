@@ -20,6 +20,8 @@ from config.social import check_providers, provider_options
 from tea.features.accounts.services import consume_recent_proof, has_recent_proof
 from tea.tests.fixtures import PROVIDERS
 
+from .registration import complete_pending
+
 OPTIONS = {
     name: config | PROVIDERS[name] for name, config in provider_options().items()
 }
@@ -60,6 +62,7 @@ class VerificationTests(TestCase):
         response = self.callback(provider, query, **extra)
         self.assertEqual(response.url, "/")
         self.assertFalse(has_recent_proof(response.wsgi_request, "delete"))
+        complete_pending(self, self.client)
         return self.client.session["_auth_user_id"]
 
     def begin(self, provider="google", purpose="delete"):

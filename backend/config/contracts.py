@@ -45,6 +45,15 @@ def resource_headers(path, method, operation):
 
 def resource_schemas(schemas):
     """Constrain state updates and single-field sharing changes."""
+    for name in ("Terms", "TermsReceipt", "TermsDocument", "TermsAcceptanceRequest"):
+        if name in schemas:
+            schemas[name]["additionalProperties"] = False
+    if "TermsAcceptanceRequest" in schemas:
+        schemas["TermsAcceptanceRequest"]["properties"]["accepted"]["enum"] = [True]
+    if "Terms" in schemas:
+        schemas["Terms"]["properties"]["receipt"] = {
+            "oneOf": [reference("TermsReceipt"), {"enum": [None]}]
+        }
     for name in ("TastingState", "SharingState", "PatchedTastingStateRequest"):
         if name in schemas:
             schemas[name].update(

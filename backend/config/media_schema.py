@@ -30,7 +30,7 @@ def literal(value):
 
 LINK_RELATIONS = frozenset(
     "self current-wheel wheel tea-types teas timeline tasting trash "
-    "next prev review sharing state".split()
+    "next prev review sharing state terms".split()
 )
 
 
@@ -136,6 +136,11 @@ def session(data):
         links("current-wheel", "wheel"),
         closed(optional=providers),
     )
+    pending = envelope(
+        refine(data, user={"enum": [None]}),
+        links("current-wheel", "wheel", "terms"),
+        closed({"sign-out": action("sign-out", method="DELETE", media="none")}),
+    )
     owner = envelope(
         refine(data, user=reference("Account")),
         links(
@@ -146,6 +151,7 @@ def session(data):
             "timeline",
             "tasting",
             "trash",
+            "terms",
         ),
         closed(
             {
@@ -155,7 +161,19 @@ def session(data):
             }
         ),
     )
-    return {"oneOf": [guest, owner]}
+    return {"oneOf": [guest, pending, owner]}
+
+
+def terms(data):
+    review = refine(data, state={"enum": ["registration", "required"]})
+    done = refine(data, state={"enum": ["notice", "current"]})
+    submit = closed({"accept-terms": action("accept-terms")})
+    return {
+        "oneOf": [
+            envelope(review, links("self"), submit),
+            envelope(done, links("self")),
+        ]
+    }
 
 
 def self_link(data):
@@ -278,6 +296,8 @@ def public_tasting(data):
 
 
 REPRESENTATIONS = {
+    "v2_terms": ("TermsEnvelope", terms),
+    "v2_accept_terms": ("TermsEnvelope", terms),
     "v2_session": ("SessionEnvelope", session),
     "v2_current_wheel": ("WheelEnvelope", self_link),
     "v2_pinned_wheel": ("WheelEnvelope", self_link),

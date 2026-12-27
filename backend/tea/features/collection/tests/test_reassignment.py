@@ -1,9 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
 
-from django.contrib.auth.models import User
 from django.db import connection, connections, transaction
 
 from tea.tests.contention import ContentionCase
+from tea.tests.fixtures import accepted_member
 
 from ..models import Tea, TeaType
 
@@ -12,7 +12,7 @@ TEAS = "/api/v2/teas/"
 
 class TypeReassignmentTests(ContentionCase):
     def setUp(self):
-        self.owner = User.objects.create_user("owner")
+        self.owner = accepted_member("owner")
         self.original = TeaType.objects.create(name="Original")
         self.replacement = TeaType.objects.create(name="Replacement")
         self.tea = Tea.objects.create(

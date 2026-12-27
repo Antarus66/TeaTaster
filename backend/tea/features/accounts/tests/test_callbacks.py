@@ -11,7 +11,10 @@ from django.test import Client, TestCase, override_settings
 from django.urls import include, path, resolve, reverse
 from requests import Session
 
+from tea.features.accounts.terms.urls import versioned as terms
 from tea.tests.fixtures import PROVIDERS, profile
+
+from .registration import complete_pending
 
 SUPPORTED = ("github", "google", "facebook")
 HOST = "tea.example.org"
@@ -26,7 +29,7 @@ def account_routes(local):
         spec = find_spec("tea.features.accounts.urls")
         routes = module_from_spec(spec)
         spec.loader.exec_module(routes)
-        routes.urlpatterns.append(path("api/v2/", include(routes.versioned)))
+        routes.urlpatterns.append(path("api/v2/", include(routes.versioned + terms)))
         with override_settings(ROOT_URLCONF=routes):
             yield
 
@@ -95,6 +98,7 @@ class CallbackTests(TestCase):
         self.assertEqual(fields["code"], "abc")
         self.assertRedirects(response, "/collection", fetch_redirect_response=False)
         self.assertNotIn("X-Tea-Outcome", response)
+        complete_pending(self, client)
         identity = client.get("/api/v2/session/").json()["user"]["id"]
         return client.session["_auth_user_id"], identity
 

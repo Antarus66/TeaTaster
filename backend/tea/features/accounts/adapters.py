@@ -7,6 +7,7 @@ from django.shortcuts import redirect
 from config.social import SIGN_IN_RETRY
 
 from .services import finish_verification
+from .terms.adapters import start_registration
 
 
 class LocalGitHubAdapter(GitHubOAuth2Adapter):
@@ -51,6 +52,11 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             raise ImmediateHttpResponse(
                 redirect("/account" if verified else SIGN_IN_RETRY)
             )
+        if not sociallogin.is_existing:
+            if request.user.is_authenticated:
+                raise ImmediateHttpResponse(redirect(SIGN_IN_RETRY))
+            destination = start_registration(request, sociallogin)
+            raise ImmediateHttpResponse(redirect(destination))
 
     def on_authentication_error(self, request, provider, **kwargs):
         raise ImmediateHttpResponse(redirect(SIGN_IN_RETRY))

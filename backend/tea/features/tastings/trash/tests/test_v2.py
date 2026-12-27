@@ -4,7 +4,6 @@ from unittest.mock import patch
 from urllib.parse import urlencode
 from uuid import uuid4
 
-from django.contrib.auth.models import User
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
@@ -16,7 +15,7 @@ from tea.features.collection.models import Tea, TeaType
 from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import PurgedReceipt, Tasting
 from tea.features.wheels.seeding import seed
-from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.fixtures import TASTINGS_URL, accepted_member, payload
 
 TRASH = "/api/v2/trash/"
 PURGES = TRASH + "purges/"
@@ -24,7 +23,7 @@ PURGES = TRASH + "purges/"
 
 class PrivateResourceTests(TestCase):
     def setUp(self):
-        self.owner = User.objects.create_user("owner")
+        self.owner = accepted_member("owner")
         self.client = APIClient()
         self.client.force_authenticate(self.owner)
 
@@ -109,7 +108,7 @@ class TastingStateTests(PrivateResourceTests):
         self.assert_problem(
             self.move("trashed", self.client.get(self.detail)["ETag"]), 412
         )
-        self.client.force_authenticate(User.objects.create_user("another"))
+        self.client.force_authenticate(accepted_member("another"))
         for result in (
             malformed(),
             malformed(HTTP_IF_MATCH=self.tag),
@@ -241,7 +240,7 @@ class TrashResourceTests(PrivateResourceTests):
         self.assert_problem(
             self.client.get(TRASH, {"cursor": cursor, "filter": "changed"}), 400
         )
-        self.client.force_authenticate(User.objects.create_user("other"))
+        self.client.force_authenticate(accepted_member("other"))
         self.assertEqual(self.client.get(TRASH).json()["results"], [])
         self.assert_problem(self.client.get(TRASH, {"cursor": cursor}), 400)
         self.client.force_authenticate(self.owner)
@@ -266,7 +265,7 @@ class TrashResourceTests(PrivateResourceTests):
             self.client.post(f"{TASTINGS_URL}{active.pk}/restore/").status_code, 204
         )
         tea = Tea.objects.create(
-            owner=User.objects.create_user("other"), name="Other", type=self.tea.type
+            owner=accepted_member("other"), name="Other", type=self.tea.type
         )
         foreign = self.create_rows(1, tea=tea)[0]
         missing = Tasting(pk=foreign.pk + 1, entry_version=uuid4())

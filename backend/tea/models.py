@@ -17,6 +17,9 @@ from .features.sharing.models import ShareLink, share_token
 # isort: split
 from .features.retention.models import RecoveryPosition, RemovalEvent
 
+# isort: split
+from .features.accounts.terms.models import TermsReceipt
+
 __all__ = [
     "CatalogNode",
     "Head",
@@ -30,6 +33,7 @@ __all__ = [
     "Tasting",
     "Tea",
     "TeaType",
+    "TermsReceipt",
     "WheelTranslation",
     "WheelVersion",
     "share_token",

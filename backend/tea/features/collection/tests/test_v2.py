@@ -3,14 +3,13 @@ from threading import Barrier
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from django.contrib.auth.models import User
 from django.db import connections
 from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils.timezone import now
 from rest_framework.test import APIClient
 
-from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.fixtures import TASTINGS_URL, accepted_member, payload
 
 from ..models import Tea, TeaType
 
@@ -20,8 +19,8 @@ TYPES = "/api/v2/tea-types/"
 
 class TeaResourceTests(TestCase):
     def setUp(self):
-        self.member = User.objects.create_user("member")
-        self.other = User.objects.create_user("other")
+        self.member = accepted_member("member")
+        self.other = accepted_member("other")
         self.kind = TeaType.objects.first()
         self.fields = {"type": self.kind.pk, "name": "Jasmine", "year": 2025}
         self.client = APIClient()
@@ -270,7 +269,7 @@ class TeaResourceTests(TestCase):
 
 class ConcurrentResourceTests(TransactionTestCase):
     def setUp(self):
-        self.owner = User.objects.create_user("owner")
+        self.owner = accepted_member("owner")
         kind, _ = TeaType.objects.get_or_create(name="Green")
         self.tea = Tea.objects.create(
             owner=self.owner, type=kind, name="Tie", year=2025

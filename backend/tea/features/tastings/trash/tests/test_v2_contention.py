@@ -2,13 +2,11 @@
 
 from itertools import product
 
-from django.contrib.auth.models import User
-
 from tea.features.collection.models import Tea
 from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import ObservationGroup, PurgedReceipt, Tasting
 from tea.tests.contention import ContentionCase
-from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.fixtures import TASTINGS_URL, accepted_member, payload
 
 V2_TASTINGS = "/api/v2/tastings/"
 V2_PURGE = "/api/v2/trash/purges/"
@@ -21,7 +19,7 @@ def confirmation(row):
 
 class TrashContentionTests(ContentionCase):
     def setUp(self):
-        self.owner = User.objects.create_user("test")
+        self.owner = accepted_member("test")
 
     def state_change(self, row, state):
         path = f"{V2_TASTINGS}{row.pk}/state/"

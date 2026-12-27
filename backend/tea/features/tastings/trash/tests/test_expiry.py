@@ -6,7 +6,6 @@ from threading import Barrier
 from unittest.mock import patch
 from uuid import uuid4
 
-from django.contrib.auth.models import User
 from django.contrib.sessions.models import Session
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -19,14 +18,14 @@ from tea.features.collection.models import Tea
 from tea.features.retention.models import RemovalEvent
 from tea.features.tastings.models import ObservationGroup, PurgedReceipt, Tasting
 from tea.features.tastings.trash import services
-from tea.tests.fixtures import payload
+from tea.tests.fixtures import accepted_member, payload
 
 URL = "/api/v2/tastings/"
 
 
 class ExpiryTests(TransactionTestCase):
     def setUp(self):
-        self.owner = User.objects.create_user("test")
+        self.owner = accepted_member("test")
         self.client = APIClient()
         self.client.force_authenticate(self.owner)
         self.body = payload()

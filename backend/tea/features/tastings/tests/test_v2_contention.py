@@ -1,12 +1,11 @@
 """Observe mixed-version writes waiting on real PostgreSQL locks."""
 
-from django.contrib.auth.models import User
 from django.utils.timezone import now
 
 from tea.features.collection.models import Tea
 from tea.features.tastings.models import ObservationGroup, Pick, PurgedReceipt, Tasting
 from tea.tests.contention import ContentionCase
-from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.fixtures import TASTINGS_URL, accepted_member, payload
 
 TASTINGS = "/api/v2/tastings/"
 ORDERS = ((TASTINGS_URL, TASTINGS), (TASTINGS, TASTINGS_URL))
@@ -14,7 +13,7 @@ ORDERS = ((TASTINGS_URL, TASTINGS), (TASTINGS, TASTINGS_URL))
 
 class MixedVersionTests(ContentionCase):
     def setUp(self):
-        self.owner = User.objects.create_user("test")
+        self.owner = accepted_member("test")
 
     def test_exact_and_changed_submissions_share_the_owner_lock(self):
         count = 0

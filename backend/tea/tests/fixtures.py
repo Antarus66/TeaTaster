@@ -46,3 +46,22 @@ def payload():
             {"number": i, "picks": [str(leaf.id)], "temperature": 82} for i in (1, 5)
         ],
     )
+
+
+def accepted_member(username):
+    """Create an ordinary writer with a real current receipt."""
+    from django.contrib.auth.models import User
+
+    from tea.features.accounts.snapshots import notice
+    from tea.features.accounts.terms.models import TermsReceipt
+
+    user = User.objects.create_user(username)
+    document = notice("terms", "en")
+    TermsReceipt.objects.create(
+        user=user,
+        kind=document.kind,
+        version=document.version,
+        locale=document.locale,
+        digest=document.digest,
+    )
+    return user

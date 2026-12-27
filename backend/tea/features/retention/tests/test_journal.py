@@ -23,7 +23,7 @@ from tea.features.sharing.models import ShareLink
 from tea.features.sharing.services import revoke_locked_link
 from tea.features.tastings.models import PurgedReceipt, Tasting
 from tea.management.commands.reconcile_removals import recover
-from tea.tests.fixtures import payload
+from tea.tests.fixtures import accepted_member, payload
 
 
 class FakeObjects:
@@ -85,7 +85,7 @@ class JournalTests(TestCase):
 
     def test_older_database_gap_replay_and_second_pass(self):
         identity = Identity.objects.create(user=User.objects.create_user("erased"))
-        member = User.objects.create_user("retained")
+        member = accepted_member("retained")
         client = APIClient()
         client.force_authenticate(member)
         for _ in range(2):

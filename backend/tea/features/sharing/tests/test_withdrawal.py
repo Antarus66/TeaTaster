@@ -25,7 +25,7 @@ from tea.features.retention.services import tasting_reference
 from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import Tasting
 from tea.management.commands import withdraw_share
-from tea.tests.fixtures import payload
+from tea.tests.fixtures import accepted_member, payload
 
 
 class ExecutionContextTests(SimpleTestCase):
@@ -92,7 +92,7 @@ class ExecutionContextTests(SimpleTestCase):
 class WithdrawalTests(TransactionTestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("operator")
-        self.owner = User.objects.create_user("owner")
+        self.owner = accepted_member("owner")
         self.member = APIClient()
         self.member.force_authenticate(self.owner)
         saved = self.member.post(
