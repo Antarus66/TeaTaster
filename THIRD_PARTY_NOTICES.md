@@ -1,6 +1,7 @@
 # Distribution inventory
 
-Reviewed against the d48bb5f application and its lockfiles. Scope includes
+Reviewed against the d48bb5f application and its lockfiles, including the
+backend recovery dependencies added in cca3c3b. Scope includes
 transitive packages. Runtime candidates include server-only and build inputs.
 Only a final comparison with the actual shipping artifacts can confirm inclusion.
 
@@ -34,6 +35,8 @@ Package | Version | Declared terms | License or notice files
 ---|---|---|---
 | asgiref | 3.14.0 | BSD-3-Clause | asgiref-3.14.0.dist-info/licenses/LICENSE |
 | attrs | 26.1.0 | MIT | attrs-26.1.0.dist-info/licenses/LICENSE |
+| boto3 | 1.45.8 | Apache-2.0 | boto3-1.45.8.dist-info/LICENSE, boto3-1.45.8.dist-info/NOTICE |
+| botocore | 1.45.8 | Apache-2.0 | botocore-1.45.8.dist-info/LICENSE.txt, botocore-1.45.8.dist-info/NOTICE |
 | certifi | 2026.11.20 | MPL-2.0 | certifi-2026.11.20.dist-info/licenses/LICENSE |
 | cffi | 2.1.1 | MIT-0 | cffi-2.1.1.dist-info/licenses/LICENSE |
 | charset-normalizer | 3.5.3 | MIT | charset_normalizer-3.5.3.dist-info/licenses/LICENSE |
@@ -46,6 +49,7 @@ Package | Version | Declared terms | License or notice files
 | gunicorn | 27.0.1 | MIT | gunicorn-27.0.1.dist-info/licenses/LICENSE |
 | idna | 3.22 | BSD-3-Clause | idna-3.22.dist-info/licenses/LICENSE.md |
 | inflection | 0.6.1 | MIT | inflection-0.6.1.dist-info/licenses/LICENSE |
+| jmespath | 1.1.0 | MIT | jmespath-1.1.0.dist-info/LICENSE |
 | jsonschema | 4.26.0 | MIT | jsonschema-4.26.0.dist-info/licenses/COPYING |
 | jsonschema-specifications | 2025.9.1 | MIT | jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING |
 | oauthlib | 4.0.1 | BSD-3-Clause | oauthlib-4.0.1.dist-info/licenses/LICENSE |
@@ -54,12 +58,15 @@ Package | Version | Declared terms | License or notice files
 | psycopg-binary | 3.3.10 | LGPL-3.0-only | psycopg_binary-3.3.10.dist-info/licenses/LICENSE.txt |
 | pycparser | 3.12 | BSD-3-Clause | pycparser-3.12.dist-info/licenses/LICENSE |
 | PyJWT | 2.15.1 | MIT | pyjwt-2.15.1.dist-info/licenses/AUTHORS.rst, pyjwt-2.15.1.dist-info/licenses/LICENSE |
+| python-dateutil | 4.0.0 | BSD-3-Clause | python_dateutil-4.0.0.dist-info/licenses/AUTHORS.md, python_dateutil-4.0.0.dist-info/licenses/LICENSE |
 | PyYAML | 6.0.5 | MIT | pyyaml-6.0.5.dist-info/licenses/LICENSE |
 | referencing | 0.37.0 | MIT | referencing-0.37.0.dist-info/licenses/COPYING |
 | requests | 2.34.2 | Apache-2.0 | requests-2.34.2.dist-info/licenses/LICENSE, requests-2.34.2.dist-info/licenses/NOTICE |
 | rpds-py | 2026.9.1 | MIT | rpds_py-2026.9.1.dist-info/licenses/LICENSE |
+| s3transfer | 0.19.5 | Apache License 2.0 | s3transfer-0.19.5.dist-info/LICENSE.txt, s3transfer-0.19.5.dist-info/NOTICE.txt |
 | sqlparse | 0.6.1 | see wheel notices | sqlparse-0.6.1.dist-info/licenses/AUTHORS, sqlparse-0.6.1.dist-info/licenses/LICENSE |
 | typing_extensions | 4.16.0 | PSF-2.0 | typing_extensions-4.16.0.dist-info/licenses/LICENSE |
+| tzdata | 2026.6 | Apache-2.0 | tzdata-2026.6.dist-info/licenses/LICENSE, tzdata-2026.6.dist-info/licenses/licenses/LICENSE_APACHE |
 | uritemplate | 4.2.0 | BSD 3-Clause OR Apache-2.0 | uritemplate-4.2.0.dist-info/licenses/LICENSE |
 | urllib3 | 2.8.1 | MIT | urllib3-2.8.1.dist-info/licenses/LICENSE.txt |
 | whitenoise | 6.12.0 | MIT | whitenoise-6.12.0.dist-info/licenses/LICENSE |
