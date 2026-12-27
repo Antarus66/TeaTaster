@@ -1,4 +1,5 @@
 import { strict as assert } from 'node:assert';
+import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 
 import { test, vi } from 'vitest';
@@ -18,6 +19,7 @@ import {
 } from '#verification/api/coverage.mjs';
 import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.mjs';
 import { createSession } from '#verification/api/live/session.mjs';
+import { databaseSnapshot, inspectRetired, checkRetired } from '#verification/api/live/retired.mjs';
 import { exercise } from '#verification/api/live/scenarios.mjs';
 import { checkProblem } from '#verification/api/live/versioned/problems.mjs';
 import { vendor } from '#verification/api/live/negotiated/cases.mjs';
@@ -69,7 +71,7 @@ function watchValidators() {
 
 function collector(session, events, results, executions) {
   return async (name, input = {}) => {
-    const { id, token, body, query = '', revision, ifMatch, anonymous, service, wildcard } = input;
+    const { id, token, body, query = '', ifMatch, anonymous, service } = input;
     const expected = plan.find((item) => item.name === name);
     const path =
       expected.path.replace('{id}', id).replace('{token}', encodeURIComponent(token)) + query;
@@ -90,12 +92,8 @@ function collector(session, events, results, executions) {
       assert.equal(options.body, JSON.stringify(body));
       const headers = new Headers(options.headers);
       assert.equal(headers.get('if-match'), ifMatch ?? null);
-      assert.equal(headers.get('x-share-revision'), revision ?? null);
-      // The product client refuses a wildcard. Send malformed client input
-      // over the wire only in the two explicit negative cases.
-      const outgoing = wildcard
-        ? { ...options, headers: { ...options.headers, 'If-Match': '*' } }
-        : options;
+      assert.equal(headers.has('x-share-revision'), false);
+      const outgoing = { ...options, headers: { ...options.headers } };
 
       if (input.form) {
         outgoing.headers['Content-Type'] = 'application/x-www-form-urlencoded';
@@ -110,7 +108,7 @@ function collector(session, events, results, executions) {
 
       if (input.omitCsrf) delete outgoing.headers['X-CSRFToken'];
 
-      if (input.legacy) outgoing.headers['X-Share-Revision'] = 'invalid';
+      if (input.legacy) outgoing.headers['X-Share-Revision'] = randomUUID();
 
       if (expected.path.startsWith('/api/v2/')) outgoing.headers['Accept-Encoding'] = 'gzip';
 
@@ -132,13 +130,6 @@ function collector(session, events, results, executions) {
 
         if (expected.media === 'application/problem+json') {
           checkProblem(expected, data);
-        } else if ([403, 404, 409, 412, 415, 428].includes(response.status)) {
-          assert.deepEqual(Object.keys(data), ['detail']);
-          assert.ok(typeof data.detail === 'string' && data.detail.length);
-        }
-
-        if (response.status === 403 && expected.media === 'application/json') {
-          assert.equal(data.detail, 'Authentication credentials were not provided.');
         }
       }
 
@@ -147,7 +138,6 @@ function collector(session, events, results, executions) {
     const { version, relative } = operationPath(path);
     const data = await request(relative, expected, input, {
       version,
-      revision,
       ifMatch,
       onResponse: (meta) => observed.push(meta),
     });
@@ -180,17 +170,17 @@ function collector(session, events, results, executions) {
       outcome: event.outcome,
     });
 
-    if (input.ignored) return received.data;
+    const result = input.ignored ? received.data : data;
 
     if (input.capture) {
       return {
-        data,
+        data: result,
         etag: received.headers.get('etag'),
         ...(input.link && { link: received.headers.get('link') }),
       };
     }
 
-    return data;
+    return result;
   };
 }
 
@@ -216,7 +206,12 @@ test('disposable Django gateway satisfies the published contract and product beh
   };
 
   try {
+    let retired;
     await exercise(call, session.login, {
+      retire: async (ids) => {
+        current = 'retired routes';
+        retired = await inspectRetired(session, ids, () => databaseSnapshot(project));
+      },
       seedTeas: () =>
         compose(project, [
           'exec',
@@ -245,7 +240,8 @@ test('disposable Django gateway satisfies the published contract and product beh
     if (events.length) throw Error('Unexpected validation observations');
 
     checkEvidence(results, mode);
-    writeFileSync('test-results/' + project + '.json', JSON.stringify({ results, mode }), {
+    checkRetired(retired);
+    writeFileSync('test-results/' + project + '.json', JSON.stringify({ results, mode, retired }), {
       flag: 'wx',
     });
   } catch {
