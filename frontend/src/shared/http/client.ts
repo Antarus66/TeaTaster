@@ -288,7 +288,7 @@ export async function command(
   const { context, csrf } = await observation(visit.from);
   const selected = target(operation, visit, context);
   const { data } = await follow(selected, visit.signal, csrf);
-  await confirmOwner(context);
+  await confirmOwner(context, operation === 'v2_delete_session');
 
   if (data !== undefined) throw Error('Expected no content');
 

@@ -1,5 +1,3 @@
-import { Failure } from '@/shared/http/failure';
-
 export function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw Error('Malformed controls');
@@ -74,7 +72,7 @@ export function beginSession<T>(read: () => Promise<T>) {
       return value;
     })
     .catch((error: unknown) => {
-      if (ticket === sequence && error instanceof Failure && error.status === 503) resetDiscovery();
+      if (ticket === sequence) resetDiscovery();
 
       throw error;
     })
@@ -86,10 +84,14 @@ export function beginSession<T>(read: () => Promise<T>) {
 }
 
 export async function observation(from?: object) {
+  const initial = discovery;
+
   // Parent and child effects may start discovery and wheel reads in either order.
   if (!discovery && !pending) await Promise.resolve();
 
-  if (pending) await pending;
+  while (pending) await pending;
+
+  if (initial) assertCurrent(initial);
 
   const context = from ? observations.get(from) : discovery;
 
@@ -114,10 +116,12 @@ export function published(
   });
 }
 
-export async function confirmOwner(source: Observation) {
+export async function confirmOwner(source: Observation, logout = false) {
   // A focus or cross-tab identity check may have started during a write.
   // Do not acknowledge that write until the check has finished.
   while (pending) await pending;
+
+  if (logout && discovery && !owner) return;
 
   assertCurrent(source);
 }

@@ -260,3 +260,46 @@ test('a pending identity refresh fences even the response of an earlier request'
   await refresh;
   await expect(result).rejects.toThrow();
 });
+
+test('never rebinds a queued default action to a different owner', async () => {
+  await entry();
+  const identity = Promise.withResolvers<Response>();
+  mock.mockReturnValueOnce(identity.promise);
+  const refresh = navigate('v2_session');
+  const write = navigate('v2_create_tea', { relation: 'create-tea', body: { type: 1, name: 'T' } });
+  identity.resolve(
+    respond({
+      ...member,
+      data: {
+        ...member.data,
+        user: { ...member.data.user, id: 'cbb0125a-1cf7-4e3a-a21a-330fe101ec69' },
+      },
+    }),
+  );
+  await refresh;
+  await expect(write).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(2);
+});
+
+test('suspends earlier authority after a failed refresh', async () => {
+  await entry();
+  mock.mockRejectedValueOnce(Error('offline'));
+  await expect(navigate('v2_session')).rejects.toThrow();
+  await expect(navigate('v2_tea_types', { relation: 'tea-types' })).rejects.toThrow();
+  expect(mock).toHaveBeenCalledTimes(2);
+});
+
+test('a guest refresh after logout still acknowledges the completed deletion', async () => {
+  await entry();
+  const result = Promise.withResolvers<Response>();
+  mock.mockReturnValueOnce(result.promise);
+  const logout = command('v2_delete_session', { relation: 'sign-out' });
+  await Promise.resolve();
+  await entry({
+    data: { user: null, csrf: 'guest' },
+    _links: { wheel: member._links.wheel, 'current-wheel': member._links['current-wheel'] },
+    _actions: {},
+  });
+  result.resolve(new Response(null, { status: 204 }));
+  await expect(logout).resolves.toBeUndefined();
+});

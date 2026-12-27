@@ -25,7 +25,7 @@ export function useLogout<Item>(
     // A storage failure must never prevent server-side logout.
     const expected = await beforeLogout(owner).catch(() => null);
     try {
-      await endSession();
+      await endSession(session);
       invalidate();
       const channel = new BroadcastChannel('tea.session');
       channel.postMessage('logout');
