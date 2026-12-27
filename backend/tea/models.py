@@ -14,6 +14,9 @@ from .features.tastings.models import ObservationGroup, Pick, PurgedReceipt, Tas
 # isort: split
 from .features.sharing.models import ShareLink, share_token
 
+# isort: split
+from .features.retention.models import RecoveryPosition, RemovalEvent
+
 __all__ = [
     "CatalogNode",
     "Head",
@@ -21,6 +24,8 @@ __all__ = [
     "ObservationGroup",
     "Pick",
     "PurgedReceipt",
+    "RecoveryPosition",
+    "RemovalEvent",
     "ShareLink",
     "Tasting",
     "Tea",

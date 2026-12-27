@@ -17,6 +17,9 @@ MIGRATIONS = {
     "0014_lifecycle_version": (
         "79c76664caa70173c1ead14eff0770345caa1780e4a7a5f8e18dd814c965b4ad"
     ),
+    "0015_retention": (
+        "0225bfebe8485077c23f249f593ee50825e68283161836a519de4993b102d12d"
+    ),
 }
 SCHEMA_DIGEST = "84a6e967e6417e7277d1436fbc9419af66c43e27511d2f0d039866de9e1d4e95"
 PATCH = "application/json, application/x-www-form-urlencoded, multipart/form-data"

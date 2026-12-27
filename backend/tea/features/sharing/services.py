@@ -2,6 +2,8 @@
 
 from uuid import uuid4
 
+from tea.features.retention.services import ensure_delivery, record_grant_revocation
+
 from .models import ShareLink
 
 
@@ -15,7 +17,8 @@ def revoke_locked_link(tasting):
 
     The caller must save the tasting in the same transaction.
     """
-    ShareLink.objects.filter(tasting=tasting).delete()
+    if ShareLink.objects.filter(tasting=tasting).delete()[0]:
+        record_grant_revocation(tasting)
     tasting.sharelink = None
     _rotate_revision(tasting)
 
@@ -45,7 +48,10 @@ def change_note_consent(tasting, revision, *, read_consent):
     link = getattr(tasting, "sharelink", None)
     if not link:
         raise ShareConflictError
-    link.include_notes = read_consent()
+    consent = read_consent()
+    if link.include_notes and not consent:
+        record_grant_revocation(tasting)
+    link.include_notes = consent
     link.save(update_fields=["include_notes"])
     _rotate_revision(tasting)
     tasting.save(update_fields=["share_revision"])
@@ -55,6 +61,7 @@ def change_note_consent(tasting, revision, *, read_consent):
 def withdraw_link(tasting, revision):
     _check_revision(tasting, revision)
     if getattr(tasting, "sharelink", None) is None:
+        ensure_delivery()
         return
     revoke_locked_link(tasting)
     tasting.save(update_fields=["share_revision"])
