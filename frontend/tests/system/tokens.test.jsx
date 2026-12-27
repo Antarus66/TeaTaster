@@ -34,6 +34,7 @@ test('board 9 interface palette and states', () => {
     error: '#96331e',
     avatar: '#8c8678',
     scrim: 'rgba(43,36,29,.4)',
+    providerLine: '#747775',
   };
   expect(tokens.color).toEqual(values);
   expect(tokens.state).toEqual({

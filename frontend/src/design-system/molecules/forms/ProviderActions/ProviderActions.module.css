@@ -1,8 +1,9 @@
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--tt-space-8);
+  gap: var(--tt-space-12);
   justify-content: center;
+  margin-top: var(--tt-space-16);
 }
 
 .row .provider {
@@ -11,17 +12,36 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--tt-color-green);
   border: 0;
   border-radius: var(--tt-radius-round);
 }
 
 .row .provider:enabled:hover {
-  color: var(--tt-color-selected-ink);
-  box-shadow: none;
+  box-shadow: var(--tt-state-shadow);
 }
 
-.provider svg {
-  width: 22px;
-  height: 22px;
+.provider > span {
+  box-sizing: border-box;
+  width: var(--tt-space-40);
+  height: var(--tt-space-40);
+  background: var(--tt-color-field) no-repeat center / 20px;
+  /* Match the outline preprinted on Google's light icon button. */
+  border: 1px solid var(--tt-color-provider-line);
+  border-radius: var(--tt-radius-round);
+  /* Preserve the mark on white. The outer button keeps system focus colors. */
+  forced-color-adjust: none;
+}
+
+.provider .google {
+  background-image: url('~@/design-system/assets/providers/google.svg');
+  background-size: contain;
+  border: none;
+}
+
+.provider .facebook {
+  background-image: url('~@/design-system/assets/providers/facebook.png');
+}
+
+.provider .github {
+  background-image: url('~@/design-system/assets/providers/github.svg');
 }

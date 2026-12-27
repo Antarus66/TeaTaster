@@ -24,6 +24,7 @@ export const tokens = {
     error: '#96331e',
     avatar: '#8c8678',
     scrim: 'rgba(43,36,29,.4)',
+    providerLine: '#747775',
   },
   state: {
     focusWidth: '2px',

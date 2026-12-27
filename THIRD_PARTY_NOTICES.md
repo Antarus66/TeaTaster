@@ -31,15 +31,17 @@ two application images.
 | --- | --- | --- |
 | [Wheel references and print treatment](docs/ip-audit.md#wheel-provenance) | The two JPEGs were removed from main in `2e23e4c`. The app uses a star where older documentation describes an emblem. | Obtain applicable rights for the card-derived elements or replace them. Review affected captures and exports. |
 | [Catalog](backend/tea/seed/) | The original 120 choices and their grouping trace to 2022. The later edition changed the palette, ordering and labels and added two rings. Review the API, frontend, exports and historical versions. | Retain evidence of independent selection and resolve the later adaptations and translations separately. |
-| [Public art](frontend/public/) and [paper vectors](frontend/src/design-system/assets/paper/) | The 27 gallery images are local Storybook captures. Their content can include the wheel. The web server also serves the Vercel favicon and wordmark. The tile and 12 SVGs appear in `/_next/static/media/`. | Check [illustration and brand rights](docs/ip-audit.md#what-users-can-receive). Regenerate only affected images and replace the template branding. |
+| [Public art](frontend/public/) and [paper vectors](frontend/src/design-system/assets/paper/) | The 27 gallery images are local Storybook captures. Their content can include the wheel. The [single-leaf favicon](frontend/src/design-system/assets/favicon.svg) is original project artwork. The tile and 12 SVGs appear in `/_next/static/media/`. | Check [illustration and brand rights](docs/ip-audit.md#what-users-can-receive). Regenerate only affected images. |
 | Reference captures and derivatives | [Design handoff](design-handoff/), [screenshots](docs/screenshots/), OpenSpec captures and [visual references](frontend/verification/references/). The archived Profile Atlas and Studio HTML embed vendor notices. | Retain embedded texts and review the underlying images, artwork and third-party material before sharing the repository or a standalone study. |
 
 ## Browser and server review
 
 - The web image contains `/app/public`, standalone server files and
-  `/app/.next/static`. The latest webpack module trace reproduced all 22
-  browser chunk digests. The build also emitted two manifests, nine stylesheets
-  and 21 media files. The [browser notices](frontend/public/third-party.txt)
+  `/app/.next/static`. The [audited build](docs/ip-audit.md#image-and-dependency-evidence)
+  reproduced all 22 browser chunk digests in a second webpack trace. It also
+  emitted two manifests, nine stylesheets and 21 media files. The local
+  sign-in build adds the three provider images described below, bringing
+  the media count to 24. The [browser notices](frontend/public/third-party.txt)
   belong at `/third-party.txt` alongside these assets. They include some
   development and optional packages for other targets.
 - All eight WOFF2 subsets matched the [local files](frontend/src/design-system/tokens/fonts/README.md)
@@ -57,6 +59,14 @@ two application images.
   no-module polyfill with core-js 3.38.1. Material UI ships transformed icons.
   Keep [Google's Material Icons terms](https://developers.google.com/fonts/docs/material_icons#licensing)
   separate from the MIT component license. Check provider marks independently.
+- [Provider artwork](frontend/src/design-system/assets/providers/) identifies Google,
+  Facebook and GitHub for sign-in only. Rights remain with the respective owners.
+  See the [asset hashes, clear space and pending launch checks](docs/ip-audit.md#provider-artwork).
+  Preserve Google's complete 40 px light button, and 5 px minimum clear space
+  around the 20 px Facebook and GitHub marks. The [Google](https://developers.google.com/identity/branding-guidelines),
+  [Meta](https://about.meta.com/brand/resources/facebook/logo/) and
+  [GitHub](https://brand.github.com/foundations/logo) terms apply independently.
+  Confirm the use of these marks and required approvals before launch.
 - Preserve the copyright, permission and disclaimer texts for
   [MIT](https://opensource.org/license/mit), ISC, BSD and similar licenses.
   Check non-endorsement conditions. Retain the license, applicable NOTICE

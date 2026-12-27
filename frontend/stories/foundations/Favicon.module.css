@@ -1,0 +1,20 @@
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--tt-space-16);
+  padding: var(--tt-space-16);
+  background: var(--tt-color-panel);
+  color: var(--tt-color-ink);
+  font: var(--tt-type-body) var(--tt-font-body);
+}
+
+.tab + .tab {
+  background: var(--tt-color-ink);
+  color: var(--tt-color-panel);
+}
+
+.icon {
+  background: url('~@public/favicon.ico') center / contain no-repeat;
+}

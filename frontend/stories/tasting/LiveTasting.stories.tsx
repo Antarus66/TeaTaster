@@ -123,6 +123,21 @@ export const Guest: Story = {
   args: { draft: guestDraft },
 };
 
+async function checkGuestActions(surface: HTMLElement) {
+  const scope = within(surface);
+  const links = scope.getAllByRole('link');
+  const providers = scope.getAllByRole('button', {
+    name: /^(Sign in with|Увійти через|Přihlásit se přes) /,
+  });
+  await expect(links).toHaveLength(4);
+  await expect(
+    providers.map((button) => button.getAttribute('aria-label')?.split(' ').at(-1)),
+  ).toEqual(['Google', 'Facebook', 'GitHub']);
+  await expect(links[3].compareDocumentPosition(providers[0])).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+}
+
 export const GuestDetails: Story = {
   args: { draft: guestDraft, expanded: true, onProvider: fn() },
   globals: { viewport: { value: 'desktop' } },
@@ -136,11 +151,17 @@ export const GuestDetails: Story = {
     const github = await within(footer).findByRole('button', {
       name: /Sign in with GitHub|Увійти через GitHub|Přihlásit se přes GitHub/,
     });
+    await checkGuestActions(footer);
     github.focus();
     await userEvent.keyboard('{Enter}');
     await expect(args.onProvider).toHaveBeenCalledWith('github');
     await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
   },
+};
+
+export const GuestDetailsCzech: Story = {
+  ...GuestDetails,
+  globals: { locale: 'cs', viewport: { value: 'desktop' } },
 };
 
 export const GuestDetailsUkrainian: Story = {
@@ -156,7 +177,8 @@ export const GuestDetailsUkrainian: Story = {
     await userEvent.click(toggle);
     await expect(google()).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { expanded: false, name: /Деталі/ }));
-    await userEvent.click(google()!);
+    await checkGuestActions(canvas.getByRole('group', { name: /Увійдіть/ }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Увійти через Google' }));
     await expect(args.onProvider).toHaveBeenCalledWith('google');
   },
 };
@@ -174,12 +196,7 @@ export const GuestSignIn: Story = {
     await expect(
       within(dialog).getByRole('button', { name: /Close|Закрити|Zavřít/ }),
     ).toHaveFocus();
-    await expect(
-      within(dialog)
-        .getAllByRole('button')
-        .slice(1)
-        .map((button) => button.getAttribute('aria-label')?.split(' ').at(-1)),
-    ).toEqual(['Google', 'Facebook', 'GitHub']);
+    await checkGuestActions(dialog);
     await userEvent.keyboard('{Escape}');
     await waitFor(async () => await expect(dialog).not.toBeInTheDocument());
     await expect(trigger).toHaveFocus();
@@ -191,13 +208,19 @@ export const GuestSignInUkrainian: Story = {
   globals: { ...phone, locale: 'ua' },
 };
 
+export const GuestSignInCzech: Story = {
+  ...GuestSignIn,
+  globals: { ...phone, locale: 'cs' },
+};
+
 export const GuestSignInSessionFailure: Story = {
   args: { draft: guestDraft, expanded: true, sessionFailed: true },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     const footer = canvas.getByRole('group', {
       name: /Sign in to keep|Увійдіть|Přihlaste se a ukládejte/,
     });
     await expect(within(footer).getByRole('alert')).toBeVisible();
+    await expect(within(footer).queryByRole('button', { name: /Google/ })).toBeNull();
     await userEvent.click(
       within(footer).getByRole('button', {
         name: /Retry session|Повторити вхід|Obnovit relaci/,
@@ -208,6 +231,13 @@ export const GuestSignInSessionFailure: Story = {
         name: /Sign in with Google|Увійти через Google|Přihlásit se přes Google/,
       }),
     ).toBeVisible();
+    await checkGuestActions(footer);
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-id="lemon"]')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    );
   },
 };
 
