@@ -43,7 +43,7 @@ class MediaSchemaTests(SimpleTestCase):
                             content[JSON]["schema"], content[MEDIA]["schema"]
                         )
                         self.assertTrue(response["headers"]["Vary"]["required"])
-        self.assertEqual((variants, empty), (21, 2))
+        self.assertEqual((variants, empty), (23, 3))
 
     def test_patch_targets_and_created_tea_require_strong_variant_tags(self):
         paths = self.document["paths"]

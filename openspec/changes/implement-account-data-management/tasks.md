@@ -16,7 +16,7 @@ Own backend/tea/features/accounts/data and account services. Use the verified re
 - [x] 2.2 Implement GET /api/v2/account/export/ with recent identity proof. Verify direct and negotiated download parity without controls. Validate a complete JSON snapshot with multiple teas, trash, notes, assignments, empty collections and grant metadata.
 - [x] 2.3 Test attachment headers, consistent reads, private caching, expired proof, failed exports and cleanup. Check the output for credentials, raw links and other users’ records.
 - [x] 2.4 Add generated aliases, explicit service return types and independent examples for both GET operations. Verify invalid responses fail runtime checks.
-- [ ] 2.5 For account reads, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for details, optional fields, empty and populated exports and authorization denials. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
+- [x] 2.5 For account reads, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for details, optional fields, empty and populated exports and authorization denials. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
 
 ## 3. Erasure transaction
 
@@ -26,7 +26,70 @@ After group 2 require the tested retention journal, terms cleanup and provider p
 - [x] 3.2 Serialize account changes and remove dependent observations, trashed and active tastings, archived and active teas, receipts and provider records. Check PROTECT order, rollback and isolation of a second owner.
 - [ ] 3.3 Revoke active grants and server sessions on every device. Test concurrent save, public access, delayed callbacks, cross-tab expiry and login after deletion.
 - [x] 3.4 Record erasure in the independent recovery process. Verify an older isolated restore cannot reintroduce the account, its grants or sessions.
-- [ ] 3.5 For account deletion, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for DELETE success, empty response, CSRF, stale proof, invalid confirmation and repeated attempts. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
+- [x] 3.5 For account deletion, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for DELETE success, empty response, CSRF, stale proof, invalid confirmation and repeated attempts. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
+
+### Account rights review
+
+Account data owns the authenticated reads and erasure in
+`backend/tea/features/accounts/data/`. The feature calls the existing identity
+proof, terms receipt, tasting lock and retention journal operations. Its query
+module reads only the owner’s rows. The account services use generated
+operation types and shared HTTP navigation. Session, draft and terms UI remain
+separate. No migration or catalog change is needed.
+
+- The read, export encoder and erasure transaction have separate reasons to
+  change. The Django tests exercise each through the v2 route.
+- The provider service owns proof lifetime and identity binding. Verification
+  is a POST and never triggers deletion. A second verification invalidates
+  the first confirmation.
+- The direct and negotiated export tests compare the same data. The browser
+  must save just the validated data and release the object URL.
+- Explicit portable fields exclude grant tokens, credentials and fingerprints.
+  The owner, grant and session tests cover another member and multiple devices.
+- The domain service receives verification and rendering functions. It has no
+  dependency on HTTP or front-end state.
+- Saves and erasure share the owner lock. Erasure then locks teas, tastings
+  and grants in primary key order. Rollback restores the single-use proof.
+  Restore replay removes the full account by immutable identity.
+- One repeatable-read transaction and a bounded private buffer avoid permanent
+  export copies. The concurrent snapshot test saves while the read is open.
+
+The account service has one function per negotiated operation for readability.
+Operation-specific return types and strict action inputs make effects
+predictable. The account feature owns fields and identity checks for cohesion.
+Shared transport alone tracks observed controls and rejects stale generations,
+limiting coupling. Generated types stay in the feature types directory.
+The new backend data package has six files. The frontend verification harness
+checks the direct-file limit. Browser integration, visual review and the shared
+prototype cleanup belong to the combined UI check.
+
+### Account API verification
+
+The development gateway on port 8461 passed `npm run api:generate` and
+`npm run api:check`. The pair input SHA-256 was
+`cfc4a14f886c6743237a7f3dd36287c91c1bf67b76e68224202dd1b745ed86d8`.
+Both strict disposable runs passed 258 real requests, 210 retirement denials,
+146 response cases, 143 JSON validators and 22 transport tests.
+
+| Candidate | Working source SHA-256 |
+| --- | --- |
+| 8809afb during implementation | `a433970eddbfd8343b54c0bf7120eb28ebbf360232d4227c14de9960cf482223` |
+| 1eaad60 before integration | `ace9e6003484c413dccd23f2539fa49c5ed89c4682f3b9fde55c3e37b864873a` |
+
+| Resource | Checked through the gateway in both runs |
+| --- | --- |
+| GET /api/v2/account/ | 200 plain and negotiated, nullable email, receipt, protected status, owner, provider, verification forms, HEAD, 403 guest, 406 media, 503 missing identity |
+| GET /api/v2/account/export/ | 200 empty and populated, archived teas and purge receipts, direct attachment and matching negotiated data, HEAD, 403 absent proof, 406 media, 503 missing identity |
+| DELETE /api/v2/account/ | 204 empty, 400 false confirmation, 403 stale proof, CSRF and repeat, 406 media, 415 body type, 503 missing identity, guest session and registration with a new identity |
+
+Eight Django tests also passed with active and trashed rows, private notes,
+picks, missing receipt, verified email, staff denial, concurrent save and
+snapshot, rollback, restore and other-owner isolation. The account and HTTP
+suites passed 62 tests. Type checking and the architecture harness passed.
+Generated validator length and the panel action sequence triggered advisory
+size warnings. Keep the generated pair together and the dialog and pending
+states owned by the account panel. Follow-up 44bd800 only applied whitespace
+and braces. Repeat the strict gate on the integrated UI before final sign-off.
 
 ## 4. One-page account experience
 
