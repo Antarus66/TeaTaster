@@ -190,11 +190,39 @@ def check_outbox(inventory, storage, rollback):
         compare(storage[key], inventory["rows"].pop(name))
 
 
+def check_terms(inventory, storage, state, rollback):
+    name = "tea.TermsReceipt"
+    (receipt,) = storage["terms"]
+    assert receipt["user_id"] == state["owner"]
+    assert receipt["kind"] == "terms" and receipt["locale"] == "en"
+    assert (
+        len(receipt["digest"]) == 64 and receipt["version"] and receipt["accepted_at"]
+    )
+    if rollback:
+        assert name not in inventory["models"]
+        return
+    model = inventory["models"].pop(name)
+    inventory["order"].remove(name)
+    assert model["table"] == "tea_termsreceipt"
+    assert set(model["fields"]) == {
+        "id",
+        "user",
+        "kind",
+        "locale",
+        "version",
+        "digest",
+        "accepted_at",
+    }
+    assert "terms_once" in model["options"]
+    compare(storage["terms"], inventory["rows"].pop(name))
+
+
 def original_shape(report, state, *, translated=False, rollback=False):
     """Compare reviewed additions separately from historical rows."""
     inventory = report["inventory"]
     rows = inventory["rows"]
     storage = report.pop("storage")
+    check_terms(inventory, storage, state, rollback)
     check_outbox(inventory, storage, rollback)
     check_lifecycles(inventory, storage, rollback)
     check_deletion_evidence(report, storage, rollback)
@@ -205,6 +233,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "purgedreceipt",
         "recoveryposition",
         "removalevent",
+        "termsreceipt",
     ):
         storage[model] = new_permissions(rows, model)
     ledger = rows["migrations.Migration"]
@@ -216,6 +245,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0013_backfill_identities",
         "0014_lifecycle_version",
         "0015_retention",
+        "0016_terms_receipt",
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)

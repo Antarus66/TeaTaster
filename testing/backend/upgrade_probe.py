@@ -154,6 +154,23 @@ def check_purge(client, state):
     assert Tea.objects.count() == before
 
 
+def review_terms(client, state):
+    from tea.features.accounts.terms.models import TermsReceipt
+
+    assert not TermsReceipt.objects.exists()
+    post(client, "tastings/", 403, state["draft"])
+    current = read(client, "account/terms/")
+    assert current["state"] == "required"
+    terms = next(doc for doc in current["documents"] if doc["locale"] == "en")
+    evidence = {k: terms[k] for k in ("kind", "locale", "version", "digest")}
+    body = {**evidence, "accepted": True}
+    accepted = post(client, "account/terms/", 200, body)
+    assert accepted["state"] == "current"
+    assert accepted["receipt"]["digest"] == terms["digest"]
+    assert post(client, "account/terms/", 200, body) == accepted
+    assert TermsReceipt.objects.count() == 1
+
+
 def exercise(state, action):
     historical = action in {"baseline", "rollback"}
     client = visitor(historical=historical)
@@ -161,6 +178,8 @@ def exercise(state, action):
     user = read(client, "session/")["user"]
     assert user["name"] == "test-owner"
     assert user["id"] == state["identity"]
+    if action == "review":
+        review_terms(client, state)
     if action != "rollback":
         assert post(client, "tastings/", 200, state["draft"]) == state["receipt"]
 
@@ -263,6 +282,9 @@ def storage():
         cursor.execute("SELECT * FROM tea_purgedreceipt ORDER BY id")
         columns = [field.name for field in cursor.description]
         receipts = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+        cursor.execute("SELECT * FROM tea_termsreceipt ORDER BY id")
+        columns = [field.name for field in cursor.description]
+        terms = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
         cursor.execute("SELECT * FROM tea_recoveryposition")
         columns = [field.name for field in cursor.description]
         counter = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
@@ -275,6 +297,7 @@ def storage():
         "receipts": receipts,
         "counter": counter,
         "outbox": outbox,
+        "terms": terms,
     }
 
 
