@@ -1,6 +1,123 @@
+from allauth.account.authentication import get_authentication_records
+from allauth.socialaccount.models import SocialToken
+from django.contrib.sessions.backends.db import SessionStore
+from django.contrib.sessions.models import Session
+from django.utils.crypto import salted_hmac
+from django.utils.timezone import now
+
+from config.social import PROVIDERS
+
 from .models import Identity
+
+_CHALLENGE = "tea_challenge"
+_PROOF = "tea_proof"
+_LIFETIME_SECONDS = 300
 
 
 def provision_identity(*, user, **kwargs):
     """Provision a stable identifier on successful login."""
     Identity.objects.get_or_create(user=user)
+
+
+def obsolete_tokens():
+    """Only these integrations have stopped using stored credentials."""
+    return SocialToken.objects.filter(account__provider__in=PROVIDERS)
+
+
+def _principal(request):
+    user = request.user
+    if not user.is_authenticated or not request.session.session_key:
+        return None
+    records = get_authentication_records(request, user)
+    if not records or records[-1]["method"] != "socialaccount":
+        return None
+    record = records[-1]
+    key = {"provider": record["provider"], "uid": record["uid"]}
+    if not user.socialaccount_set.filter(**key, user__identity__isnull=False).exists():
+        return None
+    if not Session.objects.filter(
+        session_key=request.session.session_key, expire_date__gt=now()
+    ).exists():
+        return None
+    return {
+        **key,
+        "owner": str(user.pk),
+        "session": salted_hmac("tea.proof", request.session.session_key).hexdigest(),
+    }
+
+
+def _issue(request, kind, principal, purpose):
+    # A separate expiring row makes consumption atomic across workers.
+    # Keep personal data and actual session keys out of this row.
+    marker = SessionStore()
+    marker["kind"] = kind
+    marker.set_expiry(_LIFETIME_SECONDS)
+    marker.create()
+    request.session[kind] = {
+        "principal": principal,
+        "purpose": purpose,
+        "issued": now().timestamp(),
+        "marker": marker.session_key,
+    }
+    return marker.session_key
+
+
+def _marker(record):
+    if not 0 <= now().timestamp() - record["issued"] < _LIFETIME_SECONDS:
+        return Session.objects.none()
+    return Session.objects.filter(session_key=record["marker"], expire_date__gt=now())
+
+
+def _discard(request, kind):
+    record = request.session.pop(kind, None)
+    if record:
+        _marker(record).delete()
+
+
+def start_verification(request, provider, purpose):
+    principal = _principal(request)
+    if not principal or principal["provider"] != provider:
+        return None
+    if purpose not in ("delete", "export"):
+        return None
+    _discard(request, _CHALLENGE)
+    _discard(request, _PROOF)
+    return _issue(request, _CHALLENGE, principal, purpose)
+
+
+def finish_verification(request, account, challenge):
+    record = request.session.get(_CHALLENGE)
+    if not record or record["marker"] != challenge:
+        return False
+    request.session.pop(_CHALLENGE)
+    if _marker(record).delete()[0] != 1:
+        return False
+    principal = record["principal"]
+    if (
+        principal != _principal(request)
+        or account.user_id != request.user.pk
+        or account.provider != principal["provider"]
+        or account.uid != principal["uid"]
+    ):
+        return False
+    _issue(request, _PROOF, principal, record["purpose"])
+    return True
+
+
+def _recent_marker(request, purpose):
+    proof = request.session.get(_PROOF)
+    if not proof or proof["purpose"] != purpose:
+        return Session.objects.none()
+    if proof["principal"] != _principal(request):
+        return Session.objects.none()
+    return _marker(proof)
+
+
+def has_recent_proof(request, purpose):
+    """Inform the account page without authorizing an action."""
+    return _recent_marker(request, purpose).exists()
+
+
+def consume_recent_proof(request, purpose):
+    """Call in the owner transaction after explicit confirmation."""
+    return _recent_marker(request, purpose).delete()[0] == 1

@@ -13,6 +13,11 @@ from unittest.mock import patch
 BACKEND = Path(__file__).resolve().parents[3] / "backend"
 HOST = "tea.example.org"
 SUPPORTED = ("github", "google", "facebook")
+PERMISSIONS = {
+    "github": {"SCOPE": []},
+    "google": {"SCOPE": ["profile"]},
+    "facebook": {"SCOPE": [], "FIELDS": ["id", "first_name", "last_name"]},
+}
 API_KEYS = (
     "RUNTIME_PASSWORD",
     "DJANGO_SECRET_KEY",
@@ -91,12 +96,17 @@ def expected(job):
                 "OPTIONS": {"connect_timeout": 2},
             }
         },
+        "SOCIALACCOUNT_STORE_TOKENS": False,
+        "SOCIALACCOUNT_QUERY_EMAIL": False,
+        "SOCIALACCOUNT_EMAIL_AUTHENTICATION": False,
+        "SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT": False,
         "SOCIALACCOUNT_PROVIDERS": {
             name: {
+                **PERMISSIONS[name],
                 "APP": {
                     "client_id": synthetic(name.upper() + "_ID") if api else "",
                     "secret": synthetic(name.upper() + "_SECRET") if api else "",
-                }
+                },
             }
             for name in SUPPORTED
         },

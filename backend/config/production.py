@@ -5,6 +5,7 @@ import secrets
 from copy import deepcopy
 
 from .deployment import API_KEYS, DATABASE_USERS, credentials, production_host
+from .social import check_providers
 
 host = production_host(os.environ)
 job = os.environ["TEA_JOB"]
@@ -40,7 +41,10 @@ PROVIDERS = base.PROVIDERS
 AUTHENTICATION_BACKENDS = base.AUTHENTICATION_BACKENDS
 SOCIALACCOUNT_PROVIDERS = deepcopy(base.SOCIALACCOUNT_PROVIDERS)
 SOCIALACCOUNT_ADAPTER = base.SOCIALACCOUNT_ADAPTER
+SOCIALACCOUNT_STORE_TOKENS = False
+SOCIALACCOUNT_QUERY_EMAIL = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = base.SOCIALACCOUNT_EMAIL_AUTHENTICATION
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
 ACCOUNT_UNIQUE_EMAIL = base.ACCOUNT_UNIQUE_EMAIL
 ACCOUNT_EMAIL_VERIFICATION = base.ACCOUNT_EMAIL_VERIFICATION
 LOGIN_REDIRECT_URL = base.LOGIN_REDIRECT_URL
@@ -71,3 +75,4 @@ if job == "api":
             "client_id": inputs[provider.upper() + "_ID"],
             "secret": inputs[provider.upper() + "_SECRET"],
         }
+    check_providers(SOCIALACCOUNT_PROVIDERS)

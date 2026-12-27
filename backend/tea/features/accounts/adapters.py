@@ -6,6 +6,8 @@ from django.shortcuts import redirect
 
 from config.social import SIGN_IN_RETRY
 
+from .services import finish_verification
+
 
 class LocalGitHubAdapter(GitHubOAuth2Adapter):
     """Use the same redirect URI at authorization and token exchange."""
@@ -23,5 +25,32 @@ def local_github_adapter(provider):
 
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
+    def populate_user(self, request, sociallogin, data):
+        # Allauth copies extra_data into existing rows during lookup.
+        # Filter it here, before lookup runs for either login path.
+        account = sociallogin.account
+        key = {"github": "avatar_url", "google": "picture"}.get(account.provider)
+        avatar = account.extra_data.get(key)
+        account.extra_data = (
+            {key: avatar}
+            if key and isinstance(avatar, str) and avatar.startswith("https://")
+            else {}
+        )
+        sociallogin.email_addresses = []
+        fields = ("first_name", "last_name", "name", "username")
+        return super().populate_user(
+            request, sociallogin, {k: data[k] for k in fields if k in data}
+        )
+
+    def pre_social_login(self, request, sociallogin):
+        data = sociallogin.state.get("data") or {}
+        if "challenge" in data:
+            verified = finish_verification(
+                request, sociallogin.account, data["challenge"]
+            )
+            raise ImmediateHttpResponse(
+                redirect("/account" if verified else SIGN_IN_RETRY)
+            )
+
     def on_authentication_error(self, request, provider, **kwargs):
         raise ImmediateHttpResponse(redirect(SIGN_IN_RETRY))
