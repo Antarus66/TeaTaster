@@ -22,10 +22,14 @@ async function rehearse() {
     async function switchTo(version, count) {
       step = 'recreate web and reload ' + version;
       restore = true;
+      // Unload the old document before replacing the development web
+      // process. This avoids an automatic reload by its HMR connection.
+      const current = page.url();
+      await page.goto('about:blank');
       audit.select(version);
       await stack.select(version);
       restore = version !== 'v2';
-      await page.reload();
+      await page.goto(current);
       assert.equal(await page.locator('html').getAttribute('data-tea-api'), version);
       assert.deepEqual(await audit.pending(owner, count), draft);
       console.log(version + ' reload, same owner and draft, no write');
