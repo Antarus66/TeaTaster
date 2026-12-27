@@ -4,9 +4,9 @@
 
 After publish-legal-information releases Header and the common layout, own the third row, /account and account-specific compositions. Isolate work from the receipt writer.
 
-- [ ] 1.1 Extend NavigationItem for a member initial with a safe fallback. Verify existing icons and new current-state styling in typed stories. Check a missing name and keyboard focus.
-- [ ] 1.2 Compose the account sections, status messages and destructive confirmation with shared tokens and controls. Verify the component API, phone reflow and all required states before page work.
-- [ ] 1.3 Insert Account after My teas, retain Local drafts and preserve profile and language actions. Verify the three destinations, unresolved session, guest and Escape behavior. Update the two-row browser expectation through visual review.
+- [x] 1.1 Extend NavigationItem for a member initial with a safe fallback. Verify existing icons and new current-state styling in typed stories. Check a missing name and keyboard focus.
+- [x] 1.2 Compose the account sections, status messages and destructive confirmation with shared tokens and controls. Verify the component API, phone reflow and all required states before page work.
+- [x] 1.3 Insert Account after My teas, retain Local drafts and preserve profile and language actions. Verify the three destinations, unresolved session, guest and Escape behavior. Update the two-row browser expectation through visual review.
 
 ## 2. Details and export
 

@@ -203,3 +203,13 @@ native names in registry order. Each row has its own language tag and a
 44 px target. The current row receives focus, a check and aria-current.
 Selection and dismissal restore focus. The caller owns language changes.
 See Molecules / Language picker / Native names and Czech phone.
+
+## Member navigation
+
+Supply a visible localized `label` to `NavigationItem` and either
+`icon="History"`, `icon="Leaf"` or `memberName={user.name}`. An empty or
+missing name uses the label's initial. Screen readers hear the label once.
+The parent link owns keyboard focus, destination and `aria-current="page"`.
+Use `Button` with `Text tone="error"` for destructive confirmation and
+place a focused Cancel button first. See the member navigation and Account
+stories for examples.

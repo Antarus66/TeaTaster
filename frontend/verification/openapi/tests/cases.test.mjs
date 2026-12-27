@@ -10,11 +10,11 @@ import { files } from '#verification/openapi/pair.mjs';
 
 const { operations } = createRequire(import.meta.url)(resolve(files.validators));
 
-test('the v2 resource matrix names 20 operations, with only logout and purge empty', () => {
+test('the v2 resource matrix names 22 operations, with only logout and purge empty', () => {
   const cases = resourceExamples();
   const routes = cases.map(({ method, path }) => method + ' ' + path);
-  assert.equal(new Set(routes).size, 20);
-  assert.equal(cases.length, 98);
+  assert.equal(new Set(routes).size, 22);
+  assert.equal(cases.length, 107);
   assert.equal(new Set(cases.map(key)).size, cases.length);
   assert.deepEqual(
     cases

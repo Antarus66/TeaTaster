@@ -39,7 +39,10 @@ export { RecordCard } from '@/design-system/templates/RecordCard';
 export { ActionRow } from '@/design-system/templates/ActionRow';
 export { ListingLayout } from '@/design-system/templates/ListingLayout';
 export { WorkspaceLayout } from '@/design-system/templates/WorkspaceLayout';
-export { NavigationItem } from '@/design-system/molecules/forms/NavigationItem';
+export {
+  NavigationItem,
+  type NavigationItemProps,
+} from '@/design-system/molecules/forms/NavigationItem';
 export { ArchiveButton } from '@/design-system/molecules/records/ArchiveButton';
 export { ArchiveDrawer } from '@/design-system/molecules/records/ArchiveDrawer';
 export { RestoreButton } from '@/design-system/molecules/records/RestoreButton';

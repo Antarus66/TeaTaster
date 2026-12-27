@@ -16,6 +16,7 @@ import {
   TeaRow,
 } from '@/design-system';
 
+import navigation from '@/design-system/styles/layout/navigation.module.css';
 import { choices } from '@stories/review/springMist';
 
 function Archive({
@@ -159,4 +160,27 @@ function Rows({ centered = false }: { centered?: boolean }) {
   });
 
   return <>{reviewRows}</>;
+}
+
+export function MemberNavigation() {
+  const { t } = useTranslation();
+  const account = t('memberAccount.title');
+  return (
+    <div className={navigation.drawer}>
+      <nav aria-label={t('ui.menu')}>
+        <a href="#history">
+          <NavigationItem icon="History" label={t('ui.tastings')} />
+        </a>
+        <a href="#teas">
+          <NavigationItem icon="Leaf" label={t('ui.myTeas')} />
+        </a>
+        <a href="#account" aria-current="page">
+          <NavigationItem memberName="čaj" label={account} />
+        </a>
+        <a href="#missing">
+          <NavigationItem memberName={null} label={account} />
+        </a>
+      </nav>
+    </div>
+  );
 }

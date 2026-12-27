@@ -498,7 +498,11 @@ test('short screens keep long profile details and all drawer destinations access
   await expect(profile).toBeFocused();
   await page.setViewportSize({ width: 320, height: 180 });
   await page.getByLabel('Open menu').click();
-  await expect(page.locator('nav > a')).toHaveCount(2);
+  await expect(page.locator('nav > a')).toHaveCount(3);
+  const account = page.getByRole('link', { name: 'Account', exact: true });
+  await expect(account).toHaveAttribute('href', '/account');
+  await account.scrollIntoViewIfNeeded();
+  await expect(account).toBeInViewport({ ratio: 1 });
   await expect(page.locator('nav')).not.toContainText(/Trash|Library/);
   const teas = page.getByRole('link', { name: 'My teas' });
   await teas.scrollIntoViewIfNeeded();
