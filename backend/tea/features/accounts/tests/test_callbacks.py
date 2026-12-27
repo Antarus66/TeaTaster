@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlparse
 from allauth.socialaccount.adapter import get_adapter
 from django.conf import settings
 from django.test import Client, TestCase, override_settings
-from django.urls import resolve, reverse
+from django.urls import include, path, resolve, reverse
 from requests import Session
 
 from tea.tests.fixtures import PROVIDERS, profile
@@ -26,6 +26,7 @@ def account_routes(local):
         spec = find_spec("tea.features.accounts.urls")
         routes = module_from_spec(spec)
         spec.loader.exec_module(routes)
+        routes.urlpatterns.append(path("api/v2/", include(routes.versioned)))
         with override_settings(ROOT_URLCONF=routes):
             yield
 
@@ -94,7 +95,7 @@ class CallbackTests(TestCase):
         self.assertEqual(fields["code"], "abc")
         self.assertRedirects(response, "/collection", fetch_redirect_response=False)
         self.assertNotIn("X-Tea-Outcome", response)
-        identity = client.get("/api/v1/session/").json()["user"]["id"]
+        identity = client.get("/api/v2/session/").json()["user"]["id"]
         return client.session["_auth_user_id"], identity
 
     def test_ordinary_and_proxied_hosts(self):

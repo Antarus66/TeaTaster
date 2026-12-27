@@ -7,7 +7,7 @@ import {
   loadCollection,
   writeTea,
 } from '@/features/tea-collection/services/teaService';
-import type { TeaChange } from '@/features/tea-collection/types/api';
+import type { TeaChange } from '@/features/tea-collection/types/resources';
 
 function useArchive(revision: number) {
   const [expanded, setExpanded] = useState(false);
@@ -84,7 +84,7 @@ function useTeaList(revision: number) {
 
 export function useCollection() {
   const [revision, setRevision] = useState(0);
-  const [editing, setEditing] = useState<number>();
+  const [editor, setEditor] = useState<{ id: number; reviewed?: Tea }>();
   const [busy, setBusy] = useState(false);
   const { teas, types, error, setError } = useTeaList(revision);
   const archive = useArchive(revision);
@@ -96,9 +96,13 @@ export function useCollection() {
     setBusy(true);
     setError(false);
     try {
-      await writeTea(id, data);
+      const reviewed =
+        'archive' in data
+          ? (restoring ? archive.controls.rows : teas)?.find((tea) => tea.id === id)
+          : editor?.reviewed;
+      await writeTea(id, data, reviewed);
 
-      if (!('archive' in data)) setEditing(undefined);
+      if (!('archive' in data)) setEditor(undefined);
 
       if (restoring) archive.remove(id);
 
@@ -115,19 +119,19 @@ export function useCollection() {
   }
 
   function cancelEdit() {
-    setEditing(undefined);
+    setEditor(undefined);
     setError(false);
   }
 
   return {
     teas,
     types,
-    editing,
+    editing: editor?.id,
     busy,
     error,
     saveTea,
     cancelEdit,
-    edit: setEditing,
+    edit: (id: number) => setEditor({ id, reviewed: teas?.find((tea) => tea.id === id) }),
     retry: () => {
       setError(false);
       refresh();

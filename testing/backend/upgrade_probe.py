@@ -3,6 +3,7 @@
 import json
 import os
 import uuid
+from urllib.parse import urlencode
 
 import django
 from django.apps import apps
@@ -13,8 +14,16 @@ from django.db.migrations.writer import MigrationWriter
 from django.urls import reverse
 
 
+def visitor(*, historical):
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    client.prefix = "/api/v1/" if historical else "/api/v2/"
+    return client
+
+
 def post(client, path, status=201, data=None, method="post", **extra):
-    result = getattr(client, method)("/api/v1/" + path, data, format="json", **extra)
+    result = getattr(client, method)(client.prefix + path, data, format="json", **extra)
     assert result.status_code == status, (method, status, result.status_code)
     return result.json() if status != 204 else None
 
@@ -25,7 +34,6 @@ def read(client, path, status=200):
 
 def populate():
     from django.contrib.auth.models import User
-    from rest_framework.test import APIClient
 
     from tea.models import CatalogNode, Head, Tea, TeaType
 
@@ -33,9 +41,9 @@ def populate():
     User.objects.create_user("test-member")
     User.objects.create_user("test-staff", is_staff=True)
     User.objects.create_superuser("test-admin")
-    client = APIClient()
+    client = visitor(historical=True)
     client.force_login(user)
-    read(client, "session/")
+    identity = read(client, "session/")["user"]["id"]
     kind = TeaType.objects.first()
     tea = Tea.objects.create(name="Earliest", type=kind, owner=user)
     Tea.objects.bulk_create(
@@ -76,6 +84,9 @@ def populate():
     post(client, restored + "trash/", 204)
     post(client, restored + "restore/", 204)
     post(client, create() + "trash/", 204)
+    pending = plain | {"draft_id": str(uuid.uuid4())}
+    removed = post(client, "tastings/", data=pending)
+    post(client, f"tastings/{removed['id']}/trash/", 204)
     post(client, f"teas/{tea.pk}/", 200, {"archive": True}, "patch")
     cursor = read(client, "teas/")["next"]
     assert cursor
@@ -84,6 +95,10 @@ def populate():
         "cursor": cursor,
         "draft": draft,
         "receipt": receipt,
+        "owner": user.pk,
+        "identity": identity,
+        "pending": pending,
+        "removed": removed,
         "active": first["path"],
         "consent": link["path"],
         "revoked": revoked["path"],
@@ -92,29 +107,90 @@ def populate():
     }
 
 
-def exercise(state, write):
-    from rest_framework.test import APIClient
+def check_old_clients(client, state):
+    share = state["restored"] + "sharing/"
+    private = read(client, share)
+    legacy = visitor(historical=True)
+    legacy.cookies["sessionid"] = state["session"]
+    for method in ("post", "patch", "delete"):
+        body = {"include_notes": True} if method == "patch" else None
+        denied = post(legacy, state["restored"] + "share/", 404, body, method)
+        assert denied == {"detail": "Not found."}
+    body = {"enabled": True}
+    assert post(client, share, 428, body, "patch")["status"] == 428
+    denied = post(
+        client, share, 400, body, "patch", HTTP_X_SHARE_REVISION=str(uuid.uuid4())
+    )
+    assert denied["status"] == 400
+    assert read(client, share) == private
+    before = read(client, "trash/")
+    ids = {"ids": [state["removed"]["id"]]}
+    assert post(legacy, "trash/empty/", 404, ids) == {"detail": "Not found."}
+    denied = post(client, "trash/purges/", 400, ids)
+    assert denied["errors"][0]["pointer"] == "/entry_versions"
+    assert read(client, "trash/") == before
 
-    client = APIClient()
+
+def check_purge(client, state):
+    from tea.models import Tea
+
+    before = Tea.objects.count()
+    versions = state["versions"]
+    pk = state["removed"]["id"]
+    stale = {**versions, str(pk): str(uuid.uuid4())}
+    batch = {"ids": [int(key) for key in versions], "entry_versions": stale}
+    denied = post(client, "trash/purges/", 409, batch)
+    assert denied["type"] == "urn:tea-taster:problem:conflict"
+    entries = read(client, "trash/")["results"]
+    assert {str(row["id"]): row["entry_version"] for row in entries} == versions
+    confirmation = {"ids": [pk], "entry_versions": {str(pk): versions[str(pk)]}}
+    post(client, "trash/purges/", 204, confirmation)
+    replay = client.post("/api/v2/tastings/", state["pending"], format="json")
+    assert replay.status_code == 200 and "Location" not in replay
+    assert replay.json() == state["removed"]
+    changed = post(client, "tastings/", 409, state["pending"] | {"groups": []})
+    assert changed["type"] == "urn:tea-taster:problem:draft-conflict"
+    read(client, f"tastings/{pk}/", 404)
+    assert Tea.objects.count() == before
+
+
+def exercise(state, action):
+    historical = action in {"baseline", "rollback"}
+    client = visitor(historical=historical)
     client.cookies["sessionid"] = state["session"]
     user = read(client, "session/")["user"]
     assert user["name"] == "test-owner"
-    assert post(client, "tastings/", 200, state["draft"]) == state["receipt"]
+    assert user["id"] == state["identity"]
+    if action != "rollback":
+        assert post(client, "tastings/", 200, state["draft"]) == state["receipt"]
 
     def public(key, status=200):
         token = state[key].split("/")[-1]
-        return read(APIClient(), "public/tastings/" + token + "/", status)
+        return read(
+            visitor(historical=historical), "public/tastings/" + token + "/", status
+        )
 
     assert "notes" not in public("active")
     assert public("consent")["notes"] == "synthetic"
     public("revoked", 404)
-    assert read(client, state["restored"] + "share/")["path"] is None
-    if write:
-        post(client, state["item"], 200, {"rating": 5}, "patch")
+    grant = "share/" if historical else "sharing/"
+    assert read(client, state["restored"] + grant)["path"] is None
+    if action == "review":
+        check_old_clients(client, state)
+    if action == "write":
+        check_purge(client, state)
+        tag = client.get(client.prefix + state["item"])["ETag"]
+        post(client, state["item"], 200, {"rating": 5}, "patch", HTTP_IF_MATCH=tag)
         post(client, "teas/", 201, {"name": "Young", "type": 1})
+    cursor = state["cursor"]
+    if not historical:
+        invalid = read(client, "teas/?" + urlencode({"cursor": cursor}), status=400)
+        assert invalid["status"] == 400
+        cursor = read(client, "teas/")["next"]
+        assert cursor and cursor != state["cursor"]
     return {
         "user": user,
-        "page": read(client, "teas/?cursor=" + state["cursor"]),
+        "page": read(client, "teas/?" + urlencode({"cursor": cursor})),
         "detail": read(client, state["item"]),
         "private": read(client, state["restored"]),
         "trash": read(client, "trash/"),
@@ -173,6 +249,39 @@ def metadata():
     return inventory
 
 
+def storage():
+    """Check physical data even when the old ORM cannot discover it."""
+    from django.db import connection
+
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT id, entry_version, lifecycle_version FROM tea_tasting ORDER BY id"
+        )
+        tastings = cursor.fetchall()
+        versions = {str(pk): version for pk, version, _ in tastings}
+        lifecycles = {str(pk): generation for pk, _, generation in tastings}
+        cursor.execute("SELECT * FROM tea_purgedreceipt ORDER BY id")
+        columns = [field.name for field in cursor.description]
+        receipts = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+    return {"versions": versions, "lifecycles": lifecycles, "receipts": receipts}
+
+
+def require_read_only():
+    """Prove PostgreSQL blocks a write even with zero matching rows."""
+    from django.db import DatabaseError, connection
+
+    with connection.cursor() as cursor:
+        cursor.execute("SHOW transaction_read_only")
+        assert cursor.fetchone() == ("on",)
+        try:
+            cursor.execute("UPDATE tea_tasting SET id = id WHERE FALSE")
+        except DatabaseError as error:
+            if error.__cause__.sqlstate != "25006":
+                raise
+        else:
+            raise AssertionError("Rollback database accepted a write")
+
+
 def main(action, state):
     os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
     django.setup()
@@ -181,5 +290,9 @@ def main(action, state):
     if action == "populate":
         result = populate()
     else:
-        result = {"http": exercise(state, action == "write"), "inventory": metadata()}
+        if action == "rollback":
+            require_read_only()
+        result = {"http": exercise(state, action), "inventory": metadata()}
+        if action != "baseline":
+            result["storage"] = storage()
     print(json.dumps(result, default=str))

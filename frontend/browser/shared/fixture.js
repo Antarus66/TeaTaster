@@ -1,22 +1,56 @@
 const { login } = require('#browser/shared/login.js');
+const { endpoint, dataOf, accept } = require('#browser/shared/api/protocol.js');
+
+function readResponse(page, path, params) {
+  return page.request.get(endpoint(path), { params, headers: { Accept: accept }, maxRedirects: 0 });
+}
+
+async function read(page, path) {
+  return dataOf(await readResponse(page, path));
+}
+
+// Setup and independent assertions use direct requests. UI actions must use the app.
+async function send(page, path, method, data, etag) {
+  const session = await read(page, 'session/');
+  const headers = { Accept: accept, 'X-CSRFToken': session.csrf };
+
+  if (etag) headers['If-Match'] = etag;
+
+  return page.request.fetch(endpoint(path), { method, headers, data, maxRedirects: 0 });
+}
 
 async function write(page, path, data = {}, method = 'POST') {
-  const session = await (await page.request.get('/api/v1/session/')).json();
-  const res = await page.request.fetch('/api/v1/' + path, {
-    method,
-    headers: { 'X-CSRFToken': session.csrf },
-    data,
-  });
+  let etag;
 
-  if (!res.ok()) throw Error(await res.text());
+  if (method === 'PATCH') {
+    const response = await readResponse(page, path);
+    etag = response.headers().etag;
 
-  return res.status() === 204 ? null : res.json();
+    if (!response.ok() || !etag) throw Error('Missing fixture target proof');
+  }
+
+  return dataOf(await send(page, path, method, data, etag));
+}
+
+async function issue(page, path) {
+  const target = path + 'sharing/';
+  const current = await readResponse(page, target);
+  const proof = current.headers().etag;
+
+  if (!current.ok() || !proof) throw Error('Cannot read sharing state');
+
+  const issued = await send(page, target, 'PATCH', { enabled: true }, proof);
+  return dataOf(issued);
+}
+
+async function move(page, path, state) {
+  return write(page, path + 'state/', { state }, 'PATCH');
 }
 
 async function fixture(page, provider = 'github', rated = false) {
   await page.goto('/');
   await login(page, provider);
-  const get = async (path) => (await page.request.get('/api/v1/' + path)).json();
+  const get = (path) => read(page, path);
   const wheel = await get('wheels/current/');
   const nodes = (parent) => parent.children.flatMap((n) => (n.children ? nodes(n) : [n]));
   const leaf = (name) => nodes(wheel.root).find((n) => n.en === name).id;
@@ -45,11 +79,8 @@ async function allTeas(page) {
   let cursor = null;
 
   do {
-    const response = await page.request.get('/api/v1/teas/', { params: cursor ? { cursor } : {} });
-
-    if (!response.ok()) throw Error('Could not read teas');
-
-    const data = await response.json();
+    const response = await readResponse(page, 'teas/', cursor ? { cursor } : {});
+    const data = await dataOf(response);
     rows.push(...data.results);
     cursor = data.next;
   } while (cursor);
@@ -57,4 +88,4 @@ async function allTeas(page) {
   return rows;
 }
 
-module.exports = { fixture, write, allTeas };
+module.exports = { fixture, readResponse, read, send, write, issue, move, allTeas };

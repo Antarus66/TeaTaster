@@ -1,10 +1,14 @@
 """Owner-scoped keyset pages for the private collection and bin."""
 
+import json
+
 from django.core import signing
 from django.db.models import Q
 from drf_spectacular.utils import OpenApiParameter
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
+
+from config.navigation import page_controls
 
 PAGE_SIZE = 100
 CURSOR = OpenApiParameter(
@@ -12,9 +16,44 @@ CURSOR = OpenApiParameter(
 )
 
 
+def _cursor_signer(request, scope):
+    filters = sorted(
+        (name, values)
+        for name, values in request.query_params.lists()
+        if name != "cursor"
+    )
+    context = json.dumps([request.path, request.user.pk, scope, filters])
+    return signing.Signer(salt="tea.list.v2." + context)
+
+
+def _link(request, key, value):
+    params = request.query_params.copy()
+    params[key] = str(value)
+    return f"{request.path}?{params.urlencode()}"
+
+
+def page_response(request, data, *, page_number=None, page_size=None, rows=None):
+    """Provide same-origin navigation without changing the JSON page."""
+    links = {}
+    if page_number is None:
+        if data["next"]:
+            links["next"] = _link(request, "cursor", data["next"])
+    else:
+        if page_number > 1:
+            links["prev"] = _link(request, "page", page_number - 1)
+        if page_number * page_size < data["total"]:
+            links["next"] = _link(request, "page", page_number + 1)
+    response = Response(data)
+    if links:
+        response["Link"] = ", ".join(
+            f'<{href}>; rel="{rel}"' for rel, href in links.items()
+        )
+    page_controls(request, response, links, rows=rows)
+    return response
+
+
 def page(request, rows, serializer, *, order, scope):
-    # Bind each cursor to the owner and list.
-    signer = signing.Signer(salt=f"tea.list.v1.{scope}.{request.user.pk}")
+    signer = _cursor_signer(request, scope)
     field = order.lstrip("-")
     descending = order.startswith("-")
     tie = "-pk" if descending else "pk"
@@ -34,9 +73,8 @@ def page(request, rows, serializer, *, order, scope):
     more = len(items) > PAGE_SIZE
     if more:
         items.pop()
-    return Response(
-        {
-            "results": serializer(items, many=True).data,
-            "next": signer.sign(str(items[-1].pk)) if more else None,
-        }
-    )
+    data = {
+        "results": serializer(items, many=True).data,
+        "next": signer.sign(str(items[-1].pk)) if more else None,
+    }
+    return page_response(request, data, rows=items)

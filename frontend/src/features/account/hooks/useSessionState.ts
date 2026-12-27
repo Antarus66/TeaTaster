@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Failure } from '@/shared/http';
 import { readSession } from '@/features/account/services/session';
 import type { Session } from '@/features/account/types/session';
 
@@ -16,8 +17,16 @@ export function useSessionState(show: (open: boolean) => void) {
         set(data);
         fail(false);
       })
-      .catch(() => {
-        if (request === sequence.current) fail(true);
+      .catch((error: unknown) => {
+        if (request !== sequence.current) return;
+
+        // A missing login identity invalidates the displayed owner. An
+        // offline refresh leaves the existing local draft available.
+        if (error instanceof Failure && error.status === 503) {
+          set((previous) => (previous?.user ? undefined : previous));
+        }
+
+        fail(true);
       });
   }, []);
 

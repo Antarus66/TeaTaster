@@ -1,17 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 import { pointer } from '#verification/openapi/document.mjs';
 
+const readiness = '/api/v1/ready/';
 const methods = ['get', 'head', 'post', 'patch', 'delete', 'put', 'options', 'trace'];
-const share = '/api/v1/tastings/{id}/share/';
-const emptyConflict = { description: 'No response body' };
-const knownGaps = new Map([
-  // sharing/views.py emits detail on stale mutations. Retire each rule with a documented
-  // response and a matching stale-revision gateway test. Never count the JSON as validated.
-  ...['POST', 'PATCH', 'DELETE'].map((method) => [method + ' ' + share + ' 409', emptyConflict]),
-  // tastings/views.py rejects conflicting replays. Replace with a documented replay error test.
-  ['POST /api/v1/tastings/ 409', undefined],
-]);
-
 export const key = (row) => [row.method, row.path, row.status, row.media ?? '-'].join(' ');
 
 function resolve(doc, object) {
@@ -31,7 +22,10 @@ function checkRoute(routes, path, method) {
   const parts = path.split('/');
   const dynamic = (part) => /^\{[^{}]+\}$/.test(part);
 
-  if (!path.startsWith('/api/v1/') || parts.some((part) => /[{}]/.test(part) && !dynamic(part))) {
+  if (
+    (path === readiness && method !== 'GET') ||
+    parts.some((part) => /[{}]/.test(part) && !dynamic(part))
+  ) {
     throw Error('Unsupported route ' + path);
   }
 
@@ -52,7 +46,49 @@ function checkRoute(routes, path, method) {
   routes.push({ path, method, parts });
 }
 
+// Shared dispatch identity is opt-in. Registered aliases must implement
+// exactly the same method, parameters, bodies and responses as their source.
+function bindings(doc) {
+  const identities = new Map();
+  const names = new Map();
+
+  for (const [path, entry] of Object.entries(doc.paths)) {
+    if (path === readiness) continue;
+
+    if (!path.startsWith('/api/v2/')) throw Error('Unsupported route ' + path);
+
+    const route = resolve(doc, entry);
+
+    for (const method of methods) {
+      const current = route[method];
+
+      if (!current) continue;
+
+      const { operationId: id, 'x-tea-operation': alias, ...definition } = current;
+
+      if (!id || identities.has(id)) throw Error('Missing or repeated operation identity');
+
+      const signature = { method, parameters: route.parameters, definition };
+      identities.set(id, { signature, alias });
+      names.set(current, alias ?? id);
+    }
+  }
+
+  for (const { signature, alias } of identities.values()) {
+    if (alias === undefined) continue;
+
+    const source = identities.get(alias);
+
+    if (source?.alias !== undefined || !isDeepStrictEqual(source?.signature, signature)) {
+      throw Error('Unmatched operation alias');
+    }
+  }
+
+  return names;
+}
+
 function responses(doc) {
+  const operations = bindings(doc);
   const routes = [];
   const rows = [];
 
@@ -73,14 +109,19 @@ function responses(doc) {
 
       for (const [status, ref] of Object.entries(op.responses)) {
         const response = resolve(doc, ref);
-        const row = { method, path, status };
+        const row = {
+          method,
+          path,
+          status,
+          ...(operations.has(op) && { operation: operations.get(op) }),
+        };
 
         if (!/^(?:[1-5](?:\d\d|XX)|default)$/.test(status)) {
           throw Error('Invalid status ' + key(row));
         }
 
         if (!Object.keys(response.content ?? {}).length) {
-          if (status !== '204' && !knownGaps.has(method + ' ' + path + ' ' + status)) {
+          if (status !== '204') {
             throw Error('Missing body schema ' + key(row));
           }
 
@@ -109,22 +150,6 @@ function responses(doc) {
 
   return rows;
 }
-
-// Only the named properties in these exact responses are allowed to remain unconstrained.
-// Wheel readers require a separate tree check. Trash errors must still reject with HTTP 400.
-const partial = new Map([
-  ...[
-    'GET /api/v1/wheels/current/ 200',
-    'GET /api/v1/wheels/{id}/ 200',
-    'GET /api/v1/tastings/{id}/ 200',
-    'PATCH /api/v1/tastings/{id}/ 200',
-  ].map((op) => [op + ' application/json', '#/components/schemas/Wheel/properties/root']),
-  [
-    'GET /api/v1/public/tastings/{token}/ 200 application/json',
-    '#/components/schemas/PublicWheel/properties/root',
-  ],
-  ['POST /api/v1/trash/empty/ 400 application/json', 'response/additionalProperties'],
-]);
 
 function inspect(schema, doc, at, seen, issue) {
   if (schema.$ref) {
@@ -164,30 +189,14 @@ function inspect(schema, doc, at, seen, issue) {
 
 export function inventory(doc) {
   const rows = responses(doc);
-  const uncovered = new Map(partial);
-
-  for (const [id, shape] of knownGaps) {
-    const [method, path, status] = id.split(' ');
-    const responses = doc.paths[path]?.[method.toLowerCase()]?.responses;
-
-    if (!responses || !isDeepStrictEqual(responses[status], shape)) {
-      throw Error('Review stale conflict rule ' + id);
-    }
-  }
 
   for (const row of rows) {
     if (!row.schema) continue;
 
-    inspect(row.schema, doc, 'response', new Set(), (at, value) => {
-      if (uncovered.get(key(row)) !== at || !isDeepStrictEqual(value, {})) {
-        throw Error('Unreviewed schema gap ' + key(row) + ' ' + at);
-      }
-
-      uncovered.delete(key(row));
+    inspect(row.schema, doc, 'response', new Set(), (at) => {
+      throw Error('Unreviewed schema gap ' + key(row) + ' ' + at);
     });
   }
-
-  if (uncovered.size) throw Error('Review stale partial rules ' + [...uncovered.keys()].join(', '));
 
   return rows;
 }
@@ -203,7 +212,11 @@ export function compare(rows, emitted) {
     );
   }
 
+  const names = new Map(rows.map((row) => [key(row), row.operation]));
+
   for (const row of emitted) {
+    if (names.get(key(row)) !== row.operation) throw Error('Changed operation identity');
+
     if (row.media ? row.validate !== 'function' : row.validate !== null) {
       throw Error('Missing or unexpected validator ' + key(row));
     }
@@ -218,11 +231,8 @@ export function report(rows) {
   );
 
   for (const row of rows) {
-    const coverage =
-      partial.get(key(row)) ?? (row.media ? 'checked' : row.status === '204' ? 'empty' : 'gap');
-    console.log(key(row), coverage);
+    console.log(key(row), row.media ? 'checked' : 'empty');
   }
 
-  console.log('POST /api/v1/tastings/ 409 application/json gap (undocumented)');
   console.log('Session.user compatibility rule active');
 }

@@ -1,7 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { api } from '@/shared/http';
+import { api, resetDiscovery } from '@/shared/http';
 import { ContractError, observeContracts } from '@/shared/http/validation/dispatch';
+import { href, media, session } from '@/features/tasting/fixtures/navigation';
 import { key, load, write } from '@/features/tasting/services/drafts';
 
 import { submission, type Draft } from '@/features/tasting/models/draft';
@@ -22,6 +23,17 @@ const draft: Draft = {
 
 const pending = submission(draft);
 
+function receipt(draftId: string, id: number | string, status: number) {
+  return Response.json(
+    {
+      data: { draft_id: draftId, id },
+      _links: status === 201 ? { review: href('tastings/8/') } : {},
+      _actions: {},
+    },
+    { status, headers: { 'Content-Type': media } },
+  );
+}
+
 function operations(current = draft) {
   return {
     request: vi.fn().mockResolvedValueOnce({ user: { id: 'owner' } }),
@@ -30,6 +42,28 @@ function operations(current = draft) {
     acknowledge: vi.fn(),
   };
 }
+
+test('invalid new input stays editable without writing a pending payload or contacting the server', async () => {
+  const request = vi.fn<typeof fetch>();
+  vi.stubGlobal('fetch', request);
+  const source: Draft = {
+    ...draft,
+    id: 'a4d912da-645f-4464-90f4-4a2d5a4ce300',
+    picks: { '1187b1ea-5453-42e5-b19c-0f54857cf029': [1] },
+  };
+
+  for (const invalid of [
+    { ...source, tea: undefined, inline: { name: '  ', type: '5', producer: '', year: '' } },
+    { ...source, notes: 'x'.repeat(20001) },
+  ]) {
+    const actions = { ...operations(invalid), request: api };
+    expect(await saveTasting(invalid, actions)).toBe('invalid');
+    expect(actions.edit).not.toHaveBeenCalled();
+    expect(actions.acknowledge).not.toHaveBeenCalled();
+  }
+
+  expect(request).not.toHaveBeenCalled();
+});
 
 test('a later revision cannot acquire the pending payload or post an old selection', async () => {
   const actions = operations({ ...draft, revision: 5 });
@@ -51,6 +85,7 @@ test('retry uses the persisted payload and only acknowledges its own receipt', a
   expect(await saveTasting(locked, actions)).toBe('saved');
   expect(actions.request.mock.calls[1][1]).toBe(pending);
   expect(actions.request.mock.calls[3][1]).toBe(pending);
+  expect(actions.request.mock.calls[3]).toEqual(['tastings/', pending, 'POST', { version: 'v2' }]);
   expect(actions.acknowledge).toHaveBeenCalledExactlyOnceWith('local', 4, 8);
 });
 
@@ -63,7 +98,58 @@ test('a different account cannot finish a pending save', async () => {
   expect(actions.acknowledge).not.toHaveBeenCalled();
 });
 
+test('an unsafe or invalid receipt cannot clear a pending revision', async () => {
+  for (const id of [-1, 0, '8', Number.MAX_SAFE_INTEGER + 1]) {
+    const actions = operations();
+    actions.request.mockResolvedValueOnce({ draft_id: draft.id, id });
+    await expect(saveTasting({ ...draft, pending }, actions)).rejects.toThrow('Unexpected receipt');
+    expect(actions.acknowledge).not.toHaveBeenCalled();
+  }
+});
+
+test('a changed replay preserves local work and an exact purged receipt acknowledges once', async () => {
+  const owner = '23acdd77-5a8d-4c28-92cb-1256585286b9';
+  const id = 'a4d912da-645f-4464-90f4-4a2d5a4ce300';
+  const source = { ...draft, owner, id, picks: { '1187b1ea-5453-42e5-b19c-0f54857cf029': [1] } };
+  const original = submission(source);
+  const changed = { ...original, notes: 'Changed' };
+  const transport = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(session(owner))
+    .mockResolvedValueOnce(
+      Response.json(
+        {
+          type: 'urn:tea-taster:problem:conflict',
+          title: 'Conflict',
+          status: 409,
+          detail: 'Changed.',
+        },
+        { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+    .mockResolvedValueOnce(session(owner))
+    .mockResolvedValueOnce(receipt(id, 8, 200));
+  vi.stubGlobal('fetch', transport);
+  const actions = { ...operations(), request: api };
+  const locked = { ...source, pending: changed };
+  const before = structuredClone(locked);
+  await expect(saveTasting(locked, actions)).rejects.toMatchObject({ status: 409 });
+  expect(locked).toEqual(before);
+  expect(actions.acknowledge).not.toHaveBeenCalled();
+  expect(transport).toHaveBeenCalledTimes(2);
+  expect(await saveTasting({ ...source, pending: original }, actions)).toBe('saved');
+  expect(transport.mock.calls.map(([url, options]) => [url, options?.body])).toEqual([
+    ['/api/v2/session/', undefined],
+    ['/api/v2/tastings/', JSON.stringify(changed)],
+    ['/api/v2/session/', undefined],
+    ['/api/v2/tastings/', JSON.stringify(original)],
+  ]);
+  expect(actions.edit).not.toHaveBeenCalled();
+  expect(actions.acknowledge).toHaveBeenCalledExactlyOnceWith(id, 4, 8);
+});
+
 afterEach(() => {
+  resetDiscovery();
   vi.unstubAllGlobals();
   localStorage.removeItem(key);
 });
@@ -116,16 +202,12 @@ test.each([200, 201])(
     const body = submission(source);
     write({ schema: 4, slots: { [owner]: [{ ...source, pending: body }] } });
     const before = localStorage.getItem(key);
-    const session = {
-      csrf: 'sample',
-      user: { id: owner, role: 'member', image: null, name: 'Tester' },
-    };
     const transport = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json(session))
-      .mockResolvedValueOnce(Response.json({ draft_id: id, id: '8' }, { status }))
-      .mockResolvedValueOnce(Response.json(session))
-      .mockResolvedValueOnce(Response.json({ draft_id: id, id: 8 }, { status }));
+      .mockResolvedValueOnce(session(owner))
+      .mockResolvedValueOnce(receipt(id, '8', status))
+      .mockResolvedValueOnce(session(owner))
+      .mockResolvedValueOnce(receipt(id, 8, status));
     vi.stubGlobal('fetch', transport);
     const actions = { ...operations(), request: api };
     const observe = vi.fn();
@@ -154,7 +236,7 @@ test.each([200, 201])(
 
       for (const i of [1, 3]) {
         expect(transport.mock.calls[i]).toEqual([
-          '/api/v1/tastings/',
+          '/api/v2/tastings/',
           expect.objectContaining({ method: 'POST', body: JSON.stringify(body) }),
         ]);
       }

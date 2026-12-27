@@ -42,24 +42,59 @@ test('an obsolete owner or filter cannot publish results or trigger another page
 });
 
 const ids = Array.from({ length: 201 }, (_, i) => i + 1);
+const entries = ids.map((id) => ({
+  id,
+  entry_version: '64ccf004-cce4-4502-8970-' + String(id).padStart(12, '0'),
+}));
+
+test('no batch starts until every entry has a safe unique id and a valid reviewed version', async () => {
+  const send = vi.fn();
+
+  for (const invalid of [
+    { ...entries[0], id: Number.MAX_SAFE_INTEGER + 1 },
+    { ...entries[0], id: -1 },
+    { ...entries[0], id: 1.2 },
+    { ...entries[0], entry_version: '' },
+    { ...entries[0], entry_version: 'not-a-uuid' },
+    entries[1],
+  ]) {
+    await expect(purgeConfirmed(send, [...entries.slice(1), invalid], active)).rejects.toThrow();
+  }
+
+  expect(send).not.toHaveBeenCalled();
+});
 
 test('purges only the confirmed snapshot in sequential batches', async () => {
-  const pending = [...ids];
+  const pending = structuredClone(entries);
   const send = vi.fn().mockResolvedValue(undefined);
   const done = purgeConfirmed(send, pending, active);
-  pending.push(999);
+  pending[199].entry_version = entries[0].entry_version;
+  pending[200].id = 999;
+  pending.push(entries[0]);
   expect(send).toHaveBeenCalledTimes(1);
   await done;
-  expect(send.mock.calls.map(([, body]) => body.ids.length)).toEqual([100, 100, 1]);
-  expect(send.mock.calls.flatMap(([, body]) => body.ids)).toEqual(ids);
+  expect(send.mock.calls.map(([body]) => body.ids.length)).toEqual([100, 100, 1]);
+  expect(send.mock.calls.flatMap(([body]) => body.ids)).toEqual(ids);
+
+  for (const [body] of send.mock.calls) {
+    expect(Object.keys(body.entry_versions)).toEqual(body.ids.map(String));
+
+    for (const id of body.ids) expect(body.entry_versions[id]).toBe(entries[id - 1].entry_version);
+  }
 });
 
 test('stops on ambiguous failure, cancellation or account change', async () => {
   const send = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(Error('lost'));
-  await expect(purgeConfirmed(send, ids, active)).rejects.toThrow('lost');
+  await expect(purgeConfirmed(send, entries, active)).rejects.toThrow('lost');
   expect(send).toHaveBeenCalledTimes(2);
   const stopped = vi.fn();
   await purgeConfirmed(stopped, [], active);
-  await purgeConfirmed(stopped, ids, () => false);
+  await purgeConfirmed(stopped, entries, () => false);
   expect(stopped).not.toHaveBeenCalled();
+  let current = true;
+  const switchOwner = vi.fn(async () => {
+    current = false;
+  });
+  await purgeConfirmed(switchOwner, entries, () => current);
+  expect(switchOwner).toHaveBeenCalledOnce();
 });

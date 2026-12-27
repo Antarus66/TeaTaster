@@ -12,6 +12,9 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import czech_contract
+import retirement
+import v1_contract
+import v2_contract
 from contracts import Stage, fingerprint
 from inventory import (
     compare_tests,
@@ -123,10 +126,10 @@ def fresh_stack(root):
 
 
 @contextmanager
-def original(root):
+def original(root, revision=REVISION):
     """Extract the reference without changing the current checkout."""
     archive = subprocess.check_output(
-        ["git", "archive", REVISION, "backend", "compose.yaml"], cwd=root
+        ["git", "archive", revision, "backend", "compose.yaml"], cwd=root
     )
     scratch = root / "test-results"
     scratch.mkdir(exist_ok=True)
@@ -228,12 +231,26 @@ def seed_inventory(stack):
     return first
 
 
-def test_inventory(stack):
+def test_inventory(stack, *, mixed=False, modules=()):
     source = Path(__file__).with_name("runner.py").read_text() + TEST_RUNNER.replace(
-        "COMMAND", repr(COMMANDS["tests"])
+        "COMMAND", repr([*COMMANDS["tests"], *modules])
     )
     try:
-        output = stack.python(source)
+        if mixed:
+            with original(stack.root, retirement.PROTECTED) as archive:
+                output = stack.compose(
+                    "run",
+                    "--rm",
+                    "--no-deps",
+                    "-T",
+                    *retirement.fixture(archive),
+                    "api",
+                    "python",
+                    "-",
+                    stdin="import history\nhistory.install()\n" + source,
+                )
+        else:
+            output = stack.python(source)
     except subprocess.CalledProcessError as error:
         output = error.stdout
         if not output:
@@ -340,7 +357,7 @@ def check_seed(stack, runtime, expected):
 
 
 def check_suite(stack, runtime, expected):
-    report = test_inventory(stack)
+    report = test_inventory(stack, mixed=bool(expected and expected.get("mixed")))
     runtime["tests"] = report["tests"]
     targets = set()
     old = set()
@@ -352,7 +369,20 @@ def check_suite(stack, runtime, expected):
         extra, retired = expected.get("additional", (set(), set()))
         targets.update(extra)
         old.update(retired)
-    return compare_tests(report, targets, retired=old)
+    stage = compare_tests(report, targets, retired=old)
+    if stage.outcome != "pass" or not expected or not expected.get("mixed"):
+        return stage
+
+    # Repeat production behavior without mounting the fixture.
+    modules = retirement.ACTIVE_MODULES
+    required = {name for name in targets if name.rsplit(".", 2)[0] in modules}
+    active = test_inventory(stack, modules=modules)
+    result = compare_tests(active, required)
+    return Stage(
+        "tests",
+        result.outcome,
+        (*stage.diagnostics, "Without historical adapters:", *result.diagnostics),
+    )
 
 
 def check_schema(stack, schema, expected):
@@ -428,7 +458,12 @@ def check(root, reference):
             for name in STAGES
         ]
     czech_contract.extend_runtime(runtime)
-    return Run(root).run(runtime, czech_contract.expected_schema(schema))
+    v1_contract.extend_runtime(runtime)
+    expected = v1_contract.expected_schema(czech_contract.expected_schema(schema))
+    runtime["mixed"] = True
+    return Run(root).run(
+        runtime, retirement.active_schema(v2_contract.expected_schema(expected))
+    )
 
 
 def capture(root, destination):

@@ -19,10 +19,42 @@ class ContentionTests(TransactionTestCase):
     def setUp(self):
         self.owner = User.objects.create_user("owner")
 
-    def send(self, path, body=None):
+    def send(self, path, body=None, headers=None):
         client = APIClient()
         client.force_authenticate(self.owner)
-        return client.post(path, body, format="json")
+        return client.post(path, body, format="json", **(headers or {}))
+
+    def issue(self, pk):
+        path = f"{TASTINGS_URL}{pk}/share/"
+        client = APIClient()
+        client.force_authenticate(self.owner)
+        return path, None, {"HTTP_IF_MATCH": client.get(path)["ETag"]}
+
+    def purge(self, pk):
+        version = str(Tasting.objects.get(pk=pk).entry_version)
+        return "/api/v1/trash/empty/", {
+            "ids": [pk],
+            "entry_versions": {str(pk): version},
+        }
+
+    def test_retry_and_purge(self):
+        for purge_first in (True, False):
+            with self.subTest(purge_first=purge_first):
+                request = (TASTINGS_URL, payload())
+                receipt = self.send(*request).json()
+                pk = receipt["id"]
+                self.assertEqual(
+                    self.send(f"{TASTINGS_URL}{pk}/trash/").status_code, 204
+                )
+                teas = Tea.objects.count()
+                if purge_first:
+                    purged, retry = self.contend(self.purge(pk), request)
+                else:
+                    retry, purged = self.contend(request, self.purge(pk))
+                self.assertEqual((retry.status_code, purged.status_code), (200, 204))
+                self.assertEqual(retry.json(), receipt)
+                self.assertEqual(Tea.objects.count(), teas)
+                self.assertFalse(Tasting.objects.exists())
 
     def contender(self, started, request):
         try:
@@ -72,10 +104,10 @@ class ContentionTests(TransactionTestCase):
 
     def test_two_issues(self):
         pk = self.send(TASTINGS_URL, payload()).json()["id"]
-        request = (f"{TASTINGS_URL}{pk}/share/",)
+        request = self.issue(pk)
         issued, again = self.contend(request, request)
-        self.assertEqual((issued.status_code, again.status_code), (200, 200))
-        self.assertEqual(issued.json(), again.json())
+        self.assertEqual((issued.status_code, again.status_code), (200, 412))
+        self.assertEqual(self.send(*self.issue(pk)).json(), issued.json())
         self.assertEqual(
             issued.json()["path"], "/share/" + ShareLink.objects.get().token
         )
@@ -85,7 +117,7 @@ class ContentionTests(TransactionTestCase):
             with self.subTest(issue_first=issue_first):
                 pk = self.send(TASTINGS_URL, payload()).json()["id"]
                 base = f"{TASTINGS_URL}{pk}/"
-                issue, trash = (base + "share/",), (base + "trash/",)
+                issue, trash = self.issue(pk), (base + "trash/",)
                 if issue_first:
                     issued, trashed = self.contend(issue, trash)
                 else:
@@ -107,7 +139,7 @@ class ContentionTests(TransactionTestCase):
                 base = f"{TASTINGS_URL}{pk}/"
                 self.assertEqual(self.send(base + "trash/").status_code, 204)
                 restore = (base + "restore/",)
-                purge = ("/api/v1/trash/empty/", {"ids": [pk]})
+                purge = self.purge(pk)
                 if restore_first:
                     restored, purged = self.contend(restore, purge)
                 else:

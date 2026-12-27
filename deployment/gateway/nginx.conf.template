@@ -13,8 +13,8 @@ map $uri $workload {
     default other;
     ~^/accounts/[^/]+/login/callback/?$ callback;
     ~^/(accounts/[^/]+/login|admin/login)/?$ login;
-    ~^/(share|api/v1/public/tastings)(/|$) share;
-    ~^/api/v1/(teas|tastings|trash)(/|$) data;
+    ~^/(share|api/v2/public/tastings)(/|$) share;
+    ~^/api/v2/(teas|tastings|trash)(/|$) data;
     ~^/admin(/|$) admin;
 }
 map $workload $login_key    { default ""; login $binary_remote_addr; }
@@ -54,7 +54,14 @@ map $uri $page_referrer {
 }
 map $uri $redirect_cache {
     default "";
-    ~^/share/ "private, no-store";
+    ~^/(share|api)/ "private, no-store";
+}
+
+# Cover local denials and upstream failures without duplicating Django's
+# more specific cache directives. Leave static asset lifetimes alone.
+map "$uri|$upstream_http_cache_control" $api_cache {
+    default "";
+    ~^/api(/.*)?[|]$ "private, no-store";
 }
 
 server {
@@ -64,7 +71,12 @@ server {
     add_header Cache-Control $redirect_cache always;
     error_log /dev/null;
     if ($canonical = 0) { return 421; }
-    return 308 https://${PUBLIC_HOST}$request_uri;
+    # Never redirect a retired request, including an unsafe write.
+    location ~ ^/api/v1(/|$) {
+        default_type application/json;
+        return 404 '{}';
+    }
+    location / { return 308 https://${PUBLIC_HOST}$request_uri; }
 }
 
 server {
@@ -76,6 +88,7 @@ server {
     error_log /dev/null;
     access_log /dev/stdout safe if=$outcome;
     add_header Referrer-Policy same-origin always;
+    add_header Cache-Control $api_cache always;
     client_max_body_size 2m;
     proxy_connect_timeout 3s;
     limit_req_status 429;
@@ -126,8 +139,13 @@ server {
         auth_request_set $staff_status $upstream_status;
         proxy_pass http://api:8000;
     }
-    location ~ ^/api/v1/(ready|schema|swagger|redoc)(/|$) { return 404; }
-    location ~ ^/(api/v1|accounts|static)/ { proxy_pass http://api:8000; }
+    location ~ ^/api/v2/(ready|schema|swagger|redoc)(/|$) { return 404; }
+    location ~ ^/api/v2/ { proxy_pass http://api:8000; }
+    location ~ ^/api(/|$) {
+        default_type application/json;
+        return 404 '{}';
+    }
+    location ~ ^/(accounts|static)/ { proxy_pass http://api:8000; }
     location ^~ /share/ {
         add_header Cache-Control "private, no-store" always;
         proxy_hide_header Cache-Control;

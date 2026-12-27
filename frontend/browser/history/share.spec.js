@@ -1,4 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { pattern, grant } = require('#browser/shared/api/protocol.js');
+const { respond } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { fixture, write } = require('#browser/shared/fixture.js');
 
 test.skip(!process.env.MOCK_OAUTH);
@@ -27,12 +29,12 @@ test('active URL survives reopening', async ({ page }) => {
   expect(await share(page, path, true)).toEqual(url);
 });
 
-test('anonymous historical result follows live tea corrections', async ({ page, browser }) => {
+test('anonymous historical result follows live tea corrections', async ({ page, newPage }) => {
   const { path, name, get, id } = await fixture(page, 'github', true);
   const url = await share(page, path);
   const saved = await get('tastings/' + id + '/');
   await write(page, 'teas/' + saved.tea.id + '/', { producer: 'Corrected' }, 'PATCH');
-  const guest = await browser.newPage();
+  const guest = await newPage();
   const calls = [];
   await guest.addInitScript(() => {
     const read = Storage.prototype.getItem;
@@ -46,7 +48,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   guest.on('request', (r) => {
     if (r.url().includes('/api/')) calls.push(r.url());
   });
-  await guest.route('**/wheels/current/', (r) => r.fulfill({ json: { root: { children: [] } } }));
+  await guest.route(pattern('wheels/current/'), (r) => respond(r, { root: { children: [] } }));
   const res = await guest.goto(url);
   expect(res.headers()['referrer-policy']).toBe('no-referrer');
   await expect(guest.getByRole('heading', { name })).toBeVisible();
@@ -77,10 +79,10 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await guest.close();
 });
 
-test('a separate visitor sees trash, restoration, and purge', async ({ page, browser }) => {
+test('a separate visitor sees trash, restoration, and purge', async ({ page, newPage }) => {
   const { path, name } = await fixture(page, 'github', true);
   const url = await share(page, path);
-  const guest = await browser.newPage();
+  const guest = await newPage();
 
   async function verify(available) {
     await guest.goto(url);
@@ -121,7 +123,7 @@ test('a separate visitor sees trash, restoration, and purge', async ({ page, bro
 
 test('owner consent, copy fallback, cancellation, revocation and replacement', async ({
   page,
-  browser,
+  newPage,
 }) => {
   const { path, id, get } = await fixture(page);
   await page.addInitScript(() =>
@@ -135,20 +137,20 @@ test('owner consent, copy fallback, cancellation, revocation and replacement', a
   );
   await page.goto(path);
   const button = (name) => page.getByRole('button', { name, exact: true });
-  const endpoint = '**/api/v1/tastings/*/share/';
+  const endpoint = pattern(grant('*'));
   await page.route(endpoint, (route) => route.abort());
   await button('Privacy').click();
   await expect(button('Retry')).toBeVisible();
   await page.unroute(endpoint);
   await button('Retry').click();
   await expect(button('Create new link')).toBeVisible();
-  expect((await get('tastings/' + id + '/share/')).path).toBeNull();
+  expect((await get(grant(id))).path).toBeNull();
   await button('Create new link').click();
   const link = page.getByLabel('Public link');
   const url = await link.inputValue();
   await button('Copy link').click();
   await expect(page.getByText(/Select and copy/)).toBeVisible();
-  const guest = await browser.newPage();
+  const guest = await newPage();
   try {
     await guest.goto(url);
     await expect(guest.locator('[data-aroma-wheel]')).toBeVisible();

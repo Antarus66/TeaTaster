@@ -1,4 +1,4 @@
-from drf_spectacular.utils import extend_schema_serializer, inline_serializer
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from .pagination import PAGE_SIZE
@@ -10,9 +10,6 @@ class StrictFieldsMixin:
         if not isinstance(data, dict) or set(data) - allowed:
             raise serializers.ValidationError({"detail": "Unexpected fields"})
         return super().to_internal_value(data)
-
-
-INVALID = inline_serializer("InvalidCursor", fields={"detail": serializers.CharField()})
 
 
 def page_schema(name, item):

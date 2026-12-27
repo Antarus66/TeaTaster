@@ -1,6 +1,7 @@
 import hashlib
 import json
 from unittest.mock import Mock, patch
+from uuid import uuid4
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -32,11 +33,13 @@ class ServiceTests(TestCase):
         created = self.save(self.body)
         self.assertTrue(created.created)
         raw = json.dumps(self.body, sort_keys=True, separators=(",", ":")).encode()
-        self.assertEqual(created.tasting.fingerprint, hashlib.sha256(raw).hexdigest())
+        stored = Tasting.objects.get(pk=created.id)
+        self.assertEqual(stored.fingerprint, hashlib.sha256(raw).hexdigest())
         unused = Mock(side_effect=AssertionError)
         replay = self.save(self.body, unused)
         self.assertFalse(replay.created)
-        self.assertEqual(replay.tasting, created.tasting)
+        self.assertEqual(replay.id, created.id)
+        self.assertEqual(replay.draft_id, created.draft_id)
         with self.assertRaises(DraftConflictError):
             self.save(self.body | {"groups": []}, unused)
         unused.assert_not_called()
@@ -44,7 +47,7 @@ class ServiceTests(TestCase):
     def test_inline_and_existing_tea_with_sparse_strengths(self):
         group = self.body["groups"][0]
         group["intensities"] = {group["picks"][0]: 5}
-        initial = self.save(self.body).tasting
+        initial = Tasting.objects.get(pk=self.save(self.body).id)
         self.assertEqual(initial.wheel_id, self.body["wheel"])
         self.assertEqual(list(initial.groups.values_list("key", flat=True)), [1, 5])
         self.assertEqual(
@@ -55,7 +58,7 @@ class ServiceTests(TestCase):
         del body["inline"]
         body["tea"] = initial.tea_id
         existing = self.save(body)
-        self.assertEqual(existing.tasting.tea_id, initial.tea_id)
+        self.assertEqual(Tasting.objects.get(pk=existing.id).tea_id, initial.tea_id)
         self.assertEqual(Tea.objects.count(), 1)
 
     def test_failed_second_group_rolls_back_first_group_and_tea(self):
@@ -76,7 +79,7 @@ class ServiceTests(TestCase):
             self.assertFalse(model.objects.exists())
 
     def test_invalid_corrections_roll_back_earlier_measurements(self):
-        record = self.save(self.body).tasting
+        record = Tasting.objects.get(pk=self.save(self.body).id)
         initial = list(Pick.objects.values())
         for invalid in (
             {"number": 1, "temperature": 90},
@@ -108,7 +111,7 @@ class ServiceTests(TestCase):
             name="Tea", owner=self.owner, type_id=self.body.pop("inline")["type"]
         )
         self.body["tea"] = tea.pk
-        row = self.save(self.body).tasting
+        row = Tasting.objects.get(pk=self.save(self.body).id)
         unused = Mock(side_effect=AssertionError("replay parsed as a new submission"))
         tea.archived_at = now()
         tea.save()
@@ -116,10 +119,12 @@ class ServiceTests(TestCase):
             with self.subTest(trashed=trashed):
                 if trashed:
                     row.deleted_at = now()
+                    row.entry_version = uuid4()
                     row.save()
                 replay = self.save(self.body, unused)
                 self.assertFalse(replay.created)
-                self.assertEqual(replay.tasting, row)
+                self.assertEqual(replay.id, row.pk)
+                self.assertEqual(replay.draft_id, row.draft_id)
                 for change in ({"rating": 4}, {"groups": []}):
                     with self.assertRaises(DraftConflictError):
                         self.save(self.body | change, unused)

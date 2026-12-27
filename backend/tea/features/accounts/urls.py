@@ -9,7 +9,9 @@ from . import views
 from .adapters import local_github_adapter
 
 CALLBACKS = {"facebook": facebook, "github": github, "google": google}
-urlpatterns = [path("accounts/<str:provider>/login/", views.login)]
+urlpatterns = [
+    path("accounts/<str:provider>/login/", views.login, name="provider-login")
+]
 for provider in settings.PROVIDERS:
     adapter = local_github_adapter(provider)
     urlpatterns.append(
@@ -21,7 +23,5 @@ for provider in settings.PROVIDERS:
             name=f"{provider}_callback",
         )
     )
-urlpatterns += [
-    path("api/v1/session/", views.session),
-    path("api/v1/logout/", views.sign_out),
-]
+
+versioned = [path("session/", views.SessionView.as_view(), name="v2-session")]

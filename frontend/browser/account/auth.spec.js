@@ -1,4 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { pattern, endpoint } = require('#browser/shared/api/protocol.js');
+const { reject } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 
 test.skip(!process.env.MOCK_OAUTH);
@@ -18,7 +20,10 @@ for (const provider of ['google', 'facebook', 'github']) {
   test(provider + ' direct tasting sign-in keeps the draft until Save', async ({ page }) => {
     const saved = [];
     page.on('request', (request) => {
-      if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/v1/tastings/') {
+      if (
+        request.method() === 'POST' &&
+        new URL(request.url()).pathname === endpoint('tastings/')
+      ) {
         saved.push(request.url());
       }
     });
@@ -55,8 +60,8 @@ test('cancel from Details reopens the chooser and the tasting can be resumed', a
 test('a session retry restores provider choices and keeps the local draft', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.getByLabel('Lemon', { exact: true }).press('Enter');
-  const sessionUrl = '**/api/v1/session/';
-  const failSession = (route) => route.fulfill({ status: 503, json: {} });
+  const sessionUrl = pattern('session/');
+  const failSession = (route) => reject(route, 503, 'Session unavailable');
   await page.route(sessionUrl, failSession);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   const footer = page.getByRole('group', {

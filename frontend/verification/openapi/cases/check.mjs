@@ -2,6 +2,15 @@ import assert from 'node:assert/strict';
 
 import { key } from '#verification/openapi/inventory.mjs';
 import { examples } from '#verification/openapi/cases/examples.mjs';
+import { vendorMedia } from '#verification/openapi/cases/vendor.mjs';
+
+function rejectionField({ instancePath, params }) {
+  const field = params.missingProperty ?? params.additionalProperty;
+
+  if (field === undefined) return instancePath;
+
+  return instancePath + '/' + field.replaceAll('~', '~0').replaceAll('/', '~1');
+}
 
 export function checkExamples(operations, cases = examples) {
   const remaining = new Map(operations.map((row) => [key(row), row]));
@@ -16,33 +25,64 @@ export function checkExamples(operations, cases = examples) {
 
     if (sample.media === null) {
       assert.equal(row.validate, null, id);
-      assert.ok(row.status === '204' || row.status === '409', id);
+      assert.ok(row.status === '204', id);
+      assert.ok(!('valid' in sample || 'invalid' in sample), 'Body on empty response ' + id);
     } else {
       assert.ok(sample.valid.length && sample.invalid.length, 'Missing controls for ' + id);
       assert.equal(typeof row.validate, 'function', 'Missing validator ' + id);
 
       for (const valid of sample.valid) {
+        if (row.media === 'application/problem+json') {
+          assert.equal(valid.status, Number(row.status), 'Wrong problem status ' + id);
+        }
+
         const before = structuredClone(valid);
         assert.equal(row.validate(valid), true, 'Valid response rejected ' + id);
         assert.equal(row.validate.errors, null, id);
         assert.deepEqual(valid, before, 'Mutated response ' + id);
       }
 
-      for (const invalid of sample.invalid) {
+      assert.equal(
+        sample.invalidPaths?.length,
+        sample.invalid.length,
+        'Missing rejection fields ' + id,
+      );
+
+      for (const [index, invalid] of sample.invalid.entries()) {
         const before = structuredClone(invalid);
         assert.equal(row.validate(invalid), false, 'Invalid response accepted ' + id);
         assert.ok(row.validate.errors?.length, id);
+
+        // Ajv reports failures from every branch of a rejected oneOf. The
+        // matching variant need not precede the unrelated control variants.
+        const errors = row.validate.errors;
+        const variants =
+          row.media === vendorMedia && errors.some((error) => error.keyword === 'oneOf');
+        const fields = variants ? errors.map(rejectionField) : [rejectionField(errors[0])];
+        assert.ok(fields.includes(sample.invalidPaths[index]), 'Wrong rejection field ' + id);
+
+        if (invalid?.detail === 1) {
+          assert.equal(row.validate.errors[0].instancePath, '/detail', id);
+        }
+
         assert.deepEqual(invalid, before, 'Mutated response ' + id);
       }
 
-      if (row.method === 'POST' && row.path === '/api/v1/tastings/') {
-        const [receipt] = sample.valid;
+      if (
+        row.method === 'POST' &&
+        row.path === '/api/v2/tastings/' &&
+        ['200', '201'].includes(row.status)
+      ) {
+        const [body] = sample.valid;
+        const negotiated = row.media === vendorMedia;
+        const receipt = negotiated ? body.data : body;
+        const wrong = { ...receipt, id: String(receipt.id) };
         assert.equal(
-          row.validate({ ...receipt, id: String(receipt.id) }),
+          row.validate(negotiated ? { ...body, data: wrong } : wrong),
           false,
           'Wrong ID accepted ' + id,
         );
-        assert.equal(row.validate.errors[0].instancePath, '/id', id);
+        assert.equal(row.validate.errors[0].instancePath, negotiated ? '/data/id' : '/id', id);
       }
     }
 

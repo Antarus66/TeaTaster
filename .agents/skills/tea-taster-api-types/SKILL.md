@@ -23,7 +23,7 @@ PORT=$TEA_SCHEMA_PORT docker compose -p tea-contract -f compose.yaml -f compose.
 curl -fsS "http://127.0.0.1:$TEA_SCHEMA_PORT/api/v1/ready/"
 curl -fsS -H 'Accept: application/vnd.oai.openapi+json' \
   "http://127.0.0.1:$TEA_SCHEMA_PORT/api/v1/schema/?format=json" |
-  python3 -c 'import json,sys; print(json.load(sys.stdin)["paths"]["/api/v1/tastings/"]["get"]["responses"].keys())'
+  python3 -c 'import json,sys; print(json.load(sys.stdin)["paths"]["/api/v2/tastings/"]["get"]["responses"].keys())'
 cd frontend
 npm ci
 npm run api:check
@@ -56,10 +56,10 @@ In `src/features/history/types/history.types.ts`, select the timeline and one ro
 ```ts
 import type { paths } from '@/shared/types/schema';
 
-type TimelineRead = paths['/api/v1/tastings/']['get'];
+type TimelineRead = paths['/api/v2/tastings/']['get'];
 export type HistoryQuery = NonNullable<TimelineRead['parameters']['query']>;
-export type HistoryResponse = TimelineRead['responses'][200]['content']['application/json'];
-export type HistoryRow = HistoryResponse['results'][number];
+export type HistoryResponse = TimelineRead['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type HistoryRow = HistoryResponse['data']['results'][number];
 ```
 
 In `src/features/history/services/historyService.ts`, use one alias for the call
@@ -67,16 +67,19 @@ and its enclosing function. This rule also covers injected readers, returned
 functions and page callbacks.
 
 ```ts
-import { api } from '@/shared/http';
-import type { HistoryResponse } from '@/features/history/types/history.types';
+import { navigate } from '@/shared/http';
+import type { HistoryQuery, HistoryResponse } from '@/features/history/types/history.types';
 
-function readTimeline(params: URLSearchParams): Promise<HistoryResponse> {
-  return api<HistoryResponse>('tastings/?' + params);
+function readTimeline(query: HistoryQuery): Promise<HistoryResponse> {
+  return navigate<HistoryResponse>('v2_timeline', { relation: 'timeline', query });
 }
 ```
 
 Check page, rating and tea type as numbers against `HistoryQuery` before encoding
-them with the dates and viewer zone. The client adds `/api/v1/`. In `loadHistory`
+them with the dates and viewer zone. The browser follows controls from session
+discovery. Public bookmarks have an independent anonymous entry. For plain
+JSON probes the default is v2. The only supported v1 operation is internal
+readiness. In `loadHistory`
 combine this request with a separately typed tea-types read. In `hooks/useHistory.ts`
 use the inferred result and ignore obsolete loads. Exercise the history tests
 and gateway filters. Assert query encoding, totals, rows, optional Czech labels
@@ -87,13 +90,13 @@ For a save, select both outcomes in `src/features/tasting/types/`.
 ```ts
 import type { paths } from '@/shared/types/schema';
 
-type Save = paths['/api/v1/tastings/']['post'];
+type Save = paths['/api/v2/tastings/']['post'];
 export type SaveBody = Save['requestBody']['content']['application/json'];
-export type ReceiptResponse = Save['responses'][200 | 201]['content']['application/json'];
+export type ReceiptResponse = Save['responses'][200 | 201]['content']['application/vnd.tea-taster+json'];
 ```
 
 Give the requesting service `Promise<ReceiptResponse>` and use
-`request<ReceiptResponse>('tastings/', pending)` with a checked `SaveBody`.
+`navigate<ReceiptResponse>('v2_save_tasting', { relation: 'save-tasting', body: pending })` with a checked `SaveBody`.
 In `saveTasting`, check the owner and draft ID before acknowledging the original
 pending revision. Return the workflow outcome only after these checks. Run
 `npx vitest run src/features/tasting/services/saveTasting.test.ts --environment jsdom`
@@ -104,6 +107,14 @@ the actual media key. Apply `NonNullable` only when selecting a supplied optiona
 container. Check fresh request objects with a typed parameter or `satisfies`
 before passing them into shared HTTP. Commands exposing no data declare
 `Promise<void>`. Keep ignored JSON subject to validation. See the checklist for 204s.
+
+For a sharing PATCH use the reviewed target's exact strong ETag from the
+observed control. The v2 operation declares `If-Match`. Never reconstruct a
+grant proof from the payload or send a legacy revision. Send exactly one
+of `enabled` and `include_notes`. A stale proof returns 412.
+Consent requires a literal boolean including false. Use the generated JSON
+body directly. Pair every purge ID with its frozen `entry_version` in
+`entry_versions`. Never reconstruct a lost confirmation.
 
 ## Feature completion gate
 

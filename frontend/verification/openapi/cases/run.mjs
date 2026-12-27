@@ -22,6 +22,7 @@ const result = spawnSync(
     'node_modules/vitest/vitest.mjs',
     'run',
     'src/shared/http/client.test.ts',
+    'src/shared/http/clientV2.test.ts',
     '--environment',
     'jsdom',
     '--reporter=json',

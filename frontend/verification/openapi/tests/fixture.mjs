@@ -1,5 +1,5 @@
-export const route = '/api/v1/tastings/{id}/share/';
-export const path = '/api/v1/extra/';
+export const route = '/api/v2/tastings/{id}/sharing/';
+export const path = '/api/v2/extra/';
 export const json = 'application/json';
 
 export function response(schema) {
@@ -9,35 +9,53 @@ export function response(schema) {
 export function fixture() {
   const member = { $ref: '#/components/schemas/Account' };
   const wheel = response({ $ref: '#/components/schemas/Wheel' });
-  const conflict = { responses: { 409: { description: 'No response body' } } };
+  const conflict = {
+    operationId: 'v2_update_sharing',
+    responses: { 409: response({ type: 'string' }) },
+  };
 
   return structuredClone({
     info: { title: 'Tea Taster', version: '1.0' },
     openapi: '3.0.3',
     paths: {
-      '/api/v1/wheels/current/': { get: { responses: { 200: wheel } } },
-      '/api/v1/wheels/{id}/': { get: { responses: { 200: wheel } } },
-      '/api/v1/tastings/{id}/': {
-        get: { responses: { 200: wheel } },
-        patch: { responses: { 200: wheel } },
+      '/api/v2/wheels/current/': {
+        get: { operationId: 'v2_current_wheel', responses: { 200: wheel } },
       },
-      '/api/v1/public/tastings/{token}/': {
-        get: { responses: { 200: response({ $ref: '#/components/schemas/PublicWheel' }) } },
+      '/api/v2/wheels/{id}/': {
+        get: { operationId: 'v2_pinned_wheel', responses: { 200: wheel } },
       },
-      '/api/v1/trash/empty/': {
+      '/api/v2/tastings/{id}/': {
+        get: { operationId: 'v2_tasting_detail', responses: { 200: wheel } },
+        patch: { operationId: 'v2_correct_tasting', responses: { 200: wheel } },
+      },
+      '/api/v2/public/tastings/{token}/': {
+        get: {
+          operationId: 'v2_public_tasting',
+          responses: { 200: response({ $ref: '#/components/schemas/PublicWheel' }) },
+        },
+      },
+      '/api/v2/trash/purges/': {
         post: {
+          operationId: 'v2_purge',
           responses: {
             204: { description: 'Empty' },
-            400: response({ type: 'object', additionalProperties: {} }),
+            400: response({ type: 'object', additionalProperties: { type: 'string' } }),
           },
         },
       },
-      '/api/v1/tastings/': { post: { responses: { 201: response({ type: 'integer' }) } } },
-      '/api/v1/session/': {
-        get: { responses: { 200: response({ $ref: '#/components/schemas/Session' }) } },
+      '/api/v2/tastings/': {
+        post: { operationId: 'v2_save_tasting', responses: { 201: response({ type: 'integer' }) } },
       },
-      [route]: { post: conflict, patch: conflict, delete: conflict },
-      [path]: { get: { responses: { 200: response({ type: 'string' }) } } },
+      '/api/v2/session/': {
+        get: {
+          operationId: 'v2_session',
+          responses: { 200: response({ $ref: '#/components/schemas/Session' }) },
+        },
+      },
+      [route]: { patch: conflict },
+      [path]: {
+        get: { operationId: 'v2_extra', responses: { 200: response({ type: 'string' }) } },
+      },
     },
     components: {
       schemas: {
@@ -51,8 +69,16 @@ export function fixture() {
           properties: { id: { type: 'string', format: 'uuid' } },
           required: ['id'],
         },
-        Wheel: { type: 'object', properties: { root: {} }, required: ['root'] },
-        PublicWheel: { type: 'object', properties: { root: {} }, required: ['root'] },
+        Wheel: {
+          type: 'object',
+          properties: { root: { type: 'object', properties: { color: { type: 'string' } } } },
+          required: ['root'],
+        },
+        PublicWheel: {
+          type: 'object',
+          properties: { root: { type: 'object', properties: { color: { type: 'string' } } } },
+          required: ['root'],
+        },
       },
     },
   });

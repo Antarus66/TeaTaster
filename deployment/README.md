@@ -61,7 +61,7 @@ python3 deployment/launch.py /secure/restore tea-release-restore up
 
 ## HTTPS and staff admission
 
-The reference deployment combines the edge and gateway in a single Nginx process. There is no separate forwarding listener. Terminate TLS here and preserve the TCP peer address. Keep the Docker host and networks dedicated and block direct routing to all container addresses. An upstream proxy or multiple replicas require an equivalent verified client identity and shared limits before use. HTTP redirects known hosts to the configured HTTPS domain. Unknown hosts are refused. The gateway replaces forwarding, staff and request ID headers. The API trusts this path only. The internal probe and debug documentation have no public route.
+The reference deployment combines the edge and gateway in a single Nginx process. There is no separate forwarding listener. Terminate TLS here and preserve the TCP peer address. Keep the Docker host and networks dedicated and block direct routing to all container addresses. An upstream proxy or multiple replicas require an equivalent verified client identity and shared limits before use. HTTP redirects known hosts to the configured HTTPS domain except for the denied v1 API namespace. Unknown hosts are refused. The gateway replaces forwarding, staff and request ID headers. The API trusts this path only. The internal probe and debug documentation have no public route.
 
 Register `https://<public-host>/accounts/<provider>/login/callback/` for each of `github`, `google` and `facebook`. Test authorization and exchange, retry, cancellation, repeat login, safe return destinations and sign-out. Verify Secure session and CSRF cookies, HttpOnly sessions, same-origin writes and rejection of missing or foreign CSRF proof.
 
@@ -75,6 +75,42 @@ Provision an independent staff access service before rollout. It must issue a sh
 | `DATA` | Teas, tastings, share issuance, history and trash |
 
 Each positive integer `*_RATE` is requests per minute per peer. `*_BURST` is the additional immediate burst before a 429. Example values are starting points only. Test concurrent logins, saves, focus changes, independent clients and shared networks before selecting staging values. Assets and probes are excluded. The 2 MiB body cap and share privacy headers remain in force.
+
+### API version matrix
+
+Use the v2 API with its matching gateway, browser and generated pair.
+Both gateways reject retired routes locally with a private, non-cacheable
+JSON 404. The production HTTP listener denies the v1 namespace before any
+HTTPS redirect. An old tab must reload and confirm its own pending work.
+Never forward a failed write to another version. To revert, restore the
+[protected dual release](../testing/recovery/RELEASE.md) as a unit and
+verify the populated database and pending work before reopening ingress.
+
+| Request | Development gateway | Production HTTPS |
+| --- | --- | --- |
+| `/api/v1/` product routes, including slash variants | 404 | 404 |
+| `/api/v2/` product routes | Django, including public reads | Same service |
+| `/api/v1/ready/` | Development probe | 404 at ingress. Internal health checks still call the API directly. |
+| `/api/v1/schema/`, `swagger/`, `redoc/` | DEBUG schema for v2 and the retained probe, plus the two readers | 404 at ingress |
+| v2 readiness or reader aliases, unregistered versions | 404 at ingress | 404 at ingress |
+
+The same peer consumes one `DATA` budget across teas, tastings and trash
+and one `SHARE` budget across share pages and v2 public tasting reads. Login
+and callback budgets remain independent. Preserve encoded queries, CSRF,
+If-Match, ETag, Link, Vary and same-origin locations across the proxy.
+Keep personal data and redirects private and non-cacheable. Django supplies
+cookie variance. The production gateway sets private, no-store for API
+responses without an upstream cache policy, including local errors.
+Static frontend assets keep their own cache lifetime.
+
+The [ingress rehearsal](../testing/deployment/rehearse.py) checks workload
+limits and bounded event logs. Its [denial checks](../testing/deployment/version_routes.py)
+cover GET, HEAD, OPTIONS, POST, PUT, PATCH and DELETE on each of the 15
+retired paths, including all 22 former operations. Check both slash forms and
+encoded query strings over development HTTP and production HTTP and HTTPS. Its final forwarding check places
+a temporary upstream behind both gateway configurations on an isolated
+container network. This tests routing separately from route availability.
+Use strict API verification for published operations on the candidate.
 
 ## Monitoring and release decision
 

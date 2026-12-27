@@ -43,23 +43,22 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
     alert.current?.scrollIntoView?.({ block: 'nearest' });
   }, [error]);
 
-  async function handleFailure(error: unknown, draft: Draft, pendingRevision: number) {
+  function handleFailure(error: unknown) {
     requestFullWheel();
     revealError.current = true;
 
-    if (error instanceof Failure && error.status === 400) {
-      // Keep the rejection visible when the pending lock releases on a compact screen.
-      reveal?.();
-      await edit((current) => releaseRejectedSave(current, draft, pendingRevision));
-      setError('ui.invalidData');
-      retryTeaOptions();
-    } else if (error instanceof Failure && error.status === 409) {
+    if (error instanceof Failure && error.status === 409) {
       setError('ui.conflict');
     } else if (error instanceof Failure && error.status === 403) {
       refresh();
     } else {
       setError('ui.uncertain');
     }
+  }
+
+  async function restoreEditableDraft(draft: Draft, pendingRevision: number) {
+    await edit((current) => releaseRejectedSave(current, draft, pendingRevision));
+    retryTeaOptions();
   }
 
   async function send(draft: Draft, creating: boolean) {
@@ -97,15 +96,17 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
     try {
       const result = await saveTasting(draft, { request, edit, acknowledge, refresh });
 
-      if (result === 'changed') {
-        requestFullWheel();
-        reveal?.();
-        revealError.current = true;
-        setError('ui.changedBeforeSave');
-        return;
-      }
+      if (result === 'saved') return;
+
+      requestFullWheel();
+      reveal?.();
+      revealError.current = true;
+
+      if (result === 'rejected') await restoreEditableDraft(draft, pendingRevision);
+
+      setError(result === 'changed' ? 'ui.changedBeforeSave' : 'ui.invalidData');
     } catch (error) {
-      await handleFailure(error, draft, pendingRevision);
+      handleFailure(error);
     } finally {
       setSending(false);
     }

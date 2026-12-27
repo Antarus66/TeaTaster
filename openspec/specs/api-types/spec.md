@@ -177,14 +177,16 @@ Each frontend REST caller SHALL use its feature's schema-derived types for appli
 - **AND** conflicts cannot clear the draft as a successful save
 
 #### Scenario: Empty success and discarded data
-- **WHEN** logout, trash, restore or purge returns 204
-- **THEN** the caller expects no response data and purge still sends its confirmed IDs
+- **WHEN** logout or confirmed purge returns 204
+- **THEN** the caller expects no response data and purge still sends its confirmed IDs and entry versions
+- **WHEN** a move to trash or restoration returns 200
+- **THEN** the caller validates the returned state and ETag, even when the caller discards the state
 - **AND** a caller that ignores a successful tea write still distinguishes a documented JSON response from a 204 operation
 
 #### Scenario: Grant mutation
 - **WHEN** an owner changes consent or revokes a link
-- **THEN** the request requires the share revision, consent changes require a boolean, and revocation expects the returned link state
-- **AND** stale revisions still follow the conflict path, even when the schema omits the error payload
+- **THEN** the request requires If-Match with the reviewed ETag, consent changes require a boolean, and revocation expects the returned link state
+- **AND** stale validators return 412 and the validated problem cannot trigger a new write
 
 ### Requirement: Separation of transport and application data
 Callers MUST preserve runtime checks and distinguish API fields from application state. Where the published contract is incomplete, a narrower application type SHALL require supporting evidence and validation or conversion at the boundary. Contributors MUST leave generated declarations intact and report discrepancies to the backend owner.

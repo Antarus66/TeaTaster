@@ -11,11 +11,11 @@ import {
   Text,
 } from '@/design-system';
 import { DialogActions, DialogTitle } from '@/design-system/overlays';
-import type { Summary } from '@/shared/types/tasting';
 import { tastingDate } from '@/shared/i18n/format';
 
 import { loadTrash, restoreTasting } from '@/features/history/services/historyService';
-import { purgeTrash } from '@/features/history/services/purgeConfirmed';
+import { confirmPurge, purgeTrash } from '@/features/history/services/purgeConfirmed';
+import type { TrashItem } from '@/features/history/types/history.types';
 
 export default function TastingBin({
   owner,
@@ -64,7 +64,7 @@ function useBinItems() {
     };
   }, []);
 
-  const [items, setItems] = useState<Summary[]>();
+  const [items, setItems] = useState<TrashItem[]>();
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
 
@@ -91,7 +91,8 @@ function useBinItems() {
   }
 
   function remove(ids: number[]) {
-    setItems((rows) => rows?.filter((row) => !ids.includes(row.id)));
+    const removed = new Set(ids);
+    setItems((rows) => rows?.filter((row) => !removed.has(row.id)));
   }
 
   return { items, error, setError, remove, reload, isMounted };
@@ -100,27 +101,31 @@ function useBinItems() {
 function DeletedTastings({ onRestore }: { onRestore: () => void }) {
   const { t, i18n } = useTranslation();
   const { items, error, setError, remove, reload, isMounted } = useBinItems();
-  const [ids, setConfirmedIds] = useState<number[]>([]);
+  const [confirmed, setConfirmed] = useState<ReturnType<typeof confirmPurge>>();
   const [busy, setBusy] = useState(false);
 
-  async function update(restore?: number) {
+  async function update(restore?: TrashItem) {
     setBusy(true);
     setError(false);
     try {
       if (restore !== undefined) {
-        await restoreTasting(restore);
-        onRestore();
-      } else {
-        await purgeTrash(ids, isMounted);
-      }
+        await restoreTasting(restore.id, restore.from);
 
-      remove(restore === undefined ? ids : [restore]);
+        if (!isMounted()) return;
+
+        onRestore();
+        remove([restore.id]);
+      } else if (confirmed) {
+        await purgeTrash(confirmed.entries, isMounted, confirmed.from);
+
+        if (isMounted()) remove(confirmed.entries.map(({ id }) => id));
+      }
     } catch {
       setError(true);
 
       if (restore === undefined) reload();
     } finally {
-      setConfirmedIds([]);
+      setConfirmed(undefined);
       setBusy(false);
     }
   }
@@ -130,13 +135,13 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
     reload();
   };
 
-  const confirmPurge = () => {
-    if (items) setConfirmedIds(items.map((item) => item.id));
+  const openConfirmation = () => {
+    if (items) setConfirmed(confirmPurge(items));
   };
 
   const rows = items?.map((item) => {
     const date = tastingDate(item.started_at, i18n.language, true);
-    const restoreItem = () => update(item.id);
+    const restoreItem = () => update(item);
 
     return (
       <TeaRow key={item.id} name={item.tea.name} details={date}>
@@ -150,10 +155,10 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
   });
 
   const closeConfirmation = () => {
-    if (!busy) setConfirmedIds([]);
+    if (!busy) setConfirmed(undefined);
   };
 
-  const cancelPurge = () => setConfirmedIds([]);
+  const cancelPurge = () => setConfirmed(undefined);
 
   const purgeItems = () => update();
 
@@ -167,15 +172,15 @@ function DeletedTastings({ onRestore }: { onRestore: () => void }) {
       {!items ? (
         !error && <Text>{t('ui.loading')}</Text>
       ) : items.length ? (
-        <Button disabled={busy} onClick={confirmPurge}>
+        <Button disabled={busy} onClick={openConfirmation}>
           {t('ui.emptyTrash')}
         </Button>
       ) : (
         <Text>{t('ui.empty')}</Text>
       )}
       {rows}
-      <Dialog open={!!ids.length} onClose={closeConfirmation}>
-        <DialogTitle>{t('ui.deletePrompt', { total: ids.length })}</DialogTitle>
+      <Dialog open={!!confirmed} onClose={closeConfirmation}>
+        <DialogTitle>{t('ui.deletePrompt', { total: confirmed?.entries.length ?? 0 })}</DialogTitle>
         <DialogActions>
           <Button disabled={busy} onClick={cancelPurge}>
             {t('ui.cancel')}

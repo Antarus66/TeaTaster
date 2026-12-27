@@ -2,6 +2,7 @@ import hashlib
 import json
 from contextlib import contextmanager
 from dataclasses import dataclass
+from uuid import UUID
 
 from django.contrib.auth.models import User
 from django.db import transaction
@@ -9,14 +10,45 @@ from django.db import transaction
 from tea.features.collection.models import Tea
 
 from .exceptions import DraftConflictError, TastingInputError
-from .models import ObservationGroup, Pick, Tasting
-from .queries import active_tastings
+from .models import ObservationGroup, Pick, PurgedReceipt, Tasting
+from .queries import active_tastings, tasting_details
 
 
 @dataclass(frozen=True)
 class SaveResult:
-    tasting: Tasting
+    id: int
+    draft_id: UUID
     created: bool
+
+
+def lock_save_owner(owner_id):
+    """Serialize saves and purges in the caller's transaction."""
+    return User.objects.select_for_update().get(pk=owner_id)
+
+
+def record_purged_receipts(locked_rows):
+    """Retain retry evidence before removing the locked tastings."""
+    PurgedReceipt.objects.bulk_create(
+        [
+            PurgedReceipt(
+                owner_id=row.owner_id,
+                draft_id=row.draft_id,
+                tasting_id=row.pk,
+                fingerprint=row.fingerprint,
+            )
+            for row in locked_rows
+        ]
+    )
+
+
+def _saved_receipt(owner, draft):
+    # A replay can refer to an archived tea or a deleted tasting.
+    tasting = Tasting.objects.filter(owner=owner, draft_id=draft)
+    existing = tasting.values_list("pk", "fingerprint").first()
+    if existing:
+        return existing
+    purged = PurgedReceipt.objects.filter(owner=owner, draft_id=draft)
+    return purged.values_list("tasting_id", "fingerprint").first()
 
 
 def _submission_fingerprint(payload):
@@ -56,15 +88,15 @@ def _save_observations(tasting, groups):
 @transaction.atomic
 def save_tasting(owner_id, payload, *, parse_draft_id, parse_submission):
     """Check the raw draft before validating or writing a submission."""
-    owner = User.objects.select_for_update().get(pk=owner_id)
+    owner = lock_save_owner(owner_id)
     fingerprint = _submission_fingerprint(payload)
     draft = parse_draft_id(payload)
-    # A replay can refer to an archived tea or a deleted tasting.
-    existing = Tasting.objects.filter(owner=owner, draft_id=draft).first()
+    existing = _saved_receipt(owner, draft)
     if existing:
-        if existing.fingerprint != fingerprint:
+        tasting_id, saved_fingerprint = existing
+        if saved_fingerprint != fingerprint:
             raise DraftConflictError("Draft already saved with different content")
-        return SaveResult(existing, created=False)
+        return SaveResult(tasting_id, draft, created=False)
 
     data = parse_submission(payload).copy()
     tea = _resolve_tea(owner, data)
@@ -77,7 +109,7 @@ def save_tasting(owner_id, payload, *, parse_draft_id, parse_submission):
         **data,
     )
     _save_observations(tasting, groups)
-    return SaveResult(tasting, created=True)
+    return SaveResult(tasting.pk, tasting.draft_id, created=True)
 
 
 @contextmanager
@@ -85,6 +117,15 @@ def locked_tastings(user):
     """Keep the selected row locked through validation and output."""
     with transaction.atomic():
         yield active_tastings(user).select_for_update()
+
+
+def locked_tasting_details(user):
+    """Lock the live tea and type after locking the tasting."""
+    return (
+        tasting_details(user)
+        .filter(tea__owner=user)
+        .select_for_update(no_key=True, of=("tea", "tea__type"))
+    )
 
 
 def correct_metadata(row, changes):

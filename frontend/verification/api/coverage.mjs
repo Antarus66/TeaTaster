@@ -1,61 +1,75 @@
+import { resourceCases, resourceProbes } from '#verification/api/resources.mjs';
+import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases.mjs';
+
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
 const cases = {
-  ready: 'GET ready/ 200',
-  outage: 'GET ready/ 503',
-  guest: 'GET session/ 200',
-  member: 'GET session/ 200',
-  logout: 'POST logout/ 204',
-  loggedOut: 'GET session/ 200',
-  current: 'GET wheels/current/ 200',
-  pinned: 'GET wheels/{id}/ 200',
-  kinds: 'GET tea-types/ 200',
-  emptyTeas: 'GET teas/ 200',
-  createTea: 'POST teas/ 201',
-  teas: 'GET teas/ 200',
-  badTeaCursor: 'GET teas/ 400',
-  tea: 'GET teas/{id}/ 200',
-  editTea: 'PATCH teas/{id}/ 200',
-  archive: 'PATCH teas/{id}/ 200',
-  archived: 'GET teas/ 200',
-  save: 'POST tastings/ 201',
-  replay: 'POST tastings/ 200',
-  changedDraft: 'POST tastings/ 409',
-  timeline: 'GET tastings/ 200',
-  detail: 'GET tastings/{id}/ 200',
-  correct: 'PATCH tastings/{id}/ 200',
-  grant: 'GET tastings/{id}/share/ 200',
-  issue: 'POST tastings/{id}/share/ 200',
-  staleIssue: 'POST tastings/{id}/share/ 409',
-  public: 'GET public/tastings/{token}/ 200',
-  consent: 'PATCH tastings/{id}/share/ 200',
-  staleConsent: 'PATCH tastings/{id}/share/ 409',
-  publicWithNotes: 'GET public/tastings/{token}/ 200',
-  revoke: 'DELETE tastings/{id}/share/ 200',
-  staleRevoke: 'DELETE tastings/{id}/share/ 409',
-  trash: 'POST tastings/{id}/trash/ 204',
-  bin: 'GET trash/ 200',
-  badBinCursor: 'GET trash/ 400',
-  restore: 'POST tastings/{id}/restore/ 204',
-  restored: 'GET tastings/{id}/ 200',
-  discard: 'POST tastings/{id}/trash/ 204',
-  badConfirmation: 'POST trash/empty/ 400',
-  purge: 'POST trash/empty/ 204',
-  emptyBin: 'GET trash/ 200',
+  ...resourceCases(),
+  ...negotiatedCases(),
+  plainTea: 'GET /api/v2/teas/{id}/ 200',
+  plainWrongVariant: 'PATCH /api/v2/teas/{id}/ 412 application/problem+json',
+  v2Current: 'GET /api/v2/wheels/current/ 200',
+  v2CurrentTasting: 'GET /api/v2/wheels/current/ 200',
+  v2Pinned: 'GET /api/v2/wheels/{id}/ 200',
+  v2Historic: 'GET /api/v2/wheels/{id}/ 200',
+  v2MissingCurrent: 'GET /api/v2/wheels/current/ 404 application/problem+json',
+  v2MissingPinned: 'GET /api/v2/wheels/{id}/ 404 application/problem+json',
+  v2CurrentFormat: 'GET /api/v2/wheels/current/ 406 application/problem+json',
+  v2PinnedFormat: 'GET /api/v2/wheels/{id}/ 406 application/problem+json',
+  ready: 'GET /api/v1/ready/ 200',
+  outage: 'GET /api/v1/ready/ 503',
 };
 
-const conflicts = new Set(['changedDraft', 'staleIssue', 'staleConsent', 'staleRevoke']);
+export function operationPath(path) {
+  const match = /^\/api\/(v1|v2)\/(.+)$/.exec(path);
 
-export const plan = Object.entries(cases).map(([name, description]) => {
-  const [method, route, code] = description.split(' ');
+  if (!match || (match[1] === 'v1' && match[2] !== 'ready/')) {
+    throw Error('Unsupported API version');
+  }
+
+  return { version: match[1], relative: match[2] };
+}
+
+const contracts = Object.entries(cases).map(([name, description]) => {
+  const [method, route, code, media = 'application/json'] = description.split(' ');
   return {
     name,
     method,
-    path: '/api/v1/' + route,
+    path: route,
     status: Number(code),
-    media: code === '204' ? null : 'application/json',
-    outcome: conflicts.has(name) ? 'gap' : code === '204' ? 'empty' : 'valid',
+    media: code === '204' ? null : media,
+    outcome: code === '204' ? 'empty' : 'valid',
   };
 });
+
+// These are HTTP protocol checks outside the generated JSON operations.
+const probes = {
+  ...resourceProbes(),
+  vendorTeaHead: 'HEAD /api/v2/teas/{id}/ 200 ' + vendor,
+  headV2Current: 'HEAD /api/v2/wheels/current/ 200',
+  headV2Pinned: 'HEAD /api/v2/wheels/{id}/ 200',
+  headV2Missing: 'HEAD /api/v2/wheels/{id}/ 404 application/problem+json',
+  v2WheelOptions: 'OPTIONS /api/v2/wheels/current/ 200',
+  v2WheelMethod: 'PUT /api/v2/wheels/{id}/ 405 application/problem+json',
+  swagger: 'GET /api/v1/swagger/ 200 text/html',
+  redoc: 'GET /api/v1/redoc/ 200 text/html',
+  headReady: 'HEAD /api/v1/ready/ 200',
+  headOutage: 'HEAD /api/v1/ready/ 503',
+};
+
+export const plan = [
+  ...contracts,
+  ...Object.entries(probes).map(([name, description]) => {
+    const [method, route, code, media = 'application/json'] = description.split(' ');
+    return {
+      name,
+      method,
+      path: route,
+      status: Number(code),
+      media,
+      outcome: 'protocol',
+    };
+  }),
+];
 
 export function requireStrict(mode) {
   if (mode !== 'strict') throw Error('Run the API gate with NEXT_PUBLIC_API_VALIDATION=strict.');
@@ -73,7 +87,7 @@ export function requireCase(expected, event) {
 
 export function requireExecution(expected, checks) {
   if (expected.outcome !== 'valid') {
-    if (checks.length) throw Error('Unexpected JSON check on an empty response or known gap');
+    if (checks.length) throw Error('Unexpected JSON check on an empty response');
 
     return;
   }
@@ -124,15 +138,8 @@ function responseMedia(schema, definition) {
 }
 
 export function checkInventory(schema) {
-  // Save 409 is undocumented. The three sharing 409s omit their actual JSON bodies.
-  // An upstream correction must retire the matching exception and exercise its validator.
-
   const remaining = new Set(
-    plan
-      .filter((item) => item.name !== 'changedDraft')
-      .map((item) =>
-        key(item.method, item.path, item.status, item.outcome === 'gap' ? null : item.media),
-      ),
+    contracts.map((item) => key(item.method, item.path, item.status, item.media)),
   );
 
   for (const [path, resource] of Object.entries(schema.paths)) {

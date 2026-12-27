@@ -1,4 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { pattern } = require('#browser/shared/api/protocol.js');
+const { reject } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 
 const leaf = (page) => page.locator('[data-ring=outer][aria-label=Lemon]');
@@ -148,12 +150,12 @@ test('tracked and session values survive offline edits, guest claim, rejection a
   await page.getByLabel('Tea name').fill('Intensity ' + Date.now());
   await page.getByLabel('Tea type').selectOption({ label: 'Green' });
   const bodies = [];
-  await page.route('**/api/v1/tastings/', async (route) => {
+  await page.route(pattern('tastings/'), async (route) => {
     if (route.request().method() !== 'POST') return route.continue();
 
     bodies.push(route.request().postDataJSON());
 
-    if (bodies.length === 1) return route.fulfill({ status: 400, json: { detail: 'Rejected' } });
+    if (bodies.length === 1) return reject(route, 400, 'Rejected');
 
     const response = await route.fetch();
 

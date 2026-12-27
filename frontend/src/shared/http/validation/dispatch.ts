@@ -11,10 +11,14 @@ type SchemaIssue = {
 type Validator = ((value: unknown) => boolean) & {
   errors?: SchemaIssue[] | null;
 };
-type Operation = Omit<ResponseKey, 'status'> & { status: string; validate: Validator | null };
+type Operation = Omit<ResponseKey, 'status'> & {
+  status: string;
+  validate: Validator | null;
+  operation?: string;
+};
 
 export type ContractEvent = ResponseKey & {
-  outcome: 'valid' | 'empty' | 'gap' | 'invalid' | 'unmatched';
+  outcome: 'valid' | 'empty' | 'invalid' | 'unmatched';
   rule?: string;
   schemaPath?: string;
   expected?: string;
@@ -58,6 +62,42 @@ function templateFor(path: string) {
   )?.path;
 }
 
+// Only expose the match decision. The table remains private, even with validation off.
+export function registered(operation: string, method: string, href: string, subject?: string) {
+  const path = templateFor(href);
+
+  if (!path || !path.startsWith('/api/v2/')) return false;
+
+  const supplied = href.split('?', 1)[0].split('/');
+  const parts = path.split('/');
+  const bindings = parts.flatMap((part, index) => (parameter.test(part) ? [supplied[index]] : []));
+
+  if (
+    subject === undefined ? bindings.length !== 0 : bindings.length !== 1 || bindings[0] !== subject
+  ) {
+    return false;
+  }
+
+  return routes.some(
+    (row) =>
+      row.operation === operation &&
+      row.method === method &&
+      row.path === path &&
+      (row.media === 'application/vnd.tea-taster+json' || row.status === '204'),
+  );
+}
+
+export function knownSuccess(method: string, href: string, status: number) {
+  const path = templateFor(href);
+  return routes.some(
+    (row) =>
+      row.method === method &&
+      row.path === path &&
+      row.status === String(status) &&
+      (row.media === 'application/vnd.tea-taster+json' || status === 204),
+  );
+}
+
 function safeKey(key: ResponseKey): ResponseKey {
   const method = key.method.toUpperCase();
   const media = key.media?.split(';', 1)[0].trim().toLowerCase() || null;
@@ -79,14 +119,6 @@ function statusRoutes({ method, path, status }: ResponseKey) {
   }
 
   return [];
-}
-
-function knownConflict({ method, path, status }: ResponseKey) {
-  return (
-    status === 409 &&
-    ((method === 'POST' && path === '/api/v1/tastings/') ||
-      (['POST', 'PATCH', 'DELETE'].includes(method) && path === '/api/v1/tastings/{id}/share/'))
-  );
 }
 
 type ParseIssue = 'invalid-json' | 'missing-body';
@@ -112,10 +144,6 @@ function categories(issue: SchemaIssue | undefined, value: unknown) {
 function inspect(key: ResponseKey, value: unknown, issue?: ParseIssue): ContractEvent {
   const variants = statusRoutes(key);
 
-  if (knownConflict(key) && !variants.some((variant) => variant.validate)) {
-    return { ...key, outcome: 'gap', rule: 'undocumented-conflict' };
-  }
-
   if (!variants.length) return { ...key, outcome: 'unmatched', rule: 'missing-contract' };
 
   if (key.status === 204 && variants.some((v) => !v.media && !v.validate) && value === undefined) {
@@ -128,7 +156,18 @@ function inspect(key: ResponseKey, value: unknown, issue?: ParseIssue): Contract
 
   if (!validator) return { ...key, outcome: 'invalid', rule: 'unexpected-representation' };
 
-  if (validator(value)) return { ...key, outcome: 'valid' };
+  if (validator(value)) {
+    // The shared problem schema permits multiple error statuses. Only the
+    // status of this particular HTTP response is correct at the call site.
+    if (
+      key.media === 'application/problem+json' &&
+      (!value || typeof value !== 'object' || !('status' in value) || value.status !== key.status)
+    ) {
+      return { ...key, outcome: 'invalid', rule: 'problem-status' };
+    }
+
+    return { ...key, outcome: 'valid' };
+  }
 
   // schemaPath only names the compiled contract. instancePath and params can contain user input.
   const problem = validator.errors?.[0];

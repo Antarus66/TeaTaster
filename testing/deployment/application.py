@@ -26,9 +26,10 @@ def client():
     return Client(enforce_csrf_checks=True, HTTP_HOST=host, HTTP_X_FORWARDED_PROTO="https")
 
 
-def write(browser, path, body, code=200):
-    response = browser.post(path, body, HTTP_ORIGIN=origin, content_type="application/json",
-                            HTTP_X_CSRFTOKEN=browser.cookies["csrftoken"].value)
+def write(browser, path, body, code=200, *, method="POST", **headers):
+    send = {"POST": browser.post, "PATCH": browser.patch}[method]
+    response = send(path, body, HTTP_ORIGIN=origin, content_type="application/json",
+                    HTTP_X_CSRFTOKEN=browser.cookies["csrftoken"].value, **headers)
     assert response.status_code == code, response.status_code
     return response
 
@@ -39,7 +40,7 @@ def oauth(provider):
     callback = start + "callback/"
 
     def authorize(destination="/collection"):
-        csrf = browser.get("/api/v1/session/").json()["csrf"]
+        csrf = browser.get("/api/v2/session/").json()["csrf"]
         result = browser.post(start, {"next": destination, "csrfmiddlewaretoken": csrf},
                               HTTP_ORIGIN=origin)
         query = parse_qs(urlparse(result.url).query)
@@ -49,7 +50,7 @@ def oauth(provider):
     for params in [{"error": "access_denied", "state": authorize()},
                    {"state": "invalid", "code": "fixture"}]:
         assert browser.get(callback, params).url == "/?signin=retry"
-        assert not browser.get("/api/v1/session/").json()["user"]
+        assert not browser.get("/api/v2/session/").json()["user"]
 
     def exchange(self, *args, **kwargs):
         assert self.callback_url == origin + callback
@@ -62,12 +63,14 @@ def oauth(provider):
                 patch.object(type(adapter), "complete_login", profile):
             response = browser.get(callback, {"code": "fixture", "state": authorize(destination)})
         assert response.url == expected
-        session = browser.get("/api/v1/session/").json()
+        session = browser.get("/api/v2/session/").json()
         users.add(session["user"]["id"])
         assert browser.cookies["sessionid"]["secure"] and browser.cookies["sessionid"]["httponly"]
         assert browser.cookies["csrftoken"]["secure"]
-        write(browser, "/api/v1/logout/", {}, 204)
-        assert browser.get("/api/v1/session/").json()["user"] is None
+        logout = browser.delete("/api/v2/session/", HTTP_ORIGIN=origin,
+                                HTTP_X_CSRFTOKEN=session["csrf"])
+        assert logout.status_code == 204 and not logout.content
+        assert browser.get("/api/v2/session/").json()["user"] is None
     assert len(users) == 1
 
 
@@ -81,8 +84,8 @@ def exercise_data():
     assert import_review(manifest) == (0, 0)
     browser = client()
     browser.force_login(User.objects.create_user("owner"))
-    token = browser.get("/api/v1/session/").json()["csrf"]
-    path = "/api/v1/tastings/"
+    token = browser.get("/api/v2/session/").json()["csrf"]
+    path = "/api/v2/tastings/"
     data = payload()
     data["notes"] = "fixture-private-notes"
     for headers in [{"HTTP_ORIGIN": origin},
@@ -90,7 +93,15 @@ def exercise_data():
         assert browser.post(path, data, content_type="application/json", **headers).status_code == 403
     assert not Tasting.objects.exists()
     pk = write(browser, path, data, 201).json()["id"]
-    write(browser, f"{path}{pk}/share/", {})
+    share = f"{path}{pk}/sharing/"
+    etag = browser.get(share)["ETag"]
+    legacy = str(Tasting.objects.get(pk=pk).share_revision)
+    for proof in ({}, {"HTTP_IF_MATCH": etag}):
+        write(browser, share, {"enabled": True}, 400, method="PATCH",
+              HTTP_X_SHARE_REVISION=legacy, **proof)
+        assert browser.get(share)["ETag"] == etag and not ShareLink.objects.exists()
+    issued = write(browser, share, {"enabled": True}, method="PATCH", HTTP_IF_MATCH=etag)
+    assert issued["ETag"] != etag and issued.json()["include_notes"] is False
     lemon = CatalogNode.objects.get(seed="lemon")
     lemon.en = "Rehearsal"
     lemon.cs = "Citronová kůra"
@@ -110,7 +121,7 @@ def verify_data():
     stored = export_review(stored_only=True)
     validate_review(stored, stored)
     assert Tasting.objects.get().wheel_id != Head.objects.get().current_id
-    route = "/api/v1/public/tastings/" + ShareLink.objects.get().token + "/"
+    route = "/api/v2/public/tastings/" + ShareLink.objects.get().token + "/"
     result = client().get(route)
     assert result.status_code == 200 and "notes" not in result.json()
     assert "Citron" in str(result.json()["wheel"])

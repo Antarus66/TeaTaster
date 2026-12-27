@@ -21,7 +21,7 @@ test('strict test configuration, build defaults and explicit overrides', () => {
 const secret = 'PRIVATE';
 const receipt = { id: secret, draft_id: '6705b1d5-3dcb-49ff-90bc-34ad16833257' };
 const response = {
-  path: '/api/v1/tastings/?owner=' + secret,
+  path: '/api/v2/tastings/?owner=' + secret,
   method: 'POST',
   status: 201,
   media: 'application/json',
@@ -61,7 +61,7 @@ test('exact routes precede parameter segments, encoded tokens stay intact, and d
       'PRIVATE/',
     ]) {
       checkResponse(
-        { ...response, method: 'GET', status: 200, path: '/api/v1/' + path + '?q=' + secret },
+        { ...response, method: 'GET', status: 200, path: '/api/v2/' + path + '?q=' + secret },
         { notes: secret },
         'warn',
       );
@@ -69,7 +69,7 @@ test('exact routes precede parameter segments, encoded tokens stay intact, and d
 
     const group = { picks: [], intensities: { [secret]: secret } };
     checkResponse(
-      { ...response, method: 'GET', status: 200, path: '/api/v1/tastings/87654/' },
+      { ...response, method: 'GET', status: 200, path: '/api/v2/tastings/87654/' },
       {
         id: 1,
         tea: { id: 2, type: 1, type_name: 'Black', name: 'Tea', archived_at: null },
@@ -83,9 +83,9 @@ test('exact routes precede parameter segments, encoded tokens stay intact, and d
     );
     checkResponse({ ...response, method: secret, media: 'text/' + secret }, {}, 'warn');
     expect(seen.slice(0, 3).map((e) => e.path)).toEqual([
-      '/api/v1/wheels/current/',
-      '/api/v1/wheels/{id}/',
-      '/api/v1/public/tastings/{token}/',
+      '/api/v2/wheels/current/',
+      '/api/v2/wheels/{id}/',
+      '/api/v2/public/tastings/{token}/',
     ]);
     expect(seen.slice(3).map((e) => e.outcome)).toEqual([
       'unmatched',

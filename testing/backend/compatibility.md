@@ -31,7 +31,8 @@ docker compose --env-file /dev/null -p PROJECT -f compose.yaml down --volumes --
    Compare the stable seed names, tea types, revisions and snapshot digest with the original application.
    Use seed names in place of random node IDs only for this cross-installation digest.
 3. Run Django system checks. Run `makemigrations --check --dry-run --noinput`.
-4. Run Django tests with the normal discovery process.
+4. Run [mixed discovery and independent active checks](README.md#active-and-historical-verification).
+   The production process has no archived routes.
    The result collector records each test when it starts.
    Reject failures, skips, missing tests, duplicate IDs and count discrepancies.
    Accept additional passing tests. Review the assertions when a test moves.
@@ -73,8 +74,11 @@ Keep any proposed contract change separate from verification.
 
 ## HTTP behavior
 
-Keep Git history for the original commit available. The HTTP stage exports that revision with `git archive`.
-It runs the same probe in two independent disposable projects. Each job uses the original seed command.
+Keep Git history for the original and protected releases. The HTTP stage
+exports both revisions with `git archive` and runs the same probe in two
+independent disposable projects. A third project verifies the active route
+inventory, reverse names, wheel results and method behavior. Each job uses
+the original seed command.
 The test process fixes time, random inputs and Python hash order. These settings apply only to synthetic test data.
 
 Compare the resolved routes, selected reverse names and successful methods against the original schema.
@@ -89,7 +93,7 @@ Report obsolete allowances to the integrator. Only the integrator removes them.
 
 Run the two real suites. Use verbose unittest discovery from the root as
 described in README.md and inspect the started Django IDs from
-`compatibility.test_inventory` on a fresh stack. Compare ID sets, outcomes
+`compatibility.test_inventory(stack, mixed=True)` on a fresh stack. Compare ID sets, outcomes
 and the assertions in the diff. The Django runner uses the same result
 collector as unittest. Only dotted IDs and counts appear in failure reports.
 
@@ -122,3 +126,60 @@ original UUIDs, checks source identity and all labels, and accounts for the
 resulting byte lengths. The only schema changes are optional cs on Choice
 and CardChoice and Čaj in the two published wheel examples. Public and private
 roots remain JSON objects. No routes, permissions, writes or errors change.
+
+## Guarded v1
+
+Keep the original probe and its 181 requests. Run the same synthetic identity
+sequence and independent UUID stream in both jobs. The protected adapter
+supplies a current legacy revision on cases 034–035, a stale one on 037
+and the actual trash proof on 163. Isolate the extra HEAD token draw. Preserve
+all other assertions including original invalid inputs, response bytes, routes,
+database content and cookies. Compare the Czech projection first.
+
+| Original cases | Reviewed change |
+| --- | --- |
+| 000–003, 005–007, 043–049, 057–077, 167, 170 | Four reads advertise HEAD. Each HEAD has the GET length, status and cookies. Keep redirects unchanged. |
+| 012, 023 | Add the owner detail Location and reverse names at route slots 103 and 105. |
+| 015–017, 028–041, 092–098, 107–120, 164–165 | Advertise actual parser media only on responses allowing PATCH. |
+| 032–041, 114–120 | A single grant renderer changes Vary and OPTIONS. Recalculate each quoted tag from the rendered body, revision and representation version. |
+| 158 and final database | One trash occurrence gains its seeded UUID. The purged receipt retains just the owner, original numeric result, draft and fingerprint plus its primary key. |
+
+The guarded request adapter and [expectations](v1_contract.py) are independent.
+The reviewed [schema edits](v1_schema_delta.json) pair exact paths with values.
+A null removes the named old key. The only removals are Summary (replaced by
+TrashEntry), the two unconstrained keys of the previous purge error and
+form media for submission, consent and purge (OPTIONS 101, 115 and 150).
+These three require JSON and reject form data with 415.
+Review the specific response, header, media and constraint before changing
+the digest. A new endpoint, changed response or weakened constraint must fail.
+Keep test IDs and the original reference hashes intact.
+
+## Versioned operations
+
+Before enabling a new version, enumerate the supported operation and route
+sets independently in v2_contract.py. Keep v1 in the historical comparison.
+A missing old case, extra version or changed error representation fails even
+when an operation count is unchanged. Check HEAD and OPTIONS as protocol
+behavior separately from the OpenAPI JSON response body inventory.
+
+For the first two v2 operations run VersionedWheelTests against current and
+historical publications, compare bytes with v1 and require a distinct 404 and
+406 problem contract. A route without an inventoried operation or a changed
+problem media type fails independently. Production ingress tests use a
+disposable upstream before exercising the real stack. No artificial write
+route belongs in a serving application.
+
+## Resource comparison
+
+The independent contract in `resource_contract.py` adds 18 product methods
+to the two wheel reads. Verify the supported operations as sets, then each
+status, representation, target header, input and permission. The original
+v1 data remains the reference. The guarded probe additionally inspects
+OPTIONS and PUT for each named v2 route on the same isolated installation.
+The gateway exercises all 20 v2 operations using real Django sessions.
+
+Use PostgreSQL transactions in separate connections to check contention.
+The competing writer must wait for the first, then see its committed
+version or proceed after rollback. In particular a repeated state transition
+preserves the current occurrence, a real move invalidates both detail and
+state proof and a permanent deletion preserves only its receipt.

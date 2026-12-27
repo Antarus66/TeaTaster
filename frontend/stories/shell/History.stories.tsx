@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
 
+import { readSession } from '@/features/account/services/session';
+import { resetDiscovery } from '@/shared/http';
+import * as wire from '@stories/shell/discovery';
 import { SessionContext } from '@/features/account';
 import { DraftContext } from '@/features/tasting';
 import { Layout } from '@/features/shell';
@@ -13,6 +16,7 @@ import HistoryFilters, {
 } from '@/features/history/components/HistoryFilters/HistoryFilters';
 import { projectReview } from '@/shared/models/tasting';
 import { tastingDate } from '@/shared/i18n/format';
+import type { RawAroma } from '@/shared/types/wheel';
 import { ChipList, FlavorChip, Heading, Panel, Text } from '@/design-system';
 import Home from '@/pages';
 import Collection from '@/pages/collection';
@@ -143,7 +147,7 @@ function History({
 const meta = {
   title: 'Pages/History',
   parameters: { layout: 'fullscreen' },
-  beforeEach: ({ parameters }) => {
+  beforeEach: async ({ parameters, name }) => {
     const original = window.fetch;
     // Wire examples need timezone offsets and UUIDs. Keep the local story's
     // display dates and the IDs used by the wheel comparison unchanged.
@@ -152,17 +156,40 @@ const meta = {
     const lemon = { ...choices[0], id: '5086bd2e-6454-414e-93d6-9c60ddba48c1' };
     const archivedTea = { ...spring.tea, id: 9001, name: 'Osmanthus' };
     const teas = data.results.map((r) => ({ ...r.tea, id: r.id }));
-    const responses: Record<string, unknown> = {
-      'wheels/current/': { ...liveDraft.wheel, published: started },
+    let nodeId = 0;
+    function wireNode(node: RawAroma): RawAroma {
+      nodeId += 1;
+      return {
+        ...node,
+        id: '78f98764-c264-47fb-8504-' + String(nodeId).padStart(12, '0'),
+        children: node.children?.map(wireNode),
+      };
+    }
+
+    const root = liveDraft.wheel.root;
+    const wheel = {
+      ...liveDraft.wheel,
+      published: started,
+      root: { ...root, children: root.children.map(wireNode) },
+    };
+    const responses: Record<
+      string,
+      { id: number; archived_at?: string | null; entry_version?: string }[]
+    > = {
       'teas/': teas,
-      'tea-types/': types,
-      'trash/': [card],
-      'teas/?archived=true': [archivedTea],
+      'trash/': [{ ...card, entry_version: '101cf6c7-4546-40cf-9923-c87ac07c8c0c' }],
+      'teas/?archived=true': [{ ...archivedTea, archived_at: started }],
     };
     window.fetch = async (input, init) => {
-      if (typeof input !== 'string' || !input.startsWith('/api/v1/')) return original(input, init);
+      if (typeof input !== 'string' || !input.startsWith('/api/v2/')) return original(input, init);
 
       const key = input.slice(8);
+
+      if (key === 'session/') return wire.session(name === 'Guest' || Boolean(parameters.guest));
+
+      if (key === 'wheels/current/') return wire.self('wheels/' + wheel.id + '/', wheel);
+
+      if (key === 'tea-types/') return wire.self(key, types);
 
       if (key.startsWith('tastings/?')) {
         const peel = {
@@ -179,15 +206,14 @@ const meta = {
           id: 24 - index,
           choices: [index % 2 === 0 ? peel : lemon],
         }));
-        return Response.json({
+        return wire.page(key, rows.slice((page - 1) * 20, page * 20), {
           total: rows.length,
           aromas: [peel],
-          results: rows.slice((page - 1) * 20, page * 20),
         });
       }
 
       if (key === 'trash/' || key === 'teas/?archived=true') {
-        if (parameters.archiveState === 'empty') return Response.json({ results: [], next: null });
+        if (parameters.archiveState === 'empty') return wire.page(key, []);
 
         if (parameters.archiveState === 'error') return new Response(null, { status: 503 });
 
@@ -199,21 +225,22 @@ const meta = {
 
         responses['teas/?archived=true'] = [];
         responses['teas/'] = [...teas, archivedTea];
-        return Response.json(archivedTea);
+        return wire.restoredTea(archivedTea);
       }
 
-      if (key === 'trash/empty/' || key === 'tastings/1/restore/') {
-        return new Response(null, { status: 204 });
-      }
+      if (key === 'trash/purges/') return new Response(null, { status: 204 });
 
-      if (key === 'teas/' || key === 'trash/' || key === 'teas/?archived=true') {
-        return Response.json({ results: responses[key], next: null });
-      }
+      if (key === 'tastings/1/state/') return wire.restoredTasting();
 
-      return key in responses ? Response.json(responses[key]) : new Response(null, { status: 404 });
+      return key in responses
+        ? wire.page(key, responses[key])
+        : new Response(null, { status: 404 });
     };
 
+    await readSession();
     return () => {
+      resetDiscovery();
+
       window.fetch = original;
     };
   },

@@ -28,6 +28,8 @@ class RoutingTests(SimpleTestCase):
             response = self.client.get("/api/v1/ready/")
             self.assertEqual(response.status_code, 503)
             self.assertEqual(response.json(), {"ready": False})
+            head = self.client.head("/api/v1/ready/")
+            self.assertEqual((head.status_code, head.content), (503, b""))
 
 
 class ReadinessTests(TestCase):
@@ -35,3 +37,14 @@ class ReadinessTests(TestCase):
         response = self.client.get("/api/v1/ready/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"ready": True})
+
+    def test_options_patch(self):
+        from django.contrib.auth.models import User
+
+        self.client.force_login(User.objects.create_user("member"))
+        for resource in ("teas/1", "tastings/1", "tastings/1/share"):
+            for method in (self.client.options, self.client.put):
+                response = method(f"/api/v1/{resource}/")
+                self.assertIn("PATCH", response["Allow"])
+                self.assertIn("application/json", response["Accept-Patch"])
+        self.assertNotIn("Accept-Patch", self.client.options("/api/v1/teas/"))

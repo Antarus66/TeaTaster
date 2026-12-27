@@ -1,11 +1,18 @@
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from drf_spectacular.utils import OpenApiExample, extend_schema
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.response import Response
-from rest_framework.views import APIView
+
+from config.conditions import conditional_response, require_current
+from config.contracts import problem_responses
+from config.controls import negotiated, present
+from config.navigation import detail, review
+from config.views import V2APIView
+from tea.common.pagination import page_response
 
 from .exceptions import DraftConflictError, TastingInputError
-from .queries import get_timeline, tasting_details
+from .queries import PAGE_SIZE, active_tastings, get_timeline, tasting_details
 from .serializers import (
     TastingMetadataSerializer,
     TastingReceiptSerializer,
@@ -16,77 +23,136 @@ from .serializers import (
     parse_draft_id,
     parse_submission,
 )
-from .services import correct_metadata, locked_tastings, save_tasting
+from .services import (
+    correct_metadata,
+    locked_tasting_details,
+    locked_tastings,
+    save_tasting,
+)
+
+CORRECTION = OpenApiExample(
+    "Correction",
+    value={"rating": 5, "groups": [{"number": 3, "temperature": 92}]},
+    request_only=True,
+)
 
 
 class DraftConflictAPIError(APIException):
     status_code = 409
+    problem_type = "draft-conflict"
 
 
-class TastingListCreateView(APIView):
-    name = "Tastings"
+def _read_timeline(request):
+    serializer = TimelineFiltersSerializer(data=request.query_params)
+    serializer.is_valid(raise_exception=True)
+    filters = serializer.validated_data
+    try:
+        timeline = get_timeline(request.user, filters)
+    except TastingInputError as error:
+        raise ValidationError(str(error)) from error
+    return TimelineSerializer(timeline).data, filters
+
+
+def _submit_tasting(request):
+    try:
+        result = save_tasting(
+            request.user.pk,
+            request.data,
+            parse_draft_id=parse_draft_id,
+            parse_submission=parse_submission,
+        )
+    except DraftConflictError as error:
+        raise DraftConflictAPIError(str(error)) from error
+    except TastingInputError as error:
+        raise ValidationError(str(error)) from error
+    receipt = TastingReceiptSerializer(result).data
+    if negotiated(request):
+        available = (
+            result.created
+            or active_tastings(request.user).filter(pk=result.id).exists()
+        )
+        receipt = present(request, receipt, review, available)
+    if result.created:
+        location = reverse("v2-tasting-detail", args=[result.id])
+        return Response(receipt, status=201, headers={"Location": location})
+    return Response(receipt)
+
+
+class VersionedTastingListView(V2APIView):
+    problem_fields = frozenset(TimelineFiltersSerializer().fields) | frozenset(
+        TastingSubmissionSerializer().fields
+    )
 
     @extend_schema(
-        operation_id="timeline",
+        operation_id="v2_timeline",
         parameters=[TimelineFiltersSerializer],
-        responses=TimelineSerializer,
+        responses={200: TimelineSerializer, **problem_responses(400, 403, 406)},
     )
     def get(self, request):
-        filters = TimelineFiltersSerializer(data=request.query_params)
-        filters.is_valid(raise_exception=True)
-        try:
-            timeline = get_timeline(request.user, filters.validated_data)
-        except TastingInputError as error:
-            raise ValidationError(str(error)) from error
-        return Response(TimelineSerializer(timeline).data)
+        data, filters = _read_timeline(request)
+        return page_response(
+            request, data, page_number=filters.get("page", 1), page_size=PAGE_SIZE
+        )
 
     @extend_schema(
+        operation_id="v2_save_tasting",
         request=TastingSubmissionSerializer,
-        responses={200: TastingReceiptSerializer, 201: TastingReceiptSerializer},
+        responses={
+            200: TastingReceiptSerializer,
+            201: TastingReceiptSerializer,
+            **problem_responses(400, 403, 406, 409, 415),
+        },
     )
     def post(self, request):
+        return _submit_tasting(request)
+
+
+def _detail_response(request, row):
+    data = TastingResultSerializer(row).data
+    return conditional_response(
+        request,
+        present(request, data, detail, request, row.lifecycle_version),
+        target=reverse("v2-tasting-detail", args=[row.pk]),
+        generation=row.lifecycle_version,
+    )
+
+
+def _correct_tasting(request, pk):
+    with locked_tastings(request.user) as rows:
+        get_object_or_404(rows.only("pk"), pk=pk)
+        row = get_object_or_404(locked_tasting_details(request.user), pk=pk)
+        require_current(request, _detail_response(request, row))
+        serializer = TastingMetadataSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         try:
-            result = save_tasting(
-                request.user.pk,
-                request.data,
-                parse_draft_id=parse_draft_id,
-                parse_submission=parse_submission,
-            )
-        except DraftConflictError as error:
-            raise DraftConflictAPIError(str(error)) from error
+            correct_metadata(row, serializer.validated_data)
         except TastingInputError as error:
             raise ValidationError(str(error)) from error
-        receipt = TastingReceiptSerializer(result.tasting)
-        return Response(receipt.data, status=201 if result.created else 200)
+        # Group writes use queryset updates outside the prefetched rows.
+        if "groups" in serializer.validated_data:
+            row = tasting_details(request.user).get(pk=pk)
+        return _detail_response(request, row)
 
 
-class TastingDetailView(APIView):
-    name = "Detail"
-
-    @extend_schema(responses=TastingResultSerializer)
-    def get(self, request, pk):
-        row = get_object_or_404(tasting_details(request.user), pk=pk)
-        return Response(TastingResultSerializer(row).data)
+class VersionedTastingDetailView(V2APIView):
+    problem_fields = frozenset(TastingMetadataSerializer().fields)
 
     @extend_schema(
+        operation_id="v2_tasting_detail",
+        responses={200: TastingResultSerializer, **problem_responses(403, 404, 406)},
+    )
+    def get(self, request, pk):
+        row = get_object_or_404(tasting_details(request.user), pk=pk)
+        return _detail_response(request, row)
+
+    @extend_schema(
+        operation_id="v2_correct_tasting",
         request=TastingMetadataSerializer,
-        responses=TastingResultSerializer,
-        examples=[
-            OpenApiExample(
-                "Correction",
-                value={"rating": 5, "groups": [{"number": 3, "temperature": 92}]},
-                request_only=True,
-            )
-        ],
+        responses={
+            200: TastingResultSerializer,
+            **problem_responses(400, 403, 404, 406, 412, 415, 428),
+        },
+        examples=[CORRECTION],
     )
     def patch(self, request, pk):
-        with locked_tastings(request.user) as rows:
-            row = get_object_or_404(rows, pk=pk)
-            serializer = TastingMetadataSerializer(data=request.data)
-            serializer.is_valid(raise_exception=True)
-            try:
-                correct_metadata(row, serializer.validated_data)
-            except TastingInputError as error:
-                raise ValidationError(str(error)) from error
-            updated = tasting_details(request.user).get(pk=row.pk)
-            return Response(TastingResultSerializer(updated).data)
+        return _correct_tasting(request, pk)

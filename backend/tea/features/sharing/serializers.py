@@ -8,20 +8,22 @@ from tea.features.tastings.serializers import ObservationGroupSerializer
 from tea.features.wheels.models import WheelVersion
 
 
-@extend_schema_serializer(component_name="LinkData")
-class ShareStateSerializer(serializers.Serializer):
+class SharingStateSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
+    include_notes = serializers.BooleanField()
     path = serializers.CharField(allow_null=True)
-    revision = serializers.UUIDField()
-    include_notes = serializers.BooleanField()
 
 
-@extend_schema_serializer(component_name="Consent")
-class NoteConsentSerializer(StrictFieldsMixin, serializers.Serializer):
-    include_notes = serializers.BooleanField()
+class SharingChangeSerializer(StrictFieldsMixin, serializers.Serializer):
+    enabled = serializers.BooleanField(required=False)
+    include_notes = serializers.BooleanField(required=False)
 
     def to_internal_value(self, data):
-        if not isinstance(data, dict) or type(data.get("include_notes")) is not bool:
-            raise serializers.ValidationError({"include_notes": "Expected a boolean"})
+        if not isinstance(data, dict) or len(data) != 1:
+            raise serializers.ValidationError({"detail": "Expected one sharing change"})
+        field, value = next(iter(data.items()))
+        if field in self.fields and type(value) is not bool:
+            raise serializers.ValidationError({field: ["Expected a boolean"]})
         return super().to_internal_value(data)
 
 

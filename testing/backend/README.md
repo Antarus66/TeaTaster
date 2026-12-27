@@ -15,6 +15,56 @@ The default command rejects all findings. The explicit `--strict` form has the s
 Keep `legacy.json` empty of findings. The command rejects a restored entry, including an obsolete one.
 Both modes require every stage to run. Neither mode updates the reference.
 
+## Active and historical verification
+
+Both commands need local Git history for the original
+`4e258406b4abc115227e2259398ab947a5edc74b` and protected dual-version
+`5bfebf322192629e5f1f7eea5fdb62735a4b1a11` commits. Fetch full history
+in CI. A missing commit blocks the run. The verifier extracts temporary
+copies under `test-results/` and removes them after use.
+
+### Active application
+
+Use the current source for the production URL configuration, middleware,
+schema export, migrations and HTTP discovery. Compare every route, including
+admin, provider callbacks and DEBUG readers, with the protected release
+after subtracting only the 15 retired product paths. Check the v2 wheels,
+OPTIONS, method denials and privacy against the protected release. Compare
+OpenAPI against the reviewed schema after removal of the 22 product methods
+and nine unused components. Keep all 20 v2 operations and `/api/v1/ready/`.
+
+Repeat retirement, media, navigation, provider and callback tests in a
+separate process with no historical adapters mounted. For a focused check
+inside the current development API, run the following command.
+
+```sh
+python manage.py test tea.tests.test_retirement
+```
+
+The removal checks exercise every retired resource with and without a final
+slash. GET, HEAD, OPTIONS, POST, PUT, PATCH and DELETE must return a private
+404 with no redirect or mutation. Check legacy grant proof both alone and
+alongside a valid If-Match header.
+
+### Historical compatibility
+
+The HTTP stage runs the original 181 requests on the original and protected
+dual-version releases. It compares the controller behavior, headers, cookies,
+stored data and reviewed schema changes. The independent production check
+runs against a third application.
+
+Use `verify.py` for full Django discovery. A bare `manage.py test` lacks the
+historical adapters required by the mixed-version tests. Only the mixed test
+job mounts [history](history/) and the [selected protected adapters](retirement.py)
+read-only. Its temporary URL configuration appends v1 product routes after
+the current routes. All v2 requests use the current views and middleware.
+The archived imports bind to current database models. This permits testing
+both writers against the same rows, including contention and rollback.
+The removal tests explicitly restore the production configuration in this
+job and run again without those mounts. The identity inventory requires
+all 262 existing tests and the added retirement tests. Skips, failures,
+missing tests and duplicate IDs fail verification.
+
 ## Interfaces
 
 Use absolute pathlib paths for the repository root and reference directory.
@@ -78,7 +128,11 @@ Run `python3 testing/backend/upgrade.py` from the repository root.
 Use the same prerequisites as the main command.
 The check creates synthetic data with the original code and copies it into an isolated PostgreSQL project.
 It checks model metadata, permissions, migration records, signed state and saved results.
-The candidate then writes to the copy. A third project checks the result with the original code.
+The current application rejects old writes and the old signed cursor, then
+retrieves the equivalent page with a v2 cursor. It corrects a tasting with
+If-Match, creates a tea and purges a confirmed entry. A third project checks
+the result with the original code under database-enforced read-only access.
+This historical comparison is separate from the protected recovery release.
 Each project removes its own volume. Keep the source revision available in local Git.
 
 ## Compatibility exceptions
@@ -116,3 +170,14 @@ the seven answers and scenario evidence before acceptance.
 
 For a new rule, include passing and failing examples. Resolve every confirmed
 finding and preserve all previous tests, references and expectations.
+
+### Versioned comparison
+
+Keep the original v1 reference, Czech extension and reviewed v1 corrections.
+Review the independent v2 inventory in `v2_contract.py` before changing routes.
+The first two entries compare current and pinned GET with the same published
+data on v1, plus HEAD length and empty body, OPTIONS, Allow and an impossible
+Accept. `v2_schema.json` pins the exact additions. Check paths, operation IDs,
+components and problem media before updating its digest. Missing legacy
+operations, extra versions and unrelated changes fail closed. Keep protocol
+fixture results separate from exercised production routes.

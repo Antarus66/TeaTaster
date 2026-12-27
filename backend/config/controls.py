@@ -1,0 +1,122 @@
+"""The application media vocabulary. Routes always come from Django."""
+
+from django.conf import settings
+from django.urls import reverse
+from rest_framework.renderers import JSONRenderer
+
+
+class ControlRenderer(JSONRenderer):
+    media_type = "application/vnd.tea-taster+json"
+
+
+def negotiated(request):
+    return isinstance(getattr(request, "accepted_renderer", None), ControlRenderer)
+
+
+def route(name, *args):
+    return reverse("v2-" + name, args=args)
+
+
+def template(name):
+    prefix, segment, _ = route(name, 1).rpartition("/1/")
+    if not segment:
+        raise ValueError("Expected a single trailing identifier")
+    return prefix + "/{id}/"
+
+
+def controls(links=None, actions=None):
+    return {
+        "_links": {name: {"href": href} for name, href in (links or {}).items()},
+        "_actions": actions or {},
+    }
+
+
+def present(request, data, project, *args):
+    if not negotiated(request):
+        return data
+    return {"data": data, **project(data, *args)}
+
+
+def form(name, href, *, proof=None, **values):
+    method = "PATCH" if proof else "POST"
+    media = "application/json"
+    if name == "sign-out":
+        method, media = "DELETE", "none"
+    if name == "sign-in":
+        media = "application/x-www-form-urlencoded"
+    action = {
+        "href": href,
+        "method": method,
+        "type": media,
+        "input": name,
+        "values": values,
+        "requires": ["csrf"],
+    }
+    if proof:
+        action["validator"] = proof
+        action["requires"].append("if-match")
+    return action
+
+
+def discovery(data):
+    links = {"current-wheel": route("current-wheel"), "wheel": template("pinned-wheel")}
+    if data["user"] is None:
+        return controls(
+            links,
+            {
+                "sign-in-" + provider: form(
+                    "sign-in", reverse("provider-login", args=[provider])
+                )
+                for provider in settings.PROVIDERS
+            },
+        )
+    links.update(
+        {
+            "tea-types": route("tea-types"),
+            "teas": route("teas") + "{?archived}",
+            "timeline": route("tastings")
+            + "{?aroma,end,name,page,producer,rating,start,type,zone}",
+            "tasting": template("tasting-detail"),
+            "trash": route("trash"),
+        }
+    )
+    return controls(
+        links,
+        {
+            "sign-out": form("sign-out", route("session")),
+            "create-tea": form("create-tea", route("teas")),
+            "save-tasting": form("save-tasting", route("tastings")),
+        },
+    )
+
+
+def wheel(data):
+    return controls({"self": route("pinned-wheel", data["id"])})
+
+
+def tea(data, proof="self"):
+    target = route("tea-detail", data["id"])
+    active = data["archived_at"] is None
+    change = "archive" if active else "reactivate"
+    return controls(
+        {"self": target},
+        {
+            "edit-tea": form("edit-tea", target, proof=proof),
+            change: form(change, target, proof=proof, archive=active),
+        },
+    )
+
+
+def sharing(data, target):
+    actions = {}
+    if data["enabled"]:
+        actions["change-note-consent"] = form(
+            "change-note-consent", target, proof="self"
+        )
+        decision = "disable-sharing"
+    else:
+        decision = "enable-sharing"
+    actions[decision] = form(
+        "sharing-enabled", target, proof="self", enabled=not data["enabled"]
+    )
+    return controls({"self": target}, actions)

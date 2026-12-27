@@ -28,7 +28,7 @@ const wrong = { ...receipt, id: '12' };
 
 Require the matching validator to accept the first value unchanged and reject
 the second at `id`. Stub the transport only in the unit test and inspect the
-collector. A safe summary is `POST /api/v1/tastings/ 201 application/json id expected integer received string`.
+collector. A safe summary is `POST /api/v2/tastings/ 201 application/json id expected integer received string`.
 Keep user-supplied keys, URLs, queries, tokens, cookies, headers, notes, identifiers,
 raw payloads, stacks and Ajv errors out of reports and interface text.
 
@@ -49,7 +49,7 @@ verify the browser build. Never switch modes via storage or a request parameter.
 
 Every mode retains parsing, HTTP failure handling, cursor checks, receipt identity,
 draft ownership, privacy and wheel validation. Keep freshness, typechecking and
-coverage active. Compare observed keys with the generator's report. A partial
-schema needs its independent domain test. An unmatched status or known gap
+coverage active. Compare observed keys with the generator's report. Every documented
+JSON error must invoke its own validator exactly once. An unmatched status
 cannot be counted as a passing body check. Diagnose the responsible layer in
 the [checklist](troubleshooting.md) and rerun the [completion gate](SKILL.md).

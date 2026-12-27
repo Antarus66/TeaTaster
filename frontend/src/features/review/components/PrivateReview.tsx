@@ -4,11 +4,8 @@ import { useEffect, useState } from 'react';
 
 import { ListingLayout } from '@/design-system';
 import type { parameters } from '@/shared/models/tasting';
-import type { Saved } from '@/shared/types/tasting';
-
-import { savedTasting } from '@/features/review/models/savedTasting';
 import OwnerReview, { type PrivacyControl } from '@/features/review/components/OwnerReview';
-import { correctTasting, readTasting, trashTasting } from '@/features/review/services/tastings';
+import { readReview, type Review } from '@/features/review/services/tastings';
 
 type PrivateReviewProps = {
   id: number;
@@ -21,14 +18,14 @@ export function PrivateReview({ id, ready, start, Privacy }: PrivateReviewProps)
   const { t } = useTranslation();
   const router = useRouter();
 
-  const [result, setResult] = useState<Saved>();
+  const [review, setReview] = useState<Review>();
   const [error, setError] = useState('');
 
   useEffect(() => {
     let current = true;
-    readTasting(id)
+    readReview(id)
       .then((data) => {
-        if (current) setResult(savedTasting(data));
+        if (current) setReview(data);
       })
       .catch((e: unknown) => {
         if (current) setError(e instanceof Error ? e.message : String(e));
@@ -39,15 +36,16 @@ export function PrivateReview({ id, ready, start, Privacy }: PrivateReviewProps)
     };
   }, [id]);
 
-  if (!result) return <ListingLayout>{error || t('ui.loading')}</ListingLayout>;
+  if (!review) return <ListingLayout>{error || t('ui.loading')}</ListingLayout>;
 
+  const { result } = review;
   const repeatTasting = () => start(result.tea.id);
 
   const updateTasting = async (body: ReturnType<typeof parameters>) =>
-    setResult(savedTasting(await correctTasting(id, body)));
+    setReview(await review.correct(body));
 
   const removeTasting = async () => {
-    await trashTasting(id);
+    await review.trash();
     await router.push('/');
   };
 

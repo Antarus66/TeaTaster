@@ -211,9 +211,39 @@ export const GuestSignInSessionFailure: Story = {
   },
 };
 
+const pendingDraft = { ...liveDraft, pending: submission(liveDraft) };
+
 export const Pending: Story = {
   globals: phone,
-  args: { draft: { ...liveDraft, pending: submission(liveDraft) } },
+  args: { draft: pendingDraft },
+};
+
+const retryName = /Retry save|Повторити збереження|Zkusit uložit znovu/;
+const saveName = /Save tasting|Зберегти дегустацію|Uložit degustaci/;
+
+export const UnconfirmedRetry: Story = {
+  args: { draft: pendingDraft, expanded: true },
+  play: async ({ canvas, userEvent }) => {
+    const button = await canvas.findByRole('button', { name: retryName });
+    await userEvent.click(button);
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      /Save not confirmed|Збереження не підтверджено|Uložení se nepodařilo potvrdit/,
+    );
+    await expect(button).toBeEnabled();
+    await expect(canvas.getByRole('textbox')).toBeDisabled();
+  },
+};
+
+export const RejectedSave: Story = {
+  args: { draft: pendingDraft, expanded: true, rejectSave: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: retryName }));
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      /Could not save|Не вдалося зберегти|Uložení se nezdařilo/,
+    );
+    await expect(canvas.getByRole('button', { name: saveName })).toBeEnabled();
+    await expect(canvas.getByRole('textbox')).toBeEnabled();
+  },
 };
 
 export const DesktopValidation: Story = {
