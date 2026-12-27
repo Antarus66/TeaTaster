@@ -38,6 +38,7 @@ INTERFACES = {
         "models.Identity",
         "services.consume_recent_proof",
         "services.deletion_confirmation",
+        "services.expire_owner_sessions",
         "services.has_recent_proof",
         "services.session_provider",
     },

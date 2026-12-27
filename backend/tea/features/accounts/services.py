@@ -1,5 +1,6 @@
 from allauth.account.authentication import get_authentication_records
 from allauth.socialaccount.models import SocialToken
+from django.contrib.auth import SESSION_KEY
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
 from django.utils.crypto import salted_hmac
@@ -88,7 +89,16 @@ def _discard(request, kind):
         _marker(record).delete()
 
 
-def remove_verification_markers(session):
+def expire_owner_sessions(owner):
+    """Clear every device and its pending markers during erasure."""
+    for session in Session.objects.iterator(chunk_size=100):
+        data = session.get_decoded()
+        if data.get(SESSION_KEY) == str(owner.pk):
+            _remove_verification_markers(data)
+            session.delete()
+
+
+def _remove_verification_markers(session):
     """Remove proof and challenge rows linked to a closing session."""
     for kind in (_CHALLENGE, _PROOF):
         record = session.get(kind)

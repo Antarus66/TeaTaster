@@ -1,13 +1,11 @@
 """Lock the account before the same rows used by saves and trash."""
 
-from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import User
-from django.contrib.sessions.models import Session
 from django.core.exceptions import PermissionDenied
 from django.db import connection, transaction
 
 from tea.features.accounts.models import Identity
-from tea.features.accounts.services import remove_verification_markers
+from tea.features.accounts.services import expire_owner_sessions
 from tea.features.collection.models import Tea
 from tea.features.retention.services import record_account_erasure
 from tea.features.sharing.models import ShareLink
@@ -30,14 +28,6 @@ def export_snapshot(user, *, authorize, render):
         if not provider:
             raise PermissionDenied
         render(snapshot(user, provider))
-
-
-def _expire_sessions(owner):
-    for session in Session.objects.iterator(chunk_size=100):
-        data = session.get_decoded()
-        if data.get(SESSION_KEY) == str(owner.pk):
-            remove_verification_markers(data)
-            session.delete()
 
 
 def _lock_rows(rows):
@@ -64,7 +54,7 @@ def erase_account(owner_id, *, authorize):
         _lock_rows(rows)
     # A single identity event covers every dependent row on restore.
     record_account_erasure(identity.pk)
-    _expire_sessions(owner)
+    expire_owner_sessions(owner)
     grants.delete()
     tastings.delete()
     teas.delete()

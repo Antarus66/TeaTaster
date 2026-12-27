@@ -106,3 +106,11 @@ Run the boundary fixtures from the root.
 ```sh
 PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests -p test_boundaries.py
 ```
+
+## Account deletion
+
+The account data service calls `accounts.services.expire_owner_sessions`
+inside the locked erasure transaction. Only the account service reads
+authentication session fields and deletes the challenge and proof markers.
+The data service cannot import marker helpers. The two-device export proof
+and erasure test verifies the boundary and rollback tests protect other owners.

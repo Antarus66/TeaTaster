@@ -23,7 +23,7 @@ After group 1 reserve security fixtures and the relevant deployment configuratio
 Run after the retention recovery contract is available. Own verification only. Use existing infrastructure interfaces and disposable databases.
 
 - [ ] 3.1 Verify automatic protected backups and storage permissions. Check expiry of current and historical copies without creating a rotation workflow.
-- [ ] 3.2 Test isolated restore to an empty target, missing erasure evidence, stale grants and restored sessions. Verify live records remain untouched.
+- [x] 3.2 Test isolated restore to an empty target, missing erasure evidence, stale grants and restored sessions. Verify live records remain untouched.
 - [ ] 3.3 Demonstrate the safe rollback sequence and failure behavior with a compatible revision. Confirm release stays closed until revalidation and independent approval.
 
 ## 4. Combined integration
@@ -43,3 +43,22 @@ After group 4 an authorized operator provides access to the intended private can
 - [ ] 5.1 Verify real host, deployment warnings, TLS, origins, cookies, all providers, staff MFA, rate limits, CSP, security and availability alert delivery. Reference current hardening evidence for tasks 5.3 and 5.4.
 - [ ] 5.2 Verify a protected backup, an isolated restore and an approved rollback target for this candidate. Confirm all conditional duties have a verified disposition.
 - [ ] 5.3 Produce the candidate-specific decision with redacted evidence and explicit remaining blockers. Verify that even a successful check leaves public release subject to separate operator approval.
+
+## Isolated restore evidence
+
+Task 3.2 passed against the account and verification-marker changes in
+`8b8bafc`. Run `python3 -B testing/deployment/restore_privacy.py` from the
+repository root. The test registered a synthetic guest with the Czech
+terms, saved a draft, read history, shared a tasting and verified an
+attachment after a fresh simulated provider exchange. It backed up the
+database before an account deletion from another device, a grant withdrawal
+and an automatic expiry. The dry run counted one. Repeated cleanup removed
+one and zero.
+
+The empty destination rejected an interrupted import and a second import.
+A missing journal entry rolled back the attempted replay. Both successful
+passes left one unaffected member, a private tasting, a purge receipt,
+no grants and no sessions. The stale watermark was refused. The source
+kept its original journal and surviving member session. Neither disposable
+project started a public listener. The [follow-up register](follow-up.md)
+lists the outstanding production checks and the separate rollback decision.
