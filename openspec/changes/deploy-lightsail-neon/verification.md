@@ -4,33 +4,52 @@ This record covers the local hosting branch, based on d48bb5f. It does not
 authorize spending, staging, deployment or any change to main. Local checks
 are checkpoints. Never copy a receipt between revisions.
 
-## Integration order
+## Combined launch review
 
-The [launch plan](../verify-public-launch-readiness/parallel-plan.md) owns
-the nine application changes. Its implementer is preparing a tested handoff
-on a branch with common ancestors. Wait for that exact revision. Do not mix
-in the separately exported nine-change review diff. Preserve the two local
-archives, account and consent work, the approved single-page layout, the
-three languages and the original visual references. Compare changes from
-the common ancestor, including any prototypes deliberately retired there.
+Merge `732a8ab` combined hosting `cfed9a4` and the verified launch handoff
+`3ea7865`. It excludes the separate nine-change review branch. The two
+conflicts concerned the dependency inventory and the completed terms UI
+check. The reviewed inventory includes the recovery libraries. The UI
+check passed again. Commit `584c25a` checks encryption evidence, and
+`710e0f3` adds real certificate tests and validates the managed credentials
+before rendering a deployment.
 
-| Area | Required before marking the combined revision ready |
+The [launch schedule](../verify-public-launch-readiness/parallel-plan.md)
+and [launch verification](../verify-public-launch-readiness/verification.md)
+identify the product owners. All nine outcomes are present in this checkout.
+There is one migration chain through 0016, one v2 type and validator pair,
+one set of notice snapshots, one shared release decision and one set of
+account and consent fixtures. These match the handoff. No new migration
+or notice version was necessary. The shared input fingerprint starts with
+`cfc4a14f886c`.
+
+| Launch change | Local result and remaining dependency |
 | --- | --- |
-| Identity and rights | Compare the operator record with the controlled domain, public address, contact routes, approved copyright and final upstream notices. Resolve missing distribution rights. |
-| Notices and acceptance | Keep previews ineligible. Review supplier and transfer facts, compare the effective digest across the built UI and API, and test registration, renewal, cancellation and historical receipts. |
-| Account | Merge verified export, protected erasure and device proof cleanup. Retest both media, stale controls, cross-tab expiry and changing owners. Preserve access during required terms updates. |
-| Retention | Keep the restricted retention job, its runtime mapping and verify_runtime_access alongside managed reader grants and production liveness. Check delivery on every removal, the independent watermark and restored sessions. |
-| Sharing and authentication | Verify note selection, revocation after restore, cache and log controls, provider callback races, provider-specific deletion rules and the reporting determination. |
-| Readiness and hardening | Run every check on a clean combined revision. Match the private host, rollback target, independent evidence and all conditional decisions before asking the owner to publish. Keep hardening 5.3 and 5.4 open until verified there. |
+| Application identity | Archived. The approved operator and copyright remain separate from fixture contacts. Verify domain, business address and mail routes. |
+| Source ownership | Keep all reviewed notices. Resolve the [distribution holds](../../../THIRD_PARTY_NOTICES.md) on the final artifacts. |
+| Public legal information | Seven builder checks passed. Both image contexts match 12 immutable preview notices. A reviewed public version and actual provider facts are pending. |
+| Terms acceptance | Registration, renewal, cancellation and pending access passed. Preview notices remain ineligible. |
+| Account | The one-page layout, verified export, erasure and cross-device proof checks passed. Verify the privacy contact before launch. |
+| Data retention | Archived local policy. The job uses only the runtime password file. Verify real journal access, delivery, scheduled runs and disposal of every backup version. |
+| Sharing | Revocation survived restore. Resolve the conditional reporting decision. |
+| Sign-in | Mock GitHub, Google and Facebook exchanges passed. Verify actual registration, callback and deletion settings with each provider. |
+| Readiness | Keep the [follow-up register](../verify-public-launch-readiness/follow-up.md) open. Hardening 5.3 and 5.4 require the intended private host. |
 
-Use [the recovery guide](../../../deployment/DRILL.md) and run
-`python3 -B testing/deployment/restore_privacy.py` from the root once the
-launch fixture is integrated. Include that fixture and the restricted
-retention rehearsal in CI after the handoff. Check the planned day-30
-expiry on all stored versions. No additional backup rotation scheme,
-application error tracker or licence automation is included.
+The continuity check requires 28 live Storybook prototype IDs under
+`c107b2b`. Keep the Launch study pending a decision on the conflicting
+cleanup tasks. No prototype ships as a production route.
 
-## Rehearsal results
+## Combined local results
+
+- Both backend modes passed 112 harness tests, 322 Django tests and 21 without historical adapters. No failures, skips, missing or duplicate IDs. The populated upgrade and read-only rollback preserved the historical data. The harness counted 16 migrations, 181 compatibility requests, 26 schema operations and 170 stable seed identifiers.
+- Strict frontend verification passed 384 unit tests, 364 Storybook checks, 19 visual boards, the build and continuity review. All 128 mock gateway journeys passed. At `710e0f3`, 12 independent guest-to-erasure journeys made 3,879 requests in three languages across desktop and phone. Each shared result changed from 200 to 404. There were no third-party requests or unexpected API routes.
+- Development generation and pair verification passed without drift. The strict disposable gateway checked 258 responses and 210 retired cases. Always regenerate the local report on the exact final revision. Never reuse the source digest from either parent.
+- All 76 deployment tests passed. The managed test used an isolated PostgreSQL 17 listener with a temporary certificate. It required TLS and refused both an unknown issuer and a mismatched hostname. Missing credentials and stale values after rotation were refused without printing the secret. Compose defaults and reader isolation passed.
+- The [recovery rehearsal](../../../deployment/DRILL.md) and `testing/deployment/restore_privacy.py` applied removals twice. No restored sessions or revoked grants remained. Missing events and a stale watermark blocked recovery. The source and unrelated records stayed intact. The restricted timer check refused excess rights, extra secret mounts and serving credentials. The new CI steps run these checks and the twelve full journeys.
+- The mock storage checks now require encryption metadata on writes, receipt reads, archive metadata and restore reads. A checksum alone cannot pass. Live encryption, permissions, actual deletion by day 30 and alert delivery remain unverified. Keep both protected switches off.
+- At `710e0f3` the three linux/amd64 production images built locally. The constrained gateway test passed with its synthetic API upstream. The simulated PR produced `eligible=false`. The real Compose application passed local HTTPS checks, role separation, interrupted import, credential rotation and read-only rollback. Workflow lint, eight policy rejection tests and the local dependency and secret scans passed. Hosted CI and cloud timing remain pending.
+
+## Earlier hosting checkpoints
 
 - The account and consent checkpoint passed type checking and 66 focused HTTP and account tests. The 26-operation development schema and runtime validator pair regenerated without drift. The strict live run at 28f4bec passed 258 responses, 210 retired denials, 146 offline response examples and 22 transport checks. The receipt test rejected stale time, wrong mode, altered source, revision or pair and incomplete inventories.
 - On the hosting branch, `python3 testing/backend/verify.py` and its strict mode passed. The harness counted 111 checks, 309 Django tests plus 21 without historical adapters, 181 historical HTTP requests, 16 migrations and 170 stable seed identifiers. No skips or missing test IDs were reported. The inventory of 635 scenarios is not proof of their behavior. The populated upgrade check covered existing data, read-only rollback, migrated consent, purge and exact replay.

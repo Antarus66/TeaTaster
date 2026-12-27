@@ -12,7 +12,7 @@ Start here. One integrator owns the setting names, candidate schema, state trans
 - [x] 1.2 Define the Compose and Lightsail profiles, secret recipients, health endpoints, release fingerprint, backup receipt and closed/private/public transitions. Add valid and invalid fixture tests, including mismatched controls and concurrent attempts. Document these contracts in the deployment guide.
 - [x] 1.3 Add restartable setup checks with browser and CLI instructions for the implementing agent. Simulate an existing resource, interrupted login, denied charge and resource collision. Verify no duplicate provisioning, unrelated changes, leaked values or inferred authorization.
 
-- [ ] 1.4 Record the reviewed launch handoff and combined revision. Match all nine outcomes in the [launch schedule](../verify-public-launch-readiness/parallel-plan.md) to the responsible changes. Check for duplicate migrations, generated contracts, announcement versions and conflicting shared fixtures. Keep isolated local work moving during review.
+- [x] 1.4 Record the reviewed launch handoff and combined revision. Match all nine outcomes in the [launch schedule](../verify-public-launch-readiness/parallel-plan.md) to the responsible changes. Check for duplicate migrations, generated contracts, announcement versions and conflicting shared fixtures. Keep isolated local work moving during review.
 
 ## 2. Continuous verification
 
@@ -31,7 +31,7 @@ After group 1, the CI owner can work alongside groups 3 and 4. Own CI workflows 
 
 After group 1, the runtime owner edits `backend/config/`, the cloud gateway profile with the integrator owning the production Compose probe edit, cloud image definitions and their fixtures. Serialize changes to shared settings and Compose with the integrator. Coordinate migration fixtures with `add-czech-language`.
 
-- [ ] 3.1 Implement and document validated external connections, direct TLS verification, job-specific inputs and the existing Compose defaults. Test incorrect hosts, CA failures, missing secrets, rotation, redaction and no silent fallback.
+- [x] 3.1 Implement and document validated external connections, direct TLS verification, job-specific inputs and the existing Compose defaults. Test incorrect hosts, CA failures, missing secrets, rotation, redaction and no silent fallback.
 - [x] 3.2 Adapt SQL role provisioning, runtime verification and backup grants. Rehearse fresh, populated, repeated, concurrent and interrupted setup with the existing advisory lock and atomic grants. Check seeding, sequence access, denied elevated privileges and absence of privileged inputs in serving containers.
 - [x] 3.3 Remove repeated API database probes from production Compose and exclude them from Lightsail. Require fresh private readiness at startup, restart, release and on demand. Use database-free liveness thereafter. Test unresponsive workers, no queries during routine probes, pending migrations, outage, wake, bounded retries, no duplicate saves and denied public readiness. Document each signal and its consumers.
 - [x] 3.4 Render the single-node deployment with loopback upstreams and one gateway endpoint. Add a constrained smoke test using the production images. Verify ordering, process recovery and the unchanged local, mock, legacy callback and production Compose paths.
