@@ -69,7 +69,7 @@ def fixture(archive):
         files = ["views", "urls"]
         if feature in ("collection", "sharing"):
             files.append("serializers")
-        if feature == "collection":
+        if feature in ("collection", "tastings/trash"):
             files.append("services")
         for name in files:
             path = source / "tea/features" / feature / (name + ".py")
