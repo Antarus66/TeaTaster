@@ -24,7 +24,7 @@ Run after the retention recovery contract is available. Own verification only. U
 
 - [ ] 3.1 Verify automatic protected backups and storage permissions. Check expiry of current and historical copies without creating a rotation workflow.
 - [x] 3.2 Test isolated restore to an empty target, missing erasure evidence, stale grants and restored sessions. Verify live records remain untouched.
-- [ ] 3.3 Demonstrate the safe rollback sequence and failure behavior with a compatible revision. Confirm release stays closed until revalidation and independent approval.
+- [x] 3.3 Demonstrate the safe rollback sequence and failure behavior with a compatible revision. Confirm release stays closed until revalidation and independent approval.
 
 ## 4. Combined integration
 
