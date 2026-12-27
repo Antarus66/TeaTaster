@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { pointer } from '#verification/openapi/document.mjs';
 
+const readiness = '/api/v1/ready/';
 const methods = ['get', 'head', 'post', 'patch', 'delete', 'put', 'options', 'trace'];
 export const key = (row) => [row.method, row.path, row.status, row.media ?? '-'].join(' ');
 
@@ -21,7 +22,10 @@ function checkRoute(routes, path, method) {
   const parts = path.split('/');
   const dynamic = (part) => /^\{[^{}]+\}$/.test(part);
 
-  if (!/^\/api\/v[12]\//.test(path) || parts.some((part) => /[{}]/.test(part) && !dynamic(part))) {
+  if (
+    (path === readiness && method !== 'GET') ||
+    parts.some((part) => /[{}]/.test(part) && !dynamic(part))
+  ) {
     throw Error('Unsupported route ' + path);
   }
 
@@ -49,7 +53,9 @@ function bindings(doc) {
   const names = new Map();
 
   for (const [path, entry] of Object.entries(doc.paths)) {
-    if (!path.startsWith('/api/v2/')) continue;
+    if (path === readiness) continue;
+
+    if (!path.startsWith('/api/v2/')) throw Error('Unsupported route ' + path);
 
     const route = resolve(doc, entry);
 
