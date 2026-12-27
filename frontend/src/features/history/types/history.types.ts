@@ -1,3 +1,4 @@
+import type { TrashDocument } from '@/features/history/types/controls';
 import type { paths } from '@/shared/types/schema';
 import type { Summary } from '@/shared/types/tasting';
 
@@ -15,7 +16,7 @@ export type TeaTypesResponse = Types['responses'][200]['content']['application/j
 export type TrashPageResponse = Trash['responses'][200]['content']['application/json'];
 export type TrashRow = TrashPageResponse['results'][number];
 export type TrashEntry = Readonly<Pick<TrashRow, 'id' | 'entry_version'>>;
-export type TrashItem = Summary & TrashEntry;
+export type TrashItem = Summary & TrashEntry & { readonly from?: TrashDocument };
 export type TrashQuery = NonNullable<Trash['parameters']['query']>;
 export type RestoreId = Restore['parameters']['path']['id'];
 export type PurgeBody = Purge['requestBody']['content']['application/json'];
