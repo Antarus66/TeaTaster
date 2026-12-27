@@ -1,5 +1,5 @@
 const { pattern, matches } = require('#browser/shared/api/protocol.js');
-const { respond } = require('#browser/shared/api/mocks.js');
+const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, choiceId } = require('#browser/shared/contracts.js');
 const { filter } = require('#browser/history/filters.js');
@@ -8,6 +8,7 @@ test('staged dates and options survive rotation, apply once and preserve criteri
   page,
 }) => {
   const requests = [];
+  await currentTerms(page);
   await page.route(pattern('session/'), (r) => respond(r, session('Owner')));
   await page.route(pattern('tea-types/'), (r) => respond(r, [{ id: 2, name: 'Green' }]));
   await page.route(matches('tastings/'), (r) => {
@@ -72,6 +73,7 @@ test('all seven criteria remain stable across locale changes and stale results',
   const delayed = new Promise((resolve) => {
     release = resolve;
   });
+  await currentTerms(page);
   await page.route(pattern('session/'), (r) => respond(r, session('Owner')));
   await page.route(pattern('tea-types/'), (r) => respond(r, [{ id: 2, name: 'Green' }]));
   await page.route(matches('tastings/'), async (r) => {

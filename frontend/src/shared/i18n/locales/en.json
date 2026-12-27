@@ -1,4 +1,17 @@
 {
+  "registration": {
+    "join": "Create account",
+    "registration": "Review the Privacy Policy before you continue.",
+    "agree": "I agree to the Terms of Use.",
+    "title": "Review terms",
+    "required": "Please review and accept the current terms to save changes. You can still access your account or sign out.",
+    "notice": "The terms have changed. No new agreement is needed.",
+    "accept": "Accept terms",
+    "later": "Continue without accepting",
+    "stale": "The terms changed. Read the new version before agreeing.",
+    "unavailable": "We couldn’t verify the terms. Try again.",
+    "submitted": "Agreement recorded. Refreshing your session…"
+  },
   "notices": {
     "legal": "Operator",
     "privacy": "Privacy",

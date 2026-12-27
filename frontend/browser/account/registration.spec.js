@@ -1,0 +1,83 @@
+const { pattern, endpoint, vendor } = require('#browser/shared/api/protocol.js');
+const { respond, reject, terms } = require('#browser/shared/api/mocks.js');
+const { test, expect } = require('#browser/shared/api/traffic.js');
+
+test('stale registration requires fresh consent and cancellation keeps the guest tasting', async ({
+  page,
+}) => {
+  await page.goto('/new-degustation');
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  const draft = () => page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0]);
+  await expect.poll(async () => Object.keys((await draft()).picks).length).toBe(1);
+  const original = await draft();
+  let active = true;
+  let submissions = 0;
+  let reviews = 0;
+
+  await page.route(pattern('session/'), async (route) => {
+    if (!active) return route.fallback();
+
+    if (route.request().method() === 'DELETE') {
+      expect(route.request().headers()['x-csrftoken']).toBeTruthy();
+      active = false;
+      return route.fulfill({ status: 204 });
+    }
+
+    const response = await route.fetch();
+    const { data, _links } = await response.json();
+    return route.fulfill({
+      response,
+      contentType: vendor,
+      json: {
+        data,
+        _links: { ..._links, terms: { href: endpoint('account/terms/') } },
+        _actions: {
+          'sign-out': {
+            href: endpoint('session/'),
+            method: 'DELETE',
+            input: 'sign-out',
+            type: 'none',
+            requires: ['csrf'],
+            values: {},
+          },
+        },
+      },
+    });
+  });
+  await page.route(pattern('account/terms/'), (route) => {
+    if (route.request().method() === 'POST') {
+      submissions++;
+      return reject(route, 409);
+    }
+
+    reviews++;
+
+    if (reviews === 1) return reject(route, 503);
+
+    return respond(route, terms('registration'));
+  });
+  await page.reload();
+  const card = page.getByRole('main');
+  await card.getByRole('button', { name: 'Retry' }).click();
+  const create = card.getByRole('button', { name: 'Create account' });
+  await expect(create).toBeDisabled();
+  const link = card.getByRole('link', { name: 'Terms of use' });
+  await link.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(link).toBeFocused();
+  const check = card.getByRole('checkbox');
+  await expect(check).not.toBeChecked();
+  await check.check();
+  await create.click();
+  await expect(card.getByRole('alert')).toContainText('The terms changed');
+  await expect(check).not.toBeChecked();
+  await expect(create).toBeDisabled();
+  await card.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('button', { name: 'Remove Lemon' })).toBeVisible();
+  expect((await draft()).id).toBe(original.id);
+  expect((await draft()).picks).toEqual(original.picks);
+  expect(submissions).toBe(1);
+  expect(reviews).toBeGreaterThanOrEqual(3);
+  expect(active).toBe(false);
+});
