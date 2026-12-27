@@ -26,7 +26,7 @@ export function NoticeBody({ entry, headingId }: { entry?: Notice; headingId?: s
   }).format(new Date(entry.effectiveAt));
 
   return (
-    <article lang={entry.language} className={styles.document}>
+    <article lang={entry.language} className={styles.document} tabIndex={headingId ? 0 : undefined}>
       <Heading id={headingId} size={headingId ? 'card' : 'page'} level={headingId ? 2 : 1}>
         {title}
       </Heading>
