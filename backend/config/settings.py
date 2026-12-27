@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
-from .social import PROVIDERS
+from .social import PROVIDERS, provider_options
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -166,15 +166,19 @@ AUTHENTICATION_BACKENDS = [
 ]
 SOCIALACCOUNT_PROVIDERS = {
     name: {
+        **options,
         "APP": {
             "client_id": os.getenv(name.upper() + "_ID", ""),
             "secret": os.getenv(name.upper() + "_SECRET", ""),
-        }
+        },
     }
-    for name in PROVIDERS
+    for name, options in provider_options().items()
 }
 SOCIALACCOUNT_ADAPTER = "tea.features.accounts.adapters.SocialAccountAdapter"
+SOCIALACCOUNT_STORE_TOKENS = False
+SOCIALACCOUNT_QUERY_EMAIL = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
 ACCOUNT_UNIQUE_EMAIL = False
 ACCOUNT_EMAIL_VERIFICATION = "none"
 LOGIN_REDIRECT_URL = "/"
