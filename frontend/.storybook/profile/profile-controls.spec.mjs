@@ -151,6 +151,12 @@ for (const [story, width] of [
     await open(page, story);
     const group = page.getByRole('tablist').first();
     const active = group.getByRole('tab', { selected: true });
+
+    // The desktop story runs its own keyboard sequence, ending on the plan.
+    if (story === 'tabs-and-panels') {
+      await expect(group.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
+    }
+
     await active.focus();
     await page.evaluate(() => document.fonts.ready);
 

@@ -148,22 +148,28 @@ test.describe('native gestures', () => {
     const x = Math.round(left + width / 2);
     const y = Math.round(top + height / 2);
     const before = await stage.getAttribute('data-angle');
-    await client.send('Input.synthesizePinchGesture', {
-      x,
-      y,
-      scaleFactor: 1.75,
-      gestureSourceType: 'touch',
-    });
+    const touch = (type, touchPoints) =>
+      client.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const fingers = (distance) => [
+      { id: 0, x: x - distance, y },
+      { id: 1, x: x + distance, y },
+    ];
+    await touch('touchStart', fingers(40));
+
+    for (const distance of [50, 65, 80, 95, 110]) {
+      await touch('touchMove', fingers(distance));
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+    }
+
+    await touch('touchEnd', []);
     await expect.poll(() => page.evaluate(() => visualViewport.scale)).toBeGreaterThan(1.1);
     await expect(stage).toHaveAttribute('data-angle', before);
     await expect(stage).toHaveAttribute('data-zoom', '1.00');
     await client.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
     await expect.poll(() => page.evaluate(() => visualViewport.scale)).toBe(1);
-    const drag = (type, touchPoints) =>
-      client.send('Input.dispatchTouchEvent', { type, touchPoints });
-    await drag('touchStart', [{ x, y }]);
-    await drag('touchMove', [{ x: x + 68, y: y + 11 }]);
-    await drag('touchEnd', []);
+    await touch('touchStart', [{ x, y }]);
+    await touch('touchMove', [{ x: x + 68, y: y + 11 }]);
+    await touch('touchEnd', []);
     await expect(stage).not.toHaveAttribute('data-angle', before);
     await expect(stage).toHaveAttribute('data-zoom', '1.00');
   });

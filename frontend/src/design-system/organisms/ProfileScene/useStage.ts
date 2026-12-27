@@ -313,6 +313,18 @@ export function useStage({
   }
 
   function down(e: PointerEvent<HTMLCanvasElement>) {
+    // Let the browser own a pinch before its first move can rotate the tower.
+    if (e.pointerType === 'touch' && !e.isPrimary) {
+      const press = drag.current;
+      drag.current = null;
+
+      if (press && e.currentTarget.hasPointerCapture(press.id)) {
+        e.currentTarget.releasePointerCapture(press.id);
+      }
+
+      return;
+    }
+
     if (moving || e.button !== 0 || drag.current) return;
 
     show(undefined);

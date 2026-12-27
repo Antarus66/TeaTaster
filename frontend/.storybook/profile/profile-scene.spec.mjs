@@ -119,28 +119,30 @@ test('both label sets toggle independently, and orbit, zoom and reset preserve s
 test('a direct sweep reverses from the visible pose, and a motion preference change stops it', async ({
   page,
 }) => {
+  const start = new Date('2026-01-01T12:00:00Z');
+  await page.clock.install({ time: start });
   await open(page, 'transition');
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
   const tabs = page.getByRole('tab');
   await tabs.nth(2).click();
   const stage = page.locator('[data-ready]');
   await expect(stage).toHaveAttribute('data-ready', 'moving');
+  await page.clock.fastForward(1600);
   await expect.poll(async () => Number(await stage.getAttribute('data-lift'))).toBeGreaterThan(0.1);
   await expect(stage).toHaveAttribute('data-unfold', '1.000');
+  await page.clock.fastForward(1000);
   await expect(stage).toHaveAttribute('data-ready', '3d');
   await stage.locator('canvas').press('ArrowRight');
   await tabs.first().click();
+  await page.clock.fastForward(600);
   await expect.poll(async () => Number(await stage.getAttribute('data-lift'))).toBeLessThan(0.9);
-  // Change direction in the same frame and read the first displayed pose.
-  const [before, after] = await page.evaluate(async () => {
-    const surface = document.querySelector('[data-ready]');
-    const before = surface.dataset.lift;
-    document.querySelectorAll('[role=tab]')[2].click();
-    await Promise.resolve();
-
-    return [before, surface.dataset.lift];
-  });
+  // Hold the frame while React commits the reversal, even on a busy runner.
+  const before = await stage.getAttribute('data-lift');
   expect(Number(before)).toBeGreaterThan(0);
-  expect(after).toBe(before);
+  await tabs.nth(2).click();
+  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
+  expect(await stage.getAttribute('data-lift')).toBe(before);
+  await page.clock.fastForward(1000);
   await expect(stage).toHaveAttribute('data-ready', '3d');
   await expect(stage).toHaveAttribute('data-angle', '-0.45');
   await tabs.first().click();

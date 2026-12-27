@@ -272,6 +272,7 @@ it('releases pending pointer capture, observers, media listeners and animation f
   fireEvent.pointerDown(canvas, {
     pointerId: 5,
     pointerType: 'touch',
+    isPrimary: true,
     button: 0,
     clientX: 21,
     clientY: 100,
@@ -280,9 +281,18 @@ it('releases pending pointer capture, observers, media listeners and animation f
   fireEvent.pointerCancel(canvas, { pointerId: 5 });
   fireEvent.pointerUp(canvas, { pointerId: 5 });
   expect(canvas.releasePointerCapture).toHaveBeenCalledWith(5);
+  const firstFinger = { pointerType: 'touch', pointerId: 8, isPrimary: true, button: 0 };
+  const angle = canvas.parentElement?.dataset.angle;
+  fireEvent.pointerDown(canvas, firstFinger);
+  fireEvent.pointerDown(canvas, { ...firstFinger, pointerId: 9, isPrimary: false });
+  fireEvent.pointerMove(canvas, { ...firstFinger, clientX: 65 });
+  fireEvent.pointerUp(canvas, firstFinger);
+  expect(canvas.releasePointerCapture).toHaveBeenCalledWith(8);
+  expect(canvas.parentElement?.dataset.angle).toBe(angle);
   fireEvent.pointerDown(canvas, {
     pointerId: 6,
     pointerType: 'touch',
+    isPrimary: true,
     button: 0,
     clientX: 21,
     clientY: 100,
