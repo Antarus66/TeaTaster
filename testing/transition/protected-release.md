@@ -1,13 +1,14 @@
 # Protected release A
 
-The source revision below is retained on
-`codex/rest-1226-2337/protected-a`. It includes the two corrected API
+The full history of `main` contains the protected release. To recover it,
+use the exact commit in [Strict API evidence](#strict-api-evidence)
+and follow the [recovery procedure](../recovery/RELEASE.md).
+The release includes the two corrected API
 versions, their generated declarations and validators, the development
 and production-shaped gateway definitions, and the explicit v1 switch.
 The default document selects v2. Recovery uses the same additive
 migrations and the latest database. No older application can be used as
-a writable rollback. See testing/transition/inventory.md for the full map
-and testing/recovery/RELEASE.md for the procedure.
+a writable rollback. See the [consumer inventory](inventory.md) for the full map.
 
 On 27 December 2026 the Tea Taster release owner confirmed directly
 that the app and v1 clients had never been distributed beyond local
