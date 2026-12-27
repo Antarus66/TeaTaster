@@ -13,6 +13,7 @@ import { readSession, termsSource } from '@/features/account/services/session';
 
 afterEach(() => {
   cleanup();
+  localStorage.removeItem('tea.drafts');
   resetDiscovery();
   vi.unstubAllGlobals();
 });
@@ -69,18 +70,21 @@ function pendingSession(csrf: string) {
   );
 }
 
-function pendingReview() {
+function pendingReview(change: { version?: string; digest?: string } = {}) {
   const path = '/api/v2/account/terms/';
   const entry = notice('terms', 'en');
 
   if (!entry) throw Error('Expected the current English terms');
 
-  const { kind, locale, version, language, digest } = entry;
+  const { kind, locale, language } = entry;
+  const { version = entry.version, digest = entry.digest } = change;
   const data = {
     state: 'registration',
     version,
     receipt: null,
-    documents: [{ kind, locale, version, language, digest, path: entry.path }],
+    documents: [
+      { kind, locale, version, language, digest, path: '/terms?lang=en&version=' + version },
+    ],
   };
   return Response.json(
     { data, ...offered({ path, method: 'GET' }, data) },
@@ -124,6 +128,85 @@ test('focus hides pending decisions until the replacement registration has a fre
   expect(await screen.findByRole('checkbox', { checked: false })).toBeTruthy();
   expect(screen.getByRole('button', create).hasAttribute('disabled')).toBe(true);
   expect(screen.getByRole('button', cancel).hasAttribute('disabled')).toBe(false);
+  expect(request.mock.calls.map(([, options]) => options?.method)).toEqual([
+    'GET',
+    'GET',
+    'GET',
+    'GET',
+  ]);
+});
+
+test.each(['unknown version', 'changed digest'])(
+  'after a 409 with %s only an explicit Retry reloads the same page and leaves the draft untouched',
+  async (change) => {
+    const reload = vi.fn();
+    const url = '/new-degustation?draft=guest';
+    vi.stubGlobal('location', { href: url, search: '?draft=guest', reload });
+    const draft = JSON.stringify({ slots: { guest: [{ id: 'guest', picks: { lemon: 1 } }] } });
+    localStorage.setItem('tea.drafts', draft);
+    const conflict = Response.json(
+      {
+        type: 'urn:tea-taster:problem:draft-conflict',
+        status: 409,
+        title: 'Conflict',
+        detail: 'Changed',
+      },
+      { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+    );
+    const incompatible =
+      change === 'unknown version' ? { version: '999.0.0' } : { digest: '0'.repeat(64) };
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(pendingSession('original'))
+      .mockResolvedValueOnce(pendingReview())
+      .mockResolvedValueOnce(conflict)
+      .mockResolvedValueOnce(pendingReview(incompatible));
+    vi.stubGlobal('fetch', request);
+    const card = render(<PendingGate />);
+    fireEvent.click(await screen.findByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Create account' })).toBeNull();
+    expect(reload).not.toHaveBeenCalled();
+    fireEvent.click(retry);
+    expect(reload).toHaveBeenCalledExactlyOnceWith();
+    expect(location.href).toBe(url);
+    expect(localStorage.getItem('tea.drafts')).toBe(draft);
+    expect(request.mock.calls.map(([, options]) => options?.method)).toEqual([
+      'GET',
+      'GET',
+      'POST',
+      'GET',
+    ]);
+
+    card.unmount();
+    resetDiscovery();
+    request.mockResolvedValueOnce(pendingSession('current')).mockResolvedValueOnce(pendingReview());
+    render(<PendingGate />);
+    expect(await screen.findByRole('checkbox', { checked: false })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Create account' }).hasAttribute('disabled')).toBe(
+      true,
+    );
+    expect(request.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
+    expect(reload).toHaveBeenCalledTimes(1);
+  },
+);
+
+test('a transient review failure retries discovery without reloading the application', async () => {
+  const reload = vi.fn();
+  vi.stubGlobal('location', { search: '', reload });
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(pendingSession('first'))
+    .mockRejectedValueOnce(Error('offline'))
+    .mockResolvedValueOnce(pendingSession('second'))
+    .mockResolvedValueOnce(pendingReview());
+  vi.stubGlobal('fetch', request);
+  render(<PendingGate />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+  expect(await screen.findByRole('checkbox', { checked: false })).toBeTruthy();
+  expect(reload).not.toHaveBeenCalled();
   expect(request.mock.calls.map(([, options]) => options?.method)).toEqual([
     'GET',
     'GET',

@@ -127,6 +127,8 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
   }
 
   const available = review && (state === 'notice' || reviewedDocument(review, locale));
+  // Rediscovery cannot update the immutable notice manifest in this page's bundle.
+  const reloadPage = () => location.reload();
   return (
     <Registration
       key={[locale, review?.data.version, stage === 'stale'].join('/')}
@@ -134,7 +136,7 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
       stage={!available || failed ? 'unavailable' : stage}
       version={review?.data.version}
       onAgree={agree}
-      onRetry={refresh}
+      onRetry={review && !available ? reloadPage : refresh}
       onLeave={leave}
     />
   );
