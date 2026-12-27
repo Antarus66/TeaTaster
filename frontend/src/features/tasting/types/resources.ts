@@ -15,6 +15,9 @@ export type ReceiptResponse = Save['responses'][200 | 201]['content']['applicati
 
 type Current = paths['/api/v2/wheels/current/']['get'];
 type Pinned = paths['/api/v2/wheels/{id}/']['get'];
+export type CurrentWheelV2Response = Current['responses'][200]['content']['application/json'];
+export type PinnedWheelV2Response = Pinned['responses'][200]['content']['application/json'];
+export type PinnedWheelV2Id = Pinned['parameters']['path']['id'];
 export type CurrentWheelEnvelope =
   Current['responses'][200]['content']['application/vnd.tea-taster+json'];
 export type PinnedWheelEnvelope =

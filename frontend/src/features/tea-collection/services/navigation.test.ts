@@ -7,53 +7,16 @@ import {
   writeTea,
 } from '@/features/tea-collection/services/teaService';
 
-const media = 'application/vnd.tea-taster+json';
-const owner = '23acdd77-5a8d-4c28-92cb-1256585286b9';
+import { kinds, media, page, result, session } from '@/features/tea-collection/fixtures/navigation';
+
 const transport = vi.fn<typeof fetch>();
-const href = (path: string) => ({ href: '/api/v2/' + path });
-
-function post(path: string, input: string) {
-  return {
-    ...href(path),
-    input,
-    type: 'application/json',
-    method: 'POST',
-    requires: ['csrf'],
-    values: {},
-  };
-}
-
-function session(id = owner) {
-  return Response.json(
-    {
-      data: { user: { id, name: 'Owner', role: 'member', image: null }, csrf: 'proof' },
-      _links: {
-        'current-wheel': href('wheels/current/'),
-        wheel: href('wheels/{id}/'),
-        'tea-types': href('tea-types/'),
-        teas: href('teas/{?archived}'),
-        tasting: href('tastings/{id}/'),
-        timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),
-        trash: href('trash/'),
-      },
-      _actions: {
-        'create-tea': post('teas/', 'create-tea'),
-        'save-tasting': post('tastings/', 'save-tasting'),
-        'sign-out': { ...post('session/', 'sign-out'), type: 'none', method: 'DELETE' },
-      },
-    },
-    { headers: { 'Content-Type': media } },
-  );
-}
 
 beforeEach(() => {
-  document.documentElement.dataset.teaApi = 'v2';
   vi.stubGlobal('fetch', transport.mockReset());
 });
 
 afterEach(() => {
   resetDiscovery();
-  delete document.documentElement.dataset.teaApi;
   vi.unstubAllGlobals();
 });
 
@@ -61,52 +24,6 @@ const edit = { name: 'Spring', type: 2, producer: 'Farm' };
 const tea = { ...edit, id: 1, type_name: 'Green', archived_at: null };
 const old = { ...tea, id: 2, archived_at: '2026-03-01T10:00:00Z' };
 const current = () => true;
-const headers = { 'Content-Type': media };
-
-function controls(row: typeof tea | typeof old, validator: string) {
-  const path = 'teas/' + row.id + '/';
-  const archive = row.archived_at === null;
-  const transition = archive ? 'archive' : 'reactivate';
-  const patch = (input: string) => ({
-    ...post(path, input),
-    method: 'PATCH',
-    validator,
-    requires: ['csrf', 'if-match'],
-  });
-  return {
-    _links: { self: href(path) },
-    _actions: {
-      'edit-tea': patch('edit-tea'),
-      [transition]: { ...patch(transition), values: { archive } },
-    },
-  };
-}
-
-function page(row: typeof tea | typeof old, tag: string, next: string | null = null) {
-  const self = href(row.archived_at ? 'teas/?archived=true' : 'teas/');
-  const url = self.href + '&cursor=' + encodeURIComponent(next ?? '');
-  return Response.json(
-    {
-      data: { results: [row], next },
-      _items: { [row.id]: controls(row, tag) },
-      _actions: {},
-      _links: next ? { self, next: { href: url } } : { self },
-    },
-    { headers: next ? { ...headers, Link: '<' + url + '>; rel="next"' } : headers },
-  );
-}
-
-function result(row: typeof tea | typeof old, status = 200) {
-  return Response.json({ data: row, ...controls(row, 'self') }, { status, headers });
-}
-
-function kinds() {
-  return Response.json(
-    { data: [{ id: 2, name: 'Green' }], _links: { self: href('tea-types/') }, _actions: {} },
-    { headers },
-  );
-}
-
 test('creates only through the session, then edits or archives with the exact displayed proof', async () => {
   transport
     .mockResolvedValueOnce(session())

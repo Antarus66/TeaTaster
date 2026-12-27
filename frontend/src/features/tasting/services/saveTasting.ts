@@ -1,4 +1,4 @@
-import { api, usingControls } from '@/shared/http';
+import { api } from '@/shared/http';
 import { readSession, submitTasting } from '@/features/tasting/services/api';
 import { discoverOwner, saveFrom } from '@/features/tasting/services/navigation/controls';
 import { submission, type Draft } from '@/features/tasting/models/draft';
@@ -45,7 +45,7 @@ export async function saveTasting(
 ) {
   const { id, owner } = draft;
   const pendingRevision = receiptRevision(draft);
-  const controlled = request === api && usingControls();
+  const controlled = request === api;
   const original = draft.pending || submission(draft);
   const pending = controlled ? structuredClone(original) : original;
 

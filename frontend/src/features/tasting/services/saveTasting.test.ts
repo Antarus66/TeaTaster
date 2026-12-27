@@ -1,7 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { api } from '@/shared/http';
+import { api, resetDiscovery } from '@/shared/http';
 import { ContractError, observeContracts } from '@/shared/http/validation/dispatch';
+import { href, media, session } from '@/features/tasting/fixtures/navigation';
 import { key, load, write } from '@/features/tasting/services/drafts';
 
 import { submission, type Draft } from '@/features/tasting/models/draft';
@@ -21,6 +22,17 @@ const draft: Draft = {
 };
 
 const pending = submission(draft);
+
+function receipt(draftId: string, id: number | string, status: number) {
+  return Response.json(
+    {
+      data: { draft_id: draftId, id },
+      _links: status === 201 ? { review: href('tastings/8/') } : {},
+      _actions: {},
+    },
+    { status, headers: { 'Content-Type': media } },
+  );
+}
 
 function operations(current = draft) {
   return {
@@ -51,7 +63,7 @@ test('retry uses the persisted payload and only acknowledges its own receipt', a
   expect(await saveTasting(locked, actions)).toBe('saved');
   expect(actions.request.mock.calls[1][1]).toBe(pending);
   expect(actions.request.mock.calls[3][1]).toBe(pending);
-  expect(actions.request.mock.calls[3]).toEqual(['tastings/', pending, 'POST', { version: 'v1' }]);
+  expect(actions.request.mock.calls[3]).toEqual(['tastings/', pending, 'POST', { version: 'v2' }]);
   expect(actions.acknowledge).toHaveBeenCalledExactlyOnceWith('local', 4, 8);
 });
 
@@ -79,16 +91,22 @@ test('a changed replay preserves local work and an exact purged receipt acknowle
   const source = { ...draft, owner, id, picks: { '1187b1ea-5453-42e5-b19c-0f54857cf029': [1] } };
   const original = submission(source);
   const changed = { ...original, notes: 'Changed' };
-  const session = {
-    csrf: 'sample',
-    user: { id: owner, role: 'member', name: 'Owner', image: null },
-  };
   const transport = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json(session))
-    .mockResolvedValueOnce(Response.json({ detail: 'Conflict' }, { status: 409 }))
-    .mockResolvedValueOnce(Response.json(session))
-    .mockResolvedValueOnce(Response.json({ draft_id: id, id: 8 }, { status: 200 }));
+    .mockResolvedValueOnce(session(owner))
+    .mockResolvedValueOnce(
+      Response.json(
+        {
+          type: 'urn:tea-taster:problem:conflict',
+          title: 'Conflict',
+          status: 409,
+          detail: 'Changed.',
+        },
+        { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+    .mockResolvedValueOnce(session(owner))
+    .mockResolvedValueOnce(receipt(id, 8, 200));
   vi.stubGlobal('fetch', transport);
   const actions = { ...operations(), request: api };
   const locked = { ...source, pending: changed };
@@ -99,16 +117,17 @@ test('a changed replay preserves local work and an exact purged receipt acknowle
   expect(transport).toHaveBeenCalledTimes(2);
   expect(await saveTasting({ ...source, pending: original }, actions)).toBe('saved');
   expect(transport.mock.calls.map(([url, options]) => [url, options?.body])).toEqual([
-    ['/api/v1/session/', undefined],
-    ['/api/v1/tastings/', JSON.stringify(changed)],
-    ['/api/v1/session/', undefined],
-    ['/api/v1/tastings/', JSON.stringify(original)],
+    ['/api/v2/session/', undefined],
+    ['/api/v2/tastings/', JSON.stringify(changed)],
+    ['/api/v2/session/', undefined],
+    ['/api/v2/tastings/', JSON.stringify(original)],
   ]);
   expect(actions.edit).not.toHaveBeenCalled();
   expect(actions.acknowledge).toHaveBeenCalledExactlyOnceWith(id, 4, 8);
 });
 
 afterEach(() => {
+  resetDiscovery();
   vi.unstubAllGlobals();
   localStorage.removeItem(key);
 });
@@ -161,16 +180,12 @@ test.each([200, 201])(
     const body = submission(source);
     write({ schema: 4, slots: { [owner]: [{ ...source, pending: body }] } });
     const before = localStorage.getItem(key);
-    const session = {
-      csrf: 'sample',
-      user: { id: owner, role: 'member', image: null, name: 'Tester' },
-    };
     const transport = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json(session))
-      .mockResolvedValueOnce(Response.json({ draft_id: id, id: '8' }, { status }))
-      .mockResolvedValueOnce(Response.json(session))
-      .mockResolvedValueOnce(Response.json({ draft_id: id, id: 8 }, { status }));
+      .mockResolvedValueOnce(session(owner))
+      .mockResolvedValueOnce(receipt(id, '8', status))
+      .mockResolvedValueOnce(session(owner))
+      .mockResolvedValueOnce(receipt(id, 8, status));
     vi.stubGlobal('fetch', transport);
     const actions = { ...operations(), request: api };
     const observe = vi.fn();
@@ -199,7 +214,7 @@ test.each([200, 201])(
 
       for (const i of [1, 3]) {
         expect(transport.mock.calls[i]).toEqual([
-          '/api/v1/tastings/',
+          '/api/v2/tastings/',
           expect.objectContaining({ method: 'POST', body: JSON.stringify(body) }),
         ]);
       }
