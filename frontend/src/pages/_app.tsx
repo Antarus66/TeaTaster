@@ -1,3 +1,5 @@
+import Head from 'next/head';
+import { publicIdentity } from '@/shared/constants';
 import { draftCleanup, Drafts } from '@/features/tasting';
 import '@/design-system/tokens/fonts/fonts.css';
 import '@/design-system/tokens/tokens.css';
@@ -23,6 +25,11 @@ function MyApp({ Component, pageProps, router, styleNonce }: AppProps & { styleN
 
   return (
     <DocumentTheme nonce={styleNonce}>
+      <Head>
+        <title>{publicIdentity.displayName}</title>
+        <meta name="application-name" content={publicIdentity.displayName} />
+        <meta property="og:site_name" content={publicIdentity.displayName} />
+      </Head>
       {router.pathname === '/share/[token]' ? (
         page
       ) : (

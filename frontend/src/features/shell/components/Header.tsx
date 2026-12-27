@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +28,7 @@ export default function Header() {
 
   const brand = (
     <Link className={`brand ${navigationStyles.brand}`} href="/" onClick={closeMenu}>
-      Tea Taster
+      {publicIdentity.displayName}
     </Link>
   );
 
