@@ -1,6 +1,6 @@
 import { reviewGroup, reviewMetadata } from '@/shared/models/tasting';
 import type { Display } from '@/shared/types/tasting';
-import type { PublicResponse } from '@/features/sharing/types/api';
+import type { PublicResponse } from '@/features/sharing/types/resources';
 
 export function publicDisplay(value: PublicResponse): Display {
   // Keep the public view private-field free even when response validation is disabled.

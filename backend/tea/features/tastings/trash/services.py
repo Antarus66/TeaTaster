@@ -7,7 +7,6 @@ from django.utils.timezone import now
 from tea.features.sharing.services import revoke_locked_link
 from tea.features.tastings.services import (
     lock_save_owner,
-    locked_tastings,
     record_purged_receipts,
 )
 
@@ -25,17 +24,6 @@ def locked_state_candidates(user):
         yield owner_tastings(user).select_for_update()
 
 
-@contextmanager
-def locked_move_candidates(user, *, restore):
-    """Lock the selected owner row in its expected source state."""
-    if restore:
-        with transaction.atomic():
-            yield trashed_tastings(user).select_for_update()
-    else:
-        with locked_tastings(user) as rows:
-            yield rows
-
-
 def set_tasting_state(tasting, *, trashed: bool):
     """Apply a transition in the caller's locked transaction."""
     if (tasting.deleted_at is not None) == trashed:
@@ -51,14 +39,6 @@ def set_tasting_state(tasting, *, trashed: bool):
         tasting.entry_version = None
     tasting.lifecycle_version = uuid4()
     tasting.save(update_fields=fields)
-
-
-def trash_tasting(tasting):
-    set_tasting_state(tasting, trashed=True)
-
-
-def restore_tasting(tasting):
-    set_tasting_state(tasting, trashed=False)
 
 
 @transaction.atomic

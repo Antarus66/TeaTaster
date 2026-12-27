@@ -3,6 +3,7 @@
 import json
 import os
 import uuid
+from urllib.parse import urlencode
 
 import django
 from django.apps import apps
@@ -13,8 +14,16 @@ from django.db.migrations.writer import MigrationWriter
 from django.urls import reverse
 
 
+def visitor(*, historical):
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    client.prefix = "/api/v1/" if historical else "/api/v2/"
+    return client
+
+
 def post(client, path, status=201, data=None, method="post", **extra):
-    result = getattr(client, method)("/api/v1/" + path, data, format="json", **extra)
+    result = getattr(client, method)(client.prefix + path, data, format="json", **extra)
     assert result.status_code == status, (method, status, result.status_code)
     return result.json() if status != 204 else None
 
@@ -25,7 +34,6 @@ def read(client, path, status=200):
 
 def populate():
     from django.contrib.auth.models import User
-    from rest_framework.test import APIClient
 
     from tea.models import CatalogNode, Head, Tea, TeaType
 
@@ -33,7 +41,7 @@ def populate():
     User.objects.create_user("test-member")
     User.objects.create_user("test-staff", is_staff=True)
     User.objects.create_superuser("test-admin")
-    client = APIClient()
+    client = visitor(historical=True)
     client.force_login(user)
     identity = read(client, "session/")["user"]["id"]
     kind = TeaType.objects.first()
@@ -100,17 +108,26 @@ def populate():
 
 
 def check_old_clients(client, state):
-    share = state["restored"] + "share/"
+    share = state["restored"] + "sharing/"
     private = read(client, share)
+    legacy = visitor(historical=True)
+    legacy.cookies["sessionid"] = state["session"]
     for method in ("post", "patch", "delete"):
         body = {"include_notes": True} if method == "patch" else None
-        denied = post(client, share, 428, body, method)
-        assert denied == {"detail": "Supply the current version"}
+        denied = post(legacy, state["restored"] + "share/", 404, body, method)
+        assert denied == {"detail": "Not found."}
+    body = {"enabled": True}
+    assert post(client, share, 428, body, "patch")["status"] == 428
+    denied = post(
+        client, share, 400, body, "patch", HTTP_X_SHARE_REVISION=str(uuid.uuid4())
+    )
+    assert denied["status"] == 400
     assert read(client, share) == private
     before = read(client, "trash/")
-    pk = state["removed"]["id"]
-    denied = post(client, "trash/empty/", 400, {"ids": [pk]})
-    assert denied == {"entry_versions": ["Expected a version for each distinct ID."]}
+    ids = {"ids": [state["removed"]["id"]]}
+    assert post(legacy, "trash/empty/", 404, ids) == {"detail": "Not found."}
+    denied = post(client, "trash/purges/", 400, ids)
+    assert denied["errors"][0]["pointer"] == "/entry_versions"
     assert read(client, "trash/") == before
 
 
@@ -122,25 +139,24 @@ def check_purge(client, state):
     pk = state["removed"]["id"]
     stale = {**versions, str(pk): str(uuid.uuid4())}
     batch = {"ids": [int(key) for key in versions], "entry_versions": stale}
-    denied = post(client, "trash/empty/", 409, batch)
-    assert denied == {"detail": "Trash entry changed. Review trash again."}
+    denied = post(client, "trash/purges/", 409, batch)
+    assert denied["type"] == "urn:tea-taster:problem:conflict"
     entries = read(client, "trash/")["results"]
     assert {str(row["id"]): row["entry_version"] for row in entries} == versions
     confirmation = {"ids": [pk], "entry_versions": {str(pk): versions[str(pk)]}}
-    post(client, "trash/empty/", 204, confirmation)
-    replay = client.post("/api/v1/tastings/", state["pending"], format="json")
+    post(client, "trash/purges/", 204, confirmation)
+    replay = client.post("/api/v2/tastings/", state["pending"], format="json")
     assert replay.status_code == 200 and "Location" not in replay
     assert replay.json() == state["removed"]
     changed = post(client, "tastings/", 409, state["pending"] | {"groups": []})
-    assert changed == {"detail": "Draft already saved with different content"}
+    assert changed["type"] == "urn:tea-taster:problem:draft-conflict"
     read(client, f"tastings/{pk}/", 404)
     assert Tea.objects.count() == before
 
 
 def exercise(state, action):
-    from rest_framework.test import APIClient
-
-    client = APIClient()
+    historical = action in {"baseline", "rollback"}
+    client = visitor(historical=historical)
     client.cookies["sessionid"] = state["session"]
     user = read(client, "session/")["user"]
     assert user["name"] == "test-owner"
@@ -150,21 +166,31 @@ def exercise(state, action):
 
     def public(key, status=200):
         token = state[key].split("/")[-1]
-        return read(APIClient(), "public/tastings/" + token + "/", status)
+        return read(
+            visitor(historical=historical), "public/tastings/" + token + "/", status
+        )
 
     assert "notes" not in public("active")
     assert public("consent")["notes"] == "synthetic"
     public("revoked", 404)
-    assert read(client, state["restored"] + "share/")["path"] is None
+    grant = "share/" if historical else "sharing/"
+    assert read(client, state["restored"] + grant)["path"] is None
     if action == "review":
         check_old_clients(client, state)
     if action == "write":
         check_purge(client, state)
-        post(client, state["item"], 200, {"rating": 5}, "patch")
+        tag = client.get(client.prefix + state["item"])["ETag"]
+        post(client, state["item"], 200, {"rating": 5}, "patch", HTTP_IF_MATCH=tag)
         post(client, "teas/", 201, {"name": "Young", "type": 1})
+    cursor = state["cursor"]
+    if not historical:
+        invalid = read(client, "teas/?" + urlencode({"cursor": cursor}), status=400)
+        assert invalid["status"] == 400
+        cursor = read(client, "teas/")["next"]
+        assert cursor and cursor != state["cursor"]
     return {
         "user": user,
-        "page": read(client, "teas/?cursor=" + state["cursor"]),
+        "page": read(client, "teas/?" + urlencode({"cursor": cursor})),
         "detail": read(client, state["item"]),
         "private": read(client, state["restored"]),
         "trash": read(client, "trash/"),

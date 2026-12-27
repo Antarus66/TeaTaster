@@ -21,7 +21,7 @@ export default class TeaDocument extends Document<{ nonce: string }> {
 
   render() {
     return (
-      <Html data-tea-api={process.env.TEA_API_VERSION === 'v2' ? 'v2' : 'v1'}>
+      <Html>
         <Head nonce={this.props.nonce} />
         <body>
           <Main />

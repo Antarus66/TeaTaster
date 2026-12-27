@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
+import { exactDraft } from './lifecycle.mjs';
 
 const require = createRequire(new URL('../../frontend/package.json', import.meta.url));
 const { chromium, expect } = require('@playwright/test');
@@ -42,7 +43,7 @@ export async function begin(page, version) {
   return owner;
 }
 
-// Only the three explicit button clicks can reach the real save endpoint.
+// Only explicit button clicks can reach the real save endpoint.
 // Drop responses after commit, keeping the real requests and receipts in memory.
 export async function track(page, origin, initial) {
   let version = initial;
@@ -110,6 +111,7 @@ export async function track(page, origin, initial) {
       assert.equal(new URL(page.url()).searchParams.get('saved'), String(receipt.id));
       assert.equal(Object.values(await slots(page)).flat().length, 0);
     }
+    return receipt;
   }
 
   async function pending(owner, count) {
@@ -134,6 +136,67 @@ export async function track(page, origin, initial) {
     select: (mode) => {
       version = mode;
     },
+  };
+}
+
+// Hold one retry between the v1 session check and the write. A second tab
+// starts its retry only after cutover, so even session discovery must fail.
+export async function staleTab(browser, origin, source, draft, inFlight = false) {
+  const page = await browser.newPage({
+    baseURL: origin,
+    storageState: await source.context().storageState(),
+  });
+  await page.goto('/new-degustation');
+  await expect(retry(page)).toBeVisible();
+  assert.equal(await page.locator('html').getAttribute('data-tea-api'), 'v1');
+  const requests = [];
+  const release = Promise.withResolvers();
+  let held = false;
+  await page.route('**/api/**', async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    requests.push([req.method(), url.pathname]);
+    if (url.origin !== origin) return route.abort();
+    if (req.method() === 'GET') return route.continue();
+    if (
+      !inFlight ||
+      held ||
+      req.method() !== 'POST' ||
+      url.pathname !== '/api/v1/tastings/' ||
+      req.postData() !== JSON.stringify(draft.pending)
+    )
+      return route.abort();
+    held = true;
+    await release.promise;
+    return route.continue();
+  });
+  if (inFlight) {
+    await retry(page).click();
+    await expect.poll(() => held).toBe(true);
+  }
+  return async () => {
+    const denial = page.waitForResponse(inFlight ? '**/api/v1/tastings/' : '**/api/v1/session/');
+    if (inFlight) release.resolve();
+    else await retry(page).click();
+    const response = await denial;
+    assert.equal(response.status(), 404);
+    assert.equal(response.headers().location, undefined);
+    assert.deepEqual(await response.json(), {});
+    await expect(page.getByText(/Save not confirmed/)).toBeVisible();
+    const expected = [['GET', '/api/v1/session/']];
+    if (inFlight) expected.push(['POST', '/api/v1/tastings/']);
+    assert.deepEqual(requests, expected);
+    assert.deepEqual((await slots(page))[draft.owner], [draft]);
+    requests.length = 0;
+    await page.reload();
+    await expect(retry(page)).toBeVisible();
+    assert.equal(await member(page, 'v2'), draft.owner);
+    assert.deepEqual((await slots(page))[draft.owner], [draft]);
+    assert.ok(
+      requests.length &&
+        requests.every(([method, path]) => method === 'GET' && path.startsWith('/api/v2/')),
+    );
+    await page.close();
   };
 }
 
@@ -166,5 +229,87 @@ export async function guardOwner(browser, origin, page, version, draft) {
   } finally {
     await stale.close();
     await other.close();
+  }
+}
+
+export async function unsavedWork(browser, origin) {
+  const page = await browser.newPage({ baseURL: origin });
+  const audit = await track(page, origin, 'v2');
+  const owner = await begin(page, 'v2');
+  await expect.poll(async () => (await slots(page))[owner][0].notes).toBe('Honey');
+  const [draft] = (await slots(page))[owner];
+
+  async function verify(version) {
+    await expect(page.getByLabel('Tea name')).toHaveValue(draft.inline.name);
+    await expect(page.getByLabel('Notes')).toBeEditable();
+    assert.equal(await member(page, version), owner);
+    exactDraft(Object.values(await slots(page)).flat(), draft);
+    audit.verify(0);
+  }
+
+  await verify('v2');
+  return {
+    page,
+    select: audit.select,
+    verify,
+    async save() {
+      const receipt = await audit.submit(1, true);
+      assert.equal(receipt.draft_id, draft.id);
+    },
+  };
+}
+
+export async function reviewPurge(ownerPage, expected, interrupt) {
+  const bin = await ownerPage.context().newPage();
+  const origin = new URL(ownerPage.url()).origin;
+  let approved = false;
+  let unexpected = false;
+  let attempts = 0;
+  try {
+    await bin.route('**/api/**', async (route) => {
+      const req = route.request();
+      const url = new URL(req.url());
+      if (url.origin === origin && req.headers().accept === media.v2) {
+        if (req.method() === 'GET' && url.pathname.startsWith('/api/v2/')) return route.continue();
+        if (approved && req.method() === 'POST' && url.pathname === '/api/v2/trash/purges/') {
+          approved = false;
+          attempts++;
+          try {
+            assert.deepEqual(req.postDataJSON(), expected);
+            if (interrupt) return route.abort();
+            const response = await route.fetch({ maxRedirects: 0 });
+            assert.equal(response.status(), 204);
+            return route.fulfill({ response });
+          } catch {
+            unexpected = true;
+            return route.abort();
+          }
+        }
+      }
+      unexpected = true;
+      return route.abort();
+    });
+    await bin.goto('/trash');
+    const empty = bin.getByText('Empty trash', { exact: true });
+    const remove = bin.getByText('Delete permanently', { exact: true });
+    await expect(empty).toBeVisible();
+    await expect(remove).toHaveCount(0);
+    await empty.click();
+    await expect(remove).toBeVisible();
+    assert.ok(!unexpected && attempts === 0);
+    approved = true;
+    const refreshed = interrupt ? bin.waitForResponse('**/api/v2/trash/') : undefined;
+    await remove.click();
+    if (interrupt) {
+      assert.equal((await refreshed).status(), 200);
+      await expect(bin.getByRole('alert')).toBeVisible();
+      await expect(empty).toBeVisible();
+      await expect(remove).toHaveCount(0);
+    } else {
+      await expect(bin.getByText('Trash is empty.')).toBeVisible();
+    }
+    assert.ok(!unexpected && attempts === 1 && !approved);
+  } finally {
+    await bin.close();
   }
 }

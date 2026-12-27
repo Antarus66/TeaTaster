@@ -4,12 +4,10 @@ from django.contrib.auth import logout
 from django.http import Http404
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect
-from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from drf_spectacular.utils import extend_schema
-from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import APIException, ParseError
-from rest_framework.permissions import AllowAny, IsAuthenticatedOrReadOnly
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from config.contracts import problem_responses
@@ -42,7 +40,7 @@ class SessionUnavailable(APIException):
     default_detail = "Session unavailable"
 
 
-def _session_response(request, *, versioned=False):
+def _session_response(request):
     user = request.user
     data = None
     if user.is_authenticated:
@@ -58,28 +56,7 @@ def _session_response(request, *, versioned=False):
             "role": "admin" if user.is_staff and user.is_superuser else "member",
         }
     session_data = {"user": data, "csrf": get_token(request)}
-    return Response(
-        present(request, session_data, discovery) if versioned else session_data
-    )
-
-
-def _end_session(request):
-    logout(request)
-    return Response(status=204)
-
-
-@extend_schema(responses=SessionSerializer)
-@never_cache
-@api_view(["GET", "HEAD"])
-@permission_classes([AllowAny])
-def session(request):
-    return _session_response(request)
-
-
-@extend_schema(request=None, responses={204: None})
-@api_view(["POST"])
-def sign_out(request):
-    return _end_session(request)
+    return Response(present(request, session_data, discovery))
 
 
 class SessionView(V2APIView):
@@ -94,7 +71,7 @@ class SessionView(V2APIView):
         responses={200: SessionSerializer, **problem_responses(406, 503)},
     )
     def get(self, request):
-        return _session_response(request, versioned=True)
+        return _session_response(request)
 
     @extend_schema(
         operation_id="v2_delete_session",
@@ -108,4 +85,5 @@ class SessionView(V2APIView):
     def delete(self, request):
         if request.stream is not None:
             raise ParseError
-        return _end_session(request)
+        logout(request)
+        return Response(status=204)

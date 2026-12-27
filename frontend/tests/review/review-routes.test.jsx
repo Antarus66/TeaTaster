@@ -7,12 +7,12 @@ import Shared from '@/pages/share/[token]';
 import { comparison } from '@stories/review/springMist';
 import '@/shared/i18n';
 
-const { api, start } = vi.hoisted(() => ({ api: vi.fn(), start: vi.fn() }));
+const { navigate, start } = vi.hoisted(() => ({ navigate: vi.fn(), start: vi.fn() }));
 
 vi.mock('@/shared/http', async (importOriginal) => ({
   ...(await importOriginal()),
-  api,
-  sendRequest: api,
+  navigate,
+  observedTag: () => '"reviewed"',
 }));
 
 vi.mock('@/features/account', () => ({
@@ -43,24 +43,50 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+function publicDocument(changes = {}) {
+  const { tea, wheel, started_at, rating, tracking, groups } = comparison;
+  return {
+    data: {
+      started_at,
+      rating,
+      tracking,
+      groups,
+      tea: { name: tea.name, type_name: tea.type_name, producer: tea.producer, year: tea.year },
+      wheel: { revision: wheel.revision, root: wheel.root },
+      ...changes,
+    },
+    _links: {},
+    _actions: {},
+  };
+}
+
+function onlyPublic(count) {
+  expect(navigate.mock.calls).toEqual(
+    Array(count).fill(['v2_public_tasting', { token: 'sample' }]),
+  );
+}
+
 const byName = (name) => screen.getByRole('button', { name });
 
 test('public session strengths are informative and require only the public request', async () => {
   const id = comparison.groups[0].picks[0];
-  api.mockResolvedValueOnce({
-    ...comparison,
-    tracking: false,
-    groups: [{ picks: [id], intensities: { [id]: 5 } }],
-  });
+  navigate.mockResolvedValueOnce(
+    publicDocument({
+      tracking: false,
+      groups: [{ picks: [id], intensities: { [id]: 5 } }],
+    }),
+  );
   render(<Shared />);
   const badge = await screen.findByText('5');
   expect(badge.closest('button')).toBeNull();
   expect(screen.queryByRole('slider')).toBeNull();
-  expect(api.mock.calls.map(([url]) => url)).toEqual(['public/tastings/sample/']);
+  onlyPublic(1);
 });
 
 test('failed edits retain values and cancel returns to the same selection', async () => {
-  api.mockResolvedValueOnce(comparison).mockRejectedValueOnce(new Error('Could not save'));
+  navigate
+    .mockResolvedValueOnce({ data: comparison })
+    .mockRejectedValueOnce(new Error('Could not save'));
   render(<Detail />);
   fireEvent.click(await screen.findByRole('button', { name: /^Infusion 3\b/ }));
   fireEvent.click(byName('Edit metadata'));
@@ -69,7 +95,7 @@ test('failed edits retain values and cancel returns to the same selection', asyn
   fireEvent.click(byName('Apply corrections'));
   expect((await screen.findByRole('alert')).textContent).toContain('Could not save');
   expect(notes.value).toBe('Retain this note');
-  expect(api.mock.calls[1][1].groups.map((g) => g.number)).toEqual([1, 2, 3]);
+  expect(navigate.mock.calls[1][1].body.groups.map((g) => g.number)).toEqual([1, 2, 3]);
   fireEvent.click(byName('Cancel'));
   expect(byName(/^Infusion 3\b/).getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(byName('Taste again'));
@@ -77,9 +103,11 @@ test('failed edits retain values and cancel returns to the same selection', asyn
 });
 
 test('archived teas keep sharing and editing', async () => {
-  api.mockResolvedValueOnce({
-    ...comparison,
-    tea: { ...comparison.tea, archived_at: '2026-01-01' },
+  navigate.mockResolvedValueOnce({
+    data: {
+      ...comparison,
+      tea: { ...comparison.tea, archived_at: '2026-01-01' },
+    },
   });
   render(<Detail />);
   expect(await screen.findByText('Spring Mist')).toBeTruthy();
@@ -89,10 +117,10 @@ test('archived teas keep sharing and editing', async () => {
 });
 
 test('public review rechecks the link on focus and never requests private data', async () => {
-  api
-    .mockResolvedValueOnce(comparison)
+  navigate
+    .mockResolvedValueOnce(publicDocument())
     .mockRejectedValueOnce(new Error('Trashed'))
-    .mockResolvedValueOnce(comparison);
+    .mockResolvedValueOnce(publicDocument());
   render(<Shared />);
   expect(await screen.findByText('Spring Mist')).toBeTruthy();
   expect(screen.queryByText(/Share|Edit metadata|Move to trash|Taste again/)).toBeNull();
@@ -100,11 +128,13 @@ test('public review rechecks the link on focus and never requests private data',
   expect(await screen.findByText('Unavailable')).toBeTruthy();
   fireEvent(window, new Event('focus'));
   expect(await screen.findByText('Spring Mist')).toBeTruthy();
-  expect(api.mock.calls.map(([url]) => url)).toEqual(Array(3).fill('public/tastings/sample/'));
+  onlyPublic(3);
 });
 
 test('failure leaves trash and all infusion choices available', async () => {
-  api.mockResolvedValueOnce(comparison).mockRejectedValueOnce(new Error('Cannot trash'));
+  navigate
+    .mockResolvedValueOnce({ data: comparison })
+    .mockRejectedValueOnce(new Error('Cannot trash'));
   render(<Detail />);
   fireEvent.click(await screen.findByRole('button', { name: /^Infusion 3/ }));
   fireEvent.click(byName('Move to trash'));
@@ -115,12 +145,13 @@ test('failure leaves trash and all infusion choices available', async () => {
 });
 
 test('public untracked view rechecks the same token on page restoration', async () => {
-  api
-    .mockResolvedValueOnce({
-      ...comparison,
-      tracking: false,
-      groups: [{ picks: ['0'], seconds: 20 }],
-    })
+  navigate
+    .mockResolvedValueOnce(
+      publicDocument({
+        tracking: false,
+        groups: [{ picks: ['0'], seconds: 20 }],
+      }),
+    )
     .mockRejectedValueOnce(new Error('Gone'));
   render(<Shared />);
   expect(await screen.findByText(/20 s/)).toBeTruthy();
@@ -128,17 +159,17 @@ test('public untracked view rechecks the same token on page restoration', async 
   expect(screen.queryByRole('button', { name: 'All infusions' })).toBeNull();
   fireEvent(window, new Event('pageshow'));
   expect(await screen.findByText('Unavailable')).toBeTruthy();
-  expect(api.mock.calls.map(([url]) => url)).toEqual(Array(2).fill('public/tastings/sample/'));
+  onlyPublic(2);
 });
 
 test('a late public response cannot restore access after a revoked focus check', async () => {
   const first = Promise.withResolvers();
-  api.mockReturnValueOnce(first.promise).mockRejectedValueOnce(new Error('Revoked'));
+  navigate.mockReturnValueOnce(first.promise).mockRejectedValueOnce(new Error('Revoked'));
   render(<Shared />);
   fireEvent(window, new Event('focus'));
   expect(await screen.findByText('Unavailable')).toBeTruthy();
-  await act(async () => first.resolve(comparison));
+  await act(async () => first.resolve(publicDocument()));
   expect(screen.getByText('Unavailable')).toBeTruthy();
   expect(screen.queryByText('Spring Mist')).toBeNull();
-  expect(api.mock.calls.map(([url]) => url)).toEqual(Array(2).fill('public/tastings/sample/'));
+  onlyPublic(2);
 });

@@ -1,10 +1,10 @@
 import { navigate, traverse } from '@/shared/http';
 import { teaDetails } from '@/shared/models/tasting';
 import type { Tea } from '@/shared/types/tea';
-import type { TeaChange } from '@/features/tea-collection/types/api';
 import type {
   CreatedTeaEnvelope,
   CreateTeaBody,
+  TeaChange,
   TeaPageEnvelope,
   TeaQuery,
   TeaTypesEnvelope,

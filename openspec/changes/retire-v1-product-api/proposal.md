@@ -21,6 +21,9 @@ None.
 
 - `application-platform` defines version transition, preserved operational routes and the v2 list contract.
 - `tasting-history` moves bounded confirmed purges to the v2 resource with the entry protections introduced in wave 1.
+- `tasting-sharing` restricts active grant writes to If-Match and rejects the former revision header.
+- `api-types` distinguishes returned lifecycle state from bodyless logout and purge, and types conditional grant writes.
+- `backend-architecture-verification` preserves v1 conflict checks as historical evidence and verifies active v2 failures separately.
 
 ## Impact
 
@@ -28,4 +31,4 @@ None.
 
 **API verification.** Check v2 session access in account, wheels in shell, type and tea operations in tea-collection, draft and save operations in tasting, lists and purge in history, correction and state in review and grant and public access in sharing. Prove the old methods are absent from both generated files and fail over HTTP. Preserve the internal readiness contract. Follow the [API typing rules](../../../.agents/skills/tea-taster-api-types/SKILL.md) and [api-types specification](../../specs/api-types/spec.md). After regeneration and again before completion, require `npm run api:test` and strict `npm run api:verify` for each affected feature against the real candidate. Missing evidence blocks completion.
 
-**Parallel implementation.** Requires `drive-api-workflows-with-hypermedia` with all consumers on the new protocol and the relocation test passing. Consumer review, recovery tests and privacy-safe usage counts can proceed independently. One integrator serializes the final gateway, schema, generated outputs and clients. Coordinate release evidence with `harden-production-deployment` and `deploy-lightsail-neon` and verify the retired routes against the installed generator and strict endpoint suite. Rebase the two modified requirements on the integrated earlier waves, including `fix-v1-api-contracts`, before synchronization.
+**Parallel implementation.** Requires `drive-api-workflows-with-hypermedia` with all consumers on the new protocol and the relocation test passing. Consumer review, recovery tests and privacy-safe usage counts can proceed independently. One integrator serializes the final gateway, schema, generated outputs and clients. Coordinate release evidence with `harden-production-deployment` and `deploy-lightsail-neon` and verify the retired routes against the installed generator and strict endpoint suite. Rebase the modified requirements on the integrated earlier waves, including `fix-v1-api-contracts`, before synchronization.

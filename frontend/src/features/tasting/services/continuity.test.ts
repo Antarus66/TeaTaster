@@ -1,8 +1,9 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { api } from '@/shared/http';
+import { api, navigate, resetDiscovery } from '@/shared/http';
 import { observeContracts } from '@/shared/http/validation/dispatch';
 import { publishedWheel } from '@/shared/models/wheel';
+import { href, media, session } from '@/features/tasting/fixtures/navigation';
 import { submission } from '@/features/tasting/models/draft';
 import {
   readCurrentWheel,
@@ -14,12 +15,13 @@ import { key, load } from '@/features/tasting/services/drafts';
 import { translatedWheel } from '@/features/tasting/services/wheelLabels';
 
 afterEach(() => {
+  resetDiscovery();
   vi.unstubAllGlobals();
   localStorage.removeItem(key);
 });
 
 test.each([
-  ['v1', readCurrentWheel, readPinnedWheel],
+  ['negotiated', readCurrentWheel, readPinnedWheel],
   ['v2', readCurrentWheelV2, readPinnedWheelV2],
 ] as const)(
   'tasting %s recovers historical labels from the pinned publication only',
@@ -43,14 +45,28 @@ test.each([
       root: { ...original.root, children: [{ ...leaf, cs: 'Med' }] },
     };
     const latest = { ...translated, id: 8 };
-    const transport = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json(latest))
-      .mockResolvedValueOnce(Response.json(translated));
+    const transport = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', transport);
+
+    if (version === 'negotiated') {
+      transport.mockResolvedValueOnce(session());
+      await navigate('v2_session');
+      transport.mockClear();
+    }
+
+    function wheel(data: typeof latest) {
+      if (version === 'v2') return Response.json(data);
+
+      return Response.json(
+        { data, _links: { self: href('wheels/' + data.id + '/') }, _actions: {} },
+        { headers: { 'Content-Type': media } },
+      );
+    }
+
+    transport.mockResolvedValueOnce(wheel(latest)).mockResolvedValueOnce(wheel(translated));
     const observe = vi.fn();
     const stop = observeContracts(observe);
-    const path = '/api/' + version + '/wheels/';
+    const path = '/api/v2/wheels/';
     try {
       const active = publishedWheel(await current());
       expect(active).toEqual(latest);

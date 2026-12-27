@@ -132,8 +132,10 @@ first. See [generation commands](../../README.md). Never refresh the pair in CI.
 ```sh
 # For an intentional refresh only. Replace 8321 with the development port.
 TEA_SCHEMA_PORT=8321 npm run api:generate
+TEA_SCHEMA_PORT=8321 npm run api:check
 npm run typecheck
-npm run api:verify
+npm run api:test
+NEXT_PUBLIC_API_VALIDATION=strict npm run api:verify
 ```
 
 Run `api:verify` **during implementation and again before sign-off**. Repeat
@@ -149,10 +151,13 @@ controls. It then builds a new Compose project from this checkout, using
 PostgreSQL volume and a Docker-assigned loopback port. Startup is limited to
 ten minutes followed by bounded readiness checks. A blocking `api:check`
 against that gateway checks both generated files without writing either one.
-The live suite then uses the shared HTTP client. Node supplies same-origin
-fetch and cookies. Only the OAuth provider is simulated. The last case stops
-this project's database to get a real readiness 503. On exit, including
-failed checks, the gate removes its project, volumes and local images.
+The live suite uses the shared HTTP client for supported operations.
+Node supplies same-origin fetch and cookies. Only the OAuth provider
+is simulated. A separate direct suite checks rejected routes. The final
+cases remove disposable fixtures to exercise an unavailable session and
+missing current wheel, then stop this project's database to get a real
+readiness 503. On exit, including failed checks, the gate removes its
+project, volumes and local images.
 
 A passing run prints the case table and writes `test-results/api-contract.json`.
 Record the revision, source digest (including uncommitted tracked and nonignored
@@ -164,13 +169,15 @@ out of evidence. A failed, missing, skipped or stale result blocks completion.
 - `valid` means the matching JSON validator accepted the actual response.
   Wheel roots also pass the shared tree guard, public projections match an
   exact allowlist with and without consent, and purge errors match the expected
-  field errors independently of the schema. Conflicts preserve HTTP failure
-  status after exactly one successful detail check.
+  field errors independently of the schema. Conflicts retain the HTTP status
+  after exactly one successful problem validation.
 - `empty` requires a real 204 with no representation. A discarded JSON write
   still needs a successful body check.
 - `protocol` checks HTTP behavior outside the generated inventory, including
-  HEAD, OPTIONS, unsupported methods, redirects and the development readers.
-  It cannot satisfy a required JSON or empty operation case.
+  HEAD, OPTIONS, unsupported methods and the development readers. It cannot
+  satisfy a required JSON or empty operation case.
+- `retired` records denied requests separately. No retired product method
+  has a generated validator, response alias or success case.
 
 To add a case, update the [reviewed operation list](api/coverage.mjs) and
 [real requests](api/live/scenarios.mjs). Add a valid example and a failing
@@ -192,19 +199,46 @@ docker compose --env-file /dev/null -p "${GATE_PROJECT:?set the disposable proje
 
 ### Versioned operations
 
-Use the single development schema URL under v1 for both prefixes. Review
-both generated files in one diff. Require unchanged older operation IDs,
-the exact supported version, literal before parameter, actual response
-media and a separate invalid control per key. A v2 problem belongs to
-`application/problem+json`. Use the version option on the shared HTTP
-client and keep full versioned templates in live evidence. The first
-v2 checks compare both wheel reads against v1, including historical data.
-Keep HEAD, OPTIONS and method denial distinct from body validators.
+Read `/api/v1/schema/?format=json` on the development gateway. This is
+the authoritative OpenAPI document for 20 product operations under
+`/api/v2/` and one operational GET `/api/v1/ready/`. Check the latter
+with 200 and 503. HEAD is a separate protocol check. Production ingress
+hides readiness, the schema, Swagger and ReDoc. See the
+[gateway matrix](../../deployment/README.md#api-version-matrix).
 
-The resource matrix covers all 20 v2 methods. See
-[response examples](openapi/cases/resources.mjs) and the separate
-[real requests](api/live/versioned/resources.mjs). Prove each bad field
-fails at its intended path and each call reaches the declared method and
-selected version. Exercise actual old and new proof, changing related
-data, a cross-version replay after purge and compressed requests. Keep
-the original v1 commands' empty results distinct from v2 state changes.
+Review the generated declarations and validator table together. Require
+the same input fingerprint, exact operation IDs and literal routes before
+parameters. For each method, template, status and media with a body,
+verify a valid example and a deliberately invalid one. Check the intended
+failing pointer. A malformed negotiated receipt ID must fail at `/data/id`.
+Keep 204 checks independent of JSON examples.
+
+| Contract | Independent examples | Real requests |
+| --- | --- | --- |
+| Ordinary `application/json` | [Resources](openapi/cases/resources.mjs) and [wheels and readiness](openapi/cases/examples.mjs) | [Resource operations](api/live/versioned/resources.mjs) and [current and pinned wheels](api/live/scenarios.mjs) |
+| Negotiated `application/vnd.tea-taster+json` | [Data and controls](openapi/cases/vendor.mjs) | [Discovery and transitions](api/live/negotiated/scenarios.mjs) |
+| `application/problem+json` | [Failures](openapi/cases/problems.mjs) | [Access, media and proof failures](api/live/versioned/problems.mjs) |
+
+Verify all 19 product success responses in both media, including creation
+and replay. Sign-out and purge are the only bodyless successes. Require
+state and grant updates to return 200 and a strong tag. Exercise missing,
+stale, malformed and wrong-variant proofs, including `X-Share-Revision`
+rejection. Check related edits, exact replay after purge, changed-draft
+conflicts and fresh confirmation for a replaced trash entry.
+
+The [denial suite](api/live/retired.mjs) probes 15 retired v1 paths,
+each with and without a trailing slash and with seven methods. All 210
+development gateway responses must be local, non-cacheable 404s. Reject
+redirects, forwarding, cookie changes, validator headers and database
+mutations. Keep concrete targets, tokens, cookies, bodies and snapshots
+out of the report. Check HTTP and HTTPS behavior separately in the
+[deployment rehearsal](../../deployment/README.md).
+
+Run the browser journeys against the current v2 build without a selector.
+Require negotiated requests and zero v1 product traffic. Preserve owner
+deep links, anonymous bookmarks and pending draft bytes after reload.
+The [transition evidence](../../testing/transition/README.md) and
+[protected release](../../testing/recovery/RELEASE.md) retain historical
+dual-version coverage. Rehearse recovery with the matched older artifacts
+and the populated database. Never add those earlier operations to the
+current generated inventory.

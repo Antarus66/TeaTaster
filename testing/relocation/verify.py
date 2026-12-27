@@ -46,7 +46,6 @@ class Fixture:
             RELOCATION_DIR=str(directory),
             PORT="0",
             NEXT_PUBLIC_API_VALIDATION="strict",
-            TEA_API_VERSION="v2",
         )
         scenario = directory / "scenario"
         scenario.mkdir()

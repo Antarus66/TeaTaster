@@ -148,9 +148,6 @@ const meta = {
   title: 'Pages/History',
   parameters: { layout: 'fullscreen' },
   beforeEach: async ({ parameters, name }) => {
-    const html = document.documentElement;
-    const version = html.dataset.teaApi;
-    html.dataset.teaApi = 'v2';
     const original = window.fetch;
     // Wire examples need timezone offsets and UUIDs. Keep the local story's
     // display dates and the IDs used by the wheel comparison unchanged.
@@ -243,9 +240,6 @@ const meta = {
     await readSession();
     return () => {
       resetDiscovery();
-
-      if (version) html.dataset.teaApi = version;
-      else delete html.dataset.teaApi;
 
       window.fetch = original;
     };

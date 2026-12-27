@@ -3,7 +3,7 @@ import type { Intensity, Metadata } from '@/shared/types/tasting';
 import type { Details } from '@/shared/types/tea';
 import type { Wheel } from '@/shared/types/wheel';
 
-import type { SaveBody } from '@/features/tasting/types/api';
+import type { SaveBody } from '@/features/tasting/types/resources';
 import { empty, fields } from '@/features/tasting/models/inlineTea';
 
 export type Draft = Metadata & {

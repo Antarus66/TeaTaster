@@ -2,6 +2,7 @@ import React from 'react';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
+import { problemExample } from '#verification/openapi/cases/problems.mjs';
 import { Failure } from '@/shared/http';
 import { DraftContext } from '@/features/tasting/hooks/useDraft';
 import { useTeaOptions } from '@/features/tasting/hooks/useTeaOptions';
@@ -20,7 +21,9 @@ test.each([
   const request = vi
     .fn()
     .mockResolvedValueOnce({ user: { id: draft.owner } })
-    .mockRejectedValueOnce(new Failure(status, 'rejected'));
+    .mockRejectedValueOnce(
+      new Failure(status, 'rejected', problemExample('POST', '/api/v2/tastings/', status).valid[0]),
+    );
   const options = { request, refresh: vi.fn(), retryTeaOptions: vi.fn() };
   const state = { edit: vi.fn(), acknowledge: vi.fn() };
   const { result } = renderHook(() => useSaveSubmission(options), {
@@ -41,6 +44,30 @@ test.each([
     expect(release({ ...draft, revision: draft.revision + 1 }).pending).toBe(draft.pending);
   }
 });
+
+test.each(['session', 'unrecognized response'])(
+  'a 400 from %s cannot unlock an uncertain save',
+  async (failure) => {
+    const draft = { ...teaCeremony, pending: submission(teaCeremony) };
+    const request = vi.fn();
+
+    if (failure !== 'session') request.mockResolvedValueOnce({ user: { id: draft.owner } });
+
+    request.mockRejectedValueOnce(new Failure(400, 'Unknown'));
+    const options = { request, refresh: vi.fn(), retryTeaOptions: vi.fn() };
+    const state = { edit: vi.fn(), acknowledge: vi.fn() };
+    const { result } = renderHook(() => useSaveSubmission(options), {
+      wrapper: ({ children }) => (
+        <DraftContext.Provider value={state}>{children}</DraftContext.Provider>
+      ),
+    });
+    await act(async () => result.current.submit(draft, false));
+    expect(result.current.error).toBe('ui.uncertain');
+    expect(request).toHaveBeenCalledTimes(failure === 'session' ? 1 : 2);
+    expect(state.edit).not.toHaveBeenCalled();
+    expect(state.acknowledge).not.toHaveBeenCalled();
+  },
+);
 
 test('tea options read all cursor pages, normalize optional fields and preserve type choices', async () => {
   const tea = { id: 1, name: 'Spring', type: 2, type_name: 'Green', archived_at: null };

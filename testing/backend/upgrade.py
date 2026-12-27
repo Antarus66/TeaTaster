@@ -295,9 +295,8 @@ def check(root):
         )
         compare(baseline, translated)
         compare(evidence, checked)
-        print(
-            "Original data, sessions, links, draft, cursor and model inventory match."
-        )
+        print("Original data, sessions, links, draft and model inventory match.")
+        print("Rejected the legacy cursor and verified the equivalent v2 page.")
         report = probe(candidate, "write", state)
         counts = {key: len(rows) for key, rows in report["inventory"]["rows"].items()}
         updated, confirmed = original_shape(report, state, translated=True)

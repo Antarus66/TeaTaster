@@ -71,25 +71,36 @@ erDiagram
 
 ## HTTP surface
 
-Paths below share /api/v1/. Generate documentation from the backend contract as each operation lands.
+The product uses same-origin `/api/v2/` resources. The browser follows
+typed links and actions in `application/vnd.tea-taster+json` responses.
+This is Richardson Level 3 navigation. Django keeps server-side sessions.
+Private writes require the session cookie and CSRF proof. A plain
+`application/json` representation is also available. The [interface guide](../backend/PRIVATE_API.md)
+defines the representations, conditional requests and recovery rules.
 
-| Route | Access and behavior |
+| Resource under `/api/v2/` | Access and behavior |
 | --- | --- |
-| GET session/, POST logout/ | Read the identity provisioned at login and end an authenticated session |
-| GET wheels/current/, GET wheels/{id}/ | Read current or historical published tree |
-| GET tea-types/, GET or POST teas/, GET or PATCH teas/{id}/ | Registered user reads types and manages personal teas, including archiving |
-| GET or POST tastings/ | Owner timeline with filters or explicit idempotent save |
-| GET or PATCH tastings/{id}/ | Owner detail or allowed metadata edits |
-| POST tastings/{id}/trash/, POST tastings/{id}/restore/ | Owner lifecycle transitions |
-| GET trash/, POST trash/empty/ | Review and remove confirmed trash occurrences by ID and entry version |
-| GET, POST, PATCH, DELETE tastings/{id}/share/ | Read state and strong ETag. Condition each grant write on the observed version |
-| GET public/tastings/{token}/ | Public allowlisted result with the original tree |
+| `session/` | GET discovers the guest or member and available controls. DELETE signs out the member with 204. |
+| `wheels/current/` and `wheels/{id}/` | GET reads a current or pinned publication. |
+| `tea-types/`, `teas/` and `teas/{id}/` | Members GET types, pages and individual teas. POST creates a tea. PATCH edits, archives or reactivates it. |
+| `tastings/` and `tastings/{id}/` | Owners GET a filtered timeline or active detail. POST creates a result or replays its receipt. PATCH corrects metadata. |
+| `tastings/{id}/state/` | Owners GET or PATCH lifecycle state. Moving to trash revokes sharing. |
+| `tastings/{id}/sharing/` | Owners GET or PATCH a grant. Issuing a link and granting note consent are separate decisions. |
+| `trash/` and `trash/purges/` | Owners GET the bin and POST confirmed occurrence IDs and versions in batches of at most 100. Success returns 204. |
+| `public/tastings/{token}/` | Anonymous GET exposes the permitted result and original tree. |
 
-The [v2 resource map](../backend/PRIVATE_API.md#resource-operations-under-apiv2)
-reuses the published wheel projection, history filters, corrections, grant
-operations, lifecycle transitions and receipts. Session deletion replaces
-logout. Sharing and trash transitions use separate conditional resources.
-A confirmed purge remains a bounded operation. Ingress budgets and cache protections span both versions. Development publishes one combined schema. See the [interface and recovery guide](../backend/PRIVATE_API.md) for proof formats, retries and rollback.
+Each PATCH requires `If-Match` from the reviewed target and representation.
+It returns 200 with the new state and strong `ETag`. On a conflict, refresh
+and request a new decision. Follow page links without changing the owner
+or filters. Keep private responses out of caches and logs.
+
+The [development OpenAPI document](../README.md#api-types-and-response-checks)
+at `/api/v1/schema/?format=json` covers v2 and the retained
+`/api/v1/ready/` probe. Production runs the probe internally and hides
+the schema and both development readers. The [gateways](../deployment/README.md#api-version-matrix)
+return 404 for retired v1 product requests without redirect or fallback.
+The browser has no API selector. Earlier v1 contracts survive only in
+historical comparisons and the [protected recovery release](../testing/recovery/RELEASE.md).
 
 Administrators use Django Admin for user, catalog and tea type management and inspection of all private records. Ordinary collection and tasting API operations always use owner scope. Public output excludes owner identity and omits notes unless the owner explicitly includes them for the current link. Display the shared fields before link creation.
 

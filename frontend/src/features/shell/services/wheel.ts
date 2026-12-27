@@ -1,4 +1,4 @@
-import { api, navigate, usingControls } from '@/shared/http';
+import { api, navigate } from '@/shared/http';
 import type {
   CurrentWheelEnvelope,
   CurrentWheelResponse,
@@ -10,9 +10,7 @@ function followCurrent(): Promise<CurrentWheelEnvelope> {
 }
 
 export async function readCurrentWheel(): Promise<CurrentWheelResponse> {
-  if (usingControls()) return (await followCurrent()).data;
-
-  return api<CurrentWheelResponse>('wheels/current/');
+  return (await followCurrent()).data;
 }
 
 export function readCurrentWheelV2(): Promise<CurrentWheelV2Response> {

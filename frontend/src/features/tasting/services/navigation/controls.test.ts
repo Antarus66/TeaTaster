@@ -8,58 +8,24 @@ import { key, load, write } from '@/features/tasting/services/drafts';
 import { saveTasting } from '@/features/tasting/services/saveTasting';
 import { translatedWheel } from '@/features/tasting/services/wheelLabels';
 
-const media = 'application/vnd.tea-taster+json';
-const owner = '23acdd77-5a8d-4c28-92cb-1256585286b9';
+import {
+  href,
+  media,
+  owner,
+  post,
+  session,
+  sessionData,
+} from '@/features/tasting/fixtures/navigation';
+
 const transport = vi.fn<typeof fetch>();
-const href = (path: string) => ({ href: '/api/v2/' + path });
-
-function post(path: string, input: string) {
-  return {
-    ...href(path),
-    input,
-    type: 'application/json',
-    method: 'POST',
-    requires: ['csrf'],
-    values: {},
-  };
-}
-
-function sessionData(id = owner) {
-  return { user: { id, name: 'Owner', role: 'member', image: null }, csrf: 'proof' };
-}
-
-function session(id = owner) {
-  return Response.json(
-    {
-      data: sessionData(id),
-      _links: {
-        'current-wheel': href('wheels/current/'),
-        wheel: href('wheels/{id}/'),
-        'tea-types': href('tea-types/'),
-        teas: href('teas/{?archived}'),
-        tasting: href('tastings/{id}/'),
-        timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),
-        trash: href('trash/'),
-      },
-      _actions: {
-        'create-tea': post('teas/', 'create-tea'),
-        'save-tasting': post('tastings/', 'save-tasting'),
-        'sign-out': { ...post('session/', 'sign-out'), type: 'none', method: 'DELETE' },
-      },
-    },
-    { headers: { 'Content-Type': media } },
-  );
-}
 
 beforeEach(() => {
-  document.documentElement.dataset.teaApi = 'v2';
   vi.stubGlobal('fetch', transport.mockReset());
 });
 
 afterEach(() => {
   localStorage.removeItem(key);
   resetDiscovery();
-  delete document.documentElement.dataset.teaApi;
   vi.unstubAllGlobals();
 });
 
@@ -100,21 +66,17 @@ test('replays the exact stored bytes after a lost response and accepts a purged 
   write({ schema: 4, slots: { [owner]: [{ ...source, pending }] } });
   const read = () => load(true).slots[owner][0];
   const before = localStorage.getItem(key);
-  delete document.documentElement.dataset.teaApi;
-  transport
-    .mockResolvedValueOnce(Response.json(sessionData()))
-    .mockRejectedValueOnce(Error('lost'));
+  transport.mockResolvedValueOnce(session()).mockRejectedValueOnce(Error('lost'));
   await expect(saveTasting(read(), actions)).rejects.toThrow('lost');
   expect(localStorage.getItem(key)).toBe(before);
-  document.documentElement.dataset.teaApi = 'v2';
   resetDiscovery();
   transport
     .mockResolvedValueOnce(session())
     .mockResolvedValueOnce(Response.json({ data: receipt, _links: {}, _actions: {} }, { headers }));
   expect(await saveTasting(read(), actions)).toBe('saved');
   expect(transport.mock.calls.map(([url, init]) => [url, init?.body])).toEqual([
-    ['/api/v1/session/', undefined],
-    ['/api/v1/tastings/', JSON.stringify(pending)],
+    ['/api/v2/session/', undefined],
+    ['/api/v2/tastings/', JSON.stringify(pending)],
     ['/api/v2/session/', undefined],
     ['/api/v2/tastings/', JSON.stringify(pending)],
   ]);
@@ -127,7 +89,7 @@ test('replays the exact stored bytes after a lost response and accepts a purged 
   expect(localStorage.getItem(key)).toBe(before);
 });
 
-test('a v2 interruption can roll back to v1 with identical pending bytes', async () => {
+test('an interrupted save keeps the exact pending bytes across a reload and in-memory edits', async () => {
   const actions = operations();
   write({ schema: 4, slots: { [owner]: [{ ...source, pending }] } });
   const read = () => load(true).slots[owner][0];
@@ -142,16 +104,15 @@ test('a v2 interruption can roll back to v1 with identical pending bytes', async
   expect(actions.acknowledge).not.toHaveBeenCalled();
   expect(localStorage.getItem(key)).toBe(before);
   resetDiscovery();
-  delete document.documentElement.dataset.teaApi;
   transport
-    .mockResolvedValueOnce(Response.json(sessionData()))
-    .mockResolvedValueOnce(Response.json(receipt));
+    .mockResolvedValueOnce(session())
+    .mockResolvedValueOnce(Response.json({ data: receipt, _links: {}, _actions: {} }, { headers }));
   expect(await saveTasting(read(), actions)).toBe('saved');
   expect(transport.mock.calls.map(([url, init]) => [url, init?.body])).toEqual([
     ['/api/v2/session/', undefined],
     ['/api/v2/tastings/', JSON.stringify(pending)],
-    ['/api/v1/session/', undefined],
-    ['/api/v1/tastings/', JSON.stringify(pending)],
+    ['/api/v2/session/', undefined],
+    ['/api/v2/tastings/', JSON.stringify(pending)],
   ]);
   expect(actions.acknowledge).toHaveBeenCalledExactlyOnceWith(source.id, 4, 8);
 });

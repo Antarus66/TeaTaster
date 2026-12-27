@@ -39,8 +39,13 @@ async function open(browser, width, locale, anonymous = false) {
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === origin) {
-      if (anonymous && url.pathname.startsWith('/api/') &&
-          !url.pathname.startsWith('/api/v1/public/tastings/')) state.privateCalls++;
+      if (url.pathname.startsWith('/api/')) {
+        const request = route.request();
+        if (!url.pathname.startsWith('/api/v2/') ||
+            request.headers().accept !== 'application/vnd.tea-taster+json') state.errors++;
+        if (anonymous && (request.method() !== 'GET' ||
+            !url.pathname.startsWith('/api/v2/public/tastings/'))) state.privateCalls++;
+      }
       return route.continue();
     }
     if (avatars.some(host => url.href === 'https://' + host + '/fixture.png')) {
@@ -190,10 +195,10 @@ async function member(state, fixture, avatar) {
     const fetch = window.fetch;
     window.fetch = async (...args) => {
       const response = await fetch(...args);
-      if (new URL(response.url).pathname !== '/api/v1/session/' || !response.ok) return response;
-      const data = await response.json();
-      data.user.image = 'https://' + host + '/fixture.png';
-      return Response.json(data);
+      if (new URL(response.url).pathname !== '/api/v2/session/' || !response.ok) return response;
+      const envelope = await response.json();
+      envelope.data.user.image = 'https://' + host + '/fixture.png';
+      return Response.json(envelope, { headers: response.headers });
     };
   }, avatar);
   await visit(state, '/', mode);

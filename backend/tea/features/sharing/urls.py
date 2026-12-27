@@ -2,15 +2,8 @@ from django.urls import path
 
 from .views import (
     PublicTastingResourceView,
-    PublicTastingView,
-    ShareManagementView,
     SharingResourceView,
 )
-
-urlpatterns = [
-    path("api/v1/tastings/<int:pk>/share/", ShareManagementView.as_view()),
-    path("api/v1/public/tastings/<str:token>/", PublicTastingView.as_view()),
-]
 
 versioned = [
     path(

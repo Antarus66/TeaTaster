@@ -1,6 +1,7 @@
-import { api, usingControls } from '@/shared/http';
+import { api, Failure, validSubmission } from '@/shared/http';
 import { readSession, submitTasting } from '@/features/tasting/services/api';
 import { discoverOwner, saveFrom } from '@/features/tasting/services/navigation/controls';
+import type { ReceiptResponse } from '@/features/tasting/types/resources';
 import { submission, type Draft } from '@/features/tasting/models/draft';
 
 type SaveOperations = {
@@ -39,19 +40,32 @@ async function lockSubmission(
   return matched;
 }
 
+function rejectedInput(error: unknown) {
+  return (
+    error instanceof Failure &&
+    error.status === 400 &&
+    error.problem?.type === 'urn:tea-taster:problem:invalid-input'
+  );
+}
+
 export async function saveTasting(
   draft: Draft,
   { request, edit, acknowledge, refresh }: SaveOperations,
 ) {
   const { id, owner } = draft;
   const pendingRevision = receiptRevision(draft);
-  const controlled = request === api && usingControls();
+  const controlled = request === api;
   const original = draft.pending || submission(draft);
   const pending = controlled ? structuredClone(original) : original;
 
   if (pending.draft_id !== id) throw Error('Unexpected pending draft');
 
-  if (!draft.pending && !(await lockSubmission(draft, original, edit))) return 'changed';
+  if (!draft.pending) {
+    // A locally invalid body has never been sent. Keep the form editable.
+    if (controlled && !validSubmission(pending)) return 'invalid';
+
+    if (!(await lockSubmission(draft, original, edit))) return 'changed';
+  }
 
   // Bind the write to the same session that verified this pending owner.
   const from = controlled ? await discoverOwner() : undefined;
@@ -62,9 +76,16 @@ export async function saveTasting(
     throw Error('Sign in again to save');
   }
 
-  const receipt = from
-    ? (await saveFrom(from, pending)).data
-    : await submitTasting(request, pending);
+  let receipt: ReceiptResponse;
+  try {
+    receipt = from ? (await saveFrom(from, pending)).data : await submitTasting(request, pending);
+  } catch (error) {
+    // Only the write's own invalid-input problem proves rejection. An
+    // unrelated 400 during discovery cannot settle an earlier submission.
+    if (rejectedInput(error)) return 'rejected';
+
+    throw error;
+  }
 
   if (receipt.draft_id !== id || !Number.isSafeInteger(receipt.id) || receipt.id < 1) {
     throw Error('Unexpected receipt');

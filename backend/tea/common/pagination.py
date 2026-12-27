@@ -16,11 +16,7 @@ CURSOR = OpenApiParameter(
 )
 
 
-def _cursor_signer(request, scope, version):
-    if version == "v1":
-        return signing.Signer(salt=f"tea.list.v1.{scope}.{request.user.pk}")
-    if version != "v2":
-        raise ValueError("Unsupported cursor version")
+def _cursor_signer(request, scope):
     filters = sorted(
         (name, values)
         for name, values in request.query_params.lists()
@@ -56,8 +52,8 @@ def page_response(request, data, *, page_number=None, page_size=None, rows=None)
     return response
 
 
-def page(request, rows, serializer, *, order, scope, version="v1"):
-    signer = _cursor_signer(request, scope, version)
+def page(request, rows, serializer, *, order, scope):
+    signer = _cursor_signer(request, scope)
     field = order.lstrip("-")
     descending = order.startswith("-")
     tie = "-pk" if descending else "pk"
@@ -81,6 +77,4 @@ def page(request, rows, serializer, *, order, scope, version="v1"):
         "results": serializer(items, many=True).data,
         "next": signer.sign(str(items[-1].pk)) if more else None,
     }
-    return (
-        page_response(request, data, rows=items) if version == "v2" else Response(data)
-    )
+    return page_response(request, data, rows=items)

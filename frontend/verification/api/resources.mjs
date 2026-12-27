@@ -40,6 +40,7 @@ export function resourceProbes() {
 
 export const errors = {
   legacy: [400, ['change']],
+  legacyOnly: [400, ['change']],
   earlier: [412, ['correct', 'move', 'edit', 'change']],
   revoked: [404, ['public']],
   csrf: [403, ['leave']],
@@ -83,16 +84,16 @@ const successes = {
   leave: ['Logout'],
   types: ['Types'],
   teas: ['Page', 'Next', 'Archived', 'Options'],
-  create: ['Created'],
+  create: ['Created', 'IgnoredCreate'],
   tea: ['Detail'],
-  edit: ['Updated', 'Archive'],
+  edit: ['Updated', 'Archive', 'IgnoredEdit'],
   timeline: ['Timeline'],
   save: ['Created', 'Replay', 'Purged'],
   detail: ['Review'],
   correct: ['Corrected'],
   state: ['Active'],
   move: ['Trashed', 'Repeat', 'Restored', 'Again'],
-  grant: ['Private', 'Disabled'],
+  grant: ['Private', 'AfterDenial', 'Disabled'],
   change: ['Issued', 'Consent', 'Revoked'],
   public: ['Visitor', 'WithNotes', 'SignedIn'],
   trash: ['Page', 'Replaced', 'Retained'],
@@ -104,7 +105,12 @@ export function resourceCases() {
 
   for (const [key, variants] of Object.entries(successes)) {
     for (const variant of variants) {
-      const code = variant === 'Created' ? 201 : ['leave', 'purge'].includes(key) ? 204 : 200;
+      const code =
+        ['create', 'save'].includes(key) && ['Created', 'IgnoredCreate'].includes(variant)
+          ? 201
+          : ['leave', 'purge'].includes(key)
+            ? 204
+            : 200;
       cases['resource-' + key + '-' + variant] = tuple(key, code);
     }
   }

@@ -1,4 +1,4 @@
-const { pattern, endpoint, negotiated } = require('#browser/shared/api/protocol.js');
+const { pattern, endpoint } = require('#browser/shared/api/protocol.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { fixture, write, issue, move } = require('#browser/shared/fixture.js');
 const { randomUUID } = require('node:crypto');
@@ -97,7 +97,7 @@ test('missing historical wheel can retry without losing details, readings or arc
   await page.route(detail, async (route) => {
     const response = await route.fetch();
     const body = await response.json();
-    const data = negotiated ? body.data : body;
+    const data = body.data;
     data.wheel.root = unusable;
     await route.fulfill({ response, body: JSON.stringify(body) });
   });

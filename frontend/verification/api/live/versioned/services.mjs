@@ -59,5 +59,11 @@ export function featureRequest(key, variant, options = {}) {
 
   if (!services[key]) throw Error('Expected typed feature service for ' + key);
 
+  if (options.ignored) {
+    return async () => {
+      await services[key]();
+    };
+  }
+
   return services[key];
 }

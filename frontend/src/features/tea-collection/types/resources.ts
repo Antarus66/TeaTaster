@@ -28,3 +28,8 @@ export type CreatedTeaEnvelope =
   Create['responses'][201]['content']['application/vnd.tea-taster+json'];
 export type UpdatedTeaEnvelope =
   Edit['responses'][200]['content']['application/vnd.tea-taster+json'];
+
+// The collection editor leaves the recorded year untouched.
+export type TeaChange =
+  | Required<Pick<CreateTeaBody, 'name' | 'type' | 'producer'>>
+  | Required<Pick<UpdateTeaBody, 'archive'>>;

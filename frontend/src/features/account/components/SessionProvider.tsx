@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useRef, useState, type ReactNode } from 'react';
 
-import { providerTarget, usingControls } from '@/shared/http';
+import { providerTarget } from '@/shared/http';
 import { Alert, Input, type SignInProvider } from '@/design-system';
 
 import { useSessionState } from '@/features/account/hooks/useSessionState';
@@ -33,9 +33,7 @@ export function SessionProvider<Item>({
       ? location.pathname
       : '/';
     try {
-      form.action = usingControls()
-        ? providerTarget(provider, next)
-        : '/accounts/' + provider + '/login/';
+      form.action = providerTarget(provider, next);
     } catch {
       refresh();
       return;

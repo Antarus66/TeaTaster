@@ -1,4 +1,4 @@
-import { api, readList, usingControls } from '@/shared/http';
+import { api, readList } from '@/shared/http';
 import { teaDetails } from '@/shared/models/tasting';
 import {
   currentWheel,
@@ -6,10 +6,7 @@ import {
   discoverOptions,
 } from '@/features/tasting/services/navigation/controls';
 import type {
-  CurrentWheelResponse,
   CurrentWheelV2Response,
-  PinnedWheelId,
-  PinnedWheelResponse,
   PinnedWheelV2Id,
   PinnedWheelV2Response,
   ReceiptResponse,
@@ -18,24 +15,16 @@ import type {
   TeaOption,
   TeaPageResponse,
   TeaTypesResponse,
-} from '@/features/tasting/types/api';
-
-function currentWheelV1(): Promise<CurrentWheelResponse> {
-  return api<CurrentWheelResponse>('wheels/current/');
-}
+} from '@/features/tasting/types/resources';
 
 export function readCurrentWheel() {
-  return usingControls() ? currentWheel().then(({ data }) => data) : currentWheelV1();
+  return currentWheel().then(({ data }) => data);
 }
 
-function pinnedWheelV1(request: typeof api, id: PinnedWheelId): Promise<PinnedWheelResponse> {
-  return request<PinnedWheelResponse>('wheels/' + id + '/');
-}
-
-export function readPinnedWheel(request: typeof api, id: PinnedWheelId) {
-  return request === api && usingControls()
+export function readPinnedWheel(request: typeof api, id: PinnedWheelV2Id) {
+  return request === api
     ? pinnedWheel(id).then(({ data }) => data)
-    : pinnedWheelV1(request, id);
+    : readPinnedWheelV2(request, id);
 }
 
 export function readCurrentWheelV2(): Promise<CurrentWheelV2Response> {
@@ -51,12 +40,13 @@ export async function readPinnedWheelV2(
   return request<PinnedWheelV2Response>('wheels/' + id + '/', undefined, 'GET', { version: 'v2' });
 }
 
+// Injected readers let offline previews operate without a browser session.
 export function readSession(request: typeof api): Promise<SessionResponse> {
   return request<SessionResponse>('session/');
 }
 
 export function submitTasting(request: typeof api, pending: SaveBody): Promise<ReceiptResponse> {
-  return request<ReceiptResponse>('tastings/', pending, 'POST', { version: 'v1' });
+  return request<ReceiptResponse>('tastings/', pending, 'POST', { version: 'v2' });
 }
 
 function readTeaTypes(request: typeof api): Promise<TeaTypesResponse> {
@@ -64,7 +54,7 @@ function readTeaTypes(request: typeof api): Promise<TeaTypesResponse> {
 }
 
 export async function loadTeaOptions(request: typeof api, current: () => boolean) {
-  if (request === api && usingControls()) return discoverOptions(current);
+  if (request === api) return discoverOptions(current);
 
   function readPage(path: string): Promise<TeaPageResponse> {
     return request<TeaPageResponse>(path);

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { Failure } from '@/shared/http';
 import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
 import { SessionContext, SignInContext, SignInDialog, SignInOptions } from '@/features/account';
 import { DraftContext } from '@/features/tasting';
@@ -77,17 +78,30 @@ async function request<T>(path: string): Promise<T> {
   throw new Error('Offline preview');
 }
 
+async function rejectWrite<T>(path: string): Promise<T> {
+  if (path !== 'tastings/') return request<T>(path);
+
+  throw new Failure(400, 'Invalid input', {
+    status: 400,
+    type: 'urn:tea-taster:problem:invalid-input',
+    title: 'Bad Request',
+    detail: 'Check the submitted data.',
+  });
+}
+
 const noop = () => {};
 
 export function LiveFixture({
   draft: initial,
   expanded = false,
   sessionFailed = false,
+  rejectSave = false,
   onProvider = noop,
 }: {
   draft: Draft;
   expanded?: boolean;
   sessionFailed?: boolean;
+  rejectSave?: boolean;
   onProvider?: (provider: SignInProvider) => void;
 }) {
   const [draft, setDraft] = useState(initial);
@@ -138,7 +152,7 @@ export function LiveFixture({
               signIn={<SignInOptions />}
               owner={draft.owner === 'guest' ? undefined : user.id}
               refresh={refresh}
-              request={request}
+              request={rejectSave ? rejectWrite : request}
               initialDetails={expanded ? draft.id : null}
             />
           </Layout>

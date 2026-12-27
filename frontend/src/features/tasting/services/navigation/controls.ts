@@ -1,9 +1,9 @@
 import { navigate, traverse } from '@/shared/http';
 import { teaDetails } from '@/shared/models/tasting';
-import type { PinnedWheelV2Id } from '@/features/tasting/types/api';
 import type {
   CurrentWheelEnvelope,
   PinnedWheelEnvelope,
+  PinnedWheelV2Id,
   ReceiptEnvelope,
   SaveBody,
   SessionEnvelope,

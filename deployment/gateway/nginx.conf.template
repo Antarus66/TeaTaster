@@ -13,8 +13,8 @@ map $uri $workload {
     default other;
     ~^/accounts/[^/]+/login/callback/?$ callback;
     ~^/(accounts/[^/]+/login|admin/login)/?$ login;
-    ~^/(share|api/v[12]/public/tastings)(/|$) share;
-    ~^/api/v[12]/(teas|tastings|trash)(/|$) data;
+    ~^/(share|api/v2/public/tastings)(/|$) share;
+    ~^/api/v2/(teas|tastings|trash)(/|$) data;
     ~^/admin(/|$) admin;
 }
 map $workload $login_key    { default ""; login $binary_remote_addr; }
@@ -71,7 +71,12 @@ server {
     add_header Cache-Control $redirect_cache always;
     error_log /dev/null;
     if ($canonical = 0) { return 421; }
-    return 308 https://${PUBLIC_HOST}$request_uri;
+    # Never redirect a retired request, including an unsafe write.
+    location ~ ^/api/v1(/|$) {
+        default_type application/json;
+        return 404 '{}';
+    }
+    location / { return 308 https://${PUBLIC_HOST}$request_uri; }
 }
 
 server {
@@ -134,9 +139,12 @@ server {
         auth_request_set $staff_status $upstream_status;
         proxy_pass http://api:8000;
     }
-    location ~ ^/api/v[12]/(ready|schema|swagger|redoc)(/|$) { return 404; }
-    location ~ ^/api/v[12]/ { proxy_pass http://api:8000; }
-    location ~ ^/api(/|$) { return 404; }
+    location ~ ^/api/v2/(ready|schema|swagger|redoc)(/|$) { return 404; }
+    location ~ ^/api/v2/ { proxy_pass http://api:8000; }
+    location ~ ^/api(/|$) {
+        default_type application/json;
+        return 404 '{}';
+    }
     location ~ ^/(accounts|static)/ { proxy_pass http://api:8000; }
     location ^~ /share/ {
         add_header Cache-Control "private, no-store" always;

@@ -14,9 +14,13 @@ export function resourceReader(call) {
 }
 
 export async function denialCases(read) {
-  assert.equal((await read('session', 'Guest')).user, null);
+  const guest = await read('session', 'Guest');
+  assert.equal(guest.user, null);
+  assert.ok(guest.csrf);
 
   for (const key of errors.guest[1]) await read(key, 'guest', { id: 1 });
+
+  return guest;
 }
 
 async function invalidRequests(read) {
@@ -50,6 +54,19 @@ async function collection(read) {
   const [type] = await read('types', 'Types');
   assert.ok(type.id > 0 && type.name);
   const input = { name: 'Resource tea', type: type.id, year: 2024 };
+  const ignored = await read('create', 'IgnoredCreate', {
+    body: { ...input, name: 'Ignored' },
+    ignored: true,
+    capture: true,
+  });
+  const archived = await read('edit', 'IgnoredEdit', {
+    id: ignored.data.id,
+    body: { archive: true },
+    ifMatch: ignored.etag,
+    ignored: true,
+  });
+  assert.equal(archived.id, ignored.data.id);
+  assert.ok(archived.archived_at);
   const created = await read('create', 'Created', { body: input });
   assert.equal(created.name, input.name);
   const id = created.id;
@@ -109,25 +126,28 @@ async function submit(read, tea, body) {
   return { detail, receipt };
 }
 
-async function permissions(read, detail) {
+async function permissions(read, detail, retire) {
   const id = detail.id;
   const current = await read('grant', 'Private', { id, capture: true });
   assert.deepEqual(current.data, { enabled: false, include_notes: false, path: null });
   const update = (variant, ifMatch, body) =>
     read('change', variant, { id, ifMatch, body, capture: true });
   await rejectWrite(read, 'change', id, current.etag, { enabled: true, include_notes: true });
+  await read('change', 'legacyOnly', { id, legacy: true, body: { enabled: true } });
   await read('change', 'legacy', {
     id,
     ifMatch: current.etag,
     legacy: true,
     body: { enabled: true },
   });
+  assert.deepEqual(await read('grant', 'AfterDenial', { id, capture: true }), current);
   await update('conflict', current.etag, { include_notes: true });
   const issued = await update('Issued', current.etag, { enabled: true });
   assert.equal(issued.data.enabled, true);
   assert.equal(issued.data.include_notes, false);
   assert.match(issued.data.path, /^\/share\/[^/]+$/);
   const token = issued.data.path.slice(7);
+  await retire({ id, token, tea: detail.tea.id, wheel: detail.wheel.id });
   const visitor = { token, anonymous: true };
   await inspect(read, 'public', visitor);
   checkPublic(await read('public', 'Visitor', visitor), detail, false);
@@ -176,8 +196,9 @@ async function bin(read, id) {
   await read('purge', 'Confirmed', proof(replacement));
 }
 
-export async function exerciseResources(read, login, member, wheel, leaf, call) {
-  assert.deepEqual((await read('session', 'Member')).user, member.user);
+export async function exerciseResources(read, login, wheel, leaf, retire) {
+  const member = await read('session', 'Member');
+  assert.ok(member.user.id && member.user.role === 'member' && member.csrf);
   await invalidRequests(read);
   await read('leave', 'csrf', { omitCsrf: true });
   assert.deepEqual((await read('session', 'AfterDenial')).user, member.user);
@@ -192,7 +213,6 @@ export async function exerciseResources(read, login, member, wheel, leaf, call) 
     groups: [{ number: 1, picks: [leaf], intensities: { [leaf]: 4 } }],
   };
   const { detail, receipt } = await submit(read, tea.data, body);
-  assert.deepEqual(await call('versionOneReplay', { body }), receipt);
 
   for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge']) {
     await inspect(read, key);
@@ -202,7 +222,7 @@ export async function exerciseResources(read, login, member, wheel, leaf, call) 
 
   for (const key of ['state', 'detail', 'grant']) await inspect(read, key, { id: receipt.id });
 
-  await permissions(read, detail);
+  await permissions(read, detail, retire);
   await bin(read, receipt.id);
   assert.deepEqual(await read('save', 'Purged', { body }), receipt);
   const archived = await read('edit', 'Archive', {
@@ -217,4 +237,5 @@ export async function exerciseResources(read, login, member, wheel, leaf, call) 
   const guest = await read('session', 'Reconnect');
   assert.equal(guest.user, null);
   await login(guest.csrf);
+  return member;
 }

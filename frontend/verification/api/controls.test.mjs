@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 
 import {
@@ -12,14 +13,28 @@ import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.
 import { envelope, teaPage } from '#verification/api/live/negotiated/controls.mjs';
 
 test('the collector selects only supported full versioned templates', () => {
-  for (const version of ['v1', 'v2']) {
-    assert.deepEqual(operationPath('/api/' + version + '/wheels/current/'), {
-      version,
-      relative: 'wheels/current/',
-    });
-  }
+  assert.deepEqual(operationPath('/api/v1/ready/'), { version: 'v1', relative: 'ready/' });
+  assert.deepEqual(operationPath('/api/v2/wheels/current/'), {
+    version: 'v2',
+    relative: 'wheels/current/',
+  });
+  assert.deepEqual(
+    plan
+      .filter((item) => item.path.startsWith('/api/v1/') && item.outcome !== 'protocol')
+      .map(({ name }) => name),
+    ['ready', 'outage'],
+  );
 
-  for (const path of ['/api/v3/wheels/current/', '/api/v2beta/', '/api//', 'wheels/current/']) {
+  for (const path of [
+    '/api/v1/ready',
+    '/api/v1/ready/extra/',
+    '/api/v1/session/',
+    '/api/v1/wheels/current/',
+    '/api/v3/wheels/current/',
+    '/api/v2beta/',
+    '/api//',
+    'wheels/current/',
+  ]) {
     assert.throws(() => operationPath(path), /Unsupported API version/);
   }
 });
@@ -29,7 +44,7 @@ test('strict evidence must include every named case, including replay and confli
   assert.throws(() => checkEvidence(plan.slice(1), 'strict'));
   assert.throws(() =>
     checkEvidence(
-      plan.map((item) => (item.name === 'replay' ? plan[0] : item)),
+      plan.map((item) => (item.name === 'vendor-replay' ? plan[0] : item)),
       'strict',
     ),
   );
@@ -60,9 +75,9 @@ test('a new operation or a retired response needs a deliberate case review', () 
 });
 
 test('a successful observation cannot conceal an omitted or incorrect validator call', () => {
-  const save = plan.find((item) => item.name === 'save');
-  const replay = plan.find((item) => item.name === 'replay');
-  const empty = plan.find((item) => item.name === 'logout');
+  const save = plan.find((item) => item.name === 'vendor-save');
+  const replay = plan.find((item) => item.name === 'vendor-replay');
+  const empty = plan.find((item) => item.name === 'vendor-logout');
   const successful = { ...save, passed: true };
   requireExecution(save, [successful]);
   requireExecution(empty, []);
@@ -75,7 +90,7 @@ test('a successful observation cannot conceal an omitted or incorrect validator 
 
 test('every error needs its own successful validator execution', () => {
   const errors = plan.filter((item) => item.status >= 400 && item.outcome === 'valid');
-  assert.ok(errors.some((item) => item.name === 'changedDraft'));
+  assert.ok(errors.some((item) => item.name === 'vendor-conflict'));
 
   for (const error of errors) {
     const checked = { ...error, passed: true };
@@ -101,17 +116,19 @@ test('protocol checks supplement the exact published inventory', () => {
   }
 
   checkInventory({ paths });
-  delete paths['/api/v1/tastings/{id}/share/'].post.responses[428];
+  delete paths['/api/v2/tastings/{id}/sharing/'].patch.responses[428];
   assert.throws(() => checkInventory({ paths }), /Missing published contract/);
-  const missingHead = plan.filter((item) => item.name !== 'headMember');
+  const missingHead = plan.filter((item) => item.name !== 'resource-session-head');
   assert.throws(() => checkEvidence(missingHead, 'strict'));
 });
 
 test('grant headers require a strong tag and no-store without leaking a location', () => {
-  const expected = plan.find((item) => item.name === 'grant');
+  const expected = plan.find((item) => item.name === 'resource-grant-Private');
   const headers = {
     'content-type': 'application/json',
-    'cache-control': 'no-store',
+    'cache-control': 'no-store, no-transform',
+    vary: 'Cookie, Accept',
+    'accept-patch': 'application/json',
     etag: '"tag"',
   };
   const verify = (fields) => checkResponse(expected, new Response('{}', { headers: fields }));
@@ -130,9 +147,10 @@ test('grant headers require a strong tag and no-store without leaking a location
 test('HEAD and OPTIONS cannot pass with body or discovery regressions', async () => {
   const headers = {
     'content-type': 'application/json',
-    'cache-control': 'no-store',
+    'cache-control': 'no-store, no-transform',
+    vary: 'Cookie, Accept',
+    'accept-patch': 'application/json',
     allow: 'GET, HEAD, PATCH, OPTIONS',
-    'accept-patch': 'application/json, application/x-www-form-urlencoded, multipart/form-data',
   };
 
   function inspect(name, body, changes = {}) {
@@ -141,12 +159,12 @@ test('HEAD and OPTIONS cannot pass with body or discovery regressions', async ()
     return inspectProtocol({ send, document: { cookie: '' } }, expected, expected.path, {});
   }
 
-  await inspect('headPinned', '');
-  await assert.rejects(inspect('headPinned', '{}'));
-  await assert.rejects(inspect('headPinned', '', { allow: 'GET' }));
-  await inspect('teaOptions', '{}');
-  await assert.rejects(inspect('teaOptions', '{}', { 'accept-patch': 'application/json' }));
-  await assert.rejects(inspect('teaOptions', '{}', { allow: 'GET, HEAD, OPTIONS' }));
+  await inspect('headV2Pinned', '');
+  await assert.rejects(inspect('headV2Pinned', '{}'));
+  await assert.rejects(inspect('headV2Pinned', '', { allow: 'GET' }));
+  await inspect('resource-tea-methods', '{}');
+  await assert.rejects(inspect('resource-tea-methods', '{}', { 'accept-patch': 'text/html' }));
+  await assert.rejects(inspect('resource-tea-methods', '{}', { allow: 'GET, HEAD, OPTIONS' }));
 });
 
 test('problem details cannot count as legacy JSON or a different version', () => {
@@ -245,4 +263,57 @@ test('negotiated controls preserve cursor scope and public responses stay termin
   envelope(terminal, {});
   assert.throws(() => envelope({ ...terminal, _links: { self: { href } } }, {}));
   assert.throws(() => envelope({ ...terminal, _actions: { share: {} } }, {}));
+});
+
+test('retired probes reject forwarding, redirects, mutation, omissions and repeated methods', async () => {
+  const { checkRetired, inspectRetired } = await import('#verification/api/live/retired.mjs');
+  const ids = { id: 5, tea: 2, wheel: 1, token: 'never-report' };
+  const cookie = 'csrftoken=csrf; sessionid=member';
+  async function run(status = 404, content = '{}', headers = {}, mutate = false) {
+    let count = 0;
+    async function send(path, { method }) {
+      assert.ok(path.startsWith('/api/v1/') && !path.includes('ready') && !path.includes('{'));
+      count++;
+      return new Response(method === 'HEAD' ? null : content, {
+        status,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'private, no-store',
+          ...headers,
+        },
+      });
+    }
+    return inspectRetired({ document: { cookie }, send }, ids, async () =>
+      mutate ? String(count) : 'unchanged',
+    );
+  }
+  const results = await run();
+  assert.equal(results.length, 210);
+  const original = JSON.parse(
+    readFileSync(
+      new URL('../../../testing/backend/reference/schema.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  const historical = Object.keys(original.paths).filter((path) => path !== '/api/v1/ready/');
+  const expected = historical.flatMap((path) =>
+    [path, path.slice(0, -1)].flatMap((route) =>
+      ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS', 'PUT'].map(
+        (method) => method + ' ' + route,
+      ),
+    ),
+  );
+  assert.deepEqual(new Set(results.map((row) => row.method + ' ' + row.path)), new Set(expected));
+
+  assert.ok(!JSON.stringify(results).includes(ids.token));
+  checkRetired(results);
+  assert.throws(() => checkRetired(results.slice(1)));
+  assert.throws(() => checkRetired([results[1], ...results.slice(1)]));
+  assert.throws(() => checkRetired([{ ...results[0], status: 200 }, ...results.slice(1)]));
+  await assert.rejects(run(301));
+  await assert.rejects(run(404, '{"detail":"Not found."}'));
+  await assert.rejects(run(404, '{}', { 'Content-Type': 'text/html' }));
+  await assert.rejects(run(404, '{}', { Location: '/api/v2/' }));
+  await assert.rejects(run(404, '{}', { 'Set-Cookie': 'sessionid=changed' }));
+  await assert.rejects(run(404, '{}', {}, true));
 });

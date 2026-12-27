@@ -50,21 +50,18 @@ rules. Keep independent business safeguards when a description improves.
   document permits extras. Preserve the display allowlist and public omissions
   until a reviewed privacy contract and disclosure tests change together.
 - **Consent and revisions** — `sharing/views.py` and `sharing/serializers.py`.
-  PATCH requires a literal `include_notes` boolean. Check both false and true.
-  Use the strong ETag returned by the immediately preceding read or write.
-  All first-party mutations require If-Match. The alternative v1 legacy revision
-  must never accompany it. Test 400, 412, 428 and stale legacy 409 independently.
-  DELETE returns the new state. Never retry a failed write automatically.
-- **Conflicts** — Validate the 409 detail for each grant writer, a conflicting
-  save and a stale purge. Preserve `Failure(409)` and the pending input.
-- **Empty and ignored output** — inspect `accounts/views.py`,
-  `tastings/trash/views.py` and `collection/views.py`. Logout, trash and
-  restore use `{}` to select POST in the transport. They declare no request
-  data. Purge pairs each confirmed ID
-  with its original entry version in batches of at most 100. Verify each
-  204 without JSON decoding. A discarded tea write still needs a valid 201
-  or 200 JSON body. Reject a malformed one. Remove the placeholder only
-  when the client explicitly selects the same method and request tests agree.
+  PATCH accepts one boolean field per request. Test enabling, changing
+  `include_notes` to true and false, and withdrawing with `enabled: false`.
+  Each requires the reviewed target's strong ETag in If-Match and returns
+  current state. Test 400 for legacy proof, 412 for stale proof, 428 for
+  missing proof and 409 for conflicting consent. Never retry automatically.
+- **Conflicts** — Validate the 409 problem for conflicting consent, a
+  changed submission or a stale purge. Keep the pending input.
+- **Empty and ignored output** — DELETE session and POST trash/purges
+  return 204. Do not decode a body. Pair every confirmed ID with its frozen
+  entry version in batches of at most 100. Validate PATCH state on 200
+  for both trash and restore, including the returned ETag. Validate the
+  JSON even if a command discards a successful 201 or 200 tea response.
 - **Tasting** — `tastings/serializers/submission.py` and `tastings/validators.py`.
   Keep one of tea and inline. Reject both or neither. Keep intensity at 1–5
   and limited to eligible picks. Preserve tracking, owner and pending bytes.

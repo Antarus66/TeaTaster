@@ -96,6 +96,17 @@ test('lost response retries the original body once and clears matching draft', a
   await page.getByText('Save tasting').click();
   await expect(page.getByText(/Save not confirmed/)).toBeVisible();
 
+  // A retry can fail before the write, even with an invalid-input problem.
+  const stored = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
+  const locked = await stored();
+  await page.route(pattern('session/'), (route) => reject(route, 400), { times: 1 });
+  const denied = page.waitForResponse(pattern('session/'));
+  await page.getByText('Retry save').click();
+  expect((await denied).status()).toBe(400);
+  await expect(page.getByText(/Save not confirmed/)).toBeVisible();
+  expect(await stored()).toBe(locked);
+  expect(bodies).toHaveLength(1);
+
   for (const [width, height] of [
     [320, 568],
     [740, 360],
@@ -163,6 +174,31 @@ test('disabled save excludes hidden assignments and measurements after reload', 
   expect(saved.groups[0]).not.toHaveProperty('number');
   expect(saved.groups[0].temperature).toBeNull();
   expect(saved.groups[0].volume).toBe(170);
+});
+
+test('invalid input never locks or sends a draft before correction', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await login(page);
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await page.getByText('New tea').click();
+  const name = page.getByLabel('Tea name');
+  await name.fill('   ');
+  await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+  let writes = 0;
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && matches('tastings/')(new URL(req.url()))) writes++;
+  });
+  const save = page.getByText('Save tasting', { exact: true });
+  await save.click();
+  await expect(page.getByText(/Could not save/)).toBeVisible();
+  await expect(name).toBeEditable();
+  expect(writes).toBe(0);
+  await page.reload();
+  await expect(name).toBeEditable();
+  await name.fill('Corrected ' + Date.now());
+  await save.click();
+  await expect(page).toHaveURL(/saved=/);
+  expect(writes).toBe(1);
 });
 
 test('offline and rejected requests leave editable values, conflicts keep the pending draft', async ({

@@ -4,7 +4,7 @@ from rest_framework import serializers
 from tea.common.serializers import StrictFieldsMixin
 
 from .models import Tea, TeaType
-from .services import lock_tea_type, update_tea
+from .services import lock_tea_type
 
 
 @extend_schema_serializer(component_name="TypeData")
@@ -33,12 +33,6 @@ class TeaUpdateSerializer(TeaSerializer):
 
     class Meta(TeaSerializer.Meta):
         fields = TeaSerializer.Meta.fields + ("archive",)
-
-    def update(self, instance, validated_data):
-        try:
-            return update_tea(instance, validated_data)
-        except TeaType.DoesNotExist as error:
-            raise serializers.ValidationError({"type": ["Unknown tea type"]}) from error
 
 
 def parse_tea(data, *, partial=False):

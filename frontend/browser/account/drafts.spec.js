@@ -1,4 +1,4 @@
-const { pattern, endpoint, negotiated } = require('#browser/shared/api/protocol.js');
+const { pattern, endpoint } = require('#browser/shared/api/protocol.js');
 const { respond, reject } = require('#browser/shared/api/mocks.js');
 const { read } = require('#browser/shared/fixture.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
@@ -243,8 +243,8 @@ test('only successful sign-out clears opted-in work and reports blocked removal'
     data.clearOnExit = { [owner]: true };
     localStorage.setItem('tea.drafts', JSON.stringify(data));
   });
-  const target = negotiated ? 'session/' : 'logout/';
-  const method = negotiated ? 'DELETE' : 'POST';
+  const target = 'session/';
+  const method = 'DELETE';
   const unavailable = (route) =>
     route.request().method() === method ? reject(route, 503) : route.fallback();
   await page.route(pattern(target), unavailable);

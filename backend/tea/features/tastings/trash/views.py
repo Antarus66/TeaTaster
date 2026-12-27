@@ -1,11 +1,7 @@
 from django.shortcuts import get_object_or_404
-from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiExample, extend_schema, inline_serializer
-from rest_framework import serializers
+from drf_spectacular.utils import OpenApiExample, extend_schema
 from rest_framework.exceptions import APIException
-from rest_framework.parsers import JSONParser
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from config.conditions import conditional_response, require_current
 from config.contracts import problem_responses
@@ -13,7 +9,7 @@ from config.controls import present, route
 from config.navigation import state as state_controls
 from config.views import V2APIView
 from tea.common.pagination import CURSOR, page
-from tea.common.serializers import INVALID, page_schema
+from tea.common.serializers import page_schema
 
 from .queries import owner_tastings, trashed_tastings
 from .serializers import (
@@ -23,19 +19,16 @@ from .serializers import (
 )
 from .services import (
     StaleEntryError,
-    locked_move_candidates,
     locked_state_candidates,
     purge_tastings,
-    restore_tasting,
     set_tasting_state,
-    trash_tasting,
 )
 
 TRASH_PAGE = page_schema("TrashPage", TrashEntrySerializer)
 ENTRY_VERSION = "0c84072e-3077-4b6c-a5c9-423561b92c63"
 
 
-def _trash_page(request, *, version):
+def _trash_page(request):
     rows = trashed_tastings(request.user).select_related("tea__type")
     return page(
         request,
@@ -43,37 +36,7 @@ def _trash_page(request, *, version):
         TrashEntrySerializer,
         order="-deleted_at",
         scope="trash",
-        version=version,
     )
-
-
-class TrashListView(APIView):
-    name = "Trash"
-
-    @extend_schema(
-        parameters=[CURSOR],
-        responses={
-            200: TRASH_PAGE,
-            400: INVALID,
-        },
-    )
-    def get(self, request):
-        return _trash_page(request, version="v1")
-
-
-class TastingMoveView(APIView):
-    name = "Move"
-    restore = False
-
-    @extend_schema(request=None, responses={204: None})
-    def post(self, request, pk):
-        with locked_move_candidates(request.user, restore=self.restore) as rows:
-            tasting = get_object_or_404(rows, pk=pk)
-            if self.restore:
-                restore_tasting(tasting)
-            else:
-                trash_tasting(tasting)
-        return Response(status=204)
 
 
 class PurgeConflictAPIError(APIException):
@@ -89,24 +52,6 @@ def _purge(request):
     except StaleEntryError as error:
         raise PurgeConflictAPIError from error
     return Response(status=204)
-
-
-class TrashPurgeView(APIView):
-    parser_classes = [JSONParser]
-    name = "Empty"
-
-    @extend_schema(
-        request=PurgeConfirmationSerializer,
-        responses={
-            204: None,
-            400: OpenApiTypes.OBJECT,
-            409: inline_serializer(
-                "StaleEntry", fields={"detail": serializers.CharField()}
-            ),
-        },
-    )
-    def post(self, request):
-        return _purge(request)
 
 
 def _state_response(request, row):
@@ -195,7 +140,7 @@ class VersionedTrashListView(V2APIView):
         responses={200: TRASH_PAGE, **problem_responses(400, 403, 406)},
     )
     def get(self, request):
-        return _trash_page(request, version="v2")
+        return _trash_page(request)
 
 
 class VersionedTrashPurgeView(V2APIView):

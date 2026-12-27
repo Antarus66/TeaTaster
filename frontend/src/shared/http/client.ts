@@ -21,7 +21,8 @@ type RequestOptions = {
   onResponse?: ResponseObserver;
   ifMatch?: string;
   signal?: AbortSignal;
-} & ({ version?: 'v1'; revision?: string } | { version: 'v2'; revision?: never });
+  version?: 'v1' | 'v2';
+};
 
 function apiPath(version: 'v1' | 'v2', path: string) {
   if (version !== 'v1' && version !== 'v2') throw new Error('Unsupported API version');
@@ -56,18 +57,22 @@ async function request<T>(
   path: string,
   body?: unknown,
   method = body === undefined ? 'GET' : 'POST',
-  options: RequestOptions | string = {},
+  options: RequestOptions = {},
 ) {
-  const {
-    version = 'v1',
-    ifMatch,
-    revision,
-    onResponse,
-    signal,
-  } = typeof options === 'string' ? { revision: options } : options;
+  if (typeof options !== 'object' || !options || 'revision' in options) {
+    throw new Error('Unsupported request options');
+  }
 
-  if (revision !== undefined && (ifMatch !== undefined || version === 'v2')) {
-    throw new Error('Unsupported share revision');
+  const { version = 'v2', ifMatch, onResponse, signal } = options;
+
+  if (
+    version === 'v1' &&
+    (path !== 'ready/' ||
+      !['GET', 'HEAD'].includes(method) ||
+      body !== undefined ||
+      ifMatch !== undefined)
+  ) {
+    throw new Error('Only the internal readiness probe uses v1');
   }
 
   const url = apiPath(version, path);
@@ -82,7 +87,6 @@ async function request<T>(
     headers: {
       'Content-Type': 'application/json',
       'X-CSRFToken': token,
-      ...(revision ? { 'X-Share-Revision': revision } : {}),
       ...(ifMatch !== undefined ? { 'If-Match': strongETag(ifMatch) } : {}),
     },
     body: JSON.stringify(body),
@@ -154,7 +158,7 @@ export async function api<T>(
   path: string,
   body?: unknown,
   method?: string,
-  options?: RequestOptions | string,
+  options?: RequestOptions,
 ): Promise<T> {
   const { data, status } = await request<T>(path, body, method, options);
 
