@@ -40,7 +40,7 @@ _CURRENT, _DOCUMENTS = _load()
 
 
 def notice(kind: str, locale: str, version: str | None = None) -> Notice | None:
-    """Use the internal locale. Never substitute missing versions."""
+    """Look up one exact locale and version without fallback."""
     return _DOCUMENTS.get((kind, locale, _CURRENT if version is None else version))
 
 

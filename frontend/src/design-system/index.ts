@@ -1,4 +1,7 @@
 export type * from '@/design-system/contracts';
+export { LegalLinks } from '@/design-system/templates/Legal/LegalLinks';
+export { LegalFooter } from '@/design-system/templates/Legal/LegalFooter';
+export { NoticeBody } from '@/design-system/templates/Legal/NoticeBody';
 export { Button } from '@/design-system/elements/actions/Button';
 export { IconButton } from '@/design-system/elements/actions/IconButton';
 export { Link } from '@/design-system/elements/actions/Link';

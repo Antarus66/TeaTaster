@@ -4,6 +4,7 @@ import { isNoticeRoute, notice, noticeKinds } from '@/shared/models/notices';
 test('notices keep immutable URLs for known languages only', () => {
   for (const kind of noticeKinds) {
     expect(isNoticeRoute('/' + kind)).toBe(true);
+
     for (const locale of ['en', 'ua', 'cs']) {
       const row = notice(kind, locale, '1.0.0');
       expect(row?.text).toBeTruthy();
@@ -13,6 +14,7 @@ test('notices keep immutable URLs for known languages only', () => {
       expect(notice(kind, locale, 'missing')).toBeUndefined();
     }
   }
+
   expect(notice('terms', 'unknown')).toBeUndefined();
   expect(isNoticeRoute('/share/token')).toBe(false);
 });
