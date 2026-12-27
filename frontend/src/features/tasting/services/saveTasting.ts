@@ -1,5 +1,6 @@
-import type { api } from '@/shared/http';
+import { api, usingControls } from '@/shared/http';
 import { readSession, submitTasting } from '@/features/tasting/services/api';
+import { discoverOwner, saveFrom } from '@/features/tasting/services/navigation/controls';
 import { submission, type Draft } from '@/features/tasting/models/draft';
 
 type SaveOperations = {
@@ -13,49 +14,63 @@ export function receiptRevision(draft: Draft) {
   return draft.revision + (draft.pending ? 0 : 1);
 }
 
+// Never attach a payload validated against an older render to a newer draft.
+async function lockSubmission(
+  draft: Draft,
+  pending: NonNullable<Draft['pending']>,
+  edit: SaveOperations['edit'],
+) {
+  let matched = false;
+  const persisted = await edit((current) => {
+    if (
+      current.owner !== draft.owner ||
+      current.id !== draft.id ||
+      current.revision !== draft.revision
+    ) {
+      return current;
+    }
+
+    matched = true;
+    return { ...current, pending };
+  });
+
+  if (matched && !persisted) throw Error('Local write failed');
+
+  return matched;
+}
+
 export async function saveTasting(
   draft: Draft,
   { request, edit, acknowledge, refresh }: SaveOperations,
 ) {
+  const { id, owner } = draft;
   const pendingRevision = receiptRevision(draft);
-  const pending = draft.pending || submission(draft);
+  const controlled = request === api && usingControls();
+  const original = draft.pending || submission(draft);
+  const pending = controlled ? structuredClone(original) : original;
 
-  if (!draft.pending) {
-    // The wheel publishes picks after persistence. Never attach a payload
-    // validated against an older render to a newer in-memory revision.
-    let matched = false;
-    const persisted = await edit((current) => {
-      if (
-        current.owner !== draft.owner ||
-        current.id !== draft.id ||
-        current.revision !== draft.revision
-      ) {
-        return current;
-      }
+  if (pending.draft_id !== id) throw Error('Unexpected pending draft');
 
-      matched = true;
-      return { ...current, pending };
-    });
+  if (!draft.pending && !(await lockSubmission(draft, original, edit))) return 'changed';
 
-    if (!matched) return 'changed';
+  // Bind the write to the same session that verified this pending owner.
+  const from = controlled ? await discoverOwner() : undefined;
+  const session = from ? from.data : await readSession(request);
 
-    if (!persisted) throw Error('Local write failed');
-  }
-
-  const session = await readSession(request);
-
-  if (session.user?.id !== draft.owner) {
+  if (session.user?.id !== owner) {
     refresh();
     throw Error('Sign in again to save');
   }
 
-  const receipt = await submitTasting(request, pending);
+  const receipt = from
+    ? (await saveFrom(from, pending)).data
+    : await submitTasting(request, pending);
 
-  if (receipt.draft_id !== draft.id || !Number.isSafeInteger(receipt.id) || receipt.id < 1) {
+  if (receipt.draft_id !== id || !Number.isSafeInteger(receipt.id) || receipt.id < 1) {
     throw Error('Unexpected receipt');
   }
 
-  await acknowledge(draft.id, pendingRevision, receipt.id);
+  await acknowledge(id, pendingRevision, receipt.id);
 
   return 'saved';
 }
