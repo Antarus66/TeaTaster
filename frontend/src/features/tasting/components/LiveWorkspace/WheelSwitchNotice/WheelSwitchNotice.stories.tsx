@@ -5,7 +5,7 @@ import { tokens } from '@/design-system/tokens';
 import { WheelSwitchNotice } from '@/features/tasting/components/LiveWorkspace/WheelSwitchNotice/WheelSwitchNotice';
 import { teaCeremony } from '@stories/tasting/LiveFixture';
 
-const edition = { key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 };
+const edition = { key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 1 };
 const current = {
   ...teaCeremony,
   wheel: { ...teaCeremony.wheel, edition },
@@ -33,7 +33,7 @@ type Story = StoryObj<typeof meta>;
 
 export const RemovedAromas: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent('Minimalist');
+    await expect(canvas.getByRole('status')).toHaveTextContent('Glazed Cup');
     await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
     const undo = canvas.getByRole('button', { name: /Undo switch|Скасувати зміну|Vrátit změnu/ });
     undo.focus();

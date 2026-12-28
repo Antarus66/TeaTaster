@@ -59,7 +59,7 @@ def extend_schema(original):
     variants.insert(1, pending)
     schema["paths"]["/api/v2/account/terms/"] = delta["resource"]
     components.update(delta["components"])
-    return _extend_account(schema)
+    return _extend_dismissal(_extend_account(schema))
 
 
 def _extend_account(schema):
@@ -89,6 +89,59 @@ def extend_routes(projected):
     methods["v2-terms"] = deepcopy(methods["v2-teas"])
     routes.insert(position + 2, ["api/v2/account/", "v2-account", []])
     routes.insert(position + 3, ["api/v2/account/export/", "v2-export-account", []])
+    routes.insert(
+        position + 2, ["api/v2/account/terms/dismissals/", "v2-dismiss-notice", []]
+    )
+    methods["v2-dismiss-notice"] = deepcopy(methods["v2-purges"])
     methods["v2-account"] = deepcopy(methods["v2-session"])
     methods["v2-export-account"] = deepcopy(methods["v2-tea-types"])
     return projected | {"methods": methods}
+
+
+def extend_runtime(runtime):
+    name = "0020_termsnoticedismissal"
+    runtime["migrations"][name + ".py"] = (
+        "90288548fec903f392ade27d6593d78676fbbc8f7a99ad0e0a90b0b5bc493855"
+    )
+    runtime["seed"]["applied"].append(name)
+
+
+def _extend_dismissal(schema):
+    models = schema["components"]["schemas"]
+    models["TermsDismissalRequest"] = {
+        "type": "object",
+        "properties": {"version": {"type": "string", "minLength": 1, "maxLength": 64}},
+        "required": ["version"],
+        "additionalProperties": False,
+    }
+    models["Terms"]["properties"]["state"]["enum"].append("dismissed")
+    variants = models["TermsEnvelope"]["oneOf"]
+    notice = deepcopy(variants[0])
+    props = notice["properties"]
+    props["data"]["allOf"][1]["properties"]["state"] = {
+        "type": "string",
+        "enum": ["notice"],
+    }
+    actions = props["_actions"]
+    control = actions["properties"].pop("accept-terms")
+    control["properties"]["input"]["enum"] = ["dismiss-notice"]
+    actions["properties"]["dismiss-notice"] = control
+    actions["required"] = ["dismiss-notice"]
+    done = variants[1]["properties"]["data"]["allOf"][1]
+    done["properties"]["state"]["enum"] = ["dismissed", "current"]
+    variants.insert(1, notice)
+
+    path = "/api/v2/account/terms/"
+    operation = deepcopy(schema["paths"][path]["post"])
+    operation["operationId"] = "v2_dismiss_notice"
+    operation["security"] = [{"cookieAuth": []}]
+    operation["requestBody"]["content"]["application/json"]["schema"] = {
+        "$ref": "#/components/schemas/TermsDismissalRequest"
+    }
+    headers = operation["responses"].pop("200")["headers"]
+    operation["responses"]["204"] = {
+        "description": "No response body",
+        "headers": headers,
+    }
+    schema["paths"][path + "dismissals/"] = {"post": operation}
+    return schema

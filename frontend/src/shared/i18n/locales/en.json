@@ -19,6 +19,11 @@
     "title": "Review terms",
     "required": "Please review and accept the current terms to save changes. You can still access your account or sign out.",
     "notice": "The terms have changed. No new agreement is needed.",
+    "updated": "Terms updated",
+    "noAction": "No action needed.",
+    "readTerms": "Read terms",
+    "dismiss": "Dismiss terms update",
+    "dismissFailed": "Couldn’t save your dismissal.",
     "accept": "Accept terms",
     "later": "Continue without accepting",
     "stale": "The terms changed. Read the new version before agreeing.",
@@ -99,7 +104,7 @@
     "others": "All wheels",
     "type": "Sample image",
     "unavailable": "This sample image is unavailable.",
-    "fallback": "This drawing is unavailable. Showing the same flavors on the T room layout.",
+    "fallback": "This drawing is unavailable. The same flavors appear on a simpler wheel.",
     "classic": "Classic",
     "lotus": "Lotus folio",
     "ink": "Ink currents",
@@ -113,7 +118,7 @@
     "minimalHint": "144 aromas in 16 families",
     "flowingHint": "136 aromas in 16 families",
     "roomHint": "120 aromas, plus taste, texture and character",
-    "lotusHint": "T room flavors arranged as lotus petals"
+    "lotusHint": "Aromas arranged as lotus petals"
   },
   "profile": {
     "view": "Tasting view",

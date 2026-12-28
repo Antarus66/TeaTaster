@@ -11,7 +11,8 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 
 #### Scenario: Free choices
 - **WHEN** a guest or member opens Wheel
-- **THEN** enabled free editions including Minimalist, T room and Lotus folio are selectable without payment
+- **THEN** enabled free editions are selectable without payment, including Glazed Cup, Tea Room and Lotus folio locally
+- **AND** production excludes Tea Room from the picker
 - **AND** choosing a free edition applies its composition and corresponding artwork to all three views
 - **AND** Ink currents with Brush wakes, Ink currents with Ripple pools and Mountain fan with Paper folds remain preview-only until monetization is separately introduced
 

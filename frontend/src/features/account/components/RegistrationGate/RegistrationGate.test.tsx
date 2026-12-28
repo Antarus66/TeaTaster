@@ -251,7 +251,7 @@ test('a transient review failure retries discovery without reloading the applica
   ]);
 });
 
-function memberReview(state: 'current' | 'required' | 'notice', version = '1.0.0', method = 'GET') {
+function memberReview(state: 'current' | 'required', version = '1.0.0', method = 'GET') {
   const path = '/api/v2/account/terms/';
   const entry = notice('terms', 'en', version);
 
@@ -286,38 +286,36 @@ test('no offered review keeps the normal path without discovery or a write', () 
   expect(request).not.toHaveBeenCalled();
 });
 
-test.each(['notice', 'required'] as const)(
-  'deferred %s survives navigation and refresh only for this account and release',
-  async (state) => {
-    const request = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(memberSession())
-      .mockResolvedValueOnce(memberReview(state))
-      .mockResolvedValueOnce(memberSession())
-      .mockResolvedValueOnce(memberReview(state))
-      .mockResolvedValueOnce(memberSession())
-      .mockResolvedValueOnce(memberReview(state, '1.0.2'))
-      .mockResolvedValueOnce(memberSession('19271f93-daa5-4029-a44f-20e991d158c3'))
-      .mockResolvedValueOnce(memberReview(state, '1.0.2'));
-    vi.stubGlobal('fetch', request);
-    const gate = render(<PendingGate />);
-    const button = { name: state === 'notice' ? 'Close' : 'Continue without accepting' };
-    fireEvent.click(await screen.findByRole('button', button));
-    expect(screen.queryByText('Review terms')).toBeNull();
-    const work = screen.getByText(state);
-    fireEvent.focus(window);
-    expect(await screen.findByText(state)).toBe(work);
-    gate.rerender(<PendingGate page="settings" />);
-    gate.rerender(<PendingGate page="account" />);
-    gate.rerender(<PendingGate />);
-    expect(screen.getByText(state)).toBeTruthy();
-    fireEvent.focus(window);
-    fireEvent.click(await screen.findByRole('button', button));
-    fireEvent.focus(window);
-    expect(await screen.findByRole('button', button)).toBeTruthy();
-    expect(request.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
-  },
-);
+test('deferred renewal survives navigation and refresh only for this account and release', async () => {
+  const state = 'required';
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview(state))
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview(state))
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview(state, '1.0.2'))
+    .mockResolvedValueOnce(memberSession('19271f93-daa5-4029-a44f-20e991d158c3'))
+    .mockResolvedValueOnce(memberReview(state, '1.0.2'));
+  vi.stubGlobal('fetch', request);
+  const gate = render(<PendingGate />);
+  const button = { name: 'Continue without accepting' };
+  fireEvent.click(await screen.findByRole('button', button));
+  expect(screen.queryByText('Review terms')).toBeNull();
+  const work = screen.getByText(state);
+  fireEvent.focus(window);
+  expect(await screen.findByText(state)).toBe(work);
+  gate.rerender(<PendingGate page="settings" />);
+  gate.rerender(<PendingGate page="account" />);
+  gate.rerender(<PendingGate />);
+  expect(screen.getByText(state)).toBeTruthy();
+  fireEvent.focus(window);
+  fireEvent.click(await screen.findByRole('button', button));
+  fireEvent.focus(window);
+  expect(await screen.findByRole('button', button)).toBeTruthy();
+  expect(request.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
+});
 
 test('only an explicit account review returns to the draft after deferral', async () => {
   const request = vi
@@ -394,7 +392,7 @@ test('pending registration permits browser settings without unlocking Account', 
   expect(request).toHaveBeenCalledTimes(2);
 });
 
-test('deferred member discovery failure can be reopened and retried before a decision', async () => {
+test('non-blocking member discovery failure can be reopened and retried before a decision', async () => {
   const request = vi
     .fn<typeof fetch>()
     .mockResolvedValueOnce(memberSession())
@@ -403,7 +401,8 @@ test('deferred member discovery failure can be reopened and retried before a dec
     .mockResolvedValueOnce(memberReview('required'));
   vi.stubGlobal('fetch', request);
   render(<PendingGate />);
-  fireEvent.click(await screen.findByText('Continue without accepting'));
+  await screen.findByRole('button', { name: 'Retry' });
+  expect(screen.getByText('Guest draft')).toBeTruthy();
   fireEvent.click(screen.getByText('unavailable'));
   expect(screen.queryByRole('checkbox')).toBeNull();
   fireEvent.click(screen.getByText('Retry'));
@@ -548,4 +547,86 @@ test('return from Account waits for confirmation and never replays the triggerin
     'GET',
     'GET',
   ]);
+});
+
+function memberNotice() {
+  const previous = notice('terms', 'en', '1.0.0');
+  const current = notice('terms', 'en');
+
+  if (!previous || !current) throw Error('Expected published terms');
+
+  const { kind, locale, language, version, path, digest } = current;
+  const data = {
+    state: 'notice',
+    version,
+    receipt: {
+      kind,
+      locale,
+      version: previous.version,
+      digest: previous.digest,
+      accepted_at: '2026-12-27T09:00:00Z',
+    },
+    documents: [{ kind, locale, language, version, path, digest }],
+  };
+  const controls = offered({ path: '/api/v2/account/terms/', method: 'GET' }, data);
+  return Response.json(
+    { data, ...controls },
+    { headers: { 'Content-Type': 'application/vnd.tea-taster+json' } },
+  );
+}
+
+const dismiss = { name: 'Dismiss terms update' };
+
+test('retry saves only the version and preserves the workspace through a racing focus read', async () => {
+  const saving = Promise.withResolvers<Response>();
+  const checking = Promise.withResolvers<Response>();
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberNotice())
+    .mockRejectedValueOnce(Error('offline'))
+    .mockReturnValueOnce(saving.promise)
+    .mockResolvedValueOnce(memberSession())
+    .mockReturnValueOnce(checking.promise);
+  vi.stubGlobal('fetch', request);
+  render(<PendingGate />);
+  const button = await screen.findByRole('button', dismiss);
+  const draft = screen.getByText('Guest draft');
+  fireEvent.click(button);
+  fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(4));
+  fireEvent.focus(window);
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(6));
+  expect(screen.getByText('Terms updated')).toBeTruthy();
+  await act(async () => saving.resolve(new Response(null, { status: 204 })));
+  await act(async () => checking.resolve(memberNotice()));
+  expect(screen.queryByText('Terms updated')).toBeNull();
+  expect(screen.getByText('Guest draft')).toBe(draft);
+  const writes = request.mock.calls.filter(([, options]) => options?.method === 'POST');
+  expect(writes).toHaveLength(2);
+
+  for (const [url, options] of writes) {
+    expect(url).toBe('/api/v2/account/terms/dismissals/');
+    expect(options?.body).toBe(JSON.stringify({ version: notice('terms', 'en')?.version }));
+  }
+});
+
+test('a late dismissal for the first member cannot hide another member’s notice', async () => {
+  const saving = Promise.withResolvers<Response>();
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberNotice())
+    .mockReturnValueOnce(saving.promise)
+    .mockResolvedValueOnce(memberSession('663372c2-388d-456b-9feb-7c9f835b68a0'))
+    .mockResolvedValueOnce(memberNotice());
+  vi.stubGlobal('fetch', request);
+  render(<PendingGate />);
+  fireEvent.click(await screen.findByRole('button', dismiss));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+  fireEvent.focus(window);
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(5));
+  await act(async () => saving.resolve(new Response(null, { status: 204 })));
+  expect(screen.getByRole('button', dismiss).hasAttribute('disabled')).toBe(false);
+  expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
 });

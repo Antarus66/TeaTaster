@@ -1,7 +1,12 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from tea.features.wheels.seeding import initialize_catalog, print_edition, seed
+from tea.features.wheels.seeding import (
+    initialize_catalog,
+    print_edition,
+    refresh_offers,
+    seed,
+)
 from tea.features.wheels.seeding.flowing import update_minimalist
 
 
@@ -12,7 +17,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--restore-minimalist-v1",
             action="store_true",
-            help="Restore the first Minimalist while keeping both publications.",
+            help="Restore Glazed Cup v1 while keeping both publications.",
         )
 
     @transaction.atomic
@@ -24,5 +29,6 @@ class Command(BaseCommand):
         seed()
         print_edition()
         initialize_catalog()
+        refresh_offers()
         if warning := update_minimalist():
             self.stderr.write(warning)

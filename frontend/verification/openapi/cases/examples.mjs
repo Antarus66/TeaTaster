@@ -8,7 +8,7 @@ const date = '2026-08-15T14:00:00Z';
 const tea = { id: 4, name: 'Spring', type: 2, type_name: 'Green', archived_at: null };
 const summary = { id: 7, tea, started_at: date, tracking: true, rating: null };
 const choice = { id: uuid, en: 'Tea', ua: 'Чай', cs: 'Čaj' };
-const edition = { key: 'room', name: 'T room', style: 'classic', artwork_version: 1 };
+const edition = { key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 };
 const wheel = {
   edition,
   id: 1,
@@ -139,6 +139,7 @@ const successes = [
             { ...terms, state: 'registration', receipt: null },
             { ...terms, state: 'required', receipt: null },
             { ...terms, state: 'notice' },
+            { ...terms, state: 'dismissed' },
           ],
       [
         { ...terms, state: 'unknown' },

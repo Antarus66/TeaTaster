@@ -16,10 +16,10 @@ from ..models import (
 from ..queries import read_seed
 from ..services import publish_wheel
 from ..snapshots import build_composition
-from ..types import LANGUAGES
+from ..types import GLAZED_CUP, LANGUAGES, display_edition
 from . import label_aliases
 
-SKIPPED = "Skipped Flowing hues. Review local Minimalist edits before publishing."
+SKIPPED = "Skipped Flowing hues. Review local Glazed Cup edits before publishing."
 
 
 def _labels(raw):
@@ -110,11 +110,16 @@ def _check_stock(wheel, version, *, active=True):
     """Check the frozen tree, editable relations and aliases."""
     artwork = version.edition.get("artwork_version")
     expected = dict(
-        key="minimal", name="Minimalist", style="minimalist", artwork_version=artwork
+        key="minimal",
+        name=GLAZED_CUP,
+        style="minimalist",
+        artwork_version=artwork,
     )
-    if version.edition != expected or not version.selectable or wheel.premium:
+    if version.display_edition != expected or not version.selectable or wheel.premium:
         raise ValidationError(SKIPPED)
-    if active and (wheel.current_id != version.pk or wheel.edition != expected):
+    if active and (
+        wheel.current_id != version.pk or display_edition(wheel.edition) != expected
+    ):
         raise ValidationError(SKIPPED)
     groups, links = _membership(wheel, artwork)
     if version.root != build_composition(groups, links):

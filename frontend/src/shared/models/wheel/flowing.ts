@@ -1,8 +1,8 @@
 import { AromaTree } from '@/shared/models/wheel/AromaTree';
 import type { WheelEdition } from '@/shared/types/wheel';
 
-// Public results carry only the wheel revision. Gallery options carry only the edition.
-export function isFlowing(edition?: WheelEdition, revision?: number): boolean {
+// Public results use revision alone. Admin preview rows may omit edition fields.
+export function isFlowing(edition?: Partial<WheelEdition>, revision?: number): boolean {
   if (!edition) return revision === 3;
 
   return (

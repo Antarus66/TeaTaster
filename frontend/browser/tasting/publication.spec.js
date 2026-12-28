@@ -47,7 +47,7 @@ test('admin publication during a guest tasting preserves the historical public r
     await expect(admin.locator('.success')).toBeVisible();
     expect((await current()).edition.name).toBe(name);
   };
-  expect((await current()).edition.name).toBe('Minimalist');
+  expect((await current()).edition.name).toBe('Glazed Cup');
   const edit = async (id, label, retired) => {
     await admin.goto('/admin/tea/catalognode/' + id + '/change/');
     await admin.locator('#id_en').fill(label);
@@ -61,7 +61,7 @@ test('admin publication during a guest tasting preserves the historical public r
   await admin.locator('#id_password').fill(process.env.TEST_ADMIN_PASSWORD);
   await admin.getByRole('button', { name: 'Log in' }).click();
   let lemon;
-  await setDefault('T room');
+  await setDefault('Tea Room');
   try {
     const { alternatives, previews, ...before } = await current();
     expect(previews).toEqual(['brush', 'ripple', 'folds']);
@@ -158,7 +158,7 @@ test('admin publication during a guest tasting preserves the historical public r
     try {
       if (lemon) await edit(lemon.id, 'Lemon', false);
     } finally {
-      await setDefault('Minimalist');
+      await setDefault('Glazed Cup');
     }
     await admin.close();
   }

@@ -213,7 +213,8 @@ test('invalid input never locks or sends a draft before correction', async ({ pa
     return respond(route, notice);
   });
   await page.reload();
-  await page.getByRole('main').getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByText('Terms updated')).toBeVisible();
+  await expect(page.getByText('Review terms', { exact: true })).toHaveCount(0);
   await expect(name).toBeEditable();
   await name.fill('Corrected ' + Date.now());
   await save.click();

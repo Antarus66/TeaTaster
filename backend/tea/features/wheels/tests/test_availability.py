@@ -46,7 +46,10 @@ class AvailabilityTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.admin)
         self.assertContains(client.get("/admin/tea/wheel/"), ADMIN)
-        self.assertContains(client.get(ADMIN), "wheel-rows")
+        page = client.get(ADMIN)
+        self.assertContains(page, "wheel-rows")
+        cup = next(row for row in page.context["rows"] if row.get("key") == "minimal")
+        self.assertEqual((cup["name"], cup["artwork_version"]), ("Glazed Cup", 2))
         post = {"choice": self.room.pk, "action": "disable"}
         self.assertEqual(client.post(ADMIN, post).status_code, 403)
         self.assertEqual(Head.objects.get().hidden_choices, [])
@@ -81,6 +84,74 @@ class AvailabilityTests(TestCase):
         set_availability(self.minimal.pk, True)
         options = self.client.get(CURRENT).json()["alternatives"]
         self.assertIn(new.pk, [x["id"] for x in options])
+
+    def test_original_label_is_corrected_without_rewriting_history(self):
+        original = dict(self.room.current.edition, name="T room")
+        version = WheelVersion.objects.create(
+            revision=self.room.current.revision,
+            root=self.room.current.root,
+            edition=original,
+        )
+        Wheel.objects.filter(pk=self.room.pk).update(name="T room", current=version)
+        Head.objects.filter(pk=1).update(current=version)
+        count = WheelVersion.objects.count()
+        for _ in range(2):
+            call_command("seed_wheel")
+        self.room.refresh_from_db()
+        version.refresh_from_db()
+        self.assertEqual(self.room.name, "Tea Room")
+        self.assertEqual(self.room.current_id, version.pk)
+        self.assertEqual(version.edition, original)
+        self.assertEqual(WheelVersion.objects.count(), count)
+        data = self.client.get(CURRENT).json()
+        names = {row["key"]: row["name"] for row in data["alternatives"]}
+        self.assertEqual(names["room"], "Tea Room")
+        self.assertEqual(set(names), {"room", "minimal", "lotus"})
+        saved = self.client.get(f"/api/v2/wheels/{version.pk}/").json()
+        self.assertEqual(saved["edition"], dict(original, name="Tea Room"))
+
+    def test_glazed_cup_names_both_stock_versions_and_preserves_custom_names(self):
+        cup = self.minimal.current
+        prior = WheelVersion.objects.get(edition__key="minimal", revision=1)
+        self.assertEqual(prior.display_edition["name"], "Glazed Cup")
+        self.assertEqual(cup.edition["name"], "Glazed Cup")
+        older = dict(cup.edition, name="Minimalist")
+        stored = WheelVersion.objects.create(
+            revision=cup.revision, root=cup.root, edition=older
+        )
+        Wheel.objects.filter(pk=self.minimal.pk).update(
+            name="Minimalist", current=stored
+        )
+        call_command("seed_wheel")
+        self.minimal.refresh_from_db()
+        self.assertEqual(self.minimal.name, "Glazed Cup")
+        self.assertEqual(self.minimal.current.edition, older)
+        data = self.client.get(CURRENT).json()
+        self.assertEqual(data["edition"]["name"], "Glazed Cup")
+        self.assertEqual(data["id"], stored.pk)
+        custom = WheelVersion(edition=dict(older, name="Winter"))
+        self.assertEqual(custom.display_edition["name"], "Winter")
+
+    def test_production_excludes_room_even_if_locally_enabled(self):
+        self.client.force_login(self.admin)
+        choose_default(self.room.pk)
+        previous = self.room.current_id
+        with self.settings(EXCLUDED_WHEEL_KEYS=("room",)):
+            call_command("seed_wheel")
+            data = self.client.get(CURRENT).json()
+            self.assertEqual(data["edition"]["key"], "minimal")
+            self.assertEqual(
+                [o["key"] for o in data["alternatives"]], ["minimal", "lotus"]
+            )
+            for action in ("enable", "default"):
+                response = self.client.post(
+                    ADMIN, {"choice": self.room.pk, "action": action}
+                )
+                self.assertEqual(response.status_code, 400)
+            pinned = self.client.get(f"/api/v2/wheels/{previous}/").json()
+            self.assertEqual(pinned["edition"]["name"], "Tea Room")
+            self.assertEqual(pinned["id"], previous)
+        self.assertEqual(Head.objects.get().hidden_choices, [])
 
     def test_samples_and_rejections(self):
         self.client.force_login(self.admin)

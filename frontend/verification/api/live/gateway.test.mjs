@@ -239,6 +239,24 @@ test('disposable Django gateway satisfies the published contract and product beh
               ]
             : ['tasting_styles', action, id]),
         ]),
+      seedNotice: () =>
+        compose(project, [
+          'exec',
+          '-T',
+          'api',
+          'python',
+          'manage.py',
+          'shell',
+          '-c',
+          [
+            'from tea.features.accounts.terms.snapshots import notice',
+            'from tea.models import Identity, TermsReceipt',
+            'owner = Identity.objects.get().user',
+            'previous = notice("terms", "en", "1.0.0")',
+            'TermsReceipt.objects.filter(user=owner).delete()',
+            'TermsReceipt.objects.create(user=owner, version=previous.version, digest=previous.digest, locale=previous.locale)',
+          ].join('; '),
+        ]),
       seedTeas: () =>
         compose(project, [
           'exec',

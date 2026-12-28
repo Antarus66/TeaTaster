@@ -69,13 +69,13 @@ available for comparison when the production account and legal stories ship.
 
 ## Tasting wheels
 
-Use [Wheel availability](http://127.0.0.1:6024/?path=/story/pages-administration-wheel-availability--desktop) to compare Desktop, Phone, Rejected and Change Default. Switch T room off and on with Space, select it as default and check that its switch locks. The stories use local state. The gateway page posts to Django's protected form. Under Organisms / Style gallery, No Premium hides the entire group and Single Preview limits navigation to one sample.
+Use [Wheel availability](http://127.0.0.1:6024/?path=/story/pages-administration-wheel-availability--desktop) to compare Desktop, Phone, Rejected and Change Default. Switch Tea Room off and on with Space, select it as default and check that its switch locks. The stories use local state. The gateway page posts to Django's protected form. Under Organisms / Style gallery, Without Tea Room shows Glazed Cup and Lotus folio as the free choices. No Premium hides the entire group and Single Preview limits navigation to one sample.
 
 The Django page uses a separate entry built by `npm run admin:build` before development and production builds. After changing the entry in a running local container, run `docker compose exec web npm run admin:build` from the repository root and reload the page.
 
 Open the [desktop gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--desktop) or the [Ukrainian phone gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--phone). Hover over a wide-screen illustration to preview Taste profile and Taste evolution 3D. Move away to stop. Touch, narrow screens and reduced motion keep a still wheel. Premium cards open the fixed Spring Mist examples.
 
-[Removed aromas](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--removed-aromas) opens a draft after a change from T room to Minimalist. Undo restores the previous assignments. [Saved Lotus](http://127.0.0.1:6024/?path=/story/pages-review--saved-lotus) and [Former premium](http://127.0.0.1:6024/?path=/story/pages-review--former-premium) show read-only artwork when the picker is unavailable.
+[Removed aromas](http://127.0.0.1:6024/?path=/story/pages-live-tasting-wheel-switch--removed-aromas) opens a draft after a change from Tea Room to Glazed Cup. Undo restores the previous assignments. [Saved Lotus](http://127.0.0.1:6024/?path=/story/pages-review--saved-lotus) and [Former premium](http://127.0.0.1:6024/?path=/story/pages-review--former-premium) show read-only artwork when the picker is unavailable.
 
 ## Tasting profiles
 

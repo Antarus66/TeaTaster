@@ -7,6 +7,7 @@ import {
   Button,
   Heading,
   Landscape,
+  phoneRows,
   ScrollPanel,
   ScrollToolbar,
   Text,
@@ -162,7 +163,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       <div
         ref={area}
         className={`workspace ${workspaceStyles.workspace} ${styles.workspace}`}
-        style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
+        style={phone ? { gridTemplateRows: phoneRows(diameter, true) } : undefined}
         data-details={panes.active}
         data-compact-wheel={diameter !== undefined && diameter < 112}
       >

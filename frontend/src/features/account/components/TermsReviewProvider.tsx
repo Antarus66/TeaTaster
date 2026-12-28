@@ -21,7 +21,7 @@ export function TermsReviewProvider({ children }: { children: ReactNode }) {
 }
 
 function OwnerReview({ source, children }: { source: Discovery; children: ReactNode }) {
-  const { read, decide, replace } = useReview(source);
+  const { read, notice, decide, replace } = useReview(source);
   const [later, setLater] = useState<string>();
   const release = read?.review?.data;
   const identity = release ? release.state + '/' + release.version : 'unavailable';
@@ -32,7 +32,7 @@ function OwnerReview({ source, children }: { source: Discovery; children: ReactN
   // An offline refresh must not interrupt deferred local work. A new release must.
   const deferred = later !== undefined && (!release || later === identity);
   return (
-    <ReviewReadContext.Provider value={{ read, deferred, defer, decide, replace }}>
+    <ReviewReadContext.Provider value={{ read, notice, deferred, defer, decide, replace }}>
       {children}
     </ReviewReadContext.Provider>
   );
@@ -69,7 +69,7 @@ function useReview(source: Discovery) {
 
         if (!signal.aborted) replace({ source, signal, review, stage: 'unchecked' });
       } catch {
-        if (!signal.aborted) replace({ source, signal, stage: 'unavailable' });
+        if (!signal.aborted) replace({ source, signal, stage: 'unavailable', discovery: true });
       }
     }
 
@@ -77,5 +77,7 @@ function useReview(source: Discovery) {
     return () => controller.abort();
   }, [source]);
 
-  return { read, decide, replace };
+  // Keep the same version mounted through a focus refresh within this owner.
+  const notice = snapshot?.review?.data.state === 'notice' ? snapshot.review : undefined;
+  return { read, notice, decide, replace };
 }

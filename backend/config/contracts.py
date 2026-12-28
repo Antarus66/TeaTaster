@@ -79,7 +79,13 @@ def account_schemas(schemas):
 
 def resource_schemas(schemas):
     """Constrain state updates and single-field sharing changes."""
-    for name in ("Terms", "TermsReceipt", "TermsDocument", "TermsAcceptanceRequest"):
+    for name in (
+        "Terms",
+        "TermsReceipt",
+        "TermsDocument",
+        "TermsAcceptanceRequest",
+        "TermsDismissalRequest",
+    ):
         if name in schemas:
             schemas[name]["additionalProperties"] = False
     if "TermsAcceptanceRequest" in schemas:
@@ -90,6 +96,7 @@ def resource_schemas(schemas):
             "required",
             "current",
             "notice",
+            "dismissed",
         ]
         for component in ("TermsDocument", "TermsReceipt"):
             fields = schemas[component]["properties"]

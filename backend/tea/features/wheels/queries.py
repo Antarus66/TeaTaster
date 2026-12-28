@@ -5,6 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from django.apps import apps
+from django.conf import settings
 from django.contrib.postgres.expressions import ArraySubquery
 from django.db.models import OuterRef
 from django.db.models.functions import JSONObject
@@ -43,12 +44,13 @@ def free_editions(hidden=()):
     """Expose the published descriptors only, never pending edits."""
     rows = (
         Wheel.objects.filter(current__premium=False)
+        .exclude(key__in=settings.EXCLUDED_WHEEL_KEYS)
         .select_related("current")
         .only("pk", "current__edition", "current__premium", "current__revision")
         .order_by("pk")
     )
     return {
-        row.pk: dict(row.current.edition, id=row.current_id)
+        row.pk: dict(row.current.display_edition, id=row.current_id)
         for row in rows
         if row.current.selectable and row.pk not in hidden
     }
@@ -66,6 +68,7 @@ def management_rows(head):
             "name": option["name"],
             "key": option["key"],
             "style": option["style"],
+            "artwork_version": option["artwork_version"],
             "enabled": pk not in hidden,
             "primary": head.default_wheel_id == pk,
         }

@@ -158,7 +158,7 @@
   }
 
   .view[data-tabs='true'] .full :global(.workspace) {
-    max-height: calc(var(--visible-height, 100dvh) - 96px);
+    max-height: calc(var(--visible-height, 100dvh) - 96px - var(--notice-height, 0px));
   }
 }
 

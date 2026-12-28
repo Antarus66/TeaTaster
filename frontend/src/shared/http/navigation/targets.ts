@@ -176,7 +176,7 @@ const origins: Record<string, string[]> = {
     'save-tasting',
     'sign-out',
   ],
-  v2_terms: ['accept-terms'],
+  v2_terms: ['accept-terms', 'dismiss-notice'],
   v2_account: ['export-account', 'delete-account'],
   v2_teas: ['next', 'self', 'edit-tea', 'archive', 'reactivate'],
   v2_tea_detail: ['edit-tea', 'archive', 'reactivate'],

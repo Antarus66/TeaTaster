@@ -29,7 +29,9 @@ export function isFreeWheel(option: WheelOption): option is FreeWheel {
 }
 
 export function wheelName(edition: WheelEdition | undefined, t: TFunction) {
-  if (!edition) return 'T room';
+  if (!edition || (edition.key === 'room' && edition.name === 'T room')) return 'Tea Room';
+
+  if (edition.key === 'minimal' && edition.name === 'Minimalist') return 'Glazed Cup';
 
   if (edition.key === 'lotus' && edition.name === 'Lotus folio') return t('styleGallery.lotus');
 

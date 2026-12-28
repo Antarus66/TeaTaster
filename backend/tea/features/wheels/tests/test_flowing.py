@@ -52,7 +52,8 @@ class FlowingTests(TestCase):
         prior = WheelVersion.objects.get(pk=self.first.pk)
         self.assertEqual(prior.root, self.first.root)
         self.assertEqual(
-            self.wheel.current.edition, self.first.edition | {"artwork_version": 2}
+            self.wheel.current.edition,
+            self.first.edition | {"artwork_version": 2},
         )
         self.assertEqual(self.wheel.families.count(), 60)
 
@@ -164,7 +165,7 @@ class FlowingTests(TestCase):
         wheel.refresh_from_db()
         wheel.artwork_version = 2
         wheel.premium = True
-        with self.assertRaisesRegex(ValidationError, "free Minimalist"):
+        with self.assertRaisesRegex(ValidationError, "free Glazed Cup"):
             wheel.full_clean()
         Wheel.objects.filter(pk=wheel.pk).update(artwork_version=2)
         with self.assertRaisesRegex(ValidationError, "subgroups"):

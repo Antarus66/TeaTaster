@@ -241,7 +241,7 @@ class ResultContracts(TestCase):
                             "id": pinned.pk,
                             "edition": {
                                 "key": "room",
-                                "name": "T room",
+                                "name": "Tea Room",
                                 "style": "classic",
                                 "artwork_version": 1,
                             },

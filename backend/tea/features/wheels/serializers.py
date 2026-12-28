@@ -35,7 +35,7 @@ class WheelOptionSerializer(WheelEditionSerializer):
 @extend_schema_serializer(component_name="Wheel")
 class WheelSerializer(serializers.ModelSerializer):
     root = serializers.JSONField(source="display_root")
-    edition = WheelEditionSerializer(required=False)
+    edition = WheelEditionSerializer(source="display_edition", required=False)
     alternatives = WheelOptionSerializer(many=True, required=False)
     previews = serializers.ListField(
         child=serializers.ChoiceField(choices=PREMIUM_STYLES), required=False

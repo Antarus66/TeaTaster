@@ -189,11 +189,14 @@ def account(data):
 
 def terms(data):
     review = refine(data, state={"enum": ["registration", "required"]})
-    done = refine(data, state={"enum": ["notice", "current"]})
+    notice = refine(data, state=literal("notice"))
+    dismiss = closed({"dismiss-notice": action("dismiss-notice")})
+    done = refine(data, state={"enum": ["dismissed", "current"]})
     submit = closed({"accept-terms": action("accept-terms")})
     return {
         "oneOf": [
             envelope(review, links("self"), submit),
+            envelope(notice, links("self"), dismiss),
             envelope(done, links("self")),
         ]
     }

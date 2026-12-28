@@ -11,7 +11,7 @@ import { fresh, load, write } from '@/features/tasting/services/drafts';
 
 const published = '2026-03-01T10:00:00Z';
 const minimal = { key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 };
-const room = { key: 'room', name: 'T room', style: 'classic', artwork_version: 1 };
+const room = { key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 };
 const lotus = { key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 };
 const alternatives = [
   { id: 1, ...room },

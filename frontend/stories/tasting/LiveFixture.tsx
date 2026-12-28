@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { Failure } from '@/shared/http';
@@ -81,7 +81,7 @@ export const flowingDraft: Draft = {
   ...liveDraft,
   wheel: {
     id: 5,
-    edition: { key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 2 },
+    edition: { key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 2 },
     revision: 3,
     published: spring.started_at,
     root: { color: flowingTree.raw.color, children: flowingTree.raw.children ?? [] },
@@ -124,6 +124,7 @@ const noop = () => {};
 
 export function LiveFixture({
   draft: initial,
+  afterWorkspace,
   expanded = false,
   granted = false,
   stylesEnabled = true,
@@ -133,6 +134,7 @@ export function LiveFixture({
   onProvider = noop,
 }: {
   draft: Draft;
+  afterWorkspace?: ReactNode;
   expanded?: boolean;
   granted?: boolean;
   stylesEnabled?: boolean;
@@ -200,6 +202,7 @@ export function LiveFixture({
               request={rejectSave ? rejectWrite : request}
               initialDetails={expanded ? draft.id : null}
             />
+            {afterWorkspace}
           </Layout>
         </DraftContext.Provider>
         <SignInDialog open={open} onClose={closeDialog} />

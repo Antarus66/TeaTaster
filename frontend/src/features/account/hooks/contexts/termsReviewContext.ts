@@ -16,12 +16,13 @@ export type ReviewRead = {
 } & (
   | { stage: 'unchecked' | 'stale' | 'submitting' | 'submitted'; review: TermsReview }
   | { stage: 'cancelling'; review?: TermsReview }
-  | { stage: 'unavailable'; review?: never }
+  | { stage: 'unavailable'; review?: never; discovery?: boolean }
 );
 
 // Only the account gate needs access to the negotiated review and its controls.
 export type ReviewFlow = {
   read?: ReviewRead;
+  notice?: TermsReview;
   deferred: boolean;
   defer: (later: boolean) => void;
   decide: (action: () => Promise<void>) => Promise<void>;

@@ -26,6 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if os.getenv("DJANGO_SETTINGS_MODULE") != "config.production":
     SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.getenv("DEBUG") == "1"
+EXCLUDED_WHEEL_KEYS = ()
 FEATURE_FLAG_SDK_KEY = os.getenv("LAUNCHDARKLY_SDK_KEY", "").strip()
 FEATURE_FLAGS_FILE = os.getenv("FEATURE_FLAGS_FILE", "").strip() if DEBUG else ""
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")

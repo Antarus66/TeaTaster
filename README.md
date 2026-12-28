@@ -22,7 +22,7 @@ This sample tasting follows Spring Mist oolong through six infusions.
 
 ## Choosing a tasting wheel
 
-New installations start on **Minimalist**. Its Flowing hues publication
+New installations start on **Glazed Cup**. Its Flowing hues publication
 has 16 families, 44 subgroups and 136 aromas. Open a family or subgroup
 to inspect it. Select an aroma on the wheel or in Selections. On compact
 screens the list contains all the choices in the open family. Press Escape
@@ -41,15 +41,18 @@ future tastings. The existing **Use as the default wheel** action follows
 the same rules. Premium switches only control which examples appear.
 
 The [Wheel action](docs/feature-flags.md#tasting-wheel-picker) refreshes the
-choices each time it opens. Minimalist, T room and Lotus folio are initially
-available. Undo restores observations removed by a switch. A draft can still
+choices each time it opens. Locally, Glazed Cup, Tea Room and Lotus folio
+are initially available. Production excludes Tea Room from new offers and
+default selection, even if the local catalog was copied with it enabled.
+Previously saved versions keep their artwork and recordings.
+Undo restores observations removed by a switch. A draft can still
 be saved and reviewed on its original wheel after an administrator hides it.
 
 To build a new wheel, create standalone category and leaf entries under
 Catalog nodes or reuse existing entries. Order the aromas in Families,
 then order the families in Wheels. Choose a supported drawing and artwork
 version 1, save the composition and run **Publish selected wheel**. Existing
-T room and Lotus folio publications follow the reference catalog editor.
+Tea Room and Lotus folio publications follow the reference catalog editor.
 Premium options are examples only.
 
 ## Design handoff

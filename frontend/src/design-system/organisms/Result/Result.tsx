@@ -7,6 +7,7 @@ import { reviewProfile } from '@/shared/models/profile';
 import { tastingDate } from '@/shared/i18n/format';
 import { phoneWheel } from '@/shared/utils/wheelSize';
 
+import { phoneRows } from '@/design-system/styles/layout/phoneRows';
 import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import ReviewWheel from '@/design-system/organisms/ReviewWheel';
 import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
@@ -152,9 +153,9 @@ export function Result({ result, actions, primary }: ResultProps) {
           className={`workspace ${workspaceStyles.workspace} ${phoneStyles.workspace}`}
           data-details={expanded}
           style={{
-            height: height ? height - 48 : undefined,
+            height: height ? `calc(${height - 48}px - var(--notice-height, 0px))` : undefined,
             gridTemplateRows: phone
-              ? `auto ${phoneWheel(width, height, expanded)}px minmax(0,1fr)${primary ? ' auto' : ''}`
+              ? phoneRows(phoneWheel(width, height, expanded), !!primary)
               : undefined,
           }}
         >

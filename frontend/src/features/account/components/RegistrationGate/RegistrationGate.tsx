@@ -1,6 +1,8 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { TermsNotice } from '@/design-system';
+import type { TermsReview } from '@/features/account/types/terms';
 import { Failure } from '@/shared/http';
 import { languageFor, type Language } from '@/shared/i18n/format';
 import { useSession } from '@/features/account/hooks/useSession';
@@ -12,7 +14,12 @@ import {
   type ReviewRead,
 } from '@/features/account/hooks/contexts/termsReviewContext';
 import { endSession } from '@/features/account/services/session';
-import { acceptTerms, reviewedDocument, reviewTerms } from '@/features/account/services/terms';
+import {
+  acceptTerms,
+  dismissNotice,
+  reviewedDocument,
+  reviewTerms,
+} from '@/features/account/services/terms';
 import { Registration } from '@/features/account/components/Registration/Registration';
 
 type GateProps = {
@@ -45,17 +52,19 @@ type ActiveGate = GateProps & { flow: ReviewFlow; pending: boolean };
 function Gate({ accountPage, onReturn, flow, children, pending }: ActiveGate) {
   const { i18n } = useTranslation();
   const locale = languageFor(i18n.language).key;
-  const { failed, checking } = useSession();
+  const { failed, checking, refresh } = useSession();
   const [requested, setRequested] = useState(false);
   const { read, deferred, defer } = flow;
   const review = read?.review;
   const mode = review?.data.state;
-  const available =
-    mode === 'current' || mode === 'notice' || !!(review && reviewedDocument(review, locale));
+  const optional = mode === 'current' || mode === 'notice' || mode === 'dismissed';
+  const available = optional || !!(review && reviewedDocument(review, locale));
   const waiting = !read || checking;
   const state = waiting ? 'waiting' : failed || !available || !mode ? 'unavailable' : mode;
 
-  if (state === 'current' && requested) setRequested(false);
+  const resolved = optional && !failed && !checking;
+
+  if (resolved && requested) setRequested(false);
 
   const reopen = () => {
     if (state !== 'required' && state !== 'unavailable') return;
@@ -73,13 +82,18 @@ function Gate({ accountPage, onReturn, flow, children, pending }: ActiveGate) {
 
   if (pending && waiting) return null;
 
-  // Direct account access must never wait for review discovery or a decision.
-  const bypass = accountPage || mode === 'current' || deferred;
+  // A failed discovery is recoverable in place. A rejected agreement still
+  // needs the full recovery view until the member chooses to leave it.
+  const failedRead = !pending && read?.stage === 'unavailable' && read.discovery;
+  const bypass = accountPage || deferred || failedRead || optional;
+  const update = flow.notice;
 
-  if (!read || state === 'current' || (bypass && !requested)) {
+  if (!read || resolved || (bypass && !requested)) {
     return (
       <TermsReviewContext.Provider value={{ state, reopen }}>
         {children}
+        {!accountPage && failedRead && <TermsNotice status="unavailable" onRetry={refresh} />}
+        {!accountPage && update && <MemberNotice key={update.data.version} review={update} />}
       </TermsReviewContext.Provider>
     );
   }
@@ -194,4 +208,27 @@ function Review({
       onLeave={leave}
     />
   );
+}
+
+function MemberNotice({ review }: { review: TermsReview }) {
+  const { refresh } = useSession();
+  const [status, setStatus] = useState<'ready' | 'saving' | 'failed' | 'closed'>('ready');
+
+  async function dismiss() {
+    if (status === 'saving') return;
+
+    setStatus('saving');
+    try {
+      await dismissNotice(review);
+      setStatus('closed');
+    } catch (error) {
+      setStatus('failed');
+
+      if (error instanceof Failure && error.status === 409) refresh();
+    }
+  }
+
+  if (status === 'closed') return null;
+
+  return <TermsNotice version={review.data.version} status={status} onDismiss={dismiss} />;
 }

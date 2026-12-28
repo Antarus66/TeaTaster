@@ -7,7 +7,7 @@ import type { RawAroma, Wheel } from '@/shared/types/wheel';
 
 const fruit: RawAroma = { id: 'fruit', kind: 'leaf', en: 'Lime', ua: 'Лайм', color: 'green' };
 const flower = { ...fruit, id: 'flower', ua: 'Липа' };
-const room = { key: 'room', name: 'T room', style: 'classic', artwork_version: 1 };
+const room = { key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 };
 const minimal = { key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 };
 const choice = { id: 2, ...minimal };
 const alternatives = [{ id: 1, ...room }, choice];

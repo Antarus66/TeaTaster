@@ -5,6 +5,7 @@ import { termsForSave } from '@/features/account/models/termsForSave';
 test.each([
   ['current', 'proceed'],
   ['notice', 'proceed'],
+  ['dismissed', 'proceed'],
   ['waiting', 'waiting'],
   ['registration', 'review'],
   ['required', 'review'],

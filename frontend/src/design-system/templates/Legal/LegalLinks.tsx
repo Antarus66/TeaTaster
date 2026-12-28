@@ -15,10 +15,11 @@ const order: readonly NoticeKind[] = ['legal', 'privacy', 'terms', 'cookies'];
 type LegalLinksProps = {
   version?: string;
   locale?: string;
+  termsLabel?: string;
   layout?: 'default' | 'drawer' | 'panel';
 };
 
-export function LegalLinks({ version, locale, layout = 'default' }: LegalLinksProps) {
+export function LegalLinks({ version, locale, termsLabel, layout = 'default' }: LegalLinksProps) {
   const { t, i18n } = useTranslation();
   const language = locale ?? i18n.language;
   const [reading, setReading] = useState<NoticeKind>();
@@ -35,7 +36,7 @@ export function LegalLinks({ version, locale, layout = 'default' }: LegalLinksPr
       event.preventDefault();
       setReading(kind);
     };
-    const label = t('notices.' + kind, { lng: language });
+    const label = termsLabel ?? t('notices.' + kind, { lng: language });
 
     if (!entry) return <span key={kind}>{t('notices.unavailable', { lng: language })}</span>;
 
@@ -53,14 +54,20 @@ export function LegalLinks({ version, locale, layout = 'default' }: LegalLinksPr
     );
   };
   return (
-    <div className={styles.links} data-layout={layout} lang={languageFor(language).lang}>
-      {order.map(renderLink)}
+    <>
+      {termsLabel ? (
+        renderLink('terms')
+      ) : (
+        <div className={styles.links} data-layout={layout} lang={languageFor(language).lang}>
+          {order.map(renderLink)}
+        </div>
+      )}
       <Dialog open={Boolean(reading)} onClose={close} aria-labelledby={heading} maxWidth="xs">
         <div className={styles.sheet}>
           {reading && <NoticeBody headingId={heading} entry={notice(reading, language, version)} />}
           <Button onClick={close}>{t('ui.close', { lng: language })}</Button>
         </div>
       </Dialog>
-    </div>
+    </>
   );
 }

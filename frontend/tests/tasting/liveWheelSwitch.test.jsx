@@ -21,7 +21,7 @@ vi.mock('@/design-system/organisms/ProfileWorkspace/ProfileWorkspace', () => ({
 
 const tea = { id: 1, name: 'Spring', type: 2, type_name: 'Green', archived_at: null };
 const minimal = { key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 };
-const room = { key: 'room', name: 'T room', style: 'classic', artwork_version: 1 };
+const room = { key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 };
 const alternatives = [
   { id: 1, ...room },
   { id: 2, ...minimal },

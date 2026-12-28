@@ -328,3 +328,16 @@ action under Pat's identity. Check the right alignment, avatar outline and
 undimmed page. Keep the previous `3-drawer.png`, `3-member-drawer.png`
 and `7-profile.png` and their digests on both hosts. The active files are
 additional reviewed references. Keep all other board mappings unchanged.
+
+### Tea Room and Glazed Cup labels
+
+The picker and the administrator use the stock labels Tea Room and Glazed Cup.
+The earlier Minimalist name is accepted on saved editions. Only the stock labels
+are mapped. IDs, selections and customized titles remain unchanged. The admin
+preview reads the published artwork version and shares the gallery's predicate.
+
+Renaming Tea Room changes the historical desktop header on boards 1, 10, 16
+and 18. The reviewed 1440 × 900 candidates on macOS arm64 and Linux x64 differ
+only within rows 15 through 32. The English and Ukrainian labels fit. The full
+area below the header matched exactly, including the paper and wheel. The
+reference checksums reflect those eight files. No tolerances changed.

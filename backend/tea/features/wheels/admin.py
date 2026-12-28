@@ -31,6 +31,11 @@ from .views import availability
 class CatalogForm(forms.ModelForm):
     revision = forms.IntegerField(widget=forms.HiddenInput)
 
+    class Meta:
+        help_texts = {
+            "standalone": "Use in composed wheels only. Exclude from Tea Room."
+        }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for key, name in LANGUAGES.items():
@@ -38,7 +43,7 @@ class CatalogForm(forms.ModelForm):
             field.label = name
             field.help_text = (
                 "Check the meaning against the other names, ring, parent and nearby "
-                "choices. Saving republishes T room and Lotus folio unless standalone."
+                "choices. Save to republish Tea Room and Lotus folio unless standalone."
             )
         self.fields["revision"].initial = Head.objects.get(pk=1).current_id
         self.fields["parent"].queryset = CatalogNode.objects.filter(

@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 
+import { TermsNotice } from '@/design-system';
 import { submission } from '@/features/tasting/models/draft';
 import type { parameters } from '@/shared/models/tasting';
 import type { Display } from '@/shared/types/tasting';
@@ -55,6 +56,7 @@ function Review({
   stylesEnabled = true,
   archived,
   ready = true,
+  withNotice = false,
   fail,
 }: {
   result: Display;
@@ -63,10 +65,13 @@ function Review({
   stylesEnabled?: boolean;
   archived?: boolean;
   ready?: boolean;
+  withNotice?: boolean;
   fail?: boolean;
 }) {
   const { t } = useTranslation();
   const [record, set] = useState(result);
+  const [closed, close] = useState(false);
+  const dismiss = () => close(true);
 
   if (shared) return <PublicReview language={<LangControls />} result={result} />;
 
@@ -112,6 +117,9 @@ function Review({
           trash={trashResult}
           update={updateResult}
         />
+        {withNotice && !closed && (
+          <TermsNotice status="ready" version="1.0.2" onDismiss={dismiss} />
+        )}
       </Layout>
     </SessionContext.Provider>
   );
@@ -441,3 +449,5 @@ export const UnavailableDrawing: Story = {
     result: { ...flowingResult, wheel: { root: flowingDraft.wheel.root, revision: 999 } },
   },
 };
+
+export const TermsUpdate: Story = { args: { result: saved, withNotice: true } };

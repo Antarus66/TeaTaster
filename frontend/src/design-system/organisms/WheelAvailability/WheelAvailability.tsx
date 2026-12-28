@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Heading, Icon, Link } from '@/design-system';
 import { publicIdentity } from '@/shared/constants';
+import { isFlowing } from '@/shared/models/wheel';
 import { languageFor } from '@/shared/i18n/format';
 import { WheelPreview } from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview';
 import { artwork, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
@@ -12,6 +13,7 @@ export type WheelRow = Readonly<{
   style: TastingStyle;
   key?: string;
   name?: string;
+  artwork_version?: number;
   primary: boolean;
   enabled: boolean;
 }>;
@@ -41,7 +43,12 @@ function AvailabilityRow({ item, onChange }: { item: WheelRow; onChange: Props['
   return (
     <li className={s.item} data-id={id} data-on={enabled}>
       <span className={s.art} aria-hidden="true" inert>
-        <WheelPreview wheel={preview ? style : drawing[style]} open={false} phone />
+        <WheelPreview
+          wheel={preview ? style : drawing[style]}
+          flowing={isFlowing(item)}
+          open={false}
+          phone
+        />
       </span>
       <div className={s.title}>
         <strong>{title}</strong>

@@ -14,10 +14,10 @@ PREVIEWS = ["brush", "ripple", "folds"]
 MIGRATION_DIGEST = "4373156921be31095bc0cedbeba57e9a288346d39000887e0d459156c4d01e1a"
 SAMPLE_DIGEST = "0a01439c007de71ae9f0050f161dd8085bd13aea09fd3e63f17e004812f4d0f2"
 SEED = Path(__file__).resolve().parents[2] / "backend/tea/seed"
-MINIMAL = dict(key="minimal", name="Minimalist", style="minimalist", artwork_version=1)
+MINIMAL = dict(key="minimal", name="Glazed Cup", style="minimalist", artwork_version=1)
 FLOWING = MINIMAL | {"artwork_version": 2}
 FLOWING_DIGEST = "efeb288e1fc4c4338e0272e599970ff652463985c26ff5d548b1ff5390d40c37"
-ROOM = dict(key="room", name="T room", style="classic", artwork_version=1)
+ROOM = dict(key="room", name="Tea Room", style="classic", artwork_version=1)
 LOTUS = dict(key="lotus", name="Lotus folio", style="lotus", artwork_version=1)
 
 

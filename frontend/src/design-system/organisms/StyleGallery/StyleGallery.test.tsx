@@ -9,7 +9,7 @@ import type { WheelOption } from '@/shared/types/wheel';
 
 const options: WheelOption[] = [
   { id: 2, key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 },
-  { id: 1, key: 'room', name: 'T room', style: 'classic', artwork_version: 1 },
+  { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
   { id: 3, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
 ];
 beforeEach(() => {
@@ -43,7 +43,7 @@ test('a locked sample only receives local images with navigation, recovery and n
   expect(sample.getByText('This sample image is unavailable.')).toBeTruthy();
   fireEvent.click(sample.getByRole('button', { name: /All wheels/ }));
   expect(change).not.toHaveBeenCalled();
-  fireEvent.click(sample.getByRole('button', { name: /^T room/ }));
+  fireEvent.click(sample.getByRole('button', { name: /^Tea Room/ }));
   expect(change).toHaveBeenCalledExactlyOnceWith(options[1]);
 });
 
@@ -57,11 +57,19 @@ test.each(premium)('an injected %s option stays preview-only', (key) => {
   expect(screen.getByRole('img')).toBeTruthy();
 });
 
+test('an older draft keeps its identity and shows Tea Room in the picker', () => {
+  const saved = { ...options[1], name: 'T room' };
+  render(<StyleGallery edition={saved} picker={{ options, choose: vi.fn() }} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Wheel Tea Room' }));
+  expect(screen.getByRole('button', { pressed: true }).textContent).toContain('Tea Room');
+  expect(saved.name).toBe('T room');
+});
+
 test('orders the free catalog as published and passes the selected edition back', () => {
   const choose = vi.fn();
   const extra = { ...options[0], id: 6, key: 'winter', name: 'Winter' };
   render(<StyleGallery edition={options[0]} picker={{ options: [extra, ...options], choose }} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Wheel Minimalist' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Wheel Glazed Cup' }));
   const dialog = screen.getByRole('dialog', { name: 'Choose a wheel' });
   expect(
     Array.from(
@@ -69,7 +77,7 @@ test('orders the free catalog as published and passes the selected edition back'
       (node) => node.dataset.choose,
     ),
   ).toEqual(['winter', 'minimal', 'room', 'lotus']);
-  expect(within(dialog).getByRole('button', { pressed: true }).textContent).toContain('Minimalist');
+  expect(within(dialog).getByRole('button', { pressed: true }).textContent).toContain('Glazed Cup');
   fireEvent.click(within(dialog).getByRole('button', { name: /Winter/ }));
   expect(choose).toHaveBeenCalledExactlyOnceWith(extra);
 });
@@ -89,13 +97,20 @@ test('only enabled samples are available in both the picker and its viewer', () 
   expect(picker.choose).not.toHaveBeenCalled();
 });
 
-test('the successor is one free Minimalist with its own artwork and count', () => {
+test('an existing 136-aroma draft uses the Glazed Cup label', () => {
+  const saved = { ...options[0], artwork_version: 2 };
+  render(<StyleGallery edition={saved} picker={{ options, choose: vi.fn() }} />);
+  expect(screen.getByRole('button', { name: 'Wheel Glazed Cup' })).toBeTruthy();
+  expect(saved.name).toBe('Minimalist');
+});
+
+test('the successor is one free Glazed Cup with its own artwork and count', () => {
   const choose = vi.fn();
-  const successor = { ...options[0], id: 4, artwork_version: 2 };
+  const successor = { ...options[0], id: 4, artwork_version: 2, name: 'Glazed Cup' };
   const current = [successor, ...options.slice(1)];
   render(<StyleGallery edition={options[0]} picker={{ options: current, choose }} />);
   fireEvent.click(screen.getByRole('button'));
-  const cards = within(screen.getByRole('dialog')).getAllByRole('button', { name: /Minimalist/ });
+  const cards = within(screen.getByRole('dialog')).getAllByRole('button', { name: /Glazed Cup/ });
   expect(cards).toHaveLength(1);
   expect(cards[0].getAttribute('aria-pressed')).toBe('false');
   expect(cards[0].textContent).toContain('136 aromas in 16 families');

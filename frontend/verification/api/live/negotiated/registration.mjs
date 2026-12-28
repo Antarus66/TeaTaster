@@ -44,3 +44,24 @@ export async function registration(call) {
     result,
   );
 }
+
+export async function dismissal(call) {
+  const path = root + 'account/terms/';
+  const plain = await call('noticePlain');
+  assert.equal(plain.state, 'notice');
+  assert.equal(plain.receipt.version, '1.0.0');
+  assert.notEqual(plain.version, plain.receipt.version);
+  const review = await call('noticeOffer', { accept: vendor });
+  const control = action(path + 'dismissals/', 'POST', 'dismiss-notice');
+  assert.deepEqual(envelope(review, self(path), { 'dismiss-notice': control }), plain);
+  const body = { version: plain.version };
+  await call('dismissInvalid', { body: { ...body, accepted: true } });
+  await call('dismissCsrf', { omitCsrf: true, body });
+  await call('dismissForm', { form: true, body });
+  await call('dismissFormat', { accept: 'text/html', body });
+  await call('dismissStale', { body: { version: 'stale' } });
+  await call('dismissNotice', { accept: vendor, body });
+  await call('dismissAgain', { body });
+  const saved = await call('noticeSaved', { accept: vendor });
+  assert.deepEqual(envelope(saved, self(path)), { ...plain, state: 'dismissed' });
+}
