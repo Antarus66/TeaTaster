@@ -35,6 +35,9 @@
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  min-height: var(--tt-size-target);
   font: var(--tt-weight-strong) var(--tt-type-brand)/var(--tt-line-height-body)
     var(--tt-font-wordmark);
   margin: 0;
