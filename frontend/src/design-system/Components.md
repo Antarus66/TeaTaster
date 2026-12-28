@@ -261,6 +261,18 @@ and point counts. Publish materially changed images under a new version.
 
 ## Member navigation
 
+Use the shared navigation styles with a full-height `Drawer`. Put
+`LegalLinks layout="drawer"` in the final `documents` wrapper inside the
+navigation region to keep the two-column group above the bottom safe area.
+Use `layout="panel"` for links above a review illustration. In that case
+`LegalFooter attributionOnly` keeps the rights statement below the page.
+The default links and footer remain available for public pages and sign-in.
+
+Use the `account` menu style with non-interactive profile information in the
+list subheader. Give the active destination `aria-current="page"`. Use the
+`signOut` style for the final separated command. The menu provides keyboard
+navigation and a visible focus ring on each command.
+
 Supply a visible localized `label` to `NavigationItem` and either
 `icon="History"`, `icon="Leaf"` or `memberName={user.name}`. An empty or
 missing name uses the label's initial. Screen readers hear the label once.

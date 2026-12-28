@@ -5,7 +5,13 @@
     "pick": "Otevřete rodinu vůní a vyberte vůni.",
     "hold": "Intenzitu nastavíte podržením názvu vůně."
   },
+  "settings": {
+    "title": "Nastavení",
+    "device": "Tento prohlížeč",
+    "back": "Zpět k degustaci"
+  },
   "registration": {
+    "version": "Verze {{version}}",
     "join": "Vytvořit účet",
     "registration": "Než budete pokračovat, přečtěte si zásady ochrany osobních údajů.",
     "agree": "Souhlasím s podmínkami používání.",
@@ -63,6 +69,7 @@
   },
   "hello-world": "Ahoj, světe!",
   "navbar": {
+    "administration": "Správa",
     "profile-menu": "Nabídka profilu",
     "signin": "Přihlásit se",
     "signout": "Odhlásit se",

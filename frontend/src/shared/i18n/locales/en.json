@@ -5,7 +5,13 @@
     "pick": "Open a family and choose an aroma.",
     "hold": "Hold an aroma to set its intensity."
   },
+  "settings": {
+    "title": "Settings",
+    "device": "This browser",
+    "back": "Back to tasting"
+  },
   "registration": {
+    "version": "Version {{version}}",
     "join": "Create account",
     "registration": "Review the Privacy Policy before you continue.",
     "agree": "I agree to the Terms of Use.",
@@ -63,6 +69,7 @@
   },
   "hello-world": "Hello world!",
   "navbar": {
+    "administration": "Administration",
     "profile-menu": "Profile menu",
     "signin": "Sign in",
     "signout": "Sign out",
