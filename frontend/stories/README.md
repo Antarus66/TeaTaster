@@ -142,3 +142,20 @@ Check `organisms-profile-scene--cloudy-mountains-profile` and
 keyboard. In that group compare One Free, Two Free, Without Tea Room, Free
 and Phone. Open `pages-administration-wheel-availability--cloudy-mountains`
 to switch defaults without altering the samples.
+
+For the full screens, open the following permanent Storybook IDs.
+
+- `pages-history--cloudy-mountains` shows the guest default. Append
+  `-phone` to open Fresh fruit and inspect its 12 choices.
+- `pages-tasting-wheels--desktop` and `pages-tasting-wheels--phone` show the
+  four local offers. In `pages-tasting-wheels--cloudy-mountains` the taster
+  switches from Glazed Cup and keeps every observation.
+- `pages-live-tasting--cloudy-mountains` has Orchid, Peach and Light honey
+  selected in infusion 2. Compare `cloudy-guest`, `cloudy-phone`,
+  `cloudy-styles-off`, `cloudy-missing-decision`, `cloudy-pending` and
+  `cloudy-recovery` under the same prefix.
+- `pages-review--cloudy-mountains` switches from All to the first infusion
+  and back. Compare `cloudy-profile`, `shared-cloudy-mountains`,
+  `shared-cloudy-tower` and `cloudy-missing-edition` under that prefix.
+  Public review uses the saved root and revision. A damaged private wheel
+  keeps the tasting details visible alongside Retry.
