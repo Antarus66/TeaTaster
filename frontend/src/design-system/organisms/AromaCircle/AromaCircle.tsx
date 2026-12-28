@@ -7,6 +7,7 @@ import type { WheelEdition } from '@/shared/types/wheel';
 import { drawing, useAppearance } from '@/design-system/profile/styles/appearance';
 import { artwork } from '@/design-system/profile/styles/catalog';
 import { Minimalist } from '@/design-system/organisms/AromaCircle/Minimalist/Minimalist';
+import { Citrus } from '@/design-system/organisms/AromaCircle/Citrus/Citrus';
 import { Flowing } from '@/design-system/organisms/AromaCircle/Flowing/Flowing';
 import { Illustrated } from '@/design-system/organisms/AromaCircle/Illustrated/Illustrated';
 import { ChoiceRing } from '@/design-system/organisms/AromaCircle/ChoiceRing';
@@ -94,11 +95,15 @@ export default function AromaCircle(props: Props) {
 
   const touch = useWheelTouch();
   const viewBox =
-    motif === 'classic'
-      ? '-1060 -1060 2120 2120'
-      : motif === 'minimalist' && !props.flowing
-        ? '-510 -510 1020 1020'
-        : '-500 -500 1000 1000';
+    motif === 'citrus'
+      ? projection
+        ? '-484 -484 968 968'
+        : '-494 -494 988 988'
+      : motif === 'classic'
+        ? '-1060 -1060 2120 2120'
+        : motif === 'minimalist' && !props.flowing
+          ? '-510 -510 1020 1020'
+          : '-500 -500 1000 1000';
   const choices = {
     selected,
     onPick,
@@ -134,9 +139,17 @@ export default function AromaCircle(props: Props) {
             miniature={props.miniature}
             projection={projection}
           />
+        ) : motif === 'citrus' ? (
+          <Citrus
+            tree={aromaTree}
+            width={width}
+            choices={choices}
+            miniature={props.miniature}
+            projection={projection}
+          />
         ) : motif === 'minimalist' ? (
           <Minimalist model={model} choices={choices} miniature={props.miniature} />
-        ) : motif !== 'classic' && motif !== 'citrus' ? (
+        ) : motif !== 'classic' ? (
           <Illustrated
             tree={aromaTree}
             selected={selected}
