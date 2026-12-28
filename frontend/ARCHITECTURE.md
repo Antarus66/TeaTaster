@@ -157,6 +157,23 @@ Run `npm run format` in `frontend/` to apply Prettier and the ESLint spacing rul
 and `npm run lint` for read-only checks. The [ignore list](.prettierignore)
 excludes framework output and the generated token stylesheet.
 
+## Navigation and local work
+
+The shell composes Settings and saved-result Privacy from the same local
+draft controls. Sharing owns the controls and confirmation. Tasting owns
+the current draft, storage recovery, revision checks and the per-owner
+sign-out preference. Keep these bindings inside the existing draft scope.
+Changing routes never starts a new tasting or submits a draft.
+
+Account owns document discovery and the member's choice to defer review.
+Keep that state above route-specific presentation. The tasting page adapts
+`termsForSave` to a synchronous callback for the workspace. Its result is
+`proceed`, `waiting` or `review`. Only the first result continues into
+submission. For review the page requests the account screen. Invoke this
+callback for both Save and Retry after local checks and before locking a
+draft. Agreement never resumes the submission automatically. Keep the
+server's independent write decision and the exact retry payload intact.
+
 ## Public identity
 
 The shell and sharing features import `publicIdentity` from `@/shared/constants`.

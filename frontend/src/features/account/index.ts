@@ -9,3 +9,4 @@ export { SignInContext } from '@/features/account/hooks/contexts/signInContext';
 export { SignInOptions } from '@/features/account/components/SignInOptions';
 export { SignInDialog } from '@/features/account/components/SignInDialog';
 export { default as LoginControls } from '@/features/account/components/LoginControls';
+export { termsForSave } from '@/features/account/models/termsForSave';
