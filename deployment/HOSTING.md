@@ -73,7 +73,9 @@ artifact sizes and retention after the first real PR. No CI success opens access
 The six jobs share the work across independent runners.
 
 - Workflow integrity checks frontend architecture, formatting, lint and
-  types. Frontend architecture runs unit tests, two offline Storybook
+  types, then runs the browser privacy policy and rollback rehearsal on
+  its own machine, isolated from the restore drills.
+  Frontend architecture runs unit tests, two offline Storybook
   workers, the board comparisons, the production build and coverage checks.
   Run `npm run verify:frontend` locally to check both parts in order.
 - Live API contract runs the first browser shard after checking both flag
@@ -82,7 +84,7 @@ The six jobs share the work across independent runners.
   database and verifies its results against current test discovery. Both
   jobs must succeed. See the [browser guide](../frontend/verification/README.md#integration-checks).
 - Containers and recovery runs three groups in separate disposable projects.
-  Database access and privacy, removal replay and retention, and startup
+  Database access and offline backup, removal replay and retention, and startup
   and restore each keep their internal order. All groups must finish and
   succeed before the final images are built. Deployment, backups and
   production recovery still use the same exclusive maintenance lock.

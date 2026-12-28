@@ -38,7 +38,10 @@ def check(document):
         raise ValueError("Missing aggregate")
     for name, commands in {
         "architecture": {"npm run verify:output"},
-        "policy": {"cd frontend && npm ci && npm run verify:source"},
+        "policy": {
+            "cd frontend && npm ci && npm run verify:source",
+            "python3 -B testing/deployment/privacy.py",
+        },
         "contract": {
             "bash testing/deployment/journeys.sh 1/2",
             "cd frontend && npm ci && TEA_TEST_FLAGS=on npm run api:verify",
@@ -54,7 +57,6 @@ def check(document):
             'python3 -B testing/deployment/managed_tls.py "$image"',
             'python3 -B testing/deployment/managed_roles.py "$image"',
             'python3 -B testing/deployment/test_recovery.py --offline "$image"',
-            "python3 -B testing/deployment/privacy.py",
             "python3 -B testing/deployment/rehearse.py",
             "python3 -B testing/deployment/restore_privacy.py",
             "python3 -B testing/deployment/rehearse_retention.py",
@@ -70,7 +72,7 @@ def check(document):
         if not commands <= lines:
             raise ValueError("Missing required launch check")
         if name == "production":
-            for task in ("privacy", "retention", "recovery"):
+            for task in ("database", "retention", "recovery"):
                 if not any(
                     line.startswith(f'wait "${task}" || {{ ')
                     and line.endswith("failed=1; }")
@@ -248,13 +250,14 @@ if __name__ == "__main__":
         ),
         lambda d: d["jobs"]["journeys"]["steps"][-2].update({"if": "false"}),
         lambda d: d["jobs"]["policy"]["steps"].pop(),
+        lambda d: d["jobs"]["policy"]["steps"].pop(-2),
         lambda d: d["jobs"]["architecture"]["steps"][-2].update(
             {"continue-on-error": "true"}
         ),
         lambda d: d["jobs"]["production"]["steps"][-3].update({"if": "false"}),
         lambda d: d["jobs"]["production"]["steps"][-3].update(
             run=ci["jobs"]["production"]["steps"][-3]["run"].replace(
-                'wait "$recovery"', 'wait "$privacy"'
+                'wait "$recovery"', 'wait "$database"'
             )
         ),
     ):
@@ -265,7 +268,7 @@ if __name__ == "__main__":
         except ValueError:
             continue
         raise SystemExit("Unsafe workflow accepted")
-    print("Workflow policy and thirteen denial cases passed")
+    print("Workflow policy and fourteen denial cases passed")
 
     release = {}
     for name, triggers in {
