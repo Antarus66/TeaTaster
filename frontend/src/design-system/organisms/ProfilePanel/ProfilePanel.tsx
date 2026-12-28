@@ -2,6 +2,8 @@ import { useId, useMemo, useSyncExternalStore } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
+import { useAppearance } from '@/design-system/profile/styles/appearance';
+import { citrusPigment } from '@/design-system/profile/styles/citrus';
 import { locale } from '@/shared/i18n/format';
 import { layout } from '@/shared/models/wheel';
 import type {
@@ -29,13 +31,17 @@ function subscribe(onResize: () => void) {
   return () => media?.removeEventListener('change', onResize);
 }
 
-function choices({ tree, groups }: ProfileData, language: string) {
+function choices({ tree, groups }: ProfileData, language: string, citrus: boolean) {
   const picked = new Set(groups.flatMap((group) => group.picks));
   const order = new Intl.Collator(locale(language));
   const { outer, taste, character } = tree ? layout(tree) : { outer: [], taste: [], character: [] };
   const labels = [...outer, ...taste, ...character]
     .filter((leaf) => picked.has(leaf.id))
-    .map((leaf) => ({ id: leaf.id, color: leaf.getColor(), label: leaf.label(language) }));
+    .map((leaf) => ({
+      id: leaf.id,
+      color: citrus ? citrusPigment(leaf) : leaf.getColor(),
+      label: leaf.label(language),
+    }));
   const byId = new Map(labels.map((item) => [item.id, item]));
   const rows = outer
     .flatMap((leaf) => byId.get(leaf.id) ?? [])
@@ -96,7 +102,8 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
     () => !!window.matchMedia?.(compact).matches,
     () => false,
   );
-  const choicesForPanel = useMemo(() => choices(data, language), [data, language]);
+  const citrus = useAppearance().style === 'citrus';
+  const choicesForPanel = useMemo(() => choices(data, language, citrus), [data, language, citrus]);
   const { rows, names } = choicesForPanel;
   const { tracking, groups } = data;
   const { panel, selection } = state;

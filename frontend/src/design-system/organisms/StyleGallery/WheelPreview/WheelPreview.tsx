@@ -21,7 +21,8 @@ const motion =
 type DiskProps = { wheel: PreviewKey; size: number; moving?: boolean; flowing?: boolean };
 
 function Disk({ wheel, size, moving, flowing }: DiskProps) {
-  const tree = flowing ? flowingTree : wheel === 'minimal' ? minimalTree : profileTree;
+  const tree =
+    flowing || wheel === 'citrus' ? flowingTree : wheel === 'minimal' ? minimalTree : profileTree;
   return (
     <AppearanceContext.Provider value={{ style: presentation(wheel) }}>
       <AromaCircle
@@ -29,7 +30,7 @@ function Disk({ wheel, size, moving, flowing }: DiskProps) {
         aromaTree={tree}
         flowing={flowing}
         projection={moving}
-        miniature={wheel === 'minimal'}
+        miniature={wheel === 'minimal' || wheel === 'citrus'}
       />
     </AppearanceContext.Provider>
   );
@@ -93,6 +94,7 @@ export function WheelPreview({ wheel, open, phone, flowing }: Props) {
       {size > 0 && (
         <span
           ref={disk}
+          data-names="true"
           className={scene.disk + ' ' + s.disk}
           style={{ transform: 'scale(' + size / 1060 + ')' }}
           inert

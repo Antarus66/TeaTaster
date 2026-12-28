@@ -26,6 +26,26 @@ const open: Story['play'] = async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole('button'));
   await within(document.body).findByRole('dialog');
 };
+const citrusOptions: WheelOption[] = [
+  { id: 6, key: 'citrus', name: 'Citrus', style: 'citrus', artwork_version: 1 },
+  ...options,
+];
+const showCitrus: Story['play'] = async (context) => {
+  await open(context);
+  const dialog = await within(document.body).findByRole('dialog');
+  const tile = dialog.querySelector('[data-choose=citrus]');
+  await expect(tile).toHaveAttribute('aria-pressed', 'true');
+  await expect(tile).toHaveTextContent('Citrus');
+  await waitFor(async () => {
+    await expect(tile?.querySelector('svg[data-artwork=citrus]')).toBeVisible();
+  });
+};
+export const Citrus: Story = { args: { choices: citrusOptions }, play: showCitrus };
+export const CitrusPhone: Story = {
+  args: { choices: citrusOptions },
+  globals: phone,
+  play: showCitrus,
+};
 export const Free: Story = { play: open };
 export const WithoutTeaRoom: Story = {
   args: { choices: options.filter((option) => option.key !== 'room') },
