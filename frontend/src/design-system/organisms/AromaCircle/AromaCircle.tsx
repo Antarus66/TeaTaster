@@ -136,7 +136,7 @@ export default function AromaCircle(props: Props) {
           />
         ) : motif === 'minimalist' ? (
           <Minimalist model={model} choices={choices} miniature={props.miniature} />
-        ) : motif !== 'classic' ? (
+        ) : motif !== 'classic' && motif !== 'citrus' ? (
           <Illustrated
             tree={aromaTree}
             selected={selected}

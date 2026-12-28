@@ -18,7 +18,7 @@ Implement all three Citrus views together using the existing workspace. Keep Sto
 
 ### A distinct identity with shared aroma IDs
 
-Reserve the pair `key=citrus`, `style=citrus` with name Citrus, artwork version 1 and a dedicated wheel revision **4**. Verify that revision is unused in the integrated target before assigning it. The edition identity matters because the same 136 leaves can yield different drawings. Reusing the Minimalist key or inferring appearance from a count would change how historical tastings reopen.
+Reserve the pair `key=citrus`, `style=citrus` with name Citrus, artwork version 1 and a dedicated wheel revision **5**. The parallel Cloudy Mountains work reserves revision 4. Use the independent Citrus identity so anonymous readers can distinguish both editions. The edition identity matters because the same 136 leaves can yield different drawings. Reusing the Minimalist key or inferring appearance from a count would change how historical tastings reopen.
 
 Django `tea.features.wheels` owns the explicit metadata checks in types, validators, models, snapshots and publication. Check Citrus before any broad v1 rule, including on the client. Private reads require matching edition and revision. Gallery options resolve by the full edition descriptor. Public results resolve from revision and tree alone, preserving `features/sharing/models/publicFields.ts`. Preserve revisions 1–3, legacy absence of edition data, and existing error and recovery paths. Reject unsupported cross-pairings.
 

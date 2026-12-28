@@ -4,7 +4,13 @@ import { useEditionAppearance } from '@/design-system/profile/styles/appearance'
 import { artwork, included, premium, isFreeWheel } from '@/design-system/profile/styles/catalog';
 
 function edition(style: string, artwork_version = 1) {
-  return { id: 4, key: 'recorded', name: 'Tea', style, artwork_version };
+  return {
+    id: 4,
+    key: style === 'citrus' ? 'citrus' : 'recorded',
+    name: 'Tea',
+    style,
+    artwork_version,
+  };
 }
 
 test('published free artwork applies across live and review, missing metadata uses Classic', () => {
@@ -67,4 +73,23 @@ test('only the paired Minimalist edition or public revision 3 enables Flowing hu
   expect(shared.result.current).toMatchObject(expected);
   expect(original.result.current).toMatchObject({ style: 'minimalist', flowing: false });
   expect(mismatch.result.current).toMatchObject({ failed: true, flowing: false });
+});
+
+test('Citrus is an exact free pairing and anonymous revision 5 resolves independently', () => {
+  const valid = edition('citrus');
+  const mismatches = [
+    { ...valid, style: 'classic' },
+    { ...valid, key: 'room' },
+    edition('citrus', 2),
+  ];
+  for (const invalid of mismatches) {
+    expect(isFreeWheel(invalid)).toBe(false);
+    expect(renderHook(() => useEditionAppearance(invalid, 'review', 5)).result.current.failed).toBe(
+      true,
+    );
+  }
+  expect(renderHook(() => useEditionAppearance(valid, 'live', 2)).result.current.failed).toBe(true);
+  expect(renderHook(() => useEditionAppearance(undefined, 'review', 5)).result.current.style).toBe(
+    'citrus',
+  );
 });

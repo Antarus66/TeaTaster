@@ -2,9 +2,9 @@
 
 ## 1. Confirm the shared baseline
 
-- [ ] 1.1 Check the chosen Full wheel against `pages-prototypes-painted-wheel--e` and the three [reference images](references/desktop.png). Verify the ordered seed, 16 families, 44 subgroups, 136 distinct aroma keys and 12 fresh fruits in three languages. Compare the approved pair at `pages-prototypes-citrus--a` and `pages-prototypes-citrus--a-tower` with the Orange peel references in [design.md](design.md). Preserve the existing Quiet and Painted studies.
-- [ ] 1.2 Confirm integration of `add-flowing-hues-wheel` with its versioned hierarchy, revision 3 dispatch, browser, historical tests and legacy scoping. Pin the target commit. Compare the Citrus margins against the Flowing geometry and verify the planned revision 4 is free.
-- [ ] 1.3 Agree on the exact edition and revision pair, UUID continuity, immutable reference and independent valid and invalid examples for the four consumer groups in [design.md](design.md). Allocate migrations and serialize common appearance, catalog and generated file edits.
+- [x] 1.1 Check the chosen Full wheel against `pages-prototypes-painted-wheel--e` and the three [reference images](references/desktop.png). Verify the ordered seed, 16 families, 44 subgroups, 136 distinct aroma keys and 12 fresh fruits in three languages. Compare the approved pair at `pages-prototypes-citrus--a` and `pages-prototypes-citrus--a-tower` with the Orange peel references in [design.md](design.md). Preserve the existing Quiet and Painted studies.
+- [x] 1.2 Confirm integration of `add-flowing-hues-wheel` with its versioned hierarchy, revision 3 dispatch, browser, historical tests and legacy scoping. Pin the target commit. Compare the Citrus margins against the Flowing geometry and verify a free revision. Cloudy Mountains reserves 4, so use 5 for Citrus.
+- [x] 1.3 Agree on the exact edition and revision pair, UUID continuity, immutable reference and independent valid and invalid examples for the four consumer groups in [design.md](design.md). Allocate migrations and serialize common appearance, catalog and generated file edits.
 
 ## 2. Prepare publication without a new offer
 

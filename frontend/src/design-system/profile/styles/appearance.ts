@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react';
-import { isFlowing } from '@/shared/models/wheel';
+import { identifiesCitrus, isCitrus, isFlowing } from '@/shared/models/wheel';
 import { included, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { ProfileRoute } from '@/shared/types/profile';
@@ -13,6 +13,10 @@ export function drawing(
   mode: ProfileRoute['mode'],
   revision?: number,
 ) {
+  if (isCitrus(edition, revision)) return 'citrus';
+
+  if (identifiesCitrus(edition)) return;
+
   if (isFlowing(edition, revision)) return 'minimalist';
 
   if (revision !== undefined && revision !== 1 && revision !== 2) return;

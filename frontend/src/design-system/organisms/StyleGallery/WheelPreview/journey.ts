@@ -10,7 +10,7 @@ import {
   minimalTree,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
-export type PreviewKey = 'minimal' | 'room' | 'lotus' | PremiumStyle;
+export type PreviewKey = 'minimal' | 'room' | 'lotus' | 'citrus' | PremiumStyle;
 
 export function presentation(key: PreviewKey): TastingStyle {
   return key === 'minimal' ? 'minimalist' : key === 'room' ? 'classic' : key;
