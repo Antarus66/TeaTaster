@@ -237,7 +237,7 @@ enabled published options in catalog order after a successful refresh.
 A missing `previews` list keeps the original examples for older responses.
 An empty list hides the sample section. Choosing a card passes the full
 option to `choose`. Premium cards open the local Spring Mist sample viewer,
-including on accounts with a historical grant in production. In local development,
+unless both the premium_wheels decision and account grant are present. In that case,
 a granted session supplies `liveStyle` to apply enabled visuals across the three
 live views until leaving the workspace, choosing a free edition or losing access.
 The draft and saved result keep their underlying edition. Only a hovered illustration

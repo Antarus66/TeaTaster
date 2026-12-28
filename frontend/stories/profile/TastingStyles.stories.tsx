@@ -76,7 +76,7 @@ export const Restore: Story = {
   play: apply('minimalist', true),
 };
 export const PreviewOnly: Story = {
-  args: { granted: true, localStyles: false },
+  args: { granted: true, premiumEnabled: false },
   play: async ({ canvasElement }) => {
     const dialog = await open(canvasElement);
     const button = dialog.querySelector<HTMLButtonElement>('[data-style=brush]');

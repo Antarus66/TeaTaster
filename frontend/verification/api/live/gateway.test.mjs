@@ -128,6 +128,7 @@ function collector(session, events, results, executions) {
           assert.deepEqual(current.feature_flags, {
             tea_taster_probe: process.env.TEA_TEST_FLAGS === 'on',
             tasting_styles: process.env.TEA_TEST_FLAGS === 'on',
+            premium_wheels: process.env.TEA_TEST_FLAGS === 'on',
           });
         }
 

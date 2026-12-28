@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 from openfeature import api
 
 from config import feature_flags
-from config.flag_keys import TASTING_STYLES, TEA_TASTER_PROBE
+from config.flag_keys import PREMIUM_WHEELS, TASTING_STYLES, TEA_TASTER_PROBE
 from tea.features.accounts.models import Identity
 
 SESSION = "/api/v2/session/"
@@ -31,7 +31,11 @@ class SessionFlagTests(TestCase):
             self.assertEqual(set(data), {"user", "csrf", "feature_flags"})
             self.assertEqual(
                 data["feature_flags"],
-                {TEA_TASTER_PROBE: enabled, TASTING_STYLES: enabled},
+                {
+                    TEA_TASTER_PROBE: enabled,
+                    TASTING_STYLES: enabled,
+                    PREMIUM_WHEELS: enabled,
+                },
             )
             for decision in data["feature_flags"].values():
                 self.assertIs(decision, enabled)
@@ -56,6 +60,7 @@ class SessionFlagTests(TestCase):
             [
                 call(TEA_TASTER_PROBE, subject_id="guest"),
                 call(TASTING_STYLES, subject_id="guest"),
+                call(PREMIUM_WHEELS, subject_id="guest"),
             ],
         )
         evaluate.reset_mock()
@@ -68,6 +73,7 @@ class SessionFlagTests(TestCase):
             [
                 call(TEA_TASTER_PROBE, subject_id=str(identity.pk)),
                 call(TASTING_STYLES, subject_id=str(identity.pk)),
+                call(PREMIUM_WHEELS, subject_id=str(identity.pk)),
             ],
         )
 

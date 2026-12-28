@@ -47,7 +47,12 @@ class VersionedSessionTests(TestCase):
         data = response.json()
         self.assertEqual(set(data), {"user", "csrf", "feature_flags"})
         self.assertEqual(
-            data["feature_flags"], {"tea_taster_probe": False, "tasting_styles": False}
+            data["feature_flags"],
+            {
+                "tea_taster_probe": False,
+                "tasting_styles": False,
+                "premium_wheels": False,
+            },
         )
         self.assertTrue(data["csrf"])
         self.assertIn("csrftoken", self.client.cookies)
