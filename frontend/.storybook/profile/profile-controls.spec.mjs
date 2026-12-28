@@ -114,7 +114,8 @@ for (const width of [1440, 390]) {
       expect((await bottom(hovered)).equals(baseline)).toBe(true);
       await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
       await page.mouse.move(0, 0);
-      expect((await capture()).equals(resting)).toBe(true);
+      // The hover wash can still be fading on the first frame after pointer exit.
+      await expect.poll(async () => (await capture()).equals(resting)).toBe(true);
     }
 
     await page.emulateMedia({ reducedMotion: 'reduce' });

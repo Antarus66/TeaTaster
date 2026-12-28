@@ -246,14 +246,19 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/new-degustation');
   const svg = page.locator('svg[data-aroma-wheel]');
-  const pick = (name) => svg.getByLabel(name, { exact: true }).press('Enter');
+  const pick = async (name, infusion) => {
+    await expect(page.getByLabel('Infusion number')).toHaveValue(String(infusion));
+    await svg.getByLabel(name, { exact: true }).press('Enter');
+    const label = `Remove ${name} · Infusion ${infusion}`;
+    await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+  };
   await box(svg, { x: 300, y: 54, width: 840, height: 840 });
   await page.getByLabel('Track infusions').click();
-  await pick('Lemon');
-  await pick('Rose');
+  await pick('Lemon', 1);
+  await pick('Rose', 1);
   await page.getByLabel('Next infusion').click();
-  await pick('Fresh');
-  await pick('Lemon');
+  await pick('Fresh', 2);
+  await pick('Lemon', 2);
   await page.getByRole('button', { name: 'Rating 4' }).press('Space');
   await page.getByLabel('Notes').fill('Light floral start, sweet finish.');
   await page.keyboard.press('Tab');
@@ -340,6 +345,7 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await expect(fields.first()).toBeFocused();
   await fields.first().fill('95');
   await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
+  await expect(page.locator('.tray .pill')).toHaveCount(3);
   await expect(svg.getByLabel('Lemon', { exact: true })).toHaveAttribute('aria-pressed', 'true');
   await locale(page);
 
@@ -359,9 +365,14 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
       await page.locator('.switch').click();
     }
 
-    const hidden = page.locator('.tray .disclose[aria-expanded=false]');
+    if (w <= 570) {
+      const group = page.locator('.tray .disclose');
+      await expect(group).toBeVisible();
 
-    if (await hidden.isVisible()) await hidden.click();
+      if ((await group.getAttribute('aria-expanded')) === 'false') await group.click();
+
+      await expect(group).toHaveAttribute('aria-expanded', 'true');
+    }
 
     await expect(page.locator('.tray .pill')).toHaveCount(3);
   }
