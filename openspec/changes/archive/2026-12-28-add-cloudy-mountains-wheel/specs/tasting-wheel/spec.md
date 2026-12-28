@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Cloudy Mountains paper wheel
-Cloudy Mountains SHALL use the selected Morning mist drawing. One ink landscape of misty hills, trees and water SHALL remain visible at the center during inspection, recording and review. Its soft edges SHALL fade into warm paper while family colors grow clearer toward the rim. The landscape MUST be decorative and leave all actions and focus targets unobstructed.
+Cloudy Mountains SHALL combine the family and subgroup palette of A · Quiet with the center painting size, soft mask and lettering of B · Morning mist. One ink landscape of misty hills, trees and water SHALL remain visible at the center during inspection, recording and review. Its soft edges SHALL fade into warm paper while family colors grow clearer toward the rim. The landscape MUST be decorative and leave all actions and focus targets unobstructed.
 
 #### Scenario: Read the complete wheel
 - **WHEN** a taster opens the standard Cloudy Mountains wheel

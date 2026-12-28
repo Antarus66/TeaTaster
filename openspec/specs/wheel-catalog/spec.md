@@ -102,9 +102,9 @@ Each previously bilingual wheel SHALL have a separate reviewed Czech translation
 Administrators SHALL be able to compose wheels from independently stored families and aromas through ordered relations and designate one published free wheel as the default. Each publication MUST fix its tree, name, renderer identity and artwork version.
 
 #### Scenario: Initialize and extend
-- **WHEN** an installation initializes or upgrades
-- **THEN** the stock catalog retains three free wheel identities, Glazed Cup, Tea Room and Lotus folio, with Glazed Cup as the initial default
-- **AND** the original 144-aroma Minimalist remains available to pinned drafts and results, while new stock tastings use the 136-aroma Glazed Cup publication in the same slot
+- **WHEN** an installation initializes or upgrades from a standard catalog
+- **THEN** the stock catalog offers four free wheel identities for local use, Glazed Cup, Tea Room, Lotus folio and Cloudy Mountains, with Glazed Cup as the initial default
+- **AND** the original 144-aroma Minimalist remains available to pinned drafts and results, while new tastings on that wheel use the 136-aroma Glazed Cup publication in the same slot
 - **AND** Tea Room preserves the established catalog and Lotus folio shares its aroma identities
 - **AND** publication respects administrator visibility settings and an existing choice of default
 - **AND** repeated initialization preserves edits, chosen default and existing identities
@@ -126,7 +126,7 @@ Only an active staff superuser SHALL be able to inspect or change the availabili
 - **AND** the original 144-aroma publication is kept for historical records only and custom names remain unchanged
 
 #### Scenario: Tea Room availability
-- **WHEN** a local installation offers the three stock free wheels
+- **WHEN** a local installation offers all four stock free wheels
 - **THEN** the picker labels the reference wheel Tea Room, including when a draft carries its original abbreviated label
 - **AND** choosing it leaves the installation default unchanged
 - **WHEN** production starts or an administrator tries to offer Tea Room there
@@ -189,3 +189,28 @@ The catalog SHALL expose a complete publication atomically, preserve local custo
 #### Scenario: Independent wheels
 - **WHEN** the update runs twice and an earlier Tea Room or Lotus folio result is opened
 - **THEN** both earlier wheels keep their hierarchy, order, colors, artwork and selections, and the second update creates no extra versions or choices
+
+### Requirement: Independent Cloudy Mountains publication
+The catalog SHALL publish Cloudy Mountains as a separate enabled free wheel with its own immutable publication and drawing. The stock edition SHALL reuse the same ordered families, subgroups, aromas, localized labels and underlying colors as stock Glazed Cup. Installing the wheel MUST preserve valid administrator decisions.
+
+#### Scenario: Publish the standard edition
+- **WHEN** a standard installation publishes Cloudy Mountains for the first time
+- **THEN** it has its own identity and publication ID, distinct from Glazed Cup
+- **AND** all 16 families, 44 subgroups and 136 aromas have the same stable identities and English, Ukrainian and Czech labels across the two stock drawings
+- **AND** only individual aromas can carry picks and intensity, including the 12 aromas in Fresh fruit
+- **AND** the existing default, hidden offers and premium restrictions remain in effect
+
+#### Scenario: Administer the two publications separately
+- **WHEN** an authorized administrator changes one wheel’s availability or publishes a later composition for that wheel
+- **THEN** the other wheel keeps its publication and availability
+- **AND** both earlier publications remain readable by their own IDs
+- **WHEN** the administrator makes the enabled Cloudy Mountains publication the default
+- **THEN** subsequent starts use it even with the picker off and no existing draft or result changes
+
+#### Scenario: Reconcile without destroying local work
+- **WHEN** setup runs again after an administrator edits or hides Cloudy Mountains
+- **THEN** it preserves those edits and settings without duplicate identities, memberships or publications
+- **WHEN** the first installation encounters a conflicting identity or incompatible local source memberships
+- **THEN** it reports the conflict and leaves the existing catalog usable without a partial Cloudy Mountains offer
+- **WHEN** publication fails partway through
+- **THEN** no partially created wheel or membership is visible and a retry can safely publish once

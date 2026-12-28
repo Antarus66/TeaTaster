@@ -124,7 +124,7 @@ No token or schema definitions changed.
 
 ## Page integration
 
-The [Storybook guide](../../../frontend/stories/README.md#cloudy-mountains)
+The [Storybook guide](../../../../frontend/stories/README.md#cloudy-mountains)
 lists the permanent story IDs. Chromium inspected 17 page examples locally
 with English, Ukrainian and Czech labels. The 1440 × 900 live overview used
 an 840 px SVG and showed Orchid, Peach and Light honey. At 390 × 844,
