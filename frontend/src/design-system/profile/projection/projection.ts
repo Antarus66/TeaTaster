@@ -1,7 +1,10 @@
 import { mix, polar, wheelSize, type Vertex } from '@/shared/models/profile';
 import type { ProfilePoint, ProfileState, Selection, View } from '@/shared/types/profile';
+import type { TastingStyle } from '@/design-system/profile/styles/catalog';
 
 export const stops: Record<View, number> = { wheel: 0, profile: 960, tower: 2410 };
+// Give the two edges time to meet before revealing the measured aroma sectors.
+const fanDuration = 600;
 export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x));
 export const ease = (t: number) => t ** 3 * (10 + t * (-15 + t * 6));
 export const initialCamera = { azimuth: -0.66, tilt: 0.226, zoom: 1 };
@@ -65,9 +68,13 @@ export function projection(
   state: ProfileState,
   lastHeight: number,
   levelCount: number,
+  style: TastingStyle = 'classic',
 ) {
   const { width, height } = stage;
-  const unfold = ease(clamp(time / stops.profile));
+  const travel = ease(clamp(time / stops.profile));
+  const fanOpening = style === 'folds' ? ease(clamp(time / fanDuration)) : undefined;
+  const unfold =
+    style === 'folds' ? ease(clamp((time - fanDuration) / (stops.profile - fanDuration))) : travel;
   const lift = ease(clamp((time - stops.profile) / (stops.tower - stops.profile)));
   const narrow = width < 560;
   const { span, columns, size } = infusionRail(stage, state, levelCount, lift);
@@ -78,16 +85,16 @@ export function projection(
     span / mix(wheelSize, narrow ? 700 : 825, lift),
     height / (wheelSize + 41 * lift + 155 * Math.sin(Math.PI * lift)),
   );
-  const scale = mix(wheel?.width ? wheel.width / wheelSize : fit, fit, unfold) * camera.zoom;
+  const scale = mix(wheel?.width ? wheel.width / wheelSize : fit, fit, travel) * camera.zoom;
   const cx = mix(
     wheel?.width ? wheel.left + wheel.width / 2 - stage.left : width / 2,
     span / 2 - (narrow ? 0 : 8 * lift),
-    unfold,
+    travel,
   );
   const cy = mix(
     wheel?.height ? wheel.top + wheel.height / 2 - stage.top : height / 2,
     height / 2 + scale * (lastHeight / 2 - 16) * rise,
-    unfold,
+    travel,
   );
 
   function project({ x, y, z }: Vertex): XY {
@@ -98,13 +105,28 @@ export function projection(
   }
 
   function mark(p: ProfilePoint) {
-    const travel = 1 - (1 - clamp(unfold / 0.62)) ** 2;
-    return project(travel === 1 ? p : polar(p.angle, mix(246, p.radius, travel), p.y));
+    const inward = 1 - (1 - clamp(unfold / 0.62)) ** 2;
+    return project(inward === 1 ? p : polar(p.angle, mix(246, p.radius, inward), p.y));
   }
 
   const matrix = wheelTransform(basis, scale, cx - width / 2, cy - height / 2);
 
-  return { width, height, span, cx, cy, scale, matrix, lift, unfold, project, mark, size, columns };
+  return {
+    width,
+    height,
+    span,
+    cx,
+    cy,
+    scale,
+    matrix,
+    lift,
+    unfold,
+    fanOpening,
+    project,
+    mark,
+    size,
+    columns,
+  };
 }
 
 export type Projection = ReturnType<typeof projection>;

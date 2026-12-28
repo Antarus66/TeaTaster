@@ -76,6 +76,7 @@ function Stage(props: StageProps) {
               aromaTree={data.tree}
               selected={stage.selected}
               flowing={stage.flowing}
+              fanOpening={frame.fanOpening}
               projection
             />
           </div>
