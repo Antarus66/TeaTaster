@@ -74,11 +74,15 @@ class WheelVersion(models.Model):
         return f"WheelVersion object ({self.pk})"
 
     @property
+    def supported(self):
+        return supports_artwork(self.edition, self.revision)
+
+    @property
     def selectable(self):
         return (
             not self.premium
             and self.edition.get("style") in FREE_STYLES
-            and supports_artwork(self.edition, self.revision)
+            and self.supported
         )
 
     @property

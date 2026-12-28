@@ -95,7 +95,7 @@ class EditionTests(TestCase):
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().default_wheel, self.lotus)
         self.assertEqual(self.client.get(CURRENT).json()["id"], self.lotus.current_id)
-        self.assertEqual(WheelVersion.objects.count(), 5)
+        self.assertEqual(WheelVersion.objects.count(), 6)
         Head.objects.update(current=None)
         self.assertEqual(self.client.get(CURRENT).status_code, 404)
 
@@ -276,7 +276,9 @@ class ConcurrentDefaultTests(TransactionTestCase):
     def test_competing_free_choices_replace_one_pointer(self):
         call_command("seed_wheel")
         ready = Barrier(2, timeout=10)
-        keys = list(Wheel.objects.exclude(key="minimal").values_list("pk", flat=True))
+        keys = list(
+            Wheel.objects.filter(key__in=["room", "lotus"]).values_list("pk", flat=True)
+        )
 
         def select(pk):
             try:
