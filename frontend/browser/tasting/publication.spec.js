@@ -70,6 +70,7 @@ test('admin publication during a guest tasting preserves the historical public r
       'lotus',
       'minimal',
       'room',
+      'shino',
     ]);
     expect(before.edition.key).toBe('room');
     lemon = before.root.children

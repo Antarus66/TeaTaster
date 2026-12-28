@@ -255,7 +255,10 @@ filters its alternatives and sample keys. Check both direct GET and POST
 access, CSRF, default protection, publication and competing updates in
 `tea/features/wheels/tests/test_availability.py`.
 
-All three premium wheels remain previews. Private reviews retain their
+With both `tasting_styles` and `premium_wheels` enabled, a member with a
+`premium_styles` grant can apply an enabled premium drawing while tasting.
+Other users with picker access see the sample viewer. The live drawing
+does not change the saved edition. Private reviews retain their
 published artwork even after a grant is revoked. For compatibility tests,
 a trusted operator can set the historical grant flag for an existing
 identity. Confirm the account's exact UUID
