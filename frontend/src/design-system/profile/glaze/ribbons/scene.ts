@@ -56,6 +56,7 @@ export class Sculpture {
   private ribbons: Piece[][] = [];
   private last?: Glaze;
   private well?: HTMLCanvasElement;
+  private compact = false;
 
   constructor() {
     const windowLight = new DirectionalLight('#fff6e5', 1.85);
@@ -66,18 +67,22 @@ export class Sculpture {
     this.scene.add(this.plate, this.strips);
   }
 
-  update(glaze: Glaze, well: HTMLCanvasElement) {
-    if (this.last === glaze && this.well === well) return false;
+  update(glaze: Glaze, well: HTMLCanvasElement, compact = false) {
+    // Change tessellation only at the boundary between lift and inspection.
+    const rebuild = this.compact !== compact;
+    this.compact = compact;
 
-    if (this.well !== well) {
+    if (!rebuild && this.last === glaze && this.well === well) return false;
+
+    if (rebuild || this.well !== well) {
       this.plate.clear();
       this.surface.forEach(release);
-      this.surface = dish(well);
+      this.surface = dish(well, compact);
       this.plate.add(...this.surface);
       this.well = well;
     }
 
-    const reuse = samePoints(this.last, glaze);
+    const reuse = !rebuild && samePoints(this.last, glaze);
 
     if (!reuse) this.clearRibbons();
 
@@ -92,7 +97,7 @@ export class Sculpture {
         strip.material.opacity = pair.active ? 0.85 : 0.08;
         trim.material.opacity = pair.active ? 0.94 : 0.1;
       } else {
-        const pieces = ribbon(pair, color, glaze.pairs.length > 128);
+        const pieces = ribbon(pair, color, compact || glaze.pairs.length > 128);
         this.strips.add(...pieces);
         this.ribbons.push(pieces);
       }

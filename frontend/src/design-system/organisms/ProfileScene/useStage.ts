@@ -285,7 +285,8 @@ export function useStage({
       data.tracking ? model.planes.length : 0,
       flowing,
     );
-  const layer = useTowerLayer(factory, frame, glaze, towerFailed);
+  const showLayer = Boolean(factory && glaze && frame && (tower || frame.lift > 0));
+  const layer = useTowerLayer(showLayer ? factory : undefined, frame, glaze, towerFailed);
   const slots =
     frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
 
@@ -414,6 +415,7 @@ export function useStage({
     ...profile,
     flowing,
     layer,
+    showLayer,
     t,
     tower,
     help,

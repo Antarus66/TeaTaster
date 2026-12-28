@@ -9,6 +9,7 @@ import { profileGeometry } from '@/shared/models/profile';
 
 const gpu = vi.hoisted(() => ({
   initialize: vi.fn(),
+  compile: vi.fn(async () => {}),
   resize: vi.fn(),
   render: vi.fn(),
   dispose: vi.fn(),
@@ -23,6 +24,7 @@ vi.mock('three', async (importOriginal) => ({
     }
 
     debug = {};
+    compileAsync = gpu.compile;
     setDrawingBufferSize = gpu.resize;
     render = gpu.render;
     dispose = gpu.dispose;
@@ -164,3 +166,20 @@ test.each(['context loss', 'draw error'])(
     expect(gpu.dispose).toHaveBeenCalledBefore(failed);
   },
 );
+
+test('the first flat frame prepares the tower once without drawing an invisible layer', () => {
+  const failed = vi.fn();
+  const tower = createTower(surface(), failed);
+  const flat = { ...frame(), lift: 0 };
+  tower.draw(flat, all, well);
+  tower.draw(flat, all, well);
+  expect(gpu.compile).toHaveBeenCalledOnce();
+  expect(gpu.render).not.toHaveBeenCalled();
+  tower.draw({ ...frame(), lift: 0.5 }, all, well);
+  expect(gpu.resize).toHaveBeenLastCalledWith(400, 600, Math.sqrt(160_000 / (400 * 600)));
+  tower.draw(frame(), all, well);
+  expect(gpu.resize).toHaveBeenLastCalledWith(400, 600, 1);
+  expect(gpu.render).toHaveBeenCalledTimes(2);
+  tower.dispose();
+  expect(failed).not.toHaveBeenCalled();
+});

@@ -86,7 +86,7 @@ function Stage(props: StageProps) {
         <span hidden id={stage.help}>
           {t(tower ? 'profile.towerHelp' : 'profile.planHelp')}
         </span>
-        {stage.flowing && props.factory && frame && frame.lift > 0 && (
+        {stage.showLayer && frame && (
           <canvas
             ref={layer}
             className={s.glaze}

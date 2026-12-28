@@ -85,14 +85,17 @@ function surface(
   return geometry;
 }
 
-function rim(radius: number, y: number, width: number, tint: string) {
-  const mesh = new Mesh(new TorusGeometry(radius, width, 10, 160), ceramic(tint));
+function rim(radius: number, y: number, width: number, tint: string, compact: boolean) {
+  const mesh = new Mesh(
+    new TorusGeometry(radius, width, compact ? 5 : 7, compact ? 64 : 112),
+    ceramic(tint),
+  );
   mesh.rotation.x = Math.PI / 2;
   mesh.position.y = y;
   return mesh;
 }
 
-export function dish(canvas: HTMLCanvasElement) {
+export function dish(canvas: HTMLCanvasElement, compact: boolean) {
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 4;
@@ -103,26 +106,26 @@ export function dish(canvas: HTMLCanvasElement) {
       const y = -18 * (1 - v ** 3) + 0.55 * sin(31 * v + 0.6 * cos(4 * a));
       return { x: r * sin(a), y, z: -r * cos(a) };
     },
-    128,
-    68,
+    compact ? 48 : 96,
+    compact ? 14 : 42,
     true,
   );
   return [
     new Mesh(bowl, ceramic(whiteGlaze, 1, map)),
-    rim(wellRadius, 0, 2.4, whiteGlaze),
-    rim(wellRadius - 1, -3, 1.3, jade),
+    rim(wellRadius, 0, 2.4, whiteGlaze, compact),
+    rim(wellRadius - 1, -3, 1.3, jade, compact),
   ];
 }
 
-export function ribbon(pair: Pair, tint: string, dense: boolean) {
-  // Dense sessions have much shorter intervals. Bound their geometry cost per strip.
-  const strip = surface((u, v) => stripPoint(pair, u, v), dense ? 4 : 6, dense ? 16 : 68);
+export function ribbon(pair: Pair, tint: string, compact: boolean) {
+  // Short intervals and intermediate lift frames need fewer triangles per strip.
+  const strip = surface((u, v) => stripPoint(pair, u, v), compact ? 2 : 4, compact ? 12 : 28);
   const samples = Array.from({ length: 13 }, (_, i) => {
     const { x, y, z } = stripPoint(pair, 0.04, i / 12);
     return new Vector3(x, y, z);
   });
   const path = new CatmullRomCurve3(samples);
-  const trim = new TubeGeometry(path, dense ? 12 : 26, 1.7, dense ? 5 : 7, false);
+  const trim = new TubeGeometry(path, compact ? 10 : 16, 1.7, compact ? 4 : 6, false);
   return [
     new Mesh(strip, ceramic(tint, pair.active ? 0.85 : 0.08)),
     new Mesh(trim, ceramic(silk, pair.active ? 0.94 : 0.1)),

@@ -3,8 +3,11 @@ import type { CreateTower, Tower } from '@/design-system/profile/glaze/contract'
 import type { Projection } from '@/design-system/profile/projection/projection';
 import { align, Sculpture } from '@/design-system/profile/glaze/ribbons/scene';
 
-function density({ width, height }: Projection) {
-  return Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4_000_000 / (width * height)));
+function density({ width, height, lift }: Projection) {
+  // Reserve the full resolution for inspection. During the lift only the
+  // translucent pottery scales down. Labels, hit targets and pearls stay crisp.
+  const budget = lift > 0 && lift < 1 ? 160_000 : 4_000_000;
+  return Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (width * height)));
 }
 
 function sameFrame(a: Projection | undefined, b: Projection) {
@@ -59,7 +62,17 @@ function mount(canvas: HTMLCanvasElement, renderer: WebGLRenderer, failed: () =>
         const next = density(frame);
         const resize = next !== ratio || width !== last?.width || height !== last?.height;
 
-        if (!work.update(glaze, well) && !resize && sameFrame(last, frame)) return;
+        const changed = work.update(glaze, well, frame.lift < 1);
+
+        // Compile in parallel with the flat part of the transition. Leave the
+        // visible plan to the 2D painter and skip hidden full-size draws.
+        if (frame.lift === 0) {
+          if (changed) void renderer.compileAsync(work.scene, work.camera).catch(fail);
+
+          return;
+        }
+
+        if (!changed && !resize && sameFrame(last, frame)) return;
 
         if (resize) renderer.setDrawingBufferSize(width, height, next);
 

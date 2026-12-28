@@ -147,3 +147,31 @@ test('the orthographic camera keeps pearls and ribbon endpoints together through
 
   work.dispose();
 });
+
+test('the lift reuses a lighter mesh and restores inspection detail at the same endpoints', () => {
+  const work = new Sculpture();
+  work.update(all, well, true);
+  const moving = meshes(work);
+  expect(work.update(all, well, true)).toBe(false);
+  expect(work.update(all, well, false)).toBe(true);
+  const settled = meshes(work);
+  expect(settled).toHaveLength(moving.length);
+
+  for (const [i, mesh] of settled.entries()) {
+    const before = moving[i].geometry.getAttribute('position');
+    const after = mesh.geometry.getAttribute('position');
+    expect(before.count).toBeLessThan(after.count);
+
+    // Every strip starts at the same corner and ends at the opposite corner.
+    if (i >= 3 && i % 2 === 1) {
+      expect(new Vector3().fromBufferAttribute(before, 0)).toEqual(
+        new Vector3().fromBufferAttribute(after, 0),
+      );
+      expect(new Vector3().fromBufferAttribute(before, before.count - 1)).toEqual(
+        new Vector3().fromBufferAttribute(after, after.count - 1),
+      );
+    }
+  }
+
+  work.dispose();
+});

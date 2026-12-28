@@ -36,10 +36,9 @@ export function useTowerLayer(
 ) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<Tower | null>(null);
-  const active = Boolean(factory && glaze && frame?.lift);
 
   useLayoutEffect(() => {
-    if (!active || !factory || !canvas.current) return;
+    if (!factory || !canvas.current) return;
 
     let live = true;
     const fail = () => {
@@ -56,7 +55,7 @@ export function useTowerLayer(
       renderer.current?.dispose();
       renderer.current = null;
     };
-  }, [active, factory, failed]);
+  }, [factory, failed]);
 
   useLayoutEffect(() => {
     if (!frame?.width || !frame.height || !glaze || !renderer.current) return;
