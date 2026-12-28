@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import {
   WheelAvailability,
@@ -62,9 +62,11 @@ export const ChangeDefault: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('switch', { name: 'Glazed Cup' })).toBeDisabled();
-    await expect(
-      canvasElement.querySelector('[data-id="1"] svg[data-flowing=true]'),
-    ).toBeInTheDocument();
+    await waitFor(async () =>
+      expect(
+        canvasElement.querySelector('[data-id="1"] svg[data-flowing=true]'),
+      ).toBeInTheDocument(),
+    );
     const room = canvas.getByRole('switch', { name: 'Tea Room' });
     await userEvent.click(room);
     await expect(room).not.toBeChecked();
@@ -77,9 +79,11 @@ export const ChangeDefault: Story = {
 
 export const CloudyMountains: Story = {
   play: async ({ canvasElement, canvas, userEvent }) => {
-    await expect(
-      canvasElement.querySelector('[data-id="5"] svg[data-artwork=cloudy-mountains] image'),
-    ).toBeInTheDocument();
+    await waitFor(async () =>
+      expect(
+        canvasElement.querySelector('[data-id="5"] svg[data-artwork=cloudy-mountains] image'),
+      ).toBeInTheDocument(),
+    );
     await userEvent.click(
       canvas.getByRole('button', { name: /Set as default · Cloudy Mountains/ }),
     );
