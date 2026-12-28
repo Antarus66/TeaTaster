@@ -1,5 +1,8 @@
 import type { paths } from '@/shared/types/schema';
 
+type Dismiss = paths['/api/v2/account/terms/dismissals/']['post'];
+export type Dismissal = Dismiss['requestBody']['content']['application/json'];
+
 type Terms = paths['/api/v2/account/terms/'];
 type Review = Terms['get']['responses'][200]['content'];
 type Saved = Terms['post']['responses'][200]['content'];

@@ -1,13 +1,18 @@
 import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/design-system';
+import { Button, TermsNotice } from '@/design-system';
 import { Failure } from '@/shared/http';
 import { languageFor } from '@/shared/i18n/format';
 import { useSession } from '@/features/account/hooks/useSession';
 import { RegistrationContext } from '@/features/account/hooks/contexts/registrationContext';
 import { endSession } from '@/features/account/services/session';
-import { acceptTerms, reviewedDocument, reviewTerms } from '@/features/account/services/terms';
+import {
+  acceptTerms,
+  dismissNotice,
+  reviewedDocument,
+  reviewTerms,
+} from '@/features/account/services/terms';
 import type { Discovery } from '@/features/account/types/session';
 import type { TermsReview } from '@/features/account/types/terms';
 import { Registration } from '@/features/account/components/Registration/Registration';
@@ -109,11 +114,25 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
 
   if (pending && checking) return null;
 
-  if (read?.source !== source) return pending ? null : children;
-
   const state = review?.data.state;
 
-  if (state === 'current') return children;
+  // Keep the page in the same React position through discovery, refresh,
+  // optional reading and dismissal. Only a confirmed requirement replaces it.
+  if (!pending && state !== 'required') {
+    // A same-account focus refresh can race a dismissal or an open reader.
+    // Keep that version mounted until the new decision arrives.
+    const update = read?.review?.data.state === 'notice' ? read.review : undefined;
+    const unavailable = read?.source === source && !review;
+    return (
+      <>
+        {children}
+        {unavailable && <TermsNotice status="unavailable" onRetry={refresh} />}
+        {update && <MemberNotice key={update.data.version} review={update} />}
+      </>
+    );
+  }
+
+  if (read?.source !== source) return null;
 
   if (later) {
     return (
@@ -126,13 +145,13 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
     );
   }
 
-  const available = review && (state === 'notice' || reviewedDocument(review, locale));
+  const available = review && reviewedDocument(review, locale);
   // Rediscovery cannot update the immutable notice manifest in this page's bundle.
   const reloadPage = () => location.reload();
   return (
     <Registration
       key={[locale, review?.data.version, stage === 'stale'].join('/')}
-      mode={state ?? (pending ? 'registration' : 'required')}
+      mode={pending ? 'registration' : 'required'}
       stage={!available || failed ? 'unavailable' : stage}
       version={review?.data.version}
       onAgree={agree}
@@ -140,4 +159,27 @@ function Review({ source, children }: { source: Discovery; children: ReactNode }
       onLeave={leave}
     />
   );
+}
+
+function MemberNotice({ review }: { review: TermsReview }) {
+  const { refresh } = useSession();
+  const [status, setStatus] = useState<'ready' | 'saving' | 'failed' | 'closed'>('ready');
+
+  async function dismiss() {
+    if (status === 'saving') return;
+
+    setStatus('saving');
+    try {
+      await dismissNotice(review);
+      setStatus('closed');
+    } catch (error) {
+      setStatus('failed');
+
+      if (error instanceof Failure && error.status === 409) refresh();
+    }
+  }
+
+  if (status === 'closed') return null;
+
+  return <TermsNotice version={review.data.version} status={status} onDismiss={dismiss} />;
 }

@@ -166,7 +166,7 @@ backend/
 | Feature | Models | Responsibilities |
 | --- | --- | --- |
 | Accounts | Identity | OAuth, identity verification, session and logout |
-| Accounts / terms | TermsReceipt | Registration, notice versions, acceptance and receipts |
+| Accounts / terms | TermsReceipt, TermsNoticeDismissal | Registration, notice versions, dismissal, acceptance and receipts |
 | Accounts / data | None | Private details, export snapshot and confirmed erasure |
 | Retention | RecoveryPosition, RemovalEvent | Fixed lifetimes, removal journal and replay |
 | Collection | Tea, TeaType | Owner access, edits and archiving |

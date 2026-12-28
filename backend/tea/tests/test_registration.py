@@ -31,6 +31,7 @@ MODEL_OWNERS = {
     "RecoveryPosition": "retention",
     "RemovalEvent": "retention",
     "TermsReceipt": "accounts.terms",
+    "TermsNoticeDismissal": "accounts.terms",
 }
 REGISTERED = [
     models.CatalogNode,

@@ -14,6 +14,7 @@ const operations = [
   ['DELETE', 'account/', [204], [400, 403, 415, 503]],
   ['GET', 'account/terms/', [200], [403]],
   ['POST', 'account/terms/', [200], [400, 403, 409, 415]],
+  ['POST', 'account/terms/dismissals/', [204], [400, 403, 409, 415]],
   ['GET', 'session/', [200], [503]],
   ['DELETE', 'session/', [204], [400, 403]],
   ['GET', 'tea-types/', [200], [403]],

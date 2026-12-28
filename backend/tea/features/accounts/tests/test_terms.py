@@ -190,7 +190,10 @@ class TermsTests(TestCase):
             ):
                 result = self.client.get(TERMS, HTTP_ACCEPT=MEDIA).json()
                 self.assertEqual(result["data"]["state"], expected)
-                self.assertEqual(bool(result["_actions"]), mandatory)
+                self.assertEqual(
+                    list(result["_actions"]),
+                    ["accept-terms" if mandatory else "dismiss-notice"],
+                )
         self.assertEqual(receipts_for(member).count(), 1)
         self.client.logout()
         self.client.force_login(User.objects.create_user("different"))

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { Failure } from '@/shared/http';
@@ -124,6 +124,7 @@ const noop = () => {};
 
 export function LiveFixture({
   draft: initial,
+  afterWorkspace,
   expanded = false,
   granted = false,
   stylesEnabled = true,
@@ -132,6 +133,7 @@ export function LiveFixture({
   onProvider = noop,
 }: {
   draft: Draft;
+  afterWorkspace?: ReactNode;
   expanded?: boolean;
   granted?: boolean;
   stylesEnabled?: boolean;
@@ -197,6 +199,7 @@ export function LiveFixture({
               request={rejectSave ? rejectWrite : request}
               initialDetails={expanded ? draft.id : null}
             />
+            {afterWorkspace}
           </Layout>
         </DraftContext.Provider>
         <SignInDialog open={open} onClose={closeDialog} />

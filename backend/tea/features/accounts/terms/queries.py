@@ -1,6 +1,6 @@
 """Read existing evidence without creating receipts or permissions."""
 
-from .models import TermsReceipt
+from .models import TermsNoticeDismissal, TermsReceipt
 from .snapshots import current_terms, renewal_required
 
 
@@ -30,6 +30,13 @@ def terms_state(user):
     status = (
         decision(receipt, documents[0]) if user.is_authenticated else "registration"
     )
+    if (
+        status == "notice"
+        and TermsNoticeDismissal.objects.filter(
+            user=user, version=documents[0].version
+        ).exists()
+    ):
+        status = "dismissed"
     return {
         "state": status,
         "version": documents[0].version,

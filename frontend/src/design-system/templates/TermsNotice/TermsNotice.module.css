@@ -1,0 +1,76 @@
+.slot {
+  height: 0;
+}
+
+.note {
+  position: fixed;
+  inset-inline-end: var(--tt-space-24);
+  bottom: var(--tt-space-24);
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tt-space-12);
+  width: fit-content;
+  max-width: min(calc(100% - 2 * var(--tt-space-24)), 28rem);
+  margin-inline-start: auto;
+  padding: var(--tt-space-10) var(--tt-space-4) var(--tt-space-10) var(--tt-space-16);
+  color: var(--tt-color-soft);
+  background: var(--tt-color-panel);
+  border: 1px solid var(--tt-color-rule);
+  border-inline-start: var(--tt-space-4) solid var(--tt-color-green);
+  border-radius: var(--tt-radius-panel);
+  box-shadow: var(--tt-state-shadow);
+  font: var(--tt-type-body) / var(--tt-line-height-body) var(--tt-font-body);
+  overflow-wrap: anywhere;
+}
+
+.note strong {
+  display: block;
+  font: var(--tt-weight-heading) var(--tt-type-panel) / var(--tt-line-height-body)
+    var(--tt-font-heading);
+  color: var(--tt-color-ink);
+  margin-bottom: var(--tt-space-4);
+}
+
+.note a {
+  display: inline-block;
+  margin-inline-start: var(--tt-space-4);
+  font-weight: var(--tt-weight-strong);
+  text-underline-offset: var(--tt-space-4);
+}
+
+.note button {
+  color: var(--tt-color-green);
+  flex-shrink: 0;
+  min-height: var(--tt-size-target);
+}
+
+@media (max-width: 1120px), (max-height: 650px) {
+  .slot {
+    position: sticky;
+    height: auto;
+    bottom: 0;
+    max-width: 100%;
+    padding: var(--tt-space-4) var(--tt-space-16) var(--tt-space-8);
+    pointer-events: none;
+  }
+
+  .note {
+    position: static;
+    padding-block: var(--tt-space-6);
+    max-width: min(100%, 28rem);
+    pointer-events: auto;
+  }
+
+  [data-paper] > .slot {
+    position: relative;
+  }
+}
+
+@media (max-width: 570px) {
+  .note {
+    width: 100%;
+  }
+}

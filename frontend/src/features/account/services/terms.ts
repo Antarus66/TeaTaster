@@ -1,9 +1,10 @@
-import { navigate } from '@/shared/http';
+import { command, navigate } from '@/shared/http';
 import { notice } from '@/shared/models/notices';
 import type { Language } from '@/shared/i18n/format';
 import type { Discovery } from '@/features/account/types/session';
 import type {
   Acceptance,
+  Dismissal,
   DocumentChoice,
   TermsAccepted,
   TermsReview,
@@ -22,6 +23,15 @@ export async function reviewTerms(from: Discovery, signal?: AbortSignal): Promis
   return review;
 }
 
+export async function dismissNotice(from: TermsReview): Promise<void> {
+  if (from.data.state !== 'notice' || !('dismiss-notice' in from._actions)) {
+    throw Error('No informational update to dismiss');
+  }
+
+  const body: Dismissal = { version: from.data.version };
+  return command('v2_dismiss_notice', { from, relation: 'dismiss-notice', body });
+}
+
 export function reviewedDocument(
   review: TermsReview,
   locale: Language,
@@ -29,7 +39,7 @@ export function reviewedDocument(
   const { version, documents } = review.data;
   const entry = notice('terms', locale, version);
 
-  if (!entry || !review._actions['accept-terms']) return undefined;
+  if (!entry || !('accept-terms' in review._actions)) return undefined;
 
   return documents.find(
     (document) =>

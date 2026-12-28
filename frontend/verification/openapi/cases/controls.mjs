@@ -179,7 +179,9 @@ export function offered({ path, method }, data) {
         { self: link(path) },
         ['registration', 'required'].includes(data.state)
           ? { 'accept-terms': submit(path, 'accept-terms') }
-          : {},
+          : data.state === 'notice'
+            ? { 'dismiss-notice': submit(path + 'dismissals/', 'dismiss-notice') }
+            : {},
       );
     case entry + 'wheels/current/':
     case entry + 'wheels/{id}/':

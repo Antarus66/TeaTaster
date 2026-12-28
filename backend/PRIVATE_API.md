@@ -56,6 +56,7 @@ Record only route templates and redacted outcomes.
 | Target | Operations and result |
 | --- | --- |
 | session/ | GET 200 with user or null and CSRF. DELETE 204 for a member or pending registration. |
+| account/terms/dismissals/ | POST 204 with the informational version. |
 | account/terms/ | GET 200 with the decision state and documents. POST 200 with the recorded receipt. |
 | wheels/current/ and wheels/{id}/ | GET 200 with the selected publication. |
 | tea-types/ | GET 200 with the ordered type array. |
@@ -97,6 +98,12 @@ receipt or null. HEAD has no body. A negotiated response has `_links.self`,
 `_actions` and `data`. Plain JSON returns the same data without controls.
 Only `registration` and `required` offer `accept-terms`. An existing
 `current` receipt or an informational `notice` needs no decision.
+For `notice`, follow the offered `dismiss-notice` action only on explicit
+dismissal. Send the reviewed `version` with CSRF. Successful dismissal and
+replay return 204. A stale version or ineligible decision returns 409.
+Further reads return `dismissed` without actions for this member and release.
+The original receipt stays intact. Deleting the account removes dismissals.
+
 Pending approval of revised terms blocks ordinary member writes. The
 member can still sign out and exercise data rights.
 

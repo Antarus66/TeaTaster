@@ -87,10 +87,18 @@ test('stale registration requires fresh consent and cancellation keeps the guest
 for (const state of ['required', 'notice']) {
   test(state + ' terms preserve member access without an implicit agreement', async ({ page }) => {
     const calls = [];
+    let dismissed = false;
+    await page.route(pattern('account/terms/dismissals/'), (route) => {
+      expect(route.request().method()).toBe('POST');
+      expect(route.request().postDataJSON()).toEqual({ version: '1.0.0' });
+      expect(route.request().headers()['x-csrftoken']).toBeTruthy();
+      dismissed = true;
+      return route.fulfill({ status: 204 });
+    });
     await page.route(pattern('session/'), (route) => respond(route, session('Owner')));
     await page.route(pattern('account/terms/'), (route) => {
       calls.push(route.request().method());
-      const data = terms(state);
+      const data = terms(dismissed ? 'dismissed' : state);
 
       if (state === 'notice') {
         data.receipt = { ...terms('current').receipt, version: '0.9.0' };
@@ -100,14 +108,32 @@ for (const state of ['required', 'notice']) {
     });
     await page.goto('/new-degustation');
     const card = page.getByRole('main');
-    await expect(card.getByRole('heading', { name: 'Review terms' })).toBeVisible();
 
     if (state === 'required') {
+      await expect(card.getByRole('heading', { name: 'Review terms' })).toBeVisible();
       await expect(card.getByRole('button', { name: 'Accept terms' })).toBeDisabled();
       await card.getByRole('button', { name: 'Continue without accepting' }).click();
     } else {
-      await expect(card.getByRole('checkbox')).toHaveCount(0);
-      await card.getByRole('button', { name: 'Close', exact: true }).click();
+      const note = page.getByRole('status').filter({ hasText: 'Terms updated' });
+      await expect(note).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Review terms' })).toHaveCount(0);
+      await expect(note.getByRole('checkbox')).toHaveCount(0);
+      await page.getByLabel('Lemon', { exact: true }).press('Enter');
+      const read = note.getByRole('link', { name: 'Read terms' });
+      await read.click();
+      await expect(page.getByRole('dialog')).toContainText('v1.0.0');
+      await page.keyboard.press('Escape');
+      await expect(read).toBeFocused();
+      expect(dismissed).toBe(false);
+      await note.getByRole('button', { name: 'Dismiss terms update' }).click();
+      await expect(note).toHaveCount(0);
+      expect(dismissed).toBe(true);
+      await expect(page.getByRole('button', { name: 'Remove Lemon' })).toBeVisible();
+      const checked = page.waitForResponse(pattern('account/terms/'));
+      await page.reload();
+      await checked;
+      await expect(page.getByRole('button', { name: 'Remove Lemon' })).toBeVisible();
+      await expect(note).toHaveCount(0);
     }
 
     await page.getByLabel('Profile menu').click();

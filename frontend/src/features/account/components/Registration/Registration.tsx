@@ -14,7 +14,7 @@ import {
 import styles from '@/features/account/components/Registration/Registration.module.css';
 
 type Stage = 'unchecked' | 'stale' | 'unavailable' | 'submitting' | 'submitted' | 'cancelling';
-type Mode = 'registration' | 'required' | 'notice';
+type Mode = 'registration' | 'required';
 
 export function Registration({
   mode,
@@ -58,7 +58,7 @@ export function Registration({
           {stage === 'stale' && <Alert>{t('registration.stale')}</Alert>}
           {unavailable && <Alert>{t('registration.unavailable')}</Alert>}
           {stage === 'submitted' && <p role="status">{t('registration.submitted')}</p>}
-          {!unavailable && mode !== 'notice' && (
+          {!unavailable && (
             <label className={styles.choice}>
               <Checkbox disabled={busy} checked={checked || submitted} onChange={toggle} />
               {t('registration.agree')}
@@ -68,18 +68,12 @@ export function Registration({
             {unavailable ? (
               <Button onClick={onRetry}>{t('ui.retry')}</Button>
             ) : (
-              mode !== 'notice' && (
-                <Button variant="primary" busy={busy} disabled={!checked} onClick={submit}>
-                  {registering ? t('registration.join') : t('registration.accept')}
-                </Button>
-              )
+              <Button variant="primary" busy={busy} disabled={!checked} onClick={submit}>
+                {registering ? t('registration.join') : t('registration.accept')}
+              </Button>
             )}
             <Button variant="quiet" disabled={busy} onClick={onLeave}>
-              {registering
-                ? t('ui.cancel')
-                : mode === 'notice'
-                  ? t('ui.close')
-                  : t('registration.later')}
+              {registering ? t('ui.cancel') : t('registration.later')}
             </Button>
           </div>
         </section>
