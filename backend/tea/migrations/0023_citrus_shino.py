@@ -1,12 +1,20 @@
 """Keep both editions after joining the catalogs."""
 
-from importlib import import_module
-
 from django.db import migrations, models
+from django.db.migrations.exceptions import IrreversibleError
 
-protect_published_citrus = import_module(
-    "tea.migrations.0022_citrus"
-).protect_published_citrus
+
+def protect_published_citrus(apps, schema_editor):
+    versions = apps.get_model("tea", "WheelVersion").objects
+    if (
+        versions.using(schema_editor.connection.alias)
+        .filter(edition__key="citrus")
+        .exists()
+    ):
+        raise IrreversibleError(
+            "0023_citrus_shino protects both catalog histories after "
+            "Citrus publication. Hide the wheel to withdraw the offer."
+        )
 
 
 class Migration(migrations.Migration):

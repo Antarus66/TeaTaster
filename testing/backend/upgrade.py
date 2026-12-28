@@ -478,7 +478,7 @@ def check(root):
         except subprocess.CalledProcessError as error:
             if (
                 "IrreversibleError" not in error.stderr
-                or "0022_citrus" not in error.stderr
+                or wheel_contract.COMBINED_MIGRATION not in error.stderr
             ):
                 raise
             print("Refused to drop visibility decisions after Citrus publication.")
