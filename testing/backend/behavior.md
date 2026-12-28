@@ -93,7 +93,7 @@ exception or test skip is required.
 ## Citrus publication
 
 `tea.features.wheels` owns the free Citrus edition. The management command
-prepares a hidden choice. Owners, public viewers and administrators retain
+offers it on first publication. Owners, public viewers and administrators retain
 their existing access rules. The inspector and gallery share the same
 descriptor. There is no new HTTP resource, role or verification exemption.
 
@@ -103,6 +103,6 @@ descriptor. There is no new HTTP resource, role or verification exemption.
 | Configuration | The Citrus seed freezes labels, colors and ordered seed keys. `wheel_contract.citrus_tree` independently reconstructs them from the two earlier reviewed fixtures with Citrus family IDs. |
 | Compatibility | `WheelAdmissionTests` saves explicit and unset intensities, changes the default and publication, then checks owner isolation, exact replay and the anonymous response. The upgrade probe checks older grants and a pending draft. |
 | Interface | `CitrusTests` checks three current-read queries and one pinned-read query. Sharing exposes only the revision and root of the wheel. The superuser form uses the existing permissions and CSRF checks. |
-| Transport independence | The seed, publisher and visibility service share the Head lock. `ConcurrentCitrusTests` runs two initializers. A simulated failure in the last visibility write rolls back all new rows and the publication. |
+| Transport independence | The seed, publisher and visibility service share the Head lock. `ConcurrentCitrusTests` runs two initializers. A simulated publication failure rolls back new rows and preserves visibility. |
 | Shared policy | Publication, offer eligibility and pinned reads use the same artwork rules. Relevant tests reject reserved key, style and revision collisions, premium status, invalid tree depth, retired or missing identities and missing translations. |
 | Simplicity | Existing ordered membership rows and per-family label aliases preserve shared aroma UUIDs without rewriting other editions. The migration adds a choice and guards against dropping availability after Citrus publication. `merge_upgrade.py` checks both populated migration paths. |

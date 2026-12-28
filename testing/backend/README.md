@@ -59,15 +59,17 @@ migration digests remain in place.
 
 ## Citrus publication
 
-Migration `0022_citrus` extends the catalog editor choices. After publication,
-a reverse migration stops before an older schema can discard the hidden
-wheel list and silently enable Citrus. The check leaves untouched catalogs
-reversible through the existing `0018_wheel_catalog` boundary. Run the existing
-`seed_wheel` command after migration. It creates a free Citrus publication
-at revision 5, initially hidden. The administrator retains the current
-default, enabled wheels and premium previews. Run the command again to
-confirm the same edition remains in place. Enabling or hiding Citrus later
-uses the existing superuser availability control.
+Migration `0022_citrus` adds Citrus to the editor. Migration
+`0023_citrus_shino` preserves both choices when joining the two histories.
+After publication, the rollback guard stops a downgrade before either
+history is removed. An untouched catalog can still roll back to the
+`0018_wheel_catalog` boundary.
+
+Run `seed_wheel` after migration. The first publication offers Citrus
+at revision 5 as a free choice. It preserves the current default, other
+offers and premium previews. The picker follows its existing feature flag.
+An administrator can hide Citrus through the availability control. Running
+the command again preserves that decision and the same publication.
 
 The first publication uses `backend/tea/seed/citrus.json`. Its group keys
 belong to Citrus and its 136 aroma keys resolve to existing catalog UUIDs.

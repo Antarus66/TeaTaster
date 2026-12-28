@@ -40,7 +40,7 @@ The frontend owner uses the wheel and profile models under `frontend/src/shared/
 - [x] 5.4 Repeat `npm run api:check`, `npm run api:test` and strict `npm run api:verify` before completion. Record the serving revision, runtime evidence, architecture review, TypeScript decisions, role boundaries and outstanding gaps. A future release needs a separate decision.
 - [x] 5.5 Refine Orange peel after visual review. Draw only individual segments over the strength guides in 2D and grow the 3D mesh directly from matching segment edges on consecutive infusions. Verify the shared profile, projected gallery, touch and keyboard traces, missing measurements and both sizes without changing the full wheel.
 - [x] 5.6 Join all leaves in the 3D overview into one continuous mesh. Connect the perimeter through each layer's tips and span consecutive populated layers even when aromas change. Keep isolated tracing, missing infusion gaps and the approved 2D view. Test and compare the gallery, profile and review stories on phone and desktop.
-- [ ] 5.7 Offer Citrus free on initial publication. Preserve explicit visibility choices and the existing default on reseed. Verify the catalog, anonymous picker, withdrawal, pinned review and strict API requests.
+- [x] 5.7 Offer Citrus free on initial publication. Preserve explicit visibility choices and the existing default on reseed. Verify the catalog, anonymous picker, withdrawal, pinned review and strict API requests.
 
 ## 6. Prototype handoff
 
