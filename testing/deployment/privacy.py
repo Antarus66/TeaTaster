@@ -1,6 +1,7 @@
 """Exercise a production build on loopback only, including open tabs during rollback."""
 import json
 from pathlib import Path
+import select
 import subprocess
 import sys
 import tempfile
@@ -57,6 +58,9 @@ def verify(candidate):
                 documents(edge, mode)
                 upstream_checks(candidate, edge, mode, cases)
                 print(json.dumps(dict(fixture, mode=mode)), file=test.stdin, flush=True)
+                if not select.select([test.stdout], [], [], 240)[0]:
+                    test.kill()
+                    raise TimeoutError("Browser matrix did not report a result")
                 if test.stdout.readline().strip() != "passed":
                     raise RuntimeError("Browser matrix failed")
                 print(mode, "controls passed, application violations 0, page errors 0", flush=True)
