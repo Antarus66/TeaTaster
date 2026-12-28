@@ -15,7 +15,7 @@ After group 1 the wheels owner can work in `backend/tea/features/wheels/`, the s
 - [x] 2.1 Register the free style and model choice migration. Test edition, revision, free eligibility and hierarchy validation, including a reserved name or style paired with legacy artwork, a missing translation and an invalid inner or aggregate choice. Verify older supported combinations still pass.
 - [x] 2.2 Publish once from verified stock relations under the existing locks. Test a clean install, populated upgrade, repeat and concurrent setup, conflicting keys, custom memberships and injected failure. Assert distinct publication IDs, shared UUIDs, zero duplicate links and rollback of incomplete writes.
 - [x] 2.3 Exercise offer and default administration with allowed and denied accounts, CSRF, simultaneous writes, hidden choices, a custom default and production Tea Room exclusion. Verify independent publication, later re-enabling, old pinned reads and immutable history. Document and exercise the disable-and-retain rollback.
-- [ ] 2.4 Extend populated upgrade coverage with older drafts, results and grants. Run `python3 testing/backend/upgrade.py`, `python3 testing/backend/verify.py` and `python3 testing/backend/verify.py --strict` from the root and record outcomes.
+- [x] 2.4 Extend populated upgrade coverage with older drafts, results and grants. Run `python3 testing/backend/upgrade.py`, `python3 testing/backend/verify.py` and `python3 testing/backend/verify.py --strict` from the root and record outcomes.
 
 ## 3. Build the shared drawing and controls
 
@@ -50,6 +50,6 @@ After groups 2–4, feature owners consume the shared interfaces. Keep changes t
 
 Run after group 5 on the integrated candidate. Record current evidence for every check. A missing, skipped or failing required check blocks completion.
 
-- [ ] 6.1 Repeat the root backend upgrade and both verification commands from 2.4. From `frontend/` repeat `npm run api:check`, `npm run api:test` and strict `npm run api:verify` covering all group 4 operations. Verify compatible clients before advertising the new edition.
+- [x] 6.1 Repeat the root backend upgrade and both verification commands from 2.4. From `frontend/` repeat `npm run api:check`, `npm run api:test` and strict `npm run api:verify` covering all group 4 operations. Verify compatible clients before advertising the new edition.
 - [ ] 6.2 From `frontend/` run `npm run storybook`, `npm run verify:design`, `npm run verify:frontend` and `npm run verify:journeys` through the gateway. Compare equal-diameter wheel regions with the four Morning mist captures at 1440 × 900 and 390 × 844. Check all three locales, older wheels and both sides of 620 px. Record intentional host differences without replacing baselines to pass checks.
 - [ ] 6.3 After parity, recheck local edits and imports in the source checkout. Verify the production asset works offline. Retire only the temporary Morning mist files and settings identified in [design.md](design.md). Preserve the shared helpers, original Quiet and Painted studies, Tea Garden, Porcelain and these references. Verify that `pages-prototypes-cloudy-mountains--b` is gone from both indexes and the original Quiet wheel still renders correctly. Reopen the permanent stories, rerun affected checks and record the replacement IDs, results and any gaps.
