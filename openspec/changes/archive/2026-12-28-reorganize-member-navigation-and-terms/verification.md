@@ -2,9 +2,9 @@
 
 ## Integration boundary
 
-The local integration checkout is `/Users/Andrii/Code/Pet/tea-nav-d28/integration` on `codex/parallel-integration-nav-d28`. It starts at main `41ff99f` with the reviewed plan added in `e22eeb8`. The original index and working tree stay with their owners. No production service or data is involved.
+Parallel implementation used `/Users/Andrii/Code/Pet/tea-nav-d28/integration` on `codex/parallel-integration-nav-d28`. It started at main `41ff99f` with the reviewed plan added in `e22eeb8`. The parallel runs left the original checkout untouched. No production service or data was involved.
 
-At discovery the original checkout passed 38 OpenSpec validations and the isolated base passed 37. The informational notification work was still uncommitted. When main reached `52f65b0`, integration merged that revision as the second parent of `89c6bde`. The seven conflicts were in LegalLinks, Registration and its stories, RegistrationGate and its tests, the registration journey and the verification guide. The merge retains the versioned reader, non-blocking notice and account-specific dismissal. Reading a document and leaving the full review both leave dismissal unchanged. An informational or dismissed decision permits saving. The full Close-only panel remains covered in Storybook. Backend, wire contracts, generated types, validators and existing wheel references match `52f65b0`. Sync the earlier account-management delta before this drawer delta.
+At discovery the original checkout passed 38 OpenSpec validations and the isolated base passed 37. The informational notification work was still uncommitted. When main reached `52f65b0`, integration merged that revision as the second parent of `89c6bde`. The seven conflicts were in LegalLinks, Registration and its stories, RegistrationGate and its tests, the registration journey and the verification guide. The merge retains the versioned reader, non-blocking notice and account-specific dismissal. Reading a document and leaving the full review both leave dismissal unchanged. An informational or dismissed decision permits saving. The full Close-only panel remains covered in Storybook. Backend, wire contracts, generated types, validators and existing wheel references match `52f65b0`. The earlier account-management delta supplied the three-destination drawer that this change supersedes.
 
 ### Parallel work
 
@@ -83,7 +83,7 @@ From `frontend/` on Node 24, used `VITEST_MAX_WORKERS=4` and `TEA_PARALLEL_CATAL
 
 Earlier runs included a Czech provider tooltip contrast failure and timeouts in the premium result and invalid phone measurement tests. The tooltip and phone case each passed three focused repeats. All three passed in the full reruns without changing assertions, timeouts or the image comparator. The Vite configuration and Next static optimization warnings remain. No required case was skipped.
 
-Strict validation of this change and all 37 OpenSpec validations passed. The CLI reports 20 of 21 tasks complete. The only remaining item is 6.4.
+Strict validation of this change and all 37 OpenSpec validations passed. At the parallel handoff 20 of 21 tasks were complete. Task 6.4 required access to the owning checkout.
 
 ### Service evidence
 
@@ -99,9 +99,11 @@ On the disposable development gateway, ran `npm run api:check`, `npm run api:gen
 
 The backend diff from `52f65b0` is empty. Account still owns terms policy and tasting owns its locked save and receipt. The page adapts only the preflight callback. Current and informational paths use the same validated request, failure handling and retry semantics. The pure decision can run without HTTP, receives only review state and is shared by Save and Retry. It adds no read, endpoint, cross-feature database access or server exception. Existing owner checks, lock boundaries and transactions stay in place.
 
-## Pending cleanup in the source checkout
+## Merge and prototype cleanup
 
-Task 6.4 remains open under the OpenSpec Parallel Apply rule for an untracked study outside the batch. The only copy is under `/Users/Andrii/Code/Pet/tea-taster/frontend/stories/`. Nothing was removed. The references found in frontend source stay within these six paths.
+The owning checkout was `/Users/Andrii/Code/Pet/tea-taster`. Main merged `5a4cff6` into `52f65b0` as `d3e4618`. All 20 untracked proposal files matched `e22eeb8`. The seven overlapping files were ProfileMenu, navigation styles, the three locales, the account browser tests and the Member Drawer stories. The merged menu keeps the administrator shortcut first and preserves its restricted role, target, accessible name, focus and refresh tests. The only change from the integration tip was the restored translated accessible-name assertion. No API, generated pair or backend change was needed.
+
+Before removal, the live approved study and permanent renewal page had identical panel and artwork dimensions in English at 1440 × 900, Ukrainian at 390 × 844 and Czech at 320 × 568. The earlier comparison covered all nine locale and viewport pairs. Only the six untracked files below referenced this study or its helpers. The integration owner checked their contents and removed them from `frontend/stories/` during Apply.
 
 - `MenuAndTermsPrototype.stories.tsx`
 - `MenuAndTermsPrototype/Navigation.tsx`
@@ -110,4 +112,24 @@ Task 6.4 remains open under the OpenSpec Parallel Apply rule for an untracked st
 - `MenuAndTermsPrototype/model.ts`
 - `MenuAndTermsPrototype/study.module.css`
 
-The integration catalog contains the permanent stories above, preserves other studies and has no `pages-prototypes-menu-and-terms--*` IDs. The original source still has those files. Reconcile the original untracked proposal and overlapping admin, menu and locale edits before bringing integration into its owning checkout. The tracked plan on this branch includes the approved screenshots and implementation checklist. The original untracked paths can block checkout or merge. Resume Apply there, recheck ownership, remove only the six exclusive paths and repeat the catalog, frontend, design and gateway checks before marking 6.4 complete. Spec sync and archive remain pending.
+The live Storybook index on port 6024 went from 442 to 441 entries. The only removed ID was `pages-prototypes-menu-and-terms--a`. The rebuilt local index matched all 441 remaining IDs. It includes the 429 committed entries plus 12 local Glazed Cup, Ink Wheel and Ripple Pools examples. Both indexes retained the permanent examples. The shared tasting and review fixtures and all 14 approved images matched the reviewed files.
+
+Reopened `pages-history--profile`, `pages-history--drawer`, `pages-settings--member`, `pages-account--review-terms`, `pages-live-tasting--deferred-terms`, `account-registration--renewal`, `account-registration--notice` and `pages-member-drawer--administrator`. All 24 checks across the three viewport and language pairs passed.
+
+### Checks after removal
+
+The owning checkout passed `npm run verify:design` with 521 unit tests, 500 Storybook checks and all 19 visual boards. The 93 affected browser journeys listed above also passed after removal using the clean merge commit and a fresh mock OAuth gateway. The development schema check, 152 response cases and 22 strict transport tests passed. Strict `npm run api:verify` validated 284 live results and 210 retired route denials at `d3e4618`. The source fingerprint was `d9ebc91496201666831e2b31262e04cdbf249ea74b5913ece80078b982582c0f` and the contract input was unchanged.
+
+The 390 px hover test at `.storybook/profile/profile-controls.spec.mjs:118` timed out once in the separate clean checkout. It passed three focused repeats and the owning checkout's full design run. No baseline, timeout or comparison changed. A subsequent unit run exposed a race in the test at `RegistrationGate.test.tsx:372`. The waiting label can appear before the first terms request starts. Commit `edb0636` waits for both initial reads before simulating focus and checks that the refresh issued both replacement reads. All 19 gate tests passed. Only test code changed after browser verification.
+
+At `edb0636`, `npm run verify:frontend` passed the source checks, all 521 unit tests, the Storybook build and all 488 committed catalog checks, including the hover case. It stopped at board 1 with the same 914-pixel rounding difference described above. All three diagnostic PNGs matched the prior occurrence byte for byte. Resuming at that stage with unchanged checks passed all 19 boards, the production build and the complete continuity inventory.
+
+```sh
+TEA_CANDIDATES=0 npm run test:boards && npm run build && node verification/architecture/continuity/check.mjs
+```
+
+All required stages passed. No thresholds, baselines, permissions, server contracts or release settings changed during cleanup.
+
+### Archive
+
+OpenSpec reported 21 of 21 tasks complete on 2026-12-28. The frontend specification now uses the two-row member drawer in place of the earlier account-management layout, updates Profile and adds browser Settings. The terms specification adds full review and deferred mandatory return. All five requirements matched the approved deltas. Both purpose sections, all unrelated requirements and the separate informational notice behavior were preserved.
