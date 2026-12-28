@@ -16,6 +16,32 @@ These are service decisions. Never include a real account, token or payload in e
 | Database archives, provider snapshots and all object versions | 30 days maximum from each copy's creation, including noncurrent and duplicate copies. | Operations verifies actual storage lifecycle or documented disposal on every generation. Keep the candidate closed until excess copies are removed. No rotation workflow is introduced here. |
 | PostgreSQL recovery outbox and independent protected removal journal | Undelivered events persist. For delivered events wait at least the 30-day backup window and verify every earlier affected copy is gone before retiring entries. | Recovery operator reconciles by position and opaque reference. Only a verified checkpoint allows acknowledgment and reopening. Keep continuity evidence outside the restored database. |
 
+## Correspondence
+
+The operator is the only mailbox reader. Use phone alerts, prompt triage
+and twice-weekly backup checks of both domain inboxes, including spam.
+Verify device alerts before relying on them. Do not forward to personal
+mail. Handle urgent risks immediately. Measure rights deadlines from receipt.
+Monthly cleanup is independent of monitoring and response deadlines.
+
+| Category | Start of retention period | Action |
+| --- | --- | --- |
+| Ordinary support | Final response or resolution, whichever is later | Delete the thread at the first monthly review at or after 30 days. |
+| Rights requests and content reports | Resolution, including any open challenge | At closure discard unnecessary correspondence, attachments, link tokens and verification material. Retain only reference, dates, result, reasons and essential contact details. Delete this record at the first monthly review at or after 90 days. |
+| Spam and irrelevant messages | Identification | Discard immediately after checking for misclassified requests. |
+| Dispute or specific legal duty | Documented need | Isolate only required evidence. Record the reason and review date. Delete when the need ends. |
+
+Review on the first day of each month, with no delay beyond one additional
+calendar month after the threshold. Record closure and due dates in UTC
+privately. If a case reopens, review the remaining need and mark it open.
+Reassess unresolved cases monthly. Do not expire mail by arrival date alone.
+Check Sent, Drafts, Trash, local copies and attachments as well as Inbox.
+Keep a dated count for the review without copying message content into logs.
+No automated mailbox deletion runs. After a restore, repeat cleanup before
+resuming access. [Provider backups](https://www.cesky-hosting.cz/napoveda/zalohovani-a-obnoveni-dat/)
+may retain earlier mailbox copies for up to one month independently of
+application backup expiry.
+
 ## Activation and daily operation
 
 Publish the rule and record the applied UTC time of `tea.0015_retention`.

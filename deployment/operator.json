@@ -8,7 +8,7 @@
   "businessDisclosure": "applicable",
   "registry": "Živnostenský rejstřík",
   "address": "Karla Kryla 2679/7, Stodůlky, 155 00 Praha 5, Česká republika",
-  "origin": null,
-  "supportEmail": null,
-  "privacyEmail": null
+  "origin": "https://teawheel.com",
+  "supportEmail": "support@teawheel.com",
+  "privacyEmail": "privacy@teawheel.com"
 }
