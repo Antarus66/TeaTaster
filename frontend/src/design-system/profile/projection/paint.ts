@@ -6,6 +6,7 @@ import { maxRadius, polar, turn, type Geometry, type Vertex } from '@/shared/mod
 import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
 
 import type { TastingStyle } from '@/design-system/profile/styles/catalog';
+import { paintFlatPools, paintRaisedStones } from '@/design-system/profile/styles/ripple/stones';
 import { paintSurface } from '@/design-system/profile/styles/surfaces';
 import { paintWatercolor } from '@/design-system/profile/styles/watercolor';
 import { tokens } from '@/design-system/tokens';
@@ -173,6 +174,7 @@ function drawPoints(
   plane: Plane,
   strong: boolean,
   marks: Mark[],
+  stones: boolean,
   paintPoint?: PaintPoint | void,
 ) {
   const { width, scale, lift, unfold } = frame;
@@ -184,6 +186,9 @@ function drawPoints(
 
     const mark = { point, ...frame.mark(point), ...labels.get(point.id)! };
     marks.push(mark);
+
+    if (stones) continue;
+
     const focus = active && !!trace;
     const alpha = (active ? 1 : 0.15 * lift) * clamp(unfold * 3);
     const r = (focus ? 6.7 : strong ? 4.25 : 3.55 + 0.25 * lift) * scale * (width < 560 ? 1.09 : 1);
@@ -213,6 +218,7 @@ function drawAnnotations(
   marks: Mark[],
   slots: Level[],
   names: boolean,
+  stones: boolean,
   hover?: ProfilePoint,
   glazed = false,
 ) {
@@ -223,7 +229,7 @@ function drawAnnotations(
     annotate(ctx, frame, marks, selection, hover?.id);
   }
 
-  if (hover) {
+  if (hover && !stones) {
     for (const mark of marks) {
       if (mark.point.id === hover.id) {
         dot(mark, mark.point === hover ? 10 : 8);
@@ -288,7 +294,7 @@ export function paint(
   if (glaze) {
     paintBase(ctx, frame, glaze, !!appearance.preview);
     const pearls = paintPearls(ctx, frame, glaze, labels);
-    drawAnnotations(canvas, pearls, slots, state.names, hover, true);
+    drawAnnotations(canvas, pearls, slots, state.names, false, hover, true);
     ctx.restore();
 
     return pearls;
@@ -296,6 +302,13 @@ export function paint(
 
   if (!surface && (style === 'classic' || style === 'minimalist' || style === 'shino')) {
     drawGrid(canvas, model, reveal);
+  }
+
+  const stones = style === 'ripple';
+  const tint = (id: string) => labels.get(id)!.color;
+
+  if (stones && lift < 0.5) {
+    paintFlatPools(ctx, frame, model.planes, selection, tint, hover);
   }
 
   // Paint points with their plane. Later planes must occlude earlier points.
@@ -323,21 +336,15 @@ export function paint(
     } else if (style !== 'brush') {
       const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;
       const opacity = weight * reveal * (!group && model.planes.length > 1 ? 1 - 0.64 * flat : 1);
-      paintSurface(
-        ctx,
-        frame,
-        style,
-        points,
-        trace ? [] : plane.outline,
-        (id) => labels.get(id)!.color,
-        opacity,
-      );
+      paintSurface(ctx, frame, style, points, trace ? [] : plane.outline, tint, opacity);
     }
 
-    drawPoints(canvas, plane, strong, marks, paintPoint);
+    if (stones && lift >= 0.5) paintRaisedStones(ctx, frame, plane, selection, tint, hover);
+
+    drawPoints(canvas, plane, strong, marks, stones, paintPoint);
   }
 
-  drawAnnotations(canvas, marks, slots, state.names, hover);
+  drawAnnotations(canvas, marks, slots, state.names, stones, hover);
   ctx.restore();
 
   // Brush washes span planes and sit behind every measured point and label.

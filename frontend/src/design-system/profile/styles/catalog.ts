@@ -14,7 +14,7 @@ export const artwork = {
   classic: 'classic',
   lotus: 'lotus',
   brush: 'ink',
-  ripple: 'ink',
+  ripple: 'ripple',
   folds: 'mountain',
 } as const satisfies Record<TastingStyle, string>;
 
@@ -29,6 +29,11 @@ export function isFreeWheel(option: WheelOption): option is FreeWheel {
   );
 }
 
+export function premiumName(style: PremiumStyle, t: TFunction) {
+  const title = t('styleGallery.' + artwork[style]);
+  return style === 'ripple' ? title : title + ' · ' + t('styleGallery.' + style);
+}
+
 export function wheelName(edition: WheelEdition | undefined, t: TFunction) {
   if (!edition || (edition.key === 'room' && edition.name === 'T room')) return 'Tea Room';
 
@@ -36,9 +41,7 @@ export function wheelName(edition: WheelEdition | undefined, t: TFunction) {
 
   if (edition.key === 'lotus' && edition.name === 'Lotus folio') return t('styleGallery.lotus');
 
-  if (isPremium(edition.style)) {
-    return t('styleGallery.' + artwork[edition.style]) + ' · ' + t('styleGallery.' + edition.style);
-  }
+  if (isPremium(edition.style)) return premiumName(edition.style, t);
 
   return edition.name;
 }

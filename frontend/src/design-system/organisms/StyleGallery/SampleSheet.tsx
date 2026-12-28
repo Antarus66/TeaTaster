@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, TabPanel, Tabs } from '@/design-system';
 
-import { artwork, type PremiumStyle } from '@/design-system/profile/styles/catalog';
+import { premiumName, type PremiumStyle } from '@/design-system/profile/styles/catalog';
 import type { View } from '@/shared/types/profile';
 import s from '@/design-system/organisms/StyleGallery/StyleGallery.module.css';
 
@@ -37,12 +37,7 @@ export function SampleSheet({
   const [view, setView] = useState<View>('tower');
   const src = samplePath(i18n.language, style, view);
   const label = t('profile.' + (view === 'profile' ? 'plan' : view));
-  const alt = [
-    t('styleGallery.type'),
-    t('styleGallery.' + artwork[style]),
-    t('styleGallery.' + style),
-    label,
-  ].join(' · ');
+  const alt = [t('styleGallery.type'), premiumName(style, t), label].join(' · ');
   const samples = allowed.map((key) => {
     const choose = () => select(key);
     return (

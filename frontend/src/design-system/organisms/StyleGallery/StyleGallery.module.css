@@ -333,6 +333,9 @@ button.trigger.trigger {
   }
 }
 @media (min-width: 741px) {
+  .gallery .paid .caption {
+    grid-template-rows: auto minmax(1lh, auto);
+  }
   .gallery .free .caption {
     padding-top: var(--tt-space-12);
   }

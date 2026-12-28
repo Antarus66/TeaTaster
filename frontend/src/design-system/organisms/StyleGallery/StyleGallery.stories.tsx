@@ -87,6 +87,16 @@ const preview: Story['play'] = async (context) => {
   await expect(await within(dialog).findByRole('img')).toHaveAttribute('draggable', 'false');
 };
 export const Sample: Story = { play: preview };
+export const RipplePools: Story = {
+  play: async (context) => {
+    await open(context);
+    const dialog = await within(document.body).findByRole('dialog');
+    await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-style=ripple]')!);
+    await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[id$="-tab-profile"]')!);
+    const image = await within(dialog).findByRole('img');
+    await expect(image).toHaveAttribute('src', /spring-mist-v1\/\w+\/profile\/ripple\.webp$/);
+  },
+};
 export const MountainFanWheel: Story = {
   play: async (context) => {
     await open(context);

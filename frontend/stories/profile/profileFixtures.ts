@@ -1,4 +1,4 @@
-import type { Display } from '@/shared/types/tasting';
+import type { Display, Intensity } from '@/shared/types/tasting';
 import type { Draft } from '@/features/tasting/models/draft';
 import { AromaTree, layout } from '@/shared/models/wheel';
 import type { ProfileData, ProfileGroup, ProfileState } from '@/shared/types/profile';
@@ -127,7 +127,29 @@ const rows = (record: Display) =>
 
 const reference = rows(profileResult);
 
+// The six Spring Mist infusions with the illustrative strengths from the chosen lake study.
+const poolScores: (Intensity | null)[][] = [
+  [3, 4, 5, 3, 2, 4],
+  [2, 4, 5, 3, 4, 3, null, 2],
+  [5, 4, 3, 4, 2, null, 3, 5],
+  [3, 5, 4, 4, 4, 2, 3, 5],
+  [2, 5, 3, 4, 4, 3, 2],
+  [3, 4, 5, 3, 1],
+];
+const measured = reference.map((row, index) => {
+  const intensities: Record<string, Intensity> = {};
+  row.picks
+    .filter((id) => outer.some((leaf) => leaf.id === id))
+    .forEach((id, position) => {
+      const score = poolScores[index][position];
+
+      if (score) intensities[id] = score;
+    });
+  return { ...row, intensities };
+});
+
 export const profileFixtures = {
+  measured: sample(measured),
   spring: sample(reference),
   // Lemon 4 → 2. Light honey plots at 4 but has no recorded value.
   rated: sample([

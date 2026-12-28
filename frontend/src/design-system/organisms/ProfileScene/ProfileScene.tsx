@@ -33,6 +33,7 @@ function Stage(props: StageProps) {
   const { canvas, tip, layer, ...stage } = useStage(props);
   const { t, tower, frame, hint, show, slots, act } = stage;
 
+  const infusion = stage.group ? data.groups.find((g) => g.number === stage.group) : undefined;
   const toggle = (type: 'names' | 'infusions') => ({
     checked: state[type],
     onChange: () => dispatch({ type }),
@@ -81,6 +82,7 @@ function Stage(props: StageProps) {
               flowing={stage.flowing}
               fanOpening={frame.fanOpening}
               projection
+              infusion={infusion}
             />
           </div>
         )}

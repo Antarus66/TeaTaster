@@ -4,7 +4,7 @@ import { publicIdentity } from '@/shared/constants';
 import { isFlowing } from '@/shared/models/wheel';
 import { languageFor } from '@/shared/i18n/format';
 import { WheelPreview } from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview';
-import { artwork, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
+import { premiumName, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
 import { labels } from '@/design-system/organisms/WheelAvailability/labels';
 import s from '@/design-system/organisms/WheelAvailability/WheelAvailability.module.css';
 
@@ -33,7 +33,7 @@ function AvailabilityRow({ item, onChange }: { item: WheelRow; onChange: Props['
   const { style, id, primary, enabled } = item;
   const preview = isPremium(style);
   const title = preview
-    ? t('styleGallery.' + artwork[style]) + ' · ' + t('styleGallery.' + style)
+    ? premiumName(style, t)
     : item.key === 'lotus' && item.name === 'Lotus folio'
       ? t('styleGallery.lotus')
       : item.name;

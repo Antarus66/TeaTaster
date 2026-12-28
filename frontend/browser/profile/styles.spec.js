@@ -120,7 +120,7 @@ test('a saved premium drawing survives lost access without enabling the picker',
 
   for (const [style, drawing] of [
     ['brush', 'ink'],
-    ['ripple', 'ink'],
+    ['ripple', 'ripple'],
     ['folds', 'mountain'],
   ]) {
     const edition = { key: style, name: 'Historical', style, artwork_version: 1 };
