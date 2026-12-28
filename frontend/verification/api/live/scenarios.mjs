@@ -61,9 +61,46 @@ async function readWheel(call) {
     key: 'minimal',
     name: 'Minimalist',
     style: 'minimalist',
-    artwork_version: 1,
+    artwork_version: 2,
   });
-  assert.equal(leaves.size, 144);
+  assert.equal(defaultWheel.revision, 3);
+  assert.equal(leaves.size, 136);
+  const families = wheel.root.children;
+  assert.equal(families.length, 16);
+  assert.equal(families.flatMap((family) => family.children).length, 44);
+  const fruit = families[3];
+  assert.deepEqual([fruit.en, fruit.color], ['Fresh fruit', '#ddb16d']);
+  assert.deepEqual(
+    fruit.children.flatMap((group) => group.children.map((n) => n.en)),
+    [
+      'Bergamot',
+      'Lemon',
+      'Mandarin',
+      'Apple',
+      'Pear',
+      'Apricot',
+      'Cherry',
+      'Peach',
+      'Raspberry',
+      'Strawberry',
+      'Mango',
+      'Pineapple',
+    ],
+  );
+
+  // The disposable catalog publishes Minimalist v1 immediately before its successor.
+  const original = publishedWheel(
+    await call('v2OriginalMinimalist', {
+      id: id - 1,
+      service: () => readPinnedWheelV2(api, id - 1),
+    }),
+  );
+  assert.deepEqual(original.edition, { ...wheel.edition, artwork_version: 1 });
+  assert.equal(original.revision, 1);
+  const previous = validateWheel(original, true);
+  assert.equal(previous.size, 144);
+  assert.ok([...leaves].every((key) => previous.has(key)));
+  assert.equal(lemonId(original.root.children), leaf);
   assert.deepEqual(previews, ['brush', 'ripple', 'folds']);
   assert.equal(alternatives.length, 3);
   assert.deepEqual(
@@ -100,7 +137,7 @@ async function readWheel(call) {
   await call('v2PinnedFormat', { id, accept: 'application/xml' });
   await call('v2MissingPinned', { id: missing });
   await call('headV2Missing', { id: missing });
-  return { wheel, leaf };
+  return { wheel, leaf, original };
 }
 
 export async function exercise(
@@ -114,14 +151,14 @@ export async function exercise(
   await call('redoc');
   const read = resourceReader(call);
   const guest = await denialCases(read);
-  const { wheel, leaf } = await readWheel(call);
+  const { wheel, leaf, original } = await readWheel(call);
   await call('termsGuest');
   await call('rightsGuest');
   await login(guest.csrf);
   await registration(call);
   await emptyAccount(call, login);
   await seedTeas();
-  const member = await exerciseResources(read, login, wheel, leaf, retire);
+  const member = await exerciseResources(read, login, wheel, leaf, retire, original);
   await exerciseNegotiation(call, login, member, wheel, leaf);
   check(member.user.premium_styles === false);
 
