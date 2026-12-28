@@ -1,7 +1,13 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { flowingLayout, type AromaTree } from '@/shared/models/wheel';
+import {
+  compactWheel,
+  flowingLayout,
+  type AromaTree,
+  type FamilyDrawing,
+} from '@/shared/models/wheel';
 import { useFlowingInspection } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
+import { CloudyMountains } from '@/design-system/organisms/AromaCircle/CloudyMountains/CloudyMountains';
 import { Bands } from '@/design-system/organisms/AromaCircle/Flowing/Bands';
 import { Detail } from '@/design-system/organisms/AromaCircle/Flowing/Detail';
 import { Surface } from '@/design-system/organisms/AromaCircle/Flowing/glaze/Surface';
@@ -9,6 +15,7 @@ import type { Choices, Drawing } from '@/design-system/organisms/AromaCircle/Flo
 
 type Props = {
   tree: AromaTree;
+  face: FamilyDrawing;
   width: number;
   choices: Choices;
   miniature?: boolean;
@@ -17,6 +24,8 @@ type Props = {
 
 function Dial(chart: Drawing) {
   const { layout, inspection } = chart;
+  if (layout.drawing === 'cloudy-mountains') return <CloudyMountains {...chart} />;
+
   const active =
     inspection?.groupId &&
     layout.families
@@ -40,10 +49,10 @@ function Interactive(props: Drawing) {
   return <Dial {...props} inspection={inspection} />;
 }
 
-export function Flowing({ tree, width, choices, miniature, projection }: Props) {
+export function Flowing({ tree, width, choices, miniature, projection, face }: Props) {
   const { i18n } = useTranslation();
-  const compact = width <= 580 && !projection;
-  const layout = useMemo(() => flowingLayout(tree, compact), [tree, compact]);
+  const compact = (miniature && face === 'cloudy-mountains') || (compactWheel(face, width) && !projection);
+  const layout = useMemo(() => flowingLayout(tree, compact, face), [tree, compact, face]);
   const chart = { layout, choices, language: i18n.language, miniature };
 
   if (miniature || projection) return <Dial {...chart} />;

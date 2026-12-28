@@ -1,5 +1,5 @@
 import { AromaTree } from '@/shared/models/wheel/AromaTree';
-import { resolveDrawing } from '@/shared/models/wheel/edition';
+import { resolveDrawing, type FamilyDrawing } from '@/shared/models/wheel/edition';
 import type { WheelEdition } from '@/shared/types/wheel';
 
 // Public results use revision alone. Admin preview rows may omit edition fields.
@@ -17,13 +17,22 @@ function categories(parent: AromaTree) {
 
 // Clockwise degrees measured from noon. Compact captions share equal space.
 // Both projections use the wide midpoints regardless of the viewport.
-export function flowingLayout(tree: AromaTree, compact: boolean) {
+export function compactWheel(drawing: FamilyDrawing, width: number) {
+  return width <= (drawing === 'cloudy-mountains' ? 620 : 580);
+}
+
+export function flowingLayout(
+  tree: AromaTree,
+  compact: boolean,
+  drawing: FamilyDrawing = 'flowing',
+) {
   const rows = categories(tree).map((family) => {
     const groups = categories(family);
     const weights = groups.map((group) => (compact ? 1 : Math.max(2.45, group.children.length)));
     return { family, groups, weights, total: weights.reduce((sum, n) => sum + n, 0) };
   });
-  const padding = compact ? 1.3 : 1.05;
+  const mountains = drawing === 'cloudy-mountains';
+  const padding = mountains ? (compact ? 1 : 0.8) : compact ? 1.3 : 1.05;
   const unit = (360 - 2 * padding * rows.length) / rows.reduce((sum, row) => sum + row.total, 0);
   const widths = rows.map((row) => row.total * unit + 2 * padding);
   // The third family (Floral in the standard publication) anchors the circle.
@@ -48,7 +57,13 @@ export function flowingLayout(tree: AromaTree, compact: boolean) {
     edge += span;
     return { family, index, angle, span, parts };
   });
+  if (mountains) {
+    return compact
+      ? { drawing, compact, well: 166, split: 408, rim: 408, families }
+      : { drawing, compact, well: 126, split: 257, rim: 426, families };
+  }
+
   return compact
-    ? { compact, well: 170, split: 390, rim: 390, families }
-    : { compact, well: 127, split: 254, rim: 414, families };
+    ? { drawing, compact, well: 170, split: 390, rim: 390, families }
+    : { drawing, compact, well: 127, split: 254, rim: 414, families };
 }
