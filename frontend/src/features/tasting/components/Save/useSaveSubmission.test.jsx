@@ -12,6 +12,103 @@ import { teaCeremony } from '@stories/tasting/LiveFixture';
 
 afterEach(cleanup);
 
+function guardedSubmission(draft, beforeSave) {
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce({ user: { id: draft.owner } })
+    .mockResolvedValueOnce({ draft_id: draft.id, id: 8 });
+  const options = { request, refresh: vi.fn(), retryTeaOptions: vi.fn() };
+  const edit = vi.fn(async (change) => change(draft) !== draft);
+  const acknowledge = vi.fn();
+  const hook = renderHook((guard) => useSaveSubmission({ ...options, beforeSave: guard }), {
+    initialProps: beforeSave,
+    wrapper: ({ children }) => (
+      <DraftContext.Provider value={{ edit, acknowledge }}>{children}</DraftContext.Provider>
+    ),
+  });
+  return { ...hook, request, edit, acknowledge };
+}
+
+test.each(['Save', 'Retry'])(
+  '%s waits for review and requires a separate explicit submission',
+  async (action) => {
+    const retry = action === 'Retry';
+    const pending = submission(teaCeremony);
+    const draft = retry ? { ...teaCeremony, notes: 'Changed since lock', pending } : teaCeremony;
+    const original = JSON.stringify(draft);
+    const waiting = vi.fn(() => 'waiting');
+    const { result, rerender, request, edit, acknowledge } = guardedSubmission(draft, waiting);
+    await act(async () => result.current.submit(draft, false));
+    expect(result.current.waiting).toBe(true);
+    expect(result.current.sending).toBe(false);
+    expect(waiting).toHaveBeenCalledOnce();
+
+    const review = vi.fn(() => 'review');
+    rerender(review);
+    expect(result.current.waiting).toBe(false);
+    expect(review).not.toHaveBeenCalled();
+    await act(async () => result.current.submit(draft, false));
+    expect(review).toHaveBeenCalledOnce();
+    expect(result.current.error).toBe('');
+
+    const proceed = vi.fn(() => 'proceed');
+    rerender(proceed);
+    expect(proceed).not.toHaveBeenCalled();
+    expect(request).not.toHaveBeenCalled();
+    expect(edit).not.toHaveBeenCalled();
+    expect(acknowledge).not.toHaveBeenCalled();
+    expect(JSON.stringify(draft)).toBe(original);
+
+    await act(async () => {
+      result.current.submit(draft, false);
+      result.current.submit(draft, false);
+    });
+    expect(proceed).toHaveBeenCalledOnce();
+    expect(edit).toHaveBeenCalledTimes(retry ? 0 : 1);
+    expect(request.mock.calls).toEqual([
+      ['session/'],
+      ['tastings/', pending, 'POST', { version: 'v2' }],
+    ]);
+
+    if (retry) expect(request.mock.calls[1][1]).toBe(draft.pending);
+
+    expect(acknowledge).toHaveBeenCalledExactlyOnceWith(
+      draft.id,
+      draft.revision + (retry ? 0 : 1),
+      8,
+    );
+  },
+);
+
+test.each(['Save', 'Retry'])('offline %s stays local before checking review', async (action) => {
+  const draft =
+    action === 'Retry' ? { ...teaCeremony, pending: submission(teaCeremony) } : teaCeremony;
+  const review = vi.fn(() => 'review');
+  const { result, request, edit } = guardedSubmission(draft, review);
+  const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+  try {
+    await act(async () => result.current.submit(draft, false));
+  } finally {
+    online.mockRestore();
+  }
+  expect(result.current.error).toBe('ui.offline');
+  expect(review).not.toHaveBeenCalled();
+  expect(request).not.toHaveBeenCalled();
+  expect(edit).not.toHaveBeenCalled();
+});
+
+test('a missing tea or invalid measurement is corrected before review', async () => {
+  const review = vi.fn(() => 'review');
+  const { result, request } = guardedSubmission(teaCeremony, review);
+  await act(async () => result.current.submit({ ...teaCeremony, tea: undefined }, false));
+  expect(result.current.missing).toBe(true);
+  const invalid = { ...teaCeremony, brewing: { 1: { volume: -1 } } };
+  await act(async () => result.current.submit(invalid, false));
+  expect(result.current.error).toBe('ui.invalidMeasurement');
+  expect(review).not.toHaveBeenCalled();
+  expect(request).not.toHaveBeenCalled();
+});
+
 test.each([
   [400, 'ui.invalidData'],
   [403, ''],

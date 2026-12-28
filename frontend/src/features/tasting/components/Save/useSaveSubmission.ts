@@ -7,9 +7,14 @@ import { Failure, type api } from '@/shared/http';
 
 import { useDraft } from '@/features/tasting/hooks/useDraft';
 import { invalidMeasurement } from '@/features/tasting/models/measurements';
-import { receiptRevision, saveTasting } from '@/features/tasting/services/saveTasting';
+import {
+  receiptRevision,
+  saveTasting,
+  type BeforeSave,
+} from '@/features/tasting/services/saveTasting';
 
 type Options = {
+  beforeSave?: BeforeSave;
   request: typeof api;
   refresh: () => void;
   reveal?: () => void;
@@ -26,11 +31,18 @@ function releaseRejectedSave(current: Draft, submitted: Draft, revision: number)
   return matches && current.pending ? { ...current, pending: undefined } : current;
 }
 
-export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }: Options) {
+export function useSaveSubmission({
+  request,
+  refresh,
+  reveal,
+  retryTeaOptions,
+  beforeSave,
+}: Options) {
   const requestFullWheel = useRequestFullWheel();
   const { edit, acknowledge } = useDraft();
   const submitting = useRef(false);
   const [sending, setSending] = useState(false);
+  const [waitingFor, setWaitingFor] = useState<BeforeSave>();
   const [missing, setMissingTea] = useState(false);
   const [error, setError] = useState('');
   const alert = useRef<HTMLDivElement>(null);
@@ -62,6 +74,8 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
   }
 
   async function send(draft: Draft, creating: boolean) {
+    setWaitingFor(undefined);
+
     if (!navigator.onLine) {
       setError('ui.offline');
       return;
@@ -94,9 +108,15 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
     setError('');
     const pendingRevision = receiptRevision(draft);
     try {
-      const result = await saveTasting(draft, { request, edit, acknowledge, refresh });
+      const result = await saveTasting(draft, { request, edit, acknowledge, refresh, beforeSave });
 
-      if (result === 'saved') return;
+      if (result === 'saved' || result === 'review') return;
+
+      if (result === 'waiting') {
+        // A new decision clears the hint but must never replay the submission.
+        setWaitingFor(() => beforeSave);
+        return;
+      }
 
       requestFullWheel();
       reveal?.();
@@ -124,6 +144,7 @@ export function useSaveSubmission({ request, refresh, reveal, retryTeaOptions }:
 
   return {
     sending,
+    waiting: !!waitingFor && waitingFor === beforeSave,
     missing,
     error,
     alert,
