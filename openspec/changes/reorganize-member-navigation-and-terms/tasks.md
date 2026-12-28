@@ -5,7 +5,7 @@
 Start here against the existing legal reader and theme. Serialize shared exports, styles, locale files and catalog inventory with the owners in the [proposal](proposal.md). Use the [approved captures](design.md#approved-reference) throughout.
 
 - [ ] 1.1 Reuse the existing atoms and panel in a shared responsive spread. Add a feathered presentation to the existing terraces landscape. Document the API and verify typed stories for the default and new treatments at 1440, 390 and 320 px, including a sharp center and four soft edges.
-- [ ] 1.2 Add compact footer and panel layouts to LegalLinks and expose the existing attribution separately. Update Templates/Legal and its tests. Check all four link targets, version and language, keyboard dismissal, restored focus and unchanged default sign-in and public footers.
+- [x] 1.2 Add compact footer and panel layouts to LegalLinks and expose the existing attribution separately. Update Templates/Legal and its tests. Check all four link targets, version and language, keyboard dismissal, restored focus and unchanged default sign-in and public footers.
 - [ ] 1.3 Prepare shared navigation states, separators and focus styling. Add English, Ukrainian and Czech labels and accessible names. Confirm menu and spread stories wrap with 44 px targets at 200% zoom. Document variants in Components.md and, if tokens change, run `npm run tokens` and verify the generated CSS and Foundations.
 - [ ] 1.4 Inspect these examples with `npm run storybook` from `frontend/` on Node 24. Verify component interactions, accessible names and existing consumers with focused tests and `npm run verify:code` before screen work.
 
