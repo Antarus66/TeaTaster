@@ -1,0 +1,119 @@
+"""Enforce wheel selection only for new tasting submissions."""
+
+import hashlib
+import json
+from uuid import uuid4
+
+from django.core.management import call_command
+from django.test import TestCase
+from rest_framework.test import APIClient
+
+from tea.features.accounts.models import Identity
+from tea.features.collection.models import Tea
+from tea.features.sharing.models import ShareLink
+from tea.features.wheels.models import CatalogNode, Wheel, WheelFamily
+from tea.features.wheels.services import choose_default, publish_wheel
+from tea.tests.fixtures import accepted_member, payload
+
+from ..models import ObservationGroup, Pick, Tasting
+
+TASTINGS = "/api/v2/tastings/"
+
+
+class WheelAdmissionTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_wheel")
+        cls.owner = accepted_member("owner")
+        cls.minimal = Wheel.objects.get(key="minimal")
+        cls.lemon = CatalogNode.objects.get(seed="lemon")
+        cls.sample = Wheel.objects.create(
+            key="ink", name="Ink currents", style="brush", premium=True
+        )
+        WheelFamily.objects.create(
+            wheel=cls.sample,
+            family=cls.minimal.families.get(aromas=cls.lemon.aroma),
+            position=0,
+        )
+        cls.premium = publish_wheel(cls.sample.pk)
+
+    def setUp(self):
+        self.client = APIClient()
+        self.body = payload() | {"wheel": self.premium.pk}
+
+    def send(self, body):
+        return self.client.post(TASTINGS, body, format="json")
+
+    def test_denies_forged_submissions_even_with_a_manual_grant(self):
+        self.assertEqual(self.send(self.body).status_code, 403)
+        self.client.force_authenticate(self.owner)
+        for enabled in (False, True):
+            Identity.objects.update_or_create(
+                user=self.owner, defaults={"premium_styles": enabled}
+            )
+            rejected = self.send(self.body)
+            self.assertEqual(rejected.status_code, 400)
+            self.assertEqual(rejected["Content-Type"], "application/problem+json")
+        self.assertFalse(Tea.objects.exists())
+        self.assertFalse(Tasting.objects.exists())
+
+    def test_historical_premium_detail_exact_replay_and_public_boundary(self):
+        # Reproduce a past receipt without granting new access.
+        body = self.body
+        tea = Tea.objects.create(
+            owner=self.owner, name="Past", type_id=body["inline"]["type"]
+        )
+        raw = json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
+        tasting = Tasting.objects.create(
+            owner=self.owner,
+            tea=tea,
+            wheel=self.premium,
+            tracking=True,
+            draft_id=body["draft_id"],
+            fingerprint=hashlib.sha256(raw).hexdigest(),
+            started_at=body["started_at"],
+        )
+        for group in body["groups"]:
+            row = ObservationGroup.objects.create(
+                tasting=tasting, key=group["number"], temperature=group["temperature"]
+            )
+            Pick.objects.create(group=row, node=self.lemon)
+        choose_default(Wheel.objects.get(key="room").pk)
+        detail = f"{TASTINGS}{tasting.pk}/"
+        self.client.force_authenticate(accepted_member("other"))
+        self.assertEqual(self.client.get(detail).status_code, 404)
+        self.client.force_authenticate(self.owner)
+        saved = self.client.get(detail).json()["wheel"]
+        self.assertEqual(saved["id"], self.premium.pk)
+        self.assertEqual(saved["edition"], self.sample.edition)
+        self.assertEqual(saved["root"], self.premium.root)
+        self.assertNotIn("alternatives", saved)
+        self.assertNotIn("premium", saved)
+        self.assertEqual(self.send(body).status_code, 200)
+        self.assertEqual(self.send(body | {"groups": []}).status_code, 409)
+        self.assertEqual(self.send(body | {"draft_id": str(uuid4())}).status_code, 400)
+        link = ShareLink.objects.create(tasting=tasting)
+        shared = APIClient().get(f"/api/v2/public/tastings/{link.token}/")
+        self.assertEqual(shared.status_code, 200)
+        self.assertEqual(set(shared.json()["wheel"]), {"revision", "root"})
+
+    def test_republish_and_change_default_do_not_move_a_saved_wheel(self):
+        self.client.force_authenticate(self.owner)
+        first = self.minimal.current
+        body = self.body | {"wheel": first.pk}
+        hidden = CatalogNode.objects.get(seed="lime")
+        rejected = body | {"groups": [{"number": 1, "picks": [str(hidden.pk)]}]}
+        self.assertEqual(self.send(rejected).status_code, 400)
+        created = self.send(body)
+        self.assertEqual(created.status_code, 201)
+        Wheel.objects.filter(pk=self.minimal.pk).update(
+            name="Renamed", artwork_version=2
+        )
+        publish_wheel(self.minimal.pk)
+        choose_default(Wheel.objects.get(key="lotus").pk)
+        saved = self.client.get(created["Location"]).json()["wheel"]
+        self.assertEqual(saved["id"], first.pk)
+        self.assertEqual(saved["edition"], first.edition)
+        self.assertEqual(saved["root"], first.root)
+        self.assertEqual(self.send(body).status_code, 200)
+        self.assertEqual(Tasting.objects.count(), 1)

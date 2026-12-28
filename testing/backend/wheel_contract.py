@@ -1,0 +1,143 @@
+"""The reviewed catalog additions to the protected release."""
+
+import json
+import random
+from pathlib import Path
+from uuid import UUID
+
+from contracts import fingerprint
+
+MIGRATION = "0018_wheel_catalog"
+MIGRATION_DIGEST = "787c981782c79b4170bf25e599c0c2feac46539c7a878721e023d93504213322"
+SAMPLE_DIGEST = "0a01439c007de71ae9f0050f161dd8085bd13aea09fd3e63f17e004812f4d0f2"
+SEED = Path(__file__).resolve().parents[2] / "backend/tea/seed"
+MINIMAL = dict(key="minimal", name="Minimalist", style="minimalist", artwork_version=1)
+ROOM = dict(key="room", name="T room", style="classic", artwork_version=1)
+LOTUS = dict(key="lotus", name="Lotus folio", style="lotus", artwork_version=1)
+
+
+def minimal_tree(identifier):
+    """Match the chosen design in PostgreSQL jsonb output order."""
+    data = (SEED / "minimalist.json").read_bytes()
+    if fingerprint(data) != SAMPLE_DIGEST:
+        raise ValueError("Check the selected Minimalist fixture.")
+    families = []
+    for index, row in enumerate(json.loads(data)):
+        family = dict(
+            cs=row["cs"],
+            en=row["en"],
+            id=identifier(f"minimal-family-{index}"),
+            ua=row["ua"],
+            kind="category",
+            color=row["color"],
+            children=[],
+        )
+        for note in row["notes"]:
+            family["children"].append(
+                dict(
+                    cs=note["cs"],
+                    en=note["en"],
+                    id=identifier(note["id"]),
+                    ua=note["ua"],
+                    kind="leaf",
+                    color="",
+                )
+            )
+        families.append(family)
+    return dict(color="white", children=families)
+
+
+def extend_runtime(runtime):
+    runtime["migrations"][MIGRATION + ".py"] = MIGRATION_DIGEST
+    runtime["seed"]["applied"].append(MIGRATION)
+    keys = set(runtime["seed"]["keys"])
+    minimal_tree(keys.add)
+    if len(keys) != 281:
+        raise ValueError("Check the 49 shared aroma identifiers.")
+    runtime["seed"]["keys"] = sorted(keys)
+
+
+def check_editions(wheels):
+    """Check all additional trees before the original two digests."""
+    first, room, lotus, minimal = wheels
+    if lotus != room | {"id": 3}:
+        raise ValueError("Lotus no longer matches the reference.")
+    if minimal != {"id": 4, "revision": 1, "root": minimal_tree(str)}:
+        raise ValueError("Minimalist differs from the selected design.")
+    return [first, room]
+
+
+def extend_schema(schema):
+    models = schema["components"]["schemas"]
+    edition = {
+        "key": {"type": "string", "maxLength": 50, "pattern": "^[-a-zA-Z0-9_]+$"},
+        "name": {"type": "string", "maxLength": 100},
+        "style": {"type": "string", "maxLength": 20},
+        "artwork_version": {"type": "integer", "minimum": 1},
+    }
+    option = edition | {"id": {"type": "integer", "minimum": 1}}
+    for name, fields in [("WheelEdition", edition), ("WheelOption", option)]:
+        models[name] = {
+            "type": "object",
+            "properties": fields,
+            "required": sorted(fields),
+        }
+    models["Wheel"]["properties"].update(
+        edition={"$ref": "#/components/schemas/WheelEdition"},
+        alternatives={
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/WheelOption"},
+        },
+    )
+    return schema
+
+
+def http_tree():
+    """Replay the synthetic UUID sequence from the historical probe."""
+    stream = random.Random(396)
+    keys = {}
+
+    def identifier(seed):
+        if seed not in keys:
+            keys[seed] = str(UUID(bytes=stream.randbytes(16), version=4))
+        return keys[seed]
+
+    def original(node):
+        for child in node.get("children", []):
+            identifier(child["name"])
+            original(child)
+
+    original(json.loads((SEED / "aroma-schema.json").read_text()))
+    for branch in json.loads((SEED / "print.json").read_text())["branches"]:
+        for node in branch["nodes"]:
+            identifier(node["seed"])
+    return minimal_tree(identifier)
+
+
+def extend_http(projected):
+    routes = projected["routes"]
+    original = [row for row in routes if row[0].startswith("admin/tea/wheelversion/")]
+    index = routes.index(original[-1]) + 1
+    routes[index:index] = [
+        [
+            path.replace("wheelversion", model),
+            name and name.replace("wheelversion", model),
+            args,
+        ]
+        for model in ("aroma", "family", "wheel")
+        for path, name, args in original
+    ]
+    for path, read in projected["versioned"].items():
+        body = json.loads(read["body"])
+        if path.endswith("/current/"):
+            body.update(
+                id=4,
+                revision=1,
+                root=http_tree(),
+                edition=MINIMAL,
+                alternatives=[MINIMAL | {"id": 4}, ROOM | {"id": 2}, LOTUS | {"id": 3}],
+            )
+        else:
+            body.update(edition=ROOM)
+        read["body"] = json.dumps(body, separators=(",", ":"), ensure_ascii=False)
+        read["head"][2] = str(len(read["body"].encode()))

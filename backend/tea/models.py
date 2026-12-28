@@ -5,7 +5,17 @@ Migration 0007 imports share_token from here.
 """
 
 from .features.accounts.models import Identity
-from .features.wheels.models import CatalogNode, Head, WheelTranslation, WheelVersion
+from .features.wheels.models import (
+    Aroma,
+    CatalogNode,
+    Family,
+    FamilyAroma,
+    Head,
+    Wheel,
+    WheelFamily,
+    WheelTranslation,
+    WheelVersion,
+)
 
 # isort: split
 from .features.collection.models import Tea, TeaType
@@ -21,7 +31,10 @@ from .features.retention.models import RecoveryPosition, RemovalEvent
 from .features.accounts.terms.models import TermsReceipt
 
 __all__ = [
+    "Aroma",
     "CatalogNode",
+    "Family",
+    "FamilyAroma",
     "Head",
     "Identity",
     "ObservationGroup",
@@ -34,6 +47,8 @@ __all__ = [
     "Tea",
     "TeaType",
     "TermsReceipt",
+    "Wheel",
+    "WheelFamily",
     "WheelTranslation",
     "WheelVersion",
     "share_token",

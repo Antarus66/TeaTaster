@@ -11,6 +11,7 @@ import retirement
 import terms_contract
 import v1_contract
 import v2_contract
+import wheel_contract
 from contracts import Stage
 
 
@@ -144,6 +145,7 @@ def compare_releases(before, dual, active, schema):
     if stage.outcome != "pass":
         return stage
     projected = terms_contract.extend_routes(active_projection(dual))
+    wheel_contract.extend_http(projected)
     if change := compatibility.changed_path(projected, active, "active"):
         return Stage(
             "http", "fail", (f"Active production contract differs at {change}.",)

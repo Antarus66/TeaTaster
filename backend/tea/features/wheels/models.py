@@ -1,11 +1,17 @@
 import uuid
 
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 
 from .snapshots import project_root
-from .types import catalog_labels
+from .types import (
+    FREE_STYLES,
+    PREMIUM_STYLES,
+    catalog_labels,
+    edition_metadata,
+    room_edition,
+)
 from .validators import validate_label
 
 
@@ -28,6 +34,10 @@ class CatalogNode(models.Model):
         max_length=7, blank=True, validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$")]
     )
     retired = models.BooleanField(default=False)
+    standalone = models.BooleanField(
+        default=False,
+        help_text="Use only in composed wheels. Exclude from the T room editor.",
+    )
     ring = models.CharField(max_length=10, blank=True, editable=False)
 
     def __str__(self):
@@ -41,6 +51,8 @@ class CatalogNode(models.Model):
             and type(self).objects.exclude(kind=self.kind).filter(pk=self.pk).exists()
         ):
             raise ValidationError("Kind is immutable")
+        if self.standalone and self.parent_id:
+            raise ValidationError("Standalone nodes use ordered memberships.")
         seen = {self.pk}
         parent = self.parent if self.parent_id else None
         while parent:
@@ -54,9 +66,15 @@ class WheelVersion(models.Model):
     published = models.DateTimeField(auto_now_add=True)
     revision = models.PositiveIntegerField(default=1)
     root = models.JSONField()
+    edition = models.JSONField(default=room_edition)
+    premium = models.BooleanField(default=False)
 
     def __str__(self):
         return f"WheelVersion object ({self.pk})"
+
+    @property
+    def selectable(self):
+        return not self.premium and self.edition.get("style") in FREE_STYLES
 
     @property
     def display_root(self):
@@ -67,6 +85,9 @@ class WheelVersion(models.Model):
 
 
 class Head(models.Model):
+    default_wheel = models.ForeignKey(
+        "Wheel", on_delete=models.PROTECT, null=True, editable=False
+    )
     current = models.ForeignKey(WheelVersion, on_delete=models.PROTECT, null=True)
 
     def __str__(self):
@@ -94,3 +115,108 @@ class WheelTranslation(models.Model):
 
     def __str__(self):
         return f"{self.language} labels for wheel {self.version_id}"
+
+
+class Aroma(models.Model):
+    node = models.OneToOneField(
+        CatalogNode,
+        primary_key=True,
+        on_delete=models.PROTECT,
+        limit_choices_to={"kind": "leaf"},
+    )
+
+    def __str__(self):
+        if self.node.parent_id:
+            return f"{self.node.en} ({self.node.parent.en})"
+        return self.node.en
+
+
+class Family(models.Model):
+    node = models.OneToOneField(
+        CatalogNode,
+        primary_key=True,
+        on_delete=models.PROTECT,
+        limit_choices_to={"kind": "category"},
+    )
+    aromas = models.ManyToManyField(Aroma, through="FamilyAroma")
+
+    class Meta:
+        verbose_name_plural = "families"
+
+    def __str__(self):
+        return self.node.en
+
+
+class Wheel(models.Model):
+    key = models.SlugField(unique=True)
+    name = models.CharField(max_length=100, validators=[validate_label])
+    style = models.CharField(
+        max_length=20,
+        choices=[(style, style) for style in (*FREE_STYLES, *PREMIUM_STYLES)],
+    )
+    artwork_version = models.PositiveIntegerField(
+        default=1, validators=[MinValueValidator(1)]
+    )
+    premium = models.BooleanField(default=False)
+    current = models.OneToOneField(
+        WheelVersion, on_delete=models.PROTECT, null=True, editable=False
+    )
+    families = models.ManyToManyField(
+        Family, through="WheelFamily", through_fields=("wheel", "family")
+    )
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def edition(self):
+        return edition_metadata(self)
+
+    def clean(self):
+        if self.style in PREMIUM_STYLES and not self.premium:
+            raise ValidationError("This style requires a premium edition.")
+        if (
+            self.premium
+            and self.pk
+            and Head.objects.filter(default_wheel_id=self.pk).exists()
+        ):
+            raise ValidationError("Choose a different free default first.")
+
+
+class WheelFamily(models.Model):
+    wheel = models.ForeignKey(Wheel, on_delete=models.CASCADE)
+    family = models.ForeignKey(Family, on_delete=models.PROTECT)
+    parent = models.ForeignKey(
+        Family,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="subfamilies",
+    )
+    position = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["position", "family"]
+        constraints = [
+            models.UniqueConstraint(fields=["wheel", "family"], name="one_family"),
+        ]
+
+    def __str__(self):
+        return f"{self.wheel} / {self.family}"
+
+
+class FamilyAroma(models.Model):
+    family = models.ForeignKey(Family, on_delete=models.CASCADE)
+    aroma = models.ForeignKey(Aroma, on_delete=models.PROTECT)
+    position = models.PositiveIntegerField()
+    # An edition may display a shorter name for an existing aroma.
+    labels = models.JSONField(default=dict, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["position", "aroma"]
+        constraints = [
+            models.UniqueConstraint(fields=["family", "aroma"], name="one_aroma"),
+        ]
+
+    def __str__(self):
+        return f"{self.family} / {self.aroma}"

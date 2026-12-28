@@ -9,14 +9,22 @@ from config.controls import wheel as wheel_controls
 from config.views import V2APIView
 
 from .models import Head
-from .queries import published_wheels
+from .queries import free_editions, published_wheels
 from .serializers import WheelSerializer
 
 
 def published_response(pk, request):
+    options = None
     if pk is None:
-        pk = get_object_or_404(Head, pk=1).current_id
-    data = WheelSerializer(get_object_or_404(published_wheels(), pk=pk)).data
+        head = get_object_or_404(Head, pk=1, current__isnull=False)
+        pk = head.current_id
+        if head.default_wheel_id:
+            options = free_editions()
+            pk = options.get(head.default_wheel_id, {}).get("id")
+    version = get_object_or_404(published_wheels(), pk=pk)
+    if options is not None:
+        version.alternatives = list(options.values())
+    data = WheelSerializer(version).data
     return Response(present(request, data, wheel_controls))
 
 

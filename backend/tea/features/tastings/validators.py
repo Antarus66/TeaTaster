@@ -14,6 +14,8 @@ def validate_submission(data, raw_tracking):
         version = WheelVersion.objects.get(pk=data["wheel"])
     except WheelVersion.DoesNotExist as error:
         raise TastingInputError("Unknown version") from error
+    if not version.selectable:
+        raise TastingInputError("Wheel unavailable for new tastings")
     validate_infusion_numbers(data["groups"], data["tracking"])
     validate_pinned_choices(data["groups"], version.root)
 

@@ -21,10 +21,23 @@ class AromaChoiceSerializer(serializers.Serializer):
         return fields
 
 
+class WheelEditionSerializer(serializers.Serializer):
+    key = serializers.SlugField(max_length=50)
+    name = serializers.CharField(max_length=100)
+    style = serializers.CharField(max_length=20)
+    artwork_version = serializers.IntegerField(min_value=1)
+
+
+class WheelOptionSerializer(WheelEditionSerializer):
+    id = serializers.IntegerField(min_value=1)
+
+
 @extend_schema_serializer(component_name="Wheel")
 class WheelSerializer(serializers.ModelSerializer):
     root = serializers.JSONField(source="display_root")
+    edition = WheelEditionSerializer(required=False)
+    alternatives = WheelOptionSerializer(many=True, required=False)
 
     class Meta:
         model = WheelVersion
-        fields = ("id", "published", "revision", "root")
+        fields = ("id", "published", "revision", "root", "edition", "alternatives")

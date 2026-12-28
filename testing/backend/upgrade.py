@@ -7,6 +7,7 @@ from pathlib import Path
 from uuid import UUID
 
 import compatibility
+import wheel_contract
 
 
 def probe(stack, action, state=None):
@@ -217,6 +218,72 @@ def check_terms(inventory, storage, state, rollback):
     compare(storage["terms"], inventory["rows"].pop(name))
 
 
+def check_catalog(report, storage, rollback, translated):
+    """Compare the new editions separately from the retained data."""
+    inventory = report["inventory"]
+    rows, models = inventory["rows"], inventory["models"]
+    catalog = storage["catalog"]
+    versions = rows["tea.WheelVersion"]
+    nodes = rows["tea.CatalogNode"]
+    ids = {row["seed"]: row["id"] for row in nodes}
+    assert len(nodes) == len(ids) == 281
+    assert len(catalog["new"]) == 111
+    assert len(catalog["family"]) == 44
+    assert len(catalog["aroma"]) == 237
+    assert len(catalog["familyaroma"]) == 286
+    assert len(catalog["wheelfamily"]) == 72
+    assert [row["current_id"] for row in catalog["wheel"]] == [4, 2, 3]
+    assert catalog["default"] == catalog["wheel"][0]["id"]
+    assert len(versions) == 4
+    assert versions[2]["root"] == versions[1]["root"]
+    assert versions[3]["root"] == wheel_contract.minimal_tree(ids.__getitem__)
+
+    if not rollback:
+        assert rows["tea.Head"][0].pop("default_wheel_id") == catalog["default"]
+        models["tea.Head"]["fields"].pop("default_wheel")
+        models["tea.CatalogNode"]["fields"].pop("standalone")
+        models["tea.WheelVersion"]["fields"].pop("edition")
+        models["tea.WheelVersion"]["fields"].pop("premium")
+        for node in nodes:
+            assert node.pop("standalone") == (node["id"] in catalog["new"])
+        expected = [wheel_contract.ROOM] * 2 + [
+            wheel_contract.LOTUS,
+            wheel_contract.MINIMAL,
+        ]
+        for version, edition in zip(versions, expected, strict=True):
+            assert version.pop("edition") == edition and not version.pop("premium")
+        for key in ("detail", "private"):
+            assert report["http"][key]["wheel"].pop("edition") == wheel_contract.ROOM
+        if translated:
+            maps = rows["tea.WheelTranslation"]
+            (lotus,) = [row for row in maps if row["version_id"] == 3]
+            (room,) = [row for row in maps if row["version_id"] == 2]
+            assert lotus["labels"] == room["labels"] and lotus["language"] == "cs"
+            maps.remove(lotus)
+
+    for name in ("Wheel", "Family", "Aroma", "WheelFamily", "FamilyAroma"):
+        table = name.lower()
+        storage[table] = new_permissions(rows, table)
+        if not rollback:
+            label = "tea." + name
+            compare(rows.pop(label), catalog[table])
+            assert models.pop(label)["table"] == "tea_" + table
+            inventory["order"].remove(label)
+            if name in ("Wheel", "Family", "Aroma"):
+                assert inventory["admin"].pop(label) == f"/admin/tea/{table}/"
+                inventory["admin_order"].remove(label)
+
+    del versions[2:]
+    del models["tea.WheelVersion"]["labels"][2:]
+    labels = models["tea.CatalogNode"]["labels"]
+    labels[:] = [
+        label
+        for node, label in zip(nodes, labels, strict=True)
+        if node["id"] not in catalog["new"]
+    ]
+    nodes[:] = [node for node in nodes if node["id"] not in catalog["new"]]
+
+
 def original_shape(report, state, *, translated=False, rollback=False):
     """Compare reviewed additions separately from historical rows."""
     inventory = report["inventory"]
@@ -235,6 +302,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
             assert identity.pop("premium_styles") is False
         assert report["http"]["user"].pop("premium_styles") is False
     storage["identities"] = checked_identities(inventory, state)
+    check_catalog(report, storage, rollback, translated)
     check_translations(report, translated)
     for model in (
         "wheeltranslation",
@@ -256,6 +324,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0015_retention",
         "0016_terms_receipt",
         "0017_merge_styles_and_terms",
+        wheel_contract.MIGRATION,
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)

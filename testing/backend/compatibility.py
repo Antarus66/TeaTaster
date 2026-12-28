@@ -16,6 +16,7 @@ import retirement
 import terms_contract
 import v1_contract
 import v2_contract
+import wheel_contract
 from contracts import Stage, fingerprint
 from inventory import (
     compare_tests,
@@ -226,6 +227,8 @@ def seed_inventory(stack):
         raise ValueError("The second seed changed the data.")
     nodes = first.pop("identifiers")
     first["keys"] = sorted(nodes.values())
+    if wheel_contract.MIGRATION in first["applied"]:
+        first["wheels"] = wheel_contract.check_editions(first["wheels"])
     if czech_contract.TRANSLATIONS in first["applied"]:
         czech_contract.check_published_names(first["wheels"])
     first["wheels"] = fingerprint(json.dumps(first["wheels"], sort_keys=True))
@@ -460,12 +463,15 @@ def check(root, reference):
         ]
     czech_contract.extend_runtime(runtime)
     v1_contract.extend_runtime(runtime)
+    wheel_contract.extend_runtime(runtime)
     expected = v1_contract.expected_schema(czech_contract.expected_schema(schema))
     runtime["mixed"] = True
     return Run(root).run(
         runtime,
-        terms_contract.extend_schema(
-            retirement.active_schema(v2_contract.expected_schema(expected))
+        wheel_contract.extend_schema(
+            terms_contract.extend_schema(
+                retirement.active_schema(v2_contract.expected_schema(expected))
+            )
         ),
     )
 
