@@ -42,7 +42,7 @@ The selected illustration is a generated digital study inspired by [Kubo Shunman
 
 ### Orange peel in both projections
 
-The original IDs below identify the studies previously reviewed under `frontend/stories/CitrusPrototype/`. The [permanent comparison stories](../../../frontend/stories/profile/CitrusProjections.stories.tsx) render the production profile model, projection, tracing panel and camera. The [printed base](../../../frontend/src/design-system/organisms/AromaCircle/Citrus/Plate.tsx) and [paint](../../../frontend/src/design-system/profile/styles/citrus.ts) share [artwork 1 pigments](../../../frontend/src/design-system/organisms/AromaCircle/Citrus/print/ink.ts).
+The original IDs below identify the studies previously reviewed under `frontend/stories/CitrusPrototype/`. The [permanent comparison stories](../../../frontend/stories/profile/CitrusProjections.stories.tsx) render the production profile model, projection, tracing panel and camera. The [printed base](../../../frontend/src/design-system/organisms/AromaCircle/Citrus/Plate.tsx) and [paint](../../../frontend/src/design-system/profile/styles/citrus/index.ts) share [artwork 1 pigments](../../../frontend/src/design-system/organisms/AromaCircle/Citrus/print/ink.ts).
 
 | View | Reference and treatment |
 | --- | --- |

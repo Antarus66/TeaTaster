@@ -77,7 +77,7 @@ On the combined branch at `ba3f7aa` plus this change, the formatting test timed 
 
 ## Shared Citrus surface
 
-The design system owns the 3D drawing in `profile/projection/citrusSurface.ts` and the choice of overview or trace in `profile/styles/citrus.ts`. The shared profile model owns the contours and their correspondence in `geometry/index.ts` and `geometry/wash.ts`. This replaces the separate tubes in the overview only. The flat drawing, chart controls, data, API, publication and release settings are unchanged.
+The design system owns the 3D drawing in `profile/projection/citrusSurface.ts` and the choice of overview or trace in `profile/styles/citrus/index.ts`. The shared profile model owns the contours and their correspondence in `geometry/index.ts` and `geometry/wash.ts`. This replaces the separate tubes in the overview only. The flat drawing, chart controls, data, API, publication and release settings are unchanged.
 
 | Review | Decision |
 | --- | --- |
