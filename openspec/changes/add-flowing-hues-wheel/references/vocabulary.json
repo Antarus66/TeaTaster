@@ -1,0 +1,947 @@
+{
+  "story": "pages-prototypes-glaze--j",
+  "revision": "10 · Confluence · Flowing hues",
+  "labelOrder": ["en", "ua", "cs"],
+  "silk": "#f8f1df",
+  "charcoal": "#28231e",
+  "rimInk": "#1c1813",
+  "whiteGlaze": "#fffdf6",
+  "families": [
+    {
+      "brief": ["Greens", "Зелень", "Zeleň"],
+      "name": ["Green leaves & vegetables", "Зелень та овочі", "Zelené listy a zelenina"],
+      "pigment": "#87b1a0",
+      "deep": "#345947",
+      "groups": [
+        {
+          "name": ["Green leaves", "Зелене листя", "Zelené listy"],
+          "tint": "#7dac91",
+          "aromas": [
+            {
+              "seed": "mown-grass",
+              "label": ["Freshly cut grass", "Свіжоскошена трава", "Čerstvě sečená tráva"]
+            },
+            {
+              "seed": "sample-0-1",
+              "label": ["Bamboo leaf", "Лист бамбука", "Bambusový list"]
+            },
+            {
+              "seed": "sample-0-2",
+              "label": ["Crushed green leaves", "Розтерте листя", "Rozemnuté listy"]
+            }
+          ]
+        },
+        {
+          "name": ["Garden vegetables", "Городина", "Zahradní zelenina"],
+          "tint": "#9cc0b7",
+          "aromas": [
+            {
+              "seed": "sample-0-3",
+              "label": ["Cucumber", "Огірок", "Okurka"]
+            },
+            {
+              "seed": "green-peas",
+              "label": ["Green peas", "Зелений горошок", "Zelený hrášek"]
+            },
+            {
+              "seed": "sample-0-5",
+              "label": ["Edamame", "Едамаме", "Edamame"]
+            },
+            {
+              "seed": "sample-0-6",
+              "label": ["Asparagus", "Спаржа", "Chřest"]
+            }
+          ]
+        },
+        {
+          "name": ["Cooked vegetables", "Готові овочі", "Vařená zelenina"],
+          "tint": "#8ab4a1",
+          "aromas": [
+            {
+              "seed": "sample-0-7",
+              "label": ["Steamed spinach", "Парений шпинат", "Dušený špenát"]
+            },
+            {
+              "seed": "sample-0-8",
+              "label": ["Sweet corn", "Цукрова кукурудза", "Sladká kukuřice"]
+            },
+            {
+              "seed": "sample-0-9",
+              "label": ["Roasted pumpkin", "Печений гарбуз", "Pečená dýně"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Herbs", "Трави", "Byliny"],
+      "name": ["Herbs & meadow", "Трави та луки", "Bylinky a louka"],
+      "pigment": "#a9b579",
+      "deep": "#505d32",
+      "groups": [
+        {
+          "name": ["Fresh herbs", "Свіжі трави", "Čerstvé bylinky"],
+          "tint": "#b0b16f",
+          "aromas": [
+            {
+              "seed": "sample-1-0",
+              "label": ["Mint", "М’ята", "Máta"]
+            },
+            {
+              "seed": "sample-1-1",
+              "label": ["Basil", "Базилік", "Bazalka"]
+            },
+            {
+              "seed": "sample-1-2",
+              "label": ["Lemon balm", "Меліса", "Meduňka"]
+            },
+            {
+              "seed": "sample-1-3",
+              "label": ["Lemongrass", "Лемонграс", "Citronová tráva"]
+            }
+          ]
+        },
+        {
+          "name": ["Woody herbs", "Деревні трави", "Dřevnaté byliny"],
+          "tint": "#b0c38f",
+          "aromas": [
+            {
+              "seed": "sample-1-4",
+              "label": ["Thyme", "Чебрець", "Tymián"]
+            },
+            {
+              "seed": "sample-1-5",
+              "label": ["Rosemary", "Розмарин", "Rozmarýn"]
+            },
+            {
+              "seed": "sample-1-6",
+              "label": ["Sage", "Шавлія", "Šalvěj"]
+            }
+          ]
+        },
+        {
+          "name": ["Dried grasses", "Сухі трави", "Suché trávy"],
+          "tint": "#afb87b",
+          "aromas": [
+            {
+              "seed": "sample-1-7",
+              "label": ["Hay", "Сіно", "Seno"]
+            },
+            {
+              "seed": "sample-1-8",
+              "label": ["Straw", "Солома", "Sláma"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Floral", "Квіти", "Květy"],
+      "name": ["Floral", "Квіти", "Květiny"],
+      "pigment": "#cd9890",
+      "deep": "#85483d",
+      "groups": [
+        {
+          "name": ["White flowers", "Білі квіти", "Bílé květy"],
+          "tint": "#ca8588",
+          "aromas": [
+            {
+              "seed": "jasmine",
+              "label": ["Jasmine", "Жасмин", "Jasmín"]
+            },
+            {
+              "seed": "sample-2-1",
+              "label": ["Gardenia", "Гарденія", "Gardénie"]
+            },
+            {
+              "seed": "sample-2-2",
+              "label": ["Lily", "Лілія", "Lilie"]
+            },
+            {
+              "seed": "sample-2-3",
+              "label": ["Orange blossom", "Цвіт апельсина", "Pomerančový květ"]
+            }
+          ]
+        },
+        {
+          "name": ["Garden flowers", "Садові квіти", "Zahradní květy"],
+          "tint": "#d9b7a8",
+          "aromas": [
+            {
+              "seed": "rose",
+              "label": ["Rose", "Троянда", "Růže"]
+            },
+            {
+              "seed": "lilac",
+              "label": ["Lilac", "Бузок", "Šeřík"]
+            },
+            {
+              "seed": "sample-2-6",
+              "label": ["Violet", "Фіалка", "Fialka"]
+            },
+            {
+              "seed": "sample-2-7",
+              "label": ["Lavender", "Лаванда", "Levandule"]
+            }
+          ]
+        },
+        {
+          "name": ["Sweet blossoms", "Медові квіти", "Sladké květy"],
+          "tint": "#d09893",
+          "aromas": [
+            {
+              "seed": "sample-2-8",
+              "label": ["Orchid", "Орхідея", "Orchidej"]
+            },
+            {
+              "seed": "osmanthus",
+              "label": ["Osmanthus", "Османтус", "Osmanthus"]
+            },
+            {
+              "seed": "sample-2-10",
+              "label": ["Honeysuckle", "Жимолость", "Zimolez"]
+            },
+            {
+              "seed": "elderflower",
+              "label": ["Elderflower", "Цвіт бузини", "Bezový květ"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Fresh fruit", "Фрукти", "Ovoce"],
+      "name": ["Fresh fruit", "Свіжі фрукти", "Čerstvé ovoce"],
+      "pigment": "#ddb16d",
+      "deep": "#815525",
+      "groups": [
+        {
+          "name": ["Citrus", "Цитрусові", "Citrusy"],
+          "tint": "#dd945f",
+          "aromas": [
+            {
+              "seed": "bergamot",
+              "label": ["Bergamot", "Бергамот", "Bergamot"]
+            },
+            {
+              "seed": "lemon",
+              "label": ["Lemon", "Лимон", "Citron"]
+            },
+            {
+              "seed": "sample-3-4",
+              "label": ["Mandarin", "Мандарин", "Mandarinka"]
+            }
+          ]
+        },
+        {
+          "name": ["Orchard fruit", "Зерняткові", "Jádroviny"],
+          "tint": "#e6d088",
+          "aromas": [
+            {
+              "seed": "apple",
+              "label": ["Apple", "Яблуко", "Jablko"]
+            },
+            {
+              "seed": "pear",
+              "label": ["Pear", "Груша", "Hruška"]
+            }
+          ]
+        },
+        {
+          "name": ["Stone fruit", "Кісточкові", "Peckoviny"],
+          "tint": "#e0af6f",
+          "aromas": [
+            {
+              "seed": "sample-3-7",
+              "label": ["Apricot", "Абрикос", "Meruňka"]
+            },
+            {
+              "seed": "cherry",
+              "label": ["Cherry", "Вишня", "Třešeň"]
+            },
+            {
+              "seed": "sample-3-9",
+              "label": ["Peach", "Персик", "Broskev"]
+            }
+          ]
+        },
+        {
+          "name": ["Berries", "Ягоди", "Bobule"],
+          "tint": "#e7da91",
+          "aromas": [
+            {
+              "seed": "raspberry",
+              "label": ["Raspberry", "Малина", "Malina"]
+            },
+            {
+              "seed": "sample-3-13",
+              "label": ["Strawberry", "Полуниця", "Jahoda"]
+            }
+          ]
+        },
+        {
+          "name": ["Tropical fruit", "Тропічні фрукти", "Tropické ovoce"],
+          "tint": "#de9c63",
+          "aromas": [
+            {
+              "seed": "sample-3-18",
+              "label": ["Mango", "Манго", "Mango"]
+            },
+            {
+              "seed": "sample-3-19",
+              "label": ["Pineapple", "Ананас", "Ananas"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Dried fruit", "Сухофрукти", "Suš. ovoce"],
+      "name": ["Dried & cooked fruit", "Сушені й варені фрукти", "Sušené a vařené ovoce"],
+      "pigment": "#bc7f68",
+      "deep": "#733e32",
+      "groups": [
+        {
+          "name": ["Dried fruit", "Сухофрукти", "Sušené ovoce"],
+          "tint": "#b9655c",
+          "aromas": [
+            {
+              "seed": "raisin",
+              "label": ["Raisin", "Родзинки", "Rozinka"]
+            },
+            {
+              "seed": "prunes",
+              "label": ["Prune", "Чорнослив", "Sušená švestka"]
+            },
+            {
+              "seed": "dried-apricots",
+              "label": ["Dried apricot", "Курага", "Sušená meruňka"]
+            },
+            {
+              "seed": "sample-4-3",
+              "label": ["Dried fig", "Сушений інжир", "Sušený fík"]
+            },
+            {
+              "seed": "sample-4-4",
+              "label": ["Dried jujube", "Сушений унабі", "Sušená jujuba"]
+            },
+            {
+              "seed": "date",
+              "label": ["Date", "Фінік", "Datle"]
+            }
+          ]
+        },
+        {
+          "name": ["Cooked fruit", "Готові фрукти", "Vařené ovoce"],
+          "tint": "#c8a080",
+          "aromas": [
+            {
+              "seed": "sample-4-6",
+              "label": ["Stewed apple", "Тушковане яблуко", "Dušené jablko"]
+            },
+            {
+              "seed": "sample-4-7",
+              "label": ["Plum jam", "Сливове варення", "Švestkový džem"]
+            },
+            {
+              "seed": "sample-4-8",
+              "label": ["Candied orange peel", "Апельсинові цукати", "Kandovaná kůra"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Honey", "Мед", "Med"],
+      "name": ["Honey & sugar", "Мед і цукор", "Med a cukr"],
+      "pigment": "#d4ad50",
+      "deep": "#775921",
+      "groups": [
+        {
+          "name": ["Honey", "Мед", "Med"],
+          "tint": "#d48e42",
+          "aromas": [
+            {
+              "seed": "light-honey",
+              "label": ["Light honey", "Світлий мед", "Světlý med"]
+            },
+            {
+              "seed": "dark-honey",
+              "label": ["Dark honey", "Темний мед", "Tmavý med"]
+            }
+          ]
+        },
+        {
+          "name": ["Cane sugar", "Тростинний цукор", "Třtinový cukr"],
+          "tint": "#ddce6b",
+          "aromas": [
+            {
+              "seed": "sample-5-2",
+              "label": ["Sugarcane", "Цукрова тростина", "Cukrová třtina"]
+            },
+            {
+              "seed": "sample-5-3",
+              "label": ["Brown sugar", "Коричневий цукор", "Hnědý cukr"]
+            },
+            {
+              "seed": "sample-5-4",
+              "label": ["Molasses", "Меляса", "Melasa"]
+            }
+          ]
+        },
+        {
+          "name": ["Caramelized sugar", "Карамелізація", "Karamelizace"],
+          "tint": "#d8aa52",
+          "aromas": [
+            {
+              "seed": "caramel",
+              "label": ["Caramel", "Карамель", "Karamel"]
+            },
+            {
+              "seed": "burnt-sugar",
+              "label": ["Burnt sugar", "Палений цукор", "Přepálený cukr"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Cream", "Вершки", "Smetana"],
+      "name": ["Cream & cocoa", "Вершки й какао", "Smetana a kakao"],
+      "pigment": "#d2bda0",
+      "deep": "#65513b",
+      "groups": [
+        {
+          "name": ["Dairy", "Молочні", "Mléčné výrobky"],
+          "tint": "#cfac95",
+          "aromas": [
+            {
+              "seed": "sample-6-0",
+              "label": ["Milk", "Молоко", "Mléko"]
+            },
+            {
+              "seed": "cream",
+              "label": ["Cream", "Вершки", "Smetana"]
+            },
+            {
+              "seed": "butter",
+              "label": ["Butter", "Вершкове масло", "Máslo"]
+            },
+            {
+              "seed": "sample-6-3",
+              "label": ["Yogurt", "Йогурт", "Jogurt"]
+            }
+          ]
+        },
+        {
+          "name": ["Chocolate", "Шоколад", "Čokoláda"],
+          "tint": "#ded5b8",
+          "aromas": [
+            {
+              "seed": "sample-6-4",
+              "label": ["Cocoa powder", "Какао-порошок", "Kakaový prášek"]
+            },
+            {
+              "seed": "dark chocolate",
+              "label": ["Dark chocolate", "Чорний шоколад", "Hořká čokoláda"]
+            },
+            {
+              "seed": "milk chocolate",
+              "label": ["Milk chocolate", "Молочний шоколад", "Mléčná čokoláda"]
+            }
+          ]
+        },
+        {
+          "name": ["Desserts", "Десерти", "Dezerty"],
+          "tint": "#d5bea3",
+          "aromas": [
+            {
+              "seed": "vanilla",
+              "label": ["Vanilla", "Ваніль", "Vanilka"]
+            },
+            {
+              "seed": "sample-6-8",
+              "label": ["Custard", "Заварний крем", "Žloutkový krém"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Nuts", "Горіхи", "Ořechy"],
+      "name": ["Nuts & seeds", "Горіхи й насіння", "Ořechy a semínka"],
+      "pigment": "#be9271",
+      "deep": "#735036",
+      "groups": [
+        {
+          "name": ["Nuts", "Горіхи", "Ořechy"],
+          "tint": "#bb7b66",
+          "aromas": [
+            {
+              "seed": "almond",
+              "label": ["Almond", "Мигдаль", "Mandle"]
+            },
+            {
+              "seed": "hazelnut",
+              "label": ["Hazelnut", "Фундук", "Lískový ořech"]
+            },
+            {
+              "seed": "Walnut",
+              "label": ["Walnut", "Волоський горіх", "Vlašský ořech"]
+            },
+            {
+              "seed": "pine-nut",
+              "label": ["Pine nut", "Кедровий горіх", "Piniový ořech"]
+            },
+            {
+              "seed": "roasted-chestnut",
+              "label": ["Roasted chestnut", "Печений каштан", "Pečený kaštan"]
+            }
+          ]
+        },
+        {
+          "name": ["Seeds", "Насіння", "Semínka"],
+          "tint": "#cbb088",
+          "aromas": [
+            {
+              "seed": "roasted-sesame-seeds",
+              "label": ["Roasted sesame", "Смажений кунжут", "Pražený sezam"]
+            },
+            {
+              "seed": "sunflower-seeds",
+              "label": ["Sunflower seed", "Соняшникове насіння", "Slunečnicové semínko"]
+            },
+            {
+              "seed": "pumpkin-seeds",
+              "label": ["Pumpkin seed", "Гарбузове насіння", "Dýňové semínko"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Grain", "Злаки", "Obilí"],
+      "name": ["Grain & bakery", "Злаки й випічка", "Obilí a pečivo"],
+      "pigment": "#c5b579",
+      "deep": "#665829",
+      "groups": [
+        {
+          "name": ["Grains", "Злаки", "Obiloviny"],
+          "tint": "#c2a16d",
+          "aromas": [
+            {
+              "seed": "sample-8-0",
+              "label": ["Steamed rice", "Рис на парі", "Dušená rýže"]
+            },
+            {
+              "seed": "rice-porridge",
+              "label": ["Rice porridge", "Рисова каша", "Rýžová kaše"]
+            },
+            {
+              "seed": "malt",
+              "label": ["Malt", "Солод", "Slad"]
+            },
+            {
+              "seed": "sample-8-3",
+              "label": ["Oats", "Овес", "Oves"]
+            }
+          ]
+        },
+        {
+          "name": ["Toasted grains", "Смажені злаки", "Pražené obilí"],
+          "tint": "#d1ce91",
+          "aromas": [
+            {
+              "seed": "sample-8-4",
+              "label": ["Toasted rice", "Смажений рис", "Pražená rýže"]
+            },
+            {
+              "seed": "sample-8-5",
+              "label": ["Roasted barley", "Смажений ячмінь", "Pražený ječmen"]
+            }
+          ]
+        },
+        {
+          "name": ["Bakery", "Випічка", "Pečivo"],
+          "tint": "#c8b47b",
+          "aromas": [
+            {
+              "seed": "bread-crust",
+              "label": ["Bread crust", "Хлібна скоринка", "Chlebová kůrka"]
+            },
+            {
+              "seed": "sample-8-7",
+              "label": ["Biscuit", "Печиво", "Sušenka"]
+            },
+            {
+              "seed": "sample-8-8",
+              "label": ["Sourdough bread", "Хліб на заквасці", "Kváskový chléb"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Spices", "Прянощі", "Koření"],
+      "name": ["Spices", "Прянощі", "Koření"],
+      "pigment": "#ce8463",
+      "deep": "#883e27",
+      "groups": [
+        {
+          "name": ["Warm spices", "Теплі спеції", "Hřejivé koření"],
+          "tint": "#cd6556",
+          "aromas": [
+            {
+              "seed": "cinnamon",
+              "label": ["Cinnamon", "Кориця", "Skořice"]
+            },
+            {
+              "seed": "sample-9-1",
+              "label": ["Clove", "Гвоздика", "Hřebíček"]
+            },
+            {
+              "seed": "sample-9-2",
+              "label": ["Nutmeg", "Мускатний горіх", "Muškátový oříšek"]
+            }
+          ]
+        },
+        {
+          "name": ["Pungent spices", "Гострі спеції", "Ostré koření"],
+          "tint": "#d8a87d",
+          "aromas": [
+            {
+              "seed": "sample-9-3",
+              "label": ["Ginger", "Імбир", "Zázvor"]
+            },
+            {
+              "seed": "sample-9-4",
+              "label": ["Black pepper", "Чорний перець", "Černý pepř"]
+            }
+          ]
+        },
+        {
+          "name": ["Aromatic spices", "Запашні спеції", "Aromatické koření"],
+          "tint": "#d18265",
+          "aromas": [
+            {
+              "seed": "cardamom",
+              "label": ["Cardamom", "Кардамон", "Kardamom"]
+            },
+            {
+              "seed": "sample-9-6",
+              "label": ["Star anise", "Бадьян", "Badyán"]
+            },
+            {
+              "seed": "sample-9-7",
+              "label": ["Licorice root", "Корінь солодки", "Kořen lékořice"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Wood", "Дерево", "Dřevo"],
+      "name": ["Wood & resin", "Деревина й смола", "Dřevo a pryskyřice"],
+      "pigment": "#aa927b",
+      "deep": "#5b4636",
+      "groups": [
+        {
+          "name": ["Timber", "Деревина", "Dřevo"],
+          "tint": "#a58171",
+          "aromas": [
+            {
+              "seed": "sample-10-0",
+              "label": ["Cedar", "Кедр", "Cedr"]
+            },
+            {
+              "seed": "sample-10-1",
+              "label": ["Oak", "Дуб", "Dub"]
+            },
+            {
+              "seed": "sandal",
+              "label": ["Sandalwood", "Сандал", "Santalové dřevo"]
+            },
+            {
+              "seed": "wet-wood",
+              "label": ["Wet wood", "Мокра деревина", "Mokré dřevo"]
+            }
+          ]
+        },
+        {
+          "name": ["Resinous & cooling", "Смолисті й свіжі", "Pryskyřičné tóny"],
+          "tint": "#b9ab90",
+          "aromas": [
+            {
+              "seed": "sample-10-4",
+              "label": ["Pine needles", "Соснова хвоя", "Borové jehličí"]
+            },
+            {
+              "seed": "sample-10-5",
+              "label": ["Pine resin", "Соснова смола", "Borová pryskyřice"]
+            },
+            {
+              "seed": "camphor",
+              "label": ["Camphor", "Камфора", "Kafr"]
+            },
+            {
+              "seed": "eucalyptus",
+              "label": ["Eucalyptus", "Евкаліпт", "Eukalyptus"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Forest", "Ліс", "Les"],
+      "name": ["Forest floor & soil", "Лісова підстилка й ґрунт", "Lesní půda a zemina"],
+      "pigment": "#8f9e79",
+      "deep": "#46533e",
+      "groups": [
+        {
+          "name": ["Woodland", "Лісові", "Les"],
+          "tint": "#909970",
+          "aromas": [
+            {
+              "seed": "moss",
+              "label": ["Moss", "Мох", "Mech"]
+            },
+            {
+              "seed": "leaves",
+              "label": ["Fallen leaves", "Опале листя", "Spadané listí"]
+            },
+            {
+              "seed": "mushrooms",
+              "label": ["Mushroom", "Гриби", "Houby"]
+            }
+          ]
+        },
+        {
+          "name": ["Earth", "Землисті", "Zemina"],
+          "tint": "#9bae8d",
+          "aromas": [
+            {
+              "seed": "sample-11-3",
+              "label": ["Damp soil", "Волога земля", "Vlhká zemina"]
+            },
+            {
+              "seed": "sample-11-4",
+              "label": ["Wet clay", "Мокра глина", "Mokrý jíl"]
+            },
+            {
+              "seed": "sample-11-5",
+              "label": ["Rain on dry soil", "Земля після дощу", "Půda po dešti"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Mineral", "Мінерали", "Minerály"],
+      "name": ["Stone & metal", "Камінь і метал", "Kámen a kov"],
+      "pigment": "#9cafb9",
+      "deep": "#425765",
+      "groups": [
+        {
+          "name": ["Stone", "Камінь", "Kámen"],
+          "tint": "#93aeb4",
+          "aromas": [
+            {
+              "seed": "sample-12-0",
+              "label": ["Wet stone", "Мокрий камінь", "Mokrý kámen"]
+            },
+            {
+              "seed": "sample-12-1",
+              "label": ["Flint", "Кремінь", "Pazourek"]
+            },
+            {
+              "seed": "sample-12-2",
+              "label": ["Chalk", "Крейда", "Křída"]
+            }
+          ]
+        },
+        {
+          "name": ["Metal", "Метал", "Kov"],
+          "tint": "#b1bcc8",
+          "aromas": [
+            {
+              "seed": "sample-12-3",
+              "label": ["Iron", "Залізо", "Železo"]
+            },
+            {
+              "seed": "sample-12-4",
+              "label": ["Copper", "Мідь", "Měď"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Marine", "Море", "Moře"],
+      "name": ["Marine & savory", "Море й пікантні ноти", "Mořské a slané tóny"],
+      "pigment": "#77a4a8",
+      "deep": "#29565b",
+      "groups": [
+        {
+          "name": ["Seaweed", "Водорості", "Mořské řasy"],
+          "tint": "#6da39e",
+          "aromas": [
+            {
+              "seed": "sample-13-0",
+              "label": ["Nori", "Норі", "Nori"]
+            },
+            {
+              "seed": "sample-13-1",
+              "label": ["Kelp", "Ламінарія", "Kombu"]
+            }
+          ]
+        },
+        {
+          "name": ["Seafood", "Морепродукти", "Mořské plody"],
+          "tint": "#8cacb7",
+          "aromas": [
+            {
+              "seed": "sample-13-2",
+              "label": ["Dried fish", "Сушена риба", "Sušená ryba"]
+            },
+            {
+              "seed": "sample-13-3",
+              "label": ["Dried shrimp", "Сушені креветки", "Sušené krevety"]
+            }
+          ]
+        },
+        {
+          "name": ["Savory foods", "Пікантні страви", "Slané pokrmy"],
+          "tint": "#79a9ab",
+          "aromas": [
+            {
+              "seed": "sample-13-4",
+              "label": ["Vegetable broth", "Овочевий бульйон", "Zeleninový vývar"]
+            },
+            {
+              "seed": "sample-13-5",
+              "label": ["Miso", "Місо", "Miso"]
+            },
+            {
+              "seed": "sample-13-6",
+              "label": ["Soy sauce", "Соєвий соус", "Sójová omáčka"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Roast", "Смажене", "Pražení"],
+      "name": ["Roast & smoke", "Обсмаження й дим", "Pražení a kouř"],
+      "pigment": "#aa887f",
+      "deep": "#633f37",
+      "groups": [
+        {
+          "name": ["Dark roast", "Темне обсмаження", "Tmavé pražení"],
+          "tint": "#a57776",
+          "aromas": [
+            {
+              "seed": "coffee",
+              "label": ["Coffee", "Кава", "Káva"]
+            },
+            {
+              "seed": "sample-14-1",
+              "label": ["Roasted chicory", "Смажений цикорій", "Pražená čekanka"]
+            }
+          ]
+        },
+        {
+          "name": ["Smoke", "Дим", "Kouř"],
+          "tint": "#b9a294",
+          "aromas": [
+            {
+              "seed": "sample-14-2",
+              "label": ["Pine smoke", "Сосновий дим", "Borový kouř"]
+            },
+            {
+              "seed": "sample-14-3",
+              "label": ["Incense smoke", "Дим пахощів", "Kouř kadidla"]
+            },
+            {
+              "seed": "sample-14-4",
+              "label": ["Campfire smoke", "Дим багаття", "Kouř ohně"]
+            }
+          ]
+        },
+        {
+          "name": ["Charred notes", "Обвуглені ноти", "Zuhelnatělé tóny"],
+          "tint": "#ad8982",
+          "aromas": [
+            {
+              "seed": "sample-14-5",
+              "label": ["Charcoal", "Деревне вугілля", "Dřevěné uhlí"]
+            },
+            {
+              "seed": "ash",
+              "label": ["Ash", "Попіл", "Popel"]
+            },
+            {
+              "seed": "sample-14-7",
+              "label": ["Charred wood", "Обгоріла деревина", "Ohořelé dřevo"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brief": ["Aged", "Витримка", "Zrání"],
+      "name": ["Aged & fermented", "Витримка й ферментація", "Zrání a kvašení"],
+      "pigment": "#a196a3",
+      "deep": "#514758",
+      "groups": [
+        {
+          "name": ["Aged & stored", "Витримка", "Zrání"],
+          "tint": "#988e9d",
+          "aromas": [
+            {
+              "seed": "sample-15-0",
+              "label": ["Old timber", "Стара деревина", "Staré dřevo"]
+            },
+            {
+              "seed": "sample-15-1",
+              "label": ["Old books", "Старі книги", "Staré knihy"]
+            },
+            {
+              "seed": "sample-15-2",
+              "label": ["Leather", "Шкіра", "Kůže"]
+            },
+            {
+              "seed": "sample-15-3",
+              "label": ["Cured tobacco", "Сушений тютюн", "Sušený tabák"]
+            },
+            {
+              "seed": "sample-15-4",
+              "label": ["Damp cellar", "Вологий льох", "Vlhký sklep"]
+            }
+          ]
+        },
+        {
+          "name": ["Fermentation", "Ферментація", "Kvašení"],
+          "tint": "#b4a9b4",
+          "aromas": [
+            {
+              "seed": "sample-15-5",
+              "label": ["Yeast", "Дріжджі", "Kvasnice"]
+            },
+            {
+              "seed": "sample-15-6",
+              "label": ["Rice wine", "Рисове вино", "Rýžové víno"]
+            },
+            {
+              "seed": "sample-15-7",
+              "label": ["Red wine", "Червоне вино", "Červené víno"]
+            },
+            {
+              "seed": "sample-15-8",
+              "label": ["Apple cider", "Яблучний сидр", "Jablečný cider"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
