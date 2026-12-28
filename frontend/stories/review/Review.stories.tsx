@@ -13,7 +13,13 @@ import { OwnerReview } from '@/features/review';
 import { PublicReview } from '@/features/sharing/components/PublicReview';
 
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
-import { catalog, flowingDraft, liveDraft, teaCeremony } from '@stories/tasting/LiveFixture';
+import {
+  catalog,
+  flowingDraft,
+  liveDraft,
+  mountainDraft,
+  teaCeremony,
+} from '@stories/tasting/LiveFixture';
 import { comparison } from '@stories/review/springMist';
 import { longProfile, profileResult } from '@stories/profile/profileFixtures';
 import { selected, historicalWheel as wheel } from '@stories/review/historicalWheel';
@@ -440,6 +446,82 @@ export const SharedFlowingHues: Story = {
   args: {
     shared: true,
     result: { ...flowingResult, wheel: { root: flowingDraft.wheel.root, revision: 3 } },
+  },
+};
+
+const mountainResult = {
+  ...saved,
+  wheel: mountainDraft.wheel,
+  groups: submission(mountainDraft).groups,
+};
+
+const sharedMountains = {
+  shared: true,
+  result: {
+    started_at: mountainResult.started_at,
+    tracking: mountainResult.tracking,
+    rating: mountainResult.rating,
+    tea: {
+      name: mountainResult.tea.name,
+      producer: mountainResult.tea.producer,
+      type_name: mountainResult.tea.type_name,
+      year: mountainResult.tea.year,
+    },
+    wheel: { root: mountainDraft.wheel.root, revision: 4 },
+    groups: mountainResult.groups,
+  },
+};
+
+export const CloudyMountains: Story = {
+  args: { result: mountainResult },
+  play: async ({ canvasElement, userEvent }) => {
+    const wheel = () => canvasElement.querySelector('svg[data-artwork=cloudy-mountains]');
+    await waitFor(() => expect(wheel()).toBeVisible());
+    await expect(canvasElement.querySelector('[data-trigger=gallery]')).toBeNull();
+    await expect(wheel()?.querySelector('[data-ring][role=button]')).toBeNull();
+    const [all, first] = canvasElement.querySelectorAll('.picks button[aria-pressed]');
+    await userEvent.click(first);
+    await waitFor(() =>
+      expect(wheel()?.querySelector('[data-id=sample-3-9][data-selected=true]')).toBeNull(),
+    );
+    await userEvent.click(all);
+    await waitFor(() =>
+      expect(wheel()?.querySelector('[data-id=sample-3-9][data-selected=true]')).toBeVisible(),
+    );
+  },
+};
+
+export const SharedCloudyMountains: Story = {
+  globals: { viewport: { value: 'phone' }, locale: 'cs' },
+  args: sharedMountains,
+  play: async ({ canvasElement, userEvent }) => {
+    const group = await waitFor(() => {
+      const item = canvasElement.querySelector<SVGGElement>('[data-id="group-2-2"]');
+
+      if (!item) throw Error('Waiting for Sweet blossoms');
+
+      return item;
+    });
+    await userEvent.click(group);
+    await expect(
+      canvasElement.querySelector('[data-family-browser] [aria-current=true]'),
+    ).toBeVisible();
+    await expect(
+      canvasElement.querySelector(
+        '[data-saved-wheel], [data-trigger=gallery], [data-family-browser] [data-strength-id], [data-tier=detail][role=button]',
+      ),
+    ).toBeNull();
+  },
+};
+
+export const CloudyProfile: Story = { args: { result: mountainResult }, play: projection('2d') };
+export const SharedCloudyTower: Story = { args: sharedMountains, play: projection('3d') };
+
+export const CloudyMissingEdition: Story = {
+  args: { result: { ...mountainResult, wheel: { ...mountainDraft.wheel, edition: undefined } } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('alert')).toBeVisible();
+    await expect(canvas.getByRole('heading', { name: mountainResult.tea.name })).toBeVisible();
   },
 };
 

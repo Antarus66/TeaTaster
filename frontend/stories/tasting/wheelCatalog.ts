@@ -2,28 +2,43 @@ import { minimalTree } from '@/design-system/organisms/StyleGallery/WheelPreview
 import type { Wheel, WheelOption } from '@/shared/types/wheel';
 import type { Draft } from '@/features/tasting/models/draft';
 
-const alternatives: WheelOption[] = [
-  { id: 4, key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 1 },
-  { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
-  { id: 3, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
-];
+function option({ id, edition }: Wheel): WheelOption {
+  if (!edition) throw Error('A current wheel must identify its edition');
 
-export function wheelCatalog(reference: Draft) {
-  const versions = alternatives.map(({ id, ...edition }): Wheel => {
-    const base = reference.wheel;
+  return { id, ...edition };
+}
 
-    if (edition.key !== 'minimal') return { ...base, id, edition };
+export function wheelCatalog(reference: Draft, glazed: Wheel, mountains: Wheel) {
+  const versions: Wheel[] = [
+    glazed,
+    {
+      ...reference.wheel,
+      id: 1,
+      edition: { key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
+    },
+    {
+      ...reference.wheel,
+      id: 3,
+      edition: { key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
+    },
+    mountains,
+  ];
+  const alternatives = versions.map(option);
+  const current = { ...glazed, alternatives };
+  const root = minimalTree.raw;
 
-    const root = minimalTree.raw;
+  if ('kind' in root) throw Error('Expected the complete historical Glazed Cup specimen');
 
-    if ('kind' in root) throw Error('Expected the complete Glazed Cup specimen');
-
-    return { ...base, id, edition, revision: 1, root };
-  });
-  const current = { ...versions[0], alternatives };
   const draft: Draft = {
     ...reference,
-    wheel: current,
+    wheel: {
+      ...reference.wheel,
+      id: 4,
+      revision: 1,
+      root,
+      alternatives,
+      edition: { key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 1 },
+    },
     picks: { lemon: [1, 2], rose: [1], jasmine: [2] },
     intensities: { 1: { lemon: 4 }, 2: { lemon: 2 } },
   };

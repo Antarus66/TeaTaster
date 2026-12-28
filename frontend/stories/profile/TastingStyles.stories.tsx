@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { LiveFixture, catalog, liveDraft } from '@stories/tasting/LiveFixture';
+import { LiveFixture, catalog, liveDraft, flowingDraft } from '@stories/tasting/LiveFixture';
 
 const meta = {
   title: 'Pages/Tasting wheels',
@@ -22,8 +22,8 @@ async function open(canvas: HTMLElement) {
   });
   await userEvent.click(action);
   const dialog = await within(document.body).findByRole('dialog');
-  await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(3);
-  await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(6);
+  await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(4);
+  await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(7);
   return dialog;
 }
 
@@ -66,6 +66,10 @@ export const Desktop: Story = {
 export const Phone: Story = {
   globals: { locale: 'ua', viewport: { value: 'phone' } },
   play: Desktop.play,
+};
+export const CloudyMountains: Story = {
+  args: { draft: flowingDraft },
+  play: apply('cloudy-mountains'),
 };
 export const LotusFolio: Story = { play: apply('lotus') };
 export const LegacyDraft: Story = { args: { draft: liveDraft }, play: apply('lotus') };

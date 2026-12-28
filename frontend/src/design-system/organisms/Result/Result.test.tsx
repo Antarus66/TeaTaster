@@ -63,7 +63,10 @@ it.each([
   'inspects an anonymous revision %i without private metadata or editable notes',
   (revision, selector) => {
     const result = {
-      ...profileResult,
+      started_at: profileResult.started_at,
+      tracking: true,
+      tea: profileResult.tea,
+      rating: profileResult.rating,
       wheel: { revision, root: flowingDraft.wheel.root },
       groups: [{ number: 1, picks: ['lemon'] }],
     };
