@@ -79,6 +79,16 @@ Open the [desktop gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-whee
 
 ## Tasting profiles
 
+Compare [Watercolor Profile](http://127.0.0.1:6024/?path=/story/pages-review--watercolor-profile)
+and [Watercolor Tower](http://127.0.0.1:6024/?path=/story/pages-review--watercolor-tower)
+with all six Spring Mist infusions. Under Organisms / Profile scene, use
+Watercolor, Brush Wakes and Sparse Ink to inspect the washes and Ink Currents
+to check the unchanged Full wheel. [Brush Wakes](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--brush-wakes)
+selects the live style and visits both projections with infusion 3 selected.
+[Preview Only](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--preview-only)
+opens the fixed 3D sample first. Switch to Taste profile to see the companion
+print. Both prints use Spring Mist in English, Ukrainian and Czech.
+
 These six permanent stories open the same Spring Mist tasting on a pinned wheel with six infusions. Use the language and viewport menus to compare the desktop and phone layouts in English and Ukrainian.
 
 | Page | Full wheel | Taste profile · infusion 3 | Taste evolution 3D · all infusions |

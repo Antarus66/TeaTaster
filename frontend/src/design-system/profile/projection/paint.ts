@@ -7,6 +7,7 @@ import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
 
 import type { TastingStyle } from '@/design-system/profile/styles/catalog';
 import { paintSurface } from '@/design-system/profile/styles/surfaces';
+import { paintWatercolor } from '@/design-system/profile/styles/watercolor';
 import { tokens } from '@/design-system/tokens';
 import {
   clamp,
@@ -325,7 +326,7 @@ export function paint(
       ctx.restore();
     } else if (contours) {
       drawSurface(canvas, plane, strong, emphasis, body);
-    } else {
+    } else if (style !== 'brush') {
       const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;
       const opacity = weight * reveal * (!group && model.planes.length > 1 ? 1 - 0.64 * flat : 1);
       paintSurface(
@@ -344,6 +345,9 @@ export function paint(
 
   drawAnnotations(canvas, marks, slots, state.names, hover);
   ctx.restore();
+
+  // Brush washes span planes and sit behind every measured point and label.
+  if (style === 'brush') paintWatercolor(ctx, frame, marks, selection, reveal);
 
   return marks;
 }

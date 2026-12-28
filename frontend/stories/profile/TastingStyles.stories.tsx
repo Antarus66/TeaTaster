@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { premium } from '@/design-system/profile/styles/catalog';
+import { profileDraft } from '@stories/profile/profileFixtures';
 import {
   LiveFixture,
   catalog,
@@ -28,8 +30,11 @@ async function open(canvas: HTMLElement) {
   });
   await userEvent.click(action);
   const dialog = await within(document.body).findByRole('dialog');
-  await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(5);
-  await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(8);
+  const choices = catalog.draft.wheel.alternatives ?? [];
+  await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(choices.length);
+  await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(
+    choices.length + premium.length,
+  );
   return dialog;
 }
 
@@ -98,7 +103,7 @@ export const PreviewOnly: Story = {
     await waitFor(() => expect(dialog.parentElement).toHaveStyle({ opacity: '1' }));
   },
 };
-function applyVisual(style: string, artwork: string): Story['play'] {
+function applyVisual(style: string, artwork: string): NonNullable<Story['play']> {
   return async ({ canvasElement }) => {
     const dialog = await open(canvasElement);
     const button = dialog.querySelector<HTMLButtonElement>('[data-style=' + style + ']');
@@ -115,14 +120,42 @@ function applyVisual(style: string, artwork: string): Story['play'] {
 export const CloudyMountainsLivePreview: Story = {
   args: { granted: true, draft: mountainDraft },
   play: async (context) => {
-    await applyVisual('brush', 'ink')?.(context);
+    await applyVisual('brush', 'ink')(context);
     await apply('cloudy-mountains')?.(context);
     await expect(
       context.canvasElement.querySelector('[data-artwork=cloudy-mountains] image'),
     ).toBeVisible();
   },
 };
-export const BrushWakes: Story = { args: { granted: true }, play: applyVisual('brush', 'ink') };
+
+const spring = profileDraft();
+export const BrushWakes: Story = {
+  args: {
+    granted: true,
+    draft: {
+      ...spring,
+      wheel: { ...spring.wheel, alternatives: catalog.room.wheel.alternatives },
+    },
+  },
+  play: async (context) => {
+    await applyVisual('brush', 'ink')(context);
+    const { canvasElement } = context;
+    const tabs = canvasElement.querySelectorAll<HTMLButtonElement>('header [role="tab"]');
+
+    for (const [index, view] of ['2d', '3d'].entries()) {
+      await userEvent.click(tabs[index + 1]);
+      await waitFor(
+        () => expect(canvasElement.querySelector('[data-ready="' + view + '"]')).toBeVisible(),
+        { timeout: 8000 },
+      );
+    }
+
+    await expect(canvasElement.querySelector('[data-level="3"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  },
+};
 export const RipplePools: Story = { args: { granted: true }, play: applyVisual('ripple', 'ink') };
 export const PaperFoldsPhone: Story = {
   args: { granted: true },

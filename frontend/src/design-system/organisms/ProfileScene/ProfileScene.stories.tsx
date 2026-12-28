@@ -240,6 +240,7 @@ export const Petals: Story = {
 };
 export const OpenBlooms: Story = { args: { style: 'lotus', names: false } };
 export const InkCurrents: Story = { args: { style: 'brush', view: 'wheel' } };
+export const Watercolor: Story = { args: { style: 'brush', view: 'profile', names: false } };
 export const BrushWakes: Story = { args: { style: 'brush', names: false } };
 export const RipplePools: Story = { args: { style: 'ripple', names: false } };
 export const MountainFan: Story = { args: { style: 'folds', view: 'wheel' } };

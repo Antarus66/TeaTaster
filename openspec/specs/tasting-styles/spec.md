@@ -20,7 +20,7 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 - **WHEN** a member with a `premium_styles` grant chooses an enabled premium drawing with both `tasting_styles` and `premium_wheels` enabled
 - **THEN** the drawing applies to the live tasting without changing the published edition of the draft or saved tasting
 - **AND** there is no checkout, price, purchase action or automatic grant
-- **AND** the two Ink currents samples share their wheel and profile and differ in 3D
+- **AND** the Brush wakes sample uses Watercolor in both projections and the Ripple pools sample retains its own artwork
 
 #### Scenario: Continue working
 - **WHEN** a taster switches from a projection

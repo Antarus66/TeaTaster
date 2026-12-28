@@ -38,7 +38,8 @@ test('a locked sample only receives local images with navigation, recovery and n
   fireEvent.click(sample.getByRole('tab', { name: 'Taste profile' }));
   fireEvent.click(sample.getByRole('button', { name: /Ripple pools/ }));
   const image = sample.getByRole('img');
-  expect(image.getAttribute('src')).toBe(samplePath('en', 'brush', 'profile'));
+  expect(image.getAttribute('src')).toBe(samplePath('en', 'ripple', 'profile'));
+  expect(image.getAttribute('src')).not.toBe(samplePath('en', 'brush', 'profile'));
   fireEvent.error(image);
   expect(sample.getByText('This sample image is unavailable.')).toBeTruthy();
   fireEvent.click(sample.getByRole('button', { name: /All wheels/ }));

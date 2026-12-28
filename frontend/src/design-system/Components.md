@@ -259,6 +259,12 @@ The draft and saved result keep their underlying edition. Only a hovered illustr
 above 740 px animates the sample. Phones, touch, keyboard focus and reduced
 motion keep previews still.
 
+For `brush`, the 2D taste profile and 3D Brush wakes use translucent Watercolor
+strokes in each aroma’s pinned color. Repeated tips at the same strength share
+a wash in 2D and separate as the layers rise. The Full wheel keeps its Ink
+currents artwork. See Organisms / Profile scene / Ink Currents, Watercolor,
+Brush Wakes and Sparse Ink.
+
 `WheelAvailability` is the administration entry. Pass published rows, a
 return URL, an optional error and `onChange(id, action)`. Rows expose an
 accessible switch, the locked default and a default action for enabled
