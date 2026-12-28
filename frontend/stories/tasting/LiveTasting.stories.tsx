@@ -404,6 +404,38 @@ export const SpringTower: Story = {
   play: openProfile(true, true),
 };
 
+function openStartingTower(caption: RegExp): NonNullable<Story['play']> {
+  return async (context) => {
+    await openProfile(true)(context);
+    const status = context.canvasElement.querySelector('[data-ready="3d"] [role="status"]');
+    await expect(status).toHaveTextContent(caption);
+  };
+}
+
+export const SessionTower: Story = {
+  args: {
+    draft: {
+      ...liveDraft,
+      current: 1,
+      tracking: false,
+      picks: { lemon: [], rose: [], jasmine: [] },
+    },
+  },
+  play: openStartingTower(/Track infusions to|Відстежуйте проливи|Sledujte nálevy/),
+};
+
+export const FirstInfusionTower: Story = {
+  args: {
+    draft: {
+      ...liveDraft,
+      current: 1,
+      tracking: true,
+      picks: { lemon: [1], rose: [1], jasmine: [1] },
+    },
+  },
+  play: openStartingTower(/Add a second infusion|Додайте другий|Přidejte druhý/),
+};
+
 export const EmptyProfile: Story = {
   args: { draft: { ...springProfile, picks: {}, brewing: {}, current: 1, tea: undefined } },
   play: openProfile(),

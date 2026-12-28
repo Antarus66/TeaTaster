@@ -65,6 +65,8 @@ export type PanelProps = ProfileProps &
 
 export type SceneProps = ProfileProps &
   Readonly<{
+    mode?: ProfileRoute['mode'];
+    guidance?: 'profile.trackForEvolution' | 'profile.addSecondInfusion';
     // Resting wheel bounds in viewport CSS pixels. Fit the SVG here at time zero.
     wheelRect?: DOMRectReadOnly;
     onRest?: (view: View) => void;

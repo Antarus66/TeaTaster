@@ -87,18 +87,25 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
   return bounds;
 }
 
-function useStageModel(data: SceneProps['data'], state: SceneProps['state'], flowing?: boolean) {
+function useStageModel(
+  data: SceneProps['data'],
+  state: SceneProps['state'],
+  mode: SceneProps['mode'],
+  flowing?: boolean,
+) {
   const { t, i18n } = useTranslation();
   const { selection } = state;
+  const placement = mode === 'live' ? 'wheel' : 'raised';
   const { style } = useAppearance();
   const model = useMemo(
     () =>
       profileGeometry(
         data,
         flowing,
+        placement,
         style === 'shino' && data.tree ? shinoAngles(data.tree) : undefined,
       ),
-    [data, style, flowing],
+    [data, style, flowing, placement],
   );
   const labels = useMemo(
     () =>
@@ -246,6 +253,7 @@ function useStageCamera(
 
 export function useStage({
   data,
+  mode,
   state,
   dispatch,
   wheelRect,
@@ -272,7 +280,7 @@ export function useStage({
   const tip = useRef<HTMLOutputElement>(null);
   const drag = useRef<Drag | null>(null);
   const marks = useRef<Mark[]>([]);
-  const profile = useStageModel(data, state, flowing);
+  const profile = useStageModel(data, state, mode, flowing);
   const { model, labels } = profile;
   const glaze = useMemo(
     () => (flowing ? glazeData(model, selection) : undefined),

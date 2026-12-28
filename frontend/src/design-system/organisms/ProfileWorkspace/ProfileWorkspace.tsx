@@ -13,6 +13,7 @@ import {
 } from '@/design-system/profile/styles/appearance';
 import { Alert, TabPanel, Tabs } from '@/design-system';
 import type { WorkspaceProps } from '@/design-system/profile/workspace';
+import { evolutionGuidance } from '@/design-system/labels/profile';
 import { useProfileController } from '@/design-system/profile/useProfileController';
 import { HeaderTabs, useStyleHeader } from '@/design-system/profile/header';
 import { useRevealGroup, useWheelBounds } from '@/design-system/organisms/ProfileWorkspace/layout';
@@ -123,7 +124,14 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
         {data.tree && (
           <div className={styles.projection} inert={wheel} aria-hidden={wheel}>
             <div className={styles.scene}>
-              <Scene key={identity} {...profile} wheelRect={wheelRect} onRest={onRest} />
+              <Scene
+                key={identity}
+                {...profile}
+                mode={mode}
+                guidance={evolutionGuidance(mode, data)}
+                wheelRect={wheelRect}
+                onRest={onRest}
+              />
             </div>
             {!wheel && (
               <div className={styles.panel}>

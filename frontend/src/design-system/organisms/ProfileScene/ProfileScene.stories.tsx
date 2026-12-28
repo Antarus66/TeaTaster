@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { ProfileEvent, ProfileState, Selection, View } from '@/shared/types/profile';
 
+import { evolutionGuidance } from '@/design-system/labels/profile';
 import { TabPanel, Tabs } from '@/design-system';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
@@ -22,6 +23,7 @@ import { profileFixtures, profileState } from '@stories/profile/profileFixtures'
 const minimalData = { tree: minimalTree, groups: infusions, tracking: true };
 const flowingData = { ...minimalData, tree: flowingTree };
 type Example = {
+  mode?: 'live' | 'review';
   style?: TastingStyle;
   flowing?: boolean;
   sample?: keyof typeof cupSamples;
@@ -33,6 +35,7 @@ type Example = {
 };
 
 function SceneExample({
+  mode = 'review',
   style = 'classic',
   flowing = false,
   sample,
@@ -150,6 +153,8 @@ function SceneExample({
             />
           )}
           <ProfileScene
+            mode={mode}
+            guidance={evolutionGuidance(mode, data)}
             data={data}
             state={state}
             dispatch={dispatch}
@@ -175,6 +180,16 @@ const phone = { viewport: { value: 'phone' }, locale: 'ua' };
 
 export const Tower: Story = {};
 export const FirstInfusion: Story = { args: { fixture: 'levels' } };
+
+export const LiveSession: Story = { args: { mode: 'live', fixture: 'session' } };
+export const LiveFirstInfusion: Story = { args: { mode: 'live', fixture: 'levels' } };
+export const LiveSecondInfusion: Story = {
+  args: { mode: 'live', fixture: 'oneAndTwo', selection: { kind: 'group', number: 2 } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('[data-level="2"]')).toBeVisible());
+    await expect(canvasElement.querySelector('[role="status"]')).toBeNull();
+  },
+};
 
 export const ThirdInfusion: Story = {
   args: { view: 'profile', selection: { kind: 'group', number: 3 } },
