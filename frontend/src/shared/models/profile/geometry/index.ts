@@ -1,4 +1,4 @@
-import { flowingLayout, layout } from '@/shared/models/wheel';
+import { citrusLayout, flowingLayout, layout } from '@/shared/models/wheel';
 
 import type { Face, Plane } from '@/shared/models/profile/geometry/types';
 import type { ProfileData, ProfilePoint } from '@/shared/types/profile';
@@ -10,6 +10,8 @@ export type { Face, Plane } from '@/shared/models/profile/geometry/types';
 // 586 / 2120 of the disk is open. Leave 15 model units for the focused marker.
 export const wheelSize = 674;
 export const maxRadius = 171;
+// The wide Citrus print puts its fifth strength guide just inside the name band.
+export const citrusRadius = 208;
 
 function contour(points: ProfilePoint[]) {
   const outline: Vertex[] = [];
@@ -54,11 +56,16 @@ function contour(points: ProfilePoint[]) {
 
 // The complete pinned ordering and last recorded number set the scales.
 // No selection, locale, measurements or viewport participate in this model.
-export function profileGeometry({ tree, groups }: ProfileData, flowing = false) {
+export function profileGeometry(
+  { tree, groups }: ProfileData,
+  layoutKind: boolean | 'citrus' = false,
+) {
+  const bands = layoutKind === 'citrus' ? citrusLayout : flowingLayout;
+  const reach = layoutKind === 'citrus' ? citrusRadius : maxRadius;
   const outer = tree ? layout(tree).outer : [];
   const angles =
-    tree && flowing
-      ? flowingLayout(tree, false).families.flatMap(({ parts }) =>
+    tree && layoutKind
+      ? bands(tree, false).families.flatMap(({ parts }) =>
           parts.flatMap(({ leaves }) =>
             leaves.map(({ angle }) => (turn * ((angle + 360) % 360)) / 360),
           ),
@@ -75,7 +82,7 @@ export function profileGeometry({ tree, groups }: ProfileData, flowing = false) 
 
       const recorded = intensities?.[id];
       const level = recorded ?? 4;
-      const radius = (maxRadius * level) / 5;
+      const radius = (reach * level) / 5;
       const angle = angles[index];
       points.push({ id, number, recorded, level, angle, radius, ...polar(angle, radius, height) });
     });
