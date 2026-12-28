@@ -11,12 +11,12 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 
 #### Scenario: Free choices
 - **WHEN** a guest or member opens Wheel
-- **THEN** Minimalist, T room and Lotus folio are selectable without payment
+- **THEN** enabled free editions including Minimalist, T room and Lotus folio are selectable without payment
 - **AND** choosing a free edition applies its composition and corresponding artwork to all three views
 - **AND** Ink currents with Brush wakes, Ink currents with Ripple pools and Mountain fan with Paper folds remain preview-only until monetization is separately introduced
 
 #### Scenario: Granted choices
-- **WHEN** an account with a historical manual grant views a premium choice
+- **WHEN** an account with a historical manual grant views an enabled premium choice
 - **THEN** the example is available without checkout, price, purchase action or automatic grant
 - **AND** the two Ink currents samples share their wheel and profile and differ in 3D
 
@@ -39,7 +39,7 @@ Every locked entry SHALL open an image viewer explicitly identifying the Spring 
 
 #### Scenario: Inspect a locked style
 - **WHEN** a free viewer chooses a locked entry
-- **THEN** a still of its 3D artwork appears first with options to see the sample wheel, the 2D profile and the other two locked designs
+- **THEN** a still of its 3D artwork appears first with options to see the sample wheel, the 2D profile and the other enabled locked designs
 - **AND** rotation, zoom controls, point inspection, camera keys, playback, applying the design and editing are unavailable
 - **AND** dragging or tapping the image does not move the underlying tasting or activate its controls
 
@@ -75,3 +75,17 @@ The gallery SHALL animate only the hovered wheel illustration on wide screens us
 #### Scenario: Static interaction
 - **WHEN** the gallery is idle, on a phone, receiving a tap or keyboard focus, or reduced motion is requested
 - **THEN** the wheel preview stays still and selection and sample controls remain available
+
+### Requirement: Available wheel choices
+The live picker SHALL show only enabled choices after refreshing the catalog. A hidden sample MUST be absent from the sample viewer. A visibility change MUST NOT grant premium use, alter the release flag or invalidate an existing tasting.
+
+#### Scenario: A wheel is turned off during a tasting
+- **WHEN** a taster opens the picker online with an older draft
+- **THEN** current choices reflect the administrator's changes and the draft keeps its original wheel, observations and strengths
+- **AND** that tasting can still be completed, retried and reviewed on the same wheel
+
+#### Scenario: Preview subset
+- **WHEN** an administrator hides one or all premium samples
+- **THEN** hidden samples disappear from the picker and sample navigation
+- **AND** no empty premium section remains if all are hidden
+- **AND** re-enabling a sample restores preview access only
