@@ -32,9 +32,9 @@ After group 1 the frontend owner works in `frontend/src/shared/models/wheel/` an
 After group 2 use the updated development gateway. One contract owner serializes the generated pair, independent examples and strict checks with the availability, account and sharing work. These checks can run alongside group 3.
 
 - [x] 4.1 From `frontend/` run `npm run api:generate` and `npm run api:check` against the same candidate. Review both generated files, fingerprints, validators, feature operation aliases and explicit service outputs. Check independent examples for both revisions and document the expected wire differences or unchanged schema.
-- [ ] 4.2 For wheels run `npm run api:test` and strict `npm run api:verify` after generation. Capture real current, alternative, pinned original, pinned successor and missing version responses, with the exact labels, colors and metadata asserted.
-- [ ] 4.3 For tastings run `npm run api:test` and strict `npm run api:verify`. Record create, retry and owner detail for both publications, tracked and untracked picks, removed fruit and category rejection on v2, and foreign owner denial.
-- [ ] 4.4 For sharing run `npm run api:test` and strict `npm run api:verify`. Assert the anonymous wheel has only revision and root, private data is absent, review survives catalog changes, and revocation prevents further access. Record endpoint and status evidence for each case.
+- [x] 4.2 For wheels run `npm run api:test` and strict `npm run api:verify` after generation. Capture real current, alternative, pinned original, pinned successor and missing version responses, with the exact labels, colors and metadata asserted.
+- [x] 4.3 For tastings run `npm run api:test` and strict `npm run api:verify`. Record create, retry and owner detail for both publications, tracked and untracked picks, removed fruit and category rejection on v2, and foreign owner denial.
+- [x] 4.4 For sharing run `npm run api:test` and strict `npm run api:verify`. Assert the anonymous wheel has only revision and root, private data is absent, review survives catalog changes, and revocation prevents further access. Record endpoint and status evidence for each case.
 
 ## 5. Integrate the tasting and review surfaces
 
