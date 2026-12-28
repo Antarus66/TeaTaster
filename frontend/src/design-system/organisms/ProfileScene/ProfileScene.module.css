@@ -54,6 +54,16 @@
   transform: translate(-50%, -50%);
 }
 
+.stage .guidance {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--tt-space-8);
+  padding: var(--tt-space-8);
+  text-align: center;
+  color: var(--tt-color-green);
+  pointer-events: none;
+}
+
 .hint,
 .empty {
   position: absolute;

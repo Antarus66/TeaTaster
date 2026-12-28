@@ -240,6 +240,14 @@ after a graphics failure. See **Cup recovery** to exercise retry.
 
 ## Tasting wheels
 
+In a live tasting, `ProfileWorkspace` passes `mode="live"` and the optional
+`evolutionGuidance(mode, data)` key to `ProfileScene`. The unnumbered layer
+and infusion 1 lie on the wheel. Later numbers retain their height through
+filtering. Only settled 3D shows the polite caption above the wheel. Tracking
+off prompts the taster to enable it. One recorded group prompts a second.
+Use the complete profile before filtering. Reviews omit guidance and keep
+their existing unnumbered placement.
+
 Supply the pinned `edition` and `revision` to `ProfileWorkspace` for both live and saved
 tastings. Use `picker={{ options, previews, refresh, choose }}` on editable drafts. The shell
 enables the header slot through `ProfileHeaderScope` when `tasting_styles` is

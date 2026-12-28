@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 
+import type { ProfileData, ProfileRoute, SceneProps } from '@/shared/types/profile';
 import type { Intensity } from '@/shared/types/tasting';
 
 import { intensityLabel } from '@/design-system/labels/intensity';
@@ -29,4 +30,15 @@ export function cameraLabels(t: TFunction) {
     names: t('profile.names'),
     infusions: t('ui.reviewTitle'),
   };
+}
+
+export function evolutionGuidance(
+  mode: ProfileRoute['mode'],
+  data: ProfileData,
+): SceneProps['guidance'] {
+  if (mode !== 'live') return undefined;
+
+  if (!data.tracking) return 'profile.trackForEvolution';
+
+  return data.groups.length === 1 ? 'profile.addSecondInfusion' : undefined;
 }

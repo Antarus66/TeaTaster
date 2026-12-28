@@ -62,10 +62,12 @@ function contour(points: ProfilePoint[], folded: boolean) {
 export function profileGeometry(
   { tree, groups }: ProfileData,
   layoutKind: boolean | 'citrus' = false,
+  sessionPlacement: 'wheel' | 'raised' = 'raised',
   pinned?: ReadonlyMap<string, number>,
 ) {
   const bands = layoutKind === 'citrus' ? citrusLayout : flowingLayout;
   const reach = layoutKind === 'citrus' ? citrusRadius : maxRadius;
+  const sessionHeight = sessionPlacement === 'wheel' ? 0 : 55;
   const outer = tree ? layout(tree).outer : [];
   const angles =
     tree && layoutKind
@@ -78,7 +80,7 @@ export function profileGeometry(
   const last = Math.max(1, ...groups.map((g) => g.number ?? 1));
   const step = Math.min(85, 425 / Math.max(1, last - 1));
   const planes: Plane[] = groups.map(({ number, picks, intensities }) => {
-    const height = number === undefined ? 55 : (number - 1) * step;
+    const height = number === undefined ? sessionHeight : (number - 1) * step;
     const picked = new Set(picks);
     const points: ProfilePoint[] = [];
     outer.forEach(({ id }, index) => {

@@ -20,6 +20,76 @@ const choose = async (page, n) => {
   await expect.poll(async () => (await draft(page)).current).toBe(n);
 };
 
+test('live 3D rests on the wheel until a second infusion has choices', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/new-degustation');
+  const tower = tab(page, 'Taste evolution 3D');
+  const full = tab(page, 'Full wheel');
+  const stage = page.locator('[data-ready="3d"]');
+  const caption = stage.locator('[role=status]');
+  const second = 'Add a second infusion to see taste evolution in 3D.';
+  const wheelCenter = () =>
+    stage.locator('[data-projection=true]').evaluate((wheel) => {
+      const rect = wheel.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    });
+  await leaf(page).press('Enter');
+  await expect(page.getByLabel('Remove Lemon', { exact: true })).toBeVisible();
+  await tower.click();
+  await expect(caption).toHaveText('Track infusions to see taste evolution in 3D.');
+  await expect(stage.locator('[data-level]')).toHaveCount(0);
+  const ground = await wheelCenter();
+  await full.click();
+  await page.getByLabel('Track infusions').click();
+  await page.getByLabel('Lemon 1', { exact: true }).check();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.getByLabel('Remove Lemon · Infusion 1')).toBeVisible();
+  await tower.click();
+  await expect(caption).toHaveText(second);
+  expect(await wheelCenter()).toBeCloseTo(ground, 1);
+  const canvas = stage.locator('canvas');
+  await canvas.press('ArrowRight');
+  await expect(stage).toHaveAttribute('data-angle', '-0.45');
+  await canvas.press('=');
+  await expect(stage).toHaveAttribute('data-zoom', '1.18');
+  await canvas.press('Home');
+  await expect(stage).toHaveAttribute('data-zoom', '1.00');
+  await expect(caption).toHaveText(second);
+  await tab(page, 'Taste profile').click();
+  await expect(page.getByText(second)).toHaveCount(0);
+  await full.click();
+  await choose(page, 2);
+  await tower.click();
+  await expect(caption).toHaveText(second);
+  await expect(stage.locator('[data-level]')).toHaveCount(1);
+  await full.click();
+  await leaf(page, 'Rose').press('Enter');
+  const remove = page.getByLabel('Remove Rose · Infusion 2');
+  await expect(remove).toBeVisible();
+  await tower.click();
+  const level = stage.locator('[data-level="2"]');
+  await expect(level).toHaveAttribute('aria-pressed', 'true');
+  await expect(caption).toHaveCount(0);
+  const raised = await level.boundingBox();
+  expect(raised.y + raised.height / 2).toBeLessThan(await wheelCenter());
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(level).toHaveAttribute('aria-pressed', 'false');
+  expect(await level.boundingBox()).toEqual(raised);
+  await page.getByRole('table').getByRole('button', { name: 'Lemon', exact: true }).click();
+  await expect(caption).toHaveCount(0);
+  await full.click();
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+  await tower.click();
+  await expect(caption).toHaveText(second);
+  await expect(stage.locator('[data-level="2"]')).toHaveCount(0);
+  await full.click();
+  await page.getByLabel('Remove Lemon · Infusion 1').click();
+  await tower.click();
+  await expect(stage).toHaveAttribute('data-points', '0');
+  await expect(caption).toHaveCount(0);
+});
+
 test('held pointer and unconfirmed slider release cannot edit a profile, including offline', async ({
   page,
   context,

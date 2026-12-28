@@ -96,6 +96,47 @@ it('keeps the lone first contour, markers and infusion leader on the disk throug
   }
 });
 
+it.each(['levels', 'session'] as const)(
+  'keeps live %s points and hit targets on the wheel through lift, rotation and reset',
+  (fixture) => {
+    const data = profileFixtures[fixture];
+    const { planes } = profileGeometry(data, false, 'wheel');
+    const [first] = planes;
+    const rotated = { ...initialCamera, azimuth: 1.7, zoom: 1.18 };
+
+    for (const [time, camera] of [
+      [stops.profile, initialCamera],
+      [1490, rotated],
+      [stops.tower, rotated],
+      [stops.tower, initialCamera],
+    ] as const) {
+      const frame = projection(
+        viewport,
+        wheel,
+        camera,
+        time,
+        profileState,
+        first.height,
+        data.tracking ? 1 : 0,
+      );
+      expect(first.outline.every((v) => v.y === 0)).toBe(true);
+
+      const marks = first.points.map((point) => ({
+        ...frame.mark(point),
+        point,
+        name: point.id,
+        color: tokens.color.paper,
+      }));
+
+      for (const mark of marks) {
+        const ground = frame.project({ ...mark.point, y: 0 });
+        expect(mark).toMatchObject(ground);
+        expect(hitTest(marks, ground, profileState.selection, true, true)).toBe(mark);
+      }
+    }
+  },
+);
+
 it('keeps projected tips independent of level and uses the complete alternate layout and label fitting', () => {
   const { tree, groups } = profileFixtures.levels;
   const { container, rerender } = render(
@@ -225,6 +266,66 @@ it('keeps the original sparse heights and all twenty narrow-screen number target
   }
 });
 
+function mockStage() {
+  const ctx = new Proxy(
+    { measureText: () => ({ width: 45 }) },
+    {
+      get: (obj, key) => Reflect.get(obj, key) ?? (() => {}),
+    },
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(14, 54, 1020, 796),
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+    ctx as unknown as CanvasRenderingContext2D,
+  );
+}
+
+it('keeps live session controls unnumbered', () => {
+  mockStage();
+  const { container } = render(
+    <ProfileScene
+      mode="live"
+      data={profileFixtures.session}
+      state={{ ...profileState, view: 'tower' }}
+      dispatch={vi.fn()}
+    />,
+  );
+  expect(container.querySelector('[data-ready="3d"]')).toBeTruthy();
+  expect(container.querySelector('[data-level]')).toBeNull();
+  expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
+});
+
+it('announces guidance only in settled 3D without taking focus from the camera', () => {
+  mockStage();
+  vi.stubGlobal('requestAnimationFrame', () => 87);
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  const scene = (view: 'tower' | 'profile') => (
+    <ProfileScene
+      mode="live"
+      guidance="profile.addSecondInfusion"
+      data={profileFixtures.levels}
+      state={{ ...profileState, view }}
+      dispatch={vi.fn()}
+    />
+  );
+  const { container, rerender, getByRole } = render(scene('tower'));
+  const canvas = container.querySelector('canvas')!;
+  canvas.focus();
+  const caption = getByRole('status');
+  expect(caption.getAttribute('aria-live')).toBe('polite');
+  expect(caption.textContent).toBe('Add a second infusion to see taste evolution in 3D.');
+  const angle = canvas.parentElement?.dataset.angle;
+  fireEvent.keyDown(canvas, { key: 'ArrowRight' });
+  expect(canvas.parentElement?.dataset.angle).not.toBe(angle);
+  fireEvent.keyDown(canvas, { key: 'Home' });
+  expect(canvas.parentElement?.dataset.angle).toBe(angle);
+  expect(document.activeElement).toBe(canvas);
+  rerender(scene('profile'));
+  expect(canvas.parentElement?.dataset.ready).toBe('moving');
+  expect(container.contains(caption)).toBe(false);
+});
+
 it('releases pending pointer capture, observers, media listeners and animation frames on exit', () => {
   const remove = vi.fn();
   const stop = vi.fn();
@@ -244,18 +345,7 @@ it('releases pending pointer capture, observers, media listeners and animation f
   vi.stubGlobal('requestAnimationFrame', () => 87);
   vi.stubGlobal('cancelAnimationFrame', cancel);
   const detach = vi.spyOn(window, 'removeEventListener');
-  const ctx = new Proxy(
-    { measureText: () => ({ width: 45 }) },
-    {
-      get: (obj, key) => Reflect.get(obj, key) ?? (() => {}),
-    },
-  );
-  vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(14, 54, 1020, 796),
-  );
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-    ctx as unknown as CanvasRenderingContext2D,
-  );
+  mockStage();
   const dispatch = vi.fn();
   const scene = (view: 'tower' | 'profile' | 'wheel') => (
     <ProfileScene

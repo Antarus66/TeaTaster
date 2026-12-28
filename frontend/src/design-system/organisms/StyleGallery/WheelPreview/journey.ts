@@ -31,7 +31,12 @@ const standard = profileGeometry({ ...spring, tree: profileTree });
 const minimal = profileGeometry({ ...spring, tree: minimalTree });
 const glazed = profileGeometry({ ...spring, tree: flowingTree }, true);
 
-const shino = profileGeometry({ ...spring, tree: shinoTree }, false, shinoAngles(shinoTree));
+const shino = profileGeometry(
+  { ...spring, tree: shinoTree },
+  false,
+  'raised',
+  shinoAngles(shinoTree),
+);
 const citrus = profileGeometry({ ...spring, tree: flowingTree }, 'citrus');
 
 const view: ProfileState = {
