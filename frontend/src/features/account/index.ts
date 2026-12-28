@@ -1,6 +1,8 @@
 export { AccountPage } from '@/features/account/components/AccountPage/AccountPage';
 export { SessionProvider } from '@/features/account/components/SessionProvider';
 export { RegistrationGate } from '@/features/account/components/RegistrationGate/RegistrationGate';
+export { TermsReviewProvider } from '@/features/account/components/TermsReviewProvider';
+export { useTermsReview } from '@/features/account/hooks/contexts/termsReviewContext';
 export { useSession, SessionContext } from '@/features/account/hooks/useSession';
 export { FEATURE_FLAGS } from '@/shared/constants/featureFlags';
 export { useFeatureFlag } from '@/features/account/hooks/useFeatureFlag';

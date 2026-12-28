@@ -1,12 +1,14 @@
 import { offered } from '#verification/openapi/cases/controls.mjs';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import '@/shared/i18n';
 import { resetDiscovery } from '@/shared/http';
 import { notice } from '@/shared/models/notices';
 import { RegistrationGate } from '@/features/account/components/RegistrationGate/RegistrationGate';
+import { TermsReviewProvider } from '@/features/account/components/TermsReviewProvider';
 import { RegistrationContext } from '@/features/account/hooks/contexts/registrationContext';
+import { useTermsReview } from '@/features/account/hooks/contexts/termsReviewContext';
 import { SessionContext } from '@/features/account/hooks/useSession';
 import { useSessionState } from '@/features/account/hooks/useSessionState';
 import { readSession, termsSource } from '@/features/account/services/session';
@@ -18,9 +20,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('a member can open account rights without an agreement or a terms request', async () => {
+function memberSession(id = '1063c1a8-a2b7-4ee2-8c94-71fadb8e3441') {
   const user = {
-    id: '1063c1a8-a2b7-4ee2-8c94-71fadb8e3441',
+    id,
     name: 'Owner',
     image: null,
     premium_styles: false,
@@ -28,24 +30,37 @@ test('a member can open account rights without an agreement or a terms request',
   };
   const data = { user, csrf: 'sample' };
   const controls = offered({ path: '/api/v2/session/', method: 'GET' }, data);
+  return Response.json(
+    { data, ...controls },
+    { headers: { 'Content-Type': 'application/vnd.tea-taster+json' } },
+  );
+}
+
+test('a member can access account rights before the background terms request resolves', async () => {
+  const pending = Promise.withResolvers<Response>();
   const request = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(
-      Response.json(
-        { data, ...controls },
-        { headers: { 'Content-Type': 'application/vnd.tea-taster+json' } },
-      ),
-    );
+    .mockResolvedValueOnce(memberSession())
+    .mockReturnValueOnce(pending.promise);
   vi.stubGlobal('fetch', request);
   const source = termsSource(await readSession());
   expect(source).toBeDefined();
   render(
     <RegistrationContext.Provider value={source}>
-      <RegistrationGate accountPage>Account access</RegistrationGate>
+      <TermsReviewProvider>
+        <RegistrationGate accountPage>
+          Account access
+          <Decision />
+        </RegistrationGate>
+      </TermsReviewProvider>
     </RegistrationContext.Provider>,
   );
   expect(screen.getByText('Account access')).toBeTruthy();
-  expect(request).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('waiting')).toBeTruthy();
+  await act(async () => pending.resolve(memberReview('required')));
+  expect(await screen.findByText('required')).toBeTruthy();
+  expect(screen.getByText('Account access')).toBeTruthy();
+  expect(request.mock.calls.map(([, options]) => options?.method)).toEqual(['GET', 'GET']);
 });
 
 function pendingSession(csrf: string) {
@@ -95,13 +110,30 @@ function pendingReview(change: { version?: string; digest?: string } = {}) {
 
 const show = vi.fn();
 
-function PendingGate() {
+function Decision() {
+  const { state, reopen } = useTermsReview();
+  return <button onClick={reopen}>{state}</button>;
+}
+
+function PendingGate({
+  page,
+  onReturn,
+}: { page?: 'account' | 'settings'; onReturn?: () => void } = {}) {
   const { session, failed, checking, refresh } = useSessionState(show);
   const context = { user: session?.user, failed, checking, refresh, login: show, logout: show };
   return (
     <SessionContext.Provider value={context}>
       <RegistrationContext.Provider value={session && termsSource(session)}>
-        <RegistrationGate>Guest draft</RegistrationGate>
+        <TermsReviewProvider>
+          <RegistrationGate
+            accountPage={page === 'account'}
+            settingsPage={page === 'settings'}
+            onReturn={onReturn}
+          >
+            Guest draft
+            <Decision />
+          </RegistrationGate>
+        </TermsReviewProvider>
       </RegistrationContext.Provider>
     </SessionContext.Provider>
   );
@@ -211,6 +243,195 @@ test('a transient review failure retries discovery without reloading the applica
   expect(request.mock.calls.map(([, options]) => options?.method)).toEqual([
     'GET',
     'GET',
+    'GET',
+    'GET',
+  ]);
+});
+
+function memberReview(state: 'current' | 'required' | 'notice', version = '1.0.0', method = 'GET') {
+  const path = '/api/v2/account/terms/';
+  const entry = notice('terms', 'en', version);
+
+  if (!entry) throw Error('Missing fixture terms');
+
+  const { kind, locale, language, digest } = entry;
+  const terms = { kind, locale, version, digest };
+  const receipt = { ...terms, accepted_at: '2026-12-27T09:00:00Z' };
+  const data = {
+    state,
+    version,
+    receipt: state === 'required' ? null : receipt,
+    documents: [{ ...terms, language, path: entry.path }],
+  };
+  return Response.json(
+    { data, ...offered({ path, method }, data) },
+    { headers: { 'Content-Type': 'application/vnd.tea-taster+json' } },
+  );
+}
+
+test('no offered review keeps the normal path without discovery or a write', () => {
+  const request = vi.fn();
+  vi.stubGlobal('fetch', request);
+  render(
+    <TermsReviewProvider>
+      <RegistrationGate>
+        <Decision />
+      </RegistrationGate>
+    </TermsReviewProvider>,
+  );
+  expect(screen.getByText('current')).toBeTruthy();
+  expect(request).not.toHaveBeenCalled();
+});
+
+test.each(['notice', 'required'] as const)(
+  'deferred %s survives navigation and refresh only for this account and release',
+  async (state) => {
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(memberSession())
+      .mockResolvedValueOnce(memberReview(state))
+      .mockResolvedValueOnce(memberSession())
+      .mockResolvedValueOnce(memberReview(state))
+      .mockResolvedValueOnce(memberSession())
+      .mockResolvedValueOnce(memberReview(state, '1.0.2'))
+      .mockResolvedValueOnce(memberSession('19271f93-daa5-4029-a44f-20e991d158c3'))
+      .mockResolvedValueOnce(memberReview(state, '1.0.2'));
+    vi.stubGlobal('fetch', request);
+    const gate = render(<PendingGate />);
+    const button = { name: state === 'notice' ? 'Close' : 'Continue without accepting' };
+    fireEvent.click(await screen.findByRole('button', button));
+    expect(screen.queryByText('Review terms')).toBeNull();
+    const work = screen.getByText(state);
+    fireEvent.focus(window);
+    expect(await screen.findByText(state)).toBe(work);
+    gate.rerender(<PendingGate page="settings" />);
+    gate.rerender(<PendingGate page="account" />);
+    gate.rerender(<PendingGate />);
+    expect(screen.getByText(state)).toBeTruthy();
+    fireEvent.focus(window);
+    fireEvent.click(await screen.findByRole('button', button));
+    fireEvent.focus(window);
+    expect(await screen.findByRole('button', button)).toBeTruthy();
+    expect(request.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
+  },
+);
+
+test('only an explicit account review returns to the draft after deferral', async () => {
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('required'));
+  vi.stubGlobal('fetch', request);
+  const back = vi.fn();
+  const gate = render(<PendingGate page="account" onReturn={back} />);
+  fireEvent.click(await screen.findByText('required'));
+  expect(screen.getByRole('checkbox')).toBeTruthy();
+  gate.rerender(<PendingGate page="settings" onReturn={back} />);
+  gate.rerender(<PendingGate page="account" onReturn={back} />);
+  expect(back).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('required'));
+  fireEvent.click(screen.getByText('Continue without accepting'));
+  expect(back).toHaveBeenCalledTimes(1);
+  gate.rerender(<PendingGate onReturn={back} />);
+  fireEvent.click(screen.getByText('required'));
+  fireEvent.click(screen.getByText('Continue without accepting'));
+  expect(back).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+test('a failed refresh after current can reopen recovery and retry without writing', async () => {
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('current'))
+    .mockRejectedValueOnce(Error('offline'))
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('current'));
+  vi.stubGlobal('fetch', request);
+  render(<PendingGate />);
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+  await screen.findByText('current');
+  fireEvent.focus(window);
+  fireEvent.click(await screen.findByText('unavailable'));
+  fireEvent.click(screen.getByText('Retry'));
+  expect(await screen.findByText('current')).toBeTruthy();
+  expect(request.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
+});
+
+test('a late review cannot replace the current decision after focus refresh', async () => {
+  const stale = Promise.withResolvers<Response>();
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockReturnValueOnce(stale.promise)
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('current'));
+  vi.stubGlobal('fetch', request);
+  render(<PendingGate />);
+  await screen.findByText('waiting');
+  fireEvent.focus(window);
+  await screen.findByText('current');
+  await act(async () => stale.resolve(memberReview('required')));
+  expect(screen.getByText('current')).toBeTruthy();
+  expect(screen.queryByRole('checkbox')).toBeNull();
+});
+
+test('pending registration permits browser settings without unlocking Account', async () => {
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(pendingSession('first'))
+    .mockResolvedValueOnce(pendingReview());
+  vi.stubGlobal('fetch', request);
+  const gate = render(<PendingGate page="account" />);
+  expect(await screen.findByRole('checkbox')).toBeTruthy();
+  gate.rerender(<PendingGate page="settings" />);
+  expect(screen.getByText('Guest draft')).toBeTruthy();
+  gate.rerender(<PendingGate page="account" />);
+  expect(screen.getByRole('checkbox', { checked: false })).toBeTruthy();
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+test('deferred member discovery failure can be reopened and retried before a decision', async () => {
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockRejectedValueOnce(Error('offline'))
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('required'));
+  vi.stubGlobal('fetch', request);
+  render(<PendingGate />);
+  fireEvent.click(await screen.findByText('Continue without accepting'));
+  fireEvent.click(screen.getByText('unavailable'));
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  fireEvent.click(screen.getByText('Retry'));
+  expect(await screen.findByRole('checkbox', { checked: false })).toBeTruthy();
+  expect(request.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
+});
+
+test('return from Account waits for confirmation and never replays the triggering action', async () => {
+  const confirmation = Promise.withResolvers<Response>();
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('required'))
+    .mockReturnValueOnce(confirmation.promise)
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('current'));
+  vi.stubGlobal('fetch', request);
+  const back = vi.fn();
+  render(<PendingGate page="account" onReturn={back} />);
+  fireEvent.click(await screen.findByText('required'));
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(screen.getByRole('button', { name: 'Accept terms' }));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+  expect(back).not.toHaveBeenCalled();
+  await act(async () => confirmation.resolve(memberReview('current', '1.0.0', 'POST')));
+  expect(await screen.findByText('current')).toBeTruthy();
+  expect(back).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls.map(([, options]) => options?.method)).toEqual([
+    'GET',
+    'GET',
+    'POST',
     'GET',
     'GET',
   ]);
