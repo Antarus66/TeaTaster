@@ -51,9 +51,9 @@ After group 5 one integrator owns the combined checks and cleanup. Keep the refe
 
 - [x] 6.1 Run both backend verification modes and the populated upgrade check again. From `frontend/` run `npm run api:check`, `npm run api:test` and strict `npm run api:verify` on the integrated candidate. Record current evidence for every affected operation. Missing or failing checks block sign-off.
 - [x] 6.2 From `frontend/` inspect the permanent stories with `npm run storybook`. Run `npm run verify:design`, `npm run verify:frontend` and `npm run verify:journeys` through the gateway, including tasting publication, intensity, tracking, save, profile parity, style availability, history review and sharing. Review visual differences under the verification guide, preserve unrelated baselines and record results.
-- [ ] 6.3 During Apply, after successful comparison and verification, check references and local edits, then remove only this review's disposable exports, helpers and fixtures. Retain the approved evidence, Tea Garden, Porcelain and shared dependencies. Reopen permanent stories, verify retired IDs are absent, repeat affected catalog, design and frontend checks and record cleanup, results and any unresolved gaps.
+- [x] 6.3 During Apply, after successful comparison and verification, check references and local edits, then remove only this review's disposable exports, helpers and fixtures. Retain the approved evidence, Tea Garden, Porcelain and shared dependencies. Reopen permanent stories, verify retired IDs are absent, repeat affected catalog, design and frontend checks and record cleanup, results and any unresolved gaps.
 
-### Apply evidence and outstanding cleanup
+### Apply evidence and cleanup
 
 [Verification and visual comparisons](verification.md) cover the approved study, publication, preserved drafts, accessibility, API, backend and browser checks. All 12 comparisons against the live study matched the glaze, washes, seams and labels. The permanent catalog and development server in `/Users/Andrii/Code/Pet/tea-flow-d28/integration` agreed on these 25 affected stories. Each reopened without errors.
 
@@ -67,4 +67,11 @@ After group 5 one integrator owns the combined checks and cleanup. Keep the refe
 | `pages-live-tasting` | flowing-empty, flowing-hues, flowing-pending, flowing-phone, flowing-recovery |
 | `pages-review` | flowing-hues, shared-flowing-hues, unavailable-drawing |
 
-Task 6.3 remains open. No study files were removed. The original `pages-prototypes-glaze--j` lives only in the untracked study at `/Users/Andrii/Code/Pet/tea-taster/frontend/stories/MinimalistPrototype/color/glaze/GlazePrototype.stories.tsx`. Its absence on integration predates this work. The original `guide/Guide.tsx` imports the flowing wash helper. The host and vocabulary under `/Users/Andrii/Code/Pet/tea-taster/frontend/stories/IndependentWheelPrototype/` serve Tea Garden and Porcelain, which remain available as `pages-prototypes-independent-wheel--b` and `pages-prototypes-independent-wheel--c`. Parallel Apply limits edits to the batch worktrees. Complete the removal and post-removal checks in the owning checkout using the [prototype handoff](design.md#prototype-handoff) before archive.
+The owning checkout at `/Users/Andrii/Code/Pet/tea-taster` repeated all 12 comparisons after merge. Apply then retired the 38 temporary Storybook entries listed below. Both the development server and the static catalog confirmed their absence. Every permanent story above reopened without errors.
+
+| Removed under `frontend/stories/` | Retired Storybook IDs |
+| --- | --- |
+| `MinimalistPrototype.stories.tsx` and `MinimalistPrototype/`, including the glaze guide and the Flowing wash helper | `pages-prototypes-minimalist-wheel--m-1` through `m-9`, `pages-prototypes-minimalist-in-color--c-1` through `c-9`, `pages-prototypes-botanical-washes--b-1` through `b-9` and `pages-prototypes-glaze--a` through `j` |
+| The discarded Silk spectrum export, `IndependentWheelPrototype/art/Silk.tsx` and their exclusive options in the shared study | `pages-prototypes-independent-wheel--a` |
+
+Commit `320c7cb` preserves Tea Garden and Porcelain, their vocabulary, host and artwork. The retained IDs are `pages-prototypes-independent-wheel--b` and `pages-prototypes-independent-wheel--c`. Both desktop and phone screenshots matched the pre-cleanup versions byte for byte. The original eight reference screenshots and three integrated captures remain with this change.

@@ -4,7 +4,7 @@
 
 See the [proposal](proposal.md) and the [catalog](specs/wheel-catalog/spec.md), [wheel](specs/tasting-wheel/spec.md) and [layout](specs/aroma-tasting-layout/spec.md) requirements. The approved story is **10 · Confluence · Flowing hues**, export `J`, ID `pages-prototypes-glaze--j`. The user selected “10 is good” after approving the smaller fruit selection and requesting softer transitions.
 
-The study lives in the working files of `/Users/Andrii/Code/Pet/tea-taster` on `main` at `a02b5ed`. The Git revision alone omits these untracked files. [Open the temporary study](http://127.0.0.1:6024/?path=/story/pages-prototypes-glaze--j&panel=false) while it is available. The following captures and [ordered trilingual vocabulary and palette](references/vocabulary.json) travel with this change.
+The selected study was untracked in the original checkout at a02b5ed. Apply retired it after comparing it with the [permanent live tasting story](http://127.0.0.1:6024/?path=/story/pages-live-tasting--flowing-hues&panel=false). The following captures and [ordered trilingual vocabulary and palette](references/vocabulary.json) preserve the design decision.
 
 | Captured state | Desktop, 1440 × 900 | Phone, 390 × 844 |
 | --- | --- | --- |

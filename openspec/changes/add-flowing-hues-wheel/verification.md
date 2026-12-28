@@ -9,13 +9,13 @@ Original checkout `tea-taster` on main at a02b5ed. Isolated integration uses `co
 | Original Minimalist from `backend/tea/seed/minimalist.json` | 16 | 0 | 144 | 20 | 1 | 1 |
 | [Successor](references/vocabulary.json) | 16 | 44 | 136 | 12 | 2 | 3 |
 
-The retained keys map to the same aroma UUIDs, including sample-3-9 for Peach and bergamot for Bergamot. Resolve them on each installation. The public wheel exposes only revision and root. Full reads pair revision 3 with key minimal and style minimalist. Revision 3 was unused at this baseline. The availability migration is 0019. Use 0020 for a successor migration if needed.
+The retained keys map to the same aroma UUIDs, including sample-3-9 for Peach and bergamot for Bergamot. Resolve them on each installation. The public wheel exposes only revision and root. Full reads pair revision 3 with key minimal and style minimalist. Revision 3 was unused at this baseline. The availability migration is 0019. The publication uses the existing schema.
 
-All vocabulary labels were compared with the English, Ukrainian and Czech study in sequence and matched the original seeds. The eight captures in design.md record the acceptance states. Expect 16 white seams and 28 internal wash boundaries. On the original live Storybook, opening Sweet blossoms and pressing Escape restored the overview on wide English and compact Ukrainian and Czech. No application deployment or change to the original catalog is part of these checks.
+All vocabulary labels were compared with the English, Ukrainian and Czech study in sequence and matched the original seeds. The eight captures in design.md record the acceptance states. Expect 16 white seams and 28 internal wash boundaries. On the original live Storybook, opening Sweet blossoms and pressing Escape restored the overview on wide English and compact Ukrainian and Czech. The baseline comparison preceded the later local update recorded below.
 
 ## Ownership
 
-One change with asynchronous tasks. The wheels owner handles publication and backend tests. The artwork owner handles SVG rendering. The model owner handles shared coordinates, eligibility and previews. The coordinator integrates the companion browser, screen usage, API and gateway checks, and owns the OpenSpec checklist. Keep the approved live study in its original checkout while verifying replacement.
+One change with asynchronous tasks. The wheels owner handled publication and backend tests. The artwork owner handled SVG rendering. The model owner handled shared coordinates, eligibility and previews. The coordinator integrated the companion browser, screen usage, API and gateway checks, and owned the OpenSpec checklist. The original checkout kept the study available throughout comparison.
 
 ## Integrated implementation
 
@@ -91,18 +91,24 @@ The coordinator simulated the first offer of a historical wheel using the real v
 - At f1d67a5, `TEA_PARALLEL_CATALOG=1 npm run verify:frontend` passed in the clean verification checkout. This included code and architecture checks, 461 unit tests, 447 offline Storybook checks, 19 visual boards, the production build and continuity checks. No baselines or tolerances changed.
 
 - In integration, `TEA_PARALLEL_CATALOG=1 npm run verify:design` passed after the final UI changes at 5b2e11b. After the test-only timing adjustment the repeat passed all 461 unit and 447 catalog checks. The final board stage reported the intermittent desktop board 18 difference. Three further serial runs varied on boards 1 and 18. Their diff images matched those produced by the 8a39df1 control byte for byte. The same build passed 19 of 19 with `TEA_CANDIDATES=0 npm run test:boards -- --fully-parallel --workers=2`. Serial screenshot stability remains an existing test limitation.
-- All 25 affected stories listed in [the checklist](tasks.md#apply-evidence-and-outstanding-cleanup) were reopened against the final Storybook build and development index. No HTTP or story errors occurred.
+- All 25 affected stories listed in [the checklist](tasks.md#apply-evidence-and-cleanup) were reopened against the final Storybook build and development index. No HTTP or story errors occurred.
 
-### Remaining study cleanup
+### Merge and local publication
 
-The original worktree advanced to 1882046 while these checks ran. Its approved study remains untracked at `frontend/stories/MinimalistPrototype/color/glaze/GlazePrototype.stories.tsx` with its drawing helpers. IndependentWheelPrototype, including Tea Garden and Porcelain, is also untracked there. Neither tree entered the integration checkout. The live original catalog on port 6024 retained `pages-prototypes-glaze--j`. The built integration catalog contains the permanent stories. No temporary file was deleted.
+The coordinator removed the four clean worker worktrees after verifying their tips were reachable from integration. The isolated test projects were stopped. Local integration ended at `6a1f5bb`. The untracked proposal in the owning checkout matched the initial committed proposal. Commit `44511d4` merged the complete reviewed tree into main, keeping concurrent local work outside the merge. The three locale files retained the separate administration edits.
 
-The OpenSpec Parallel Apply workflow confines cleanup to this batch. The owning checkout must reconcile the untracked proposal and reviewed task status, check the study dependencies and retire only the selected disposable files there. Keep Tea Garden, Porcelain and required helpers. Verify the catalog again in that checkout before marking 6.3 and archiving. No changes were made to the original index or working files.
+After the merge, the local `seed_wheel` command advanced the existing free Minimalist from publication 4 to 5, revision 3 and artwork 2. It kept the default, three registered free wheels and administrator visibility. Minimalist and Lotus folio were visible. T room remained hidden and the three premium previews were unchanged. The original publication 4 returned the same tree, edition, timestamp and revision as before the update. The new gateway response matched the reference order, all 196 trilingual labels, all 60 family and subgroup colors, and all 136 retained aroma UUIDs from the previous publication. No production service, permissions or pricing changed.
 
-### Local handoff
+On the running local gateway, fresh desktop and phone sessions showed the selected free Minimalist with the new artwork. Both displayed 16 families and 44 subgroups. The wide view showed all 136 radial choices. Both opened Citrus by keyboard, made Lemon reachable and kept the correct edition after reload. The local picker journey also passed with the feature enabled.
 
-The isolated worker tips were confirmed clean and reachable from the integration branch before their worktrees were removed. Both isolated Compose projects and the batch Storybook server were stopped. The integration checkout and local branches remain. No release, live catalog update or rights approval took place.
+### Prototype retirement
 
-The untracked proposal in `/Users/Andrii/Code/Pet/tea-taster/openspec/changes/add-flowing-hues-wheel/` overlaps the files added on this branch and can block checkout or merge. At review time the only differing shared file was the task list. The branch also adds this report and the three integrated screenshots. Reconcile the proposal and protect the main checkout's local files first. The three locale files had concurrent administration edits. A read-only three-way merge against 1882046 preserved all six changed values per language.
+The [task record](tasks.md#apply-evidence-and-cleanup) lists the removed studies and retained IDs. Apply repeated the approved comparisons after merging, then removed the prototypes from the owning checkout. The development server and static catalog kept all 25 permanent stories and excluded all 38 retired IDs. The two retained studies matched at 1440 × 900 in English and 390 × 844 in Ukrainian. Each accepted a family change. The remaining study uses the design system and owns only its static fixture, illustrations and local example state. Removing the discarded variants also removed their drawing injection, overview and palette callbacks from the typed study props.
 
-For review from the integration checkout, use `git diff --stat a02b5ed..HEAD` for the whole batch and `git diff --stat 1882046..HEAD` for the wheel changes after the availability work.
+### Checks after cleanup
+
+In the owning checkout, `TEA_PARALLEL_CATALOG=1 npm run verify:design` passed lint, type checking, 461 unit tests, the static build and all 453 Storybook checks. The board stage reported the recurring difference on board 1. Two repeat runs identified board 18. The saved diffs matched the pre-merge control images byte for byte. All 19 passed on the same build with two workers, with no retries used on that pass. No references or comparison tolerances changed. The unrelated main checkout studies account for extra Storybook checks compared with the clean wheel commit.
+
+A clean checkout of `320c7cb` ran `TEA_PARALLEL_CATALOG=1 npm run verify:frontend`. Architecture, API fixtures, formatting, lint, type checking, 461 unit tests, the Storybook build and 449 catalog checks passed. The board stage stopped on the same two known pixel differences. After confirming the diff files were identical to the control, the coordinator ran the remaining stages separately. All 19 boards passed together with two workers on the final run without a retry. The production build and continuity check passed, covering 390 stories and discovering all 143 gateway journeys. The earlier full gateway run exercised the same application code. Only Storybook studies and OpenSpec artifacts changed after merge.
+
+No checks were waived. The serial paper rendering variation remains reproducible on the original code and is separate from the wheel. The 25 affected stories passed in both checkouts.
