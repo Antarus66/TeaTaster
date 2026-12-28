@@ -172,6 +172,7 @@ export const CloudyMountains: Story = {
     );
     await expect(card.querySelector('[data-tier=family] text')).toBeVisible();
     await expect(card.querySelector('[data-tier=group] text')).toBeVisible();
+    await expect(card.querySelector('[data-tier=note] text')).toBeVisible();
     card.focus();
     await context.userEvent.keyboard('{Enter}');
     await waitFor(async () =>

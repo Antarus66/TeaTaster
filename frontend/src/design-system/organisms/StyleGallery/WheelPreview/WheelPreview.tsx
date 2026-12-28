@@ -30,6 +30,8 @@ type DiskProps = {
 };
 
 function Disk({ wheel, size, moving, face, fanOpening }: DiskProps) {
+  // Keep the full Cloudy Mountains wheel in place from the still through the hover animation.
+  const projection = face === 'cloudy-mountains' || moving;
   const tree =
     wheel === 'shino'
       ? shinoTree
@@ -44,7 +46,7 @@ function Disk({ wheel, size, moving, face, fanOpening }: DiskProps) {
         width={size}
         aromaTree={tree}
         face={face}
-        projection={moving}
+        projection={projection}
         fanOpening={fanOpening}
         miniature={wheel === 'minimal' || wheel === 'shino' || !!face}
       />
