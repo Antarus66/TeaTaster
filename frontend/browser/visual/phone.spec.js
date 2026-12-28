@@ -1,3 +1,4 @@
+const { roomDefault } = require('#browser/shared/fixture.js');
 const { pattern } = require('#browser/shared/api/protocol.js');
 const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
@@ -285,6 +286,7 @@ test('Save cannot submit an earlier pick while a removal waits for local storage
 });
 
 test('tapping a curved taste word toggles its sector', async ({ page }) => {
+  await roomDefault(page);
   await page.goto('/new-degustation');
   const taste = page.locator('[data-ring="taste"]').filter({ hasText: 'Buttery' });
   const box = await taste.locator('textPath').boundingBox();

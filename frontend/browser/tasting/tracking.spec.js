@@ -184,5 +184,5 @@ test('live markers follow number without losing focus', async ({ page }) => {
   await page.getByLabel('Previous infusion').click();
   await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
   await expect(lemon).toHaveAttribute('data-selected', 'false');
-  await expect(svg.locator(':scope > g')).not.toHaveAttribute('transform', /scale/);
+  await expect(svg.locator(':scope > g[transform*="scale"]')).toHaveCount(0);
 });

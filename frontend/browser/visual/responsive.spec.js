@@ -1,3 +1,4 @@
+const { roomDefault } = require('#browser/shared/fixture.js');
 const { pattern, matches } = require('#browser/shared/api/protocol.js');
 const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
@@ -242,6 +243,7 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
 test('tracked workspace, validation, hidden groups and keyboard recovery', async ({
   page,
 }, info) => {
+  await roomDefault(page);
   await member(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/new-degustation');
