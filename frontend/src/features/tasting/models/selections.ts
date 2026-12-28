@@ -26,7 +26,7 @@ export function toggle(d: Draft, id: string, number = d.current): Draft {
 }
 
 // Preserve session strengths while numbered assignments are hidden, and vice versa.
-export function withPicks(d: Draft, picks: Draft['picks']): Draft {
+export function withPicks(d: Draft, picks: Draft['picks'], outer?: ReadonlySet<string>): Draft {
   if (!d.intensities) return { ...d, picks };
 
   const intensities: NonNullable<Draft['intensities']> = {};
@@ -35,6 +35,8 @@ export function withPicks(d: Draft, picks: Draft['picks']): Draft {
     const n = Number(key);
 
     for (const [id, value] of Object.entries(values)) {
+      if (outer && !outer.has(id)) continue;
+
       if (picks[id] && (!n || picks[id].includes(n))) (intensities[n] ??= {})[id] = value;
     }
   }

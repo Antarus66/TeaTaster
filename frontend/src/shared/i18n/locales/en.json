@@ -63,6 +63,11 @@
     "noname": "A stranger",
     "change-language": "Switch language"
   },
+  "wheelSwitch": {
+    "removed": "Removed when switching to {{wheel}}",
+    "undo": "Undo switch",
+    "failed": "This wheel couldn’t be loaded. Your tasting is unchanged."
+  },
   "degustation": {
     "no-degustations": "You have no degustations yet",
     "start-degustation": "Start a degustation"

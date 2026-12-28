@@ -63,6 +63,11 @@
     "noname": "Host",
     "change-language": "Změnit jazyk"
   },
+  "wheelSwitch": {
+    "removed": "Odebráno při změně na {{wheel}}",
+    "undo": "Vrátit změnu",
+    "failed": "Toto kolo se nepodařilo načíst. Vaše degustace se nezměnila."
+  },
   "degustation": {
     "no-degustations": "Zatím nemáte žádné degustace",
     "start-degustation": "Zahájit degustaci"

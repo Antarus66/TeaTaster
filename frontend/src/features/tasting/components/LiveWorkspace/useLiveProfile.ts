@@ -1,11 +1,13 @@
 import type { api } from '@/shared/http';
 import { useWheelLabels } from '@/features/tasting/hooks/useWheelLabels';
+import { useWheelSwitch } from '@/features/tasting/hooks/wheels/useWheelSwitch';
+import { languageFor } from '@/shared/i18n/format';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { liveProfile } from '@/features/tasting/models/infusions/liveProfile';
 import type { Draft } from '@/features/tasting/models/draft';
-import { AromaTree } from '@/shared/models/wheel';
+import { AromaTree, missingLanguages } from '@/shared/models/wheel';
 
 import { useDraft } from '@/features/tasting/hooks/useDraft';
 
@@ -21,6 +23,11 @@ export function useLiveProfile(
   const { edit } = useDraft();
   const recovery = useWheelLabels(draft, request);
   const { wheel } = recovery;
+  const retry =
+    recovery.unavailable && wheel && missingLanguages(wheel).includes(languageFor(language).key)
+      ? recovery.retry
+      : undefined;
+  const { picker, message } = useWheelSwitch(request, wheel);
   const tree = useMemo(() => wheel && new AromaTree(wheel.root), [wheel]);
   const profile = useMemo(
     () =>
@@ -47,5 +54,5 @@ export function useLiveProfile(
     });
   }
 
-  return { recovery, tree, profile, picks, group, changeInfusion };
+  return { retry, tree, profile, picks, group, changeInfusion, picker, message };
 }

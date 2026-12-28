@@ -18,7 +18,7 @@ export default function AromaList({
   if (!draft) return null;
 
   const removeAroma = (id: string, n?: number) =>
-    void edit((d) => (d.pending ? d : toggle(d, id, n)));
+    void edit((d) => (d.pending || d.wheel.id !== draft.wheel.id ? d : toggle(d, id, n)));
 
   return (
     <SelectionTray

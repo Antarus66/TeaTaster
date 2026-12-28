@@ -7,7 +7,7 @@ type State = {
   draft?: Draft;
   clear?: (draft: Draft) => Promise<void>;
   start: (tea?: number, leaf?: string) => void;
-  edit: (change: (d: Draft) => Draft) => Promise<boolean>;
+  edit: (change: (d: Draft) => Draft, stillCurrent?: () => boolean) => Promise<boolean>;
   acknowledge: (id: string, revision: number, result: number) => Promise<void>;
   resume: () => void;
 };

@@ -19,21 +19,30 @@ export function LiveWheel({ draft, tree, picks, size, group }: Props) {
     .filter((node) => !draft.tracking || draft.picks[node.id].includes(draft.current))
     .map((node) => node.id);
 
+  function sameWheel(current: Draft) {
+    return (
+      current.id === draft.id &&
+      current.owner === draft.owner &&
+      current.wheel.id === draft.wheel.id
+    );
+  }
+
   function change(id: string, value?: Intensity) {
     void edit((current) => {
       const activeGroup = current.tracking ? current.current : 0;
 
-      if (current.id !== draft.id || activeGroup !== group) return current;
+      if (!sameWheel(current) || activeGroup !== group) return current;
 
       return setIntensity(current, id, value);
     });
   }
 
-  const pickAroma = (node: Aroma) => void edit((current) => toggle(current, node.id));
+  const pickAroma = (node: Aroma) =>
+    void edit((current) => (sameWheel(current) ? toggle(current, node.id) : current));
 
   return (
     <Circle
-      key={draft.id + ':' + group + ':' + !!draft.pending}
+      key={[draft.id, draft.wheel.id, group, !!draft.pending].join(':')}
       width={size}
       aromaTree={tree}
       intensity={draft.pending ? undefined : { values: draft.intensities?.[group], change }}

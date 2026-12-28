@@ -1,0 +1,58 @@
+.notice {
+  position: fixed;
+  z-index: 1;
+  bottom: var(--tt-space-16);
+  inset-inline: var(--tt-space-12);
+  margin-inline: auto;
+  width: fit-content;
+  max-width: min(42rem, calc(100% - var(--tt-space-24)));
+  padding: var(--tt-space-8) var(--tt-space-8) var(--tt-space-8) var(--tt-space-16);
+  box-shadow: var(--tt-state-shadow);
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-8);
+}
+
+.notice > :first-child {
+  min-width: 0;
+  overflow: auto;
+  max-height: 25dvh;
+  padding-block: var(--tt-space-4);
+}
+
+.notice > button {
+  flex-shrink: 0;
+}
+
+.missing {
+  list-style: none;
+  margin: var(--tt-space-4) 0 0;
+  padding: 0;
+  color: var(--tt-color-soft);
+}
+
+.missing li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--tt-space-8);
+}
+
+@media (max-width: 570px) {
+  .notice {
+    bottom: auto;
+    top: calc(2 * var(--tt-size-target) + var(--tt-space-16));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    width: auto;
+    gap: var(--tt-space-4);
+  }
+
+  .notice > button:last-child {
+    grid-area: 1 / 2;
+  }
+
+  .notice > button:first-of-type {
+    justify-self: start;
+  }
+}

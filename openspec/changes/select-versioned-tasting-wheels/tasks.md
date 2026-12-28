@@ -22,8 +22,8 @@ The gallery worker owns design-system rendering, controls, localized gallery str
 
 The tasting worker owns tasting feature code and its tests. Reconciliation can proceed after 1.1. Wire screens only after the shared interface is available.
 
-- [ ] 4.1 Persist edition switches by stable ID across assignments and intensities. Test recovery, no overlap, failed reads, stale drafts, pending submissions and undo.
-- [ ] 4.2 Connect the live workspace to free wheel options and pinned reads, preserve unrelated form fields and surface passive undo. Cover the integrated feature with permanent stories and tests.
+- [x] 4.1 Persist edition switches by stable ID across assignments and intensities. Test recovery, no overlap, failed reads, stale drafts, pending submissions and undo.
+- [x] 4.2 Connect the live workspace to free wheel options and pinned reads, preserve unrelated form fields and surface passive undo. Cover the integrated feature with permanent stories and tests.
 
 ## 5. Contracts and integration
 

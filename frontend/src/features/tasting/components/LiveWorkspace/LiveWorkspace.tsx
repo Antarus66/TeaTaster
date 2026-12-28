@@ -1,6 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { languageFor } from '@/shared/i18n/format';
-import { missingLanguages } from '@/shared/models/wheel';
 import { useState } from 'react';
 
 import {
@@ -25,6 +23,7 @@ import { useWorkspacePanes } from '@/features/tasting/components/LiveWorkspace/u
 import { PaneSwitch } from '@/design-system/molecules/scroll/PaneSwitch';
 import { LiveWheel } from '@/features/tasting/components/LiveWorkspace/LiveWheel';
 import { useDraft } from '@/features/tasting/hooks/useDraft';
+import { WheelSwitchNotice } from '@/features/tasting/components/LiveWorkspace/WheelSwitchNotice/WheelSwitchNotice';
 import Save from '@/features/tasting/components/Save/Save';
 import { useLiveProfile } from '@/features/tasting/components/LiveWorkspace/useLiveProfile';
 import { AssignmentDialog } from '@/features/tasting/components/AssignmentDialog';
@@ -46,7 +45,7 @@ type LiveWorkspaceProps = {
 
 export function LiveWorkspace(props: LiveWorkspaceProps) {
   const { owner, refresh, signIn, initialDetails = null, remember, request } = props;
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { draft } = useDraft();
   const { ref, size } = useSquare();
   const guest = !!draft && !owner;
@@ -59,14 +58,10 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
   const tea = selection?.id === draft?.id ? selection : undefined;
   const teaName = tea?.name || t('ui.selectTea');
   const live = useLiveProfile(draft, panes.showSelections, request);
-  const { tree, picks, group } = live;
-  const showRetry =
-    live.recovery.unavailable &&
-    draft &&
-    missingLanguages(draft.wheel).includes(languageFor(i18n.language).key);
-  const notice = showRetry && (
+  const { tree, picks, group, retry, picker, message } = live;
+  const notice = retry && (
     <Alert role="status">
-      {t('ui.legacyWheel')} <Button onClick={live.recovery.retry}>{t('ui.retry')}</Button>
+      {t('ui.legacyWheel')} <Button onClick={retry}>{t('ui.retry')}</Button>
     </Alert>
   );
   const noticeInDetails = !phone && !dimensions.wide && panes.active;
@@ -172,29 +167,31 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
         paneSwitch
       )}
       {selectionsPanel}
-      {assigning &&
-        assigning.id === draft?.id &&
-        assigning.owner === draft.owner &&
-        !draft.pending && (
-          <AssignmentDialog draft={assigning} selected={picks} onClose={closeAssignment} />
-        )}
+      {assigning && (
+        <AssignmentDialog draft={assigning} selected={picks} onClose={closeAssignment} />
+      )}
     </div>
   );
 
   return (
-    <ProfileWorkspace
-      identity={draft ? draft.owner + ':' + draft.id : ''}
-      mode="live"
-      data={live.profile}
-      current={group || undefined}
-      pending={!!draft?.pending}
-      title={teaName}
-      facts={tea?.facts}
-      Scene={ProfileScene}
-      Panel={ProfilePanel}
-      onCurrent={live.changeInfusion}
-    >
-      {renderWorkspace}
-    </ProfileWorkspace>
+    <>
+      {message && <WheelSwitchNotice {...message} />}
+      <ProfileWorkspace
+        identity={draft ? draft.owner + ':' + draft.id : ''}
+        mode="live"
+        edition={draft?.wheel.edition}
+        picker={picker}
+        data={live.profile}
+        current={group || undefined}
+        pending={!!draft?.pending}
+        title={teaName}
+        facts={tea?.facts}
+        Scene={ProfileScene}
+        Panel={ProfilePanel}
+        onCurrent={live.changeInfusion}
+      >
+        {renderWorkspace}
+      </ProfileWorkspace>
+    </>
   );
 }
