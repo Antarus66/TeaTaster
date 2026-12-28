@@ -139,6 +139,7 @@ const successes = [
             { ...terms, state: 'registration', receipt: null },
             { ...terms, state: 'required', receipt: null },
             { ...terms, state: 'notice' },
+            { ...terms, state: 'dismissed' },
           ],
       [
         { ...terms, state: 'unknown' },

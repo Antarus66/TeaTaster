@@ -1,4 +1,6 @@
 export type * from '@/design-system/contracts';
+export { phoneRows } from '@/design-system/styles/layout/phoneRows';
+export { TermsNotice } from '@/design-system/templates/TermsNotice/TermsNotice';
 export { LegalLinks } from '@/design-system/templates/Legal/LegalLinks';
 export { LegalFooter } from '@/design-system/templates/Legal/LegalFooter';
 export { NoticeBody } from '@/design-system/templates/Legal/NoticeBody';

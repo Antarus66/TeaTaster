@@ -11,7 +11,13 @@ import styles from '@/design-system/templates/Legal/legal.module.css';
 
 const order: readonly NoticeKind[] = ['legal', 'privacy', 'terms', 'cookies'];
 
-export function LegalLinks({ version, locale }: { version?: string; locale?: string }) {
+type LegalLinksProps = {
+  version?: string;
+  locale?: string;
+  termsLabel?: string;
+};
+
+export function LegalLinks({ version, locale, termsLabel }: LegalLinksProps) {
   const { t, i18n } = useTranslation();
   const language = locale ?? i18n.language;
   const [reading, setReading] = useState<NoticeKind>();
@@ -28,7 +34,7 @@ export function LegalLinks({ version, locale }: { version?: string; locale?: str
       event.preventDefault();
       setReading(kind);
     };
-    const label = t('notices.' + kind, { lng: language });
+    const label = termsLabel ?? t('notices.' + kind, { lng: language });
 
     if (!entry) return <span key={kind}>{t('notices.unavailable', { lng: language })}</span>;
 
@@ -46,14 +52,18 @@ export function LegalLinks({ version, locale }: { version?: string; locale?: str
     );
   };
   return (
-    <div className={styles.links}>
-      {order.map(renderLink)}
+    <>
+      {termsLabel ? (
+        renderLink('terms')
+      ) : (
+        <div className={styles.links}>{order.map(renderLink)}</div>
+      )}
       <Dialog open={Boolean(reading)} onClose={close} aria-labelledby={heading} maxWidth="xs">
         <div className={styles.sheet}>
           {reading && <NoticeBody headingId={heading} entry={notice(reading, language, version)} />}
           <Button onClick={close}>{t('ui.close', { lng: language })}</Button>
         </div>
       </Dialog>
-    </div>
+    </>
   );
 }

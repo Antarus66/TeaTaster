@@ -122,7 +122,11 @@ function controls(url, data, headers) {
     const accept = ['registration', 'required'].includes(data.state);
     return {
       _links: { self: href(path) },
-      _actions: accept ? { 'accept-terms': action(path, 'accept-terms') } : {},
+      _actions: accept
+        ? { 'accept-terms': action(path, 'accept-terms') }
+        : data.state === 'notice'
+          ? { 'dismiss-notice': action(path + 'dismissals/', 'dismiss-notice') }
+          : {},
     };
   }
 

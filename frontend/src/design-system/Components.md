@@ -268,3 +268,15 @@ The parent link owns keyboard focus, destination and `aria-current="page"`.
 Use `Button` with `Text tone="error"` for destructive confirmation and
 place a focused Cancel button first. See the member navigation and Account
 stories for examples.
+
+## Informational terms updates
+
+Place one controlled `TermsNotice` after the page content. Use `ready`, `saving`
+or `failed` with the reviewed version and an explicit `onDismiss`. A failed
+review uses `unavailable` with `onRetry`. On compact layouts the notice uses
+a separate row. `LegalLinks` accepts `termsLabel` to show only the versioned
+terms reader. Reading and dismissal are independent of agreement.
+
+Use `phoneRows(diameter, footer)` for the live and saved tasting grids.
+It preserves the normal wheel size when there is room. A wrapped notice
+can use some of that space to keep the selection controls within reach.

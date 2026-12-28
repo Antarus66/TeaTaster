@@ -192,6 +192,16 @@ def check_outbox(inventory, storage, rollback):
 
 
 def check_terms(inventory, storage, state, rollback):
+    dismissal = "tea.TermsNoticeDismissal"
+    if rollback:
+        assert dismissal not in inventory["models"]
+    else:
+        model = inventory["models"].pop(dismissal)
+        inventory["order"].remove(dismissal)
+        assert model["table"] == "tea_termsnoticedismissal"
+        assert set(model["fields"]) == {"id", "user", "version"}
+        assert "terms_notice_once" in model["options"]
+        assert inventory["rows"].pop(dismissal) == []
     name = "tea.TermsReceipt"
     (receipt,) = storage["terms"]
     assert receipt["user_id"] == state["owner"]
@@ -315,6 +325,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "recoveryposition",
         "removalevent",
         "termsreceipt",
+        "termsnoticedismissal",
     ):
         storage[model] = new_permissions(rows, model)
     ledger = rows["migrations.Migration"]
@@ -331,6 +342,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0017_merge_styles_and_terms",
         wheel_contract.MIGRATION,
         wheel_contract.AVAILABILITY,
+        "0020_termsnoticedismissal",
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)

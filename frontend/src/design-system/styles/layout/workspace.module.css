@@ -41,7 +41,7 @@
 }
 
 .workspace {
-  height: calc(var(--visible-height, 100dvh) - 48px);
+  height: calc(var(--visible-height, 100dvh) - 48px - var(--notice-height, 0px));
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr) 270px;
   grid-template-rows: minmax(0, 1fr);

@@ -464,6 +464,7 @@ def check(root, reference):
     czech_contract.extend_runtime(runtime)
     v1_contract.extend_runtime(runtime)
     wheel_contract.extend_runtime(runtime)
+    terms_contract.extend_runtime(runtime)
     expected = v1_contract.expected_schema(czech_contract.expected_schema(schema))
     runtime["mixed"] = True
     return Run(root).run(

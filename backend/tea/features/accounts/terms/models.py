@@ -24,3 +24,20 @@ class TermsReceipt(models.Model):
         if not self._state.adding:
             raise ValueError("Receipts cannot be revised")
         return super().save(*args, **kwargs)
+
+
+class TermsNoticeDismissal(models.Model):
+    """A display preference, independent of evidence of acceptance."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    version = models.CharField(max_length=64, editable=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "version"), name="terms_notice_once"
+            ),
+        ]
+
+    def __str__(self):
+        return "Terms notice dismissal"

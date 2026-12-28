@@ -15,7 +15,7 @@ import {
   populatedAccount,
   unavailableAccount,
 } from '#verification/api/live/negotiated/account.mjs';
-import { registration } from '#verification/api/live/negotiated/registration.mjs';
+import { dismissal, registration } from '#verification/api/live/negotiated/registration.mjs';
 
 import {
   resourceReader,
@@ -143,7 +143,7 @@ async function readWheel(call) {
 export async function exercise(
   call,
   login,
-  { removeFixtures, stopDatabase, seedTeas, retire, changeAccess },
+  { removeFixtures, stopDatabase, seedTeas, seedNotice, retire, changeAccess },
 ) {
   check((await call('ready')).ready === true);
   await call('headReady');
@@ -180,6 +180,8 @@ export async function exercise(
   // The protected admin fixture cannot exercise ordinary member erasure.
   await changeAccess('member', member.user.id);
   await populatedAccount(call, login, member.user);
+  await seedNotice();
+  await dismissal(call);
   await removeFixtures();
   await unavailableAccount(call);
   await read('session', 'unavailable');

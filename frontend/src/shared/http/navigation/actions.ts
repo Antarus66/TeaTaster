@@ -18,6 +18,18 @@ type Contract = {
 };
 
 const contracts = new Map<string, Contract>([
+  [
+    'dismiss-notice',
+    {
+      operation: 'v2_dismiss_notice',
+      method: 'POST',
+      check: (body) =>
+        fields(body, ['version']) &&
+        typeof body.version === 'string' &&
+        body.version.length > 0 &&
+        body.version.length <= 64,
+    },
+  ],
   ['accept-terms', { operation: 'v2_accept_terms', method: 'POST', check: acceptance }],
   ['delete-account', { operation: 'v2_delete_account', method: 'DELETE' }],
   ['sign-out', { operation: 'v2_delete_session', method: 'DELETE' }],

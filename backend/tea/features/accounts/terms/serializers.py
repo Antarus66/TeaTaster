@@ -43,3 +43,7 @@ class TermsSerializer(serializers.Serializer):
     version = serializers.CharField()
     documents = TermsDocumentSerializer(many=True)
     receipt = TermsReceiptSerializer(allow_null=True)
+
+
+class TermsDismissalSerializer(StrictFieldsMixin, serializers.Serializer):
+    version = serializers.CharField(max_length=64, trim_whitespace=False)

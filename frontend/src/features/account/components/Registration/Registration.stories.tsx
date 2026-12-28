@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
+import { TermsNotice } from '@/design-system';
+import { LiveFixture, liveDraft } from '@stories/tasting/LiveFixture';
 import { Registration } from '@/features/account/components/Registration/Registration';
 
 const meta = {
@@ -36,4 +39,15 @@ export const Stale: Story = { args: { stage: 'stale' } };
 export const Unavailable: Story = { args: { stage: 'unavailable' } };
 export const Submitted: Story = { args: { stage: 'submitted' } };
 export const Renewal: Story = { args: { mode: 'required' } };
-export const Notice: Story = { args: { mode: 'notice' } };
+function NoticeExample() {
+  const [closed, setClosed] = useState(false);
+  const dismiss = () => setClosed(true);
+  const notice = !closed && <TermsNotice version="1.0.2" status="ready" onDismiss={dismiss} />;
+
+  return <LiveFixture draft={liveDraft} afterWorkspace={notice} />;
+}
+
+export const Notice: Story = {
+  parameters: { nextjs: { router: { pathname: '/new-degustation' } } },
+  render: () => <NoticeExample />,
+};
