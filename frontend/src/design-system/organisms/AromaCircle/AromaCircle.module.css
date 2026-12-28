@@ -48,6 +48,16 @@
   mask-size: 100% 100%;
 }
 
+/* Keep the grain on the moving paper as the 475-unit fan opens about its hinge. */
+.chartAnchor[data-fan-mask='true']:has([data-artwork='mountain'])::after {
+  clip-path: circle(47.5% at 50% var(--fan-hinge));
+  mask-image: conic-gradient(
+    var(--fan-start) at 50% var(--fan-hinge),
+    currentColor var(--fan-sweep),
+    transparent var(--fan-sweep)
+  );
+}
+
 .chartAnchor svg {
   display: block;
   -webkit-tap-highlight-color: transparent;

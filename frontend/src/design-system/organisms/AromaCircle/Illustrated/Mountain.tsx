@@ -1,6 +1,7 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import { memo, useId, useState, type KeyboardEvent } from 'react';
 import {
   arc,
+  fanGeometry,
   gilt,
   paper,
   polar,
@@ -18,7 +19,7 @@ import { Caption } from '@/design-system/organisms/AromaCircle/Illustrated/detai
 import { Row } from '@/design-system/organisms/AromaCircle/Illustrated/details/Row';
 import type { Plate, Family } from '@/design-system/organisms/AromaCircle/Illustrated/families';
 
-function List({ plate, family }: { plate: Plate; family: Family }) {
+const List = memo(function List({ plate, family }: { plate: Plate; family: Family }) {
   const height = Math.ceil(family.rows.length / 2);
   const gap = Math.min(40, 208 / height);
   const label = family.node.label(plate.language);
@@ -61,9 +62,11 @@ function List({ plate, family }: { plate: Plate; family: Family }) {
       {rows}
     </g>
   );
-}
+});
 
-export function Mountain({ plate, open = false }: { plate: Plate; open?: boolean }) {
+type Props = { plate: Plate; open?: boolean; opening?: number };
+
+export function Mountain({ plate, open = false, opening = 0 }: Props) {
   const clip = useId();
   const groups = open ? plate.families : [...plate.families, ...plate.inner];
   const [chosen, select] = useState<string>();
@@ -71,11 +74,15 @@ export function Mountain({ plate, open = false }: { plate: Plate; open?: boolean
     groups.find((g) => g.node.id === chosen) ??
     groups.find((g) => g.leaves.some((l) => plate.selected.includes(l.id))) ??
     groups[0];
-  const spread = 192 / groups.length;
+  // The wheel includes taste and character folds. Both edges meet below the
+  // hinge before the measured profile takes over with its own unequal sectors.
+  const { halfSweep, hinge } = fanGeometry(open ? 1 : opening);
+  const spread = (2 * halfSweep) / groups.length;
+  const details = Math.max(0, 1 - opening * 2);
   const panels = groups.map((family, index) => {
     const { node, leaves, color } = family;
     const label = node.label(plate.language);
-    const angle = open ? family.angle : (index + 0.5) * spread - 96;
+    const angle = open ? family.angle : (index + 0.5) * spread - halfSweep;
     const half = (open ? family.spread : spread) / 2;
     const count = leaves.filter((l) => plate.selected.includes(l.id)).length;
     const focus = family === active && !open;
@@ -112,25 +119,30 @@ export function Mountain({ plate, open = false }: { plate: Plate; open?: boolean
           opacity=".13"
         />
         <path d="M0-155V-473" stroke={paper} strokeWidth="1.8" />
-        <g transform={`translate(0 ${open ? -425 : -408}) rotate(${-angle})`}>
+        <g
+          opacity={1 - opening ** 3}
+          transform={`translate(0 ${open ? -425 : -408}) rotate(${-angle})`}
+        >
           <Motif id={family.motif} size={Math.min(open ? 45 : 64, half * rad * 655)} />
         </g>
-        <Caption
-          label={label}
-          r={open ? 384 : 343}
-          angle={angle}
-          width={half * rad * 600}
-          size={open ? 22 : 18}
-        />
-        <Beads plate={plate} family={family} r={open ? 365 : 310} spread={half * 2} />
-        {count > 0 && !open && <path d="M0-466L-6-458L0-450L6-458Z" fill={seal} stroke={paper} />}
+        <g opacity={1 - opening}>
+          <Caption
+            label={label}
+            r={open ? 384 : 343}
+            angle={open ? angle : 0}
+            width={half * rad * 600}
+            size={open ? 22 : 18}
+          />
+          <Beads plate={plate} family={family} r={open ? 365 : 310} spread={half * 2} />
+          {count > 0 && !open && <path d="M0-466L-6-458L0-450L6-458Z" fill={seal} stroke={paper} />}
+        </g>
       </g>
     );
   });
   const borders = [154, 164, 453, 460, 470].map((r) => (
     <path
       key={r}
-      d={arc(r, open ? -180 : -96, open ? 179.99 : 96)}
+      d={arc(r, -halfSweep, Math.min(179.99, halfSweep))}
       fill="none"
       stroke={gilt}
       strokeWidth={r === 460 ? 3 : 1.6}
@@ -143,9 +155,13 @@ export function Mountain({ plate, open = false }: { plate: Plate; open?: boolean
   ));
   return (
     <>
-      <Frame />
-      <g transform={open ? '' : 'translate(0 42)'}>
-        {!open && <Tassel />}
+      {open && <Frame />}
+      <g transform={open ? '' : `translate(0 ${hinge})`}>
+        {!open && (
+          <g opacity={details}>
+            <Tassel />
+          </g>
+        )}
         {panels}
         {!open && (
           <>
@@ -154,7 +170,7 @@ export function Mountain({ plate, open = false }: { plate: Plate; open?: boolean
                 <path d={sector(165, 306, 96)} />
               </clipPath>
             </defs>
-            <g clipPath={`url(#${clip})`} pointerEvents="none" opacity=".8">
+            <g clipPath={`url(#${clip})`} pointerEvents="none" opacity={0.8 * (1 - opening)}>
               <g transform="translate(0 -146) scale(1 1.05)">
                 <River width={705} />
               </g>
@@ -167,7 +183,7 @@ export function Mountain({ plate, open = false }: { plate: Plate; open?: boolean
             <circle r="25" fill={gilt} />
             <circle r="21" fill={paper} stroke={seal} />
             <circle r="13" fill={seal} />
-            {lists}
+            <g opacity={details}>{lists}</g>
           </>
         )}
       </g>

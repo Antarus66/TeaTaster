@@ -20,8 +20,11 @@ selected version and all three views. Refocus the tab to refresh the session.
 With the flag on, the gallery fetches current choices on open. In Django
 admin, **Wheels → Wheel availability** controls each free wheel and locked
 sample separately. Turning off a sample also removes it from the preview
-viewer. Even an account with a historical `premium_styles` grant can only
-preview the enabled samples. Only an active staff superuser can manage these
+viewer. [Premium wheels](https://app.launchdarkly.com/projects/default/flags/premium_wheels/targeting?env=test&selected-env=test)
+uses the separate `premium_wheels` boolean. Enable it in Test and keep Production
+off. With both flags on, accounts with the `premium_styles` grant can apply
+enabled visuals while tasting. Saved editions stay unchanged. Missing or false
+premium decisions and ungranted accounts keep the sample viewer. Only an active staff superuser can manage these
 choices. The administrator's free default applies with either flag setting.
 
 Private reviews always use their saved edition, including a previously

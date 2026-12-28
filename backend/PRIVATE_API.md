@@ -39,9 +39,10 @@ sign out or cancel a pending registration.
 
 The v2 session also returns `feature_flags` beside `user` and `csrf` in
 ordinary JSON and under `data` in negotiated JSON. The server publishes boolean
-`tea_taster_probe` and `tasting_styles` decisions. The latter controls the Style
-picker independently of `user.premium_styles`. Older sessions may omit the
-object or the style key. Missing decisions default to off. The server selects the
+`tea_taster_probe`, `tasting_styles` and `premium_wheels` decisions. The picker
+requires `tasting_styles`. Applying premium visuals also requires
+`premium_wheels` and the separate `user.premium_styles` grant. Older sessions
+may omit the object or either optional key. Missing decisions default to off. The server selects the
 subject and publishes keys from
 [`BROWSER_FLAGS`](config/flag_keys.py). A flag never
 authorizes an operation. See [release flags](../docs/feature-flags.md).

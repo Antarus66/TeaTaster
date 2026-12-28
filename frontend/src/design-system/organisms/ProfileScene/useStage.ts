@@ -283,6 +283,7 @@ export function useStage({
       state,
       model.planes.at(-1)?.height ?? 55,
       data.tracking ? model.planes.length : 0,
+      style,
       flowing,
     );
   const showLayer = Boolean(factory && glaze && frame && (tower || frame.lift > 0));

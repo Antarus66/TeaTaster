@@ -61,6 +61,7 @@ export function play(
   canvas: HTMLCanvasElement,
   size: number,
   failed: () => void,
+  setFanOpening: (progress: number) => void,
   flowing = false,
 ) {
   const model = flowing ? glazed : key === 'minimal' ? minimal : standard;
@@ -107,8 +108,12 @@ export function play(
       view,
       height,
       0,
+      style,
       flowing,
     );
+
+    if (frame.fanOpening !== undefined) setFanOpening(frame.fanOpening);
+
     disk.style.transform = 'matrix(' + frame.matrix.join(',') + ')';
     disk.style.setProperty('--unfold', String(frame.unfold));
     disk.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));

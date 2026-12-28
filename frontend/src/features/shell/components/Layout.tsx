@@ -23,7 +23,8 @@ function TastingShell({ children }: { children: ReactNode }) {
 
   if (owner.id !== user?.id) setOwner({ id: user?.id, generation: owner.generation + 1 });
 
-  const granted = !failed && user?.premium_styles === true;
+  const premiumEnabled = useFeatureFlag(FEATURE_FLAGS.PREMIUM_WHEELS);
+  const granted = premiumEnabled && !failed && user?.premium_styles === true;
   const access = stylesEnabled ? { granted, generation: owner.generation } : undefined;
   return (
     <ProfileHeaderScope access={access}>

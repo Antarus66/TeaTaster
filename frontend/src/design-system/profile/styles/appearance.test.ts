@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { useEditionAppearance } from '@/design-system/profile/styles/appearance';
+import { useEditionAppearance, useLiveStyle } from '@/design-system/profile/styles/appearance';
 import { artwork, included, premium, isFreeWheel } from '@/design-system/profile/styles/catalog';
 
 function edition(style: string, artwork_version = 1) {
@@ -67,4 +67,29 @@ test('only the paired Minimalist edition or public revision 3 enables Flowing hu
   expect(shared.result.current).toMatchObject(expected);
   expect(original.result.current).toMatchObject({ style: 'minimalist', flowing: false });
   expect(mismatch.result.current).toMatchObject({ failed: true, flowing: false });
+});
+
+test('live styles reset on grant loss, catalog removal, and account or draft changes', () => {
+  const initialProps = { scope: '1:draft', granted: true, enabled: [...premium] };
+  const { result, rerender } = renderHook(
+    ({ scope, granted, enabled }) => useLiveStyle(scope, granted, enabled),
+    { initialProps },
+  );
+
+  for (const change of [
+    { granted: false },
+    { enabled: [] },
+    { scope: '2:draft' },
+    { scope: '1:other' },
+  ]) {
+    act(() => result.current?.choose('brush'));
+    expect(result.current?.current).toBe('brush');
+    rerender({ ...initialProps, ...change });
+    expect(result.current?.current).toBeUndefined();
+    rerender(initialProps);
+    expect(result.current?.current).toBeUndefined();
+  }
+
+  rerender({ ...initialProps, granted: false });
+  expect(result.current).toBeUndefined();
 });

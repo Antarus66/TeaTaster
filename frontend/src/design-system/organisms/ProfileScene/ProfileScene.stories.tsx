@@ -239,6 +239,19 @@ export const InkCurrents: Story = { args: { style: 'brush', view: 'wheel' } };
 export const BrushWakes: Story = { args: { style: 'brush', names: false } };
 export const RipplePools: Story = { args: { style: 'ripple', names: false } };
 export const MountainFan: Story = { args: { style: 'folds', view: 'wheel' } };
+export const MountainFanTransition: Story = {
+  args: MountainFan.args,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-artwork="mountain"]')).toBeInTheDocument(),
+    );
+    await userEvent.click(canvas.getAllByRole('tab')[1]);
+    await waitFor(
+      () => expect(canvasElement.querySelector('[data-ready="2d"]')).toBeInTheDocument(),
+      { timeout: 5000 },
+    );
+  },
+};
 export const PaperFolds: Story = { args: { style: 'folds', names: false } };
 export const LotusSession: Story = { args: { style: 'lotus', fixture: 'session' } };
 export const SparseInk: Story = { args: { style: 'brush', fixture: 'sparse' } };

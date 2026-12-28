@@ -1,7 +1,8 @@
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { fixture } = require('#browser/shared/fixture.js');
 const { pattern, matches } = require('#browser/shared/api/protocol.js');
-const { respond } = require('#browser/shared/api/mocks.js');
+const { session: memberSession } = require('#browser/shared/contracts.js');
+const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -76,4 +77,52 @@ test('disabling the picker preserves a draft and its selected artwork', async ({
   enabled = true;
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(trigger).toHaveAccessibleName(/Lotus/);
+});
+
+test('live premium visuals require both the release decision and the account grant', async ({
+  page,
+}) => {
+  let enabled = false;
+  let granted = true;
+  await currentTerms(page);
+  await page.route(pattern('session/'), (route) =>
+    respond(route, {
+      ...memberSession('Member', { premium_styles: granted }),
+      feature_flags: { tea_taster_probe: false, tasting_styles: true, premium_wheels: enabled },
+    }),
+  );
+  await page.route(pattern('teas/**'), (route) =>
+    respond(route, { count: 0, results: [], next: null, previous: null }),
+  );
+  await page.route(pattern('tea-types/'), (route) => respond(route, []));
+  await page.goto('/new-degustation');
+  const trigger = page.locator('[data-trigger=gallery]');
+  const brush = page.locator('[data-style=brush]');
+  async function refresh() {
+    const response = page.waitForResponse(pattern('session/'));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await response;
+  }
+  await trigger.click();
+  await brush.click();
+  await expect(page.locator('[data-print=brush]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  enabled = true;
+  await refresh();
+  await trigger.click();
+  await expect(brush).toHaveAttribute('aria-pressed', 'false');
+  await brush.click();
+  await expect(trigger).toHaveAccessibleName(/Brush wakes/);
+  await expect(page.locator('svg[data-artwork=ink]').first()).toBeVisible();
+  enabled = false;
+  await refresh();
+  await expect(trigger).toHaveAccessibleName(/Glazed Cup/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  enabled = true;
+  granted = false;
+  await refresh();
+  await trigger.click();
+  await brush.click();
+  await expect(page.locator('[data-print=brush]')).toBeVisible();
 });

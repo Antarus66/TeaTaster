@@ -97,6 +97,7 @@
     "included": "Free",
     "active": "In use",
     "preview": "Preview",
+    "liveOnly": "These styles apply while you taste. Your tasting will be saved with {{wheel}}.",
     "sample": "Spring Mist · Six sample infusions",
     "note": "Still images from the Spring Mist sample.",
     "description": "Switching keeps the flavors both wheels share. You can switch wheels until you save.",
