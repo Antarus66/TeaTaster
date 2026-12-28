@@ -19,6 +19,7 @@ export type WorkspaceProps = Readonly<
     picker?: WheelPicker;
     data: ProfileData;
     title: string;
+    onInspect?: () => void;
     facts?: string;
     current?: number;
     Scene: ComponentType<SceneProps>;

@@ -7,8 +7,12 @@ import { clamp, ease, stops } from '@/design-system/profile/projection/projectio
 
 // One clock for both legs. Reversals start from the last committed pose, even
 // before the first frame or while zoom is returning to its default.
-export function useMotion({ state: { view }, onRest }: SceneProps, unavailable: boolean) {
-  const end = stops[view];
+export function useMotion(
+  { state: { view }, onRest }: SceneProps,
+  unavailable: boolean,
+  waiting = false,
+) {
+  const end = waiting ? stops.profile : stops[view];
   const [pose, setPose] = useState({ time: end, zoom: 1 });
   const current = useRef(pose);
   const rest = useEffectEvent(() => onRest?.(view));
@@ -18,6 +22,10 @@ export function useMotion({ state: { view }, onRest }: SceneProps, unavailable: 
   }, [pose]);
 
   useLayoutEffect(() => {
+    // A cold 3D import must not move or reset the current wheel or zoomed plan.
+    // On failure settle on the plan so a retry never animates from a lost scene.
+    if (waiting && !unavailable) return;
+
     const from = current.current;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const start = performance.now();
@@ -28,7 +36,9 @@ export function useMotion({ state: { view }, onRest }: SceneProps, unavailable: 
       if (frame) cancelAnimationFrame(frame);
 
       setPose({ time: end, zoom: 1 });
-      rest();
+
+      if (!waiting) rest();
+
       reduced?.removeEventListener('change', finish);
     }
 
@@ -53,11 +63,11 @@ export function useMotion({ state: { view }, onRest }: SceneProps, unavailable: 
 
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [end, unavailable]);
+  }, [end, unavailable, waiting]);
 
   return {
     ...pose,
-    moving: pose.time !== end,
+    moving: waiting || pose.time !== end,
     zoomTo: (zoom: number) => setPose({ time: end, zoom }),
   };
 }

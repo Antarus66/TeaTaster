@@ -236,21 +236,22 @@ def check_catalog(report, storage, rollback, translated):
     versions = rows["tea.WheelVersion"]
     nodes = rows["tea.CatalogNode"]
     ids = {row["seed"]: row["id"] for row in nodes}
-    assert len(nodes) == len(ids) == 341
-    assert len(catalog["new"]) == 171
-    assert len(catalog["family"]) == 104
+    assert len(nodes) == len(ids) == 401
+    assert len(catalog["new"]) == 231
+    assert len(catalog["family"]) == 164
     assert len(catalog["aroma"]) == 237
-    assert len(catalog["familyaroma"]) == 422
-    assert len(catalog["wheelfamily"]) == 176
-    assert [row["current_id"] for row in catalog["wheel"]] == [5, 2, 3, 6]
+    assert len(catalog["familyaroma"]) == 558
+    assert len(catalog["wheelfamily"]) == 236
+    assert [row["current_id"] for row in catalog["wheel"]] == [6, 2, 3, 5, 7]
     assert catalog["default"] == catalog["wheel"][0]["id"]
-    assert len(versions) == 6
+    assert len(versions) == 7
     assert versions[2]["root"] == versions[1]["root"]
     assert versions[3]["root"] == wheel_contract.minimal_tree(ids.__getitem__)
-    assert versions[4]["root"] == wheel_contract.flowing_tree(ids.__getitem__)
-    assert versions[4]["revision"] == 3
-    assert versions[5]["revision"] == 4
-    assert versions[5]["root"] == versions[4]["root"]
+    assert versions[4]["root"] == wheel_contract.shino_tree(ids.__getitem__)
+    assert versions[5]["root"] == wheel_contract.flowing_tree(ids.__getitem__)
+    assert versions[5]["revision"] == 3
+    assert versions[6]["revision"] == 4
+    assert versions[6]["root"] == versions[5]["root"]
 
     if not rollback:
         assert rows["tea.Head"][0].pop("default_wheel_id") == catalog["default"]
@@ -265,6 +266,7 @@ def check_catalog(report, storage, rollback, translated):
         expected = [wheel_contract.ROOM] * 2 + [
             wheel_contract.LOTUS,
             wheel_contract.MINIMAL,
+            wheel_contract.SHINO,
             wheel_contract.FLOWING,
             wheel_contract.CLOUDY,
         ]
@@ -345,8 +347,11 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0017_merge_styles_and_terms",
         wheel_contract.MIGRATION,
         wheel_contract.AVAILABILITY,
+        wheel_contract.SHINO_MIGRATION,
         "0020_termsnoticedismissal",
         wheel_contract.MOUNTAINS,
+        wheel_contract.MERGE_MIGRATION,
+        wheel_contract.CATALOG_JOIN,
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)

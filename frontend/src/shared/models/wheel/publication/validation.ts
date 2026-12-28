@@ -97,7 +97,7 @@ function checkNodes(items: unknown, colors: boolean, revision: number, outer?: S
   return leaves;
 }
 
-const freeStyles = new Set(['classic', 'lotus', 'minimalist', 'cloudy-mountains']);
+const freeStyles = new Set(['classic', 'lotus', 'minimalist', 'shino', 'cloudy-mountains']);
 const savedStyles = new Set([...freeStyles, 'brush', 'ripple', 'folds']);
 
 function positive(value: unknown): value is number {

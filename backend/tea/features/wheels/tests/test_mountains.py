@@ -11,7 +11,7 @@ from django.db import connections
 from django.test import TestCase, TransactionTestCase
 
 from ..models import CatalogNode, FamilyAroma, Head, Wheel, WheelFamily, WheelVersion
-from ..seeding import initialize_catalog, print_edition, seed
+from ..seeding import initialize_catalog, print_edition, seed, seed_shino
 from ..seeding.flowing import update_minimalist
 from ..seeding.mountains import add_cloudy_mountains
 from ..services import choose_default, publish_wheel, set_availability
@@ -34,6 +34,16 @@ def stock():
 
 
 class MountainEditionTests(TestCase):
+    def test_earlier_cloudy_publication_keeps_its_id_and_follows_shino(self):
+        stock()
+        add_cloudy_mountains()
+        original = Wheel.objects.get(key=KEY).current_id
+        call_command("seed_wheel")
+        offers = self.client.get("/api/v2/wheels/current/").json()["alternatives"]
+        self.assertEqual([row["key"] for row in offers[-2:]], ["shino", KEY])
+        self.assertEqual(offers[-1]["id"], original)
+        self.assertGreater(offers[-2]["id"], original)
+
     def test_exact_key_style_and_revision_before_legacy_artwork(self):
         for edition, revision in (
             (EDITION, 1),
@@ -84,6 +94,7 @@ class MountainSeedTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.source = stock()
+        seed_shino()
 
     def test_share_exact_tree_and_preserve_local_settings_and_edits(self):
         other = Wheel.objects.create(key="garden", name="Garden", style="lotus")
@@ -144,7 +155,11 @@ class MountainSeedTests(TestCase):
 
     def test_new_publication_can_replace_the_only_excluded_default(self):
         choose_default(Wheel.objects.get(key="room").pk)
-        hidden = [self.source.pk, Wheel.objects.get(key="lotus").pk]
+        hidden = [
+            self.source.pk,
+            Wheel.objects.get(key="lotus").pk,
+            Wheel.objects.get(key="shino").pk,
+        ]
         for choice in hidden:
             set_availability(choice, False)
         with self.settings(EXCLUDED_WHEEL_KEYS=("room",)):

@@ -262,7 +262,9 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
         return;
       }
 
-      const node = e.target instanceof Element ? outerLeaf(e.target, outer) : undefined;
+      if (!(e.target instanceof Element) || !e.currentTarget.contains(e.target)) return;
+
+      const node = outerLeaf(e.target, outer);
 
       if (!node) return;
 

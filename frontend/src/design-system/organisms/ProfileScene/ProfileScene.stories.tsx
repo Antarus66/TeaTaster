@@ -1,3 +1,4 @@
+import { cupSamples } from '@stories/profile/glazedCup';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor } from 'storybook/test';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
@@ -16,6 +17,7 @@ import {
   minimalTree,
   infusions,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { shinoData } from '@stories/profile/shino';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
 const minimalData = { tree: minimalTree, groups: infusions, tracking: true };
@@ -23,6 +25,7 @@ const flowingData = { ...minimalData, tree: flowingTree };
 type Example = {
   style?: TastingStyle;
   face?: FamilyDrawing;
+  sample?: keyof typeof cupSamples;
   fixture: keyof typeof profileFixtures;
   view: View;
   selection?: Selection;
@@ -33,6 +36,7 @@ type Example = {
 function SceneExample({
   style = 'classic',
   face,
+  sample,
   fixture,
   view,
   selection = { kind: 'all' },
@@ -41,7 +45,15 @@ function SceneExample({
 }: Example) {
   const { t } = useTranslation();
   const id = useId();
-  const data = face ? flowingData : style === 'minimalist' ? minimalData : profileFixtures[fixture];
+  const cupData = sample ? cupSamples[sample] : flowingData;
+  const data =
+    style === 'shino'
+      ? shinoData
+      : face
+        ? cupData
+        : style === 'minimalist'
+          ? minimalData
+          : profileFixtures[fixture];
   const [state, set] = useState<ProfileState>({
     ...profileState,
     view,
@@ -269,4 +281,65 @@ export const CloudyMountainsTower: Story = {
   args: { style: 'cloudy-mountains', view: 'tower', face: 'cloudy-mountains' },
   globals: phone,
   play: checkMountains,
+};
+
+const checkPetals: Story['play'] = async ({ canvasElement }) => {
+  await waitFor(
+    async () => {
+      const stage = canvasElement.querySelector('[data-surface="painted-petals"]');
+      await expect(stage).toHaveAttribute(
+        'data-points',
+        stage?.getAttribute('data-ready') === '2d' ? '8' : '43',
+      );
+    },
+    { timeout: 10000 },
+  );
+};
+export const ShinoProfile: Story = {
+  args: { style: 'shino', view: 'profile', selection: { kind: 'group', number: 2 }, names: false },
+  play: checkPetals,
+};
+export const ShinoTower: Story = {
+  args: { style: 'shino', view: 'tower' },
+  globals: phone,
+  play: checkPetals,
+};
+
+const cup = { style: 'minimalist', face: 'flowing', sample: 'reference' } as const;
+function verifyCup(view: '2d' | '3d', count: number): Story['play'] {
+  return async ({ canvasElement }) => {
+    await waitFor(
+      () =>
+        expect(canvasElement.querySelector('[data-ready="' + view + '"]')).toHaveAttribute(
+          'data-points',
+          String(count),
+        ),
+      { timeout: 10000 },
+    );
+  };
+}
+export const PearlTrails: Story = { args: { ...cup, view: 'profile' }, play: verifyCup('2d', 39) };
+export const GlazeRibbons: Story = { args: cup, play: verifyCup('3d', 39) };
+export const CupEmpty: Story = {
+  args: { ...cup, sample: 'empty', view: 'profile' },
+  play: verifyCup('2d', 0),
+};
+export const CupSession: Story = { args: { ...cup, sample: 'session' }, play: verifyCup('3d', 5) };
+export const CupSparse: Story = { args: { ...cup, sample: 'sparse' }, play: verifyCup('3d', 12) };
+export const CupDense: Story = {
+  args: { ...cup, sample: 'dense' },
+  globals: phone,
+  play: verifyCup('3d', 129),
+};
+export const CupRecovery: Story = {
+  args: cup,
+  play: async ({ canvasElement, canvas }) => {
+    await waitFor(() => expect(canvasElement.querySelector('[data-ready="3d"]')).toBeVisible(), {
+      timeout: 10000,
+    });
+    const surface = canvasElement.querySelector('canvas[aria-hidden="true"]');
+    await expect(surface).toBeInTheDocument();
+    surface?.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+    await expect(await canvas.findByRole('alert')).toBeVisible();
+  },
 };

@@ -1,3 +1,7 @@
+import { glazedLeaders } from '@/design-system/profile/glaze/leaders';
+import type { Glaze } from '@/design-system/profile/glaze/contract';
+import { paintBase } from '@/design-system/profile/glaze/draw';
+import { paintPearls } from '@/design-system/profile/glaze/pearl';
 import { maxRadius, polar, turn, type Geometry, type Vertex } from '@/shared/models/profile';
 import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
 
@@ -18,6 +22,17 @@ const { green, paper, panel, ink, muted } = tokens.color;
 // Every face, wash and point comes from the same outer leaves as the label map.
 type Labels = Map<string, { name: string; color: string }>;
 type Plane = Geometry['planes'][number];
+
+type PaintPoint = (mark: Mark, radius: number, opacity: number) => void;
+
+export type ProfileSurface = (
+  context: CanvasRenderingContext2D,
+  projection: Projection,
+  plane: Plane,
+  labels: Labels,
+  opacity: number,
+  trace?: string,
+) => void | PaintPoint;
 
 type Drawing = ReturnType<typeof drawing> & {
   labels: Labels;
@@ -157,6 +172,7 @@ function drawPoints(
   plane: Plane,
   strong: boolean,
   marks: Mark[],
+  paintPoint?: PaintPoint | void,
 ) {
   const { width, scale, lift, unfold } = frame;
 
@@ -177,6 +193,11 @@ function drawPoints(
       stroke(green, 1.5 * scale, alpha);
     }
 
+    if (paintPoint) {
+      paintPoint(mark, r, alpha);
+      continue;
+    }
+
     dot(mark, r + 0.85 * scale);
     fill(ink, alpha);
     dot(mark, r);
@@ -192,10 +213,14 @@ function drawAnnotations(
   slots: Level[],
   names: boolean,
   hover?: ProfilePoint,
+  glazed = false,
 ) {
   const { height } = frame;
 
-  if (names) leaders(ctx, frame, marks, selection, hover?.id);
+  if (names) {
+    const annotate = glazed ? glazedLeaders : leaders;
+    annotate(ctx, frame, marks, selection, hover?.id);
+  }
 
   if (hover) {
     for (const mark of marks) {
@@ -208,6 +233,8 @@ function drawAnnotations(
   }
 
   if (slots.length && frame.columns === 1) {
+    if (glazed && names) return;
+
     if (names) {
       ctx.beginPath();
       ctx.moveTo(slots[0].x, slots[0].y);
@@ -235,8 +262,14 @@ export function paint(
   labels: Labels,
   slots: Level[],
   hover?: ProfilePoint,
-  style: TastingStyle = 'classic',
+  appearance: {
+    style: TastingStyle;
+    glaze?: Glaze;
+    surface?: ProfileSurface;
+    preview?: boolean;
+  } = { style: 'classic' },
 ) {
+  const { style, glaze, surface } = appearance;
   const { width, height, lift, unfold } = frame;
   const { selection } = state;
   const group = 'number' in selection ? selection.number : undefined;
@@ -251,9 +284,23 @@ export function paint(
 
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
 
-  const contours = style === 'classic' || style === 'minimalist' || style === 'cloudy-mountains';
+  if (glaze) {
+    paintBase(ctx, frame, glaze, !!appearance.preview);
+    const pearls = paintPearls(ctx, frame, glaze, labels);
+    drawAnnotations(canvas, pearls, slots, state.names, hover, true);
+    ctx.restore();
 
-  if (contours) drawGrid(canvas, model, reveal);
+    return pearls;
+  }
+
+  const contours =
+    style === 'classic' ||
+    style === 'minimalist' ||
+    style === 'shino' ||
+    style === 'cloudy-mountains';
+  if (!surface && contours) {
+    drawGrid(canvas, model, reveal);
+  }
 
   // Paint points with their plane. Later planes must occlude earlier points.
   for (const plane of model.planes) {
@@ -262,7 +309,20 @@ export function paint(
     const emphasis = weight * reveal * (trace ? 0.4 : 1);
     const body = emphasis * (!trace && !group && model.planes.length > 1 ? 1 - 0.78 * flat : 1);
 
-    if (contours) {
+    let paintPoint: PaintPoint | void = undefined;
+
+    if (surface) {
+      ctx.save();
+      paintPoint = surface(
+        ctx,
+        frame,
+        plane,
+        labels,
+        weight * reveal * (!group && model.planes.length > 1 ? 1 - 0.64 * flat : 1),
+        trace,
+      );
+      ctx.restore();
+    } else if (contours) {
       drawSurface(canvas, plane, strong, emphasis, body);
     } else {
       const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;
@@ -278,7 +338,7 @@ export function paint(
       );
     }
 
-    drawPoints(canvas, plane, strong, marks);
+    drawPoints(canvas, plane, strong, marks, paintPoint);
   }
 
   drawAnnotations(canvas, marks, slots, state.names, hover);

@@ -265,3 +265,58 @@ test("the 1.0.2 snapshots reproduce the owner's complete review copy", () => {
     "55233ab2f3d129029935108ae961206aa24953ca48669af277c2e6109cd21f9c",
   );
 });
+
+test("1.0.3 adds reporting instructions without changing terms or privacy", () => {
+  const prior = frontend.documents.filter((row) => row.version === "1.0.2");
+  assert.equal(prior.length, 12);
+  for (const row of prior) {
+    const next = frontend.documents.find(
+      (candidate) =>
+        candidate.version === "1.0.3" &&
+        candidate.kind === row.kind &&
+        candidate.locale === row.locale,
+    );
+    assert.equal(next.preview, true);
+    assert.equal(next.requiresAcceptance, false);
+    if (row.kind !== "legal") {
+      assert.equal(next.text, row.text);
+      continue;
+    }
+    assert.ok(next.text.startsWith(row.text + "\n\n"));
+    const instructions = next.text.slice(row.text.length);
+    assert.match(instructions, /support@teawheel\.com/);
+    assert.match(instructions, /2011\/93/);
+  }
+});
+
+test("1.0.4 changes only privacy text and preserves the preview boundary", () => {
+  const rows = frontend.documents.filter((row) => row.version === "1.0.4");
+  assert.equal(rows.length, 12);
+  const cleanup = { en: "monthly cleanup", cs: "měsíčním úklidu", ua: "щомісячного очищення" };
+  for (const row of rows) {
+    assert.equal(row.preview, true);
+    assert.equal(row.requiresAcceptance, false);
+    const previous = frontend.documents.find(
+      (doc) =>
+        doc.version === "1.0.3" &&
+        doc.locale === row.locale &&
+        doc.kind === row.kind,
+    );
+    if (row.kind !== "privacy") {
+      assert.equal(row.text, previous.text);
+      continue;
+    }
+    const paragraphs = row.text.split("\n\n");
+    for (const label of [
+      "AWS", "Neon", "Databricks", "CloudFront",
+      row.locale === "ua" ? "Франкфурт" : "Frankfurt",
+      "THINline", "privacy@teawheel.com", "https://uoou.gov.cz",
+      "Google", "GitHub", "Facebook", cleanup[row.locale],
+    ]) {
+      assert.ok(row.text.includes(label), row.locale + " missing " + label);
+    }
+    // Case retention and infrastructure expiry have separate starting events.
+    assert.equal(paragraphs.filter((line) => /\b30\b.*\b90\b/.test(line)).length, 2);
+    assert.match(row.text, /\b15\b.*\b14\b/);
+  }
+});

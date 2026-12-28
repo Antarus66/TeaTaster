@@ -28,8 +28,8 @@ async function open(canvas: HTMLElement) {
   });
   await userEvent.click(action);
   const dialog = await within(document.body).findByRole('dialog');
-  await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(4);
-  await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(7);
+  await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(5);
+  await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(8);
   return dialog;
 }
 

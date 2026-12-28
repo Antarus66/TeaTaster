@@ -12,7 +12,7 @@ const draft = (page) => page.evaluate(() => localStorage.getItem('tea.drafts'));
 async function choose(page, key) {
   await trigger(page).press('Enter');
   const dialog = page.getByRole('dialog');
-  await expect(dialog.locator('[data-choose]')).toHaveCount(4);
+  await expect(dialog.locator('[data-choose]')).toHaveCount(5);
   await dialog.locator('[data-choose=' + key + ']').press('Enter');
   await expect(dialog).toHaveCount(0);
   await expect(trigger(page)).toBeFocused();

@@ -60,6 +60,7 @@ const cases = {
   v2CurrentTasting: 'GET /api/v2/wheels/current/ 200',
   v2Pinned: 'GET /api/v2/wheels/{id}/ 200',
   v2Room: 'GET /api/v2/wheels/{id}/ 200',
+  v2Shino: 'GET /api/v2/wheels/{id}/ 200',
   v2Lotus: 'GET /api/v2/wheels/{id}/ 200',
   v2Mountains: 'GET /api/v2/wheels/{id}/ 200',
   v2DefaultMountains: 'GET /api/v2/wheels/current/ 200',

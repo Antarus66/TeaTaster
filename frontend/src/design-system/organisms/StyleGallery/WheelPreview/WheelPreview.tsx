@@ -1,10 +1,12 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { usePaintedPetals } from '@/design-system/profile/styles/shino/painted';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import type { FamilyDrawing } from '@/shared/models/wheel';
 import { useSquare } from '@/shared/hooks';
 import {
   flowingTree,
+  shinoTree,
   minimalTree,
   profileTree,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
@@ -28,7 +30,14 @@ type DiskProps = {
 };
 
 function Disk({ wheel, size, moving, face, fanOpening }: DiskProps) {
-  const tree = face ? flowingTree : wheel === 'minimal' ? minimalTree : profileTree;
+  const tree =
+    wheel === 'shino'
+      ? shinoTree
+      : face
+        ? flowingTree
+        : wheel === 'minimal'
+          ? minimalTree
+          : profileTree;
   return (
     <AppearanceContext.Provider value={{ style: presentation(wheel) }}>
       <AromaCircle
@@ -37,7 +46,7 @@ function Disk({ wheel, size, moving, face, fanOpening }: DiskProps) {
         face={face}
         projection={moving}
         fanOpening={fanOpening}
-        miniature={wheel === 'minimal' || !!face}
+        miniature={wheel === 'minimal' || wheel === 'shino' || !!face}
       />
     </AppearanceContext.Provider>
   );
@@ -52,6 +61,9 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
   const canvas = useRef<HTMLCanvasElement>(null);
   const [hovering, setHovering] = useState(false);
   const [fanOpening, setFanOpening] = useState(0);
+
+  const petals = usePaintedPetals(wheel === 'shino' && open && hovering);
+  const currentSurface = useEffectEvent(() => petals.surface);
 
   function enter(event: PointerEvent) {
     if (
@@ -72,7 +84,16 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
     if (!open || !hovering || !size || !disk.current || !canvas.current) return;
 
     const preference = matchMedia(motion);
-    const cancel = play(wheel, disk.current, canvas.current, size, stop, setFanOpening, face);
+    const cancel = play(
+      wheel,
+      disk.current,
+      canvas.current,
+      size,
+      stop,
+      setFanOpening,
+      currentSurface,
+      face,
+    );
     window.addEventListener('blur', stop);
     preference.addEventListener('change', stop);
     return () => {
@@ -117,7 +138,14 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
           />
         </span>
       )}
-      {open && hovering && <canvas ref={canvas} width={size * 3} height={size * 3} />}
+      {open && hovering && (
+        <canvas
+          data-surface={petals.ready ? 'painted-petals' : undefined}
+          ref={canvas}
+          width={size * 3}
+          height={size * 3}
+        />
+      )}
     </span>
   );
 }

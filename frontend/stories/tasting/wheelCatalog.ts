@@ -1,4 +1,4 @@
-import { minimalTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { minimalTree, shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import type { Wheel, WheelOption } from '@/shared/types/wheel';
 import type { Draft } from '@/features/tasting/models/draft';
 
@@ -9,6 +9,10 @@ function option({ id, edition }: Wheel): WheelOption {
 }
 
 export function wheelCatalog(reference: Draft, glazed: Wheel, mountains: Wheel) {
+  const shinoRoot = shinoTree.raw;
+
+  if ('kind' in shinoRoot) throw Error('Expected the complete Shino specimen');
+
   const versions: Wheel[] = [
     glazed,
     {
@@ -20,6 +24,13 @@ export function wheelCatalog(reference: Draft, glazed: Wheel, mountains: Wheel) 
       ...reference.wheel,
       id: 3,
       edition: { key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
+    },
+    {
+      ...reference.wheel,
+      id: 6,
+      edition: { key: 'shino', name: 'Shino', style: 'shino', artwork_version: 1 },
+      revision: 1,
+      root: shinoRoot,
     },
     mountains,
   ];
@@ -48,5 +59,6 @@ export function wheelCatalog(reference: Draft, glazed: Wheel, mountains: Wheel) 
 
     return versions.find(({ id }) => path === 'wheels/' + id + '/');
   }
-  return { draft, room, read };
+  const shino: Draft = { ...draft, wheel: { ...versions[3], alternatives } };
+  return { draft, room, read, shino };
 }

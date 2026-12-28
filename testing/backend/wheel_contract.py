@@ -9,6 +9,8 @@ from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
 AVAILABILITY = "0019_wheel_availability"
+CATALOG_JOIN = "0022_merge_shino_mountains"
+CATALOG_JOIN_DIGEST = "f61873e0e51e3a848dcb02d147a0624c234ba4ce28b9663ed814ab0128f7eee0"
 MOUNTAINS = "0021_cloudy_mountains"
 MOUNTAINS_DIGEST = "25250bb7bea6204d102a34f519534313fcb4cb857f476663840fdcb0ef396bc4"
 CLOUDY = dict(
@@ -27,6 +29,50 @@ FLOWING = MINIMAL | {"artwork_version": 2}
 FLOWING_DIGEST = "efeb288e1fc4c4338e0272e599970ff652463985c26ff5d548b1ff5390d40c37"
 ROOM = dict(key="room", name="Tea Room", style="classic", artwork_version=1)
 LOTUS = dict(key="lotus", name="Lotus folio", style="lotus", artwork_version=1)
+
+
+MERGE_MIGRATION = "0021_merge_shino_terms"
+MERGE_DIGEST = "66030a0dbf97e466ac6303c7c4acdfdd12e18ed62b04b73a937e37a88a63faf1"
+SHINO_MIGRATION = "0020_shino"
+SHINO_DIGEST = "5637d76111917340bc7bbbccb4ab2c6a4bb4889ad54042f0710c9d1111900837"
+SHINO_SAMPLE = "ba8fdb9247214177c3ac3e298ac0ae1139cff5f42015e17aee13587fab8f4346"
+SHINO = dict(key="shino", name="Shino", style="shino", artwork_version=1)
+
+
+def shino_tree(identifier):
+    data = (SEED / "shino.json").read_bytes()
+    if fingerprint(data) != SHINO_SAMPLE:
+        raise ValueError("Check the selected Shino fixture.")
+    notes = {
+        row["id"]: row
+        for group in json.loads((SEED / "minimalist.json").read_bytes())
+        for row in group["notes"]
+    }
+    families = []
+    for i, raw in enumerate(json.loads(data)):
+        groups = []
+        for j, entry in enumerate(raw.pop("groups")):
+            children = [
+                notes[key] | dict(kind="leaf", color="", id=identifier(key))
+                for key in entry.pop("aromas")
+            ]
+            groups.append(
+                dict(
+                    entry,
+                    kind="category",
+                    id=identifier(f"shino-group-{i}-{j}"),
+                    children=children,
+                )
+            )
+        families.append(
+            dict(
+                raw,
+                kind="category",
+                id=identifier(f"shino-family-{i}"),
+                children=groups,
+            )
+        )
+    return dict(color="white", children=families)
 
 
 def minimal_tree(identifier):
@@ -91,7 +137,19 @@ def extend_runtime(runtime):
     runtime["migrations"][MIGRATION + ".py"] = MIGRATION_DIGEST
     runtime["migrations"][AVAILABILITY + ".py"] = AVAILABILITY_DIGEST
     runtime["migrations"][MOUNTAINS + ".py"] = MOUNTAINS_DIGEST
-    runtime["seed"]["applied"].extend([MIGRATION, AVAILABILITY, MOUNTAINS])
+    runtime["migrations"][SHINO_MIGRATION + ".py"] = SHINO_DIGEST
+    runtime["migrations"][MERGE_MIGRATION + ".py"] = MERGE_DIGEST
+    runtime["migrations"][CATALOG_JOIN + ".py"] = CATALOG_JOIN_DIGEST
+    runtime["seed"]["applied"].extend(
+        [
+            MIGRATION,
+            AVAILABILITY,
+            SHINO_MIGRATION,
+            MOUNTAINS,
+            MERGE_MIGRATION,
+            CATALOG_JOIN,
+        ]
+    )
     keys = set(runtime["seed"]["keys"])
     minimal_tree(keys.add)
     if len(keys) != 281:
@@ -104,19 +162,24 @@ def extend_runtime(runtime):
     flowing_tree(collect)
     if len(keys) != 341:
         raise ValueError("Expected 16 family and 44 subgroup identifiers.")
+    shino_tree(keys.add)
+    if len(keys) != 401:
+        raise ValueError("Shino must reuse 136 existing aromas.")
     runtime["seed"]["keys"] = sorted(keys)
 
 
 def check_editions(wheels):
     """Check all additional trees before the original two digests."""
-    first, room, lotus, minimal, flowing, cloudy = wheels
+    first, room, lotus, minimal, flowing, shino, cloudy = wheels
+    if shino != {"id": 6, "revision": 1, "root": shino_tree(str)}:
+        raise ValueError("Shino differs from the selected design.")
     if lotus != room | {"id": 3}:
         raise ValueError("Lotus no longer matches the reference.")
     if minimal != {"id": 4, "revision": 1, "root": minimal_tree(str)}:
         raise ValueError("Minimalist differs from the selected design.")
     if flowing != {"id": 5, "revision": 3, "root": flowing_tree(str)}:
         raise ValueError("Flowing hues differs from the selected design.")
-    if cloudy != {"id": 6, "revision": 4, "root": flowing["root"]}:
+    if cloudy != {"id": 7, "revision": 4, "root": flowing["root"]}:
         raise ValueError("Cloudy Mountains differs from the verified Glazed Cup tree.")
     return [first, room]
 
@@ -207,7 +270,8 @@ def extend_http(projected):
                     FLOWING | {"id": 5},
                     ROOM | {"id": 2},
                     LOTUS | {"id": 3},
-                    CLOUDY | {"id": 6},
+                    SHINO | {"id": 6},
+                    CLOUDY | {"id": 7},
                 ],
                 previews=PREVIEWS,
             )

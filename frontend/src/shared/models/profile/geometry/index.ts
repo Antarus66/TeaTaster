@@ -54,7 +54,11 @@ function contour(points: ProfilePoint[]) {
 
 // The complete pinned ordering and last recorded number set the scales.
 // No selection, locale, measurements or viewport participate in this model.
-export function profileGeometry({ tree, groups }: ProfileData, face?: FamilyDrawing) {
+export function profileGeometry(
+  { tree, groups }: ProfileData,
+  face?: FamilyDrawing,
+  pinned?: ReadonlyMap<string, number>,
+) {
   const outer = tree ? layout(tree).outer : [];
   const angles =
     tree && face
@@ -76,7 +80,7 @@ export function profileGeometry({ tree, groups }: ProfileData, face?: FamilyDraw
       const recorded = intensities?.[id];
       const level = recorded ?? 4;
       const radius = (maxRadius * level) / 5;
-      const angle = angles[index];
+      const angle = pinned?.get(id) ?? angles[index];
       points.push({ id, number, recorded, level, angle, radius, ...polar(angle, radius, height) });
     });
 

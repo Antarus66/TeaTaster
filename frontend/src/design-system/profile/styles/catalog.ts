@@ -2,13 +2,14 @@ import type { TFunction } from 'i18next';
 import { resolveDrawing } from '@/shared/models/wheel';
 import { previewKeys, type WheelEdition, type WheelOption } from '@/shared/types/wheel';
 
-export const included = ['minimalist', 'classic', 'lotus', 'cloudy-mountains'] as const;
+export const included = ['minimalist', 'classic', 'lotus', 'shino', 'cloudy-mountains'] as const;
 export const premium = previewKeys;
 export type PremiumStyle = (typeof premium)[number];
 export type TastingStyle = (typeof included)[number] | PremiumStyle;
 export type FreeWheel = WheelOption & { readonly style: (typeof included)[number] };
 
 export const artwork = {
+  shino: 'shino',
   minimalist: 'minimalist',
   classic: 'classic',
   lotus: 'lotus',
@@ -30,6 +31,7 @@ export const previewDrawing = {
   minimalist: 'minimal',
   classic: 'room',
   lotus: 'lotus',
+  shino: 'shino',
   'cloudy-mountains': 'cloudy-mountains',
 } as const satisfies Record<FreeWheel['style'], string>;
 

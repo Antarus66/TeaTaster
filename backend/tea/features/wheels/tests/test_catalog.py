@@ -42,6 +42,7 @@ class EditionTests(TestCase):
         cls.minimal = Wheel.objects.get(key="minimal")
         cls.room = Wheel.objects.get(key="room")
         cls.lotus = Wheel.objects.get(key="lotus")
+        cls.shino = Wheel.objects.get(key="shino")
         cls.mountains = Wheel.objects.get(key="cloudy-mountains")
 
     def test_free_choices_pinned_ids_and_complete_compositions(self):
@@ -53,7 +54,13 @@ class EditionTests(TestCase):
             current["alternatives"],
             [
                 wheel.edition | {"id": wheel.current_id}
-                for wheel in (self.minimal, self.room, self.lotus, self.mountains)
+                for wheel in (
+                    self.minimal,
+                    self.room,
+                    self.lotus,
+                    self.shino,
+                    self.mountains,
+                )
             ],
         )
         for choice in current["alternatives"]:
@@ -81,6 +88,26 @@ class EditionTests(TestCase):
         self.assertNotIn(lime, earlier)
         self.assertTrue({lime, fruit}.isdisjoint(minimal))
         self.assertTrue({lime, fruit} <= outer.keys())
+
+    def test_shino_has_its_own_tree_and_reuses_all_aromas(self):
+        tree = self.shino.current.root
+        self.assertEqual(self.shino.edition["style"], "shino")
+        self.assertEqual(len(tree["children"]), 16)
+        groups = [g for f in tree["children"] for g in f["children"]]
+        self.assertEqual(len(groups), 44)
+        leaves = dict(iter_leaf_eligibility(tree))
+        self.assertEqual((len(leaves), sum(leaves.values())), (136, 136))
+        self.assertEqual(len(list(iter_leaf_eligibility(tree["children"][3]))), 12)
+        self.assertEqual(
+            set(leaves), set(dict(iter_leaf_eligibility(self.minimal.current.root)))
+        )
+        choose_default(self.room.pk)
+        old_id = self.shino.current_id
+        call_command("seed_wheel")
+        self.shino.refresh_from_db()
+        self.assertEqual(self.shino.current_id, old_id)
+        self.assertEqual(Head.objects.get().default_wheel, self.room)
+        self.assertEqual(publish_wheel(self.shino.pk).root, tree)
 
     def test_admin_permissions_default_selection_and_reseed(self):
         path = "/admin/tea/wheel/"
@@ -224,7 +251,7 @@ class EditionTests(TestCase):
         self.assertEqual(current["id"], self.room.current_id)
         self.assertEqual(
             [option["key"] for option in current["alternatives"]],
-            ["room", "lotus", "cloudy-mountains"],
+            ["room", "lotus", "shino", "cloudy-mountains"],
         )
         pinned = self.client.get(f"/api/v2/wheels/{historical.pk}/").json()
         self.assertEqual(pinned["edition"], historical.edition)

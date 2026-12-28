@@ -1,3 +1,4 @@
+import type { ProfileSurface } from '@/design-system/profile/projection/paint';
 import { createContext, useContext, useState } from 'react';
 import { resolveDrawing, familyDrawing, type FamilyDrawing } from '@/shared/models/wheel';
 import {
@@ -10,7 +11,12 @@ import {
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { ProfileRoute } from '@/shared/types/profile';
 
-type Appearance = { style: TastingStyle; face?: FamilyDrawing; recover?: () => void };
+type Appearance = {
+  surface?: ProfileSurface;
+  style: TastingStyle;
+  face?: FamilyDrawing;
+  recover?: () => void;
+};
 export const AppearanceContext = createContext<Appearance>({ style: 'classic' });
 export const useAppearance = () => useContext(AppearanceContext);
 

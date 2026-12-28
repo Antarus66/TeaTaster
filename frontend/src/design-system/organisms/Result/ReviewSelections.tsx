@@ -1,10 +1,7 @@
-import { useTranslation } from 'react-i18next';
-
 import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
-import type { projectReview } from '@/shared/models/tasting';
-
 import {
+  ShinoShelf,
   ChipList,
   FlavorChip,
   Landscape,
@@ -13,6 +10,10 @@ import {
   ScrollPanel,
   ScrollTray,
 } from '@/design-system';
+import { useTranslation } from 'react-i18next';
+
+import type { projectReview } from '@/shared/models/tasting';
+
 import { intensityLabel } from '@/design-system/labels/intensity';
 
 import styles from '@/design-system/styles/review.module.css';
@@ -106,6 +107,7 @@ export function ReviewSelections({ model, selected, phone, tracking, active, cho
       className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${phoneStyles.picks}`}
     >
       {face && model.tree && <FamilyBrowser tree={model.tree} selected={selected} />}
+      <ShinoShelf />
       <ScrollTray
         className={`tray ${workspaceStyles.tray}`}
         role="region"

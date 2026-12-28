@@ -1,3 +1,5 @@
+import { glazeData, type CreateTower } from '@/design-system/profile/glaze/contract';
+import { useTowerLayer } from '@/design-system/profile/glaze/useTower';
 import {
   useEffect,
   useId,
@@ -10,17 +12,19 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { FamilyDrawing } from '@/shared/models/wheel';
+import { shinoAngles, type FamilyDrawing } from '@/shared/models/wheel';
 import { profileGeometry } from '@/shared/models/profile';
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
 import { levels } from '@/design-system/profile/projection/annotations';
+import { usePaintedPetals } from '@/design-system/profile/styles/shino/painted';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import {
   clamp,
   hitTest,
   initialCamera,
+  glazedCamera,
   matches,
   projection,
   type Mark,
@@ -44,7 +48,12 @@ type Hint = XY & {
   tapped?: boolean;
 };
 
-export type StageProps = SceneProps & ReturnType<typeof useMotion> & { failed: () => void };
+export type StageProps = SceneProps &
+  ReturnType<typeof useMotion> & {
+    failed: () => void;
+    towerFailed?: () => void;
+    factory?: CreateTower;
+  };
 
 function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () => void) {
   const [bounds, resize] = useState<DOMRectReadOnly>();
@@ -81,7 +90,16 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
 function useStageModel(data: SceneProps['data'], state: SceneProps['state'], face?: FamilyDrawing) {
   const { t, i18n } = useTranslation();
   const { selection } = state;
-  const model = useMemo(() => profileGeometry(data, face), [data, face]);
+  const { style } = useAppearance();
+  const model = useMemo(
+    () =>
+      profileGeometry(
+        data,
+        face,
+        style === 'shino' && data.tree ? shinoAngles(data.tree) : undefined,
+      ),
+    [data, style, face],
+  );
   const labels = useMemo(
     () =>
       new Map(
@@ -189,8 +207,9 @@ function useStageCamera(
   zoomTo: (zoom: number) => void,
   moving: boolean,
   show: (hint: Hint | undefined) => void,
+  home: typeof initialCamera,
 ) {
-  const [camera, orient] = useState(initialCamera);
+  const [camera, orient] = useState(home);
 
   function act(key: string) {
     if (moving) return;
@@ -199,7 +218,7 @@ function useStageCamera(
     const { tilt, azimuth } = camera;
     switch (key) {
       case 'Home':
-        orient(initialCamera);
+        orient(home);
         zoomTo(1);
         break;
       case '-':
@@ -235,10 +254,15 @@ export function useStage({
   zoomTo,
   moving,
   failed,
+  towerFailed = failed,
+  factory,
 }: StageProps) {
-  const { style, recover, face } = useAppearance();
+  const { style, recover, face, surface: override } = useAppearance();
+  const flowing = face === 'flowing';
   // The glazed disk uses nonuniform angles. A generic disk would misplace its points.
   const projectionFailure = !face && style !== 'classic' && recover ? recover : failed;
+  const petals = usePaintedPetals(style === 'shino' && !override);
+  const surface = override ?? petals.surface;
   const { t, i18n } = useTranslation();
   const { view, selection } = state;
   const tower = view === 'tower';
@@ -251,8 +275,18 @@ export function useStage({
   const marks = useRef<Mark[]>([]);
   const profile = useStageModel(data, state, face);
   const { model, labels } = profile;
+  const glaze = useMemo(
+    () => (flowing ? glazeData(model, selection) : undefined),
+    [model, flowing, selection],
+  );
   const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
-  const { camera, orient, act } = useStageCamera(zoom, zoomTo, moving, show);
+  const { camera, orient, act } = useStageCamera(
+    zoom,
+    zoomTo,
+    moving,
+    show,
+    flowing ? glazedCamera : initialCamera,
+  );
   const frame =
     bounds &&
     projection(
@@ -264,7 +298,10 @@ export function useStage({
       model.planes.at(-1)?.height ?? 55,
       data.tracking ? model.planes.length : 0,
       style,
+      flowing,
     );
+  const showLayer = Boolean(factory && glaze && frame && (tower || frame.lift > 0));
+  const layer = useTowerLayer(showLayer ? factory : undefined, frame, glaze, towerFailed);
   const slots =
     frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
 
@@ -289,8 +326,16 @@ export function useStage({
 
       if (!ctx) return projectionFailure();
 
-      marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, style);
+      marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, {
+        style,
+        glaze,
+        surface,
+      });
       const stage = el.parentElement!;
+
+      if (petals.ready) stage.dataset.surface = 'painted-petals';
+      else delete stage.dataset.surface;
+
       stage.dataset.points = String(marks.current.length);
       stage.dataset.labels = String(marks.current.filter((m) => m.label).length);
 
@@ -389,6 +434,8 @@ export function useStage({
   return {
     ...profile,
     face,
+    layer,
+    showLayer,
     t,
     tower,
     help,

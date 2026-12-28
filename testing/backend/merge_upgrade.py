@@ -11,6 +11,9 @@ CATALOG = ("tea", "0018_wheel_catalog")
 DISMISSALS = ("tea", "0020_termsnoticedismissal")
 MOUNTAINS = ("tea", "0021_cloudy_mountains")
 AVAILABILITY = ("tea", "0019_wheel_availability")
+JOINED = ("tea", "0021_merge_shino_terms")
+SHINO = ("tea", "0020_shino")
+CATALOG_JOIN = ("tea", "0022_merge_shino_mountains")
 
 
 def check_history(start):
@@ -52,18 +55,24 @@ def check_history(start):
     other = LAUNCH if start == STYLES else STYLES
     assert other not in executor.loader.applied_migrations
     assert not executor.loader.graph.nodes[MERGED].operations
-    assert executor.loader.graph.leaf_nodes("tea") == [MOUNTAINS]
+    assert not executor.loader.graph.nodes[JOINED].operations
+    assert executor.loader.graph.leaf_nodes("tea") == [CATALOG_JOIN]
     executor.migrate([CATALOG])
     executor = MigrationExecutor(connection)
     executor.migrate([AVAILABILITY])
     executor = MigrationExecutor(connection)
     assert not executor.migration_plan([AVAILABILITY])
-    executor.migrate([DISMISSALS])
+    branch = SHINO if start == STYLES else DISMISSALS
+    executor.migrate([branch])
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan([DISMISSALS])
-    executor.migrate([MOUNTAINS])
+    assert not executor.migration_plan([branch])
+    previous = JOINED if start == STYLES else MOUNTAINS
+    executor.migrate([previous])
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan([MOUNTAINS])
+    assert not executor.migration_plan([previous])
+    executor.migrate([CATALOG_JOIN])
+    executor = MigrationExecutor(connection)
+    assert not executor.migration_plan([CATALOG_JOIN])
     assert {
         STYLES,
         LAUNCH,
@@ -71,11 +80,15 @@ def check_history(start):
         CATALOG,
         AVAILABILITY,
         DISMISSALS,
+        SHINO,
+        JOINED,
         MOUNTAINS,
+        CATALOG_JOIN,
     } <= executor.loader.applied_migrations.keys()
-    models = executor.loader.project_state([MOUNTAINS]).apps
+    models = executor.loader.project_state([CATALOG_JOIN]).apps
     styles = dict(models.get_model("tea", "Wheel")._meta.get_field("style").choices)
     assert styles["cloudy-mountains"] == "cloudy-mountains"
+    assert styles["shino"] == "shino"
     assert not models.get_model("tea", "TermsNoticeDismissal").objects.exists()
     restored = models.get_model("tea", "Identity").objects.get(user_id=user.pk)
     assert restored.pk == identity.pk and restored.premium_styles is (start == STYLES)
@@ -89,4 +102,4 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", MOUNTAINS[1])
+    print("Verified", start[1], "through", CATALOG_JOIN[1])

@@ -22,7 +22,10 @@ and access preservation, and checks consent and removal history through
 the empty `0017_merge_styles_and_terms` merge migration and the
 `0018_wheel_catalog` data migration. Migration `0019_wheel_availability`
 adds an initially empty list of hidden choices. Migration
-`0020_termsnoticedismissal` starts with no dismissed notices and preserves receipts. The upgrade probe checks
+`0020_termsnoticedismissal` starts with no dismissed notices and preserves receipts. Migration `0020_shino` publishes Shino without changing the default.
+Migration `0021_merge_shino_terms` joins both histories. Migration
+`0022_merge_shino_mountains` joins that branch with `0021_cloudy_mountains`
+and preserves both style choices. The upgrade probe checks both paths to
 the new leaf and the rollback boundary. Keep the upgraded database for
 read-only code rollback. Reversing the catalog migration would discard
 wheel membership and artwork information and is deliberately blocked.
@@ -59,7 +62,10 @@ migration digests remain in place.
 ## Cloudy Mountains
 
 Install revision 4 readers in the API and browser together before advertising
-this wheel. Migration `0021_cloudy_mountains` extends the style choices.
+this wheel. Apply all migrations through `0022_merge_shino_mountains`.
+A clean seed publishes Glazed Cup before Shino. On a populated installation,
+migration `0020_shino` can publish Shino first. Use the actual publication
+IDs returned by the catalog. Both paths offer Shino before Cloudy Mountains.
 Run `python manage.py seed_wheel` after migration to create the separate
 free publication from verified Glazed Cup memberships. A conflict message
 requires review of local edits. Existing publications, hidden choices,

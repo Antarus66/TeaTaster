@@ -138,7 +138,7 @@ and `missing-landscape` cover Czech inspection and graceful image failure.
 
 Check `organisms-profile-scene--cloudy-mountains-profile` and
 `organisms-profile-scene--cloudy-mountains-tower` for the detailed geometry.
-`organisms-style-gallery--cloudy-mountains` selects the fourth free card by
+`organisms-style-gallery--cloudy-mountains` selects the fifth free card by
 keyboard. In that group compare One Free, Two Free, Without Tea Room, Free
 and Phone. Open `pages-administration-wheel-availability--cloudy-mountains`
 to switch defaults without altering the samples.
@@ -148,7 +148,7 @@ For the full screens, open the following permanent Storybook IDs.
 - `pages-history--cloudy-mountains` shows the guest default. Append
   `-phone` to open Fresh fruit and inspect its 12 choices.
 - `pages-tasting-wheels--desktop` and `pages-tasting-wheels--phone` show the
-  four local offers. In `pages-tasting-wheels--cloudy-mountains` the taster
+  five local offers. In `pages-tasting-wheels--cloudy-mountains` the taster
   switches from Glazed Cup and keeps every observation.
 - `pages-live-tasting--cloudy-mountains` has Orchid, Peach and Light honey
   selected in infusion 2. Compare `cloudy-guest`, `cloudy-phone`,
@@ -159,3 +159,13 @@ For the full screens, open the following permanent Storybook IDs.
   `shared-cloudy-tower` and `cloudy-missing-edition` under that prefix.
   Public review uses the saved root and revision. A damaged private wheel
   keeps the tasting details visible alongside Retry.
+
+## Glazed Cup inspection
+
+In Pages / Review and Pages / Live tasting, **Pearl trails** and **Glaze
+ribbons** use the six infusions in `profile/glazedCup.ts`. Check the 39
+occurrences on the same wheel before and after a save. Trace Moss and
+confirm that its ribbon breaks at infusion 4. **Public glaze ribbons**
+resolves the drawing from revision 3 alone. Organisms / Profile scene
+adds untracked, sparse, dense, empty and graphics recovery examples.
+The earlier Flowing hues examples keep their 32-point fixture.

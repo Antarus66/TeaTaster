@@ -34,7 +34,7 @@ After groups 2 and 3 supply a verified account contract to the data worker. Seri
 - [x] 4.2 Verify the permanent stories in `npm run storybook` against the selected A revision 1 screenshots. Cover focus, errors, empty states and long labels at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
 - [x] 4.3 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys from `frontend/`. Inspect visual differences and record reviewed outcomes. Never replace references only to clear a failure.
 - [x] 4.4 Record owner, changed paths, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, command outcomes and gaps in the feature review. Check the seven-file rule and confirm unrelated resources remain unchanged.
-- [x] 4.5 Give the permanent registration story IDs and comparison evidence to the coordinator. Confirm the shared [comparison and retention record](../../implement-account-data-management/tasks.md#prototype-ownership).
+- [x] 4.5 Give the permanent registration story IDs and comparison evidence to the coordinator. Confirm the shared [comparison and retention record](../2026-12-28-implement-account-data-management/tasks.md#prototype-ownership).
 
 ## Backend evidence
 
@@ -61,4 +61,4 @@ to account reads, export and erasure. The required-update browser case
 verified navigation, the privacy route and exit. The terms API matrix
 covers pending, duplicate, stale and returning states. See the
 [combined evidence](../../verify-public-launch-readiness/verification.md)
-and [story comparison](../../implement-account-data-management/tasks.md#prototype-ownership).
+and [story comparison](../2026-12-28-implement-account-data-management/tasks.md#prototype-ownership).

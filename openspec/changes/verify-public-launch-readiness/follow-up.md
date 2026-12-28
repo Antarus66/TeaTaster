@@ -67,7 +67,7 @@ Keep Launch A · One page available for upcoming changes. No removal is pending.
 The original cleanup task predates the rule in `c107b2b` to keep all 28
 live prototype IDs. The selected Launch study is now required by the
 continuity inventory. The permanent screens and comparison checks are in
-place. The [file review](../implement-account-data-management/tasks.md#prototype-ownership)
+place. The [file review](../archive/2026-12-28-implement-account-data-management/tasks.md#prototype-ownership)
 identifies the three retained files. Account 5.6, legal 4.4, acceptance 4.5
 and readiness 4.3 share this one decision. It does not expose a production
 route or include the prototype in the application.

@@ -183,11 +183,16 @@
   fill-opacity: calc(0.32 * (1 - var(--unfold)));
 }
 
-.chartAnchor:has([data-artwork='minimalist'], [data-artwork='cloudy-mountains'])::after {
+.chartAnchor:has(
+    [data-artwork='minimalist'],
+    [data-artwork='shino'],
+    [data-artwork='cloudy-mountains']
+  )::after {
   display: none;
 }
 
-.chartAnchor svg:is([data-artwork='minimalist'], [data-artwork='cloudy-mountains']) {
+.chartAnchor
+  svg:is([data-artwork='minimalist'], [data-artwork='shino'], [data-artwork='cloudy-mountains']) {
   text-transform: none;
   color: var(--tt-color-ink);
   user-select: none;
@@ -228,6 +233,7 @@
   stroke-width: 4;
 }
 
+.chartAnchor[data-projection='true'] svg[data-artwork='shino'],
 .chartAnchor[data-projection='true'] svg[data-artwork='minimalist'] {
   mask-image: radial-gradient(
     circle closest-side,

@@ -13,3 +13,4 @@ export {
   publishedWheel,
   reviewRoot,
 } from '@/shared/models/wheel/publication/validation';
+export * from '@/shared/models/wheel/shino/layout';

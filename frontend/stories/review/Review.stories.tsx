@@ -1,3 +1,4 @@
+import { glazedCup } from '@stories/profile/glazedCup';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
@@ -414,6 +415,11 @@ function pinned(style: string, name: string, drawing: string): Story {
 
 export const SavedLotus: Story = pinned('lotus', 'Lotus folio', 'lotus');
 export const FormerPremium: Story = pinned('brush', 'Ink currents', 'ink');
+export const SavedShino: Story = {
+  args: {
+    result: { ...saved, wheel: catalog.shino.wheel, groups: submission(catalog.shino).groups },
+  },
+};
 export const SavedMinimalist: Story = {
   args: {
     result: { ...saved, wheel: catalog.draft.wheel, groups: submission(catalog.draft).groups },
@@ -533,3 +539,24 @@ export const UnavailableDrawing: Story = {
 };
 
 export const TermsUpdate: Story = { args: { result: saved, withNotice: true } };
+
+const springCup = { ...profileResult, wheel: flowingDraft.wheel, groups: glazedCup.groups };
+
+export const PearlTrails: Story = {
+  args: { result: springCup },
+  play: projection('2d'),
+};
+
+export const GlazeRibbons: Story = {
+  args: { result: springCup },
+  play: projection('3d'),
+};
+
+export const PublicGlazeRibbons: Story = {
+  args: {
+    shared: true,
+    result: { ...springCup, wheel: { root: flowingDraft.wheel.root, revision: 3 } },
+  },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+  play: projection('3d'),
+};

@@ -19,8 +19,9 @@ const initial: WheelRow[] = [
   },
   { id: '2', key: 'room', name: 'Tea Room', style: 'classic', enabled: true, primary: false },
   { id: '3', key: 'lotus', name: 'Lotus folio', style: 'lotus', enabled: false, primary: false },
+  { id: '4', key: 'shino', name: 'Shino', style: 'shino', enabled: true, primary: false },
   {
-    id: '4',
+    id: '5',
     key: 'cloudy-mountains',
     name: 'Cloudy Mountains',
     style: 'cloudy-mountains',
@@ -77,7 +78,7 @@ export const ChangeDefault: Story = {
 export const CloudyMountains: Story = {
   play: async ({ canvasElement, canvas, userEvent }) => {
     await expect(
-      canvasElement.querySelector('[data-id="4"] svg[data-artwork=cloudy-mountains] image'),
+      canvasElement.querySelector('[data-id="5"] svg[data-artwork=cloudy-mountains] image'),
     ).toBeInTheDocument();
     await userEvent.click(
       canvas.getByRole('button', { name: /Set as default · Cloudy Mountains/ }),

@@ -16,12 +16,13 @@ import {
 import { initialCamera, projection, stops } from '@/design-system/profile/projection/projection';
 import { paint } from '@/design-system/profile/projection/paint';
 import { families } from '@/design-system/organisms/AromaCircle/Illustrated/families';
+import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { edge } from '@/design-system/profile/styles/surfaces';
 
 afterEach(cleanup);
 const styles = [...included, ...premium];
-// Revision 4 cannot render the legacy inner rings. Compare it to the other three-level drawing.
-const legacyStyles = styles.filter((style) => style !== 'cloudy-mountains');
+// Shino and Cloudy Mountains use their own published trees and have dedicated parity checks.
+const legacyStyles = styles.filter((style) => style !== 'cloudy-mountains' && style !== 'shino');
 
 test('the reference wheel retains all paths including homonyms and unequal widths', () => {
   const { outer, spans, taste, character } = layout(profileTree);
@@ -146,6 +147,35 @@ test.each(['en', 'ua', 'cs'])(
   15000,
 );
 
+test.each(['en', 'ua', 'cs'])(
+  'Shino preserves the detailed %s targets and a compact group index',
+  async (language) => {
+    await i18n.changeLanguage(language);
+    const pick = vi.fn();
+    const view = (width: number) => (
+      <AppearanceContext.Provider value={{ style: 'shino' }}>
+        <AromaCircle width={width} aromaTree={shinoTree} selected={['lemon']} onPick={pick} />
+      </AppearanceContext.Provider>
+    );
+    const { container, rerender } = render(view(835));
+    const notes = shinoTree.leaves();
+    const entries = Array.from(container.querySelectorAll('[data-ring=outer]'));
+    expect(
+      entries.map((el) => [
+        el.getAttribute('data-id'),
+        el.getAttribute('aria-label'),
+        el.getAttribute('aria-pressed'),
+      ]),
+    ).toEqual(notes.map((n) => [n.id, n.label(language), String(n.id === 'lemon')]));
+    fireEvent.keyDown(entries[0], { key: 'Enter' });
+    expect(pick).toHaveBeenCalledWith(notes[0]);
+    rerender(view(358));
+    expect(container.querySelectorAll('[data-ring=outer]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-tier=family]')).toHaveLength(16);
+    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(44);
+  },
+);
+
 test.each(['levels', 'sparse', 'rated', 'inner', 'session', 'empty', 'spring'] as const)(
   'both projections preserve every measured point for %s',
   (key) => {
@@ -159,7 +189,7 @@ test.each(['levels', 'sparse', 'rated', 'inner', 'session', 'empty', 'spring'] a
       const state = { ...profileState, names: false };
       const frame = projection(bounds, bounds, initialCamera, time, state, 425, 6);
       const draw = (style: TastingStyle) =>
-        paint(ctx, frame, model, state, labels, [], undefined, style);
+        paint(ctx, frame, model, state, labels, [], undefined, { style });
       const baseline = draw('classic');
 
       for (const style of styles) expect(draw(style)).toEqual(baseline);

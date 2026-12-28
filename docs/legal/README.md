@@ -1,6 +1,21 @@
 # Public notices
 
-Version 1.0.2 is the current Tea Wheel preview. On 28 December 2026 the
+Version 1.0.4 is the local Tea Wheel preview. It updates only the privacy
+policy in English, Ukrainian and Czech. It identifies the planned providers,
+transfer safeguards, correspondence retention and account preferences.
+The operator approved the operating choices on 28 December 2026. No new
+acceptance is required. See the [mail procedure](../privacy/retention.md#correspondence)
+and [transfer review](../privacy/transfers.md). Keep this version private.
+For production, review the actual configuration and all translations,
+replace the preview introduction in a new version and obtain release approval.
+
+Version 1.0.3 added instructions for
+reporting suspected illegal content by email on the existing Operator page
+in all three languages. The [profile](1.0.3/preview.json), terms, privacy
+and device storage text are unchanged from 1.0.2. There is no new acceptance
+requirement. This draft cannot be used for production.
+
+On 28 December 2026 the
 owner approved the twelve texts in the English, Ukrainian and Czech review
 copy. Its SHA-256 digest, including the review headings and line breaks, is
 `55233ab2f3d129029935108ae961206aa24953ca48669af277c2e6109cd21f9c`.

@@ -1,9 +1,10 @@
+import { glazedCup } from '@stories/profile/glazedCup';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { submission } from '@/features/tasting/models/draft';
 
-import { profileDraft, sparseProfile } from '@stories/profile/profileFixtures';
+import { profileDraft, profileResult, sparseProfile } from '@stories/profile/profileFixtures';
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
 import {
   flowingDraft,
@@ -560,4 +561,19 @@ export const CloudyPending: Story = {
 export const CloudyRecovery: Story = {
   ...RejectedSave,
   args: { ...RejectedSave.args, draft: pendingMountains },
+};
+
+const glazedDraft = {
+  ...profileDraft({ ...profileResult, groups: glazedCup.groups }),
+  wheel: flowingDraft.wheel,
+};
+
+export const PearlTrails: Story = {
+  args: { draft: glazedDraft, stylesEnabled: true },
+  play: openProfile(false, true),
+};
+
+export const GlazeRibbons: Story = {
+  args: { draft: { ...glazedDraft, owner: 'guest', tea: undefined }, stylesEnabled: false },
+  play: openProfile(true, true),
 };

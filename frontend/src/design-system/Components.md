@@ -223,6 +223,21 @@ native names in registry order. Each row has its own language tag and a
 Selection and dismissal restore focus. The caller owns language changes.
 See Molecules / Language picker / Native names and Czech phone.
 
+## Glazed Cup inspection
+
+`ProfileScene` consumes the resolved Flowing hues appearance and the same
+profile data, state and dispatch as the other wheels. The original 144-aroma
+edition keeps its own projection. Review the **Pearl trails** and **Glaze
+ribbons** stories with the same six infusions. Each pearl is an occurrence.
+A row or pearl traces the aroma. A table cell focuses one observation.
+Ribbons connect only adjacent numbers. Gaps stay open.
+
+The well texture follows the current observations and selection. Camera
+movement reuses it. The 3D canvas loads only for the lifted view and has
+no input or accessibility role. Use the canvas with `role="img"` for
+keyboard, pointer and mark comparisons. The panel and plan remain usable
+after a graphics failure. See **Cup recovery** to exercise retry.
+
 ## Tasting wheels
 
 Supply the pinned `edition` and `revision` to `ProfileWorkspace` for both live and saved
@@ -277,6 +292,15 @@ section wraps at narrow widths and shows one card per row on phones.
 
 See Organisms / Aroma circle / Flowing hues, Family browser, Style gallery /
 Flowing hues and Profile scene / Flowing hues Profile and Tower.
+Shino uses its own published tree and versioned artwork. Put `ShinoShelf`
+in the selection pane under `ProfileWorkspace` so a family or subgroup
+can open the aroma list. Compact wheels use this list for selection.
+Reviews use the same shelf in read-only mode. The shared profile renderer
+aligns measurements to the full Shino rim. Shino uses Painted Petals for both
+Taste profile and Taste evolution 3D in live and saved tastings. The petals and
+brush marks remain visible while the crackle texture loads. See Organisms / Aroma circle /
+Shino for live, phone and review examples.
+
 See Organisms / Profile scene / Minimalist, Minimalist Profile and Minimalist
 Tower. Organisms / Style gallery covers Free, Select Lotus, Phone, Sample,
 Czech Sample and Missing Image.

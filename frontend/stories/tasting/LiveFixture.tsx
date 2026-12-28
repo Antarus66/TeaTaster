@@ -97,7 +97,7 @@ export const mountainDraft: Draft = {
   ...flowingDraft,
   wheel: {
     ...flowingDraft.wheel,
-    id: 6,
+    id: 7,
     edition: {
       key: 'cloudy-mountains',
       style: 'cloudy-mountains',

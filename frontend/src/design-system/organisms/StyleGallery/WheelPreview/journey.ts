@@ -1,5 +1,12 @@
-import { paint } from '@/design-system/profile/projection/paint';
-import { initialCamera, projection, stops } from '@/design-system/profile/projection/projection';
+import { shinoAngles } from '@/shared/models/wheel';
+import { glazeData } from '@/design-system/profile/glaze/contract';
+import { paint, type ProfileSurface } from '@/design-system/profile/projection/paint';
+import {
+  glazedCamera,
+  initialCamera,
+  projection,
+  stops,
+} from '@/design-system/profile/projection/projection';
 import type { PremiumStyle, TastingStyle } from '@/design-system/profile/styles/catalog';
 import type { FamilyDrawing } from '@/shared/models/wheel';
 import { profileGeometry } from '@/shared/models/profile';
@@ -8,10 +15,11 @@ import {
   flowingTree,
   infusions,
   profileTree,
+  shinoTree,
   minimalTree,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
-export type PreviewKey = 'minimal' | 'room' | 'lotus' | 'cloudy-mountains' | PremiumStyle;
+export type PreviewKey = 'shino' | 'minimal' | 'room' | 'lotus' | 'cloudy-mountains' | PremiumStyle;
 
 export function presentation(key: PreviewKey): TastingStyle {
   return key === 'minimal' ? 'minimalist' : key === 'room' ? 'classic' : key;
@@ -26,6 +34,7 @@ const nested = {
   'cloudy-mountains': profileGeometry(shared, 'cloudy-mountains'),
 };
 
+const shino = profileGeometry({ ...spring, tree: shinoTree }, undefined, shinoAngles(shinoTree));
 const view: ProfileState = {
   view: 'profile',
   panel: 'table',
@@ -61,9 +70,18 @@ export function play(
   size: number,
   failed: () => void,
   setFanOpening: (progress: number) => void,
+  currentSurface: () => ProfileSurface | undefined,
   face?: FamilyDrawing,
 ) {
-  const model = face ? nested[face] : key === 'minimal' ? minimal : standard;
+  const flowing = face === 'flowing';
+  const model = face
+    ? nested[face]
+    : key === 'shino'
+      ? shino
+      : key === 'minimal'
+        ? minimal
+        : standard;
+  const glaze = flowing ? glazeData(model, view.selection) : undefined;
   const labels = new Map(
     model.outer.map((leaf) => [leaf.id, { name: leaf.label('en'), color: leaf.getColor() }]),
   );
@@ -98,7 +116,17 @@ export function play(
     if (time === last) return;
 
     last = time;
-    const frame = projection(bounds, bounds, initialCamera, time, view, height, 0, style);
+    const frame = projection(
+      bounds,
+      bounds,
+      flowing ? glazedCamera : initialCamera,
+      time,
+      view,
+      height,
+      0,
+      style,
+      flowing,
+    );
 
     if (frame.fanOpening !== undefined) setFanOpening(frame.fanOpening);
 
@@ -106,7 +134,12 @@ export function play(
     disk.style.setProperty('--unfold', String(frame.unfold));
     disk.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     canvas.dataset.view = time === 0 ? 'wheel' : time <= stops.profile ? 'profile' : 'tower';
-    paint(ctx, frame, model, view, labels, [], undefined, style);
+    paint(ctx, frame, model, view, labels, [], undefined, {
+      style,
+      glaze,
+      surface: currentSurface(),
+      preview: true,
+    });
   }
   pending = requestAnimationFrame(draw);
   return restore;

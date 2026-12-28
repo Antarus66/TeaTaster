@@ -1,0 +1,41 @@
+{
+  "legal": [
+    "Provozovatel",
+    "Službu {displayName} provozuje z Česka samostatný podnikatel {operatorName}. Adresa služby je {origin}",
+    "Sídlo: {address}. IČO: {ico}. Evidence: {registry}.",
+    "Pro podporu napište na {supportEmail}. S otázkami o soukromí a účtu se obraťte na {privacyEmail}.",
+    "© 2022–2026 {rightsHolder} za původní dílo. Autorům, poskytovatelům licencí a uživatelům zůstávají jejich práva.",
+    "Podezření na nezákonný obsah můžete i bez účtu oznámit na {supportEmail}. Do těla zprávy vložte přesný odkaz, vysvětlete, co považujete za nezákonné a proč, a potvrďte, že jste v dobré víře přesvědčeni o správnosti a úplnosti údajů. Uveďte jméno a e-mail. Tyto údaje nejsou nutné při podezření na sexuální zneužívání či vykořisťování dětí nebo související trestné činy podle článků 3 až 7 směrnice 2011/93/EU. Neposílejte kopie materiálů zachycujících zneužívání. Pokud vás můžeme kontaktovat, bez zbytečného odkladu potvrdíme přijetí oznámení a sdělíme vám rozhodnutí i možnosti obrany."
+  ],
+  "privacy": [
+    "Ochrana osobních údajů",
+    "Správcem údajů služby {displayName} je {operatorName}. Kontakt najdete na stránce provozovatele nebo napište na {privacyEmail}.",
+    "Při návštěvě prohlížeč posílá serveru IP adresu, údaje o požadavku a prohlížeči nutné k odpovědi. Omezené provozní a bezpečnostní záznamy vedeme z oprávněného zájmu na ochraně před zneužitím a řešení závad.",
+    "Ochutnávat můžete i jako host. Koncepty zůstávají v prohlížeči. Pro účet zvolte Google, Facebook nebo GitHub. Poskytovatel obdrží žádost o přihlášení a může nám předat identifikátor, jméno, e-mail a údaje profilu. Bez identifikátoru vás nemůžeme přihlásit. Poskytovatel má vlastní pravidla.",
+    "K uzavření a plnění smlouvy na vaši žádost zpracováváme údaje relace a poskytovatele, záznam o přijetí podmínek, čaje, vybrané chutě, hodnocení, poznámky a volby sdílení. Podpora používá zaslané informace k odpovědi. Žádosti o výkon práv a povinná sdělení vyřizujeme ke splnění právních povinností.",
+    "Uložené záznamy jsou soukromé, dokud je nesdílíte. Kdokoli s aktivním odkazem vidí sdílenou degustaci a pouze při povolení i poznámky. Odvolání odkazu nebo přesun do koše přístup ukončí. Cizí kopie mohou zůstat.",
+    "Přístup podle potřeby mají pověřené osoby a dodavatelé hostingu, databáze, záloh a podpory. Na základě zákona mohou údaje získat příslušné orgány. V tomto náhledu není aktivní produkční hosting ani předávání dat služby do zahraničí. Před spuštěním uvedeme dodavatele, předání mimo EHP a příslušné záruky. Jejich kopii si vyžádejte na {privacyEmail}.",
+    "Přístup chráníme v produkci šifrovaným přenosem, zabezpečením relací a kontrolou vlastníka. Nepoužíváme automatizované rozhodování s právními či obdobnými účinky.",
+    "Účet, údaje poskytovatele, potvrzení podmínek, čaje a degustace uchováváme do výmazu nebo zrušení účtu, nestanoví-li zákon jinak. Archivace čaj ponechá. Denní úklid smaže degustaci po 30 dnech v koši. Starší položky dostanou celou počáteční lhůtu. Smazat ji můžete i dříve. Záznam proti opakovanému uložení zůstává do výmazu účtu. Obnovení nevrací odkazy.",
+    "Běžné záznamy uchováváme nejvýše 30 dní, bezpečnostní události 90 dní a zálohy 30 dní od vytvoření. Chráněné záznamy pro obnovu zůstávají do doručení a odstranění starších dotčených záloh, nejméně po dobu zálohování od doručení. Před obnovením přístupu zopakujeme výmazy. Úložiště prohlížeče popisuje stránka Cookies.",
+    "Na {privacyEmail} můžete požádat o uzavření účtu, přístup, kopii, opravu, výmaz, omezení či přenositelnost údajů nebo vznést námitku proti oprávněnému zájmu, pokud se příslušné právo uplatní. Můžeme ověřit vaši totožnost. Odmítnutí nových podmínek práva neomezuje. Samostatný souhlas můžete do budoucna odvolat. Stížnost lze podat místnímu dozorovému orgánu nebo Úřadu pro ochranu osobních údajů na https://uoou.gov.cz"
+  ],
+  "terms": [
+    "Podmínky používání",
+    "{operatorName} poskytuje {displayName} pro degustace čaje zdarma. Případná placená služba bude vyžadovat samostatnou objednávku. Přijetí podmínek neopravňuje k účtování plateb.",
+    "K ukládání záznamů použijte vlastní účet u poskytovatele. Chraňte přístup a zneužití hlaste na {supportEmail}. Nevydávejte se za jiné, nevkládejte nezákonný obsah, neporušujte práva, neobcházejte ochranu, nepřetěžujte službu ani nesbírejte soukromé údaje.",
+    "Obsah zůstává váš. Udělujete nám omezené nevýhradní oprávnění jej ukládat, zpracovávat, zálohovat a zobrazovat pouze pro provoz služby a sdílení podle vašich pokynů. Oprávnění končí výmazem po nezbytném zálohování a povinném uchování.",
+    "Degustace jsou ve výchozím stavu soukromé. Každý s odkazem může sdílený obsah číst a kopírovat. Poznámky sdílíte jen vlastní volbou. Odvolání odkazu zabrání dalšímu přístupu. Cizí kopie nelze vzít zpět.",
+    "Ke šíření, úpravám, nasazení nebo komerčnímu využití chráněného zdrojového kódu či původních materiálů potřebujete předchozí písemné svolení nositele práv. Zákonná práva, dřívější oprávnění, práva na platformách a licence třetích stran zůstávají zachována.",
+    "Pro údržbu můžeme službu přerušit a při hrozbě škody či porušení pravidel omezit přístup. Nepřetržitý provoz nelze zaručit. Uchovávejte vlastní kopie. Podstatné změny vysvětlíme a podle potřeby požádáme o nové přijetí. Odmítnutí nebrání žádostem o ochranu údajů ani uzavření účtu.",
+    "Pro uzavření účtu napište na {privacyEmail}. Koncepty odstraňte na každém zařízení zvlášť. Platí české právo se zachováním povinné ochrany v místě vašeho bydliště. Zákonná práva spotřebitele i odpovědnost, kterou nelze omezit, zůstávají zachovány. Spory řešte na {supportEmail}, u příslušného soudu nebo v příslušných případech mimosoudně u České obchodní inspekce na https://coi.gov.cz"
+  ],
+  "cookies": [
+    "Cookies a úložiště",
+    "{operatorName} využívá úložiště pro vyžádané funkce. Reklamní ani analytické ukládání není zapnuté. V prohlížeči lze ukládání blokovat a data vymazat. Tím může přestat fungovat přihlášení, ukládání a obnova konceptů. Práva popisuje stránka o ochraně údajů. Kontakt je {privacyEmail}.",
+    "sessionid udržuje přihlášení či předání poskytovateli až 14 dní od aktualizace relace. Odhlášení relaci ukončí. csrftoken chrání před podvrženými požadavky až 364 dní od vydání nebo obnovení. Zvolený poskytovatel může používat vlastní cookies.",
+    "tea.language si pamatuje zvolený jazyk do změny nebo vymazání. tea.details uchovává otevřený panel čaje na této kartě do zavření nebo vymazání. tea.wheel-labels ukládá až čtyři sady veřejných popisků na jazyk pro obnovu konceptů bez připojení do nahrazení či vymazání.",
+    "tea.drafts obsahuje místní koncepty hostů a účtů včetně poznámek, výběrů, nevyřízených požadavků a předvoleb odhlášení pro toto zařízení. Při obnově se běžné koncepty odstraní 30 dní po poslední uložené změně. Čtení lhůtu neprodlužuje. Nepotvrzená uložení zůstanou uzamčena pro další pokus.",
+    "Koncept můžete odstranit v místních konceptech. Odhlášení obvykle koncepty účtu skryje. Můžete zvolit vymazání dostupných konceptů po úspěšném odhlášení v tomto prohlížeči. Na sdíleném zařízení výmaz ověřte. Kdo má přístup k prohlížeči, může číst místní údaje. Vymazáním dat webu můžete přijít o rozpracované změny. Výmaz účtu nevyčistí jiná zařízení."
+  ]
+}
