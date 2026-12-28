@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { useEditionAppearance } from '@/design-system/profile/styles/appearance';
+import { useEditionAppearance, useLiveStyle } from '@/design-system/profile/styles/appearance';
 import { artwork, included, premium, isFreeWheel } from '@/design-system/profile/styles/catalog';
 
 function edition(style: string, artwork_version = 1) {
@@ -89,4 +89,29 @@ test('Cloudy Mountains resolves a public revision independently of the identical
   expect(renderHook(() => useEditionAppearance(mountain, 'review', 3)).result.current.failed).toBe(
     true,
   );
+});
+
+test('live styles reset on grant loss, catalog removal, and account or draft changes', () => {
+  const initialProps = { scope: '1:draft', granted: true, enabled: [...premium] };
+  const { result, rerender } = renderHook(
+    ({ scope, granted, enabled }) => useLiveStyle(scope, granted, enabled),
+    { initialProps },
+  );
+
+  for (const change of [
+    { granted: false },
+    { enabled: [] },
+    { scope: '2:draft' },
+    { scope: '1:other' },
+  ]) {
+    act(() => result.current?.choose('brush'));
+    expect(result.current?.current).toBe('brush');
+    rerender({ ...initialProps, ...change });
+    expect(result.current?.current).toBeUndefined();
+    rerender(initialProps);
+    expect(result.current?.current).toBeUndefined();
+  }
+
+  rerender({ ...initialProps, granted: false });
+  expect(result.current).toBeUndefined();
 });

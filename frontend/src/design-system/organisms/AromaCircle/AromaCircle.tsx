@@ -5,7 +5,7 @@ import { layout, type Aroma, type AromaTree, type FamilyDrawing } from '@/shared
 
 import type { WheelEdition } from '@/shared/types/wheel';
 import { drawing, useAppearance } from '@/design-system/profile/styles/appearance';
-import { artwork } from '@/design-system/profile/styles/catalog';
+import { artwork, isPremium } from '@/design-system/profile/styles/catalog';
 import { Minimalist } from '@/design-system/organisms/AromaCircle/Minimalist/Minimalist';
 import { Flowing } from '@/design-system/organisms/AromaCircle/Flowing/Flowing';
 import { Illustrated } from '@/design-system/organisms/AromaCircle/Illustrated/Illustrated';
@@ -68,11 +68,12 @@ function useWheelTouch() {
 }
 
 export default function AromaCircle(props: Props) {
-  const { face, width, aromaTree, onPick, preview, projection, selected = [], intensity } = props;
+  const { width, aromaTree, onPick, preview, projection, selected = [], intensity } = props;
   const { t, i18n } = useTranslation();
   const model = useMemo(() => layout(aromaTree), [aromaTree]);
   const { outer, taste, character, spans, levels } = model;
   const { style } = useAppearance();
+  const face = isPremium(style) ? undefined : props.face;
   const motif =
     face === 'cloudy-mountains'
       ? face

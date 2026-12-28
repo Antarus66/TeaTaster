@@ -1,6 +1,12 @@
 import { createContext, useContext, useState } from 'react';
 import { resolveDrawing, familyDrawing, type FamilyDrawing } from '@/shared/models/wheel';
-import { included, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
+import {
+  included,
+  isPremium,
+  premium,
+  type PremiumStyle,
+  type TastingStyle,
+} from '@/design-system/profile/styles/catalog';
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { ProfileRoute } from '@/shared/types/profile';
 
@@ -46,4 +52,25 @@ export function useEditionAppearance(
     recover,
     failed,
   };
+}
+
+// Live artwork never replaces the published edition in the draft or save request.
+export function useLiveStyle(
+  scope: string,
+  granted: boolean,
+  enabled: readonly PremiumStyle[] = premium,
+) {
+  const [choice, setChoice] = useState<{ scope: string; style: PremiumStyle }>();
+  const current =
+    choice && granted && choice.scope === scope && enabled.includes(choice.style)
+      ? choice.style
+      : undefined;
+
+  if (choice && !current) setChoice(undefined);
+
+  function choose(style?: PremiumStyle) {
+    setChoice(style && granted && enabled.includes(style) ? { scope, style } : undefined);
+  }
+
+  return granted ? { current, choose } : undefined;
 }
