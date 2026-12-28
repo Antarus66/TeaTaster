@@ -26,7 +26,7 @@ def published_response(pk, request):
             options = free_editions(head.hidden_choices)
             pk = options.get(head.default_wheel_id, {}).get("id")
     version = get_object_or_404(published_wheels(), pk=pk)
-    if not version.supported:
+    if version.conflicting_citrus:
         raise Http404
     if options is not None:
         version.alternatives = list(options.values())
