@@ -1,7 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
 
-import { FEATURE_FLAGS, RegistrationGate, useFeatureFlag, useSession } from '@/features/account';
+import {
+  FEATURE_FLAGS,
+  RegistrationGate,
+  TermsReviewProvider,
+  useFeatureFlag,
+  useSession,
+} from '@/features/account';
 import { Surface } from '@/design-system';
 import { ProfileHeaderScope } from '@/design-system/profile/header';
 
@@ -39,5 +45,9 @@ export default function Layout({
     </>
   );
 
-  return tasting ? <TastingShell>{content}</TastingShell> : content;
+  return (
+    <TermsReviewProvider>
+      {tasting ? <TastingShell>{content}</TastingShell> : content}
+    </TermsReviewProvider>
+  );
 }

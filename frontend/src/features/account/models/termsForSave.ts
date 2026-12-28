@@ -1,6 +1,4 @@
-import type { TermsReview } from '@/features/account/types/terms';
-
-type ReviewState = TermsReview['data']['state'] | 'waiting' | 'unavailable';
+import type { ReviewState } from '@/features/account/types/terms';
 
 // Only the server can authorize a write. This decision prevents locking a local
 // draft while an offered agreement is still being checked or needs attention.

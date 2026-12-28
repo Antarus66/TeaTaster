@@ -14,7 +14,7 @@ Start here against the existing legal reader and theme. Serialize shared exports
 After group 1, the sharing and draft work in 2.1 and the account work in 2.2 can proceed independently. Coordinate Privacy with `complete-sharing-privacy` and review state with `dismiss-informational-terms`. Finish these contracts before composing screens.
 
 - [x] 2.1 Extract the typed local controls from PrivacyDrawer into a colocated sharing unit and public export. Connect existing tasting storage and recovery callbacks through the shell. Test owner and revision changes, preference errors, confirmation, busy state, cancellation and focus. Update Pages/Privacy and verify saved-result grants and pending draft protection still work.
-- [ ] 2.2 Expose account-owned review state and an explicit reopen action above route changes. Test initial discovery, no offered review, registration, deferral across client navigation, an account or version change, stale and late responses, retry and current or informational decisions. Verify no consent or dismissal is written by navigation.
+- [x] 2.2 Expose account-owned review state and an explicit reopen action above route changes. Test initial discovery, no offered review, registration, deferral across client navigation, an account or version change, stale and late responses, retry and current or informational decisions. Verify no consent or dismissal is written by navigation.
 - [x] 2.3 Define the typed Save decision at the page boundary and exercise proceed, review and waiting outcomes with unit tests. Verify the feature import boundaries and seven-file limit with `npm run verify:architecture`. Record the callback contracts and ownership in the feature or architecture documentation.
 
 ## 3. Settings and navigation
