@@ -42,6 +42,7 @@ class EditionTests(TestCase):
         cls.minimal = Wheel.objects.get(key="minimal")
         cls.room = Wheel.objects.get(key="room")
         cls.lotus = Wheel.objects.get(key="lotus")
+        cls.shino = Wheel.objects.get(key="shino")
 
     def test_free_choices_pinned_ids_and_complete_compositions(self):
         with self.assertNumQueries(3):
@@ -52,7 +53,7 @@ class EditionTests(TestCase):
             current["alternatives"],
             [
                 wheel.edition | {"id": wheel.current_id}
-                for wheel in (self.minimal, self.room, self.lotus)
+                for wheel in (self.minimal, self.room, self.lotus, self.shino)
             ],
         )
         for choice in current["alternatives"]:
@@ -74,6 +75,26 @@ class EditionTests(TestCase):
         self.assertNotIn(lime, minimal)
         self.assertTrue({lime, fruit} <= outer.keys())
 
+    def test_shino_has_its_own_tree_and_reuses_all_aromas(self):
+        tree = self.shino.current.root
+        self.assertEqual(self.shino.edition["style"], "shino")
+        self.assertEqual(len(tree["children"]), 16)
+        groups = [g for f in tree["children"] for g in f["children"]]
+        self.assertEqual(len(groups), 44)
+        leaves = dict(iter_leaf_eligibility(tree))
+        self.assertEqual((len(leaves), sum(leaves.values())), (136, 136))
+        self.assertEqual(len(list(iter_leaf_eligibility(tree["children"][3]))), 12)
+        self.assertLess(
+            set(leaves), set(dict(iter_leaf_eligibility(self.minimal.current.root)))
+        )
+        choose_default(self.room.pk)
+        old_id = self.shino.current_id
+        call_command("seed_wheel")
+        self.shino.refresh_from_db()
+        self.assertEqual(self.shino.current_id, old_id)
+        self.assertEqual(Head.objects.get().default_wheel, self.room)
+        self.assertEqual(publish_wheel(self.shino.pk).root, tree)
+
     def test_admin_permissions_default_selection_and_reseed(self):
         path = "/admin/tea/wheel/"
         action = {"action": "set_default", "_selected_action": self.lotus.pk}
@@ -88,7 +109,7 @@ class EditionTests(TestCase):
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().default_wheel, self.lotus)
         self.assertEqual(self.client.get(CURRENT).json()["id"], self.lotus.current_id)
-        self.assertEqual(WheelVersion.objects.count(), 4)
+        self.assertEqual(WheelVersion.objects.count(), 5)
         Head.objects.update(current=None)
         self.assertEqual(self.client.get(CURRENT).status_code, 404)
 
@@ -105,7 +126,7 @@ class EditionTests(TestCase):
             with self.assertRaises(ValidationError):
                 choose_default(key)
             self.assertEqual(Head.objects.get().default_wheel, self.minimal)
-        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 3)
+        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 4)
         self.minimal.premium = True
         self.assertRaises(ValidationError, self.minimal.full_clean)
 
@@ -143,7 +164,7 @@ class EditionTests(TestCase):
 
     def test_reassigning_an_aroma_drops_the_old_aliases(self):
         old = FamilyAroma.objects.get(
-            family__node__standalone=True, aroma__node__seed="mown-grass"
+            family__wheel=self.minimal, aroma__node__seed="mown-grass"
         )
         self.assertIn("en", old.labels)
         original = self.minimal.current
@@ -213,7 +234,8 @@ class EditionTests(TestCase):
         current = self.client.get(CURRENT).json()
         self.assertEqual(current["id"], self.room.current_id)
         self.assertEqual(
-            [option["key"] for option in current["alternatives"]], ["room", "lotus"]
+            [option["key"] for option in current["alternatives"]],
+            ["room", "lotus", "shino"],
         )
         pinned = self.client.get(f"/api/v2/wheels/{historical.pk}/").json()
         self.assertEqual(pinned["edition"], historical.edition)
@@ -266,8 +288,8 @@ class UpgradeTests(TestCase):
 class ConcurrentDefaultTests(TransactionTestCase):
     def test_competing_free_choices_replace_one_pointer(self):
         call_command("seed_wheel")
-        ready = Barrier(2, timeout=10)
         keys = list(Wheel.objects.exclude(key="minimal").values_list("pk", flat=True))
+        ready = Barrier(len(keys), timeout=10)
 
         def select(pk):
             try:
@@ -276,6 +298,6 @@ class ConcurrentDefaultTests(TransactionTestCase):
             finally:
                 connections.close_all()
 
-        with ThreadPoolExecutor(2) as pool:
+        with ThreadPoolExecutor(len(keys)) as pool:
             list(pool.map(select, keys))
         self.assertIn(Head.objects.get().default_wheel_id, keys)

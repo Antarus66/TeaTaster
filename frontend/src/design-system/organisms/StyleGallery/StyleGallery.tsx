@@ -19,7 +19,12 @@ import s from '@/design-system/organisms/StyleGallery/StyleGallery.module.css';
 import layout from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview.module.css';
 
 type Props = { edition?: WheelEdition; picker: WheelPicker };
-const drawings = { minimalist: 'minimal', classic: 'room', lotus: 'lotus' } as const;
+const drawings = {
+  minimalist: 'minimal',
+  classic: 'room',
+  lotus: 'lotus',
+  shino: 'shino',
+} as const;
 
 export function StyleGallery({ edition, picker }: Props) {
   const { t } = useTranslation();

@@ -69,3 +69,4 @@ export {
   type SignInProvider,
 } from '@/design-system/molecules/forms/ProviderActions/ProviderActions';
 export { LanguagePicker } from '@/design-system/molecules/navigation/LanguagePicker/LanguagePicker';
+export { ShinoShelf } from '@/design-system/organisms/AromaCircle/Shino/browser/ShinoShelf';

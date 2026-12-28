@@ -116,7 +116,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
   const popup = useSliderPosition(anchor);
   const slider = useRef<IntensityHandle>(null);
   const suppress = useRef(false);
-  const opener = useRef<SVGGElement | null>(null);
+  const opener = useRef<SVGGElement | HTMLButtonElement | null>(null);
 
   const release = useCallback(() => {
     const current = press.current;
@@ -177,7 +177,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
 
       if (!node) return;
 
-      opener.current = hit.closest('g[data-ring]');
+      opener.current = hit.closest<SVGGElement | HTMLButtonElement>('[data-ring]');
       const timer = window.setTimeout(() => {
         const current = press.current;
 
@@ -263,7 +263,9 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
         return;
       }
 
-      const node = e.target instanceof Element ? outerLeaf(e.target, outer) : undefined;
+      if (!(e.target instanceof Element) || !e.currentTarget.contains(e.target)) return;
+
+      const node = outerLeaf(e.target, outer);
 
       if (!node) return;
 

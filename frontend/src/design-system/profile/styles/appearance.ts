@@ -1,9 +1,10 @@
+import type { ProfileSurface } from '@/design-system/profile/projection/paint';
 import { createContext, useContext, useState } from 'react';
 import { included, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { ProfileRoute } from '@/shared/types/profile';
 
-type Appearance = { style: TastingStyle; recover?: () => void };
+type Appearance = { surface?: ProfileSurface; style: TastingStyle; recover?: () => void };
 export const AppearanceContext = createContext<Appearance>({ style: 'classic' });
 export const useAppearance = () => useContext(AppearanceContext);
 

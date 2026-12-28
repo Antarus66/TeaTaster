@@ -1,0 +1,476 @@
+{
+  "mask": "#ffffff",
+  "paper": "#fff9ef",
+  "iron": "#743611",
+  "clay": "#d9b685",
+  "families": [
+    {
+      "en": "Green leaves & vegetables",
+      "ua": "Зелень та овочі",
+      "cs": "Zelené listy a zelenina",
+      "color": "#87b1a0",
+      "groups": [
+        {
+          "en": "Green leaves",
+          "ua": "Зелене листя",
+          "cs": "Zelené listy",
+          "color": "#7dac91",
+          "aromas": ["mown-grass", "sample-0-1", "sample-0-2"]
+        },
+        {
+          "en": "Garden vegetables",
+          "ua": "Городина",
+          "cs": "Zahradní zelenina",
+          "color": "#9cc0b7",
+          "aromas": ["sample-0-3", "green-peas", "sample-0-5", "sample-0-6"]
+        },
+        {
+          "en": "Cooked vegetables",
+          "ua": "Готові овочі",
+          "cs": "Vařená zelenina",
+          "color": "#8ab4a1",
+          "aromas": ["sample-0-7", "sample-0-8", "sample-0-9"]
+        }
+      ],
+      "brief": ["Greens", "Зелень", "Zeleň"],
+      "deep": "#345947"
+    },
+    {
+      "en": "Herbs & meadow",
+      "ua": "Трави та луки",
+      "cs": "Bylinky a louka",
+      "color": "#a9b579",
+      "groups": [
+        {
+          "en": "Fresh herbs",
+          "ua": "Свіжі трави",
+          "cs": "Čerstvé bylinky",
+          "color": "#b0b16f",
+          "aromas": ["sample-1-0", "sample-1-1", "sample-1-2", "sample-1-3"]
+        },
+        {
+          "en": "Woody herbs",
+          "ua": "Деревні трави",
+          "cs": "Dřevnaté byliny",
+          "color": "#b0c38f",
+          "aromas": ["sample-1-4", "sample-1-5", "sample-1-6"]
+        },
+        {
+          "en": "Dried grasses",
+          "ua": "Сухі трави",
+          "cs": "Suché trávy",
+          "color": "#afb87b",
+          "aromas": ["sample-1-7", "sample-1-8"]
+        }
+      ],
+      "brief": ["Herbs", "Трави", "Byliny"],
+      "deep": "#505d32"
+    },
+    {
+      "en": "Floral",
+      "ua": "Квіти",
+      "cs": "Květiny",
+      "color": "#cd9890",
+      "groups": [
+        {
+          "en": "White flowers",
+          "ua": "Білі квіти",
+          "cs": "Bílé květy",
+          "color": "#ca8588",
+          "aromas": ["jasmine", "sample-2-1", "sample-2-2", "sample-2-3"]
+        },
+        {
+          "en": "Garden flowers",
+          "ua": "Садові квіти",
+          "cs": "Zahradní květy",
+          "color": "#d9b7a8",
+          "aromas": ["rose", "lilac", "sample-2-6", "sample-2-7"]
+        },
+        {
+          "en": "Sweet blossoms",
+          "ua": "Медові квіти",
+          "cs": "Sladké květy",
+          "color": "#d09893",
+          "aromas": ["sample-2-8", "osmanthus", "sample-2-10", "elderflower"]
+        }
+      ],
+      "brief": ["Floral", "Квіти", "Květy"],
+      "deep": "#85483d"
+    },
+    {
+      "en": "Fresh fruit",
+      "ua": "Свіжі фрукти",
+      "cs": "Čerstvé ovoce",
+      "color": "#ddb16d",
+      "groups": [
+        {
+          "en": "Citrus",
+          "ua": "Цитрусові",
+          "cs": "Citrusy",
+          "color": "#dd945f",
+          "aromas": ["bergamot", "lemon", "sample-3-4"]
+        },
+        {
+          "en": "Orchard fruit",
+          "ua": "Зерняткові",
+          "cs": "Jádroviny",
+          "color": "#e6d088",
+          "aromas": ["apple", "pear"]
+        },
+        {
+          "en": "Stone fruit",
+          "ua": "Кісточкові",
+          "cs": "Peckoviny",
+          "color": "#e0af6f",
+          "aromas": ["sample-3-7", "cherry", "sample-3-9"]
+        },
+        {
+          "en": "Berries",
+          "ua": "Ягоди",
+          "cs": "Bobule",
+          "color": "#e7da91",
+          "aromas": ["raspberry", "sample-3-13"]
+        },
+        {
+          "en": "Tropical fruit",
+          "ua": "Тропічні фрукти",
+          "cs": "Tropické ovoce",
+          "color": "#de9c63",
+          "aromas": ["sample-3-18", "sample-3-19"]
+        }
+      ],
+      "brief": ["Fresh fruit", "Фрукти", "Ovoce"],
+      "deep": "#815525"
+    },
+    {
+      "en": "Dried & cooked fruit",
+      "ua": "Сушені й варені фрукти",
+      "cs": "Sušené a vařené ovoce",
+      "color": "#bc7f68",
+      "groups": [
+        {
+          "en": "Dried fruit",
+          "ua": "Сухофрукти",
+          "cs": "Sušené ovoce",
+          "color": "#b9655c",
+          "aromas": ["raisin", "prunes", "dried-apricots", "sample-4-3", "sample-4-4", "date"]
+        },
+        {
+          "en": "Cooked fruit",
+          "ua": "Готові фрукти",
+          "cs": "Vařené ovoce",
+          "color": "#c8a080",
+          "aromas": ["sample-4-6", "sample-4-7", "sample-4-8"]
+        }
+      ],
+      "brief": ["Dried fruit", "Сухофрукти", "Suš. ovoce"],
+      "deep": "#733e32"
+    },
+    {
+      "en": "Honey & sugar",
+      "ua": "Мед і цукор",
+      "cs": "Med a cukr",
+      "color": "#d4ad50",
+      "groups": [
+        {
+          "en": "Honey",
+          "ua": "Мед",
+          "cs": "Med",
+          "color": "#d48e42",
+          "aromas": ["light-honey", "dark-honey"]
+        },
+        {
+          "en": "Cane sugar",
+          "ua": "Тростинний цукор",
+          "cs": "Třtinový cukr",
+          "color": "#ddce6b",
+          "aromas": ["sample-5-2", "sample-5-3", "sample-5-4"]
+        },
+        {
+          "en": "Caramelized sugar",
+          "ua": "Карамелізація",
+          "cs": "Karamelizace",
+          "color": "#d8aa52",
+          "aromas": ["caramel", "burnt-sugar"]
+        }
+      ],
+      "brief": ["Honey", "Мед", "Med"],
+      "deep": "#775921"
+    },
+    {
+      "en": "Cream & cocoa",
+      "ua": "Вершки й какао",
+      "cs": "Smetana a kakao",
+      "color": "#d2bda0",
+      "groups": [
+        {
+          "en": "Dairy",
+          "ua": "Молочні",
+          "cs": "Mléčné výrobky",
+          "color": "#cfac95",
+          "aromas": ["sample-6-0", "cream", "butter", "sample-6-3"]
+        },
+        {
+          "en": "Chocolate",
+          "ua": "Шоколад",
+          "cs": "Čokoláda",
+          "color": "#ded5b8",
+          "aromas": ["sample-6-4", "dark chocolate", "milk chocolate"]
+        },
+        {
+          "en": "Desserts",
+          "ua": "Десерти",
+          "cs": "Dezerty",
+          "color": "#d5bea3",
+          "aromas": ["vanilla", "sample-6-8"]
+        }
+      ],
+      "brief": ["Cream", "Вершки", "Smetana"],
+      "deep": "#65513b"
+    },
+    {
+      "en": "Nuts & seeds",
+      "ua": "Горіхи й насіння",
+      "cs": "Ořechy a semínka",
+      "color": "#be9271",
+      "groups": [
+        {
+          "en": "Nuts",
+          "ua": "Горіхи",
+          "cs": "Ořechy",
+          "color": "#bb7b66",
+          "aromas": ["almond", "hazelnut", "Walnut", "pine-nut", "roasted-chestnut"]
+        },
+        {
+          "en": "Seeds",
+          "ua": "Насіння",
+          "cs": "Semínka",
+          "color": "#cbb088",
+          "aromas": ["roasted-sesame-seeds", "sunflower-seeds", "pumpkin-seeds"]
+        }
+      ],
+      "brief": ["Nuts", "Горіхи", "Ořechy"],
+      "deep": "#735036"
+    },
+    {
+      "en": "Grain & bakery",
+      "ua": "Злаки й випічка",
+      "cs": "Obilí a pečivo",
+      "color": "#c5b579",
+      "groups": [
+        {
+          "en": "Grains",
+          "ua": "Злаки",
+          "cs": "Obiloviny",
+          "color": "#c2a16d",
+          "aromas": ["sample-8-0", "rice-porridge", "malt", "sample-8-3"]
+        },
+        {
+          "en": "Toasted grains",
+          "ua": "Смажені злаки",
+          "cs": "Pražené obilí",
+          "color": "#d1ce91",
+          "aromas": ["sample-8-4", "sample-8-5"]
+        },
+        {
+          "en": "Bakery",
+          "ua": "Випічка",
+          "cs": "Pečivo",
+          "color": "#c8b47b",
+          "aromas": ["bread-crust", "sample-8-7", "sample-8-8"]
+        }
+      ],
+      "brief": ["Grain", "Злаки", "Obilí"],
+      "deep": "#665829"
+    },
+    {
+      "en": "Spices",
+      "ua": "Прянощі",
+      "cs": "Koření",
+      "color": "#ce8463",
+      "groups": [
+        {
+          "en": "Warm spices",
+          "ua": "Теплі спеції",
+          "cs": "Hřejivé koření",
+          "color": "#cd6556",
+          "aromas": ["cinnamon", "sample-9-1", "sample-9-2"]
+        },
+        {
+          "en": "Pungent spices",
+          "ua": "Гострі спеції",
+          "cs": "Ostré koření",
+          "color": "#d8a87d",
+          "aromas": ["sample-9-3", "sample-9-4"]
+        },
+        {
+          "en": "Aromatic spices",
+          "ua": "Запашні спеції",
+          "cs": "Aromatické koření",
+          "color": "#d18265",
+          "aromas": ["cardamom", "sample-9-6", "sample-9-7"]
+        }
+      ],
+      "brief": ["Spices", "Прянощі", "Koření"],
+      "deep": "#883e27"
+    },
+    {
+      "en": "Wood & resin",
+      "ua": "Деревина й смола",
+      "cs": "Dřevo a pryskyřice",
+      "color": "#aa927b",
+      "groups": [
+        {
+          "en": "Timber",
+          "ua": "Деревина",
+          "cs": "Dřevo",
+          "color": "#a58171",
+          "aromas": ["sample-10-0", "sample-10-1", "sandal", "wet-wood"]
+        },
+        {
+          "en": "Resinous & cooling",
+          "ua": "Смолисті й свіжі",
+          "cs": "Pryskyřičné tóny",
+          "color": "#b9ab90",
+          "aromas": ["sample-10-4", "sample-10-5", "camphor", "eucalyptus"]
+        }
+      ],
+      "brief": ["Wood", "Дерево", "Dřevo"],
+      "deep": "#5b4636"
+    },
+    {
+      "en": "Forest floor & soil",
+      "ua": "Лісова підстилка й ґрунт",
+      "cs": "Lesní půda a zemina",
+      "color": "#8f9e79",
+      "groups": [
+        {
+          "en": "Woodland",
+          "ua": "Лісові",
+          "cs": "Les",
+          "color": "#909970",
+          "aromas": ["moss", "leaves", "mushrooms"]
+        },
+        {
+          "en": "Earth",
+          "ua": "Землисті",
+          "cs": "Zemina",
+          "color": "#9bae8d",
+          "aromas": ["sample-11-3", "sample-11-4", "sample-11-5"]
+        }
+      ],
+      "brief": ["Forest", "Ліс", "Les"],
+      "deep": "#46533e"
+    },
+    {
+      "en": "Stone & metal",
+      "ua": "Камінь і метал",
+      "cs": "Kámen a kov",
+      "color": "#9cafb9",
+      "groups": [
+        {
+          "en": "Stone",
+          "ua": "Камінь",
+          "cs": "Kámen",
+          "color": "#93aeb4",
+          "aromas": ["sample-12-0", "sample-12-1", "sample-12-2"]
+        },
+        {
+          "en": "Metal",
+          "ua": "Метал",
+          "cs": "Kov",
+          "color": "#b1bcc8",
+          "aromas": ["sample-12-3", "sample-12-4"]
+        }
+      ],
+      "brief": ["Mineral", "Мінерали", "Minerály"],
+      "deep": "#425765"
+    },
+    {
+      "en": "Marine & savory",
+      "ua": "Море й пікантні ноти",
+      "cs": "Mořské a slané tóny",
+      "color": "#77a4a8",
+      "groups": [
+        {
+          "en": "Seaweed",
+          "ua": "Водорості",
+          "cs": "Mořské řasy",
+          "color": "#6da39e",
+          "aromas": ["sample-13-0", "sample-13-1"]
+        },
+        {
+          "en": "Seafood",
+          "ua": "Морепродукти",
+          "cs": "Mořské plody",
+          "color": "#8cacb7",
+          "aromas": ["sample-13-2", "sample-13-3"]
+        },
+        {
+          "en": "Savory foods",
+          "ua": "Пікантні страви",
+          "cs": "Slané pokrmy",
+          "color": "#79a9ab",
+          "aromas": ["sample-13-4", "sample-13-5", "sample-13-6"]
+        }
+      ],
+      "brief": ["Marine", "Море", "Moře"],
+      "deep": "#29565b"
+    },
+    {
+      "en": "Roast & smoke",
+      "ua": "Обсмаження й дим",
+      "cs": "Pražení a kouř",
+      "color": "#aa887f",
+      "groups": [
+        {
+          "en": "Dark roast",
+          "ua": "Темне обсмаження",
+          "cs": "Tmavé pražení",
+          "color": "#a57776",
+          "aromas": ["coffee", "sample-14-1"]
+        },
+        {
+          "en": "Smoke",
+          "ua": "Дим",
+          "cs": "Kouř",
+          "color": "#b9a294",
+          "aromas": ["sample-14-2", "sample-14-3", "sample-14-4"]
+        },
+        {
+          "en": "Charred notes",
+          "ua": "Обвуглені ноти",
+          "cs": "Zuhelnatělé tóny",
+          "color": "#ad8982",
+          "aromas": ["sample-14-5", "ash", "sample-14-7"]
+        }
+      ],
+      "brief": ["Roast", "Смажене", "Pražení"],
+      "deep": "#633f37"
+    },
+    {
+      "en": "Aged & fermented",
+      "ua": "Витримка й ферментація",
+      "cs": "Zrání a kvašení",
+      "color": "#a196a3",
+      "groups": [
+        {
+          "en": "Aged & stored",
+          "ua": "Витримка",
+          "cs": "Zrání",
+          "color": "#988e9d",
+          "aromas": ["sample-15-0", "sample-15-1", "sample-15-2", "sample-15-3", "sample-15-4"]
+        },
+        {
+          "en": "Fermentation",
+          "ua": "Ферментація",
+          "cs": "Kvašení",
+          "color": "#b4a9b4",
+          "aromas": ["sample-15-5", "sample-15-6", "sample-15-7", "sample-15-8"]
+        }
+      ],
+      "brief": ["Aged", "Витримка", "Zrání"],
+      "deep": "#514758"
+    }
+  ]
+}

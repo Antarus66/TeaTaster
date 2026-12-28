@@ -10,10 +10,12 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { shinoAngles } from '@/shared/models/wheel';
 import { profileGeometry } from '@/shared/models/profile';
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
 import { levels } from '@/design-system/profile/projection/annotations';
+import { usePaintedPetals } from '@/design-system/profile/styles/shino/painted';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import {
@@ -80,7 +82,12 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
 function useStageModel(data: SceneProps['data'], state: SceneProps['state']) {
   const { t, i18n } = useTranslation();
   const { selection } = state;
-  const model = useMemo(() => profileGeometry(data), [data]);
+  const { style } = useAppearance();
+  const model = useMemo(
+    () =>
+      profileGeometry(data, style === 'shino' && data.tree ? shinoAngles(data.tree) : undefined),
+    [data, style],
+  );
   const labels = useMemo(
     () =>
       new Map(
@@ -235,7 +242,9 @@ export function useStage({
   moving,
   failed,
 }: StageProps) {
-  const { style, recover } = useAppearance();
+  const { style, recover, surface: override } = useAppearance();
+  const petals = usePaintedPetals(style === 'shino' && !override);
+  const surface = override ?? petals.surface;
   const { t, i18n } = useTranslation();
   const { view, selection } = state;
   const tower = view === 'tower';
@@ -289,8 +298,12 @@ export function useStage({
         return failed();
       }
 
-      marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, style);
+      marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, style, surface);
       const stage = el.parentElement!;
+
+      if (petals.ready) stage.dataset.surface = 'painted-petals';
+      else delete stage.dataset.surface;
+
       stage.dataset.points = String(marks.current.length);
       stage.dataset.labels = String(marks.current.filter((m) => m.label).length);
 

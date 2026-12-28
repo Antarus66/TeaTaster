@@ -6,3 +6,4 @@ export {
   publishedWheel,
   reviewRoot,
 } from '@/shared/models/wheel/validation';
+export * from '@/shared/models/wheel/shino';

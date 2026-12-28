@@ -23,7 +23,7 @@ type Props = {
   onChange: (choice: string, action: WheelAction) => void;
 };
 
-const drawing = { minimalist: 'minimal', classic: 'room', lotus: 'lotus' } as const;
+const drawing = { minimalist: 'minimal', classic: 'room', lotus: 'lotus', shino: 'shino' } as const;
 
 function AvailabilityRow({ item, onChange }: { item: WheelRow; onChange: Props['onChange'] }) {
   const { t, i18n } = useTranslation();

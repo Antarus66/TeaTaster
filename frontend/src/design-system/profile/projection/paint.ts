@@ -19,6 +19,17 @@ const { green, paper, panel, ink, muted } = tokens.color;
 type Labels = Map<string, { name: string; color: string }>;
 type Plane = Geometry['planes'][number];
 
+type PaintPoint = (mark: Mark, radius: number, opacity: number) => void;
+
+export type ProfileSurface = (
+  context: CanvasRenderingContext2D,
+  projection: Projection,
+  plane: Plane,
+  labels: Labels,
+  opacity: number,
+  trace?: string,
+) => void | PaintPoint;
+
 type Drawing = ReturnType<typeof drawing> & {
   labels: Labels;
   selection: ProfileState['selection'];
@@ -157,6 +168,7 @@ function drawPoints(
   plane: Plane,
   strong: boolean,
   marks: Mark[],
+  paintPoint?: PaintPoint | void,
 ) {
   const { width, scale, lift, unfold } = frame;
 
@@ -175,6 +187,11 @@ function drawPoints(
       dot(mark, r + 5 * scale);
       fill(paper, alpha * 0.91);
       stroke(green, 1.5 * scale, alpha);
+    }
+
+    if (paintPoint) {
+      paintPoint(mark, r, alpha);
+      continue;
     }
 
     dot(mark, r + 0.85 * scale);
@@ -236,6 +253,7 @@ export function paint(
   slots: Level[],
   hover?: ProfilePoint,
   style: TastingStyle = 'classic',
+  surface?: ProfileSurface,
 ) {
   const { width, height, lift, unfold } = frame;
   const { selection } = state;
@@ -251,7 +269,9 @@ export function paint(
 
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
 
-  if (style === 'classic' || style === 'minimalist') drawGrid(canvas, model, reveal);
+  if (!surface && (style === 'classic' || style === 'minimalist' || style === 'shino')) {
+    drawGrid(canvas, model, reveal);
+  }
 
   // Paint points with their plane. Later planes must occlude earlier points.
   for (const plane of model.planes) {
@@ -260,7 +280,20 @@ export function paint(
     const emphasis = weight * reveal * (trace ? 0.4 : 1);
     const body = emphasis * (!trace && !group && model.planes.length > 1 ? 1 - 0.78 * flat : 1);
 
-    if (style === 'classic' || style === 'minimalist') {
+    let paintPoint: PaintPoint | void = undefined;
+
+    if (surface) {
+      ctx.save();
+      paintPoint = surface(
+        ctx,
+        frame,
+        plane,
+        labels,
+        weight * reveal * (!group && model.planes.length > 1 ? 1 - 0.64 * flat : 1),
+        trace,
+      );
+      ctx.restore();
+    } else if (style === 'classic' || style === 'minimalist' || style === 'shino') {
       drawSurface(canvas, plane, strong, emphasis, body);
     } else {
       const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;
@@ -276,7 +309,7 @@ export function paint(
       );
     }
 
-    drawPoints(canvas, plane, strong, marks);
+    drawPoints(canvas, plane, strong, marks, paintPoint);
   }
 
   drawAnnotations(canvas, marks, slots, state.names, hover);

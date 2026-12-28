@@ -1,7 +1,5 @@
-import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
-
 import {
+  ShinoShelf,
   Alert,
   Button,
   Heading,
@@ -10,6 +8,9 @@ import {
   ScrollToolbar,
   Text,
 } from '@/design-system';
+import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
+
 import { phoneWheel } from '@/shared/utils/wheelSize';
 import { useSquare } from '@/shared/hooks';
 import type { api } from '@/shared/http';
@@ -132,6 +133,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       compact={phone}
       toolbar={!dimensions.wide && tracking}
     >
+      <ShinoShelf />
       {!phone && !noticeInDetails && notice}
       {draft && !draft.pending && (
         <AromaList
@@ -188,6 +190,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
         facts={tea?.facts}
         Scene={ProfileScene}
         Panel={ProfilePanel}
+        onInspect={panes.showSelections}
         onCurrent={live.changeInfusion}
       >
         {renderWorkspace}

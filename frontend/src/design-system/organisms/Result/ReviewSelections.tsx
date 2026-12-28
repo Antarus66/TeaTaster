@@ -1,8 +1,5 @@
-import { useTranslation } from 'react-i18next';
-
-import type { projectReview } from '@/shared/models/tasting';
-
 import {
+  ShinoShelf,
   ChipList,
   FlavorChip,
   Landscape,
@@ -11,6 +8,10 @@ import {
   ScrollPanel,
   ScrollTray,
 } from '@/design-system';
+import { useTranslation } from 'react-i18next';
+
+import type { projectReview } from '@/shared/models/tasting';
+
 import { intensityLabel } from '@/design-system/labels/intensity';
 
 import styles from '@/design-system/styles/review.module.css';
@@ -101,6 +102,7 @@ export function ReviewSelections({ model, phone, tracking, active, choose }: Pro
       hideTitle={phone}
       className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${phoneStyles.picks}`}
     >
+      <ShinoShelf />
       <ScrollTray
         className={`tray ${workspaceStyles.tray}`}
         role="region"

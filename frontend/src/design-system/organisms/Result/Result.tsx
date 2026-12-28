@@ -136,6 +136,7 @@ export function Result({ result, actions, primary }: ResultProps) {
     />
   );
 
+  const inspect = () => toggle(false);
   const changeFilter = (next: number | undefined) => {
     choose(next ?? 0);
     toggle(false);
@@ -186,6 +187,7 @@ export function Result({ result, actions, primary }: ResultProps) {
       mode="review"
       edition={result.wheel?.edition}
       current={active || undefined}
+      onInspect={inspect}
       onFilter={changeFilter}
       Scene={ProfileScene}
       Panel={ProfilePanel}

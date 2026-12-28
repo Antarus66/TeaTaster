@@ -2,6 +2,7 @@ import schema from '#aroma-schema';
 import { resources } from '@/shared/i18n/format';
 import { AromaTree } from '@/shared/models/wheel';
 import type { RawAroma } from '@/shared/types/wheel';
+import shino from '@/design-system/organisms/AromaCircle/Shino/shino.json';
 import families from '@/design-system/organisms/StyleGallery/WheelPreview/minimal.json';
 
 const { en, ua, cs } = resources;
@@ -38,6 +39,25 @@ export const minimalTree = new AromaTree({
       ...label,
       kind: 'leaf',
       color: family.color,
+    })),
+  })),
+});
+
+const notes = new Map(families.flatMap((f) => f.notes).map((note) => [note.id, note]));
+export const shinoTree = new AromaTree({
+  color: '',
+  children: shino.families.map(({ groups, cs, en, ua, color }, i) => ({
+    id: 'shino-family-' + i,
+    cs,
+    en,
+    ua,
+    color,
+    kind: 'category',
+    children: groups.map(({ aromas, ...group }, j) => ({
+      ...group,
+      id: 'shino-group-' + i + '-' + j,
+      kind: 'category',
+      children: aromas.map((id) => ({ ...notes.get(id)!, kind: 'leaf', color: '' })),
     })),
   })),
 });

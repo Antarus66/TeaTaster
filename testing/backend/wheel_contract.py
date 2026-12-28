@@ -19,6 +19,48 @@ ROOM = dict(key="room", name="T room", style="classic", artwork_version=1)
 LOTUS = dict(key="lotus", name="Lotus folio", style="lotus", artwork_version=1)
 
 
+SHINO_MIGRATION = "0020_shino"
+SHINO_DIGEST = "5637d76111917340bc7bbbccb4ab2c6a4bb4889ad54042f0710c9d1111900837"
+SHINO_SAMPLE = "ba8fdb9247214177c3ac3e298ac0ae1139cff5f42015e17aee13587fab8f4346"
+SHINO = dict(key="shino", name="Shino", style="shino", artwork_version=1)
+
+
+def shino_tree(identifier):
+    data = (SEED / "shino.json").read_bytes()
+    if fingerprint(data) != SHINO_SAMPLE:
+        raise ValueError("Check the selected Shino fixture.")
+    notes = {
+        row["id"]: row
+        for group in json.loads((SEED / "minimalist.json").read_bytes())
+        for row in group["notes"]
+    }
+    families = []
+    for i, raw in enumerate(json.loads(data)):
+        groups = []
+        for j, entry in enumerate(raw.pop("groups")):
+            children = [
+                notes[key] | dict(kind="leaf", color="", id=identifier(key))
+                for key in entry.pop("aromas")
+            ]
+            groups.append(
+                dict(
+                    entry,
+                    kind="category",
+                    id=identifier(f"shino-group-{i}-{j}"),
+                    children=children,
+                )
+            )
+        families.append(
+            dict(
+                raw,
+                kind="category",
+                id=identifier(f"shino-family-{i}"),
+                children=groups,
+            )
+        )
+    return dict(color="white", children=families)
+
+
 def minimal_tree(identifier):
     """Match the chosen design in PostgreSQL jsonb output order."""
     data = (SEED / "minimalist.json").read_bytes()
@@ -53,17 +95,23 @@ def minimal_tree(identifier):
 def extend_runtime(runtime):
     runtime["migrations"][MIGRATION + ".py"] = MIGRATION_DIGEST
     runtime["migrations"][AVAILABILITY + ".py"] = AVAILABILITY_DIGEST
-    runtime["seed"]["applied"].extend([MIGRATION, AVAILABILITY])
+    runtime["migrations"][SHINO_MIGRATION + ".py"] = SHINO_DIGEST
+    runtime["seed"]["applied"].extend([MIGRATION, AVAILABILITY, SHINO_MIGRATION])
     keys = set(runtime["seed"]["keys"])
     minimal_tree(keys.add)
     if len(keys) != 281:
         raise ValueError("Check the 49 shared aroma identifiers.")
+    shino_tree(keys.add)
+    if len(keys) != 341:
+        raise ValueError("Shino must reuse 136 existing aromas.")
     runtime["seed"]["keys"] = sorted(keys)
 
 
 def check_editions(wheels):
     """Check all additional trees before the original two digests."""
-    first, room, lotus, minimal = wheels
+    first, room, lotus, minimal, shino = wheels
+    if shino != {"id": 5, "revision": 1, "root": shino_tree(str)}:
+        raise ValueError("Shino differs from the selected design.")
     if lotus != room | {"id": 3}:
         raise ValueError("Lotus no longer matches the reference.")
     if minimal != {"id": 4, "revision": 1, "root": minimal_tree(str)}:
@@ -153,7 +201,12 @@ def extend_http(projected):
                 revision=1,
                 root=http_tree(),
                 edition=MINIMAL,
-                alternatives=[MINIMAL | {"id": 4}, ROOM | {"id": 2}, LOTUS | {"id": 3}],
+                alternatives=[
+                    MINIMAL | {"id": 4},
+                    ROOM | {"id": 2},
+                    LOTUS | {"id": 3},
+                    SHINO | {"id": 5},
+                ],
                 previews=PREVIEWS,
             )
         else:

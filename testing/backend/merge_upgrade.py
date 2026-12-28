@@ -9,6 +9,7 @@ LAUNCH = ("tea", "0016_terms_receipt")
 MERGED = ("tea", "0017_merge_styles_and_terms")
 CATALOG = ("tea", "0018_wheel_catalog")
 AVAILABILITY = ("tea", "0019_wheel_availability")
+SHINO = ("tea", "0020_shino")
 
 
 def check_history(start):
@@ -50,20 +51,21 @@ def check_history(start):
     other = LAUNCH if start == STYLES else STYLES
     assert other not in executor.loader.applied_migrations
     assert not executor.loader.graph.nodes[MERGED].operations
-    assert executor.loader.graph.leaf_nodes("tea") == [AVAILABILITY]
+    assert executor.loader.graph.leaf_nodes("tea") == [SHINO]
     executor.migrate([CATALOG])
     executor = MigrationExecutor(connection)
-    executor.migrate([AVAILABILITY])
+    executor.migrate([SHINO])
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan([AVAILABILITY])
+    assert not executor.migration_plan([SHINO])
     assert {
         STYLES,
         LAUNCH,
         MERGED,
         CATALOG,
         AVAILABILITY,
+        SHINO,
     } <= executor.loader.applied_migrations.keys()
-    models = executor.loader.project_state([AVAILABILITY]).apps
+    models = executor.loader.project_state([SHINO]).apps
     restored = models.get_model("tea", "Identity").objects.get(user_id=user.pk)
     assert restored.pk == identity.pk and restored.premium_styles is (start == STYLES)
     terms = models.get_model("tea", "TermsReceipt").objects
@@ -76,4 +78,4 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", AVAILABILITY[1])
+    print("Verified", start[1], "through", SHINO[1])

@@ -21,7 +21,9 @@ read-only rollback. This also starts separate disposable databases at
 and access preservation, and checks consent and removal history through
 the empty `0017_merge_styles_and_terms` merge migration and the
 `0018_wheel_catalog` data migration. Migration `0019_wheel_availability`
-adds an initially empty list of hidden choices. The upgrade probe checks
+adds an initially empty list of hidden choices. Migration `0020_shino`
+adds Shino to initialized catalogs and preserves the default. The seed
+command adds the same edition on a fresh install. The upgrade probe checks
 the new leaf and the rollback boundary. Keep the upgraded database for
 read-only code rollback. Reversing the catalog migration would discard
 wheel membership and artwork information and is deliberately blocked.

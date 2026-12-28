@@ -89,7 +89,7 @@ function checkNodes(items: unknown, colors: boolean, outer?: Set<string>) {
   return leaves;
 }
 
-const freeStyles = new Set(['classic', 'lotus', 'minimalist']);
+const freeStyles = new Set(['classic', 'lotus', 'minimalist', 'shino']);
 const savedStyles = new Set([...freeStyles, 'brush', 'ripple', 'folds']);
 
 function positive(value: unknown): value is number {

@@ -8,6 +8,7 @@ const options: WheelOption[] = [
   { id: 3, key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 },
   { id: 1, key: 'room', name: 'T room', style: 'classic', artwork_version: 1 },
   { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
+  { id: 5, key: 'shino', name: 'Shino', style: 'shino', artwork_version: 1 },
 ];
 
 function Gallery({ previews }: { previews?: WheelPreviewKey[] }) {

@@ -54,7 +54,10 @@ function contour(points: ProfilePoint[]) {
 
 // The complete pinned ordering and last recorded number set the scales.
 // No selection, locale, measurements or viewport participate in this model.
-export function profileGeometry({ tree, groups }: ProfileData) {
+export function profileGeometry(
+  { tree, groups }: ProfileData,
+  angles?: ReadonlyMap<string, number>,
+) {
   const outer = tree ? layout(tree).outer : [];
   const last = Math.max(1, ...groups.map((g) => g.number ?? 1));
   const step = Math.min(85, 425 / Math.max(1, last - 1));
@@ -68,7 +71,7 @@ export function profileGeometry({ tree, groups }: ProfileData) {
       const recorded = intensities?.[id];
       const level = recorded ?? 4;
       const radius = (maxRadius * level) / 5;
-      const angle = (turn * (index + 0.5)) / outer.length;
+      const angle = angles?.get(id) ?? (turn * (index + 0.5)) / outer.length;
       points.push({ id, number, recorded, level, angle, radius, ...polar(angle, radius, height) });
     });
 

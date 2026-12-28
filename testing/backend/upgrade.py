@@ -226,15 +226,16 @@ def check_catalog(report, storage, rollback, translated):
     versions = rows["tea.WheelVersion"]
     nodes = rows["tea.CatalogNode"]
     ids = {row["seed"]: row["id"] for row in nodes}
-    assert len(nodes) == len(ids) == 281
-    assert len(catalog["new"]) == 111
-    assert len(catalog["family"]) == 44
+    assert len(nodes) == len(ids) == 341
+    assert len(catalog["new"]) == 171
+    assert len(catalog["family"]) == 104
     assert len(catalog["aroma"]) == 237
-    assert len(catalog["familyaroma"]) == 286
-    assert len(catalog["wheelfamily"]) == 72
-    assert [row["current_id"] for row in catalog["wheel"]] == [4, 2, 3]
+    assert len(catalog["familyaroma"]) == 422
+    assert len(catalog["wheelfamily"]) == 132
+    assert [row["current_id"] for row in catalog["wheel"]] == [4, 2, 3, 5]
     assert catalog["default"] == catalog["wheel"][0]["id"]
-    assert len(versions) == 4
+    assert len(versions) == 5
+    assert versions[4]["root"] == wheel_contract.shino_tree(ids.__getitem__)
     assert versions[2]["root"] == versions[1]["root"]
     assert versions[3]["root"] == wheel_contract.minimal_tree(ids.__getitem__)
 
@@ -251,6 +252,7 @@ def check_catalog(report, storage, rollback, translated):
         expected = [wheel_contract.ROOM] * 2 + [
             wheel_contract.LOTUS,
             wheel_contract.MINIMAL,
+            wheel_contract.SHINO,
         ]
         for version, edition in zip(versions, expected, strict=True):
             assert version.pop("edition") == edition and not version.pop("premium")
@@ -328,6 +330,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0017_merge_styles_and_terms",
         wheel_contract.MIGRATION,
         wheel_contract.AVAILABILITY,
+        wheel_contract.SHINO_MIGRATION,
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)

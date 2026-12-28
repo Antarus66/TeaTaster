@@ -1,0 +1,66 @@
+.target[role='button'] {
+  cursor: pointer;
+  outline: none;
+}
+.target[role='button']:hover > path:first-child {
+  fill-opacity: 0.66;
+}
+.target[role='button']:hover text,
+.target:focus-visible text {
+  font-weight: var(--tt-weight-strong);
+}
+.target:focus-visible > path:first-child {
+  stroke: var(--tt-color-focus);
+  stroke-width: 2.6;
+}
+.note {
+  font-size: var(--tt-type-lead);
+  letter-spacing: var(--tt-tracking-wheel-choice);
+}
+.mount:empty {
+  display: none;
+}
+.mount:not(:empty) {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 60%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.list {
+  padding: var(--tt-space-8) var(--tt-space-12);
+  color: var(--tt-color-ink);
+  font: var(--tt-type-lead)/var(--tt-line-height-body) var(--tt-font-wheel);
+  border-bottom: 1px solid var(--tt-color-rule);
+}
+.list .close,
+.list .pick {
+  font: inherit;
+  color: inherit;
+  min-height: var(--tt-size-target);
+  padding: 0 var(--tt-space-8);
+  touch-action: pan-y;
+}
+.list .close {
+  color: var(--tt-color-muted);
+  gap: var(--tt-space-8);
+}
+.list .pick[aria-pressed='true'] {
+  font-weight: var(--tt-weight-strong);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--tt-color-green);
+}
+.list .pick:disabled {
+  opacity: 1;
+  color: inherit;
+}
+.row {
+  margin-top: var(--tt-space-12);
+}
+.row strong {
+  border-left: 3px solid;
+  display: block;
+  padding-left: var(--tt-space-8);
+  font-weight: 600;
+}

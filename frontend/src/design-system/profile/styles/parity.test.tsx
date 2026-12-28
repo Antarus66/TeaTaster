@@ -16,6 +16,7 @@ import {
 import { initialCamera, projection, stops } from '@/design-system/profile/projection/projection';
 import { paint } from '@/design-system/profile/projection/paint';
 import { families } from '@/design-system/organisms/AromaCircle/Illustrated/families';
+import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { edge } from '@/design-system/profile/styles/surfaces';
 
 afterEach(cleanup);
@@ -83,7 +84,9 @@ test.each(['en', 'ua', 'cs'])(
       const reference = read();
       expect(reference).toHaveLength(tree.leaves().length);
 
-      for (const style of styles) {
+      // Shino has a different hierarchy and replaces the note ring with a list
+      // at this width. Check its published tree in the dedicated test below.
+      for (const style of styles.filter((s) => s !== 'shino')) {
         rerender(view(style));
         expect(read()).toEqual(reference);
 
@@ -142,6 +145,35 @@ test.each(['en', 'ua', 'cs'])(
     }
   },
   15000,
+);
+
+test.each(['en', 'ua', 'cs'])(
+  'Shino preserves the detailed %s targets and a compact group index',
+  async (language) => {
+    await i18n.changeLanguage(language);
+    const pick = vi.fn();
+    const view = (width: number) => (
+      <AppearanceContext.Provider value={{ style: 'shino' }}>
+        <AromaCircle width={width} aromaTree={shinoTree} selected={['lemon']} onPick={pick} />
+      </AppearanceContext.Provider>
+    );
+    const { container, rerender } = render(view(835));
+    const notes = shinoTree.leaves();
+    const entries = Array.from(container.querySelectorAll('[data-ring=outer]'));
+    expect(
+      entries.map((el) => [
+        el.getAttribute('data-id'),
+        el.getAttribute('aria-label'),
+        el.getAttribute('aria-pressed'),
+      ]),
+    ).toEqual(notes.map((n) => [n.id, n.label(language), String(n.id === 'lemon')]));
+    fireEvent.keyDown(entries[0], { key: 'Enter' });
+    expect(pick).toHaveBeenCalledWith(notes[0]);
+    rerender(view(358));
+    expect(container.querySelectorAll('[data-ring=outer]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-tier=family]')).toHaveLength(16);
+    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(44);
+  },
 );
 
 test.each(['levels', 'sparse', 'rated', 'inner', 'session', 'empty', 'spring'] as const)(
