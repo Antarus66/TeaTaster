@@ -14,13 +14,11 @@ type GroupProps = FamilyProps & { part: Section };
 const edge = 484;
 const gap = 0.16;
 
-// Fade only the pigment so lettering and focus outlines stay sharp.
-function RimStops({ color }: { color: string }) {
+// About 2–3 px at the usual phone and desktop sizes. Scale with the artwork in previews.
+function RimStops({ color, compact }: { color: string; compact: boolean }) {
   return (
     <>
-      <stop offset=".91" stopColor={color} />
-      <stop offset=".94" stopColor={color} stopOpacity=".85" />
-      <stop offset=".98" stopColor={color} stopOpacity=".16" />
+      <stop offset={compact ? 0.988 : 0.994} stopColor={color} />
       <stop offset="1" stopColor={color} stopOpacity="0" />
     </>
   );
@@ -35,7 +33,7 @@ function Wash({ chart, position, active }: FamilyProps & { active: boolean }) {
         <radialGradient id={id} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={edge}>
           <stop offset={chart.layout.well / edge} stopColor={color} stopOpacity={0.17} />
           <stop offset=".63" stopColor={color} stopOpacity={0.7} />
-          <RimStops color={color} />
+          <RimStops color={color} compact={chart.layout.compact} />
         </radialGradient>
       </defs>
       <path
@@ -79,14 +77,7 @@ function Header({ chart, position, active }: FamilyProps & { active: boolean }) 
       />
       <defs>
         <radialGradient id={id} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={edge}>
-          {active ? (
-            <>
-              <stop offset=".975" stopColor={deep(pigment)} />
-              <stop offset="1" stopColor={deep(pigment)} stopOpacity="0" />
-            </>
-          ) : (
-            <RimStops color={pigment} />
-          )}
+          <RimStops color={active ? deep(pigment) : pigment} compact={layout.compact} />
         </radialGradient>
       </defs>
       <g fill={active ? 'var(--tt-color-panel)' : 'var(--tt-color-ink)'}>
