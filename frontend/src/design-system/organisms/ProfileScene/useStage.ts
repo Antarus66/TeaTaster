@@ -19,9 +19,11 @@ import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 import { levels } from '@/design-system/profile/projection/annotations';
 import { usePaintedPetals } from '@/design-system/profile/styles/shino/painted';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
+import { citrusPigment } from '@/design-system/profile/styles/citrus';
 import { paint } from '@/design-system/profile/projection/paint';
 import {
   clamp,
+  citrusCamera,
   hitTest,
   initialCamera,
   glazedCamera,
@@ -87,7 +89,11 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
   return bounds;
 }
 
-function useStageModel(data: SceneProps['data'], state: SceneProps['state'], flowing?: boolean) {
+function useStageModel(
+  data: SceneProps['data'],
+  state: SceneProps['state'],
+  layoutKind?: boolean | 'citrus',
+) {
   const { t, i18n } = useTranslation();
   const { selection } = state;
   const { style } = useAppearance();
@@ -95,20 +101,23 @@ function useStageModel(data: SceneProps['data'], state: SceneProps['state'], flo
     () =>
       profileGeometry(
         data,
-        flowing,
+        layoutKind,
         style === 'shino' && data.tree ? shinoAngles(data.tree) : undefined,
       ),
-    [data, style, flowing],
+    [data, style, layoutKind],
   );
   const labels = useMemo(
     () =>
       new Map(
         model.outer.map((leaf) => [
           leaf.id,
-          { name: leaf.label(i18n.language), color: leaf.getColor() },
+          {
+            name: leaf.label(i18n.language),
+            color: layoutKind === 'citrus' ? citrusPigment(leaf) : leaf.getColor(),
+          },
         ]),
       ),
-    [model, i18n.language],
+    [model, i18n.language, layoutKind],
   );
 
   const selected = useMemo(
@@ -258,8 +267,9 @@ export function useStage({
   factory,
 }: StageProps) {
   const { style, recover, flowing, surface: override } = useAppearance();
-  // The glazed disk uses nonuniform angles. A generic disk would misplace its points.
-  const projectionFailure = !flowing && style !== 'classic' && recover ? recover : failed;
+  const layoutKind = style === 'citrus' ? 'citrus' : flowing;
+  // Only uniformly spaced editions can recover using the classic disk.
+  const projectionFailure = !layoutKind && style !== 'classic' && recover ? recover : failed;
   const petals = usePaintedPetals(style === 'shino' && !override);
   const surface = override ?? petals.surface;
   const { t, i18n } = useTranslation();
@@ -272,7 +282,7 @@ export function useStage({
   const tip = useRef<HTMLOutputElement>(null);
   const drag = useRef<Drag | null>(null);
   const marks = useRef<Mark[]>([]);
-  const profile = useStageModel(data, state, flowing);
+  const profile = useStageModel(data, state, layoutKind);
   const { model, labels } = profile;
   const glaze = useMemo(
     () => (flowing ? glazeData(model, selection) : undefined),
@@ -284,7 +294,7 @@ export function useStage({
     zoomTo,
     moving,
     show,
-    flowing ? glazedCamera : initialCamera,
+    style === 'citrus' ? citrusCamera : flowing ? glazedCamera : initialCamera,
   );
   const frame =
     bounds &&

@@ -9,6 +9,7 @@ import { api } from '@/shared/http';
 import { publishedWheel, validateWheel } from '@/shared/models/wheel';
 import { vendor } from '#verification/api/live/negotiated/cases.mjs';
 import { session } from '#verification/api/live/negotiated/controls.mjs';
+import { exerciseCitrus } from '#verification/api/live/versioned/citrus.mjs';
 import { exerciseNegotiation } from '#verification/api/live/negotiated/scenarios.mjs';
 import {
   emptyAccount,
@@ -102,7 +103,7 @@ async function readWheel(call) {
   assert.ok([...leaves].every((key) => previous.has(key)));
   assert.equal(lemonId(original.root.children), leaf);
   assert.deepEqual(previews, ['brush', 'ripple', 'folds']);
-  assert.equal(alternatives.length, 4);
+  assert.equal(alternatives.length, 5);
   assert.deepEqual(
     alternatives.find((item) => item.key === 'minimal'),
     { id, ...wheel.edition },
@@ -136,7 +137,8 @@ async function readWheel(call) {
     }
   }
 
-  const missing = Math.max(...alternatives.map((item) => item.id)) + 1;
+  // Hidden and retired publications may follow the visible catalog IDs.
+  const missing = 2147483647;
   const historic = await call('v2Historic', { id: 1 });
   publishedWheel(historic);
   await call('headV2Current');
@@ -153,7 +155,7 @@ async function readWheel(call) {
 export async function exercise(
   call,
   login,
-  { removeFixtures, stopDatabase, seedTeas, seedNotice, retire, changeAccess },
+  { project, removeFixtures, stopDatabase, seedTeas, seedNotice, retire, changeAccess },
 ) {
   check((await call('ready')).ready === true);
   await call('headReady');
@@ -170,6 +172,7 @@ export async function exercise(
   await seedTeas();
   const member = await exerciseResources(read, login, wheel, leaf, retire, original);
   await exerciseNegotiation(call, login, member, wheel, leaf);
+  await exerciseCitrus(project, call, wheel, original);
   check(member.user.premium_styles === false);
 
   for (const [action, label] of [

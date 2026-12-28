@@ -6,7 +6,9 @@ V1_REQUIRED = ("en", "ua")
 REVIEWED_SEEDS = {"cs"}
 
 
-FREE_STYLES = ("minimalist", "classic", "lotus", "shino")
+CITRUS = "citrus"
+CITRUS_REVISION = 5
+FREE_STYLES = ("minimalist", "classic", "lotus", "shino", CITRUS)
 PREMIUM_STYLES = ("brush", "ripple", "folds")
 
 

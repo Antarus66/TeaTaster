@@ -8,6 +8,7 @@ from tea.features.wheels.seeding import (
     seed,
     seed_shino,
 )
+from tea.features.wheels.seeding.citrus import initialize_citrus
 from tea.features.wheels.seeding.flowing import update_minimalist
 
 
@@ -34,3 +35,4 @@ class Command(BaseCommand):
         if warning := update_minimalist():
             self.stderr.write(warning)
         seed_shino()
+        initialize_citrus()

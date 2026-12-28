@@ -20,7 +20,9 @@ import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/s
 import { edge } from '@/design-system/profile/styles/surfaces';
 
 afterEach(cleanup);
-const styles = [...included, ...premium];
+// Only styles that accept the historical mixed-ring tree can share Classic's targets.
+// The three-level Citrus publication has its own midpoint and rendering cases.
+const styles = [...included, ...premium].filter((style) => style !== 'citrus');
 
 test('the reference wheel retains all paths including homonyms and unequal widths', () => {
   const { outer, spans, taste, character } = layout(profileTree);

@@ -286,6 +286,20 @@ for a compact guest preview. A width through 580 px keeps the 44 subgroup
 labels and moves the 136 choices to the browser. Larger wheels also show
 every choice on the face. Miniatures and projections are inert.
 
+For Citrus, use `isCitrus(edition, revision)` with key and style `citrus`,
+artwork 1 and revision 5. Public reviews need only the revision and tree.
+Use the same `FlowingProvider` and `FamilyBrowser` for inspection. At widths
+up to 620 px the face shows families and subgroups. The browser exposes the
+aromas. Above that width they also appear on the rim. Both Orange peel
+projections always use the wide positions. The flat view draws one filled
+segment per observation. In 3D a common mesh runs through all the leaf tips
+on consecutive populated infusions. Selecting an aroma isolates its segment
+mesh and breaks its trace at missing readings. The fruit and paper are
+decorative and allow pointer input to pass through.
+
+See Organisms / Aroma circle / Citrus, Organisms / Style gallery / Citrus
+and Templates / Citrus / Orange peel Profile and Orange peel 3D.
+
 See Organisms / Aroma circle / Flowing hues, Family browser, Style gallery /
 Flowing hues and Profile scene / Flowing hues Profile and Tower.
 Shino uses its own published tree and versioned artwork. Put `ShinoShelf`

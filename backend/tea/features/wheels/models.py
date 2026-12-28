@@ -6,6 +6,8 @@ from django.db import models
 
 from .snapshots import project_root
 from .types import (
+    CITRUS,
+    CITRUS_REVISION,
     FREE_STYLES,
     PREMIUM_STYLES,
     catalog_labels,
@@ -72,6 +74,14 @@ class WheelVersion(models.Model):
 
     def __str__(self):
         return f"WheelVersion object ({self.pk})"
+
+    @property
+    def conflicting_citrus(self):
+        reserved = self.revision == CITRUS_REVISION or CITRUS in (
+            self.edition.get("key"),
+            self.edition.get("style"),
+        )
+        return reserved and not self.selectable
 
     @property
     def selectable(self):

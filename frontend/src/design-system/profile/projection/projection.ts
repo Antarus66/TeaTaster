@@ -11,6 +11,7 @@ export const initialCamera = { azimuth: -0.66, tilt: 0.226, zoom: 1 };
 // The Glazed Cup study uses the opposite sign convention for azimuth.
 export const glazedCamera = { azimuth: 0.28, tilt: 0.35, zoom: 1 };
 export type Camera = typeof initialCamera;
+export const citrusCamera: Camera = { azimuth: -0.44, tilt: 0.309, zoom: 1 };
 type Rect = Pick<DOMRectReadOnly, 'width' | 'height' | 'left' | 'top'>;
 export type XY = { x: number; y: number };
 

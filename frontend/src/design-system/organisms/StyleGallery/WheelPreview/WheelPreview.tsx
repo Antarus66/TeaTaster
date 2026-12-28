@@ -32,7 +32,7 @@ function Disk({ wheel, size, moving, flowing, fanOpening }: DiskProps) {
   const tree =
     wheel === 'shino'
       ? shinoTree
-      : flowing
+      : flowing || wheel === 'citrus'
         ? flowingTree
         : wheel === 'minimal'
           ? minimalTree
@@ -45,7 +45,7 @@ function Disk({ wheel, size, moving, flowing, fanOpening }: DiskProps) {
         flowing={flowing}
         projection={moving}
         fanOpening={fanOpening}
-        miniature={wheel === 'minimal' || wheel === 'shino'}
+        miniature={wheel === 'minimal' || wheel === 'shino' || wheel === 'citrus'}
       />
     </AppearanceContext.Provider>
   );
@@ -123,6 +123,7 @@ export function WheelPreview({ wheel, open, phone, flowing }: Props) {
       {size > 0 && (
         <span
           ref={disk}
+          data-names="true"
           className={scene.disk + ' ' + s.disk}
           style={{ transform: 'scale(' + size / 1060 + ')' }}
           inert

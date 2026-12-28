@@ -14,7 +14,13 @@ import { OwnerReview } from '@/features/review';
 import { PublicReview } from '@/features/sharing/components/PublicReview';
 
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
-import { catalog, flowingDraft, liveDraft, teaCeremony } from '@stories/tasting/LiveFixture';
+import {
+  catalog,
+  citrusDraft,
+  flowingDraft,
+  liveDraft,
+  teaCeremony,
+} from '@stories/tasting/LiveFixture';
 import { comparison } from '@stories/review/springMist';
 import { longProfile, profileResult } from '@stories/profile/profileFixtures';
 import { selected, historicalWheel as wheel } from '@stories/review/historicalWheel';
@@ -446,6 +452,25 @@ export const CzechPublic: Story = {
 
 export const StylesOff: Story = {
   args: { result: profileResult, granted: true, stylesEnabled: false },
+};
+
+const citrusResult = {
+  ...saved,
+  wheel: citrusDraft.wheel,
+  groups: submission(citrusDraft).groups,
+};
+
+export const SavedCitrus: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  args: { result: citrusResult, stylesEnabled: false },
+};
+
+export const SharedCitrus: Story = {
+  globals: { viewport: { value: 'phone' }, locale: 'cs' },
+  args: {
+    shared: true,
+    result: { ...citrusResult, wheel: { root: citrusDraft.wheel.root, revision: 5 } },
+  },
 };
 
 const flowingResult = {

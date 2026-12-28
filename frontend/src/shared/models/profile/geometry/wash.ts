@@ -8,6 +8,7 @@ export type Wash = Readonly<{
   upper: number;
   lines: readonly (readonly Vertex[])[];
   tints: readonly Tint[];
+  threads?: readonly (readonly [Vertex, Vertex])[];
 }>;
 
 // Intersect a ray with a sampled outline. Cubic parameters aren't angles,
@@ -104,7 +105,7 @@ function aromaTints(lower: Plane, upper: Plane, lane: Lane) {
 
 // Pair both boundaries at identical angles. Height advances uniformly while
 // radius eases in/out, including where a repeated aroma changes strength.
-export function betweenPlanes(lower: Plane, upper: Plane): Wash {
+export function betweenPlanes(lower: Plane, upper: Plane, mesh = false): Wash {
   const a = section(lower);
   const b = section(upper);
   const angles = [...new Set([...a.edges, ...b.edges].map((e) => e.angle))].sort((x, y) => x - y);
@@ -118,8 +119,22 @@ export function betweenPlanes(lower: Plane, upper: Plane): Wash {
   }
 
   const lanes = angles.map(lane);
-  const lines = Array.from({ length: 17 }, (_, i) => lanes.map((at) => at((i + 1) / 18)));
+  const steps = mesh ? Math.max(4, Math.round((upper.height - lower.height) / 7)) : 18;
+  const lines = Array.from({ length: steps - 1 }, (_, i) => lanes.map((at) => at((i + 1) / steps)));
   const tints = aromaTints(lower, upper, lane);
+  const wash = { lower: lower.number!, upper: upper.number!, lines, tints };
 
-  return { lower: lower.number!, upper: upper.number!, lines, tints };
+  if (!mesh) return wash;
+
+  // Keep the grid aligned across every layer. Extra threads land exactly on
+  // the measured tips even when the neighboring infusion has different aromas.
+  const bearings = new Set(Array.from({ length: 48 }, (_, i) => (turn * i) / 48));
+
+  for (const point of [...lower.points, ...upper.points]) bearings.add(point.angle);
+
+  const threads = Array.from(bearings, (angle) => {
+    const at = lane(angle);
+    return [at(0), at(1)] as const;
+  });
+  return { ...wash, threads };
 }

@@ -44,7 +44,10 @@ class FlowingTests(TestCase):
         self.wheel.refresh_from_db()
         self.assertEqual(self.wheel.current.revision, 3)
         self.assertEqual(Head.objects.get().default_wheel, other)
-        self.assertEqual(Head.objects.get().hidden_choices, [self.wheel.pk])
+        self.assertEqual(
+            Head.objects.get().hidden_choices,
+            [self.wheel.pk],
+        )
         self.assertEqual(
             list(FamilyAroma.objects.filter(family=self.family).order_by("pk")), links
         )
