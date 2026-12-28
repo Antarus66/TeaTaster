@@ -4,6 +4,12 @@
   flex-direction: column;
 }
 
+.frame .back {
+  align-self: flex-start;
+  margin: var(--tt-space-8) var(--tt-space-16) 0;
+  min-height: var(--tt-size-target);
+}
+
 .main,
 .sheet {
   font: var(--tt-type-body)/var(--tt-line-height-lead) var(--tt-font-body);
