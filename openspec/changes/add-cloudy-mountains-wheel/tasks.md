@@ -32,10 +32,10 @@ After group 1, use deterministic fixtures independently of group 2. This group o
 
 After group 2 and the resolver in 3.1, the API owner can verify the candidate while remaining shared visuals are completed. Serialize generated output with account-data work and public examples with the sharing owner. Run these commands from `frontend/`.
 
-- [ ] 4.1 Against the updated development API, run `npm run api:generate` and `npm run api:check`. Check the generated type and runtime validator pair, feature aliases, explicit service outputs and independent success and failure examples. Document any diff and verify no public fields were added.
-- [ ] 4.2 For wheels run `npm run api:test` and strict `npm run api:verify` after generation. Capture real current and pinned responses for each default, alternative, disabled and missing version. Check identity, translations, tree and visibility against the examples.
-- [ ] 4.3 For tastings run `npm run api:test` and strict `npm run api:verify` after generation. Verify tracked and untracked saves, exact replay, conflict, category and foreign-leaf rejection, owner detail and denial to another account. Check pinned IDs and strengths on every read.
-- [ ] 4.4 For sharing run `npm run api:test` and strict `npm run api:verify` after generation. Verify a real anonymous grant before and after a default change, check the exact revision-and-root field set and confirm revocation. Record endpoint and status evidence for all three features.
+- [x] 4.1 Against the updated development API, run `npm run api:generate` and `npm run api:check`. Check the generated type and runtime validator pair, feature aliases, explicit service outputs and independent success and failure examples. Document any diff and verify no public fields were added.
+- [x] 4.2 For wheels run `npm run api:test` and strict `npm run api:verify` after generation. Capture real current and pinned responses for each default, alternative, disabled and missing version. Check identity, translations, tree and visibility against the examples.
+- [x] 4.3 For tastings run `npm run api:test` and strict `npm run api:verify` after generation. Verify tracked and untracked saves, exact replay, conflict, category and foreign-leaf rejection, owner detail and denial to another account. Check pinned IDs and strengths on every read.
+- [x] 4.4 For sharing run `npm run api:test` and strict `npm run api:verify` after generation. Verify a real anonymous grant before and after a default change, check the exact revision-and-root field set and confirm revocation. Record endpoint and status evidence for all three features.
 
 ## 5. Integrate the existing screens
 
