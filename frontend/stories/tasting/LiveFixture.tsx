@@ -93,7 +93,22 @@ export const flowingDraft: Draft = {
   },
 };
 
-export const catalog = wheelCatalog(liveDraft);
+export const mountainDraft: Draft = {
+  ...flowingDraft,
+  wheel: {
+    ...flowingDraft.wheel,
+    id: 6,
+    edition: {
+      key: 'cloudy-mountains',
+      style: 'cloudy-mountains',
+      name: 'Cloudy Mountains',
+      artwork_version: 1,
+    },
+    revision: 4,
+  },
+};
+
+export const catalog = wheelCatalog(liveDraft, flowingDraft.wheel, mountainDraft.wheel);
 
 async function request<T>(path: string): Promise<T> {
   if (path === 'teas/') return { results: [spring.tea], next: null } as T;
@@ -137,7 +152,7 @@ export function LiveFixture({
   afterWorkspace?: ReactNode;
   expanded?: boolean;
   granted?: boolean;
-  stylesEnabled?: boolean;
+  stylesEnabled?: boolean | null;
   sessionFailed?: boolean;
   rejectSave?: boolean;
   beforeSave?: () => 'proceed' | 'review' | 'waiting';
@@ -165,10 +180,13 @@ export function LiveFixture({
   return (
     <SessionContext.Provider
       value={{
-        featureFlags: {
-          [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
-          [FEATURE_FLAGS.TASTING_STYLES]: !failed && stylesEnabled,
-        },
+        featureFlags:
+          stylesEnabled === null
+            ? undefined
+            : {
+                [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
+                [FEATURE_FLAGS.TASTING_STYLES]: !failed && stylesEnabled,
+              },
         user: draft.owner === 'guest' ? null : { ...user, premium_styles: granted },
         failed,
         login: openDialog,

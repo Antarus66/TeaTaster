@@ -24,7 +24,6 @@ type Props = {
   preview?: boolean;
   previewEdition?: WheelEdition;
   miniature?: boolean;
-  flowing?: boolean;
   face?: FamilyDrawing;
   projection?: boolean;
   selected?: string[];
@@ -69,12 +68,11 @@ function useWheelTouch() {
 }
 
 export default function AromaCircle(props: Props) {
-  const { width, aromaTree, onPick, preview, projection, selected = [], intensity } = props;
+  const { face, width, aromaTree, onPick, preview, projection, selected = [], intensity } = props;
   const { t, i18n } = useTranslation();
   const model = useMemo(() => layout(aromaTree), [aromaTree]);
   const { outer, taste, character, spans, levels } = model;
   const { style } = useAppearance();
-  const face = props.face ?? (props.flowing ? 'flowing' : undefined);
   const motif =
     face === 'cloudy-mountains'
       ? face

@@ -52,6 +52,43 @@ test('a pending request with strengths stays locked and exactly replayable', () 
   expect(setIntensity({ ...restored, pending: undefined }, 'a', 4).intensities[0].a).toBe(4);
 });
 
+test('only recovery drops a retired cached offer without changing pinned slots or retry data', () => {
+  const valid = { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 };
+  const retired = { ...valid, id: 2, key: 'cloudy-mountains', name: 'Custom' };
+  const pending = { draft_id: draft.id, wheel: 1, groups: [{ picks: ['a'] }] };
+  const saved = { ...draft, picks: { a: [] }, pending };
+  const member = { ...draft, owner: 'member', id: 'other' };
+  const withOffer = (offer) => ({
+    ...saved,
+    wheel: { ...wheel, alternatives: [valid, offer] },
+  });
+  const slots = { guest: [withOffer(retired)], member: [member] };
+  write({ schema: 4, slots });
+  const original = localStorage.getItem(key);
+  const expected = {
+    guest: [{ ...saved, wheel: { ...wheel, alternatives: [valid] } }],
+    member: [member],
+  };
+  expect(load().slots).toEqual(expected);
+  expect(localStorage.getItem(key)).toBe(original);
+  expect(load(true).slots).toEqual(expected);
+  const recovered = JSON.parse(localStorage.getItem(key));
+  expect(recovered.slots).toEqual(expected);
+  expect(JSON.stringify(recovered.slots.guest[0].pending)).toBe(JSON.stringify(pending));
+
+  for (const invalid of [
+    withOffer({ ...retired, id: wheel.id }),
+    withOffer({ ...retired, artwork_version: 2 }),
+    withOffer({ ...retired, name: '' }),
+    { ...saved, wheel: { ...wheel, edition: retired } },
+  ]) {
+    write({ schema: 4, slots: { guest: [invalid] } });
+    const raw = localStorage.getItem(key);
+    expect(() => load(true)).toThrow();
+    expect(localStorage.getItem(key)).toBe(raw);
+  }
+});
+
 test('validates visible and hidden strengths against the draft wheel', () => {
   const inner = { ...wheel.root.children[0], id: 'sweet' };
   const pinned = {

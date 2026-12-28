@@ -127,6 +127,19 @@ function selectable(value: unknown): value is WheelOption {
   );
 }
 
+// Before the key was reserved, a custom style could advertise it. An old cached
+// offer has no bearing on the pinned version and cannot be selected today.
+export function isRetiredOffer(value: unknown) {
+  return (
+    record(value) &&
+    positive(value.id) &&
+    edition(value) &&
+    value.key === 'cloudy-mountains' &&
+    value.artwork_version === 1 &&
+    ['classic', 'minimalist', 'lotus'].includes(value.style)
+  );
+}
+
 // Private history may use a renderer that is unavailable for new selections.
 function checkEditions(
   wheel: TreeSource,
@@ -208,9 +221,11 @@ function inheritedColors(node: unknown, fallback = ''): unknown {
   };
 }
 
-export function reviewRoot(wheel: TreeSource): RawAromaTree {
+export function reviewRoot(wheel: TreeSource, owner = false): RawAromaTree {
   checkEditions(wheel);
-  const revision = checkVersion(wheel, false);
+  const requireId =
+    wheel.revision === 4 && (owner || 'id' in wheel || 'edition' in wheel || 'published' in wheel);
+  const revision = checkVersion(wheel, requireId);
   const root =
     record(wheel.root) && !('color' in wheel.root)
       ? inheritedColors(wheel.root, 'white')
