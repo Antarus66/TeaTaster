@@ -67,6 +67,12 @@ Use **Sign out** to try registration. All actions run in memory. The original la
 plan treated these files as temporary. Keep the Launch story and its fixtures
 available for comparison when the production account and legal stories ship.
 
+## Tasting wheels
+
+Open the [desktop gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--desktop) or the [Ukrainian phone gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--phone). Hover over a wide-screen illustration to preview Taste profile and Taste evolution 3D. Move away to stop. Touch, narrow screens and reduced motion keep a still wheel. Premium cards open the fixed Spring Mist examples.
+
+[Removed aromas](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--removed-aromas) opens a draft after a change from T room to Minimalist. Undo restores the previous assignments. [Saved Lotus](http://127.0.0.1:6024/?path=/story/pages-review--saved-lotus) and [Former premium](http://127.0.0.1:6024/?path=/story/pages-review--former-premium) show read-only artwork when the picker is unavailable.
+
 ## Tasting profiles
 
 These six permanent stories open the same Spring Mist tasting on a pinned wheel with six infusions. Use the language and viewport menus to compare the desktop and phone layouts in English and Ukrainian.
