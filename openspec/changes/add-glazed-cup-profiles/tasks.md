@@ -14,9 +14,9 @@ No other change is a prerequisite. One integrator owns the shared projection typ
 
 After group 1, this group owns only the 2D glaze modules and their colocated tests. It can proceed alongside group 3 using the shared frame and texture contract.
 
-- [ ] 2.1 Generate the recessed well, bounded trails, swirl, grain and rim highlights from pinned colors. Test deterministic rendering, strongest visible extent per aroma, single-infusion filtering and the absence of pigment for empty or inner-only picks.
-- [ ] 2.2 Draw the highlight and outline of every pearl at its projected point. Test coincident occurrences, focus precedence, subdued context and exact marker counts with no decorative targets. Confirm the plan works with WebGL disabled.
-- [ ] 2.3 Cache the well texture by visible content and bounded resolution. Test invalidation after edits, selection and wheel changes, and verify that moving the camera or pointer does not regenerate the pigment. Document cache ownership beside the renderer.
+- [x] 2.1 Generate the recessed well, bounded trails, swirl, grain and rim highlights from pinned colors. Test deterministic rendering, strongest visible extent per aroma, single-infusion filtering and the absence of pigment for empty or inner-only picks.
+- [x] 2.2 Draw the highlight and outline of every pearl at its projected point. Test coincident occurrences, focus precedence, subdued context and exact marker counts with no decorative targets. Confirm the plan works with WebGL disabled.
+- [x] 2.3 Cache the well texture by visible content and bounded resolution. Test invalidation after edits, selection and wheel changes, and verify that moving the camera or pointer does not regenerate the pigment. Document cache ownership beside the renderer.
 
 ## 3. Draw Glaze ribbons
 
