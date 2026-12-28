@@ -76,7 +76,7 @@ export const Restore: Story = {
   play: apply('minimalist', true),
 };
 export const PreviewOnly: Story = {
-  args: { granted: true },
+  args: { granted: true, localStyles: false },
   play: async ({ canvasElement }) => {
     const dialog = await open(canvasElement);
     const button = dialog.querySelector<HTMLButtonElement>('[data-style=brush]');
@@ -87,6 +87,27 @@ export const PreviewOnly: Story = {
     await waitFor(() => expect(dialog.querySelector('[data-print=brush]')).toBeVisible());
     await waitFor(() => expect(dialog.parentElement).toHaveStyle({ opacity: '1' }));
   },
+};
+function applyVisual(style: string, artwork: string): Story['play'] {
+  return async ({ canvasElement }) => {
+    const dialog = await open(canvasElement);
+    const button = dialog.querySelector<HTMLButtonElement>('[data-style=' + style + ']');
+
+    if (!button) throw new Error('Missing premium wheel');
+
+    await userEvent.click(button);
+    await waitFor(() =>
+      expect(canvasElement.querySelector('svg[data-artwork=' + artwork + ']')).toBeVisible(),
+    );
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  };
+}
+export const BrushWakes: Story = { args: { granted: true }, play: applyVisual('brush', 'ink') };
+export const RipplePools: Story = { args: { granted: true }, play: applyVisual('ripple', 'ink') };
+export const PaperFoldsPhone: Story = {
+  args: { granted: true },
+  globals: Phone.globals,
+  play: applyVisual('folds', 'mountain'),
 };
 export const FailedRefresh: Story = { args: { granted: true, sessionFailed: true } };
 export const StylesOff: Story = { args: { granted: true, stylesEnabled: false } };

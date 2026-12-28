@@ -10,11 +10,19 @@ const options: WheelOption[] = [
   { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
 ];
 
-type GalleryProps = { previews?: WheelPreviewKey[]; choices?: WheelOption[] };
+type GalleryProps = { granted?: boolean; previews?: WheelPreviewKey[]; choices?: WheelOption[] };
 
-function Gallery({ previews, choices = options }: GalleryProps) {
+function Gallery({ granted, previews, choices = options }: GalleryProps) {
   const [edition, choose] = useState(choices[0]);
-  return <StyleGallery edition={edition} picker={{ options: choices, choose, previews }} />;
+  const [current, select] = useState<WheelPreviewKey>();
+  const liveStyle = granted ? { current, choose: select } : undefined;
+  return (
+    <StyleGallery
+      liveStyle={liveStyle}
+      edition={edition}
+      picker={{ options: choices, choose, previews }}
+    />
+  );
 }
 const meta = { title: 'Organisms/Style gallery', component: Gallery } satisfies Meta<
   typeof Gallery
@@ -99,3 +107,16 @@ export const MissingImage: Story = {
 
 export const NoPremium: Story = { args: { previews: [] }, play: open };
 export const SinglePreview: Story = { args: { previews: ['brush'] }, play: preview };
+
+export const Granted: Story = {
+  args: { granted: true },
+  play: async (context) => {
+    await open(context);
+    const dialog = await within(document.body).findByRole('dialog');
+    await context.userEvent.click(within(dialog).getByRole('button', { name: /Brush wakes/ }));
+    await expect(
+      await context.canvas.findByRole('button', { name: /Wheel Brush wakes/ }),
+    ).toBeVisible();
+  },
+};
+export const GrantedPhone: Story = { args: { granted: true }, globals: phone, play: open };

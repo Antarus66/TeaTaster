@@ -5,7 +5,7 @@ import { layout, type Aroma, type AromaTree } from '@/shared/models/wheel';
 
 import type { WheelEdition } from '@/shared/types/wheel';
 import { drawing, useAppearance } from '@/design-system/profile/styles/appearance';
-import { artwork } from '@/design-system/profile/styles/catalog';
+import { artwork, isPremium } from '@/design-system/profile/styles/catalog';
 import { Minimalist } from '@/design-system/organisms/AromaCircle/Minimalist/Minimalist';
 import { Flowing } from '@/design-system/organisms/AromaCircle/Flowing/Flowing';
 import { Illustrated } from '@/design-system/organisms/AromaCircle/Illustrated/Illustrated';
@@ -73,7 +73,8 @@ export default function AromaCircle(props: Props) {
   const model = useMemo(() => layout(aromaTree), [aromaTree]);
   const { outer, taste, character, spans, levels } = model;
   const { style } = useAppearance();
-  const motif = props.flowing
+  const flowing = props.flowing && !isPremium(style);
+  const motif = flowing
     ? 'minimalist'
     : artwork[preview ? (drawing(props.previewEdition, 'live') ?? 'classic') : style];
   const editor = useIntensity(outer, intensity);
@@ -96,7 +97,7 @@ export default function AromaCircle(props: Props) {
   const viewBox =
     motif === 'classic'
       ? '-1060 -1060 2120 2120'
-      : motif === 'minimalist' && !props.flowing
+      : motif === 'minimalist' && !flowing
         ? '-510 -510 1020 1020'
         : '-500 -500 1000 1000';
   const choices = {
@@ -119,14 +120,14 @@ export default function AromaCircle(props: Props) {
         height={width}
         viewBox={viewBox}
         data-artwork={motif}
-        data-flowing={props.flowing}
+        data-flowing={flowing}
         data-aroma-wheel=""
         aria-label={t('ui.wheel')}
         onPointerDown={touch.rememberTouch}
         onPointerCancel={touch.clearTouch}
         onClickCapture={touch.redirectClick}
       >
-        {props.flowing ? (
+        {flowing ? (
           <Flowing
             tree={aromaTree}
             width={width}

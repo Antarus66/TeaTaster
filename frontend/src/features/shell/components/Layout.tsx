@@ -15,7 +15,7 @@ import Header from '@/features/shell/components/Header';
 import { SettingsPage } from '@/features/shell/components/SettingsPage';
 import { useDraft } from '@/features/tasting';
 
-function TastingShell({ children }: { children: ReactNode }) {
+function TastingShell({ children, localStyles }: { children: ReactNode; localStyles: boolean }) {
   const { user, failed } = useSession();
   const stylesEnabled = useFeatureFlag(FEATURE_FLAGS.TASTING_STYLES);
   // Reset the style on account changes without sharing an account identifier or remounting the form.
@@ -23,7 +23,7 @@ function TastingShell({ children }: { children: ReactNode }) {
 
   if (owner.id !== user?.id) setOwner({ id: user?.id, generation: owner.generation + 1 });
 
-  const granted = !failed && user?.premium_styles === true;
+  const granted = localStyles && !failed && user?.premium_styles === true;
   const access = stylesEnabled ? { granted, generation: owner.generation } : undefined;
   return (
     <ProfileHeaderScope access={access}>
@@ -35,9 +35,11 @@ function TastingShell({ children }: { children: ReactNode }) {
 export default function Layout({
   children,
   tasting = false,
+  localStyles = process.env.NODE_ENV === 'development',
 }: {
   children?: ReactNode;
   tasting?: boolean;
+  localStyles?: boolean;
 }) {
   const router = useRouter();
   const { pathname, events } = router;
@@ -86,7 +88,7 @@ export default function Layout({
 
   return (
     <TermsReviewProvider>
-      {tasting ? <TastingShell>{content}</TastingShell> : content}
+      {tasting ? <TastingShell localStyles={localStyles}>{content}</TastingShell> : content}
     </TermsReviewProvider>
   );
 }

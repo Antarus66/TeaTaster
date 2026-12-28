@@ -127,6 +127,7 @@ export function LiveFixture({
   afterWorkspace,
   expanded = false,
   granted = false,
+  localStyles = true,
   stylesEnabled = true,
   sessionFailed = false,
   rejectSave = false,
@@ -137,6 +138,7 @@ export function LiveFixture({
   afterWorkspace?: ReactNode;
   expanded?: boolean;
   granted?: boolean;
+  localStyles?: boolean;
   stylesEnabled?: boolean;
   sessionFailed?: boolean;
   rejectSave?: boolean;
@@ -193,7 +195,7 @@ export function LiveFixture({
             edit: editDraft,
           }}
         >
-          <Layout tasting>
+          <Layout tasting localStyles={localStyles}>
             <LiveWorkspace
               signIn={<SignInOptions />}
               owner={draft.owner === 'guest' ? undefined : user.id}

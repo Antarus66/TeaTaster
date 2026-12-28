@@ -19,12 +19,18 @@ import { WheelPreview } from '@/design-system/organisms/StyleGallery/WheelPrevie
 import s from '@/design-system/organisms/StyleGallery/StyleGallery.module.css';
 import layout from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview.module.css';
 
-type Props = { edition?: WheelEdition; picker: WheelPicker };
+type Props = {
+  edition?: WheelEdition;
+  picker: WheelPicker;
+  liveStyle?: { current?: PremiumStyle; choose: (style?: PremiumStyle) => void };
+};
 const drawings = { minimalist: 'minimal', classic: 'room', lotus: 'lotus' } as const;
 
-export function StyleGallery({ edition, picker }: Props) {
+export function StyleGallery({ edition, picker, liveStyle }: Props) {
   const { t } = useTranslation();
-  const current = wheelName(edition, t);
+  const current = liveStyle?.current
+    ? t('styleGallery.' + liveStyle.current)
+    : wheelName(edition, t);
   const options = picker.options.filter(isFreeWheel);
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -59,6 +65,7 @@ export function StyleGallery({ edition, picker }: Props) {
     const key = drawings[option.style];
     const flowing = isFlowing(option);
     const active =
+      !liveStyle?.current &&
       option.key === (edition?.key ?? 'room') &&
       (!edition ||
         (option.style === edition.style && option.artwork_version === edition.artwork_version));
@@ -66,6 +73,7 @@ export function StyleGallery({ edition, picker }: Props) {
     const hint = flowing ? 'flowingHint' : key + 'Hint';
     const description = option.key === key ? t('styleGallery.' + hint) : undefined;
     function apply() {
+      liveStyle?.choose();
       picker.choose(option);
       dismiss();
     }
@@ -94,7 +102,14 @@ export function StyleGallery({ edition, picker }: Props) {
     );
   }
   function preview(key: PremiumStyle) {
+    const active = liveStyle?.current === key;
     function inspect() {
+      if (liveStyle) {
+        liveStyle.choose(key);
+        dismiss();
+        return;
+      }
+
       origin.current = key;
       select(key);
       document.getElementById(id)?.focus();
@@ -104,6 +119,7 @@ export function StyleGallery({ edition, picker }: Props) {
         id={id + '-' + key}
         key={key}
         onClick={inspect}
+        aria-pressed={liveStyle ? active : undefined}
         data-style={key}
         className={s.tile + ' ' + layout.card}
       >
@@ -115,10 +131,14 @@ export function StyleGallery({ edition, picker }: Props) {
           <span className={s.name}>{name(key)}</span>
           <span>{tower(key)} · 3D</span>
         </span>
-        <span className={s.status}>
-          <Icon glyph="Lock" />
-          {t('styleGallery.preview')}
-        </span>
+        {liveStyle ? (
+          active && <span className={s.status}>✓ {t('styleGallery.active')}</span>
+        ) : (
+          <span className={s.status}>
+            <Icon glyph="Lock" />
+            {t('styleGallery.preview')}
+          </span>
+        )}
       </Button>
     );
   }
@@ -178,8 +198,14 @@ export function StyleGallery({ edition, picker }: Props) {
                 <div className={s.rule}>
                   <h3>{t('styleGallery.premium')}</h3>
                 </div>
-                <p className={layout.stills}>{t('styleGallery.note')}</p>
-                <p className={layout.sample}>{t('styleGallery.sample')}</p>
+                {liveStyle ? (
+                  <p>{t('styleGallery.liveOnly', { wheel: wheelName(edition, t) })}</p>
+                ) : (
+                  <>
+                    <p className={layout.stills}>{t('styleGallery.note')}</p>
+                    <p className={layout.sample}>{t('styleGallery.sample')}</p>
+                  </>
+                )}
                 <div className={s.paid + ' ' + layout.paid}>{previews.map(preview)}</div>
               </>
             )}
