@@ -11,7 +11,9 @@ const InspectionContext = createContext<Inspection | undefined>(undefined);
 
 export function useFlowingInspection() {
   const value = useContext(InspectionContext);
+
   if (!value) throw Error('A Flowing hues wheel needs a FlowingProvider');
+
   return value;
 }
 
@@ -25,6 +27,7 @@ export function FlowingProvider({ children, onOpen }: Props) {
 
   function open(id: string, trigger?: Element) {
     if (trigger) opener.current = trigger;
+
     remember(id);
     select(id);
     onOpen?.();
@@ -33,6 +36,7 @@ export function FlowingProvider({ children, onOpen }: Props) {
   function close() {
     select(undefined);
     const target = opener.current;
+
     if (target?.isConnected && (target instanceof HTMLElement || target instanceof SVGElement)) {
       target.focus({ preventScroll: true });
     }
@@ -43,8 +47,11 @@ export function FlowingProvider({ children, onOpen }: Props) {
 
     function escape(event: KeyboardEvent) {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
+
       if (document.querySelector('[data-intensity-popup], [role="dialog"]:not([hidden])')) return;
+
       const target = opener.current;
+
       if (target?.closest('[inert]')) return;
 
       close();

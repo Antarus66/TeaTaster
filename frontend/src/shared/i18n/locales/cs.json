@@ -1,4 +1,8 @@
 {
+  "familyBrowser": {
+    "label": "Rodina vůní",
+    "all": "Všechny rodiny"
+  },
   "registration": {
     "join": "Vytvořit účet",
     "registration": "Než budete pokračovat, přečtěte si zásady ochrany osobních údajů.",

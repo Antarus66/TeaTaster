@@ -42,8 +42,11 @@ type Press = {
   open: boolean;
 };
 
+const strengthTarget = '[data-ring="outer"], [data-strength-id]';
+
 function outerLeaf(target: Element, outer: Aroma[]) {
-  const id = target.closest<SVGGElement>('[data-ring="outer"]')?.dataset.id;
+  const data = target.closest<SVGElement | HTMLElement>(strengthTarget)?.dataset;
+  const id = data?.strengthId ?? data?.id;
   return id && outer.find((node) => node.id === id);
 }
 
@@ -116,7 +119,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
   const popup = useSliderPosition(anchor);
   const slider = useRef<IntensityHandle>(null);
   const suppress = useRef(false);
-  const opener = useRef<SVGGElement | null>(null);
+  const opener = useRef<SVGElement | HTMLElement | null>(null);
 
   const release = useCallback(() => {
     const current = press.current;
@@ -177,7 +180,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
 
       if (!node) return;
 
-      opener.current = hit.closest('g[data-ring]');
+      opener.current = hit.closest(strengthTarget);
       const timer = window.setTimeout(() => {
         const current = press.current;
 
@@ -286,7 +289,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
         </span>
         {anchor &&
           createPortal(
-            <div className={styles.popup} ref={popup}>
+            <div className={styles.popup} ref={popup} data-intensity-popup="">
               <IntensitySlider
                 ref={slider}
                 label={t('ui.intensityFor', { aroma: anchor.node.label(i18n.language) })}

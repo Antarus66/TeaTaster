@@ -1,4 +1,8 @@
 {
+  "familyBrowser": {
+    "label": "Aroma family",
+    "all": "All families"
+  },
   "registration": {
     "join": "Create account",
     "registration": "Review the Privacy Policy before you continue.",
