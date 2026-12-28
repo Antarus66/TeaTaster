@@ -1,0 +1,12 @@
+{
+  "preview": true,
+  "displayName": "Tea Wheel",
+  "host": "teawheel.com",
+  "supportEmail": "support@teawheel.com",
+  "privacyEmail": "privacy@teawheel.com",
+  "registrationParagraph": {
+    "en": "Registered office: {address}. Business ID (IČO): {ico}. Register: {registry}.",
+    "ua": "Адреса реєстрації: {address}. Ідентифікаційний номер (IČO): {ico}. Реєстр: {registry}.",
+    "cs": "Sídlo: {address}. IČO: {ico}. Evidence: {registry}."
+  }
+}

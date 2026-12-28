@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import { useTranslation } from 'react-i18next';
 
 import * as D from '@/design-system';
@@ -78,7 +79,7 @@ export function Heading() {
     ] as const
   ).map((size) => (
     <D.Heading size={size} key={size}>
-      {size === 'brand' ? 'Tea Taster' : t('ui.tastings') + ' · ' + size}
+      {size === 'brand' ? publicIdentity.displayName : t('ui.tastings') + ' · ' + size}
     </D.Heading>
   ));
 

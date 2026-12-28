@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 // Keep this interactive launch study available alongside the production stories.
 import { useState, type ChangeEvent, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -136,7 +137,7 @@ function Preview({ variant }: { variant: 'A' }) {
       <nav aria-label={t('ui.menu')}>
         <div className={nav.bar}>
           <IconButton glyph="X" aria-label={t('ui.close')} onClick={closeMenu} />
-          <span className={nav.brand}>Tea Taster</span>
+          <span className={nav.brand}>{publicIdentity.displayName}</span>
         </div>
         {!guest && (
           <>
@@ -164,7 +165,7 @@ function Preview({ variant }: { variant: 'A' }) {
     <div className={s.frame}>
       <header className={nav.bar}>
         {menu}
-        <span className={nav.brand}>Tea Taster</span>
+        <span className={nav.brand}>{publicIdentity.displayName}</span>
         {!guest && (
           <Button variant="quiet" data-action="leave" onClick={reset}>
             {w.leave}

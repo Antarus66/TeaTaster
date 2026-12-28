@@ -1,6 +1,6 @@
 # Public notices
 
-Version 1.0.0 is a development preview. Its identity and contact fields are
+Version 1.0.1 is the Tea Wheel development preview. Version 1.0.0 retains the original Tea Taster wording and digests. Its identity and contact fields are
 synthetic. Its effective date is fixture data. It cannot authorize a public
 launch. A reviewed launch needs a new version, public operator details, a
 reachable support and privacy mailbox, actual supplier and transfer details,

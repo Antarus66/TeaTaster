@@ -1,4 +1,4 @@
-# Tea Taster Storybook
+# Tea Wheel Storybook
 
 From frontend/ on Node 24, run `npm ci` and `npx playwright install chromium --only-shell`.
 Start the catalog with `npm run storybook` and visit http://127.0.0.1:6024.

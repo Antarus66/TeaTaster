@@ -1,4 +1,4 @@
-# Tea Taster tokens
+# Tea Wheel tokens
 
 Use Node 24 from the frontend directory. Edit `src/design-system/tokens/index.ts`, run
 `node src/design-system/tokens/generate.mjs`, and commit the regenerated stylesheet.

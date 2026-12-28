@@ -1,5 +1,5 @@
 {
-  "current": "1.0.0",
+  "current": "1.0.1",
   "preview": true,
   "documents": [
     {
@@ -132,6 +132,138 @@
       "preview": true,
       "path": "/legal?lang=cs&version=1.0.0",
       "digest": "8bec0af9776d58e4f95ad7928ee634f7dd7e0a3d283cf85b4475a5aa46185bd3",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "terms",
+      "version": "1.0.1",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/terms?lang=en&version=1.0.1",
+      "digest": "127925c1fe16bd7a40bd95aca8e2ae9ceb8c5cc8814c82d46eb3f6e27cb1da5f",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "privacy",
+      "version": "1.0.1",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/privacy?lang=en&version=1.0.1",
+      "digest": "df704e5dfad0395b5b15079a318d238126cc7058bf6e473756ccc3891e48819e",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "cookies",
+      "version": "1.0.1",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/cookies?lang=en&version=1.0.1",
+      "digest": "d2c386141d3aa3a6746007c73a220740008dfbf46417752f3ce8661e5b951f7b",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "legal",
+      "version": "1.0.1",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/legal?lang=en&version=1.0.1",
+      "digest": "3a41a20c13e612ea3ce705c15f03e0a6d4ea0a96fdf768424c4ba40daac15932",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "terms",
+      "version": "1.0.1",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/terms?lang=uk&version=1.0.1",
+      "digest": "f78c950717906c7a4f0980a467491fb27863126ccab848a8778591fd2a348960",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "privacy",
+      "version": "1.0.1",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/privacy?lang=uk&version=1.0.1",
+      "digest": "77fd6067c5b45a39b5f92903ee61969ec6ca33192dd5c00bdb0ff25d0e615619",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "cookies",
+      "version": "1.0.1",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/cookies?lang=uk&version=1.0.1",
+      "digest": "b1579f280962fa745e6d4567848ef7d0e1788bf8d8948edcdff9e0f32868892a",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "legal",
+      "version": "1.0.1",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/legal?lang=uk&version=1.0.1",
+      "digest": "fe20de5828bb19436a953a1f15db13e3a70f30357aece17f5fceccdcc56c596c",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "terms",
+      "version": "1.0.1",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/terms?lang=cs&version=1.0.1",
+      "digest": "85f63ad85ec99f7319535f5636ce677951b0738533f3602cfdba4dc120b4eb26",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "privacy",
+      "version": "1.0.1",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/privacy?lang=cs&version=1.0.1",
+      "digest": "a4a35277c4d815994c30551fd0c3fcce65dfca640a53259b33517e808ba7f434",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "cookies",
+      "version": "1.0.1",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/cookies?lang=cs&version=1.0.1",
+      "digest": "8233633020c57e2290f0708cfa15eb6d21a79d5c72955ee9e83aba70108d9df9",
+      "requiresAcceptance": false
+    },
+    {
+      "kind": "legal",
+      "version": "1.0.1",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/legal?lang=cs&version=1.0.1",
+      "digest": "624f6935eae55328d0dfe51a13f3a9a30b3b62b95df29d935977761e63ff43a0",
       "requiresAcceptance": false
     }
   ]

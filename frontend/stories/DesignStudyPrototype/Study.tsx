@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Heading, LanguagePicker, Surface, TabPanel, Tabs } from '@/design-system';
@@ -126,7 +127,7 @@ function Session({
       <header className={s.header}>
         <div className={s.brand}>
           <Seal />
-          <Heading size="brand">Tea Taster</Heading>
+          <Heading size="brand">{publicIdentity.displayName}</Heading>
         </div>
         <Tabs<View>
           id={id}

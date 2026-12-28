@@ -43,7 +43,7 @@ test('manage a tea independently', async ({ page }) => {
   await expect(row).toContainText('Mountain Farm');
   expect((await teas()).year).toBe(2025);
   await page.getByLabel('Open menu').click();
-  const home = page.getByRole('navigation').getByRole('link', { name: 'Tea Taster' });
+  const home = page.getByRole('navigation').getByRole('link', { name: 'Tea Wheel' });
   await expect(home).toHaveAttribute('href', '/');
   await home.click();
   await expect(page).toHaveURL('/');

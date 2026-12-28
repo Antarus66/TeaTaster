@@ -165,11 +165,15 @@ function build() {
   );
   const documents = [];
   const publishing = process.argv.includes("--release");
+  const local = readPublicIdentity({});
   for (const release of releases) {
     const folder = release.version;
     requireValid(/^\d+\.\d+\.\d+$/.test(folder), "Invalid release path");
     const profile = release.preview
-      ? readPublicIdentity({})
+      ? {
+          ...local,
+          displayName: release.previewDisplayName ?? local.displayName,
+        }
       : publicProfile(source(folder + "/public.json"));
     const fields = documentSubstitutions(profile);
     if (publishing && release === active) {

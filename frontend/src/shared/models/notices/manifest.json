@@ -1,5 +1,5 @@
 {
-  "current": "1.0.0",
+  "current": "1.0.1",
   "preview": true,
   "documents": [
     {
@@ -145,6 +145,150 @@
       "digest": "8bec0af9776d58e4f95ad7928ee634f7dd7e0a3d283cf85b4475a5aa46185bd3",
       "requiresAcceptance": false,
       "text": "Provozovatel\n\nSlužbu Tea Taster provozuje z Česka samostatný podnikatel Development operator. Adresa služby je http://localhost:8080\n\nPro podporu napište na support@example.invalid. S otázkami o soukromí a účtu se obraťte na privacy@example.invalid.\n\n© 2022–2026 Development rights holder za původní dílo. Autorům, poskytovatelům licencí a uživatelům zůstávají jejich práva."
+    },
+    {
+      "kind": "terms",
+      "version": "1.0.1",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/terms?lang=en&version=1.0.1",
+      "digest": "127925c1fe16bd7a40bd95aca8e2ae9ceb8c5cc8814c82d46eb3f6e27cb1da5f",
+      "requiresAcceptance": false,
+      "text": "Terms of use\n\nDevelopment operator provides Tea Wheel for tasting tea. Access is free. Any future charge requires your separate order. Accepting these terms never authorizes payment.\n\nSign in through your own provider account to save records. Keep access secure and report misuse to support@example.invalid. You may use the service lawfully. Do not impersonate others, upload unlawful content, infringe rights, evade controls, overload the service or collect private data.\n\nYour content remains yours. You give us a limited, non-exclusive permission to store, process, back up and display it only to operate the service and share it as you direct. This ends upon deletion after necessary backup and legal retention.\n\nTastings are private by default. Anyone with a link can read and copy shared material. Notes are shared only when you choose. Withdraw the link to stop further access. Copies outside the service cannot be recalled.\n\nUsing the service grants no right to redistribute, adapt, deploy or commercially reuse proprietary source or original assets. Obtain prior written permission from the rights holder. Mandatory legal rights, existing permissions, applicable platform rights and separate third-party licences remain intact.\n\nWe may interrupt service for maintenance or suspend access to prevent harm or address a breach. We cannot guarantee uninterrupted access. Keep your own copies. We will explain material changes and request fresh agreement where needed. Declining changes does not prevent privacy requests or closure.\n\nTo close an account, contact privacy@example.invalid. Delete browser drafts separately on every device. Czech law governs subject to mandatory protections where you live. Nothing here limits liability that the law does not allow us to exclude or your rights as a consumer. Contact support@example.invalid for disputes. You may use competent courts and, where applicable, the Czech Trade Inspection Authority for out-of-court resolution at https://coi.gov.cz"
+    },
+    {
+      "kind": "privacy",
+      "version": "1.0.1",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/privacy?lang=en&version=1.0.1",
+      "digest": "df704e5dfad0395b5b15079a318d238126cc7058bf6e473756ccc3891e48819e",
+      "requiresAcceptance": false,
+      "text": "Privacy policy\n\nDevelopment operator is the controller for Tea Wheel. Contact privacy@example.invalid about your information or open Operator for contact details.\n\nWhen you visit, your browser sends its IP address, request details and browser information to the server. We need these to respond. Our legitimate interest in preventing abuse and diagnosing failures supports limited operational and security records.\n\nYou can taste as a guest. Drafts remain in your browser. To keep an account, choose Google, Facebook or GitHub. They receive the login request and may send an identifier, name, email and profile details. We need an identifier to sign you in. Without it we cannot provide an account. Provider services have their own policies.\n\nTo provide the service you request, we use session and provider information, terms receipts, your teas, tasting selections, ratings, notes and sharing choices. We process these to take requested steps and perform our agreement. Support uses the information you send to help you. We process rights requests and disclosures required by law to meet legal obligations.\n\nSaved records are private until you share. Anyone with an active link can see the shared tasting, including notes only if enabled. Revoking a link or moving the tasting to trash stops future access through that link. Copies may remain elsewhere.\n\nOnly authorized operators and providers for hosting, databases, backup and support process records as needed. We may disclose data to competent authorities when required. For this preview, no production hosting or transfers are active. Before launch, we will identify providers, transfers outside the EEA and any applicable safeguards. Request a copy of safeguards at privacy@example.invalid.\n\nWe protect access with encrypted transport in production, session controls and checks on record ownership. No automated decision with legal or similar effect is used.\n\nAccount records, linked provider data, saved teas, terms receipts and tasting records stay until deletion or account closure unless a specific legal duty applies. Archiving keeps a tea. You can permanently delete a trashed tasting sooner. Otherwise daily cleanup removes it after 30 days in trash, with a full initial period for old entries. A retry receipt remains until account erasure. Restoring a tasting does not restore its links.\n\nOrdinary logs expire within 30 days, security events within 90 days and backups within 30 days of creation. Protected recovery records are kept until delivery and until older affected backups are gone, for at least the backup window after delivery. We replay removals before restoring access. See Cookies for browser storage.\n\nContact privacy@example.invalid to close your account, get a copy, correct or erase information, restrict processing, object to legitimate interests or request portability where applicable. We may verify identity. Rights requests remain available if you decline revised terms. You can withdraw any separate consent for future use and complain to your local supervisory authority or the Czech Office for Personal Data Protection at https://uoou.gov.cz"
+    },
+    {
+      "kind": "cookies",
+      "version": "1.0.1",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/cookies?lang=en&version=1.0.1",
+      "digest": "d2c386141d3aa3a6746007c73a220740008dfbf46417752f3ce8661e5b951f7b",
+      "requiresAcceptance": false,
+      "text": "Cookies and device storage\n\nDevelopment operator uses the following storage for your requested features. No advertising or analytics storage is enabled. You can block or clear storage in your browser. This can prevent sign-in, saving and draft recovery. See Privacy for rights and contact privacy@example.invalid.\n\nsessionid keeps a login or provider handoff for up to 14 days from session update. Logout ends the session. csrftoken protects submissions against forgery and lasts up to 364 days from issue or renewal. Sign-in providers may use their own cookies after you choose them.\n\ntea.language remembers a language you select until changed or cleared. tea.details remembers the open tea panel in this tab until closed or cleared. tea.wheel-labels stores up to four sets of public labels per language for offline draft recovery until replaced or cleared.\n\ntea.drafts stores guest and account drafts, including notes, selections, pending submissions and per-account logout preferences on this device. Recovery removes ordinary drafts 30 days after the last saved edit. Opening them does not restart this period. Unconfirmed saves stay locked for retry.\n\nUse Local drafts to remove a draft. Signing out usually hides account drafts. Choose to clear drafts on successful sign-out to remove eligible drafts on this browser. Check cleanup on shared devices. Other people with browser access can read local data. Clearing the site can lose pending work. Account deletion cannot clear other devices."
+    },
+    {
+      "kind": "legal",
+      "version": "1.0.1",
+      "locale": "en",
+      "language": "en",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/legal?lang=en&version=1.0.1",
+      "digest": "3a41a20c13e612ea3ce705c15f03e0a6d4ea0a96fdf768424c4ba40daac15932",
+      "requiresAcceptance": false,
+      "text": "Operator\n\nTea Wheel is operated from Czechia by Development operator, an independent provider. The service address is http://localhost:8080\n\nFor support, write to support@example.invalid. For privacy and account requests, write to privacy@example.invalid.\n\n© 2022–2026 Development rights holder for original work. Contributors, licensors and users retain their own rights."
+    },
+    {
+      "kind": "terms",
+      "version": "1.0.1",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/terms?lang=uk&version=1.0.1",
+      "digest": "f78c950717906c7a4f0980a467491fb27863126ccab848a8778591fd2a348960",
+      "requiresAcceptance": false,
+      "text": "Умови використання\n\nDevelopment operator надає Tea Wheel для дегустації чаю безкоштовно. Майбутні платні послуги потребуватимуть окремого замовлення. Прийняття цих умов не дозволяє списувати кошти.\n\nЩоб зберігати записи, увійдіть через власний обліковий запис провайдера. Захищайте доступ і повідомляйте про зловживання на support@example.invalid. Заборонено видавати себе за інших, завантажувати незаконні дані, порушувати права, обходити захист, перевантажувати сервіс чи збирати приватні дані.\n\nВаші матеріали належать вам. Ви надаєте обмежений невиключний дозвіл зберігати, обробляти, резервувати й показувати їх для роботи сервісу та поширення за вашим вибором. Дозвіл закінчується після видалення з урахуванням необхідного резервного й обов’язкового зберігання.\n\nСпочатку дегустації приватні. Кожен з посиланням може читати й копіювати надані матеріали. Нотатки поширюються за окремим вибором. Відкликання посилання зупиняє подальший доступ, але не видаляє сторонніх копій.\n\nДля поширення, зміни, розгортання чи комерційного використання закритого коду та оригінальних матеріалів потрібен окремий письмовий дозвіл правовласника. Обов’язкові права, попередні дозволи, правила платформ і сторонні ліцензії зберігають чинність.\n\nМожливі перерви для обслуговування й обмеження доступу через порушення або загрозу. Безперервної роботи не гарантуємо. Зберігайте власні копії. Про суттєві зміни повідомимо й за потреби запитаємо нову згоду з умовами. Можна відмовитися, подати запит про дані й закрити обліковий запис.\n\nДля закриття пишіть на privacy@example.invalid. Чернетки видаліть окремо на кожному пристрої. Діє чеське право зі збереженням обов’язкового захисту за місцем проживання. Права споживачів та відповідальність, яку закон забороняє обмежувати, зберігаються. З питань спорів пишіть на support@example.invalid. Можна звернутися до компетентного суду чи, коли це застосовно, для позасудового розгляду до Чеської торгової інспекції на https://coi.gov.cz"
+    },
+    {
+      "kind": "privacy",
+      "version": "1.0.1",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/privacy?lang=uk&version=1.0.1",
+      "digest": "77fd6067c5b45a39b5f92903ee61969ec6ca33192dd5c00bdb0ff25d0e615619",
+      "requiresAcceptance": false,
+      "text": "Політика приватності\n\nКонтролер даних Tea Wheel — Development operator. Напишіть на privacy@example.invalid або відкрийте сторінку оператора.\n\nПід час візиту браузер передає серверу IP-адресу, відомості про запит і браузер. Без них сервер не може відповісти. Наш законний інтерес у запобіганні зловживанням і виявленні збоїв є підставою для обмеженого ведення журналів роботи й безпеки.\n\nМожна дегустувати як гість. Чернетки залишаються у браузері. Для створення облікового запису виберіть Google, Facebook або GitHub. Провайдер одержує запит на вхід і може передати ідентифікатор, ім’я, електронну адресу та інші дані профілю. Без ідентифікатора вхід неможливий. Провайдер має власні правила.\n\nДля підготовки й виконання договору за вашим запитом ми обробляємо дані сеансу й провайдера, записи про прийняття умов, чаї, вибрані смаки, оцінки, нотатки та налаштування поширення. Підтримка використовує надіслану інформацію для відповіді. Запити щодо прав і обов’язкове розкриття даних обробляємо на виконання закону.\n\nЗбережені записи приватні, доки ви ними не поділитеся. Кожен з активним посиланням бачить дегустацію. Нотатки видно лише з вашого дозволу. Відкликання посилання або переміщення в кошик припиняє доступ за ним. Копії можуть залишитися в інших людей.\n\nДоступ за потреби мають уповноважені працівники й постачальники хостингу, бази даних, резервного копіювання та підтримки. За вимогою закону дані можуть отримати компетентні органи. У цій попередній версії немає робочого хостингу й міжнародної передачі даних сервісу. Перед запуском ми вкажемо постачальників, передачу за межі ЄЕЗ і гарантії. Копію гарантій можна отримати за адресою privacy@example.invalid.\n\nДля захисту використовуємо шифрування під час передавання в робочій версії, контроль сеансів і перевірку власника запису. Автоматизованих рішень з правовими чи подібними наслідками немає.\n\nДані облікового запису й провайдера, записи про прийняття умов, чаї та дегустації зберігаються до видалення або закриття облікового запису, якщо закон не вимагає іншого. Архівування зберігає чай. Щоденне очищення видаляє дегустації через 30 днів у кошику. Старі записи мають повний початковий строк. Можна видалити раніше. Запис для захисту від повторного збереження лишається до видалення облікового запису. Відновлення не повертає посилання.\n\nЗвичайні журнали зберігаються до 30 днів, події безпеки до 90 днів, резервні копії до 30 днів від створення. Захищені записи для відновлення зберігаємо до доставки та знищення попередніх копій, щонайменше на строк зберігання копій після доставки. Перед відновленням доступу повторюємо видалення. Про браузерні дані дивіться розділ про файли cookie.\n\nНапишіть на privacy@example.invalid, щоб закрити обліковий запис, отримати копію, виправити чи видалити дані, обмежити обробку, заперечити проти обробки на підставі законного інтересу чи скористатися правом на перенесення, коли воно діє. Можемо перевірити вашу особу. Відмова від нових умов не обмежує ці права. Окрему згоду можна відкликати на майбутнє. Скарги приймає місцевий наглядовий орган або чеське Управління захисту персональних даних на https://uoou.gov.cz"
+    },
+    {
+      "kind": "cookies",
+      "version": "1.0.1",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/cookies?lang=uk&version=1.0.1",
+      "digest": "b1579f280962fa745e6d4567848ef7d0e1788bf8d8948edcdff9e0f32868892a",
+      "requiresAcceptance": false,
+      "text": "Файли cookie та сховище\n\nDevelopment operator використовує сховище для замовлених функцій. Реклама й аналітика вимкнені. Блокування чи очищення сховища у браузері може перешкодити входу, збереженню й відновленню чернеток. Про права читайте в політиці приватності або пишіть на privacy@example.invalid.\n\nsessionid підтримує вхід і перехід до провайдера до 14 днів від оновлення сеансу. Вихід завершує сеанс. csrftoken захищає від підробки запитів до 364 днів від видачі чи поновлення. Після вибору провайдер може використовувати власні файли cookie.\n\ntea.language запам’ятовує вибрану мову до зміни чи очищення. tea.details зберігає відкриту панель чаю в поточній вкладці до закриття чи очищення. tea.wheel-labels зберігає до чотирьох наборів публічних підписів кожною мовою до заміни чи очищення для відновлення чернеток без мережі.\n\ntea.drafts зберігає гостьові й особисті чернетки, нотатки, вибрані смаки, непідтверджені запити й налаштування виходу для цього пристрою. Відновлення видаляє звичайні чернетки через 30 днів після останнього збереженого редагування. Перегляд не подовжує строк. Непідтверджені запити залишаються заблокованими для повторної спроби.\n\nВидаліть чернетку в меню локальних чернеток. Вихід зазвичай приховує особисті чернетки. Можна ввімкнути автоматичне очищення доступних чернеток після успішного виходу в цьому браузері. Перевіряйте очищення на спільних пристроях. Люди з доступом до браузера можуть прочитати місцеві дані. Очищення сайту може знищити незавершену роботу. Видалення облікового запису не очищає інші пристрої."
+    },
+    {
+      "kind": "legal",
+      "version": "1.0.1",
+      "locale": "ua",
+      "language": "uk",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/legal?lang=uk&version=1.0.1",
+      "digest": "fe20de5828bb19436a953a1f15db13e3a70f30357aece17f5fceccdcc56c596c",
+      "requiresAcceptance": false,
+      "text": "Оператор\n\nTea Wheel веде з Чехії незалежний підприємець Development operator. Адреса сервісу http://localhost:8080\n\nПідтримка доступна за адресою support@example.invalid. З питань приватності й облікового запису пишіть на privacy@example.invalid.\n\n© 2022–2026 Development rights holder за оригінальні матеріали. Автори, ліцензіари та користувачі зберігають свої права."
+    },
+    {
+      "kind": "terms",
+      "version": "1.0.1",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/terms?lang=cs&version=1.0.1",
+      "digest": "85f63ad85ec99f7319535f5636ce677951b0738533f3602cfdba4dc120b4eb26",
+      "requiresAcceptance": false,
+      "text": "Podmínky používání\n\nDevelopment operator poskytuje Tea Wheel pro degustace čaje zdarma. Případná placená služba bude vyžadovat samostatnou objednávku. Přijetí podmínek neopravňuje k účtování plateb.\n\nK ukládání záznamů použijte vlastní účet u poskytovatele. Chraňte přístup a zneužití hlaste na support@example.invalid. Nevydávejte se za jiné, nevkládejte nezákonný obsah, neporušujte práva, neobcházejte ochranu, nepřetěžujte službu ani nesbírejte soukromé údaje.\n\nObsah zůstává váš. Udělujete nám omezené nevýhradní oprávnění jej ukládat, zpracovávat, zálohovat a zobrazovat pouze pro provoz služby a sdílení podle vašich pokynů. Oprávnění končí výmazem po nezbytném zálohování a povinném uchování.\n\nDegustace jsou ve výchozím stavu soukromé. Každý s odkazem může sdílený obsah číst a kopírovat. Poznámky sdílíte jen vlastní volbou. Odvolání odkazu zabrání dalšímu přístupu. Cizí kopie nelze vzít zpět.\n\nKe šíření, úpravám, nasazení nebo komerčnímu využití chráněného zdrojového kódu či původních materiálů potřebujete předchozí písemné svolení nositele práv. Zákonná práva, dřívější oprávnění, práva na platformách a licence třetích stran zůstávají zachována.\n\nPro údržbu můžeme službu přerušit a při hrozbě škody či porušení pravidel omezit přístup. Nepřetržitý provoz nelze zaručit. Uchovávejte vlastní kopie. Podstatné změny vysvětlíme a podle potřeby požádáme o nové přijetí. Odmítnutí nebrání žádostem o ochranu údajů ani uzavření účtu.\n\nPro uzavření účtu napište na privacy@example.invalid. Koncepty odstraňte na každém zařízení zvlášť. Platí české právo se zachováním povinné ochrany v místě vašeho bydliště. Zákonná práva spotřebitele i odpovědnost, kterou nelze omezit, zůstávají zachovány. Spory řešte na support@example.invalid, u příslušného soudu nebo v příslušných případech mimosoudně u České obchodní inspekce na https://coi.gov.cz"
+    },
+    {
+      "kind": "privacy",
+      "version": "1.0.1",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/privacy?lang=cs&version=1.0.1",
+      "digest": "a4a35277c4d815994c30551fd0c3fcce65dfca640a53259b33517e808ba7f434",
+      "requiresAcceptance": false,
+      "text": "Ochrana osobních údajů\n\nSprávcem údajů služby Tea Wheel je Development operator. Kontakt najdete na stránce provozovatele nebo napište na privacy@example.invalid.\n\nPři návštěvě prohlížeč posílá serveru IP adresu, údaje o požadavku a prohlížeči nutné k odpovědi. Omezené provozní a bezpečnostní záznamy vedeme z oprávněného zájmu na ochraně před zneužitím a řešení závad.\n\nOchutnávat můžete i jako host. Koncepty zůstávají v prohlížeči. Pro účet zvolte Google, Facebook nebo GitHub. Poskytovatel obdrží žádost o přihlášení a může nám předat identifikátor, jméno, e-mail a údaje profilu. Bez identifikátoru vás nemůžeme přihlásit. Poskytovatel má vlastní pravidla.\n\nK uzavření a plnění smlouvy na vaši žádost zpracováváme údaje relace a poskytovatele, záznam o přijetí podmínek, čaje, vybrané chutě, hodnocení, poznámky a volby sdílení. Podpora používá zaslané informace k odpovědi. Žádosti o výkon práv a povinná sdělení vyřizujeme ke splnění právních povinností.\n\nUložené záznamy jsou soukromé, dokud je nesdílíte. Kdokoli s aktivním odkazem vidí sdílenou degustaci a pouze při povolení i poznámky. Odvolání odkazu nebo přesun do koše přístup ukončí. Cizí kopie mohou zůstat.\n\nPřístup podle potřeby mají pověřené osoby a dodavatelé hostingu, databáze, záloh a podpory. Na základě zákona mohou údaje získat příslušné orgány. V tomto náhledu není aktivní produkční hosting ani předávání dat služby do zahraničí. Před spuštěním uvedeme dodavatele, předání mimo EHP a příslušné záruky. Jejich kopii si vyžádejte na privacy@example.invalid.\n\nPřístup chráníme v produkci šifrovaným přenosem, zabezpečením relací a kontrolou vlastníka. Nepoužíváme automatizované rozhodování s právními či obdobnými účinky.\n\nÚčet, údaje poskytovatele, potvrzení podmínek, čaje a degustace uchováváme do výmazu nebo zrušení účtu, nestanoví-li zákon jinak. Archivace čaj ponechá. Denní úklid smaže degustaci po 30 dnech v koši. Starší položky dostanou celou počáteční lhůtu. Smazat ji můžete i dříve. Záznam proti opakovanému uložení zůstává do výmazu účtu. Obnovení nevrací odkazy.\n\nBěžné záznamy uchováváme nejvýše 30 dní, bezpečnostní události 90 dní a zálohy 30 dní od vytvoření. Chráněné záznamy pro obnovu zůstávají do doručení a odstranění starších dotčených záloh, nejméně po dobu zálohování od doručení. Před obnovením přístupu zopakujeme výmazy. Úložiště prohlížeče popisuje stránka Cookies.\n\nNa privacy@example.invalid můžete požádat o uzavření účtu, přístup, kopii, opravu, výmaz, omezení či přenositelnost údajů nebo vznést námitku proti oprávněnému zájmu, pokud se příslušné právo uplatní. Můžeme ověřit vaši totožnost. Odmítnutí nových podmínek práva neomezuje. Samostatný souhlas můžete do budoucna odvolat. Stížnost lze podat místnímu dozorovému orgánu nebo Úřadu pro ochranu osobních údajů na https://uoou.gov.cz"
+    },
+    {
+      "kind": "cookies",
+      "version": "1.0.1",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/cookies?lang=cs&version=1.0.1",
+      "digest": "8233633020c57e2290f0708cfa15eb6d21a79d5c72955ee9e83aba70108d9df9",
+      "requiresAcceptance": false,
+      "text": "Cookies a úložiště\n\nDevelopment operator využívá úložiště pro vyžádané funkce. Reklamní ani analytické ukládání není zapnuté. V prohlížeči lze ukládání blokovat a data vymazat. Tím může přestat fungovat přihlášení, ukládání a obnova konceptů. Práva popisuje stránka o ochraně údajů. Kontakt je privacy@example.invalid.\n\nsessionid udržuje přihlášení či předání poskytovateli až 14 dní od aktualizace relace. Odhlášení relaci ukončí. csrftoken chrání před podvrženými požadavky až 364 dní od vydání nebo obnovení. Zvolený poskytovatel může používat vlastní cookies.\n\ntea.language si pamatuje zvolený jazyk do změny nebo vymazání. tea.details uchovává otevřený panel čaje na této kartě do zavření nebo vymazání. tea.wheel-labels ukládá až čtyři sady veřejných popisků na jazyk pro obnovu konceptů bez připojení do nahrazení či vymazání.\n\ntea.drafts obsahuje místní koncepty hostů a účtů včetně poznámek, výběrů, nevyřízených požadavků a předvoleb odhlášení pro toto zařízení. Při obnově se běžné koncepty odstraní 30 dní po poslední uložené změně. Čtení lhůtu neprodlužuje. Nepotvrzená uložení zůstanou uzamčena pro další pokus.\n\nKoncept můžete odstranit v místních konceptech. Odhlášení obvykle koncepty účtu skryje. Můžete zvolit vymazání dostupných konceptů po úspěšném odhlášení v tomto prohlížeči. Na sdíleném zařízení výmaz ověřte. Kdo má přístup k prohlížeči, může číst místní údaje. Vymazáním dat webu můžete přijít o rozpracované změny. Výmaz účtu nevyčistí jiná zařízení."
+    },
+    {
+      "kind": "legal",
+      "version": "1.0.1",
+      "locale": "cs",
+      "language": "cs",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "preview": true,
+      "path": "/legal?lang=cs&version=1.0.1",
+      "digest": "624f6935eae55328d0dfe51a13f3a9a30b3b62b95df29d935977761e63ff43a0",
+      "requiresAcceptance": false,
+      "text": "Provozovatel\n\nSlužbu Tea Wheel provozuje z Česka samostatný podnikatel Development operator. Adresa služby je http://localhost:8080\n\nPro podporu napište na support@example.invalid. S otázkami o soukromí a účtu se obraťte na privacy@example.invalid.\n\n© 2022–2026 Development rights holder za původní dílo. Autorům, poskytovatelům licencí a uživatelům zůstávají jejich práva."
     }
   ]
 }

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { documentSubstitutions } from "../../frontend/src/shared/constants/publicProfile.ts";
+import { documentSubstitutions, readPublicIdentity } from "../../frontend/src/shared/constants/publicProfile.ts";
 import { documentsFor, preserve, publicProfile } from "./build.mjs";
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url)));
@@ -210,5 +210,51 @@ test("historical acceptance metadata and digests are immutable even with the sam
       patch,
     );
     assert.throws(() => preserve(metadata, copy), /changed or removed/);
+  }
+});
+
+test("planned contacts render in every preview without approving a release", () => {
+  const plan = read("../../deployment/domain-plan.json");
+  const operator = read("../../deployment/operator.json");
+  assert.equal(plan.preview, true);
+  assert.equal(plan.displayName, readPublicIdentity({}).displayName);
+  const identity = publicProfile({
+    TEA_PUBLIC_DISPLAY_NAME: plan.displayName,
+    TEA_PUBLIC_ORIGIN: "https://" + plan.host,
+    TEA_PUBLIC_SUPPORT_EMAIL: plan.supportEmail,
+    TEA_PUBLIC_PRIVACY_EMAIL: plan.privacyEmail,
+    TEA_PUBLIC_OPERATOR_NAME: operator.operator,
+    TEA_PUBLIC_RIGHTS_HOLDER: operator.rightsHolder,
+    TEA_PUBLIC_BUSINESS_ICO: operator.ico,
+    TEA_PUBLIC_BUSINESS_REGISTRY: operator.registry,
+    TEA_PUBLIC_BUSINESS_ADDRESS: "TEST ADDRESS",
+  });
+  const translations = translated();
+  for (const [locale, text] of Object.entries(translations)) {
+    text.legal.splice(2, 0, plan.registrationParagraph[locale]);
+  }
+  const inputs = documentSubstitutions(identity);
+  const docs = documentsFor(release, translations, inputs);
+  assert.equal(docs.length, 12);
+  for (const doc of docs) {
+    assert.equal(doc.preview, true);
+    if (doc.kind === "legal") {
+      for (const value of Object.values(inputs)) {
+        assert.ok(doc.text.includes(value), doc.locale);
+      }
+    }
+    if (doc.kind === "privacy") {
+      assert.ok(doc.text.includes(plan.privacyEmail), doc.locale);
+    }
+  }
+});
+
+test("the rename preserves the original preview in all three languages", () => {
+  for (const [version, name] of [["1.0.0", "Tea Taster"], ["1.0.1", "Tea Wheel"]]) {
+    const notices = frontend.documents.filter(
+      (doc) => doc.kind === "legal" && doc.version === version,
+    );
+    assert.equal(notices.length, 3);
+    for (const doc of notices) assert.ok(doc.text.includes(name), doc.path);
   }
 });

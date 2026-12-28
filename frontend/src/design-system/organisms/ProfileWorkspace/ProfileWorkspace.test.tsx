@@ -83,7 +83,7 @@ it('does not expose tasting tabs on ordinary pages', () => {
     </Layout>,
   );
   expect(screen.queryByRole('tablist')).toBeNull();
-  expect(screen.getByText('Tea Taster')).toBeTruthy();
+  expect(screen.getByText('Tea Wheel')).toBeTruthy();
 });
 
 it('cancels the editor at once and only remounts it after the scene has settled', () => {

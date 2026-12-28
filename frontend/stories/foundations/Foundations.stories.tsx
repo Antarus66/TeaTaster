@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useTranslation } from 'react-i18next';
 
@@ -95,10 +96,10 @@ export const Typography: StoryObj<typeof meta> = {
     return (
       <D.ListingLayout>
         <D.Heading level={1} size="display" wordmark>
-          Tea Taster
+          {publicIdentity.displayName}
         </D.Heading>
         <D.Panel>
-          <D.Heading size="brand">Tea Taster</D.Heading>
+          <D.Heading size="brand">{publicIdentity.displayName}</D.Heading>
           <D.Heading size="page">
             {i18n.language === 'cs'
               ? 'Jarní mlha'
@@ -176,7 +177,8 @@ export function Overview() {
       }}
     >
       <D.Heading level={1} size="display">
-        <span style={{ fontFamily: tokens.font.wordmark }}>Tea Taster</span> · {t('ui.overview')}
+        <span style={{ fontFamily: tokens.font.wordmark }}>{publicIdentity.displayName}</span> ·{' '}
+        {t('ui.overview')}
       </D.Heading>
       <Palette />
       <div style={grid}>
