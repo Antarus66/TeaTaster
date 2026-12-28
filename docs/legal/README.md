@@ -1,10 +1,17 @@
 # Public notices
 
-Version 1.0.1 is the Tea Wheel development preview. Version 1.0.0 retains the original Tea Taster wording and digests. Its identity and contact fields are
-synthetic. Its effective date is fixture data. It cannot authorize a public
-launch. A reviewed launch needs a new version, public operator details, a
-reachable support and privacy mailbox, actual supplier and transfer details,
-and confirmation that the texts match the active product in all three languages.
+Version 1.0.2 is the current Tea Wheel preview. On 28 December 2026 the
+owner approved the twelve texts in the English, Ukrainian and Czech review
+copy. Its SHA-256 digest, including the review headings and line breaks, is
+`55233ab2f3d129029935108ae961206aa24953ca48669af277c2e6109cd21f9c`.
+The versioned [preview profile](1.0.2/preview.json) pins the reviewed business
+details and planned contacts. The timestamp identifies the local preview.
+Existing users do not need to accept this identification update again.
+
+Versions 1.0.0 and 1.0.1 retain their original text and test contacts.
+The approval covers this wording only. Verify the domain, mailboxes, actual
+suppliers and transfer arrangements before creating a new production version.
+The privacy text still describes the period before hosting starts.
 
 ## Business identity review
 

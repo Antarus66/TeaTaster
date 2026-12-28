@@ -227,7 +227,10 @@ test("operator drafts cover each language without creating acceptance records", 
   const { operatorDrafts } = await import("./operator-preview.mjs");
   const operator = read("../../deployment/operator.json");
   const plan = read("../../deployment/domain-plan.json");
-  assert.equal(plan.displayName, readPublicIdentity({}).displayName);
+  const local = readPublicIdentity({});
+  assert.equal(plan.displayName, local.displayName);
+  assert.equal(operator.rightsHolder, local.rightsHolder);
+  assert.equal(operator.operator, local.operatorName);
   const { address } = operator;
   assert.ok(address?.trim());
   assert.throws(() => operatorDrafts({ ...operator, address: "" }));
@@ -245,4 +248,20 @@ test("operator drafts cover each language without creating acceptance records", 
         plan.privacyEmail, plan.supportEmail, plan.displayName, "https://" + plan.host]) assert.ok(text.includes(value), language);
     }
   }
+});
+
+test("the 1.0.2 snapshots reproduce the owner's complete review copy", () => {
+  const notices = frontend.documents.filter((doc) => doc.version === "1.0.2");
+  assert.equal(notices.length, 12);
+  for (const doc of notices) {
+    assert.equal(doc.preview, true);
+    assert.equal(doc.requiresAcceptance, false);
+  }
+  const review = notices.map(({ language, kind, text }) =>
+    "## DRAFT · " + language + " · " + kind + "\n\n" + text + "\n\n",
+  ).join("");
+  assert.equal(
+    createHash("sha256").update(review).digest("hex"),
+    "55233ab2f3d129029935108ae961206aa24953ca48669af277c2e6109cd21f9c",
+  );
 });

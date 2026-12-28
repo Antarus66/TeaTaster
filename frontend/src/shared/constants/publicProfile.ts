@@ -13,13 +13,14 @@ export type PublicIdentity = Readonly<{
 
 type Inputs = Readonly<Record<string, unknown>>;
 
+const localOperator = 'Andrii Tarusin';
 const local: PublicIdentity = Object.freeze({
   displayName: 'Tea Wheel',
   origin: 'http://localhost:8080',
   supportEmail: 'support@example.invalid',
   privacyEmail: 'privacy@example.invalid',
-  operatorName: 'Development operator',
-  rightsHolder: 'Development rights holder',
+  operatorName: localOperator,
+  rightsHolder: localOperator,
 });
 
 function text(value: unknown, key: string) {

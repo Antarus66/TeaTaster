@@ -27,7 +27,9 @@ export function operatorDrafts(operator) {
   const translations = {};
   for (const locale of ["en", "ua", "cs"]) {
     const source = read("./" + current + "/" + locale + ".json");
-    source.legal.splice(2, 0, plan.registrationParagraph[locale]);
+    if (!source.legal.includes(plan.registrationParagraph[locale])) {
+      throw Error("Registration wording differs from the reviewed profile");
+    }
     translations[locale] = source;
   }
   // Draft text has no published path, acceptance version or effective date.

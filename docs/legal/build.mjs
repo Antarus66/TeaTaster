@@ -165,16 +165,21 @@ function build() {
   );
   const documents = [];
   const publishing = process.argv.includes("--release");
-  const local = readPublicIdentity({});
+  // The first two previews used fixture contacts and attribution.
+  const legacy = {
+    ...readPublicIdentity({}),
+    operatorName: "Development operator",
+    rightsHolder: "Development rights holder",
+  };
   for (const release of releases) {
     const folder = release.version;
     requireValid(/^\d+\.\d+\.\d+$/.test(folder), "Invalid release path");
-    const profile = release.preview
+    const profile = release.preview && !release.operatorPreview
       ? {
-          ...local,
-          displayName: release.previewDisplayName ?? local.displayName,
+          ...legacy,
+          displayName: release.previewDisplayName ?? legacy.displayName,
         }
-      : publicProfile(source(folder + "/public.json"));
+      : publicProfile(source(folder + (release.preview ? "/preview.json" : "/public.json")));
     const fields = documentSubstitutions(profile);
     if (publishing && release === active) {
       requireValid(
