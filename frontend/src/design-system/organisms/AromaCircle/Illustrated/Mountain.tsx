@@ -143,7 +143,7 @@ export function Mountain({ plate, open = false }: { plate: Plate; open?: boolean
   ));
   return (
     <>
-      <Frame />
+      {open && <Frame />}
       <g transform={open ? '' : 'translate(0 42)'}>
         {!open && <Tassel />}
         {panels}

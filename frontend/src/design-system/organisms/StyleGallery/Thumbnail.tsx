@@ -6,7 +6,8 @@ import s from '@/design-system/organisms/StyleGallery/StyleGallery.module.css';
 
 export function samplePath(language: string, style: TastingStyle, view: View) {
   const file = view === 'tower' ? style : artwork[style];
-  return '/styles/spring-mist-v1/' + languageFor(language).key + '/' + view + '/' + file + '.webp';
+  const version = view === 'wheel' && file === 'mountain' ? 2 : 1;
+  return `/styles/spring-mist-v${version}/${languageFor(language).key}/${view}/${file}.webp`;
 }
 export function Thumbnail({ style, view }: { style: TastingStyle; view: 'tower' | 'wheel' }) {
   const { i18n } = useTranslation();

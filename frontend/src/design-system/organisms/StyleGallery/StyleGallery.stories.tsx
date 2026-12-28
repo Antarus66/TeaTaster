@@ -85,6 +85,16 @@ const preview: Story['play'] = async (context) => {
   await expect(await within(dialog).findByRole('img')).toHaveAttribute('draggable', 'false');
 };
 export const Sample: Story = { play: preview };
+export const MountainFanWheel: Story = {
+  play: async (context) => {
+    await open(context);
+    const dialog = await within(document.body).findByRole('dialog');
+    await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-style=folds]')!);
+    await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[id$="-tab-wheel"]')!);
+    const image = await within(dialog).findByRole('img');
+    await expect(image).toHaveAttribute('src', /spring-mist-v2\/\w+\/wheel\/mountain\.webp$/);
+  },
+};
 export const CzechSample: Story = { play: preview, globals: { ...phone, locale: 'cs' } };
 export const MissingImage: Story = {
   play: async (context) => {
