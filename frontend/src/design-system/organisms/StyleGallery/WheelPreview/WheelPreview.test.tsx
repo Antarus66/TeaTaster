@@ -42,6 +42,13 @@ it('keeps the approved localized groups and all retained Spring Mist identities'
   }
 });
 
+function expectMountainAngles(disk: Element, compact: boolean) {
+  const { families } = flowingLayout(flowingTree, compact, 'cloudy-mountains');
+  const angles = families.flatMap(({ parts }) => parts.map(({ angle }) => `rotate(${angle})`));
+  const groups = disk.querySelectorAll('[data-tier=group]');
+  expect(Array.from(groups, (group) => group.getAttribute('transform'))).toEqual(angles);
+}
+
 it.each(['minimal', 'cloudy-mountains'] as const)(
   'cancels the %s canvas on leave, motion change, failed drawing and close',
   (wheel) => {
@@ -71,9 +78,18 @@ it.each(['minimal', 'cloudy-mountains'] as const)(
     const canvas = () => container.querySelector('canvas');
     fireEvent.pointerOver(disk, { pointerType: 'touch' });
     expect(canvas()).toBeNull();
+
+    if (wheel === 'cloudy-mountains') expectMountainAngles(disk, true);
+
     enter();
     expect(canvas()).toBeTruthy();
+
+    if (wheel === 'cloudy-mountains') expectMountainAngles(disk, false);
+
     fireEvent.pointerOut(disk);
+
+    if (wheel === 'cloudy-mountains') expectMountainAngles(disk, true);
+
     expect(cancel).toHaveBeenCalledWith(7);
     expect(canvas()).toBeNull();
     enter();

@@ -65,7 +65,7 @@ const publicResult = {
 const guest = {
   user: null,
   csrf: 'test',
-  feature_flags: { tea_taster_probe: false, tasting_styles: false },
+  feature_flags: { tea_taster_probe: false, tasting_styles: false, premium_wheels: false },
 };
 const sessionUser = { id: uuid, name: 'Tester', image: null, role: 'member' };
 const member = { csrf: 'test', user: { ...sessionUser, premium_styles: false } };
@@ -195,7 +195,11 @@ const successes = [
       guest,
       { ...member, feature_flags: { tea_taster_probe: true } },
       { ...member, feature_flags: { tea_taster_probe: false, tasting_styles: true } },
-      { ...member, user: { ...sessionUser, premium_styles: true } },
+      {
+        ...member,
+        user: { ...sessionUser, premium_styles: true },
+        feature_flags: { tea_taster_probe: false, tasting_styles: true, premium_wheels: true },
+      },
     ],
     [
       { csrf: 'test' },
@@ -215,6 +219,7 @@ const successes = [
       { ...guest, feature_flags: { tea_taster_probe: true, tasting_styles: 'false' } },
       { ...member, feature_flags: { tea_taster_probe: false, tasting_styles: 1 } },
       { ...member, feature_flags: { tea_taster_probe: true, tasting_styles: null } },
+      { ...member, feature_flags: { tea_taster_probe: true, premium_wheels: 'true' } },
     ],
     [
       '/user',
@@ -234,6 +239,7 @@ const successes = [
       '/feature_flags/tasting_styles',
       '/feature_flags/tasting_styles',
       '/feature_flags/tasting_styles',
+      '/feature_flags/premium_wheels',
     ],
   ),
   example(
