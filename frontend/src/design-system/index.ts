@@ -38,6 +38,7 @@ export { Panel } from '@/design-system/templates/Panel';
 export { RecordCard } from '@/design-system/templates/RecordCard';
 export { ActionRow } from '@/design-system/templates/ActionRow';
 export { ListingLayout } from '@/design-system/templates/ListingLayout';
+export { Spread } from '@/design-system/templates/Spread/Spread';
 export { WorkspaceLayout } from '@/design-system/templates/WorkspaceLayout';
 export {
   NavigationItem,
