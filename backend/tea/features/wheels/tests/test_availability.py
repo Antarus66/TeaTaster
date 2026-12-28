@@ -20,6 +20,7 @@ class AvailabilityTests(TestCase):
         call_command("seed_wheel")
         cls.minimal = Wheel.objects.get(key="minimal")
         cls.room = Wheel.objects.get(key="room")
+        cls.citrus = Wheel.objects.get(key="citrus")
         cls.admin = User.objects.create_superuser("admin")
 
     def test_only_active_staff_superusers_can_view_and_post(self):
@@ -40,7 +41,7 @@ class AvailabilityTests(TestCase):
                 ):
                     self.assertEqual(response.status_code, 302)
                     self.assertIn("/admin/login/", response.url)
-                self.assertEqual(Head.objects.get().hidden_choices, [])
+                self.assertEqual(Head.objects.get().hidden_choices, [self.citrus.pk])
 
     def test_authorized_form_and_csrf(self):
         client = Client(enforce_csrf_checks=True)
@@ -52,10 +53,12 @@ class AvailabilityTests(TestCase):
         self.assertEqual((cup["name"], cup["artwork_version"]), ("Glazed Cup", 2))
         post = {"choice": self.room.pk, "action": "disable"}
         self.assertEqual(client.post(ADMIN, post).status_code, 403)
-        self.assertEqual(Head.objects.get().hidden_choices, [])
+        self.assertEqual(Head.objects.get().hidden_choices, [self.citrus.pk])
         post["csrfmiddlewaretoken"] = client.cookies["csrftoken"].value
         self.assertRedirects(client.post(ADMIN, post), ADMIN)
-        self.assertEqual(Head.objects.get().hidden_choices, [self.room.pk])
+        self.assertEqual(
+            Head.objects.get().hidden_choices, [self.citrus.pk, self.room.pk]
+        )
 
     def test_hidden_does_not_change_history_or_publication(self):
         self.client.force_login(self.admin)
@@ -151,7 +154,7 @@ class AvailabilityTests(TestCase):
             pinned = self.client.get(f"/api/v2/wheels/{previous}/").json()
             self.assertEqual(pinned["edition"]["name"], "Tea Room")
             self.assertEqual(pinned["id"], previous)
-        self.assertEqual(Head.objects.get().hidden_choices, [])
+        self.assertEqual(Head.objects.get().hidden_choices, [self.citrus.pk])
 
     def test_samples_and_rejections(self):
         self.client.force_login(self.admin)
@@ -164,7 +167,7 @@ class AvailabilityTests(TestCase):
         ):
             response = self.client.post(ADMIN, {"choice": choice, "action": action})
             self.assertEqual(response.status_code, 400)
-            self.assertEqual(Head.objects.get().hidden_choices, [])
+            self.assertEqual(Head.objects.get().hidden_choices, [self.citrus.pk])
         for key in ["brush", "folds", "ripple"]:
             self.assertRedirects(
                 self.client.post(ADMIN, {"choice": key, "action": "disable"}), ADMIN
