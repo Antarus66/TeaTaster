@@ -14,8 +14,8 @@ rules, environment restrictions, billed minutes and available reviewers.
 Stop if either numeric ID changes or trusted workflow protection is missing.
 
 The [operator record](operator.json) contains the approved public fields.
-Verify any required registered address separately. Never substitute a
-residential address inferred from the registry. Confirm an available domain
+The registered office matches the Czech [ARES record](https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/29629594)
+for the operator. Recheck the office and trade registration before release. Confirm an available domain
 with its renewal price and taxes. Verify both support and privacy aliases
 inbound and outbound. A null field blocks use as a public profile. Use
 synthetic inputs for rehearsal.

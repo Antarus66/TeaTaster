@@ -37,7 +37,6 @@ export function operatorDrafts(operator) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const operator = read("../../deployment/operator.json");
-  if (process.argv[2]) operator.address = readFileSync(process.argv[2], "utf8").trim();
   const drafts = operatorDrafts(operator);
   for (const { kind, language, text } of drafts) {
     console.log("## DRAFT · " + language + " · " + kind + "\n\n" + text + "\n");

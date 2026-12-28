@@ -99,6 +99,11 @@ class DomainPreviewTests(unittest.TestCase):
         self.assertTrue(result["preview"])
         self.assertFalse(result["release_authorized"])
         self.assertTrue(result["providers"]["preview"])
+        operator = json.loads((ROOT / "deployment/operator.json").read_text())
+        for key, field in (("OPERATOR_NAME", "operator"), ("RIGHTS_HOLDER", "rightsHolder"),
+                           ("BUSINESS_ICO", "ico"), ("BUSINESS_REGISTRY", "registry"),
+                           ("BUSINESS_ADDRESS", "address")):
+            self.assertEqual(result["planned"]["TEA_PUBLIC_" + key], operator[field])
         host = result["planned"]["PUBLIC_HOST"]
         self.assertIn(host.encode(), viewer_code(host))
         for name, url in result["providers"]["callbacks"].items():

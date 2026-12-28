@@ -60,9 +60,10 @@ removal with the site closed to the public.
 
 ## Promotion checkpoint
 
-After verification, update the corresponding fields in [operator.json](operator.json).
-Use only an approved public business address. The proposed registration
-paragraphs are drafts for a new [notice version](../docs/legal/README.md).
+Run `node docs/legal/operator-preview.mjs` to review the registered office,
+IČO and trade register in each operator notice. After verifying the origin
+and both aliases, update those three fields in [operator.json](operator.json).
+The registration paragraphs are drafts for a new [notice version](../docs/legal/README.md).
 Keep historical versions intact. Review the actual providers and disclosures
 in all languages before producing snapshots. Validate the public identity,
 compare both notice builds and run the real provider URL check with the
