@@ -3,11 +3,22 @@ const { reject } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 
-const leaf = (page) => page.locator('[data-ring=outer][aria-label=Lemon]');
+const leaf = (page) =>
+  page.viewportSize().width === 390
+    ? page.locator('[data-family-browser]').getByRole('button', { name: 'Lemon', exact: true })
+    : page.locator('[data-ring=outer][aria-label=Lemon]');
 const marker = (page) => page.locator('.tray [data-intensity]');
 
 async function coordinates(page) {
-  const box = await leaf(page).locator('path').first().boundingBox();
+  const target = leaf(page);
+  await target.scrollIntoViewIfNeeded();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  const box = await (
+    page.viewportSize().width === 390 ? target : target.locator('path').first()
+  ).boundingBox();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
@@ -73,6 +84,7 @@ test.describe('phone intensity', () => {
     context,
   }) => {
     await page.goto('/new-degustation');
+    await page.locator('[data-tier=group][aria-label=Citrus]').tap();
     await expect(leaf(page)).toBeVisible();
     const c = await context.newCDPSession(page);
     const touch = (type, pos) =>

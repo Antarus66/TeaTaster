@@ -1,7 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Select } from '@/design-system';
+import { Button } from '@/design-system/elements/actions/Button';
+import { Select } from '@/design-system/elements/fields/Select';
 import { useIntensity, type Editor } from '@/design-system/organisms/AromaCircle/useIntensity';
 import { useFlowingInspection } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { AromaTree, type Aroma } from '@/shared/models/wheel';

@@ -247,11 +247,13 @@ test('saving a switched wheel pins its artwork and observations across reloads',
   const tea = 'Lotus tasting ' + Date.now();
   await page.getByLabel('Tea name').fill(tea);
   await page.getByLabel('Tea type').selectOption({ label: 'Green' });
-  await page.getByLabel('Notes').fill('Warm finish');
+  await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Warm finish');
   await choose(page, 'lotus');
   await expect(trigger(page)).toHaveAccessibleName(/Lotus/);
   await expect(page.getByLabel('Tea name')).toHaveValue(tea);
-  await expect(page.getByLabel('Notes')).toHaveValue('Warm finish');
+  await expect(page.getByRole('textbox', { name: 'Notes', exact: true })).toHaveValue(
+    'Warm finish',
+  );
   const { wheel, picks } = await snapshot(page);
   await page.getByText('Save tasting', { exact: true }).click();
   await expect(page).toHaveURL(/saved=/);

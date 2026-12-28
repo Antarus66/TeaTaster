@@ -69,3 +69,5 @@ export {
   type SignInProvider,
 } from '@/design-system/molecules/forms/ProviderActions/ProviderActions';
 export { LanguagePicker } from '@/design-system/molecules/navigation/LanguagePicker/LanguagePicker';
+export { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
+export { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';

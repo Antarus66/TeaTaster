@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 
 import type { WheelEdition } from '@/shared/types/wheel';
-import { Button, LegalFooter } from '@/design-system';
+import { Button, LegalFooter, FlowingProvider, FamilyBrowser } from '@/design-system';
 import { MemberHeading, Timeline } from '@/features/history';
 import { useDraft } from '@/features/tasting';
 import { readCurrentWheel } from '@/features/shell/services/wheel';
 import { useSession } from '@/features/account';
-import { AromaTree, publishedWheel, type Aroma } from '@/shared/models/wheel';
+import { AromaTree, isFlowing, publishedWheel, type Aroma } from '@/shared/models/wheel';
 import { useSquare } from '@/shared/hooks';
 
 import homeStyles from '@/features/shell/components/Home/Home.module.css';
@@ -43,24 +43,38 @@ function Preview() {
     };
   }, []);
 
+  const flowing = isFlowing(preview?.edition);
   const startWithAroma = (n: Aroma) => start(undefined, n.id);
 
   return (
-    <div ref={ref} className={`preview ${homeStyles.preview}`}>
-      {failed ? (
-        <p role="alert">{t('ui.wheelMissing')}</p>
-      ) : preview && size > 0 ? (
-        <Circle
-          width={size}
-          aromaTree={preview.tree}
-          preview
-          previewEdition={preview.edition}
-          onPick={ready ? startWithAroma : undefined}
-        />
-      ) : (
-        t('ui.loading')
-      )}
-    </div>
+    <FlowingProvider>
+      <div className={homeStyles.sample}>
+        <div ref={ref} className={`preview ${homeStyles.preview}`}>
+          {failed ? (
+            <p role="alert">{t('ui.wheelMissing')}</p>
+          ) : preview && size > 0 ? (
+            <Circle
+              width={size}
+              aromaTree={preview.tree}
+              preview
+              previewEdition={preview.edition}
+              flowing={flowing}
+              onPick={ready ? startWithAroma : undefined}
+            />
+          ) : (
+            t('ui.loading')
+          )}
+        </div>
+        {flowing && preview && size > 0 && size <= 580 && (
+          <FamilyBrowser
+            tree={preview.tree}
+            selected={[]}
+            onPick={ready ? startWithAroma : undefined}
+            hideOverview
+          />
+        )}
+      </div>
+    </FlowingProvider>
   );
 }
 

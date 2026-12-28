@@ -4,12 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { Aroma } from '@/shared/models/wheel';
 
-import {
-  IntensitySlider,
-  type Intensity,
-  type IntensityHandle,
-  type SliderPosition,
-} from '@/design-system';
+import { IntensitySlider } from '@/design-system/molecules/selections/IntensitySlider/IntensitySlider';
+import type { Intensity, IntensityHandle, SliderPosition } from '@/design-system/contracts';
 import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity';
 
 import styles from '@/design-system/organisms/AromaCircle/AromaCircle.module.css';

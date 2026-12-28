@@ -7,6 +7,7 @@ import { reviewProfile } from '@/shared/models/profile';
 import { tastingDate } from '@/shared/i18n/format';
 import { phoneWheel } from '@/shared/utils/wheelSize';
 
+import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import ReviewWheel from '@/design-system/organisms/ReviewWheel';
 import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
@@ -143,37 +144,41 @@ export function Result({ result, actions, primary }: ResultProps) {
 
   const renderResult = (showWheel: boolean) => {
     const toggleDetails = () => toggle(!expanded);
+    const showChoices = () => toggle(false);
 
     return (
-      <main
-        className={`workspace ${workspaceStyles.workspace} ${phoneStyles.workspace}`}
-        data-details={expanded}
-        style={{
-          height: height ? height - 48 : undefined,
-          gridTemplateRows: phone
-            ? `auto ${phoneWheel(width, height, expanded)}px minmax(0,1fr)${primary ? ' auto' : ''}`
-            : undefined,
-        }}
-      >
-        {details}
-        <div className={`circle ${workspaceStyles.circle} ${styles.frame}`}>
-          <ReviewWheel tree={model.tree} selected={selected} active={showWheel} />
-        </div>
-        <PaneSwitch
-          active={expanded}
-          phone={phone}
-          teaName={result.tea.name}
-          onSwitch={toggleDetails}
-        />
-        <ReviewSelections
-          model={model}
-          phone={phone}
-          tracking={result.tracking}
-          active={active}
-          choose={choose}
-        />
-        {phone && primary && <footer className={phoneStyles.footer}>{primary}</footer>}
-      </main>
+      <FlowingProvider identity={String(result.id ?? result.started_at)} onOpen={showChoices}>
+        <main
+          className={`workspace ${workspaceStyles.workspace} ${phoneStyles.workspace}`}
+          data-details={expanded}
+          style={{
+            height: height ? height - 48 : undefined,
+            gridTemplateRows: phone
+              ? `auto ${phoneWheel(width, height, expanded)}px minmax(0,1fr)${primary ? ' auto' : ''}`
+              : undefined,
+          }}
+        >
+          {details}
+          <div className={`circle ${workspaceStyles.circle} ${styles.frame}`}>
+            <ReviewWheel tree={model.tree} selected={selected} active={showWheel} />
+          </div>
+          <PaneSwitch
+            active={expanded}
+            phone={phone}
+            teaName={result.tea.name}
+            onSwitch={toggleDetails}
+          />
+          <ReviewSelections
+            model={model}
+            selected={selected}
+            phone={phone}
+            tracking={result.tracking}
+            active={active}
+            choose={choose}
+          />
+          {phone && primary && <footer className={phoneStyles.footer}>{primary}</footer>}
+        </main>
+      </FlowingProvider>
     );
   };
 
@@ -185,6 +190,7 @@ export function Result({ result, actions, primary }: ResultProps) {
       facts={[result.tea.type_name, result.tea.year].filter(Boolean).join(' · ')}
       mode="review"
       edition={result.wheel?.edition}
+      revision={result.wheel?.revision}
       current={active || undefined}
       onFilter={changeFilter}
       Scene={ProfileScene}

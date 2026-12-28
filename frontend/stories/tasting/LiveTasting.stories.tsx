@@ -5,7 +5,7 @@ import { submission } from '@/features/tasting/models/draft';
 
 import { profileDraft, sparseProfile } from '@stories/profile/profileFixtures';
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
-import { liveDraft, LiveFixture, teaCeremony } from '@stories/tasting/LiveFixture';
+import { flowingDraft, liveDraft, LiveFixture, teaCeremony } from '@stories/tasting/LiveFixture';
 
 const meta = {
   title: 'Pages/Live tasting',
@@ -426,4 +426,54 @@ export const CzechAssignment: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText('Sledovat nálevy'));
   },
+};
+
+const glazed = { draft: flowingDraft, stylesEnabled: false };
+const waiting = { ...flowingDraft, pending: submission(flowingDraft) };
+
+export const FlowingHues: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  args: glazed,
+};
+
+export const FlowingEmpty: Story = {
+  args: {
+    ...glazed,
+    draft: {
+      ...flowingDraft,
+      current: 1,
+      picks: {},
+      intensities: undefined,
+      tea: undefined,
+      rating: undefined,
+    },
+  },
+};
+
+export const FlowingPhone: Story = {
+  globals: { ...phone, locale: 'ua' },
+  args: glazed,
+  play: async ({ canvasElement, userEvent }) => {
+    const group = await waitFor(() => {
+      const item = canvasElement.querySelector<SVGGElement>('[data-id="group-2-2"]');
+
+      if (!item) throw Error('Waiting for Sweet blossoms');
+
+      return item;
+    });
+    await userEvent.click(group);
+    await expect(
+      canvasElement.querySelector('[data-family-browser] [aria-current=true]'),
+    ).toBeVisible();
+  },
+};
+
+export const FlowingPending: Story = {
+  globals: { locale: 'cs' },
+  args: { ...glazed, draft: waiting },
+};
+
+export const FlowingRecovery: Story = {
+  ...RejectedSave,
+  args: { ...RejectedSave.args, ...glazed, draft: waiting },
 };

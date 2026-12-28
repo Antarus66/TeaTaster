@@ -283,6 +283,8 @@ test('Czech keyboard selection persists and editing survives a language round tr
 test('Czech recovers a legacy wheel after reconnect and reuses its labels offline', async ({
   page,
 }) => {
+  // Only legacy publications can predate the Czech labels.
+  await roomDefault(page);
   await page.goto('/new-degustation');
   await button(page, 'Lemon').press('3');
   await expect(page.locator('.tray [data-intensity]')).toHaveText('3');

@@ -12,7 +12,7 @@ import { OwnerReview } from '@/features/review';
 import { PublicReview } from '@/features/sharing/components/PublicReview';
 
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
-import { catalog, liveDraft, teaCeremony } from '@stories/tasting/LiveFixture';
+import { catalog, flowingDraft, liveDraft, teaCeremony } from '@stories/tasting/LiveFixture';
 import { comparison } from '@stories/review/springMist';
 import { longProfile, profileResult } from '@stories/profile/profileFixtures';
 import { selected, historicalWheel as wheel } from '@stories/review/historicalWheel';
@@ -414,4 +414,30 @@ export const CzechPublic: Story = {
 
 export const StylesOff: Story = {
   args: { result: profileResult, granted: true, stylesEnabled: false },
+};
+
+const flowingResult = {
+  ...saved,
+  wheel: flowingDraft.wheel,
+  groups: submission(flowingDraft).groups,
+};
+
+export const FlowingHues: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  args: { result: flowingResult },
+};
+
+export const SharedFlowingHues: Story = {
+  globals: { viewport: { value: 'phone' }, locale: 'cs' },
+  args: {
+    shared: true,
+    result: { ...flowingResult, wheel: { root: flowingDraft.wheel.root, revision: 3 } },
+  },
+};
+
+export const UnavailableDrawing: Story = {
+  args: {
+    shared: true,
+    result: { ...flowingResult, wheel: { root: flowingDraft.wheel.root, revision: 999 } },
+  },
 };

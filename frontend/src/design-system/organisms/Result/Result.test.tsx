@@ -1,8 +1,9 @@
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '@/shared/i18n';
 import { ProfileHeaderScope, ProfileHeaderSlot } from '@/design-system/profile/header';
 import { Result } from '@/design-system/organisms/Result/Result';
+import { flowingDraft } from '@stories/tasting/LiveFixture';
 import { profileResult } from '@stories/profile/profileFixtures';
 
 beforeEach(() => {
@@ -53,4 +54,28 @@ it('preserves a read-only premium wheel with no gallery regardless of current ac
   rerender(<Result result={profileResult} />);
   expect(container.querySelector('[data-artwork=classic]')).toBeTruthy();
   expect(container.querySelector('[data-saved-wheel]')).toBeNull();
+});
+
+it('inspects an anonymous revision 3 without private metadata or editable notes', () => {
+  const result = {
+    ...profileResult,
+    wheel: { revision: 3, root: flowingDraft.wheel.root },
+    groups: [{ number: 1, picks: ['lemon'] }],
+  };
+  const { container, getByRole } = render(<Result result={result} />);
+  expect(container.querySelectorAll('[data-flowing=true] [data-ring]')).toHaveLength(136);
+  expect(container.querySelector('[data-saved-wheel]')).toBeNull();
+  const citrus = getByRole('button', { name: 'Citrus' });
+  fireEvent.click(citrus);
+  expect(
+    container.querySelector('[data-family-browser] [data-picked=true]')?.textContent,
+  ).toContain('Lemon');
+  expect(
+    container.querySelector(
+      '[data-ring][role=button], [data-tier=detail][role=button], [data-family-browser] [data-strength-id]',
+    ),
+  ).toBeNull();
+  fireEvent.keyDown(citrus, { key: 'Escape' });
+  expect(document.activeElement).toBe(citrus);
+  expect(container.querySelector('[data-id=lemon][data-selected=true]')).toBeTruthy();
 });

@@ -7,6 +7,7 @@ type TargetProps = {
   id: string;
   active: boolean;
   angle?: number;
+  tabStop?: boolean;
   activate?: (trigger: SVGGElement) => void;
   preview?: (event: SyntheticEvent<SVGGElement>) => void;
   leave?: () => void;
@@ -20,6 +21,7 @@ export function Target({
   id,
   active,
   angle = 0,
+  tabStop = true,
   activate,
   preview,
   leave,
@@ -50,7 +52,7 @@ export function Target({
       role={activate ? 'button' : 'img'}
       aria-label={label}
       aria-pressed={activate ? active : undefined}
-      tabIndex={activate ? 0 : undefined}
+      tabIndex={activate ? (tabStop ? 0 : -1) : undefined}
       onClick={activate ? click : undefined}
       onKeyDown={activate ? press : undefined}
       onMouseEnter={preview}

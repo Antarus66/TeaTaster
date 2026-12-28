@@ -132,9 +132,9 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.getByRole('heading', { name })).toBeVisible();
   await expect(guest.getByText(/Corrected/)).toBeVisible();
   await expect(guest.getByText('Private notes about plum')).toHaveCount(0);
-  await expect(guest.locator('[data-ring]')).toHaveCount(144);
+  await expect(guest.locator('[data-ring]')).toHaveCount(136);
   await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
-  await expect(guest.locator('svg[data-artwork]')).toHaveAttribute('data-artwork', 'classic');
+  await expect(guest.locator('svg[data-artwork]')).toHaveAttribute('data-artwork', 'minimalist');
   expect(new URL(url).search).toBe('');
   expect(JSON.stringify(saved)).not.toMatch(/premium_styles|tasting_style/);
   const levels = guest.locator('.tray [data-intensity]');
@@ -142,7 +142,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.getByRole('slider')).toHaveCount(0);
   await guest.getByRole('button', { name: 'Infusion 1' }).click();
   await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon');
-  await expect(guest.locator('[data-category] textPath').first()).toHaveText('Greens');
+  await expect(guest.locator('[data-category] textPath').first()).toHaveText('GREENS');
   await expect(guest.locator('[data-ring="taste"][role="button"]')).toHaveCount(0);
   await guest.setViewportSize({ width: 390, height: 844 });
   await guest.locator('.switch').click();
@@ -151,7 +151,10 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
     guest.locator('body:not(:has(#__next > [data-paper])), #__next > [data-paper]'),
   ).not.toHaveCSS('background-image', 'none');
   await guest.locator('.switch').click();
-  await expect(guest.locator('.picks [aria-pressed=true]')).toContainText('Infusion 1');
+  await guest.locator('[data-tier=group][aria-label=Citrus]').press('Enter');
+  await expect(guest.locator('[data-family-browser] [data-picked=true]')).toContainText('Lemon');
+  await expect(guest.locator('[data-family-browser] [data-strength-id]')).toHaveCount(0);
+  await expect(guest.locator('.picks .tray [aria-pressed=true]')).toContainText('Infusion 1');
   await expect(levels).toHaveText(['4', '2']);
   expect(await guest.evaluate(() => window.draftReads)).toBe(0);
   expect(calls.length).toBeGreaterThan(0);

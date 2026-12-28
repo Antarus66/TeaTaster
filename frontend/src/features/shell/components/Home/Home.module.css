@@ -66,9 +66,13 @@
   color: var(--tt-color-muted);
 }
 
-.preview {
+.sample {
   width: min(764px, calc(100dvh - 88px));
   min-width: 0;
+}
+
+.preview {
+  width: 100%;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -99,7 +103,7 @@
   }
 
   .guest section,
-  .preview {
+  .sample {
     width: min(100%, 640px);
   }
 }
