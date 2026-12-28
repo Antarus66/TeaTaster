@@ -11,7 +11,7 @@ from rest_framework.test import APIClient
 from tea.features.accounts.models import Identity
 from tea.features.collection.models import Tea
 from tea.features.sharing.models import ShareLink
-from tea.features.wheels.models import CatalogNode, Wheel, WheelFamily
+from tea.features.wheels.models import CatalogNode, Wheel, WheelFamily, WheelVersion
 from tea.features.wheels.services import choose_default, publish_wheel
 from tea.tests.fixtures import accepted_member, payload
 
@@ -57,9 +57,9 @@ class WheelAdmissionTests(TestCase):
         self.assertFalse(Tea.objects.exists())
         self.assertFalse(Tasting.objects.exists())
 
-    def test_historical_premium_detail_exact_replay_and_public_boundary(self):
+    def historical_tasting(self, wheel):
         # Reproduce a past receipt without granting new access.
-        body = self.body
+        body = self.body | {"wheel": wheel.pk}
         tea = Tea.objects.create(
             owner=self.owner, name="Past", type_id=body["inline"]["type"]
         )
@@ -67,7 +67,7 @@ class WheelAdmissionTests(TestCase):
         tasting = Tasting.objects.create(
             owner=self.owner,
             tea=tea,
-            wheel=self.premium,
+            wheel=wheel,
             tracking=True,
             draft_id=body["draft_id"],
             fingerprint=hashlib.sha256(raw).hexdigest(),
@@ -78,6 +78,24 @@ class WheelAdmissionTests(TestCase):
                 tasting=tasting, key=group["number"], temperature=group["temperature"]
             )
             Pick.objects.create(group=row, node=self.lemon)
+        return tasting, body
+
+    def test_unknown_artwork_preserves_private_history_and_exact_replay(self):
+        old = WheelVersion.objects.create(
+            root=self.minimal.current.root,
+            edition=self.minimal.edition | {"artwork_version": 2},
+        )
+        tasting, body = self.historical_tasting(old)
+        self.client.force_authenticate(self.owner)
+        saved = self.client.get(f"{TASTINGS}{tasting.pk}/").json()["wheel"]
+        self.assertEqual(saved["edition"], old.edition)
+        self.assertEqual(saved["root"], old.root)
+        self.assertEqual(self.send(body).status_code, 200)
+        self.assertEqual(self.send(body | {"draft_id": str(uuid4())}).status_code, 400)
+        self.assertEqual(Tasting.objects.count(), 1)
+
+    def test_historical_premium_detail_exact_replay_and_public_boundary(self):
+        tasting, body = self.historical_tasting(self.premium)
         choose_default(Wheel.objects.get(key="room").pk)
         detail = f"{TASTINGS}{tasting.pk}/"
         self.client.force_authenticate(accepted_member("other"))
@@ -106,9 +124,7 @@ class WheelAdmissionTests(TestCase):
         self.assertEqual(self.send(rejected).status_code, 400)
         created = self.send(body)
         self.assertEqual(created.status_code, 201)
-        Wheel.objects.filter(pk=self.minimal.pk).update(
-            name="Renamed", artwork_version=2
-        )
+        Wheel.objects.filter(pk=self.minimal.pk).update(name="Renamed", style="lotus")
         publish_wheel(self.minimal.pk)
         choose_default(Wheel.objects.get(key="lotus").pk)
         saved = self.client.get(created["Location"]).json()["wheel"]

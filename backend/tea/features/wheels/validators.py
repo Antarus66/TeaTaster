@@ -5,6 +5,15 @@ from django.core.exceptions import ValidationError
 from .types import LANGUAGES, available_labels
 
 
+def supports_artwork(version):
+    return type(version) is int and version == 1
+
+
+def validate_artwork_version(version):
+    if not supports_artwork(version):
+        raise ValidationError({"artwork_version": "Unsupported artwork version."})
+
+
 def validate_label(value):
     if (
         not isinstance(value, str)

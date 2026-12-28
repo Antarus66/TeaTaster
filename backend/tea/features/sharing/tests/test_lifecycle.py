@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 
 from tea.features.sharing.models import ShareLink
 from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.migrations import historical_fixture
 
 from .fixtures import issue_grant, purge_entry
 
@@ -197,22 +198,16 @@ class Sharing(TransactionTestCase):
 
         other = self.client.post(TASTINGS_URL, payload(), format="json").json()["id"]
         target = [("tea", "0009_share_privacy")]
-        try:
-            old = (
-                MigrationExecutor(connection)
-                .migrate([("tea", "0008_pick_intensity")])
-                .apps
-            )
-            old.get_model("tea", "Tasting").objects.filter(pk=other).update(
-                deleted_at=now()
-            )
-            links = old.get_model("tea", "ShareLink").objects
-            token = links.create(tasting_id=self.id).token
-            trashed = links.create(tasting_id=other).token
-        finally:
-            MigrationExecutor(connection).migrate(target)
-            latest = MigrationExecutor(connection)
-            latest.migrate(latest.loader.graph.leaf_nodes())
+        old = historical_fixture(self, "0008_pick_intensity")
+        old.get_model("tea", "Tasting").objects.filter(pk=other).update(
+            deleted_at=now()
+        )
+        links = old.get_model("tea", "ShareLink").objects
+        token = links.create(tasting_id=self.id).token
+        trashed = links.create(tasting_id=other).token
+        MigrationExecutor(connection).migrate(target)
+        latest = MigrationExecutor(connection)
+        latest.migrate(latest.loader.graph.leaf_nodes())
         self.assertIn(target[0], MigrationRecorder(connection).applied_migrations())
         link = ShareLink.objects.get()
         self.assertTrue(link.token == token)

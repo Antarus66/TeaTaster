@@ -8,7 +8,7 @@ from uuid import UUID
 from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
-MIGRATION_DIGEST = "787c981782c79b4170bf25e599c0c2feac46539c7a878721e023d93504213322"
+MIGRATION_DIGEST = "4373156921be31095bc0cedbeba57e9a288346d39000887e0d459156c4d01e1a"
 SAMPLE_DIGEST = "0a01439c007de71ae9f0050f161dd8085bd13aea09fd3e63f17e004812f4d0f2"
 SEED = Path(__file__).resolve().parents[2] / "backend/tea/seed"
 MINIMAL = dict(key="minimal", name="Minimalist", style="minimalist", artwork_version=1)

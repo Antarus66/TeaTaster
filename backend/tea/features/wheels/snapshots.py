@@ -11,7 +11,7 @@ from .types import LANGUAGES, available_labels, catalog_labels
 from .validators import validate_label
 
 
-def build_snapshot(nodes):
+def build_snapshot(nodes, *, omit_empty=False):
     """Build the tree from active catalog rows in publication order."""
     children = defaultdict(list)
     for node in nodes:
@@ -30,6 +30,8 @@ def build_snapshot(nodes):
                 item["ring"] = node.ring
             if node.kind == "category":
                 item["children"] = branch(node.pk)
+                if omit_empty and not item["children"]:
+                    continue
             result.append(item)
         return result
 

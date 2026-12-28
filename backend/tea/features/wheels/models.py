@@ -12,7 +12,7 @@ from .types import (
     edition_metadata,
     room_edition,
 )
-from .validators import validate_label
+from .validators import supports_artwork, validate_artwork_version, validate_label
 
 
 class CatalogNode(models.Model):
@@ -74,7 +74,11 @@ class WheelVersion(models.Model):
 
     @property
     def selectable(self):
-        return not self.premium and self.edition.get("style") in FREE_STYLES
+        return (
+            not self.premium
+            and self.edition.get("style") in FREE_STYLES
+            and supports_artwork(self.edition.get("artwork_version"))
+        )
 
     @property
     def display_root(self):
@@ -173,6 +177,7 @@ class Wheel(models.Model):
         return edition_metadata(self)
 
     def clean(self):
+        validate_artwork_version(self.artwork_version)
         if self.style in PREMIUM_STYLES and not self.premium:
             raise ValidationError("This style requires a premium edition.")
         if (
@@ -220,3 +225,20 @@ class FamilyAroma(models.Model):
 
     def __str__(self):
         return f"{self.family} / {self.aroma}"
+
+    def save(self, *args, **kwargs):
+        # Seed labels belong to one aroma, never to its position.
+        fields = kwargs.get("update_fields")
+        if (
+            self.labels
+            and not self._state.adding
+            and (fields is None or {"aroma", "aroma_id"}.intersection(fields))
+            and type(self)
+            .objects.filter(pk=self.pk)
+            .exclude(aroma_id=self.aroma_id)
+            .exists()
+        ):
+            self.labels = {}
+            if fields is not None:
+                kwargs["update_fields"] = {*fields, "labels"}
+        return super().save(*args, **kwargs)

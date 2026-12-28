@@ -3,6 +3,7 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Exists, OuterRef
+from django.shortcuts import redirect
 
 from tea.common.admin import InspectionAdmin
 
@@ -56,6 +57,14 @@ class CatalogAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+    def changeform_view(self, request, *args, **kwargs):
+        try:
+            return super().changeform_view(request, *args, **kwargs)
+        except ValidationError as error:
+            # Publication failed after validation. The edit rolled back.
+            self.message_user(request, " ".join(error.messages), messages.ERROR)
+            return redirect(request.path)
 
     def save_model(self, request, obj, form, change):
         publish(obj, form.cleaned_data["revision"])

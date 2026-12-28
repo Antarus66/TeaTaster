@@ -129,7 +129,12 @@ def verified_head():
     visible = CatalogNode.objects.filter(retired=False, standalone=False).order_by(
         "position", "id"
     )
-    current = build_snapshot(visible)
+    # Older heads may deliberately include an empty editor branch.
+    legacy_empty = any(
+        node["kind"] == "category" and not node["children"]
+        for node in named_nodes(head.root)
+    )
+    current = build_snapshot(visible, omit_empty=not legacy_empty)
     for before, after in zip(
         named_nodes(head.root), named_nodes(current), strict=False
     ):

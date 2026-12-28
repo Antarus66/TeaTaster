@@ -427,6 +427,20 @@ def check(root):
         clone(before, candidate)
         candidate.manage("migrate", "--noinput")
         candidate.manage("seed_wheel")
+        # A schema downgrade must fail before removing any catalog data.
+        try:
+            candidate.manage(
+                "migrate", "tea", "0017_merge_styles_and_terms", "--noinput"
+            )
+        except subprocess.CalledProcessError as error:
+            if (
+                "IrreversibleError" not in error.stderr
+                or "0018_wheel_catalog" not in error.stderr
+            ):
+                raise
+            print("Refused destructive catalog rollback. Checking retained data.")
+        else:
+            raise AssertionError("Reversed the published wheel catalog.")
         migrated, evidence = original_shape(probe(candidate, "review", state), state)
         compare(baseline, migrated)
         assert not evidence["receipts"]
