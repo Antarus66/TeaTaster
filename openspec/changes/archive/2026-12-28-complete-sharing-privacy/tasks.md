@@ -19,10 +19,10 @@ After group 1 use the sharing service and a dedicated management command. Coordi
 
 ## 3. Strict reporting condition
 
-Check this independently with the release owner. Keep item 8.14 inactive until legal applicability is established.
+Check this independently with the release owner. See the [operator decision and rehearsal](verification.md#operator-decision-for-item-814-on-28-december-2026). Delivery evidence is still required.
 
-- [ ] 3.1 Record the applicable basis or reason for omission in existing release evidence. Test that an unresolved classification stays pending.
-- [ ] 3.2 If required, verify the minimum reporting channel, receipt, decision, contact and notice behavior against the confirmed duty. Otherwise verify no reporting feature was added.
+- [x] 3.1 Record the applicable basis or reason for omission in existing release evidence. Test that an unresolved classification stays pending.
+- [x] 3.2 If required, verify the minimum reporting channel, receipt, decision, contact and notice behavior against the confirmed duty. Otherwise verify no reporting feature was added.
 
 ## 4. Combined verification
 

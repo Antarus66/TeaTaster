@@ -96,7 +96,7 @@ and braces. Repeat the strict gate on the integrated UI before final sign-off.
 After group 1 build /account against deterministic fixtures. Connect live controls only after groups 2 and 3.
 
 - [x] 4.1 Render the signed-in details, download action and deletion section in the selected order. Test direct access, missing data, long names, guest redirects and changing accounts.
-- [ ] 4.2 Expose the monitored route for access, portability, correction, erasure, restriction and objection. Verify the route remains usable during a required terms update.
+- [x] 4.2 Expose the monitored route for access, portability, correction, erasure, restriction and objection. Verify the route remains usable during a required terms update.
 - [x] 4.3 Handle export progress, verified download, error and retry. Confirm double clicks cannot issue overlapping requests or leak object URLs.
 - [x] 4.4 Connect cancellation, reauthentication, final confirmation and completion. Verify no deletion occurs on redirect or Escape. Check return to guest state, local draft instructions and locked saves.
 
@@ -147,16 +147,23 @@ The integration checks at `f5f03c0` passed 384 unit cases, 364 Storybook
 cases, 19 visual boards and 128 gateway cases. The original drawer pixels
 remain available alongside the reviewed member board. See the
 [account review](frontend-review.md) for the six accessibility scans and
-[combined evidence](../verify-public-launch-readiness/verification.md) for
+[combined evidence](../../verify-public-launch-readiness/verification.md) for
 the repeated checks. The account route remained usable during renewal.
-No monitored address has yet been confirmed.
+On 28 December 2026 the sole reader confirmed phone alerts, prompt triage
+and twice-weekly backup checks as the operating plan. Device settings were
+not inspected. A synthetic request arrived at privacy@teawheel.com. The
+reply reached the test inbox with SPF, DKIM and DMARC passing. The follow-up
+arrived in the same mailbox. No forwarding or filter changes were needed.
+An isolated gateway at 41ff99f with the approved profile passed three checks:
+guest redirect, all twelve anonymous documents and the exact privacy mailto
+plus sign-out while a terms update was required. Recheck at release.
 
 ### Prototype ownership
 
 The repository subsequently committed all 28 studies in `c107b2b` and
 requires their original IDs to survive implementation. The
-[live catalog](../../../frontend/stories/README.md#live-prototypes), the
-[design library](../../../design-handoff/prototypes/README.md) and the
+[live catalog](../../../../frontend/stories/README.md#live-prototypes), the
+[design library](../../../../design-handoff/prototypes/README.md) and the
 continuity inventory still depend on this study. Its three sources are
 `frontend/stories/LaunchPrototype.stories.tsx`,
 `frontend/stories/LaunchPrototype/words.ts` and

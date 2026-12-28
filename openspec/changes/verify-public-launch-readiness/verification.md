@@ -47,7 +47,7 @@ Historical product operations remain unavailable.
 
 The backend maintainer retains the four existing [compatibility directives](../../../testing/backend/README.md#compatibility-exceptions)
 with their tests and removal conditions. No exception was added. The
-[account review](../implement-account-data-management/tasks.md) and
+[account review](../archive/2026-12-28-implement-account-data-management/tasks.md) and
 [provider review](../complete-production-authentication/verification.md)
 record the permission checks and concurrency cases.
 
@@ -55,8 +55,8 @@ record the permission checks and concurrency cases.
 
 The shell owns the drawer. Accounts owns the registration and rights flows.
 The shared HTTP client owns media, discovery and schema checks. Their detailed
-[screen review](../implement-account-data-management/frontend-review.md)
-and [story comparison](../implement-account-data-management/tasks.md#shared-comparison-and-file-review-27-december-2026)
+[screen review](../archive/2026-12-28-implement-account-data-management/frontend-review.md)
+and [story comparison](../archive/2026-12-28-implement-account-data-management/tasks.md#shared-comparison-and-file-review-27-december-2026)
 cover keyboard focus, reflow, unavailable data, dialog dismissal and the
 three languages. No physical phone was used.
 
@@ -104,5 +104,5 @@ settings. Both runs included the disposable admin publication case.
 Revision `d93e9ba` passed all 46 deployment tests on the shared branch,
 including managed configuration cases, followed by isolated recovery
 and repeated scheduled cleanup. The seven notice builder tests also passed.
-The [shared study decision](../implement-account-data-management/tasks.md#prototype-ownership)
+The [shared study decision](../archive/2026-12-28-implement-account-data-management/tasks.md#prototype-ownership)
 is separate from these successful checks.
