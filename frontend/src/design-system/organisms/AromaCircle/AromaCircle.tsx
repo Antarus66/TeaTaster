@@ -7,6 +7,7 @@ import type { WheelEdition } from '@/shared/types/wheel';
 import { drawing, useAppearance } from '@/design-system/profile/styles/appearance';
 import { artwork } from '@/design-system/profile/styles/catalog';
 import { Minimalist } from '@/design-system/organisms/AromaCircle/Minimalist/Minimalist';
+import { Flowing } from '@/design-system/organisms/AromaCircle/Flowing/Flowing';
 import { Illustrated } from '@/design-system/organisms/AromaCircle/Illustrated/Illustrated';
 import { ChoiceRing } from '@/design-system/organisms/AromaCircle/ChoiceRing';
 import { band, outerDividerWidth, rimRadius } from '@/design-system/organisms/AromaCircle/geometry';
@@ -23,6 +24,7 @@ type Props = {
   preview?: boolean;
   previewEdition?: WheelEdition;
   miniature?: boolean;
+  flowing?: boolean;
   projection?: boolean;
   selected?: string[];
   intensity?: Editor;
@@ -37,7 +39,7 @@ function useWheelTouch() {
       e.pointerType === 'touch'
         ? (document
             .elementFromPoint(e.clientX, e.clientY)
-            ?.closest('[data-ring],[data-category]') ?? null)
+            ?.closest('[data-ring],[data-category],[data-tier]') ?? null)
         : null;
   };
 
@@ -71,7 +73,9 @@ export default function AromaCircle(props: Props) {
   const model = useMemo(() => layout(aromaTree), [aromaTree]);
   const { outer, taste, character, spans, levels } = model;
   const { style } = useAppearance();
-  const motif = artwork[preview ? (drawing(props.previewEdition, 'live') ?? 'classic') : style];
+  const motif = props.flowing
+    ? 'minimalist'
+    : artwork[preview ? (drawing(props.previewEdition, 'live') ?? 'classic') : style];
   const editor = useIntensity(outer, intensity);
   const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
 
@@ -92,7 +96,7 @@ export default function AromaCircle(props: Props) {
   const viewBox =
     motif === 'classic'
       ? '-1060 -1060 2120 2120'
-      : motif === 'minimalist'
+      : motif === 'minimalist' && !props.flowing
         ? '-510 -510 1020 1020'
         : '-500 -500 1000 1000';
   const choices = {
@@ -115,13 +119,22 @@ export default function AromaCircle(props: Props) {
         height={width}
         viewBox={viewBox}
         data-artwork={motif}
+        data-flowing={props.flowing}
         data-aroma-wheel=""
         aria-label={t('ui.wheel')}
         onPointerDown={touch.rememberTouch}
         onPointerCancel={touch.clearTouch}
         onClickCapture={touch.redirectClick}
       >
-        {motif === 'minimalist' ? (
+        {props.flowing ? (
+          <Flowing
+            tree={aromaTree}
+            width={width}
+            choices={choices}
+            miniature={props.miniature}
+            projection={projection}
+          />
+        ) : motif === 'minimalist' ? (
           <Minimalist model={model} choices={choices} miniature={props.miniature} />
         ) : motif !== 'classic' ? (
           <Illustrated
