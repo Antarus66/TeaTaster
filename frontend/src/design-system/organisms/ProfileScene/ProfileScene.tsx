@@ -71,7 +71,13 @@ function Stage(props: StageProps) {
       >
         {frame && data.tree && (
           <div className={s.disk} aria-hidden="true" inert style={diskStyle(frame)}>
-            <Disk width={1060} aromaTree={data.tree} selected={stage.selected} projection />
+            <Disk
+              width={1060}
+              aromaTree={data.tree}
+              selected={stage.selected}
+              flowing={stage.flowing}
+              projection
+            />
           </div>
         )}
         <span hidden id={stage.help}>

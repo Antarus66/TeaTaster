@@ -77,10 +77,10 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
   return bounds;
 }
 
-function useStageModel(data: SceneProps['data'], state: SceneProps['state']) {
+function useStageModel(data: SceneProps['data'], state: SceneProps['state'], flowing?: boolean) {
   const { t, i18n } = useTranslation();
   const { selection } = state;
-  const model = useMemo(() => profileGeometry(data), [data]);
+  const model = useMemo(() => profileGeometry(data, flowing), [data, flowing]);
   const labels = useMemo(
     () =>
       new Map(
@@ -235,7 +235,9 @@ export function useStage({
   moving,
   failed,
 }: StageProps) {
-  const { style, recover } = useAppearance();
+  const { style, recover, flowing } = useAppearance();
+  // The glazed disk uses nonuniform angles. A generic disk would misplace its points.
+  const projectionFailure = !flowing && style !== 'classic' && recover ? recover : failed;
   const { t, i18n } = useTranslation();
   const { view, selection } = state;
   const tower = view === 'tower';
@@ -246,7 +248,7 @@ export function useStage({
   const tip = useRef<HTMLOutputElement>(null);
   const drag = useRef<Drag | null>(null);
   const marks = useRef<Mark[]>([]);
-  const profile = useStageModel(data, state);
+  const profile = useStageModel(data, state, flowing);
   const { model, labels } = profile;
   const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
   const { camera, orient, act } = useStageCamera(zoom, zoomTo, moving, show);
@@ -283,11 +285,7 @@ export function useStage({
     try {
       const ctx = prepareCanvas(el, frame);
 
-      if (!ctx) {
-        if (style !== 'classic' && recover) return recover();
-
-        return failed();
-      }
+      if (!ctx) return projectionFailure();
 
       marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, style);
       const stage = el.parentElement!;
@@ -298,8 +296,7 @@ export function useStage({
         positionHint(tip.current, hint, frame);
       }
     } catch {
-      if (style !== 'classic' && recover) recover();
-      else failed();
+      projectionFailure();
     }
   });
 
@@ -389,6 +386,7 @@ export function useStage({
 
   return {
     ...profile,
+    flowing,
     t,
     tower,
     help,

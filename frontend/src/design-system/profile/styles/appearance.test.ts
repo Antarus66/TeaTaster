@@ -52,3 +52,19 @@ test('unsupported and failed drawings fall back without changing the saved editi
   rerender(edition('unknown'));
   expect(result.current).toMatchObject({ failed: true, style: 'classic' });
 });
+
+test('only the paired Minimalist edition or public revision 3 enables Flowing hues', () => {
+  const minimal = { ...edition('minimalist', 2), key: 'minimal' };
+  expect(isFreeWheel(minimal)).toBe(true);
+  expect(isFreeWheel(edition('minimalist', 2))).toBe(false);
+  expect(isFreeWheel({ ...minimal, style: 'brush' })).toBe(false);
+  const live = renderHook(() => useEditionAppearance(minimal, 'live', 3));
+  const shared = renderHook(() => useEditionAppearance(undefined, 'review', 3));
+  const original = renderHook(() => useEditionAppearance(edition('minimalist'), 'review', 1));
+  const mismatch = renderHook(() => useEditionAppearance(minimal, 'review', 2));
+  const expected = { style: 'minimalist', flowing: true, failed: false };
+  expect(live.result.current).toMatchObject(expected);
+  expect(shared.result.current).toMatchObject(expected);
+  expect(original.result.current).toMatchObject({ style: 'minimalist', flowing: false });
+  expect(mismatch.result.current).toMatchObject({ failed: true, flowing: false });
+});

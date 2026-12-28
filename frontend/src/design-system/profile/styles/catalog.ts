@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { isFlowing } from '@/shared/models/wheel';
 import { previewKeys, type WheelEdition, type WheelOption } from '@/shared/types/wheel';
 
 export const included = ['minimalist', 'classic', 'lotus'] as const;
@@ -21,7 +22,10 @@ export function isPremium(style: string): style is PremiumStyle {
 }
 
 export function isFreeWheel(option: WheelOption): option is FreeWheel {
-  return option.artwork_version === 1 && included.some((key) => key === option.style);
+  return (
+    isFlowing(option) ||
+    (option.artwork_version === 1 && included.some((key) => key === option.style))
+  );
 }
 
 export function wheelName(edition: WheelEdition | undefined, t: TFunction) {

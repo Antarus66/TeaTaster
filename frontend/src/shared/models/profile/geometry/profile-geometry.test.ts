@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
 import type { Intensity } from '@/shared/types/tasting';
-import { AromaTree } from '@/shared/models/wheel';
+import { AromaTree, flowingLayout } from '@/shared/models/wheel';
 
 import type { ProfilePoint } from '@/shared/types/profile';
 import { maxRadius, profileGeometry } from '@/shared/models/profile/geometry/index';
@@ -10,6 +10,47 @@ import { profileFixtures as fixtures } from '@stories/profile/profileFixtures';
 
 const radius = (v: Vertex) => Math.hypot(v.x, v.z);
 const angle = (v: Vertex) => (Math.atan2(v.x, -v.z) + turn) % turn;
+
+it('projects the wide midpoint of each glazed sector independently of compact label placement', () => {
+  const raw = (id: string) => ({ id, en: id, ua: id, color: '' });
+  const tree = new AromaTree({
+    color: 'white',
+    children: ['a', 'b', 'c'].map((id, index) => ({
+      ...raw(id),
+      kind: 'category',
+      children: [
+        {
+          ...raw(id + '-group'),
+          kind: 'category',
+          children: Array.from({ length: index + 2 }, (_, i) => ({
+            ...raw(id + i),
+            kind: 'leaf',
+          })),
+        },
+      ],
+    })),
+  });
+  const picks = tree.leaves().map(({ id }) => id);
+  const data = {
+    tree,
+    tracking: true,
+    groups: [
+      { number: 1, picks, fields: [] },
+      { number: 3, picks: ['a0'], fields: [], intensities: { a0: 2 as const } },
+    ],
+  };
+  const { planes } = profileGeometry(data, true);
+  const wide = flowingLayout(tree, false).families.flatMap((f) => f.parts[0].leaves);
+  const compact = flowingLayout(tree, true).families[0].parts[0].leaves[0];
+  expect(compact.angle).not.toBeCloseTo(wide[0].angle);
+  expect(planes[0].points.map((p) => p.id)).toEqual(picks);
+  planes[0].points.forEach((point, i) => {
+    expect(angle(point)).toBeCloseTo((((wide[i].angle + 360) % 360) * turn) / 360, 10);
+  });
+  expect(planes[1].points[0].angle).toBe(planes[0].points[0].angle);
+  expect(planes[1].points[0]).toMatchObject({ number: 3, level: 2 });
+  expect(planes[1].points[0].radius).toBeCloseTo(maxRadius * 0.4);
+});
 
 it('uses the pinned slot order, even with retired IDs, tied translations, and inner picks', () => {
   const leaf = (id: string) => ({ id, en: 'Rain', ua: 'Дощ', color: '', kind: 'leaf' as const });
