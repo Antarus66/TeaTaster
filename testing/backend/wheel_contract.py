@@ -8,6 +8,13 @@ from uuid import UUID
 from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
+FULL_CATALOG = "0024_merge_citrus_mountains"
+FULL_DIGEST = "a07aa95d4ab1ea86da3c77e56cb93d0bbf141aa7da8e173c43d3a0a9f56f4056"
+COMBINED_MIGRATION = "0023_citrus_shino"
+COMBINED_DIGEST = "f01a0b3dafcf69ba6204c21100450cc8d11550cc4c66964b498c4607d94dcb40"
+CITRUS_MIGRATION = "0022_citrus"
+CITRUS_DIGEST = "03d5934db05638dfc06d07565cda5160257149c1a9e6a1cb1a20e340c0af58e3"
+CITRUS = dict(key="citrus", name="Citrus", style="citrus", artwork_version=1)
 AVAILABILITY = "0019_wheel_availability"
 CATALOG_JOIN = "0022_merge_shino_mountains"
 CATALOG_JOIN_DIGEST = "f61873e0e51e3a848dcb02d147a0624c234ba4ce28b9663ed814ab0128f7eee0"
@@ -133,6 +140,17 @@ def flowing_tree(identifier):
     return tree
 
 
+def citrus_tree(identifier):
+    """Build the expected print independently of the Citrus fixture."""
+
+    def resolve(key):
+        if key.startswith("flowing-"):
+            key = key.replace("flowing-", "citrus-", 1)
+        return identifier(key)
+
+    return flowing_tree(resolve)
+
+
 def extend_runtime(runtime):
     runtime["migrations"][MIGRATION + ".py"] = MIGRATION_DIGEST
     runtime["migrations"][AVAILABILITY + ".py"] = AVAILABILITY_DIGEST
@@ -165,12 +183,21 @@ def extend_runtime(runtime):
     shino_tree(keys.add)
     if len(keys) != 401:
         raise ValueError("Shino must reuse 136 existing aromas.")
+    citrus_tree(collect)
+    if len(keys) != 461:
+        raise ValueError("Check Citrus family keys and shared leaf identities.")
     runtime["seed"]["keys"] = sorted(keys)
+    runtime["migrations"][CITRUS_MIGRATION + ".py"] = CITRUS_DIGEST
+    runtime["migrations"][COMBINED_MIGRATION + ".py"] = COMBINED_DIGEST
+    runtime["migrations"][FULL_CATALOG + ".py"] = FULL_DIGEST
+    runtime["seed"]["applied"].extend(
+        [CITRUS_MIGRATION, COMBINED_MIGRATION, FULL_CATALOG]
+    )
 
 
 def check_editions(wheels):
     """Check all additional trees before the original two digests."""
-    first, room, lotus, minimal, flowing, shino, cloudy = wheels
+    first, room, lotus, minimal, flowing, shino, cloudy, citrus = wheels
     if shino != {"id": 6, "revision": 1, "root": shino_tree(str)}:
         raise ValueError("Shino differs from the selected design.")
     if lotus != room | {"id": 3}:
@@ -181,6 +208,8 @@ def check_editions(wheels):
         raise ValueError("Flowing hues differs from the selected design.")
     if cloudy != {"id": 7, "revision": 4, "root": flowing["root"]}:
         raise ValueError("Cloudy Mountains differs from the verified Glazed Cup tree.")
+    if citrus != {"id": 8, "revision": 5, "root": citrus_tree(str)}:
+        raise ValueError("Citrus differs from the approved vocabulary.")
     return [first, room]
 
 
@@ -272,6 +301,7 @@ def extend_http(projected):
                     LOTUS | {"id": 3},
                     SHINO | {"id": 6},
                     CLOUDY | {"id": 7},
+                    CITRUS | {"id": 8},
                 ],
                 previews=PREVIEWS,
             )

@@ -25,8 +25,9 @@ adds an initially empty list of hidden choices. Migration
 `0020_termsnoticedismissal` starts with no dismissed notices and preserves receipts. Migration `0020_shino` publishes Shino without changing the default.
 Migration `0021_merge_shino_terms` joins both histories. Migration
 `0022_merge_shino_mountains` joins that branch with `0021_cloudy_mountains`
-and preserves both style choices. The upgrade probe checks both paths to
-the new leaf and the rollback boundary. Keep the upgraded database for
+and preserves both style choices. Migration `0024_merge_citrus_mountains`
+joins that history with `0023_citrus_shino` and retains all six free styles.
+The upgrade probe checks both paths to the new leaf and the rollback boundary. Keep the upgraded database for
 read-only code rollback. Reversing the catalog migration would discard
 wheel membership and artwork information and is deliberately blocked.
 
@@ -62,10 +63,12 @@ migration digests remain in place.
 ## Cloudy Mountains
 
 Install revision 4 readers in the API and browser together before advertising
-this wheel. Apply all migrations through `0022_merge_shino_mountains`.
+this wheel. Apply all migrations through `0024_merge_citrus_mountains`.
 A clean seed publishes Glazed Cup before Shino. On a populated installation,
 migration `0020_shino` can publish Shino first. Use the actual publication
-IDs returned by the catalog. Both paths offer Shino before Cloudy Mountains.
+IDs returned by the catalog. Both paths offer Shino, Cloudy Mountains and
+Citrus in that order. Existing pins stay unchanged when Citrus was installed
+before Cloudy Mountains.
 Run `python manage.py seed_wheel` after migration to create the separate
 free publication from verified Glazed Cup memberships. A conflict message
 requires review of local edits. Existing publications, hidden choices,
@@ -76,6 +79,34 @@ default at `/admin/tea/wheel/availability/` and disable Cloudy Mountains
 there. Keep the compatible readers, migration, relations and publications.
 Check a pinned draft, owner detail and public grant after disabling. To
 offer the latest publication again, use the same administration page.
+
+## Citrus publication
+
+Migration `0022_citrus` adds Citrus to the editor. Migration
+`0023_citrus_shino` preserves both choices when joining the two histories.
+After publication, the guard on the final join stops a downgrade before either
+history is removed. An untouched catalog can still roll back to the
+`0018_wheel_catalog` boundary.
+
+Run `seed_wheel` after migration. The first publication offers Citrus
+at revision 5 as a free choice. It preserves the current default, other
+offers and premium previews. The picker follows its existing feature flag.
+An administrator can hide Citrus through the availability control. Running
+the command again preserves that decision and the same publication.
+
+The first publication uses `backend/tea/seed/citrus.json`. Its group keys
+belong to Citrus and its 136 aroma keys resolve to existing catalog UUIDs.
+The compatibility check derives a second, independent expected tree from
+the two reviewed Glazed Cup fixtures. It compares all labels, order, colors
+and relationships. If a key is already taken, a translation is missing,
+or a required aroma is unavailable, inspect the catalog and approved fixture
+before retrying. Keep historical versions and administrator edits intact.
+
+To withdraw a previously enabled wheel, choose another enabled free default
+if necessary, then hide Citrus. Retain the reader, memberships and published
+versions for saved tastings and drafts. The populated upgrade exercise checks
+both original migration branches, the hidden offer, exact older reads and
+a read-only code rollback.
 
 ## Active and historical verification
 

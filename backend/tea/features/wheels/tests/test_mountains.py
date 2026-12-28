@@ -12,6 +12,7 @@ from django.test import TestCase, TransactionTestCase
 
 from ..models import CatalogNode, FamilyAroma, Head, Wheel, WheelFamily, WheelVersion
 from ..seeding import initialize_catalog, print_edition, seed, seed_shino
+from ..seeding.citrus import initialize_citrus
 from ..seeding.flowing import update_minimalist
 from ..seeding.mountains import add_cloudy_mountains
 from ..services import choose_default, publish_wheel, set_availability
@@ -40,9 +41,22 @@ class MountainEditionTests(TestCase):
         original = Wheel.objects.get(key=KEY).current_id
         call_command("seed_wheel")
         offers = self.client.get("/api/v2/wheels/current/").json()["alternatives"]
-        self.assertEqual([row["key"] for row in offers[-2:]], ["shino", KEY])
-        self.assertEqual(offers[-1]["id"], original)
-        self.assertGreater(offers[-2]["id"], original)
+        self.assertEqual([row["key"] for row in offers[-3:]], ["shino", KEY, "citrus"])
+        self.assertEqual(offers[-2]["id"], original)
+        self.assertGreater(offers[-3]["id"], original)
+
+    def test_existing_citrus_pin_stays_last_after_adding_cloudy_mountains(self):
+        stock()
+        seed_shino()
+        initialize_citrus()
+        citrus = Wheel.objects.get(key="citrus")
+        choose_default(citrus.pk)
+        call_command("seed_wheel")
+        current = self.client.get("/api/v2/wheels/current/").json()
+        self.assertEqual(current["id"], citrus.current_id)
+        offers = current["alternatives"]
+        self.assertEqual([row["key"] for row in offers[-3:]], ["shino", KEY, "citrus"])
+        self.assertGreater(offers[-2]["id"], offers[-1]["id"])
 
     def test_exact_key_style_and_revision_before_legacy_artwork(self):
         for edition, revision in (
@@ -95,6 +109,7 @@ class MountainSeedTests(TestCase):
     def setUpTestData(cls):
         cls.source = stock()
         seed_shino()
+        initialize_citrus()
 
     def test_share_exact_tree_and_preserve_local_settings_and_edits(self):
         other = Wheel.objects.create(key="garden", name="Garden", style="lotus")
@@ -159,6 +174,7 @@ class MountainSeedTests(TestCase):
             self.source.pk,
             Wheel.objects.get(key="lotus").pk,
             Wheel.objects.get(key="shino").pk,
+            Wheel.objects.get(key="citrus").pk,
         ]
         for choice in hidden:
             set_availability(choice, False)

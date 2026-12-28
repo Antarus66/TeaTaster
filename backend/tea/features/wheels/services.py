@@ -16,13 +16,19 @@ from .models import (
 )
 from .queries import export_review, free_editions
 from .snapshots import build_composition, build_snapshot, named_nodes, project_root
-from .types import LANGUAGES, PREMIUM_STYLES, catalog_labels, edition_metadata
+from .types import (
+    CITRUS_REVISION,
+    LANGUAGES,
+    PREMIUM_STYLES,
+    catalog_labels,
+    edition_metadata,
+)
 from .validators import (
     publication_revision,
     validate_artwork_version,
+    validate_grouped_wheel,
     validate_label,
     validate_review,
-    validate_subgroups,
 )
 
 
@@ -172,8 +178,8 @@ def publish_wheel(wheel_id):
     ).select_related("aroma__node")
     root = build_composition(families, choices)
     revision = publication_revision(wheel)
-    if revision in (3, 4):
-        validate_subgroups(root)
+    if revision in (3, 4, CITRUS_REVISION):
+        validate_grouped_wheel(root)
     wheel.current = WheelVersion.objects.create(
         edition=wheel.edition,
         premium=wheel.premium,

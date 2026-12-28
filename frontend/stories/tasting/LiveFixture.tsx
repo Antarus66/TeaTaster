@@ -108,7 +108,36 @@ export const mountainDraft: Draft = {
   },
 };
 
-export const catalog = wheelCatalog(liveDraft, flowingDraft.wheel, mountainDraft.wheel);
+export const citrusDraft: Draft = {
+  ...flowingDraft,
+  wheel: {
+    ...flowingDraft.wheel,
+    id: 8,
+    edition: { key: 'citrus', name: 'Citrus', style: 'citrus', artwork_version: 1 },
+    revision: 5,
+  },
+  current: 4,
+  picks: {
+    'sample-3-4': [2, 3, 4],
+    bergamot: [1],
+    jasmine: [1, 2],
+    'light-honey': [1, 2, 3, 4],
+    almond: [3, 4],
+  },
+  intensities: {
+    1: { jasmine: 5, bergamot: 4, 'light-honey': 2 },
+    2: { 'sample-3-4': 5, jasmine: 4, 'light-honey': 4 },
+    3: { 'sample-3-4': 4, 'light-honey': 5, almond: 4 },
+    4: { 'sample-3-4': 2, 'light-honey': 3 },
+  },
+};
+
+export const catalog = wheelCatalog(
+  liveDraft,
+  flowingDraft.wheel,
+  mountainDraft.wheel,
+  citrusDraft.wheel,
+);
 
 async function request<T>(path: string): Promise<T> {
   if (path === 'teas/') return { results: [spring.tea], next: null } as T;

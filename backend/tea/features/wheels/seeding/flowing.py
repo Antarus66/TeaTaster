@@ -4,7 +4,6 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from ..models import (
-    Aroma,
     CatalogNode,
     Family,
     FamilyAroma,
@@ -16,14 +15,10 @@ from ..models import (
 from ..queries import read_seed
 from ..services import publish_wheel
 from ..snapshots import build_composition
-from ..types import GLAZED_CUP, LANGUAGES, display_edition
-from . import label_aliases
+from ..types import GLAZED_CUP, display_edition
+from .membership import membership
 
 SKIPPED = "Skipped Flowing hues. Review local Glazed Cup edits before publishing."
-
-
-def _labels(raw):
-    return {key: raw[key] for key in LANGUAGES}
 
 
 def _categories(artwork):
@@ -44,68 +39,6 @@ def _categories(artwork):
             yield f"flowing-group-{i}-{j}", key, j, group, notes
 
 
-def _membership(wheel, artwork, *, create=False):
-    """Match the expected membership to existing UUIDs."""
-    rows = list(_categories(artwork))
-    families = {}
-    if not create:
-        families = {
-            family.node.seed: family
-            for family in Family.objects.select_for_update()
-            .select_related("node")
-            .filter(node__seed__in=[row[0] for row in rows])
-        }
-    aromas = {
-        item.node.seed: item
-        for item in Aroma.objects.select_for_update()
-        .select_related("node")
-        .filter(node__seed__in=[n["id"] for *_, notes in rows for n in notes])
-    }
-    groups = []
-    links = []
-    for key, parent, position, raw, notes in rows:
-        fields = dict(
-            seed=key,
-            kind="category",
-            position=position,
-            color=raw["color"],
-            standalone=True,
-            **_labels(raw),
-        )
-        if create:
-            families[key] = Family(node=CatalogNode(**fields))
-        family = families.get(key)
-        if (
-            not family
-            or family.node.retired
-            or family.node.ring
-            or family.node.parent_id
-            or any(getattr(family.node, k) != v for k, v in fields.items())
-        ):
-            raise ValidationError(SKIPPED)
-        groups.append(
-            WheelFamily(
-                wheel=wheel,
-                family=family,
-                parent=families.get(parent),
-                position=position,
-            )
-        )
-        for index, note in enumerate(notes):
-            aroma = aromas.get(note["id"])
-            if not aroma or aroma.node.retired or aroma.node.color or aroma.node.ring:
-                raise ValidationError(SKIPPED)
-            links.append(
-                FamilyAroma(
-                    family=family,
-                    aroma=aroma,
-                    position=index,
-                    labels=label_aliases(aroma.node, _labels(note)),
-                )
-            )
-    return groups, links
-
-
 def verified_stock_groups(wheel, version, *, active=True):
     """Check the frozen tree, editable relations and aliases."""
     artwork = version.edition.get("artwork_version")
@@ -121,7 +54,7 @@ def verified_stock_groups(wheel, version, *, active=True):
         wheel.current_id != version.pk or display_edition(wheel.edition) != expected
     ):
         raise ValidationError(SKIPPED)
-    groups, links = _membership(wheel, artwork)
+    groups, links = membership(wheel, list(_categories(artwork)), SKIPPED)
     if version.root != build_composition(groups, links):
         raise ValidationError(SKIPPED)
     if active:
@@ -181,7 +114,7 @@ def update_minimalist(*, restore=False):
 
 
 def _publish_stock(wheel):
-    groups, links = _membership(wheel, 2, create=True)
+    groups, links = membership(wheel, list(_categories(2)), SKIPPED, create=True)
     if len(groups) != 60 or len(links) != 136:
         raise ValidationError("Incomplete Flowing hues stock composition.")
     if CatalogNode.objects.filter(

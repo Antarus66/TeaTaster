@@ -13,6 +13,7 @@ from django.db.models.functions import JSONObject
 from .models import CatalogNode, Head, Wheel, WheelTranslation, WheelVersion
 from .snapshots import build_snapshot, named_nodes, source_id, version_source
 from .types import (
+    CITRUS,
     CLOUDY,
     LANGUAGES,
     PREMIUM_STYLES,
@@ -48,8 +49,11 @@ def free_editions(hidden=()):
         .exclude(key__in=settings.EXCLUDED_WHEEL_KEYS)
         .select_related("current")
         .only("pk", "current__edition", "current__premium", "current__revision")
-        # Older installs can have Cloudy Mountains before Shino.
-        .order_by(Case(When(key=CLOUDY, then=1), default=0), "pk")
+        # Upgrades may create these wheels in a different order.
+        .order_by(
+            Case(When(key=CLOUDY, then=1), When(key=CITRUS, then=2), default=0),
+            "pk",
+        )
     )
     return {
         row.pk: dict(row.current.display_edition, id=row.current_id)

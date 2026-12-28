@@ -317,6 +317,20 @@ family and group colors. Image failure leaves an empty paper well. The
 gallery and administrator preview share the compact miniature. The free
 section wraps at narrow widths and shows one card per row on phones.
 
+For Citrus, use `resolveDrawing(edition, revision) === 'citrus'` with key and style `citrus`,
+artwork 1 and revision 5. Public reviews need only the revision and tree.
+Use the same `FlowingProvider` and `FamilyBrowser` for inspection. At widths
+up to 620 px the face shows families and subgroups. The browser exposes the
+aromas. Above that width they also appear on the rim. Both Orange peel
+projections always use the wide positions. The flat view draws one filled
+segment per observation. In 3D a common mesh runs through all the leaf tips
+on consecutive populated infusions. Selecting an aroma isolates its segment
+mesh and breaks its trace at missing readings. The fruit and paper are
+decorative and allow pointer input to pass through.
+
+See Organisms / Aroma circle / Citrus, Organisms / Style gallery / Citrus
+and Templates / Citrus / Orange peel Profile and Orange peel 3D.
+
 See Organisms / Aroma circle / Flowing hues, Family browser, Style gallery /
 Flowing hues and Profile scene / Flowing hues Profile and Tower.
 Shino uses its own published tree and versioned artwork. Put `ShinoShelf`

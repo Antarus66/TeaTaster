@@ -218,7 +218,7 @@ test('only the hovered illustration animates and leaving restores the wheel', as
   const before = await snapshot(page);
   const gallery = page.getByRole('dialog');
   const cards = gallery.locator('[data-style]');
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(9);
 
   for (const card of await cards.all()) {
     const bounds = await card.boundingBox();

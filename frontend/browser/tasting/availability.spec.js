@@ -18,10 +18,10 @@ async function openCatalog(page, newPage) {
   await admin.locator('#id_password').fill(process.env.TEST_ADMIN_PASSWORD);
   await admin.getByRole('button', { name: 'Log in' }).click();
   await admin.getByRole('link', { name: 'Wheel availability' }).click();
-  await expect(admin.getByRole('switch')).toHaveCount(8);
+  await expect(admin.getByRole('switch')).toHaveCount(9);
   await expect(admin.locator('svg[data-flowing=true]')).toBeVisible();
   await expect(minimal).toBeDisabled();
-  await expect(admin.getByRole('status')).toContainText('8 / 8');
+  await expect(admin.getByRole('status')).toContainText('9 / 9');
 
   const trigger = page.locator('[data-trigger=gallery]');
   const gallery = page.getByRole('dialog');
@@ -70,7 +70,7 @@ test('Cloudy Mountains stays pinned after hiding, a default change and a lost se
     await expect(guest.locator('.tray [data-intensity]')).toHaveText('3');
     expect(await guest.evaluate(() => localStorage.getItem('tea.drafts'))).toBe(pinned);
     await trigger.click();
-    await expect(gallery.locator('[data-choose]')).toHaveCount(4);
+    await expect(gallery.locator('[data-choose]')).toHaveCount(5);
     await expect(gallery.locator('[data-choose=cloudy-mountains]')).toHaveCount(0);
     await guest.route(pattern('session/'), (route) => route.abort());
     await guest.reload();
@@ -105,9 +105,11 @@ test('administrator switches update the picker without replacing a tasting', asy
     await setEnabled(room, false);
     await setEnabled(ripple, false);
     await admin.reload();
-    await expect(admin.getByRole('status')).toContainText('6 / 8');
+    await expect(admin.getByRole('status')).toContainText('7 / 9');
     await trigger.click();
-    await expect(gallery.locator('[data-choose]')).toHaveCount(4);
+    await expect(gallery.locator('[data-choose]')).toHaveCount(5);
+    await expect(gallery.locator('[data-choose=citrus]')).toBeVisible();
+    await expect(gallery.locator('[data-choose=cloudy-mountains]')).toBeVisible();
     await expect(gallery.locator('[data-choose=shino]')).toBeVisible();
     await expect(gallery.locator('[data-choose=room],[data-style=ripple]')).toHaveCount(0);
     await expect(gallery).not.toContainText(/Tea Room|T room|Minimalist/i);
@@ -128,7 +130,7 @@ test('administrator switches update the picker without replacing a tasting', asy
     await trigger.click();
     await expect(gallery.locator('[data-choose=room]')).toBeVisible();
     await expect(gallery.locator('[data-choose=minimal],[data-choose=shino],h3')).toHaveCount(0);
-    await expect(gallery.locator('[data-style]')).toHaveCount(3);
+    await expect(gallery.locator('[data-style]')).toHaveCount(4);
     await page.keyboard.press('Escape');
     await expect(trigger).toHaveAccessibleName(/Glazed Cup/);
     expect(await draft()).toBe(before);
@@ -161,6 +163,6 @@ test('administrator switches update the picker without replacing a tasting', asy
     await setEnabled(ripple, true);
     await setEnabled(brush, true);
     await setEnabled(folds, true);
-    await expect(admin.getByRole('status')).toContainText('8 / 8');
+    await expect(admin.getByRole('status')).toContainText('9 / 9');
   }
 });

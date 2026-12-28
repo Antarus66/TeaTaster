@@ -1,8 +1,10 @@
+import { citrusPigment } from '@/design-system/profile/styles/citrus';
 import { shinoAngles, type FamilyDrawing } from '@/shared/models/wheel';
 import { glazeData } from '@/design-system/profile/glaze/contract';
 import { paint, type ProfileSurface } from '@/design-system/profile/projection/paint';
 import {
   glazedCamera,
+  citrusCamera,
   initialCamera,
   projection,
   stops,
@@ -18,7 +20,8 @@ import {
   minimalTree,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
-export type PreviewKey = 'shino' | 'minimal' | 'room' | 'lotus' | 'cloudy-mountains' | PremiumStyle;
+export type PreviewKey =
+  'shino' | 'citrus' | 'minimal' | 'room' | 'lotus' | 'cloudy-mountains' | PremiumStyle;
 
 export function presentation(key: PreviewKey): TastingStyle {
   return key === 'minimal' ? 'minimalist' : key === 'room' ? 'classic' : key;
@@ -30,6 +33,7 @@ const minimal = profileGeometry({ ...spring, tree: minimalTree });
 const shared = { ...spring, tree: flowingTree };
 const nested = {
   flowing: profileGeometry(shared, 'flowing'),
+  citrus: profileGeometry(shared, 'citrus'),
   'cloudy-mountains': profileGeometry(shared, 'cloudy-mountains'),
 };
 
@@ -39,6 +43,7 @@ const shino = profileGeometry(
   'raised',
   shinoAngles(shinoTree),
 );
+
 const view: ProfileState = {
   view: 'profile',
   panel: 'table',
@@ -87,7 +92,10 @@ export function play(
         : standard;
   const glaze = flowing ? glazeData(model, view.selection) : undefined;
   const labels = new Map(
-    model.outer.map((leaf) => [leaf.id, { name: leaf.label('en'), color: leaf.getColor() }]),
+    model.outer.map((leaf) => [
+      leaf.id,
+      { name: leaf.label('en'), color: key === 'citrus' ? citrusPigment(leaf) : leaf.getColor() },
+    ]),
   );
   const bounds = { width: size, height: size, top: 0, left: 0 };
   const height = model.planes.at(-1)?.height ?? 0;
@@ -123,7 +131,7 @@ export function play(
     const frame = projection(
       bounds,
       bounds,
-      flowing ? glazedCamera : initialCamera,
+      key === 'citrus' ? citrusCamera : flowing ? glazedCamera : initialCamera,
       time,
       view,
       height,
@@ -135,6 +143,7 @@ export function play(
     if (frame.fanOpening !== undefined) setFanOpening(frame.fanOpening);
 
     disk.style.transform = 'matrix(' + frame.matrix.join(',') + ')';
+    disk.style.setProperty('--lift', String(frame.lift));
     disk.style.setProperty('--unfold', String(frame.unfold));
     disk.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     canvas.dataset.view = time === 0 ? 'wheel' : time <= stops.profile ? 'profile' : 'tower';
@@ -151,6 +160,7 @@ export function play(
     cancelAnimationFrame(pending);
     disk.style.transform = 'scale(' + size / 1060 + ')';
     disk.style.removeProperty('--unfold');
+    disk.style.removeProperty('--lift');
     disk.style.removeProperty('--inner-opacity');
   }
 }

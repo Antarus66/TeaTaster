@@ -89,3 +89,20 @@ exception or test skip is required.
 | Transport | Both administrator entry points use the same locked availability and default operations. Only the existing authenticated superuser control can change those settings. |
 | Shared policy | Free offers and administrator choices omit excluded keys. The default action rejects them independently. Existing version reads and eligibility for pinned drafts retain the same rules. |
 | Simplicity | A previous excluded default moves to the visible Glazed Cup or another enabled free option during seeding. An empty eligible list aborts the transaction. No snapshots are deleted. |
+
+## Citrus publication
+
+`tea.features.wheels` owns the free Citrus edition. The management command
+offers it on first publication. Owners, public viewers and administrators retain
+their existing access rules. The inspector and gallery share the same
+descriptor. There is no new HTTP resource, role or verification exemption.
+
+| Review | Decision and evidence |
+| --- | --- |
+| Responsibility | `seed_wheel` invokes `initialize_citrus` after the existing updates. `CitrusTests` checks repeated initialization after administrative edits and publication. |
+| Configuration | The Citrus seed freezes labels, colors and ordered seed keys. `wheel_contract.citrus_tree` independently reconstructs them from the two earlier reviewed fixtures with Citrus family IDs. |
+| Compatibility | `WheelAdmissionTests` saves explicit and unset intensities, changes the default and publication, then checks owner isolation, exact replay and the anonymous response. The upgrade probe checks older grants and a pending draft. |
+| Interface | `CitrusTests` checks three current-read queries and one pinned-read query. Sharing exposes only the revision and root of the wheel. The superuser form uses the existing permissions and CSRF checks. |
+| Transport independence | The seed, publisher and visibility service share the Head lock. `ConcurrentCitrusTests` runs two initializers. A simulated publication failure rolls back new rows and preserves visibility. |
+| Shared policy | Publication, offer eligibility and pinned reads use the same artwork rules. Relevant tests reject reserved key, style and revision collisions, premium status, invalid tree depth, retired or missing identities and missing translations. |
+| Simplicity | Existing ordered membership rows and per-family label aliases preserve shared aroma UUIDs without rewriting other editions. The migration adds a choice and guards against dropping availability after Citrus publication. `merge_upgrade.py` checks both populated migration paths. |

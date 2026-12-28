@@ -66,6 +66,7 @@ test('admin publication during a guest tasting preserves the historical public r
     const { alternatives, previews, ...before } = await current();
     expect(previews).toEqual(['brush', 'ripple', 'folds']);
     expect(alternatives.map((option) => option.key).sort()).toEqual([
+      'citrus',
       'cloudy-mountains',
       'lotus',
       'minimal',

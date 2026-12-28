@@ -336,7 +336,7 @@ def review_minimalist_upgrade():
     """Exercise the v1 publication before and after the successor."""
     from django.core.management import call_command
 
-    from tea.features.wheels.models import CatalogNode, Wheel, WheelVersion
+    from tea.features.wheels.models import CatalogNode, Head, Wheel, WheelVersion
     from tea.features.wheels.seeding import initialize_catalog, print_edition, seed
     from tea.features.wheels.services import choose_default, set_availability
     from tea.tests.fixtures import accepted_member, payload
@@ -377,7 +377,19 @@ def review_minimalist_upgrade():
     call_command("seed_wheel")
     current = read(guest, "wheels/current/")
     assert current["revision"] == 3 and current["edition"]["artwork_version"] == 2
-    assert WheelVersion.objects.count() == 7
+    assert WheelVersion.objects.count() == 8
+    citrus = Wheel.objects.get(key="citrus")
+    assert Head.objects.get().hidden_choices == []
+    assert [row["key"] for row in current["alternatives"]] == [
+        "minimal",
+        "room",
+        "lotus",
+        "shino",
+        "cloudy-mountains",
+        "citrus",
+    ]
+    offered = read(guest, f"wheels/{citrus.current_id}/")
+    assert offered["revision"] == 5 and offered["edition"]["style"] == "citrus"
     assert read(owner, path) == saved
     assert read(owner, "tastings/") == timeline
     assert read(owner, grant) == published
@@ -411,10 +423,14 @@ def review_minimalist_upgrade():
     call_command("seed_wheel")
     restored = read(guest, "wheels/current/")
     shino = next(row for row in current["alternatives"] if row["key"] == "shino")
-    assert restored == original | {"alternatives": [*original["alternatives"], shino]}
+    added = next(row for row in current["alternatives"] if row["key"] == "citrus")
+    assert restored == original | {
+        "alternatives": [*original["alternatives"], shino, added]
+    }
     assert read(owner, new_path) == new_result
+    assert read(guest, f"wheels/{citrus.current_id}/") == offered
     assert read(guest, public) == shared
-    assert WheelVersion.objects.count() == 7
+    assert WheelVersion.objects.count() == 8
     return True
 
 

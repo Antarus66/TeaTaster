@@ -1,11 +1,12 @@
 export * from '@/shared/models/wheel/AromaTree';
 export * from '@/shared/models/wheel/layout';
 export {
+  citrusRevision,
   resolveDrawing,
   familyDrawing,
   type FamilyDrawing,
 } from '@/shared/models/wheel/publication/edition';
-export { compactWheel, flowingLayout } from '@/shared/models/wheel/flowing';
+export { compactWheel, citrusLayout, flowingLayout } from '@/shared/models/wheel/flowing';
 export {
   isRetiredOffer,
   missingLanguages,

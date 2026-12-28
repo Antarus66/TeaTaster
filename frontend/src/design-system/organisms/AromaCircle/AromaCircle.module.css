@@ -251,3 +251,42 @@
 .chartAnchor[data-projection='true'] [data-artwork='cloudy-mountains'] [data-tier='group'] text {
   opacity: calc(1 - 0.8 * var(--unfold));
 }
+
+.chartAnchor:has([data-artwork='citrus'])::after {
+  display: none;
+}
+
+.chartAnchor svg[data-artwork='citrus'] {
+  text-transform: none;
+  color: var(--tt-color-ink);
+  user-select: none;
+}
+
+.chartAnchor [data-artwork='citrus'] [role='button'] {
+  cursor: pointer;
+}
+
+.chartAnchor [data-artwork='citrus'] [data-ring='outer'] text {
+  letter-spacing: var(--tt-tracking-wheel-choice);
+}
+
+.chartAnchor [data-artwork='citrus'] [aria-pressed='false']:hover > path:first-child {
+  fill-opacity: 0.66;
+}
+
+.chartAnchor [data-artwork='citrus'] [role='button']:focus-visible > path:first-child {
+  stroke: var(--tt-color-focus);
+  stroke-width: 2.6;
+}
+
+.chartAnchor [data-citrus-plate] [data-fruit] {
+  transform: scale(calc(1 + 61 / 51 * var(--lift, 0)));
+}
+
+.chartAnchor [data-citrus-plate] [data-rim-label='false'] {
+  opacity: calc(0.83 - 0.17 * var(--lift, 0));
+}
+
+[data-names='false'] .chartAnchor [data-citrus-plate] [data-rim-label] {
+  opacity: calc(1 - var(--lift, 0));
+}

@@ -55,7 +55,7 @@ function Disk({ wheel, size, moving, face, fanOpening }: DiskProps) {
 type Props = { wheel: PreviewKey; open: boolean; phone?: boolean; face?: FamilyDrawing };
 
 export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) {
-  const face = wheel === 'cloudy-mountains' ? wheel : suppliedFace;
+  const face = wheel === 'cloudy-mountains' || wheel === 'citrus' ? wheel : suppliedFace;
   const { ref, size } = useSquare();
   const disk = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -125,6 +125,7 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
       {size > 0 && (
         <span
           ref={disk}
+          data-names="true"
           className={scene.disk + ' ' + s.disk}
           style={{ transform: 'scale(' + size / 1060 + ')' }}
           inert

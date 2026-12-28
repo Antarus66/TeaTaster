@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 from drf_spectacular.utils import extend_schema
@@ -25,6 +26,8 @@ def published_response(pk, request):
             options = free_editions(head.hidden_choices)
             pk = options.get(head.default_wheel_id, {}).get("id")
     version = get_object_or_404(published_wheels(), pk=pk)
+    if version.conflicting_citrus:
+        raise Http404
     if options is not None:
         version.alternatives = list(options.values())
         version.previews = visible_previews(head)

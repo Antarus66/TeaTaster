@@ -1,6 +1,31 @@
 import { resourceCases, resourceProbes } from '#verification/api/resources.mjs';
 import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases.mjs';
 
+export const citrusCases = {
+  citrusAlternative: 'GET /api/v2/wheels/current/ 200',
+  citrusPinned: 'GET /api/v2/wheels/{id}/ 200',
+  'vendor-citrusPinned': 'GET /api/v2/wheels/{id}/ 200 ' + vendor,
+  citrusDefault: 'GET /api/v2/wheels/current/ 200',
+  'vendor-citrusDefault': 'GET /api/v2/wheels/current/ 200 ' + vendor,
+  citrusTeas: 'GET /api/v2/teas/ 200',
+  citrusSubgroup: 'POST /api/v2/tastings/ 400 application/problem+json',
+  citrusForeign: 'POST /api/v2/tastings/ 400 application/problem+json',
+  citrusSave: 'POST /api/v2/tastings/ 201',
+  'vendor-citrusReplay': 'POST /api/v2/tastings/ 200 ' + vendor,
+  citrusWithdrawn: 'GET /api/v2/wheels/current/ 200',
+  citrusMismatched: 'GET /api/v2/wheels/{id}/ 404 application/problem+json',
+  citrusHistorical: 'GET /api/v2/wheels/{id}/ 200',
+  citrusOwner: 'GET /api/v2/tastings/{id}/ 200',
+  'vendor-citrusOwner': 'GET /api/v2/tastings/{id}/ 200 ' + vendor,
+  citrusDenied: 'GET /api/v2/tastings/{id}/ 403 application/problem+json',
+  citrusGrant: 'GET /api/v2/tastings/{id}/sharing/ 200',
+  citrusIssue: 'PATCH /api/v2/tastings/{id}/sharing/ 200',
+  citrusPublic: 'GET /api/v2/public/tastings/{token}/ 200',
+  'vendor-citrusPublic': 'GET /api/v2/public/tastings/{token}/ 200 ' + vendor,
+  citrusRevoke: 'PATCH /api/v2/tastings/{id}/sharing/ 200',
+  citrusRevoked: 'GET /api/v2/public/tastings/{token}/ 404 application/problem+json',
+};
+
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
 const cases = {
   rightsGuest: 'GET /api/v2/account/ 403 application/problem+json',
@@ -54,6 +79,7 @@ const cases = {
   termsForm: 'POST /api/v2/account/terms/ 415 application/problem+json',
   ...resourceCases(),
   ...negotiatedCases(),
+  ...citrusCases,
   plainTea: 'GET /api/v2/teas/{id}/ 200',
   plainWrongVariant: 'PATCH /api/v2/teas/{id}/ 412 application/problem+json',
   v2Current: 'GET /api/v2/wheels/current/ 200',

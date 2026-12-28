@@ -236,15 +236,15 @@ def check_catalog(report, storage, rollback, translated):
     versions = rows["tea.WheelVersion"]
     nodes = rows["tea.CatalogNode"]
     ids = {row["seed"]: row["id"] for row in nodes}
-    assert len(nodes) == len(ids) == 401
-    assert len(catalog["new"]) == 231
-    assert len(catalog["family"]) == 164
+    assert len(nodes) == len(ids) == 461
+    assert len(catalog["new"]) == 291
+    assert len(catalog["family"]) == 224
     assert len(catalog["aroma"]) == 237
-    assert len(catalog["familyaroma"]) == 558
-    assert len(catalog["wheelfamily"]) == 236
-    assert [row["current_id"] for row in catalog["wheel"]] == [6, 2, 3, 5, 7]
+    assert len(catalog["familyaroma"]) == 694
+    assert len(catalog["wheelfamily"]) == 296
+    assert [row["current_id"] for row in catalog["wheel"]] == [6, 2, 3, 5, 7, 8]
     assert catalog["default"] == catalog["wheel"][0]["id"]
-    assert len(versions) == 7
+    assert len(versions) == 8
     assert versions[2]["root"] == versions[1]["root"]
     assert versions[3]["root"] == wheel_contract.minimal_tree(ids.__getitem__)
     assert versions[4]["root"] == wheel_contract.shino_tree(ids.__getitem__)
@@ -252,6 +252,10 @@ def check_catalog(report, storage, rollback, translated):
     assert versions[5]["revision"] == 3
     assert versions[6]["revision"] == 4
     assert versions[6]["root"] == versions[5]["root"]
+    assert catalog["wheel"][4]["key"] == "cloudy-mountains"
+    assert versions[7]["root"] == wheel_contract.citrus_tree(ids.__getitem__)
+    assert versions[7]["revision"] == 5
+    assert catalog["wheel"][5]["key"] == "citrus"
 
     if not rollback:
         assert rows["tea.Head"][0].pop("default_wheel_id") == catalog["default"]
@@ -269,6 +273,7 @@ def check_catalog(report, storage, rollback, translated):
             wheel_contract.SHINO,
             wheel_contract.FLOWING,
             wheel_contract.CLOUDY,
+            wheel_contract.CITRUS,
         ]
         for version, edition in zip(versions, expected, strict=True):
             assert version.pop("edition") == edition and not version.pop("premium")
@@ -352,6 +357,9 @@ def original_shape(report, state, *, translated=False, rollback=False):
         wheel_contract.MOUNTAINS,
         wheel_contract.MERGE_MIGRATION,
         wheel_contract.CATALOG_JOIN,
+        wheel_contract.CITRUS_MIGRATION,
+        wheel_contract.COMBINED_MIGRATION,
+        wheel_contract.FULL_CATALOG,
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
@@ -453,8 +461,8 @@ def check(root):
         baseline = probe(before, "baseline", state)
         clone(before, candidate)
         candidate.manage("migrate", "--noinput")
-        candidate.manage("seed_wheel")
-        # Check rollback to the forward-only catalog migration.
+        # Before the first Citrus seed, verify both rollback boundaries.
+        # Reversing 0019 drops the hidden choices field.
         candidate.manage("migrate", "tea", wheel_contract.MIGRATION, "--noinput")
         # A schema downgrade must fail before removing any catalog data.
         try:
@@ -471,6 +479,18 @@ def check(root):
         else:
             raise AssertionError("Reversed the published wheel catalog.")
         candidate.manage("migrate", "--noinput")
+        candidate.manage("seed_wheel")
+        try:
+            candidate.manage("migrate", "tea", wheel_contract.MIGRATION, "--noinput")
+        except subprocess.CalledProcessError as error:
+            if (
+                "IrreversibleError" not in error.stderr
+                or wheel_contract.FULL_CATALOG not in error.stderr
+            ):
+                raise
+            print("Refused to drop visibility decisions after Citrus publication.")
+        else:
+            raise AssertionError("Reversed the published Citrus catalog.")
         migrated, evidence = original_shape(probe(candidate, "review", state), state)
         compare(baseline, migrated)
         assert not evidence["receipts"]

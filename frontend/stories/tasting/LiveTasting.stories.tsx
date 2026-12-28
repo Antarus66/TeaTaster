@@ -7,6 +7,7 @@ import { submission } from '@/features/tasting/models/draft';
 import { profileDraft, profileResult, sparseProfile } from '@stories/profile/profileFixtures';
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
 import {
+  citrusDraft,
   flowingDraft,
   liveDraft,
   LiveFixture,
@@ -490,6 +491,19 @@ export const CzechAssignment: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText('Sledovat nálevy'));
   },
+};
+
+export const Citrus: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  args: { draft: citrusDraft, stylesEnabled: false },
+};
+export const CitrusPhone: Story = {
+  globals: { ...phone, locale: 'ua' },
+  args: { draft: citrusDraft, stylesEnabled: false },
+};
+export const CitrusPending: Story = {
+  globals: { locale: 'cs' },
+  args: { draft: { ...citrusDraft, pending: submission(citrusDraft) }, stylesEnabled: false },
 };
 
 const glazed = { draft: flowingDraft, stylesEnabled: false };

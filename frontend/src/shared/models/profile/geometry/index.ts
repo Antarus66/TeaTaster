@@ -10,8 +10,10 @@ export type { Face, Plane } from '@/shared/models/profile/geometry/types';
 // 586 / 2120 of the disk is open. Leave 15 model units for the focused marker.
 export const wheelSize = 674;
 export const maxRadius = 171;
+// The wide Citrus print puts its fifth strength guide just inside the name band.
+export const citrusRadius = 208;
 
-function contour(points: ProfilePoint[]) {
+function contour(points: ProfilePoint[], folded: boolean) {
   const outline: Vertex[] = [];
   const faces: Face[] = [];
 
@@ -30,6 +32,10 @@ function contour(points: ProfilePoint[]) {
   points.forEach((p, index) => {
     const q = points[(index + 1) % points.length];
     const gap = sampleGap(p, q);
+    outline.push(...gap.slice(0, -1));
+
+    if (!folded) return;
+
     const span = q.angle - p.angle + (q.angle > p.angle ? 0 : turn);
     const limit = Math.min(turn / 16, span / 2);
 
@@ -43,7 +49,6 @@ function contour(points: ProfilePoint[]) {
       return gap.slice(0, until);
     }
 
-    outline.push(...gap.slice(0, -1));
     face(p, edge(p), true);
     gap.reverse();
     face(q, edge(q), false);
@@ -60,6 +65,7 @@ export function profileGeometry(
   sessionPlacement: 'wheel' | 'raised' = 'raised',
   pinned?: ReadonlyMap<string, number>,
 ) {
+  const reach = face === 'citrus' ? citrusRadius : maxRadius;
   const sessionHeight = sessionPlacement === 'wheel' ? 0 : 55;
   const outer = tree ? layout(tree).outer : [];
   const angles =
@@ -81,12 +87,13 @@ export function profileGeometry(
 
       const recorded = intensities?.[id];
       const level = recorded ?? 4;
-      const radius = (maxRadius * level) / 5;
+      const radius = (reach * level) / 5;
       const angle = pinned?.get(id) ?? angles[index];
       points.push({ id, number, recorded, level, angle, radius, ...polar(angle, radius, height) });
     });
 
-    return { number, height, points, ...contour(points) };
+    // Citrus uses the perimeter for its 3D mesh, with separate leaves in place of folds.
+    return { number, height, points, ...contour(points, face !== 'citrus') };
   });
   const washes: Wash[] = [];
 
@@ -100,7 +107,7 @@ export function profileGeometry(
       lower.points.length &&
       upper.points.length
     ) {
-      washes.push(betweenPlanes(lower, upper));
+      washes.push(betweenPlanes(lower, upper, face === 'citrus'));
     }
   }
 

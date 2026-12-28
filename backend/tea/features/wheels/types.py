@@ -7,7 +7,9 @@ REVIEWED_SEEDS = {"cs"}
 
 
 CLOUDY = "cloudy-mountains"
-FREE_STYLES = ("minimalist", "classic", "lotus", "shino", CLOUDY)
+CITRUS = "citrus"
+CITRUS_REVISION = 5
+FREE_STYLES = ("minimalist", "classic", "lotus", "shino", CLOUDY, CITRUS)
 PREMIUM_STYLES = ("brush", "ripple", "folds")
 
 

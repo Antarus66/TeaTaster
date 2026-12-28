@@ -25,8 +25,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 const styles = [...included, ...premium];
-// Shino and Cloudy Mountains use their own published trees and have dedicated parity checks.
-const legacyStyles = styles.filter((style) => style !== 'cloudy-mountains' && style !== 'shino');
+// Shino, Citrus and Cloudy Mountains use their own published trees and have dedicated parity checks.
+const legacyStyles = styles.filter(
+  (style) => style !== 'citrus' && style !== 'cloudy-mountains' && style !== 'shino',
+);
 
 test('the reference wheel retains all paths including homonyms and unequal widths', () => {
   const { outer, spans, taste, character } = layout(profileTree);
@@ -224,6 +226,8 @@ class CanvasRenderingContext2DMock {
   arc() {}
   clearRect() {}
   fillRect() {}
+  rect() {}
+  bezierCurveTo() {}
   translate() {}
   scale() {}
   rotate() {}

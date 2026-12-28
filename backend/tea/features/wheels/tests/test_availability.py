@@ -107,7 +107,7 @@ class AvailabilityTests(TestCase):
         self.assertEqual(data["edition"]["key"], "room")
         self.assertEqual(
             [x["key"] for x in data["alternatives"]],
-            ["room", "lotus", "shino", "cloudy-mountains"],
+            ["room", "lotus", "shino", "cloudy-mountains", "citrus"],
         )
         self.assertEqual(self.client.get(pinned).json(), before)
         set_availability(self.minimal.pk, True)
@@ -136,7 +136,8 @@ class AvailabilityTests(TestCase):
         names = {row["key"]: row["name"] for row in data["alternatives"]}
         self.assertEqual(names["room"], "Tea Room")
         self.assertEqual(
-            set(names), {"room", "minimal", "lotus", "shino", "cloudy-mountains"}
+            set(names),
+            {"room", "minimal", "lotus", "shino", "cloudy-mountains", "citrus"},
         )
         saved = self.client.get(f"/api/v2/wheels/{version.pk}/").json()
         self.assertEqual(saved["edition"], dict(original, name="Tea Room"))
@@ -173,7 +174,7 @@ class AvailabilityTests(TestCase):
             self.assertEqual(data["edition"]["key"], "minimal")
             self.assertEqual(
                 [o["key"] for o in data["alternatives"]],
-                ["minimal", "lotus", "shino", "cloudy-mountains"],
+                ["minimal", "lotus", "shino", "cloudy-mountains", "citrus"],
             )
             for action in ("enable", "default"):
                 response = self.client.post(
@@ -205,7 +206,7 @@ class AvailabilityTests(TestCase):
         set_availability("folds", True)
         data = self.client.get(CURRENT).json()
         self.assertEqual(data["previews"], ["folds"])
-        self.assertEqual(len(data["alternatives"]), 5)
+        self.assertEqual(len(data["alternatives"]), 6)
 
 
 class AvailabilityConcurrencyTests(TransactionTestCase):

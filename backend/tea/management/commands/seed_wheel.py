@@ -9,6 +9,7 @@ from tea.features.wheels.seeding import (
     seed,
     seed_shino,
 )
+from tea.features.wheels.seeding.citrus import initialize_citrus
 from tea.features.wheels.seeding.flowing import update_minimalist
 from tea.features.wheels.seeding.mountains import add_cloudy_mountains
 
@@ -38,4 +39,5 @@ class Command(BaseCommand):
         seed_shino()
         if warning := add_cloudy_mountains():
             self.stderr.write(warning)
+        initialize_citrus()
         refresh_offers()

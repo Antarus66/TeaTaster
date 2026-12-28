@@ -4,6 +4,13 @@ import { useState } from 'react';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
 import type { WheelOption, WheelPreviewKey } from '@/shared/types/wheel';
 
+const citrus: WheelOption = {
+  id: 7,
+  key: 'citrus',
+  name: 'Citrus',
+  style: 'citrus',
+  artwork_version: 1,
+};
 const options: WheelOption[] = [
   { id: 4, key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 2 },
   { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
@@ -16,6 +23,7 @@ const options: WheelOption[] = [
     style: 'cloudy-mountains',
     artwork_version: 1,
   },
+  citrus,
 ];
 
 type GalleryProps = { granted?: boolean; previews?: WheelPreviewKey[]; choices?: WheelOption[] };
@@ -42,13 +50,30 @@ const open: Story['play'] = async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole('button'));
   await within(document.body).findByRole('dialog');
 };
+const citrusOptions = [citrus, ...options.filter((option) => option !== citrus)];
+const showCitrus: Story['play'] = async (context) => {
+  await open(context);
+  const dialog = await within(document.body).findByRole('dialog');
+  const tile = dialog.querySelector('[data-choose=citrus]');
+  await expect(tile).toHaveAttribute('aria-pressed', 'true');
+  await expect(tile).toHaveTextContent('Citrus');
+  await waitFor(async () => {
+    await expect(tile?.querySelector('svg[data-artwork=citrus]')).toBeVisible();
+  });
+};
+export const Citrus: Story = { args: { choices: citrusOptions }, play: showCitrus };
+export const CitrusPhone: Story = {
+  args: { choices: citrusOptions },
+  globals: phone,
+  play: showCitrus,
+};
 export const Free: Story = { play: open };
 export const WithoutTeaRoom: Story = {
   args: { choices: options.filter((option) => option.key !== 'room') },
   play: async (context) => {
     await open(context);
     const dialog = await within(document.body).findByRole('dialog');
-    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(4);
+    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(5);
     await expect(dialog).toHaveTextContent('Glazed Cup');
     await expect(dialog.querySelector('[data-choose=lotus]')).toBeVisible();
     await expect(dialog).not.toHaveTextContent(/Tea Room|T room|Minimalist/i);
@@ -126,14 +151,14 @@ export const MissingImage: Story = {
 export const NoPremium: Story = { args: { previews: [] }, play: open };
 export const SinglePreview: Story = { args: { previews: ['brush'] }, play: preview };
 
-export const OneFree: Story = { args: { choices: options.slice(-1) }, play: open };
+export const OneFree: Story = { args: { choices: [options[4]] }, play: open };
 export const TwoFree: Story = { args: { choices: [options[0], options[4]] }, play: open };
 export const CloudyMountains: Story = {
   play: async (context) => {
     await open(context);
     const dialog = await within(document.body).findByRole('dialog');
     const card = within(dialog).getByRole('button', { name: /Cloudy Mountains/ });
-    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(5);
+    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(6);
     await waitFor(async () =>
       expect(card.querySelector('svg[data-artwork=cloudy-mountains] image')).toBeVisible(),
     );

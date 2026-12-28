@@ -6,7 +6,7 @@ import { artwork, included, premium, isFreeWheel } from '@/design-system/profile
 function edition(style: string, artwork_version = 1) {
   return {
     id: 4,
-    key: style === 'cloudy-mountains' ? style : 'recorded',
+    key: style === 'cloudy-mountains' || style === 'citrus' ? style : 'recorded',
     name: 'Tea',
     style,
     artwork_version,
@@ -118,4 +118,25 @@ test('live styles reset on grant loss, catalog removal, and account or draft cha
 
   rerender({ ...initialProps, granted: false });
   expect(result.current).toBeUndefined();
+});
+
+test('Citrus is an exact free pairing and anonymous revision 5 resolves independently', () => {
+  const valid = edition('citrus');
+  const mismatches = [
+    { ...valid, style: 'classic' },
+    { ...valid, key: 'room' },
+    edition('citrus', 2),
+  ];
+
+  for (const invalid of mismatches) {
+    expect(isFreeWheel(invalid)).toBe(false);
+    expect(renderHook(() => useEditionAppearance(invalid, 'review', 5)).result.current.failed).toBe(
+      true,
+    );
+  }
+
+  expect(renderHook(() => useEditionAppearance(valid, 'live', 2)).result.current.failed).toBe(true);
+  expect(renderHook(() => useEditionAppearance(undefined, 'review', 5)).result.current.style).toBe(
+    'citrus',
+  );
 });

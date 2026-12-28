@@ -9,6 +9,7 @@ import { drawing, useAppearance } from '@/design-system/profile/styles/appearanc
 import { artwork, isPremium } from '@/design-system/profile/styles/catalog';
 import { Shino } from '@/design-system/organisms/AromaCircle/Shino/Shino';
 import { Minimalist } from '@/design-system/organisms/AromaCircle/Minimalist/Minimalist';
+import { Citrus } from '@/design-system/organisms/AromaCircle/Citrus/Citrus';
 import { Flowing } from '@/design-system/organisms/AromaCircle/Flowing/Flowing';
 import { Illustrated } from '@/design-system/organisms/AromaCircle/Illustrated/Illustrated';
 import { fanGeometry } from '@/design-system/organisms/AromaCircle/Illustrated/art/geometry';
@@ -90,7 +91,7 @@ export default function AromaCircle(props: Props) {
   const { style } = useAppearance();
   const face = isPremium(style) ? undefined : props.face;
   const motif =
-    face === 'cloudy-mountains'
+    face === 'cloudy-mountains' || face === 'citrus'
       ? face
       : face
         ? 'minimalist'
@@ -124,11 +125,15 @@ export default function AromaCircle(props: Props) {
   const viewBox =
     motif === 'cloudy-mountains' || motif === 'shino'
       ? '-494 -494 988 988'
-      : motif === 'classic'
-        ? '-1060 -1060 2120 2120'
-        : motif === 'minimalist' && !face
-          ? '-510 -510 1020 1020'
-          : '-500 -500 1000 1000';
+      : motif === 'citrus'
+        ? projection
+          ? '-484 -484 968 968'
+          : '-494 -494 988 988'
+        : motif === 'classic'
+          ? '-1060 -1060 2120 2120'
+          : motif === 'minimalist' && !face
+            ? '-510 -510 1020 1020'
+            : '-500 -500 1000 1000';
   const choices = {
     selected,
     onPick,
@@ -157,7 +162,7 @@ export default function AromaCircle(props: Props) {
         onPointerCancel={touch.clearTouch}
         onClickCapture={touch.redirectClick}
       >
-        {face || motif === 'cloudy-mountains' ? (
+        {(face && face !== 'citrus') || motif === 'cloudy-mountains' ? (
           <Flowing
             face={face ?? 'cloudy-mountains'}
             tree={aromaTree}
@@ -175,6 +180,14 @@ export default function AromaCircle(props: Props) {
             miniature={props.miniature}
             intensity={intensity}
             {...choices}
+          />
+        ) : motif === 'citrus' ? (
+          <Citrus
+            tree={aromaTree}
+            width={width}
+            choices={choices}
+            miniature={props.miniature}
+            projection={projection}
           />
         ) : motif === 'minimalist' ? (
           <Minimalist model={model} choices={choices} miniature={props.miniature} />

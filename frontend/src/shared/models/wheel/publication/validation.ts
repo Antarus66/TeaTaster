@@ -1,5 +1,5 @@
 import { languages, requiredLabels } from '@/shared/i18n/format';
-import { resolveDrawing } from '@/shared/models/wheel/publication/edition';
+import { resolveDrawing, citrusRevision } from '@/shared/models/wheel/publication/edition';
 import {
   previewKeys,
   type RawAromaTree,
@@ -44,7 +44,7 @@ function countLabels(node: Record<string, unknown>, counts: Map<string, number>)
 // Existing persisted drafts can omit inherited colors. Only newly received trees
 // are narrowed to RawAromaTree, for which each color must be a string.
 function checkNodes(items: unknown, colors: boolean, revision: number, outer?: Set<string>) {
-  const nested = revision === 3 || revision === 4;
+  const nested = revision === 3 || revision === 4 || revision === citrusRevision;
   const leaves = new Set<string>();
   const counts = new Map<string, number>();
   const ids = new Set<string>();
@@ -97,7 +97,14 @@ function checkNodes(items: unknown, colors: boolean, revision: number, outer?: S
   return leaves;
 }
 
-const freeStyles = new Set(['classic', 'lotus', 'minimalist', 'shino', 'cloudy-mountains']);
+const freeStyles = new Set([
+  'classic',
+  'lotus',
+  'minimalist',
+  'shino',
+  'cloudy-mountains',
+  'citrus',
+]);
 const savedStyles = new Set([...freeStyles, 'brush', 'ripple', 'folds']);
 
 function positive(value: unknown): value is number {
@@ -224,7 +231,8 @@ function inheritedColors(node: unknown, fallback = ''): unknown {
 export function reviewRoot(wheel: TreeSource, owner = false): RawAromaTree {
   checkEditions(wheel);
   const requireId =
-    wheel.revision === 4 && (owner || 'id' in wheel || 'edition' in wheel || 'published' in wheel);
+    (wheel.revision === 4 || wheel.revision === citrusRevision) &&
+    (owner || 'id' in wheel || 'edition' in wheel || 'published' in wheel);
   const revision = checkVersion(wheel, requireId);
   const root =
     record(wheel.root) && !('color' in wheel.root)

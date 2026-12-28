@@ -19,9 +19,11 @@ import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 import { levels } from '@/design-system/profile/projection/annotations';
 import { usePaintedPetals } from '@/design-system/profile/styles/shino/painted';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
+import { citrusPigment } from '@/design-system/profile/styles/citrus';
 import { paint } from '@/design-system/profile/projection/paint';
 import {
   clamp,
+  citrusCamera,
   hitTest,
   initialCamera,
   glazedCamera,
@@ -112,10 +114,13 @@ function useStageModel(
       new Map(
         model.outer.map((leaf) => [
           leaf.id,
-          { name: leaf.label(i18n.language), color: leaf.getColor() },
+          {
+            name: leaf.label(i18n.language),
+            color: face === 'citrus' ? citrusPigment(leaf) : leaf.getColor(),
+          },
         ]),
       ),
-    [model, i18n.language],
+    [model, i18n.language, face],
   );
 
   const selected = useMemo(
@@ -267,7 +272,7 @@ export function useStage({
 }: StageProps) {
   const { style, recover, face, surface: override } = useAppearance();
   const flowing = face === 'flowing';
-  // The glazed disk uses nonuniform angles. A generic disk would misplace its points.
+  // Only uniformly spaced editions can recover using the classic disk.
   const projectionFailure = !face && style !== 'classic' && recover ? recover : failed;
   const petals = usePaintedPetals(style === 'shino' && !override);
   const surface = override ?? petals.surface;
@@ -293,7 +298,7 @@ export function useStage({
     zoomTo,
     moving,
     show,
-    flowing ? glazedCamera : initialCamera,
+    style === 'citrus' ? citrusCamera : flowing ? glazedCamera : initialCamera,
   );
   const frame =
     bounds &&

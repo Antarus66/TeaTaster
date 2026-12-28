@@ -2,7 +2,14 @@ from unicodedata import normalize
 
 from django.core.exceptions import ValidationError
 
-from .types import CLOUDY, LANGUAGES, available_labels, edition_metadata
+from .types import (
+    CITRUS,
+    CITRUS_REVISION,
+    CLOUDY,
+    LANGUAGES,
+    available_labels,
+    edition_metadata,
+)
 
 
 def supports_artwork(edition, revision):
@@ -12,6 +19,8 @@ def supports_artwork(edition, revision):
     key, style = edition.get("key"), edition.get("style")
     if CLOUDY in (key, style):
         return key == style == CLOUDY and version == 1 and revision == 4
+    if CITRUS in (key, style):
+        return key == style == CITRUS and version == 1 and revision == CITRUS_REVISION
     if version == 1:
         return revision in (1, 2)
     return (
@@ -25,6 +34,8 @@ def supports_artwork(edition, revision):
 def publication_revision(wheel):
     if wheel.key == CLOUDY:
         return 4
+    if wheel.key == CITRUS:
+        return CITRUS_REVISION
     if wheel.artwork_version == 2:
         return 3
     if wheel.current_id and wheel.current.revision == 1:
@@ -35,13 +46,15 @@ def publication_revision(wheel):
 def validate_artwork_version(wheel):
     if wheel.key == CLOUDY and wheel.premium:
         raise ValidationError("Cloudy Mountains requires a free wheel.")
+    if wheel.key == CITRUS and wheel.premium:
+        raise ValidationError("Citrus requires a free wheel.")
     if wheel.artwork_version == 2 and wheel.premium:
         raise ValidationError("Flowing hues requires the free Glazed Cup wheel.")
     if not supports_artwork(edition_metadata(wheel), publication_revision(wheel)):
         raise ValidationError({"artwork_version": "Unsupported artwork version."})
 
 
-def validate_subgroups(root):
+def validate_grouped_wheel(root):
     """Every aroma needs a family and a subgroup."""
     for family in root["children"]:
         if family.get("ring") or not family.get("children"):

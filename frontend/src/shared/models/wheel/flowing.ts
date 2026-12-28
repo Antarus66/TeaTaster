@@ -3,7 +3,7 @@ import type { FamilyDrawing } from '@/shared/models/wheel/publication/edition';
 
 function categories(parent: AromaTree) {
   return parent.children.map((node) => {
-    if (!(node instanceof AromaTree)) throw Error('Missing Flowing hues category');
+    if (!(node instanceof AromaTree)) throw Error('Missing wheel category');
 
     return node;
   });
@@ -11,22 +11,12 @@ function categories(parent: AromaTree) {
 
 // Clockwise degrees measured from noon. Compact captions share equal space.
 // Both projections use the wide midpoints regardless of the viewport.
-export function compactWheel(drawing: FamilyDrawing, width: number) {
-  return width <= (drawing === 'cloudy-mountains' ? 620 : 580);
-}
-
-export function flowingLayout(
-  tree: AromaTree,
-  compact: boolean,
-  drawing: FamilyDrawing = 'flowing',
-) {
+function layoutBands(tree: AromaTree, compact: boolean, padding: number) {
   const rows = categories(tree).map((family) => {
     const groups = categories(family);
     const weights = groups.map((group) => (compact ? 1 : Math.max(2.45, group.children.length)));
     return { family, groups, weights, total: weights.reduce((sum, n) => sum + n, 0) };
   });
-  const mountains = drawing === 'cloudy-mountains';
-  const padding = mountains ? (compact ? 1 : 0.8) : compact ? 1.3 : 1.05;
   const unit = (360 - 2 * padding * rows.length) / rows.reduce((sum, row) => sum + row.total, 0);
   const widths = rows.map((row) => row.total * unit + 2 * padding);
   // The third family (Floral in the standard publication) anchors the circle.
@@ -51,6 +41,30 @@ export function flowingLayout(
     edge += span;
     return { family, index, angle, span, parts };
   });
+  return families;
+}
+
+export function citrusLayout(tree: AromaTree, compact: boolean) {
+  const families = layoutBands(tree, compact, compact ? 1 : 0.8);
+  return compact
+    ? { drawing: 'citrus' as const, compact, well: 187, split: 408, rim: 484, families }
+    : { drawing: 'citrus' as const, compact, well: 131, split: 254, rim: 312, families };
+}
+
+export function compactWheel(drawing: FamilyDrawing, width: number) {
+  return width <= (drawing === 'flowing' ? 580 : 620);
+}
+
+export function flowingLayout(
+  tree: AromaTree,
+  compact: boolean,
+  drawing: FamilyDrawing = 'flowing',
+) {
+  if (drawing === 'citrus') return citrusLayout(tree, compact);
+
+  const mountains = drawing === 'cloudy-mountains';
+  const padding = mountains ? (compact ? 1 : 0.8) : compact ? 1.3 : 1.05;
+  const families = layoutBands(tree, compact, padding);
 
   if (mountains) {
     return compact

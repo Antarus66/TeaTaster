@@ -8,7 +8,7 @@ function option({ id, edition }: Wheel): WheelOption {
   return { id, ...edition };
 }
 
-export function wheelCatalog(reference: Draft, glazed: Wheel, mountains: Wheel) {
+export function wheelCatalog(reference: Draft, glazed: Wheel, mountains: Wheel, citrus: Wheel) {
   const shinoRoot = shinoTree.raw;
 
   if ('kind' in shinoRoot) throw Error('Expected the complete Shino specimen');
@@ -33,6 +33,7 @@ export function wheelCatalog(reference: Draft, glazed: Wheel, mountains: Wheel) 
       root: shinoRoot,
     },
     mountains,
+    citrus,
   ];
   const alternatives = versions.map(option);
   const current = { ...glazed, alternatives };
