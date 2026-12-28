@@ -1,4 +1,5 @@
 import { memo, useId } from 'react';
+import { citrusInk } from '@/design-system/organisms/AromaCircle/Citrus/print/ink';
 import tile from '@/design-system/organisms/AromaCircle/Citrus/print/citrus.png';
 
 // Painted 05, the original generated study inspired by Kubo Shunman's
@@ -39,7 +40,7 @@ export const Print = memo(function Print({ radius }: { radius: number }) {
           <circle r={size} fill={'url(#' + id + 'fade)'} />
         </mask>
       </defs>
-      <circle r="484" fill="var(--tt-wheel-citrus-paper)" />
+      <circle r="484" fill={citrusInk.paper} />
       <circle r="484" fill={'url(#' + id + 'grain)'} opacity=".3" />
       <g data-fruit="" mask={'url(#' + id + 'center)'}>
         <svg

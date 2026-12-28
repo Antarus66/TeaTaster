@@ -1,6 +1,7 @@
 import type { Aroma } from '@/shared/models/wheel';
 import { polar, mix, type Geometry, type Plane, type Vertex } from '@/shared/models/profile';
 import type { ProfilePoint, Selection } from '@/shared/types/profile';
+import { citrusInk } from '@/design-system/organisms/AromaCircle/Citrus/print/ink';
 import { deep } from '@/design-system/organisms/AromaCircle/Flowing/glaze/ink';
 import {
   clamp,
@@ -18,7 +19,7 @@ export function citrusPigment(leaf: Aroma) {
 
 // Match the six-layer print. Longer or shorter tastings sample the same scale
 // by recorded number so filtering a series never recolors its remaining layers.
-const pigments = ['#627c55', '#a18938', '#d38b23', '#d36626', '#ae4d31', '#793c31'];
+const pigments = citrusInk.washes;
 function washColor(number: number | undefined, last: number) {
   const ratio = ((number ?? 1) - 1) / Math.max(1, last - 1);
   return pigments[Math.round(clamp(ratio) * (pigments.length - 1))];
@@ -79,7 +80,7 @@ function blade({ ctx, frame }: Ink, p: ProfilePoint, color: string) {
   ctx.moveTo(root.x, root.y);
   curve(position(0.32, bend), position(0.72, bend * 0.56), tip);
 
-  ctx.strokeStyle = '#fff0c8';
+  ctx.strokeStyle = citrusInk.vein;
   ctx.lineWidth = 0.72;
   ctx.stroke();
   ctx.restore();
@@ -104,7 +105,7 @@ function impression(ink: Ink, layer: Plane, color: string) {
   ctx.restore();
   contour(ink, layer, 0.974);
   ctx.lineWidth = 0.8;
-  ctx.strokeStyle = '#fff5db';
+  ctx.strokeStyle = citrusInk.edge;
   ctx.stroke();
 }
 
@@ -215,12 +216,12 @@ function marker(ink: Ink, mark: Mark, last: number, hover?: ProfilePoint) {
   ctx.arc(x, y, r, 0, 2 * Math.PI);
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.strokeStyle = '#fff9e9';
+  ctx.strokeStyle = citrusInk.point;
   ctx.lineWidth = 1.6;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(x, y, r + 0.85, 0, 2 * Math.PI);
-  ctx.strokeStyle = focused ? '#352716' : washColor(point.number, last);
+  ctx.strokeStyle = focused ? citrusInk.focus : washColor(point.number, last);
   ctx.lineWidth = focused ? 2 : 1;
   ctx.stroke();
 }
