@@ -2,9 +2,18 @@ import type { ComponentType, ReactNode } from 'react';
 
 import type { PanelProps, ProfileData, ProfileRoute, SceneProps } from '@/shared/types/profile';
 
+import type { WheelEdition, WheelOption } from '@/shared/types/wheel';
+
+export type WheelPicker = Readonly<{
+  options: readonly WheelOption[];
+  choose: (option: WheelOption) => void;
+}>;
+
 export type WorkspaceProps = Readonly<
   ProfileRoute & {
     identity: string;
+    edition?: WheelEdition;
+    picker?: WheelPicker;
     data: ProfileData;
     title: string;
     facts?: string;

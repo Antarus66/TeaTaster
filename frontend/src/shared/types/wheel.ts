@@ -9,4 +9,21 @@ export type RawAroma = WheelLabels & {
 };
 
 export type RawAromaTree = { children: RawAroma[]; color: string };
-export type Wheel = { id: number; published: string; revision: number; root: RawAromaTree };
+
+export type WheelEdition = Readonly<{
+  key: string;
+  name: string;
+  style: string;
+  artwork_version: number;
+}>;
+
+export type WheelOption = WheelEdition & { readonly id: number };
+
+export type Wheel = {
+  id: number;
+  published: string;
+  revision: number;
+  root: RawAromaTree;
+  edition?: WheelEdition;
+  alternatives?: WheelOption[];
+};

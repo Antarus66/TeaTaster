@@ -2,7 +2,7 @@
 
 The coordinator owns the shared contract before task groups 2 through 4 start.
 
-- [ ] 1.1 Add typed optional edition, wheel option and workspace contracts. Verify the approved isolated prototype and typecheck legacy consumers.
+- [x] 1.1 Add typed optional edition, wheel option and workspace contracts. Verify the approved isolated prototype and typecheck legacy consumers.
 
 ## 2. Publication and persistence
 

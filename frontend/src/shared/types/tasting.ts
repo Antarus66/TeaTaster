@@ -1,6 +1,6 @@
 import type { units } from '@/shared/constants/tasting';
 import type { Tea } from '@/shared/types/tea';
-import type { Wheel } from '@/shared/types/wheel';
+import type { Wheel, WheelEdition } from '@/shared/types/wheel';
 
 export type Intensity = 1 | 2 | 3 | 4 | 5;
 
@@ -33,7 +33,7 @@ export type Summary = {
   tracking: boolean;
 };
 
-type ReviewWheel = { root: unknown; revision?: number; published?: string };
+type ReviewWheel = { edition?: WheelEdition; root: unknown; revision?: number; published?: string };
 
 export type Saved = Summary & {
   groups: Group[];
