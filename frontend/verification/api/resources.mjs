@@ -43,6 +43,7 @@ export const errors = {
   cloudGroup: [400, ['save']],
   cloudForeign: [400, ['save']],
   cloudConflict: [409, ['save']],
+  cloudOther: [404, ['detail']],
   cloudRevoked: [404, ['public']],
   family: [400, ['save']],
   subgroup: [400, ['save']],
@@ -89,8 +90,20 @@ function tuple(key, status) {
 }
 
 const successes = {
-  session: ['Guest', 'Member', 'AfterDenial', 'Reconnect', 'Granted', 'Revoked', 'Admin'],
-  leave: ['Logout'],
+  session: [
+    'Guest',
+    'Member',
+    'AfterDenial',
+    'Reconnect',
+    'CloudGuest',
+    'OtherMember',
+    'OtherGuest',
+    'CloudReturn',
+    'Granted',
+    'Revoked',
+    'Admin',
+  ],
+  leave: ['Logout', 'CloudLeave', 'OtherLeave'],
   types: ['Types'],
   teas: ['Page', 'Next', 'Archived', 'Options'],
   create: ['Created', 'IgnoredCreate'],

@@ -36,7 +36,21 @@ async function saveBoth(read, wheel, request) {
   return tracked;
 }
 
-export async function checkMountains({ call, catalog, read, wheel, original, body }) {
+async function otherAccount({ call, read, login, owner, id }) {
+  await read('leave', 'CloudLeave');
+  await login((await read('session', 'CloudGuest')).csrf, undefined, 'google');
+  const review = await call('otherTerms');
+  const { kind, locale, version, digest } = review.documents[0];
+  await call('otherAgreement', { body: { kind, locale, version, digest, accepted: true } });
+  const other = (await read('session', 'OtherMember')).user;
+  assert.ok(other.id && other.id !== owner);
+  await read('detail', 'cloudOther', { id });
+  await read('leave', 'OtherLeave');
+  await login((await read('session', 'OtherGuest')).csrf);
+  assert.equal((await read('session', 'CloudReturn')).user.id, owner);
+}
+
+export async function checkMountains({ call, catalog, read, login, owner, wheel, original, body }) {
   const option = wheel.alternatives.find((item) => item.key === key);
   const id = option.id;
   assert.notEqual(id, wheel.id);
@@ -67,6 +81,7 @@ export async function checkMountains({ call, catalog, read, wheel, original, bod
   assert.deepEqual(alternatives, wheel.alternatives);
   assert.deepEqual(previews, wheel.previews);
   const detail = await saveBoth(read, cloud, draft);
+  await otherAccount({ call, read, login, owner, id: detail.id });
   const grant = { id: detail.id, capture: true };
   const permission = await read('grant', 'CloudPrivate', grant);
   const issued = await read('change', 'CloudOn', {

@@ -182,10 +182,10 @@ export async function exercise(
 
   // The protected admin fixture cannot exercise ordinary member erasure.
   await changeAccess('member', member.user.id);
-  await populatedAccount(call, login, member.user);
-  await seedNotice();
+  const replacement = await populatedAccount(call, login, member.user);
+  await seedNotice(replacement);
   await dismissal(call);
-  await removeFixtures();
+  await removeFixtures(replacement);
   await unavailableAccount(call);
   await read('session', 'unavailable');
   await call('v2MissingCurrent');

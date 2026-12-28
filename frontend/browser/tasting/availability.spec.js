@@ -57,7 +57,13 @@ test('administrator switches update the picker without replacing a tasting', asy
     expect(await draft()).toBe(before);
     await admin.getByRole('button', { name: 'Set as default · Glazed Cup' }).click();
     await expect(minimal).toBeDisabled();
+    const pinned = await guest.evaluate(() => localStorage.getItem('tea.drafts'));
+    expect(JSON.parse(pinned).slots.guest[0].wheel.revision).toBe(4);
     await setEnabled(cloudy, false);
+    await guest.reload();
+    await expect(guest.locator('svg[data-artwork=cloudy-mountains]')).toBeVisible();
+    await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
+    expect(await guest.evaluate(() => localStorage.getItem('tea.drafts'))).toBe(pinned);
     await trigger.click();
     await expect(gallery.locator('[data-choose]')).toHaveCount(3);
     await expect(gallery.locator('[data-choose=cloudy-mountains]')).toHaveCount(0);

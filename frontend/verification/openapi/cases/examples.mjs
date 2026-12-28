@@ -20,6 +20,32 @@ const cloud = {
   ...wheel,
   id: 6,
   revision: 4,
+  root: {
+    color: '#765432',
+    children: [
+      {
+        id: '39fb2dee-2f2c-4214-94dc-f46187824f19',
+        kind: 'category',
+        color: '#ddb16d',
+        en: 'Fresh fruit',
+        ua: 'Фрукти',
+        cs: 'Ovoce',
+        children: [
+          {
+            id: '7cf21d51-80f3-4f4f-9777-392c2e07d8c6',
+            kind: 'category',
+            color: '#d8bc5c',
+            en: 'Citrus',
+            ua: 'Цитруси',
+            cs: 'Citrusy',
+            children: [
+              { id: uuid, kind: 'leaf', color: '#d8bc5c', en: 'Lemon', ua: 'Лимон', cs: 'Citron' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
   edition: {
     key: 'cloudy-mountains',
     style: 'cloudy-mountains',

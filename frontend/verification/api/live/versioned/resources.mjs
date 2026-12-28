@@ -250,7 +250,7 @@ export async function exerciseResources(read, login, wheel, leaf, retire, origin
   assert.deepEqual(detail.wheel.root, wheel.root);
   assert.deepEqual(detail.groups[0].intensities, body.groups[0].intensities);
   await checkOriginal(read, original, wheel, tea.data.id);
-  await checkMountains({ ...catalog, read, wheel, original, body });
+  await checkMountains({ ...catalog, read, login, owner: member.user.id, wheel, original, body });
 
   for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge']) {
     await inspect(read, key);

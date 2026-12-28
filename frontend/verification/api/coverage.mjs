@@ -42,6 +42,8 @@ const cases = {
   dismissNotice: 'POST /api/v2/account/terms/dismissals/ 204',
   dismissAgain: 'POST /api/v2/account/terms/dismissals/ 204',
   termsPending: 'GET /api/v2/account/terms/ 200',
+  otherTerms: 'GET /api/v2/account/terms/ 200',
+  otherAgreement: 'POST /api/v2/account/terms/ 200',
   termsGuest: 'GET /api/v2/account/terms/ 403 application/problem+json',
   termsFormat: 'GET /api/v2/account/terms/ 406 application/problem+json',
   termsDuplicate: 'POST /api/v2/account/terms/ 200',

@@ -129,8 +129,8 @@ test.describe('phone intensity', () => {
 
 for (const drawing of ['minimalist', 'cloudy-mountains']) {
   test(
-    drawing +
-      ' tracked and session values survive offline edits, guest claim, rejection and exact retry',
+    (drawing === 'minimalist' ? '' : 'Cloudy Mountains ') +
+      'tracked and session values survive offline edits, guest claim, rejection and exact retry',
     async ({ page, context }) => {
       test.skip(!process.env.MOCK_OAUTH);
 
