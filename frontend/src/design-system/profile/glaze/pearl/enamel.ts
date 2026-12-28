@@ -1,9 +1,8 @@
 import { rgb } from 'd3';
 import type { ProfilePoint } from '@/shared/types/profile';
-import type { Glaze } from '@/design-system/profile/glaze/contract';
+import { wellRadius, type Glaze } from '@/design-system/profile/glaze/contract';
 import { clamp } from '@/design-system/profile/projection/projection';
 
-export const wellRadius = 178;
 const { sin, cos, exp, sqrt } = Math;
 const bell = (x: number) => exp(-x * x);
 const curve = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x));

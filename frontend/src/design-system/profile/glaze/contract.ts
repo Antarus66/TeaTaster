@@ -2,6 +2,8 @@ import type { Geometry } from '@/shared/models/profile';
 import type { ProfilePoint, Selection } from '@/shared/types/profile';
 import { matches, type Projection, type Mark } from '@/design-system/profile/projection/projection';
 
+export const wellRadius = 178;
+
 export type Pair = Readonly<{ from: ProfilePoint; to: ProfilePoint; active: boolean }>;
 export type Glaze = Readonly<{
   points: readonly ProfilePoint[];

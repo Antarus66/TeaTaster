@@ -1,3 +1,4 @@
+import { cupSamples } from '@stories/profile/glazedCup';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor } from 'storybook/test';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
@@ -22,6 +23,7 @@ const flowingData = { ...minimalData, tree: flowingTree };
 type Example = {
   style?: TastingStyle;
   flowing?: boolean;
+  sample?: keyof typeof cupSamples;
   fixture: keyof typeof profileFixtures;
   view: View;
   selection?: Selection;
@@ -32,6 +34,7 @@ type Example = {
 function SceneExample({
   style = 'classic',
   flowing = false,
+  sample,
   fixture,
   view,
   selection = { kind: 'all' },
@@ -41,7 +44,9 @@ function SceneExample({
   const { t } = useTranslation();
   const id = useId();
   const data = flowing
-    ? flowingData
+    ? sample
+      ? cupSamples[sample]
+      : flowingData
     : style === 'minimalist'
       ? minimalData
       : profileFixtures[fixture];
@@ -239,3 +244,42 @@ export const LotusSession: Story = { args: { style: 'lotus', fixture: 'session' 
 export const SparseInk: Story = { args: { style: 'brush', fixture: 'sparse' } };
 export const EmptyFan: Story = { args: { style: 'folds', fixture: 'inner' } };
 export const Transition: Story = { args: { view: 'wheel' } };
+
+const cup = { style: 'minimalist', flowing: true, sample: 'reference' } as const;
+function verifyCup(view: '2d' | '3d', count: number): Story['play'] {
+  return async ({ canvasElement }) => {
+    await waitFor(
+      () =>
+        expect(canvasElement.querySelector('[data-ready="' + view + '"]')).toHaveAttribute(
+          'data-points',
+          String(count),
+        ),
+      { timeout: 10000 },
+    );
+  };
+}
+export const PearlTrails: Story = { args: { ...cup, view: 'profile' }, play: verifyCup('2d', 39) };
+export const GlazeRibbons: Story = { args: cup, play: verifyCup('3d', 39) };
+export const CupEmpty: Story = {
+  args: { ...cup, sample: 'empty', view: 'profile' },
+  play: verifyCup('2d', 0),
+};
+export const CupSession: Story = { args: { ...cup, sample: 'session' }, play: verifyCup('3d', 5) };
+export const CupSparse: Story = { args: { ...cup, sample: 'sparse' }, play: verifyCup('3d', 12) };
+export const CupDense: Story = {
+  args: { ...cup, sample: 'dense' },
+  globals: phone,
+  play: verifyCup('3d', 129),
+};
+export const CupRecovery: Story = {
+  args: cup,
+  play: async ({ canvasElement, canvas }) => {
+    await waitFor(() => expect(canvasElement.querySelector('[data-ready="3d"]')).toBeVisible(), {
+      timeout: 10000,
+    });
+    const surface = canvasElement.querySelector('canvas[aria-hidden="true"]');
+    await expect(surface).toBeInTheDocument();
+    surface?.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+    await expect(await canvas.findByRole('alert')).toBeVisible();
+  },
+};

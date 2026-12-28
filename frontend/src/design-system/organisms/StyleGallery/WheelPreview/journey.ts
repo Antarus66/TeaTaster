@@ -1,5 +1,11 @@
+import { glazeData } from '@/design-system/profile/glaze/contract';
 import { paint } from '@/design-system/profile/projection/paint';
-import { initialCamera, projection, stops } from '@/design-system/profile/projection/projection';
+import {
+  glazedCamera,
+  initialCamera,
+  projection,
+  stops,
+} from '@/design-system/profile/projection/projection';
 import type { PremiumStyle, TastingStyle } from '@/design-system/profile/styles/catalog';
 import { profileGeometry } from '@/shared/models/profile';
 import type { ProfileState } from '@/shared/types/profile';
@@ -58,6 +64,7 @@ export function play(
   flowing = false,
 ) {
   const model = flowing ? glazed : key === 'minimal' ? minimal : standard;
+  const glaze = flowing ? glazeData(model, view.selection) : undefined;
   const labels = new Map(
     model.outer.map((leaf) => [leaf.id, { name: leaf.label('en'), color: leaf.getColor() }]),
   );
@@ -92,12 +99,21 @@ export function play(
     if (time === last) return;
 
     last = time;
-    const frame = projection(bounds, bounds, initialCamera, time, view, height, 0);
+    const frame = projection(
+      bounds,
+      bounds,
+      flowing ? glazedCamera : initialCamera,
+      time,
+      view,
+      height,
+      0,
+      flowing,
+    );
     disk.style.transform = 'matrix(' + frame.matrix.join(',') + ')';
     disk.style.setProperty('--unfold', String(frame.unfold));
     disk.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     canvas.dataset.view = time === 0 ? 'wheel' : time <= stops.profile ? 'profile' : 'tower';
-    paint(ctx, frame, model, view, labels, [], undefined, { style, flowing });
+    paint(ctx, frame, model, view, labels, [], undefined, { style, glaze, preview: true });
   }
   pending = requestAnimationFrame(draw);
   return restore;

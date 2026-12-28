@@ -1,3 +1,5 @@
+import { glazeData, type CreateTower } from '@/design-system/profile/glaze/contract';
+import { useTowerLayer } from '@/design-system/profile/glaze/useTower';
 import {
   useEffect,
   useId,
@@ -20,6 +22,7 @@ import {
   clamp,
   hitTest,
   initialCamera,
+  glazedCamera,
   matches,
   projection,
   type Mark,
@@ -43,7 +46,12 @@ type Hint = XY & {
   tapped?: boolean;
 };
 
-export type StageProps = SceneProps & ReturnType<typeof useMotion> & { failed: () => void };
+export type StageProps = SceneProps &
+  ReturnType<typeof useMotion> & {
+    failed: () => void;
+    towerFailed?: () => void;
+    factory?: CreateTower;
+  };
 
 function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () => void) {
   const [bounds, resize] = useState<DOMRectReadOnly>();
@@ -188,8 +196,9 @@ function useStageCamera(
   zoomTo: (zoom: number) => void,
   moving: boolean,
   show: (hint: Hint | undefined) => void,
+  home: typeof initialCamera,
 ) {
-  const [camera, orient] = useState(initialCamera);
+  const [camera, orient] = useState(home);
 
   function act(key: string) {
     if (moving) return;
@@ -198,7 +207,7 @@ function useStageCamera(
     const { tilt, azimuth } = camera;
     switch (key) {
       case 'Home':
-        orient(initialCamera);
+        orient(home);
         zoomTo(1);
         break;
       case '-':
@@ -234,6 +243,8 @@ export function useStage({
   zoomTo,
   moving,
   failed,
+  towerFailed = failed,
+  factory,
 }: StageProps) {
   const { style, recover, flowing } = useAppearance();
   // The glazed disk uses nonuniform angles. A generic disk would misplace its points.
@@ -250,8 +261,18 @@ export function useStage({
   const marks = useRef<Mark[]>([]);
   const profile = useStageModel(data, state, flowing);
   const { model, labels } = profile;
+  const glaze = useMemo(
+    () => (flowing ? glazeData(model, selection) : undefined),
+    [model, flowing, selection],
+  );
   const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
-  const { camera, orient, act } = useStageCamera(zoom, zoomTo, moving, show);
+  const { camera, orient, act } = useStageCamera(
+    zoom,
+    zoomTo,
+    moving,
+    show,
+    flowing ? glazedCamera : initialCamera,
+  );
   const frame =
     bounds &&
     projection(
@@ -262,7 +283,9 @@ export function useStage({
       state,
       model.planes.at(-1)?.height ?? 55,
       data.tracking ? model.planes.length : 0,
+      flowing,
     );
+  const layer = useTowerLayer(factory, frame, glaze, towerFailed);
   const slots =
     frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
 
@@ -289,7 +312,7 @@ export function useStage({
 
       marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, {
         style,
-        flowing,
+        glaze,
       });
       const stage = el.parentElement!;
       stage.dataset.points = String(marks.current.length);
@@ -390,6 +413,7 @@ export function useStage({
   return {
     ...profile,
     flowing,
+    layer,
     t,
     tower,
     help,

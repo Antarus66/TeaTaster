@@ -12,11 +12,10 @@ import {
   Vector3,
 } from 'three';
 import type { Vertex } from '@/shared/models/profile';
-import type { Pair } from '@/design-system/profile/glaze/contract';
+import { wellRadius, type Pair } from '@/design-system/profile/glaze/contract';
 import { stripPoint } from '@/design-system/profile/glaze/ribbons/strip';
 import { whiteGlaze, silk } from '@/design-system/organisms/AromaCircle/Flowing/glaze/ink';
 
-const wellRadius = 178;
 const jade = '#80aea8';
 const { sin, cos } = Math;
 

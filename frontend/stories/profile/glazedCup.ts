@@ -30,3 +30,18 @@ export const glazedCup = {
     fields: [],
   })),
 } satisfies ProfileData;
+
+const samples = glazedCup.groups;
+export const cupSamples = {
+  reference: glazedCup,
+  empty: { ...glazedCup, groups: [{ number: 1, picks: [], fields: [] }] },
+  session: { ...glazedCup, tracking: false, groups: [{ ...samples[0], number: undefined }] },
+  sparse: { ...glazedCup, groups: [samples[0], { ...samples[1], number: 20 }] },
+  dense: {
+    ...glazedCup,
+    groups: Array.from({ length: 20 }, (_, i) => ({
+      ...samples[i % samples.length],
+      number: i + 1,
+    })),
+  },
+} satisfies Record<string, ProfileData>;

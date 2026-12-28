@@ -40,6 +40,10 @@
   touch-action: pinch-zoom;
 }
 
+.glaze {
+  pointer-events: none;
+}
+
 .stage canvas:focus-visible {
   outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
   outline-offset: calc(-1 * var(--tt-state-focus-offset));

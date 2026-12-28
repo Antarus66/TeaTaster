@@ -1,6 +1,6 @@
-import type { Glaze, Well } from '@/design-system/profile/glaze/contract';
+import { wellRadius, type Glaze, type Well } from '@/design-system/profile/glaze/contract';
 import { clamp, type Projection } from '@/design-system/profile/projection/projection';
-import { enamel, wellRadius } from '@/design-system/profile/glaze/pearl/enamel';
+import { enamel } from '@/design-system/profile/glaze/pearl/enamel';
 
 // A scene keeps one immutable Glaze for a given wheel, observations and
 // selection. A replacement invalidates the well. Retain one canvas per live
