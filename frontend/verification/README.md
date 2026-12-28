@@ -74,6 +74,19 @@ and a single edge pixel near the validation message (up to seven levels).
 See pixels.mjs for the bounds. A mismatch keeps expected, actual and diff
 images in test-results/boards. Preserve those files before rerunning.
 
+On macOS arm64, boards 1 and 18 also have one recorded paper rendering
+each at 1440 × 900. The saved captures differ along the left edge of the
+tasting details panel at x=25–30 and y=255–461 inclusive. Board 1 differs
+at 914 pixels and board 18 at 917. Each affected RGB channel changes by one
+level. Alpha and all pixels outside the strip match.
+
+The [paper comparison](visual/paper-raster.mjs) accepts only the complete
+reference and alternate pair for that board, using SHA-256 of decoded RGBA
+bytes. The [regression cases](visual/reference-host.test.mjs) reconstruct
+each alternate from its reference and the saved 6 × 207 raw RGBA strip in
+`visual/fixtures/`. If a reference changes, review the new rendering before
+retaining an alternate. Never replace the reference to accommodate rounding.
+
 On Linux x64, the pinned Chromium browser produced two additional sets of
 wheel edge pixels on GitHub runners. [Run 52181276655](https://github.com/Antarus66/TeaTaster/actions/runs/52181276655/job/161359107098)
 differed from the pinned captures at one or four pixels on seven desktop

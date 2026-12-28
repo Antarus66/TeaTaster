@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { readFile, writeFile } from 'node:fs/promises';
+import { matchesPaperRaster } from '#verification/visual/paper-raster.mjs';
 import { matchesRunnerWheel } from '#verification/visual/wheel-raster.mjs';
 
 // Compare decoded pixels so PNG metadata or compression changes are immaterial.
@@ -12,6 +13,8 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
     if (a.data.equals(b.data)) return;
 
     if (matchesRunnerWheel(expectedPath, a.data, b.data, a.info.width, a.info.height)) return;
+
+    if (matchesPaperRaster(expectedPath, a.data, b.data, a.info.width, a.info.height)) return;
   }
 
   const width = Math.max(a.info.width, b.info.width);
