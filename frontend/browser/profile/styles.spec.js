@@ -60,8 +60,8 @@ test('the free gallery keeps the draft intact across editing, measured views and
   await choose(page, 'classic');
   await tab(page, 'Taste evolution 3D').click();
   const stage = page.locator('[data-ready="3d"]');
-  await stage.locator('canvas').press('ArrowRight');
-  await stage.locator('canvas').press('=');
+  await stage.locator('canvas[role=img]').press('ArrowRight');
+  await stage.locator('canvas[role=img]').press('=');
   await choose(page, 'lotus');
   await expect(stage).toHaveAttribute('data-zoom', '1.18');
   await expect(stage).toHaveAttribute('data-angle', '-0.45');

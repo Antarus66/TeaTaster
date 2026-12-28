@@ -1,0 +1,76 @@
+import { expect, test } from '@playwright/test';
+import { serveCatalog } from '#storybook/static.mjs';
+
+test.beforeEach(serveCatalog);
+
+async function open(page, story) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(
+    'http://catalog.local/iframe.html?viewMode=story&id=organisms-profile-scene--' + story,
+  );
+}
+
+test('Glazed Cup keeps the plan and the same infusion through unavailable WebGL and retry', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === 'webgl2' && !document.body.hasAttribute('data-enable-3d')) return null;
+
+      return context.call(this, type, ...args);
+    };
+  });
+  await open(page, 'pearl-trails');
+  const profile = page.locator('[data-ready="2d"]');
+  await expect(profile).toHaveAttribute('data-points', '39');
+  const tabs = page.getByRole('tab');
+  await tabs.last().click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await tabs.nth(1).click();
+  await expect(profile).toHaveAttribute('data-points', '39');
+  await page.locator('body').evaluate((body) => body.setAttribute('data-enable-3d', ''));
+  await tabs.last().click();
+  await page.getByRole('button', { name: 'Retry' }).click();
+  const tower = page.locator('[data-ready="3d"]');
+  await expect(tower).toHaveAttribute('data-points', '39');
+  await tower.locator('[data-level="3"]').click();
+  const layer = tower.locator('canvas[aria-hidden]');
+  await layer.evaluate((el) =>
+    el.dispatchEvent(new Event('webglcontextlost', { cancelable: true })),
+  );
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(tower.locator('[data-level="3"]')).toHaveAttribute('aria-pressed', 'true');
+  await tabs.nth(1).click();
+  await expect(profile).toHaveAttribute('data-points', '8');
+  await expect(page.locator('canvas[aria-hidden]')).toHaveCount(0);
+  await tabs.first().click();
+  await expect(page.locator('svg[data-flowing=true]')).toBeVisible();
+});
+
+test('the glazed surface follows camera controls and releases a drag without selecting a pearl', async ({
+  page,
+}) => {
+  await open(page, 'glaze-ribbons');
+  const tower = page.locator('[data-ready="3d"]');
+  const canvas = tower.locator('canvas[role=img]');
+  await expect(tower).toHaveAttribute('data-points', '39');
+  await expect(tower.locator('[data-level]')).toHaveCount(6);
+  await canvas.press('ArrowRight');
+  await canvas.press('=');
+  await expect(tower).toHaveAttribute('data-angle', '0.49');
+  await expect(tower).toHaveAttribute('data-zoom', '1.18');
+  const box = await canvas.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 55, y + 12, { steps: 4 });
+  await page.mouse.up();
+  await expect(tower).not.toHaveAttribute('data-angle', '0.49');
+  await expect(tower).toHaveAttribute('data-labels', '9');
+  await canvas.press('Home');
+  await expect(tower).toHaveAttribute('data-angle', '0.28');
+  await expect(tower).toHaveAttribute('data-zoom', '1.00');
+});

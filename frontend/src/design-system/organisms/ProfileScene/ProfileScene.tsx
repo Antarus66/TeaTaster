@@ -1,3 +1,6 @@
+import { useAppearance } from '@/design-system/profile/styles/appearance';
+import { surfaceOpacity } from '@/design-system/profile/glaze/draw';
+import { useTowerModule } from '@/design-system/profile/glaze/useTower';
 import { memo, useCallback, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -27,7 +30,7 @@ function diskStyle(frame: Projection): DiskStyle {
 function Stage(props: StageProps) {
   const { data, state, dispatch, moving, zoom } = props;
   const { view, selection } = state;
-  const { canvas, tip, ...stage } = useStage(props);
+  const { canvas, tip, layer, ...stage } = useStage(props);
   const { t, tower, frame, hint, show, slots, act } = stage;
 
   const toggle = (type: 'names' | 'infusions') => ({
@@ -84,6 +87,14 @@ function Stage(props: StageProps) {
         <span hidden id={stage.help}>
           {t(tower ? 'profile.towerHelp' : 'profile.planHelp')}
         </span>
+        {stage.showLayer && frame && (
+          <canvas
+            ref={layer}
+            className={s.glaze}
+            aria-hidden="true"
+            style={{ opacity: surfaceOpacity(frame) }}
+          />
+        )}
         <canvas
           ref={canvas}
           tabIndex={moving ? -1 : 0}
@@ -144,15 +155,21 @@ function Stage(props: StageProps) {
 
 export default function ProfileScene(props: SceneProps) {
   const { t } = useTranslation();
-  const [failed, setFailed] = useState(false);
-  const fail = useCallback(() => setFailed(true), []);
-  const unavailable = !props.data.tree || failed;
-  const motion = useMotion(props, unavailable);
+  const { flowing } = useAppearance();
+  const { tree } = props.data;
+  const [failure, setFailure] = useState<{ tree: typeof tree; tower: boolean }>();
+  const fail = useCallback(() => setFailure({ tree, tower: false }), [tree]);
+  const towerFailed = useCallback(() => setFailure({ tree, tower: true }), [tree]);
+  const tower = !!flowing && props.state.view === 'tower';
+  const failed = failure?.tree === tree && (!failure.tower || tower);
+  const unavailable = !tree || failed;
+  const factory = useTowerModule(tower && !unavailable, towerFailed);
+  const motion = useMotion(props, unavailable, tower && (!factory || failed));
 
   if (props.state.view === 'wheel' && (!motion.moving || unavailable)) return null;
 
   if (unavailable) {
-    const retry = () => setFailed(false);
+    const retry = () => setFailure(undefined);
 
     return (
       <div className={s.fallback}>
@@ -162,5 +179,5 @@ export default function ProfileScene(props: SceneProps) {
     );
   }
 
-  return <Stage {...props} {...motion} failed={fail} />;
+  return <Stage {...props} {...motion} failed={fail} factory={factory} towerFailed={towerFailed} />;
 }

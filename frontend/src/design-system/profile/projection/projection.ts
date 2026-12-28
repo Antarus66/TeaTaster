@@ -8,6 +8,8 @@ const fanDuration = 760;
 export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x));
 export const ease = (t: number) => t ** 3 * (10 + t * (-15 + t * 6));
 export const initialCamera = { azimuth: -0.66, tilt: 0.226, zoom: 1 };
+// The Glazed Cup study uses the opposite sign convention for azimuth.
+export const glazedCamera = { azimuth: 0.28, tilt: 0.35, zoom: 1 };
 export type Camera = typeof initialCamera;
 type Rect = Pick<DOMRectReadOnly, 'width' | 'height' | 'left' | 'top'>;
 export type XY = { x: number; y: number };
@@ -69,6 +71,7 @@ export function projection(
   lastHeight: number,
   levelCount: number,
   style: TastingStyle = 'classic',
+  flowing = false,
 ) {
   const { width, height } = stage;
   const travel = ease(clamp(time / stops.profile));
@@ -81,19 +84,26 @@ export function projection(
 
   const basis = cameraBasis(camera, lift);
   const { cosine, sine, tilt, rise } = basis;
-  const fit = Math.min(
-    span / mix(wheelSize, narrow ? 700 : 825, lift),
-    height / (wheelSize + 41 * lift + 155 * Math.sin(Math.PI * lift)),
-  );
+  const glazedHeight = Math.max(lastHeight * rise + 550 * tilt, 620);
+  const fit = flowing
+    ? Math.min(
+        (span - 7) / mix(wheelSize, narrow ? wheelSize : 803, lift),
+        (height - 8) / mix(wheelSize, glazedHeight, lift),
+      )
+    : Math.min(
+        span / mix(wheelSize, narrow ? 700 : 825, lift),
+        height / (wheelSize + 41 * lift + 155 * Math.sin(Math.PI * lift)),
+      );
   const scale = mix(wheel?.width ? wheel.width / wheelSize : fit, fit, travel) * camera.zoom;
   const cx = mix(
     wheel?.width ? wheel.left + wheel.width / 2 - stage.left : width / 2,
-    span / 2 - (narrow ? 0 : 8 * lift),
+    span / 2 - (narrow || flowing ? 0 : 8 * lift),
     travel,
   );
   const cy = mix(
     wheel?.height ? wheel.top + wheel.height / 2 - stage.top : height / 2,
-    height / 2 + scale * (lastHeight / 2 - 16) * rise,
+    height / 2 +
+      scale * (flowing ? (lastHeight * rise) / 2 - 62 * tilt * lift : (lastHeight / 2 - 16) * rise),
     travel,
   );
 
@@ -119,6 +129,7 @@ export function projection(
     cy,
     scale,
     matrix,
+    basis,
     lift,
     unfold,
     fanOpening,

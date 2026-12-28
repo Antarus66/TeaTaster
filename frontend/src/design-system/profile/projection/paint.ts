@@ -1,3 +1,7 @@
+import { glazedLeaders } from '@/design-system/profile/glaze/leaders';
+import type { Glaze } from '@/design-system/profile/glaze/contract';
+import { paintBase } from '@/design-system/profile/glaze/draw';
+import { paintPearls } from '@/design-system/profile/glaze/pearl';
 import { maxRadius, polar, turn, type Geometry, type Vertex } from '@/shared/models/profile';
 import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
 
@@ -209,10 +213,14 @@ function drawAnnotations(
   slots: Level[],
   names: boolean,
   hover?: ProfilePoint,
+  glazed = false,
 ) {
   const { height } = frame;
 
-  if (names) leaders(ctx, frame, marks, selection, hover?.id);
+  if (names) {
+    const annotate = glazed ? glazedLeaders : leaders;
+    annotate(ctx, frame, marks, selection, hover?.id);
+  }
 
   if (hover) {
     for (const mark of marks) {
@@ -225,6 +233,8 @@ function drawAnnotations(
   }
 
   if (slots.length && frame.columns === 1) {
+    if (glazed && names) return;
+
     if (names) {
       ctx.beginPath();
       ctx.moveTo(slots[0].x, slots[0].y);
@@ -252,9 +262,14 @@ export function paint(
   labels: Labels,
   slots: Level[],
   hover?: ProfilePoint,
-  style: TastingStyle = 'classic',
-  surface?: ProfileSurface,
+  appearance: {
+    style: TastingStyle;
+    glaze?: Glaze;
+    surface?: ProfileSurface;
+    preview?: boolean;
+  } = { style: 'classic' },
 ) {
+  const { style, glaze, surface } = appearance;
   const { width, height, lift, unfold } = frame;
   const { selection } = state;
   const group = 'number' in selection ? selection.number : undefined;
@@ -268,6 +283,15 @@ export function paint(
   ctx.lineCap = 'round';
 
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
+
+  if (glaze) {
+    paintBase(ctx, frame, glaze, !!appearance.preview);
+    const pearls = paintPearls(ctx, frame, glaze, labels);
+    drawAnnotations(canvas, pearls, slots, state.names, hover, true);
+    ctx.restore();
+
+    return pearls;
+  }
 
   if (!surface && (style === 'classic' || style === 'minimalist' || style === 'shino')) {
     drawGrid(canvas, model, reveal);

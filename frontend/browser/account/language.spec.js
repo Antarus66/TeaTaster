@@ -265,8 +265,8 @@ test('Czech keyboard selection persists and editing survives a language round tr
     .getByRole('table')
     .getByRole('button', { name: /Lime.*Intensity 3/ })
     .click();
-  await scene.locator('canvas').press('ArrowRight');
-  await scene.locator('canvas').press('=');
+  await scene.locator('canvas[role=img]').press('ArrowRight');
+  await scene.locator('canvas[role=img]').press('=');
   await expect(scene).toHaveAttribute('data-zoom', '1.18');
   const angle = await scene.getAttribute('data-angle');
   await button(page, 'Switch language').click();
