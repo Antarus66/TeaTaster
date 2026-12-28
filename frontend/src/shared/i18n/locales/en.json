@@ -1,7 +1,9 @@
 {
   "familyBrowser": {
     "label": "Aroma family",
-    "all": "All families"
+    "all": "All families",
+    "pick": "Open a family and choose an aroma.",
+    "hold": "Hold an aroma to set its intensity."
   },
   "registration": {
     "join": "Create account",

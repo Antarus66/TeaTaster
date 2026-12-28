@@ -11,6 +11,7 @@ import workspaceStyles from '@/design-system/styles/layout/workspace.module.css'
 
 type TrayProps = GroupDisclosure & {
   decoration?: React.ReactNode;
+  flowing?: boolean;
   rows: ReturnType<typeof visibleGroups>;
   remove: (id: string, n?: number) => void;
 };
@@ -50,7 +51,14 @@ function useTrayFocus(active: number | undefined, remove: TrayProps['remove']) {
   return { tray, removePick };
 }
 
-export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: TrayProps) {
+export function SelectionTray({
+  rows,
+  remove,
+  expanded,
+  onToggle,
+  decoration,
+  flowing,
+}: TrayProps) {
   const { t } = useTranslation();
   const active = rows.find((row) => row.current)?.number;
   const { tray, removePick } = useTrayFocus(active, remove);
@@ -59,6 +67,7 @@ export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: 
     <SelectionRow
       key={row.number}
       row={row}
+      pickHint={t(flowing ? 'familyBrowser.pick' : 'ui.pickHint')}
       remove={removePick}
       expanded={expanded}
       onToggle={onToggle}
@@ -79,15 +88,19 @@ export function SelectionTray({ rows, remove, expanded, onToggle, decoration }: 
         tone="caption"
         style={{ display: 'block', marginBlock: 'var(--tt-space-8)', textAlign: 'center' }}
       >
-        {t('ui.intensityHint')}
+        {t(flowing ? 'familyBrowser.hold' : 'ui.intensityHint')}
       </Text>
     </ScrollTray>
   );
 }
 
-type RowProps = GroupDisclosure & { row: TrayProps['rows'][number]; remove: TrayProps['remove'] };
+type RowProps = GroupDisclosure & {
+  pickHint: string;
+  row: TrayProps['rows'][number];
+  remove: TrayProps['remove'];
+};
 
-function SelectionRow({ row, expanded, onToggle, remove }: RowProps) {
+function SelectionRow({ row, expanded, onToggle, remove, pickHint }: RowProps) {
   const { t } = useTranslation();
   const { number, current, temporary } = row;
   const name = t('ui.infusion', { number });
@@ -118,7 +131,7 @@ function SelectionRow({ row, expanded, onToggle, remove }: RowProps) {
       current={current}
       heading={heading}
     >
-      {temporary ? <p>{t('ui.pickHint')}</p> : chips}
+      {temporary ? <p>{pickHint}</p> : chips}
     </InfusionGroup>
   );
 }
