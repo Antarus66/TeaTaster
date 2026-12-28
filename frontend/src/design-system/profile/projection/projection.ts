@@ -6,6 +6,7 @@ export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min
 export const ease = (t: number) => t ** 3 * (10 + t * (-15 + t * 6));
 export const initialCamera = { azimuth: -0.66, tilt: 0.226, zoom: 1 };
 export type Camera = typeof initialCamera;
+export const citrusCamera: Camera = { azimuth: -0.44, tilt: 0.309, zoom: 1 };
 type Rect = Pick<DOMRectReadOnly, 'width' | 'height' | 'left' | 'top'>;
 export type XY = { x: number; y: number };
 
