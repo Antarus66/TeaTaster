@@ -10,11 +10,11 @@ const options: WheelOption[] = [
   { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
 ];
 
-type GalleryProps = { previews?: WheelPreviewKey[] };
+type GalleryProps = { previews?: WheelPreviewKey[]; choices?: WheelOption[] };
 
-function Gallery({ previews }: GalleryProps) {
-  const [edition, choose] = useState(options[0]);
-  return <StyleGallery edition={edition} picker={{ options, choose, previews }} />;
+function Gallery({ previews, choices = options }: GalleryProps) {
+  const [edition, choose] = useState(choices[0]);
+  return <StyleGallery edition={edition} picker={{ options: choices, choose, previews }} />;
 }
 const meta = { title: 'Organisms/Style gallery', component: Gallery } satisfies Meta<
   typeof Gallery
@@ -27,6 +27,17 @@ const open: Story['play'] = async ({ canvas, userEvent }) => {
   await within(document.body).findByRole('dialog');
 };
 export const Free: Story = { play: open };
+export const WithoutTeaRoom: Story = {
+  args: { choices: options.filter((option) => option.key !== 'room') },
+  play: async (context) => {
+    await open(context);
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(2);
+    await expect(dialog).toHaveTextContent('Glazed Cup');
+    await expect(dialog.querySelector('[data-choose=lotus]')).toBeVisible();
+    await expect(dialog).not.toHaveTextContent(/Tea Room|T room|Minimalist/i);
+  },
+};
 const openFlowing: Story['play'] = async (context) => {
   await open(context);
   const dialog = await within(document.body).findByRole('dialog');

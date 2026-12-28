@@ -91,7 +91,7 @@
     "others": "All wheels",
     "type": "Sample image",
     "unavailable": "This sample image is unavailable.",
-    "fallback": "This drawing is unavailable. Showing the same flavors on the Tea Room layout.",
+    "fallback": "This drawing is unavailable. The same flavors appear on a simpler wheel.",
     "classic": "Classic",
     "lotus": "Lotus folio",
     "ink": "Ink currents",
@@ -105,7 +105,7 @@
     "minimalHint": "144 aromas in 16 families",
     "flowingHint": "136 aromas in 16 families",
     "roomHint": "120 aromas, plus taste, texture and character",
-    "lotusHint": "Tea Room flavors arranged as lotus petals"
+    "lotusHint": "Aromas arranged as lotus petals"
   },
   "profile": {
     "view": "Tasting view",

@@ -51,6 +51,7 @@ test('administrator switches update the picker without replacing a tasting', asy
     await trigger.click();
     await expect(gallery.locator('[data-choose]')).toHaveCount(2);
     await expect(gallery.locator('[data-choose=room],[data-style=ripple]')).toHaveCount(0);
+    await expect(gallery).not.toContainText(/Tea Room|T room|Minimalist/i);
     await gallery.locator('[data-style=brush]').click();
     await expect(gallery.locator('[data-sample]')).toHaveCount(2);
     await expect(gallery.locator('[data-sample=ripple]')).toHaveCount(0);
