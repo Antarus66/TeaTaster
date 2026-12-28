@@ -87,7 +87,9 @@ export function Fan(chart: Chart) {
 
   return (
     <>
-      <Frame />
+      <g opacity={chart.open}>
+        <Frame />
+      </g>
       <g transform={`translate(0 ${42 * (1 - chart.open)})`}>
         <g opacity={1 - chart.open}>
           <Tassel />

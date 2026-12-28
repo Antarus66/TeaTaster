@@ -5,7 +5,6 @@ import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
 const base = 'http://127.0.0.1:' + Number(process.env.STORYBOOK_PORT || 6024);
-const root = 'public/styles/spring-mist-v1';
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({
@@ -26,10 +25,10 @@ try {
       profile: ['ink', 'mountain'],
       tower: ['brush', 'ripple', 'folds'],
     })) {
-      const path = root + '/' + language + '/' + view;
-      await mkdir(path, { recursive: true });
-
       for (const key of keys) {
+        const version = view === 'wheel' && key === 'mountain' ? 2 : 1;
+        const path = `public/styles/spring-mist-v${version}/${language}/${view}`;
+        await mkdir(path, { recursive: true });
         const story = {
           classic: 'transition',
           lotus: 'lotus-folio',

@@ -48,6 +48,12 @@
   mask-size: 100% 100%;
 }
 
+/* Match the full fan's 475-unit radius and 192° sweep about the hinge at (0, 42). */
+.chartAnchor:has([data-artwork='mountain']):not([data-projection='true'])::after {
+  clip-path: circle(47.5% at 50% 54.2%);
+  mask-image: conic-gradient(from -96deg at 50% 54.2%, currentColor 192deg, transparent 192deg);
+}
+
 .chartAnchor svg {
   display: block;
   -webkit-tap-highlight-color: transparent;
