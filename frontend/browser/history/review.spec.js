@@ -39,7 +39,7 @@ test('historical wheel ignores drift, filters without mutation and survives resi
   await levels.first().click();
   await expectWheelPaper(svg);
   await expect(svg.locator('[data-selected=true]')).toHaveText('Lemon');
-  await svg.getByLabel('Fresh fruit', { exact: true }).dispatchEvent('click');
+  await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
   await svg.locator('[data-selected=true]').dispatchEvent('click');
   await expect(page.getByText(/80 °C/)).toHaveCount(1);
   await expect(page.getByText(/No measurements|No readings/)).toHaveCount(0);
