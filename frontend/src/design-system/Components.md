@@ -4,7 +4,7 @@ Import the following visual exports from `@/design-system` after loading the roo
 
 - Atoms — Button, IconButton, Link, Text, Heading, Input, Select, Textarea, Checkbox, Avatar, Icon, Star, Divider, Surface, Chip, Landscape
 - Molecules — FormField, Rating, NumberStepper, FlavorChip, FilterChip, ChipList, InfusionSelector, InfusionGroup, BrewingFields, BrewingSummary, EmptyState, Alert
-- Compositions — Panel, ScrollPanel, ScrollForm, ScrollTray, ScrollToolbar, ScrollSummary, RecordCard, ActionRow, Menu, Dialog, ListingLayout, WorkspaceLayout
+- Compositions — Panel, ScrollPanel, ScrollForm, ScrollTray, ScrollToolbar, ScrollSummary, RecordCard, ActionRow, Menu, Dialog, ListingLayout, Spread, WorkspaceLayout
 
 ```tsx
 <Panel>
@@ -80,6 +80,19 @@ Use `ArcLabel` inside an SVG centered at the origin. Pass the localized `label`,
 The label is centered at twelve o’clock. Set `rotation` in clockwise degrees
 when the parent does not rotate. Set `reverse` for lower arcs. The parent
 provides font, fill, accessible name and interaction.
+
+## Responsive spread
+
+Use `Spread` below the app header for a localized `title`, optional leaf
+`subtitle` and `description` beside one paper panel. Pass the panel contents
+as children and any page footer as `footer`. The introduction stacks above
+the panel at 820 px and narrower. The template supplies the main landmark
+and level-one heading.
+
+Place `<Landscape scene="terraces" feathered />` directly between the panel
+links and controls for a wide, decorative scene that fades on all four sides.
+The panel provides space for the fade. Standalone feathered landscapes stay
+within their container width. Omit `feathered` for the standard vertical wash.
 
 ## Hanging scrolls
 

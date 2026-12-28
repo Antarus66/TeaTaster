@@ -18,3 +18,6 @@ const meta = {
 
 export default meta;
 export const Standalone: StoryObj<typeof meta> = {};
+export const Feathered: StoryObj<typeof meta> = {
+  args: { scene: 'terraces', feathered: true },
+};

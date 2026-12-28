@@ -11,6 +11,32 @@
   );
 }
 
+.feathered {
+  width: auto;
+  margin: var(--tt-space-8) calc(-1 * var(--landscape-bleed, 0px)) var(--tt-space-12);
+  opacity: 1;
+  mask-image:
+    linear-gradient(transparent, var(--tt-color-ink) 23% 74%, transparent 99%),
+    linear-gradient(to right, transparent, var(--tt-color-ink) 13% 87%, transparent);
+  mask-composite: intersect;
+}
+
+@supports not (mask-composite: intersect) {
+  .feathered {
+    position: relative;
+    mask-image: none;
+  }
+
+  .feathered::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(var(--tt-color-panel), transparent 23% 74%, var(--tt-color-panel)),
+      linear-gradient(to right, var(--tt-color-panel), transparent 13% 87%, var(--tt-color-panel));
+  }
+}
+
 .art[data-landscape='hills'] {
   background-image: url('~@/design-system/assets/paper/hills.svg');
 }
