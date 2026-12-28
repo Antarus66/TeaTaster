@@ -15,3 +15,27 @@ Administrators SHALL be able to compose wheels from independently stored familie
 - **THEN** future starts receive its current version with the free alternatives and can retrieve each complete published tree by version
 - **AND** users without administrative permission cannot change the default
 - **AND** premium, missing or unpublished defaults are rejected without losing the previous default
+
+## MODIFIED Requirements
+
+### Requirement: Immediate publication
+Each successful reference catalog edit SHALL publish immutable T room and Lotus folio versions in one transaction. Other wheel compositions SHALL publish an immutable snapshot when an administrator explicitly publishes the wheel. Every named node MUST store all configured languages together in that version. English, Ukrainian and Czech labels MUST satisfy the same publication checks.
+
+#### Scenario: Reorganize the wheel
+- **WHEN** an administrator edits the reference catalog and adds a nested category, moves a leaf, changes order or color, or renames a node
+- **THEN** each completed edit is immediately visible to new sessions using those wheels and existing nodes retain their identities
+
+#### Scenario: Invalid structure
+- **WHEN** an edit would create a cycle or omit a required translation
+- **THEN** the edit fails and the published version remains intact
+
+#### Scenario: Concurrent editors
+- **WHEN** an administrator submits an edit based on an outdated version
+- **THEN** the server reports a conflict and preserves the newer changes
+
+#### Scenario: Publish all labels together
+- **WHEN** an administrator edits a label in any one language, moves a branch or restores a retired node
+- **THEN** new sessions using the updated reference wheel see one complete new version with the same IDs for existing nodes
+- **AND** earlier versions retain all their labels
+- **WHEN** a required name is missing or publication fails
+- **THEN** the edit and new version both roll back and the current version stays unchanged

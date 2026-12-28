@@ -3,10 +3,10 @@
 Tea Taster works with both settings empty. Each flag defaults to off. The
 `tea_taster_probe` flag exercises the session and hook without changing the UI.
 
-## Tasting styles
+## Tasting wheel picker
 
-The server-only boolean `tasting_styles` controls the entire Style picker for
-live tastings and private reviews. In [LaunchDarkly](https://app.launchdarkly.com/projects/default/flags/tasting_styles/targeting?env=test&selected-env=test)
+The server evaluates `tasting_styles` for the Wheel action in editable live
+tastings. Keep it on locally and off in production. In [LaunchDarkly](https://app.launchdarkly.com/projects/default/flags/tasting_styles/targeting?env=test&selected-env=test)
 use the desired environment and keep the off variation set to false. Check
 the active environment from the repository root with the following command.
 
@@ -14,11 +14,17 @@ the active environment from the repository root with the following command.
 docker compose exec api python manage.py check_feature_flag tasting_styles
 ```
 
-Off, missing or unavailable decisions remove the button and restore Classic.
-The view tabs and tasting data remain intact. Turning the flag on makes Classic
-and Lotus folio available. The separate `premium_styles` entitlement still
-controls the other choices. Refresh the session by refocusing the tab. Public
-reviews remain Classic regardless of the flag.
+Off, missing or unavailable decisions hide the picker. The draft keeps its
+selected version and all three views. When enabled, the gallery offers
+Minimalist, T room and Lotus folio. The three premium examples stay locked,
+including for accounts with a historical `premium_styles` grant. Refocus
+the tab to refresh the session.
+
+Private reviews always use their saved edition, including a previously
+available premium drawing. Public links keep the shared tree with the
+original public rendering and disclose no access or artwork metadata.
+Neither review offers the picker. The administrator's free default
+determines the initial wheel independently of the flag.
 
 ## Connect a LaunchDarkly environment
 

@@ -20,6 +20,22 @@ This sample tasting follows Spring Mist oolong through six infusions.
 
 ![Six stacked profiles showing how the aromas shift from jasmine and lemon to dark honey and sandal](docs/screenshots/taste-evolution-3d.webp)
 
+## Choosing a tasting wheel
+
+New tastings start on **Minimalist**. In [Django admin](http://127.0.0.1:8080/admin/tea/wheel/),
+select one published free wheel and run **Use as the default wheel**.
+This changes future starts. Existing drafts and private reviews keep their
+own version. The [Wheel action](docs/feature-flags.md#tasting-wheel-picker)
+lets a taster switch between Minimalist, T room and Lotus folio before saving.
+An immediate Undo restores any selections missing from the new wheel.
+
+To build a new wheel, create standalone category and leaf entries under
+Catalog nodes or reuse existing entries. Order the aromas in Families,
+then order the families in Wheels. Choose a supported drawing and artwork
+version 1, save the composition and run **Publish selected wheel**. Existing
+T room and Lotus folio publications follow the reference catalog editor.
+Premium options are examples only.
+
 ## Design handoff
 
 For live comparisons, run `npm run storybook` from `frontend/` and open [Pages → Prototypes](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--a). The [live index](frontend/stories/README.md#live-prototypes) links all 28 Aroma Atlas, design system and launch stories.

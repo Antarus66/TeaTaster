@@ -6,8 +6,8 @@ Proposed system for the [implementation roadmap](roadmap.md). The change specs d
 
 | Information | Authority | What the viewer sees later |
 | --- | --- | --- |
-| Wheel hierarchy, sibling order, colors, availability and versioned labels | Immutable wheel version chosen at Start | Everything offered at that time, including unselected and subsequently retired aromas |
-| Wheel markup and interaction | Current frontend renderer | The latest visualization of the pinned tree |
+| Wheel hierarchy, sibling order, colors, availability and versioned labels | Last immutable wheel version chosen before save | Everything offered at that time, including unselected and subsequently retired aromas |
+| Wheel artwork and interaction | Versioned renderer on the saved edition | Private review uses the saved drawing across all three views. Public review uses the shared tree and public drawing. |
 | Selected leaves and optional infusion assignments | Saved observation groups | Original picks, with All infusions and individual filters when tracked |
 | Tea name, type, producer and harvest year | Live personal tea record | Corrections propagate to all sessions, including shared results |
 | Time | Local Start instant plus separate server save time | History uses the immutable Start instant |
@@ -46,6 +46,12 @@ erDiagram
     TEA_TYPE ||--o{ TEA : classifies
     ACCOUNT ||--o{ TASTING : saves
     TEA ||--o{ TASTING : describes
+    WHEEL ||--o{ WHEEL_FAMILY : orders
+    FAMILY ||--o{ WHEEL_FAMILY : joins
+    FAMILY ||--o{ FAMILY_AROMA : orders
+    AROMA ||--o{ FAMILY_AROMA : joins
+    CATALOG_NODE ||--o| AROMA : identifies
+    CATALOG_NODE ||--o| FAMILY : identifies
     WHEEL_VERSION ||--o{ TASTING : pins
     TASTING ||--|{ OBSERVATION_GROUP : contains
     OBSERVATION_GROUP ||--|{ PICK : includes
@@ -54,7 +60,8 @@ erDiagram
 ```
 
 - **Catalog.** Administrators edit a relational tree with stable IDs. A transaction checks the expected head, validates the edit, writes the complete ordered active tree as an immutable JSONB snapshot and advances the head. Restore an existing identity for the same aroma. Allocate a new identity for a different aroma. Keep historical versions available for drafts that have never contacted the save API.
-- **Version format.** Each version has an ID, publication time, data schema revision and nested root. A node carries its ID, category or leaf kind, localized labels, color and ordered children where applicable. The synthetic root has no display name. An adapter translates older data revisions into the latest renderer. Stored content contains no markup or executable code.
+- **Composition.** A wheel orders families and each family orders reusable aromas. Family and aroma records retain the UUID of their catalog node. The original editor publishes T room and Lotus folio together. Other compositions publish explicitly. The head serializes publication and selection of one free default. A fresh seed starts on Minimalist.
+- **Version format.** Each version has an ID, publication time, data schema revision, nested root, edition and access class. Edition records a stable key, display name, renderer and artwork version. A node carries its ID, category or leaf kind, localized labels, color and ordered children where applicable. The synthetic root has no display name. An adapter translates older data revisions into the latest renderer. Stored content contains no markup or executable code.
 - **Tea.** Enforce matching owners between tea and tasting. Required fields are name and predefined type. Archiving hides a tea from active choices while preserving its historical references.
 - **Session.** Each tasting has a unique owner and draft ID pair, one tea, one wheel version and one tracking mode. A group holds a unique set of leaf IDs plus optional temperature (°C), water volume (ml), tea weight (g) and steeping duration (seconds). Tracked sessions have one group per used number from 1 through 20, allowing gaps. Untracked sessions have one unnumbered group. Scope aroma search by stable identity and resolve labels from each version.
 - **Sharing.** One optional current token per active tasting grants read-only access to the result. Revoke and trash permanently invalidate it. Restore leaves the tasting private. Reissue creates a fresh link with notes hidden by default.
@@ -62,12 +69,12 @@ erDiagram
 ## Draft and save protocol
 
 1. **Start.** Capture the click instant and request the current wheel. Persist the complete response, UTC start time and a new client draft ID together. Use the version returned for this Start request even if publication races with it. Resume automatically on ordinary return. An explicit second Start offers Resume or Discard and start new.
-2. **Pick.** Write every edit locally. The active page can continue offline with its cached wheel. Keep one active draft per browser identity. Use a schema revision for local format migration and a separate write revision to detect stale tabs. Preserve work and report failed storage writes.
+2. **Pick.** Write every edit locally. The Wheel action fetches the selected publication by ID and keeps compatible observations by UUID. Persist the complete replacement in one draft edit. A passive list identifies removed choices and their infusions. Undo restores the previous draft until the next edit. A failed or stale read leaves the existing draft intact. The active page can continue offline with its cached wheel. Keep one active draft per browser identity. Use a schema revision for local format migration and a separate write revision to detect stale tabs. Preserve work and report failed storage writes.
 3. **Track.** Start disabled. Keep a map of leaf IDs to infusion numbers, current number and separate session and per-infusion measurement fields. Re-enable restores assignments and prompts for every unassigned pick in the matrix. Explicit removal clears that selection. Group tracked chips by number, then sort by the current language.
 4. **Authenticate.** A guest starts sign-in by choosing a provider in tasting Details or from the header chooser. Bind the draft immediately on success, even if the form is cancelled. Only display an account draft to its verified owner. Logout hides it and optionally clears ordinary drafts for the departing account. Schema 4 expires ordinary drafts after 30 days since the last local edit. Cleanup preserves unconfirmed saves. Browser storage remains accessible through local browser tools. A fresh offline launch and cross-device draft sync are outside the scope.
 5. **Confirm.** Pick an active personal tea or create one inline. Collect optional brewing values, notes and a 1–5 star rating here. Send the original timestamp, pinned version ID, draft ID, tea choice, metadata and visible groups. Exclude hidden values and all infusion numbers when disabled.
 6. **Commit.** Derive owner from the session. Validate at least one picked leaf against the server's pinned snapshot, the tea, ranges and mode. Atomically persist the inline tea if needed, session, groups and picks. Replaying a confirmed draft with the same request returns its result. A differing retry is a conflict. After an uncertain response retain the submitted payload for retry. Clear local state only after matching acknowledgment.
-7. **Review.** Fetch the saved session and its pinned tree. A missing version is a recoverable display error. Substituting today's catalog would misrepresent the tasting. Only metadata edits are allowed. The historical wheel supports zoom, highlighting and filters.
+7. **Review.** Fetch the saved session, pinned tree and edition independently of current access. Legacy records use T room. A missing version is a recoverable display error. Substituting today's catalog would misrepresent the tasting. Only metadata edits are allowed. The historical wheel supports zoom, highlighting and filters.
 
 ## HTTP surface
 
@@ -81,7 +88,7 @@ defines the representations, conditional requests and recovery rules.
 | Resource under `/api/v2/` | Access and behavior |
 | --- | --- |
 | `session/` | GET discovers the guest or member and available controls. DELETE signs out the member with 204. |
-| `wheels/current/` and `wheels/{id}/` | GET reads a current or pinned publication. |
+| `wheels/current/` and `wheels/{id}/` | GET reads the default with free options or a pinned publication without options. |
 | `tea-types/`, `teas/` and `teas/{id}/` | Members GET types, pages and individual teas. POST creates a tea. PATCH edits, archives or reactivates it. |
 | `tastings/` and `tastings/{id}/` | Owners GET a filtered timeline or active detail. POST creates a result or replays its receipt. PATCH corrects metadata. |
 | `tastings/{id}/state/` | Owners GET or PATCH lifecycle state. Moving to trash revokes sharing. |
@@ -163,7 +170,7 @@ backend/
 | Accounts / data | None | Private details, export snapshot and confirmed erasure |
 | Retention | RecoveryPosition, RemovalEvent | Fixed lifetimes, removal journal and replay |
 | Collection | Tea, TeaType | Owner access, edits and archiving |
-| Wheels | CatalogNode, Head, WheelVersion, WheelTranslation | Publication, seed data, snapshots and pinned versions |
+| Wheels | CatalogNode, Wheel, Family, Aroma, WheelFamily, FamilyAroma, Head, WheelVersion, WheelTranslation | Publication, seed data, snapshots and pinned versions |
 | Tastings | Tasting, ObservationGroup, Pick, PurgedReceipt | Submission, replay, history and corrections |
 | Tastings / trash | None | Move, restore and bounded purge |
 | Sharing | ShareLink | Consent, grant revisions, revocation and public reads |
@@ -212,7 +219,7 @@ and [deployment fixture](../testing/deployment/application.py) with each move of
 
 1. **Tea edit.** Follow the URL to the owner-scoped generic view. Check writable fields with the serializer. Check that the corrected tea appears in history and shared results.
 2. **History.** Check the filter serializer, then the owner query. Exclude trash. Resolve choices and colors from the owner's pinned versions. Apply local dates and filters. Check ordering, page size, query count and the private response.
-3. **Save.** Start one transaction. Lock the owner. Fingerprint the original request with sorted, compact JSON. Parse the draft ID. Check for an existing result or a purged receipt before full validation. Return the original receipt with 200 for a match. Return 409 for different content. Check a new draft against its pinned wheel. Lock the active tea or create the inline tea. Save the tasting, groups and picks together. Return the receipt with 201. Check concurrent retries and rollback. Preserve immutable observations during corrections.
+3. **Save.** Start one transaction. Lock the owner. Fingerprint the original request with sorted, compact JSON. Parse the draft ID. Check for an existing result or a purged receipt before full validation. Return the original receipt with 200 for a match. Return 409 for different content. Reject new premium submissions and check each new draft against its pinned wheel. Lock the active tea or create the inline tea. Save the tasting, groups and picks together. Return the receipt with 201. Check concurrent retries and rollback. Preserve immutable observations during corrections.
 4. **Trash.** Lock the owner's tasting. Call sharing to revoke the grant inside the same transaction. Keep a restored tasting private. On purge lock the owner first. Check each matched trash occurrence under row lock and store its minimal receipt in the same transaction. Check competing writes, grant revisions, note consent and the public field list.
 
 The [verification requirements](specs/backend-architecture-verification/spec.md) apply to all backend changes.
