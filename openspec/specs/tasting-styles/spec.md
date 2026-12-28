@@ -7,39 +7,32 @@ Let a taster choose a coordinated visual treatment for the wheel and both profil
 ## Requirements
 
 ### Requirement: One gallery for three views
-A live tasting with an available wheel and an owner's private review SHALL start on Classic and offer one Style action in the header across Full wheel, Taste profile and Taste evolution 3D only when the session enables `tasting_styles`. A choice SHALL change only presentation for the open workspace. The gallery MUST distinguish the active style, available alternatives and locked previews.
+The application SHALL present one Wheel action in the header across Full wheel, Taste profile and Taste evolution 3D only for editable live drafts with an affirmative tasting_styles decision. The action MUST identify the active wheel, free choices and premium previews.
 
 #### Scenario: Free choices
-- **WHEN** a guest or account without an unlock opens Style
-- **THEN** the gallery presents Classic with its original wheel, profile and tower, and Lotus folio with Petals and Open blooms as the two usable choices
-- **AND** Ink currents with Brush wakes, Ink currents with Ripple pools and Mountain fan with Paper folds are the only locked entries
-- **WHEN** the visitor selects Lotus folio
-- **THEN** the dialog closes, the Style action names Lotus folio, and all three views use the linked presentation without another setup step
+- **WHEN** a guest or member opens Wheel
+- **THEN** Minimalist, T room and Lotus folio are selectable without payment
+- **AND** choosing a free edition applies its composition and corresponding artwork to all three views
+- **AND** Ink currents with Brush wakes, Ink currents with Ripple pools and Mountain fan with Paper folds remain preview-only until monetization is separately introduced
 
 #### Scenario: Granted choices
-- **WHEN** an account with the manual unlock selects any of the three additional entries
-- **THEN** its corresponding wheel, 2D profile and interactive 3D artwork apply to the current tasting
-- **AND** the two Ink currents choices use the same wheel and profile and differ in 3D
-- **AND** no checkout, price, purchase action or automatic grant appears
+- **WHEN** an account with a historical manual grant views a premium choice
+- **THEN** the example is available without checkout, price, purchase action or automatic grant
+- **AND** the two Ink currents samples share their wheel and profile and differ in 3D
 
 #### Scenario: Continue working
-- **WHEN** a taster changes an available style from a projection during inspection
-- **THEN** the same view, active infusion, trace or cell, panel and valid camera settings remain selected
-- **AND** navigating among the three views maintains the chosen style
-- **AND** a new workspace begins on Classic and no style is written into a tasting, draft, pending save or shared link
+- **WHEN** a taster switches from a projection
+- **THEN** the same view, active infusion, compatible selection, panel and valid camera settings remain
+- **AND** navigation among the three views maintains the chosen wheel
 
 #### Scenario: Public and unavailable states
-- **WHEN** a visitor opens a public tasting or the home wheel
-- **THEN** the existing Classic presentation stays available without a gallery, account lookup for styles or disclosure of owner access
-- **WHEN** a wheel is missing or still loading
-- **THEN** existing loading and recovery behavior remains and the gallery stays unavailable
+- **WHEN** a visitor opens a public tasting, home wheel, missing wheel or loading state
+- **THEN** there is no gallery or disclosure of owner access and loading and recovery remain usable
 
 #### Scenario: Disabled or unavailable styles
-- **WHEN** the decision is false, unknown or invalidated for any guest or member, including a premium account
-- **THEN** the complete Style button and gallery are absent and Classic remains available with all three views
-- **WHEN** the decision becomes unavailable or false during a non-Classic view or open preview
-- **THEN** the workspace closes the picker and returns to Classic without losing tasting data or changing the active view
-- **AND** enabling the flag again starts on Classic and still requires the entitlement for premium choices
+- **WHEN** the decision is missing, false or invalidated, a submission is pending, or the viewer is reviewing a saved or shared tasting
+- **THEN** the picker is absent and the pinned wheel remains available
+- **AND** a new tasting uses the administrator's current default independently of the flag
 
 ### Requirement: Static previews
 Every locked entry SHALL open an image viewer explicitly identifying the Spring Mist example. The viewer MUST use only fixed sample images. It MUST remain independent of current, pending, saved, shared and previously viewed tastings.
@@ -60,14 +53,25 @@ Every locked entry SHALL open an image viewer explicitly identifying the Spring 
 The gallery SHALL support English, Ukrainian and Czech, phone and desktop layouts, keyboard operation and reduced motion. Changes to access or drawing availability MUST leave the tasting usable.
 
 #### Scenario: Open and dismiss
-- **WHEN** a visitor opens Style by keyboard
+- **WHEN** a visitor opens Wheel by keyboard
 - **THEN** focus enters a labeled dialog, controls identify state without color alone and the background cannot be operated
-- **AND** on desktop the two free options sit above the three premium cards and on phones premium choices form a vertical list
+- **AND** wide screens show three square free cards above three square premium cards, while phone cards remain horizontal rows
 - **WHEN** the visitor returns from a preview or dismisses with Escape or Close
-- **THEN** focus returns to the gallery or its trigger respectively, with no change to style or tasting data
+- **THEN** focus returns to the gallery or its trigger respectively, with no change to the wheel or tasting data
 
 #### Scenario: Access changes
-- **WHEN** the account changes, signs out, loses its grant on session refresh or can no longer establish access for an active premium style
-- **THEN** premium choices return to preview mode and the workspace switches safely to Classic without moving any personal data between accounts
-- **WHEN** an additional drawing cannot render
-- **THEN** Classic remains usable with the same data and the viewer receives a localized explanation
+- **WHEN** access changes or a preview fails
+- **THEN** the visitor can exit and continue with the same data and no personal tasting appears as a sample
+
+### Requirement: Hover previews
+The gallery SHALL animate only the hovered wheel illustration on wide screens using a fixed example. Clicking a premium entry SHALL still open the static sample viewer.
+
+#### Scenario: Preview a wheel
+- **WHEN** a pointing device hovers over any wide-screen wheel with motion allowed
+- **THEN** it shows the wheel, taste profile, 3D evolution and return to the wheel while the pointer remains there
+- **AND** leaving the illustration stops playback and immediately restores the stationary wheel
+- **AND** no selection, local edit or tasting request occurs
+
+#### Scenario: Static interaction
+- **WHEN** the gallery is idle, on a phone, receiving a tap or keyboard focus, or reduced motion is requested
+- **THEN** the wheel preview stays still and selection and sample controls remain available

@@ -18,7 +18,7 @@ The active wheel SHALL visually mark selected leaves for the current infusion or
 - **THEN** the highlight clears until 1 is active again
 
 ### Requirement: Historical wheel
-Saved sessions SHALL use the latest interactive renderer with the complete original hierarchy, original English and Ukrainian names plus the Czech names reviewed for that exact version, order, colors and leaf set. Browsing a result SHALL be read-only.
+Saved sessions SHALL use their pinned artwork version with the complete original hierarchy, original English and Ukrainian names plus the Czech names reviewed for that exact version, order, colors and leaf set. Browsing a result SHALL be read-only.
 
 #### Scenario: Redesign and catalog drift
 - **WHEN** the renderer changes and an administrator subsequently renames, moves and retires nodes
@@ -32,6 +32,11 @@ Saved sessions SHALL use the latest interactive renderer with the complete origi
 - **WHEN** a viewer selects Čeština on a historical result whose categories, leaves and colors changed later
 - **THEN** the wheel, chips, accessible descriptions, profile table, trace selector and 3D labels use the historical Czech names for the same IDs
 - **AND** the viewer can inspect unselected and retired choices without editing the saved tasting or substituting the current catalog
+
+#### Scenario: Access ends
+- **WHEN** the owner reopens a saved premium tasting after losing access, a default changes or the gallery is disabled
+- **THEN** the owner can still inspect the original wheel, profile and tower without reselecting it or gaining a new entitlement
+- **AND** older records without a stored style keep their original tree using T room
 
 ### Requirement: Historical filtering
 Tracked history SHALL offer All infusions by default and a filter for each recorded number. Untracked history SHALL show all picks without numbered filters.
@@ -232,26 +237,24 @@ Saved review SHALL display the recorded optional intensity at the upper right of
 - **AND** intensity changes no historical sector color, typography or highlight weight
 
 ### Requirement: Style-independent catalog
-Every style SHALL render the complete Classic wheel version belonging to that tasting. Stable IDs, families, subgroup paths, ring membership, sibling order, localized names, measured profile angles and versioned colors MUST remain identical. The full wheel SHALL use the individual layout, typography, and selection treatment of its mockup. A different style MUST NOT require republishing the catalog, translating choices into a replacement vocabulary or changing historical data.
+Wheel selection SHALL support distinct compositions. A drawing for a given edition MUST preserve its complete stable identities, hierarchy, ring membership, order, localized names, measured angles and versioned colors.
 
 #### Scenario: Preserve the reference wheel
-- **WHEN** the current reference fixture is displayed with each available style
-- **THEN** all 120 aromas, 14 outer families, 12 subgroups, 10 taste and texture choices and 12 character choices remain available under their original IDs and paths
-- **AND** the 18 entries under Sweets and three under Sea retain their respective profile spans and all original children
-- **AND** the two English Lime choices retain distinct identities and paths in Fruits and Plants
-- **AND** switching languages changes the displayed translations without moving a choice
+- **WHEN** a taster switches between the original T room and Lotus folio editions
+- **THEN** all 120 outer aromas, 10 taste and texture choices, 12 character choices and their recorded strengths and assignments remain available under the same identities
+- **AND** the two meanings of Lime remain distinct
 
 #### Scenario: Preserve catalog edits and archived wheels
-- **WHEN** an administrator adds, retires, moves or renames a choice, including a change to family size or nesting
-- **THEN** new tastings use the updated hierarchy in every style and older records use the hierarchy of their own version
-- **AND** each family fits its actual contents and no style assumes a fixed number of families or ten choices per family
+- **WHEN** new families or choices are published
+- **THEN** their new edition reflects those changes while earlier versions retain all of their content
+- **AND** each drawing fits the actual family sizes
 
 #### Scenario: Preserve input and read-only review
-- **WHEN** a taster changes style after selecting outer, taste and character choices and assigning different strengths by infusion
-- **THEN** selections, highlights, strength markers, chip removal, keyboard and touch targeting and infusion assignments refer to the same IDs and values
-- **AND** the style change alone creates no draft revision, submission, tasting update or data migration
-- **WHEN** the owner changes style on an older saved result
-- **THEN** the wheel remains read-only, retaining the same selected infusion, filtering and recorded labels and colors
+- **WHEN** a taster changes an editable draft after selecting choices with different strengths per infusion
+- **THEN** all surviving choices retain their identities, assignments, highlights and strengths
+- **AND** the draft advances without submitting a tasting
+- **WHEN** the owner inspects an older result
+- **THEN** the original wheel remains read-only with its recorded labels, colors and filtering
 
 #### Scenario: Selection follows the artwork
 - **WHEN** a taster selects or removes a choice
