@@ -1,0 +1,931 @@
+/* Only the comparison rail stays identical across all three editions. */
+.book {
+  --sheet: var(--tt-color-panel);
+  --accent: var(--tt-color-star);
+  --leaf: var(--tt-color-green);
+  --rule: 1px solid var(--tt-color-rule);
+  --gutter: clamp(var(--tt-space-16), 4vw, 64px);
+  --inset: clamp(var(--tt-space-16), 2.4vw, var(--tt-space-40));
+  --space: clamp(var(--tt-space-18), 2.2vw, 32px);
+  height: 100dvh;
+  overflow: auto;
+  scroll-padding-top: 110px;
+  color: var(--tt-color-ink);
+  background: var(--tt-color-paper) var(--tt-paper-texture);
+  font: var(--tt-type-prominent)/1.5 var(--tt-font-body);
+}
+.book * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.bar,
+.nav,
+.editions,
+.tools,
+.brand,
+.inline,
+.row,
+.archive,
+.marks,
+.numbers {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  justify-content: space-between;
+  padding: var(--tt-space-10) var(--gutter);
+  gap: var(--tt-space-12);
+  border-bottom: var(--rule);
+  background: var(--sheet);
+}
+.brand {
+  font: 600 var(--tt-type-empty)/1.3 var(--tt-font-wordmark);
+  letter-spacing: -0.04em;
+  color: var(--leaf);
+  gap: var(--tt-space-10);
+  white-space: nowrap;
+}
+.bar button:enabled {
+  min-height: var(--tt-size-target);
+  color: var(--leaf);
+  font-weight: 500;
+  min-width: var(--tt-size-target);
+  display: grid;
+  place-items: center;
+}
+.nav button,
+.tools > button:first-child {
+  font-size: var(--tt-type-empty);
+}
+.nav select {
+  width: clamp(195px, 19vw, 286px);
+  height: var(--tt-size-target);
+  background: transparent;
+  border: 0;
+  font: 500 var(--tt-type-prominent) var(--tt-font-body);
+  text-align: center;
+  text-overflow: ellipsis;
+}
+.editions {
+  border: var(--rule);
+  padding: 2px;
+  background: var(--tt-color-paper);
+  border-radius: var(--tt-space-4);
+}
+.editions button:enabled {
+  font-size: var(--tt-type-body);
+  text-decoration: none;
+  border-radius: 2px;
+  white-space: nowrap;
+  min-height: 36px;
+  padding: var(--tt-space-4) var(--tt-space-12);
+}
+.editions button[aria-pressed='true']:enabled {
+  background: var(--leaf);
+  color: var(--tt-color-on-green);
+}
+.page {
+  width: min(1120px, 100% - var(--gutter) * 2);
+  margin: 0 auto;
+  padding-bottom: var(--tt-space-40);
+}
+.page[data-page='2'],
+.page:has(.result) {
+  width: min(1520px, 100% - var(--gutter));
+}
+.mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  padding-block: var(--space);
+  min-height: 158px;
+}
+.title {
+  display: grid;
+  gap: var(--tt-space-10);
+  position: relative;
+  z-index: 1;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-12);
+  font: 600 var(--tt-type-caption)/1.4 var(--tt-font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--leaf);
+}
+.eyebrow i {
+  width: var(--tt-space-40);
+  border-top: 1px solid var(--tt-color-control-line);
+}
+.sprig {
+  width: 185px;
+  position: absolute;
+  right: var(--space);
+  bottom: var(--tt-space-10);
+  color: var(--leaf);
+}
+.sprig svg {
+  display: block;
+  width: 100%;
+}
+.book:not([data-edition='original']) .page h1 {
+  font: 500 clamp(36px, 4.4vw, 60px)/1.1 var(--tt-font-heading);
+  letter-spacing: -0.045em;
+}
+.stack,
+.section,
+.paper,
+.record,
+.specimen,
+.login,
+.drawer {
+  display: grid;
+  align-content: start;
+  gap: var(--tt-space-18);
+  grid-template-columns: minmax(0, 1fr);
+}
+.stack {
+  gap: var(--space);
+}
+.columns,
+.trio,
+.pair,
+.profile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space);
+  align-items: start;
+}
+.page main.columns {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.columns {
+  column-gap: clamp(var(--tt-space-24), 5vw, 76px);
+}
+.trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pair {
+  gap: var(--tt-space-16);
+}
+.row,
+.inline,
+.archive {
+  gap: var(--tt-space-10);
+  flex-wrap: wrap;
+}
+.row,
+.marks {
+  justify-content: space-between;
+}
+.section {
+  border-top: var(--rule);
+  padding-block: var(--tt-space-18);
+  overflow: visible;
+}
+.paper,
+.specimen,
+.login {
+  padding: var(--inset);
+  background: var(--sheet);
+  border: var(--rule);
+}
+.specimen {
+  align-self: stretch;
+  align-content: space-between;
+  gap: var(--tt-space-18);
+}
+.stamp {
+  color: var(--accent);
+  font: 500 var(--tt-type-lead) var(--tt-font-heading);
+}
+.tea {
+  display: grid;
+  gap: var(--tt-space-6);
+}
+.login {
+  justify-items: center;
+  text-align: center;
+  padding-top: var(--tt-space-40);
+  color: var(--leaf);
+}
+.login > svg {
+  width: 56px;
+  height: 56px;
+}
+.record {
+  gap: var(--tt-space-12);
+}
+.page .note {
+  font: 400 var(--tt-type-sheet)/1.55 var(--tt-font-heading);
+  color: var(--tt-color-soft);
+  max-width: 35ch;
+}
+.types {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: var(--tt-space-16);
+  align-items: center;
+}
+.types b,
+.types strong {
+  font: 500 var(--tt-type-display)/1.2 var(--tt-font-heading);
+  letter-spacing: -0.06em;
+  color: var(--leaf);
+}
+.types strong {
+  font-family: var(--tt-font-body);
+  font-weight: 400;
+}
+.types div {
+  display: grid;
+  gap: var(--tt-space-4);
+}
+.swatches,
+.rhythm {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tt-space-8);
+  color: var(--tt-color-soft);
+  font-size: var(--tt-type-caption);
+  text-align: center;
+}
+.swatches div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.swatches i,
+.rhythm i {
+  display: block;
+  margin: 0 auto var(--tt-space-10);
+  height: 68px;
+  border: 1px solid var(--tt-color-chip-line);
+}
+.rhythm {
+  align-items: flex-end;
+  min-height: 120px;
+  padding-inline: var(--tt-space-8);
+}
+.rhythm i {
+  height: 82px;
+  background: var(--leaf);
+}
+.marks {
+  color: var(--leaf);
+  justify-content: space-around;
+}
+.marks > svg:nth-child(2) {
+  width: 86px;
+  height: 86px;
+  fill: currentColor;
+}
+.marks [role='img'] {
+  background: var(--leaf);
+  color: var(--sheet);
+}
+.book .archive button {
+  position: static;
+  box-shadow: none;
+}
+.line article > div:last-child {
+  flex-shrink: 0;
+}
+.page .line article {
+  padding-block: var(--tt-space-18);
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-12);
+  flex-wrap: wrap;
+}
+.filters select {
+  width: auto;
+  min-width: 120px;
+}
+.matrix > div,
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--tt-space-8);
+}
+.matrix label {
+  justify-self: center;
+}
+.numbers {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.page .work {
+  height: clamp(620px, 100dvh - 264px, 850px);
+  padding: 0;
+  gap: var(--space);
+  grid-template-columns: minmax(255px, 1fr) minmax(0, 2.4fr) minmax(255px, 1fr);
+}
+.wheel,
+.lens {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
+.wheel {
+  align-self: stretch;
+}
+.page .picks {
+  margin-block: var(--tt-space-16);
+}
+.profile {
+  grid-template-columns: minmax(0, 1.55fr) minmax(310px, 1fr);
+}
+.lens {
+  aspect-ratio: 1;
+  overflow: auto;
+}
+.lens > div {
+  display: grid;
+  grid-template: 100% / 100%;
+}
+.page .traces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tt-space-6);
+  max-height: 210px;
+  overflow: auto;
+  align-content: start;
+}
+.page .traces button {
+  justify-content: flex-start;
+  min-height: 40px;
+  text-align: left;
+}
+.page .traces button:has(> span:only-child) {
+  grid-column: 1/-1;
+}
+.drawer {
+  width: min(90vw, 360px);
+  padding: var(--tt-space-24);
+}
+.drawer > button {
+  justify-self: end;
+}
+.book :is(button, input, textarea, select, a):focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: var(--tt-state-focus-offset);
+}
+/* Tea Journal. Keep catalog hues on the component, including after a style switch. */
+.book:not([data-edition='original']) .page {
+  --tt-radius-control: 2px;
+  --tt-radius-panel: 2px;
+  --tt-radius-chip: 2px;
+  --tt-type-body: var(--tt-type-prominent);
+  --tt-type-caption: 13px;
+  --tt-size-control: 42px;
+  --tt-type-panel: var(--tt-type-empty);
+  --tt-type-card: var(--tt-type-phone-page);
+  --tt-weight-heading: 500;
+}
+.book:not([data-edition='original']) .page h2 {
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  line-height: 1.28;
+}
+.book:not([data-edition='original']) .page button {
+  text-underline-offset: var(--tt-space-4);
+}
+.book:not([data-edition='original'])
+  .page
+  :is(input:not([type='checkbox'], [type='range']), textarea, select) {
+  font: 400 var(--tt-type-lead)/1.45 var(--tt-font-body);
+}
+.book:not([data-edition='original']) .page :is(input, textarea)[aria-invalid='true'] {
+  border-color: var(--tt-color-error);
+}
+.book:not([data-edition='original']) .page .line[data-active='true'] article {
+  padding-inline: var(--tt-space-12);
+  box-shadow: inset 2px 0 var(--leaf);
+  background: var(--tt-color-tint);
+}
+.book:not([data-edition='original']) .page .record[data-active='true'] {
+  border-color: var(--leaf);
+}
+.book:not([data-edition='original']) .record button[aria-pressed='true'] {
+  color: var(--leaf);
+  font-weight: 600;
+}
+.book:not([data-edition='original']) .page .tea h2 {
+  font-size: clamp(34px, 3.8vw, 52px);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.book:not([data-edition='original']) .page .section > fieldset {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tt-space-16);
+}
+.book:not([data-edition='original']) .page .section > fieldset legend {
+  margin-bottom: var(--tt-space-14);
+  color: var(--leaf);
+}
+.book[data-edition='botanical']
+  .page
+  :is(input:not([type='checkbox'], [type='range']), select, textarea) {
+  border: 0;
+  border-bottom: 1px solid var(--tt-color-control-line);
+  border-radius: 0;
+  padding: var(--tt-space-8) var(--tt-space-4);
+  color: var(--tt-color-ink);
+  background: transparent;
+}
+.book[data-edition='botanical'] .page :is(input, select, textarea):focus {
+  border-bottom-color: var(--leaf);
+}
+.book[data-edition='botanical'] .page label:not(:has(input[type='checkbox'])) {
+  font-weight: 500;
+  color: var(--leaf);
+}
+.book[data-edition='botanical'] .page .section {
+  border: 0;
+  border-top: 1px solid var(--tt-color-control-line);
+  border-radius: 0;
+  background: transparent;
+  padding: var(--tt-space-18) 0;
+}
+.book[data-edition='botanical'] .specimen,
+.book[data-edition='botanical'] .paper,
+.book[data-edition='botanical'] .login {
+  border: 0;
+  box-shadow:
+    inset 0 2px var(--leaf),
+    0 1px 0 var(--tt-color-rule);
+}
+.book[data-edition='botanical'] .record {
+  background: transparent;
+  padding-inline: 0;
+  border: 0;
+  border-bottom: var(--rule);
+}
+.book[data-edition='botanical'] .page .chip {
+  background-image: linear-gradient(var(--sheet), var(--sheet));
+  color: var(--tt-color-ink) !important;
+  font-size: var(--tt-type-prominent);
+  border: 0;
+  gap: var(--tt-space-8);
+  min-height: 32px;
+  padding: var(--tt-space-4) var(--tt-space-8);
+}
+.book[data-edition='botanical'] .chip::before {
+  content: '';
+  border-radius: var(--tt-radius-round);
+  width: var(--tt-space-12);
+  height: var(--tt-space-12);
+  flex-shrink: 0;
+  background-color: inherit;
+  box-shadow: inset 0 0 0 1px var(--tt-color-chip-line);
+}
+.book[data-edition='botanical'] .scroll > section {
+  box-shadow: none;
+  background: var(--sheet);
+  border: 0;
+  border-top: 2px solid var(--leaf);
+  border-bottom: var(--rule);
+  padding: var(--tt-space-18);
+}
+.book[data-edition='botanical'] .scroll > section > h2 {
+  text-align: start;
+  background: none;
+  padding: 0;
+}
+.book[data-edition='botanical'] .scroll > span {
+  display: none;
+}
+.book[data-edition='botanical'] .picks {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--tt-space-4);
+  justify-items: start;
+}
+.book[data-edition='botanical'] .picks button {
+  width: 100%;
+  border-bottom: var(--rule);
+}
+.book[data-edition='botanical'] .picks .chip > span {
+  flex: 1;
+  text-align: left;
+}
+.book[data-edition='botanical'] .picks .chip > svg {
+  margin-left: auto;
+}
+.book[data-edition='botanical'] .page .picks .chip {
+  min-height: var(--tt-size-target);
+}
+.book[data-edition='botanical']
+  .page
+  .scroll
+  > section
+  > div
+  > [role='group']
+  > button[aria-pressed],
+.book[data-edition='botanical'] .matrix button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font: 500 var(--tt-type-sheet) var(--tt-font-heading);
+}
+.book[data-edition='botanical']
+  .page
+  :is(.scroll > section > div > [role='group'], .matrix)
+  button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--leaf);
+  color: var(--leaf);
+}
+.book[data-edition='botanical'] .page .scroll button[aria-expanded] {
+  background: transparent;
+  border: var(--rule);
+  box-shadow: none;
+  color: var(--leaf);
+  padding: var(--tt-space-8);
+}
+.book[data-edition='botanical'] .section > div:has(input[type='range']) {
+  box-shadow: none;
+  background: var(--sheet);
+  width: 100%;
+  border: var(--rule);
+}
+.book[data-edition='wash'] {
+  --sheet: var(--tt-color-panel);
+  --leaf: color-mix(in srgb, var(--tt-color-green) 75%, var(--tt-color-ink));
+  background-color: color-mix(in srgb, var(--tt-color-rule) 22%, var(--tt-color-paper));
+}
+.book[data-edition='wash'] .page {
+  --tt-radius-control: var(--tt-space-6);
+  --tt-radius-panel: var(--tt-space-6);
+  --tt-radius-chip: var(--tt-space-14);
+  --tt-color-green: var(--leaf);
+}
+.book[data-edition='wash'] .mast {
+  isolation: isolate;
+  justify-content: center;
+  text-align: center;
+  margin: var(--tt-space-16) auto var(--space);
+  border-block: 1px solid var(--tt-color-control-line);
+  min-height: 150px;
+}
+.book[data-edition='wash'] .title {
+  justify-items: center;
+}
+.book[data-edition='wash'] .mast > [data-landscape] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-height: 100%;
+  width: min(43%, 430px);
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent 15%, var(--tt-color-ink) 65%);
+  opacity: 0.74;
+}
+.book[data-edition='wash'] .section,
+.book[data-edition='wash'] .record,
+.book[data-edition='wash'] .paper,
+.book[data-edition='wash'] .specimen,
+.book[data-edition='wash'] .login {
+  background: var(--sheet) var(--tt-paper-texture);
+  border: 1px solid var(--tt-color-control-line);
+  padding: var(--tt-space-24);
+  border-radius: var(--tt-space-6);
+}
+.book[data-edition='wash'] .section > h2,
+.book[data-edition='wash'] .paper > h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-12);
+  text-align: center;
+  justify-content: center;
+}
+.book[data-edition='wash'] :is(.section, .paper) > h2::before,
+.book[data-edition='wash'] :is(.section, .paper) > h2::after {
+  content: '';
+  border-top: var(--rule);
+  flex: 1;
+}
+.book[data-edition='wash'] .swatches i {
+  width: min(68px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.book[data-edition='wash']
+  .page
+  :is(input:not([type='checkbox'], [type='range']), select, textarea) {
+  background: var(--tt-color-paper);
+  border-radius: var(--tt-space-4);
+  padding: var(--tt-space-8);
+}
+.book[data-edition='wash'] .page .chip {
+  font-size: var(--tt-type-prominent);
+  padding: var(--tt-space-6) var(--tt-space-10);
+}
+.book[data-edition='wash'] .columns {
+  column-gap: var(--space);
+}
+.book[data-edition='wash'] .specimen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  align-content: space-between;
+}
+.book[data-edition='wash'] .specimen > [data-landscape] {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  opacity: 0.16;
+  z-index: -1;
+}
+.book[data-edition='wash'] .scroll > section {
+  box-shadow: none;
+  border-block-width: var(--tt-space-12);
+}
+.book[data-edition='wash'] .scroll > span {
+  display: none;
+}
+:global(body):has(.book:not([data-edition='original'])) [role='dialog'] {
+  background: var(--tt-color-panel);
+  color: var(--tt-color-ink);
+  border-radius: var(--tt-space-4);
+  border-top: 3px solid var(--tt-color-green);
+}
+:global(body):has(.book[data-edition='wash']) [role='dialog'] {
+  background: var(--tt-color-panel) var(--tt-paper-texture);
+  border-block: var(--tt-space-10) double var(--tt-color-green);
+}
+:global(body):has(.book:not([data-edition='original'])) [role='dialog'] h2 {
+  font: 500 var(--tt-type-phone-page)/1.4 var(--tt-font-heading);
+}
+/* Give long tasting notes and the last action separate space. */
+.book:not([data-edition='original']) .scroll textarea[data-density] {
+  height: 92px;
+}
+.book:not([data-edition='original']) .scroll form > button:last-child {
+  margin-top: var(--tt-space-16);
+}
+.book[data-edition='botanical'] .scroll form > button:last-child {
+  margin-top: auto;
+}
+.book[data-edition='botanical'] .scroll form > fieldset {
+  padding-bottom: var(--tt-space-16);
+}
+.book[data-edition='botanical'] .scroll section[aria-current] {
+  background: transparent;
+  padding-inline: 0;
+  border-bottom: 0;
+}
+.book[data-edition='botanical'] .scroll section[aria-current] > div:first-child {
+  text-align: left;
+  color: var(--leaf);
+  margin-bottom: var(--tt-space-8);
+  font-size: var(--tt-type-lead);
+}
+.book[data-edition='botanical'] .scroll section[aria-current] .picks {
+  margin-bottom: var(--tt-space-18);
+}
+.book[data-edition='botanical'] .scroll .picks button .chip {
+  padding-left: 0;
+}
+.book[data-edition='botanical'] .scroll form fieldset {
+  margin-inline: 0;
+}
+.book[data-edition='botanical'] .page input[aria-invalid='true'] {
+  border-bottom: 2px solid var(--tt-color-error);
+}
+.book[data-edition='wash'] .page .mast [data-landscape] {
+  mask-image: linear-gradient(90deg, transparent 30%, var(--tt-color-ink) 80%);
+}
+.book[data-edition='wash'] .page .mast .title {
+  max-width: min(100%, 800px);
+}
+.book[data-edition='wash'] .page .mast h1 {
+  font-size: clamp(34px, 3.8vw, 52px);
+}
+.book:not([data-edition='original']) .traces button {
+  min-height: var(--tt-size-target);
+}
+.book .page .paper:focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+}
+@media (max-width: 1120px) {
+  .brand span {
+    display: none;
+  }
+  .bar {
+    padding-inline: var(--tt-space-16);
+  }
+  .page .work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+  .wheel {
+    grid-row: 1;
+    grid-column: 1/-1;
+    width: min(78vw, 620px);
+    aspect-ratio: 1;
+    justify-self: center;
+  }
+  .scroll {
+    height: 620px;
+  }
+  .trio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .types {
+    grid-template-columns: auto 1fr;
+  }
+  .types b,
+  .types strong {
+    font-size: var(--tt-type-page);
+  }
+}
+@media (max-width: 860px) {
+  .bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--tt-space-4);
+    padding: var(--tt-space-6) var(--tt-space-12);
+  }
+  .nav {
+    justify-self: center;
+  }
+  .nav select {
+    width: min(46vw, 310px);
+  }
+  .editions {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-self: center;
+    width: min(100%, 480px);
+  }
+  .editions button:enabled {
+    flex: 1;
+    min-width: 0;
+    padding-inline: var(--tt-space-4);
+  }
+  .columns,
+  .trio,
+  .profile,
+  .page .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page {
+    max-width: 620px;
+  }
+  .page[data-page='2'] {
+    max-width: 680px;
+  }
+  .page .work {
+    grid-template-rows: auto auto auto;
+  }
+  .wheel {
+    width: 100%;
+  }
+  .scroll {
+    height: auto;
+    min-height: auto;
+  }
+  .book .scroll > section > div:has(section[aria-current]) {
+    flex: 1 0 auto;
+    overflow: visible;
+    padding-bottom: var(--tt-space-16);
+  }
+  .book .scroll > section {
+    overflow: visible;
+  }
+  .book .scroll form {
+    overflow: visible;
+  }
+  .profile {
+    gap: var(--tt-space-18);
+  }
+  .page .traces {
+    max-height: 240px;
+  }
+  .types {
+    grid-template-columns: auto 1fr auto 1fr;
+  }
+  .mast {
+    min-height: 134px;
+  }
+  .title {
+    max-width: calc(100% - 115px);
+  }
+  .sprig {
+    width: 120px;
+    right: 0;
+    bottom: var(--space);
+  }
+  .book[data-edition='wash'] .title,
+  .book[data-edition='original'] .title {
+    max-width: 100%;
+  }
+  .book[data-edition='wash'] .page .mast h1 {
+    font-size: clamp(28px, 6vw, 36px);
+  }
+  .book[data-edition='wash'] .mast > [data-landscape] {
+    width: 64%;
+    opacity: 0.27;
+  }
+  .book .page h1,
+  .book:not([data-edition='original']) .page h1 {
+    font-size: clamp(28px, 6vw, 36px);
+    line-height: 1.16;
+  }
+  .eyebrow {
+    letter-spacing: 0.105em;
+    font-size: 11px;
+    gap: var(--tt-space-8);
+  }
+  .eyebrow i {
+    width: var(--tt-space-18);
+  }
+  .page .section {
+    padding-block: var(--tt-space-16);
+  }
+  .book[data-edition='wash'] .page :is(.section, .specimen, .login, .record, .paper) {
+    padding: var(--tt-space-16);
+  }
+  .bar .tools {
+    gap: 0;
+  }
+}
+@media (max-width: 540px) {
+  .bar {
+    padding-inline: var(--tt-space-8);
+  }
+  .bar .brand {
+    display: none;
+  }
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .nav {
+    justify-self: stretch;
+  }
+  .nav select {
+    width: 100%;
+    font-size: var(--tt-type-body);
+  }
+  .bar .nav button,
+  .bar .tools button {
+    min-width: 40px;
+  }
+  .bar .editions button {
+    font-size: var(--tt-type-caption);
+  }
+  .bar .editions button:first-child {
+    flex: 0.85;
+  }
+  .title {
+    max-width: calc(100% - 94px);
+  }
+  .sprig {
+    width: 94px;
+  }
+  .mast {
+    min-height: 126px;
+  }
+  .types {
+    gap: var(--tt-space-8);
+  }
+  .types b,
+  .types strong {
+    font-size: var(--tt-type-phone-page);
+  }
+  .swatches i {
+    height: 50px;
+  }
+  .book .page .swatches {
+    font-size: 11px;
+  }
+  .line article {
+    gap: var(--tt-space-6);
+  }
+  .book .line article > div:last-child {
+    gap: 0;
+  }
+  .book[data-edition='wash'] .mast {
+    min-height: 116px;
+    margin-top: var(--tt-space-10);
+  }
+  .book[data-edition='wash'] .page .section > fieldset {
+    gap: var(--tt-space-10);
+  }
+  .book .page .section > div:has(input[type='range']) {
+    max-width: 100%;
+  }
+}
