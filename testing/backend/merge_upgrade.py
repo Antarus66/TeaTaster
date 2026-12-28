@@ -10,6 +10,8 @@ MERGED = ("tea", "0017_merge_styles_and_terms")
 CATALOG = ("tea", "0018_wheel_catalog")
 DISMISSALS = ("tea", "0020_termsnoticedismissal")
 AVAILABILITY = ("tea", "0019_wheel_availability")
+JOINED = ("tea", "0021_merge_shino_terms")
+SHINO = ("tea", "0020_shino")
 
 
 def check_history(start):
@@ -51,15 +53,20 @@ def check_history(start):
     other = LAUNCH if start == STYLES else STYLES
     assert other not in executor.loader.applied_migrations
     assert not executor.loader.graph.nodes[MERGED].operations
-    assert executor.loader.graph.leaf_nodes("tea") == [DISMISSALS]
+    assert not executor.loader.graph.nodes[JOINED].operations
+    assert executor.loader.graph.leaf_nodes("tea") == [JOINED]
     executor.migrate([CATALOG])
     executor = MigrationExecutor(connection)
     executor.migrate([AVAILABILITY])
     executor = MigrationExecutor(connection)
     assert not executor.migration_plan([AVAILABILITY])
-    executor.migrate([DISMISSALS])
+    branch = SHINO if start == STYLES else DISMISSALS
+    executor.migrate([branch])
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan([DISMISSALS])
+    assert not executor.migration_plan([branch])
+    executor.migrate([JOINED])
+    executor = MigrationExecutor(connection)
+    assert not executor.migration_plan([JOINED])
     assert {
         STYLES,
         LAUNCH,
@@ -67,8 +74,10 @@ def check_history(start):
         CATALOG,
         AVAILABILITY,
         DISMISSALS,
+        SHINO,
+        JOINED,
     } <= executor.loader.applied_migrations.keys()
-    models = executor.loader.project_state([DISMISSALS]).apps
+    models = executor.loader.project_state([JOINED]).apps
     assert not models.get_model("tea", "TermsNoticeDismissal").objects.exists()
     restored = models.get_model("tea", "Identity").objects.get(user_id=user.pk)
     assert restored.pk == identity.pk and restored.premium_styles is (start == STYLES)
@@ -82,4 +91,4 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", DISMISSALS[1])
+    print("Verified", start[1], "through", JOINED[1])

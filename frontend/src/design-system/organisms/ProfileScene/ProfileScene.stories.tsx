@@ -15,6 +15,7 @@ import {
   minimalTree,
   infusions,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { shinoData } from '@stories/profile/shino';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
 const minimalData = { tree: minimalTree, groups: infusions, tracking: true };
@@ -40,11 +41,14 @@ function SceneExample({
 }: Example) {
   const { t } = useTranslation();
   const id = useId();
-  const data = flowing
-    ? flowingData
-    : style === 'minimalist'
-      ? minimalData
-      : profileFixtures[fixture];
+  const data =
+    style === 'shino'
+      ? shinoData
+      : flowing
+        ? flowingData
+        : style === 'minimalist'
+          ? minimalData
+          : profileFixtures[fixture];
   const [state, set] = useState<ProfileState>({
     ...profileState,
     view,
@@ -252,3 +256,25 @@ export const LotusSession: Story = { args: { style: 'lotus', fixture: 'session' 
 export const SparseInk: Story = { args: { style: 'brush', fixture: 'sparse' } };
 export const EmptyFan: Story = { args: { style: 'folds', fixture: 'inner' } };
 export const Transition: Story = { args: { view: 'wheel' } };
+
+const checkPetals: Story['play'] = async ({ canvasElement }) => {
+  await waitFor(
+    async () => {
+      const stage = canvasElement.querySelector('[data-surface="painted-petals"]');
+      await expect(stage).toHaveAttribute(
+        'data-points',
+        stage?.getAttribute('data-ready') === '2d' ? '8' : '43',
+      );
+    },
+    { timeout: 10000 },
+  );
+};
+export const ShinoProfile: Story = {
+  args: { style: 'shino', view: 'profile', selection: { kind: 'group', number: 2 }, names: false },
+  play: checkPetals,
+};
+export const ShinoTower: Story = {
+  args: { style: 'shino', view: 'tower' },
+  globals: phone,
+  play: checkPetals,
+};

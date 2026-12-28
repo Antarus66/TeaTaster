@@ -194,3 +194,80 @@ def _seed_minimalist(registry, wheel):
         edition=edition_metadata(wheel),
     )
     wheel.save(update_fields=["current"])
+
+
+def _shino_categories():
+    for index, family in enumerate(read_seed("shino")):
+        key = f"shino-family-{index}"
+        yield key, None, index, family
+        for position, group in enumerate(family["groups"]):
+            yield f"shino-group-{index}-{position}", key, position, group
+
+
+def _shino_membership(registry, wheel, aromas):
+    node = registry.get_model("tea", "CatalogNode")
+    family = registry.get_model("tea", "Family")
+    member = registry.get_model("tea", "WheelFamily")
+    link = registry.get_model("tea", "FamilyAroma")
+    labels = {
+        note["id"]: note for row in read_seed("minimalist") for note in row["notes"]
+    }
+    categories = {}
+    groups, links = [], []
+    for key, parent, index, raw in _shino_categories():
+        entry = node(
+            seed=key,
+            position=index,
+            kind="category",
+            color=raw["color"],
+            standalone=True,
+            **{lang: raw[lang] for lang in LANGUAGES},
+        )
+        category = categories[key] = family(node=entry)
+        groups.append(
+            member(
+                wheel=wheel,
+                family=category,
+                position=index,
+                parent=categories.get(parent),
+            )
+        )
+        for position, seed in enumerate(raw.get("aromas", [])):
+            aroma = aromas[seed]
+            aliases = {
+                lang: labels[seed][lang]
+                for lang in LANGUAGES
+                if getattr(aroma.node, lang) != labels[seed][lang]
+            }
+            links.append(
+                link(family=category, aroma=aroma, position=position, labels=aliases)
+            )
+    node.objects.bulk_create([item.node for item in categories.values()])
+    family.objects.bulk_create(categories.values())
+    member.objects.bulk_create(groups)
+    link.objects.bulk_create(links)
+    return build_composition(groups, links)
+
+
+@transaction.atomic
+def seed_shino(registry=apps):
+    head = registry.get_model("tea", "Head").objects.select_for_update().first()
+    wheels = registry.get_model("tea", "Wheel").objects
+    if not head or not head.default_wheel_id or wheels.filter(key="shino").exists():
+        return
+    seeds = [s for *_, row in _shino_categories() for s in row.get("aromas", [])]
+    items = (
+        registry.get_model("tea", "Aroma")
+        .objects.select_for_update()
+        .select_related("node")
+        .filter(node__seed__in=seeds, node__retired=False, node__ring="")
+    )
+    aromas = {item.node.seed: item for item in items}
+    if len(aromas) != len(seeds):
+        # A local retirement must not silently return as a new offer.
+        return
+    wheel = wheels.create(key="shino", name="Shino", style="shino")
+    wheel.current = registry.get_model("tea", "WheelVersion").objects.create(
+        root=_shino_membership(registry, wheel, aromas), edition=edition_metadata(wheel)
+    )
+    wheel.save(update_fields=["current"])

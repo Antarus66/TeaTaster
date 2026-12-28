@@ -376,7 +376,7 @@ def review_minimalist_upgrade():
     call_command("seed_wheel")
     current = read(guest, "wheels/current/")
     assert current["revision"] == 3 and current["edition"]["artwork_version"] == 2
-    assert WheelVersion.objects.count() == 5
+    assert WheelVersion.objects.count() == 6
     assert read(owner, path) == saved
     assert read(owner, "tastings/") == timeline
     assert read(owner, grant) == published
@@ -393,10 +393,12 @@ def review_minimalist_upgrade():
 
     call_command("seed_wheel", "--restore-minimalist-v1")
     call_command("seed_wheel")
-    assert read(guest, "wheels/current/") == original
+    restored = read(guest, "wheels/current/")
+    shino = next(row for row in current["alternatives"] if row["key"] == "shino")
+    assert restored == original | {"alternatives": [*original["alternatives"], shino]}
     assert read(owner, new_path) == new_result
     assert read(guest, public) == shared
-    assert WheelVersion.objects.count() == 5
+    assert WheelVersion.objects.count() == 6
     return True
 
 

@@ -8,6 +8,7 @@ const options: WheelOption[] = [
   { id: 4, key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 2 },
   { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
   { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
+  { id: 5, key: 'shino', name: 'Shino', style: 'shino', artwork_version: 1 },
 ];
 
 type GalleryProps = { granted?: boolean; previews?: WheelPreviewKey[]; choices?: WheelOption[] };

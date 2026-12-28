@@ -267,6 +267,15 @@ every choice on the face. Miniatures and projections are inert.
 
 See Organisms / Aroma circle / Flowing hues, Family browser, Style gallery /
 Flowing hues and Profile scene / Flowing hues Profile and Tower.
+Shino uses its own published tree and versioned artwork. Put `ShinoShelf`
+in the selection pane under `ProfileWorkspace` so a family or subgroup
+can open the aroma list. Compact wheels use this list for selection.
+Reviews use the same shelf in read-only mode. The shared profile renderer
+aligns measurements to the full Shino rim. Shino uses Painted Petals for both
+Taste profile and Taste evolution 3D in live and saved tastings. The petals and
+brush marks remain visible while the crackle texture loads. See Organisms / Aroma circle /
+Shino for live, phone and review examples.
+
 See Organisms / Profile scene / Minimalist, Minimalist Profile and Minimalist
 Tower. Organisms / Style gallery covers Free, Select Lotus, Phone, Sample,
 Czech Sample and Missing Image.

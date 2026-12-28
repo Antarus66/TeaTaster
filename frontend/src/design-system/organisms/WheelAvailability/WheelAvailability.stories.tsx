@@ -19,6 +19,7 @@ const initial: WheelRow[] = [
   },
   { id: '2', key: 'room', name: 'Tea Room', style: 'classic', enabled: true, primary: false },
   { id: '3', key: 'lotus', name: 'Lotus folio', style: 'lotus', enabled: false, primary: false },
+  { id: '5', key: 'shino', name: 'Shino', style: 'shino', enabled: true, primary: false },
   { id: 'brush', style: 'brush', enabled: true, primary: false },
   { id: 'ripple', style: 'ripple', enabled: false, primary: false },
   { id: 'folds', style: 'folds', enabled: true, primary: false },

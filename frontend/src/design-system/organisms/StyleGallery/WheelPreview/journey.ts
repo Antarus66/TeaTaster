@@ -1,4 +1,5 @@
-import { paint } from '@/design-system/profile/projection/paint';
+import { shinoAngles } from '@/shared/models/wheel';
+import { paint, type ProfileSurface } from '@/design-system/profile/projection/paint';
 import { initialCamera, projection, stops } from '@/design-system/profile/projection/projection';
 import type { PremiumStyle, TastingStyle } from '@/design-system/profile/styles/catalog';
 import { profileGeometry } from '@/shared/models/profile';
@@ -7,10 +8,11 @@ import {
   flowingTree,
   infusions,
   profileTree,
+  shinoTree,
   minimalTree,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
-export type PreviewKey = 'minimal' | 'room' | 'lotus' | PremiumStyle;
+export type PreviewKey = 'shino' | 'minimal' | 'room' | 'lotus' | PremiumStyle;
 
 export function presentation(key: PreviewKey): TastingStyle {
   return key === 'minimal' ? 'minimalist' : key === 'room' ? 'classic' : key;
@@ -21,6 +23,7 @@ const standard = profileGeometry({ ...spring, tree: profileTree });
 const minimal = profileGeometry({ ...spring, tree: minimalTree });
 const glazed = profileGeometry({ ...spring, tree: flowingTree }, true);
 
+const shino = profileGeometry({ ...spring, tree: shinoTree }, false, shinoAngles(shinoTree));
 const view: ProfileState = {
   view: 'profile',
   panel: 'table',
@@ -56,9 +59,10 @@ export function play(
   size: number,
   failed: () => void,
   setFanOpening: (progress: number) => void,
+  currentSurface: () => ProfileSurface | undefined,
   flowing = false,
 ) {
-  const model = flowing ? glazed : key === 'minimal' ? minimal : standard;
+  const model = flowing ? glazed : key === 'shino' ? shino : key === 'minimal' ? minimal : standard;
   const labels = new Map(
     model.outer.map((leaf) => [leaf.id, { name: leaf.label('en'), color: leaf.getColor() }]),
   );
@@ -101,7 +105,7 @@ export function play(
     disk.style.setProperty('--unfold', String(frame.unfold));
     disk.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     canvas.dataset.view = time === 0 ? 'wheel' : time <= stops.profile ? 'profile' : 'tower';
-    paint(ctx, frame, model, view, labels, [], undefined, style);
+    paint(ctx, frame, model, view, labels, [], undefined, style, currentSurface());
   }
   pending = requestAnimationFrame(draw);
   return restore;

@@ -218,7 +218,7 @@ test('only the hovered illustration animates and leaving restores the wheel', as
   const before = await snapshot(page);
   const gallery = page.getByRole('dialog');
   const cards = gallery.locator('[data-style]');
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
 
   for (const card of await cards.all()) {
     const bounds = await card.boundingBox();
@@ -235,6 +235,9 @@ test('only the hovered illustration animates and leaving restores the wheel', as
     await expect(preview.locator('canvas')).toHaveAttribute('data-view', view);
   }
 
+  await gallery.locator('[data-preview=shino]').hover();
+  await expect(canvas).toHaveAttribute('data-surface', 'painted-petals');
+  await expect(canvas).toHaveAttribute('data-view', 'tower');
   await page.mouse.move(1, 1);
   await expect(canvas).toHaveCount(0);
   expect(await snapshot(page)).toEqual(before);
@@ -276,4 +279,72 @@ test('saving a switched wheel pins its artwork and observations across reloads',
   await expect(page.locator('[data-artwork=lotus] [data-selected=true]')).toHaveText('Lemon');
   await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
   await expect(trigger(page)).toHaveCount(0);
+});
+
+async function checkPaintedPetals(page) {
+  await tab(page, 'Taste profile').click();
+  await expect(page.locator('[data-surface=painted-petals][data-ready="2d"]')).toHaveAttribute(
+    'data-points',
+    '1',
+  );
+  await tab(page, 'Taste evolution 3D').click();
+  await expect(page.locator('[data-surface=painted-petals][data-ready="3d"]')).toHaveAttribute(
+    'data-points',
+    '1',
+  );
+}
+
+test('saving Shino pins its artwork and observations across reloads', async ({ page }) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await enableStyles(page);
+  const { get } = await fixture(page);
+  await page.goto('/new-degustation');
+  await lemon(page).press('4');
+  await page.getByText('New tea', { exact: true }).click();
+  const tea = 'Shino tasting ' + Date.now();
+  await page.getByLabel('Tea name').fill(tea);
+  await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+  await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Warm finish');
+  await choose(page, 'shino');
+  await expect(trigger(page)).toHaveAccessibleName(/Shino/);
+  await expect(page.getByLabel('Tea name')).toHaveValue(tea);
+  await expect(page.getByRole('textbox', { name: 'Notes' })).toHaveValue('Warm finish');
+  await expect(page.locator('[data-artwork=shino] [data-ring=outer]')).toHaveCount(136);
+  await expect(lemon(page)).toHaveAttribute('aria-pressed', 'true');
+  await checkPaintedPetals(page);
+  await tab(page, 'Full wheel').click();
+  const { wheel, picks } = await snapshot(page);
+  await page.getByText('Save tasting', { exact: true }).click();
+  await expect(page).toHaveURL(/saved=/);
+  const id = new URL(page.url()).searchParams.get('saved');
+  const result = await get('tastings/' + id + '/');
+  expect(result.wheel.id).toBe(wheel.id);
+  expect(result.wheel.edition).toEqual(wheel.edition);
+  expect(result.wheel.alternatives).toBeUndefined();
+  expect(result.groups[0].picks).toEqual(Object.keys(picks));
+  expect(result.notes).toBe('Warm finish');
+  expect((await get('wheels/current/')).edition.key).toBe('minimal');
+  await page.goto('/tastings/' + id);
+  await page.reload();
+  await expect(page.locator('[data-saved-wheel=shino]')).toBeVisible();
+  await expect(page.locator('[data-artwork=shino] [data-selected=true]')).toHaveText('Lemon');
+  await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
+  await expect(trigger(page)).toHaveCount(0);
+  await checkPaintedPetals(page);
+});
+
+test.describe('Shino on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test('Shino lists citrus and picks Lemon by touch', async ({ page }) => {
+    await enableStyles(page);
+    await page.goto('/new-degustation');
+    await choose(page, 'shino');
+    await page.locator('[data-tier=group][aria-label=Citrus]').tap();
+    const note = page.locator('[data-list-note]').filter({ hasText: 'Lemon' });
+    await note.tap();
+    await expect(note).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Remove Lemon', exact: true })).toBeVisible();
+    await note.tap();
+    await expect(note).toHaveAttribute('aria-pressed', 'false');
+  });
 });

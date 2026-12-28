@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { View } from '@/shared/types/profile';
 
+import { ShelfScope } from '@/design-system/organisms/AromaCircle/Shino/browser/ShelfScope';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
 import {
   AppearanceContext,
@@ -115,7 +116,9 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
         data-tabs={!!data.tree}
       >
         <div ref={full} className={styles.full} inert={!active} aria-hidden={!active}>
-          <Recovery.Provider value={requestFullWheel}>{children(active)}</Recovery.Provider>
+          <Recovery.Provider value={requestFullWheel}>
+            <ShelfScope show={props.onInspect}>{children(active)}</ShelfScope>
+          </Recovery.Provider>
         </div>
         {data.tree && (
           <div className={styles.projection} inert={wheel} aria-hidden={wheel}>

@@ -24,7 +24,12 @@ type Props = {
   picker: WheelPicker;
   liveStyle?: { current?: PremiumStyle; choose: (style?: PremiumStyle) => void };
 };
-const drawings = { minimalist: 'minimal', classic: 'room', lotus: 'lotus' } as const;
+const drawings = {
+  minimalist: 'minimal',
+  classic: 'room',
+  lotus: 'lotus',
+  shino: 'shino',
+} as const;
 
 export function StyleGallery({ edition, picker, liveStyle }: Props) {
   const { t } = useTranslation();

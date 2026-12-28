@@ -102,7 +102,7 @@ async function readWheel(call) {
   assert.ok([...leaves].every((key) => previous.has(key)));
   assert.equal(lemonId(original.root.children), leaf);
   assert.deepEqual(previews, ['brush', 'ripple', 'folds']);
-  assert.equal(alternatives.length, 3);
+  assert.equal(alternatives.length, 4);
   assert.deepEqual(
     alternatives.find((item) => item.key === 'minimal'),
     { id, ...wheel.edition },
@@ -110,6 +110,7 @@ async function readWheel(call) {
 
   for (const [key, name, style, scenario] of [
     ['room', 'Tea Room', 'classic', 'v2Room'],
+    ['shino', 'Shino', 'shino', 'v2Shino'],
     ['lotus', 'Lotus folio', 'lotus', 'v2Lotus'],
   ]) {
     const option = alternatives.find((entry) => entry.key === key);
@@ -122,8 +123,17 @@ async function readWheel(call) {
     assert.deepEqual(target.edition, { key, name, style, artwork_version: 1 });
     assert.deepEqual(option, { id: target.id, ...target.edition });
     assert.equal(target.alternatives, undefined);
-    assert.equal(validateWheel(target, true).size, 142);
+    assert.equal(validateWheel(target, true).size, key === 'shino' ? 136 : 142);
     assert.equal(lemonId(target.root.children), leaf);
+
+    if (key === 'shino') {
+      assert.equal(target.root.children.length, 16);
+      const groups = target.root.children.flatMap((row) => row.children);
+      assert.equal(groups.length, 44);
+      assert.equal(target.root.children[3].children.flatMap((row) => row.children).length, 12);
+
+      for (const id of validateWheel(target, true)) assert.ok(leaves.has(id));
+    }
   }
 
   const missing = Math.max(...alternatives.map((item) => item.id)) + 1;

@@ -408,6 +408,11 @@ function pinned(style: string, name: string, drawing: string): Story {
 
 export const SavedLotus: Story = pinned('lotus', 'Lotus folio', 'lotus');
 export const FormerPremium: Story = pinned('brush', 'Ink currents', 'ink');
+export const SavedShino: Story = {
+  args: {
+    result: { ...saved, wheel: catalog.shino.wheel, groups: submission(catalog.shino).groups },
+  },
+};
 export const SavedMinimalist: Story = {
   args: {
     result: { ...saved, wheel: catalog.draft.wheel, groups: submission(catalog.draft).groups },

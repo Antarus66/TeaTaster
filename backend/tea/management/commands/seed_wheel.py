@@ -6,6 +6,7 @@ from tea.features.wheels.seeding import (
     print_edition,
     refresh_offers,
     seed,
+    seed_shino,
 )
 from tea.features.wheels.seeding.flowing import update_minimalist
 
@@ -32,3 +33,4 @@ class Command(BaseCommand):
         refresh_offers()
         if warning := update_minimalist():
             self.stderr.write(warning)
+        seed_shino()

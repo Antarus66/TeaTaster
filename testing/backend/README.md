@@ -22,7 +22,8 @@ and access preservation, and checks consent and removal history through
 the empty `0017_merge_styles_and_terms` merge migration and the
 `0018_wheel_catalog` data migration. Migration `0019_wheel_availability`
 adds an initially empty list of hidden choices. Migration
-`0020_termsnoticedismissal` starts with no dismissed notices and preserves receipts. The upgrade probe checks
+`0020_termsnoticedismissal` starts with no dismissed notices and preserves receipts. Migration `0020_shino` publishes Shino without changing the default.
+Migration `0021_merge_shino_terms` joins both histories. The upgrade probe checks
 the new leaf and the rollback boundary. Keep the upgraded database for
 read-only code rollback. Reversing the catalog migration would discard
 wheel membership and artwork information and is deliberately blocked.
