@@ -10,7 +10,7 @@ test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
 const pick = (page, name) => page.locator('[data-ring=outer][aria-label="' + name + '"]');
 
-async function inspect(page, tracking, flowing) {
+async function inspect(page, tracking, flowing, live = false) {
   const count = tracking ? (flowing ? 8 : 7) : 6;
   await tab(page, 'Taste profile').click();
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
@@ -49,6 +49,24 @@ async function inspect(page, tracking, flowing) {
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
   await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-points', String(count));
   await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toBeChecked();
+  const stage = page.locator('[data-ready="3d"]');
+  const guidance = stage.locator('[role=status]');
+
+  if (live && !tracking) {
+    await expect(guidance).toHaveText('Track infusions to see taste evolution in 3D.');
+  } else {
+    await expect(guidance).toHaveCount(0);
+  }
+
+  // At the default angle, the wheel center sits above the stage midpoint for
+  // a grounded session and below it for the raised, saved session.
+  if (!tracking) {
+    const wheel = await stage.locator('[data-projection=true]').boundingBox();
+    const bounds = await stage.boundingBox();
+    const offset = wheel.y + wheel.height / 2 - (bounds.y + bounds.height / 2);
+    expect(offset < 0).toBe(live);
+  }
+
   const tower = await snapshot();
   const layer = page.locator('[data-ready="3d"] canvas[aria-hidden=true]');
   const glazed = await page.locator('[data-ready="3d"] svg[data-flowing=true]').count();
@@ -145,7 +163,7 @@ for (const { tracking, flowing } of [
       await page.getByText('New tea', { exact: true }).click();
       await page.getByLabel('Tea name').fill('Profile ' + Date.now());
       await page.getByLabel('Tea type').selectOption({ label: 'Green' });
-      const before = await inspect(page, tracking, flowing);
+      const before = await inspect(page, tracking, flowing, true);
       const sent = page.waitForRequest(
         (r) => r.method() === 'POST' && r.url().endsWith(endpoint('tastings/')),
       );
@@ -164,6 +182,10 @@ for (const { tracking, flowing } of [
 
       await expect(page).toHaveURL(/saved=/);
       const id = new URL(page.url()).searchParams.get('saved');
+      // Only untracked live 3D has a different placement. All saved viewers
+      // must agree with the first owner render, including after reload.
+      let expectedTower = tracking ? before.tower : undefined;
+      let expectedComposite = tracking ? before.composite : undefined;
       const compare = async (viewer) => {
         if (flowing) {
           await expect(viewer.locator('svg[data-flowing=true] [data-ring]')).toHaveCount(136);
@@ -172,8 +194,17 @@ for (const { tracking, flowing } of [
         const views = await inspect(viewer, tracking, flowing);
         expect(views.names).toEqual(before.names);
         expect(views.flat === before.flat, 'plan pixels match').toBe(true);
-        expect(views.tower === before.tower, 'tower pixels match').toBe(true);
-        expect(views.composite === before.composite, 'glazed material and marks match').toBe(true);
+
+        if (expectedTower === undefined) {
+          expect(views.tower === before.tower, 'saved session is raised').toBe(false);
+          expectedTower = views.tower;
+          expectedComposite = views.composite;
+        } else {
+          expect(views.tower === expectedTower, 'tower pixels match').toBe(true);
+          expect(views.composite === expectedComposite, 'glazed material and marks match').toBe(
+            true,
+          );
+        }
       };
       await page.goto('/tastings/' + id);
       await compare(page);

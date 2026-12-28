@@ -33,7 +33,12 @@ const nested = {
   'cloudy-mountains': profileGeometry(shared, 'cloudy-mountains'),
 };
 
-const shino = profileGeometry({ ...spring, tree: shinoTree }, undefined, shinoAngles(shinoTree));
+const shino = profileGeometry(
+  { ...spring, tree: shinoTree },
+  undefined,
+  'raised',
+  shinoAngles(shinoTree),
+);
 const view: ProfileState = {
   view: 'profile',
   panel: 'table',

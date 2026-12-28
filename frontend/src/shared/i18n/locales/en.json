@@ -128,6 +128,8 @@
     "wheel": "Full wheel",
     "plan": "Taste profile",
     "tower": "Taste evolution 3D",
+    "trackForEvolution": "Track infusions to see taste evolution in 3D.",
+    "addSecondInfusion": "Add a second infusion to see taste evolution in 3D.",
     "towerTitle": "3D taste profile",
     "planHelp": "Use + and − to zoom and Home to reset the view. Inspect each aroma in the table.",
     "towerHelp": "Drag or use the arrow keys to rotate. Use + and − to zoom and Home to reset the view. Inspect each aroma in the table.",

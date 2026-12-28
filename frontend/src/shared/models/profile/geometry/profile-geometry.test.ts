@@ -144,6 +144,26 @@ it('anchors numbered geometry to the wheel and preserves the gap before the firs
   expect(profileGeometry(fixtures.empty)).toMatchObject({ planes: [], washes: [] });
 });
 
+it('grounds live sessions without numbering them or moving recorded infusions', () => {
+  const [session] = profileGeometry(fixtures.session, undefined, 'wheel').planes;
+  const [review] = profileGeometry(fixtures.session).planes;
+  const [first] = profileGeometry(fixtures.levels, undefined, 'wheel').planes;
+  expect(session.number).toBeUndefined();
+  expect(first.number).toBe(1);
+  expect(session.points).toEqual(review.points.map((point) => ({ ...point, y: 0 })));
+
+  for (const plane of [session, first]) {
+    expect(plane.height).toBe(0);
+    expect(plane.points.length).toBeGreaterThan(0);
+    expect(plane.outline.length).toBeGreaterThan(0);
+    expect([...plane.points, ...plane.outline].every((vertex) => vertex.y === 0)).toBe(true);
+  }
+
+  expect(profileGeometry(fixtures.sparse, undefined, 'wheel').planes).toEqual(
+    profileGeometry(fixtures.sparse).planes,
+  );
+});
+
 it('spaces 1, 3 and 20 by actual number, including inner-only observations and a lone session', () => {
   const { planes } = profileGeometry(fixtures.sparse);
   expect(planes.map((p) => p.height)).toEqual([0, 850 / 19, 425]);

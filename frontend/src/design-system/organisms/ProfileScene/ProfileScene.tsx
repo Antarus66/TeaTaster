@@ -110,6 +110,11 @@ function Stage(props: StageProps) {
           onPointerCancel={stage.pointer.release}
           onPointerLeave={hidePointerHint}
         />
+        {tower && frame && !moving && props.guidance && (
+          <Text role="status" aria-live="polite" className={s.guidance}>
+            {t(props.guidance)}
+          </Text>
+        )}
         {slots.length > 0 && (
           <InfusionMarkers
             slots={slots}
