@@ -44,7 +44,7 @@ def free_editions(hidden=()):
     rows = (
         Wheel.objects.filter(current__premium=False)
         .select_related("current")
-        .only("pk", "current__edition", "current__premium")
+        .only("pk", "current__edition", "current__premium", "current__revision")
         .order_by("pk")
     )
     return {
