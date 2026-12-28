@@ -89,10 +89,10 @@ async function check(state) {
   await expect(page.locator('header .brand')).toHaveCSS('font-family', /^"Shippori Mincho",/);
 }
 
-async function visit(state, path, mode, status = 200) {
+async function visit(state, path, mode, status = 200, navigation) {
   if (state.nonce) await check(state);
   const { page } = state;
-  return documentResponse(state, await page.goto(origin + path), mode, status);
+  return documentResponse(state, await page.goto(origin + path, navigation), mode, status);
 }
 
 async function documentResponse(state, response, mode, status) {
@@ -290,7 +290,13 @@ async function matrix(browser, fixture, held) {
   phase = 'simultaneous';
   const first = await open(browser, 1440, 'en');
   const other = { ...first, page: await first.context.newPage() };
-  const [policy] = await Promise.all([visit(first, '/', mode), visit(other, '/', mode)]);
+  // Both cold tabs load the complete asset set while other Compose projects
+  // are building. Keep action, assertion and performance budgets independent.
+  const initialLoad = { timeout: 30000 };
+  const [policy] = await Promise.all([
+    visit(first, '/', mode, 200, initialLoad),
+    visit(other, '/', mode, 200, initialLoad),
+  ]);
   await check(other);
   await other.page.close();
   phase = 'controls';
@@ -325,6 +331,10 @@ async function matrix(browser, fixture, held) {
     await browser?.close();
   }
 })().catch(error => {
-  console.error('Browser check failed', phase, error.stack.match(/(?:privacy|csp)\.cjs:\d+:\d+/g));
+  const kind = error.name === 'TimeoutError' ? 'timeout' : 'error';
+  console.error('Browser check failed', phase, kind, error.stack?.match(/(?:privacy|csp)\.cjs:\d+:\d+/g));
+  // The parent waits for a result before sending the next fixture. Release
+  // stdin on failure so it sees EOF even while it still owns the write end.
+  process.stdin.destroy();
   process.exitCode = 1;
 });
