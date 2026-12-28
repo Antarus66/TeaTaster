@@ -4,7 +4,22 @@
 
 The local integration checkout is `/Users/Andrii/Code/Pet/tea-nav-d28/integration` on `codex/parallel-integration-nav-d28`. It starts at main `41ff99f` with the reviewed plan added in `e22eeb8`. The original index and working tree stay with their owners. No production service or data is involved.
 
-The original checkout passed all 38 OpenSpec validations. The isolated base passed 37. The additional untracked proposal for informational notices and its API work are outside this batch. Reconcile its gate, translations and shared legal reader when combining that work. Preserve its non-blocking informational path. The earlier account-management delta must precede this drawer delta at spec sync.
+At discovery the original checkout passed 38 OpenSpec validations and the isolated base passed 37. The informational notification work was still uncommitted. When main reached `52f65b0`, integration merged that revision as the second parent of `89c6bde`. The seven conflicts were in LegalLinks, Registration and its stories, RegistrationGate and its tests, the registration journey and the verification guide. The merge retains the versioned reader, non-blocking notice and account-specific dismissal. Reading a document and leaving the full review both leave dismissal unchanged. An informational or dismissed decision permits saving. The full Close-only panel remains covered in Storybook. Backend, wire contracts, generated types, validators and existing wheel references match `52f65b0`. Sync the earlier account-management delta before this drawer delta.
+
+### Parallel work
+
+The integration owner serialized the shared exports, route wiring, translations, test inventory and merges. Each row used `/Users/Andrii/Code/Pet/tea-nav-d28/<worker>` on `codex/nav-d28/<worker>`. All eight implementation tips are ancestors of integration. Their clean worktrees were removed after review.
+
+| Worker | Base | Merged tip | Responsibility |
+| --- | --- | --- | --- |
+| spread | `e22eeb8` | `abf8775` | Shared panel layout and landscape |
+| legal | `e22eeb8` | `e1c8d2c` | Legal links, reader and attribution |
+| drafts | `57819e3` | `24058ea` | Sharing controls and owner-safe removal |
+| renewal | `57819e3` | `7dd9aa5` | Account discovery across routes |
+| menu | `57819e3` | `45944d9` | Drawer and profile menu |
+| review | `89aa125` | `4ee5a0d` | Registration and renewal panel |
+| guard | `89aa125` | `b8c9c79` | Duplicate submission and stale recovery review |
+| save | `d71a8f9` | `013503a` | Save and Retry preflight |
 
 ## Shared presentation
 
@@ -45,4 +60,54 @@ Reviewed `TEA_CANDIDATES=1 npm run test:boards` against the previous images and 
 | macOS arm64 | 5,285 | 32,165 |
 | Linux x64 under emulation | 4,675 | 32,185 |
 
-All drawer differences stayed within x 0–299. All Profile differences stayed within x 1158–1439 and y 135–274, including the shadow. Both reviewed boards passed normal comparisons on both hosts. Linux used the pinned Chromium shell and verified all Linux checksums. A separate Mac run reported 914 pixels on the narrow scroll indicator of board 1 at x 25–30. Kept its diagnostics and did not update that reference.
+All drawer differences stayed within x 0–299. All Profile differences stayed within x 1158–1439 and y 135–274, including the shadow. Both reviewed boards passed normal comparisons on both hosts. Linux used the pinned Chromium shell and verified all Linux checksums. A repeat resolved a three-pixel difference on the profile name. The only new images are `3-library-drawer.png` and `7-account-menu.png` for each host. The Linux checksum register and frontend continuity checks retain the old images. Tokens and pixel tolerances are unchanged.
+
+Some Mac runs reported 914 or 917 changed pixels on the inner paper edge on boards 1 and 18. Decoding the images confirmed a maximum of one channel level within x 25–30, y 255–461. Kept the diagnostics and the original references. All 19 passed on a normal repeat.
+
+## Combined verification
+
+At `frontend/src/features/shell/components/Layout.tsx` near line 55, keyboard navigation previously left focus on the closed profile trigger. In `c54ed44` the shell focuses the new Account or Settings heading on a destination change. The level-one headings accept programmatic focus without joining the Tab order. The three browser journeys with added focus assertions passed for guest, member and offline entry. Rechecked both routes at 1440, 390 and 320 px in all three languages through the gateway. Escape still restores the original trigger. The three updated story surfaces were `templates-spread--introduction`, `pages-account--member` and `pages-settings--member`.
+
+The architecture check examined 743 sources and reported 156 advisories. Reviewed the length of AccountPanel, RegistrationGate and LiveWorkspace. These boundaries keep account rights in the one-page panel, decisions in account and submission inside tasting. Layout handles route transitions and offline entry together. The eighth subdirectory under `src/pages` gives Settings an independent route. The seven-file limit passed. No policy exceptions were added.
+
+### Test runs
+
+From `frontend/` on Node 24, used `VITEST_MAX_WORKERS=4` and `TEA_PARALLEL_CATALOG=1` for the two suites in separate clean checkouts of `c54ed44`. The integration owner ran the browser checks against disposable Compose project `teanavd28` with mock OAuth on port 58431.
+
+| Command | Result |
+| --- | --- |
+| `npm run verify:design` | Lint, TypeScript, 521 tests, Storybook build, 488 catalog checks and 19 Mac boards passed. |
+| `npm run verify:frontend` | Architecture, formatting, code, the render suite, the Next production build and continuity passed. The inventory includes 15 routes, 429 stories and 22 retained image digests. |
+| `npm run browser -- browser/account browser/history/share.spec.js browser/tasting/save.spec.js browser/visual/responsive.spec.js browser/visual/phone.spec.js` | All 93 selected journeys passed. The wider browser inventory contains 152 cases. Only the affected set ran. |
+| `node --check testing/deployment/free-journey.cjs` from the repository root | Syntax passed. Only the localized navigation step ran locally. No live OAuth or production deployment ran. |
+
+Earlier runs included a Czech provider tooltip contrast failure and timeouts in the premium result and invalid phone measurement tests. The tooltip and phone case each passed three focused repeats. All three passed in the full reruns without changing assertions, timeouts or the image comparator. The Vite configuration and Next static optimization warnings remain. No required case was skipped.
+
+Strict validation of this change and all 37 OpenSpec validations passed. The CLI reports 20 of 21 tasks complete. The only remaining item is 6.4.
+
+### Service evidence
+
+On the disposable development gateway, ran `npm run api:check`, `npm run api:generate`, compared both generated files with Git and repeated `npm run api:check`. The pair stayed byte-identical. `npx vitest run src/features/history src/shared/http --environment jsdom --maxWorkers=2` passed 91 tests. `npm run api:test` and strict `npm run api:verify` passed after regeneration and again after the focus correction. The latter used a fresh database and covered 152 response cases, 148 JSON validators, 22 transport tests, 284 live results and 210 retired route denials. Save and exact replay used `POST /api/v2/tastings/` with 201 then 200. Terms discovery and acceptance used `GET` and `POST /api/v2/account/terms/` with 200. Explicit notice dismissal and its repeat returned 204 from `POST /api/v2/account/terms/dismissals/`.
+
+| Implementation evidence | Value |
+| --- | --- |
+| Revision | `c54ed44b8fdf33d3444b4fb2e03df8a0ad9b56dd` |
+| Working source | `a1f770e633356f45b494090a2fdd0e0351a3e8305a0e669ebe5c9c321469c394` |
+| Contract input | `c45fd36473cd6c6d4a714e4b128ff1cd46765b40e4efbdf72041153a3d3755e9` |
+
+`python3 testing/backend/verify.py` passed on the reconciled server tree at `89c6bde` with 112 harness tests, 369 application tests, 33 additional tests with historical adapters disabled and 21 application migrations. No failures or skips were reported. The 722 inventoried scenarios describe coverage and require separate evidence of behavior.
+
+The backend diff from `52f65b0` is empty. Account still owns terms policy and tasting owns its locked save and receipt. The page adapts only the preflight callback. Current and informational paths use the same validated request, failure handling and retry semantics. The pure decision can run without HTTP, receives only review state and is shared by Save and Retry. It adds no read, endpoint, cross-feature database access or server exception. Existing owner checks, lock boundaries and transactions stay in place.
+
+## Pending cleanup in the source checkout
+
+Task 6.4 remains open under the OpenSpec Parallel Apply rule for an untracked study outside the batch. The only copy is under `/Users/Andrii/Code/Pet/tea-taster/frontend/stories/`. Nothing was removed. The references found in frontend source stay within these six paths.
+
+- `MenuAndTermsPrototype.stories.tsx`
+- `MenuAndTermsPrototype/Navigation.tsx`
+- `MenuAndTermsPrototype/Pages.tsx`
+- `MenuAndTermsPrototype/Study.tsx`
+- `MenuAndTermsPrototype/model.ts`
+- `MenuAndTermsPrototype/study.module.css`
+
+The integration catalog contains the permanent stories above, preserves other studies and has no `pages-prototypes-menu-and-terms--*` IDs. The original source still has those files. Reconcile the original untracked proposal and overlapping admin, menu and locale edits before bringing integration into its owning checkout. The tracked plan on this branch includes the approved screenshots and implementation checklist. The original untracked paths can block checkout or merge. Resume Apply there, recheck ownership, remove only the six exclusive paths and repeat the catalog, frontend, design and gateway checks before marking 6.4 complete. Spec sync and archive remain pending.

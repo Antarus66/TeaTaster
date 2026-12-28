@@ -44,9 +44,11 @@ Wait for groups 3 and 4. Integrate the account gate and Account page first, then
 
 ## 6. Combined verification and prototype removal
 
+See [integration checks and the six pending source paths](verification.md). The approved study remains untracked in the original checkout outside this parallel batch. No files were removed from that checkout.
+
 Start after group 5. One owner reviews the integrated catalog, routes and verification inventory. Keep the selected prototype available through comparison and all pre-cleanup checks.
 
 - [x] 6.1 Inspect the permanent stories with `npm run storybook`. Compare with revision 1 and the saved screenshots in English, Ukrainian and Czech at 1440 × 900, 390 × 844 and 320 × 568. Record story IDs, accessibility, focus, touch, zoom, short-screen scrolling and any differences.
 - [x] 6.2 Follow `frontend/verification/README.md`. Build Storybook and run `TEA_CANDIDATES=1 npm run test:boards`. Review boards 3 and 7 against the selection and previous references on supported hosts. Retain prior evidence and document any intentional changes to references, route and story inventory and hashes. Verify with a normal board comparison. Never refresh unrelated baselines.
-- [ ] 6.3 Run `npm run verify:design` and `npm run verify:frontend` from `frontend/`. Against the disposable mock-OAuth gateway run `npm run browser -- browser/account browser/history/share.spec.js browser/tasting/save.spec.js browser/visual/responsive.spec.js browser/visual/phone.spec.js`. Record owner, boundaries, four quality decisions, TypeScript review, commands, results, skips and gaps.
+- [x] 6.3 Run `npm run verify:design` and `npm run verify:frontend` from `frontend/`. Against the disposable mock-OAuth gateway run `npm run browser -- browser/account browser/history/share.spec.js browser/tasting/save.spec.js browser/visual/responsive.spec.js browser/visual/phone.spec.js`. Record owner, boundaries, four quality decisions, TypeScript review, commands, results, skips and gaps.
 - [ ] 6.4 After permanent coverage and checks pass, verify exclusive ownership and references, then remove only `frontend/stories/MenuAndTermsPrototype.stories.tsx` and the five exclusive helpers listed in [design](design.md#approved-reference). Rebuild and recheck the catalog for absence of the temporary ID, presence of the permanent stories and intact shared fixtures and other studies. Rerun design, frontend and affected gateway checks and record final evidence.
