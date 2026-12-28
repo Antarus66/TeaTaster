@@ -1,9 +1,11 @@
+from django.apps import apps
 from django.db import transaction
 
 from .models import CatalogNode, Head
 from .queries import read_seed, seed_labels
-from .services import publish_snapshot
-from .types import LANGUAGES
+from .services import publish_snapshot, refresh_reference
+from .snapshots import build_composition
+from .types import LANGUAGES, edition_metadata, room_edition
 
 
 @transaction.atomic
@@ -92,3 +94,83 @@ def print_edition():
     for family in families[7:]:
         _reverse_original_positions(family)
     return publish_snapshot(head, revision=2)
+
+
+@transaction.atomic
+def initialize_catalog(registry=apps):
+    """Used by the 0018 upgrade and the fresh seed command."""
+    heads = registry.get_model("tea", "Head").objects
+    head = heads.select_for_update().filter(pk=1).first()
+    if not head or not head.current_id or head.default_wheel_id:
+        return
+    wheels = registry.get_model("tea", "Wheel").objects
+    minimal = wheels.create(key="minimal", name="Minimalist", style="minimalist")
+    wheels.create(**room_edition())
+    wheels.create(key="lotus", name="Lotus folio", style="lotus")
+    refresh_reference(registry, head)
+    _seed_minimalist(registry, minimal)
+    head.default_wheel = minimal
+    head.save(update_fields=["default_wheel"])
+
+
+def _seed_minimalist(registry, wheel):
+    nodes = registry.get_model("tea", "CatalogNode")
+    family = registry.get_model("tea", "Family")
+    aroma = registry.get_model("tea", "Aroma")
+    group = registry.get_model("tea", "WheelFamily")
+    link = registry.get_model("tea", "FamilyAroma")
+    versions = registry.get_model("tea", "WheelVersion")
+    shared = {item.node.seed: item for item in aroma.objects.select_related("node")}
+    additions = []
+    groups = []
+    links = []
+    for index, raw in enumerate(read_seed("minimalist")):
+        labels = {key: raw[key] for key in LANGUAGES}
+        node = nodes(
+            seed=f"minimal-family-{index}",
+            kind="category",
+            color=raw["color"],
+            position=index,
+            standalone=True,
+            **labels,
+        )
+        groups.append(group(wheel=wheel, family=family(node=node), position=index))
+        for position, note in enumerate(raw["notes"]):
+            labels = {key: note[key] for key in LANGUAGES}
+            item = shared.get(note["id"])
+            if item is None:
+                item = aroma(
+                    node=nodes(
+                        seed=note["id"],
+                        kind="leaf",
+                        position=position,
+                        standalone=True,
+                        **labels,
+                    )
+                )
+                additions.append(item)
+            aliases = {
+                key: label
+                for key, label in labels.items()
+                if label != getattr(item.node, key)
+            }
+            links.append(
+                link(
+                    family=groups[-1].family,
+                    aroma=item,
+                    position=position,
+                    labels=aliases,
+                )
+            )
+    nodes.objects.bulk_create(
+        [row.family.node for row in groups] + [item.node for item in additions]
+    )
+    family.objects.bulk_create([row.family for row in groups])
+    aroma.objects.bulk_create(additions)
+    group.objects.bulk_create(groups)
+    link.objects.bulk_create(links)
+    wheel.current = versions.objects.create(
+        root=build_composition(groups, links),
+        edition=edition_metadata(wheel),
+    )
+    wheel.save(update_fields=["current"])

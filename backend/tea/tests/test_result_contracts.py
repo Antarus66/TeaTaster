@@ -239,6 +239,12 @@ class ResultContracts(TestCase):
                         "wheel": wheel
                         | {
                             "id": pinned.pk,
+                            "edition": {
+                                "key": "room",
+                                "name": "T room",
+                                "style": "classic",
+                                "artwork_version": 1,
+                            },
                             "published": pinned.published.isoformat().replace(
                                 "+00:00", "Z"
                             ),

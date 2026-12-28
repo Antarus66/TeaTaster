@@ -8,8 +8,8 @@ The coordinator owns the shared contract before task groups 2 through 4 start.
 
 The catalog worker owns backend wheels, migrations, tastings admission and their tests. Work independently of groups 3 and 4 after 1.1.
 
-- [ ] 2.1 Store reusable wheel, family and aroma relationships, publish stable editions, migrate and seed repeatably, and support staff selection of one free default. Test upgrades, shared IDs and publication invariants.
-- [ ] 2.2 Serve current free alternatives, pinned artwork and private review metadata. Reject unauthorized new premium saves, preserving retry and private historical reads. Test versions, authentication, rollback and compatibility.
+- [x] 2.1 Store reusable wheel, family and aroma relationships, publish stable editions, migrate and seed repeatably, and support staff selection of one free default. Test upgrades, shared IDs and publication invariants.
+- [x] 2.2 Serve current free alternatives, pinned artwork and private review metadata. Reject unauthorized new premium saves, preserving retry and private historical reads. Test versions, authentication, rollback and compatibility.
 
 ## 3. Shared design system
 

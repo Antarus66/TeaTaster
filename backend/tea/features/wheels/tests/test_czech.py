@@ -118,13 +118,18 @@ class CzechTests(TestCase):
         for _ in range(2):
             call_command("seed_wheel")
         self.assertEqual(Head.objects.get().current_id, updated.pk)
-        self.assertEqual(WheelVersion.objects.count(), 3)
+        versions = WheelVersion.objects.all()
+        self.assertEqual(versions.filter(edition__key="room").count(), 3)
+        self.assertEqual(versions.filter(edition__key="lotus").count(), 2)
+        self.assertEqual(versions.filter(edition__key="minimal").count(), 1)
         self.assertEqual(WheelTranslation.objects.count(), 0)
-        self.assertEqual(CatalogNode.objects.count(), 170)
+        self.assertEqual(CatalogNode.objects.filter(standalone=False).count(), 170)
         labels = {n["id"]: n["cs"] for n in named_nodes(updated.root)}
         self.assertEqual(labels[str(citrus.pk)], citrus.cs)
         moved = export_review()
-        moved["versions"][-1]["entries"] = initial["versions"][-1]["entries"]
+        before = next(v for v in initial["versions"] if v["id"] == base.pk)
+        after = next(v for v in moved["versions"] if v["id"] == updated.pk)
+        after["entries"] = before["entries"]
         with self.assertRaisesRegex(ValueError, "stale"):
             import_review(moved)
         CatalogNode.objects.filter(pk=citrus.pk).update(en="Different")
@@ -158,7 +163,13 @@ class CzechTests(TestCase):
         CatalogNode.objects.filter(seed="lemon").update(cs=None)
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().current_id, original.pk)
-        self.assertEqual(import_review(export_review()), (1, 1))
+        # Both published copies need a pinned translation supplement.
+        self.assertEqual(import_review(export_review()), (2, 1))
+        self.assertEqual(original.translations.count(), 1)
+        self.assertEqual(
+            WheelTranslation.objects.get(version__edition__key="lotus").labels,
+            original.translations.get().labels,
+        )
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().current.revision, 2)
 

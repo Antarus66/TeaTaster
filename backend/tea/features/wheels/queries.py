@@ -9,7 +9,7 @@ from django.contrib.postgres.expressions import ArraySubquery
 from django.db.models import OuterRef
 from django.db.models.functions import JSONObject
 
-from .models import CatalogNode, Head, WheelTranslation, WheelVersion
+from .models import CatalogNode, Head, Wheel, WheelTranslation, WheelVersion
 from .snapshots import build_snapshot, named_nodes, source_id, version_source
 from .types import LANGUAGES, REVIEWED_SEEDS, V1_REQUIRED, catalog_labels
 
@@ -31,6 +31,21 @@ def translation_rows(version_field):
 
 def published_wheels():
     return WheelVersion.objects.annotate(loaded_translations=translation_rows("pk"))
+
+
+def free_editions():
+    """Expose the published descriptors only, never pending edits."""
+    rows = (
+        Wheel.objects.filter(current__premium=False)
+        .select_related("current")
+        .only("pk", "current__edition", "current__premium")
+        .order_by("pk")
+    )
+    return {
+        row.pk: dict(row.current.edition, id=row.current_id)
+        for row in rows
+        if row.current.selectable
+    }
 
 
 def read_seed(name):
@@ -111,7 +126,9 @@ def verified_head():
     head = Head.objects.get(pk=1).current
     if not head:
         raise ValueError("Missing published head")
-    visible = CatalogNode.objects.filter(retired=False).order_by("position", "id")
+    visible = CatalogNode.objects.filter(retired=False, standalone=False).order_by(
+        "position", "id"
+    )
     current = build_snapshot(visible)
     for before, after in zip(
         named_nodes(head.root), named_nodes(current), strict=False

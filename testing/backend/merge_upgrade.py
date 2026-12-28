@@ -7,6 +7,7 @@ from uuid import uuid4
 STYLES = ("tea", "0015_identity_premium_styles")
 LAUNCH = ("tea", "0016_terms_receipt")
 MERGED = ("tea", "0017_merge_styles_and_terms")
+CATALOG = ("tea", "0018_wheel_catalog")
 
 
 def check_history(start):
@@ -48,12 +49,17 @@ def check_history(start):
     other = LAUNCH if start == STYLES else STYLES
     assert other not in executor.loader.applied_migrations
     assert not executor.loader.graph.nodes[MERGED].operations
-    assert executor.loader.graph.leaf_nodes("tea") == [MERGED]
-    executor.migrate([MERGED])
+    assert executor.loader.graph.leaf_nodes("tea") == [CATALOG]
+    executor.migrate([CATALOG])
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan([MERGED])
-    assert {STYLES, LAUNCH, MERGED} <= executor.loader.applied_migrations.keys()
-    models = executor.loader.project_state([MERGED]).apps
+    assert not executor.migration_plan([CATALOG])
+    assert {
+        STYLES,
+        LAUNCH,
+        MERGED,
+        CATALOG,
+    } <= executor.loader.applied_migrations.keys()
+    models = executor.loader.project_state([CATALOG]).apps
     restored = models.get_model("tea", "Identity").objects.get(user_id=user.pk)
     assert restored.pk == identity.pk and restored.premium_styles is (start == STYLES)
     terms = models.get_model("tea", "TermsReceipt").objects
@@ -66,4 +72,4 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", MERGED[1])
+    print("Verified", start[1], "through", CATALOG[1])

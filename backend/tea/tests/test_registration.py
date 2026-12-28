@@ -16,6 +16,11 @@ MODEL_OWNERS = {
     "WheelVersion": "wheels",
     "Head": "wheels",
     "WheelTranslation": "wheels",
+    "Aroma": "wheels",
+    "Family": "wheels",
+    "Wheel": "wheels",
+    "WheelFamily": "wheels",
+    "FamilyAroma": "wheels",
     "TeaType": "collection",
     "Tea": "collection",
     "Tasting": "tastings",
@@ -35,6 +40,9 @@ REGISTERED = [
     models.ObservationGroup,
     models.Pick,
     models.WheelVersion,
+    models.Aroma,
+    models.Family,
+    models.Wheel,
 ]
 
 
@@ -83,7 +91,12 @@ class AdministrationTests(TestCase):
             )
 
     def test_inspection_requires_superuser_and_rejects_writes(self):
-        for model in REGISTERED[3:]:
+        for model in (
+            models.Tasting,
+            models.ObservationGroup,
+            models.Pick,
+            models.WheelVersion,
+        ):
             path = reverse(f"admin:{model._meta.db_table}_changelist")
             self.client.force_login(self.staff)
             self.assertEqual(self.client.get(path).status_code, 302)

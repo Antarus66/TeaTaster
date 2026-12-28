@@ -145,7 +145,9 @@ def http_contract(result, **kwargs):
             "required": ["children", "color"],
             "additionalProperties": False,
         }
-        wheel["required"] = sorted(wheel["properties"])
+        wheel["required"] = sorted(
+            wheel["properties"].keys() - {"edition", "alternatives"}
+        )
     for name in ("PublicResult", "PublicWheel", "PublicTea", "GroupData"):
         schemas[name]["additionalProperties"] = False
     proof = schemas["ConfirmationRequest"]

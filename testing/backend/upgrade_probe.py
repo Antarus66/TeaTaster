@@ -291,7 +291,22 @@ def storage():
         cursor.execute("SELECT * FROM tea_removalevent ORDER BY position")
         columns = [field.name for field in cursor.description]
         outbox = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+        catalog = {}
+        for table in ("wheel", "family", "aroma", "wheelfamily", "familyaroma"):
+            cursor.execute(f"SELECT * FROM tea_{table} ORDER BY 1")
+            columns = [field.name for field in cursor.description]
+            catalog[table] = [
+                dict(zip(columns, row, strict=True)) for row in cursor.fetchall()
+            ]
+        for row in catalog["familyaroma"]:
+            if isinstance(row["labels"], str):
+                row["labels"] = json.loads(row["labels"])
+        cursor.execute("SELECT default_wheel_id FROM tea_head WHERE id = 1")
+        catalog["default"] = cursor.fetchone()[0]
+        cursor.execute("SELECT id FROM tea_catalognode WHERE standalone ORDER BY id")
+        catalog["new"] = [row[0] for row in cursor.fetchall()]
     return {
+        "catalog": catalog,
         "versions": versions,
         "lifecycles": lifecycles,
         "receipts": receipts,

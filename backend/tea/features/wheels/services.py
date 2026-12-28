@@ -1,16 +1,29 @@
+from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from .models import CatalogNode, Head, WheelTranslation, WheelVersion
+from .models import (
+    Aroma,
+    CatalogNode,
+    Family,
+    FamilyAroma,
+    Head,
+    Wheel,
+    WheelFamily,
+    WheelTranslation,
+    WheelVersion,
+)
 from .queries import export_review
-from .snapshots import build_snapshot, named_nodes
-from .types import LANGUAGES, catalog_labels
+from .snapshots import build_composition, build_snapshot, named_nodes, project_root
+from .types import LANGUAGES, catalog_labels, edition_metadata
 from .validators import validate_label, validate_review
 
 
 def publish_snapshot(head, revision=None):
     """Freeze every configured language in the same version."""
-    nodes = CatalogNode.objects.filter(retired=False).order_by("position", "id")
+    nodes = CatalogNode.objects.filter(retired=False, standalone=False).order_by(
+        "position", "id"
+    )
     for node in nodes:
         for value in catalog_labels(node).values():
             validate_label(value)
@@ -18,7 +31,9 @@ def publish_snapshot(head, revision=None):
         revision=revision or (head.current.revision if head.current else 1),
         root=build_snapshot(nodes),
     )
-    head.save()
+    head.save(update_fields=["current"])
+    if head.default_wheel_id:
+        refresh_reference(apps, head)
     return head.current
 
 
@@ -33,8 +48,13 @@ def lock_head(expected):
 def publish(node, expected):
     head = lock_head(expected)
     node.full_clean()
+    if node.standalone:
+        node.save()
+        entity = Family if node.kind == "category" else Aroma
+        entity.objects.get_or_create(node=node)
+        return head.current
     siblings = list(
-        CatalogNode.objects.filter(parent=node.parent)
+        CatalogNode.objects.filter(parent=node.parent, standalone=False)
         .exclude(pk=node.pk)
         .order_by("position", "id")
     )
@@ -85,3 +105,97 @@ def import_review(manifest, *, dry_run=False):
         CatalogNode.objects.bulk_update(changed, list(LANGUAGES))
         WheelTranslation.objects.bulk_create(pending)
     return len(pending), len(changed)
+
+
+@transaction.atomic
+def choose_default(wheel_id):
+    """Serialize the choice with every publication and seeding run."""
+    head = Head.objects.select_for_update().get(pk=1)
+    wheel = Wheel.objects.select_related("current").filter(pk=wheel_id).first()
+    if (
+        not wheel
+        or not wheel.current_id
+        or wheel.premium
+        or not wheel.current.selectable
+    ):
+        raise ValidationError("Choose one published free wheel.")
+    head.default_wheel = wheel
+    head.save(update_fields=["default_wheel"])
+
+
+@transaction.atomic
+def publish_wheel(wheel_id):
+    """Freeze a composed wheel after all membership edits are ready."""
+    Head.objects.select_for_update().get(pk=1)
+    wheel = Wheel.objects.select_for_update().get(pk=wheel_id)
+    if wheel.key in ("room", "lotus"):
+        raise ValidationError("Edit the reference catalog to republish this wheel.")
+    wheel.full_clean()
+    families = WheelFamily.objects.filter(
+        wheel=wheel, family__node__retired=False
+    ).select_related("family__node")
+    choices = FamilyAroma.objects.filter(
+        family__wheelfamily__wheel=wheel,
+        family__node__retired=False,
+        aroma__node__retired=False,
+    ).select_related("aroma__node")
+    wheel.current = WheelVersion.objects.create(
+        edition=wheel.edition,
+        premium=wheel.premium,
+        revision=wheel.current.revision if wheel.current else 2,
+        root=build_composition(families, choices),
+    )
+    wheel.save(update_fields=["current"])
+    return wheel.current
+
+
+def refresh_reference(registry, head):
+    """Mirror the existing editor under its Head lock, also for 0018."""
+    wheels = registry.get_model("tea", "Wheel").objects
+    versions = registry.get_model("tea", "WheelVersion").objects
+    room = wheels.get(key="room")
+    lotus = wheels.get(key="lotus")
+    room.current = head.current
+    room.save(update_fields=["current"])
+    lotus.current = versions.create(
+        edition=edition_metadata(lotus),
+        revision=room.current.revision,
+        root=project_root(
+            room.current.root, room.current.translations.values("language", "labels")
+        ),
+    )
+    lotus.save(update_fields=["current"])
+    _reference_rows(registry, [room, lotus])
+
+
+def _reference_rows(registry, wheels):
+    nodes = registry.get_model("tea", "CatalogNode").objects.filter(standalone=False)
+    families = registry.get_model("tea", "Family")
+    aromas = registry.get_model("tea", "Aroma")
+    groups = registry.get_model("tea", "WheelFamily")
+    links = registry.get_model("tea", "FamilyAroma")
+    families.objects.bulk_create(
+        [families(node=n) for n in nodes if n.kind == "category"], ignore_conflicts=True
+    )
+    aromas.objects.bulk_create(
+        [aromas(node=n) for n in nodes if n.kind == "leaf"], ignore_conflicts=True
+    )
+    groups.objects.filter(wheel__in=wheels).delete()
+    links.objects.filter(family__node__standalone=False).delete()
+    groups.objects.bulk_create(
+        [
+            groups(
+                wheel=wheel, family_id=n.pk, parent_id=n.parent_id, position=n.position
+            )
+            for n in nodes
+            if n.kind == "category" and not n.retired
+            for wheel in wheels
+        ]
+    )
+    links.objects.bulk_create(
+        [
+            links(family_id=n.parent_id, aroma_id=n.pk, position=n.position)
+            for n in nodes
+            if n.kind == "leaf" and n.parent_id and not n.retired
+        ]
+    )
