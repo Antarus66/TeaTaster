@@ -2,6 +2,12 @@ const { test, expect } = require('#browser/shared/api/traffic.js');
 
 test.use({ viewport: { width: 375, height: 720 } });
 
+async function startTracking(page) {
+  await page.getByText('Track infusions').click();
+  // Enabling tracking replaces the wheel when the first infusion becomes active.
+  await expect(page.getByRole('button', { name: '1', exact: true, pressed: true })).toBeVisible();
+}
+
 test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await page.goto('/new-degustation');
   const track = page.getByText('Track infusions');
@@ -114,7 +120,7 @@ test('matrix removal across ranges is reversible until confirmation', async ({ p
 
 test('repeat, toggle and remove a different infusion in a fixed tray', async ({ page }) => {
   await page.goto('/new-degustation');
-  await page.getByText('Track infusions').click();
+  await startTracking(page);
   const pick = () => page.getByLabel('Lemon', { exact: true }).press('Enter');
   await pick();
   await page.getByText('Infusion', { exact: true }).click();
@@ -165,7 +171,7 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
 
 test('live markers follow number without losing focus', async ({ page }) => {
   await page.goto('/new-degustation');
-  await page.getByText('Track infusions').click();
+  await startTracking(page);
   const svg = page.locator('svg[aria-label="Aroma wheel"]');
   await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
   await expect(svg.locator('[data-category][tabindex]')).toHaveCount(0);

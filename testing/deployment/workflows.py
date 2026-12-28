@@ -49,8 +49,13 @@ def check(document):
         },
         "production": {
             'python3 -B testing/deployment/managed_tls.py "$image"',
+            'python3 -B testing/deployment/managed_roles.py "$image"',
+            'python3 -B testing/deployment/test_recovery.py --offline "$image"',
+            "python3 -B testing/deployment/privacy.py",
+            "python3 -B testing/deployment/rehearse.py",
             "python3 -B testing/deployment/restore_privacy.py",
             "python3 -B testing/deployment/rehearse_retention.py",
+            'exit "$failed"',
         },
     }.items():
         lines = {
@@ -61,6 +66,14 @@ def check(document):
         }
         if not commands <= lines:
             raise ValueError("Missing required launch check")
+        if name == "production":
+            for task in ("privacy", "retention", "recovery"):
+                if not any(
+                    line.startswith(f'wait "${task}" || {{ ')
+                    and line.endswith("failed=1; }")
+                    for line in lines
+                ):
+                    raise ValueError("Missing rehearsal result")
     for job in jobs.values():
         if {"permissions", "environment", "secrets", "uses"} & job.keys() or job[
             "runs-on"
@@ -228,6 +241,11 @@ if __name__ == "__main__":
         lambda d: d["on"]["pull_request"].update(paths=["frontend/**"]),
         lambda d: d["jobs"]["journeys"]["steps"].pop(),
         lambda d: d["jobs"]["production"]["steps"][-3].update({"if": "false"}),
+        lambda d: d["jobs"]["production"]["steps"][-3].update(
+            run=ci["jobs"]["production"]["steps"][-3]["run"].replace(
+                'wait "$recovery"', 'wait "$privacy"'
+            )
+        ),
     ):
         modified = deepcopy(ci)
         mutate(modified)
@@ -236,7 +254,7 @@ if __name__ == "__main__":
         except ValueError:
             continue
         raise SystemExit("Unsafe workflow accepted")
-    print("Workflow policy and eight denial cases passed")
+    print("Workflow policy and nine denial cases passed")
 
     release = {}
     for name, triggers in {
