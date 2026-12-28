@@ -15,8 +15,8 @@ The catalog worker owns backend wheels, migrations, tastings admission and their
 
 The gallery worker owns design-system rendering, controls, localized gallery strings and their component stories and tests. The agreed props enable independent work after 1.1.
 
-- [ ] 3.1 Implement the approved three free and three preview cards, responsive and hover behavior with static fallback and localized accessible controls. Verify the component in Storybook.
-- [ ] 3.2 Render Minimalist, T room and Lotus folio across the three views and preserve historical artwork independently of access. Integrate the shared workspace and result after 3.1. Test drawings, labels and review behavior.
+- [x] 3.1 Implement the approved three free and three preview cards, responsive and hover behavior with static fallback and localized accessible controls. Verify the component in Storybook.
+- [x] 3.2 Render Minimalist, T room and Lotus folio across the three views and preserve historical artwork independently of access. Integrate the shared workspace and result after 3.1. Test drawings, labels and review behavior.
 
 ## 4. Editable drafts
 

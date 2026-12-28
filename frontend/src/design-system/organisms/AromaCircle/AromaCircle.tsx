@@ -5,6 +5,7 @@ import { layout, type Aroma, type AromaTree } from '@/shared/models/wheel';
 
 import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { artwork } from '@/design-system/profile/styles/catalog';
+import { Minimalist } from '@/design-system/organisms/AromaCircle/Minimalist/Minimalist';
 import { Illustrated } from '@/design-system/organisms/AromaCircle/Illustrated/Illustrated';
 import { ChoiceRing } from '@/design-system/organisms/AromaCircle/ChoiceRing';
 import { band, outerDividerWidth, rimRadius } from '@/design-system/organisms/AromaCircle/geometry';
@@ -19,6 +20,7 @@ type Props = {
   aromaTree: AromaTree;
   onPick?: (a: Aroma) => void;
   preview?: boolean;
+  miniature?: boolean;
   projection?: boolean;
   selected?: string[];
   intensity?: Editor;
@@ -64,7 +66,8 @@ function useWheelTouch() {
 export default function AromaCircle(props: Props) {
   const { width, aromaTree, onPick, preview, projection, selected = [], intensity } = props;
   const { t, i18n } = useTranslation();
-  const { outer, taste, character, spans, levels } = useMemo(() => layout(aromaTree), [aromaTree]);
+  const model = useMemo(() => layout(aromaTree), [aromaTree]);
+  const { outer, taste, character, spans, levels } = model;
   const motif = artwork[useAppearance().style];
   const editor = useIntensity(outer, intensity);
   const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
@@ -83,6 +86,12 @@ export default function AromaCircle(props: Props) {
   }
 
   const touch = useWheelTouch();
+  const viewBox =
+    motif === 'classic'
+      ? '-1060 -1060 2120 2120'
+      : motif === 'minimalist'
+        ? '-510 -510 1020 1020'
+        : '-500 -500 1000 1000';
   const choices = {
     selected,
     onPick,
@@ -101,7 +110,7 @@ export default function AromaCircle(props: Props) {
       <svg
         width={width}
         height={width}
-        viewBox={motif === 'classic' ? '-1060 -1060 2120 2120' : '-500 -500 1000 1000'}
+        viewBox={viewBox}
         data-artwork={motif}
         data-aroma-wheel=""
         aria-label={t('ui.wheel')}
@@ -109,7 +118,9 @@ export default function AromaCircle(props: Props) {
         onPointerCancel={touch.clearTouch}
         onClickCapture={touch.redirectClick}
       >
-        {motif !== 'classic' ? (
+        {motif === 'minimalist' ? (
+          <Minimalist model={model} choices={choices} miniature={props.miniature} />
+        ) : motif !== 'classic' ? (
           <Illustrated
             tree={aromaTree}
             selected={selected}

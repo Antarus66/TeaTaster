@@ -68,19 +68,19 @@
     "start-degustation": "Zahájit degustaci"
   },
   "styleGallery": {
-    "heading": "Styl degustace",
-    "styles": "Styl",
+    "heading": "Vyberte kolo",
+    "styles": "Kolo",
     "included": "Zdarma",
     "active": "Vybráno",
     "preview": "Náhled",
     "sample": "Jarní mlha · Ukázka šesti nálevů",
     "note": "Statické obrázky z ukázkové degustace Jarní mlha.",
-    "description": "Styl změní kolo, chuťový profil i 3D zobrazení.",
-    "premium": "Placené styly",
-    "others": "Všechny styly",
+    "description": "Při změně kola se společné vůně zachovají. Kolo můžete změnit až do uložení.",
+    "premium": "Prémiová kola",
+    "others": "Všechna kola",
     "type": "Ukázkový obrázek",
     "unavailable": "Obrázek ukázky není dostupný.",
-    "fallback": "Styl se nepodařilo zobrazit. Klasické kolo bylo obnoveno.",
+    "fallback": "Tato kresba není dostupná. Stejné vůně se zobrazují v rozložení T room.",
     "classic": "Klasika",
     "lotus": "Lotosový list",
     "ink": "Proudy inkoustu",
@@ -89,7 +89,11 @@
     "blooms": "Rozkvetlé květy",
     "brush": "Tahy štětce",
     "ripple": "Kruhy na vodě",
-    "folds": "Sklady papíru"
+    "folds": "Sklady papíru",
+    "saved": "Uloženo s tímto kolem",
+    "minimalHint": "144 vůní v 16 rodinách",
+    "roomHint": "120 vůní, chuť, textura a charakter",
+    "lotusHint": "Vůně z T room na okvětních lístcích lotosu"
   },
   "profile": {
     "view": "Zobrazení degustace",

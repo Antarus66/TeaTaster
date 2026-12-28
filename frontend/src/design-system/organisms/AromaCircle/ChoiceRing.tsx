@@ -16,6 +16,8 @@ import styles from '@/design-system/organisms/AromaCircle/AromaCircle.module.css
 
 type RingProps = {
   nodes: Aroma[];
+  Mark?: React.ComponentType<MarkProps>;
+  miniature?: boolean;
   ring: Ring;
   selected: string[];
   onPick?: (node: Aroma) => void;
@@ -23,7 +25,16 @@ type RingProps = {
   onLeave?: () => void;
 };
 
-export function ChoiceRing({ nodes, ring, selected, onPick, onPreview, onLeave }: RingProps) {
+export function ChoiceRing({
+  nodes,
+  ring,
+  selected,
+  Mark = ChoiceMark,
+  miniature,
+  onPick,
+  onPreview,
+  onLeave,
+}: RingProps) {
   const { t, i18n } = useTranslation();
   const layout = ringLayout(ring, nodes.length);
 
@@ -49,6 +60,7 @@ export function ChoiceRing({ nodes, ring, selected, onPick, onPreview, onLeave }
       <g
         key={node.id}
         data-selected={active}
+        data-color={node.getColor()}
         onMouseEnter={previewChoice}
         onFocus={previewChoice}
         onBlur={onLeave}
@@ -63,13 +75,21 @@ export function ChoiceRing({ nodes, ring, selected, onPick, onPreview, onLeave }
         onKeyDown={pickWithKey}
         onClick={pickChoice}
       >
-        <ChoiceMark node={node} label={label} active={active} layout={layout} geometry={geometry} />
+        <Mark
+          node={node}
+          label={label}
+          active={active}
+          layout={layout}
+          geometry={geometry}
+          miniature={miniature}
+        />
       </g>
     );
   });
 }
 
-type MarkProps = {
+export type MarkProps = {
+  miniature?: boolean;
   node: Aroma;
   label: string;
   active: boolean;

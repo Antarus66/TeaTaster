@@ -68,19 +68,19 @@
     "start-degustation": "Start a degustation"
   },
   "styleGallery": {
-    "heading": "Tasting style",
-    "styles": "Style",
+    "heading": "Choose a wheel",
+    "styles": "Wheel",
     "included": "Free",
     "active": "In use",
     "preview": "Preview",
     "sample": "Spring Mist · Six sample infusions",
     "note": "Still images from the Spring Mist sample.",
-    "description": "One choice sets the wheel, taste profile and 3D view.",
-    "premium": "Premium styles",
-    "others": "All styles",
+    "description": "Switching keeps the flavors both wheels share. You can switch wheels until you save.",
+    "premium": "Premium wheels",
+    "others": "All wheels",
     "type": "Sample image",
     "unavailable": "This sample image is unavailable.",
-    "fallback": "This style could not be displayed. Classic has been restored.",
+    "fallback": "This drawing is unavailable. Showing the same flavors on the T room layout.",
     "classic": "Classic",
     "lotus": "Lotus folio",
     "ink": "Ink currents",
@@ -89,7 +89,11 @@
     "blooms": "Open blooms",
     "brush": "Brush wakes",
     "ripple": "Ripple pools",
-    "folds": "Paper folds"
+    "folds": "Paper folds",
+    "saved": "Saved with this wheel",
+    "minimalHint": "144 aromas in 16 families",
+    "roomHint": "120 aromas, plus taste, texture and character",
+    "lotusHint": "T room flavors arranged as lotus petals"
   },
   "profile": {
     "view": "Tasting view",

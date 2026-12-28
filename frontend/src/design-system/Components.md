@@ -209,22 +209,30 @@ native names in registry order. Each row has its own language tag and a
 Selection and dismissal restore focus. The caller owns language changes.
 See Molecules / Language picker / Native names and Czech phone.
 
-## Tasting styles
+## Tasting wheels
 
-The shell supplies `ProfileHeaderScope` access only when the session enables
-`tasting_styles`. Without access, the header omits the gallery slot and the
-workspace uses Classic. See Pages / Tasting styles / Styles Off and Pages /
-Review / Styles Off. Keep this release decision separate from premium access.
+Supply the pinned `edition` to `ProfileWorkspace` for both live and saved
+tastings. Use `picker={{ options, choose }}` on editable drafts. The shell
+enables the header slot through `ProfileHeaderScope` when `tasting_styles` is
+on. Pending drafts, reviews and missing trees have no picker. This decision
+does not change the pinned drawing. Older records without an edition keep
+the T room layout on the original tree.
 
-Use `StyleGallery` with the active `style`, a validated `granted` boolean and a
-`change` callback. The closed catalog links the wheel and both profiles. Its
-locked cards open SampleSheet with local fixed images only. The shared Lock
-glyph is decorative beside the Preview label. The profile workspace owns
-the active style and passes it through AppearanceContext. Use the same
-AromaCircle, ProfileScene and ProfilePanel for every choice.
+`StyleGallery` receives the current `edition` and `picker`. It displays the
+published free options in catalog order. Choosing a card passes the full
+option to `choose`. Premium cards open the local Spring Mist sample viewer,
+including on accounts with a historical grant. Only a hovered illustration
+above 740 px animates the sample. Phones, touch, keyboard focus and reduced
+motion keep previews still.
 
-The Organisms / Profile scene stories exercise all linked views. Organisms /
-Style gallery covers free, unlocked, phone, sample and unavailable states.
+`useEditionAppearance` resolves the artwork version for `AppearanceContext`.
+`AromaCircle`, `ProfileScene` and `ProfilePanel` use the same tree. Minimalist
+shares the wheel selection and intensity controls. `Result` shows the saved
+wheel name and honors historical premium drawings independently of access.
+
+See Organisms / Profile scene / Minimalist, Minimalist Profile and Minimalist
+Tower. Organisms / Style gallery covers Free, Select Lotus, Phone, Sample,
+Czech Sample and Missing Image.
 From frontend, start `npm run storybook` on port 6024 and run
 `node verification/stylePrints.mjs` to reproduce the English, Ukrainian and
 Czech Spring Mist stills. The script accepts a local STORYBOOK_PORT, uses an

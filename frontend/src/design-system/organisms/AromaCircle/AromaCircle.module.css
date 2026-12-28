@@ -172,3 +172,31 @@
 .chartAnchor[data-projection='true'] [data-ring='outer'] > .emphasis {
   fill-opacity: calc(0.32 * (1 - var(--unfold)));
 }
+
+.chartAnchor:has([data-artwork='minimalist'])::after {
+  display: none;
+}
+
+.chartAnchor svg[data-artwork='minimalist'] {
+  text-transform: none;
+  color: var(--tt-color-ink);
+  user-select: none;
+}
+
+.chartAnchor [data-artwork='minimalist'] [role='button']:is(:focus-visible, :hover) path {
+  stroke: var(--tt-color-green);
+  stroke-width: 2;
+}
+
+.chartAnchor[data-projection='true'] svg[data-artwork='minimalist'] {
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent calc(51% * var(--unfold)),
+    currentColor calc(53% * var(--unfold))
+  );
+}
+
+/* Keep the labels outside the expanding profile plot. */
+.chartAnchor[data-projection='true'] [data-artwork='minimalist'] [data-ring='outer'] > text {
+  translate: 0 calc(-27px * var(--unfold));
+}

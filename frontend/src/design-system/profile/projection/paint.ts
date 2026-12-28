@@ -251,7 +251,7 @@ export function paint(
 
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
 
-  if (style === 'classic') drawGrid(canvas, model, reveal);
+  if (style === 'classic' || style === 'minimalist') drawGrid(canvas, model, reveal);
 
   // Paint points with their plane. Later planes must occlude earlier points.
   for (const plane of model.planes) {
@@ -260,7 +260,7 @@ export function paint(
     const emphasis = weight * reveal * (trace ? 0.4 : 1);
     const body = emphasis * (!trace && !group && model.planes.length > 1 ? 1 - 0.78 * flat : 1);
 
-    if (style === 'classic') {
+    if (style === 'classic' || style === 'minimalist') {
       drawSurface(canvas, plane, strong, emphasis, body);
     } else {
       const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;
