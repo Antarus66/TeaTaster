@@ -56,6 +56,12 @@ Open **Taste profile** or **Taste evolution 3D** in a current tasting, saved res
 - Drag the tower or focus it and use the arrow keys to rotate. Use **+** and **−** to zoom, and **Home** to reset the camera. You can hide the aroma names and infusion numbers independently.
 - **Full wheel** keeps the familiar selection badges. In a current tasting, hold an outer aroma to rate it or focus it and press **1–5**. Press **0** to clear its intensity and keep the pick. Saved and shared observations are read-only.
 
+## Competitor research
+
+The [research index](docs/competitor-analysis/README.md) links the market overview and
+the [tea wheel comparison](docs/competitor-analysis/tea-wheel/README.md). Look up a
+tasting note across products or compare how each app groups aromas, tastes and textures.
+
 ## Development
 
 Copy `.env.example` to `.env` and set your own secrets. Run `docker compose up -d --build` at the repository root. Open http://localhost:8080. The migration job runs after PostgreSQL becomes healthy. Recreate with `docker compose down && docker compose up -d` to retain the named volume. Use `docker compose exec api python manage.py createsuperuser` for /admin/. This loopback stack uses development defaults. Outside development require HTTPS, DEBUG=0 and explicit hosts and secrets.
