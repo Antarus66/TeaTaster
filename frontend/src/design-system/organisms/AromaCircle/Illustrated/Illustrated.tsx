@@ -1,3 +1,4 @@
+import type { ProfileGroup } from '@/shared/types/profile';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { layout, type AromaTree, type Aroma } from '@/shared/models/wheel';
@@ -5,6 +6,7 @@ import { maxRadius, wheelSize } from '@/shared/models/profile';
 import { families, type Plate } from '@/design-system/organisms/AromaCircle/Illustrated/families';
 import { Petals } from '@/design-system/organisms/AromaCircle/Illustrated/Petals';
 import { Currents } from '@/design-system/organisms/AromaCircle/Illustrated/Currents';
+import { Ripple } from '@/design-system/organisms/AromaCircle/Illustrated/Ripple/Ripple';
 import { Mountain } from '@/design-system/organisms/AromaCircle/Illustrated/Mountain';
 import {
   gilt,
@@ -21,9 +23,10 @@ type Props = {
   tree: AromaTree;
   selected: string[];
   onPick?: (a: Aroma) => void;
-  motif: keyof typeof designs;
+  motif: keyof typeof designs | 'ripple';
   projection?: boolean;
   fanOpening?: number;
+  infusion?: ProfileGroup;
 };
 
 function MeasuredRing({ plate, outer, step }: { plate: Plate; outer: Aroma[]; step: number }) {
@@ -84,7 +87,15 @@ function MeasuredRing({ plate, outer, step }: { plate: Plate; outer: Aroma[]; st
   );
 }
 
-export function Illustrated({ tree, selected, onPick, motif, projection, fanOpening }: Props) {
+export function Illustrated({
+  tree,
+  selected,
+  onPick,
+  motif,
+  projection,
+  fanOpening,
+  infusion,
+}: Props) {
   const { i18n } = useTranslation();
   const model = useMemo(() => layout(tree), [tree]);
   const groups = useMemo(() => families(tree, model), [tree, model]);
@@ -92,12 +103,13 @@ export function Illustrated({ tree, selected, onPick, motif, projection, fanOpen
     () => ({ ...groups, selected, onPick, language: i18n.language }),
     [groups, selected, onPick, i18n.language],
   );
-  const Design = designs[motif];
+  const Design = motif === 'ripple' ? undefined : designs[motif];
   // The fan itself becomes the measured sectors. Only its inner ring fades in.
   const fan = motif === 'mountain';
   const measured = useMemo(
     () =>
-      projection && (
+      projection &&
+      Design && (
         <g className={s.project}>
           {!fan && <Design plate={plate} open />}
           <MeasuredRing plate={plate} outer={model.outer} step={model.step} />
@@ -105,6 +117,9 @@ export function Illustrated({ tree, selected, onPick, motif, projection, fanOpen
       ),
     [projection, Design, plate, model, fan],
   );
+
+  if (!Design) return <Ripple plate={plate} projection={projection} infusion={infusion} />;
+
   return (
     <g className={s.art}>
       <g className={projection && !fan ? s.source : undefined}>

@@ -38,6 +38,8 @@ test('a locked sample only receives local images with navigation, recovery and n
   fireEvent.click(sample.getByRole('tab', { name: 'Taste profile' }));
   fireEvent.click(sample.getByRole('button', { name: /Ripple pools/ }));
   const image = sample.getByRole('img');
+  expect(sample.getByRole('heading', { name: 'Ripple pools' })).toBeTruthy();
+  expect(image.getAttribute('alt')?.match(/Ripple pools/g)).toHaveLength(1);
   expect(image.getAttribute('src')).toBe(samplePath('en', 'ripple', 'profile'));
   expect(image.getAttribute('src')).not.toBe(samplePath('en', 'brush', 'profile'));
   fireEvent.error(image);

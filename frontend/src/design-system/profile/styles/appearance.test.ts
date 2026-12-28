@@ -28,10 +28,14 @@ test('published free artwork applies across live and review, missing metadata us
   expect(result.current).toMatchObject({ style: 'classic', failed: false });
 });
 
+test('the second premium wheel has independent flat artwork', () => {
+  expect(premium).toEqual(['brush', 'ripple', 'folds']);
+  expect(artwork).toMatchObject({ brush: 'ink', ripple: 'ripple', folds: 'mountain' });
+});
+
 test.each(premium)('a pinned %s remains visible only on review', (style) => {
   const wheel = edition(style);
   expect(isFreeWheel(wheel)).toBe(false);
-  expect(artwork.brush).toBe(artwork.ripple);
   const { result, rerender } = renderHook(
     ({ review }) => useEditionAppearance(wheel, review ? 'review' : 'live'),
     { initialProps: { review: true } },

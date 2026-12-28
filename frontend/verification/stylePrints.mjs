@@ -21,7 +21,7 @@ try {
 
   for (const language of ['en', 'ua', 'cs']) {
     for (const [view, keys] of Object.entries({
-      wheel: ['classic', 'lotus', 'ink', 'mountain'],
+      wheel: ['classic', 'lotus', 'ink', 'ripple', 'mountain'],
       profile: ['ink', 'ripple', 'mountain'],
       tower: ['brush', 'ripple', 'folds'],
     })) {
@@ -79,7 +79,7 @@ try {
 
         if (
           (await model.getAttribute('data-artwork')) !==
-          (key === 'ripple' || key === 'brush' ? 'ink' : key === 'folds' ? 'mountain' : key)
+          (key === 'folds' ? 'mountain' : key === 'brush' ? 'ink' : key)
         ) {
           throw Error('Wrong illustration: ' + key);
         }

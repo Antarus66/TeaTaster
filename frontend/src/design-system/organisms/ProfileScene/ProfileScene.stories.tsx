@@ -257,6 +257,32 @@ export const InkCurrents: Story = { args: { style: 'brush', view: 'wheel' } };
 export const Watercolor: Story = { args: { style: 'brush', view: 'profile', names: false } };
 export const BrushWakes: Story = { args: { style: 'brush', names: false } };
 export const RipplePools: Story = { args: { style: 'ripple', names: false } };
+export const RippleEvolution: Story = {
+  args: { style: 'ripple', fixture: 'measured', view: 'tower', names: false },
+  play: async ({ canvasElement }) => {
+    await waitFor(async () => {
+      const stage = canvasElement.querySelector('[data-ready="3d"]');
+      await expect(stage).toHaveAttribute('data-points', '42');
+      await expect(stage?.querySelector('[data-artwork="ripple"]')).toBeInTheDocument();
+    });
+  },
+};
+export const RippleEvolutionPhone: Story = { ...RippleEvolution, globals: phone };
+export const RippleWheel: Story = { args: { style: 'ripple', view: 'wheel' } };
+export const RippleInfusion: Story = {
+  args: {
+    style: 'ripple',
+    view: 'profile',
+    fixture: 'measured',
+    selection: { kind: 'group', number: 3 },
+    names: false,
+  },
+};
+export const RippleOverlay: Story = {
+  args: { style: 'ripple', view: 'profile', fixture: 'measured', names: false },
+};
+export const RipplePhone: Story = { args: RippleInfusion.args, globals: phone };
+export const RippleEmpty: Story = { args: { style: 'ripple', view: 'profile', fixture: 'empty' } };
 export const MountainFan: Story = { args: { style: 'folds', view: 'wheel' } };
 export const MountainFanTransition: Story = {
   args: MountainFan.args,

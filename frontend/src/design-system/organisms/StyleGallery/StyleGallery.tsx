@@ -4,6 +4,7 @@ import { SampleSheet } from '@/design-system/organisms/StyleGallery/SampleSheet'
 import { Thumbnail } from '@/design-system/organisms/StyleGallery/Thumbnail';
 import {
   artwork,
+  premiumName,
   premium,
   isFreeWheel,
   wheelName,
@@ -130,12 +131,12 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
         className={s.tile + ' ' + layout.card}
       >
         <span className={layout.phone}>
-          <Thumbnail style={key} view="tower" />
+          <Thumbnail style={key} view={key === 'ripple' ? 'wheel' : 'tower'} />
         </span>
         <WheelPreview wheel={key} open={open} />
         <span className={s.caption}>
           <span className={s.name}>{name(key)}</span>
-          <span>{tower(key)} · 3D</span>
+          {key !== 'ripple' && <span>{tower(key)} · 3D</span>}
         </span>
         {liveStyle ? (
           active && <span className={s.status}>✓ {t('styleGallery.active')}</span>
@@ -188,7 +189,7 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
               <span className={s.eyebrow}>{publicIdentity.displayName}</span>
             )}
             <h2 tabIndex={-1} id={id}>
-              {sample ? name(sample) + ' · ' + tower(sample) : t('styleGallery.heading')}
+              {sample ? premiumName(sample, t) : t('styleGallery.heading')}
             </h2>
           </div>
           <IconButton autoFocus glyph="X" aria-label={t('ui.close')} onClick={dismiss} />

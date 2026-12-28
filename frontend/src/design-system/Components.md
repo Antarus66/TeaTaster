@@ -273,6 +273,19 @@ a wash in 2D and separate as the layers rise. The Full wheel keeps its Ink
 currents artwork. See Organisms / Profile scene / Ink Currents, Watercolor,
 Brush Wakes and Sparse Ink.
 
+The second premium choice is `ripple` (Ripple pools). Its illustrated wheel
+keeps the pinned leaves around the landscape, including a narrow band for
+taste and character. In the flat scene the lake fades away. Each nonempty
+infusion draws its own shore through measured stones. Contours scale evenly
+about the common wheel center. Hatched stones have no recorded strength.
+The same small, textured stones and blue water appear in Taste evolution 3D.
+An ivory and gold edge follows the inspected stone without covering its grain.
+The tower tilts the same Ripple pools rim used in Taste profile. See
+Organisms / Profile scene / Ripple Wheel, Ripple Infusion, Ripple Overlay,
+Ripple Phone, Ripple Empty, Ripple Pools, Ripple Evolution and Ripple Evolution
+Phone, and Pages / Tasting wheels /
+Ripple Pools for the live selection.
+
 `WheelAvailability` is the administration entry. Pass published rows, a
 return URL, an optional error and `onChange(id, action)`. Rows expose an
 accessible switch, the locked default and a default action for enabled

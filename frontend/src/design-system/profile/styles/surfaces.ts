@@ -2,15 +2,16 @@ import { polar, mix, turn, type Vertex } from '@/shared/models/profile';
 import type { ProfilePoint } from '@/shared/types/profile';
 import type { TastingStyle } from '@/design-system/profile/styles/catalog';
 import type { Projection } from '@/design-system/profile/projection/projection';
+import { blue, cream, lakeWash } from '@/design-system/profile/styles/ripple/pigments';
 import { tokens } from '@/design-system/tokens';
 
 type Style = Exclude<TastingStyle, 'classic' | 'minimalist' | 'shino' | 'citrus'>;
-const { paper, ink, muted, green, star } = tokens.color;
+const { paper, ink, muted, star } = tokens.color;
 const steps = (count: number, at: (t: number) => Vertex) =>
   Array.from({ length: count + 1 }, (_, i) => at(i / count));
 
 // The tip is always the observed vertex. Only the material between the pivot
-// and the tip curves out of the plane. Ink's two treatments share one plan.
+// and the tip curves out of the plane.
 export function edge(style: Style, p: ProfilePoint, t: number, side: number) {
   if (t === 1) return p;
 
@@ -54,32 +55,29 @@ function tools(ctx: CanvasRenderingContext2D, frame: Projection, opacity: number
     ctx.globalAlpha = opacity * alpha * 0.78;
     ctx.stroke();
   }
-  function wash(from: Vertex, to: Vertex, colors: string[]) {
+  function gradient(from: Vertex, to: Vertex) {
     const a = frame.project(from);
     const b = frame.project(to);
-    const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+    return ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+  }
+  function wash(from: Vertex, to: Vertex, colors: string[]) {
+    const g = gradient(from, to);
     colors.forEach((value, i) => g.addColorStop(i / (colors.length - 1), value));
     return g;
   }
-  return { line, wash };
+  return { line, wash, gradient };
 }
 
 type Brushes = ReturnType<typeof tools>;
 
-function ribbon({ line, wash }: Brushes, style: Style, point: ProfilePoint, color: string) {
-  const petal = style === 'lotus';
-  const mid = edge(style, point, 0, 0);
-  const colors = petal ? [star, color, paper, color] : [green, color, paper, color, ink];
-  const surface = wash(mid, point, colors);
-  const curve = (u: number) => steps(28, (t) => edge(style, point, t, u));
+function petal({ line, wash }: Brushes, point: ProfilePoint, color: string) {
+  const mid = edge('lotus', point, 0, 0);
+  const surface = wash(mid, point, [star, color, paper, color]);
+  const curve = (u: number) => steps(28, (t) => edge('lotus', point, t, u));
   line([...curve(-1), ...curve(1).reverse()], muted, 1.3, 0.9, surface);
 
   for (const u of [-0.8, -0.52, -0.24, 0, 0.24, 0.52, 0.8]) {
     line(curve(u), u === 0 ? ink : muted, u === 0 ? 1.1 : 0.6, u === 0 ? 0.66 : 0.43);
-  }
-
-  if (!petal) {
-    for (const u of [1.12, 1.3, 1.52]) line(curve(u).slice(3, 25), green, 1, 0.6);
   }
 }
 
@@ -109,7 +107,7 @@ function paperFan({ line, wash }: Brushes, p: ProfilePoint, color: string) {
 }
 
 function pool(
-  { line, wash }: Brushes,
+  { line, gradient }: Brushes,
   points: readonly ProfilePoint[],
   outline: readonly Vertex[],
   color: (id: string) => string,
@@ -117,20 +115,15 @@ function pool(
   const y = points[0].y;
 
   if (outline.length) {
-    const water = wash(polar(1, 159, y), polar(4, 148, y), [
-      green,
-      tokens.color.line,
-      paper,
-      green,
-    ]);
-    line([...outline, outline[0]], green, 2, 0.75, water);
+    const water = lakeWash(gradient(polar(1, 159, y), polar(4, 148, y)));
+    line([...outline, outline[0]], blue, 2, 0.93, water);
 
     for (let i = 1; i <= 19; i++) {
       const r = 0.07 * i + 0.06;
       const ring = outline.map((v) => ({ x: v.x * r, y: y - (1 - r) * 14, z: v.z * r }));
       line(
         [...ring, ring[0]],
-        i < 10 ? paper : green,
+        i < 10 ? cream : blue,
         i % 4 === 0 ? 1.5 : 0.85,
         i < 10 ? 0.9 : (20 - i) / 14,
       );
@@ -145,7 +138,7 @@ function pool(
         y,
         z: p.z + radius * Math.sin(turn * t),
       }));
-      line(wave, i % 2 ? paper : muted, 1.3, 1 - i * 0.15, i === 1 ? color(p.id) : undefined);
+      line(wave, i % 2 ? cream : blue, 1.3, 1 - i * 0.15, i === 1 ? color(p.id) : undefined);
     }
   }
 }
@@ -153,7 +146,7 @@ function pool(
 export function paintSurface(
   ctx: CanvasRenderingContext2D,
   frame: Projection,
-  style: Style,
+  style: Exclude<Style, 'brush'>,
   points: readonly ProfilePoint[],
   outline: readonly Vertex[],
   color: (id: string) => string,
@@ -161,19 +154,19 @@ export function paintSurface(
 ) {
   if (!points.length || !alpha) return;
 
-  const ripple = style === 'ripple' ? frame.lift : 0;
+  if (style === 'ripple') {
+    if (frame.lift) pool(tools(ctx, frame, alpha * frame.lift), points, outline, color);
 
-  if (ripple) pool(tools(ctx, frame, alpha * ripple), points, outline, color);
+    return;
+  }
 
-  if (ripple === 1) return;
-
-  const brushes = tools(ctx, frame, alpha * (1 - ripple));
+  const brushes = tools(ctx, frame, alpha);
 
   for (const point of points) {
     const pigment = color(point.id);
 
     if (style === 'folds') paperFan(brushes, point, pigment);
-    else ribbon(brushes, style, point, pigment);
+    else petal(brushes, point, pigment);
   }
 
   const height = points[0].y;
