@@ -141,3 +141,20 @@ the typed hover argument shared with the Ripple renderer.
   IDs. All 20 Quiet and Painted studies were retained, including Painted
   Citrus. The comparison images were retained. The temporary source and
   earlier untracked draft were backed up outside the project during Apply.
+
+## Installed default
+
+After the free publication, the administrator selected Citrus for the local
+installation using the existing default selection service. This choice lives
+in the catalog. It does not change the setup for fresh installations.
+
+Fresh guest sessions on desktop in English and on a phone in Ukrainian
+opened Citrus and marked it free and in use. The full wheel had 136 aromas.
+Both Orange peel views showed 12 measurements across three infusions when
+all infusions were selected. A separate Shino draft reopened on Shino with
+its saved strength of 4. The default change preserved visibility, wheel
+versions and the distribution of saved tastings across those versions.
+
+The isolated API withdrawal check now returns to the wheel that was current
+when the scenario started. It no longer assumes a specific stock default.
+The strict gateway suite passed all 307 cases and 210 retired route denials.

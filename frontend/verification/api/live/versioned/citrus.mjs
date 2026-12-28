@@ -90,10 +90,12 @@ async function save(call, wheel, original) {
 export async function exerciseCitrus(project, call, initial, original) {
   const wheel = await offer(project, call, initial);
   const { id, groups } = await save(call, wheel, original);
+  // Withdraw Citrus only after restoring the initial publication's wheel.
+  assert.ok(Number.isSafeInteger(initial.id) && initial.id > 0);
   const invalid = await configure(
     project,
     'publish_wheel(wheel.pk)',
-    'choose_default(Wheel.objects.get(key="minimal").pk)',
+    `choose_default(Wheel.objects.get(current_id=${initial.id}).pk)`,
     'set_availability(wheel.pk, False)',
     'invalid = WheelVersion.objects.create(edition=wheel.edition, root=wheel.current.root, revision=2)',
     'print(invalid.pk)',
