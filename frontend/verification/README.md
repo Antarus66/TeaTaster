@@ -91,6 +91,18 @@ Never treat candidate generation as a successful comparison.
 
 ## Integration checks
 
+To reproduce CI from the root, run `bash testing/deployment/journeys.sh`.
+It installs browser dependencies and starts two independent Compose
+projects. Account and tasting use the first gateway. The other specs use
+the second. The complementary filters preserve the original test names
+and a single report. Never point both workers at a shared database.
+The script discovers the new gateway address after the flag restart
+and removes both projects when it exits.
+
+For the concurrent offline catalog, run
+`TEA_PARALLEL_CATALOG=1 npm run verify:frontend` from `frontend/`.
+The catalog and browser suites default to one worker locally.
+
 Follow the [disposable Compose setup](../../README.md) with mock OAuth.
 Supply TEST_ADMIN_PASSWORD for the local browser-admin fixture before running
 `MOCK_OAUTH=1 BASE_URL=http://127.0.0.1:8321 npm run browser` with the actual

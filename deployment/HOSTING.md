@@ -70,6 +70,20 @@ archives from main expire after three days. Trust only a completed push run
 with all checks passing. Compare the billing dashboard against job durations,
 artifact sizes and retention after the first real PR. No CI success opens access.
 
+Three jobs also run independent work in parallel on their own runners.
+
+- Frontend uses two offline Storybook workers. Board references, unit
+  tests, production build and coverage checks keep their existing gates.
+- Browser starts two disposable Compose projects on separate loopback ports.
+  Each Playwright worker has its own database. The shared report must pass
+  coverage before the feature flag switches. The full account journey
+  runs on a separate fresh stack. See the [browser guide](../frontend/verification/README.md#integration-checks).
+- Containers and recovery runs three groups in separate disposable projects.
+  Database access and privacy, removal replay and retention, and startup
+  and restore each keep their internal order. All groups must finish and
+  succeed before the final images are built. Deployment, backups and
+  production recovery still use the same exclusive maintenance lock.
+
 ## Database and worker checks
 
 Compose uses the local database. A managed job needs TEA_DATABASE=neon and

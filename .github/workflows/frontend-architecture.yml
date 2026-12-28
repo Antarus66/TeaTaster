@@ -47,7 +47,7 @@ jobs:
         run: |
           docker build --platform linux/amd64 -t tea-browser -f testing/deployment/browser.Dockerfile frontend
           docker run --rm --shm-size=1g -v "$PWD:/repo" -w /repo/frontend \
-            -e NEXT_PUBLIC_API_VALIDATION -e NEXT_TELEMETRY_DISABLED tea-browser sh -ec '
+            -e TEA_PARALLEL_CATALOG=1 -e NEXT_PUBLIC_API_VALIDATION -e NEXT_TELEMETRY_DISABLED tea-browser sh -ec '
               (cd verification/references/linux-x64 && sha256sum -c SHA256SUMS)
               cp -r /app/node_modules .
               node --test verification/visual/reference-host.test.mjs
@@ -71,8 +71,10 @@ jobs:
         with:
           node-version: '24.17.0'
           package-manager-cache: false
-      - run: bash testing/deployment/journeys.sh
-      - run: cd frontend && node ../testing/deployment/free-journey.cjs
+      - name: Run browser journeys on two isolated gateways
+        run: bash testing/deployment/journeys.sh
+      - name: Exercise registration through erasure
+        run: cd frontend && node ../testing/deployment/free-journey.cjs
   contract:
     name: Live API contract
     runs-on: ubuntu-24.04
@@ -113,19 +115,39 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - run: |
+      - name: Check deployment tooling and prepare dependencies
+        run: |
           (cd frontend && npm ci && npx playwright install --with-deps chromium)
           docker compose -f compose.yaml -f compose.test.yaml config --quiet
           python3 -B -m unittest discover -s testing/deployment -v
           docker pull postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
-          image=$(docker build --quiet backend)
-          python3 -B testing/deployment/managed_tls.py "$image"
-          python3 -B testing/deployment/managed_roles.py "$image"
-          python3 -B testing/deployment/test_recovery.py --offline "$image"
-          python3 -B testing/deployment/rehearse.py
-          python3 -B testing/deployment/restore_privacy.py
-          python3 -B testing/deployment/rehearse_retention.py
-          python3 -B testing/deployment/privacy.py
+      - name: Rehearse recovery, retention and privacy on independent projects
+        run: |
+          set -euo pipefail
+          (
+            image=$(docker build --quiet backend)
+            python3 -B testing/deployment/managed_tls.py "$image"
+            python3 -B testing/deployment/managed_roles.py "$image"
+            python3 -B testing/deployment/test_recovery.py --offline "$image"
+            python3 -B testing/deployment/privacy.py
+          ) &
+          privacy=$!
+          (
+            python3 -B testing/deployment/restore_privacy.py
+            python3 -B testing/deployment/rehearse_retention.py
+          ) &
+          retention=$!
+          (
+            python3 -B testing/deployment/rehearse.py
+          ) &
+          recovery=$!
+
+          # Let all disposable projects finish cleanup before reporting a failure.
+          failed=0
+          wait "$privacy" || { echo "::error::Database or privacy checks failed"; failed=1; }
+          wait "$retention" || { echo "::error::Retention or replay failed"; failed=1; }
+          wait "$recovery" || { echo "::error::Restore or startup checks failed"; failed=1; }
+          exit "$failed"
       - id: images
         env:
           TEA_REVIEWED_PROFILE: ${{ vars.TEA_REVIEWED_PROFILE }}
