@@ -35,10 +35,13 @@ export function references({ ast, text }, add, effect) {
     const css = postcss.parse(text);
 
     function resource(node, value) {
-      const pattern =
-        node.type === 'atrule'
-          ? /^(?:url\(\s*)?['"]?([^'"\s)]+)/g
-          : /(?:url\(\s*|from\s+)['"]?([^'"\s)]+)/g;
+      let pattern = /url\(\s*['"]?([^'"\s)]+)/g;
+
+      if (node.type === 'atrule') {
+        pattern = /^(?:url\(\s*)?['"]?([^'"\s)]+)/g;
+      } else if (node.prop === 'composes' || node.prop === 'compose-with') {
+        pattern = /(?:url\(\s*|\bfrom\s+)['"]?([^'"\s)]+)/g;
+      }
 
       for (const match of value.matchAll(pattern)) {
         const name = match[1];

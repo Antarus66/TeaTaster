@@ -52,7 +52,8 @@ function Interactive(props: Drawing) {
 
 export function Flowing({ tree, width, choices, miniature, projection, face }: Props) {
   const { i18n } = useTranslation();
-  const compact = (miniature && face === 'cloudy-mountains') || (compactWheel(face, width) && !projection);
+  const compact =
+    (miniature && face === 'cloudy-mountains') || (compactWheel(face, width) && !projection);
   const layout = useMemo(() => flowingLayout(tree, compact, face), [tree, compact, face]);
   const chart = { layout, choices, language: i18n.language, miniature };
 
