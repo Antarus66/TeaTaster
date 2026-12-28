@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import i18n from '@/shared/i18n';
+import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
+import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
 import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
@@ -13,14 +15,24 @@ it('inspects without recording and routes each pick or strength gesture once', a
   const pick = vi.fn();
   const change = vi.fn();
   const view = render(
-    <FlowingProvider>
-      <FamilyBrowser tree={flowingTree} selected={['lemon']} onPick={pick} intensity={{ change }} />
-    </FlowingProvider>,
+    <AppearanceContext.Provider value={{ style: 'minimalist', face: 'flowing' }}>
+      <FlowingProvider width={358}>
+        <AromaCircle width={358} aromaTree={flowingTree} face="flowing" />
+        <FamilyBrowser
+          tree={flowingTree}
+          selected={['lemon']}
+          onPick={pick}
+          intensity={{ change }}
+        />
+      </FlowingProvider>
+    </AppearanceContext.Provider>,
   );
-  const select = view.getByRole('combobox');
-  const fruit = () => fireEvent.change(select, { target: { value: 'family-3' } });
-  fruit();
-  fireEvent.click(view.getByRole('button', { name: 'Orchard fruit' }));
+  expect(view.queryByRole('combobox')).toBeNull();
+  expect(view.container.querySelector('[data-family-browser]')).toBeNull();
+  const fruit = view.getByRole('button', { name: 'Fresh fruit' });
+  fireEvent.click(fruit);
+  const orchard = view.getByRole('button', { name: 'Orchard fruit' });
+  fireEvent.click(orchard);
   expect(pick).not.toHaveBeenCalled();
   const pear = view.getByRole('button', { name: 'Pear' });
   fireEvent.click(pear);
@@ -31,26 +43,30 @@ it('inspects without recording and routes each pick or strength gesture once', a
   expect(change).toHaveBeenLastCalledWith('pear', undefined);
   expect(pick).toHaveBeenCalledTimes(1);
   fireEvent.keyDown(pear, { key: 'Escape' });
-  expect(document.activeElement).toBe(select);
+  expect(document.activeElement).toBe(orchard);
   expect(view.queryByRole('group')).toBeNull();
-  fruit();
-  expect(view.getByRole('button', { name: 'Orchard fruit' }).getAttribute('aria-pressed')).toBe(
-    'true',
-  );
+  fireEvent.click(fruit);
+  expect(orchard.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(fruit);
+  expect(view.container.querySelector('[data-family-browser]')).toBeNull();
 });
 
 it.each(['en', 'ua', 'cs'])('provides all 136 read-only aromas in %s', async (language) => {
   await i18n.changeLanguage(language);
   const view = render(
-    <FlowingProvider>
-      <FamilyBrowser tree={flowingTree} selected={[]} />
-    </FlowingProvider>,
+    <AppearanceContext.Provider value={{ style: 'minimalist', face: 'flowing' }}>
+      <FlowingProvider width={358}>
+        <AromaCircle width={358} aromaTree={flowingTree} face="flowing" />
+        <FamilyBrowser tree={flowingTree} selected={[]} />
+      </FlowingProvider>
+    </AppearanceContext.Provider>,
   );
   let count = 0;
 
   for (const family of flowingTree.children) {
-    fireEvent.change(view.getByRole('combobox'), { target: { value: family.id } });
+    fireEvent.click(view.container.querySelector('[data-id="' + family.id + '"]')!);
     expect(view.container.querySelector('[data-strength-id]')).toBeNull();
+    expect(view.getByRole('region').tabIndex).toBe(0);
     count += view.container.querySelectorAll('[data-picked]').length;
   }
 

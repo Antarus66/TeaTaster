@@ -2,6 +2,7 @@ import {
   ShinoShelf,
   Alert,
   FlowingProvider,
+  type CategoryDestination,
   Button,
   Heading,
   Landscape,
@@ -10,7 +11,6 @@ import {
   ScrollToolbar,
   Text,
 } from '@/design-system';
-import { familyDrawing } from '@/shared/models/wheel';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 
@@ -131,8 +131,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
     </ScrollPanel>
   );
 
-  const face = familyDrawing(draft?.wheel.edition, draft?.wheel.revision);
-  const selectionsPanel = (
+  const selectionsPanel = (destination: CategoryDestination) => (
     <ScrollPanel
       title={t('ui.selections')}
       className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${styles.picks}`}
@@ -140,22 +139,15 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       compact={phone}
       toolbar={!dimensions.wide && tracking}
     >
-      <ShinoShelf />
+      {destination === 'list' && !draft?.pending && <ShinoShelf />}
       {!phone && !noticeInDetails && notice}
-      {face && tree && draft && !draft.pending && (
-        <LiveWheel
-          face={face}
-          draft={draft}
-          size="browser"
-          tree={tree}
-          picks={picks}
-          group={group}
-        />
+      {destination === 'list' && tree && draft && !draft.pending && (
+        <LiveWheel draft={draft} size="browser" tree={tree} picks={picks} group={group} />
       )}
       {draft && !draft.pending && (
         <AromaList
-          withBrowser={!!face}
           selected={picks}
+          grouped={destination === 'list' || destination === 'fan'}
           onCurrent={live.changeInfusion}
           decoration={showArt && <Landscape scene="valley" />}
           {...(phone ? panes.disclosure : {})}
@@ -165,12 +157,8 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
     </ScrollPanel>
   );
 
-  const renderWorkspace = (editable: boolean) => (
-    <FlowingProvider
-      companion={!draft?.pending}
-      identity={[draft?.id, draft?.wheel.id].join(':')}
-      onOpen={panes.active && !draft?.pending ? panes.showSelections : undefined}
-    >
+  const renderWorkspace = (editable: boolean) => {
+    const contents = (destination: CategoryDestination) => (
       <div
         ref={area}
         className={`workspace ${workspaceStyles.workspace} ${styles.workspace}`}
@@ -181,14 +169,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
         {detailsPanel}
         <div className={`circle ${workspaceStyles.circle}`} ref={ref}>
           {editable && size > 0 && tree && draft && (
-            <LiveWheel
-              face={face}
-              draft={draft}
-              size={size}
-              tree={tree}
-              picks={picks}
-              group={group}
-            />
+            <LiveWheel draft={draft} size={size} tree={tree} picks={picks} group={group} />
           )}
         </div>
         {phone && notice ? (
@@ -199,13 +180,23 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
         ) : (
           paneSwitch
         )}
-        {selectionsPanel}
+        {selectionsPanel(destination)}
         {assigning && (
           <AssignmentDialog draft={assigning} selected={picks} onClose={closeAssignment} />
         )}
       </div>
-    </FlowingProvider>
-  );
+    );
+
+    return (
+      <FlowingProvider
+        width={editable && !draft?.pending ? size : 0}
+        identity={[draft?.id, draft?.wheel.id].join(':')}
+        onOpen={panes.active && !draft?.pending ? panes.showSelections : undefined}
+      >
+        {contents}
+      </FlowingProvider>
+    );
+  };
 
   return (
     <>

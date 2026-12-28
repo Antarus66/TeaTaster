@@ -1,8 +1,8 @@
-import { useLayoutEffect, useMemo, useRef, type ChangeEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/design-system/elements/actions/Button';
-import { Select } from '@/design-system/elements/fields/Select';
+import { useRememberFocus } from '@/design-system/organisms/AromaCircle/categories/useWheelFocus';
 import { useIntensity, type Editor } from '@/design-system/organisms/AromaCircle/useIntensity';
 import { useFlowingInspection } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { AromaTree, type Aroma } from '@/shared/models/wheel';
@@ -14,7 +14,6 @@ type Props = {
   selected: readonly string[];
   onPick?: (note: Aroma) => void;
   intensity?: Editor;
-  hideOverview?: boolean;
 };
 
 function categories(parent: AromaTree) {
@@ -27,7 +26,7 @@ function Choices({
   onPick,
 }: Pick<Props, 'selected' | 'onPick'> & { group: AromaTree }) {
   const { t, i18n } = useTranslation();
-  const { open, close, groupId } = useFlowingInspection();
+  const { open, groupId } = useFlowingInspection();
   const label = group.label(i18n.language);
 
   const notes = group.leaves().map((note) => {
@@ -61,8 +60,6 @@ function Choices({
     );
   });
 
-  const inspect = () => (groupId === group.id ? close() : open(group.id));
-
   return (
     <div
       role="group"
@@ -70,26 +67,20 @@ function Choices({
       aria-current={group.id === groupId}
       className={styles.group}
     >
-      <Button
-        variant="quiet"
-        className={styles.caption}
-        aria-pressed={group.id === groupId}
-        onClick={inspect}
-      >
-        {label}
-      </Button>
+      <strong className={styles.caption}>{label}</strong>
       <div className={styles.notes}>{notes}</div>
     </div>
   );
 }
 
-export function FamilyBrowser({ tree, selected, onPick, intensity, hideOverview }: Props) {
-  const { t, i18n } = useTranslation();
-  const { groupId, lastGroupId, open, close } = useFlowingInspection();
+export function FamilyBrowser({ tree, selected, onPick, intensity }: Props) {
+  const { i18n } = useTranslation();
+  const { groupId, list: compact } = useFlowingInspection();
   const families = categories(tree);
   const family = families.find((item) => item.children.some((group) => group.id === groupId));
   const choices = useMemo(() => tree.leaves(), [tree]);
   const editor = useIntensity(choices, intensity);
+  const { events } = useRememberFocus();
   const list = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -104,47 +95,27 @@ export function FamilyBrowser({ tree, selected, onPick, intensity, hideOverview 
     if (row.top < bounds.top || row.bottom > bounds.bottom) {
       box.scrollTop += row.top - bounds.top;
     }
-  }, [groupId, i18n.language]);
+  }, [compact, groupId, i18n.language]);
 
-  if (hideOverview && !family) return null;
+  if (!compact || !family) return null;
 
-  function choose(event: ChangeEvent<HTMLSelectElement>) {
-    const target = families.find((item) => item.id === event.target.value);
-
-    if (!target) return close();
-
-    const groups = categories(target);
-    const next = groups.find((group) => group.id === lastGroupId) ?? groups[0];
-
-    if (next) open(next.id, event.currentTarget);
-  }
-
-  const options = families.map((item) => (
-    <option key={item.id} value={item.id}>
-      {item.label(i18n.language)}
-    </option>
+  const groups = categories(family).map((group) => (
+    <Choices key={group.id} group={group} selected={selected} onPick={onPick} />
   ));
-  const groups =
-    family &&
-    categories(family).map((group) => (
-      <Choices key={group.id} group={group} selected={selected} onPick={onPick} />
-    ));
 
   return (
-    <div className={styles.browser} data-family-browser="">
-      <label className={styles.title}>
-        {t('familyBrowser.label')}
-        <Select className={styles.select} value={family?.id ?? ''} onChange={choose}>
-          <option value="">{t('familyBrowser.all')}</option>
-          {options}
-        </Select>
-      </label>
-      {family && (
-        <div ref={list} className={styles.list} {...editor.handlers}>
-          {groups}
-          {editor.overlay}
-        </div>
-      )}
+    <div className={styles.browser} data-family-browser="" {...events}>
+      <div
+        ref={list}
+        role="region"
+        aria-label={family.label(i18n.language)}
+        tabIndex={onPick ? undefined : 0}
+        className={styles.list}
+        {...editor.handlers}
+      >
+        {groups}
+        {editor.overlay}
+      </div>
     </div>
   );
 }

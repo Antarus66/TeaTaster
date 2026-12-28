@@ -37,7 +37,7 @@ it.each(['en', 'ua', 'cs'])(
 
     function view(width: number) {
       return (
-        <FlowingProvider>
+        <FlowingProvider width={width}>
           <AromaCircle
             face="flowing"
             width={width}
@@ -92,7 +92,7 @@ it('activates a leaf once and keeps intensity independent of inspection', () => 
   const pick = vi.fn();
   const change = vi.fn();
   const { container } = render(
-    <FlowingProvider>
+    <FlowingProvider width={760}>
       <AromaCircle
         face="flowing"
         width={760}
@@ -111,7 +111,9 @@ it('activates a leaf once and keeps intensity independent of inspection', () => 
   expect(pick).not.toHaveBeenCalled();
   fireEvent.keyDown(first, { key: ' ' });
   expect(container.querySelectorAll('[data-tier=group][aria-pressed=true]')).toHaveLength(1);
+  expect(container.querySelectorAll('[data-tier=note][tabindex="0"]')).toHaveLength(136);
   const detail = container.querySelectorAll('[data-tier=detail]')[0];
+  expect(detail.getAttribute('tabindex')).toBe('-1');
   expect(detail.getAttribute('data-strength-id')).toBe(id);
   fireEvent.click(detail);
   expect(pick.mock.calls.map(([node]) => node.id)).toEqual([id, id]);
@@ -121,7 +123,7 @@ it('activates a leaf once and keeps intensity independent of inspection', () => 
 
 it('keeps review groups inspectable and leaves read-only', () => {
   const { container } = render(
-    <FlowingProvider>
+    <FlowingProvider width={760}>
       <AromaCircle face="flowing" width={760} aromaTree={flowingTree} selected={['sample-2-8']} />
     </FlowingProvider>,
   );
@@ -134,3 +136,19 @@ it('keeps review groups inspectable and leaves read-only', () => {
   fireEvent.click(group);
   expect(container.querySelectorAll('[data-tier=detail]')).toHaveLength(0);
 });
+
+it.each(['citrus', 'cloudy-mountains', 'flowing'] as const)(
+  'locks all %s targets during a pending save',
+  (face) => {
+    const pick = vi.fn();
+    const { container } = render(
+      <FlowingProvider width={0}>
+        <AromaCircle locked width={390} face={face} aromaTree={flowingTree} onPick={pick} />
+      </FlowingProvider>,
+    );
+    expect(container.querySelector('[data-tier][role=button], [data-tier][tabindex]')).toBeNull();
+    fireEvent.click(container.querySelector('[data-tier=group]')!);
+    expect(pick).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-tier=detail],[data-family-browser]')).toBeNull();
+  },
+);

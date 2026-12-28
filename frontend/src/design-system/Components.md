@@ -304,17 +304,26 @@ wheel name and honors historical premium drawings independently of access.
 
 Resolve the three-level drawing with `familyDrawing(edition, revision)`.
 Pass its `face` to `AromaCircle` and `profileGeometry`. Public review uses
-revision 3 for Flowing hues or 4 for Cloudy Mountains and the frozen tree.
+revision 3 for Flowing hues, 4 for Cloudy Mountains or 5 for Citrus and the frozen tree.
 Private publications also require a matching key, style and artwork version.
-Wrap interactive `AromaCircle` and `FamilyBrowser` in one `FlowingProvider`. The provider
-keeps inspection local and calls `onOpen` to reveal Selections. Give the
-browser the same tree, active selected IDs, `onPick` and intensity editor as
-the circle. Omit both callbacks to inspect a saved result. Use `hideOverview`
-for a compact guest preview. `compactWheel(face, width)` uses the measured
-square through 580 px for Flowing hues and through 620 px for Cloudy Mountains.
-Compact wheels retain the 44 subgroup labels. The browser keeps all 136
-choices accessible. Larger wheels and both projections use the detailed
-midpoints. Miniatures and projections are inert.
+
+For Full wheel, pass the measured circle width to `FlowingProvider`. It uses
+the displayed artwork to tell its render function where category actions lead.
+Pass `preview={{ edition }}` to the guest provider even while the edition loads. A passive family or subgroup has a
+localized name, label-only hover and no activation or tab stop. Fan folds
+retain their own list. Miniatures and projections do not inspect categories.
+
+For Flowing hues (public revision 3), wrap `AromaCircle face="flowing"`
+and `FamilyBrowser` in the same provider. Above 580 px the rim offers all
+136 choices. Opening a group repeats its choices in the center while the rim
+retains a single tab stop per aroma. At 580 px or less the 44 subgroups lead
+to the compact list. The list shares the circle's tree, selected IDs, pick
+handler and intensity editor. Omit both callbacks in review. Repeated activation
+or Escape dismisses inspection. No dropdown or empty overview is rendered.
+
+For Cloudy Mountains (revision 4) and Citrus (revision 5), use the same compact list through
+620 px. Above 620 px the rim offers direct choices and category labels remain
+passive.
 
 Cloudy Mountains uses the local center cell in
 `assets/paper/cloudy-mountains.png`, a single radial fade and the published
@@ -324,10 +333,7 @@ section wraps at narrow widths and shows one card per row on phones.
 
 For Citrus, use `resolveDrawing(edition, revision) === 'citrus'` with key and style `citrus`,
 artwork 1 and revision 5. Public reviews need only the revision and tree.
-Use the same `FlowingProvider` and `FamilyBrowser` for inspection. At widths
-up to 620 px the face shows families and subgroups. The browser exposes the
-aromas. Above that width they also appear on the rim. Both Orange peel
-projections always use the wide positions. The flat view draws one filled
+Both Orange peel projections always use the wide positions. The flat view draws one filled
 segment per observation. In 3D a common mesh runs through all the leaf tips
 on consecutive populated infusions. Selecting an aroma isolates its segment
 mesh and breaks its trace at missing readings. The fruit and paper are
@@ -339,8 +345,9 @@ and Templates / Citrus / Orange peel Profile and Orange peel 3D.
 See Organisms / Aroma circle / Flowing hues, Family browser, Style gallery /
 Flowing hues and Profile scene / Flowing hues Profile and Tower.
 Shino uses its own published tree and versioned artwork. Put `ShinoShelf`
-in the selection pane under `ProfileWorkspace` so a family or subgroup
-can open the aroma list. Compact wheels use this list for selection.
+in the selection pane under `ProfileWorkspace` or the guest preview provider.
+At 620 px or less a family or subgroup opens the aroma list. Larger wheels
+offer direct picks and passive labels.
 Reviews use the same shelf in read-only mode. The shared profile renderer
 aligns measurements to the full Shino rim. Shino uses Painted Petals for both
 Taste profile and Taste evolution 3D in live and saved tastings. The petals and

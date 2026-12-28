@@ -1,4 +1,4 @@
-const { roomDefault } = require('#browser/shared/fixture.js');
+const { roomDefault, wheelDefault } = require('#browser/shared/fixture.js');
 const { pattern, matches } = require('#browser/shared/api/protocol.js');
 const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
@@ -458,6 +458,7 @@ test.describe('phone interaction', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 }, isMobile: true });
 
   test('guest tap, groups, matrix, last chip, drawer and rotation', async ({ page }) => {
+    await wheelDefault(page, 'minimal');
     await page.goto('/');
     const citrus = page.locator('[data-tier=group][aria-label=Citrus]');
     await citrus.tap();
@@ -492,11 +493,16 @@ test.describe('phone interaction', () => {
     await page.locator('.tray .disclose').tap();
     await page.getByLabel('Remove Lemon · Infusion 20', { exact: true }).tap();
     // Populate the compact tray through the same family choices a phone exposes.
-    const family = browser.getByRole('combobox');
+    await expect(browser.getByRole('combobox')).toHaveCount(0);
+    const families = page.locator('[data-tier=family]');
+    const active = page.locator('[data-tier=family][aria-pressed=true]');
+
+    if (await active.count()) await active.press('Enter');
+
     let remaining = 40;
 
     for (let index = 1; remaining > 0 && index <= 16; index++) {
-      await family.selectOption({ index });
+      await families.nth(index - 1).press('Enter');
       const selected = await browser.locator('[data-strength-id]').evaluateAll((nodes, count) => {
         const targets = nodes.slice(0, count);
         targets.forEach((node) => node.click());
@@ -506,7 +512,8 @@ test.describe('phone interaction', () => {
     }
 
     expect(remaining).toBe(0);
-    await family.selectOption({ index: 0 });
+    await active.press('Enter');
+    await expect(browser).toHaveCount(0);
     await expect(page.locator('.tray button')).toHaveCount(40);
     const last = page.locator('.tray button').last();
     await last.tap();

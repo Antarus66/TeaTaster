@@ -304,12 +304,12 @@ Flowing hues SHALL distinguish navigation from recording. Inspection SHALL be re
 #### Scenario: Open and close a group
 - **WHEN** the taster opens Floral and then Sweet blossoms
 - **THEN** the active family and subgroup receive distinct emphasis and the center shows the inspected group without creating a pick
-- **WHEN** the taster activates the same header or subgroup again, chooses All families or presses Escape while inspecting
+- **WHEN** the taster activates the same header or subgroup again or presses Escape while inspecting
 - **THEN** the full swirl returns and focus stays on or returns to an available control
 
 #### Scenario: Pick and remove
-- **WHEN** a taster activates Orchid from the wide wheel or the companion choices
-- **THEN** Sweet blossoms opens and Orchid toggles once for the current infusion, with matching selection feedback on the wheel, in the list and in Selections
+- **WHEN** a taster activates Orchid from the wide rim, the center or the compact list
+- **THEN** Sweet blossoms opens and Orchid toggles once for the current infusion, with matching selection feedback in Selections and wherever Orchid is visible
 - **AND** a selected aroma on a wide wheel has a deep fill and bold light label, the family has a dot and the rim keeps its shape
 - **AND** hover, keyboard focus and the intensity gesture do not cause an extra toggle
 - **WHEN** the taster removes the last visible pick for that family
@@ -341,16 +341,21 @@ Cloudy Mountains SHALL combine the family and subgroup palette of A · Quiet wit
 - **THEN** the paper, family colors, labels and selection markers remain visible
 - **AND** browsing, recording where permitted and review keep their existing controls and focus order
 
+#### Scenario: Select from the detailed rim
+- **WHEN** more than 620 CSS pixels are available for the wheel
+- **THEN** the rim exposes individual aromas and a family or subgroup highlights only its own band on hover
+- **AND** category labels have no activation, persistent highlight or keyboard stop and Selections contains no companion choices
+
 #### Scenario: Inspect without recording
-- **WHEN** the taster opens Fresh fruit and inspects Citrus by pointer, touch or keyboard
-- **THEN** the family has a dark cap with light lettering, the subgroup has a stronger wash and bold label, and the companion choices show Lemon
+- **WHEN** the wheel measures at most 620 CSS pixels and the taster opens Fresh fruit and inspects Citrus by pointer, touch or keyboard
+- **THEN** the family has a dark cap with light lettering, the subgroup has a stronger wash and bold label, and the compact list shows Lemon
 - **AND** the painting remains in place and the wheel size, active infusion, observations and strengths remain unchanged
-- **WHEN** the taster returns to All families or presses Escape while inspecting
-- **THEN** the overview returns with accessible focus and the same recorded choices
+- **WHEN** the taster activates the same header or subgroup again or presses Escape while inspecting
+- **THEN** the list closes, focus returns to the opener and the same choices remain recorded
 
 #### Scenario: Record and remove one occurrence
-- **WHEN** the taster activates Lemon on the detailed wheel or from its companion list
-- **THEN** Lemon toggles once for the current infusion or untracked session and the wheel, list and Selections agree
+- **WHEN** the taster activates Lemon on the detailed wheel or from the compact list
+- **THEN** Lemon toggles once for the current infusion or untracked session and the wheel, any open list and Selections agree
 - **AND** a selected detailed label has a tinted sector, bold dark lettering and an outer dot
 - **AND** keyboard focus, hover, setting intensity and cancelling an intensity gesture do not cause an extra toggle
 - **WHEN** the last visible pick in Citrus is removed
@@ -385,11 +390,12 @@ The Shino Full wheel SHALL keep the bridge in iron brushwork beneath a crackled 
 #### Scenario: Inspect the detailed wheel
 - **WHEN** the taster opens the detailed Shino wheel
 - **THEN** the rim shows localized aromas within their subgroups and families
-- **AND** the taster can select an aroma directly or open a family or subgroup list to select it and record its strength
+- **AND** the taster can select an aroma directly and record its strength
+- **AND** family and subgroup labels only highlight on hover and cannot open a list
 
 #### Scenario: Inspect a compact wheel
 - **WHEN** the available width calls for the compact Shino wheel
-- **THEN** the wheel shows the family and subgroup index with equal space for each subgroup and presents individual aromas in the list
+- **THEN** the wheel shows the family and subgroup index with equal space for each subgroup and opens the corresponding aroma list when the viewer activates a family or subgroup
 - **AND** closing the list returns keyboard focus to its opener when opened by keyboard
 - **AND** the saved owner review allows inspection without changing selections or strengths
 
@@ -410,16 +416,47 @@ Citrus Full wheel SHALL match the selected Painted 05 reference in live and hist
 - **AND** keyboard focus remains distinct from selection
 
 ### Requirement: Inspect Citrus without recording a category
-Opening or closing a family or subgroup SHALL change only the inspected range. Editable Citrus tastings MUST support individual aroma selection, removal, infusion assignment and optional intensity through the existing controls.
+Citrus SHALL allow family and subgroup navigation only on the compact wheel. Opening or closing a group there SHALL change only the inspected range. Editable Citrus tastings MUST support individual aroma selection, removal, infusion assignment and optional intensity through the existing controls.
+
+#### Scenario: Pick on the detailed print
+- **WHEN** a taster clicks Fresh fruit or Citrus and then picks Lemon on the detailed rim
+- **THEN** only Lemon toggles, no inspection remains active and the fruit stays visible in the center
+- **AND** the taster can reach the same aroma again by keyboard without opening a list
 
 #### Scenario: Inspect then record
-- **WHEN** the taster opens Fresh fruit and Citrus within it
-- **THEN** the companion list exposes Bergamot, Lemon and Mandarin without recording any of them
+- **WHEN** the taster opens Fresh fruit and Citrus within it on a compact wheel
+- **THEN** the compact list exposes Bergamot, Lemon and Mandarin without recording any of them
 - **WHEN** the taster selects Lemon, sets a strength and browses a different group
 - **THEN** only Lemon is added for that action and its strength and infusion assignment remain unchanged
 - **AND** clearing the strength retains the pick with its rating unset
 
 #### Scenario: Inspect a result
 - **WHEN** the owner or a public viewer inspects a Citrus group or filters a saved tasting by infusion
-- **THEN** the wheel and list show the corresponding recorded aromas and scores, preserving unset scores
+- **THEN** the wheel, Selections and any open compact list show the corresponding recorded aromas and scores, preserving unset scores
 - **AND** inspection offers no way to change the recorded aromas, strengths or edition
+
+### Requirement: Category interaction follows the visible wheel
+In guest preview, live tasting and saved or public Full wheel views, a family or subgroup SHALL accept activation only when it reveals a separate presentation of individual choices. Categories MUST never count as picks. The rule SHALL follow the displayed artwork and available wheel diameter, including temporary styles.
+
+#### Scenario: Hover a category or subcategory
+- **WHEN** a pointer hovers over a family or subgroup label
+- **THEN** only that label or its band receives temporary emphasis, with no change to related aromas, other sectors, inspection, current infusion or Selections
+- **WHEN** the pointer leaves
+- **THEN** the emphasis clears and existing selection and inspection marks remain intact
+
+#### Scenario: No separate choices
+- **WHEN** a viewer encounters a family or subgroup that reveals no separate aroma choices, including detailed Shino, Cloudy Mountains and Citrus
+- **THEN** its localized label remains readable without button semantics, a pressed state, a pointer cursor or a keyboard stop
+- **AND** click, tap, hold, Enter and Space on it do not select a nearby aroma, change focus to a panel, open details, start a draft, set strength or persist a highlight
+
+#### Scenario: Navigate to choices
+- **WHEN** a viewer activates a family or subgroup that exposes choices in the Glazed Cup center, a compact list or the Mountain fan list by keyboard, touch or pointer
+- **THEN** those choices become available without changing any pick, strength, infusion or saved data
+- **AND** only controls with a destination remain actionable, including the fan folds and excluding inert subgroup headings
+
+#### Scenario: Preserve individual choices
+- **WHEN** a taster activates an individual choice on an editable wheel
+- **THEN** only that choice toggles once for the current infusion or untracked session, and aroma strength and chip removal remain available
+- **AND** existing taste, texture and character choices remain independently selectable where present
+- **WHEN** a viewer uses the corresponding saved or shared result
+- **THEN** the same hierarchy remains readable without enabling edits

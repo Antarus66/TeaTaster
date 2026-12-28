@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, fireEvent, waitFor } from 'storybook/test';
 import { useState } from 'react';
 import { useSquare } from '@/shared/hooks';
 import type { Aroma } from '@/shared/models/wheel';
@@ -9,7 +10,7 @@ import { ShelfScope } from '@/design-system/organisms/AromaCircle/Shino/browser/
 import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 
-function Drawing({ saved = false }: { saved?: boolean }) {
+function Drawing({ saved = false, compact = false }: { saved?: boolean; compact?: boolean }) {
   const { ref, size } = useSquare();
   const [chosen, set] = useState(['sample-2-8', 'sample-3-9', 'light-honey']);
   const [values, update] = useState<Record<string, Intensity>>({});
@@ -31,7 +32,9 @@ function Drawing({ saved = false }: { saved?: boolean }) {
   return (
     <AppearanceContext.Provider value={{ style: 'shino' }}>
       <ShelfScope>
-        <div style={{ width: 'min(100%, 835px)', marginInline: 'auto' }}>
+        <div
+          style={{ width: compact ? 'min(100%, 358px)' : 'min(100%, 835px)', marginInline: 'auto' }}
+        >
           <div ref={ref} style={{ width: '100%', aspectRatio: 1 }}>
             {size > 0 && (
               <AromaCircle
@@ -57,5 +60,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Live: Story = {};
-export const Phone: Story = { globals: { locale: 'ua', viewport: { value: 'phone' } } };
+export const Phone: Story = {
+  args: { compact: true },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+};
 export const Review: Story = { args: { saved: true } };
+
+export const CompactChoices: Story = {
+  args: { compact: true },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-tier=group][role=button]')).toBeVisible(),
+    );
+    const group = canvasElement.querySelectorAll('[data-tier=group]')[7];
+    await fireEvent.keyDown(group, { key: 'Enter' });
+    await expect(canvasElement.querySelector('[data-list-note]')).toBeVisible();
+  },
+};

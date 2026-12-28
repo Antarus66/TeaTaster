@@ -72,6 +72,7 @@ export {
   type SignInProvider,
 } from '@/design-system/molecules/forms/ProviderActions/ProviderActions';
 export { LanguagePicker } from '@/design-system/molecules/navigation/LanguagePicker/LanguagePicker';
+export type { CategoryDestination } from '@/design-system/organisms/AromaCircle/categories/presentation';
 export { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 export { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
 export { ShinoShelf } from '@/design-system/organisms/AromaCircle/Shino/browser/ShinoShelf';

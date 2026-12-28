@@ -106,6 +106,27 @@
 }
 
 @media (hover: hover) {
+  .chartAnchor[data-interactive='true']
+    :is([data-tier='family'], [data-tier='group'])[role='img']:hover
+    > path:first-child {
+    fill-opacity: 0.66;
+  }
+
+  .chartAnchor[data-interactive='true']
+    :is([data-tier='family'], [data-tier='group'])[role='img']:hover
+    text {
+    font-weight: var(--tt-weight-strong);
+  }
+
+  .chartAnchor[data-interactive='true'] [data-category][role='img']:not([data-tier]):hover {
+    filter: brightness(0.9);
+  }
+
+  /* Illustrated subgroup captions can be the entire target. */
+  .chartAnchor[data-interactive='true'] [data-category][role='img']:not([data-tier]) text {
+    pointer-events: visiblePainted;
+  }
+
   .chartAnchor [aria-pressed='false']:hover > .emphasis {
     display: inline;
   }
@@ -115,6 +136,11 @@
   }
 }
 
+.chartAnchor svg[data-aroma-wheel]:focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+}
+
+.chartAnchor svg[data-aroma-wheel]:focus:not(:focus-visible),
 .chartAnchor g:focus {
   outline: none;
 }

@@ -1,4 +1,5 @@
 const { enableStyles } = require('#browser/profile/styleFlag.js');
+const { wheelDefault } = require('#browser/shared/fixture.js');
 const { pattern } = require('#browser/shared/api/protocol.js');
 const { reject } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
@@ -84,6 +85,7 @@ test.describe('phone intensity', () => {
     page,
     context,
   }) => {
+    await wheelDefault(page, 'minimal');
     await page.goto('/new-degustation');
     await page.locator('[data-tier=group][aria-label=Citrus]').tap();
     await expect(leaf(page)).toBeVisible();
@@ -127,9 +129,9 @@ test.describe('phone intensity', () => {
   });
 });
 
-for (const drawing of ['minimalist', 'cloudy-mountains']) {
+for (const drawing of ['shino', 'cloudy-mountains']) {
   test(
-    (drawing === 'minimalist' ? '' : 'Cloudy Mountains ') +
+    (drawing === 'shino' ? '' : 'Cloudy Mountains ') +
       'tracked and session values survive offline edits, guest claim, rejection and exact retry',
     async ({ page, context }) => {
       test.skip(!process.env.MOCK_OAUTH);

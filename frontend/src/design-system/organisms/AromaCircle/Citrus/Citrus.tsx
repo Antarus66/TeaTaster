@@ -9,7 +9,8 @@ import { Plate } from '@/design-system/organisms/AromaCircle/Citrus/Plate';
 
 type Props = {
   tree: AromaTree;
-  width: number;
+  compact: boolean;
+  inspect: boolean;
   choices: Choices;
   miniature?: boolean;
   projection?: boolean;
@@ -32,15 +33,14 @@ function Inspectable(chart: Drawing) {
   return <PrintFace {...chart} inspection={inspection} />;
 }
 
-export function Citrus({ tree, width, choices, miniature, projection }: Props) {
+export function Citrus({ tree, compact, choices, miniature, projection, inspect }: Props) {
   const { i18n } = useTranslation();
-  const compact = width <= 620 && !projection;
   const layout = useMemo(() => citrusLayout(tree, compact), [tree, compact]);
   const chart = { layout, choices, language: i18n.language, miniature };
 
   if (projection) return <Plate {...chart} />;
 
-  if (miniature) return <PrintFace {...chart} />;
+  if (!inspect) return <PrintFace {...chart} />;
 
   return <Inspectable {...chart} />;
 }

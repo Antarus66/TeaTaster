@@ -26,6 +26,7 @@ type Props = {
   motif: keyof typeof designs | 'ripple';
   projection?: boolean;
   fanOpening?: number;
+  inspectFan?: boolean;
   infusion?: ProfileGroup;
 };
 
@@ -94,6 +95,7 @@ export function Illustrated({
   motif,
   projection,
   fanOpening,
+  inspectFan,
   infusion,
 }: Props) {
   const { i18n } = useTranslation();
@@ -123,7 +125,11 @@ export function Illustrated({
   return (
     <g className={s.art}>
       <g className={projection && !fan ? s.source : undefined}>
-        <Design plate={plate} opening={fanOpening ?? (projection ? 1 : 0)} />
+        <Design
+          plate={plate}
+          inspectFan={inspectFan}
+          opening={fanOpening ?? (projection ? 1 : 0)}
+        />
       </g>
       {measured}
     </g>

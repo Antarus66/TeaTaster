@@ -179,3 +179,21 @@ confirm that its ribbon breaks at infusion 4. **Public glaze ribbons**
 resolves the drawing from revision 3 alone. Organisms / Profile scene
 adds untracked, sparse, dense, empty and graphics recovery examples.
 The earlier Flowing hues examples keep their 32-point fixture.
+
+## Choosing aromas
+
+In Pages / Live tasting, try Shino, Citrus and Flowing hues. On a detailed
+Shino, Cloudy Mountains or Citrus wheel, hover over a family or subgroup, then leave it.
+Only that band changes. Choose aromas on the rim. On Glazed Cup, open a
+subgroup in the center and check that Tab stops once per aroma. The
+Selections panel has no family selector.
+
+Use the phone viewport in Pages / History / Shino guest phone, Citrus guest
+phone and Flowing guest phone. Open a family or subgroup on the wheel.
+Choosing an individual aroma in the list starts the tasting. In live tasting,
+repeat the opener or press Escape to return. Check that the list and the
+selected chips can each scroll in short landscape.
+
+Compare Pages / Review / Saved Shino phone, Saved Citrus, Shared Citrus,
+Flowing hues and Shared Flowing hues. Switch infusions and inspect a group.
+Read-only lists show selected aromas without pick or intensity controls.

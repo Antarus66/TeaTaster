@@ -6,7 +6,8 @@ import { layout, type Aroma, type AromaTree, type FamilyDrawing } from '@/shared
 
 import type { WheelEdition } from '@/shared/types/wheel';
 import { drawing, useAppearance } from '@/design-system/profile/styles/appearance';
-import { artwork, isPremium } from '@/design-system/profile/styles/catalog';
+import { useWheelFocus } from '@/design-system/organisms/AromaCircle/categories/useWheelFocus';
+import { wheelPresentation } from '@/design-system/organisms/AromaCircle/categories/presentation';
 import { Shino } from '@/design-system/organisms/AromaCircle/Shino/Shino';
 import { Minimalist } from '@/design-system/organisms/AromaCircle/Minimalist/Minimalist';
 import { Citrus } from '@/design-system/organisms/AromaCircle/Citrus/Citrus';
@@ -29,6 +30,7 @@ type Props = {
   previewEdition?: WheelEdition;
   miniature?: boolean;
   face?: FamilyDrawing;
+  locked?: boolean;
   projection?: boolean;
   infusion?: ProfileGroup;
   fanOpening?: number;
@@ -88,14 +90,18 @@ export default function AromaCircle(props: Props) {
   const { t, i18n } = useTranslation();
   const model = useMemo(() => layout(aromaTree), [aromaTree]);
   const { outer, taste, character, spans, levels } = model;
-  const { style } = useAppearance();
-  const face = isPremium(style) ? undefined : props.face;
-  const motif =
-    face === 'cloudy-mountains' || face === 'citrus'
-      ? face
-      : face
-        ? 'minimalist'
-        : artwork[preview ? (drawing(props.previewEdition, 'live') ?? 'classic') : style];
+  const { style, face: variant } = useAppearance();
+  const visibleStyle = preview ? (drawing(props.previewEdition, 'live') ?? 'classic') : style;
+  const {
+    motif,
+    drawing: face,
+    compact,
+    destination,
+  } = wheelPresentation(visibleStyle, width, {
+    ...props,
+    face: props.face ?? variant,
+  });
+  const inert = !!(props.locked || projection || props.miniature);
   const editor = useIntensity(outer, intensity);
   const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
 
@@ -113,6 +119,7 @@ export default function AromaCircle(props: Props) {
   }
 
   const touch = useWheelTouch();
+  const focus = useWheelFocus(compact);
   const opening = props.fanOpening ?? (projection ? 1 : 0);
   const fan = motif === 'mountain' && opening < 1 ? fanGeometry(opening) : undefined;
   const dimensions = {
@@ -136,7 +143,7 @@ export default function AromaCircle(props: Props) {
             : '-500 -500 1000 1000';
   const choices = {
     selected,
-    onPick,
+    onPick: inert ? undefined : onPick,
     onPreview: preview ? showHint : undefined,
     onLeave: preview ? () => setHint(undefined) : undefined,
   };
@@ -144,6 +151,8 @@ export default function AromaCircle(props: Props) {
   return (
     <div
       className={styles.chartAnchor}
+      inert={props.locked}
+      data-interactive={!inert}
       data-editable={!!intensity}
       data-projection={projection}
       data-fan-mask={fan ? true : undefined}
@@ -157,16 +166,19 @@ export default function AromaCircle(props: Props) {
         data-artwork={motif}
         data-flowing={face === 'flowing' || undefined}
         data-aroma-wheel=""
+        tabIndex={inert ? undefined : -1}
+        {...focus}
         aria-label={t('ui.wheel')}
         onPointerDown={touch.rememberTouch}
         onPointerCancel={touch.clearTouch}
         onClickCapture={touch.redirectClick}
       >
-        {(face && face !== 'citrus') || motif === 'cloudy-mountains' ? (
+        {face === 'flowing' || motif === 'cloudy-mountains' ? (
           <Flowing
-            face={face ?? 'cloudy-mountains'}
+            inspect={destination === 'list' || destination === 'center'}
+            face={motif === 'cloudy-mountains' ? motif : 'flowing'}
             tree={aromaTree}
-            width={width}
+            compact={compact}
             choices={choices}
             miniature={props.miniature}
             projection={projection}
@@ -175,7 +187,7 @@ export default function AromaCircle(props: Props) {
           <Shino
             key={aromaTree.children[0]?.id}
             tree={aromaTree}
-            compact={width <= 620 && !projection}
+            compact={compact}
             projection={projection}
             miniature={props.miniature}
             intensity={intensity}
@@ -183,8 +195,9 @@ export default function AromaCircle(props: Props) {
           />
         ) : motif === 'citrus' ? (
           <Citrus
+            inspect={destination === 'list'}
             tree={aromaTree}
-            width={width}
+            compact={compact}
             choices={choices}
             miniature={props.miniature}
             projection={projection}
@@ -195,7 +208,8 @@ export default function AromaCircle(props: Props) {
           <Illustrated
             tree={aromaTree}
             selected={selected}
-            onPick={onPick}
+            onPick={choices.onPick}
+            inspectFan={destination === 'fan'}
             motif={motif}
             infusion={props.infusion}
             projection={projection}

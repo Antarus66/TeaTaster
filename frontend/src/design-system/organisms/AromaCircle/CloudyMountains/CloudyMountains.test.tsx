@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import i18n from '@/shared/i18n';
+import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { flowingLayout } from '@/shared/models/wheel';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
@@ -28,15 +29,17 @@ it.each(['en', 'ua', 'cs'])(
     function view(width: number, selected: string[] = []) {
       const controls = { selected, onPick, intensity: { change } };
       return (
-        <FlowingProvider companion>
-          <AromaCircle
-            width={width}
-            face="cloudy-mountains"
-            aromaTree={flowingTree}
-            {...controls}
-          />
-          <FamilyBrowser tree={flowingTree} {...controls} />
-        </FlowingProvider>
+        <AppearanceContext.Provider value={{ style: 'cloudy-mountains' }}>
+          <FlowingProvider width={width}>
+            <AromaCircle
+              width={width}
+              face="cloudy-mountains"
+              aromaTree={flowingTree}
+              {...controls}
+            />
+            <FamilyBrowser tree={flowingTree} {...controls} />
+          </FlowingProvider>
+        </AppearanceContext.Provider>
       );
     }
 
@@ -56,7 +59,9 @@ it.each(['en', 'ua', 'cs'])(
 
     const path = lemon.querySelector('path')?.getAttribute('d');
     fireEvent.keyDown(group, { key: 'Enter' });
-    expect(group.getAttribute('aria-pressed')).toBe('true');
+    expect(group.getAttribute('role')).toBe('img');
+    expect(group.hasAttribute('tabindex')).toBe(false);
+    expect(container.querySelector('[data-family-browser]')).toBeNull();
     expect(container.querySelector('image')).toBe(images[0]);
     expect(lemon.querySelector('path')?.getAttribute('d')).toBe(path);
     fireEvent.keyDown(lemon, { key: '3' });
@@ -66,8 +71,11 @@ it.each(['en', 'ua', 'cs'])(
     expect(onPick).toHaveBeenCalledTimes(1);
     rerender(view(620, ['lemon']));
     expect(container.querySelectorAll('[data-ring=outer]')).toHaveLength(0);
-    expect(group.querySelectorAll('circle')).toHaveLength(1);
-    expect(group.getAttribute('aria-pressed')).toBe('true');
+    const compactGroup = container.querySelector('[data-id=group-3-0]')!;
+    expect(compactGroup.querySelectorAll('circle')).toHaveLength(1);
+    expect(compactGroup.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.keyDown(compactGroup, { key: 'Enter' });
+    expect(compactGroup.getAttribute('aria-pressed')).toBe('true');
     expect(images[0].getAttribute('width')).toBe('415');
     const listed = container.querySelector('[data-strength-id=lemon]');
 
@@ -76,11 +84,11 @@ it.each(['en', 'ua', 'cs'])(
     fireEvent.click(listed);
     expect(onPick).toHaveBeenCalledTimes(2);
     rerender(view(620));
-    expect(group.querySelectorAll('circle')).toHaveLength(0);
-    expect(group.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.keyDown(group, { key: 'Escape' });
-    expect(document.activeElement).toBe(group);
-    expect(group.getAttribute('aria-pressed')).toBe('false');
+    expect(compactGroup.querySelectorAll('circle')).toHaveLength(0);
+    expect(compactGroup.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.keyDown(compactGroup, { key: 'Escape' });
+    expect(document.activeElement).toBe(compactGroup);
+    expect(compactGroup.getAttribute('aria-pressed')).toBe('false');
 
     if (language === 'en') {
       const dried = container.querySelector('[aria-label="Dried fruit"]');
@@ -90,9 +98,9 @@ it.each(['en', 'ua', 'cs'])(
   },
 );
 
-it('keeps read-only inspection available even when the landscape cannot load', () => {
+it('keeps read-only aromas available even when the landscape cannot load', () => {
   const { container } = render(
-    <FlowingProvider>
+    <FlowingProvider width={680}>
       <AromaCircle
         width={680}
         face="cloudy-mountains"
@@ -104,7 +112,7 @@ it('keeps read-only inspection available even when the landscape cannot load', (
   fireEvent.error(container.querySelectorAll('image')[0]);
   const family = container.querySelectorAll('[data-tier=family]')[3];
   fireEvent.click(family);
-  expect(family.getAttribute('aria-pressed')).toBe('true');
+  expect(family.getAttribute('role')).toBe('img');
   expect(container.querySelectorAll('image,[data-ring][role=button]')).toHaveLength(0);
   expect(container.querySelectorAll('[data-ring][role=img]')).toHaveLength(136);
 });
@@ -115,7 +123,7 @@ it.each(['en', 'ua', 'cs'])(
     await i18n.changeLanguage(language);
     const onPick = vi.fn();
     const view = (face: 'flowing' | 'cloudy-mountains') => (
-      <FlowingProvider>
+      <FlowingProvider width={760}>
         <AromaCircle
           face={face}
           width={760}
@@ -128,7 +136,7 @@ it.each(['en', 'ua', 'cs'])(
     const { container, rerender } = render(view('flowing'));
     const read = () =>
       Array.from(container.querySelectorAll('[data-tier]'), (node) =>
-        ['data-tier', 'data-id', 'data-color', 'aria-label', 'aria-pressed', 'role'].map((key) =>
+        ['data-tier', 'data-id', 'data-color', 'aria-label', 'data-selected'].map((key) =>
           node.getAttribute(key),
         ),
       );
@@ -136,5 +144,11 @@ it.each(['en', 'ua', 'cs'])(
     expect(expected).toHaveLength(196);
     rerender(view('cloudy-mountains'));
     expect(read()).toEqual(expected);
+    expect(container.querySelectorAll('[data-tier=note][role=button][tabindex="0"]')).toHaveLength(
+      136,
+    );
+    expect(
+      container.querySelectorAll('[data-tier=group][role=img], [data-tier=family][role=img]'),
+    ).toHaveLength(60);
   },
 );

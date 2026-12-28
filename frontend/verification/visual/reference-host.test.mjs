@@ -121,6 +121,7 @@ for (const [board, changed] of [
         if (actual.readUInt32BE(i) === expected.readUInt32BE(i)) continue;
 
         if (first === -1) first = i;
+
         count++;
         assert.equal(actual[i + 3], expected[i + 3]);
 

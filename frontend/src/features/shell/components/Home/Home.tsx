@@ -3,18 +3,12 @@ import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 
 import type { WheelEdition } from '@/shared/types/wheel';
-import { Button, LegalFooter, FlowingProvider, FamilyBrowser } from '@/design-system';
+import { Button, LegalFooter, FlowingProvider, FamilyBrowser, ShinoShelf } from '@/design-system';
 import { MemberHeading, Timeline } from '@/features/history';
 import { useDraft } from '@/features/tasting';
 import { readCurrentWheel } from '@/features/shell/services/wheel';
 import { useSession } from '@/features/account';
-import {
-  AromaTree,
-  compactWheel,
-  familyDrawing,
-  publishedWheel,
-  type Aroma,
-} from '@/shared/models/wheel';
+import { AromaTree, publishedWheel, type Aroma } from '@/shared/models/wheel';
 import { useSquare } from '@/shared/hooks';
 
 import homeStyles from '@/features/shell/components/Home/Home.module.css';
@@ -49,11 +43,10 @@ function Preview() {
     };
   }, []);
 
-  const face = familyDrawing(preview?.edition);
   const startWithAroma = (n: Aroma) => start(undefined, n.id);
 
   return (
-    <FlowingProvider>
+    <FlowingProvider width={size} preview={{ edition: preview?.edition }}>
       <div className={homeStyles.sample}>
         <div ref={ref} className={`preview ${homeStyles.preview}`}>
           {failed ? (
@@ -64,19 +57,18 @@ function Preview() {
               aromaTree={preview.tree}
               preview
               previewEdition={preview.edition}
-              face={face}
               onPick={ready ? startWithAroma : undefined}
             />
           ) : (
             t('ui.loading')
           )}
         </div>
-        {face && preview && size > 0 && compactWheel(face, size) && (
+        <ShinoShelf />
+        {preview && size > 0 && (
           <FamilyBrowser
             tree={preview.tree}
             selected={[]}
             onPick={ready ? startWithAroma : undefined}
-            hideOverview
           />
         )}
       </div>

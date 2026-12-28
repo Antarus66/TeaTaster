@@ -50,7 +50,7 @@ test('the free gallery keeps the draft intact across editing, measured views and
   });
   await trigger(page).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.locator('[data-choose]')).toHaveCount(3);
+  await expect(dialog.locator('[data-choose]')).toHaveCount(4);
   expect(
     await dialog
       .locator('[data-choose]')
@@ -367,6 +367,55 @@ test('saving Shino pins its artwork and observations across reloads', async ({ p
   await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
   await expect(trigger(page)).toHaveCount(0);
   await checkPaintedPetals(page);
+});
+
+test('detailed labels stay passive while aromas and fan folds remain usable', async ({ page }) => {
+  await premiumPicker(page);
+  await page.goto('/new-degustation');
+
+  for (const style of ['shino', 'cloudy-mountains', 'citrus']) {
+    await choose(page, style);
+    const wheel = page.locator('svg[data-artwork=' + style + ']');
+    const before = await snapshot(page);
+
+    for (const tier of ['family', 'group']) {
+      const label = wheel.locator('[data-tier=' + tier + ']').nth(2);
+      await expect(label).toHaveAttribute('role', 'img');
+      await expect(label).not.toHaveAttribute('tabindex');
+      await expect(label).not.toHaveAttribute('aria-pressed');
+      await expect(label).not.toHaveCSS('cursor', 'pointer');
+      const band = label.locator('path').first();
+      const resting = await band.evaluate((n) => getComputedStyle(n).fillOpacity);
+      await label.hover();
+      await expect(band).not.toHaveCSS('fill-opacity', resting);
+      await label.click({ delay: 600 });
+      await expect(wheel).toHaveCSS('outline-style', 'none');
+      await page.mouse.move(2, 2);
+      await expect(band).toHaveCSS('fill-opacity', resting);
+      await expect(page.getByRole('slider')).toHaveCount(0);
+    }
+
+    expect(await snapshot(page)).toEqual(before);
+    await lemon(page).press('Enter');
+    await expect(lemon(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.locator('[data-family-browser], [data-list-note], .picks select'),
+    ).toHaveCount(0);
+    await page.getByLabel('Remove Lemon', { exact: true }).click();
+  }
+
+  await choose(page, 'folds');
+  const fan = page.locator('svg[data-artwork=mountain]');
+  const fold = fan.locator('[data-category][aria-pressed=false]').first();
+  const id = await fold.getAttribute('data-category');
+  const previous = await fan.locator('[data-ring]:visible').first().getAttribute('data-id');
+  await fold.press('Space');
+  await expect(fan.locator('[data-category][aria-pressed=true]')).toHaveAttribute(
+    'data-category',
+    id,
+  );
+  await expect(fan.locator('[data-ring]:visible').first()).not.toHaveAttribute('data-id', previous);
+  await expect(page.locator('[data-family-browser], .picks select')).toHaveCount(0);
 });
 
 test.describe('Shino on a phone', () => {

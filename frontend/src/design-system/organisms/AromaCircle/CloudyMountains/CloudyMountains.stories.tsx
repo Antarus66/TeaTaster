@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fireEvent, waitFor } from 'storybook/test';
+import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { useState } from 'react';
 import { useSquare } from '@/shared/hooks';
 import type { Aroma } from '@/shared/models/wheel';
@@ -11,9 +12,9 @@ import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview
 
 const recorded = ['sample-2-8', 'sample-3-9', 'light-honey'];
 
-type Props = { width?: number; empty?: boolean; review?: boolean; browser?: boolean };
+type Props = { width?: number; empty?: boolean; review?: boolean };
 
-function PaperWheel({ width = 836, empty, review, browser }: Props) {
+function PaperWheel({ width = 836, empty, review }: Props) {
   const { ref, size } = useSquare();
   const [selected, select] = useState(empty ? [] : recorded);
   const [values, rate] = useState<Record<string, Intensity>>({});
@@ -38,14 +39,21 @@ function PaperWheel({ width = 836, empty, review, browser }: Props) {
   };
 
   return (
-    <FlowingProvider companion={browser}>
-      <div ref={ref} style={{ width, maxWidth: 'calc(100vw - 32px)', aspectRatio: '1' }}>
-        {size > 0 && (
-          <AromaCircle face="cloudy-mountains" width={size} aromaTree={flowingTree} {...controls} />
-        )}
-      </div>
-      {browser && <FamilyBrowser tree={flowingTree} {...controls} />}
-    </FlowingProvider>
+    <AppearanceContext.Provider value={{ style: 'cloudy-mountains' }}>
+      <FlowingProvider width={size}>
+        <div ref={ref} style={{ width, maxWidth: 'calc(100vw - 32px)', aspectRatio: '1' }}>
+          {size > 0 && (
+            <AromaCircle
+              face="cloudy-mountains"
+              width={size}
+              aromaTree={flowingTree}
+              {...controls}
+            />
+          )}
+        </div>
+        <FamilyBrowser tree={flowingTree} {...controls} />
+      </FlowingProvider>
+    </AppearanceContext.Provider>
   );
 }
 
@@ -65,6 +73,14 @@ const inspect: Story['play'] = async ({ canvasElement, canvas }) => {
 
   if (!group) throw Error('Missing Citrus');
 
+  if (canvasElement.querySelector('[data-tier=note]')) {
+    await expect(group).toHaveAttribute('role', 'img');
+    await fireEvent.click(group);
+    await expect(canvasElement.querySelector('[data-family-browser]')).toBeNull();
+    canvasElement.querySelector<SVGGElement>('[data-tier=note]')?.focus();
+    return;
+  }
+
   group.focus();
   await fireEvent.keyDown(group, { key: 'Enter' });
   await expect(group).toHaveAttribute('aria-pressed', 'true');
@@ -76,7 +92,7 @@ export const Focused: Story = { args: { width: 621 }, play: inspect };
 export const Compact: Story = { args: { width: 620 } };
 export const Phone: Story = { args: { width: 352 }, globals: phone };
 export const ReadOnly: Story = {
-  args: { width: 540, review: true, browser: true },
+  args: { width: 540, review: true },
   globals: { locale: 'cs' },
   play: inspect,
 };
@@ -92,7 +108,7 @@ export const Lemon: Story = {
   },
 };
 export const PhoneLemon: Story = {
-  args: { width: 352, browser: true },
+  args: { width: 352 },
   globals: phone,
   play: async (context) => {
     await inspect(context);

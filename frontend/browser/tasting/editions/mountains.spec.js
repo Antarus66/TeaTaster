@@ -37,9 +37,7 @@ test('Cloudy Mountains preserves compatible observations and phone inspection ac
 
   for (const key of ['cloudy-mountains', 'shino', 'cloudy-mountains']) {
     await choose(page, key);
-    await expect(
-      page.locator('svg[data-artwork=' + key + ']'),
-    ).toBeVisible();
+    await expect(page.locator('svg[data-artwork=' + key + ']')).toBeVisible();
     await expect(strengths).toHaveText(['4', '2']);
     await expect(page.locator('[data-missing]')).toHaveCount(0);
     await expect(infusion).toHaveValue('2');
@@ -83,7 +81,17 @@ async function review(page) {
   await expect(trigger(page)).toHaveCount(0);
   await expect(page.locator('.tray [data-intensity]')).toHaveText(['4', '2']);
   await page.getByRole('button', { name: /^Infusion 3\b/ }).click();
-  await svg.locator('[data-tier=group][aria-label=Citrus]').press('Enter');
+  const citrus = svg.locator('[data-tier=group][aria-label=Citrus]');
+
+  if (await svg.locator('[data-tier=note]').count()) {
+    await expect(citrus).toHaveAttribute('role', 'img');
+    await citrus.tap();
+    await expect(page.locator('[data-family-browser]')).toHaveCount(0);
+  } else {
+    await citrus.press('Enter');
+    await expect(page.locator('[data-family-browser] [data-picked=true]')).toContainText('Lemon');
+  }
+
   await expect(page.getByRole('slider')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: 'Taste profile', exact: true }).click();

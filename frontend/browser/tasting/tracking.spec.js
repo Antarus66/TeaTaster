@@ -1,4 +1,4 @@
-const { roomDefault } = require('#browser/shared/fixture.js');
+const { roomDefault, wheelDefault } = require('#browser/shared/fixture.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 
 test.use({ viewport: { width: 375, height: 720 } });
@@ -10,6 +10,7 @@ async function startTracking(page) {
 }
 
 test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
+  await wheelDefault(page, 'minimal');
   await page.goto('/new-degustation');
   const track = page.getByText('Track infusions');
   await page.locator('[data-tier=family][aria-label="Fresh fruit"]').press('Enter');
@@ -158,6 +159,7 @@ test('switch infusions from the tray background while chips only remove picks', 
 });
 
 test('repeat, toggle and remove a different infusion in a fixed tray', async ({ page }) => {
+  await wheelDefault(page, 'minimal');
   await page.goto('/new-degustation');
   await startTracking(page);
   await page.locator('[data-tier=group][aria-label=Citrus]').press('Enter');
@@ -217,6 +219,7 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
 });
 
 test('live markers follow number without losing focus', async ({ page }) => {
+  await wheelDefault(page, 'minimal');
   await page.goto('/new-degustation');
   await startTracking(page);
   const svg = page.locator('svg[aria-label="Aroma wheel"]');

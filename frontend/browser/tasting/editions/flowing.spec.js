@@ -1,3 +1,4 @@
+const { wheelDefault } = require('#browser/shared/fixture.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
@@ -9,6 +10,7 @@ test('Flowing hues preview and inspection preserve only the chosen aromas across
   const choices = page.locator('[data-family-browser]');
   const lemon = choices.getByRole('button', { name: 'Lemon', exact: true });
   const data = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
+  await wheelDefault(page, 'minimal');
   await page.goto('/');
   await group.waitFor();
   const empty = await data();
@@ -20,15 +22,19 @@ test('Flowing hues preview and inspection preserve only the chosen aromas across
   await expect(group.locator('circle')).toHaveCount(1);
 
   const first = await data();
+  await expect(page.locator('.picks select')).toHaveCount(0);
   await group.press('Space');
   await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await lemon.focus();
   await page.setViewportSize({ width: 1440, height: 900 });
   const ring = page.locator('[data-ring=outer]');
   await expect(ring).toHaveCount(136);
   const center = page.locator('[data-tier=detail][aria-label=Lemon]');
   await expect(center).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[aria-label=Lemon][tabindex="0"]')).toHaveCount(0);
-  await expect(lemon).toHaveJSProperty('tabIndex', 0);
+  await expect(choices).toHaveCount(0);
+  const stop = page.locator('[aria-label=Lemon][tabindex="0"]');
+  await expect(stop).toHaveCount(1);
+  await expect(stop).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(group).toBeFocused();
   await expect(center).toHaveCount(0);
@@ -52,4 +58,23 @@ test('Flowing hues preview and inspection preserve only the chosen aromas across
       document.documentElement.scrollHeight,
     ]),
   ).toEqual([740, 360]);
+});
+
+test('Shino guest inspection starts a single draft only after an aroma tap', async ({ page }) => {
+  await wheelDefault(page, 'shino');
+  await page.goto('/');
+  const group = page.locator('[data-tier=group][aria-label=Citrus]');
+  await group.waitFor();
+  const data = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
+  const empty = await data();
+  await group.tap();
+  const note = page.locator('[data-list-note]').filter({ hasText: /^Lemon$/ });
+  await expect(note).toBeVisible();
+  expect(await data()).toBe(empty);
+  await note.tap();
+  await page.waitForURL(/new-degustation/);
+  await expect(page.getByLabel('Remove Lemon', { exact: true })).toHaveCount(1);
+  const drafts = Object.values(JSON.parse(await data()).slots).flat();
+  expect(drafts).toHaveLength(1);
+  expect(Object.keys(drafts[0].picks)).toHaveLength(1);
 });

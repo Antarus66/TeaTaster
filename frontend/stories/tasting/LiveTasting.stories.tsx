@@ -7,6 +7,7 @@ import { submission } from '@/features/tasting/models/draft';
 import { profileDraft, profileResult, sparseProfile } from '@stories/profile/profileFixtures';
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
 import {
+  catalog,
   citrusDraft,
   flowingDraft,
   liveDraft,
@@ -493,6 +494,17 @@ export const CzechAssignment: Story = {
   },
 };
 
+export const Shino: Story = {
+  args: { draft: catalog.shino, stylesEnabled: false },
+};
+export const ShinoPhone: Story = {
+  ...Shino,
+  globals: { ...phone, locale: 'ua' },
+};
+export const ShinoPending: Story = {
+  args: { draft: { ...catalog.shino, pending: submission(catalog.shino) }, stylesEnabled: false },
+};
+
 export const Citrus: Story = {
   globals: { viewport: { value: 'desktop' } },
   args: { draft: citrusDraft, stylesEnabled: false },
@@ -541,7 +553,9 @@ export const FlowingPhone: Story = {
     });
     await userEvent.click(group);
     await expect(
-      canvasElement.querySelector('[data-family-browser] [aria-current=true]'),
+      canvasElement.querySelector('[data-tier=note]')
+        ? canvasElement.querySelector('[data-tier=detail]')
+        : canvasElement.querySelector('[data-family-browser] [aria-current=true]'),
     ).toBeVisible();
   },
 };

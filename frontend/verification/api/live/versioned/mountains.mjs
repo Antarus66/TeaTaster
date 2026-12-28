@@ -50,7 +50,17 @@ async function otherAccount({ call, read, login, owner, id }) {
   assert.equal((await read('session', 'CloudReturn')).user.id, owner);
 }
 
-export async function checkMountains({ call, catalog, read, login, owner, wheel, original, cup, body }) {
+export async function checkMountains({
+  call,
+  catalog,
+  read,
+  login,
+  owner,
+  wheel,
+  original,
+  cup,
+  body,
+}) {
   const option = wheel.alternatives.find((item) => item.key === key);
   const id = option.id;
   assert.notEqual(id, wheel.id);

@@ -33,6 +33,7 @@ export function MinimalistBands({ spans, levels, miniature, sprig }: Bands) {
       <g
         key={node.id}
         data-category={node.id}
+        role="img"
         aria-label={label}
         transform={'rotate(' + angle + ')'}
       >

@@ -48,7 +48,7 @@ it.each(['en', 'ua', 'cs'])(
     const controls = { selected: ['lemon'], onPick: pick, intensity: { change } };
     const example = (width: number) => (
       <AppearanceContext.Provider value={{ style: 'citrus' }}>
-        <FlowingProvider companion>
+        <FlowingProvider width={width}>
           <AromaCircle width={width} aromaTree={tree} {...controls} />
           <FamilyBrowser tree={tree} {...controls} />
         </FlowingProvider>
@@ -71,20 +71,28 @@ it.each(['en', 'ua', 'cs'])(
     expect(lemon.getAttribute('aria-pressed')).toBe('true');
     fireEvent.keyDown(family, { key: 'Enter' });
     expect(pick).not.toHaveBeenCalled();
-    expect(family.getAttribute('aria-pressed')).toBe('true');
+    expect(family.getAttribute('aria-pressed')).toBeNull();
+    expect(container.querySelector('[data-tier=group][tabindex]')).toBeNull();
+    expect(container.querySelector('[data-tier=family][role=button]')).toBeNull();
     expect(read()).toEqual(before);
     fireEvent.keyDown(lemon, { key: '5' });
     expect(change).toHaveBeenCalledExactlyOnceWith('lemon', 5);
     fireEvent.click(lemon);
     expect(pick).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'lemon' }));
+    expect(
+      container.querySelector('[data-family-browser], [data-tier=group][aria-pressed=true]'),
+    ).toBeNull();
     rerender(example(620));
+    fireEvent.keyDown(container.querySelector('[data-id="group-3-0"]')!, { key: 'Enter' });
     expect(read()).toHaveLength(0);
     expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(44);
     const button = container.querySelector('[data-strength-id=lemon]')!;
     expect(button.getAttribute('aria-pressed')).toBe('true');
     fireEvent.keyDown(button, { key: 'Escape' });
     expect(document.activeElement).toBe(container.querySelector('[data-id="group-3-0"]'));
+    fireEvent.click(container.querySelector('[data-id="family-3"]')!);
     rerender(example(621));
+    expect(container.querySelector('[data-family-browser]')).toBeNull();
     expect(read()).toEqual(before);
   },
 );

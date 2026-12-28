@@ -1,11 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  compactWheel,
-  flowingLayout,
-  type AromaTree,
-  type FamilyDrawing,
-} from '@/shared/models/wheel';
+import { flowingLayout, type AromaTree, type FamilyDrawing } from '@/shared/models/wheel';
 import { useFlowingInspection } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { CloudyMountains } from '@/design-system/organisms/AromaCircle/CloudyMountains/CloudyMountains';
 import { Bands } from '@/design-system/organisms/AromaCircle/Flowing/Bands';
@@ -16,7 +11,8 @@ import type { Choices, Drawing } from '@/design-system/organisms/AromaCircle/Flo
 type Props = {
   tree: AromaTree;
   face: FamilyDrawing;
-  width: number;
+  compact: boolean;
+  inspect: boolean;
   choices: Choices;
   miniature?: boolean;
   projection?: boolean;
@@ -45,19 +41,18 @@ function Dial(chart: Drawing) {
   );
 }
 
-function Interactive(props: Drawing) {
+// Keep the landscape mounted when its compact inspection controls disappear.
+function Interactive({ inspect, ...props }: Drawing & { inspect: boolean }) {
   const inspection = useFlowingInspection();
-  return <Dial {...props} inspection={inspection} />;
+  return <Dial {...props} inspection={inspect ? inspection : undefined} />;
 }
 
-export function Flowing({ tree, width, choices, miniature, projection, face }: Props) {
+export function Flowing({ tree, compact, face, choices, miniature, projection, inspect }: Props) {
   const { i18n } = useTranslation();
-  const compact =
-    !projection && ((miniature && face === 'cloudy-mountains') || compactWheel(face, width));
   const layout = useMemo(() => flowingLayout(tree, compact, face), [tree, compact, face]);
   const chart = { layout, choices, language: i18n.language, miniature };
 
   if (miniature || projection) return <Dial {...chart} />;
 
-  return <Interactive {...chart} />;
+  return <Interactive {...chart} inspect={inspect} />;
 }

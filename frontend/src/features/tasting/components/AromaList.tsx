@@ -13,7 +13,7 @@ export default function AromaList({
   ...props
 }: {
   selected: Aroma[];
-  withBrowser: boolean;
+  grouped?: boolean;
   decoration?: React.ReactNode;
   onCurrent: (number: number) => void;
 } & GroupDisclosure) {

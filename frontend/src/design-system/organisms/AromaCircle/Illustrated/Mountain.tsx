@@ -66,11 +66,12 @@ const List = memo(function List({ plate, family }: { plate: Plate; family: Famil
   );
 });
 
-type Props = { plate: Plate; opening?: number };
+type Props = { plate: Plate; opening?: number; inspectFan?: boolean };
 
-export function Mountain({ plate, opening = 0 }: Props) {
+export function Mountain({ plate, opening = 0, inspectFan = true }: Props) {
   const clip = useId();
   const open = opening === 1;
+  const interactive = inspectFan && !open;
   const groups = [...plate.families, ...plate.inner];
   const [chosen, select] = useState<string>();
   const active =
@@ -108,13 +109,13 @@ export function Mountain({ plate, opening = 0 }: Props) {
         key={node.id}
         data-category={node.id}
         opacity={outer ? 1 : 1 - opening}
-        role={open ? 'img' : 'button'}
-        tabIndex={open ? undefined : 0}
+        role={interactive ? 'button' : 'img'}
+        tabIndex={interactive ? 0 : undefined}
         transform={`rotate(${angle})`}
-        onKeyDown={press}
-        onClick={inspect}
+        onKeyDown={interactive ? press : undefined}
+        onClick={interactive ? inspect : undefined}
         aria-label={label}
-        aria-pressed={open ? undefined : focus}
+        aria-pressed={interactive ? focus : undefined}
       >
         <path
           d={sector(154, 475, Math.max(0.01, half - 0.04))}

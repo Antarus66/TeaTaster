@@ -125,7 +125,7 @@ test('reviewing the public notice and selecting notes alone never creates a link
 });
 
 test('anonymous historical result follows live tea corrections', async ({ page, newPage }) => {
-  const { path, name, get, id } = await fixture(page, 'github', true);
+  const { path, name, get, id } = await fixture(page, 'github', true, 'citrus');
   const url = await share(page, path);
   const saved = await get('tastings/' + id + '/');
   await write(page, 'teas/' + saved.tea.id + '/', { producer: 'Corrected' }, 'PATCH');
@@ -151,8 +151,24 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.getByText(/Corrected/)).toBeVisible();
   await expect(guest.getByText('Private notes about plum')).toHaveCount(0);
   await expect(guest.locator('[data-ring]')).toHaveCount(136);
+  const savedLemon = page.locator('[data-tier=note][data-selected=true][aria-label*="Lemon"]');
+  const color = await savedLemon.getAttribute('data-color');
+  expect(color).toBeTruthy();
+  await expect(
+    guest.locator('[data-tier=note][data-selected=true][aria-label*="Lemon"]'),
+  ).toHaveAttribute('data-color', color);
+
+  for (const viewer of [page, guest]) {
+    const group = viewer.locator('[data-tier=group][aria-label=Citrus]');
+    await expect(group).toHaveAttribute('role', 'img');
+    await group.click();
+    await expect(
+      viewer.locator('[data-family-browser], .picks select, [data-tier=note][role=button]'),
+    ).toHaveCount(0);
+  }
+
   await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
-  await expect(guest.locator('svg[data-artwork]')).toHaveAttribute('data-artwork', 'minimalist');
+  await expect(guest.locator('svg[data-artwork]')).toHaveAttribute('data-artwork', 'citrus');
   expect(new URL(url).search).toBe('');
   expect(JSON.stringify(saved)).not.toMatch(/premium_styles|tasting_style/);
   const levels = guest.locator('.tray [data-intensity]');
@@ -160,7 +176,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.getByRole('slider')).toHaveCount(0);
   await guest.getByRole('button', { name: 'Infusion 1' }).click();
   await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon');
-  await expect(guest.locator('[data-category] textPath').first()).toHaveText('GREENS');
+  await expect(guest.locator('[data-tier=family]').first()).toHaveAccessibleName('Greens');
   await expect(guest.locator('[data-ring="taste"][role="button"]')).toHaveCount(0);
   await guest.setViewportSize({ width: 390, height: 844 });
   await guest.locator('.switch').click();
@@ -171,7 +187,13 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await guest.locator('.switch').click();
   await guest.locator('[data-tier=group][aria-label=Citrus]').press('Enter');
   await expect(guest.locator('[data-family-browser] [data-picked=true]')).toContainText('Lemon');
-  await expect(guest.locator('[data-family-browser] [data-strength-id]')).toHaveCount(0);
+  await expect(
+    guest.locator('[data-family-browser] [data-strength-id], .picks select'),
+  ).toHaveCount(0);
+  await expect(guest.locator('[data-family-browser] [role=region]')).toHaveJSProperty(
+    'tabIndex',
+    0,
+  );
   await expect(guest.locator('.picks .tray [aria-pressed=true]')).toContainText('Infusion 1');
   await expect(levels).toHaveText(['4', '2']);
   expect(await guest.evaluate(() => window.draftReads)).toBe(0);

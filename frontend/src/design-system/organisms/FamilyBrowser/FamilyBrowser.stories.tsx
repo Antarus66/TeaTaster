@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { Aroma } from '@/shared/models/wheel';
 import { useState } from 'react';
-import { expect } from 'storybook/test';
+import { expect, fireEvent } from 'storybook/test';
 
+import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
+import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
 import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
@@ -12,18 +14,28 @@ function Sample({ review = false }: { review?: boolean }) {
   const toggle = (note: Aroma) =>
     set((ids) => (ids.includes(note.id) ? ids.filter((id) => id !== note.id) : [...ids, note.id]));
   return (
-    <FlowingProvider>
-      <FamilyBrowser tree={flowingTree} selected={picked} onPick={review ? undefined : toggle} />
-    </FlowingProvider>
+    <AppearanceContext.Provider value={{ style: 'minimalist', face: 'flowing' }}>
+      <FlowingProvider width={320}>
+        <AromaCircle
+          width={320}
+          aromaTree={flowingTree}
+          face="flowing"
+          selected={picked}
+          onPick={review ? undefined : toggle}
+        />
+        <FamilyBrowser tree={flowingTree} selected={picked} onPick={review ? undefined : toggle} />
+      </FlowingProvider>
+    </AppearanceContext.Provider>
   );
 }
 
 const meta = { title: 'Organisms/Family browser', component: Sample } satisfies Meta<typeof Sample>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-const open: Story['play'] = async ({ canvas, userEvent }) => {
-  const select = canvas.getByRole('combobox');
-  await userEvent.selectOptions(select, 'family-3');
+const open: Story['play'] = async ({ canvas }) => {
+  const family = canvas.getByRole('button', { name: /^(Fresh fruit|Фрукти|Ovoce)$/ });
+  await fireEvent.keyDown(family, { key: 'Enter' });
+  await expect(canvas.queryByRole('combobox')).toBeNull();
   await expect(canvas.getAllByRole('group')).toHaveLength(5);
 };
 

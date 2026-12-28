@@ -24,6 +24,15 @@ export function List({ current, language, selected, intensity, onPick, back, clo
     const buttons = item.leaves().map((note) => {
       const choose = () => onPick?.(note);
       const label = note.label(language);
+
+      if (!onPick) {
+        return (
+          <span key={note.id} className={s.pick} data-picked={selected.includes(note.id)}>
+            {label}
+          </span>
+        );
+      }
+
       return (
         <Button
           key={note.id}
@@ -32,7 +41,6 @@ export function List({ current, language, selected, intensity, onPick, back, clo
           data-id={note.id}
           data-ring="outer"
           data-list-note=""
-          disabled={!onPick}
           aria-pressed={selected.includes(note.id)}
           onClick={choose}
         >

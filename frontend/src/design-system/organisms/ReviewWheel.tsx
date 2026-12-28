@@ -9,18 +9,33 @@ import { Alert, Button } from '@/design-system';
 
 import styles from '@/design-system/styles/review.module.css';
 
-export default function ReviewWheel({
-  tree,
-  selected,
-  active = true,
-}: {
+type Props = {
   tree: AromaTree | null;
   selected: string[];
   active?: boolean;
-}) {
+};
+
+function StandaloneWheel(props: Props) {
+  const bounds = useSquare();
+  return <MeasuredWheel {...props} bounds={bounds} />;
+}
+
+export default function ReviewWheel({
+  bounds,
+  ...props
+}: Props & { bounds?: ReturnType<typeof useSquare> }) {
+  return bounds ? <MeasuredWheel {...props} bounds={bounds} /> : <StandaloneWheel {...props} />;
+}
+
+function MeasuredWheel({
+  tree,
+  selected,
+  active = true,
+  bounds,
+}: Props & { bounds: ReturnType<typeof useSquare> }) {
   const { t } = useTranslation();
   const { face } = useAppearance();
-  const { ref, size } = useSquare();
+  const { ref, size } = bounds;
 
   const reloadPage = () => location.reload();
 

@@ -58,11 +58,14 @@ async function edition(page, key) {
   return { ...pinned, alternatives: current.alternatives };
 }
 
-// Keep the original print and inner-ring journeys on the actual Tea Room publication.
-async function roomDefault(page) {
-  const room = await edition(page, 'room');
-  await page.route(pattern('wheels/current/'), (route) => respond(route, room));
-  return room;
+async function wheelDefault(page, key) {
+  const wheel = await edition(page, key);
+  await page.route(pattern('wheels/current/'), (route) => respond(route, wheel));
+  return wheel;
+}
+
+function roomDefault(page) {
+  return wheelDefault(page, 'room');
 }
 
 async function fixture(page, provider = 'github', rated = false, wheelKey) {
@@ -106,4 +109,15 @@ async function allTeas(page) {
   return rows;
 }
 
-module.exports = { fixture, roomDefault, readResponse, read, send, write, issue, move, allTeas };
+module.exports = {
+  fixture,
+  wheelDefault,
+  roomDefault,
+  readResponse,
+  read,
+  send,
+  write,
+  issue,
+  move,
+  allTeas,
+};

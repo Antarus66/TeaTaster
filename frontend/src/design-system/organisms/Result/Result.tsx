@@ -8,6 +8,7 @@ import { tastingDate } from '@/shared/i18n/format';
 import { phoneWheel } from '@/shared/utils/wheelSize';
 
 import { phoneRows } from '@/design-system/styles/layout/phoneRows';
+import { useSquare } from '@/shared/hooks';
 import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import ReviewWheel from '@/design-system/organisms/ReviewWheel';
 import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
@@ -114,6 +115,7 @@ function ReviewDetails({ result, facts, actions, primary, phone }: ReviewDetails
 
 export function Result({ result, actions, primary }: ResultProps) {
   const { width, height } = useReviewSize();
+  const wheel = useSquare();
   const phone = width > 0 && width <= 570;
   const {
     t,
@@ -149,7 +151,11 @@ export function Result({ result, actions, primary }: ResultProps) {
     const showChoices = () => toggle(false);
 
     return (
-      <FlowingProvider identity={String(result.id ?? result.started_at)} onOpen={showChoices}>
+      <FlowingProvider
+        width={showWheel ? wheel.size : 0}
+        identity={String(result.id ?? result.started_at)}
+        onOpen={showChoices}
+      >
         <main
           className={`workspace ${workspaceStyles.workspace} ${phoneStyles.workspace}`}
           data-details={expanded}
@@ -162,7 +168,7 @@ export function Result({ result, actions, primary }: ResultProps) {
         >
           {details}
           <div className={`circle ${workspaceStyles.circle} ${styles.frame}`}>
-            <ReviewWheel tree={model.tree} selected={selected} active={showWheel} />
+            <ReviewWheel bounds={wheel} tree={model.tree} selected={selected} active={showWheel} />
           </div>
           <PaneSwitch
             active={expanded}

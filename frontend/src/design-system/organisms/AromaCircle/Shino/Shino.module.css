@@ -22,7 +22,7 @@
 }
 .mount:not(:empty) {
   flex: 0 1 auto;
-  min-height: 0;
+  min-height: calc(2 * var(--tt-size-target));
   max-height: 60%;
   overflow: auto;
   overscroll-behavior: contain;
@@ -45,15 +45,16 @@
   color: var(--tt-color-muted);
   gap: var(--tt-space-8);
 }
-.list .pick[aria-pressed='true'] {
+.list .pick[aria-pressed='true'],
+.list .pick[data-picked='true'] {
   font-weight: var(--tt-weight-strong);
   text-decoration: underline;
   text-underline-offset: 4px;
   color: var(--tt-color-green);
 }
-.list .pick:disabled {
-  opacity: 1;
-  color: inherit;
+.list span.pick {
+  display: inline-flex;
+  align-items: center;
 }
 .row {
   margin-top: var(--tt-space-12);

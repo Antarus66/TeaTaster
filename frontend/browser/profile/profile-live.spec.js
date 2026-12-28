@@ -1,7 +1,7 @@
 const { enableStyles } = require('#browser/profile/styleFlag.js');
 const { pattern } = require('#browser/shared/api/protocol.js');
 const { reject, respond } = require('#browser/shared/api/mocks.js');
-const { read, roomDefault } = require('#browser/shared/fixture.js');
+const { read, roomDefault, wheelDefault } = require('#browser/shared/fixture.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 
@@ -21,6 +21,7 @@ const choose = async (page, n) => {
 };
 
 test('live 3D rests on the wheel until a second infusion has choices', async ({ page }) => {
+  await wheelDefault(page, 'minimal');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/new-degustation');
   const tower = tab(page, 'Taste evolution 3D');
@@ -355,6 +356,7 @@ test.describe('phone profile', () => {
   test('localized inspection and touch shortcuts keep the original working group', async ({
     page,
   }) => {
+    await wheelDefault(page, 'citrus');
     await page.goto('/new-degustation');
     await page.getByText('Track infusions').click();
     await expect(page.getByRole('button', { name: 'Add infusion' })).toBeVisible();

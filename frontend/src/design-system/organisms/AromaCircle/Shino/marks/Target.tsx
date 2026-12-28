@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import type { Aroma } from '@/shared/models/wheel';
 import s from '@/design-system/organisms/AromaCircle/Shino/Shino.module.css';
 
@@ -17,7 +17,7 @@ export function Target({
   angle: number;
   active: boolean;
   children: ReactNode;
-  choose?: () => void;
+  choose?: (trigger: SVGGElement) => void;
   note?: Aroma;
   chart: { onPreview?: (a: Aroma, el: SVGGElement) => void; onLeave?: () => void };
   tier: 'family' | 'group' | 'note';
@@ -25,9 +25,10 @@ export function Target({
   const key = (e: KeyboardEvent<SVGGElement>) => {
     if (choose && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
-      choose();
+      choose(e.currentTarget);
     }
   };
+  const click = (e: MouseEvent<SVGGElement>) => choose?.(e.currentTarget);
   const preview =
     note && chart.onPreview
       ? (e: React.SyntheticEvent<SVGGElement>) => chart.onPreview?.(note, e.currentTarget)
@@ -45,8 +46,8 @@ export function Target({
       role={choose ? 'button' : 'img'}
       aria-pressed={choose ? active : undefined}
       tabIndex={choose ? 0 : undefined}
-      onClick={choose}
-      onKeyDown={key}
+      onClick={choose ? click : undefined}
+      onKeyDown={choose ? key : undefined}
       onMouseEnter={preview}
       onFocus={preview}
       onBlur={chart.onLeave}

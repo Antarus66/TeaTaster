@@ -439,6 +439,10 @@ export const SavedShino: Story = {
     result: { ...saved, wheel: catalog.shino.wheel, groups: submission(catalog.shino).groups },
   },
 };
+export const SavedShinoPhone: Story = {
+  ...SavedShino,
+  globals: { viewport: { value: 'phone' }, locale: 'ua' },
+};
 export const SavedMinimalist: Story = {
   args: {
     result: { ...saved, wheel: catalog.draft.wheel, groups: submission(catalog.draft).groups },
@@ -470,7 +474,14 @@ export const SharedCitrus: Story = {
   globals: { viewport: { value: 'phone' }, locale: 'cs' },
   args: {
     shared: true,
-    result: { ...citrusResult, wheel: { root: citrusDraft.wheel.root, revision: 5 } },
+    result: {
+      started_at: saved.started_at,
+      tea: saved.tea,
+      tracking: saved.tracking,
+      rating: saved.rating,
+      groups: citrusResult.groups,
+      wheel: { root: citrusDraft.wheel.root, revision: 5 },
+    },
   },
 };
 
@@ -489,7 +500,14 @@ export const SharedFlowingHues: Story = {
   globals: { viewport: { value: 'phone' }, locale: 'cs' },
   args: {
     shared: true,
-    result: { ...flowingResult, wheel: { root: flowingDraft.wheel.root, revision: 3 } },
+    result: {
+      started_at: saved.started_at,
+      tea: saved.tea,
+      tracking: saved.tracking,
+      rating: saved.rating,
+      groups: flowingResult.groups,
+      wheel: { root: flowingDraft.wheel.root, revision: 3 },
+    },
   },
 };
 
@@ -546,6 +564,13 @@ export const SharedCloudyMountains: Story = {
 
       return item;
     });
+
+    if (canvasElement.querySelector('[data-tier=note]')) {
+      await expect(group).toHaveAttribute('role', 'img');
+      await expect(canvasElement.querySelector('[data-family-browser]')).toBeNull();
+      return;
+    }
+
     await userEvent.click(group);
     await expect(
       canvasElement.querySelector('[data-family-browser] [aria-current=true]'),
@@ -572,7 +597,14 @@ export const CloudyMissingEdition: Story = {
 export const UnavailableDrawing: Story = {
   args: {
     shared: true,
-    result: { ...flowingResult, wheel: { root: flowingDraft.wheel.root, revision: 999 } },
+    result: {
+      started_at: saved.started_at,
+      tea: saved.tea,
+      tracking: saved.tracking,
+      rating: saved.rating,
+      groups: flowingResult.groups,
+      wheel: { root: flowingDraft.wheel.root, revision: 999 },
+    },
   },
 };
 

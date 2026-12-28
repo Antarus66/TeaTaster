@@ -1,4 +1,4 @@
-import { Fragment, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useId, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { interpolateRgb } from 'd3';
@@ -12,7 +12,7 @@ import { Target } from '@/design-system/organisms/AromaCircle/Shino/marks/Target
 import { Rim } from '@/design-system/organisms/AromaCircle/Shino/marks/Rim';
 import { Clay } from '@/design-system/organisms/AromaCircle/Shino/Clay';
 import { List, type Inspection } from '@/design-system/organisms/AromaCircle/Shino/List';
-import { useShelf } from '@/design-system/organisms/AromaCircle/Shino/browser/ShelfScope';
+import { useShinoInspection } from '@/design-system/organisms/AromaCircle/Shino/browser/useShinoInspection';
 import reference from '@/design-system/organisms/AromaCircle/Shino/shino.json';
 import s from '@/design-system/organisms/AromaCircle/Shino/Shino.module.css';
 
@@ -30,7 +30,7 @@ type Props = {
 type Chart = Props & {
   language: string;
   current?: Inspection;
-  inspect?: (next: Inspection) => void;
+  inspect?: (next: Inspection, trigger: SVGGElement) => void;
   start: number;
   split: number;
   head: number;
@@ -99,7 +99,7 @@ function Caption({ chart, row, deep }: SectionProps) {
       />
     </Fragment>
   ));
-  const choose = inspect ? () => inspect({ family }) : undefined;
+  const choose = inspect ? (trigger: SVGGElement) => inspect({ family }, trigger) : undefined;
   const name = label === title || label.startsWith(title + ' ') ? label : title + ' · ' + label;
   return (
     <Target chart={chart} tier="family" label={name} angle={angle} active={active} choose={choose}>
@@ -124,7 +124,9 @@ function Notes({ chart, row, deep, part, index }: SectionProps & { part: Part; i
   const { family } = row;
   const { inspect, selected, language, start, split, head, compact } = chart;
   const active = chart.current?.group === group;
-  const choose = inspect ? () => inspect({ family, group }) : undefined;
+  const choose = inspect
+    ? (trigger: SVGGElement) => inspect({ family, group }, trigger)
+    : undefined;
   const marked = leaves.some(({ node }) => selected.includes(node.id));
   const choices =
     !compact &&
@@ -227,33 +229,9 @@ export function Shino(props: Props) {
   const { tree, compact, projection, miniature } = props;
   const { i18n, t } = useTranslation();
   const bands = useMemo(() => shinoBands(tree, compact), [tree, compact]);
-  const [current, focus] = useState<Inspection>();
-  const parent = useShelf();
-  const shelf = miniature || projection ? null : parent?.element;
-  const origin = useRef<SVGGElement | null>(null);
-  function close() {
-    focus(undefined);
-    origin.current?.focus({ preventScroll: true });
-  }
-  function inspect(next: Inspection) {
-    if (next.family === current?.family && next.group === current.group) return close();
-
-    if (document.activeElement instanceof SVGGElement) origin.current = document.activeElement;
-
-    parent?.show();
-    focus(next);
-    requestAnimationFrame(() => {
-      if (!shelf) return;
-
-      shelf.scrollTop = 0;
-      shelf
-        .querySelector<HTMLButtonElement>('button:not(:disabled)')
-        ?.focus({ preventScroll: true });
-    });
-  }
-  function escape(e: KeyboardEvent<SVGGElement>) {
-    if (e.key === 'Escape' && current) close();
-  }
+  const { current, inspect, close, escape, shelf } = useShinoInspection(
+    compact && !miniature && !projection,
+  );
   const chart: Chart = {
     ...props,
     language: i18n.language,

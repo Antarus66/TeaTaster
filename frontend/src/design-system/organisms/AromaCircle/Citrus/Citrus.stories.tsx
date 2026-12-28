@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fireEvent } from 'storybook/test';
+import { expect, fireEvent, waitFor } from 'storybook/test';
 import { useState } from 'react';
 import { useSquare } from '@/shared/hooks';
 import type { Aroma } from '@/shared/models/wheel';
@@ -41,7 +41,7 @@ function CitrusWheel({ compact, empty, review }: Example) {
 
   return (
     <AppearanceContext.Provider value={{ style: 'citrus' }}>
-      <FlowingProvider companion>
+      <FlowingProvider width={size}>
         <div style={{ width: compact ? 358 : 790, maxWidth: 'calc(100vw - 32px)' }}>
           <div ref={ref} style={{ width: '100%', aspectRatio: '1' }}>
             {size > 0 && <AromaCircle width={size} aromaTree={flowingTree} {...controls} />}
@@ -63,15 +63,22 @@ type Story = StoryObj<typeof meta>;
 const phone = { viewport: { value: 'phone' }, locale: 'ua' };
 
 const inspect: Story['play'] = async ({ canvasElement, canvas }) => {
-  await canvas.findAllByRole('button');
+  await waitFor(() => expect(canvasElement.querySelector('[data-tier=group]')).toBeVisible());
   const group = canvasElement.querySelector<SVGGElement>('[data-id="group-3-0"]');
 
   if (!group) throw Error('Missing Citrus subgroup');
 
   group.focus();
   await fireEvent.keyDown(group, { key: 'Enter' });
-  await expect(group).toHaveAttribute('aria-pressed', 'true');
-  await expect(canvas.getByRole('combobox')).toHaveValue('family-3');
+  await expect(canvas.queryByRole('combobox')).toBeNull();
+
+  if (canvasElement.querySelector('[data-tier=note]')) {
+    await expect(group).not.toHaveAttribute('tabindex');
+    await expect(canvasElement.querySelector('[data-family-browser]')).toBeNull();
+  } else {
+    await expect(group).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvasElement.querySelector('[data-family-browser]')).toBeVisible();
+  }
 };
 
 export const Empty: Story = { args: { empty: true } };

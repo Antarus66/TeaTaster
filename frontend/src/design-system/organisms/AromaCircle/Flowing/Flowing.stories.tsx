@@ -4,6 +4,8 @@ import { useState } from 'react';
 import type { Aroma } from '@/shared/models/wheel';
 import { useSquare } from '@/shared/hooks';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
+import { AppearanceContext } from '@/design-system/profile/styles/appearance';
+import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
 import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
@@ -26,22 +28,25 @@ function GlazedWheel({
   }
 
   return (
-    <FlowingProvider>
-      <div
-        ref={ref}
-        style={{ width: phone ? 358 : 787, maxWidth: 'calc(100vw - 32px)', aspectRatio: '1' }}
-      >
-        {size > 0 && (
-          <AromaCircle
-            face="flowing"
-            width={size}
-            aromaTree={flowingTree}
-            selected={selected}
-            onPick={review ? undefined : pick}
-          />
-        )}
-      </div>
-    </FlowingProvider>
+    <AppearanceContext.Provider value={{ style: 'minimalist', face: 'flowing' }}>
+      <FlowingProvider width={size}>
+        <div
+          ref={ref}
+          style={{ width: phone ? 358 : 787, maxWidth: 'calc(100vw - 32px)', aspectRatio: '1' }}
+        >
+          {size > 0 && (
+            <AromaCircle
+              face="flowing"
+              width={size}
+              aromaTree={flowingTree}
+              selected={selected}
+              onPick={review ? undefined : pick}
+            />
+          )}
+        </div>
+        <FamilyBrowser tree={flowingTree} selected={selected} onPick={review ? undefined : pick} />
+      </FlowingProvider>
+    </AppearanceContext.Provider>
   );
 }
 

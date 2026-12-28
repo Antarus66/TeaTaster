@@ -1,4 +1,3 @@
-import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
 import {
   ShinoShelf,
@@ -96,7 +95,6 @@ function InfusionFilter({ model, active, choose }: Pick<Props, 'model' | 'active
 }
 
 export function ReviewSelections({ model, selected, phone, tracking, active, choose }: Props) {
-  const { face } = useAppearance();
   const { t } = useTranslation();
   const { groups, choices } = model;
   return (
@@ -106,7 +104,7 @@ export function ReviewSelections({ model, selected, phone, tracking, active, cho
       hideTitle={phone}
       className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${phoneStyles.picks}`}
     >
-      {face && model.tree && <FamilyBrowser tree={model.tree} selected={selected} />}
+      {model.tree && <FamilyBrowser tree={model.tree} selected={selected} />}
       <ShinoShelf />
       <ScrollTray
         className={`tray ${workspaceStyles.tray}`}
