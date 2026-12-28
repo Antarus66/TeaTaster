@@ -216,6 +216,7 @@ test('disposable Django gateway satisfies the published contract and product beh
   try {
     let retired;
     await exercise(call, session.login, {
+      project,
       retire: async (ids) => {
         current = 'retired routes';
         retired = await inspectRetired(session, ids, () => databaseSnapshot(project));
