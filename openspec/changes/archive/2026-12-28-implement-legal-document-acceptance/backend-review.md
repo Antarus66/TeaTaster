@@ -2,7 +2,7 @@
 
 The Accounts owner reviewed tasks 2.1 and 2.2 on `bc6c1a8` with the changes
 in this commit. All code and tests are under
-[`backend/tea/features/accounts/terms/`](../../../backend/tea/features/accounts/terms/).
+[`backend/tea/features/accounts/terms/`](../../../../backend/tea/features/accounts/terms/).
 The provider exchange uses synthetic credentials. Django, allauth, CSRF,
 sessions, transactions and row locks run against disposable PostgreSQL.
 

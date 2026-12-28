@@ -91,7 +91,7 @@ Ran `npm run verify:frontend` including `npm run verify:design`. The first
 lint pass caught an inline outline color. Added the semantic token and
 pinned it in the palette test. The first swatch position moved existing
 examples, so the final token follows `scrim`. Reviewed the two
-[board 9 captures](../../../frontend/verification/README.md#linux-visual-checks)
+[board 9 captures](../../../../frontend/verification/README.md#linux-visual-checks)
 pixel by pixel before updating their digests. Only the new sample changed.
 
 Architecture, formatting, types, 405 unit tests and 398 Storybook checks
@@ -110,7 +110,7 @@ rules intact. A final full board run passed.
 
 Browser checks used mock OAuth and Chromium. Real devices, screen readers,
 provider terms, any required provider approval and live redirects remain
-to be checked by the launch owner. See the [provider artwork review](../../../docs/ip-audit.md#provider-artwork).
+to be checked by the launch owner. See the [provider artwork review](../../../../docs/ip-audit.md#provider-artwork).
 These local results do not authorize deployment.
 
 ## Final checkout
