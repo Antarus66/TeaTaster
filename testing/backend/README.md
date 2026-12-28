@@ -58,7 +58,10 @@ migration digests remain in place.
 
 ## Citrus publication
 
-Migration `0022_citrus` extends the catalog editor choices. Run the existing
+Migration `0022_citrus` extends the catalog editor choices. After publication,
+a reverse migration stops before an older schema can discard the hidden
+wheel list and silently enable Citrus. The check leaves untouched catalogs
+reversible through the existing `0018_wheel_catalog` boundary. Run the existing
 `seed_wheel` command after migration. It creates a free Citrus publication
 at revision 5, initially hidden. The administrator retains the current
 default, enabled wheels and premium previews. Run the command again to
