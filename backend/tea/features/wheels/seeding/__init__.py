@@ -120,7 +120,7 @@ def refresh_labels():
 
 
 def refresh_offers():
-    """Resolve an excluded or incompatible default after all offers exist."""
+    """Resolve an unavailable default after adding all offers."""
     head = Head.objects.select_for_update().get(pk=1)
     options = free_editions(head.hidden_choices)
     if not head.default_wheel_id or head.default_wheel_id in options:
