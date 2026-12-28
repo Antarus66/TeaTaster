@@ -520,7 +520,7 @@ if __name__ == "__main__":
         with compatibility.fresh_stack(root) as stock:
             stock.manage("migrate", "--noinput")
             assert probe(stock, "flowing")
-            print("Verified Glazed Cup and Cloudy Mountains, history, grants, retry and rollback.")
+            print("Verified both wheel upgrades, history, grants, retry and rollback.")
         check_merge_paths(root)
         counts = check(root)
     except subprocess.SubprocessError as error:

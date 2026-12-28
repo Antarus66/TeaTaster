@@ -337,8 +337,8 @@ def review_minimalist_upgrade():
     from django.core.management import call_command
 
     from tea.features.wheels.models import CatalogNode, Wheel, WheelVersion
-    from tea.features.wheels.services import choose_default, set_availability
     from tea.features.wheels.seeding import initialize_catalog, print_edition, seed
+    from tea.features.wheels.services import choose_default, set_availability
     from tea.tests.fixtures import accepted_member, payload
 
     seed()
