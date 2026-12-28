@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { documentSubstitutions } from "../../frontend/src/shared/constants/publicProfile.ts";
+import { documentSubstitutions, readPublicIdentity } from "../../frontend/src/shared/constants/publicProfile.ts";
 import { documentsFor, preserve, publicProfile } from "./build.mjs";
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url)));
@@ -210,5 +210,38 @@ test("historical acceptance metadata and digests are immutable even with the sam
       patch,
     );
     assert.throws(() => preserve(metadata, copy), /changed or removed/);
+  }
+});
+
+test("the rename preserves the original preview in all three languages", () => {
+  for (const [version, name] of [["1.0.0", "Tea Taster"], ["1.0.1", "Tea Wheel"]]) {
+    const notices = frontend.documents.filter(
+      (doc) => doc.kind === "legal" && doc.version === version,
+    );
+    assert.equal(notices.length, 3);
+    for (const doc of notices) assert.ok(doc.text.includes(name), doc.path);
+  }
+});
+
+test("operator drafts cover each language without creating acceptance records", async () => {
+  const { operatorDrafts } = await import("./operator-preview.mjs");
+  const operator = read("../../deployment/operator.json");
+  const plan = read("../../deployment/domain-plan.json");
+  assert.equal(plan.displayName, readPublicIdentity({}).displayName);
+  const address = operator.address ?? "Registered office fixture";
+  assert.throws(() => operatorDrafts({ ...operator, address: "" }));
+  const drafts = operatorDrafts({ ...operator, address });
+  assert.equal(drafts.length, 12);
+  assert.equal(new Set(drafts.map((d) => d.kind + d.language)).size, 12);
+  for (const draft of drafts) {
+    assert.deepEqual(Object.keys(draft).sort(), ["kind", "language", "text"]);
+    const { kind, text, language } = draft;
+    if (kind === "privacy") assert.ok(text.includes(plan.privacyEmail));
+    assert.ok(text.includes(operator.operator), language + " " + kind);
+    assert.doesNotMatch(text, /\{\w+\}|example\.invalid|Development operator/);
+    if (kind === "legal") {
+      for (const value of [operator.ico, operator.registry, address, operator.copyright,
+        plan.privacyEmail, plan.supportEmail, plan.displayName, "https://" + plan.host]) assert.ok(text.includes(value), language);
+    }
   }
 });

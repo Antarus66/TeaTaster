@@ -1,4 +1,7 @@
-# Prepare Tea Taster for managed hosting
+# Prepare Tea Wheel for managed hosting
+
+See the [teawheel.com preparation checklist](DOMAIN.md) for the planned host,
+mail routing and sign-in callbacks. These values still need verification.
 
 ## Setup checkpoint
 

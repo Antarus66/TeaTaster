@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Icon, IconButton } from '@/design-system';
@@ -115,7 +116,7 @@ export function StyleGallery({ style, granted, change }: Props) {
                 ← {t('styleGallery.others')}
               </Button>
             ) : (
-              <span className={s.eyebrow}>Tea Taster</span>
+              <span className={s.eyebrow}>{publicIdentity.displayName}</span>
             )}
             <h2 tabIndex={-1} id={id}>
               {title}

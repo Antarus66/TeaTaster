@@ -85,3 +85,29 @@ class ProviderRegistrationTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
         self.assertNotIn(self.config["PUBLIC_ORIGIN"], result.stderr)
+
+
+class DomainPreviewTests(unittest.TestCase):
+    def test_planned_aliases_and_registration_are_preview_only(self):
+        from domain_preview import preview
+        from deployment.edge.policy import viewer_code
+
+        plan = json.loads((ROOT / "deployment/domain-plan.json").read_text())
+        config = json.loads((ROOT / "deployment/config.example.json").read_text())
+        manifest = json.loads((ROOT / "docs/legal/manifest.json").read_text())
+        result = preview(plan, config, manifest)
+        self.assertTrue(result["preview"])
+        self.assertFalse(result["release_authorized"])
+        self.assertTrue(result["providers"]["preview"])
+        host = result["planned"]["PUBLIC_HOST"]
+        self.assertIn(host.encode(), viewer_code(host))
+        for name, url in result["providers"]["callbacks"].items():
+            self.assertEqual(url, f"https://{host}/accounts/{name}/login/callback/")
+        for change in (
+            {"preview": False},
+            {"forwardTo": "private@example.invalid"},
+            {"supportEmail": plan["privacyEmail"]},
+            {"privacyEmail": "privacy@example.invalid"},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                preview(plan | change, config, manifest)

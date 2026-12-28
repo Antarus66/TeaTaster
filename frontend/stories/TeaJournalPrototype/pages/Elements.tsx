@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import { useState, type ChangeEvent } from 'react';
 import * as D from '@/design-system';
 import { Artwork, Seal } from '@stories/DesignStudyPrototype/Artwork';
@@ -99,7 +100,7 @@ export function Foundations({ example, edition }: Props) {
             <svg viewBox="-54 -54 108 108" aria-hidden="true">
               <D.ArcLabel
                 radius={43}
-                label="TEA TASTER"
+                label={publicIdentity.displayName.toUpperCase()}
                 length={103}
                 size={11}
                 weight={600}

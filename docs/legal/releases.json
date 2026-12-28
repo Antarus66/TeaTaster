@@ -1,11 +1,19 @@
 {
-  "current": "1.0.0",
+  "current": "1.0.1",
   "releases": [
     {
       "version": "1.0.0",
       "effectiveAt": "2026-12-26T00:00:00Z",
       "requiresAcceptance": true,
-      "preview": true
+      "preview": true,
+      "previewDisplayName": "Tea Taster"
+    },
+    {
+      "version": "1.0.1",
+      "effectiveAt": "2026-12-28T00:00:00Z",
+      "requiresAcceptance": false,
+      "preview": true,
+      "previewDisplayName": "Tea Wheel"
     }
   ]
 }

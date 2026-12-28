@@ -55,8 +55,8 @@ pale green background. Occupancy dots remain independent of selection.
 
 ## Typography
 
-Use `<Heading size="brand">Tea Taster</Heading>` in compact headers and
-`<Heading size="display" wordmark>Tea Taster</Heading>` for the large wordmark.
+Use `<Heading size="brand">Tea Wheel</Heading>` in compact headers and
+`<Heading size="display" wordmark>Tea Wheel</Heading>` for the large wordmark.
 Header and drawer links use `--tt-font-wordmark` at `--tt-weight-strong`.
 Reserve Shippori Mincho for the product name.
 

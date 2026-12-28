@@ -1,10 +1,22 @@
 # Public notices
 
-Version 1.0.0 is a development preview. Its identity and contact fields are
+Version 1.0.1 is the Tea Wheel development preview. Version 1.0.0 retains the original Tea Taster wording and digests. Its identity and contact fields are
 synthetic. Its effective date is fixture data. It cannot authorize a public
 launch. A reviewed launch needs a new version, public operator details, a
 reachable support and privacy mailbox, actual supplier and transfer details,
 and confirmation that the texts match the active product in all three languages.
+
+## Business identity review
+
+Check the registered office and IČO against the [ARES record](https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/29629594).
+Use the registered office field (`sidlo`). Keep personal contact and tax details out of the notices.
+
+Run `node docs/legal/operator-preview.mjs /path/to/office.txt` from the repository
+root with the verified registered office on one line in a private file outside Git.
+The command uses the operator record and the planned domain and aliases to render
+all twelve drafts to standard output. Keep that output outside Git. It does
+not change the application, create receipts or authorize publication. Review
+the contact routes and supplier details before preparing a release.
 
 ## Reader contract
 

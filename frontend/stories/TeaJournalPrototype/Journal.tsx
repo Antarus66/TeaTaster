@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as D from '@/design-system';
@@ -83,7 +84,7 @@ export function Journal({ chapter, edition }: Start) {
       <header className={s.bar}>
         <div className={s.brand}>
           <Seal />
-          <span>Tea Taster</span>
+          <span>{publicIdentity.displayName}</span>
         </div>
         <div className={s.nav}>
           <D.Button variant="icon" aria-label={t('ui.previous')} onClick={previous}>

@@ -1,4 +1,4 @@
-# Checking the Tea Taster design
+# Checking the Tea Wheel design
 
 Use Node 24, the committed lockfile and Playwright's own Chromium. From frontend run
 
@@ -17,6 +17,10 @@ access blocked, then compares the [19 board fixtures](boards.mjs). Run
 Storybook to diagnose a specific failure.
 
 ## Reviewing the visuals
+
+The Tea Wheel rename updates the header on 16 boards and the heading and
+type sample on the Foundations board. The macOS and Linux comparisons left
+boards 11 and 15 unchanged. The pixel tolerances stay the same.
 
 The original references were reviewed against *Tea Taster · Tasting workspace and
 history (1).html*. They capture production components with deterministic local

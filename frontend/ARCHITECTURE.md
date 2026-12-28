@@ -164,7 +164,7 @@ Use `documentSubstitutions(publicIdentity)` once when publishing a notice.
 Save the rendered text, effective date and digest with its version. A later
 rename must leave published versions intact.
 
-Local builds without profile inputs use the Tea Taster development fixture.
+Local builds without profile inputs use the Tea Wheel development fixture.
 For a release, export the following values and run `npm run identity:check`
 from this directory before building. Pass the same values as Docker build
 arguments. A change requires a new image. Only supply approved public data.

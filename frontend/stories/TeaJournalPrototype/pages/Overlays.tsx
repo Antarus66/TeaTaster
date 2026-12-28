@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import { useId, useState, type MouseEvent } from 'react';
 import * as D from '@/design-system';
 import * as O from '@/design-system/overlays';
@@ -74,7 +75,7 @@ export function Overlays({ example, edition }: Props) {
                   <O.MenuIcon />
                 </O.MenuTrigger>
               </O.Tooltip>
-              <D.Heading>Tea Taster</D.Heading>
+              <D.Heading>{publicIdentity.displayName}</D.Heading>
             </div>
             <div className={s.inline}>
               <O.Tooltip title={t('navbar.change-language')}>

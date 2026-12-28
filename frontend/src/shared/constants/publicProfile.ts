@@ -14,7 +14,7 @@ export type PublicIdentity = Readonly<{
 type Inputs = Readonly<Record<string, unknown>>;
 
 const local: PublicIdentity = Object.freeze({
-  displayName: 'Tea Taster',
+  displayName: 'Tea Wheel',
   origin: 'http://localhost:8080',
   supportEmail: 'support@example.invalid',
   privacyEmail: 'privacy@example.invalid',

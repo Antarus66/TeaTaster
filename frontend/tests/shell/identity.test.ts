@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 test('local defaults work only without a release origin or partial public inputs', () => {
-  expect(publicIdentity.displayName).toBe('Tea Taster');
+  expect(publicIdentity.displayName).toBe('Tea Wheel');
   expect(() => readPublicIdentity({}, fields.TEA_PUBLIC_ORIGIN)).toThrow();
   expect(() => readPublicIdentity({ TEA_PUBLIC_DISPLAY_NAME: 'Partial' })).toThrow();
 

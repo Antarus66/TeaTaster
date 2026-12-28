@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -174,7 +175,7 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
         <Surface variant="paper">
           <header className={`bar ${navigationStyles.bar}`}>
             <Heading size="brand" className={`brand ${navigationStyles.brand}`}>
-              Tea Taster
+              {publicIdentity.displayName}
             </Heading>
             <ProfileHeaderSlot />
             <LangControls />

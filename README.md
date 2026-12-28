@@ -1,8 +1,8 @@
-# Tea Taster
+# Tea Wheel
 
 Explore a bilingual English and Ukrainian aroma wheel, record a tasting and compare infusions. Start as a guest and sign in with GitHub, Google or Facebook when you want to save.
 
-![Tea Taster guest home page with the aroma wheel and Start a degustation button](docs/screenshots/home.webp)
+![Tea Wheel guest home page with the aroma wheel and Start a degustation button](docs/screenshots/home.webp)
 
 ## Three views of a tasting
 
@@ -38,7 +38,7 @@ git archive --format=zip --output=Tea-Taster-design-handoff.zip HEAD:design-hand
 - On wide screens, edit **Tasting details** on the left and manage infusions on the right. On smaller screens, switch between **Tasting details** and **Selections** below or beside the wheel. The active infusion controls which brewing values you see.
 - Sign in to enter details. Select an active tea or use **New tea**. Select the same star again to clear the rating. **Save tasting** writes to your account. If confirmation is lost, **Retry save** resends the original request.
 - Signed-in home shows your newest tastings first. Use **Filters** to add or replace a criterion, × to remove one, or **Clear all**. Each card shows the local start date and distinct flavors in their original colors. Open the tea link for the time, individual infusions and corrections.
-- Open the header menu for **Tasting history** and **My teas**. The Tea Taster name in the menu links home. On either page, the bottom-right bin opens a drawer. History lets you restore deleted tastings or confirm emptying the trash. Use the restore icon beside an archived tea to return it to My teas and new tasting choices.
+- Open the header menu for **Tasting history** and **My teas**. The Tea Wheel name in the menu links home. On either page, the bottom-right bin opens a drawer. History lets you restore deleted tastings or confirm emptying the trash. Use the restore icon beside an archived tea to return it to My teas and new tasting choices.
 - Use the pencil to edit a tea across past and shared results. The bin beside that tea archives it for future tastings. Archiving leaves stored harvest years intact.
 
 - Select an aroma or descriptor. Select it again to remove it.

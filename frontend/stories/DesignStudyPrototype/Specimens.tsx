@@ -1,3 +1,4 @@
+import { publicIdentity } from '@/shared/constants';
 import { useState, type ChangeEvent } from 'react';
 import { Button, Checkbox, FormField, Heading, Input, Select } from '@/design-system';
 import { Artwork } from '@stories/DesignStudyPrototype/Artwork';
@@ -51,7 +52,9 @@ export function Specimens({ example, reset }: Props & { reset: () => void }) {
     <main className={layout.board}>
       <div className={layout.intro}>
         <div>
-          <span className={s.kicker}>Tea Taster &nbsp; / &nbsp; {direction}</span>
+          <span className={s.kicker}>
+            {publicIdentity.displayName} &nbsp; / &nbsp; {direction}
+          </span>
           <Heading level={1} size="display" className={s.tea}>
             {words.directions[direction]}
           </Heading>
