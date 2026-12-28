@@ -123,7 +123,7 @@ class EditionTests(TestCase):
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().default_wheel, self.lotus)
         self.assertEqual(self.client.get(CURRENT).json()["id"], self.lotus.current_id)
-        self.assertEqual(WheelVersion.objects.count(), 6)
+        self.assertEqual(WheelVersion.objects.count(), 7)
         Head.objects.update(current=None)
         self.assertEqual(self.client.get(CURRENT).status_code, 404)
 
@@ -142,7 +142,7 @@ class EditionTests(TestCase):
             with self.assertRaises(ValidationError):
                 choose_default(key)
             self.assertEqual(Head.objects.get().default_wheel, self.minimal)
-        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 4)
+        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 5)
         self.minimal.premium = True
         self.assertRaises(ValidationError, self.minimal.full_clean)
 

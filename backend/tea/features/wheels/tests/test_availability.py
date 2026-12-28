@@ -205,7 +205,7 @@ class AvailabilityTests(TestCase):
         set_availability("folds", True)
         data = self.client.get(CURRENT).json()
         self.assertEqual(data["previews"], ["folds"])
-        self.assertEqual(len(data["alternatives"]), 4)
+        self.assertEqual(len(data["alternatives"]), 5)
 
 
 class AvailabilityConcurrencyTests(TransactionTestCase):
