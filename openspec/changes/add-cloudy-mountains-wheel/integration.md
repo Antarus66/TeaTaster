@@ -34,3 +34,19 @@ The five focused browser journeys passed together on `9c4e2b8` through the devel
 - The two cases in `browser/tasting/mountains.spec.js` checked switching both ways, four options, keyboard focus, touch, filtering, incompatible selections with Undo, saved and public review, both profile views, denial to another user, absence of private requests and revocation.
 - The phone tray shows the current infusion only. Resizing back to desktop shows both strengths. The stored draft preserved both occurrences. The initial browser test expected both in the compact tray and was corrected to check both views.
 - A separate hover run in `browser/profile/styles.spec.js` checked a single animated preview at a time. The production Tea Room restriction was exercised through Django's exclusion setting. The actual production deployment remains untouched.
+
+## Combined candidate
+
+The integration branch started at local main `e145240`. It also includes `42e9698` and `df2c4a1`, which changed the separate Mountain Fan mask and granted local preview behavior during the run. The latter was the cutoff for combined checks. The verified application tree is `6c2ff11`. A separate clean checkout at `3a6cff8` has the same tree for the full frontend command. No deployment, main branch write or catalog change outside the disposable databases was needed.
+
+- The import checker mistook `from -96deg` in the fan's CSS gradient for a relative dependency. A new test reproduced that error. After limiting the keyword to composition declarations, all 12 graph tests passed, including URL and stylesheet references.
+- The accessibility audit found a missing spoken word boundary under the split Dried fruit heading. Both arcs now retain the separating space. The focused accessibility check and the compact catalog story passed. The two-line drawing kept the same positions.
+- The publication journey had asserted that only three free choices existed. It now checks the exact set of four keys, independently of the preview list. The legacy name and translation checks are unchanged.
+- The existing local preview grant is distinct from a saved publication. The new `pages-tasting-wheels--cloudy-mountains-live-preview` example applies Brush wakes and returns to Cloudy Mountains. A separate local gateway run simulated a granted session, selected Lemon at strength 4 and temporarily applied Brush wakes. A real save and subsequent owner read returned Cloudy Mountains revision 4. Reopening review displayed the landscape and strength 4.
+- The release decision, feature flag keys, account grant and production default are unchanged by this change. Publish the compatible readers before enabling the edition on an existing installation. Hide it in availability to roll back new selections while preserving historical reads.
+
+## Visual comparison
+
+The coordinator compared the permanent drawing in Storybook with a separate live copy of the selected study using Quiet's ink settings. At 1440 × 900 and 390 × 844, comparison used equal 836 px and 352 px SVG diameters respectively. The desktop and phone overviews matched the family, subgroup, label and gradient data in English, Ukrainian and Czech. Citrus inspection and the Lemon state kept the same painted well. All 44 subgroup angles and 136 detailed leaf angles matched the reference to six decimal places. The compact view deliberately delegates choices to the list.
+
+All 685584 decoded RGBA bytes of the center cell matched the local production PNG. The decoded SHA-256 was `f7b56c3ae9cf301e0b260c351bebf0fd0d355a6655f021c8e9fd3623637a20fc`. No remote fetch is required. After blocking the network, inspection and picking still worked. With a failed image the paper stayed visible and targets remained usable. Browser subpixel placement, host paper, focus indicators, the production list and the draft tray account for visible differences outside the approved geometry. No visual baselines were regenerated.
