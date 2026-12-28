@@ -9,7 +9,7 @@ from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
 COMBINED_MIGRATION = "0023_citrus_shino"
-COMBINED_DIGEST = "f01a0b3dafcf69ba6204c21100450cc8d11550cc4c66964b498c4607d94dcb40"
+COMBINED_DIGEST = "3b5ccdc470be707d11a96e75f646487cca263bbefe04ae4febc2a983008d6e6d"
 CITRUS_MIGRATION = "0022_citrus"
 CITRUS_DIGEST = "03d5934db05638dfc06d07565cda5160257149c1a9e6a1cb1a20e340c0af58e3"
 CITRUS = dict(key="citrus", name="Citrus", style="citrus", artwork_version=1)
@@ -26,6 +26,8 @@ ROOM = dict(key="room", name="Tea Room", style="classic", artwork_version=1)
 LOTUS = dict(key="lotus", name="Lotus folio", style="lotus", artwork_version=1)
 
 
+DEFAULT_MIGRATION = "0022_shino_default"
+DEFAULT_DIGEST = "82522e76aec4880aba8c05fd394a8da9cc9ec90f499f2112e1241fe313b058d8"
 MERGE_MIGRATION = "0021_merge_shino_terms"
 MERGE_DIGEST = "66030a0dbf97e466ac6303c7c4acdfdd12e18ed62b04b73a937e37a88a63faf1"
 SHINO_MIGRATION = "0020_shino"
@@ -144,8 +146,9 @@ def extend_runtime(runtime):
     runtime["migrations"][AVAILABILITY + ".py"] = AVAILABILITY_DIGEST
     runtime["migrations"][SHINO_MIGRATION + ".py"] = SHINO_DIGEST
     runtime["migrations"][MERGE_MIGRATION + ".py"] = MERGE_DIGEST
+    runtime["migrations"][DEFAULT_MIGRATION + ".py"] = DEFAULT_DIGEST
     runtime["seed"]["applied"].extend(
-        [MIGRATION, AVAILABILITY, SHINO_MIGRATION, MERGE_MIGRATION]
+        [MIGRATION, AVAILABILITY, SHINO_MIGRATION, MERGE_MIGRATION, DEFAULT_MIGRATION]
     )
     keys = set(runtime["seed"]["keys"])
     minimal_tree(keys.add)
@@ -221,6 +224,12 @@ def extend_schema(schema):
     return schema
 
 
+def jsonb(node):
+    if "children" in node:
+        node["children"] = [jsonb(child) for child in node["children"]]
+    return dict(sorted(node.items(), key=lambda pair: (len(pair[0]), pair[0])))
+
+
 def http_tree():
     """Replay the synthetic UUID sequence from the historical probe."""
     stream = random.Random(396)
@@ -240,7 +249,13 @@ def http_tree():
     for branch in json.loads((SEED / "print.json").read_text())["branches"]:
         for node in branch["nodes"]:
             identifier(node["seed"])
-    return flowing_tree(identifier)
+    flowing_tree(identifier)
+    for i, family in enumerate(json.loads((SEED / "shino.json").read_bytes())):
+        identifier(f"shino-family-{i}")
+        for j in range(len(family["groups"])):
+            identifier(f"shino-group-{i}-{j}")
+
+    return jsonb(shino_tree(identifier))
 
 
 def extend_http(projected):
@@ -265,15 +280,15 @@ def extend_http(projected):
         body = json.loads(read["body"])
         if path.endswith("/current/"):
             body.update(
-                id=5,
-                revision=3,
+                id=6,
+                revision=1,
                 root=http_tree(),
-                edition=FLOWING,
+                edition=SHINO,
                 alternatives=[
+                    SHINO | {"id": 6},
                     FLOWING | {"id": 5},
                     ROOM | {"id": 2},
                     LOTUS | {"id": 3},
-                    SHINO | {"id": 6},
                     CITRUS | {"id": 7},
                 ],
                 previews=PREVIEWS,

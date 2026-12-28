@@ -68,7 +68,7 @@ test('an older draft keeps its identity and shows Tea Room in the picker', () =>
   expect(saved.name).toBe('T room');
 });
 
-test('orders the free catalog as published and passes the selected edition back', () => {
+test('keeps custom free wheels selectable and locks both premium editions', () => {
   const choose = vi.fn();
   const extra = { ...options[0], id: 6, key: 'winter', name: 'Winter' };
   render(<StyleGallery edition={options[0]} picker={{ options: [extra, ...options], choose }} />);
@@ -79,8 +79,14 @@ test('orders the free catalog as published and passes the selected edition back'
       dialog.querySelectorAll<HTMLButtonElement>('[data-choose]'),
       (node) => node.dataset.choose,
     ),
-  ).toEqual(['winter', 'minimal', 'room', 'lotus']);
-  expect(within(dialog).getByRole('button', { pressed: true }).textContent).toContain('Glazed Cup');
+  ).toEqual(['winter', 'room']);
+
+  for (const style of ['minimalist', 'lotus']) {
+    fireEvent.click(dialog.querySelector('[data-style=' + style + ']:not([data-choose])')!);
+    expect(choose).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole('button', { name: /All wheels/ }));
+  }
+
   fireEvent.click(within(dialog).getByRole('button', { name: /Winter/ }));
   expect(choose).toHaveBeenCalledExactlyOnceWith(extra);
 });
@@ -95,8 +101,8 @@ test('only enabled samples are available in both the picker and its viewer', () 
   expect(dialog.querySelectorAll('[data-sample]')).toHaveLength(1);
   view.rerender(<StyleGallery picker={{ ...picker, previews: [] }} />);
   expect(dialog.querySelector('[data-print]')).toBeNull();
-  expect(within(dialog).queryByText('Premium wheels')).toBeNull();
-  expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(3);
+  expect(within(dialog).getByText('Premium wheels')).toBeTruthy();
+  expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(1);
   expect(picker.choose).not.toHaveBeenCalled();
 });
 
@@ -107,11 +113,17 @@ test('an existing 136-aroma draft uses the Glazed Cup label', () => {
   expect(saved.name).toBe('Minimalist');
 });
 
-test('the successor is one free Glazed Cup with its own artwork and count', () => {
+test('the successor is one premium Glazed Cup with its own artwork and count', () => {
   const choose = vi.fn();
   const successor = { ...options[0], id: 4, artwork_version: 2, name: 'Glazed Cup' };
   const current = [successor, ...options.slice(1)];
-  render(<StyleGallery edition={options[0]} picker={{ options: current, choose }} />);
+  render(
+    <StyleGallery
+      liveStyle={{ choose: vi.fn() }}
+      edition={options[0]}
+      picker={{ options: current, choose }}
+    />,
+  );
   fireEvent.click(screen.getByRole('button'));
   const cards = within(screen.getByRole('dialog')).getAllByRole('button', { name: /Glazed Cup/ });
   expect(cards).toHaveLength(1);

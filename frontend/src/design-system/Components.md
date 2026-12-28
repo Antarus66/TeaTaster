@@ -258,10 +258,13 @@ does not change the pinned drawing. Older records without an edition keep
 the Tea Room layout on the original tree.
 
 `StyleGallery` receives the current `edition` and `picker`. It displays the
-enabled published options in catalog order after a successful refresh.
+enabled published options with Shino first, followed by Tea Room where available.
+Glazed Cup and Lotus folio are premium editions. A locked card shows a static
+wheel specimen. With the grant and premium flag, choosing either pins its
+published composition and artwork to the draft.
 A missing `previews` list keeps the original examples for older responses.
 An empty list hides the sample section. Choosing a card passes the full
-option to `choose`. Premium cards open the local Spring Mist sample viewer,
+edition to `choose`. Premium style samples open the local Spring Mist sample viewer,
 unless both the premium_wheels decision and account grant are present. In that case,
 a granted session supplies `liveStyle` to apply enabled visuals across the three
 live views until leaving the workspace, choosing a free edition or losing access.

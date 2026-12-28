@@ -14,7 +14,9 @@ const options: WheelOption[] = [
 type GalleryProps = { granted?: boolean; previews?: WheelPreviewKey[]; choices?: WheelOption[] };
 
 function Gallery({ granted, previews, choices = options }: GalleryProps) {
-  const [edition, choose] = useState(choices[0]);
+  const [edition, choose] = useState(
+    choices.find((option) => option.key === 'shino') ?? choices[0],
+  );
   const [current, select] = useState<WheelPreviewKey>();
   const liveStyle = granted ? { current, choose: select } : undefined;
   return (
@@ -61,18 +63,18 @@ export const WithoutTeaRoom: Story = {
   play: async (context) => {
     await open(context);
     const dialog = await within(document.body).findByRole('dialog');
-    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(2);
+    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(1);
     await expect(dialog).toHaveTextContent('Glazed Cup');
-    await expect(dialog.querySelector('[data-choose=lotus]')).toBeVisible();
+    await expect(dialog.querySelector('[data-style=lotus]')).toBeVisible();
     await expect(dialog).not.toHaveTextContent(/Tea Room|T room|Minimalist/i);
   },
 };
 const openFlowing: Story['play'] = async (context) => {
   await open(context);
   const dialog = await within(document.body).findByRole('dialog');
-  const tiles = dialog.querySelectorAll('[data-choose=minimal]');
+  const tiles = dialog.querySelectorAll('[data-style=minimalist]');
   await expect(tiles).toHaveLength(1);
-  await expect(tiles[0]).toHaveAttribute('aria-pressed', 'true');
+  await expect(tiles[0]).not.toHaveAttribute('data-choose');
   await expect(tiles[0]).toHaveTextContent('136');
   await expect(tiles[0]).toHaveTextContent('Glazed Cup');
   await expect(dialog.querySelector('[data-choose=room]')).toHaveTextContent('Tea Room');
@@ -90,6 +92,7 @@ export const FlowingHuesCzech: Story = {
   play: openFlowing,
 };
 export const SelectLotus: Story = {
+  args: { granted: true },
   play: async (context) => {
     await open(context);
     const dialog = await within(document.body).findByRole('dialog');
@@ -136,7 +139,10 @@ export const MissingImage: Story = {
   },
 };
 
-export const NoPremium: Story = { args: { previews: [] }, play: open };
+export const NoPremium: Story = {
+  args: { previews: [], choices: options.filter((o) => ['room', 'shino'].includes(o.key)) },
+  play: open,
+};
 export const SinglePreview: Story = { args: { previews: ['brush'] }, play: preview };
 
 export const Granted: Story = {

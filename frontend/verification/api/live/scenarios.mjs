@@ -59,14 +59,25 @@ async function readWheel(call) {
   const { alternatives, previews, ...defaultWheel } = wheel;
   assert.deepEqual(publishedWheel(pinned), defaultWheel);
   assert.deepEqual(defaultWheel.edition, {
+    key: 'shino',
+    name: 'Shino',
+    style: 'shino',
+    artwork_version: 1,
+  });
+  assert.equal(defaultWheel.revision, 1);
+  const glazed = alternatives.find((item) => item.key === 'minimal');
+  const cup = publishedWheel(
+    await call('v2Glazed', { id: glazed.id, service: () => readPinnedWheelV2(api, glazed.id) }),
+  );
+  assert.deepEqual(cup.edition, {
     key: 'minimal',
     name: 'Glazed Cup',
     style: 'minimalist',
     artwork_version: 2,
   });
-  assert.equal(defaultWheel.revision, 3);
+  assert.equal(cup.revision, 3);
   assert.equal(leaves.size, 136);
-  const families = wheel.root.children;
+  const families = cup.root.children;
   assert.equal(families.length, 16);
   assert.equal(families.flatMap((family) => family.children).length, 44);
   const fruit = families[3];
@@ -92,11 +103,11 @@ async function readWheel(call) {
   // The disposable catalog publishes Minimalist v1 immediately before its successor.
   const original = publishedWheel(
     await call('v2OriginalMinimalist', {
-      id: id - 1,
-      service: () => readPinnedWheelV2(api, id - 1),
+      id: glazed.id - 1,
+      service: () => readPinnedWheelV2(api, glazed.id - 1),
     }),
   );
-  assert.deepEqual(original.edition, { ...wheel.edition, artwork_version: 1 });
+  assert.deepEqual(original.edition, { ...cup.edition, artwork_version: 1 });
   assert.equal(original.revision, 1);
   const previous = validateWheel(original, true);
   assert.equal(previous.size, 144);
@@ -106,7 +117,7 @@ async function readWheel(call) {
   assert.equal(alternatives.length, 5);
   assert.deepEqual(
     alternatives.find((item) => item.key === 'minimal'),
-    { id, ...wheel.edition },
+    { id: cup.id, ...cup.edition },
   );
 
   for (const [key, name, style, scenario] of [
@@ -149,7 +160,7 @@ async function readWheel(call) {
   await call('v2PinnedFormat', { id, accept: 'application/xml' });
   await call('v2MissingPinned', { id: missing });
   await call('headV2Missing', { id: missing });
-  return { wheel, leaf, original };
+  return { wheel, leaf, original, legacy: publishedWheel(historic) };
 }
 
 export async function exercise(
@@ -163,14 +174,14 @@ export async function exercise(
   await call('redoc');
   const read = resourceReader(call);
   const guest = await denialCases(read);
-  const { wheel, leaf, original } = await readWheel(call);
+  const { wheel, leaf, original, legacy } = await readWheel(call);
   await call('termsGuest');
   await call('rightsGuest');
   await login(guest.csrf);
   await registration(call);
   await emptyAccount(call, login);
   await seedTeas();
-  const member = await exerciseResources(read, login, wheel, leaf, retire, original);
+  const member = await exerciseResources(read, login, wheel, leaf, retire, original, legacy);
   await exerciseNegotiation(call, login, member, wheel, leaf);
   await exerciseCitrus(project, call, wheel, original);
   check(member.user.premium_styles === false);

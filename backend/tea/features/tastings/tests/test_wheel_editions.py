@@ -133,7 +133,7 @@ class WheelAdmissionTests(TestCase):
         self.assertEqual(created.status_code, 201)
         tasting = Tasting.objects.get()
         link = ShareLink.objects.create(tasting=tasting)
-        choose_default(self.minimal.pk)
+        choose_default(Wheel.objects.get(key="shino").pk)
         set_availability(wheel.pk, False)
         CatalogNode.objects.filter(seed="citrus-family-0").update(en="New greens")
         changed = publish_wheel(wheel.pk)
@@ -156,18 +156,19 @@ class WheelAdmissionTests(TestCase):
 
     def test_republish_and_change_default_do_not_move_a_saved_wheel(self):
         self.client.force_authenticate(self.owner)
-        first = self.minimal.current
+        shino = Wheel.objects.get(key="shino")
+        first = shino.current
         body = self.body | {"wheel": first.pk}
         hidden = CatalogNode.objects.get(seed="lime")
         rejected = body | {"groups": [{"number": 1, "picks": [str(hidden.pk)]}]}
         self.assertEqual(self.send(rejected).status_code, 400)
         created = self.send(body)
         self.assertEqual(created.status_code, 201)
-        Wheel.objects.filter(pk=self.minimal.pk).update(
+        Wheel.objects.filter(pk=shino.pk).update(
             name="Renamed", style="lotus", artwork_version=1
         )
-        publish_wheel(self.minimal.pk)
-        choose_default(Wheel.objects.get(key="lotus").pk)
+        publish_wheel(shino.pk)
+        choose_default(Wheel.objects.get(key="room").pk)
         saved = self.client.get(created["Location"]).json()["wheel"]
         self.assertEqual(saved["id"], first.pk)
         self.assertEqual(saved["edition"], first.edition)

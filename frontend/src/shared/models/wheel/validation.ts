@@ -102,8 +102,12 @@ function checkNodes(items: unknown, colors: boolean, revision: number, outer?: S
   return leaves;
 }
 
-const freeStyles = new Set(['classic', 'lotus', 'minimalist', 'shino', 'citrus']);
-const savedStyles = new Set([...freeStyles, 'brush', 'ripple', 'folds']);
+export function isPremiumEdition(key?: string) {
+  return key === 'minimal' || key === 'lotus';
+}
+
+const publishedStyles = new Set(['classic', 'lotus', 'minimalist', 'shino', 'citrus']);
+const savedStyles = new Set([...publishedStyles, 'brush', 'ripple', 'folds']);
 
 function positive(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
@@ -128,7 +132,7 @@ function selectable(value: unknown): value is WheelOption {
     record(value) &&
     positive(value.id) &&
     edition(value) &&
-    freeStyles.has(value.style) &&
+    publishedStyles.has(value.style) &&
     (value.artwork_version === 1 || isFlowing(value))
   );
 }

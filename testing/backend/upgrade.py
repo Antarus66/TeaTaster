@@ -242,16 +242,18 @@ def check_catalog(report, storage, rollback, translated):
     assert len(catalog["aroma"]) == 237
     assert len(catalog["familyaroma"]) == 694
     assert len(catalog["wheelfamily"]) == 236
-    assert [row["current_id"] for row in catalog["wheel"]] == [6, 2, 3, 5, 7]
-    assert catalog["default"] == catalog["wheel"][0]["id"]
-    assert len(versions) == 7
+    assert [row["current_id"] for row in catalog["wheel"]] == [8, 2, 7, 5, 9]
+    assert catalog["default"] == catalog["wheel"][3]["id"]
+    assert len(versions) == 9
     assert versions[4]["root"] == wheel_contract.shino_tree(ids.__getitem__)
     assert versions[2]["root"] == versions[1]["root"]
     assert versions[3]["root"] == wheel_contract.minimal_tree(ids.__getitem__)
-    assert versions[5]["root"] == wheel_contract.flowing_tree(ids.__getitem__)
-    assert versions[5]["revision"] == 3
-    assert versions[6]["root"] == wheel_contract.citrus_tree(ids.__getitem__)
-    assert versions[6]["revision"] == 5
+    assert versions[5]["root"] == versions[3]["root"]
+    assert versions[6]["root"] == versions[2]["root"]
+    assert versions[7]["root"] == wheel_contract.flowing_tree(ids.__getitem__)
+    assert versions[7]["revision"] == 3
+    assert versions[8]["root"] == wheel_contract.citrus_tree(ids.__getitem__)
+    assert versions[8]["revision"] == 5
     assert catalog["wheel"][4]["key"] == "citrus"
 
     if not rollback:
@@ -268,11 +270,14 @@ def check_catalog(report, storage, rollback, translated):
             wheel_contract.LOTUS,
             wheel_contract.MINIMAL,
             wheel_contract.SHINO,
+            wheel_contract.MINIMAL,
+            wheel_contract.LOTUS,
             wheel_contract.FLOWING,
             wheel_contract.CITRUS,
         ]
         for version, edition in zip(versions, expected, strict=True):
-            assert version.pop("edition") == edition and not version.pop("premium")
+            assert version.pop("edition") == edition
+            assert version.pop("premium") == (6 <= version["id"] <= 8)
         for key in ("detail", "private"):
             assert report["http"][key]["wheel"].pop("edition") == wheel_contract.ROOM
         if translated:
@@ -281,6 +286,9 @@ def check_catalog(report, storage, rollback, translated):
             (room,) = [row for row in maps if row["version_id"] == 2]
             assert lotus["labels"] == room["labels"] and lotus["language"] == "cs"
             maps.remove(lotus)
+            (paid,) = [row for row in maps if row["version_id"] == 7]
+            assert paid["labels"] == room["labels"] and paid["language"] == "cs"
+            maps.remove(paid)
 
     for name in ("Wheel", "Family", "Aroma", "WheelFamily", "FamilyAroma"):
         table = name.lower()
@@ -351,6 +359,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         wheel_contract.SHINO_MIGRATION,
         "0020_termsnoticedismissal",
         wheel_contract.MERGE_MIGRATION,
+        wheel_contract.DEFAULT_MIGRATION,
         wheel_contract.CITRUS_MIGRATION,
         wheel_contract.COMBINED_MIGRATION,
     ):

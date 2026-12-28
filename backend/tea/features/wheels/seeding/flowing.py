@@ -48,7 +48,9 @@ def _check_stock(wheel, version, *, active=True):
         style="minimalist",
         artwork_version=artwork,
     )
-    if version.display_edition != expected or not version.selectable or wheel.premium:
+    if version.display_edition != expected or not (
+        version.selectable or version.premium_option
+    ):
         raise ValidationError(SKIPPED)
     if active and (
         wheel.current_id != version.pk or display_edition(wheel.edition) != expected
@@ -87,10 +89,14 @@ def update_minimalist(*, restore=False):
     if not Head.objects.select_for_update().filter(pk=1).first():
         return SKIPPED
     wheel = Wheel.objects.select_for_update().filter(key="minimal").first()
+    if not wheel:
+        return SKIPPED
     versions = list(
-        WheelVersion.objects.filter(edition__key="minimal").order_by("pk")[:3]
+        WheelVersion.objects.filter(
+            edition__key="minimal", premium=wheel.premium
+        ).order_by("pk")[:3]
     )
-    if not wheel or not versions or versions[0].revision != 1:
+    if not versions or versions[0].revision != 1:
         return SKIPPED
     if not restore and any(v.revision == 3 for v in versions):
         return None

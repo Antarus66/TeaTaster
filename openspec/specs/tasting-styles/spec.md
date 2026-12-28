@@ -11,10 +11,19 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 
 #### Scenario: Free choices
 - **WHEN** a guest or member opens Wheel
-- **THEN** enabled free editions are selectable without payment, including Glazed Cup, Tea Room, Lotus folio and Shino locally
+- **THEN** enabled free editions are selectable without payment, with Shino shown before Tea Room locally
 - **AND** production excludes Tea Room from the picker
 - **AND** choosing a free edition applies its composition and corresponding artwork to all three views
 - **AND** Ink currents with Brush wakes, Ripple pools and Mountain fan with Paper folds keep their existing premium access restrictions
+
+#### Scenario: Premium editions
+- **WHEN** a taster opens the gallery
+- **THEN** enabled Glazed Cup and Lotus folio editions appear under Premium wheels
+- **AND** applying either requires the account grant and the premium_wheels release decision
+- **AND** a locked edition opens a static wheel preview without changing the draft
+- **WHEN** a new tasting uses a premium publication
+- **THEN** the server checks both conditions before saving the selected wheel and its composition
+- **AND** earlier free publications, existing results and exact save retries remain usable
 
 #### Scenario: Granted choices
 - **WHEN** an account with a historical manual grant views an enabled premium choice
@@ -43,10 +52,10 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 - **AND** the locked sample shows matching Spring Mist images for the wheel, profile and 3D view, with the same stone treatment and water colors in both projections
 
 ### Requirement: Static previews
-Every locked entry SHALL open an image viewer explicitly identifying the Spring Mist example. The viewer MUST use only fixed sample images. It MUST remain independent of current, pending, saved, shared and previously viewed tastings.
+Every locked style sample SHALL open an image viewer explicitly identifying the Spring Mist example. The viewer MUST use only fixed sample images. It MUST remain independent of current, pending, saved, shared and previously viewed tastings.
 
 #### Scenario: Inspect a locked style
-- **WHEN** a free viewer chooses a locked entry
+- **WHEN** a free viewer chooses a locked style sample
 - **THEN** a still of its 3D artwork appears first with options to see the sample wheel, the 2D profile and the other enabled locked designs
 - **AND** rotation, zoom controls, point inspection, camera keys, playback, applying the design and editing are unavailable
 - **AND** dragging or tapping the image does not move the underlying tasting or activate its controls
@@ -72,7 +81,7 @@ The gallery SHALL support English, Ukrainian and Czech, phone and desktop layout
 - **THEN** the visitor can exit and continue with the same data and no personal tasting appears as a sample
 
 ### Requirement: Hover previews
-The gallery SHALL animate only the hovered wheel illustration on wide screens using a fixed example. Clicking a premium entry SHALL still open the static sample viewer.
+The gallery SHALL animate only the hovered wheel illustration on wide screens using a fixed example. Clicking a locked entry SHALL still open the static sample viewer.
 
 #### Scenario: Preview a wheel
 - **WHEN** a pointing device hovers over any wide-screen wheel with motion allowed
@@ -95,7 +104,7 @@ The live picker SHALL show only enabled choices after refreshing the catalog. A 
 #### Scenario: Preview subset
 - **WHEN** an administrator hides one or all premium samples
 - **THEN** hidden samples disappear from the picker and sample navigation
-- **AND** no empty premium section remains if all are hidden
+- **AND** no empty premium section remains if all premium editions and samples are hidden
 - **AND** re-enabling a sample restores preview access only
 
 ### Requirement: Shino gallery preview

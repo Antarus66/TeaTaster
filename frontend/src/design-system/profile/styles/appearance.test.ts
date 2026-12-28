@@ -1,7 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { useEditionAppearance, useLiveStyle } from '@/design-system/profile/styles/appearance';
-import { artwork, included, premium, isFreeWheel } from '@/design-system/profile/styles/catalog';
+import {
+  artwork,
+  included,
+  premium,
+  isPublishedWheel,
+} from '@/design-system/profile/styles/catalog';
 
 function edition(style: string, artwork_version = 1) {
   return {
@@ -16,7 +21,7 @@ function edition(style: string, artwork_version = 1) {
 test('published free artwork applies across live and review, missing metadata uses Classic', () => {
   for (const style of included) {
     const wheel = edition(style);
-    expect(isFreeWheel(wheel)).toBe(true);
+    expect(isPublishedWheel(wheel)).toBe(true);
 
     for (const mode of ['live', 'review'] as const) {
       const { result } = renderHook(() => useEditionAppearance(wheel, mode));
@@ -35,7 +40,7 @@ test('the second premium wheel has independent flat artwork', () => {
 
 test.each(premium)('a pinned %s remains visible only on review', (style) => {
   const wheel = edition(style);
-  expect(isFreeWheel(wheel)).toBe(false);
+  expect(isPublishedWheel(wheel)).toBe(false);
   const { result, rerender } = renderHook(
     ({ review }) => useEditionAppearance(wheel, review ? 'review' : 'live'),
     { initialProps: { review: true } },
@@ -65,9 +70,9 @@ test('unsupported and failed drawings fall back without changing the saved editi
 
 test('only the paired Minimalist edition or public revision 3 enables Flowing hues', () => {
   const minimal = { ...edition('minimalist', 2), key: 'minimal' };
-  expect(isFreeWheel(minimal)).toBe(true);
-  expect(isFreeWheel(edition('minimalist', 2))).toBe(false);
-  expect(isFreeWheel({ ...minimal, style: 'brush' })).toBe(false);
+  expect(isPublishedWheel(minimal)).toBe(true);
+  expect(isPublishedWheel(edition('minimalist', 2))).toBe(false);
+  expect(isPublishedWheel({ ...minimal, style: 'brush' })).toBe(false);
   const live = renderHook(() => useEditionAppearance(minimal, 'live', 3));
   const shared = renderHook(() => useEditionAppearance(undefined, 'review', 3));
   const original = renderHook(() => useEditionAppearance(edition('minimalist'), 'review', 1));
@@ -113,7 +118,7 @@ test('Citrus is an exact free pairing and anonymous revision 5 resolves independ
   ];
 
   for (const invalid of mismatches) {
-    expect(isFreeWheel(invalid)).toBe(false);
+    expect(isPublishedWheel(invalid)).toBe(false);
     expect(renderHook(() => useEditionAppearance(invalid, 'review', 5)).result.current.failed).toBe(
       true,
     );

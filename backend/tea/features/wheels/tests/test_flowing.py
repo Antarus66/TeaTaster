@@ -168,7 +168,7 @@ class FlowingTests(TestCase):
         wheel.refresh_from_db()
         wheel.artwork_version = 2
         wheel.premium = True
-        with self.assertRaisesRegex(ValidationError, "free Glazed Cup"):
+        with self.assertRaisesRegex(ValidationError, "different free default"):
             wheel.full_clean()
         Wheel.objects.filter(pk=wheel.pk).update(artwork_version=2)
         with self.assertRaisesRegex(ValidationError, "subgroups"):

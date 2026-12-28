@@ -81,7 +81,7 @@ class AvailabilityTests(TestCase):
         self.assertEqual(data["edition"]["key"], "room")
         self.assertEqual(
             [x["key"] for x in data["alternatives"]],
-            ["room", "lotus", "shino", "citrus"],
+            ["shino", "room", "lotus", "citrus"],
         )
         self.assertEqual(self.client.get(pinned).json(), before)
         set_availability(self.minimal.pk, True)
@@ -130,8 +130,9 @@ class AvailabilityTests(TestCase):
         self.assertEqual(self.minimal.name, "Glazed Cup")
         self.assertEqual(self.minimal.current.edition, older)
         data = self.client.get(CURRENT).json()
-        self.assertEqual(data["edition"]["name"], "Glazed Cup")
-        self.assertEqual(data["id"], stored.pk)
+        option = next(row for row in data["alternatives"] if row["key"] == "minimal")
+        self.assertEqual(option["name"], "Glazed Cup")
+        self.assertEqual(option["id"], stored.pk)
         custom = WheelVersion(edition=dict(older, name="Winter"))
         self.assertEqual(custom.display_edition["name"], "Winter")
 
@@ -142,10 +143,10 @@ class AvailabilityTests(TestCase):
         with self.settings(EXCLUDED_WHEEL_KEYS=("room",)):
             call_command("seed_wheel")
             data = self.client.get(CURRENT).json()
-            self.assertEqual(data["edition"]["key"], "minimal")
+            self.assertEqual(data["edition"]["key"], "shino")
             self.assertEqual(
                 [o["key"] for o in data["alternatives"]],
-                ["minimal", "lotus", "shino", "citrus"],
+                ["shino", "minimal", "lotus", "citrus"],
             )
             for action in ("enable", "default"):
                 response = self.client.post(
@@ -160,7 +161,8 @@ class AvailabilityTests(TestCase):
     def test_samples_and_rejections(self):
         self.client.force_login(self.admin)
         for action, choice in (
-            ("disable", self.minimal.pk),
+            ("disable", Head.objects.get().default_wheel_id),
+            ("default", self.minimal.pk),
             ("default", "brush"),
             ("enable", 999999),
             ("disable", "not-a-wheel"),

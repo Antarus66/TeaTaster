@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Heading, Icon, Link } from '@/design-system';
 import { publicIdentity } from '@/shared/constants';
-import { isFlowing } from '@/shared/models/wheel';
+import { isFlowing, isPremiumEdition } from '@/shared/models/wheel';
 import { languageFor } from '@/shared/i18n/format';
 import { WheelPreview } from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview';
 import { premiumName, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
@@ -67,7 +67,7 @@ function AvailabilityRow({ item, onChange }: { item: WheelRow; onChange: Props['
             {copy.current}
           </span>
         )}
-        {!primary && !preview && enabled && (
+        {!primary && !preview && !isPremiumEdition(item.key) && enabled && (
           <Button
             variant="quiet"
             className={s.make}
@@ -105,7 +105,9 @@ export function WheelAvailability({ rows, back, error, onChange }: Props) {
   }
 
   function group(preview: boolean, heading: string, note: string) {
-    const choices = rows.filter((row) => isPremium(row.style) === preview);
+    const choices = rows.filter(
+      (row) => (isPremium(row.style) || isPremiumEdition(row.key)) === preview,
+    );
 
     if (!choices.length) return null;
 

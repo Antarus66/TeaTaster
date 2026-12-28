@@ -10,6 +10,7 @@ export {
   citrusRevision,
 } from '@/shared/models/wheel/flowing';
 export {
+  isPremiumEdition,
   missingLanguages,
   validateWheel,
   publishedWheel,

@@ -8,6 +8,7 @@ import {
 } from '@/design-system/organisms/WheelAvailability/WheelAvailability';
 
 const initial: WheelRow[] = [
+  { id: '5', key: 'shino', name: 'Shino', style: 'shino', enabled: true, primary: true },
   {
     id: '1',
     key: 'minimal',
@@ -15,11 +16,10 @@ const initial: WheelRow[] = [
     style: 'minimalist',
     artwork_version: 2,
     enabled: true,
-    primary: true,
+    primary: false,
   },
   { id: '2', key: 'room', name: 'Tea Room', style: 'classic', enabled: true, primary: false },
   { id: '3', key: 'lotus', name: 'Lotus folio', style: 'lotus', enabled: false, primary: false },
-  { id: '5', key: 'shino', name: 'Shino', style: 'shino', enabled: true, primary: false },
   {
     id: '6',
     key: 'citrus',
@@ -61,7 +61,7 @@ export const Rejected: Story = { args: { error: true }, globals: { locale: 'cs' 
 export const ChangeDefault: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('switch', { name: 'Glazed Cup' })).toBeDisabled();
+    await expect(canvas.getByRole('switch', { name: 'Shino' })).toBeDisabled();
     await expect(
       canvasElement.querySelector('[data-id="1"] svg[data-flowing=true]'),
     ).toBeInTheDocument();
@@ -78,6 +78,6 @@ export const ChangeDefault: Story = {
     await userEvent.click(room);
     await userEvent.click(canvas.getByRole('button', { name: /Set as default · Tea Room/ }));
     await expect(room).toBeDisabled();
-    await expect(canvas.getByRole('switch', { name: 'Glazed Cup' })).toBeEnabled();
+    await expect(canvas.getByRole('switch', { name: 'Shino' })).toBeEnabled();
   },
 };

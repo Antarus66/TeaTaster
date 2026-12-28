@@ -6,7 +6,7 @@ export const included = ['minimalist', 'classic', 'lotus', 'shino', 'citrus'] as
 export const premium = previewKeys;
 export type PremiumStyle = (typeof premium)[number];
 export type TastingStyle = (typeof included)[number] | PremiumStyle;
-export type FreeWheel = WheelOption & { readonly style: (typeof included)[number] };
+export type PublishedWheel = WheelOption & { readonly style: (typeof included)[number] };
 
 export const artwork = {
   shino: 'shino',
@@ -23,7 +23,7 @@ export function isPremium(style: string): style is PremiumStyle {
   return premium.some((key) => key === style);
 }
 
-export function isFreeWheel(option: WheelOption): option is FreeWheel {
+export function isPublishedWheel(option: WheelOption): option is PublishedWheel {
   if (identifiesCitrus(option)) return isCitrus(option);
 
   return (

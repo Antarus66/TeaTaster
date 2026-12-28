@@ -19,7 +19,7 @@ def protect_published_citrus(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("tea", "0021_merge_shino_terms"),
+        ("tea", "0022_shino_default"),
         ("tea", "0022_citrus"),
     ]
     operations = [

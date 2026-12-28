@@ -41,6 +41,7 @@ export function resourceProbes() {
 export const errors = {
   family: [400, ['save']],
   subgroup: [400, ['save']],
+  premiumEdition: [400, ['save']],
   retiredFruit: [400, ['save']],
   privateReview: [403, ['detail']],
   legacy: [400, ['change']],

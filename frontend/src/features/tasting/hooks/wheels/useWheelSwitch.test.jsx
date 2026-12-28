@@ -50,7 +50,7 @@ async function openDraft(
   write({ schema: 4, slots: { guest: [draft] } });
   const lock = vi.fn((name, work) => Promise.resolve().then(work));
   vi.stubGlobal('navigator', { locks: { request: lock } });
-  let access = enabled ? { generation: 1, granted: false } : undefined;
+  let access = enabled ? { generation: 1, granted: true } : undefined;
 
   function Wrapper({ children }) {
     const storage = useDraftStorage('guest', vi.fn());
@@ -76,6 +76,15 @@ async function openDraft(
   const choose = (index = 1) => result.current.picker.choose(result.current.picker.options[index]);
   return { choose, result, request, lock, session, unmount };
 }
+
+test('locked editions never request or mutate a draft', async () => {
+  const { result, choose, request, session } = await openDraft();
+  session({ generation: 2, granted: false });
+  await act(() => choose(1));
+  await act(() => choose(2));
+  expect(request).not.toHaveBeenCalled();
+  expect(result.current.draft).toEqual(initial);
+});
 
 test('switches with a pinned GET, stores a single revision, then undoes the entire switch', async () => {
   const { result, choose, request } = await openDraft();
@@ -110,7 +119,7 @@ test('old drafts recover alternatives without taking the new default or writing 
   const { result, choose, session } = await openDraft(draft, request, false);
   expect(result.current.picker).toBeUndefined();
   expect(request).not.toHaveBeenCalled();
-  session({ generation: 1, granted: false });
+  session({ generation: 1, granted: true });
   await waitFor(() => expect(result.current.picker?.options).toEqual(alternatives));
   expect(request).toHaveBeenCalledExactlyOnceWith('wheels/current/', undefined, 'GET', {
     version: 'v2',

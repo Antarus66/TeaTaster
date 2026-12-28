@@ -41,7 +41,9 @@ class TastingSubmissionSerializer(TastingMetadataSerializer):
 
     def validate(self, data):
         try:
-            validate_submission(data, self.initial_data["tracking"])
+            validate_submission(
+                data, self.initial_data["tracking"], user=self.context.get("user")
+            )
         except TastingInputError as error:
             raise serializers.ValidationError(str(error)) from error
         return data
@@ -52,7 +54,7 @@ def parse_draft_id(payload):
     return serializers.UUIDField().run_validation(value)
 
 
-def parse_submission(payload):
-    serializer = TastingSubmissionSerializer(data=payload)
+def parse_submission(payload, *, user=None):
+    serializer = TastingSubmissionSerializer(data=payload, context={"user": user})
     serializer.is_valid(raise_exception=True)
     return serializer.validated_data

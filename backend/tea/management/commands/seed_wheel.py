@@ -30,9 +30,15 @@ class Command(BaseCommand):
             return
         seed()
         print_edition()
-        initialize_catalog()
-        refresh_offers()
+        fresh = initialize_catalog(premium=True)
         if warning := update_minimalist():
             self.stderr.write(warning)
         seed_shino()
         initialize_citrus()
+        if fresh:
+            from tea.features.wheels.models import Head, Wheel
+
+            Head.objects.filter(pk=1).update(
+                default_wheel=Wheel.objects.get(key="shino")
+            )
+        refresh_offers()

@@ -3,7 +3,7 @@ from django.conf import settings
 from django.db import transaction
 
 from ..models import CatalogNode, Head, Wheel
-from ..queries import free_editions, read_seed, seed_labels
+from ..queries import offered_editions, read_seed, seed_labels
 from ..services import publish_snapshot, refresh_reference
 from ..snapshots import build_composition
 from ..types import GLAZED_CUP, LANGUAGES, edition_metadata, room_edition
@@ -98,20 +98,23 @@ def print_edition():
 
 
 @transaction.atomic
-def initialize_catalog(registry=apps):
+def initialize_catalog(registry=apps, *, premium=False):
     """Used by the 0018 upgrade and the fresh seed command."""
     heads = registry.get_model("tea", "Head").objects
     head = heads.select_for_update().filter(pk=1).first()
     if not head or not head.current_id or head.default_wheel_id:
         return
     wheels = registry.get_model("tea", "Wheel").objects
-    minimal = wheels.create(key="minimal", name=GLAZED_CUP, style="minimalist")
+    minimal = wheels.create(
+        key="minimal", name=GLAZED_CUP, style="minimalist", premium=premium
+    )
     wheels.create(**room_edition())
-    wheels.create(key="lotus", name="Lotus folio", style="lotus")
+    wheels.create(key="lotus", name="Lotus folio", style="lotus", premium=premium)
     refresh_reference(registry, head)
     _seed_minimalist(registry, minimal)
-    head.default_wheel = minimal
+    head.default_wheel = wheels.get(key="room") if premium else minimal
     head.save(update_fields=["default_wheel"])
+    return True
 
 
 def refresh_offers():
@@ -126,10 +129,10 @@ def refresh_offers():
         or head.default_wheel.key not in excluded
     ):
         return
-    options = free_editions(head.hidden_choices)
+    options = offered_editions(head.hidden_choices, free_only=True)
     if not options:
         raise ValueError("Enable another free wheel before excluding the default.")
-    preferred = (pk for pk, row in options.items() if row["key"] == "minimal")
+    preferred = (pk for pk, row in options.items() if row["key"] == "shino")
     head.default_wheel_id = next(preferred, next(iter(options)))
     head.save(update_fields=["default_wheel"])
 
@@ -192,6 +195,7 @@ def _seed_minimalist(registry, wheel):
     wheel.current = versions.objects.create(
         root=build_composition(groups, links),
         edition=edition_metadata(wheel),
+        premium=wheel.premium,
     )
     wheel.save(update_fields=["current"])
 

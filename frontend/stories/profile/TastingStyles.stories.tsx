@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { isPremiumEdition } from '@/shared/models/wheel';
 import { premium } from '@/design-system/profile/styles/catalog';
 import { profileDraft } from '@stories/profile/profileFixtures';
 import { LiveFixture, catalog, liveDraft } from '@stories/tasting/LiveFixture';
@@ -8,13 +9,13 @@ const meta = {
   title: 'Pages/Tasting wheels',
   component: LiveFixture,
   parameters: { layout: 'fullscreen' },
-  args: { draft: catalog.draft },
+  args: { draft: catalog.standard },
 } satisfies Meta<typeof LiveFixture>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-async function open(canvas: HTMLElement) {
+async function open(canvas: HTMLElement, granted = false) {
   const action = await waitFor(() => {
     const trigger = canvas.querySelector<HTMLButtonElement>('[data-trigger=gallery]');
 
@@ -24,8 +25,9 @@ async function open(canvas: HTMLElement) {
   });
   await userEvent.click(action);
   const dialog = await within(document.body).findByRole('dialog');
-  const choices = catalog.draft.wheel.alternatives ?? [];
-  await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(choices.length);
+  const choices = catalog.standard.wheel.alternatives ?? [];
+  const selectable = choices.filter((option) => granted || !isPremiumEdition(option.key));
+  await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(selectable.length);
   await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(
     choices.length + premium.length,
   );
@@ -34,7 +36,7 @@ async function open(canvas: HTMLElement) {
 
 function apply(style: string, undo = false): Story['play'] {
   return async ({ canvasElement }) => {
-    const dialog = await open(canvasElement);
+    const dialog = await open(canvasElement, true);
     const option = dialog.querySelector<HTMLButtonElement>('[data-style=' + style + ']');
 
     if (!option) throw new Error('Missing wheel');
@@ -62,7 +64,7 @@ function apply(style: string, undo = false): Story['play'] {
 }
 
 export const Free: Story = {};
-export const Guest: Story = { args: { draft: { ...catalog.draft, owner: 'guest' } } };
+export const Guest: Story = { args: { draft: { ...catalog.standard, owner: 'guest' } } };
 export const Desktop: Story = {
   play: async ({ canvasElement }) => {
     await open(canvasElement);
@@ -72,11 +74,17 @@ export const Phone: Story = {
   globals: { locale: 'ua', viewport: { value: 'phone' } },
   play: Desktop.play,
 };
-export const LotusFolio: Story = { play: apply('lotus') };
-export const LegacyDraft: Story = { args: { draft: liveDraft }, play: apply('lotus') };
-export const RemovedAromas: Story = { args: { draft: catalog.room }, play: apply('minimalist') };
+export const LotusFolio: Story = { args: { granted: true }, play: apply('lotus') };
+export const LegacyDraft: Story = {
+  args: { draft: liveDraft, granted: true },
+  play: apply('lotus'),
+};
+export const RemovedAromas: Story = {
+  args: { draft: catalog.room, granted: true },
+  play: apply('minimalist'),
+};
 export const Restore: Story = {
-  args: { draft: catalog.room },
+  args: { draft: catalog.room, granted: true },
   globals: { locale: 'ua' },
   play: apply('minimalist', true),
 };
@@ -95,7 +103,7 @@ export const PreviewOnly: Story = {
 };
 function applyVisual(style: string, artwork: string): NonNullable<Story['play']> {
   return async ({ canvasElement }) => {
-    const dialog = await open(canvasElement);
+    const dialog = await open(canvasElement, true);
     const button = dialog.querySelector<HTMLButtonElement>('[data-style=' + style + ']');
 
     if (!button) throw new Error('Missing premium wheel');

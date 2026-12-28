@@ -103,22 +103,22 @@ Administrators SHALL be able to compose wheels from independently stored familie
 
 #### Scenario: Initialize and extend
 - **WHEN** an installation initializes or upgrades
-- **THEN** the stock catalog retains four free wheel identities, Glazed Cup, Tea Room, Lotus folio and Shino, with Glazed Cup as the initial default
-- **AND** the original 144-aroma Minimalist remains available to pinned drafts and results, while new stock tastings use the 136-aroma Glazed Cup publication in the same slot
+- **THEN** Shino becomes the enabled default on initialization and on the one-time tier upgrade. Tea Room stays free where permitted. Glazed Cup and Lotus folio become premium editions
+- **AND** the original 144-aroma Minimalist remains available to pinned drafts and results, while new Glazed Cup tastings use the 136-aroma Glazed Cup publication in the same slot
 - **AND** Tea Room preserves the established catalog and Lotus folio shares its aroma identities
-- **AND** publication respects administrator visibility settings and an existing choice of default
+- **AND** the upgrade preserves earlier wheel versions for drafts and saved results. Subsequent publication respects the administrator’s visibility settings and default
 - **AND** repeated initialization preserves edits, chosen default and existing identities
 - **WHEN** an administrator associates an existing aroma with a family on another wheel
 - **THEN** the aroma retains its identity and earlier publications remain unchanged
 
 #### Scenario: Choose a default
 - **WHEN** an authorized administrator selects another published free wheel
-- **THEN** future starts receive its current version with the free alternatives and can retrieve each complete published tree by version
+- **THEN** future starts receive its current version with the enabled alternatives and can retrieve each complete published tree by version
 - **AND** users without administrative permission cannot change the default
 - **AND** premium, missing or unpublished defaults are rejected without losing the previous default
 
 ### Requirement: Administrator wheel availability
-Only an active staff superuser SHALL be able to inspect or change the availability controls. The administrator SHALL be able to turn each published free wheel permitted in that environment or built-in premium example on and off independently. An availability change MUST persist immediately without republishing the wheel.
+Only an active staff superuser SHALL be able to inspect or change the availability controls. The administrator SHALL be able to turn each published wheel permitted in that environment or built-in premium example on and off independently. An availability change MUST persist immediately without republishing the wheel.
 
 #### Scenario: Wheel names on existing installations
 - **WHEN** a stock edition or saved draft has the former reference name or the former name of either stock artwork version under the minimal key
@@ -131,7 +131,7 @@ Only an active staff superuser SHALL be able to inspect or change the availabili
 - **AND** choosing it leaves the installation default unchanged
 - **WHEN** production starts or an administrator tries to offer Tea Room there
 - **THEN** the server excludes it from new offers and default selection while retaining pinned drafts and results
-- **AND** an installation that previously defaulted to Tea Room uses the enabled Glazed Cup or another enabled free wheel on upgrade
+- **AND** an installation that previously defaulted to Tea Room uses the enabled Shino or another enabled free wheel on upgrade
 
 #### Scenario: Authorization
 - **WHEN** a guest, member, inactive account or staff user without superuser access requests the management page or submits its form
@@ -151,7 +151,7 @@ Only an active staff superuser SHALL be able to inspect or change the availabili
 - **THEN** the previous default may be disabled even under competing updates
 
 ### Requirement: Successor to the original Minimalist publication
-After initialization of the original 144-aroma Minimalist, the standard catalog SHALL publish the Flowing hues design as Glazed Cup, the next immutable artwork and composition of the same free wheel. The publication SHALL contain 16 ordered families, 44 ordered subgroups and 136 distinct outer aromas with their approved English, Ukrainian and Czech labels and colors.
+After initialization of the original 144-aroma Minimalist, the standard catalog SHALL publish the Flowing hues design as Glazed Cup, the next immutable artwork and composition of the same wheel. The publication SHALL contain 16 ordered families, 44 ordered subgroups and 136 distinct outer aromas with their approved English, Ukrainian and Czech labels and colors.
 
 #### Scenario: Standard catalog
 - **WHEN** a new installation finishes publishing the standard wheels or an unchanged original Minimalist receives the update
@@ -191,7 +191,7 @@ The catalog SHALL expose a complete publication atomically, preserve local custo
 - **THEN** both earlier wheels keep their hierarchy, order, colors, artwork and selections, and the second update creates no extra versions or choices
 
 ### Requirement: Independent Shino publication
-The catalog SHALL publish Shino as a free edition with key and style `shino`, artwork version 1 and its own ordered families and subgroups. Adding Shino MUST preserve the chosen default and existing publications.
+The catalog SHALL publish Shino as a free edition with key and style `shino`, artwork version 1 and its own ordered families and subgroups. After the tier upgrade, reseeding MUST preserve the chosen free default and existing publications.
 
 #### Scenario: Initialize the stock edition
 - **WHEN** the eligible stock catalog is seeded

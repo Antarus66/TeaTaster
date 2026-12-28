@@ -19,7 +19,7 @@ async function checkGateway(page, path) {
   if (process.env.TEA_TEST_FLAGS) expect(enabled).toBe(process.env.TEA_TEST_FLAGS === 'on');
 
   await expect(page.getByRole('tab')).toHaveCount(3);
-  await expect(page.locator('svg[data-artwork=minimalist]')).toBeVisible();
+  await expect(page.locator('svg[data-artwork=shino]')).toBeVisible();
   await expect(page.locator('[data-trigger=gallery]')).toHaveCount(enabled && editable ? 1 : 0);
 
   if (enabled && editable) {
@@ -55,7 +55,7 @@ test('disabling the picker preserves a draft and its selected artwork', async ({
     respond(route, {
       ...session,
       user: { ...session.user, premium_styles: true },
-      feature_flags: { tea_taster_probe: true, tasting_styles: enabled },
+      feature_flags: { tea_taster_probe: true, tasting_styles: enabled, premium_wheels: true },
     }),
   );
   await page.goto('/new-degustation');
@@ -117,7 +117,7 @@ test('live premium visuals require both the release decision and the account gra
   await expect(page.locator('svg[data-artwork=ink]').first()).toBeVisible();
   enabled = false;
   await refresh();
-  await expect(trigger).toHaveAccessibleName(/Glazed Cup/);
+  await expect(trigger).toHaveAccessibleName(/Shino/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   enabled = true;
   granted = false;

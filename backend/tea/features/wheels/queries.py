@@ -40,10 +40,10 @@ def published_wheels():
     return WheelVersion.objects.annotate(loaded_translations=translation_rows("pk"))
 
 
-def free_editions(hidden=()):
+def offered_editions(hidden=(), *, free_only=False):
     """Expose the published descriptors only, never pending edits."""
     rows = (
-        Wheel.objects.filter(current__premium=False)
+        Wheel.objects.filter(current__isnull=False)
         .exclude(key__in=settings.EXCLUDED_WHEEL_KEYS)
         .select_related("current")
         .only("pk", "current__edition", "current__premium", "current__revision")
@@ -51,8 +51,11 @@ def free_editions(hidden=()):
     )
     return {
         row.pk: dict(row.current.display_edition, id=row.current_id)
-        for row in rows
-        if row.current.selectable and row.pk not in hidden
+        for row in sorted(
+            rows, key=lambda row: row.current.edition.get("key") != "shino"
+        )
+        if row.pk not in hidden
+        and (row.current.selectable or (not free_only and row.current.premium_option))
     }
 
 
@@ -72,7 +75,7 @@ def management_rows(head):
             "enabled": pk not in hidden,
             "primary": head.default_wheel_id == pk,
         }
-        for pk, option in free_editions().items()
+        for pk, option in offered_editions().items()
     ]
     rows.extend(
         {"id": key, "style": key, "enabled": key not in hidden, "primary": False}

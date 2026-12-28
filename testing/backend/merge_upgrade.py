@@ -12,6 +12,7 @@ DISMISSALS = ("tea", "0020_termsnoticedismissal")
 COMBINED = ("tea", "0023_citrus_shino")
 CITRUS = ("tea", "0022_citrus")
 AVAILABILITY = ("tea", "0019_wheel_availability")
+DEFAULT = ("tea", "0022_shino_default")
 JOINED = ("tea", "0021_merge_shino_terms")
 SHINO = ("tea", "0020_shino")
 
@@ -78,6 +79,7 @@ def check_history(start):
         DISMISSALS,
         SHINO,
         JOINED,
+        DEFAULT,
         CITRUS,
         COMBINED,
     } <= executor.loader.applied_migrations.keys()

@@ -59,7 +59,9 @@ def _submit_tasting(request):
             request.user.pk,
             request.data,
             parse_draft_id=parse_draft_id,
-            parse_submission=parse_submission,
+            parse_submission=lambda payload: parse_submission(
+                payload, user=request.user
+            ),
         )
     except DraftConflictError as error:
         raise DraftConflictAPIError(str(error)) from error

@@ -56,7 +56,7 @@ function Editor({ request }) {
 
   const refresh = vi.fn();
   return (
-    <ProfileHeaderScope access={{ granted: false, generation: 1 }}>
+    <ProfileHeaderScope access={{ granted: true, generation: 1 }}>
       <DraftContext.Provider value={{ draft, ready: true, edit }}>
         <LiveWorkspace owner="owner" refresh={refresh} request={request} />
       </DraftContext.Provider>

@@ -92,6 +92,15 @@ class WheelVersion(models.Model):
         )
 
     @property
+    def premium_option(self):
+        return (
+            self.premium
+            and (self.edition.get("key"), self.edition.get("style"))
+            in (("minimal", "minimalist"), ("lotus", "lotus"))
+            and supports_artwork(self.edition, self.revision)
+        )
+
+    @property
     def display_edition(self):
         return display_edition(self.edition)
 
@@ -196,6 +205,9 @@ class Wheel(models.Model):
 
     def clean(self):
         validate_artwork_version(self)
+        if self.key in ("minimal", "lotus") and not self.premium and self.pk:
+            if Wheel.objects.filter(pk=self.pk, premium=True).exists():
+                raise ValidationError("This wheel requires premium access.")
         if self.style in PREMIUM_STYLES and not self.premium:
             raise ValidationError("This style requires a premium edition.")
         if (

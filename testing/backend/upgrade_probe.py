@@ -402,7 +402,7 @@ def review_minimalist_upgrade():
     shino = next(row for row in current["alternatives"] if row["key"] == "shino")
     added = next(row for row in current["alternatives"] if row["key"] == "citrus")
     assert restored == original | {
-        "alternatives": [*original["alternatives"], shino, added]
+        "alternatives": [shino, *original["alternatives"], added]
     }
     assert read(owner, new_path) == new_result
     assert read(guest, f"wheels/{citrus.current_id}/") == offered

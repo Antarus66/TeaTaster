@@ -45,20 +45,20 @@ class EditionTests(TestCase):
         cls.shino = Wheel.objects.get(key="shino")
         cls.citrus = Wheel.objects.get(key="citrus")
 
-    def test_free_choices_pinned_ids_and_complete_compositions(self):
+    def test_published_choices_pinned_ids_and_complete_compositions(self):
         with self.assertNumQueries(3):
             current = self.client.get(CURRENT).json()
-        self.assertEqual(current["id"], self.minimal.current_id)
-        self.assertEqual(current["edition"], self.minimal.edition)
+        self.assertEqual(current["id"], self.shino.current_id)
+        self.assertEqual(current["edition"], self.shino.edition)
         self.assertEqual(
             current["alternatives"],
             [
                 wheel.edition | {"id": wheel.current_id}
                 for wheel in (
+                    self.shino,
                     self.minimal,
                     self.room,
                     self.lotus,
-                    self.shino,
                     self.citrus,
                 )
             ],
@@ -89,6 +89,31 @@ class EditionTests(TestCase):
         self.assertTrue({lime, fruit}.isdisjoint(minimal))
         self.assertTrue({lime, fruit} <= outer.keys())
 
+    def test_premium_editions_require_both_a_grant_and_release(self):
+        from tea.tests.fixtures import accepted_member, payload
+
+        user = accepted_member("premium")
+        self.client.force_login(user)
+        identity = user.identity
+        for wheel in (self.minimal, self.lotus):
+            self.assertTrue(wheel.premium and wheel.current.premium_option)
+            body = payload() | {"wheel": wheel.current_id}
+            for granted, released, status in (
+                (False, True, 400),
+                (True, False, 400),
+                (True, True, 201),
+                (False, False, 200),
+            ):
+                identity.premium_styles = granted
+                identity.save(update_fields=["premium_styles"])
+                with patch(
+                    "tea.features.tastings.validators.is_enabled", return_value=released
+                ):
+                    response = self.client.post(
+                        "/api/v2/tastings/", body, content_type="application/json"
+                    )
+                self.assertEqual(response.status_code, status, response.content)
+
     def test_shino_has_its_own_tree_and_reuses_all_aromas(self):
         tree = self.shino.current.root
         self.assertEqual(self.shino.edition["style"], "shino")
@@ -111,23 +136,23 @@ class EditionTests(TestCase):
 
     def test_admin_permissions_default_selection_and_reseed(self):
         path = "/admin/tea/wheel/"
-        action = {"action": "set_default", "_selected_action": self.lotus.pk}
+        action = {"action": "set_default", "_selected_action": self.room.pk}
         staff = User.objects.create_user("staff", is_staff=True)
         self.client.force_login(staff)
         denied = self.client.post(path, action)
         self.assertEqual(denied.status_code, 302)
         self.assertIn("/admin/login/", denied.url)
-        self.assertEqual(Head.objects.get().default_wheel, self.minimal)
+        self.assertEqual(Head.objects.get().default_wheel, self.shino)
         self.client.force_login(User.objects.create_superuser("admin"))
         self.assertEqual(self.client.post(path, action).status_code, 302)
         call_command("seed_wheel")
-        self.assertEqual(Head.objects.get().default_wheel, self.lotus)
-        self.assertEqual(self.client.get(CURRENT).json()["id"], self.lotus.current_id)
+        self.assertEqual(Head.objects.get().default_wheel, self.room)
+        self.assertEqual(self.client.get(CURRENT).json()["id"], self.room.current_id)
         self.assertEqual(WheelVersion.objects.count(), 7)
         Head.objects.update(current=None)
         self.assertEqual(self.client.get(CURRENT).status_code, 404)
 
-    def test_reject_invalid_defaults_and_never_serve_premium_options(self):
+    def test_reject_premium_and_invalid_defaults(self):
         hidden = Wheel.objects.create(
             key="locked", name="Preview", style="brush", premium=True
         )
@@ -138,13 +163,13 @@ class EditionTests(TestCase):
             position=0,
         )
         publish_wheel(hidden.pk)
-        for key in [empty.pk, hidden.pk, 99999, None]:
+        for key in [self.minimal.pk, self.lotus.pk, empty.pk, hidden.pk, 99999, None]:
             with self.assertRaises(ValidationError):
                 choose_default(key)
-            self.assertEqual(Head.objects.get().default_wheel, self.minimal)
+            self.assertEqual(Head.objects.get().default_wheel, self.shino)
         self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 5)
-        self.minimal.premium = True
-        self.assertRaises(ValidationError, self.minimal.full_clean)
+        self.shino.premium = True
+        self.assertRaises(ValidationError, self.shino.full_clean)
 
     def test_add_and_reuse_family_without_changing_original_publications(self):
         family = component("category", "Fruit").family
@@ -251,7 +276,7 @@ class EditionTests(TestCase):
         self.assertEqual(current["id"], self.room.current_id)
         self.assertEqual(
             [option["key"] for option in current["alternatives"]],
-            ["room", "lotus", "shino", "citrus"],
+            ["shino", "room", "lotus", "citrus"],
         )
         pinned = self.client.get(f"/api/v2/wheels/{historical.pk}/").json()
         self.assertEqual(pinned["edition"], historical.edition)
@@ -298,13 +323,13 @@ class UpgradeTests(TestCase):
         self.assertEqual(CatalogNode.objects.get(seed="lemon").pk, lemon.pk)
         labels = {n["id"]: n["en"] for n in named_nodes(published.root)}
         self.assertEqual(labels[str(lemon.pk)], "Lemon zest")
-        self.assertEqual(Head.objects.get().default_wheel.key, "minimal")
+        self.assertEqual(Head.objects.get().default_wheel.key, "shino")
 
 
 class ConcurrentDefaultTests(TransactionTestCase):
     def test_competing_free_choices_replace_one_pointer(self):
         call_command("seed_wheel")
-        keys = list(Wheel.objects.exclude(key="minimal").values_list("pk", flat=True))
+        keys = list(Wheel.objects.filter(premium=False).values_list("pk", flat=True))
         ready = Barrier(len(keys), timeout=10)
 
         def select(pk):

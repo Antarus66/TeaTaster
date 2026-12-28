@@ -1,5 +1,5 @@
 .free.free {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .free button.card.card {
@@ -24,6 +24,11 @@
 }
 
 @media (min-width: 741px) {
+  .paid.paid:has(.wheel) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paid .card .wheel,
   .free .card .wheel,
   .phone,
   .stills {

@@ -7,7 +7,7 @@ import type { Draft } from '@/features/tasting/models/draft';
 import { switchWheel } from '@/features/tasting/models/wheels/switchWheel';
 import { readPinnedWheel } from '@/features/tasting/services/api';
 import { api } from '@/shared/http';
-import { publishedWheel } from '@/shared/models/wheel';
+import { isPremiumEdition, publishedWheel } from '@/shared/models/wheel';
 import type { Wheel, WheelOption } from '@/shared/types/wheel';
 
 type SwitchResult = { previous: Draft; target: Wheel; labels?: Wheel } | { failed: Draft };
@@ -81,6 +81,8 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
 
   async function choose(choice: WheelOption) {
     if (!source || !options?.includes(choice)) return;
+
+    if (isPremiumEdition(choice.key) && !access?.granted) return;
 
     const active = beginRequest();
 

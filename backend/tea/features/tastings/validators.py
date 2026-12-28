@@ -1,10 +1,21 @@
+from config.feature_flags import is_enabled
+from config.flag_keys import PREMIUM_WHEELS
 from tea.features.wheels.models import WheelVersion
 from tea.features.wheels.snapshots import iter_leaf_eligibility
 
 from .exceptions import TastingInputError
 
 
-def validate_submission(data, raw_tracking):
+def _premium_access(user):
+    identity = getattr(user, "identity", None)
+    return (
+        identity
+        and identity.premium_styles
+        and is_enabled(PREMIUM_WHEELS, subject_id=str(identity.pk))
+    )
+
+
+def validate_submission(data, raw_tracking, *, user=None):
     # Preserve field errors before checking the literal value.
     if type(raw_tracking) is not bool:
         raise TastingInputError("Boolean tracking required")
@@ -14,7 +25,9 @@ def validate_submission(data, raw_tracking):
         version = WheelVersion.objects.get(pk=data["wheel"])
     except WheelVersion.DoesNotExist as error:
         raise TastingInputError("Unknown version") from error
-    if not version.selectable:
+    if not version.selectable and not (
+        version.premium_option and _premium_access(user)
+    ):
         raise TastingInputError("Wheel unavailable for new tastings")
     validate_infusion_numbers(data["groups"], data["tracking"])
     validate_pinned_choices(data["groups"], version.root)

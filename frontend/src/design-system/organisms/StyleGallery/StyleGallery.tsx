@@ -6,13 +6,13 @@ import {
   artwork,
   premiumName,
   premium,
-  isFreeWheel,
+  isPublishedWheel,
   wheelName,
-  type FreeWheel,
+  type PublishedWheel,
   type PremiumStyle,
 } from '@/design-system/profile/styles/catalog';
 import { publicIdentity } from '@/shared/constants';
-import { isFlowing } from '@/shared/models/wheel';
+import { isFlowing, isPremiumEdition } from '@/shared/models/wheel';
 import { useTranslation } from 'react-i18next';
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { WheelPicker } from '@/design-system/profile/workspace';
@@ -38,14 +38,20 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
   const current = liveStyle?.current
     ? t('styleGallery.' + liveStyle.current)
     : wheelName(edition, t);
-  const options = picker.options.filter(isFreeWheel);
+  const options = picker.options.filter(isPublishedWheel);
+  const included = options
+    .filter((option) => !isPremiumEdition(option.key))
+    .sort((a, b) => Number(b.key === 'shino') - Number(a.key === 'shino'));
+  const paid = options.filter((option) => isPremiumEdition(option.key));
   const id = useId();
   const [open, setOpen] = useState(false);
   const previews = picker.previews ?? premium;
   const [selected, select] = useState<PremiumStyle>();
   const sample = selected && previews.includes(selected) ? selected : undefined;
   const [loading, setLoading] = useState(false);
-  const origin = useRef<PremiumStyle>(undefined);
+  const [inspectId, inspectEdition] = useState<number>();
+  const detail = paid.find((option) => option.id === inspectId);
+  const origin = useRef<string>(undefined);
   async function launch() {
     if (loading) return;
 
@@ -61,14 +67,19 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
     setOpen(true);
   }
   const dismiss = () => setOpen(false);
-  const reset = () => select(undefined);
+  const reset = () => {
+    select(undefined);
+    inspectEdition(undefined);
+  };
   const name = (key: PremiumStyle) => t('styleGallery.' + artwork[key]);
   const tower = (key: PremiumStyle) => t('styleGallery.' + key);
   function back() {
     reset();
     requestAnimationFrame(() => document.getElementById(id + '-' + origin.current)?.focus());
   }
-  function free(option: FreeWheel) {
+  function tile(option: PublishedWheel) {
+    const paidWheel = isPremiumEdition(option.key);
+    const locked = paidWheel && !liveStyle;
     const key = drawings[option.style];
     const flowing = isFlowing(option);
     const active =
@@ -80,6 +91,13 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
     const hint = flowing || key === 'citrus' ? 'flowingHint' : key + 'Hint';
     const description = option.key === key ? t('styleGallery.' + hint) : undefined;
     function apply() {
+      if (locked) {
+        origin.current = option.key;
+        inspectEdition(option.id);
+        document.getElementById(id)?.focus();
+        return;
+      }
+
       liveStyle?.choose();
       picker.choose(option);
       dismiss();
@@ -88,9 +106,10 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
       <Button
         key={option.id}
         onClick={apply}
-        data-choose={option.key}
+        id={id + '-' + option.key}
+        data-choose={locked ? undefined : option.key}
         data-style={option.style}
-        aria-pressed={active}
+        aria-pressed={locked ? undefined : active}
         className={s.tile + ' ' + layout.card}
       >
         <span className={s.art + ' ' + layout.wheel} aria-hidden="true" inert>
@@ -102,7 +121,14 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
           <span>{description}</span>
         </span>
         <span className={s.status + ' ' + layout.status}>
-          {t('styleGallery.included')}
+          {locked && <Icon glyph="Lock" />}
+          {t(
+            locked
+              ? 'styleGallery.preview'
+              : paidWheel
+                ? 'styleGallery.premium'
+                : 'styleGallery.included',
+          )}
           {active && ' · ✓ ' + t('styleGallery.active')}
         </span>
       </Button>
@@ -175,13 +201,13 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
         aria-labelledby={id}
         maxWidth={false}
         slotProps={{
-          paper: { className: s.paper + ' ' + (sample ? s.detail : s.gallery) },
+          paper: { className: s.paper + ' ' + (sample || detail ? s.detail : s.gallery) },
           transition: { onExited: reset },
         }}
       >
         <header className={s.top}>
           <div>
-            {sample ? (
+            {sample || detail ? (
               <Button variant="quiet" className={s.back} onClick={back} data-back>
                 ← {t('styleGallery.others')}
               </Button>
@@ -189,30 +215,47 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
               <span className={s.eyebrow}>{publicIdentity.displayName}</span>
             )}
             <h2 tabIndex={-1} id={id}>
-              {sample ? premiumName(sample, t) : t('styleGallery.heading')}
+              {detail
+                ? wheelName(detail, t)
+                : sample
+                  ? premiumName(sample, t)
+                  : t('styleGallery.heading')}
             </h2>
           </div>
           <IconButton autoFocus glyph="X" aria-label={t('ui.close')} onClick={dismiss} />
         </header>
-        {sample ? (
+        {detail ? (
+          <div className={s.sheet} aria-hidden="true" inert>
+            <WheelPreview
+              wheel={drawings[detail.style]}
+              flowing={isFlowing(detail)}
+              open={false}
+              phone
+            />
+          </div>
+        ) : sample ? (
           <SampleSheet style={sample} allowed={previews} select={select} />
         ) : (
           <div className={s.content}>
             <p>{t('styleGallery.description')}</p>
-            <div className={s.free + ' ' + layout.free}>{options.map(free)}</div>
-            {previews.length > 0 && (
+            <div className={s.free + ' ' + layout.free}>{included.map(tile)}</div>
+            {(paid.length > 0 || previews.length > 0) && (
               <>
                 <div className={s.rule}>
                   <h3>{t('styleGallery.premium')}</h3>
                 </div>
-                {liveStyle ? (
-                  <p>{t('styleGallery.liveOnly', { wheel: wheelName(edition, t) })}</p>
-                ) : (
-                  <>
-                    <p className={layout.stills}>{t('styleGallery.note')}</p>
-                    <p className={layout.sample}>{t('styleGallery.sample')}</p>
-                  </>
+                {paid.length > 0 && (
+                  <div className={s.paid + ' ' + layout.paid}>{paid.map(tile)}</div>
                 )}
+                {previews.length > 0 &&
+                  (liveStyle ? (
+                    <p>{t('styleGallery.liveOnly', { wheel: wheelName(edition, t) })}</p>
+                  ) : (
+                    <>
+                      <p className={layout.stills}>{t('styleGallery.note')}</p>
+                      <p className={layout.sample}>{t('styleGallery.sample')}</p>
+                    </>
+                  ))}
                 <div className={s.paid + ' ' + layout.paid}>{previews.map(preview)}</div>
               </>
             )}

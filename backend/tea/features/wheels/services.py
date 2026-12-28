@@ -14,7 +14,7 @@ from .models import (
     WheelTranslation,
     WheelVersion,
 )
-from .queries import export_review, free_editions
+from .queries import export_review, offered_editions
 from .snapshots import build_composition, build_snapshot, named_nodes, project_root
 from .types import (
     CITRUS_REVISION,
@@ -128,7 +128,7 @@ def set_availability(choice, enabled):
     """Update one offer under the same lock as default selection."""
     head = Head.objects.select_for_update().get(pk=1)
     if choice not in PREMIUM_STYLES:
-        if type(choice) is not int or choice not in free_editions():
+        if type(choice) is not int or choice not in offered_editions():
             raise ValidationError("Choose a published wheel.")
         if not enabled and choice == head.default_wheel_id:
             raise ValidationError("Choose another default first.")
@@ -201,6 +201,7 @@ def refresh_reference(registry, head):
     room.save(update_fields=["current"])
     lotus.current = versions.create(
         edition=edition_metadata(lotus),
+        premium=lotus.premium,
         revision=room.current.revision,
         root=project_root(
             room.current.root, room.current.translations.values("language", "labels")
