@@ -190,6 +190,7 @@ test('disabled save excludes hidden assignments and measurements after reload', 
 test('invalid input never locks or sends a draft before correction', async ({ page }) => {
   await page.goto('/new-degustation');
   await login(page);
+  const agreements = await offerRenewal(page);
   await page.getByLabel('Lemon', { exact: true }).press('Enter');
   await page.getByText('New tea').click();
   const name = page.getByLabel('Tea name');
@@ -204,7 +205,15 @@ test('invalid input never locks or sends a draft before correction', async ({ pa
   await expect(page.getByText(/Could not save/)).toBeVisible();
   await expect(name).toBeEditable();
   expect(writes).toBe(0);
+  expect(agreements).toEqual([]);
+  await page.route(pattern('account/terms/'), (route) => {
+    const notice = terms('notice');
+    notice.receipt = { ...terms('current').receipt, version: '0.9.0' };
+    expect(route.request().method()).toBe('GET');
+    return respond(route, notice);
+  });
   await page.reload();
+  await page.getByRole('main').getByRole('button', { name: 'Close', exact: true }).click();
   await expect(name).toBeEditable();
   await name.fill('Corrected ' + Date.now());
   await save.click();
