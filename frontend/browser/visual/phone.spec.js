@@ -116,14 +116,14 @@ test('phone footer reveals invalid fields and preserves one wheel and save paylo
   await expect(page.getByText(/Save not confirmed/)).toBeVisible();
   expect(requests).toHaveLength(1);
   await page.reload();
-  await page.getByRole('button', { name: 'Open menu' }).tap();
-  await page.getByRole('button', { name: 'Local drafts' }).tap();
-  const privacy = page.getByRole('dialog', { name: 'Local drafts' });
-  await expect(privacy).toContainText('unconfirmed save');
-  await expect(privacy.getByText('Clear draft now')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await expect(privacy).toHaveCount(0);
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Profile menu' }).tap();
+  await page.getByRole('menuitem', { name: 'Settings' }).tap();
+  await expect(page).toHaveURL('/settings');
+  const settings = page.getByRole('main');
+  await expect(settings).toContainText('unconfirmed save');
+  await expect(settings.getByText('Clear draft now')).toHaveCount(0);
+  await settings.getByRole('button', { name: 'Back to tasting' }).tap();
+  await expect(page).toHaveURL(/\/new-degustation/);
 
   for (const [width, height] of [
     [740, 360],

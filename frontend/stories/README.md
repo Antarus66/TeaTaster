@@ -113,7 +113,9 @@ after Retry with Lemon still selected. Use the mock gateway for the actual redir
 
 Open [Pages / Privacy / Active](http://127.0.0.1:6024/?path=/story/pages-privacy--active) at 390 × 844 and 1440 × 900 in all three languages. Toggle notes, cancel and confirm revocation, issue a replacement, change the sign-out preference, cancel and confirm draft deletion. Check keyboard focus after each confirmation and Escape. The story uses the production drawer with in-memory callbacks and a simulated clipboard.
 
-Notes Visible, Private And Empty, Pending Save, Loading, Retry and Guest Draft isolate the other states. Retry restores the controls. Pending Save explains why deletion is unavailable. Use Pages / History / Drawer for the draft entry, Pages / History / Bin for purge confirmation and Pages / Review for owner actions.
+Notes Visible, Private And Empty, Pending Save, Loading, Retry and Guest Draft isolate the other states. Retry restores the controls. Pending Save explains why deletion is unavailable. Use Pages / History / Bin for purge confirmation and Pages / Review for owner actions.
+
+Open [Pages / Settings / Member](http://127.0.0.1:6024/?path=/story/pages-settings--member) to try the same local controls directly. Compare Guest, Pending, Empty, Loading, Storage Error and Confirm. Check the return action after clearing a draft. Pages / History / Profile shows the member path to Account and Settings. Pages / Member Drawer / Guest shows guest access. Open Pages / History / Drawer to inspect the four document links at the bottom of the menu.
 
 ## Czech ceremony
 

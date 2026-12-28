@@ -47,13 +47,13 @@ test('settings and saved result privacy share one browser preference', async ({ 
   await page.goto('/settings');
   const preference = page.getByLabel('Clear my drafts on sign-out');
   await expect(page.getByText('Include my notes')).toHaveCount(0);
-  await preference.check();
+  await preference.click();
   await expect(preference).toBeChecked();
   await page.goto(path);
   await page.getByRole('button', { name: 'Privacy' }).click();
   await expect(page.getByRole('dialog')).toContainText('Include my notes');
   await expect(preference).toBeChecked();
-  await preference.uncheck();
+  await preference.click();
   await expect(preference).not.toBeChecked();
   await page.goto('/settings');
   await expect(preference).toBeEnabled();

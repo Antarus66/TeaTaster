@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
 
 import {
@@ -12,6 +12,8 @@ import { Surface } from '@/design-system';
 import { ProfileHeaderScope } from '@/design-system/profile/header';
 
 import Header from '@/features/shell/components/Header';
+import { SettingsPage } from '@/features/shell/components/SettingsPage';
+import { useDraft } from '@/features/tasting';
 
 function TastingShell({ children }: { children: ReactNode }) {
   const { user, failed } = useSession();
@@ -37,11 +39,35 @@ export default function Layout({
   children?: ReactNode;
   tasting?: boolean;
 }) {
-  const { pathname } = useRouter();
+  const router = useRouter();
+  const { pathname, events } = router;
+  const { draft, resume } = useDraft();
+  const [offlineSettings, setOfflineSettings] = useState(false);
+  const showSettings = () => setOfflineSettings(true);
+  const closeSettings = () => setOfflineSettings(false);
+  const returnToWork = () => {
+    if (draft) resume();
+    else void router.push('/');
+  };
+
+  // The first offline visit cannot rely on the Settings route having been prefetched.
+  useEffect(() => {
+    if (!offlineSettings) return;
+
+    events.on('routeChangeComplete', closeSettings);
+    return () => events.off('routeChangeComplete', closeSettings);
+  }, [events, offlineSettings]);
+
   const content = (
     <>
-      <Header />
-      <RegistrationGate accountPage={pathname === '/account'}>{children}</RegistrationGate>
+      <Header onOfflineSettings={showSettings} offlineSettings={offlineSettings} />
+      <RegistrationGate
+        accountPage={pathname === '/account'}
+        settingsPage={pathname === '/settings' || offlineSettings}
+        onReturn={returnToWork}
+      >
+        {offlineSettings ? <SettingsPage closeOffline={closeSettings} /> : children}
+      </RegistrationGate>
     </>
   );
 

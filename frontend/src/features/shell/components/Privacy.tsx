@@ -5,7 +5,7 @@ import { Button } from '@/design-system';
 import { manageGrant, PrivacyDrawer } from '@/features/sharing';
 import { useLocalDrafts } from '@/features/shell/hooks/useLocalDrafts';
 
-export default function Privacy({ id, tea }: { id?: number; tea?: string }) {
+export default function Privacy({ id, tea }: { id: number; tea: string }) {
   const { t } = useTranslation();
   const drafts = useLocalDrafts();
   const [open, show] = useState(false);
@@ -19,14 +19,14 @@ export default function Privacy({ id, tea }: { id?: number; tea?: string }) {
   return (
     <>
       <Button variant="quiet" onClick={openPrivacy}>
-        {t(id ? 'ui.privacy' : 'ui.localDrafts')}
+        {t('ui.privacy')}
       </Button>
       {open && (
         <PrivacyDrawer
           key={drafts.owner}
           close={closePrivacy}
           tea={tea}
-          manage={id ? manageGrant(id) : undefined}
+          manage={manageGrant(id)}
           drafts={drafts}
           copy={copyLink}
         />

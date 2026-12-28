@@ -63,6 +63,18 @@ test('a new revision or a new owner invalidates the open confirmation', () => {
   expect(props.clear).not.toHaveBeenCalled();
 });
 
+test('a storage refresh keeps confirmation bound to the latest copy of the same revision', async () => {
+  const first = controls();
+  const refreshed = controls();
+  const view = render(<DraftControls {...first} />);
+  fireEvent.click(button('Clear draft now'));
+  view.rerender(<DraftControls {...refreshed} />);
+  fireEvent.click(button('Delete draft'));
+  await screen.findByText('Clear draft now');
+  expect(refreshed.clear).toHaveBeenCalledOnce();
+  expect(first.clear).not.toHaveBeenCalled();
+});
+
 test('a failed removal retains work and requires confirmation even when retried', async () => {
   const props = controls();
   vi.mocked(props.clear).mockRejectedValueOnce(Error());

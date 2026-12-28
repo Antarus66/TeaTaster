@@ -137,15 +137,15 @@ type RemovalProps = {
 // Each new draft revision remounts this control, invalidating any earlier confirmation.
 function Removal({ clear, busy, setBusy, focusStatus }: RemovalProps) {
   const { t } = useTranslation();
-  const [confirmation, ask] = useState<RemovalProps['clear']>();
+  const [confirmation, ask] = useState(false);
   const [failed, setFailed] = useState(false);
   const remove = useRef<HTMLButtonElement>(null);
   const request = () => {
     setFailed(false);
-    ask(() => clear);
+    ask(true);
   };
   const finish = () => {
-    ask(undefined);
+    ask(false);
     requestAnimationFrame(() => {
       if (remove.current) remove.current.focus();
       else focusStatus();
@@ -156,7 +156,8 @@ function Removal({ clear, busy, setBusy, focusStatus }: RemovalProps) {
 
     setBusy(true);
     try {
-      await confirmation();
+      // Storage events can reload this same keyed revision into a new object.
+      await clear();
     } catch {
       setFailed(true);
     } finally {
