@@ -156,6 +156,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
         <AromaList
           withBrowser={!!face}
           selected={picks}
+          onCurrent={live.changeInfusion}
           decoration={showArt && <Landscape scene="valley" />}
           {...(phone ? panes.disclosure : {})}
         />

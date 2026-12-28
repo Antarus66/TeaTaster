@@ -284,6 +284,7 @@
     "loading": "Loading…",
     "unavailable": "Unavailable",
     "home": "Home",
+    "switchInfusion": "Switch to infusion {{number}}",
     "infusion": "Infusion {{number}}",
     "remove": "Remove {{label}}",
     "selected": "{{label}}, selected",

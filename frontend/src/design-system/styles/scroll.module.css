@@ -219,7 +219,7 @@ section.ruled > :nth-child(2) {
     font-size: var(--tt-type-body);
   }
 
-  .panel :is(:global(.folded), .ruled) > button {
+  .panel :is(:global(.folded), .ruled) > button[aria-expanded] {
     border-block: 1px solid var(--tt-color-control-line);
     box-shadow: none;
     border-radius: 2px;

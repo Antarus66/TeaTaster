@@ -284,6 +284,7 @@
     "loading": "Завантаження…",
     "unavailable": "Недоступно",
     "home": "Головна",
+    "switchInfusion": "Перейти до проливу {{number}}",
     "infusion": "Пролив {{number}}",
     "remove": "Прибрати {{label}}",
     "selected": "{{label}}, вибрано",

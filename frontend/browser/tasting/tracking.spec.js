@@ -1,3 +1,4 @@
+const { roomDefault } = require('#browser/shared/fixture.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 
 test.use({ viewport: { width: 375, height: 720 } });
@@ -117,6 +118,43 @@ test('matrix removal across ranges is reversible until confirmation', async ({ p
   await expect(tracking).toBeChecked();
   await expect(page.getByLabel('Remove Raspberry · Infusion 20', { exact: true })).toBeVisible();
   await expect(page.locator('.tray')).not.toContainText('Lemon');
+});
+
+test('switch infusions from the tray background while chips only remove picks', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await roomDefault(page);
+  await page.goto('/new-degustation');
+  await page.getByLabel('Track infusions').click();
+  const number = page.getByLabel('Infusion number');
+  await expect(number).toHaveValue('1');
+  const lemon = page.locator('[data-ring=outer][aria-label=Lemon]');
+  const rose = page.locator('[data-ring=outer][aria-label=Rose]');
+  const tray = page.locator('.tray');
+  const active = tray.locator('[aria-current=true]');
+  await lemon.press('Enter');
+  await expect(active).toContainText('Lemon');
+  await page.getByLabel('Next infusion').click();
+  await expect(active).toContainText('Infusion 2');
+  await rose.press('Enter');
+  await expect(active).toContainText('Rose');
+
+  // Hit the empty space beside the chip, inside the chip list.
+  const list = await tray.locator('.chips').first().boundingBox();
+  await page.mouse.click(list.x + 4, list.y + list.height / 2);
+  await expect(number).toHaveValue('1');
+  await expect(active).toContainText('Infusion 1');
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await expect(rose).toHaveAttribute('aria-pressed', 'false');
+  await expect(tray.locator('.pill')).toHaveCount(2);
+  await tray.getByRole('button', { name: 'Switch to infusion 2' }).press('Space');
+  await expect(active).toContainText('Infusion 2');
+  await expect(active).toBeFocused();
+  await tray.getByText('Lemon', { exact: true }).click();
+  await expect(tray.locator('.pill')).toHaveCount(1);
+  await expect(number).toHaveValue('2');
+  await expect(rose).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('repeat, toggle and remove a different infusion in a fixed tray', async ({ page }) => {

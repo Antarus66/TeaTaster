@@ -12,6 +12,7 @@ import workspaceStyles from '@/design-system/styles/layout/workspace.module.css'
 type TrayProps = GroupDisclosure & {
   decoration?: React.ReactNode;
   withBrowser?: boolean;
+  onCurrent: (number: number) => void;
   rows: ReturnType<typeof visibleGroups>;
   remove: (id: string, n?: number) => void;
 };
@@ -53,6 +54,7 @@ function useTrayFocus(active: number | undefined, remove: TrayProps['remove']) {
 
 export function SelectionTray({
   rows,
+  onCurrent,
   remove,
   expanded,
   onToggle,
@@ -67,6 +69,7 @@ export function SelectionTray({
     <SelectionRow
       key={row.number}
       row={row}
+      onCurrent={onCurrent}
       pickHint={t(withBrowser ? 'familyBrowser.pick' : 'ui.pickHint')}
       remove={removePick}
       expanded={expanded}
@@ -98,9 +101,10 @@ type RowProps = GroupDisclosure & {
   pickHint: string;
   row: TrayProps['rows'][number];
   remove: TrayProps['remove'];
+  onCurrent: TrayProps['onCurrent'];
 };
 
-function SelectionRow({ row, expanded, onToggle, remove, pickHint }: RowProps) {
+function SelectionRow({ row, onCurrent, expanded, onToggle, remove, pickHint }: RowProps) {
   const { t } = useTranslation();
   const { number, current, temporary } = row;
   const name = t('ui.infusion', { number });
@@ -111,6 +115,7 @@ function SelectionRow({ row, expanded, onToggle, remove, pickHint }: RowProps) {
 
   if (!number) return chips;
 
+  const selectRow = () => onCurrent(number);
   const toggleRow = () => onToggle?.(number);
 
   const heading = collapsible ? (
@@ -129,6 +134,7 @@ function SelectionRow({ row, expanded, onToggle, remove, pickHint }: RowProps) {
       variant="ruled"
       className={`group ${trayStyles.group}`}
       current={current}
+      selection={{ label: t('ui.switchInfusion', { number }), onSelect: selectRow }}
       heading={heading}
     >
       {temporary ? <p>{pickHint}</p> : chips}

@@ -109,11 +109,12 @@ Disabling tracking SHALL show each selected aroma once and retain hidden assignm
 - **THEN** Honey stays removed
 
 ### Requirement: Infusion panel
-Tracking and number controls SHALL appear on the left in three columns and with selections otherwise. All layouts SHALL omit Edit infusions. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
+The tracking toggle, number field and step buttons SHALL appear on the left in three columns and with selections otherwise. All layouts SHALL omit Edit infusions. Phones SHALL offer numbered shortcuts with access to the full tracking controls. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
 
 #### Scenario: Responsive tracking controls
 - **WHEN** a taster tracks infusions at 1440 × 900 in English
-- **THEN** Current infusion labels a row with minus, the editable number, and plus in that order above brewing on the left, while Selections on the right contains no tracking controls
+- **THEN** Current infusion labels a row with minus, the editable number, and plus in that order above brewing on the left
+- **AND** Selections on the right lets the taster switch between recorded groups without duplicating the tracking toggle, number field or step buttons
 - **WHEN** translated labels or reduced width prevent that row from fitting in the full controls
 - **THEN** the number and both stepping controls stay together and the translated label can wrap
 - **AND** the assignment matrix scrolls inside its available area so infusion 20, Cancel and Confirm remain reachable without scrolling the document
@@ -148,6 +149,32 @@ Tracking and number controls SHALL appear on the left in three columns and with 
 - **WHEN** a user expands another group and removes a chip
 - **THEN** only that occurrence is removed without changing the current number or its brewing context
 - **AND** keyboard and touch users can reach all recorded groups, including gaps and number 20
+
+### Requirement: Switch infusions from live Selections
+During a tracked tasting, the background of each expanded, inactive group SHALL let the taster make that infusion current. Switching SHALL preserve all picks, intensities and brewing measurements. Chip removal, intensity markers and phone disclosures SHALL remain separate from switching.
+
+#### Scenario: Select a group around or between chips
+- **WHEN** infusion 2 is current and the taster clicks the desktop heading of infusion 1 or the space around or between its chips
+- **THEN** the current label, group emphasis, infusion number, wheel highlights and brewing fields all follow infusion 1
+- **AND** clicking the background of the current group has no effect
+
+#### Scenario: Remove a pick from an inactive group
+- **WHEN** infusion 2 is current and the taster clicks or taps the face, padding or cross of a chip in infusion 1
+- **THEN** only that occurrence and its intensity are removed and infusion 2 stays current
+- **WHEN** the taster clicks or taps an intensity marker in an inactive group
+- **THEN** the picks, intensities and current infusion stay unchanged
+
+#### Scenario: Inspect and select on a phone
+- **WHEN** the taster taps an inactive group's heading on a phone
+- **THEN** the group expands or collapses without changing the current infusion
+- **WHEN** the taster taps the exposed background of the expanded group
+- **THEN** that infusion becomes current
+
+#### Scenario: Switch with the keyboard
+- **WHEN** the taster tabs to an inactive group's switch action
+- **THEN** the group has a visible focus indicator and the localized action name identifies the target infusion
+- **WHEN** the taster presses Enter or Space
+- **THEN** that infusion becomes current and keyboard focus stays on its group
 
 ### Requirement: Live choice chips
 Live chips SHALL show the localized name against the resolved original wheel color with a centered trailing ×. The entire chip face SHALL remove only its own occurrence. An optional intensity indicator at the upper right SHALL be inert. The group heading supplies the infusion number without repeating it on every chip.

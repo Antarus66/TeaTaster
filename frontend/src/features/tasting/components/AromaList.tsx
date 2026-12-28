@@ -11,7 +11,12 @@ import { useDraft } from '@/features/tasting/hooks/useDraft';
 export default function AromaList({
   selected,
   ...props
-}: { selected: Aroma[]; withBrowser: boolean; decoration?: React.ReactNode } & GroupDisclosure) {
+}: {
+  selected: Aroma[];
+  withBrowser: boolean;
+  decoration?: React.ReactNode;
+  onCurrent: (number: number) => void;
+} & GroupDisclosure) {
   const { draft, edit } = useDraft();
   const { i18n } = useTranslation();
 

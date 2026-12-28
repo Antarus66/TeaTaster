@@ -32,6 +32,32 @@ export const RepeatedChoice: Story = {
   args: { draft: { ...liveDraft, picks: { lemon: [1, 2], rose: [1] } } },
 };
 
+export const SwitchInfusions: Story = {
+  args: {
+    draft: {
+      ...liveDraft,
+      picks: { lemon: [1, 2], rose: [1] },
+      intensities: { 1: { lemon: 4 } },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    if (window.matchMedia('(max-width: 570px)').matches) {
+      const disclosure = await canvas.findByRole('button', {
+        name: /^(Infusion 1|Пролив 1|1\. nálev)$/,
+        expanded: false,
+      });
+      await userEvent.click(disclosure);
+    }
+
+    const background = await canvas.findByRole('button', {
+      name: /Switch to infusion 1|Перейти до проливу 1|Přejít na 1\. nálev/,
+    });
+    background.focus();
+    await userEvent.keyboard('{Enter}');
+    await canvas.findByText(/Infusion 1 · current|Пролив 1 · поточний|1\. nálev · aktuální/);
+  },
+};
+
 export const MixedStrengths: Story = {
   args: {
     draft: { ...liveDraft, intensities: { 1: { lemon: 4 }, 2: { lemon: 2, jasmine: 5 } } },

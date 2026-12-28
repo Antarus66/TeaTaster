@@ -129,6 +129,7 @@ export type InfusionRangesProps = {
 };
 
 export type InfusionGroupProps = {
+  selection?: { label: string; onSelect: () => void };
   variant?: 'ruled';
   heading: ReactNode;
   children: ReactNode;

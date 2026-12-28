@@ -128,7 +128,9 @@ When a form or list owns its own remaining space, pass the decoration to
 On desktop, both extend the artwork to the paper edges and fade it to
 transparent at the bottom. Both forward native attributes and refs. Use
 `InfusionGroup variant="ruled"` for centered groups with the current group
-highlighted.
+highlighted. Pass `selection` with a localized `label` and an `onSelect` callback
+to make the inactive group background a button. Chip actions, intensity markers
+and the phone disclosure keep their own behavior.
 
 Choose one static illustration in code from `hills`, `valley`, `sail`, `bridge`,
 `pagoda`, `bamboo`, `terraces`, `pine`, `village` and `plum`. See **Atoms / Landscape**
