@@ -449,8 +449,8 @@ def check(root):
         baseline = probe(before, "baseline", state)
         clone(before, candidate)
         candidate.manage("migrate", "--noinput")
-        candidate.manage("seed_wheel")
-        # Check rollback to the forward-only catalog migration.
+        # Before the first Citrus seed, verify both rollback boundaries.
+        # Reversing 0019 drops the hidden choices field.
         candidate.manage("migrate", "tea", wheel_contract.MIGRATION, "--noinput")
         # A schema downgrade must fail before removing any catalog data.
         try:
@@ -467,6 +467,18 @@ def check(root):
         else:
             raise AssertionError("Reversed the published wheel catalog.")
         candidate.manage("migrate", "--noinput")
+        candidate.manage("seed_wheel")
+        try:
+            candidate.manage("migrate", "tea", wheel_contract.MIGRATION, "--noinput")
+        except subprocess.CalledProcessError as error:
+            if (
+                "IrreversibleError" not in error.stderr
+                or "0022_citrus" not in error.stderr
+            ):
+                raise
+            print("Refused to drop visibility decisions after Citrus publication.")
+        else:
+            raise AssertionError("Reversed the published Citrus catalog.")
         migrated, evidence = original_shape(probe(candidate, "review", state), state)
         compare(baseline, migrated)
         assert not evidence["receipts"]
