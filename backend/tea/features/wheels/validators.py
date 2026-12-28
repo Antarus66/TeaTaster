@@ -28,6 +28,8 @@ def publication_revision(wheel):
 
 
 def validate_artwork_version(wheel):
+    if wheel.artwork_version == 2 and wheel.premium:
+        raise ValidationError("Flowing hues requires the free Minimalist wheel.")
     if not supports_artwork(edition_metadata(wheel), publication_revision(wheel)):
         raise ValidationError({"artwork_version": "Unsupported artwork version."})
 

@@ -79,6 +79,7 @@ def _membership(wheel, artwork, *, create=False):
             not family
             or family.node.retired
             or family.node.ring
+            or family.node.parent_id
             or any(getattr(family.node, k) != v for k, v in fields.items())
         ):
             raise ValidationError(SKIPPED)
@@ -111,14 +112,9 @@ def _check_stock(wheel, version, *, active=True):
     expected = dict(
         key="minimal", name="Minimalist", style="minimalist", artwork_version=artwork
     )
-    if (
-        version.edition != expected
-        or version.premium
-        or not version.selectable
-        or wheel.premium
-        or active
-        and (wheel.current_id != version.pk or wheel.edition != expected)
-    ):
+    if version.edition != expected or not version.selectable or wheel.premium:
+        raise ValidationError(SKIPPED)
+    if active and (wheel.current_id != version.pk or wheel.edition != expected):
         raise ValidationError(SKIPPED)
     groups, links = _membership(wheel, artwork)
     if version.root != build_composition(groups, links):
@@ -150,7 +146,8 @@ def _replace_groups(wheel, groups, artwork):
 @transaction.atomic
 def update_minimalist(*, restore=False):
     """Serialize with admin edits, publication and default changes."""
-    Head.objects.select_for_update().get(pk=1)
+    if not Head.objects.select_for_update().filter(pk=1).first():
+        return SKIPPED
     wheel = Wheel.objects.select_for_update().filter(key="minimal").first()
     versions = list(
         WheelVersion.objects.filter(edition__key="minimal").order_by("pk")[:3]
@@ -175,7 +172,17 @@ def update_minimalist(*, restore=False):
         wheel.save(update_fields=["current"])
         return None
 
+    return _publish_stock(wheel)
+
+
+def _publish_stock(wheel):
     groups, links = _membership(wheel, 2, create=True)
+    if len(groups) != 60 or len(links) != 136:
+        raise ValidationError("Incomplete Flowing hues stock composition.")
+    if CatalogNode.objects.filter(
+        seed__in=[g.family.node.seed for g in groups]
+    ).exists():
+        return SKIPPED
     CatalogNode.objects.bulk_create([g.family.node for g in groups])
     Family.objects.bulk_create([g.family for g in groups])
     FamilyAroma.objects.bulk_create(links)
