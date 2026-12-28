@@ -115,3 +115,39 @@ includes the worktree.
   findings in the edited files cover row and group composition, gallery and
   sample navigation, asynchronous refresh and draft switching. Each stays
   with its rendering or state owner. No directory limit was relaxed.
+
+The completed implementation passed a second api:check, api:test and
+strict api:verify with 266 checks and 210 retired-route denials.
+
+- Revision `8a39df1ed2ec70aff3ad9afac20dd95c698572d6`
+- Source `0692436ee9fd10325e8a77b7149bb4a5a72147b4009e9c9a2efec363701859e2`
+- Pair input `fc2cf147e8757e298e967fab198d539330ef9412916cc441ed6045dfc51b0619`
+
+## Release checks and limits
+
+The focused history and HTTP run passed 91 tests. The final frontend
+source gate passed architecture, formatting, lint and type checks.
+The unit run passed 442 tests and the permanent catalog passed 422 checks.
+The integrated frontend command stopped on the same intermittent macOS
+raster in boards 1 and 18. Actual PNGs had the same digests as the earlier
+workspace captures. Preserved the diffs locally. The fresh four-worker run
+passed all 19 comparisons with unchanged references. Resumed the remaining
+production build and continuity check. Both passed, covering 14 routes,
+363 stories, 64 components, 10 overlays and 140 browser journeys.
+
+The local standalone production build served the exact bytes for admin.js,
+admin.css and base.css with the expected content types. Vite reports a
+612 kB minified administrator script (192 kB gzip) and a future native
+config-loader warning for the shared profile module. The separate script
+loads only on the administration page. The framework's existing dynamic
+document mode and architecture advisories remain in place.
+
+Only disposable local data and services were used. Production credentials,
+staff admission and real subscriptions were not exercised. A picker that is
+already open refreshes on its next opening or on reconnect. An older client
+can retain cached options. Availability controls discovery. A pinned version
+can still be read and used to finish a tasting.
+
+The separate post-cleanup verify:design run passed in full, including
+all 19 visual boards without retries. Both continuity checks passed against
+the final reports. The six permanent entries were also reopened successfully.

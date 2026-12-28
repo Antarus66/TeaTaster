@@ -3,7 +3,7 @@
 ## 1. Server and contract
 
 - [x] 1.1 Wheels owns the enabled state, sample visibility, migration, current read, publication and default lock. Test preservation, concurrency, retries and invalid choices.
-- [ ] 1.2 Regenerate and check contract types and validators against the development gateway. Check current and pinned responses with independent cases, api:test and strict api:verify after generation and again at completion.
+- [x] 1.2 Regenerate and check contract types and validators against the development gateway. Check current and pinned responses with independent cases, api:test and strict api:verify after generation and again at completion.
 
 ## 2. Shared controls and views
 
@@ -13,8 +13,8 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Run backend checks, frontend architecture and design verification, gateway journeys and strict API checks. Record ownership, review findings, checks and limitations.
-- [ ] 3.2 Compare the permanent Storybook and gateway controls against A. Remove only the selected disposable study after successful verification. Recheck both catalogs and the final source and record results.
+- [x] 3.1 Run backend checks, frontend architecture and design verification, gateway journeys and strict API checks. Record ownership, review findings, checks and limitations.
+- [x] 3.2 Compare the permanent Storybook and gateway controls against A. Remove only the selected disposable study after successful verification. Recheck both catalogs and the final source and record results.
 
 ## Comparison and cleanup
 
@@ -38,3 +38,22 @@ consumers. Removed `frontend/stories/WheelAvailabilityPrototype.stories.tsx`,
 `frontend/stories/WheelAvailabilityPrototype/labels.ts` and
 `frontend/stories/WheelAvailabilityPrototype/study.module.css`.
 The permanent components, approved screenshots and other studies remain.
+
+Both the refreshed live Storybook on port 6048 and the rebuilt static index
+removed the temporary ID. Reopened these permanent stories and exercised the
+phone, desktop, rejected update, keyboard and default states.
+
+- `pages-administration-wheel-availability--desktop`
+- `pages-administration-wheel-availability--phone`
+- `pages-administration-wheel-availability--rejected`
+- `pages-administration-wheel-availability--change-default`
+- `organisms-style-gallery--no-premium`
+- `organisms-style-gallery--single-preview`
+
+See [verification evidence](evidence.md) for role checks, contract
+fingerprints, backend and frontend review, advisory findings and the
+browser runs.
+
+After cleanup, `npm run verify:design` passed in one run with lint, types,
+442 unit tests, 422 catalog checks and all 19 boards. Repeated the six live
+story inspections, static index check and both continuity checks. All passed.
