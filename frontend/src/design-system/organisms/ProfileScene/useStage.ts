@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { FamilyDrawing } from '@/shared/models/wheel';
 import { profileGeometry } from '@/shared/models/profile';
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
@@ -77,10 +78,10 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
   return bounds;
 }
 
-function useStageModel(data: SceneProps['data'], state: SceneProps['state'], flowing?: boolean) {
+function useStageModel(data: SceneProps['data'], state: SceneProps['state'], face?: FamilyDrawing) {
   const { t, i18n } = useTranslation();
   const { selection } = state;
-  const model = useMemo(() => profileGeometry(data, flowing), [data, flowing]);
+  const model = useMemo(() => profileGeometry(data, face), [data, face]);
   const labels = useMemo(
     () =>
       new Map(
@@ -235,9 +236,9 @@ export function useStage({
   moving,
   failed,
 }: StageProps) {
-  const { style, recover, flowing } = useAppearance();
+  const { style, recover, face } = useAppearance();
   // The glazed disk uses nonuniform angles. A generic disk would misplace its points.
-  const projectionFailure = !flowing && style !== 'classic' && recover ? recover : failed;
+  const projectionFailure = !face && style !== 'classic' && recover ? recover : failed;
   const { t, i18n } = useTranslation();
   const { view, selection } = state;
   const tower = view === 'tower';
@@ -248,7 +249,7 @@ export function useStage({
   const tip = useRef<HTMLOutputElement>(null);
   const drag = useRef<Drag | null>(null);
   const marks = useRef<Mark[]>([]);
-  const profile = useStageModel(data, state, flowing);
+  const profile = useStageModel(data, state, face);
   const { model, labels } = profile;
   const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
   const { camera, orient, act } = useStageCamera(zoom, zoomTo, moving, show);
@@ -386,7 +387,7 @@ export function useStage({
 
   return {
     ...profile,
-    flowing,
+    face,
     t,
     tower,
     help,

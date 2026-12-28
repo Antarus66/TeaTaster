@@ -6,7 +6,8 @@ import { Note } from '@/design-system/organisms/AromaCircle/Flowing/controls/Not
 import { deep } from '@/design-system/organisms/AromaCircle/Flowing/glaze/ink';
 import type { Drawing, Section, Wedge } from '@/design-system/organisms/AromaCircle/Flowing/types';
 import { Landscape } from '@/design-system/organisms/AromaCircle/CloudyMountains/Landscape';
-import { Heading, Word } from '@/design-system/organisms/AromaCircle/CloudyMountains/Lettering';
+import { Heading } from '@/design-system/organisms/AromaCircle/CloudyMountains/Heading';
+import { Word } from '@/design-system/organisms/AromaCircle/CloudyMountains/Word';
 
 type FamilyProps = { chart: Drawing; position: Wedge };
 type GroupProps = FamilyProps & { part: Section };

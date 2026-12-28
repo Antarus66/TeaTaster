@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import '@/shared/i18n';
+import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { AromaTree } from '@/shared/models/wheel';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
@@ -305,4 +306,39 @@ it('releases pending pointer capture, observers, media listeners and animation f
   expect(remove).toHaveBeenCalledWith('change', expect.any(Function));
   expect(detach).toHaveBeenCalledWith('resize', expect.any(Function));
   expect(cancel).toHaveBeenCalledWith(87);
+});
+
+it('projects recorded mountain occurrences at the approved angles in both camera poses', () => {
+  const data = {
+    tree: flowingTree,
+    tracking: true,
+    groups: [
+      { number: 1, picks: ['lemon', 'sample-2-8'], intensities: { lemon: 2 as const }, fields: [] },
+      { number: 3, picks: ['lemon'], intensities: { lemon: 5 as const }, fields: [] },
+    ],
+  };
+  const { planes, washes } = profileGeometry(data, 'cloudy-mountains');
+  const [orchid, first] = planes[0].points;
+  const [last] = planes[1].points;
+  expect(orchid.recorded).toBeUndefined();
+  expect((orchid.angle * 180) / Math.PI).toBeCloseTo(5.89355, 5);
+  expect((first.angle * 180) / Math.PI).toBeCloseTo(19.280649, 5);
+  expect(last.angle).toBe(first.angle);
+  expect(first.radius / last.radius).toBeCloseTo(2 / 5);
+  expect(planes.map((plane) => plane.number)).toEqual([1, 3]);
+  expect(washes).toEqual([]);
+
+  for (const pose of [stops.profile, stops.tower]) {
+    const frame = projection(
+      viewport,
+      wheel,
+      { tilt: 0.9, azimuth: 1.2, zoom: 1.3 },
+      pose,
+      profileState,
+      170,
+      2,
+    );
+    expect(frame.mark(first)).not.toEqual(frame.mark(last));
+    expect(first.angle).toBe(last.angle);
+  }
 });

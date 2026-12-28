@@ -40,3 +40,36 @@ All 16 family and 44 subgroup captions, order and pigments, 136 unique
 aromas (12 Fresh fruit), English, Ukrainian and Czech captions and all 17
 nonempty membership aliases matched. The reference detailed angles clockwise
 from noon are Lemon 19.280649° and Orchid 5.893550°.
+
+
+## Shared drawing
+
+The shared publication model distinguishes options, a complete private pin
+and public revision-only reads. The wheel model owns spacing and projection
+angles. The design system owns the local center asset, typed lettering,
+shared inspection targets, preview, profile scene and availability rows.
+No token or schema definitions changed.
+
+- Storybook at 6081 rendered the permanent stories listed in frontend/stories/README.md.
+  Inspected the wheel at 1440 × 900 and 390 × 844 in English, Ukrainian and
+  Czech. Confirmed one fixed image at each size, including after inspection,
+  and an empty paper well after a simulated image error. Compact at 620 px
+  showed 44 groups without leaf targets. At 621 px all 136 returned.
+- Chromium exercised Enter, Escape, focus, touch, mouse, hold and cancel,
+  recorded markers and resize in all three languages. The detailed light
+  washes use Quiet's RGB mix and opacity. Morning mist's larger well,
+  soft mask, text positions and family spacing match the selected study.
+- Profile and tower rendered 32 fixed occurrences. Camera movement under
+  reduced motion kept the points. A dispatched context loss exposed the
+  unavailable message and Retry restored all 32. Tests check the measured
+  Orchid and Lemon angles and infusions 1 and 3 without a connecting wash.
+- Desktop and phone availability and gallery previews showed the single
+  local painting. Chromium checked one to four available choices, no
+  horizontal overflow, static phone behavior, hover animation, reduced
+  motion cancellation and Escape focus return. The four desktop cards fit
+  in one row on wide screens and wrap within the free section.
+- Shared unit tests passed 97 checks in 16 files, including separate parity
+  for legacy rings and both three-level faces. npm run typecheck and
+  npm run verify:architecture passed after separating publication validation
+  from layout and giving each lettering component its own visual file.
+  The architecture checker reported 158 advisory warnings and no errors.

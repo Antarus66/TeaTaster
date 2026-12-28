@@ -8,6 +8,13 @@ const options: WheelOption[] = [
   { id: 4, key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 2 },
   { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
   { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
+  {
+    id: 6,
+    key: 'cloudy-mountains',
+    name: 'Cloudy Mountains',
+    style: 'cloudy-mountains',
+    artwork_version: 1,
+  },
 ];
 
 type GalleryProps = { previews?: WheelPreviewKey[]; choices?: WheelOption[] };
@@ -32,7 +39,7 @@ export const WithoutTeaRoom: Story = {
   play: async (context) => {
     await open(context);
     const dialog = await within(document.body).findByRole('dialog');
-    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(2);
+    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(3);
     await expect(dialog).toHaveTextContent('Glazed Cup');
     await expect(dialog.querySelector('[data-choose=lotus]')).toBeVisible();
     await expect(dialog).not.toHaveTextContent(/Tea Room|T room|Minimalist/i);
@@ -89,3 +96,22 @@ export const MissingImage: Story = {
 
 export const NoPremium: Story = { args: { previews: [] }, play: open };
 export const SinglePreview: Story = { args: { previews: ['brush'] }, play: preview };
+
+export const OneFree: Story = { args: { choices: options.slice(-1) }, play: open };
+export const TwoFree: Story = { args: { choices: [options[0], options[3]] }, play: open };
+export const CloudyMountains: Story = {
+  play: async (context) => {
+    await open(context);
+    const dialog = await within(document.body).findByRole('dialog');
+    const card = within(dialog).getByRole('button', { name: /Cloudy Mountains/ });
+    await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(4);
+    await waitFor(async () =>
+      expect(card.querySelector('svg[data-artwork=cloudy-mountains] image')).toBeVisible(),
+    );
+    card.focus();
+    await context.userEvent.keyboard('{Enter}');
+    await waitFor(async () =>
+      expect(context.canvas.getByRole('button', { name: /Wheel Cloudy Mountains/ })).toHaveFocus(),
+    );
+  },
+};

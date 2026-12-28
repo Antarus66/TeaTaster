@@ -4,7 +4,7 @@ import type { TastingStyle } from '@/design-system/profile/styles/catalog';
 import type { Projection } from '@/design-system/profile/projection/projection';
 import { tokens } from '@/design-system/tokens';
 
-type Style = Exclude<TastingStyle, 'classic' | 'minimalist'>;
+type Style = Exclude<TastingStyle, 'classic' | 'minimalist' | 'cloudy-mountains'>;
 const { paper, ink, muted, green, star } = tokens.color;
 const steps = (count: number, at: (t: number) => Vertex) =>
   Array.from({ length: count + 1 }, (_, i) => at(i / count));

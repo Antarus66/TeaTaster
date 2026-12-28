@@ -19,6 +19,15 @@ const initial: WheelRow[] = [
   },
   { id: '2', key: 'room', name: 'Tea Room', style: 'classic', enabled: true, primary: false },
   { id: '3', key: 'lotus', name: 'Lotus folio', style: 'lotus', enabled: false, primary: false },
+  {
+    id: '4',
+    key: 'cloudy-mountains',
+    name: 'Cloudy Mountains',
+    style: 'cloudy-mountains',
+    artwork_version: 1,
+    enabled: true,
+    primary: false,
+  },
   { id: 'brush', style: 'brush', enabled: true, primary: false },
   { id: 'ripple', style: 'ripple', enabled: false, primary: false },
   { id: 'folds', style: 'folds', enabled: true, primary: false },
@@ -61,6 +70,19 @@ export const ChangeDefault: Story = {
     await userEvent.click(room);
     await userEvent.click(canvas.getByRole('button', { name: /Set as default · Tea Room/ }));
     await expect(room).toBeDisabled();
+    await expect(canvas.getByRole('switch', { name: 'Glazed Cup' })).toBeEnabled();
+  },
+};
+
+export const CloudyMountains: Story = {
+  play: async ({ canvasElement, canvas, userEvent }) => {
+    await expect(
+      canvasElement.querySelector('[data-id="4"] svg[data-artwork=cloudy-mountains] image'),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Set as default · Cloudy Mountains/ }),
+    );
+    await expect(canvas.getByRole('switch', { name: 'Cloudy Mountains' })).toBeDisabled();
     await expect(canvas.getByRole('switch', { name: 'Glazed Cup' })).toBeEnabled();
   },
 };

@@ -1,5 +1,5 @@
 import { AromaTree } from '@/shared/models/wheel/AromaTree';
-import { resolveDrawing, type FamilyDrawing } from '@/shared/models/wheel/edition';
+import { resolveDrawing, type FamilyDrawing } from '@/shared/models/wheel/publication/edition';
 import type { WheelEdition } from '@/shared/types/wheel';
 
 // Public results use revision alone. Admin preview rows may omit edition fields.
@@ -57,6 +57,7 @@ export function flowingLayout(
     edge += span;
     return { family, index, angle, span, parts };
   });
+
   if (mountains) {
     return compact
       ? { drawing, compact, well: 166, split: 408, rim: 408, families }
