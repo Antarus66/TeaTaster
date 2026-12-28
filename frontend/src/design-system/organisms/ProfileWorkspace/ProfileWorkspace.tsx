@@ -5,7 +5,11 @@ import { useTranslation } from 'react-i18next';
 import type { View } from '@/shared/types/profile';
 
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
-import { AppearanceContext, useEditionAppearance } from '@/design-system/profile/styles/appearance';
+import {
+  AppearanceContext,
+  useEditionAppearance,
+  useLiveStyle,
+} from '@/design-system/profile/styles/appearance';
 import { Alert, TabPanel, Tabs } from '@/design-system';
 import type { WorkspaceProps } from '@/design-system/profile/workspace';
 import { useProfileController } from '@/design-system/profile/useProfileController';
@@ -27,8 +31,21 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
   const id = useId();
   const { access, slot } = useStyleHeader();
   const scope = [access?.generation, identity].join(':');
-  const appearance = useEditionAppearance(props.edition, mode, props.revision);
+  const pinned = useEditionAppearance(props.edition, mode, props.revision);
   const picker = mode === 'live' && !props.pending ? props.picker : undefined;
+  const liveStyle = useLiveStyle(
+    scope,
+    !!(data.tree && picker && access?.granted),
+    picker?.previews,
+  );
+  const appearance = liveStyle?.current
+    ? {
+        style: liveStyle.current,
+        face: undefined,
+        recover: () => liveStyle.choose(),
+        failed: false,
+      }
+    : pinned;
   const wheel = state.view === 'wheel';
   const [projecting, setProjecting] = useState<string>();
 
@@ -65,7 +82,15 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
         access &&
         slot &&
         picker &&
-        createPortal(<StyleGallery key={scope} edition={props.edition} picker={picker} />, slot)}
+        createPortal(
+          <StyleGallery
+            key={scope}
+            edition={props.edition}
+            picker={picker}
+            liveStyle={liveStyle}
+          />,
+          slot,
+        )}
       {data.tree ? (
         <HeaderTabs>
           <Tabs<View>

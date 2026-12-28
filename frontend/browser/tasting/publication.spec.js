@@ -65,7 +65,12 @@ test('admin publication during a guest tasting preserves the historical public r
   try {
     const { alternatives, previews, ...before } = await current();
     expect(previews).toEqual(['brush', 'ripple', 'folds']);
-    expect(alternatives).toHaveLength(3);
+    expect(alternatives.map((option) => option.key).sort()).toEqual([
+      'cloudy-mountains',
+      'lotus',
+      'minimal',
+      'room',
+    ]);
     expect(before.edition.key).toBe('room');
     lemon = before.root.children
       .find((n) => n.en === 'Fruits')

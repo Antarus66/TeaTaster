@@ -97,6 +97,7 @@
     "included": "Zdarma",
     "active": "Vybráno",
     "preview": "Náhled",
+    "liveOnly": "Tyto styly platí během degustace. Degustace se uloží s kolem {{wheel}}.",
     "sample": "Jarní mlha · Ukázka šesti nálevů",
     "note": "Statické obrázky z ukázkové degustace Jarní mlha.",
     "description": "Při změně kola se společné vůně zachovají. Kolo můžete změnit až do uložení.",
