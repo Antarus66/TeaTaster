@@ -17,3 +17,26 @@ The backend verification rerun passed 370 tests and 33 checks without the histor
 ## Scope of this record
 
 The Shino change uses the existing response schema. This documentation pass adds no API fields, services or generated types. The evidence above belongs to the implementation and merge revisions. Later changes on main have their own verification scope.
+
+## Combined catalog verification
+
+Commit `b316acac` joined the Shino tier migration to the Citrus migration.
+Initialization and the one-time upgrade select Shino. Later seeds preserve the
+administrator’s choice. Shino, Citrus and Tea Room were free in the local
+catalog. New Glazed Cup and Lotus folio publications require both the premium
+grant and the release flag. Earlier free versions remain usable by pinned drafts.
+
+The populated upgrade passed from both migration histories through
+`0023_citrus_shino`. It preserved existing records and exact save retries.
+Two seed runs retained 461 catalog identifiers. The backend checks passed
+379 tests and 33 more with historical adapters disabled. Strict API verification
+at `b316acac` passed 309 cases and 210 retired route denials.
+
+The picker passed 16 browser journeys with the flag enabled and four release
+checks with it disabled. All 593 unit tests and 571 Storybook checks passed.
+Two desktop boards intermittently differed by one color level along the left
+edge. All 19 boards passed together on rerun with the original references.
+The application build and coverage checks passed.
+
+The [Citrus verification record](../2026-12-28-add-painted-citrus-wheel/verification.md#combined-catalog-recheck)
+covers the saved administrator choice and a draft using a different wheel.

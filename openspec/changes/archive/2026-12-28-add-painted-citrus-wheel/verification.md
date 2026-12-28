@@ -158,3 +158,11 @@ versions and the distribution of saved tastings across those versions.
 The isolated API withdrawal check now returns to the wheel that was current
 when the scenario started. It no longer assumes a specific stock default.
 The strict gateway suite passed all 307 cases and 210 retired route denials.
+
+## Combined catalog recheck
+
+After the [Shino catalog migration](../2026-12-28-add-shino-wheel/verification.md#combined-catalog-verification)
+in `b316acac`, new guest tastings on the local installation opened with
+Citrus marked free and selected on an English desktop and a Ukrainian phone.
+A separate Shino draft reopened with Lemon at strength 4. The installation
+kept its Citrus default.
