@@ -5,6 +5,7 @@ import { Button } from '@/design-system/elements/actions/Button';
 import { Link } from '@/design-system/elements/actions/Link';
 import { Dialog } from '@/design-system/portals';
 import { NoticeBody } from '@/design-system/templates/Legal/NoticeBody';
+import { languageFor } from '@/shared/i18n/format';
 import { notice, type NoticeKind } from '@/shared/models/notices';
 
 import styles from '@/design-system/templates/Legal/legal.module.css';
@@ -15,9 +16,10 @@ type LegalLinksProps = {
   version?: string;
   locale?: string;
   termsLabel?: string;
+  layout?: 'default' | 'drawer' | 'panel';
 };
 
-export function LegalLinks({ version, locale, termsLabel }: LegalLinksProps) {
+export function LegalLinks({ version, locale, termsLabel, layout = 'default' }: LegalLinksProps) {
   const { t, i18n } = useTranslation();
   const language = locale ?? i18n.language;
   const [reading, setReading] = useState<NoticeKind>();
@@ -56,7 +58,9 @@ export function LegalLinks({ version, locale, termsLabel }: LegalLinksProps) {
       {termsLabel ? (
         renderLink('terms')
       ) : (
-        <div className={styles.links}>{order.map(renderLink)}</div>
+        <div className={styles.links} data-layout={layout} lang={languageFor(language).lang}>
+          {order.map(renderLink)}
+        </div>
       )}
       <Dialog open={Boolean(reading)} onClose={close} aria-labelledby={heading} maxWidth="xs">
         <div className={styles.sheet}>

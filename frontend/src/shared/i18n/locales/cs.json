@@ -5,12 +5,20 @@
     "pick": "Otevřete rodinu vůní a vyberte vůni.",
     "hold": "Intenzitu nastavíte podržením názvu vůně."
   },
+  "settings": {
+    "title": "Nastavení",
+    "device": "Tento prohlížeč",
+    "back": "Zpět k degustaci",
+    "reconnect": "Chcete-li otevřít tuto stránku, znovu se připojte."
+  },
   "registration": {
+    "version": "Verze {{version}}",
     "join": "Vytvořit účet",
     "registration": "Než budete pokračovat, přečtěte si zásady ochrany osobních údajů.",
     "agree": "Souhlasím s podmínkami používání.",
     "title": "Podmínky používání",
     "required": "Pro ukládání změn si přečtěte a přijměte platné podmínky. Svůj účet můžete dál spravovat nebo se odhlásit.",
+    "notice": "Podmínky se změnily. Nový souhlas není nutný.",
     "updated": "Změna podmínek",
     "noAction": "Nemusíte nic dělat.",
     "readTerms": "Číst podmínky",
@@ -67,6 +75,7 @@
   },
   "hello-world": "Ahoj, světe!",
   "navbar": {
+    "administration": "Správa",
     "profile-menu": "Nabídka profilu",
     "signin": "Přihlásit se",
     "signout": "Odhlásit se",

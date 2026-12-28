@@ -269,8 +269,8 @@ async function journey(browser, [locale, htmlLang, lemon, provider], viewport, s
     await expect(text(publicPage, note)).toHaveCount(0);
     step('open account through navigation');
     await page.bringToFront();
-    await button(page, ui.menu).click();
-    await page.getByRole('link', { name: account.title, exact: true }).click();
+    await button(page, navbar['profile-menu']).click();
+    await page.getByRole('menuitem', { name: account.title, exact: true }).click();
     await expect(page).toHaveURL('/account');
     await expect(page.locator('main dl')).toContainText(provider);
     step('verify export');

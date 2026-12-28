@@ -30,7 +30,7 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 | Boards | What to check |
 | --- | --- |
 | 1, 10, 16, 18 | Compact details with tracking above the inline measurements on the left, Selections on the right, validation in both locales, empty state and six crowded groups. Empty Save remains disabled. |
-| 2, 3, 7, 14, 17 | History with funnel and bin, two-link drawer with Local drafts, undimmed profile, compact history, Black and Lemon recovery. |
+| 2, 3, 7, 14, 17 | History with funnel and bin, two library destinations with a compact document footer, undimmed Profile with Account and Settings, compact history, Black and Lemon recovery. |
 | 4, 8 | Spring Mist, second infusion versus all, no selection totals, measurements only under the first row. Owner controls depend on access. |
 | 5, 6 | Guest Lemon hint and inline tea correction with archive controls. Board 6 uses the same raised circular bin as history. |
 | 9 | Token specimens and live examples on a 1440 × 3200 page, including the archive restore icon between Edit and Archive. |
@@ -289,7 +289,7 @@ are unchanged. Review the Linux SHA256SUMS in the same diff as any approved
 change. CI only reads these files.
 
 The versioned wheel picker changes the English and Ukrainian header on
-boards 1, 10, 12, 13, 16 and 18. These existing Tea Room fixtures now show
+boards 1, 10, 12, 13, 16 and 18. These existing T room fixtures now show
 Wheel or Коло. Read-only reviews on boards 4 and 8 omit the action. On
 both macOS arm64 and Linux x64 the reviewed captures differ only at rows
 15–32. The original paper, wheel artwork, controls and dimensions below
@@ -320,14 +320,14 @@ typed examples remain the source of all 19 boards. A missing catalog entry
 fails before capture. The one-pixel regression fixture verifies that the
 expected, actual and diff artifacts survive a mismatch.
 
-Board 3 still exercises the same history drawer. The selected A revision 1
-adds the member initial and Account after My teas. The local drafts link
-remains above the four legal links. Reviewed the Mac and Linux captures
-against the approved desktop menu and the previous board. The fixture
-keeps history active, Pat's initial and the keyboard focus ring. Linux font
-metrics allow all four links on the first line. The original 3-drawer.png
-and its hash are retained on each platform. Compare the active drawer with
-3-member-drawer.png. No other board changed for this menu.
+Boards 3 and 7 keep their history fixtures. Open spread revision 1 uses
+`3-library-drawer.png` for the two library rows and two columns of documents
+at the bottom. Compare the active row, keyboard focus and 300 px drawer.
+`7-account-menu.png` shows Account, Settings and the separated Sign out
+action under Pat's identity. Check the right alignment, avatar outline and
+undimmed page. Keep the previous `3-drawer.png`, `3-member-drawer.png`
+and `7-profile.png` and their digests on both hosts. The active files are
+additional reviewed references. Keep all other board mappings unchanged.
 
 ### Tea Room and Glazed Cup labels
 

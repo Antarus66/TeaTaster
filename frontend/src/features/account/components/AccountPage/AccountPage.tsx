@@ -8,15 +8,21 @@ import {
 } from '@/features/account/components/AccountPanel/AccountPanel';
 import { useAccount } from '@/features/account/hooks/useAccount';
 import { useSession } from '@/features/account/hooks/useSession';
+import { useTermsReview } from '@/features/account/hooks/contexts/termsReviewContext';
 import { accountAccess } from '@/features/account/services/accountAccess';
 
-export function AccountPage() {
+export function AccountPage({ resume }: { resume?: () => void }) {
   const router = useRouter();
+  const review = useTermsReview();
   const { user, failed, checking, refresh, erased, onAccountErased } = useSession();
   const owner = !checking && !failed && user ? user : undefined;
   const snapshot = useAccount(owner);
   const [form, setForm] = useState<HTMLFormElement | null>(null);
   const guest = user === null && !failed && !checking;
+  const home = () => void router.push('/');
+  const needsReview = review.state === 'required' || review.state === 'unavailable';
+  const destination = needsReview ? 'registration.title' : resume ? 'settings.back' : 'ui.home';
+  const navigate = needsReview ? review.reopen : (resume ?? home);
 
   useEffect(() => {
     if (guest && !erased) void router.replace('/');
@@ -34,7 +40,13 @@ export function AccountPage() {
 
   return (
     <>
-      <AccountPanel key={owner?.id} state={state} refresh={refresh} erased={onAccountErased} />
+      <AccountPanel
+        key={owner?.id}
+        state={state}
+        refresh={refresh}
+        erased={onAccountErased}
+        action={owner ? { label: destination, run: navigate } : undefined}
+      />
       {state.kind === 'ready' && (
         <form ref={setForm} method="post" hidden>
           <Input type="hidden" name="csrfmiddlewaretoken" />

@@ -44,8 +44,9 @@ test.describe('member account', () => {
     await login(page);
     const profile = page.getByLabel('Profile menu');
     await button(page, 'Open menu').click();
-    const account = page.getByRole('link', { name: 'Account', exact: true });
-    await expect(account).toBeVisible();
+    const teas = page.getByRole('link', { name: 'My teas', exact: true });
+    await expect(teas).toBeVisible();
+    await expect(page.locator('nav a[href="/account"]')).toHaveCount(0);
     const pending = Promise.withResolvers();
     await page.route(pattern('session/'), async (route) => {
       await pending.promise;
@@ -53,16 +54,17 @@ test.describe('member account', () => {
     });
     try {
       await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-      await expect(account).toHaveCount(0);
-      await expect(page.locator('nav a[href="/collection"]')).toHaveCount(0);
+      await expect(teas).toHaveCount(0);
+      await expect(page.locator('nav a[href="/settings"], nav > button')).toHaveCount(0);
       await expect(profile).toHaveCount(0);
       await expect(page.locator('nav a[href^="/privacy"]')).toBeVisible();
     } finally {
       pending.resolve();
     }
-    await expect(account).toBeVisible();
+    await expect(teas).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(profile).toBeVisible();
+    await profile.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Account' })).toBeVisible();
   });
 
   test('a restored account hides prior details until a fresh session and account read succeed', async ({
@@ -102,9 +104,10 @@ test.describe('member account', () => {
     await page.route(pattern('account/terms/'), (route) => respond(route, terms('required')));
     await page.reload();
     await expect(button(page, 'Continue without accepting')).toBeVisible();
-    await button(page, 'Open menu').click();
-    await page.getByRole('link', { name: 'Account', exact: true }).click();
+    await button(page, 'Profile menu').press('Enter');
+    await page.getByRole('menuitem', { name: 'Account', exact: true }).press('Enter');
     await expect(page).toHaveURL('/account');
+    await expect(page.getByRole('menu')).toHaveCount(0);
     await page.getByText('Privacy requests', { exact: true }).click();
     await expect(page.locator('main details')).toContainText(
       'access, correction, erasure, restriction, portability or objection',
@@ -114,8 +117,9 @@ test.describe('member account', () => {
     expect(await contact.getAttribute('href')).toBe('mailto:' + (await contact.innerText()));
     await expect(button(page, 'Verify to export')).toBeEnabled();
     await expect(button(page, 'Verify to delete')).toBeEnabled();
-    await page.getByLabel('Profile menu').click();
-    await page.getByText('Sign out').click();
+    await button(page, 'Profile menu').press('Enter');
+    await expect(page.locator('[role="menuitem"][aria-current="page"]')).toHaveText('Account');
+    await page.getByRole('menuitem', { name: 'Sign out' }).press('Enter');
     await expect(page).toHaveURL('/');
     await expect(button(page, 'Sign in')).toBeVisible();
   });
@@ -130,8 +134,8 @@ test.describe('member account', () => {
       exports++;
       return exports === 1 ? reject(route, 503) : route.fallback();
     });
-    await button(page, 'Open menu').click();
-    await page.getByRole('link', { name: 'Account', exact: true }).click();
+    await button(page, 'Profile menu').click();
+    await page.getByRole('menuitem', { name: 'Account', exact: true }).click();
     await expect(page.getByRole('main').getByRole('heading')).toHaveText([
       'Account',
       'Your details',

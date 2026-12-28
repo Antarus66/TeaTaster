@@ -23,8 +23,10 @@ function canPublishImmediately(previous: Draft, next: Draft) {
 export function useDraftStorage(owner: string, onSaved: (result: number) => Promise<boolean>) {
   const [records, setRecords] = useState<Draft[]>();
   // Matching array references mean that every local edit has reached storage.
-  const memory = useRef<Draft[]>([]);
-  const disk = useRef<Draft[]>([]);
+  // Before the first successful read there are no edits to flush on Retry.
+  const [initial] = useState<Draft[]>([]);
+  const memory = useRef(initial);
+  const disk = useRef(initial);
   const queue = useRef(Promise.resolve(true));
   const [error, setError] = useState('');
 

@@ -4,6 +4,9 @@ const { read, roomDefault } = require('#browser/shared/fixture.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session } = require('#browser/shared/contracts.js');
 
+const wheelAdmin = '/admin/tea/wheel/availability/';
+const wheelAdminLink = `a[href="${wheelAdmin}"]`;
+
 test.beforeEach(async ({ page }) => {
   await page.route(pattern('session/'), (route) => respond(route, { user: null, csrf: 'test' }));
 });
@@ -13,6 +16,32 @@ test('guest starts', async ({ page }) => {
   await page.getByText('Start a degustation').click();
   await expect(page.locator('svg[data-aroma-wheel]')).toHaveCount(1);
   await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
+  await expect(page.locator(wheelAdminLink)).toHaveCount(0);
+});
+
+test('a guest opens Settings from the drawer without starting a tasting', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  await menu.press('Enter');
+  const drawer = page.getByRole('navigation', { name: 'Open menu' });
+  await expect(drawer.locator(':scope > a, :scope > button')).toHaveText([
+    'Home',
+    'Start a degustation',
+    'Settings',
+  ]);
+  await expect(drawer.locator('a[href="/account"], a[href="/collection"]')).toHaveCount(0);
+  const settings = drawer.getByRole('link', { name: 'Settings' });
+  await expect(settings).toHaveAttribute('href', '/settings');
+  await settings.press('Enter');
+  await expect(page).toHaveURL('/settings');
+  await expect(drawer).toHaveCount(0);
+  await expect(page.locator('main')).toContainText('Local drafts');
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeFocused();
+  await menu.click();
+  await expect(settings).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
 });
 
 test('profile menu', async ({ page }) => {
@@ -21,9 +50,81 @@ test('profile menu', async ({ page }) => {
     respond(route, session('Pat', { email: 'pat@example.org' })),
   );
   await page.goto('/');
-  await page.getByLabel('Profile menu').click();
-  await expect(page.getByText('Pat', { exact: true })).toBeVisible();
-  await expect(page.getByText('Sign out')).toBeVisible();
+  const profile = page.locator('header').getByLabel('Profile menu');
+  await profile.press('Enter');
+  const menu = page.getByRole('menu', { name: 'Profile menu' });
+  await expect(menu.getByText('Pat', { exact: true })).toBeVisible();
+  await expect(menu.getByText('pat@example.org')).toBeVisible();
+  await expect(page.locator(wheelAdminLink)).toHaveCount(0);
+  const actions = menu.getByRole('menuitem');
+  await expect(actions).toHaveText(['Account', 'Settings', 'Sign out']);
+  await expect(actions.first()).toHaveAttribute('href', '/account');
+  await expect(actions.nth(1)).toHaveAttribute('href', '/settings');
+  await expect(menu).toBeFocused();
+
+  for (const action of await actions.all()) {
+    await page.keyboard.press('ArrowDown');
+    await expect(action).toBeFocused();
+  }
+
+  await expect(profile).not.toHaveCSS('box-shadow', 'none');
+  await page.keyboard.press('Escape');
+  await expect(profile).toBeFocused();
+  await expect(profile).toHaveAttribute('aria-expanded', 'false');
+  await profile.click();
+  await actions.nth(1).click();
+  await expect(page).toHaveURL('/settings');
+  await expect(menu).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeFocused();
+  await profile.click();
+  await expect(menu.locator('[aria-current="page"]')).toHaveText('Settings');
+  await actions.first().press('Enter');
+  await expect(page).toHaveURL('/account');
+  await expect(page.getByRole('heading', { name: 'Account', exact: true })).toBeFocused();
+});
+
+test('profile links administrators to wheel management and follows session changes', async ({
+  page,
+}) => {
+  await currentTerms(page);
+  let role = 'admin';
+  await page.route(pattern('session/'), (route) => respond(route, session('Pat', { role })));
+  await page.goto('/new-degustation');
+  const profile = page.getByRole('button', { name: 'Profile menu' });
+  const link = page.getByRole('menuitem', { name: 'Administration' });
+  await profile.press('Enter');
+  await expect(link).toHaveAttribute('href', wheelAdmin);
+  await expect(link).toBeFocused();
+  await expect(page.getByRole('menuitem')).toHaveText([
+    'Administration',
+    'Account',
+    'Settings',
+    'Sign out',
+  ]);
+  await expect(page.getByRole('menu').locator('[role="presentation"]')).toHaveText('Pat');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Account' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(profile).toBeFocused();
+
+  for (const next of ['member', 'admin']) {
+    role = next;
+    const refreshed = page.waitForResponse(pattern('session/'));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await refreshed;
+    await profile.click();
+    await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+
+    if (role === 'member') {
+      await expect(page.locator(wheelAdminLink)).toHaveCount(0);
+      await page.keyboard.press('Escape');
+    }
+  }
+
+  // The fixture only changes the client session. Django must still require login.
+  await link.press('Enter');
+  await expect(page).toHaveURL(/\/admin\/login\//);
+  expect(new URL(page.url()).searchParams.get('next')).toBe(wheelAdmin);
 });
 
 test('fixed wheel, pick, translate and remove', async ({ page }) => {

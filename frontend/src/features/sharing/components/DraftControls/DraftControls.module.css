@@ -1,0 +1,37 @@
+.controls,
+.drawer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: var(--tt-space-16);
+  overflow-wrap: anywhere;
+}
+
+.controls {
+  gap: var(--tt-space-10);
+  line-height: var(--tt-line-height-lead);
+  padding-top: var(--tt-space-12);
+}
+
+.controls p {
+  margin: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-12);
+  min-height: var(--tt-size-target);
+  font-size: var(--tt-type-prominent);
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+}
+
+.controls button,
+.drawer button {
+  min-height: var(--tt-size-target);
+  justify-self: start;
+}

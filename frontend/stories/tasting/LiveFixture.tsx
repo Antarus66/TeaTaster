@@ -130,6 +130,7 @@ export function LiveFixture({
   stylesEnabled = true,
   sessionFailed = false,
   rejectSave = false,
+  beforeSave,
   onProvider = noop,
 }: {
   draft: Draft;
@@ -139,6 +140,7 @@ export function LiveFixture({
   stylesEnabled?: boolean;
   sessionFailed?: boolean;
   rejectSave?: boolean;
+  beforeSave?: () => 'proceed' | 'review' | 'waiting';
   onProvider?: (provider: SignInProvider) => void;
 }) {
   const [draft, setDraft] = useState(initial);
@@ -196,6 +198,7 @@ export function LiveFixture({
               signIn={<SignInOptions />}
               owner={draft.owner === 'guest' ? undefined : user.id}
               refresh={refresh}
+              beforeSave={beforeSave}
               request={rejectSave ? rejectWrite : request}
               initialDetails={expanded ? draft.id : null}
             />

@@ -6,10 +6,16 @@ import { Button } from '@/design-system';
 
 import { useSession } from '@/features/account/hooks/useSession';
 import { RegistrationContext } from '@/features/account/hooks/contexts/registrationContext';
-import ProfileMenu from '@/features/account/components/ProfileMenu';
+import ProfileMenu, { type ProfileNavigation } from '@/features/account/components/ProfileMenu';
 import ProfileCard from '@/features/account/components/ProfileCard/ProfileCard';
 
-const LoginControls: React.FC<{ className: string }> = ({ className }) => {
+type LoginControlsProps = ProfileNavigation & { className: string };
+
+const LoginControls: React.FC<LoginControlsProps> = ({
+  className,
+  currentPage,
+  onNavigateSettings,
+}) => {
   const { user, login, failed, refresh } = useSession();
   const review = React.useContext(RegistrationContext);
   const { t } = useTranslation();
@@ -39,6 +45,7 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
         <MenuTrigger
           className={className}
           aria-label={t('navbar.profile-menu')}
+          aria-haspopup="menu"
           aria-expanded={!!menuAnchor}
           onClick={openMenu}
           sx={{ p: 0 }}
@@ -52,6 +59,8 @@ const LoginControls: React.FC<{ className: string }> = ({ className }) => {
 
         <ProfileMenu
           anchorEl={menuAnchor}
+          currentPage={currentPage}
+          onNavigateSettings={onNavigateSettings}
           onClose={closeMenu}
           UserCard={<ProfileCard user={user} />}
         />

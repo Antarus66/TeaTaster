@@ -42,6 +42,24 @@ test('active URL survives reopening', async ({ page }) => {
   expect((await share(page, path, true)) === url).toBe(true);
 });
 
+test('settings and saved result privacy share one browser preference', async ({ page }) => {
+  const { path } = await fixture(page);
+  await page.goto('/settings');
+  const preference = page.getByLabel('Clear my drafts on sign-out');
+  await expect(page.getByText('Include my notes')).toHaveCount(0);
+  await preference.click();
+  await expect(preference).toBeChecked();
+  await page.goto(path);
+  await page.getByRole('button', { name: 'Privacy' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Include my notes');
+  await expect(preference).toBeChecked();
+  await preference.click();
+  await expect(preference).not.toBeChecked();
+  await page.goto('/settings');
+  await expect(preference).toBeEnabled();
+  await expect(preference).not.toBeChecked();
+});
+
 test('switching media invalidates the reviewed sharing proof in both directions', async ({
   page,
 }) => {

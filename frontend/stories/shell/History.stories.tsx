@@ -430,6 +430,10 @@ export const Drawer: Story = {
     await userEvent.click(
       within(canvasElement).getByLabelText(/Open menu|Відкрити меню|Otevřít nabídku/),
     );
+    const drawer = await within(document.body).findByRole('navigation');
+    await expect(drawer.querySelectorAll(':scope > a')).toHaveLength(2);
+    await expect(drawer.querySelectorAll('[data-layout="drawer"] a')).toHaveLength(4);
+    await expect(drawer.querySelector('[aria-current="page"]')).toHaveAttribute('href', '/');
   },
 };
 
@@ -438,6 +442,12 @@ export const Profile: Story = {
     await userEvent.click(
       within(canvasElement).getByLabelText(/Profile menu|Меню профілю|Nabídka profilu/),
     );
+    const menu = await within(document.body).findByRole('menu');
+    const actions = within(menu).getAllByRole('menuitem');
+    await expect(actions).toHaveLength(3);
+    await expect(actions[0]).toHaveAttribute('href', '/account');
+    await expect(actions[1]).toHaveAttribute('href', '/settings');
+    await expect(actions[2]).toHaveAccessibleName(/Sign out|Вийти|Odhlásit se/);
   },
 };
 

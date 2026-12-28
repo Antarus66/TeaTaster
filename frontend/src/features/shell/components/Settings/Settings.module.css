@@ -1,0 +1,18 @@
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: var(--tt-space-16);
+  justify-items: start;
+  line-height: var(--tt-line-height-lead);
+  padding-top: var(--tt-space-12);
+}
+
+.settings h2 {
+  color: var(--tt-color-green);
+}
+
+.settings .back {
+  min-height: var(--tt-size-target);
+  justify-self: end;
+}

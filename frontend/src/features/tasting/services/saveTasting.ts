@@ -4,7 +4,10 @@ import { discoverOwner, saveFrom } from '@/features/tasting/services/navigation/
 import type { ReceiptResponse } from '@/features/tasting/types/resources';
 import { submission, type Draft } from '@/features/tasting/models/draft';
 
+export type BeforeSave = () => 'proceed' | 'review' | 'waiting';
+
 type SaveOperations = {
+  beforeSave?: BeforeSave;
   request: typeof api;
   edit: (change: (current: Draft) => Draft) => Promise<boolean>;
   acknowledge: (id: string, revision: number, result: number) => Promise<void>;
@@ -50,7 +53,7 @@ function rejectedInput(error: unknown) {
 
 export async function saveTasting(
   draft: Draft,
-  { request, edit, acknowledge, refresh }: SaveOperations,
+  { request, edit, acknowledge, refresh, beforeSave }: SaveOperations,
 ) {
   const { id, owner } = draft;
   const pendingRevision = receiptRevision(draft);
@@ -60,12 +63,14 @@ export async function saveTasting(
 
   if (pending.draft_id !== id) throw Error('Unexpected pending draft');
 
-  if (!draft.pending) {
-    // A locally invalid body has never been sent. Keep the form editable.
-    if (controlled && !validSubmission(pending)) return 'invalid';
+  // A locally invalid body has never been sent. Keep the form editable.
+  if (!draft.pending && controlled && !validSubmission(pending)) return 'invalid';
 
-    if (!(await lockSubmission(draft, original, edit))) return 'changed';
-  }
+  const decision = beforeSave?.() ?? 'proceed';
+
+  if (decision !== 'proceed') return decision;
+
+  if (!draft.pending && !(await lockSubmission(draft, original, edit))) return 'changed';
 
   // Bind the write to the same session that verified this pending owner.
   const from = controlled ? await discoverOwner() : undefined;

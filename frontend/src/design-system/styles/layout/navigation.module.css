@@ -35,6 +35,9 @@
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  min-height: var(--tt-size-target);
   font: var(--tt-weight-strong) var(--tt-type-brand)/var(--tt-line-height-body)
     var(--tt-font-wordmark);
   margin: 0;
@@ -65,8 +68,23 @@
   box-shadow: var(--tt-state-shadow);
 }
 
-.account li {
-  min-height: 44px;
+.account [role='menuitem'] {
+  min-height: var(--tt-size-target);
+  white-space: normal;
+}
+
+.account [role='menuitem'][aria-current='page'] {
+  background: var(--tt-color-tint);
+  color: var(--tt-color-selected-ink);
+}
+
+.account [role='menuitem']:focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: calc(-1 * var(--tt-state-focus-offset));
+}
+
+.account .signOut {
+  border-top: 1px solid var(--tt-color-card-rule);
 }
 
 :global(.MuiPaper-root).drawer {
@@ -74,11 +92,25 @@
   box-shadow: none;
 }
 
+.drawer nav {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.drawer .documents {
+  margin-top: auto;
+  border-top: 1px solid var(--tt-color-rule);
+  padding: var(--tt-space-12) var(--tt-space-18)
+    max(var(--tt-space-12), env(safe-area-inset-bottom));
+}
+
 .drawer nav > a,
 .drawer nav > button {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--tt-size-target);
   padding: 0 20px;
   font-size: var(--tt-type-prominent);
 }

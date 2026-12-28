@@ -287,6 +287,13 @@ test('only successful sign-out clears opted-in work and reports blocked removal'
   expect(await slot()).toBe(0);
 });
 
+async function guestSettings(page) {
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  return page.getByRole('main');
+}
+
 test('guest draft controls work offline without a saved result', async ({ page, context }) => {
   await page.goto('/new-degustation');
   await pick(page);
@@ -294,20 +301,82 @@ test('guest draft controls work offline without a saved result', async ({ page, 
   await page.goto('/');
   await expect(page.getByText('Resume', { exact: true })).toBeVisible();
   await context.setOffline(true);
-  await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('button', { name: 'Local drafts' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Local drafts' });
-  await expect(dialog).toContainText('30 days');
-  await expect(dialog.getByRole('checkbox')).toHaveCount(0);
-  await dialog.getByText('Clear draft now').click();
-  await dialog.getByText('Cancel').click();
+  const settings = await guestSettings(page);
+  await expect(settings.getByRole('heading', { name: 'Settings' })).toBeFocused();
+  await expect(settings).toContainText('30 days');
+  await expect(settings.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await settings.getByText('Clear draft now').click();
+  await settings.getByText('Cancel').click();
+  await expect(settings.getByText('Clear draft now')).toBeFocused();
   expect(await active(page)).toBeTruthy();
-  await dialog.getByText('Clear draft now').click();
-  await dialog.getByText('Delete draft').click();
-  await expect(dialog.getByText('No local drafts')).toBeFocused();
+  await settings.getByText('Clear draft now').click();
+  await settings.getByText('Delete draft').click();
+  await expect(settings.getByText('No local drafts')).toBeFocused();
   expect(await active(page)).toBeUndefined();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Local drafts' })).toBeFocused();
+  await settings.getByText('Home', { exact: true }).click();
+  await expect(page.getByText('Start a degustation', { exact: true })).toBeVisible();
+});
+
+test('the first offline Settings visit returns to an edited tasting', async ({ page, context }) => {
+  await page.goto('/new-degustation');
+  await pick(page);
+  await expect.poll(async () => Object.keys((await active(page)).picks)).toHaveLength(1);
+  const before = await active(page);
+  await context.setOffline(true);
+  const settings = await guestSettings(page);
+  await settings.getByText('Back to tasting').click();
+  await expect(page.getByLabel('Remove Lemon')).toBeVisible();
+  expect(await active(page)).toEqual(before);
+});
+
+test('clearing an offline tasting stays in Settings until Home is reachable', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/new-degustation');
+  await pick(page);
+  await context.setOffline(true);
+  const settings = await guestSettings(page);
+  await settings.getByText('Clear draft now').click();
+  await settings.getByText('Delete draft').click();
+  await expect(settings.getByText('No local drafts')).toBeFocused();
+  const home = settings.getByRole('button', { name: 'Home' });
+  await expect(home).toBeDisabled();
+  await expect(settings.getByText(/Reconnect/)).toBeVisible();
+  await context.setOffline(false);
+  await home.click();
+  await expect(page).toHaveURL('/');
+  expect(await active(page)).toBeUndefined();
+});
+
+test('settings reload and storage retry preserve the original guest draft', async ({ page }) => {
+  await page.goto('/new-degustation');
+  await pick(page);
+  await expect.poll(async () => Object.keys((await active(page)).picks)).toHaveLength(1);
+  const before = await active(page);
+  await guestSettings(page);
+  await expect(page).toHaveURL('/settings');
+  await page.addInitScript(() => {
+    const readItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key === 'tea.drafts' && !window.allowRead) throw Error('unavailable');
+
+      return readItem.call(this, key);
+    };
+  });
+  await page.reload();
+  const main = page.getByRole('main');
+  await expect(main.getByRole('alert')).toContainText('Check browser storage');
+  await expect(main.getByText('No local drafts')).toHaveCount(0);
+  await page.evaluate(() => {
+    window.allowRead = true;
+  });
+  await main.getByRole('button', { name: 'Retry' }).click();
+  await main.getByText('Back to tasting').click();
+  await expect(page).toHaveURL('/new-degustation');
+  await expect(page.getByLabel('Remove Lemon')).toBeVisible();
+  expect(await active(page)).toEqual(before);
 });
 
 test('member enables cleanup before saving a first tasting', async ({ page }) => {
@@ -317,12 +386,14 @@ test('member enables cleanup before saving a first tasting', async ({ page }) =>
   await pick(page);
   await login(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('button', { name: 'Local drafts' }).click();
+  await page.getByRole('button', { name: 'Profile menu' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await expect(page).toHaveURL('/settings');
   const option = page.getByLabel('Clear my drafts on sign-out');
   await option.click();
   await expect(option).toBeChecked();
   await page.reload();
+  await expect(option).toBeChecked();
   await page.getByLabel('Profile menu').click();
   await page.getByText('Sign out').click();
   await expect(page.getByText('Sign in', { exact: true })).toBeVisible();

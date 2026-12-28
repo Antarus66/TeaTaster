@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect } from 'storybook/test';
 
 import {
   AccountPanel,
@@ -8,6 +9,8 @@ import {
 
 type Scenario =
   | 'member'
+  | 'tasting'
+  | 'required'
   | 'missing'
   | 'long'
   | 'offline'
@@ -67,7 +70,17 @@ function Fixture({ scenario }: { scenario: Scenario }) {
     };
   }
 
-  return <AccountPanel key={mode} state={state} erased={erased} refresh={retry} />;
+  const label =
+    mode === 'required' ? 'registration.title' : mode === 'tasting' ? 'settings.back' : 'ui.home';
+  return (
+    <AccountPanel
+      key={mode}
+      state={state}
+      erased={erased}
+      refresh={retry}
+      action={state.kind === 'ready' ? { label, run: retry } : undefined}
+    />
+  );
 }
 
 const meta = {
@@ -77,7 +90,17 @@ const meta = {
 } satisfies Meta<typeof Fixture>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Member: Story = { args: { scenario: 'member' } };
+export const Member: Story = {
+  args: { scenario: 'member' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
+  },
+};
+export const Resume: Story = {
+  args: { scenario: 'tasting' },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+};
+export const ReviewTerms: Story = { args: { scenario: 'required' } };
 export const Missing: Story = { args: { scenario: 'missing' } };
 export const Long: Story = { args: { scenario: 'long' } };
 export const Offline: Story = { args: { scenario: 'offline' } };

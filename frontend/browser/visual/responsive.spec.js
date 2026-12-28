@@ -169,14 +169,30 @@ test('history, drawer, profile and editor match the desktop frames and reflow', 
   await menu.click();
   await box(page.locator('.drawer'), { width: 300, x: 0, height: 900 });
   await expect(page.locator('nav [aria-current]')).toHaveText('Tasting history');
+  await expect(page.locator('.drawer nav > a')).toHaveText(['Tasting history', 'My teas']);
+  const footer = page.locator('.drawer nav > :last-child');
+  await expect(footer.locator('a')).toHaveText(['Operator', 'Privacy', 'Terms of use', 'Cookies']);
+  await expect(footer).toHaveCSS('border-top-style', 'solid');
+  const clearance = await footer.evaluate((element) => ({
+    bottom: element.getBoundingClientRect().bottom,
+    padding: parseFloat(getComputedStyle(element).paddingBottom),
+    columns: getComputedStyle(element.firstElementChild).gridTemplateColumns.split(' ').length,
+  }));
+  expect(clearance.bottom).toBe(900);
+  expect(clearance.padding).toBeGreaterThanOrEqual(12);
+  expect(clearance.columns).toBe(2);
   await save('drawer');
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
-  const profile = page.getByLabel('Profile menu');
+  const profile = page.locator('header').getByLabel('Profile menu');
   await profile.click();
   await box(page.locator('.account'), { width: 248, x: 1176, y: 52 });
   await expect(profile).toHaveAttribute('aria-expanded', 'true');
   await expect(profile).not.toHaveCSS('box-shadow', 'none');
+  await expect(page.getByRole('menuitem', { name: 'Sign out' })).toHaveCSS(
+    'border-top-style',
+    'solid',
+  );
   await expect(page.locator('#menu-appbar .MuiBackdrop-root')).toHaveCSS(
     'background-color',
     'rgba(0, 0, 0, 0)',
@@ -501,12 +517,17 @@ test.describe('phone interaction', () => {
     await page.locator('.switch').tap();
     await page.getByLabel('Open menu').tap();
     await page.getByLabel('Close', { exact: true }).tap();
+    await page.getByRole('button', { name: 'Open menu' }).tap();
+    await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
+    await page.touchscreen.tap(600, 150);
+    await expect(page.locator('.drawer')).toHaveCount(0);
     await expect(page.locator('.tray button')).toHaveCount(39);
   });
 });
 
 test('short screens keep long profile details and all drawer destinations accessible', async ({
   page,
+  browserName,
 }) => {
   await member(page);
   const name = 'Олександр'.repeat(24);
@@ -515,7 +536,7 @@ test('short screens keep long profile details and all drawer destinations access
   );
   await page.setViewportSize({ width: 320, height: 230 });
   await page.goto('/');
-  const profile = page.getByLabel('Profile menu');
+  const profile = page.locator('header').getByLabel('Profile menu');
   await profile.click();
   await expect(page.getByText(name)).toBeVisible();
   expect(await page.locator('.account').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
@@ -526,14 +547,37 @@ test('short screens keep long profile details and all drawer destinations access
   await page.keyboard.press('Escape');
   await expect(profile).toBeFocused();
   await page.setViewportSize({ width: 320, height: 180 });
+
+  if (browserName === 'chromium') {
+    const device = await page.context().newCDPSession(page);
+    await device.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 36 } });
+  }
+
   await page.getByLabel('Open menu').click();
-  await expect(page.locator('nav > a')).toHaveCount(3);
-  const account = page.getByRole('link', { name: 'Account', exact: true });
-  await expect(account).toHaveAttribute('href', '/account');
-  await account.scrollIntoViewIfNeeded();
-  await expect(account).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('nav')).not.toContainText(/Trash|Library/);
+  await expect(page.locator('nav > a')).toHaveText(['Tasting history', 'My teas']);
+  await expect(page.locator('nav')).not.toContainText(
+    /Trash|Library|Account|Settings|Local drafts/,
+  );
+  const drawer = page.locator('.drawer');
+
+  if (browserName === 'chromium') {
+    await expect(drawer.locator('nav > :last-child')).toHaveCSS('padding-bottom', '36px');
+  }
+
+  expect(await drawer.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   const teas = page.getByRole('link', { name: 'My teas' });
   await teas.scrollIntoViewIfNeeded();
   await expect(teas).toBeInViewport({ ratio: 1 });
+
+  for (const link of await drawer.locator('[data-layout="drawer"] a').all()) {
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toBeInViewport({ ratio: 1 });
+  }
+
+  expect(await drawer.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  const close = drawer.getByRole('button', { name: 'Close' });
+  await close.scrollIntoViewIfNeeded();
+  await expect(close).toBeInViewport({ ratio: 1 });
+  await close.click();
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();
 });

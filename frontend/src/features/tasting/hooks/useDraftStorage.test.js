@@ -28,6 +28,20 @@ async function openDraft(onSaved = vi.fn()) {
   return { result, request, draft };
 }
 
+test('retry after an initial read failure loads the original draft without replacing it', async () => {
+  const draft = fresh('guest', wheel, new Date().toISOString());
+  write({ schema: 4, slots: { guest: [draft] } });
+  const request = vi.fn((name, work) => Promise.resolve().then(work));
+  request.mockRejectedValueOnce(Error('unavailable'));
+  vi.stubGlobal('navigator', { locks: { request } });
+  const { result } = renderHook(() => useDraftStorage('guest', vi.fn()));
+  await waitFor(() => expect(result.current.error).toBe('ui.draftError'));
+  act(() => result.current.retry());
+  await waitFor(() => expect(result.current.records).toEqual([draft]));
+  expect(result.current.error).toBe('');
+  expect(load().slots.guest).toEqual([draft]);
+});
+
 test('form edits appear immediately while wheel changes wait for ordered writes', async () => {
   const { result, request } = await openDraft();
   const lock = Promise.withResolvers();

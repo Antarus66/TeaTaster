@@ -6,12 +6,18 @@ import { publicIdentity } from '@/shared/constants';
 
 import styles from '@/design-system/templates/Legal/legal.module.css';
 
-export function LegalFooter({ shared = false, locale }: { shared?: boolean; locale?: string }) {
+type LegalFooterProps = {
+  shared?: boolean;
+  locale?: string;
+  attributionOnly?: boolean;
+};
+
+export function LegalFooter({ shared = false, locale, attributionOnly = false }: LegalFooterProps) {
   const { t } = useTranslation();
   return (
-    <footer className={styles.footer}>
+    <footer className={attributionOnly ? styles.credit : styles.footer}>
       {shared && <Text>{t('notices.share', { lng: locale })}</Text>}
-      <LegalLinks locale={locale} />
+      {!attributionOnly && <LegalLinks locale={locale} />}
       <Text tone="muted">
         © 2022–2026 {publicIdentity.rightsHolder}. {t('notices.rights', { lng: locale })}
       </Text>

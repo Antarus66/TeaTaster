@@ -1,19 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { useTranslation } from 'react-i18next';
+import { expect, userEvent } from 'storybook/test';
 
-import { TermsNotice } from '@/design-system';
-import { LiveFixture, liveDraft } from '@stories/tasting/LiveFixture';
+import { notice } from '@/shared/models/notices';
 import { Registration } from '@/features/account/components/Registration/Registration';
 
 const meta = {
   title: 'Account/Registration',
   component: Registration,
   parameters: { layout: 'fullscreen' },
+  render: function Example(args) {
+    const { i18n } = useTranslation();
+    const version =
+      args.stage === 'unavailable' ? undefined : notice('terms', i18n.language)?.version;
+    return <Registration {...args} version={version} />;
+  },
   args: {
     mode: 'registration',
     stage: 'unchecked',
-    version: '1.0.0',
     onAgree: () => {},
     onRetry: () => {},
     onLeave: () => {},
@@ -22,10 +26,10 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
 export const Unchecked: Story = {};
 export const Checked: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+  play: async ({ canvas }) => {
     const check = canvas.getByRole('checkbox');
     const [create] = canvas.getAllByRole('button');
     await expect(create).toBeDisabled();
@@ -35,19 +39,18 @@ export const Checked: Story = {
     await expect(create).toBeEnabled();
   },
 };
+export const Submitting: Story = { args: { stage: 'submitting' } };
+export const Submitted: Story = { args: { stage: 'submitted' } };
+export const Cancelling: Story = { args: { stage: 'cancelling' } };
 export const Stale: Story = { args: { stage: 'stale' } };
 export const Unavailable: Story = { args: { stage: 'unavailable' } };
-export const Submitted: Story = { args: { stage: 'submitted' } };
 export const Renewal: Story = { args: { mode: 'required' } };
-function NoticeExample() {
-  const [closed, setClosed] = useState(false);
-  const dismiss = () => setClosed(true);
-  const notice = !closed && <TermsNotice version="1.0.2" status="ready" onDismiss={dismiss} />;
-
-  return <LiveFixture draft={liveDraft} afterWorkspace={notice} />;
-}
-
-export const Notice: Story = {
-  parameters: { nextjs: { router: { pathname: '/new-degustation' } } },
-  render: () => <NoticeExample />,
+export const Notice: Story = { args: { mode: 'notice' } };
+export const UkrainianPhone: Story = {
+  ...Renewal,
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+};
+export const CzechPhone: Story = {
+  ...Notice,
+  globals: { locale: 'cs', viewport: { value: 'phone' } },
 };

@@ -5,12 +5,20 @@
     "pick": "Open a family and choose an aroma.",
     "hold": "Hold an aroma to set its intensity."
   },
+  "settings": {
+    "title": "Settings",
+    "device": "This browser",
+    "back": "Back to tasting",
+    "reconnect": "Reconnect to open this page."
+  },
   "registration": {
+    "version": "Version {{version}}",
     "join": "Create account",
     "registration": "Review the Privacy Policy before you continue.",
     "agree": "I agree to the Terms of Use.",
     "title": "Review terms",
     "required": "Please review and accept the current terms to save changes. You can still access your account or sign out.",
+    "notice": "The terms have changed. No new agreement is needed.",
     "updated": "Terms updated",
     "noAction": "No action needed.",
     "readTerms": "Read terms",
@@ -67,6 +75,7 @@
   },
   "hello-world": "Hello world!",
   "navbar": {
+    "administration": "Administration",
     "profile-menu": "Profile menu",
     "signin": "Sign in",
     "signout": "Sign out",

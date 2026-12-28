@@ -180,17 +180,26 @@ export function AccountPanel({
   state,
   refresh,
   erased,
+  action,
 }: {
   state: AccountState;
   refresh: () => void;
   erased?: () => void;
+  action?: { label: 'registration.title' | 'settings.back' | 'ui.home'; run: () => void };
 }) {
   const { t } = useTranslation();
   return (
     <div className={styles.frame}>
+      {action && (
+        <Button className={styles.back} variant="quiet" onClick={action.run}>
+          {t(action.label)}
+        </Button>
+      )}
       <main className={styles.main}>
         <div className={styles.hero}>
-          <Heading level={1}>{t('memberAccount.title')}</Heading>
+          <Heading level={1} tabIndex={-1}>
+            {t('memberAccount.title')}
+          </Heading>
           <div>
             <Landscape scene="terraces" />
           </div>
