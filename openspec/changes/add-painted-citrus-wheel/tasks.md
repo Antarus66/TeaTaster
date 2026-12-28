@@ -39,6 +39,7 @@ The frontend owner uses the wheel and profile models under `frontend/src/shared/
 - [x] 5.3 Run affected gateway journeys for availability, both picking decisions, publication, intensity, tracking, save, replay, review, sharing and profile parity. Confirm all existing wheel identities survive. Switch between all three views, trace a repeated aroma in both projections and verify the same Citrus geometry and recorded values after save, reopening and authorized sharing. Test withdrawal in a disposable local environment.
 - [x] 5.4 Repeat `npm run api:check`, `npm run api:test` and strict `npm run api:verify` before completion. Record the serving revision, runtime evidence, architecture review, TypeScript decisions, role boundaries and outstanding gaps. Keep user-facing availability closed. A future release needs a separate decision.
 - [x] 5.5 Refine Orange peel after visual review. Draw only individual segments over the strength guides in 2D and grow the 3D mesh directly from matching segment edges on consecutive infusions. Verify the shared profile, projected gallery, touch and keyboard traces, missing measurements and both sizes without changing the full wheel.
+- [x] 5.6 Join all leaves in the 3D overview into one continuous mesh. Connect the perimeter through each layer's tips and span consecutive populated layers even when aromas change. Keep isolated tracing, missing infusion gaps and the approved 2D view. Test and compare the gallery, profile and review stories on phone and desktop.
 
 ## 6. Prototype handoff
 
@@ -51,7 +52,7 @@ The permanent stories below are in `/Users/Andrii/Code/Pet/tea-citrus-ct28/integ
 | Story ID prefix | Suffixes after the double hyphen |
 | --- | --- |
 | `organisms-aroma-circle-citrus` | empty, lemon-and-jasmine, inspection, phone, phone-inspection, review, without-illustration |
-| `templates-citrus` | orange-peel-profile, orange-peel-3-d, mandarin-phone, mandarin-profile, individual-segments, segment-mesh, infusion-gaps, same-radius, untracked, empty |
+| `templates-citrus` | orange-peel-profile, orange-peel-3-d, mandarin-phone, mandarin-profile, individual-segments, segment-mesh, changing-aromas, infusion-gaps, same-radius, untracked, empty |
 | `organisms-style-gallery` | citrus, citrus-phone |
 | `pages-administration-wheel-availability` | desktop, phone, rejected, change-default |
 | `pages-live-tasting` | citrus, citrus-pending, citrus-phone |

@@ -78,7 +78,7 @@ function threads({ root, left, shoulder, tip, right, base }: Segment) {
 
 // Height is linear while radial displacement follows smoothstep. Projecting
 // before interpolation is exact because this camera is orthographic.
-function thread(ctx: CanvasRenderingContext2D, a: XY, b: XY, rise: number) {
+export function thread(ctx: CanvasRenderingContext2D, a: XY, b: XY, rise: number) {
   ctx.bezierCurveTo(a.x, a.y - rise / 3, b.x, b.y + rise / 3, b.x, b.y);
 }
 

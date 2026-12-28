@@ -96,11 +96,15 @@ function inspect(
   );
   const strokes: number[][][] = [];
   const stems: number[][] = [];
+  let lineCount = 0;
   const fills: number[][][] = [];
   let curves: number[][] = [];
   const ctx = Object.assign(Object.create(Paper.prototype), {
     beginPath() {
       curves = [];
+    },
+    lineTo() {
+      lineCount++;
     },
     bezierCurveTo(...coords: number[]) {
       curves.push(coords);
@@ -115,15 +119,15 @@ function inspect(
     },
   });
   const marks = paint(ctx, frame, model, state, labels, [], undefined, 'citrus');
-  return { marks, frame, stems, strokes, fills };
+  return { marks, frame, stems, strokes, fills, lineCount };
 }
 
 test('the flat print is one unlined two-sided segment per observation', () => {
   const model = geometry({ number: 1, picks: [mandarin, 'jasmine'], fields: [] }, reading(2, 2));
-  const { fills, strokes, marks } = inspect(model, stops.profile);
+  const { fills, strokes, marks, lineCount } = inspect(model, stops.profile);
   expect(fills).toHaveLength(3);
   expect(strokes).toEqual([]);
-  expect(model.washes).toEqual([]);
+  expect(lineCount).toBe(0);
 
   for (const [index, segment] of fills.entries()) {
     expect(segment).toHaveLength(2);
@@ -131,14 +135,41 @@ test('the flat print is one unlined two-sided segment per observation', () => {
   }
 });
 
-test('mesh threads meet matching segment edges and stop at gaps and changes of aroma', () => {
+test('one continuous mesh passes through every tip when all the aromas change', () => {
+  const model = geometry(
+    { number: 1, picks: [mandarin, 'sandal', 'jasmine'], fields: [] },
+    { number: 2, picks: ['almond', 'bergamot'], fields: [] },
+    reading(4, 3),
+  );
+  expect(model.washes).toHaveLength(1);
+  const mesh = model.washes[0];
+  expect([mesh.lower, mesh.upper]).toEqual([1, 2]);
+  const { marks, strokes, lineCount } = inspect(model, stops.tower);
+  expect(marks).toHaveLength(6);
+  expect(strokes.filter((part) => part.length > 2)).toHaveLength(1);
+  expect(lineCount).toBeGreaterThan(model.planes[0].outline.length);
+
+  for (const [index, layer] of model.planes.slice(0, 2).entries()) {
+    for (const point of layer.points) {
+      expect(layer.outline).toContain(point);
+      const distance = mesh.threads?.map((ends) =>
+        Math.hypot(ends[index].x - point.x, ends[index].z - point.z),
+      );
+      expect(Math.min(...(distance ?? []))).toBeCloseTo(0, 7);
+    }
+  }
+
+  expect(inspect(model, stops.tower, { kind: 'aroma', id: mandarin }).lineCount).toBe(0);
+});
+
+test('isolated mesh threads meet matching segment edges and stop at gaps and changes of aroma', () => {
   const model = geometry(
     reading(1, 5),
     reading(2, 2),
     reading(3, 4, 'jasmine'),
     reading(5, 2, 'jasmine'),
   );
-  const { strokes, marks, fills } = inspect(model, stops.tower);
+  const { strokes, marks, fills } = inspect(model, stops.tower, { kind: 'aroma', id: mandarin });
   const surfaces = fills.filter((path) => path.length === 4);
   expect(surfaces).toHaveLength(2);
   const [lower, upper] = marks;
@@ -174,7 +205,7 @@ test('tracing Mandarin connects 2 to 3 to 4, skipping both missing observations 
     reading(6, 1),
     reading(8, 3),
   );
-  expect(model.washes).toEqual([]);
+  expect(model.washes.map((mesh) => mesh.upper)).toEqual([3, 4, 5, 6]);
   const { marks, frame, stems } = inspect(model, stops.tower, { kind: 'aroma', id: mandarin });
   expect(stems).toHaveLength(2);
   expect(marks.slice(0, 3).map((mark) => mark.point.radius)).toEqual([208, 166.4, 83.2]);

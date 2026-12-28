@@ -63,6 +63,11 @@ const readings: Record<string, Group[]> = {
     infusion(3, { [mandarin]: 4 }),
     infusion(4, { [mandarin]: 2, jasmine: 5 }),
   ],
+  changing: [
+    infusion(1, { jasmine: 5, bergamot: 3, almond: 4, 'sample-12-0': 3 }),
+    infusion(2, { [mandarin]: 5, 'sample-8-4': 4, sandal: 4 }),
+    infusion(3, { jasmine: 3, 'light-honey': 5, almond: 3, 'sample-12-0': 5 }),
+  ],
   gap: [
     infusion(1, { [mandarin]: 5 }),
     infusion(3, { [mandarin]: 3 }),
@@ -128,6 +133,7 @@ export const MandarinPhone: Story = { globals: phone, play: openView('3d', true)
 export const MandarinProfile: Story = { globals: { locale: 'cs' }, play: openView('2d', true) };
 export const IndividualSegments: Story = { args: { sample: 'segments' }, play: openView('2d') };
 export const SegmentMesh: Story = { args: { sample: 'segments' }, play: openView('3d', true) };
+export const ChangingAromas: Story = { args: { sample: 'changing' }, play: openView('3d') };
 export const InfusionGaps: Story = { args: { sample: 'gap' }, play: openView('3d') };
 export const SameRadius: Story = { args: { sample: 'coincident' }, play: openView('2d') };
 export const Untracked: Story = {

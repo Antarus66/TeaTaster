@@ -268,8 +268,9 @@ Use the same `FlowingProvider` and `FamilyBrowser` for inspection. At widths
 up to 620 px the face shows families and subgroups. The browser exposes the
 aromas. Above that width they also appear on the rim. Both Orange peel
 projections always use the wide positions. The flat view draws one filled
-segment per observation. In 3D the mesh joins the same segment edges only
-for repeated aromas in consecutive infusions. The fruit and paper are
+segment per observation. In 3D a common mesh runs through all the leaf tips
+on consecutive populated infusions. Selecting an aroma isolates its segment
+mesh and breaks its trace at missing readings. The fruit and paper are
 decorative and allow pointer input to pass through.
 
 See Organisms / Aroma circle / Citrus, Organisms / Style gallery / Citrus
