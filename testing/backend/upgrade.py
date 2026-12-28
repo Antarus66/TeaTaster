@@ -226,17 +226,19 @@ def check_catalog(report, storage, rollback, translated):
     versions = rows["tea.WheelVersion"]
     nodes = rows["tea.CatalogNode"]
     ids = {row["seed"]: row["id"] for row in nodes}
-    assert len(nodes) == len(ids) == 281
-    assert len(catalog["new"]) == 111
-    assert len(catalog["family"]) == 44
+    assert len(nodes) == len(ids) == 341
+    assert len(catalog["new"]) == 171
+    assert len(catalog["family"]) == 104
     assert len(catalog["aroma"]) == 237
-    assert len(catalog["familyaroma"]) == 286
-    assert len(catalog["wheelfamily"]) == 72
-    assert [row["current_id"] for row in catalog["wheel"]] == [4, 2, 3]
+    assert len(catalog["familyaroma"]) == 422
+    assert len(catalog["wheelfamily"]) == 116
+    assert [row["current_id"] for row in catalog["wheel"]] == [5, 2, 3]
     assert catalog["default"] == catalog["wheel"][0]["id"]
-    assert len(versions) == 4
+    assert len(versions) == 5
     assert versions[2]["root"] == versions[1]["root"]
     assert versions[3]["root"] == wheel_contract.minimal_tree(ids.__getitem__)
+    assert versions[4]["root"] == wheel_contract.flowing_tree(ids.__getitem__)
+    assert versions[4]["revision"] == 3
 
     if not rollback:
         assert rows["tea.Head"][0].pop("default_wheel_id") == catalog["default"]
@@ -251,6 +253,7 @@ def check_catalog(report, storage, rollback, translated):
         expected = [wheel_contract.ROOM] * 2 + [
             wheel_contract.LOTUS,
             wheel_contract.MINIMAL,
+            wheel_contract.FLOWING,
         ]
         for version, edition in zip(versions, expected, strict=True):
             assert version.pop("edition") == edition and not version.pop("premium")
@@ -498,6 +501,10 @@ def check(root):
 if __name__ == "__main__":
     try:
         root = Path(__file__).resolve().parents[2]
+        with compatibility.fresh_stack(root) as stock:
+            stock.manage("migrate", "--noinput")
+            assert probe(stock, "flowing")
+            print("Verified Minimalist versions, history, grants, retry and rollback.")
         check_merge_paths(root)
         counts = check(root)
     except subprocess.SubprocessError as error:

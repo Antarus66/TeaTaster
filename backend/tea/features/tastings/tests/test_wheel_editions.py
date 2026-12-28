@@ -124,7 +124,9 @@ class WheelAdmissionTests(TestCase):
         self.assertEqual(self.send(rejected).status_code, 400)
         created = self.send(body)
         self.assertEqual(created.status_code, 201)
-        Wheel.objects.filter(pk=self.minimal.pk).update(name="Renamed", style="lotus")
+        Wheel.objects.filter(pk=self.minimal.pk).update(
+            name="Renamed", style="lotus", artwork_version=1
+        )
         publish_wheel(self.minimal.pk)
         choose_default(Wheel.objects.get(key="lotus").pk)
         saved = self.client.get(created["Location"]).json()["wheel"]

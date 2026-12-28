@@ -64,14 +64,21 @@ class EditionTests(TestCase):
         minimal = dict(iter_leaf_eligibility(current["root"]))
         self.assertEqual((len(outer), sum(outer.values())), (142, 120))
         self.assertEqual(len(current["root"]["children"]), 16)
-        self.assertEqual((len(minimal), sum(minimal.values())), (144, 144))
-        self.assertEqual(len(set(minimal).intersection(outer)), 49)
+        original = WheelVersion.objects.get(edition__key="minimal", revision=1)
+        pinned = self.client.get(f"/api/v2/wheels/{original.pk}/").json()
+        earlier = dict(iter_leaf_eligibility(pinned["root"]))
+        self.assertEqual((len(earlier), sum(earlier.values())), (144, 144))
+        self.assertEqual(len(set(earlier).intersection(outer)), 49)
+        self.assertEqual((len(minimal), sum(minimal.values())), (136, 136))
+        self.assertEqual(len(set(minimal).intersection(outer)), 48)
+        self.assertTrue(minimal.keys() < earlier.keys())
         lime, fruit = [
             str(Aroma.objects.get(node__seed=k).pk) for k in ("lime", "lime-fruit")
         ]
         self.assertNotEqual(lime, fruit)
-        self.assertIn(fruit, minimal)
-        self.assertNotIn(lime, minimal)
+        self.assertIn(fruit, earlier)
+        self.assertNotIn(lime, earlier)
+        self.assertTrue({lime, fruit}.isdisjoint(minimal))
         self.assertTrue({lime, fruit} <= outer.keys())
 
     def test_admin_permissions_default_selection_and_reseed(self):
@@ -88,7 +95,7 @@ class EditionTests(TestCase):
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().default_wheel, self.lotus)
         self.assertEqual(self.client.get(CURRENT).json()["id"], self.lotus.current_id)
-        self.assertEqual(WheelVersion.objects.count(), 4)
+        self.assertEqual(WheelVersion.objects.count(), 5)
         Head.objects.update(current=None)
         self.assertEqual(self.client.get(CURRENT).status_code, 404)
 
@@ -98,7 +105,9 @@ class EditionTests(TestCase):
         )
         empty = Wheel.objects.create(key="empty", name="Unpublished", style="lotus")
         WheelFamily.objects.create(
-            wheel=hidden, family=self.minimal.families.first(), position=0
+            wheel=hidden,
+            family=self.minimal.families.filter(aromas__isnull=False).first(),
+            position=0,
         )
         publish_wheel(hidden.pk)
         for key in [empty.pk, hidden.pk, 99999, None]:
@@ -143,7 +152,7 @@ class EditionTests(TestCase):
 
     def test_reassigning_an_aroma_drops_the_old_aliases(self):
         old = FamilyAroma.objects.get(
-            family__node__standalone=True, aroma__node__seed="mown-grass"
+            family__wheelfamily__wheel=self.minimal, aroma__node__seed="mown-grass"
         )
         self.assertIn("en", old.labels)
         original = self.minimal.current
@@ -192,7 +201,7 @@ class EditionTests(TestCase):
 
     def test_unknown_artwork_cannot_publish_or_replace_the_default(self):
         choose_default(self.room.pk)
-        Wheel.objects.filter(pk=self.minimal.pk).update(artwork_version=2)
+        Wheel.objects.filter(pk=self.minimal.pk).update(artwork_version=99)
         original = self.minimal.current
         count = WheelVersion.objects.count()
         with self.assertRaisesRegex(ValidationError, "Unsupported artwork"):

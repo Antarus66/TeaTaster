@@ -3,7 +3,7 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from .models import (
+from ..models import (
     Aroma,
     CatalogNode,
     Family,
@@ -13,11 +13,11 @@ from .models import (
     WheelFamily,
     WheelVersion,
 )
-from .queries import read_seed
-from .seeding import label_aliases
-from .services import publish_wheel
-from .snapshots import build_composition
-from .types import LANGUAGES
+from ..queries import read_seed
+from ..services import publish_wheel
+from ..snapshots import build_composition
+from ..types import LANGUAGES
+from . import label_aliases
 
 SKIPPED = "Skipped Flowing hues. Review local Minimalist edits before publishing."
 
