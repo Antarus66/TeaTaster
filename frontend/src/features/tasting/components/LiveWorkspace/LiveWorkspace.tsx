@@ -148,6 +148,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       {draft && !draft.pending && (
         <AromaList
           selected={picks}
+          onCurrent={live.changeInfusion}
           decoration={showArt && <Landscape scene="valley" />}
           {...(phone ? panes.disclosure : {})}
         />

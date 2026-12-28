@@ -403,6 +403,30 @@
   font-size: var(--tt-type-caption);
 }
 
+.selectable {
+  position: relative;
+  isolation: isolate;
+}
+
+.group .groupAction {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.group .groupAction:focus-visible,
+.group:focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: calc(-1 * var(--tt-state-focus-width));
+}
+
+/* Keep controls and inert intensity markers above the background button. */
+.selectable > button[aria-expanded],
+.selectable .chips > * {
+  position: relative;
+  z-index: 1;
+}
+
 .group[aria-current='true'],
 .row .button[aria-pressed='true'] {
   color: var(--tt-color-selected-ink);

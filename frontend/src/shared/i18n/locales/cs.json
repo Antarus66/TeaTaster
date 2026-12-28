@@ -283,6 +283,7 @@
     "loading": "Načítání…",
     "unavailable": "Degustace není dostupná.",
     "home": "Domů",
+    "switchInfusion": "Přejít na {{number}}. nálev",
     "infusion": "{{number}}. nálev",
     "remove": "Odebrat položku „{{label}}“",
     "selected": "{{label}} · vybráno",
