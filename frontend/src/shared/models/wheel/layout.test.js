@@ -4,6 +4,7 @@ import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 
 import { layout } from '@/shared/models/wheel/layout';
+import { flowingLayout } from '@/shared/models/wheel/flowing';
 import { AromaTree } from '@/shared/models/wheel/AromaTree';
 import schema from '#aroma-schema';
 
@@ -36,4 +37,40 @@ test('ordered print geometry', () => {
   expect(outer.slice(-18).map((n) => n.id)).toEqual(
     expect.arrayContaining(['coffee', 'caramel', 'dark chocolate']),
   );
+});
+
+test.each([true, false])('Flowing hues centers the third family with compact=%s', (compact) => {
+  const leaf = (id) => ({ id, kind: 'leaf', en: id, ua: id, color: '' });
+  const family = (id, count) => ({
+    ...leaf(id),
+    kind: 'category',
+    children: [
+      { ...leaf(id + '.1'), kind: 'category', children: [leaf(id + '.1a')] },
+      {
+        ...leaf(id + '.2'),
+        kind: 'category',
+        children: Array.from({ length: count }, (_, i) => leaf(id + '.2.' + i)),
+      },
+    ],
+  });
+  const tree = new AromaTree({
+    color: 'white',
+    children: [family('a', 2), family('b', 4), family('c', 5), family('d', 1)],
+  });
+  const { families, rim, well, split } = flowingLayout(tree, compact);
+  expect([well, split, rim]).toEqual(compact ? [170, 390, 390] : [127, 254, 414]);
+  expect(families.reduce((sum, f) => sum + f.span, 0)).toBeCloseTo(360, 10);
+  expect(families[2].angle).toBeCloseTo(0, 10);
+  const [first, second] = families[2].parts;
+  expect(first.span / second.span).toBeCloseTo(compact ? 1 : 2.45 / 5);
+  const padding = compact ? 1.3 : 1.05;
+
+  for (const { span, parts } of families) {
+    expect(parts.reduce((sum, part) => sum + part.span, 0) + 2 * padding).toBeCloseTo(span, 10);
+
+    for (const part of parts) {
+      expect(part.leaves.map((item) => item.node)).toEqual(part.group.leaves());
+      expect(part.leaves.reduce((sum, item) => sum + item.span, 0)).toBeCloseTo(part.span, 10);
+    }
+  }
 });
