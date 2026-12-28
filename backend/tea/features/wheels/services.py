@@ -13,9 +13,9 @@ from .models import (
     WheelTranslation,
     WheelVersion,
 )
-from .queries import export_review
+from .queries import export_review, free_editions
 from .snapshots import build_composition, build_snapshot, named_nodes, project_root
-from .types import LANGUAGES, catalog_labels, edition_metadata
+from .types import LANGUAGES, PREMIUM_STYLES, catalog_labels, edition_metadata
 from .validators import validate_artwork_version, validate_label, validate_review
 
 
@@ -111,12 +111,31 @@ def import_review(manifest, *, dry_run=False):
 
 
 @transaction.atomic
+def set_availability(choice, enabled):
+    """Update one offer under the same lock as default selection."""
+    head = Head.objects.select_for_update().get(pk=1)
+    if choice not in PREMIUM_STYLES:
+        if type(choice) is not int or choice not in free_editions():
+            raise ValidationError("Choose a published wheel.")
+        if not enabled and choice == head.default_wheel_id:
+            raise ValidationError("Choose another default first.")
+    if enabled == (choice not in head.hidden_choices):
+        return
+    if enabled:
+        head.hidden_choices.remove(choice)
+    else:
+        head.hidden_choices.append(choice)
+    head.save(update_fields=["hidden_choices"])
+
+
+@transaction.atomic
 def choose_default(wheel_id):
     """Serialize the choice with every publication and seeding run."""
     head = Head.objects.select_for_update().get(pk=1)
     wheel = Wheel.objects.select_related("current").filter(pk=wheel_id).first()
     if (
         not wheel
+        or wheel.pk in head.hidden_choices
         or not wheel.current_id
         or wheel.premium
         or not wheel.current.selectable

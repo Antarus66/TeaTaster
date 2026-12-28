@@ -55,7 +55,7 @@ async function readWheel(call) {
   const id = wheel.id;
   assert.deepEqual(await call('v2CurrentTasting', { service: tastingWheelV2 }), wheel);
   const pinned = await call('v2Pinned', { id, service: () => readPinnedWheelV2(api, id) });
-  const { alternatives, ...defaultWheel } = wheel;
+  const { alternatives, previews, ...defaultWheel } = wheel;
   assert.deepEqual(publishedWheel(pinned), defaultWheel);
   assert.deepEqual(defaultWheel.edition, {
     key: 'minimal',
@@ -64,6 +64,7 @@ async function readWheel(call) {
     artwork_version: 1,
   });
   assert.equal(leaves.size, 144);
+  assert.deepEqual(previews, ['brush', 'ripple', 'folds']);
   assert.equal(alternatives.length, 3);
   assert.deepEqual(
     alternatives.find((item) => item.key === 'minimal'),

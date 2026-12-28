@@ -2,7 +2,7 @@ from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from .models import WheelVersion
-from .types import LANGUAGES, V1_REQUIRED
+from .types import LANGUAGES, PREMIUM_STYLES, V1_REQUIRED
 
 
 @extend_schema_serializer(component_name="Choice")
@@ -37,7 +37,18 @@ class WheelSerializer(serializers.ModelSerializer):
     root = serializers.JSONField(source="display_root")
     edition = WheelEditionSerializer(required=False)
     alternatives = WheelOptionSerializer(many=True, required=False)
+    previews = serializers.ListField(
+        child=serializers.ChoiceField(choices=PREMIUM_STYLES), required=False
+    )
 
     class Meta:
         model = WheelVersion
-        fields = ("id", "published", "revision", "root", "edition", "alternatives")
+        fields = (
+            "id",
+            "published",
+            "revision",
+            "root",
+            "edition",
+            "alternatives",
+            "previews",
+        )

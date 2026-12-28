@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wheel availability · Administration</title>
+  <link rel="stylesheet" href="/wheel-controls/admin.css">
+</head>
+<body>
+  <form method="post" id="wheel-form">
+    {% csrf_token %}
+    <input type="hidden" name="choice">
+    <input type="hidden" name="action">
+    <div id="wheel-controls" data-back="{% url 'admin:tea_wheel_changelist' %}" data-error="{{ error|yesno:'true,false' }}">
+      <p>Loading wheel controls…</p>
+      <a href="{% url 'admin:tea_wheel_changelist' %}">Return to Wheels</a>
+    </div>
+  </form>
+  {{ rows|json_script:"wheel-rows" }}
+  <script type="module" src="/wheel-controls/admin.js"></script>
+</body>
+</html>

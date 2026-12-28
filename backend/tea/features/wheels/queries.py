@@ -11,7 +11,13 @@ from django.db.models.functions import JSONObject
 
 from .models import CatalogNode, Head, Wheel, WheelTranslation, WheelVersion
 from .snapshots import build_snapshot, named_nodes, source_id, version_source
-from .types import LANGUAGES, REVIEWED_SEEDS, V1_REQUIRED, catalog_labels
+from .types import (
+    LANGUAGES,
+    PREMIUM_STYLES,
+    REVIEWED_SEEDS,
+    V1_REQUIRED,
+    catalog_labels,
+)
 
 # Hash of each frozen tree with local UUIDs replaced by exact seed
 # keys. Includes both languages, kinds, ring, colors and child order.
@@ -33,7 +39,7 @@ def published_wheels():
     return WheelVersion.objects.annotate(loaded_translations=translation_rows("pk"))
 
 
-def free_editions():
+def free_editions(hidden=()):
     """Expose the published descriptors only, never pending edits."""
     rows = (
         Wheel.objects.filter(current__premium=False)
@@ -44,8 +50,32 @@ def free_editions():
     return {
         row.pk: dict(row.current.edition, id=row.current_id)
         for row in rows
-        if row.current.selectable
+        if row.current.selectable and row.pk not in hidden
     }
+
+
+def visible_previews(head):
+    return [key for key in PREMIUM_STYLES if key not in head.hidden_choices]
+
+
+def management_rows(head):
+    hidden = head.hidden_choices
+    rows = [
+        {
+            "id": str(pk),
+            "name": option["name"],
+            "key": option["key"],
+            "style": option["style"],
+            "enabled": pk not in hidden,
+            "primary": head.default_wheel_id == pk,
+        }
+        for pk, option in free_editions().items()
+    ]
+    rows.extend(
+        {"id": key, "style": key, "enabled": key not in hidden, "primary": False}
+        for key in PREMIUM_STYLES
+    )
+    return rows
 
 
 def read_seed(name):

@@ -3,7 +3,9 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Exists, OuterRef
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import path
+from django.views.decorators.http import require_http_methods
 
 from tea.common.admin import InspectionAdmin
 
@@ -17,7 +19,14 @@ from .models import (
     WheelFamily,
     WheelVersion,
 )
-from .services import choose_default, lock_head, publish, publish_wheel
+from .queries import management_rows
+from .services import (
+    choose_default,
+    lock_head,
+    publish,
+    publish_wheel,
+    set_availability,
+)
 from .types import LANGUAGES
 
 
@@ -129,11 +138,53 @@ class FamilyInline(admin.TabularInline):
     autocomplete_fields = ("family", "parent")
 
 
+def update_choice(data):
+    choice = data.get("choice", "")
+    if choice.isascii() and choice.isdecimal() and len(choice) <= 19:
+        choice = int(choice)
+    action = data.get("action")
+    if action == "default" and isinstance(choice, int) and choice < 2**63:
+        choose_default(choice)
+    elif action in ("enable", "disable"):
+        set_availability(choice, action == "enable")
+    else:
+        raise ValidationError("Invalid wheel action.")
+
+
+@require_http_methods(["GET", "POST"])
+def availability(request):
+    error = False
+    if request.method == "POST":
+        try:
+            update_choice(request.POST)
+        except ValidationError:
+            error = True
+        else:
+            return redirect("admin:tea_wheel_availability")
+    head = get_object_or_404(Head, pk=1)
+    return render(
+        request,
+        "admin/tea/wheel/availability.html",
+        {"rows": management_rows(head), "error": error},
+        status=400 if error else 200,
+    )
+
+
 class WheelAdmin(CompositionAdmin):
     list_display = ("name", "style", "artwork_version", "premium", "current", "default")
     list_select_related = ("current",)
     actions = ("publish_selected", "set_default")
     inlines = [FamilyInline]
+
+    def get_urls(self):
+        return [
+            path(
+                "availability/",
+                self.admin_site.admin_view(availability),
+                name="tea_wheel_availability",
+            ),
+            *super().get_urls(),
+        ]
 
     def get_queryset(self, request):
         default = Head.objects.filter(pk=1, default_wheel_id=OuterRef("pk"))

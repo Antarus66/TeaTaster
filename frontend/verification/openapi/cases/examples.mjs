@@ -346,13 +346,15 @@ const successes = [
       200,
       [
         path === 'wheels/current/'
-          ? { ...wheel, alternatives: [{ ...edition, id: wheel.id }] }
+          ? { ...wheel, alternatives: [{ ...edition, id: wheel.id }], previews: ['brush'] }
           : wheel,
+        { ...wheel, previews: [] },
         { id: 1, published: date, revision: 1, root: wheel.root },
       ],
       [
         { ...wheel, edition: { ...edition, artwork_version: 0 } },
         { ...wheel, alternatives: [{ ...edition, id: 'one' }] },
+        { ...wheel, previews: ['unlisted'] },
         { ...wheel, published: 'invalid' },
         { ...wheel, revision: -1 },
         { ...wheel, root: 7 },
@@ -363,6 +365,7 @@ const successes = [
       [
         '/edition/artwork_version',
         '/alternatives/0/id',
+        '/previews/0',
         '/published',
         '/revision',
         '/root',

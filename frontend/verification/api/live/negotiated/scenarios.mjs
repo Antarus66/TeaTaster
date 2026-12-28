@@ -110,7 +110,8 @@ export async function exerciseNegotiation(call, login, member, wheel, leaf) {
   session(await read('discovery'), member.user);
   const links = self(root + 'wheels/' + wheel.id + '/');
   assert.deepEqual(envelope(await read('wheel'), links), wheel);
-  const { alternatives, ...pinned } = wheel;
+  const { alternatives, previews, ...pinned } = wheel;
+  assert.deepEqual(previews, ['brush', 'ripple', 'folds']);
   assert.equal(alternatives.length, 3);
   assert.deepEqual(envelope(await read('pinned', { id: wheel.id }), links), pinned);
   const tea = await collection(call, read);
