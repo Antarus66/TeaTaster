@@ -251,6 +251,20 @@ export const Pending: Story = {
 const retryName = /Retry save|Повторити збереження|Zkusit uložit znovu/;
 const saveName = /Save tasting|Зберегти дегустацію|Uložit degustaci/;
 
+export const DeferredTerms: Story = {
+  globals: { locale: 'en', viewport: { value: 'desktop' } },
+  args: { draft: teaCeremony, expanded: true, beforeSave: fn(() => 'review' as const) },
+  play: async ({ canvas, args, userEvent }) => {
+    const save = await canvas.findByRole('button', { name: saveName });
+    await expect(canvas.queryByText('Review terms')).not.toBeInTheDocument();
+    await expect(args.beforeSave).not.toHaveBeenCalled();
+    await userEvent.click(save);
+    await expect(args.beforeSave).toHaveBeenCalledTimes(1);
+    await expect(save).toBeEnabled();
+    await expect(canvas.getByRole('textbox', { name: 'Notes' })).toHaveValue(teaCeremony.notes);
+  },
+};
+
 export const UnconfirmedRetry: Story = {
   args: { draft: pendingDraft, expanded: true },
   play: async ({ canvas, userEvent }) => {

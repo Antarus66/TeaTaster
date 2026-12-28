@@ -101,6 +101,13 @@ for (const state of ['required', 'notice']) {
     await page.goto('/new-degustation');
     const card = page.getByRole('main');
     await expect(card.getByRole('heading', { name: 'Review terms' })).toBeVisible();
+    await expect(card.getByRole('link')).toHaveText([
+      'Operator',
+      'Privacy',
+      'Terms of use',
+      'Cookies',
+    ]);
+    await expect(card.locator('[data-landscape="terraces"]')).toHaveCount(1);
 
     if (state === 'required') {
       await expect(card.getByRole('button', { name: 'Accept terms' })).toBeDisabled();
@@ -110,9 +117,41 @@ for (const state of ['required', 'notice']) {
       await card.getByRole('button', { name: 'Close', exact: true }).click();
     }
 
+    await expect(page.getByText('Review terms', { exact: true })).toHaveCount(0);
+    const refreshed = page.waitForResponse(pattern('account/terms/'));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await refreshed;
+    await expect(page.getByLabel('Track infusions')).toBeVisible();
+    await expect(page.getByText('Review terms', { exact: true })).toHaveCount(0);
     await page.getByLabel('Profile menu').click();
     await expect(page.getByText('Sign out', { exact: true })).toBeVisible();
     expect(calls).toContain('GET');
     expect(calls).not.toContain('POST');
   });
 }
+
+test('a document mismatch cannot authorize a decision and explicit retry restores unchecked review', async ({
+  page,
+}) => {
+  let mismatched = true;
+  const methods = [];
+  await page.route(pattern('session/'), (route) => respond(route, session('Owner')));
+  await page.route(pattern('account/terms/'), (route) => {
+    methods.push(route.request().method());
+    const review = terms('required');
+
+    if (mismatched) review.documents[0].digest = '0'.repeat(64);
+
+    return respond(route, review);
+  });
+  await page.goto('/new-degustation');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('alert')).toContainText('verify the terms');
+  await expect(main.getByRole('checkbox')).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Accept terms' })).toHaveCount(0);
+  mismatched = false;
+  await main.getByRole('button', { name: 'Retry' }).click();
+  await expect(main.getByRole('checkbox')).not.toBeChecked();
+  await expect(main.getByRole('button', { name: 'Accept terms' })).toBeDisabled();
+  expect(methods.every((method) => method === 'GET')).toBe(true);
+});

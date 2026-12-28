@@ -1,5 +1,5 @@
 const { pattern, matches, dataOf } = require('#browser/shared/api/protocol.js');
-const { respond, reject } = require('#browser/shared/api/mocks.js');
+const { respond, reject, terms } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { allTeas, read } = require('#browser/shared/fixture.js');
 const { login } = require('#browser/shared/login.js');
@@ -125,8 +125,13 @@ test('lost response retries the original body once and clears matching draft', a
     await expect(page.getByText('Retry save')).toBeInViewport();
   }
 
-  await page.reload();
-
+  const agreements = await offerRenewal(page);
+  await page.getByText('Retry save').click();
+  await approve(page);
+  await expect(page.getByText('Retry save')).toBeEnabled();
+  expect(agreements).toHaveLength(1);
+  expect(await stored()).toBe(locked);
+  expect(bodies).toHaveLength(1);
   await page.getByText('Retry save').click();
   await expect(page).toHaveURL(/saved=/);
   expect(bodies[1]).toEqual(bodies[0]);
@@ -236,4 +241,85 @@ test('offline and rejected requests leave editable values, conflicts keep the pe
   await page.reload();
   await expect(page.getByLabel('Tea name')).toHaveValue('Recovery');
   await expect(page.getByText('Retry save')).toBeVisible();
+});
+
+async function offerRenewal(page) {
+  let accepted = false;
+  const agreements = [];
+  await page.route(pattern('account/terms/'), (route) => {
+    if (route.request().method() === 'POST') {
+      agreements.push(route.request().postDataJSON());
+      accepted = true;
+    }
+
+    return respond(route, terms(accepted ? 'current' : 'required'));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue without accepting' }).click();
+  await expect(page.getByText('Review terms', { exact: true })).toHaveCount(0);
+  return agreements;
+}
+
+async function approve(page) {
+  const panel = page.getByRole('main');
+  const submit = panel.getByRole('button', { name: 'Accept terms' });
+  await expect(submit).toBeDisabled();
+  await panel.getByRole('checkbox').check();
+  await submit.click();
+  await expect(page.getByRole('heading', { name: 'Review terms' })).toHaveCount(0);
+}
+
+test('Account and Save reopen deferred terms without losing a tracked tasting or submitting it', async ({
+  page,
+}) => {
+  await page.goto('/new-degustation');
+  await login(page);
+  const agreements = await offerRenewal(page);
+  let writes = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().includes('tastings/')) writes++;
+  });
+  await page.getByText('Track infusions').click();
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  const lemon = page.getByLabel('Remove Lemon · Infusion 1', { exact: true });
+  await expect(lemon).toBeVisible();
+  await page.getByLabel('Temperature (°C)').fill('82');
+  await page.getByText('New tea').click();
+  const name = 'Renewal ' + Date.now();
+  await page.getByLabel('Tea name').fill(name);
+  await page.getByLabel('Tea type').selectOption({ label: 'Oolong' });
+  const notes = page.getByRole('textbox', { name: 'Notes', exact: true });
+  await notes.fill('Honey after the first infusion');
+  const snapshot = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
+  await expect.poll(snapshot).toContain('Honey after the first infusion');
+  const original = await snapshot();
+  const visit = async (name) => {
+    await page.getByRole('button', { name: 'Profile menu' }).click();
+    await page.getByRole('menuitem', { name, exact: true }).click();
+  };
+  await visit('Account');
+  await expect(page.getByText('Privacy requests', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Review terms' }).click();
+  await page.getByRole('button', { name: 'Continue without accepting' }).click();
+  await expect(lemon).toBeVisible();
+  await visit('Settings');
+  await page.getByRole('button', { name: 'Back to tasting' }).click();
+  await expect(notes).toHaveValue('Honey after the first infusion');
+  await expect(page.getByLabel('Tea name')).toHaveValue(name);
+  await expect(page.getByLabel('Temperature (°C)')).toHaveValue('82');
+  const save = page.getByRole('button', { name: 'Save tasting' });
+  await save.click();
+  await expect(page.getByRole('heading', { name: 'Review terms' })).toHaveCount(1);
+  expect(agreements).toEqual([]);
+  expect(await snapshot()).toBe(original);
+  await approve(page);
+  await expect(lemon).toBeVisible();
+  await expect(save).toBeEnabled();
+  expect(agreements).toHaveLength(1);
+  expect(agreements[0]).toMatchObject({ accepted: true, version: '1.0.0', locale: 'en' });
+  expect(await snapshot()).toBe(original);
+  expect(writes).toBe(0);
+  await save.click();
+  await expect(page).toHaveURL(/saved=/);
+  expect(writes).toBe(1);
 });
