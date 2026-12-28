@@ -4,29 +4,15 @@ const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 const { read } = require('#browser/shared/fixture.js');
 
-test('administrator switches update the picker without replacing a tasting', async ({
-  page,
-  newPage,
-}) => {
-  test.skip(!process.env.MOCK_OAUTH || !process.env.TEST_ADMIN_PASSWORD);
-  test.setTimeout(60_000);
+async function setEnabled(control, checked) {
+  if ((await control.isChecked()) !== checked) await control.click();
 
+  await expect(control).toBeChecked({ checked });
+}
+
+async function openCatalog(page, newPage) {
   const admin = await newPage();
   const minimal = admin.getByRole('switch', { name: 'Glazed Cup' });
-  const cloudy = admin.getByRole('switch', { name: 'Cloudy Mountains' });
-  const room = admin.getByRole('switch', { name: 'Tea Room' });
-  const ripple = admin.getByRole('switch', { name: /Ripple pools/ });
-  const brush = admin.getByRole('switch', { name: /Brush wakes/ });
-  const folds = admin.getByRole('switch', { name: /Paper folds/ });
-  const trigger = page.locator('[data-trigger=gallery]');
-  const gallery = page.getByRole('dialog');
-  const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
-  async function setEnabled(control, checked) {
-    if ((await control.isChecked()) !== checked) await control.click();
-
-    await expect(control).toBeChecked({ checked });
-  }
-
   await admin.goto('/admin/tea/wheel/');
   await admin.locator('#id_username').fill('browser-admin');
   await admin.locator('#id_password').fill(process.env.TEST_ADMIN_PASSWORD);
@@ -37,6 +23,9 @@ test('administrator switches update the picker without replacing a tasting', asy
   await expect(minimal).toBeDisabled();
   await expect(admin.getByRole('status')).toContainText('7 / 7');
 
+  const trigger = page.locator('[data-trigger=gallery]');
+  const gallery = page.getByRole('dialog');
+  const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
   await enableStyles(page);
   await page.goto('/new-degustation');
   await expect(trigger).toHaveAccessibleName(/Glazed Cup/);
@@ -45,6 +34,18 @@ test('administrator switches update the picker without replacing a tasting', asy
   const before = await draft();
   expect(before).toBeTruthy();
 
+  return { admin, minimal, trigger, gallery, before, draft };
+}
+
+test('Cloudy Mountains stays pinned after hiding, a default change and a lost session', async ({
+  page,
+  newPage,
+}) => {
+  test.skip(!process.env.MOCK_OAUTH || !process.env.TEST_ADMIN_PASSWORD);
+  test.setTimeout(60_000);
+
+  const { admin, minimal, trigger, gallery, before, draft } = await openCatalog(page, newPage);
+  const cloudy = admin.getByRole('switch', { name: 'Cloudy Mountains' });
   try {
     await admin.getByRole('button', { name: 'Set as default · Cloudy Mountains' }).click();
     await expect(cloudy).toBeDisabled();
@@ -77,7 +78,29 @@ test('administrator switches update the picker without replacing a tasting', asy
     await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
     expect(await guest.evaluate(() => localStorage.getItem('tea.drafts'))).toBe(pinned);
     await page.keyboard.press('Escape');
+  } finally {
     await setEnabled(cloudy, true);
+
+    if (await minimal.isEnabled()) {
+      await admin.getByRole('button', { name: 'Set as default · Glazed Cup' }).click();
+      await expect(minimal).toBeDisabled();
+    }
+  }
+});
+
+test('administrator switches update the picker without replacing a tasting', async ({
+  page,
+  newPage,
+}) => {
+  test.skip(!process.env.MOCK_OAUTH || !process.env.TEST_ADMIN_PASSWORD);
+  test.setTimeout(60_000);
+
+  const { admin, minimal, trigger, gallery, before, draft } = await openCatalog(page, newPage);
+  const room = admin.getByRole('switch', { name: 'Tea Room' });
+  const ripple = admin.getByRole('switch', { name: /Ripple pools/ });
+  const brush = admin.getByRole('switch', { name: /Brush wakes/ });
+  const folds = admin.getByRole('switch', { name: /Paper folds/ });
+  try {
     await setEnabled(room, false);
     await setEnabled(ripple, false);
     await admin.reload();
@@ -131,7 +154,6 @@ test('administrator switches update the picker without replacing a tasting', asy
     }
 
     await setEnabled(room, true);
-    await setEnabled(cloudy, true);
     await setEnabled(ripple, true);
     await setEnabled(brush, true);
     await setEnabled(folds, true);
