@@ -1,6 +1,12 @@
-"""Keep both independent editions available after joining the catalogs."""
+"""Keep both editions after joining the catalogs."""
+
+from importlib import import_module
 
 from django.db import migrations, models
+
+protect_published_citrus = import_module(
+    "tea.migrations.0022_citrus"
+).protect_published_citrus
 
 
 class Migration(migrations.Migration):
@@ -26,4 +32,6 @@ class Migration(migrations.Migration):
                 max_length=20,
             ),
         ),
+        # Protect both branches before reversing the merge.
+        migrations.RunPython(migrations.RunPython.noop, protect_published_citrus),
     ]

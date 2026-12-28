@@ -9,7 +9,7 @@ from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
 COMBINED_MIGRATION = "0023_citrus_shino"
-COMBINED_DIGEST = "e858ae30e37768c713af70babc541ee4225482ce474f1b660fa058685350b530"
+COMBINED_DIGEST = "060cb22796280725691b720850c665cc2d3150248b834bcbe2d6635d1f228c70"
 CITRUS_MIGRATION = "0022_citrus"
 CITRUS_DIGEST = "03d5934db05638dfc06d07565cda5160257149c1a9e6a1cb1a20e340c0af58e3"
 CITRUS = dict(key="citrus", name="Citrus", style="citrus", artwork_version=1)
@@ -274,6 +274,7 @@ def extend_http(projected):
                     ROOM | {"id": 2},
                     LOTUS | {"id": 3},
                     SHINO | {"id": 6},
+                    CITRUS | {"id": 7},
                 ],
                 previews=PREVIEWS,
             )
