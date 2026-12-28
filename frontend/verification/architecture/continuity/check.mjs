@@ -23,8 +23,38 @@ function list(command, ...args) {
   );
 }
 
+function browserIds(...options) {
+  const report = list('playwright', 'test', '--list', '--reporter=json', ...options);
+  return journeys(report, 'browser').map((test) => test.id);
+}
+
+function checkShard(shard, results) {
+  const shards = ['--shard=1/2', '--shard=2/2'];
+
+  if (!shards.includes(shard)) throw Error('Unknown browser shard');
+
+  const all = browserIds();
+  const groups = shards.map((option) => browserIds(option));
+  const selected = groups[shards.indexOf(shard)];
+
+  // Account for every discovered test, including repeated titles and new cases.
+  check('browser', all);
+  compare(all, groups.flat());
+  compare(groups.flat(), all);
+  compare(selected, results);
+  compare(
+    results.map((test) => test.id),
+    selected,
+  );
+  console.log('COVERAGE', shard, results.length, 'passed of', all.length);
+}
+
 if (process.argv.includes('--browser')) {
-  check('browser', journeys(read('test-results/browser.json'), 'browser'));
+  const results = journeys(read('test-results/browser.json'), 'browser');
+  const shard = process.argv.find((arg) => arg.startsWith('--shard='));
+
+  if (shard) checkShard(shard, results);
+  else check('browser', results);
 } else {
   for (const [key, items] of Object.entries(artifacts())) {
     check(key, items);
@@ -40,8 +70,5 @@ if (process.argv.includes('--browser')) {
     check(root, journeys(read(root + '/test-results/' + root + '.json'), root));
   }
 
-  check(
-    'browser',
-    journeys(list('playwright', 'test', '--list', '--reporter=json'), 'browser').map((t) => t.id),
-  );
+  check('browser', browserIds());
 }

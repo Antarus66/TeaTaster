@@ -1,54 +1,51 @@
 #!/usr/bin/env bash
 set -euo pipefail
-unset TEA_SECOND_GATEWAY
-export MOCK_OAUTH=1 TEST_ADMIN_PASSWORD
+
+# CI assigns each shard a separate runner and a fresh database. With no
+# argument, reproduce both shards in a single, full local run.
+shard=${1:-all}
+case "$shard" in
+  1/2|2/2|all) ;;
+  *) echo "Expected 1/2, 2/2 or all" >&2; exit 2 ;;
+esac
+export MOCK_OAUTH=1 PORT=0 TEST_ADMIN_PASSWORD
 export LAUNCHDARKLY_SDK_KEY='' FEATURE_FLAGS_FILE='' TEA_TEST_FLAGS=off
 TEST_ADMIN_PASSWORD="$(openssl rand -hex 24)"
-project="tea-ci-${GITHUB_RUN_ID:-$$}-${GITHUB_RUN_ATTEMPT:-1}"
-first=(docker compose -p "$project" -f compose.yaml -f compose.test.yaml)
-second=(docker compose -p "$project-second" -f compose.yaml -f compose.test.yaml)
-export PORT=0
-cleanup() {
-  local failed=0
-  "${first[@]}" down -v --remove-orphans || failed=1
-  "${second[@]}" down -v --remove-orphans || failed=1
-  return "$failed"
-}
-trap cleanup EXIT
+project="tea-ci-${GITHUB_RUN_ID:-$$}-${GITHUB_RUN_ATTEMPT:-1}-${shard%/*}"
+stack=(docker compose -p "$project" -f compose.yaml -f compose.test.yaml)
+trap '"${stack[@]}" down -v --remove-orphans' EXIT
 
-(cd frontend && npm ci && npx playwright install --with-deps chromium)
-export DJANGO_SUPERUSER_PASSWORD="$TEST_ADMIN_PASSWORD"
-start() {
-  "$@" up -d --build --wait --wait-timeout 180 gateway
-  "$@" exec -T -e DJANGO_SUPERUSER_PASSWORD api python manage.py createsuperuser --noinput --username browser-admin --email browser@example.invalid
-}
 origin() {
   local address
-  address=$("$@" port gateway 80)
+  address=$("${stack[@]}" port gateway 80)
   [[ "$address" =~ ^127\.0\.0\.1:[1-9][0-9]{0,4}$ ]] || return 1
   curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "http://$address/" >/dev/null || return 1
   echo "http://$address"
 }
 
-start "${first[@]}" &
-first_pid=$!
-start "${second[@]}" &
-second_pid=$!
-failed=0
-wait "$first_pid" || failed=1
-wait "$second_pid" || failed=1
-if ((failed)); then exit 1; fi
-
-BASE_URL=$(origin "${first[@]}")
-second_url=$(origin "${second[@]}")
+if [[ "$shard" == all ]]; then (cd frontend && npm ci); fi
+(cd frontend && npx playwright install --with-deps chromium --only-shell)
+"${stack[@]}" up -d --build --wait --wait-timeout 180 gateway
+export DJANGO_SUPERUSER_PASSWORD="$TEST_ADMIN_PASSWORD"
+"${stack[@]}" exec -T -e DJANGO_SUPERUSER_PASSWORD api python manage.py createsuperuser --noinput --username browser-admin --email browser@example.invalid
+BASE_URL=$(origin)
 export BASE_URL
-(cd frontend && TEA_SECOND_GATEWAY="$second_url" npm run verify:journeys)
+if [[ "$shard" == all ]]; then
+  (cd frontend && npm run verify:journeys)
+else
+  (
+    cd frontend
+    PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/browser.json npx playwright test --reporter=list,json --shard="$shard"
+    node verification/architecture/continuity/check.mjs --browser --shard="$shard"
+  )
+fi
 
-# Switch flags only after both workers have finished and coverage has passed.
+# Only the second runner needs to repeat the style suite with flags enabled.
+if [[ "$shard" == 1/2 ]]; then exit 0; fi
 export FEATURE_FLAGS_FILE=tea/tests/flags.json TEA_TEST_FLAGS=on
-"${first[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 120 api
-"${first[@]}" restart gateway
+"${stack[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 120 api
+"${stack[@]}" restart gateway
 # Docker can allocate a new host port when the gateway restarts.
-BASE_URL=$(origin "${first[@]}")
+BASE_URL=$(origin)
 curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$BASE_URL/api/v1/ready/" >/dev/null
 (cd frontend && npx playwright test browser/profile/style-release.spec.js)

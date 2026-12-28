@@ -91,17 +91,22 @@ Never treat candidate generation as a successful comparison.
 
 ## Integration checks
 
-To reproduce CI from the root, run `bash testing/deployment/journeys.sh`.
-It installs browser dependencies and starts two independent Compose
-projects. Account and tasting use the first gateway. The other specs use
-the second. The complementary filters preserve the original test names
-and a single report. Never point both workers at a shared database.
-The script discovers the new gateway address after the flag restart
-and removes both projects when it exits.
+Run `bash testing/deployment/journeys.sh` from the root for a complete
+local run. It installs dependencies, starts a disposable Compose project,
+rediscovers the gateway port after the flag restart and removes the project
+when it exits.
 
-For the concurrent offline catalog, run
-`TEA_PARALLEL_CATALOG=1 npm run verify:frontend` from `frontend/`.
-The catalog and browser suites default to one worker locally.
+CI runs Playwright shards `1/2` and `2/2` on separate runners. To reproduce
+one, run `npm ci` in `frontend/`, then `bash testing/deployment/journeys.sh 1/2`
+or `bash testing/deployment/journeys.sh 2/2` from the root. Use separate
+checkouts for concurrent runs. Each shard compares the two lists with full
+test discovery and checks every assigned result, including new cases and
+repeated names. The second shard also runs the flag-on style checks.
+
+CI runs `npm run verify:source` and `npm run verify:output` independently.
+Run `TEA_PARALLEL_CATALOG=1 npm run verify:frontend` from `frontend/` to run
+both in sequence with two offline Storybook workers. The catalog and
+browser suites default to one worker locally.
 
 Follow the [disposable Compose setup](../../README.md) with mock OAuth.
 Supply TEST_ADMIN_PASSWORD for the local browser-admin fixture before running

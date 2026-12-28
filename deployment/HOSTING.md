@@ -70,14 +70,17 @@ archives from main expire after three days. Trust only a completed push run
 with all checks passing. Compare the billing dashboard against job durations,
 artifact sizes and retention after the first real PR. No CI success opens access.
 
-Three jobs also run independent work in parallel on their own runners.
+The six jobs share the work across independent runners.
 
-- Frontend uses two offline Storybook workers. Board references, unit
-  tests, production build and coverage checks keep their existing gates.
-- Browser starts two disposable Compose projects on separate loopback ports.
-  Each Playwright worker has its own database. The shared report must pass
-  coverage before the feature flag switches. The full account journey
-  runs on a separate fresh stack. See the [browser guide](../frontend/verification/README.md#integration-checks).
+- Workflow integrity checks frontend architecture, formatting, lint and
+  types. Frontend architecture runs unit tests, two offline Storybook
+  workers, the board comparisons, the production build and coverage checks.
+  Run `npm run verify:frontend` locally to check both parts in order.
+- Live API contract runs the first browser shard after checking both flag
+  states. Browser runs the second shard, repeats the flag-on cases and
+  checks the full account journey on a fresh stack. Each shard has its own
+  database and verifies its results against current test discovery. Both
+  jobs must succeed. See the [browser guide](../frontend/verification/README.md#integration-checks).
 - Containers and recovery runs three groups in separate disposable projects.
   Database access and privacy, removal replay and retention, and startup
   and restore each keep their internal order. All groups must finish and
