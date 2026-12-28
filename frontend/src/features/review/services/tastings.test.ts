@@ -4,7 +4,7 @@ import { offered } from '#verification/openapi/cases/controls.mjs';
 import { savedTasting } from '@/features/review/models/savedTasting';
 import { readReview } from '@/features/review/services/tastings';
 import type { DetailResponse } from '@/features/review/types/resources';
-import { adapt } from '@/shared/models/tasting';
+import { adapt, projectReview } from '@/shared/models/tasting';
 import { navigate, resetDiscovery } from '@/shared/http';
 
 const leaf = 'ae29d35d-34d4-40a5-98cd-81914da5eea1';
@@ -48,6 +48,38 @@ test('detail preserves the pinned wheel and dates and retains fallback for unusa
   expect(review).not.toHaveProperty('notes');
   expect(adapt(review.wheel)?.leaves()[0].name).toBe('Rose');
   expect(adapt({ ...review.wheel, root: null })).toBeNull();
+});
+
+test('a private revision 4 cannot fall back to a public revision and root', () => {
+  const name = 'cloudy-mountains';
+  const edition = { key: name, style: name, name: 'Cloudy Mountains', artwork_version: 1 };
+  const labels = { color: '', en: 'Rose', ua: 'Троянда', cs: 'Růže' };
+  const rose = { ...labels, kind: 'leaf' as const, id: leaf };
+  const group = { ...labels, kind: 'category' as const, id: 'group', children: [rose] };
+  const family = { ...group, id: 'family', children: [group] };
+  const wheel = {
+    ...result.wheel,
+    revision: 4,
+    edition,
+    root: { color: 'white', children: [family] },
+  };
+  function project(source: DetailResponse['wheel']) {
+    const saved = savedTasting({ ...result, wheel: source });
+    expect(saved.tea.name).toBe(result.tea.name);
+    expect(saved.groups).toEqual(result.groups);
+    return projectReview(saved, 'en', (key) => key).tree;
+  }
+  expect(project(wheel)?.leaves()[0].id).toBe(leaf);
+
+  for (const fields of [['id'], ['edition'], ['id', 'edition'], ['id', 'edition', 'published']]) {
+    const incomplete = { ...wheel };
+    fields.forEach((field) => Reflect.deleteProperty(incomplete, field));
+    expect(project(incomplete)).toBeNull();
+  }
+
+  for (const changes of [{ id: 0 }, { edition: { ...edition, style: 'classic' } }]) {
+    expect(project({ ...wheel, ...changes })).toBeNull();
+  }
 });
 
 test('correction only serializes metadata, leaving observations and the source group intact', async () => {

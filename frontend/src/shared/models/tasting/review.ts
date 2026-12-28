@@ -3,9 +3,9 @@ import { AromaTree, reviewRoot } from '@/shared/models/wheel';
 
 import type { Display, Measurement, Metrics } from '@/shared/types/tasting';
 
-export function adapt(wheel: Display['wheel']) {
+export function adapt(wheel: Display['wheel'], owner = false) {
   try {
-    return new AromaTree(reviewRoot(wheel));
+    return new AromaTree(reviewRoot(wheel, owner));
   } catch {
     return null;
   }
@@ -31,7 +31,8 @@ export function readings(group: Metrics, label: (key: string) => string): Measur
 type ReviewChoice = { id: string; numbers: number[]; label: string; color: string };
 
 export function projectReview(result: Display, language: string, label: (key: string) => string) {
-  const tree = adapt(result.wheel);
+  // A private result stays private even when its wheel is missing all metadata.
+  const tree = adapt(result.wheel, 'id' in result);
   const leaves = new Map(tree?.leaves().map((leaf) => [leaf.id, leaf]));
   const used = new Map<string, number[]>();
   const groups = [...result.groups]

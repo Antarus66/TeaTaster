@@ -1,11 +1,5 @@
 import { AromaTree } from '@/shared/models/wheel/AromaTree';
-import { resolveDrawing, type FamilyDrawing } from '@/shared/models/wheel/publication/edition';
-import type { WheelEdition } from '@/shared/types/wheel';
-
-// Public results use revision alone. Admin preview rows may omit edition fields.
-export function isFlowing(edition?: Partial<WheelEdition>, revision?: number): boolean {
-  return resolveDrawing(edition, revision) === 'flowing';
-}
+import type { FamilyDrawing } from '@/shared/models/wheel/publication/edition';
 
 function categories(parent: AromaTree) {
   return parent.children.map((node) => {

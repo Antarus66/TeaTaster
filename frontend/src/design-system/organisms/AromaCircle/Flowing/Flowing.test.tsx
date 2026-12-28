@@ -16,8 +16,8 @@ it('shares a cached surface by geometry and palette while keeping SVG IDs local'
 
   const { container } = render(
     <>
-      <AromaCircle flowing width={300} aromaTree={flowingTree} miniature />
-      <AromaCircle flowing width={300} aromaTree={flowingTree} projection />
+      <AromaCircle face="flowing" width={300} aromaTree={flowingTree} miniature />
+      <AromaCircle face="flowing" width={300} aromaTree={flowingTree} projection />
     </>,
   );
   const ids = Array.from(container.querySelectorAll('[id]'), (node) => node.id);
@@ -39,7 +39,7 @@ it.each(['en', 'ua', 'cs'])(
       return (
         <FlowingProvider>
           <AromaCircle
-            flowing
+            face="flowing"
             width={width}
             aromaTree={flowingTree}
             selected={['sample-2-8']}
@@ -94,7 +94,7 @@ it('activates a leaf once and keeps intensity independent of inspection', () => 
   const { container } = render(
     <FlowingProvider>
       <AromaCircle
-        flowing
+        face="flowing"
         width={760}
         aromaTree={flowingTree}
         onPick={pick}
@@ -122,7 +122,7 @@ it('activates a leaf once and keeps intensity independent of inspection', () => 
 it('keeps review groups inspectable and leaves read-only', () => {
   const { container } = render(
     <FlowingProvider>
-      <AromaCircle flowing width={760} aromaTree={flowingTree} selected={['sample-2-8']} />
+      <AromaCircle face="flowing" width={760} aromaTree={flowingTree} selected={['sample-2-8']} />
     </FlowingProvider>,
   );
   const group = container.querySelectorAll('[data-tier=group]')[8];

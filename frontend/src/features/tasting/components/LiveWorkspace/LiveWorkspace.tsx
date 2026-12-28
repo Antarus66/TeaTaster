@@ -12,7 +12,7 @@ import {
   ScrollToolbar,
   Text,
 } from '@/design-system';
-import { isFlowing } from '@/shared/models/wheel';
+import { familyDrawing } from '@/shared/models/wheel';
 import { phoneWheel } from '@/shared/utils/wheelSize';
 import { useSquare } from '@/shared/hooks';
 import type { api } from '@/shared/http';
@@ -130,7 +130,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
     </ScrollPanel>
   );
 
-  const flowing = isFlowing(draft?.wheel.edition, draft?.wheel.revision);
+  const face = familyDrawing(draft?.wheel.edition, draft?.wheel.revision);
   const selectionsPanel = (
     <ScrollPanel
       title={t('ui.selections')}
@@ -140,11 +140,19 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       toolbar={!dimensions.wide && tracking}
     >
       {!phone && !noticeInDetails && notice}
-      {flowing && tree && draft && !draft.pending && (
-        <LiveWheel draft={draft} size="browser" tree={tree} picks={picks} group={group} />
+      {face && tree && draft && !draft.pending && (
+        <LiveWheel
+          face={face}
+          draft={draft}
+          size="browser"
+          tree={tree}
+          picks={picks}
+          group={group}
+        />
       )}
       {draft && !draft.pending && (
         <AromaList
+          withBrowser={!!face}
           selected={picks}
           decoration={showArt && <Landscape scene="valley" />}
           {...(phone ? panes.disclosure : {})}
@@ -170,7 +178,14 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
         {detailsPanel}
         <div className={`circle ${workspaceStyles.circle}`} ref={ref}>
           {editable && size > 0 && tree && draft && (
-            <LiveWheel draft={draft} size={size} tree={tree} picks={picks} group={group} />
+            <LiveWheel
+              face={face}
+              draft={draft}
+              size={size}
+              tree={tree}
+              picks={picks}
+              group={group}
+            />
           )}
         </div>
         {phone && notice ? (

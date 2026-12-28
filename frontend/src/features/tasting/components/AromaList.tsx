@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { isFlowing, type Aroma } from '@/shared/models/wheel';
+import type { Aroma } from '@/shared/models/wheel';
 import { visibleGroups, type GroupDisclosure } from '@/features/tasting/models/infusions/groups';
 
 import { SelectionTray } from '@/features/tasting/components/SelectionTray/SelectionTray';
@@ -11,7 +11,7 @@ import { useDraft } from '@/features/tasting/hooks/useDraft';
 export default function AromaList({
   selected,
   ...props
-}: { selected: Aroma[]; decoration?: React.ReactNode } & GroupDisclosure) {
+}: { selected: Aroma[]; withBrowser: boolean; decoration?: React.ReactNode } & GroupDisclosure) {
   const { draft, edit } = useDraft();
   const { i18n } = useTranslation();
 
@@ -23,7 +23,6 @@ export default function AromaList({
   return (
     <SelectionTray
       {...props}
-      flowing={isFlowing(draft.wheel.edition, draft.wheel.revision)}
       rows={visibleGroups(draft, selected, i18n.language)}
       remove={removeAroma}
     />

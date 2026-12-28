@@ -5,8 +5,9 @@ export {
   familyDrawing,
   type FamilyDrawing,
 } from '@/shared/models/wheel/publication/edition';
-export { compactWheel, flowingLayout, isFlowing } from '@/shared/models/wheel/flowing';
+export { compactWheel, flowingLayout } from '@/shared/models/wheel/flowing';
 export {
+  isRetiredOffer,
   missingLanguages,
   validateWheel,
   publishedWheel,
