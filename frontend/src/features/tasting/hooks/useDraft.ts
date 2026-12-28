@@ -5,6 +5,8 @@ import type { Draft } from '@/features/tasting/models/draft';
 type State = {
   ready: boolean;
   draft?: Draft;
+  choosing?: boolean;
+  retryStorage?: () => void;
   clear?: (draft: Draft) => Promise<void>;
   start: (tea?: number, leaf?: string) => void;
   edit: (change: (d: Draft) => Draft, stillCurrent?: () => boolean) => Promise<boolean>;

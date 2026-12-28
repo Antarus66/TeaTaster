@@ -1,16 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ArchiveDrawer, Divider, Heading, Text } from '@/design-system';
 import {
-  ActionRow,
-  Alert,
-  ArchiveDrawer,
-  Button,
-  Checkbox,
-  Divider,
-  Heading,
-  Text,
-} from '@/design-system';
+  DraftControls,
+  type LocalDraftProps,
+} from '@/features/sharing/components/DraftControls/DraftControls';
 import { useGrant } from '@/features/sharing/components/PrivacyDrawer/useGrant';
 import type { GrantManager } from '@/features/sharing/types/api';
 import { ConfirmAction } from '@/features/sharing/components/PrivacyDrawer/ConfirmAction';
@@ -20,9 +15,7 @@ type Controls = {
   close: () => void;
   tea?: string;
   manage?: GrantManager;
-  onExit?: (value?: boolean) => Promise<boolean>;
-  draft: 'empty' | 'available' | 'pending' | 'unavailable';
-  clear: () => Promise<void>;
+  drafts: LocalDraftProps;
   copy: (url: string) => Promise<void>;
 };
 
@@ -34,105 +27,22 @@ const stack = {
   overflowWrap: 'anywhere',
 } as const;
 
-function useDraftPreference(onExit: Controls['onExit'], setBusy: (busy: boolean) => void) {
-  const [forget, setForget] = useState<boolean>();
-  const [draftError, failDraft] = useState(false);
-  const [readOnOpen] = useState(() => onExit);
-
-  useEffect(() => {
-    let live = true;
-
-    if (readOnOpen) {
-      readOnOpen()
-        .then((value) => live && setForget(value))
-        .catch(() => live && failDraft(true));
-    }
-
-    return () => {
-      live = false;
-    };
-  }, [readOnOpen]);
-
-  async function updateDraft(action: () => Promise<void>) {
-    setBusy(true);
-    failDraft(false);
-    try {
-      await action();
-    } catch {
-      failDraft(true);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const togglePreference = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!onExit) return;
-
-    const checked = event.target.checked;
-    void updateDraft(async () => setForget(await onExit(checked)));
-  };
-
-  const retryPreference = () =>
-    updateDraft(async () => {
-      if (onExit) setForget(await onExit());
-    });
-
-  return { forget, draftError, updateDraft, togglePreference, retryPreference };
-}
-
-export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }: Controls) {
+export function PrivacyDrawer({ close, tea, manage, drafts, copy }: Controls) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const link = useGrant({ manage, copy, busy, setBusy });
-  const { forget, draftError, updateDraft, togglePreference, retryPreference } = useDraftPreference(
-    onExit,
-    setBusy,
-  );
-  const [confirm, ask] = useState<{ action: 'revoke' | 'clear'; run: () => Promise<void> }>();
+  const [confirm, ask] = useState(false);
   const revoke = useRef<HTMLButtonElement>(null);
-  const remove = useRef<HTMLButtonElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
-  const local = useRef<HTMLHeadingElement>(null);
 
-  function focus(action: 'clear' | 'revoke') {
-    requestAnimationFrame(() => {
-      const target =
-        action === 'clear'
-          ? (remove.current ?? local.current)
-          : (revoke.current ?? primary.current);
-      target?.focus();
-    });
-  }
+  const requestRevoke = () => ask(true);
 
-  const requestRevoke = () => ask({ action: 'revoke', run: () => link.change('revoke') });
-
-  const sharing = manage && (
-    <>
-      <Text tone="muted">{t('ui.share')}</Text>
-      <section style={stack}>
-        <Heading level={3} size="card">
-          {tea}
-        </Heading>
-        <GrantControls
-          link={link}
-          busy={busy}
-          primary={primary}
-          revoke={revoke}
-          onRevoke={requestRevoke}
-        />
-      </section>
-      <Divider />
-    </>
-  );
+  const stopSharing = () => link.change('revoke');
 
   const finishAction = () => {
-    if (!confirm) return;
-
-    ask(undefined);
-    focus(confirm.action);
+    ask(false);
+    requestAnimationFrame(() => (revoke.current ?? primary.current)?.focus());
   };
-
-  const requestClear = () => ask({ action: 'clear', run: () => updateDraft(clear) });
 
   return (
     <ArchiveDrawer
@@ -141,60 +51,40 @@ export function PrivacyDrawer({ close, tea, manage, onExit, draft, clear, copy }
       closeLabel={t('ui.close')}
       onClose={close}
     >
-      {confirm ? (
-        <div style={stack}>
+      <div style={stack}>
+        {confirm ? (
           <ConfirmAction
-            action={confirm.action}
+            action="revoke"
             tea={tea}
             busy={busy}
-            run={confirm.run}
+            run={stopSharing}
             finish={finishAction}
           />
-        </div>
-      ) : (
-        <div style={stack}>
-          {sharing}
-          {manage && <Text tone="muted">{t('ui.localDrafts')}</Text>}
-          <section style={stack}>
-            <Heading ref={local} tabIndex={-1} level={3} size="card">
-              {t(
-                draft === 'empty'
-                  ? 'ui.noDraft'
-                  : draft === 'unavailable'
-                    ? 'ui.draftError'
-                    : 'ui.draftAvailable',
-              )}
-            </Heading>
-            <Text tone="muted">{t('ui.draftPrivacy')}</Text>
-            {draft === 'pending' && <Text role="status">{t('ui.pendingRetained')}</Text>}
-            {onExit && (
-              <label>
-                <Checkbox
-                  disabled={busy || forget === undefined}
-                  checked={forget ?? false}
-                  onChange={togglePreference}
-                />{' '}
-                {t('ui.clearOnExit')}
-              </label>
+        ) : (
+          <>
+            {manage && (
+              <>
+                <Text tone="muted">{t('ui.share')}</Text>
+                <section style={stack}>
+                  <Heading level={3} size="card">
+                    {tea}
+                  </Heading>
+                  <GrantControls
+                    link={link}
+                    busy={busy}
+                    primary={primary}
+                    revoke={revoke}
+                    onRevoke={requestRevoke}
+                  />
+                </section>
+                <Divider />
+                <Text tone="muted">{t('ui.localDrafts')}</Text>
+              </>
             )}
-            {draft === 'available' && (
-              <ActionRow>
-                <Button ref={remove} disabled={busy} onClick={requestClear}>
-                  {t('ui.clearDraft')}
-                </Button>
-              </ActionRow>
-            )}
-            {(draftError || draft === 'unavailable') && (
-              <Alert>
-                {t('ui.draftPrivacyError')}{' '}
-                <Button onClick={draft === 'unavailable' ? close : retryPreference}>
-                  {t(draft === 'unavailable' ? 'ui.close' : 'ui.retry')}
-                </Button>
-              </Alert>
-            )}
-          </section>
-        </div>
-      )}
+            <DraftControls {...drafts} activity={{ busy, setBusy }} />
+          </>
+        )}
+      </div>
     </ArchiveDrawer>
   );
 }

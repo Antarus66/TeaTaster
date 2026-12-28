@@ -110,6 +110,8 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
 
   const ready = !!records && !busy;
   const draft = records?.length === 1 ? records[0] : undefined;
+  const choosing = !!records && records.length > 1;
+  const retryStorage = error === 'ui.draftError' ? retry : undefined;
 
   const startTasting = (tea?: number, leaf?: string) => {
     if (!ready || initializing.current) return;
@@ -140,6 +142,8 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       value={{
         draft,
         ready,
+        choosing,
+        retryStorage,
         acknowledge,
         clear,
         start: startTasting,
@@ -148,7 +152,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       }}
     >
       {children}
-      <Dialog open={!!records && records.length > 1}>
+      <Dialog open={choosing}>
         <DialogTitle>{t('ui.chooseDraft')}</DialogTitle>
         {draftButtons}
       </Dialog>
@@ -157,7 +161,9 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         <Button onClick={resume}>{t('ui.resume')}</Button>
         <Button onClick={begin}>{t('ui.discard')}</Button>
       </Dialog>
-      {error && <DraftNotice message={t(error)} retry={retry} reload={reload} />}
+      {error && !(retryStorage && router.pathname === '/settings') && (
+        <DraftNotice message={t(error)} retry={retry} reload={reload} />
+      )}
     </DraftContext.Provider>
   );
 }
