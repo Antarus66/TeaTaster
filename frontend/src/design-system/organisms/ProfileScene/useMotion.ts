@@ -22,6 +22,10 @@ export function useMotion(
   }, [pose]);
 
   useLayoutEffect(() => {
+    // A cold 3D import must not move or reset the current wheel or zoomed plan.
+    // On failure settle on the plan so a retry never animates from a lost scene.
+    if (waiting && !unavailable) return;
+
     const from = current.current;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const start = performance.now();

@@ -10,7 +10,8 @@ test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
 const pick = (page, name) => page.locator('[data-ring=outer][aria-label="' + name + '"]');
 
-async function inspect(page, tracking) {
+async function inspect(page, tracking, flowing) {
+  const count = tracking ? (flowing ? 8 : 7) : 6;
   await tab(page, 'Taste profile').click();
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
 
@@ -21,13 +22,13 @@ async function inspect(page, tracking) {
   }
 
   const plan = page.locator('[data-ready="2d"]');
-  await expect(plan).toHaveAttribute('data-points', tracking ? '7' : '6');
+  await expect(plan).toHaveAttribute('data-points', String(count));
   const table = page.getByRole('table');
   await expect(table).toBeVisible();
   const names = await table
     .locator('button[aria-label*="Intensity"]')
     .evaluateAll((cells) => cells.map((c) => c.getAttribute('aria-label')).sort());
-  expect(names).toHaveLength(tracking ? 7 : 6);
+  expect(names).toHaveLength(count);
   expect(names.filter((n) => n.includes('Intensity unset'))).toHaveLength(tracking ? 2 : 6);
 
   if (tracking) {
@@ -42,20 +43,43 @@ async function inspect(page, tracking) {
   // Compare actual rendered marks at the same viewport and camera, independently
   // of private header and footer actions or the presentation of the tea name.
   const snapshot = () =>
-    page.locator('[data-ready] canvas').evaluate((canvas) => canvas.toDataURL());
+    page.locator('[data-ready] canvas[role=img]').evaluate((canvas) => canvas.toDataURL());
   const flat = await snapshot();
   await tab(page, 'Taste evolution 3D').click();
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
-  await expect(page.locator('[data-ready="3d"]')).toHaveAttribute(
-    'data-points',
-    tracking ? '7' : '6',
-  );
+  await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-points', String(count));
   await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toBeChecked();
   const tower = await snapshot();
+  const layer = page.locator('[data-ready="3d"] canvas[aria-hidden=true]');
+  const glazed = await page.locator('[data-ready="3d"] svg[data-flowing=true]').count();
+  await expect(layer).toHaveCount(glazed);
+  const composite = glazed
+    ? await layer.evaluate((canvas) => {
+        const image = document.createElement('canvas');
+        image.width = canvas.width;
+        image.height = canvas.height;
+        const context = image.getContext('2d');
+        context.drawImage(canvas, 0, 0);
+        const pixels = context.getImageData(0, 0, image.width, image.height);
+
+        if (!pixels.data.some((value, i) => i % 4 === 3 && value > 0)) {
+          throw Error('Blank glazed surface');
+        }
+
+        context.drawImage(
+          canvas.parentElement.querySelector('canvas[role=img]'),
+          0,
+          0,
+          image.width,
+          image.height,
+        );
+        return image.toDataURL();
+      })
+    : undefined;
   expect(flat === tower).toBe(false);
   await tab(page, 'Full wheel').click();
 
-  return { flat, tower, names };
+  return { flat, tower, composite, names };
 }
 
 for (const { tracking, flowing } of [
@@ -104,6 +128,14 @@ for (const { tracking, flowing } of [
         await expect(page.locator('.tray [aria-current=true]')).toContainText('Infusion 3');
         await pick(page, 'Lemon').press('Enter');
         await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
+
+        // Keep the 1–3 gap and add an actual 3–4 ribbon for the composite comparison.
+        if (flowing) {
+          await step.fill('4');
+          await step.press('Enter');
+          await expect(step).toHaveValue('4');
+          await pick(page, 'Lemon').press('3');
+        }
       } else {
         await toggle.click();
         await expect(toggle).not.toBeChecked();
@@ -113,18 +145,22 @@ for (const { tracking, flowing } of [
       await page.getByText('New tea', { exact: true }).click();
       await page.getByLabel('Tea name').fill('Profile ' + Date.now());
       await page.getByLabel('Tea type').selectOption({ label: 'Green' });
-      const before = await inspect(page, tracking);
+      const before = await inspect(page, tracking, flowing);
       const sent = page.waitForRequest(
         (r) => r.method() === 'POST' && r.url().endsWith(endpoint('tastings/')),
       );
       await page.getByText('Save tasting', { exact: true }).click();
       const { groups } = (await sent).postDataJSON();
-      expect(groups.map((g) => g.number)).toEqual(tracking ? [1, 3] : [undefined]);
+      expect(groups.map((g) => g.number)).toEqual(
+        tracking ? (flowing ? [1, 3, 4] : [1, 3]) : [undefined],
+      );
       expect(groups[0].intensities).toEqual(
         tracking ? Object.fromEntries(ids.slice(0, 5).map((id, i) => [id, i + 1])) : undefined,
       );
 
       if (tracking) expect(groups[1].intensities).toBeUndefined();
+
+      if (tracking && flowing) expect(groups[2].intensities).toEqual({ [ids[0]]: 3 });
 
       await expect(page).toHaveURL(/saved=/);
       const id = new URL(page.url()).searchParams.get('saved');
@@ -133,10 +169,11 @@ for (const { tracking, flowing } of [
           await expect(viewer.locator('svg[data-flowing=true] [data-ring]')).toHaveCount(136);
         }
 
-        const views = await inspect(viewer, tracking);
+        const views = await inspect(viewer, tracking, flowing);
         expect(views.names).toEqual(before.names);
         expect(views.flat === before.flat, 'plan pixels match').toBe(true);
         expect(views.tower === before.tower, 'tower pixels match').toBe(true);
+        expect(views.composite === before.composite, 'glazed material and marks match').toBe(true);
       };
       await page.goto('/tastings/' + id);
       await compare(page);

@@ -18,8 +18,9 @@ function anchors(frame: Projection, marks: Mark[], selection: Selection) {
       mark.x >= frame.span ||
       mark.y <= 0 ||
       mark.y >= frame.height
-    )
-      {continue;}
+    ) {
+      continue;
+    }
 
     const previous = strongest.get(mark.point.id);
 

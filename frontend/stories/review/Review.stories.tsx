@@ -1,3 +1,4 @@
+import { glazedCup } from '@stories/profile/glazedCup';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
@@ -451,3 +452,24 @@ export const UnavailableDrawing: Story = {
 };
 
 export const TermsUpdate: Story = { args: { result: saved, withNotice: true } };
+
+const springCup = { ...profileResult, wheel: flowingDraft.wheel, groups: glazedCup.groups };
+
+export const PearlTrails: Story = {
+  args: { result: springCup },
+  play: projection('2d'),
+};
+
+export const GlazeRibbons: Story = {
+  args: { result: springCup },
+  play: projection('3d'),
+};
+
+export const PublicGlazeRibbons: Story = {
+  args: {
+    shared: true,
+    result: { ...springCup, wheel: { root: flowingDraft.wheel.root, revision: 3 } },
+  },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+  play: projection('3d'),
+};

@@ -126,3 +126,13 @@ public. Czech offline shows the temporary English fallback for a legacy
 wheel. Czech assignment opens the matrix. Pages / History / Czech history
 shows Citron and Citronová kůra under one ID. Preview language changes are
 local to the catalog. See the [review guide](../../openspec/changes/archive/2026-12-26-add-czech-language/terminology.md).
+
+## Glazed Cup inspection
+
+In Pages / Review and Pages / Live tasting, **Pearl trails** and **Glaze
+ribbons** use the six infusions in `profile/glazedCup.ts`. Check the 39
+occurrences on the same wheel before and after a save. Trace Moss and
+confirm that its ribbon breaks at infusion 4. **Public glaze ribbons**
+resolves the drawing from revision 3 alone. Organisms / Profile scene
+adds untracked, sparse, dense, empty and graphics recovery examples.
+The earlier Flowing hues examples keep their 32-point fixture.

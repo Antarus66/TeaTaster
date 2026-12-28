@@ -40,9 +40,9 @@ After groups 2 and 3, one integrator owns `ProfileScene`, shared paint dispatch,
 
 After group 4, the tasting and review story files can be updated independently. One owner coordinates the browser suites, parity assertions and story catalog documentation.
 
-- [ ] 5.1 Exercise the production workspace in `stories/tasting/LiveTasting.stories.tsx` and `stories/review/Review.stories.tsx`. Add or update typed coverage for guest, member, owner and public views. Verify the pinned artwork with the picker enabled and hidden and document the permanent references in `stories/README.md`.
-- [ ] 5.2 Update affected browser tests to target the interactive layer explicitly. Retain the exact marker comparison in `browser/profile/profile-parity.spec.js` and verify the completed composite independently through save, first review, reload and public sharing for tracked and untracked tastings. Confirm unchanged saved fields and no additional public requests for private data.
-- [ ] 5.3 From `frontend/`, run `npm run storybook` and compare the production pages with all four [revision 1 captures](design.md#selected-design) and both original stories where available. Check English, Ukrainian and Czech on desktop and phone, 320 px layout, focused controls, translated long names, sparse and 20-infusion records. Record story IDs, sizes, comparisons and any gaps.
+- [x] 5.1 Exercise the production workspace in `stories/tasting/LiveTasting.stories.tsx` and `stories/review/Review.stories.tsx`. Add or update typed coverage for guest, member, owner and public views. Verify the pinned artwork with the picker enabled and hidden and document the permanent references in `stories/README.md`.
+- [x] 5.2 Update affected browser tests to target the interactive layer explicitly. Retain the exact marker comparison in `browser/profile/profile-parity.spec.js` and verify the completed composite independently through save, first review, reload and public sharing for tracked and untracked tastings. Confirm unchanged saved fields and no additional public requests for private data.
+- [x] 5.3 From `frontend/`, run `npm run storybook` and compare the production pages with all four [revision 1 captures](design.md#selected-design) and both original stories where available. Check English, Ukrainian and Czech on desktop and phone, 320 px layout, focused controls, translated long names, sparse and 20-infusion records. Record story IDs, sizes, comparisons and any gaps.
 
 ## 6. Complete combined checks and retire the study
 
