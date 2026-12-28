@@ -3,12 +3,21 @@
 import json
 
 from provider_urls import ROOT, registration_urls
+from promotion import FIELDS
 
 
 def preview(plan, config, manifest):
     fields = {"preview", "displayName", "host", "supportEmail", "privacyEmail", "registrationParagraph"}
     if set(plan) != fields or plan["preview"] is not True:
         raise ValueError("Expected a domain preview")
+    operator = json.loads((ROOT / "deployment/operator.json").read_text())
+    business = {
+        "TEA_PUBLIC_" + key: operator[field]
+        for key, field in FIELDS.items()
+        if field in {"operator", "rightsHolder", "ico", "registry", "address"}
+    }
+    if operator["businessDisclosure"] != "applicable" or not all(business.values()):
+        raise ValueError("Incomplete business profile")
     host = plan["host"]
     origin = "https://" + host
     for role in ("support", "privacy"):
@@ -19,6 +28,7 @@ def preview(plan, config, manifest):
         "preview": True,
         "release_authorized": False,
         "planned": {
+            **business,
             "PUBLIC_HOST": host,
             "TEA_PUBLIC_DISPLAY_NAME": plan["displayName"],
             "PUBLIC_ORIGIN": origin,

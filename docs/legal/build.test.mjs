@@ -228,9 +228,10 @@ test("operator drafts cover each language without creating acceptance records", 
   const operator = read("../../deployment/operator.json");
   const plan = read("../../deployment/domain-plan.json");
   assert.equal(plan.displayName, readPublicIdentity({}).displayName);
-  const address = operator.address ?? "Registered office fixture";
+  const { address } = operator;
+  assert.ok(address?.trim());
   assert.throws(() => operatorDrafts({ ...operator, address: "" }));
-  const drafts = operatorDrafts({ ...operator, address });
+  const drafts = operatorDrafts(operator);
   assert.equal(drafts.length, 12);
   assert.equal(new Set(drafts.map((d) => d.kind + d.language)).size, 12);
   for (const draft of drafts) {
