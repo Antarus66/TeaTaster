@@ -51,7 +51,8 @@ jobs:
               (cd verification/references/linux-x64 && sha256sum -c SHA256SUMS)
               cp -r /app/node_modules .
               node --test verification/visual/reference-host.test.mjs
-              npm run verify:frontend'
+              npm run verify:output
+            '
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -71,8 +72,9 @@ jobs:
         with:
           node-version: '24.17.0'
           package-manager-cache: false
-      - name: Run browser journeys on two isolated gateways
-        run: bash testing/deployment/journeys.sh
+      - run: cd frontend && npm ci
+      - name: Run browser journeys (2/2) and repeat the flag-on cases
+        run: bash testing/deployment/journeys.sh 2/2
       - name: Exercise registration through erasure
         run: cd frontend && node ../testing/deployment/free-journey.cjs
   contract:
@@ -92,6 +94,8 @@ jobs:
       - run: node --test testing/transition/inventory.test.mjs testing/recovery/protection.test.mjs
       - run: cd frontend && TEA_TEST_FLAGS=off npm run api:verify
       - run: cd frontend && node ../testing/deployment/contract.mjs
+      - name: Run browser journeys (1/2) on a fresh gateway
+        run: bash testing/deployment/journeys.sh 1/2
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -188,6 +192,8 @@ jobs:
           tar xzf lint.tar.gz actionlint
           cd "$GITHUB_WORKSPACE"
           "$RUNNER_TEMP/actionlint" .github/workflows/*.yml
+      - name: Check frontend architecture, formatting, lint and types
+        run: cd frontend && npm ci && npm run verify:source
   required:
     name: Tea Taster CI
     if: always()

@@ -6,7 +6,7 @@ import statistics
 import time
 
 from csp import HEADER, check_headers, fixtures, sample
-from edge import Document
+from edge import Document, reload_gateway
 
 
 def documents(edge, mode):
@@ -56,8 +56,8 @@ def upstream_checks(candidate, edge, mode, cases):
     location ^~ /csp-fixture/ { include /etc/nginx/browser.conf; proxy_pass http://web:3001; }\\
     location ^~ /share/csp-failure/ { include /etc/nginx/browser.conf; add_header Cache-Control "private, no-store" always; proxy_pass http://127.0.0.1:1; }
         ' default.conf
-        nginx -t && nginx -s reload
     """)
+    reload_gateway(candidate)
     for _ in range(50):
         _, body = edge.request("/csp-fixture/missing", (200, 404, 502))
         if body == b"ok":

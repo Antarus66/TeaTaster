@@ -257,6 +257,32 @@ assert c.getresponse().status == 403
         check_headers(headers, "report-only", shared=True)
 
 
+def reload_gateway(candidate):
+    """Wait for all pre-fixture workers to retire on this disposable gateway."""
+    assert candidate.name.startswith("tea-release-check-")
+    assert candidate.config["BIND_IP"] == "127.0.0.1"
+    # A reload only sends a signal. A new worker can answer one probe while
+    # another connection still reaches an old worker without the fixture.
+    candidate.compose("exec", "-T", "gateway", "sh", "-ec", """
+        nginx -t
+        previous=$(pgrep -f '^nginx: worker process')
+        nginx -s reload
+        for attempt in $(seq 1 100); do
+            remaining=0
+            for pid in $previous; do
+                if [ -d "/proc/$pid" ]; then remaining=1; break; fi
+            done
+            if [ "$remaining" = 0 ]; then
+                pgrep -f '^nginx: worker process' >/dev/null
+                exit 0
+            fi
+            sleep 0.1
+        done
+        echo 'Gateway workers did not finish reloading' >&2
+        exit 1
+    """)
+
+
 def verify_version_routes(candidate):
     """Test both gateway configs independently of installed Django routes."""
     assert candidate.name.startswith("tea-release-check-")
@@ -269,8 +295,8 @@ def verify_version_routes(candidate):
         cd /etc/nginx/conf.d
         sed 's/listen 80;/listen 8088;/' >development.conf
         sed -i 's|http://api:8000|http://api:8001|g' development.conf default.conf
-        nginx -t && nginx -s reload
     """, data=development.encode())
+    reload_gateway(candidate)
     result = candidate.compose("exec", "-T", "api", "python", "-c", fixture.read_text(),
                                data=(candidate.folder / "TLS_CERT").read_bytes())
     assert result.strip() == b"Version routing passed"

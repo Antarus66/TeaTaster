@@ -37,14 +37,17 @@ def check(document):
     if jobs["required"]["if"] != "always()":
         raise ValueError("Missing aggregate")
     for name, commands in {
+        "architecture": {"npm run verify:output"},
+        "policy": {"cd frontend && npm ci && npm run verify:source"},
         "contract": {
+            "bash testing/deployment/journeys.sh 1/2",
             "cd frontend && npm ci && TEA_TEST_FLAGS=on npm run api:verify",
             "node --test testing/transition/inventory.test.mjs testing/recovery/protection.test.mjs",
             "cd frontend && TEA_TEST_FLAGS=off npm run api:verify",
             "cd frontend && node ../testing/deployment/contract.mjs",
         },
         "journeys": {
-            "bash testing/deployment/journeys.sh",
+            "bash testing/deployment/journeys.sh 2/2",
             "cd frontend && node ../testing/deployment/free-journey.cjs",
         },
         "production": {
@@ -240,6 +243,14 @@ if __name__ == "__main__":
         lambda d: d["on"].update(pull_request_target={}),
         lambda d: d["on"]["pull_request"].update(paths=["frontend/**"]),
         lambda d: d["jobs"]["journeys"]["steps"].pop(),
+        lambda d: d["jobs"]["contract"]["steps"][-2].update(
+            run="bash testing/deployment/journeys.sh 2/2"
+        ),
+        lambda d: d["jobs"]["journeys"]["steps"][-2].update({"if": "false"}),
+        lambda d: d["jobs"]["policy"]["steps"].pop(),
+        lambda d: d["jobs"]["architecture"]["steps"][-2].update(
+            {"continue-on-error": "true"}
+        ),
         lambda d: d["jobs"]["production"]["steps"][-3].update({"if": "false"}),
         lambda d: d["jobs"]["production"]["steps"][-3].update(
             run=ci["jobs"]["production"]["steps"][-3]["run"].replace(
@@ -254,7 +265,7 @@ if __name__ == "__main__":
         except ValueError:
             continue
         raise SystemExit("Unsafe workflow accepted")
-    print("Workflow policy and nine denial cases passed")
+    print("Workflow policy and thirteen denial cases passed")
 
     release = {}
     for name, triggers in {
