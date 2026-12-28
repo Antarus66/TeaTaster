@@ -1,4 +1,4 @@
-import { shinoAngles } from '@/shared/models/wheel';
+import { shinoAngles, type FamilyDrawing } from '@/shared/models/wheel';
 import { glazeData } from '@/design-system/profile/glaze/contract';
 import { paint, type ProfileSurface } from '@/design-system/profile/projection/paint';
 import {
@@ -8,7 +8,6 @@ import {
   stops,
 } from '@/design-system/profile/projection/projection';
 import type { PremiumStyle, TastingStyle } from '@/design-system/profile/styles/catalog';
-import type { FamilyDrawing } from '@/shared/models/wheel';
 import { profileGeometry } from '@/shared/models/profile';
 import type { ProfileState } from '@/shared/types/profile';
 import {

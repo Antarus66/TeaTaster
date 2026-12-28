@@ -298,6 +298,7 @@ export function paint(
     style === 'minimalist' ||
     style === 'shino' ||
     style === 'cloudy-mountains';
+
   if (!surface && contours) {
     drawGrid(canvas, model, reveal);
   }
