@@ -8,6 +8,9 @@ from uuid import UUID
 from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
+CITRUS_MIGRATION = "0022_citrus"
+CITRUS_DIGEST = "99c03cde1a5819de0e1583be52c0ca646e827cc3a3aed4a7bb007595629bb04c"
+CITRUS = dict(key="citrus", name="Citrus", style="citrus", artwork_version=1)
 AVAILABILITY = "0019_wheel_availability"
 AVAILABILITY_DIGEST = "4c92e350d2009b496cbff393f0533cd669027aa58fc913e36463ca8cd515958b"
 PREVIEWS = ["brush", "ripple", "folds"]
@@ -79,6 +82,17 @@ def flowing_tree(identifier):
     return tree
 
 
+def citrus_tree(identifier):
+    """Build the expected print independently of the Citrus fixture."""
+
+    def resolve(key):
+        if key.startswith("flowing-"):
+            key = key.replace("flowing-", "citrus-", 1)
+        return identifier(key)
+
+    return flowing_tree(resolve)
+
+
 def extend_runtime(runtime):
     runtime["migrations"][MIGRATION + ".py"] = MIGRATION_DIGEST
     runtime["migrations"][AVAILABILITY + ".py"] = AVAILABILITY_DIGEST
@@ -95,18 +109,25 @@ def extend_runtime(runtime):
     flowing_tree(collect)
     if len(keys) != 341:
         raise ValueError("Expected 16 family and 44 subgroup identifiers.")
+    citrus_tree(collect)
+    if len(keys) != 401:
+        raise ValueError("Check Citrus family keys and shared leaf identities.")
     runtime["seed"]["keys"] = sorted(keys)
+    runtime["migrations"][CITRUS_MIGRATION + ".py"] = CITRUS_DIGEST
+    runtime["seed"]["applied"].append(CITRUS_MIGRATION)
 
 
 def check_editions(wheels):
     """Check all additional trees before the original two digests."""
-    first, room, lotus, minimal, flowing = wheels
+    first, room, lotus, minimal, flowing, citrus = wheels
     if lotus != room | {"id": 3}:
         raise ValueError("Lotus no longer matches the reference.")
     if minimal != {"id": 4, "revision": 1, "root": minimal_tree(str)}:
         raise ValueError("Minimalist differs from the selected design.")
     if flowing != {"id": 5, "revision": 3, "root": flowing_tree(str)}:
         raise ValueError("Flowing hues differs from the selected design.")
+    if citrus != {"id": 6, "revision": 5, "root": citrus_tree(str)}:
+        raise ValueError("Citrus differs from the approved vocabulary.")
     return [first, room]
 
 
