@@ -1,5 +1,5 @@
 import { languages, requiredLabels } from '@/shared/i18n/format';
-import { isFlowing } from '@/shared/models/wheel/flowing';
+import { resolveDrawing } from '@/shared/models/wheel/edition';
 import {
   previewKeys,
   type RawAromaTree,
@@ -44,6 +44,7 @@ function countLabels(node: Record<string, unknown>, counts: Map<string, number>)
 // Existing persisted drafts can omit inherited colors. Only newly received trees
 // are narrowed to RawAromaTree, for which each color must be a string.
 function checkNodes(items: unknown, colors: boolean, revision: number, outer?: Set<string>) {
+  const nested = revision === 3 || revision === 4;
   const leaves = new Set<string>();
   const counts = new Map<string, number>();
   const ids = new Set<string>();
@@ -64,8 +65,8 @@ function checkNodes(items: unknown, colors: boolean, revision: number, outer?: S
         throw Error('Invalid ring');
       }
 
-      if (revision === 3 && (n.ring || n.kind !== (depth < 2 ? 'category' : 'leaf'))) {
-        throw Error('Invalid Flowing hues hierarchy');
+      if (nested && (n.ring || n.kind !== (depth < 2 ? 'category' : 'leaf'))) {
+        throw Error('Invalid wheel hierarchy');
       }
 
       countLabels(n, counts);
@@ -85,7 +86,7 @@ function checkNodes(items: unknown, colors: boolean, revision: number, outer?: S
 
   check(items);
 
-  const required = revision === 3 ? languages : requiredLabels;
+  const required = nested ? languages : requiredLabels;
 
   if (required.some((key) => !counts.has(key))) throw Error('Invalid wheel');
 
@@ -96,7 +97,7 @@ function checkNodes(items: unknown, colors: boolean, revision: number, outer?: S
   return leaves;
 }
 
-const freeStyles = new Set(['classic', 'lotus', 'minimalist']);
+const freeStyles = new Set(['classic', 'lotus', 'minimalist', 'cloudy-mountains']);
 const savedStyles = new Set([...freeStyles, 'brush', 'ripple', 'folds']);
 
 function positive(value: unknown): value is number {
@@ -122,7 +123,7 @@ function selectable(value: unknown): value is WheelOption {
     positive(value.id) &&
     edition(value) &&
     freeStyles.has(value.style) &&
-    (value.artwork_version === 1 || isFlowing(value))
+    resolveDrawing(value) !== undefined
   );
 }
 
@@ -167,13 +168,15 @@ function checkVersion(wheel: TreeSource & Pick<Wheel, 'edition'>, requireId: boo
 
   const { edition, revision } = wheel;
 
-  if (revision === 3 && isFlowing(edition, revision) && (edition || !requireId)) return revision;
+  const drawing = resolveDrawing(edition, revision);
 
-  if ((revision === 1 || revision === 2) && (!edition || edition.artwork_version === 1)) {
-    return revision;
-  }
+  if (!drawing || !positive(revision)) throw Error('Unsupported wheel');
 
-  throw Error('Unsupported wheel');
+  const privateVersion = requireId || 'id' in wheel || 'published' in wheel;
+
+  if (privateVersion && !edition && drawing !== 'legacy') throw Error('Missing wheel edition');
+
+  return revision;
 }
 
 export function validateWheel(wheel: TreeSource, requireId = false, outer?: Set<string>) {

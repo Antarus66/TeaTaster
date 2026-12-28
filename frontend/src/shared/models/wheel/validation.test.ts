@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { resolveDrawing } from '@/shared/models/wheel/edition';
 import { publishedWheel, reviewRoot, validateWheel } from '@/shared/models/wheel/validation';
 
 const leaf = { kind: 'leaf', id: 'berry', en: 'Berry', ua: 'Ягода', color: '' };
@@ -116,4 +117,53 @@ test('Flowing hues requires paired revision and artwork except for public reads'
   }
 
   expect(() => reviewRoot({ root, revision: 3 })).toThrow();
+});
+
+test('identical trees retain distinct published, offered and public drawings', () => {
+  const edition = {
+    key: 'cloudy-mountains',
+    name: 'Cloudy Mountains',
+    style: 'cloudy-mountains',
+    artwork_version: 1,
+  };
+  const glaze = { key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 2 };
+  const note = { ...leaf, cs: 'Bobule' };
+  const group = { ...note, kind: 'category', id: 'group', children: [note] };
+  const family = { ...group, id: 'family', children: [group] };
+  const tree = { ...root, children: [family] };
+  const version = { ...source, revision: 4, edition, root: tree };
+  const choices = [
+    { ...edition, id: 8 },
+    { ...glaze, id: 9 },
+  ];
+  expect(publishedWheel({ ...version, alternatives: choices }).root).toBe(tree);
+  expect(reviewRoot({ revision: 4, root: tree })).toBe(tree);
+  expect(validateWheel(version, true)).toEqual(new Set(['berry']));
+  expect(resolveDrawing(choices[0])).toBe('cloudy-mountains');
+  expect(resolveDrawing(undefined, 4)).toBe('cloudy-mountains');
+  expect(resolveDrawing(glaze, 3)).toBe('flowing');
+  expect(resolveDrawing(undefined, 3)).toBe('flowing');
+
+  for (const fields of [{ key: 'other' }, { style: 'classic' }, { artwork_version: 2 }]) {
+    const wrong = { ...edition, ...fields };
+    expect(() => publishedWheel({ ...version, edition: wrong })).toThrow();
+    expect(() => publishedWheel({ ...source, edition: wrong })).toThrow();
+    expect(() => publishedWheel({ ...source, alternatives: [{ ...wrong, id: 8 }] })).toThrow();
+  }
+
+  for (const invalid of [
+    { edition: undefined },
+    { edition: glaze },
+    { revision: 1 },
+    { revision: 2 },
+    { revision: 3 },
+    { revision: 5 },
+    { root: { ...tree, children: [group] } },
+    { root: { ...tree, children: [{ ...family, cs: undefined }] } },
+    { root: { ...tree, children: [{ ...family, ring: 'taste' }] } },
+    { root: { ...tree, children: [{ ...family, children: [group, group] }] } },
+  ]) {
+    expect(() => publishedWheel({ ...version, ...invalid })).toThrow();
+    expect(() => reviewRoot({ ...version, ...invalid })).toThrow();
+  }
 });

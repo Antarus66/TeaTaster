@@ -1,16 +1,10 @@
 import { AromaTree } from '@/shared/models/wheel/AromaTree';
+import { resolveDrawing } from '@/shared/models/wheel/edition';
 import type { WheelEdition } from '@/shared/types/wheel';
 
 // Public results use revision alone. Admin preview rows may omit edition fields.
 export function isFlowing(edition?: Partial<WheelEdition>, revision?: number): boolean {
-  if (!edition) return revision === 3;
-
-  return (
-    edition.key === 'minimal' &&
-    edition.style === 'minimalist' &&
-    edition.artwork_version === 2 &&
-    (revision === undefined || revision === 3)
-  );
+  return resolveDrawing(edition, revision) === 'flowing';
 }
 
 function categories(parent: AromaTree) {
