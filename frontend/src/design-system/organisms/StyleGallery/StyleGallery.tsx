@@ -5,13 +5,14 @@ import { Thumbnail } from '@/design-system/organisms/StyleGallery/Thumbnail';
 import {
   artwork,
   premium,
+  previewDrawing,
   isFreeWheel,
   wheelName,
   type FreeWheel,
   type PremiumStyle,
 } from '@/design-system/profile/styles/catalog';
 import { publicIdentity } from '@/shared/constants';
-import { isFlowing } from '@/shared/models/wheel';
+import { familyDrawing } from '@/shared/models/wheel';
 import { useTranslation } from 'react-i18next';
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { WheelPicker } from '@/design-system/profile/workspace';
@@ -20,7 +21,6 @@ import s from '@/design-system/organisms/StyleGallery/StyleGallery.module.css';
 import layout from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview.module.css';
 
 type Props = { edition?: WheelEdition; picker: WheelPicker };
-const drawings = { minimalist: 'minimal', classic: 'room', lotus: 'lotus' } as const;
 
 export function StyleGallery({ edition, picker }: Props) {
   const { t } = useTranslation();
@@ -56,14 +56,14 @@ export function StyleGallery({ edition, picker }: Props) {
     requestAnimationFrame(() => document.getElementById(id + '-' + origin.current)?.focus());
   }
   function free(option: FreeWheel) {
-    const key = drawings[option.style];
-    const flowing = isFlowing(option);
+    const key = previewDrawing[option.style];
+    const face = familyDrawing(option);
     const active =
       option.key === (edition?.key ?? 'room') &&
       (!edition ||
         (option.style === edition.style && option.artwork_version === edition.artwork_version));
     const title = wheelName(option, t);
-    const hint = flowing ? 'flowingHint' : key + 'Hint';
+    const hint = face ? 'flowingHint' : key + 'Hint';
     const description = option.key === key ? t('styleGallery.' + hint) : undefined;
     function apply() {
       picker.choose(option);
@@ -79,9 +79,9 @@ export function StyleGallery({ edition, picker }: Props) {
         className={s.tile + ' ' + layout.card}
       >
         <span className={s.art + ' ' + layout.wheel} aria-hidden="true" inert>
-          <WheelPreview wheel={key} flowing={flowing} open={open} phone />
+          <WheelPreview wheel={key} face={face} open={open} phone />
         </span>
-        <WheelPreview wheel={key} flowing={flowing} open={open} />
+        <WheelPreview wheel={key} face={face} open={open} />
         <span className={s.caption + ' ' + layout.caption}>
           <span className={s.name}>{title}</span>
           <span>{description}</span>

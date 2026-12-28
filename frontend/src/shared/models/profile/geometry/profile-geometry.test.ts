@@ -39,7 +39,7 @@ it('projects the wide midpoint of each glazed sector independently of compact la
       { number: 3, picks: ['a0'], fields: [], intensities: { a0: 2 as const } },
     ],
   };
-  const { planes } = profileGeometry(data, true);
+  const { planes } = profileGeometry(data, 'flowing');
   const wide = flowingLayout(tree, false).families.flatMap((f) => f.parts[0].leaves);
   const compact = flowingLayout(tree, true).families[0].parts[0].leaves[0];
   expect(compact.angle).not.toBeCloseTo(wide[0].angle);

@@ -1,10 +1,10 @@
 import { createContext, useContext, useState } from 'react';
-import { isFlowing } from '@/shared/models/wheel';
+import { resolveDrawing, familyDrawing, type FamilyDrawing } from '@/shared/models/wheel';
 import { included, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { ProfileRoute } from '@/shared/types/profile';
 
-type Appearance = { style: TastingStyle; flowing?: boolean; recover?: () => void };
+type Appearance = { style: TastingStyle; face?: FamilyDrawing; recover?: () => void };
 export const AppearanceContext = createContext<Appearance>({ style: 'classic' });
 export const useAppearance = () => useContext(AppearanceContext);
 
@@ -13,13 +13,15 @@ export function drawing(
   mode: ProfileRoute['mode'],
   revision?: number,
 ) {
-  if (isFlowing(edition, revision)) return 'minimalist';
+  const face = resolveDrawing(edition, revision);
 
-  if (revision !== undefined && revision !== 1 && revision !== 2) return;
+  if (!face) return;
+
+  if (face === 'cloudy-mountains') return face;
+
+  if (face === 'flowing') return 'minimalist';
 
   if (!edition) return 'classic';
-
-  if (edition.artwork_version !== 1) return;
 
   if (isPremium(edition.style) && mode === 'review') return edition.style;
 
@@ -40,7 +42,7 @@ export function useEditionAppearance(
   }
   return {
     style: failed ? ('classic' as const) : style,
-    flowing: isFlowing(edition, revision),
+    face: failed ? undefined : familyDrawing(edition, revision),
     recover,
     failed,
   };

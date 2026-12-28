@@ -1,5 +1,5 @@
 import { languages, requiredLabels } from '@/shared/i18n/format';
-import { resolveDrawing } from '@/shared/models/wheel/edition';
+import { resolveDrawing } from '@/shared/models/wheel/publication/edition';
 import {
   previewKeys,
   type RawAromaTree,

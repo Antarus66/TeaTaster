@@ -1,7 +1,11 @@
 import { expect, test } from 'vitest';
 
-import { resolveDrawing } from '@/shared/models/wheel/edition';
-import { publishedWheel, reviewRoot, validateWheel } from '@/shared/models/wheel/validation';
+import { resolveDrawing } from '@/shared/models/wheel/publication/edition';
+import {
+  publishedWheel,
+  reviewRoot,
+  validateWheel,
+} from '@/shared/models/wheel/publication/validation';
 
 const leaf = { kind: 'leaf', id: 'berry', en: 'Berry', ua: 'Ягода', color: '' };
 const root = { color: 'white', children: [leaf] };

@@ -19,7 +19,7 @@ export default function ReviewWheel({
   active?: boolean;
 }) {
   const { t } = useTranslation();
-  const { flowing } = useAppearance();
+  const { face } = useAppearance();
   const { ref, size } = useSquare();
 
   const reloadPage = () => location.reload();
@@ -32,9 +32,7 @@ export default function ReviewWheel({
         </Alert>
       ) : (
         active &&
-        size > 0 && (
-          <AromaCircle flowing={flowing} width={size} aromaTree={tree} selected={selected} />
-        )
+        size > 0 && <AromaCircle face={face} width={size} aromaTree={tree} selected={selected} />
       )}
     </div>
   );

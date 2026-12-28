@@ -126,3 +126,19 @@ public. Czech offline shows the temporary English fallback for a legacy
 wheel. Czech assignment opens the matrix. Pages / History / Czech history
 shows Citron and Citronová kůra under one ID. Preview language changes are
 local to the catalog. See the [review guide](../../openspec/changes/archive/2026-12-26-add-czech-language/terminology.md).
+
+
+## Cloudy Mountains
+
+Use the permanent `organisms-aroma-circle-cloudy-mountains--` stories.
+`overview` and `lemon` use the selected study's Orchid, Peach and Light
+honey fixture. `phone` and `phone-lemon` show the Ukrainian compact face.
+`compact` and `focused` straddle the 620 px boundary. `empty`, `read-only`
+and `missing-landscape` cover Czech inspection and graceful image failure.
+
+Check `organisms-profile-scene--cloudy-mountains-profile` and
+`organisms-profile-scene--cloudy-mountains-tower` for the detailed geometry.
+`organisms-style-gallery--cloudy-mountains` selects the fourth free card by
+keyboard. In that group compare One Free, Two Free, Without Tea Room, Free
+and Phone. Open `pages-administration-wheel-availability--cloudy-mountains`
+to switch defaults without altering the samples.

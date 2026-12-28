@@ -1,6 +1,7 @@
 import { paint } from '@/design-system/profile/projection/paint';
 import { initialCamera, projection, stops } from '@/design-system/profile/projection/projection';
 import type { PremiumStyle, TastingStyle } from '@/design-system/profile/styles/catalog';
+import type { FamilyDrawing } from '@/shared/models/wheel';
 import { profileGeometry } from '@/shared/models/profile';
 import type { ProfileState } from '@/shared/types/profile';
 import {
@@ -10,7 +11,7 @@ import {
   minimalTree,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
-export type PreviewKey = 'minimal' | 'room' | 'lotus' | PremiumStyle;
+export type PreviewKey = 'minimal' | 'room' | 'lotus' | 'cloudy-mountains' | PremiumStyle;
 
 export function presentation(key: PreviewKey): TastingStyle {
   return key === 'minimal' ? 'minimalist' : key === 'room' ? 'classic' : key;
@@ -19,7 +20,11 @@ export function presentation(key: PreviewKey): TastingStyle {
 const spring = { tracking: true, groups: infusions };
 const standard = profileGeometry({ ...spring, tree: profileTree });
 const minimal = profileGeometry({ ...spring, tree: minimalTree });
-const glazed = profileGeometry({ ...spring, tree: flowingTree }, true);
+const shared = { ...spring, tree: flowingTree };
+const nested = {
+  flowing: profileGeometry(shared, 'flowing'),
+  'cloudy-mountains': profileGeometry(shared, 'cloudy-mountains'),
+};
 
 const view: ProfileState = {
   view: 'profile',
@@ -55,9 +60,9 @@ export function play(
   canvas: HTMLCanvasElement,
   size: number,
   failed: () => void,
-  flowing = false,
+  face?: FamilyDrawing,
 ) {
-  const model = flowing ? glazed : key === 'minimal' ? minimal : standard;
+  const model = face ? nested[face] : key === 'minimal' ? minimal : standard;
   const labels = new Map(
     model.outer.map((leaf) => [leaf.id, { name: leaf.label('en'), color: leaf.getColor() }]),
   );

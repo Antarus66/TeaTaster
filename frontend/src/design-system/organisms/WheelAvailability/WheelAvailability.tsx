@@ -1,10 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Heading, Icon, Link } from '@/design-system';
 import { publicIdentity } from '@/shared/constants';
-import { isFlowing } from '@/shared/models/wheel';
+import { familyDrawing, resolveDrawing } from '@/shared/models/wheel';
 import { languageFor } from '@/shared/i18n/format';
 import { WheelPreview } from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview';
-import { artwork, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
+import {
+  artwork,
+  isPremium,
+  previewDrawing,
+  stockName,
+  type TastingStyle,
+} from '@/design-system/profile/styles/catalog';
 import { labels } from '@/design-system/organisms/WheelAvailability/labels';
 import s from '@/design-system/organisms/WheelAvailability/WheelAvailability.module.css';
 
@@ -25,8 +31,6 @@ type Props = {
   onChange: (choice: string, action: WheelAction) => void;
 };
 
-const drawing = { minimalist: 'minimal', classic: 'room', lotus: 'lotus' } as const;
-
 function AvailabilityRow({ item, onChange }: { item: WheelRow; onChange: Props['onChange'] }) {
   const { t, i18n } = useTranslation();
   const copy = labels[languageFor(i18n.language).key];
@@ -34,9 +38,7 @@ function AvailabilityRow({ item, onChange }: { item: WheelRow; onChange: Props['
   const preview = isPremium(style);
   const title = preview
     ? t('styleGallery.' + artwork[style]) + ' · ' + t('styleGallery.' + style)
-    : item.key === 'lotus' && item.name === 'Lotus folio'
-      ? t('styleGallery.lotus')
-      : item.name;
+    : stockName(item, t);
   const change = () => onChange(id, enabled ? 'disable' : 'enable');
   const makeDefault = () => onChange(id, 'default');
 
@@ -44,8 +46,8 @@ function AvailabilityRow({ item, onChange }: { item: WheelRow; onChange: Props['
     <li className={s.item} data-id={id} data-on={enabled}>
       <span className={s.art} aria-hidden="true" inert>
         <WheelPreview
-          wheel={preview ? style : drawing[style]}
-          flowing={isFlowing(item)}
+          wheel={preview ? style : previewDrawing[style]}
+          face={familyDrawing(item)}
           open={false}
           phone
         />
@@ -93,13 +95,20 @@ function AvailabilityRow({ item, onChange }: { item: WheelRow; onChange: Props['
 export function WheelAvailability({ rows, back, error, onChange }: Props) {
   const { i18n } = useTranslation();
   const copy = labels[languageFor(i18n.language).key];
-  const count = rows.filter((row) => row.enabled).length;
+  const supported = rows.filter((row) => {
+    if (row.key === 'cloudy-mountains' || row.style === 'cloudy-mountains') {
+      return resolveDrawing(row) === 'cloudy-mountains';
+    }
+
+    return true;
+  });
+  const count = supported.filter((row) => row.enabled).length;
   function entry(row: WheelRow) {
     return <AvailabilityRow key={row.id} item={row} onChange={onChange} />;
   }
 
   function group(preview: boolean, heading: string, note: string) {
-    const choices = rows.filter((row) => isPremium(row.style) === preview);
+    const choices = supported.filter((row) => isPremium(row.style) === preview);
 
     if (!choices.length) return null;
 
@@ -128,7 +137,7 @@ export function WheelAvailability({ rows, back, error, onChange }: Props) {
           <span className={s.counter} role="status">
             {copy.visible}{' '}
             <strong>
-              {count} / {rows.length}
+              {count} / {supported.length}
             </strong>
           </span>
         </header>

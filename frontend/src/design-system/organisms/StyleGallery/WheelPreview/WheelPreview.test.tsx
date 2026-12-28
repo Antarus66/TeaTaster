@@ -42,53 +42,66 @@ it('keeps the approved localized groups and all retained Spring Mist identities'
   }
 });
 
-it('cancels the hovered canvas on leave, motion change, failed drawing and close', () => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(private callback: ResizeObserverCallback) {}
-      observe() {
-        this.callback(
-          [{ contentRect: new DOMRectReadOnly(0, 0, 160, 160) } as ResizeObserverEntry],
-          this,
-        );
-      }
-      disconnect() {}
-      unobserve() {}
-    },
-  );
-  const media = Object.assign(new EventTarget(), { matches: true });
-  vi.stubGlobal('matchMedia', () => media);
-  const request = vi.fn((_callback: FrameRequestCallback) => 7);
-  const cancel = vi.fn();
-  vi.stubGlobal('requestAnimationFrame', request);
-  vi.stubGlobal('cancelAnimationFrame', cancel);
-  const { container, rerender } = render(<WheelPreview wheel="minimal" open />);
-  const disk = container.querySelector('[data-preview="minimal"]')!;
-  const enter = () => fireEvent.pointerOver(disk, { pointerType: 'mouse' });
-  const canvas = () => container.querySelector('canvas');
-  fireEvent.pointerOver(disk, { pointerType: 'touch' });
-  expect(canvas()).toBeNull();
-  enter();
-  expect(canvas()).toBeTruthy();
-  fireEvent.pointerOut(disk);
-  expect(cancel).toHaveBeenCalledWith(7);
-  expect(canvas()).toBeNull();
-  enter();
-  media.matches = false;
-  act(() => {
-    media.dispatchEvent(new Event('change'));
-  });
-  enter();
-  expect(canvas()).toBeNull();
-  media.matches = true;
-  enter();
-  vi.spyOn(canvas()!, 'getContext').mockReturnValue(null);
-  act(() => request.mock.calls.at(-1)![0](100));
-  expect(canvas()).toBeNull();
-  enter();
-  expect(canvas()).toBeTruthy();
-  rerender(<WheelPreview wheel="minimal" open={false} />);
-  expect(canvas()).toBeNull();
-  expect(container.querySelector('[data-artwork=minimalist]')).toBeTruthy();
-});
+it.each(['minimal', 'cloudy-mountains'] as const)(
+  'cancels the %s canvas on leave, motion change, failed drawing and close',
+  (wheel) => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: ResizeObserverCallback) {}
+        observe() {
+          this.callback(
+            [{ contentRect: new DOMRectReadOnly(0, 0, 160, 160) } as ResizeObserverEntry],
+            this,
+          );
+        }
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+    const media = Object.assign(new EventTarget(), { matches: true });
+    vi.stubGlobal('matchMedia', () => media);
+    const request = vi.fn((_callback: FrameRequestCallback) => 7);
+    const cancel = vi.fn();
+    vi.stubGlobal('requestAnimationFrame', request);
+    vi.stubGlobal('cancelAnimationFrame', cancel);
+    const { container, rerender } = render(<WheelPreview wheel={wheel} open />);
+    const disk = container.querySelector('[data-preview]')!;
+    const enter = () => fireEvent.pointerOver(disk, { pointerType: 'mouse' });
+    const canvas = () => container.querySelector('canvas');
+    fireEvent.pointerOver(disk, { pointerType: 'touch' });
+    expect(canvas()).toBeNull();
+    enter();
+    expect(canvas()).toBeTruthy();
+    fireEvent.pointerOut(disk);
+    expect(cancel).toHaveBeenCalledWith(7);
+    expect(canvas()).toBeNull();
+    enter();
+    media.matches = false;
+    act(() => {
+      media.dispatchEvent(new Event('change'));
+    });
+    enter();
+    expect(canvas()).toBeNull();
+    media.matches = true;
+    enter();
+    vi.spyOn(canvas()!, 'getContext').mockReturnValue(null);
+    act(() => request.mock.calls.at(-1)![0](100));
+    expect(canvas()).toBeNull();
+    enter();
+    expect(canvas()).toBeTruthy();
+    rerender(<WheelPreview wheel={wheel} open={false} />);
+    expect(canvas()).toBeNull();
+    const art = wheel === 'minimal' ? 'minimalist' : wheel;
+    expect(container.querySelector(`[data-artwork="${art}"]`)).toBeTruthy();
+
+    if (wheel === 'cloudy-mountains') {
+      const painting = container.querySelector('image')?.getAttribute('href');
+      expect(painting).toBeTruthy();
+      rerender(<WheelPreview wheel={wheel} open phone />);
+      expect(container.querySelectorAll('image')).toHaveLength(1);
+      expect(container.querySelector('image')?.getAttribute('href')).toBe(painting);
+      expect(container.querySelector('canvas,[role=button]')).toBeNull();
+    }
+  },
+);

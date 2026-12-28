@@ -107,3 +107,33 @@ it('keeps read-only inspection available even when the landscape cannot load', (
   expect(container.querySelectorAll('image,[data-ring][role=button]')).toHaveLength(0);
   expect(container.querySelectorAll('[data-ring][role=img]')).toHaveLength(136);
 });
+
+it.each(['en', 'ua', 'cs'])(
+  'preserves the glazed IDs, colors, labels and hit targets in %s',
+  async (language) => {
+    await i18n.changeLanguage(language);
+    const onPick = vi.fn();
+    const view = (face: 'flowing' | 'cloudy-mountains') => (
+      <FlowingProvider>
+        <AromaCircle
+          face={face}
+          width={760}
+          aromaTree={flowingTree}
+          selected={['lemon']}
+          onPick={onPick}
+        />
+      </FlowingProvider>
+    );
+    const { container, rerender } = render(view('flowing'));
+    const read = () =>
+      Array.from(container.querySelectorAll('[data-tier]'), (node) =>
+        ['data-tier', 'data-id', 'data-color', 'aria-label', 'aria-pressed', 'role'].map((key) =>
+          node.getAttribute(key),
+        ),
+      );
+    const expected = read();
+    expect(expected).toHaveLength(196);
+    rerender(view('cloudy-mountains'));
+    expect(read()).toEqual(expected);
+  },
+);
