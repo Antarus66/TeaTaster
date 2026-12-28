@@ -175,7 +175,9 @@ function checkVersion(wheel: TreeSource & Pick<Wheel, 'edition'>, requireId: boo
   const { edition, revision } = wheel;
 
   if (revision === citrusRevision || identifiesCitrus(edition)) {
-    if (revision === citrusRevision && isCitrus(edition, revision) && (edition || !requireId)) {
+    const publicRead = !requireId && wheel.id === undefined;
+
+    if (revision === citrusRevision && isCitrus(edition, revision) && (edition || publicRead)) {
       return revision;
     }
 

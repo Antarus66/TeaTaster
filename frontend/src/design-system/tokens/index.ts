@@ -110,5 +110,7 @@ export const tokens = {
     border: '#533015',
     highlight: '#eebb47',
     blush: '#d6a8ad',
+    citrusPaper: '#fcf2df',
+    citrusGuide: '#94652d',
   },
 } as const;

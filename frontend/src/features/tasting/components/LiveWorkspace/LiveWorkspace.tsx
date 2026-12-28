@@ -12,7 +12,7 @@ import {
   ScrollToolbar,
   Text,
 } from '@/design-system';
-import { isFlowing } from '@/shared/models/wheel';
+import { hasFamilyBrowser } from '@/shared/models/wheel';
 import { phoneWheel } from '@/shared/utils/wheelSize';
 import { useSquare } from '@/shared/hooks';
 import type { api } from '@/shared/http';
@@ -130,7 +130,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
     </ScrollPanel>
   );
 
-  const flowing = isFlowing(draft?.wheel.edition, draft?.wheel.revision);
+  const showBrowser = hasFamilyBrowser(draft?.wheel.edition, draft?.wheel.revision);
   const selectionsPanel = (
     <ScrollPanel
       title={t('ui.selections')}
@@ -140,7 +140,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       toolbar={!dimensions.wide && tracking}
     >
       {!phone && !noticeInDetails && notice}
-      {flowing && tree && draft && !draft.pending && (
+      {showBrowser && tree && draft && !draft.pending && (
         <LiveWheel draft={draft} size="browser" tree={tree} picks={picks} group={group} />
       )}
       {draft && !draft.pending && (

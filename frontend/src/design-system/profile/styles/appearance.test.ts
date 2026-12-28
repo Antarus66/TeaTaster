@@ -82,12 +82,14 @@ test('Citrus is an exact free pairing and anonymous revision 5 resolves independ
     { ...valid, key: 'room' },
     edition('citrus', 2),
   ];
+
   for (const invalid of mismatches) {
     expect(isFreeWheel(invalid)).toBe(false);
     expect(renderHook(() => useEditionAppearance(invalid, 'review', 5)).result.current.failed).toBe(
       true,
     );
   }
+
   expect(renderHook(() => useEditionAppearance(valid, 'live', 2)).result.current.failed).toBe(true);
   expect(renderHook(() => useEditionAppearance(undefined, 'review', 5)).result.current.style).toBe(
     'citrus',

@@ -24,9 +24,9 @@ export const Print = memo(function Print({ radius }: { radius: number }) {
           <image href={source} width="418" height="418" />
         </pattern>
         <radialGradient id={id + 'fade'}>
-          <stop offset=".68" stopColor="white" />
-          <stop offset=".88" stopColor="white" stopOpacity=".93" />
-          <stop offset="1" stopColor="white" stopOpacity="0" />
+          <stop offset=".68" stopColor="var(--tt-color-inverse)" />
+          <stop offset=".88" stopColor="var(--tt-color-inverse)" stopOpacity=".93" />
+          <stop offset="1" stopColor="var(--tt-color-inverse)" stopOpacity="0" />
         </radialGradient>
         <mask
           id={id + 'center'}
@@ -39,7 +39,7 @@ export const Print = memo(function Print({ radius }: { radius: number }) {
           <circle r={size} fill={'url(#' + id + 'fade)'} />
         </mask>
       </defs>
-      <circle r="484" fill="#fcf2df" />
+      <circle r="484" fill="var(--tt-wheel-citrus-paper)" />
       <circle r="484" fill={'url(#' + id + 'grain)'} opacity=".3" />
       <g data-fruit="" mask={'url(#' + id + 'center)'}>
         <svg

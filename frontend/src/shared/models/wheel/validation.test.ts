@@ -117,3 +117,32 @@ test('Flowing hues requires paired revision and artwork except for public reads'
 
   expect(() => reviewRoot({ root, revision: 3 })).toThrow();
 });
+
+test('Citrus requires the pinned publication except on the public tree', () => {
+  const edition = { key: 'citrus', name: 'Citrus', style: 'citrus', artwork_version: 1 };
+  const note = { ...leaf, cs: 'Bobule' };
+  const group = { ...note, kind: 'category', id: 'group', children: [note] };
+  const family = { ...group, id: 'family', children: [group] };
+  const tree = { ...root, children: [family] };
+  const publication = { ...source, root: tree, revision: 5, edition };
+  const alternatives = [{ ...edition, id: 8 }];
+
+  expect(publishedWheel({ ...publication, alternatives }).root).toBe(tree);
+  expect(reviewRoot({ revision: 5, root: tree })).toBe(tree);
+  expect(reviewRoot(publication)).toBe(tree);
+
+  for (const invalid of [
+    { edition: undefined },
+    { edition: { ...edition, key: 'minimal' } },
+    { edition: { ...edition, style: 'minimalist' } },
+    { edition: { ...edition, artwork_version: 2 } },
+    { revision: 2 },
+    { revision: 3 },
+    { revision: 4 },
+    { alternatives: [{ ...edition, key: 'room', id: 9 }] },
+    { root: { ...tree, children: [group] } },
+  ]) {
+    expect(() => publishedWheel({ ...publication, ...invalid })).toThrow();
+    expect(() => reviewRoot({ ...publication, ...invalid })).toThrow();
+  }
+});

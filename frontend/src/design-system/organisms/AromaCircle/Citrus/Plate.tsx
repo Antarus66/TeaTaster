@@ -2,7 +2,7 @@ import { band } from '@/design-system/organisms/AromaCircle/Minimalist/band';
 import { deep } from '@/design-system/organisms/AromaCircle/Flowing/glaze/ink';
 import type { Drawing, Wedge } from '@/design-system/organisms/AromaCircle/Flowing/types';
 import { Print } from '@/design-system/organisms/AromaCircle/Citrus/print/Print';
-import { Radial } from '@/design-system/organisms/AromaCircle/Citrus/Labels';
+import { Radial } from '@/design-system/organisms/AromaCircle/Citrus/labels/Radial';
 import { wheelSize } from '@/shared/models/profile';
 
 // The disk transform converts the entire 968-unit print to wheelSize model units.
@@ -13,7 +13,7 @@ const guides = [1, 2, 3, 4, 5].map((level) => (
     data-strength-ring={level}
     fill="none"
     r={(level * reach) / 5}
-    stroke="#94652d"
+    stroke="var(--tt-wheel-citrus-guide)"
     strokeWidth={level === 5 ? 1.15 : 0.82}
     opacity={level === 5 ? 0.47 : 0.28}
   />

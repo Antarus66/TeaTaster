@@ -15,6 +15,8 @@ const meta = { title: 'Foundations/Tokens' } satisfies Meta;
 export default meta;
 
 const wheelColors = {
+  citrusPaper: tokens.wheel.citrusPaper,
+  citrusGuide: tokens.wheel.citrusGuide,
   ...Object.fromEntries(schema.children.map((f) => [f.name, f.color || tokens.color.field])),
 };
 

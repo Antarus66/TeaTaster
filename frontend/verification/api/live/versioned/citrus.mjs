@@ -73,12 +73,14 @@ async function save(call, wheel, original) {
     ],
   };
   const foreign = original.root.children[3].children.find((note) => note.en === 'Lychee');
+
   for (const [name, node] of [
     ['citrusSubgroup', choices],
     ['citrusForeign', foreign],
   ]) {
     await call(name, { body: { ...body, groups: [{ number: 1, picks: [node.id] }] } });
   }
+
   const receipt = await call('citrusSave', { body });
   assert.equal(receipt.draft_id, body.draft_id);
   assert.ok(receipt.id > 0);

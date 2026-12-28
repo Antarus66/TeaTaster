@@ -5,7 +5,13 @@ import { submission } from '@/features/tasting/models/draft';
 
 import { profileDraft, sparseProfile } from '@stories/profile/profileFixtures';
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
-import { flowingDraft, liveDraft, LiveFixture, teaCeremony } from '@stories/tasting/LiveFixture';
+import {
+  citrusDraft,
+  flowingDraft,
+  liveDraft,
+  LiveFixture,
+  teaCeremony,
+} from '@stories/tasting/LiveFixture';
 
 const meta = {
   title: 'Pages/Live tasting',
@@ -451,6 +457,19 @@ export const CzechAssignment: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText('Sledovat nálevy'));
   },
+};
+
+export const Citrus: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  args: { draft: citrusDraft, stylesEnabled: false },
+};
+export const CitrusPhone: Story = {
+  globals: { ...phone, locale: 'ua' },
+  args: { draft: citrusDraft, stylesEnabled: false },
+};
+export const CitrusPending: Story = {
+  globals: { locale: 'cs' },
+  args: { draft: { ...citrusDraft, pending: submission(citrusDraft) }, stylesEnabled: false },
 };
 
 const glazed = { draft: flowingDraft, stylesEnabled: false };

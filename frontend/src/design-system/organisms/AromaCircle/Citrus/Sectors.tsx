@@ -4,7 +4,8 @@ import { Target } from '@/design-system/organisms/AromaCircle/Flowing/controls/T
 import { Note } from '@/design-system/organisms/AromaCircle/Flowing/controls/Note';
 import { deep } from '@/design-system/organisms/AromaCircle/Flowing/glaze/ink';
 import type { Drawing, Section, Wedge } from '@/design-system/organisms/AromaCircle/Flowing/types';
-import { FamilyName, Radial } from '@/design-system/organisms/AromaCircle/Citrus/Labels';
+import { FamilyName } from '@/design-system/organisms/AromaCircle/Citrus/labels/FamilyName';
+import { Radial } from '@/design-system/organisms/AromaCircle/Citrus/labels/Radial';
 
 type FamilyProps = { chart: Drawing; position: Wedge };
 type PartProps = FamilyProps & { part: Section };

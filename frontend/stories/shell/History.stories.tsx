@@ -23,7 +23,7 @@ import Collection from '@/pages/collection';
 import TastingBin from '@/features/history/components/TastingBin';
 
 import { choices, comparison, spring } from '@stories/review/springMist';
-import { catalog, flowingDraft, liveDraft } from '@stories/tasting/LiveFixture';
+import { catalog, citrusDraft, flowingDraft, liveDraft } from '@stories/tasting/LiveFixture';
 import { historicalWheel } from '@stories/review/historicalWheel';
 
 import listingStyles from '@/design-system/styles/layout/listing.module.css';
@@ -167,11 +167,13 @@ const meta = {
       };
     }
 
-    const edition = parameters.flowing
-      ? flowingDraft.wheel
-      : parameters.minimalist
-        ? catalog.draft.wheel
-        : liveDraft.wheel;
+    const edition = parameters.citrus
+      ? citrusDraft.wheel
+      : parameters.flowing
+        ? flowingDraft.wheel
+        : parameters.minimalist
+          ? catalog.draft.wheel
+          : liveDraft.wheel;
     const root = edition.root;
     const wheel = {
       ...edition,
@@ -340,6 +342,22 @@ export const MinimalistGuest: Story = {
     );
     await expect(canvasElement.querySelectorAll('[data-ring]')).toHaveLength(144);
   },
+};
+
+export const CitrusGuest: Story = {
+  parameters: { guest: true, citrus: true },
+  render: () => <Home />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll('svg[data-artwork=citrus] [data-tier=group]'),
+      ).toHaveLength(44),
+    );
+  },
+};
+export const CitrusGuestPhone: Story = {
+  ...CitrusGuest,
+  globals: { viewport: { value: 'phone' }, locale: 'ua' },
 };
 
 export const FlowingGuest: Story = {
