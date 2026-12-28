@@ -23,6 +23,7 @@ type Props = {
   onPick?: (a: Aroma) => void;
   motif: keyof typeof designs;
   projection?: boolean;
+  fanOpening?: number;
 };
 
 function MeasuredRing({ plate, outer, step }: { plate: Plate; outer: Aroma[]; step: number }) {
@@ -83,23 +84,33 @@ function MeasuredRing({ plate, outer, step }: { plate: Plate; outer: Aroma[]; st
   );
 }
 
-export function Illustrated({ tree, selected, onPick, motif, projection }: Props) {
+export function Illustrated({ tree, selected, onPick, motif, projection, fanOpening }: Props) {
   const { i18n } = useTranslation();
   const model = useMemo(() => layout(tree), [tree]);
   const groups = useMemo(() => families(tree, model), [tree, model]);
-  const plate = { ...groups, selected, onPick, language: i18n.language };
+  const plate = useMemo(
+    () => ({ ...groups, selected, onPick, language: i18n.language }),
+    [groups, selected, onPick, i18n.language],
+  );
   const Design = designs[motif];
-  return (
-    <g className={s.art}>
-      <g className={projection ? s.source : undefined}>
-        <Design plate={plate} />
-      </g>
-      {projection && (
+  // The fan itself becomes the measured sectors. Only its inner ring fades in.
+  const fan = motif === 'mountain';
+  const measured = useMemo(
+    () =>
+      projection && (
         <g className={s.project}>
-          <Design plate={plate} open />
+          {!fan && <Design plate={plate} open />}
           <MeasuredRing plate={plate} outer={model.outer} step={model.step} />
         </g>
-      )}
+      ),
+    [projection, Design, plate, model, fan],
+  );
+  return (
+    <g className={s.art}>
+      <g className={projection && !fan ? s.source : undefined}>
+        <Design plate={plate} opening={fanOpening ?? (projection ? 1 : 0)} />
+      </g>
+      {measured}
     </g>
   );
 }

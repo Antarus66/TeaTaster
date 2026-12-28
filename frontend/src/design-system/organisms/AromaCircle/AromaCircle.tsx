@@ -9,6 +9,7 @@ import { artwork, isPremium } from '@/design-system/profile/styles/catalog';
 import { Minimalist } from '@/design-system/organisms/AromaCircle/Minimalist/Minimalist';
 import { Flowing } from '@/design-system/organisms/AromaCircle/Flowing/Flowing';
 import { Illustrated } from '@/design-system/organisms/AromaCircle/Illustrated/Illustrated';
+import { fanGeometry } from '@/design-system/organisms/AromaCircle/Illustrated/art/geometry';
 import { ChoiceRing } from '@/design-system/organisms/AromaCircle/ChoiceRing';
 import { band, outerDividerWidth, rimRadius } from '@/design-system/organisms/AromaCircle/geometry';
 import { CategoryBands } from '@/design-system/organisms/AromaCircle/categories/CategoryBands';
@@ -26,6 +27,7 @@ type Props = {
   miniature?: boolean;
   face?: FamilyDrawing;
   projection?: boolean;
+  fanOpening?: number;
   selected?: string[];
   intensity?: Editor;
 };
@@ -67,8 +69,18 @@ function useWheelTouch() {
   return { rememberTouch, clearTouch, redirectClick };
 }
 
+const noSelection: string[] = [];
+
 export default function AromaCircle(props: Props) {
-  const { width, aromaTree, onPick, preview, projection, selected = [], intensity } = props;
+  const {
+    width,
+    aromaTree,
+    onPick,
+    preview,
+    projection,
+    selected = noSelection,
+    intensity,
+  } = props;
   const { t, i18n } = useTranslation();
   const model = useMemo(() => layout(aromaTree), [aromaTree]);
   const { outer, taste, character, spans, levels } = model;
@@ -97,6 +109,15 @@ export default function AromaCircle(props: Props) {
   }
 
   const touch = useWheelTouch();
+  const opening = props.fanOpening ?? (projection ? 1 : 0);
+  const fan = motif === 'mountain' && opening < 1 ? fanGeometry(opening) : undefined;
+  const dimensions = {
+    width,
+    height: width,
+    '--fan-start': fan && `from ${fan.start}deg`,
+    '--fan-sweep': fan && `${fan.sweep}deg`,
+    '--fan-hinge': fan && `${50 + fan.hinge / 10}%`,
+  };
   const viewBox =
     motif === 'cloudy-mountains'
       ? '-494 -494 988 988'
@@ -117,7 +138,8 @@ export default function AromaCircle(props: Props) {
       className={styles.chartAnchor}
       data-editable={!!intensity}
       data-projection={projection}
-      style={{ width, height: width }}
+      data-fan-mask={fan ? true : undefined}
+      style={dimensions}
       {...editor.handlers}
     >
       <svg
@@ -150,6 +172,7 @@ export default function AromaCircle(props: Props) {
             onPick={onPick}
             motif={motif}
             projection={projection}
+            fanOpening={props.fanOpening}
           />
         ) : (
           <>

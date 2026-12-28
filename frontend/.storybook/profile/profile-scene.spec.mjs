@@ -155,6 +155,84 @@ test('a direct sweep reverses from the visible pose, and a motion preference cha
   await expect(page.locator('[data-level]')).toHaveCount(0);
 });
 
+test('Mountain fan folds land on their own profile sectors and reverse in place', async ({
+  page,
+}) => {
+  const start = new Date('2026-01-01T12:00:00Z');
+  await page.clock.install({ time: start });
+  await open(page, 'mountain-fan');
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
+  const tabs = page.getByRole('tab');
+  const stage = page.locator('[data-ready]');
+  const fan = page.locator('[data-artwork="mountain"]');
+  const sectors = () =>
+    fan.locator('[data-category]:has([data-bead])').evaluateAll((folds) =>
+      folds.map((fold) => ({
+        id: fold.dataset.category,
+        color: fold.querySelector('path').getAttribute('fill'),
+        angle: fold.transform.baseVal.getItem(0).angle,
+        beads: Array.from(fold.querySelectorAll('[data-bead]'), (bead) => ({
+          id: bead.dataset.bead,
+          angle: bead.transform.baseVal.getItem(0).angle,
+        })),
+      })),
+    );
+  const initial = await sectors();
+  expect(initial).toHaveLength(16);
+  await tabs.nth(1).click();
+  await expect(stage).toHaveAttribute('data-ready', 'moving');
+  await page.clock.fastForward(380);
+  await expect.poll(async () => (await sectors())[0].angle).toBeGreaterThan(initial[0].angle);
+  const midway = await sectors();
+  const slots = await fan
+    .locator('[data-slot]')
+    .evaluateAll((nodes) =>
+      Object.fromEntries(nodes.map((node) => [node.dataset.slot, Number(node.dataset.angle)])),
+    );
+  await page.clock.fastForward(380);
+  await expect(fan.locator('[role="img"][data-category]:has([data-bead])').first()).toBeAttached();
+  const landed = await sectors();
+  await expect(stage).toHaveAttribute('data-unfold', '0.000');
+  // Check every aroma against the measured slots, independently of the fold layout.
+  expect(landed).toHaveLength(14);
+  const checked = new Set();
+
+  for (const [i, fold] of initial.entries()) {
+    if (!(fold.beads[0].id in slots)) continue;
+
+    const target = landed[i];
+    expect(midway[i].id).toBe(fold.id);
+    expect(midway[i].color).toBe(fold.color);
+    expect(target.id).toBe(fold.id);
+    expect(target.color).toBe(fold.color);
+    expect(midway[i].angle).toBeCloseTo((fold.angle + target.angle) / 2);
+
+    for (const [j, bead] of fold.beads.entries()) {
+      expect(target.angle + target.beads[j].angle).toBeCloseTo(slots[bead.id]);
+      checked.add(bead.id);
+    }
+  }
+
+  expect(checked.size).toBe(120);
+  await page.clock.fastForward(200);
+  await expect(stage).toHaveAttribute('data-ready', '2d');
+  expect(await sectors()).toEqual(landed);
+  await tabs.first().click();
+  await expect(stage).toHaveAttribute('data-ready', 'moving');
+  await page.clock.fastForward(580);
+  await expect.poll(sectors).toEqual(midway);
+  await tabs.nth(2).click();
+  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
+  expect(await sectors()).toEqual(midway);
+  await page.clock.fastForward(380);
+  await expect.poll(sectors).toEqual(landed);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(stage).toHaveAttribute('data-ready', '3d');
+  await tabs.first().click();
+  await expect(stage).toHaveCount(0);
+  expect(await sectors()).toEqual(initial);
+});
+
 test.describe('phone', () => {
   test.use({ hasTouch: true, deviceScaleFactor: 2 });
 

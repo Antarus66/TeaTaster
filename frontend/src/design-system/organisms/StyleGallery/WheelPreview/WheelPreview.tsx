@@ -19,9 +19,15 @@ import s from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview.
 const motion =
   '(min-width: 741px) and (any-hover: hover) and (prefers-reduced-motion: no-preference)';
 
-type DiskProps = { wheel: PreviewKey; size: number; moving?: boolean; face?: FamilyDrawing };
+type DiskProps = {
+  wheel: PreviewKey;
+  size: number;
+  moving?: boolean;
+  face?: FamilyDrawing;
+  fanOpening?: number;
+};
 
-function Disk({ wheel, size, moving, face }: DiskProps) {
+function Disk({ wheel, size, moving, face, fanOpening }: DiskProps) {
   const tree = face ? flowingTree : wheel === 'minimal' ? minimalTree : profileTree;
   return (
     <AppearanceContext.Provider value={{ style: presentation(wheel) }}>
@@ -30,6 +36,7 @@ function Disk({ wheel, size, moving, face }: DiskProps) {
         aromaTree={tree}
         face={face}
         projection={moving}
+        fanOpening={fanOpening}
         miniature={wheel === 'minimal' || !!face}
       />
     </AppearanceContext.Provider>
@@ -44,6 +51,7 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
   const disk = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [hovering, setHovering] = useState(false);
+  const [fanOpening, setFanOpening] = useState(0);
 
   function enter(event: PointerEvent) {
     if (
@@ -55,6 +63,7 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
       return;
     }
 
+    setFanOpening(0);
     setHovering(true);
   }
   const stop = () => setHovering(false);
@@ -63,7 +72,7 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
     if (!open || !hovering || !size || !disk.current || !canvas.current) return;
 
     const preference = matchMedia(motion);
-    const cancel = play(wheel, disk.current, canvas.current, size, stop, face);
+    const cancel = play(wheel, disk.current, canvas.current, size, stop, setFanOpening, face);
     window.addEventListener('blur', stop);
     preference.addEventListener('change', stop);
     return () => {
@@ -99,7 +108,13 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
           style={{ transform: 'scale(' + size / 1060 + ')' }}
           inert
         >
-          <Disk wheel={wheel} size={1060} moving={open && hovering} face={face} />
+          <Disk
+            wheel={wheel}
+            size={1060}
+            moving={open && hovering}
+            face={face}
+            fanOpening={open && hovering && wheel === 'folds' ? fanOpening : undefined}
+          />
         </span>
       )}
       {open && hovering && <canvas ref={canvas} width={size * 3} height={size * 3} />}

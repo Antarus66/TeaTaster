@@ -59,6 +59,7 @@ def active_schema(dual):
         "properties": {
             "tea_taster_probe": {"type": "boolean"},
             "tasting_styles": {"type": "boolean"},
+            "premium_wheels": {"type": "boolean"},
         },
         "required": ["tea_taster_probe"],
         "description": "Only these keys may be evaluated for the browser.",

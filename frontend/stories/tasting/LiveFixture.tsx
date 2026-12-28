@@ -142,7 +142,7 @@ export function LiveFixture({
   afterWorkspace,
   expanded = false,
   granted = false,
-  localStyles = true,
+  premiumEnabled = true,
   stylesEnabled = true,
   sessionFailed = false,
   rejectSave = false,
@@ -153,7 +153,7 @@ export function LiveFixture({
   afterWorkspace?: ReactNode;
   expanded?: boolean;
   granted?: boolean;
-  localStyles?: boolean;
+  premiumEnabled?: boolean;
   stylesEnabled?: boolean | null;
   sessionFailed?: boolean;
   rejectSave?: boolean;
@@ -187,6 +187,7 @@ export function LiveFixture({
             ? undefined
             : {
                 [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
+                [FEATURE_FLAGS.PREMIUM_WHEELS]: premiumEnabled,
                 [FEATURE_FLAGS.TASTING_STYLES]: !failed && stylesEnabled,
               },
         user: draft.owner === 'guest' ? null : { ...user, premium_styles: granted },
@@ -213,7 +214,7 @@ export function LiveFixture({
             edit: editDraft,
           }}
         >
-          <Layout tasting localStyles={localStyles}>
+          <Layout tasting>
             <LiveWorkspace
               signIn={<SignInOptions />}
               owner={draft.owner === 'guest' ? undefined : user.id}
