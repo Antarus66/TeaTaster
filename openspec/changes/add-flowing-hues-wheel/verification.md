@@ -27,7 +27,7 @@ The batch directory is `/Users/Andrii/Code/Pet/tea-flow-d28`. The catalog, drawi
 | artwork | codex/flow-d28/artwork | ea18637 | Deterministic glaze, 16 seams, responsive lettering and inspectable SVG |
 | model | codex/flow-d28/model | f7fd5f3 | Version resolution, layout, gallery and profile projections |
 | integration | codex/parallel-integration-flow-d28 | 5b2e11b | Companion, intensity, page integration, API cases and browser coverage |
-| verification | codex/flow-d28/verification | 033a67c | Clean copy of the integrated commit for isolated full frontend builds |
+| verification | codex/flow-d28/verification | f1d67a5 | Clean copy of the integrated commit for isolated full frontend builds |
 
 ### Publication and upgrade
 
@@ -76,14 +76,33 @@ Permanent coverage also includes Family browser, Style gallery, Profile scene, P
 
 ### Timing and recovery
 
-The 44 subgroup activations on each layout left the original glaze image mounted. In local Chromium after initial paint, dispatch to the next animation frame with the correct selected group and visible list took a median 17 ms at both sizes. The 95th percentiles were 21 ms on desktop and 17 ms on phone. These are local observations with synthetic keyboard input, not a device performance guarantee.
+The 44 subgroup activations on each layout left the original glaze image mounted. In local Chromium after initial paint, dispatch to the next animation frame with the correct selected group and visible list took a median 17 ms at both sizes. The 95th percentiles were 21 ms on desktop and 17 ms on phone. These local measurements used synthetic keyboard input. Timing on physical devices may differ.
 
-The first visual run showed a thin strip of paper shading near the form. Repeated comparison on the untouched 8a39df1 build reproduced the same 914 and 917 pixel differences on boards 1 and 18. The full suite subsequently passed with the unchanged 19 reference images, thresholds and hashes. The preview-only story now waits for dialog opacity before the contrast scan. The Storybook server supplies the local gallery images. No external images were used.
+The first visual run showed a thin strip of paper shading near the form. Repeated comparison on the untouched 8a39df1 build reproduced the same 914 and 917 pixel differences on boards 1 and 18. The full suite subsequently passed with the unchanged 19 reference images, thresholds and hashes. The offline contrast scan now waits for the selected preview and full dialog opacity at f1d67a5. This avoids measuring a frame during the entrance animation. Six consecutive checks of the preview passed. The Storybook server supplies the local gallery images. No external images were used.
 
 The original 144-count journey assertions applied to the previous publication. Current flows exercise the 136-note wide drawing or the 44 compact group controls and list. Older stories retain the 144-count checks. The mobile gateway journey taps through a preview, resizes the same draft, selects from the well, adjusts strength, returns to the list and removes the pick. The crowded-tray journeys exercise 40 companion choices and a 41-note tracked tray across rotation. The gallery refresh test now waits for the preceding taste to be recorded, matching the draft revision guard. Three repeated runs of the isolated case passed.
+
+The coordinator simulated the first offer of a historical wheel using the real v1 response. Subsequent requests went through the current gateway. After reload, the guest claimed the old draft through sign-in. The server created the tasting with status 201. The browser received an interrupted response and retried the same body, receiving 200. The saved private review still contained 144 choices and Lychee at strength 3.
+
+### Final checks
+
+- The isolated gateway on 8447 passed all 143 journeys at 033a67c, including the 100 required cases. A second gateway on 8446 passed all three style-release journeys with the picker enabled. Both used disposable data and local sign-in.
+- The strict API checks passed again at 98bec88. The following change at f1d67a5 affected only the timing of the Storybook scan.
+- At f1d67a5, `TEA_PARALLEL_CATALOG=1 npm run verify:frontend` passed in the clean verification checkout. This included code and architecture checks, 461 unit tests, 447 offline Storybook checks, 19 visual boards, the production build and continuity checks. No baselines or tolerances changed.
+
+- In integration, `TEA_PARALLEL_CATALOG=1 npm run verify:design` passed after the final UI changes at 5b2e11b. After the test-only timing adjustment the repeat passed all 461 unit and 447 catalog checks. The final board stage reported the intermittent desktop board 18 difference. Three further serial runs varied on boards 1 and 18. Their diff images matched those produced by the 8a39df1 control byte for byte. The same build passed 19 of 19 with `TEA_CANDIDATES=0 npm run test:boards -- --fully-parallel --workers=2`. Serial screenshot stability remains an existing test limitation.
+- All 25 affected stories listed in [the checklist](tasks.md#apply-evidence-and-outstanding-cleanup) were reopened against the final Storybook build and development index. No HTTP or story errors occurred.
 
 ### Remaining study cleanup
 
 The original worktree advanced to 1882046 while these checks ran. Its approved study remains untracked at `frontend/stories/MinimalistPrototype/color/glaze/GlazePrototype.stories.tsx` with its drawing helpers. IndependentWheelPrototype, including Tea Garden and Porcelain, is also untracked there. Neither tree entered the integration checkout. The live original catalog on port 6024 retained `pages-prototypes-glaze--j`. The built integration catalog contains the permanent stories. No temporary file was deleted.
 
 The OpenSpec Parallel Apply workflow confines cleanup to this batch. The owning checkout must reconcile the untracked proposal and reviewed task status, check the study dependencies and retire only the selected disposable files there. Keep Tea Garden, Porcelain and required helpers. Verify the catalog again in that checkout before marking 6.3 and archiving. No changes were made to the original index or working files.
+
+### Local handoff
+
+The isolated worker tips were confirmed clean and reachable from the integration branch before their worktrees were removed. Both isolated Compose projects and the batch Storybook server were stopped. The integration checkout and local branches remain. No release, live catalog update or rights approval took place.
+
+The untracked proposal in `/Users/Andrii/Code/Pet/tea-taster/openspec/changes/add-flowing-hues-wheel/` overlaps the files added on this branch and can block checkout or merge. At review time the only differing shared file was the task list. The branch also adds this report and the three integrated screenshots. Reconcile the proposal and protect the main checkout's local files first. The three locale files had concurrent administration edits. A read-only three-way merge against 1882046 preserved all six changed values per language.
+
+For review from the integration checkout, use `git diff --stat a02b5ed..HEAD` for the whole batch and `git diff --stat 1882046..HEAD` for the wheel changes after the availability work.
