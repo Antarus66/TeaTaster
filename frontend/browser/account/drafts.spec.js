@@ -329,6 +329,26 @@ test('the first offline Settings visit returns to an edited tasting', async ({ p
   expect(await active(page)).toEqual(before);
 });
 
+test('clearing an offline tasting stays in Settings until Home is reachable', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/new-degustation');
+  await pick(page);
+  await context.setOffline(true);
+  const settings = await guestSettings(page);
+  await settings.getByText('Clear draft now').click();
+  await settings.getByText('Delete draft').click();
+  await expect(settings.getByText('No local drafts')).toBeFocused();
+  const home = settings.getByRole('button', { name: 'Home' });
+  await expect(home).toBeDisabled();
+  await expect(settings.getByText(/Reconnect/)).toBeVisible();
+  await context.setOffline(false);
+  await home.click();
+  await expect(page).toHaveURL('/');
+  expect(await active(page)).toBeUndefined();
+});
+
 test('settings reload and storage retry preserve the original guest draft', async ({ page }) => {
   await page.goto('/new-degustation');
   await pick(page);

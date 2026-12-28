@@ -8,7 +8,8 @@
   "settings": {
     "title": "Nastavení",
     "device": "Tento prohlížeč",
-    "back": "Zpět k degustaci"
+    "back": "Zpět k degustaci",
+    "reconnect": "Chcete-li otevřít tuto stránku, znovu se připojte."
   },
   "registration": {
     "version": "Verze {{version}}",

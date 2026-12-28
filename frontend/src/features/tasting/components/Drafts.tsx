@@ -94,7 +94,8 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
   const enterEmptyWorkspace = useEffectEvent(() => {
     // Removing a draft in this tab or another tab must not start a new one.
     if (hadDraft.current) {
-      void router.replace('/');
+      // Offline Settings still owns the empty state until Home can load.
+      if (navigator.onLine) void router.replace('/');
     } else {
       queueMicrotask(begin);
     }

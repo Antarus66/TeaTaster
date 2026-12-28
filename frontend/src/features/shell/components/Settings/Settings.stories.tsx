@@ -7,11 +7,11 @@ import type { LocalDraftProps } from '@/features/sharing';
 import Layout from '@/features/shell/components/Layout';
 import { Settings } from '@/features/shell/components/Settings/Settings';
 
-type ExampleProps = { initial: LocalDraftProps['draft']; guest?: boolean };
+type ExampleProps = { initial: LocalDraftProps['draft']; guest?: boolean; disconnected?: boolean };
 
 const noop = () => {};
 
-function Example({ initial, guest }: ExampleProps) {
+function Example({ initial, guest, disconnected }: ExampleProps) {
   const [draft, setDraft] = useState(initial);
   const preference = useRef(false);
   const user = guest
@@ -33,7 +33,7 @@ function Example({ initial, guest }: ExampleProps) {
       value={{ user, failed: false, refresh: noop, login: noop, logout: noop }}
     >
       <Layout>
-        <Settings drafts={drafts} back={noop} />
+        <Settings drafts={drafts} back={noop} disconnected={disconnected} />
       </Layout>
     </SessionContext.Provider>
   );
@@ -52,6 +52,7 @@ export const Member: Story = {};
 export const Guest: Story = { args: { guest: true } };
 export const Loading: Story = { args: { initial: 'loading' } };
 export const Empty: Story = { args: { initial: 'empty' } };
+export const ClearedOffline: Story = { args: { initial: 'empty', disconnected: true } };
 export const Pending: Story = { args: { initial: 'pending' } };
 export const StorageError: Story = { args: { initial: 'unavailable' } };
 export const Phone: Story = { globals: { locale: 'ua', viewport: { value: 'phone' } } };
