@@ -53,11 +53,14 @@ test('invalid new input stays editable without writing a pending payload or cont
   };
 
   for (const invalid of [
+    { ...source, tea: undefined, inline: undefined },
     { ...source, tea: undefined, inline: { name: '  ', type: '5', producer: '', year: '' } },
     { ...source, notes: 'x'.repeat(20001) },
   ]) {
-    const actions = { ...operations(invalid), request: api };
+    const beforeSave = vi.fn(() => 'review' as const);
+    const actions = { ...operations(invalid), request: api, beforeSave };
     expect(await saveTasting(invalid, actions)).toBe('invalid');
+    expect(beforeSave).not.toHaveBeenCalled();
     expect(actions.edit).not.toHaveBeenCalled();
     expect(actions.acknowledge).not.toHaveBeenCalled();
   }

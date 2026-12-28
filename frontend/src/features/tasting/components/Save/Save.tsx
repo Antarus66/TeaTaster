@@ -9,6 +9,7 @@ import type { Metadata } from '@/shared/types/tasting';
 import { TeaPicker } from '@/features/tasting/components/Save/TeaPicker';
 
 import { useSaveSubmission } from '@/features/tasting/components/Save/useSaveSubmission';
+import type { BeforeSave } from '@/features/tasting/services/saveTasting';
 import { useTeaOptions } from '@/features/tasting/hooks/useTeaOptions';
 import { useDraft } from '@/features/tasting/hooks/useDraft';
 
@@ -17,6 +18,7 @@ import formsStyles from '@/design-system/styles/layout/forms.module.css';
 
 type SaveProps = {
   owner: string;
+  beforeSave?: BeforeSave;
   refresh: () => void;
   request?: typeof api;
   phone?: boolean;
@@ -52,6 +54,7 @@ function useSelectedTea(
 
 function OwnerSave({
   owner,
+  beforeSave,
   refresh,
   request = api,
   phone = false,
@@ -65,8 +68,8 @@ function OwnerSave({
   const [creating, create] = useState(!!draft?.inline && !draft.tea);
   const [attempt, setAttempt] = useState(0);
   const retryTeaOptions = () => setAttempt((n) => n + 1);
-  const { sending, missing, error, alert, submit, clearMissingTea, reportInvalidData } =
-    useSaveSubmission({ request, refresh, reveal, retryTeaOptions });
+  const { sending, waiting, missing, error, alert, submit, clearMissingTea, reportInvalidData } =
+    useSaveSubmission({ request, refresh, reveal, retryTeaOptions, beforeSave });
   const options = useTeaOptions(owner, attempt, request);
   const { unavailable } = useSelectedTea(draft, options, setTea);
 
@@ -107,6 +110,7 @@ function OwnerSave({
       footer={
         <footer className={styles.footer}>
           {draft.pending && <span role="status">{t('ui.pending')}</span>}
+          {waiting && <span role="status">{t('ui.loading')}</span>}
           {error && (
             <div ref={alert} role="alert">
               {t(error)}

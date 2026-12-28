@@ -265,6 +265,17 @@ export const DeferredTerms: Story = {
   },
 };
 
+export const WaitingForReview: Story = {
+  globals: { locale: 'en', viewport: { value: 'desktop' } },
+  args: { draft: teaCeremony, expanded: true, beforeSave: fn(() => 'waiting' as const) },
+  play: async ({ canvas, args, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: saveName }));
+    await expect(args.beforeSave).toHaveBeenCalledTimes(1);
+    await expect(await canvas.findByText(/Loading/)).toBeVisible();
+    await expect(canvas.getByRole('textbox', { name: 'Notes' })).toBeEnabled();
+  },
+};
+
 export const UnconfirmedRetry: Story = {
   args: { draft: pendingDraft, expanded: true },
   play: async ({ canvas, userEvent }) => {

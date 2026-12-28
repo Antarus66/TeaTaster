@@ -27,6 +27,7 @@ import { LiveWheel } from '@/features/tasting/components/LiveWorkspace/LiveWheel
 import { useDraft } from '@/features/tasting/hooks/useDraft';
 import { WheelSwitchNotice } from '@/features/tasting/components/LiveWorkspace/WheelSwitchNotice/WheelSwitchNotice';
 import Save from '@/features/tasting/components/Save/Save';
+import type { BeforeSave } from '@/features/tasting/services/saveTasting';
 import { useLiveProfile } from '@/features/tasting/components/LiveWorkspace/useLiveProfile';
 import { AssignmentDialog } from '@/features/tasting/components/AssignmentDialog';
 import Tracking from '@/features/tasting/components/Tracking/Tracking';
@@ -38,6 +39,7 @@ import workspaceStyles from '@/design-system/styles/layout/workspace.module.css'
 
 type LiveWorkspaceProps = {
   owner?: string;
+  beforeSave?: BeforeSave;
   refresh: () => void;
   signIn: React.ReactNode;
   initialDetails?: string | null;
@@ -113,6 +115,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       {draft && owner && (
         <Save
           owner={owner}
+          beforeSave={props.beforeSave}
           refresh={refresh}
           decoration={showArt && <Landscape scene="hills" />}
           tracking={dimensions.wide && tracking}

@@ -1,10 +1,19 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import { SignInOptions, useSession } from '@/features/account';
+import { SignInOptions, termsForSave, useSession, useTermsReview } from '@/features/account';
 import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
 
 export default function Workspace() {
   const { user, refresh } = useSession();
+  const { state, reopen } = useTermsReview();
+  const beforeSave = useCallback(() => {
+    const decision = termsForSave(state);
+
+    if (decision === 'review') reopen();
+
+    return decision;
+  }, [state, reopen]);
+
   const [initialDetails] = useState(() => {
     try {
       return typeof window === 'undefined' ? null : sessionStorage.getItem('tea.details');
@@ -28,6 +37,7 @@ export default function Workspace() {
   return (
     <LiveWorkspace
       owner={user?.id}
+      beforeSave={beforeSave}
       refresh={refresh}
       signIn={<SignInOptions />}
       initialDetails={initialDetails}

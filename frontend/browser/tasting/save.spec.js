@@ -315,6 +315,7 @@ test('Account and Save reopen deferred terms without losing a tracked tasting or
   await page.getByRole('button', { name: 'Back to tasting' }).click();
   await expect(notes).toHaveValue('Honey after the first infusion');
   await expect(page.getByLabel('Tea name')).toHaveValue(name);
+  await expect(page.getByLabel('Tea type').locator('option:checked')).toHaveText('Oolong');
   await expect(page.getByLabel('Temperature (°C)')).toHaveValue('82');
   const save = page.getByRole('button', { name: 'Save tasting' });
   await save.click();
@@ -323,6 +324,7 @@ test('Account and Save reopen deferred terms without losing a tracked tasting or
   expect(await snapshot()).toBe(original);
   await approve(page);
   await expect(lemon).toBeVisible();
+  await expect(page.getByLabel('Tea type').locator('option:checked')).toHaveText('Oolong');
   await expect(save).toBeEnabled();
   expect(agreements).toHaveLength(1);
   expect(agreements[0]).toMatchObject({ accepted: true, version: '1.0.0', locale: 'en' });
