@@ -67,10 +67,10 @@ function upgradeDraft(draft: Draft, schema: number, now: number) {
 
   const { wheel } = draft;
 
-  if (wheel.revision >= 4 || !Array.isArray(wheel.alternatives)) return false;
+  if (!Array.isArray(wheel.alternatives)) return false;
 
   const offers = wheel.alternatives.filter(
-    (option) => !isRetiredOffer(option) || option.id === wheel.id,
+    (option) => !isRetiredOffer(option, wheel.revision) || option.id === wheel.id,
   );
 
   if (offers.length === wheel.alternatives.length) return false;

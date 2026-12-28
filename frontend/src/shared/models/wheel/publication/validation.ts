@@ -134,16 +134,17 @@ function selectable(value: unknown): value is WheelOption {
   );
 }
 
-// Before the key was reserved, a custom style could advertise it. An old cached
-// offer has no bearing on the pinned version and cannot be selected today.
-export function isRetiredOffer(value: unknown) {
+// Citrus and Cloudy Mountains were published independently. Either draft
+// could cache a legacy offer under the other wheel's newly reserved key.
+export function isRetiredOffer(value: unknown, revision: number) {
   return (
     record(value) &&
     positive(value.id) &&
     edition(value) &&
-    value.key === 'cloudy-mountains' &&
+    ((value.key === 'cloudy-mountains' && revision !== 4) ||
+      (value.key === 'citrus' && revision !== citrusRevision)) &&
     value.artwork_version === 1 &&
-    ['classic', 'minimalist', 'lotus'].includes(value.style)
+    ['classic', 'minimalist', 'lotus', 'shino'].includes(value.style)
   );
 }
 

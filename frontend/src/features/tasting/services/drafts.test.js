@@ -89,6 +89,32 @@ test('only recovery drops a retired cached offer without changing pinned slots o
   }
 });
 
+test.each([
+  ['citrus', 5, 'cloudy-mountains'],
+  ['cloudy-mountains', 4, 'citrus'],
+])('recovers a %s pin without replaying a retired custom offer', (style, revision, retiredKey) => {
+  const edition = { key: style, name: style, style, artwork_version: 1 };
+  const old = { id: 2, key: retiredKey, name: 'Custom', style: 'shino', artwork_version: 1 };
+  const leaf = { ...wheel.root.children[0], cs: 'Čaj' };
+  const group = { ...leaf, kind: 'category', id: 'group', children: [leaf] };
+  const family = { ...group, id: 'family', children: [group] };
+  const pin = { id: 8, revision, edition, root: { children: [family] } };
+  const pending = { draft_id: draft.id, wheel: pin.id, groups: [{ picks: ['a'] }] };
+  const saved = { ...draft, wheel: pin, picks: { a: [] }, pending };
+  const cached = (offer) => ({ ...saved, wheel: { ...pin, alternatives: [offer] } });
+  write({ schema: 4, slots: { guest: [cached(old)] } });
+  const raw = localStorage.getItem(key);
+  expect(load().slots.guest[0]).toEqual(saved);
+  expect(localStorage.getItem(key)).toBe(raw);
+  expect(load(true).slots.guest[0]).toEqual(saved);
+  const restored = JSON.parse(localStorage.getItem(key)).slots.guest[0];
+  expect(restored.wheel).toEqual(pin);
+  expect(JSON.stringify(restored.pending)).toBe(JSON.stringify(pending));
+
+  write({ schema: 4, slots: { guest: [cached({ ...old, key: style })] } });
+  expect(() => load(true)).toThrow();
+});
+
 test('validates visible and hidden strengths against the draft wheel', () => {
   const inner = { ...wheel.root.children[0], id: 'sweet' };
   const pinned = {
