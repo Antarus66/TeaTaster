@@ -299,7 +299,7 @@ export function paint(
     const ordered = [...observations].sort(
       (a, b) => b.point.level - a.point.level || b.point.y - a.point.y,
     );
-    drawAnnotations(canvas, ordered, slots, state.names, hover);
+    drawAnnotations(canvas, ordered, slots, state.names, false, hover);
     ctx.restore();
     return observations;
   }
