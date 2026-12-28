@@ -32,7 +32,7 @@ Represent optional purposes with distinct identifiers and no implicit positive v
 
 Readability comes from named pending, current, stale and unavailable states. Predictability requires explicit submit, no automatic acceptance and stable retries. Cohesion keeps receipt handling in account. Coupling stays low through public document links and an immutable manifest. Keep signed-in refresh and pending identity effects out of the reader.
 
-Use the [v2 contract](../../../backend/PRIVATE_API.md) for all product requests. Start at GET `/api/v2/session/` with `Accept: application/vnd.tea-taster+json`. Keep the validated envelope bound to the current account generation. Follow only offered relations and pass the original observation as `from`. In account feature types derive full responses from generated operations by method, status and media. Use `navigate<ResponseAlias>` with a literal operation ID, then extract data. Use `command` for empty 204. Keep direct plain JSON probes separate. Keep controls, CSRF and credentials out of drafts. Reject missing controls, unsafe targets and owner changes without guessing a URL or retrying a write.
+Use the [v2 contract](../../../../backend/PRIVATE_API.md) for all product requests. Start at GET `/api/v2/session/` with `Accept: application/vnd.tea-taster+json`. Keep the validated envelope bound to the current account generation. Follow only offered relations and pass the original observation as `from`. In account feature types derive full responses from generated operations by method, status and media. Use `navigate<ResponseAlias>` with a literal operation ID, then extract data. Use `command` for empty 204. Keep direct plain JSON probes separate. Keep controls, CSRF and credentials out of drafts. Reject missing controls, unsafe targets and owner changes without guessing a URL or retrying a write.
 
 Regenerate both schema and validators from the updated development gateway. Supply independent valid, invalid and forbidden examples. Exercise strict runtime checks against real responses during implementation and again before completion. Check server denials separately when the generator covers only success bodies. Never weaken the verification harness.
 
@@ -60,7 +60,7 @@ The preview uses synthetic names, dates, a sample initial and abbreviated docume
 
 Use the real paper theme, shared controls and spacing. Match 1440 × 900 and 390 × 844. Reflow long Czech and Ukrainian labels. Maintain keyboard order, focus return and visible errors. Use the existing design system before any feature components. Add permanent typed stories with deterministic local data. Compare against these images before cleanup.
 
-Keep the shared Launch story and its fixtures available for upcoming design changes. The [account review](../implement-account-data-management/tasks.md#prototype-ownership) records the comparison with all three production replacements and the decision to retain the study.
+Keep the shared Launch story and its fixtures available for upcoming design changes. The [account review](../../implement-account-data-management/tasks.md#prototype-ownership) records the comparison with all three production replacements and the decision to retain the study.
 
 ## Risks / Trade-offs
 

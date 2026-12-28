@@ -27,7 +27,7 @@ Provider enrollment, permission scopes, consent screens, callbacks, session tran
 
 ### Shared component and ownership
 
-Follow the [frontend guide](../../../frontend/ARCHITECTURE.md), Frontend Fundamentals and Google TypeScript Style in that order. Review four qualities before connecting the screens.
+Follow the [frontend guide](../../../../frontend/ARCHITECTURE.md), Frontend Fundamentals and Google TypeScript Style in that order. Review four qualities before connecting the screens.
 
 - **Readability.** Keep one ordered, typed provider list with one ID, name and local artwork reference per entry. Use named event handlers. A repeated switch in each screen could drift.
 - **Predictability.** Preserve `SignInProvider` as the existing literal union and the public `label(name: string): string` and `onSelect(provider: SignInProvider): void` contracts. One activation invokes the existing callback once. Loading, retry and draft handling remain with the account feature.
