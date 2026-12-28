@@ -31,8 +31,8 @@ After group 2, this group owns Settings, shell routing, Header, ProfileMenu and 
 
 After group 2, work in account Registration and its dedicated stories and tests. Leave shared routing, submission and integrated registration journeys to groups 3 and 5.
 
-- [ ] 4.1 Compose the approved spread with the version and explanation on the left. Render one localized link group, then the wide landscape, then the applicable controls. Retain one attribution. Verify registration, renewal and Close-only stories against desktop and phone references with no duplicate image or links.
-- [ ] 4.2 Cover unchecked, checked, submitting, submitted, cancelling, stale and unavailable states in Account/Registration. Test correct primary and secondary actions, reader return, locale reset, disabled duplicate actions and recovery. Confirm only a verified affirmative action reaches acceptance and Close cannot record consent or dismiss another notification.
+- [x] 4.1 Compose the approved spread with the version and explanation on the left. Render one localized link group, then the wide landscape, then the applicable controls. Retain one attribution. Verify registration, renewal and Close-only stories against desktop and phone references with no duplicate image or links.
+- [x] 4.2 Cover unchecked, checked, submitting, submitted, cancelling, stale and unavailable states in Account/Registration. Test correct primary and secondary actions, reader return, locale reset, disabled duplicate actions and recovery. Confirm only a verified affirmative action reaches acceptance and Close cannot record consent or dismiss another notification.
 
 ## 5. Return to review and explicit saving
 
