@@ -54,3 +54,23 @@ The batch keeps the original untracked proposal and prototype directories intact
 The local main branch advanced during verification. A separate merge rehearsal with `df2c4a1` resolved overlaps in `AromaCircle.tsx`, `StyleGallery.tsx`, `appearance.ts` and `appearance.test.ts`. Preserve the Citrus bounds and gallery key alongside the granted live style controls and their reset tests. Lint, type checking, formatting, 86 focused tests and eight browser-rendered stories passed there. Three historical parity tests needed an isolated retry under load. The subsequent flag change at `d27b3e1` left those four files unchanged. The primary Citrus branch excludes these concurrent changes.
 
 The optimized Next.js build and coverage continuity check passed on the primary branch. Continuity discovered 153 browser tests. The 54 gateway checks above are the affected journeys executed for this change. The separate rehearsal at `9ce1b29` applied the same four resolutions on `d27b3e1`. Its lint, TypeScript, formatting and all 86 focused tests passed together. No local main reference was changed by the batch.
+
+## Orange peel segment refinement
+
+The design system owns the Citrus drawing and gallery preview. The shared profile model supplies the measured points and uses them as label anchors for Citrus. Other editions keep their existing contours. This change leaves the chart controls, source studies, tasting records, API and full wheel intact.
+
+| Review | Decision |
+| --- | --- |
+| Readability | The 2D painter fills one segment per observation. The five strength guides and point targets remain. No common outline, segment strokes or interior lines cover the fills. |
+| Predictability | Each 3D strand meets the corresponding position on two segment edges. It stops if the next infusion or that aroma is missing. A selected trace follows the same measured tips. |
+| Cohesion | The two projections and the moving gallery preview use one segment definition. The 3D renderer builds its surface and cross sections from the same cubic curves. |
+| Coupling | The projection code uses the existing camera, selection and palette. There is no separate gallery geometry or screen-specific copy. |
+| TypeScript | The helper takes typed vertices and projections. The local segment type is inferred from its constructor. The two stories reuse the typed review fixture. |
+
+Development Storybook checks covered `templates-citrus--orange-peel-profile` and `templates-citrus--orange-peel-3-d` with 33 observations, plus `organisms-aroma-circle-citrus--empty`, in English, Ukrainian and Czech on desktop and phone. The new `templates-citrus--individual-segments` and `templates-citrus--segment-mesh` stories show Mandarin in three consecutive infusions and Jasmine with a gap. The `organisms-style-gallery--citrus` preview cycled through the flat profile, 3D and back to the wheel.
+
+The 25 focused tests passed. Browser checks covered keyboard and touch tracing, a missing intensity, independent labels, zoom, rotation, interrupted camera movement, reduced motion and canvas fallback. Automated accessibility scans ran in English and Ukrainian. All 13 affected gateway journeys passed, including draft recovery, save, reopen and authorized public review. The disposable gateway and its data were removed.
+
+On the standalone branch, `npm run verify:design` passed lint, types, 534 unit tests and 513 of 514 catalog checks. The phone header hover screenshot timed out waiting for the original pixels to return. Both header widths passed on retry. One initial Ukrainian desktop comparison differed by one color step on 917 pixels in the left panel. All 19 boards passed together with one worker. References and tolerances stayed unchanged.
+
+On the combined branch at `ba3f7aa` plus this change, the formatting test timed out under load before passing with one Vitest worker. `npm run verify:frontend` passed the 40 architecture tests, source checks, 535 unit tests and all 522 catalog checks. The board step stopped at the identical Ukrainian desktop pixel difference. Running the remaining steps separately passed all 19 boards with one worker, the optimized production build and coverage continuity. The latter discovered 154 browser journeys. The 13 affected journeys above were the ones executed for this refinement. Both branches passed strict change validation and all 37 OpenSpec checks. Prototype handoff remains in the source checkout.

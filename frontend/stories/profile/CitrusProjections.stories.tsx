@@ -58,6 +58,11 @@ const six = [
 const mandarin = 'sample-3-4';
 const readings: Record<string, Group[]> = {
   six,
+  segments: [
+    infusion(2, { [mandarin]: 5, jasmine: 2 }),
+    infusion(3, { [mandarin]: 4 }),
+    infusion(4, { [mandarin]: 2, jasmine: 5 }),
+  ],
   gap: [
     infusion(1, { [mandarin]: 5 }),
     infusion(3, { [mandarin]: 3 }),
@@ -121,6 +126,8 @@ export const OrangePeelProfile: Story = { name: 'Orange peel profile', play: ope
 export const OrangePeel3D: Story = { name: 'Orange peel 3D', play: openView('3d') };
 export const MandarinPhone: Story = { globals: phone, play: openView('3d', true) };
 export const MandarinProfile: Story = { globals: { locale: 'cs' }, play: openView('2d', true) };
+export const IndividualSegments: Story = { args: { sample: 'segments' }, play: openView('2d') };
+export const SegmentMesh: Story = { args: { sample: 'segments' }, play: openView('3d', true) };
 export const InfusionGaps: Story = { args: { sample: 'gap' }, play: openView('3d') };
 export const SameRadius: Story = { args: { sample: 'coincident' }, play: openView('2d') };
 export const Untracked: Story = {

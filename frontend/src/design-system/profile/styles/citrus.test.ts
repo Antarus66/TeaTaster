@@ -94,14 +94,64 @@ function inspect(
     model.planes.at(-1)?.height ?? 0,
     model.planes.length,
   );
-  const ends: number[][] = [];
-  const bezierCurveTo = (...coords: number[]) => ends.push(coords);
-  const ctx = Object.assign(Object.create(Paper.prototype), { bezierCurveTo });
+  const strokes: number[][][] = [];
+  const stems: number[][] = [];
+  const fills: number[][][] = [];
+  let curves: number[][] = [];
+  const ctx = Object.assign(Object.create(Paper.prototype), {
+    beginPath() {
+      curves = [];
+    },
+    bezierCurveTo(...coords: number[]) {
+      curves.push(coords);
+    },
+    fill() {
+      if (curves.length) fills.push(curves);
+    },
+    stroke(this: CanvasRenderingContext2D) {
+      if (curves.length) strokes.push(curves);
+
+      if (this.lineWidth === 2.5) stems.push(...curves);
+    },
+  });
   const marks = paint(ctx, frame, model, state, labels, [], undefined, 'citrus');
-  // The trace uses vertical tangents at each measured tip.
-  const stems = ends.filter(([, a, x, b, end]) => a === b && x === end);
-  return { marks, frame, stems };
+  return { marks, frame, stems, strokes, fills };
 }
+
+test('the flat print is one unlined two-sided segment per observation', () => {
+  const model = geometry({ number: 1, picks: [mandarin, 'jasmine'], fields: [] }, reading(2, 2));
+  const { fills, strokes, marks } = inspect(model, stops.profile);
+  expect(fills).toHaveLength(3);
+  expect(strokes).toEqual([]);
+  expect(model.washes).toEqual([]);
+
+  for (const [index, segment] of fills.entries()) {
+    expect(segment).toHaveLength(2);
+    expect(segment[0].slice(-2)).toEqual([marks[index].x, marks[index].y]);
+  }
+});
+
+test('mesh threads meet matching segment edges and stop at gaps and changes of aroma', () => {
+  const model = geometry(
+    reading(1, 5),
+    reading(2, 2),
+    reading(3, 4, 'jasmine'),
+    reading(5, 2, 'jasmine'),
+  );
+  const { strokes, marks, fills } = inspect(model, stops.tower);
+  const surfaces = fills.filter((path) => path.length === 4);
+  expect(surfaces).toHaveLength(2);
+  const [lower, upper] = marks;
+  expect(surfaces[0][0].slice(-2)).toEqual([lower.x, lower.y]);
+  expect(surfaces[0][1].slice(-2)).toEqual([upper.x, upper.y]);
+  const threads = strokes.find((part) => part.length === 6);
+  expect(threads?.[3].slice(-2)).toEqual([upper.x, upper.y]);
+  expect(
+    inspect(model, stops.tower, { kind: 'aroma', id: 'jasmine' }).strokes.every(
+      (path) => path.length === 2,
+    ),
+  ).toBe(true);
+});
 
 test('both views project all recorded observations and preserve unset values at coincident positions', () => {
   const model = geometry(reading(1, 4), reading(2));
@@ -124,7 +174,7 @@ test('tracing Mandarin connects 2 to 3 to 4, skipping both missing observations 
     reading(6, 1),
     reading(8, 3),
   );
-  expect(model.washes.map((w) => w.upper)).toEqual([3, 4, 5, 6]);
+  expect(model.washes).toEqual([]);
   const { marks, frame, stems } = inspect(model, stops.tower, { kind: 'aroma', id: mandarin });
   expect(stems).toHaveLength(2);
   expect(marks.slice(0, 3).map((mark) => mark.point.radius)).toEqual([208, 166.4, 83.2]);

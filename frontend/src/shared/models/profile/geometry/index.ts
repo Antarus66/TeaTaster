@@ -87,9 +87,14 @@ export function profileGeometry(
       points.push({ id, number, recorded, level, angle, radius, ...polar(angle, radius, height) });
     });
 
+    // Citrus has separate segments. Infusion leaders anchor to their tips.
+    if (layoutKind === 'citrus') return { number, height, points, outline: points, faces: [] };
+
     return { number, height, points, ...contour(points) };
   });
   const washes: Wash[] = [];
+
+  if (layoutKind === 'citrus') return { outer, planes, washes };
 
   for (let i = 1; i < planes.length; i++) {
     const lower = planes[i - 1];
