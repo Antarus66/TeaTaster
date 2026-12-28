@@ -16,6 +16,17 @@ const wheel = {
   published: date,
   root: { children: [{ ...choice, kind: 'leaf', color: '' }], color: '#765432' },
 };
+const cloud = {
+  ...wheel,
+  id: 6,
+  revision: 4,
+  edition: {
+    key: 'cloudy-mountains',
+    style: 'cloudy-mountains',
+    name: 'Cloudy Mountains',
+    artwork_version: 1,
+  },
+};
 const groups = [{ number: 1, picks: [uuid], intensities: { [uuid]: 3 }, volume: 95.5 }];
 const result = { ...summary, saved_at: date, groups, wheel };
 const publicResult = {
@@ -293,7 +304,7 @@ const successes = [
       method,
       'tastings/{id}/',
       200,
-      [result],
+      [result, { ...result, wheel: cloud }],
       [
         { ...result, groups: [{ ...groups[0], intensities: { [uuid]: 6 } }] },
         { ...result, groups: [{ picks: ['invalid'] }] },
@@ -316,6 +327,7 @@ const successes = [
     200,
     [
       publicResult,
+      { ...publicResult, wheel: { revision: cloud.revision, root: cloud.root } },
       { ...publicResult, notes: null },
       { ...publicResult, notes: 'Shared with consent' },
     ],
@@ -349,6 +361,15 @@ const successes = [
         path === 'wheels/current/'
           ? { ...wheel, alternatives: [{ ...edition, id: wheel.id }], previews: ['brush'] }
           : wheel,
+        path === 'wheels/current/'
+          ? {
+              ...cloud,
+              alternatives: [
+                { ...cloud.edition, id: cloud.id },
+                { ...edition, id: wheel.id },
+              ],
+            }
+          : cloud,
         { ...wheel, previews: [] },
         { id: 1, published: date, revision: 1, root: wheel.root },
       ],

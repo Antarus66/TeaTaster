@@ -218,13 +218,17 @@ test('only the hovered illustration animates and leaving restores the wheel', as
   const before = await snapshot(page);
   const gallery = page.getByRole('dialog');
   const cards = gallery.locator('[data-style]');
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
 
   for (const card of await cards.all()) {
     const bounds = await card.boundingBox();
     expect(Math.abs(bounds.width - bounds.height)).toBeLessThan(1);
   }
 
+  await expect(gallery.locator('canvas')).toHaveCount(0);
+  await gallery.locator('[data-preview=cloudy-mountains]').hover();
+  await expect(gallery.locator('[data-preview=cloudy-mountains] canvas')).toHaveCount(1);
+  await page.mouse.move(1, 1);
   await expect(gallery.locator('canvas')).toHaveCount(0);
   const preview = gallery.locator('[data-preview=room]');
   await preview.hover();

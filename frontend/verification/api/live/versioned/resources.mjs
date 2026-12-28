@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 
+import { checkMountains } from '#verification/api/live/versioned/mountains.mjs';
 import { featureRequest } from '#verification/api/live/versioned/services.mjs';
 import { errors } from '#verification/api/resources.mjs';
 import { checkPublic } from '#verification/api/live/sharing.mjs';
@@ -227,7 +228,7 @@ async function checkOriginal(read, original, wheel, tea) {
   await read('detail', 'privateReview', { id: saved.id, anonymous: true });
 }
 
-export async function exerciseResources(read, login, wheel, leaf, retire, original) {
+export async function exerciseResources(read, login, wheel, leaf, retire, original, catalog) {
   const member = await read('session', 'Member');
   assert.ok(member.user.id && member.user.role === 'member' && member.csrf);
   await invalidRequests(read);
@@ -249,6 +250,7 @@ export async function exerciseResources(read, login, wheel, leaf, retire, origin
   assert.deepEqual(detail.wheel.root, wheel.root);
   assert.deepEqual(detail.groups[0].intensities, body.groups[0].intensities);
   await checkOriginal(read, original, wheel, tea.data.id);
+  await checkMountains({ ...catalog, read, wheel, original, body });
 
   for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge']) {
     await inspect(read, key);

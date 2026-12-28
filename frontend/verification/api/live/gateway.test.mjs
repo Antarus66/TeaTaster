@@ -239,6 +239,27 @@ test('disposable Django gateway satisfies the published contract and product beh
               ]
             : ['tasting_styles', action, id]),
         ]),
+      catalog: (key, enabled) =>
+        compose(project, [
+          'exec',
+          '-T',
+          '-e',
+          'TEST_WHEEL=' + key,
+          'api',
+          'python',
+          'manage.py',
+          'shell',
+          '-c',
+          [
+            'import os',
+            'from tea.models import Wheel',
+            'from tea.features.wheels.services import choose_default, set_availability',
+            'wheel = Wheel.objects.get(key=os.environ["TEST_WHEEL"])',
+            'cloud = Wheel.objects.get(key="cloudy-mountains")',
+            'choose_default(wheel.pk)',
+            'set_availability(cloud.pk, ' + (enabled ? 'True' : 'False') + ')',
+          ].join('; '),
+        ]),
       seedNotice: () =>
         compose(project, [
           'exec',

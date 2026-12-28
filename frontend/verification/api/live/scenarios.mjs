@@ -102,7 +102,7 @@ async function readWheel(call) {
   assert.ok([...leaves].every((key) => previous.has(key)));
   assert.equal(lemonId(original.root.children), leaf);
   assert.deepEqual(previews, ['brush', 'ripple', 'folds']);
-  assert.equal(alternatives.length, 3);
+  assert.equal(alternatives.length, 4);
   assert.deepEqual(
     alternatives.find((item) => item.key === 'minimal'),
     { id, ...wheel.edition },
@@ -143,7 +143,7 @@ async function readWheel(call) {
 export async function exercise(
   call,
   login,
-  { removeFixtures, stopDatabase, seedTeas, seedNotice, retire, changeAccess },
+  { removeFixtures, stopDatabase, seedTeas, seedNotice, retire, changeAccess, catalog },
 ) {
   check((await call('ready')).ready === true);
   await call('headReady');
@@ -158,7 +158,10 @@ export async function exercise(
   await registration(call);
   await emptyAccount(call, login);
   await seedTeas();
-  const member = await exerciseResources(read, login, wheel, leaf, retire, original);
+  const member = await exerciseResources(read, login, wheel, leaf, retire, original, {
+    call,
+    catalog,
+  });
   await exerciseNegotiation(call, login, member, wheel, leaf);
   check(member.user.premium_styles === false);
 
