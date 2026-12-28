@@ -14,6 +14,18 @@ type GroupProps = FamilyProps & { part: Section };
 const edge = 484;
 const gap = 0.16;
 
+// Fade only the pigment so lettering and focus outlines stay sharp.
+function RimStops({ color }: { color: string }) {
+  return (
+    <>
+      <stop offset=".91" stopColor={color} />
+      <stop offset=".94" stopColor={color} stopOpacity=".85" />
+      <stop offset=".98" stopColor={color} stopOpacity=".16" />
+      <stop offset="1" stopColor={color} stopOpacity="0" />
+    </>
+  );
+}
+
 function Wash({ chart, position, active }: FamilyProps & { active: boolean }) {
   const id = useId();
   const color = interpolateRgb(position.family.getColor(), '#9eb3b7')(0.28);
@@ -23,7 +35,7 @@ function Wash({ chart, position, active }: FamilyProps & { active: boolean }) {
         <radialGradient id={id} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={edge}>
           <stop offset={chart.layout.well / edge} stopColor={color} stopOpacity={0.17} />
           <stop offset=".63" stopColor={color} stopOpacity={0.7} />
-          <stop offset="1" stopColor={color} />
+          <RimStops color={color} />
         </radialGradient>
       </defs>
       <path
@@ -36,6 +48,7 @@ function Wash({ chart, position, active }: FamilyProps & { active: boolean }) {
 }
 
 function Header({ chart, position, active }: FamilyProps & { active: boolean }) {
+  const id = useId();
   const { family, parts, angle, span } = position;
   const { inspection, layout, language } = chart;
   const label = family.label(language);
@@ -61,19 +74,29 @@ function Header({ chart, position, active }: FamilyProps & { active: boolean }) 
     >
       <path
         d={band(layout.rim, edge, span - gap, 0)}
-        fill={active ? deep(pigment) : pigment}
+        fill={`url(#${id})`}
         fillOpacity={active ? 1 : 0.08}
       />
-      {!chart.miniature && (
-        <g fill={active ? 'var(--tt-color-panel)' : 'var(--tt-color-ink)'}>
-          <Heading
-            position={position}
-            label={label}
-            radius={(layout.rim + edge) / 2}
-            compact={layout.compact}
-          />
-        </g>
-      )}
+      <defs>
+        <radialGradient id={id} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={edge}>
+          {active ? (
+            <>
+              <stop offset=".975" stopColor={deep(pigment)} />
+              <stop offset="1" stopColor={deep(pigment)} stopOpacity="0" />
+            </>
+          ) : (
+            <RimStops color={pigment} />
+          )}
+        </radialGradient>
+      </defs>
+      <g fill={active ? 'var(--tt-color-panel)' : 'var(--tt-color-ink)'}>
+        <Heading
+          position={position}
+          label={label}
+          radius={(layout.rim + edge) / 2}
+          compact={layout.compact}
+        />
+      </g>
     </Target>
   );
 }
@@ -144,20 +167,18 @@ function Group({ chart, position, part }: GroupProps) {
           fill={active ? pigment : group.getColor()}
           fillOpacity={active ? 0.78 : 0.06}
         />
-        {!chart.miniature && (
-          <Word
-            angle={angle}
-            label={label}
-            radius={compact ? (well + split) / 2 : split - 10}
-            space={split - well - (compact ? 36 : 24)}
-            size={compact ? 29 : 15.65}
-            centered={compact}
-            active={active}
-          />
-        )}
+        <Word
+          angle={angle}
+          label={label}
+          radius={compact ? (well + split) / 2 : split - 10}
+          space={split - well - (compact ? 36 : 24)}
+          size={compact ? 29 : 15.65}
+          centered={compact}
+          active={active}
+        />
         {marked && <circle cy={-well - 11} r="5" fill={deep(pigment)} pointerEvents="none" />}
       </Target>
-      {!compact && !chart.miniature && <Notes chart={chart} position={position} part={part} />}
+      {!compact && <Notes chart={chart} position={position} part={part} />}
     </g>
   );
 }

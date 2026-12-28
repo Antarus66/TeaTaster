@@ -170,6 +170,8 @@ export const CloudyMountains: Story = {
     await waitFor(async () =>
       expect(card.querySelector('svg[data-artwork=cloudy-mountains] image')).toBeVisible(),
     );
+    await expect(card.querySelector('[data-tier=family] text')).toBeVisible();
+    await expect(card.querySelector('[data-tier=group] text')).toBeVisible();
     card.focus();
     await context.userEvent.keyboard('{Enter}');
     await waitFor(async () =>

@@ -42,9 +42,13 @@ it('keeps the approved localized groups and all retained Spring Mist identities'
   }
 });
 
-function expectMountainAngles(disk: Element, compact: boolean) {
+function expectMountainPreview(disk: Element, compact: boolean) {
   const { families } = flowingLayout(flowingTree, compact, 'cloudy-mountains');
   const angles = families.flatMap(({ parts }) => parts.map(({ angle }) => `rotate(${angle})`));
+  expect(disk.querySelectorAll('[data-tier=family]:has(text)')).toHaveLength(16);
+  expect(disk.querySelectorAll('[data-tier=group] text')).toHaveLength(44);
+  expect(disk.querySelectorAll('[data-tier=note] text')).toHaveLength(compact ? 0 : 136);
+  expect(disk.querySelector('[role=button]')).toBeNull();
   const groups = disk.querySelectorAll('[data-tier=group]');
   expect(Array.from(groups, (group) => group.getAttribute('transform'))).toEqual(angles);
 }
@@ -79,16 +83,16 @@ it.each(['minimal', 'cloudy-mountains'] as const)(
     fireEvent.pointerOver(disk, { pointerType: 'touch' });
     expect(canvas()).toBeNull();
 
-    if (wheel === 'cloudy-mountains') expectMountainAngles(disk, true);
+    if (wheel === 'cloudy-mountains') expectMountainPreview(disk, true);
 
     enter();
     expect(canvas()).toBeTruthy();
 
-    if (wheel === 'cloudy-mountains') expectMountainAngles(disk, false);
+    if (wheel === 'cloudy-mountains') expectMountainPreview(disk, false);
 
     fireEvent.pointerOut(disk);
 
-    if (wheel === 'cloudy-mountains') expectMountainAngles(disk, true);
+    if (wheel === 'cloudy-mountains') expectMountainPreview(disk, true);
 
     expect(cancel).toHaveBeenCalledWith(7);
     expect(canvas()).toBeNull();
@@ -115,6 +119,7 @@ it.each(['minimal', 'cloudy-mountains'] as const)(
       const painting = container.querySelector('image')?.getAttribute('href');
       expect(painting).toBeTruthy();
       rerender(<WheelPreview wheel={wheel} open phone />);
+      expectMountainPreview(container, true);
       expect(container.querySelectorAll('image')).toHaveLength(1);
       expect(container.querySelector('image')?.getAttribute('href')).toBe(painting);
       expect(container.querySelector('canvas,[role=button]')).toBeNull();
