@@ -17,12 +17,13 @@ export const Landscape = memo(function Landscape({ radius }: { radius: number })
     <g pointerEvents="none" aria-hidden="true">
       <defs>
         <radialGradient id={id + 'fog'}>
-          <stop offset={0.6 / fade} stopColor="white" />
-          <stop offset={0.78 / fade} stopColor="white" stopOpacity=".84" />
-          <stop offset="1" stopColor="white" stopOpacity="0" />
+          <stop offset={0.6 / fade} />
+          <stop offset={0.78 / fade} stopOpacity=".84" />
+          <stop offset="1" stopOpacity="0" />
         </radialGradient>
         <mask
           id={id + 'mask'}
+          style={{ maskType: 'alpha' }}
           maskUnits="userSpaceOnUse"
           x={-half}
           y={-half}
