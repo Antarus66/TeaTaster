@@ -56,14 +56,6 @@ export function StyleGallery({ edition, picker }: Props) {
         onClick={apply}
         data-choose={option.key}
         data-style={option.style}
-        aria-label={[
-          title,
-          description,
-          t('styleGallery.included'),
-          active && t('styleGallery.active'),
-        ]
-          .filter(Boolean)
-          .join(' · ')}
         aria-pressed={active}
         className={s.tile + ' ' + layout.card}
       >
@@ -94,7 +86,6 @@ export function StyleGallery({ edition, picker }: Props) {
         key={key}
         onClick={inspect}
         data-style={key}
-        aria-label={[name(key), tower(key), '3D', t('styleGallery.preview')].join(' · ')}
         className={s.tile + ' ' + layout.card}
       >
         <span className={layout.phone}>

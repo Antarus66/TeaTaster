@@ -288,11 +288,12 @@ on Linux, y=178 on Mac. All other comparisons, Mac hashes and tolerances
 are unchanged. Review the Linux SHA256SUMS in the same diff as any approved
 change. CI only reads these files.
 
-Boards 1, 4, 8, 10, 12, 13, 16 and 18 now use Linux captures from an
-independent build of the approved tasting styles on `44d164d`. Compared
-with the previous Linux references, only the Style control at rows 15–32
-changed. The combined build matched these captures except for the known
-rounding at (25, 190) on board 18. The existing limit still applies.
+The versioned wheel picker changes the English and Ukrainian header on
+boards 1, 10, 12, 13, 16 and 18. These existing T room fixtures now show
+Wheel or Коло. Read-only reviews on boards 4 and 8 omit the action. On
+both macOS arm64 and Linux x64 the reviewed captures differ only at rows
+15–32. The original paper, wheel artwork, controls and dimensions below
+the header remain pixel identical. Comparison tolerances are unchanged.
 
 Board 9 adds the `providerLine` color sample after `scrim`. The round
 sign-in buttons use it to match the outline on Google's supplied artwork.

@@ -12,7 +12,7 @@ import { OwnerReview } from '@/features/review';
 import { PublicReview } from '@/features/sharing/components/PublicReview';
 
 import { verifyWheelPaper } from '@stories/tasting/verifyWheelPaper';
-import { liveDraft, teaCeremony } from '@stories/tasting/LiveFixture';
+import { catalog, liveDraft, teaCeremony } from '@stories/tasting/LiveFixture';
 import { comparison } from '@stories/review/springMist';
 import { longProfile, profileResult } from '@stories/profile/profileFixtures';
 import { selected, historicalWheel as wheel } from '@stories/review/historicalWheel';
@@ -378,7 +378,33 @@ const ceremony: Display = {
   groups: submission(teaCeremony).groups,
   notes: teaCeremony.notes,
 };
-export const PrivateStyles: Story = { args: { result: profileResult, granted: true } };
+function pinned(style: string, name: string, drawing: string): Story {
+  const edition = { key: style, name, style, artwork_version: 1 };
+  return {
+    args: { result: { ...saved, wheel: { ...liveDraft.wheel, edition } }, stylesEnabled: false },
+    play: async ({ canvasElement }) => {
+      await waitFor(() =>
+        expect(canvasElement.querySelector('svg[data-artwork]')).toHaveAttribute(
+          'data-artwork',
+          drawing,
+        ),
+      );
+      await expect(canvasElement.querySelector('[data-trigger=gallery]')).toBeNull();
+      await expect(canvasElement.querySelector('[data-saved-wheel]')).toHaveAttribute(
+        'data-saved-wheel',
+        style,
+      );
+    },
+  };
+}
+
+export const SavedLotus: Story = pinned('lotus', 'Lotus folio', 'lotus');
+export const FormerPremium: Story = pinned('brush', 'Ink currents', 'ink');
+export const SavedMinimalist: Story = {
+  args: {
+    result: { ...saved, wheel: catalog.draft.wheel, groups: submission(catalog.draft).groups },
+  },
+};
 export const EmptyStyles: Story = { args: { result: { ...spring, groups: [] } } };
 export const CzechReview: Story = { globals: { locale: 'cs' }, args: { result: ceremony } };
 export const CzechPublic: Story = {

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import { layout, type Aroma, type AromaTree } from '@/shared/models/wheel';
 
-import { useAppearance } from '@/design-system/profile/styles/appearance';
+import type { WheelEdition } from '@/shared/types/wheel';
+import { drawing, useAppearance } from '@/design-system/profile/styles/appearance';
 import { artwork } from '@/design-system/profile/styles/catalog';
 import { Minimalist } from '@/design-system/organisms/AromaCircle/Minimalist/Minimalist';
 import { Illustrated } from '@/design-system/organisms/AromaCircle/Illustrated/Illustrated';
@@ -20,6 +21,7 @@ type Props = {
   aromaTree: AromaTree;
   onPick?: (a: Aroma) => void;
   preview?: boolean;
+  previewEdition?: WheelEdition;
   miniature?: boolean;
   projection?: boolean;
   selected?: string[];
@@ -68,7 +70,8 @@ export default function AromaCircle(props: Props) {
   const { t, i18n } = useTranslation();
   const model = useMemo(() => layout(aromaTree), [aromaTree]);
   const { outer, taste, character, spans, levels } = model;
-  const motif = artwork[useAppearance().style];
+  const { style } = useAppearance();
+  const motif = artwork[preview ? (drawing(props.previewEdition, 'live') ?? 'classic') : style];
   const editor = useIntensity(outer, intensity);
   const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
 

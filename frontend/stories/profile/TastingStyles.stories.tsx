@@ -1,48 +1,91 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, waitFor, within } from 'storybook/test';
-import { LiveFixture, liveDraft } from '@stories/tasting/LiveFixture';
-import { profileDraft } from '@stories/profile/profileFixtures';
-import { artwork, type TastingStyle } from '@/design-system/profile/styles/catalog';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { LiveFixture, catalog, liveDraft } from '@stories/tasting/LiveFixture';
 
 const meta = {
-  title: 'Pages/Tasting styles',
+  title: 'Pages/Tasting wheels',
   component: LiveFixture,
   parameters: { layout: 'fullscreen' },
-  args: { draft: profileDraft() },
+  args: { draft: catalog.draft },
 } satisfies Meta<typeof LiveFixture>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-function apply(key: TastingStyle): Story['play'] {
-  return async ({ canvasElement, userEvent }) => {
-    const trigger = await waitFor(() => {
-      const action = canvasElement.querySelector<HTMLButtonElement>('[data-trigger=gallery]');
 
-      if (!action) throw new Error('Missing style action');
+async function open(canvas: HTMLElement) {
+  const action = await waitFor(() => {
+    const trigger = canvas.querySelector<HTMLButtonElement>('[data-trigger=gallery]');
 
-      return action;
+    if (!trigger) throw new Error('Missing wheel action');
+
+    return trigger;
+  });
+  await userEvent.click(action);
+  const dialog = await within(document.body).findByRole('dialog');
+  await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(3);
+  await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(6);
+  return dialog;
+}
+
+function apply(style: string, undo = false): Story['play'] {
+  return async ({ canvasElement }) => {
+    const dialog = await open(canvasElement);
+    const option = dialog.querySelector<HTMLButtonElement>('[data-style=' + style + ']');
+
+    if (!option) throw new Error('Missing wheel');
+
+    await userEvent.click(option);
+    const drawing = () => canvasElement.querySelector('svg[data-artwork]');
+    await waitFor(() => expect(drawing()).toHaveAttribute('data-artwork', style));
+
+    if (style !== 'minimalist') return;
+
+    const restore = await waitFor(() => {
+      const button = canvasElement.querySelector<HTMLButtonElement>('[data-undo]');
+
+      if (!button) throw new Error('Missing restore action');
+
+      return button;
     });
-    await userEvent.click(trigger);
-    const dialog = await within(document.body).findByRole('dialog');
-    await userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-style=' + key + ']')!);
-    await waitFor(() =>
-      expect(canvasElement.querySelector('svg[data-artwork]')).toHaveAttribute(
-        'data-artwork',
-        artwork[key],
-      ),
-    );
+
+    if (undo) {
+      await userEvent.click(restore);
+      await waitFor(() => expect(drawing()).toHaveAttribute('data-artwork', 'classic'));
+      await expect(canvasElement.querySelector('[data-missing]')).toBeNull();
+    }
   };
 }
+
 export const Free: Story = {};
-export const Guest: Story = { args: { draft: { ...liveDraft, owner: 'guest' } } };
-export const LotusFolio: Story = { play: apply('lotus') };
-export const Unlocked: Story = { args: { granted: true } };
-export const InkCurrents: Story = { args: { granted: true }, play: apply('brush') };
-export const MountainFan: Story = { args: { granted: true }, play: apply('folds') };
+export const Guest: Story = { args: { draft: { ...catalog.draft, owner: 'guest' } } };
+export const Desktop: Story = {
+  play: async ({ canvasElement }) => {
+    await open(canvasElement);
+  },
+};
 export const Phone: Story = {
   globals: { locale: 'ua', viewport: { value: 'phone' } },
-  play: apply('lotus'),
+  play: Desktop.play,
+};
+export const LotusFolio: Story = { play: apply('lotus') };
+export const LegacyDraft: Story = { args: { draft: liveDraft }, play: apply('lotus') };
+export const RemovedAromas: Story = { args: { draft: catalog.room }, play: apply('minimalist') };
+export const Restore: Story = {
+  args: { draft: catalog.room },
+  globals: { locale: 'ua' },
+  play: apply('minimalist', true),
+};
+export const PreviewOnly: Story = {
+  args: { granted: true },
+  play: async ({ canvasElement }) => {
+    const dialog = await open(canvasElement);
+    const button = dialog.querySelector<HTMLButtonElement>('[data-style=brush]');
+
+    if (!button) throw new Error('Missing sample');
+
+    await userEvent.click(button);
+    await waitFor(() => expect(dialog.querySelector('[data-print=brush]')).toBeVisible());
+  },
 };
 export const FailedRefresh: Story = { args: { granted: true, sessionFailed: true } };
-
 export const StylesOff: Story = { args: { granted: true, stylesEnabled: false } };

@@ -131,7 +131,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.locator('footer')).toContainText('Notes appear only when shared');
   await expect(guest.getByRole('heading', { name })).toBeVisible();
   await expect(guest.getByText(/Corrected/)).toBeVisible();
-  await expect(guest.getByText('Plum')).toHaveCount(0);
+  await expect(guest.getByText('Private notes about plum')).toHaveCount(0);
   await expect(guest.locator('[data-ring]')).toHaveCount(144);
   await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
   await expect(guest.locator('svg[data-artwork]')).toHaveAttribute('data-artwork', 'classic');
@@ -241,16 +241,16 @@ test('owner consent, copy fallback, cancellation, revocation and replacement', a
   try {
     await openBookmark(guest, url, 200);
     await expect(guest.locator('[data-aroma-wheel]')).toBeVisible();
-    await expect(guest.getByText('Plum')).toHaveCount(0);
+    await expect(guest.getByText('Private notes about plum')).toHaveCount(0);
     const notes = page.getByLabel('Include my notes');
     await notes.click();
     await expect(page.getByText(/Notes visible/)).toBeVisible();
     await guest.evaluate(() => window.dispatchEvent(new Event('focus')));
-    await expect(guest.getByText('Plum')).toBeVisible();
+    await expect(guest.getByText('Private notes about plum')).toBeVisible();
     await notes.click();
     await expect(page.getByText(/Notes hidden/)).toBeVisible();
     await guest.evaluate(() => window.dispatchEvent(new Event('pageshow')));
-    await expect(guest.getByText('Plum')).toHaveCount(0);
+    await expect(guest.getByText('Private notes about plum')).toHaveCount(0);
     await button('Revoke link').click();
     await button('Cancel').click();
     await expect(button('Revoke link')).toBeFocused();

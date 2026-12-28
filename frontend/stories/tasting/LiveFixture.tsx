@@ -19,6 +19,7 @@ import en from '@/shared/i18n/locales/en.json';
 import ua from '@/shared/i18n/locales/ua.json';
 
 import schema from '#aroma-schema';
+import { wheelCatalog } from '@stories/tasting/wheelCatalog';
 import { spring } from '@stories/review/springMist';
 
 type Node = { name: string; color?: string; ring?: string; children?: Node[] };
@@ -75,12 +76,18 @@ export const liveDraft: Draft = {
   rating: spring.rating,
 };
 
+export const catalog = wheelCatalog(liveDraft);
+
 async function request<T>(path: string): Promise<T> {
   if (path === 'teas/') return { results: [spring.tea], next: null } as T;
 
   if (path === 'tea-types/') return [{ id: spring.tea.type, name: spring.tea.type_name }] as T;
 
   if (path === 'session/') return { user } as T;
+
+  const wheel = catalog.read(path);
+
+  if (wheel) return wheel as T;
 
   throw new Error('Offline preview');
 }
@@ -125,7 +132,10 @@ export function LiveFixture({
   const clearDraft = async () => {};
 
   const editDraft = async (change: (d: Draft) => Draft) => {
-    setDraft(change);
+    setDraft((current) => {
+      const next = change(current);
+      return current === next ? current : { ...next, revision: current.revision + 1 };
+    });
     return true;
   };
 

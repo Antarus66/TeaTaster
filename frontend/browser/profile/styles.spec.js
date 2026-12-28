@@ -109,9 +109,12 @@ test('a saved premium drawing survives lost access without enabling the picker',
     ['folds', 'mountain'],
   ]) {
     const edition = { key: style, name: 'Historical', style, artwork_version: 1 };
-    await page.route(pattern('tastings/' + id + '/'), (route) =>
-      respond(route, { ...original, wheel: { ...original.wheel, edition } }),
-    );
+    await page.route(pattern('tastings/' + id + '/'), async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      json.data.wheel.edition = edition;
+      await route.fulfill({ response, json });
+    });
     await page.goto(path);
     await expect(page.locator('[data-artwork=' + drawing + ']')).toBeVisible();
     await expect(trigger(page)).toHaveCount(0);
@@ -218,4 +221,40 @@ test('only the hovered illustration animates and leaving restores the wheel', as
   await page.mouse.move(1, 1);
   await expect(canvas).toHaveCount(0);
   expect(await snapshot(page)).toEqual(before);
+});
+
+test('saving a switched wheel pins its artwork and observations across reloads', async ({
+  page,
+}) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  await enableStyles(page);
+  const { get } = await fixture(page);
+  await page.goto('/new-degustation');
+  await lemon(page).press('4');
+  await page.getByText('New tea', { exact: true }).click();
+  const tea = 'Lotus tasting ' + Date.now();
+  await page.getByLabel('Tea name').fill(tea);
+  await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+  await page.getByLabel('Notes').fill('Warm finish');
+  await choose(page, 'lotus');
+  await expect(trigger(page)).toHaveAccessibleName(/Lotus/);
+  await expect(page.getByLabel('Tea name')).toHaveValue(tea);
+  await expect(page.getByLabel('Notes')).toHaveValue('Warm finish');
+  const { wheel, picks } = await snapshot(page);
+  await page.getByText('Save tasting', { exact: true }).click();
+  await expect(page).toHaveURL(/saved=/);
+  const id = new URL(page.url()).searchParams.get('saved');
+  const result = await get('tastings/' + id + '/');
+  expect(result.wheel.id).toBe(wheel.id);
+  expect(result.wheel.edition).toEqual(wheel.edition);
+  expect(result.wheel.alternatives).toBeUndefined();
+  expect(result.groups[0].picks).toEqual(Object.keys(picks));
+  expect(result.notes).toBe('Warm finish');
+  expect((await get('wheels/current/')).edition.key).toBe('minimal');
+  await page.goto('/tastings/' + id);
+  await page.reload();
+  await expect(page.locator('[data-saved-wheel=lotus]')).toBeVisible();
+  await expect(page.locator('[data-artwork=lotus] [data-selected=true]')).toHaveText('Lemon');
+  await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
+  await expect(trigger(page)).toHaveCount(0);
 });

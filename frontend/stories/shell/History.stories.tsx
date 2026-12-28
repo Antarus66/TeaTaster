@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, waitFor, userEvent, within } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
 
 import { readSession } from '@/features/account/services/session';
@@ -23,7 +23,7 @@ import Collection from '@/pages/collection';
 import TastingBin from '@/features/history/components/TastingBin';
 
 import { choices, comparison, spring } from '@stories/review/springMist';
-import { liveDraft } from '@stories/tasting/LiveFixture';
+import { catalog, liveDraft } from '@stories/tasting/LiveFixture';
 import { historicalWheel } from '@stories/review/historicalWheel';
 
 import listingStyles from '@/design-system/styles/layout/listing.module.css';
@@ -167,9 +167,10 @@ const meta = {
       };
     }
 
-    const root = liveDraft.wheel.root;
+    const edition = parameters.minimalist ? catalog.draft.wheel : liveDraft.wheel;
+    const root = edition.root;
     const wheel = {
-      ...liveDraft.wheel,
+      ...edition,
       published: started,
       root: { ...root, children: root.children.map(wireNode) },
     };
@@ -323,6 +324,17 @@ export const Guest: Story = {
   render: () => <Home />,
   play: async ({ canvas }) => {
     (await canvas.findByLabelText(/^(Lemon|Лимон|Citron)$/)).focus();
+  },
+};
+
+export const MinimalistGuest: Story = {
+  parameters: { guest: true, minimalist: true },
+  render: () => <Home />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelector('svg[data-artwork=minimalist]')).toBeVisible(),
+    );
+    await expect(canvasElement.querySelectorAll('[data-ring]')).toHaveLength(144);
   },
 };
 

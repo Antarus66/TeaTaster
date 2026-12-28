@@ -80,7 +80,7 @@ async function fixture(page, provider = 'github', rated = false, wheelKey) {
     wheel: wheel.id,
     draft_id: require('node:crypto').randomUUID(),
     started_at: new Date().toISOString(),
-    notes: 'Plum',
+    notes: 'Private notes about plum',
     rating: 3,
     tracking: true,
     groups: [

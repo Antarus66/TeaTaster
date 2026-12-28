@@ -85,7 +85,7 @@ function ReviewDetails({ result, facts, actions, primary, phone }: ReviewDetails
             <Text tone="caption">{tastingDate(result.started_at, i18n.language, true)}</Text>
           </time>
         </div>
-        {result.wheel.edition && (
+        {result.wheel?.edition && (
           <ActionRow data-saved-wheel={result.wheel.edition.key}>
             <Icon glyph="Lock" />
             <Text>
@@ -184,7 +184,7 @@ export function Result({ result, actions, primary }: ResultProps) {
       title={result.tea.name}
       facts={[result.tea.type_name, result.tea.year].filter(Boolean).join(' · ')}
       mode="review"
-      edition={result.wheel.edition}
+      edition={result.wheel?.edition}
       current={active || undefined}
       onFilter={changeFilter}
       Scene={ProfileScene}

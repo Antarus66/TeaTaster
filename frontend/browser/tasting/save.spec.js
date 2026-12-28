@@ -13,7 +13,7 @@ test('guest provider sign-in claims the draft before Save', async ({ page }) => 
     if (req.url().includes('tastings/') && req.method() === 'POST') posts++;
   });
   await page.goto('/new-degustation');
-  await page.getByLabel('Lemon').press('Enter');
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
   await page.locator('.switch').click();
   await login(page, 'github', false, 'details');
   await expect(page.locator('#tea-choice')).toBeVisible();
@@ -29,7 +29,7 @@ test('guest provider sign-in claims the draft before Save', async ({ page }) => 
 test('unavailable tea stays visible as a conflict', async ({ page }) => {
   await page.goto('/new-degustation');
   await login(page);
-  await page.getByLabel('Lemon').press('Enter');
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
   await expect(page.getByLabel('Remove Lemon')).toBeVisible();
   const teaList = matches('teas/');
   await page.route(teaList, (r) =>
@@ -73,7 +73,7 @@ test('unavailable tea stays visible as a conflict', async ({ page }) => {
 test('lost response retries the original body once and clears matching draft', async ({ page }) => {
   await page.goto('/new-degustation');
   await login(page);
-  await page.getByLabel('Lemon').press('Enter');
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
 
   await page.getByText('New tea').click();
   const name = 'Inline ' + Date.now();
@@ -140,7 +140,7 @@ test('disabled save excludes hidden assignments and measurements after reload', 
   const track = page.getByText('Track infusions');
 
   await track.click();
-  await page.getByLabel('Lemon').press('Enter');
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
   await expect(page.getByLabel('Remove Lemon · Infusion 1', { exact: true })).toBeVisible();
 
   await page.getByLabel('Temperature (°C)').fill('82');

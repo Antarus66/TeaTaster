@@ -28,7 +28,7 @@ test('Taste again only carries the active tea', async ({ page }) => {
   const { path, wheel, name, get, id } = await fixture(page);
   const saved = await get('tastings/' + id + '/');
   await page.goto('/new-degustation');
-  await page.getByLabel('Lemon').press('Enter');
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
   await page.goto(path);
   await page.route(pattern('wheels/current/'), (r) => respond(r, { ...wheel, id: wheel.id + 1 }));
   await page.getByText('Taste again').click();
@@ -42,7 +42,7 @@ test('Taste again only carries the active tea', async ({ page }) => {
   expect(draft.picks).toEqual({});
   expect(draft.tea).toBe(saved.tea.id);
   expect(Date.parse(draft.started)).toBeGreaterThan(Date.parse(saved.started_at));
-  await page.getByLabel('Lemon').press('Enter');
+  await page.getByLabel('Lemon', { exact: true }).press('Enter');
 
   await expect(page.locator('#tea-choice')).toHaveValue(String(saved.tea.id));
   await write(page, 'teas/' + saved.tea.id + '/', { archive: true }, 'PATCH');
@@ -116,7 +116,7 @@ test('all seven filters preserve the complete original picks and corrected tea',
   await expect(card.locator('.pill')).toHaveCount(2);
   await expect(card.locator('.pill').filter({ hasText: 'Lemon' })).toHaveCSS(
     'background-color',
-    'rgb(222, 153, 130)',
+    'rgb(234, 134, 93)',
   );
   await expect(card.locator('button')).toHaveCount(0);
   await expect(card.locator('time')).not.toContainText(':');
@@ -144,7 +144,7 @@ test('all seven filters preserve the complete original picks and corrected tea',
   await expect(lemons).toHaveCount(2);
 
   for (const lemon of await lemons.all()) {
-    await expect(lemon.locator('..')).toHaveCSS('background-color', 'rgb(222, 153, 130)');
+    await expect(lemon.locator('..')).toHaveCSS('background-color', 'rgb(234, 134, 93)');
   }
 });
 

@@ -173,9 +173,9 @@ test('live markers follow number without losing focus', async ({ page }) => {
   await page.goto('/new-degustation');
   await startTracking(page);
   const svg = page.locator('svg[aria-label="Aroma wheel"]');
-  await svg.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
+  await svg.getByLabel('Fresh fruit', { exact: true }).dispatchEvent('click');
   await expect(svg.locator('[data-category][tabindex]')).toHaveCount(0);
-  const lemon = svg.getByLabel('Lemon');
+  const lemon = svg.getByLabel('Lemon', { exact: true });
   await lemon.press('Enter');
   await expect(lemon).toHaveAttribute('data-selected', 'true');
   await page.getByText('Infusion', { exact: true }).click();

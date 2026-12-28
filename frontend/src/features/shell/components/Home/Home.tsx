@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 
+import type { WheelEdition } from '@/shared/types/wheel';
 import { Button, LegalFooter } from '@/design-system';
 import { MemberHeading, Timeline } from '@/features/history';
 import { useDraft } from '@/features/tasting';
@@ -20,7 +21,7 @@ const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/Aroma
 function Preview() {
   const { t } = useTranslation();
   const { ready, start } = useDraft();
-  const [tree, set] = useState<AromaTree>();
+  const [preview, set] = useState<{ tree: AromaTree; edition?: WheelEdition }>();
   const [failed, fail] = useState(false);
   const { ref, size } = useSquare();
 
@@ -28,7 +29,10 @@ function Preview() {
     let active = true;
     readCurrentWheel()
       .then((response) => {
-        if (active) set(new AromaTree(publishedWheel(response).root));
+        if (!active) return;
+
+        const { root, edition } = publishedWheel(response);
+        set({ tree: new AromaTree(root), edition });
       })
       .catch(() => {
         if (active) fail(true);
@@ -45,8 +49,14 @@ function Preview() {
     <div ref={ref} className={`preview ${homeStyles.preview}`}>
       {failed ? (
         <p role="alert">{t('ui.wheelMissing')}</p>
-      ) : tree && size > 0 ? (
-        <Circle width={size} aromaTree={tree} preview onPick={ready ? startWithAroma : undefined} />
+      ) : preview && size > 0 ? (
+        <Circle
+          width={size}
+          aromaTree={preview.tree}
+          preview
+          previewEdition={preview.edition}
+          onPick={ready ? startWithAroma : undefined}
+        />
       ) : (
         t('ui.loading')
       )}

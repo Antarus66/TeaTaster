@@ -19,7 +19,10 @@ Run `python3 testing/backend/upgrade.py` for the populated upgrade and
 read-only rollback. This also starts separate disposable databases at
 `0015_identity_premium_styles` and `0016_terms_receipt`, verifies identity
 and access preservation, and checks consent and removal history through
-the empty `0017_merge_styles_and_terms` merge migration.
+the empty `0017_merge_styles_and_terms` merge migration and the
+`0018_wheel_catalog` data migration. Keep the upgraded database for
+read-only code rollback. Reversing the catalog migration would discard
+wheel membership and artwork information and is deliberately blocked.
 
 ## Active and historical verification
 
@@ -193,8 +196,10 @@ fixture results separate from exercised production routes.
 The `tasting_styles` release flag controls picker visibility. When it is off,
 the picker stays hidden for every account, even with a grant.
 
-A trusted operator with application shell access can enable all three extra
-styles for one existing application identity. Confirm the account's exact UUID
+All three premium wheels remain previews. Private reviews retain their
+published artwork even after a grant is revoked. For compatibility tests,
+a trusted operator can set the historical grant flag for an existing
+identity. Confirm the account's exact UUID
 (the authenticated session's user ID). From the repository root, substitute
 that UUID for ID in either command.
 
@@ -207,6 +212,6 @@ The operation is idempotent and takes effect at the next successful session
 read. GET /api/v2/session/ includes the required boolean `user.premium_styles`
 inside the account in both representations. Guests still have a null user.
 Roles confer no grant. No operator endpoint, purchase or provider change is
-involved. Deploy the new API and client together after migration 0015.
+involved. Use the API and client together after migration 0018.
 For rollback keep the additive column and its database default, restore the
 compatible application pair, and verify the account and its saved results.

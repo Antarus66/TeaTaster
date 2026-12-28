@@ -2,7 +2,7 @@ const { pattern, matches } = require('#browser/shared/api/protocol.js');
 const { currentTerms, respond, reject } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session, choiceId } = require('#browser/shared/contracts.js');
-const { fixture } = require('#browser/shared/fixture.js');
+const { fixture, roomDefault } = require('#browser/shared/fixture.js');
 
 async function choose(page, language) {
   await button(page, language === 'UA' ? 'Switch language' : 'Змінити мову').click();
@@ -99,7 +99,7 @@ test('account, saved tasting, sharing and public controls follow the saved langu
   await expect(card(/^Infusion 1/)).toHaveAttribute('aria-pressed', 'true');
   await expect(selected).toHaveAttribute('data-id', saved.groups[0].picks[0]);
   await expect(selected).toHaveText('Lemon');
-  await expect(page.getByText('Plum')).toHaveCount(0);
+  await expect(page.getByText('Private notes about plum')).toHaveCount(0);
   await page.reload();
   await expect(card(/^All infusions/)).toBeVisible();
 });
@@ -215,6 +215,7 @@ test('Czech keyboard selection persists and editing survives a language round tr
   page,
   context,
 }) => {
+  await roomDefault(page);
   await page.goto('/');
   // The header can appear before hydration. Wait for the resolved guest session.
   await expect(button(page, 'Start a degustation')).toBeEnabled();

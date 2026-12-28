@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 
+import { tokens } from '@/design-system/tokens';
 import { WheelSwitchNotice } from '@/features/tasting/components/LiveWorkspace/WheelSwitchNotice/WheelSwitchNotice';
 import { teaCeremony } from '@stories/tasting/LiveFixture';
 
@@ -18,6 +19,13 @@ const meta = {
     dismiss: fn(),
   },
   parameters: { layout: 'fullscreen' },
+  decorators: [
+    (Story) => (
+      <main style={{ minHeight: tokens.size.panel }}>
+        <Story />
+      </main>
+    ),
+  ],
 } satisfies Meta<typeof WheelSwitchNotice>;
 
 export default meta;

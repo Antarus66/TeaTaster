@@ -7,7 +7,7 @@ type Appearance = { style: TastingStyle; recover?: () => void };
 export const AppearanceContext = createContext<Appearance>({ style: 'classic' });
 export const useAppearance = () => useContext(AppearanceContext);
 
-function drawing(edition: WheelEdition | undefined, mode: ProfileRoute['mode']) {
+export function drawing(edition: WheelEdition | undefined, mode: ProfileRoute['mode']) {
   if (!edition) return 'classic';
 
   if (edition.artwork_version !== 1) return;
