@@ -27,7 +27,7 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
   const id = useId();
   const { access, slot } = useStyleHeader();
   const scope = [access?.generation, identity].join(':');
-  const appearance = useEditionAppearance(props.edition, mode);
+  const appearance = useEditionAppearance(props.edition, mode, props.revision);
   const picker = mode === 'live' && !props.pending ? props.picker : undefined;
   const wheel = state.view === 'wheel';
   const [projecting, setProjecting] = useState<string>();

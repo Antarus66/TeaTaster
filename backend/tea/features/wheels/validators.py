@@ -2,16 +2,50 @@ from unicodedata import normalize
 
 from django.core.exceptions import ValidationError
 
-from .types import LANGUAGES, available_labels
+from .types import LANGUAGES, available_labels, edition_metadata
 
 
-def supports_artwork(version):
-    return type(version) is int and version == 1
+def supports_artwork(edition, revision):
+    version = edition.get("artwork_version")
+    if type(version) is not int:
+        return False
+    if version == 1:
+        return revision in (1, 2)
+    return (
+        version == 2
+        and revision == 3
+        and edition.get("key") == "minimal"
+        and edition.get("style") == "minimalist"
+    )
 
 
-def validate_artwork_version(version):
-    if not supports_artwork(version):
+def publication_revision(wheel):
+    if wheel.artwork_version == 2:
+        return 3
+    if wheel.current_id and wheel.current.revision == 1:
+        return 1
+    return 2
+
+
+def validate_artwork_version(wheel):
+    if wheel.artwork_version == 2 and wheel.premium:
+        raise ValidationError("Flowing hues requires the free Minimalist wheel.")
+    if not supports_artwork(edition_metadata(wheel), publication_revision(wheel)):
         raise ValidationError({"artwork_version": "Unsupported artwork version."})
+
+
+def validate_glaze(root):
+    """Every aroma needs a family and a subgroup."""
+    for family in root["children"]:
+        if family.get("ring") or not family.get("children"):
+            raise ValidationError("Supply outer families with subgroups.")
+        for group in family["children"]:
+            if group.get("ring") or not group.get("children"):
+                raise ValidationError("Supply outer subgroups with aromas.")
+            if any(
+                note["kind"] != "leaf" or note.get("ring") for note in group["children"]
+            ):
+                raise ValidationError("Use only outer aromas inside subgroups.")
 
 
 def validate_label(value):

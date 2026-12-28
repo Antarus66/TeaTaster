@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { publishedWheel, reviewRoot } from '@/shared/models/wheel/validation';
+import { publishedWheel, reviewRoot, validateWheel } from '@/shared/models/wheel/validation';
 
 const leaf = { kind: 'leaf', id: 'berry', en: 'Berry', ua: 'Ягода', color: '' };
 const root = { color: 'white', children: [leaf] };
@@ -82,4 +82,38 @@ test('pinned editions are independent of selectable free wheels', () => {
   ]) {
     expect(() => publishedWheel({ ...current, alternatives })).toThrow();
   }
+});
+
+test('Flowing hues requires paired revision and artwork except for public reads', () => {
+  const edition = { key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 2 };
+  const note = { ...leaf, cs: 'Bobule' };
+  const group = { ...note, kind: 'category', id: 'group', children: [note] };
+  const family = { ...group, id: 'family', children: [group] };
+  const tree = { ...root, children: [family] };
+  const publication = { ...source, root: tree, revision: 3, edition };
+  const alternatives = [{ ...edition, id: 8 }];
+  const eligible = new Set<string>();
+  expect(publishedWheel({ ...publication, alternatives }).root).toBe(tree);
+  expect(publishedWheel({ ...source, alternatives }).alternatives).toEqual(alternatives);
+  expect(reviewRoot({ root: tree, revision: 3 })).toBe(tree);
+  expect(validateWheel(publication, true, eligible)).toEqual(new Set(['berry']));
+  expect(eligible).toEqual(new Set(['berry']));
+
+  for (const invalid of [
+    { edition: undefined },
+    { edition: { ...edition, key: 'lotus' } },
+    { edition: { ...edition, style: 'classic' } },
+    { edition: { ...edition, artwork_version: 1 } },
+    { edition: { ...edition, artwork_version: 3 } },
+    { revision: 1 },
+    { revision: 2 },
+    { revision: 4 },
+    { alternatives: [{ ...edition, key: 'room', id: 9 }] },
+    { root: { ...tree, children: [group] } },
+    { root: { ...tree, children: [{ ...family, ring: 'character' }] } },
+  ]) {
+    expect(() => publishedWheel({ ...publication, ...invalid })).toThrow();
+  }
+
+  expect(() => reviewRoot({ root, revision: 3 })).toThrow();
 });

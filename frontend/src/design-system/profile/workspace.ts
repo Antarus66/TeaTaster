@@ -15,6 +15,7 @@ export type WorkspaceProps = Readonly<
   ProfileRoute & {
     identity: string;
     edition?: WheelEdition;
+    revision?: number;
     picker?: WheelPicker;
     data: ProfileData;
     title: string;

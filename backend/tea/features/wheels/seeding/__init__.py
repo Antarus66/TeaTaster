@@ -1,11 +1,11 @@
 from django.apps import apps
 from django.db import transaction
 
-from .models import CatalogNode, Head
-from .queries import read_seed, seed_labels
-from .services import publish_snapshot, refresh_reference
-from .snapshots import build_composition
-from .types import LANGUAGES, edition_metadata, room_edition
+from ..models import CatalogNode, Head
+from ..queries import read_seed, seed_labels
+from ..services import publish_snapshot, refresh_reference
+from ..snapshots import build_composition
+from ..types import LANGUAGES, edition_metadata, room_edition
 
 
 @transaction.atomic
@@ -113,6 +113,10 @@ def initialize_catalog(registry=apps):
     head.save(update_fields=["default_wheel"])
 
 
+def label_aliases(node, labels):
+    return {key: label for key, label in labels.items() if label != getattr(node, key)}
+
+
 def _seed_minimalist(registry, wheel):
     nodes = registry.get_model("tea", "CatalogNode")
     family = registry.get_model("tea", "Family")
@@ -149,17 +153,12 @@ def _seed_minimalist(registry, wheel):
                     )
                 )
                 additions.append(item)
-            aliases = {
-                key: label
-                for key, label in labels.items()
-                if label != getattr(item.node, key)
-            }
             links.append(
                 link(
                     family=groups[-1].family,
                     aroma=item,
                     position=position,
-                    labels=aliases,
+                    labels=label_aliases(item.node, labels),
                 )
             )
     nodes.objects.bulk_create(

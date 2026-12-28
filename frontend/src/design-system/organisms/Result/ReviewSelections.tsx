@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { useAppearance } from '@/design-system/profile/styles/appearance';
+import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
 import type { projectReview } from '@/shared/models/tasting';
 
 import {
@@ -19,6 +21,7 @@ import workspaceStyles from '@/design-system/styles/layout/workspace.module.css'
 
 type Props = {
   model: ReturnType<typeof projectReview>;
+  selected: string[];
   phone: boolean;
   tracking: boolean;
   active: number;
@@ -91,7 +94,8 @@ function InfusionFilter({ model, active, choose }: Pick<Props, 'model' | 'active
   );
 }
 
-export function ReviewSelections({ model, phone, tracking, active, choose }: Props) {
+export function ReviewSelections({ model, selected, phone, tracking, active, choose }: Props) {
+  const { flowing } = useAppearance();
   const { t } = useTranslation();
   const { groups, choices } = model;
   return (
@@ -101,6 +105,7 @@ export function ReviewSelections({ model, phone, tracking, active, choose }: Pro
       hideTitle={phone}
       className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${phoneStyles.picks}`}
     >
+      {flowing && model.tree && <FamilyBrowser tree={model.tree} selected={selected} />}
       <ScrollTray
         className={`tray ${workspaceStyles.tray}`}
         role="region"

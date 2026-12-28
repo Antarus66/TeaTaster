@@ -4,6 +4,7 @@ import { aliases } from '#verification/aliases.mjs';
 
 const config: StorybookConfig = {
   framework: '@storybook/nextjs-vite',
+  staticDirs: [{ from: '../public/styles', to: '/styles' }],
   stories: ['../{stories,src}/**/*.stories.tsx'],
 
   async viteFinal(config) {

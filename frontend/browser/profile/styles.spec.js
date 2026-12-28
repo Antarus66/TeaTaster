@@ -79,7 +79,10 @@ test('the free gallery keeps the draft intact across editing, measured views and
   expect(after.wheel.id).not.toBe(before.wheel.id);
   await lemon(page).press('5');
   await expect(page.locator('.tray [data-intensity]')).toHaveText('5');
-  await page.locator('[data-ring=taste]').first().press('Enter');
+  const taste = page.locator('[data-ring=taste]').first();
+  await taste.press('Enter');
+  // A concurrent draft revision invalidates an in-flight gallery refresh.
+  await expect(taste).toHaveAttribute('aria-pressed', 'true');
   expect((await example(page)).equals(sample)).toBe(true);
   const pinned = (key) =>
     'GET /api/v2/wheels/' + before.wheel.alternatives.find((option) => option.key === key).id + '/';
@@ -247,11 +250,13 @@ test('saving a switched wheel pins its artwork and observations across reloads',
   const tea = 'Lotus tasting ' + Date.now();
   await page.getByLabel('Tea name').fill(tea);
   await page.getByLabel('Tea type').selectOption({ label: 'Green' });
-  await page.getByLabel('Notes').fill('Warm finish');
+  await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Warm finish');
   await choose(page, 'lotus');
   await expect(trigger(page)).toHaveAccessibleName(/Lotus/);
   await expect(page.getByLabel('Tea name')).toHaveValue(tea);
-  await expect(page.getByLabel('Notes')).toHaveValue('Warm finish');
+  await expect(page.getByRole('textbox', { name: 'Notes', exact: true })).toHaveValue(
+    'Warm finish',
+  );
   const { wheel, picks } = await snapshot(page);
   await page.getByText('Save tasting', { exact: true }).click();
   await expect(page).toHaveURL(/saved=/);

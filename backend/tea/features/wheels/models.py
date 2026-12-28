@@ -77,7 +77,7 @@ class WheelVersion(models.Model):
         return (
             not self.premium
             and self.edition.get("style") in FREE_STYLES
-            and supports_artwork(self.edition.get("artwork_version"))
+            and supports_artwork(self.edition, self.revision)
         )
 
     @property
@@ -180,7 +180,7 @@ class Wheel(models.Model):
         return edition_metadata(self)
 
     def clean(self):
-        validate_artwork_version(self.artwork_version)
+        validate_artwork_version(self)
         if self.style in PREMIUM_STYLES and not self.premium:
             raise ValidationError("This style requires a premium edition.")
         if (

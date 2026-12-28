@@ -1,14 +1,28 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from tea.features.wheels.seeding import initialize_catalog, print_edition, seed
+from tea.features.wheels.seeding.flowing import update_minimalist
 
 
 class Command(BaseCommand):
-    help = "Initialize the reference catalog and three published wheels once."
+    help = "Initialize the reference catalog and publish stock wheel updates once."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--restore-minimalist-v1",
+            action="store_true",
+            help="Restore the first Minimalist while keeping both publications.",
+        )
 
     @transaction.atomic
     def handle(self, **options):
+        if options["restore_minimalist_v1"]:
+            if warning := update_minimalist(restore=True):
+                raise CommandError(warning)
+            return
         seed()
         print_edition()
         initialize_catalog()
+        if warning := update_minimalist():
+            self.stderr.write(warning)

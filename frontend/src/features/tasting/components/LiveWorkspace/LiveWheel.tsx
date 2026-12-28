@@ -2,7 +2,8 @@ import dynamic from 'next/dynamic';
 
 import type { Draft } from '@/features/tasting/models/draft';
 import type { Intensity } from '@/shared/types/tasting';
-import type { Aroma, AromaTree } from '@/shared/models/wheel';
+import { FamilyBrowser } from '@/design-system';
+import { isFlowing, type Aroma, type AromaTree } from '@/shared/models/wheel';
 
 import { useDraft } from '@/features/tasting/hooks/useDraft';
 import { setIntensity, toggle } from '@/features/tasting/models/selections';
@@ -11,7 +12,13 @@ const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/Aroma
   ssr: false,
 });
 
-type Props = { draft: Draft; tree: AromaTree; picks: Aroma[]; size: number; group: number };
+type Props = {
+  draft: Draft;
+  tree: AromaTree;
+  picks: Aroma[];
+  size: number | 'browser';
+  group: number;
+};
 
 export function LiveWheel({ draft, tree, picks, size, group }: Props) {
   const { edit } = useDraft();
@@ -40,14 +47,22 @@ export function LiveWheel({ draft, tree, picks, size, group }: Props) {
   const pickAroma = (node: Aroma) =>
     void edit((current) => (sameWheel(current) ? toggle(current, node.id) : current));
 
+  const identity = [draft.id, draft.wheel.id, group, !!draft.pending].join(':');
+  const controls = {
+    selected,
+    intensity: draft.pending ? undefined : { values: draft.intensities?.[group], change },
+    onPick: draft.pending ? undefined : pickAroma,
+  };
+
+  if (size === 'browser') return <FamilyBrowser key={identity} tree={tree} {...controls} />;
+
   return (
     <Circle
-      key={[draft.id, draft.wheel.id, group, !!draft.pending].join(':')}
+      key={identity}
       width={size}
       aromaTree={tree}
-      intensity={draft.pending ? undefined : { values: draft.intensities?.[group], change }}
-      selected={selected}
-      onPick={draft.pending ? undefined : pickAroma}
+      flowing={isFlowing(draft.wheel.edition, draft.wheel.revision)}
+      {...controls}
     />
   );
 }

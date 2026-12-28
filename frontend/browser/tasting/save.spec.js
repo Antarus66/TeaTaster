@@ -13,13 +13,19 @@ test('guest provider sign-in claims the draft before Save', async ({ page }) => 
     if (req.url().includes('tastings/') && req.method() === 'POST') posts++;
   });
   await page.goto('/new-degustation');
-  await page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await page.locator('[data-tier=group][aria-label=Citrus]').press('Enter');
+  await page.getByRole('button', { name: 'Lemon', exact: true }).press('Enter');
   await page.locator('.switch').click();
   await login(page, 'github', false, 'details');
   await expect(page.locator('#tea-choice')).toBeVisible();
 
   await page.reload();
-  await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+  await expect(page.locator('[data-tier=group] circle')).toHaveCount(1);
+  await page.locator('[data-tier=group][aria-label=Citrus]').press('Enter');
+  await expect(page.getByRole('button', { name: 'Lemon', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   expect(posts).toBe(0);
   expect(
     await page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest),
@@ -79,7 +85,7 @@ test('lost response retries the original body once and clears matching draft', a
   const name = 'Inline ' + Date.now();
   await page.getByLabel('Tea name').fill(name);
   await page.getByLabel('Tea type').selectOption({ label: 'Oolong' });
-  await page.getByLabel('Notes').fill('Honey');
+  await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Honey');
   const bodies = [];
   const responses = [];
   await page.route(pattern('tastings/'), async (r) => {
@@ -114,7 +120,7 @@ test('lost response retries the original body once and clears matching draft', a
   ]) {
     await page.setViewportSize({ width, height });
     await expect(page.locator('.switch')).toBeDisabled();
-    await expect(page.getByLabel('Notes')).toBeDisabled();
+    await expect(page.getByRole('textbox', { name: 'Notes', exact: true })).toBeDisabled();
     await page.getByText('Retry save').scrollIntoViewIfNeeded();
     await expect(page.getByText('Retry save')).toBeInViewport();
   }

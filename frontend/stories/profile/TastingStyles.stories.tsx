@@ -85,6 +85,7 @@ export const PreviewOnly: Story = {
 
     await userEvent.click(button);
     await waitFor(() => expect(dialog.querySelector('[data-print=brush]')).toBeVisible());
+    await waitFor(() => expect(dialog.parentElement).toHaveStyle({ opacity: '1' }));
   },
 };
 export const FailedRefresh: Story = { args: { granted: true, sessionFailed: true } };

@@ -58,20 +58,34 @@ async function inspect(page, tracking) {
   return { flat, tower, names };
 }
 
-for (const tracking of [true, false]) {
+for (const { tracking, flowing } of [
+  { tracking: true, flowing: false },
+  { tracking: false, flowing: false },
+  { tracking: true, flowing: true },
+  { tracking: false, flowing: true },
+]) {
   test(
     'the same tea keeps its measured profile through save, reopen and sharing · ' +
-      (tracking ? 'tracked' : 'session'),
+      (tracking ? 'tracked' : 'session') +
+      (flowing ? ' · Flowing hues' : ''),
     async ({ page, newPage }) => {
       test.setTimeout(60000);
 
-      await roomDefault(page);
+      if (!flowing) await roomDefault(page);
+
       await page.goto('/new-degustation');
       await login(page);
       const toggle = page.getByLabel('Track infusions');
       await toggle.click();
       await expect(toggle).toBeChecked();
-      const aromas = ['Lemon', 'Rose', 'Jasmine', 'Fig', 'Light honey', 'Dark honey'];
+      const aromas = [
+        'Lemon',
+        'Rose',
+        'Jasmine',
+        flowing ? 'Peach' : 'Fig',
+        'Light honey',
+        'Dark honey',
+      ];
 
       for (const [index, aroma] of aromas.entries()) {
         await pick(page, aroma).press(String(Math.min(index + 1, 5)));
@@ -115,6 +129,10 @@ for (const tracking of [true, false]) {
       await expect(page).toHaveURL(/saved=/);
       const id = new URL(page.url()).searchParams.get('saved');
       const compare = async (viewer) => {
+        if (flowing) {
+          await expect(viewer.locator('svg[data-flowing=true] [data-ring]')).toHaveCount(136);
+        }
+
         const views = await inspect(viewer, tracking);
         expect(views.names).toEqual(before.names);
         expect(views.flat === before.flat, 'plan pixels match').toBe(true);

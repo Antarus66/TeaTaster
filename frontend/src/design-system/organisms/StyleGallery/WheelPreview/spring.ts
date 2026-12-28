@@ -3,6 +3,7 @@ import { resources } from '@/shared/i18n/format';
 import { AromaTree } from '@/shared/models/wheel';
 import type { RawAroma } from '@/shared/types/wheel';
 import families from '@/design-system/organisms/StyleGallery/WheelPreview/minimal.json';
+import glaze from '@/design-system/organisms/StyleGallery/WheelPreview/flowing.json';
 
 const { en, ua, cs } = resources;
 
@@ -40,6 +41,33 @@ export const minimalTree = new AromaTree({
       color: family.color,
     })),
   })),
+});
+
+// The two standard Minimalist publications share leaf identities and translations.
+export const flowingTree = new AromaTree({
+  color: schema.color,
+  children: glaze.map(({ color, groups }, index) => {
+    const { notes, ...family } = families[index];
+    const labels = new Map(notes.map((note) => [note.id, note]));
+    return {
+      ...family,
+      color,
+      id: 'family-' + index,
+      kind: 'category',
+      children: groups.map(({ ids, ...group }, position) => ({
+        ...group,
+        id: 'group-' + index + '-' + position,
+        kind: 'category',
+        children: ids.map((id) => {
+          const note = labels.get(id);
+
+          if (!note) throw Error('Missing Minimalist preview aroma ' + id);
+
+          return { ...note, kind: 'leaf', color: '' };
+        }),
+      })),
+    };
+  }),
 });
 
 // Only these six Spring Mist infusions feed the previews, including on locked cards.

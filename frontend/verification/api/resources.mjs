@@ -39,6 +39,10 @@ export function resourceProbes() {
 }
 
 export const errors = {
+  family: [400, ['save']],
+  subgroup: [400, ['save']],
+  retiredFruit: [400, ['save']],
+  privateReview: [403, ['detail']],
   legacy: [400, ['change']],
   legacyOnly: [400, ['change']],
   earlier: [412, ['correct', 'move', 'edit', 'change']],
@@ -88,8 +92,8 @@ const successes = {
   tea: ['Detail'],
   edit: ['Updated', 'Archive', 'IgnoredEdit'],
   timeline: ['Timeline'],
-  save: ['Created', 'Replay', 'Purged'],
-  detail: ['Review'],
+  save: ['Created', 'Replay', 'Purged', 'OriginalCreated', 'OriginalReplay'],
+  detail: ['Review', 'OriginalReview'],
   correct: ['Corrected'],
   state: ['Active'],
   move: ['Trashed', 'Repeat', 'Restored', 'Again'],
@@ -106,7 +110,8 @@ export function resourceCases() {
   for (const [key, variants] of Object.entries(successes)) {
     for (const variant of variants) {
       const code =
-        ['create', 'save'].includes(key) && ['Created', 'IgnoredCreate'].includes(variant)
+        ['create', 'save'].includes(key) &&
+        ['Created', 'OriginalCreated', 'IgnoredCreate'].includes(variant)
           ? 201
           : ['leave', 'purge'].includes(key)
             ? 204

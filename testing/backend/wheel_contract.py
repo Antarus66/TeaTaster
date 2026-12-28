@@ -15,6 +15,8 @@ MIGRATION_DIGEST = "4373156921be31095bc0cedbeba57e9a288346d39000887e0d459156c4d0
 SAMPLE_DIGEST = "0a01439c007de71ae9f0050f161dd8085bd13aea09fd3e63f17e004812f4d0f2"
 SEED = Path(__file__).resolve().parents[2] / "backend/tea/seed"
 MINIMAL = dict(key="minimal", name="Minimalist", style="minimalist", artwork_version=1)
+FLOWING = MINIMAL | {"artwork_version": 2}
+FLOWING_DIGEST = "efeb288e1fc4c4338e0272e599970ff652463985c26ff5d548b1ff5390d40c37"
 ROOM = dict(key="room", name="T room", style="classic", artwork_version=1)
 LOTUS = dict(key="lotus", name="Lotus folio", style="lotus", artwork_version=1)
 
@@ -50,6 +52,33 @@ def minimal_tree(identifier):
     return dict(color="white", children=families)
 
 
+def flowing_tree(identifier):
+    """Reuse the v1 leaves and their UUIDs in the reviewed new order."""
+    tree = minimal_tree(identifier)
+    raw = (SEED / "flowing-hues.json").read_bytes()
+    if fingerprint(raw) != FLOWING_DIGEST:
+        raise ValueError("Check the selected Flowing hues fixture.")
+    rows = zip(tree["children"], json.loads(raw), strict=True)
+    for i, (family, sample) in enumerate(rows):
+        choices = {note["id"]: note for note in family["children"]}
+        family.update(
+            id=identifier(f"flowing-family-{i}"), color=sample["color"], children=[]
+        )
+        for j, group in enumerate(sample["groups"]):
+            family["children"].append(
+                dict(
+                    cs=group["cs"],
+                    en=group["en"],
+                    id=identifier(f"flowing-group-{i}-{j}"),
+                    ua=group["ua"],
+                    kind="category",
+                    color=group["color"],
+                    children=[choices[identifier(k)] for k in group["aromas"]],
+                )
+            )
+    return tree
+
+
 def extend_runtime(runtime):
     runtime["migrations"][MIGRATION + ".py"] = MIGRATION_DIGEST
     runtime["migrations"][AVAILABILITY + ".py"] = AVAILABILITY_DIGEST
@@ -58,16 +87,26 @@ def extend_runtime(runtime):
     minimal_tree(keys.add)
     if len(keys) != 281:
         raise ValueError("Check the 49 shared aroma identifiers.")
+
+    def collect(seed):
+        keys.add(seed)
+        return seed
+
+    flowing_tree(collect)
+    if len(keys) != 341:
+        raise ValueError("Expected 16 family and 44 subgroup identifiers.")
     runtime["seed"]["keys"] = sorted(keys)
 
 
 def check_editions(wheels):
     """Check all additional trees before the original two digests."""
-    first, room, lotus, minimal = wheels
+    first, room, lotus, minimal, flowing = wheels
     if lotus != room | {"id": 3}:
         raise ValueError("Lotus no longer matches the reference.")
     if minimal != {"id": 4, "revision": 1, "root": minimal_tree(str)}:
         raise ValueError("Minimalist differs from the selected design.")
+    if flowing != {"id": 5, "revision": 3, "root": flowing_tree(str)}:
+        raise ValueError("Flowing hues differs from the selected design.")
     return [first, room]
 
 
@@ -124,7 +163,7 @@ def http_tree():
     for branch in json.loads((SEED / "print.json").read_text())["branches"]:
         for node in branch["nodes"]:
             identifier(node["seed"])
-    return minimal_tree(identifier)
+    return flowing_tree(identifier)
 
 
 def extend_http(projected):
@@ -149,11 +188,11 @@ def extend_http(projected):
         body = json.loads(read["body"])
         if path.endswith("/current/"):
             body.update(
-                id=4,
-                revision=1,
+                id=5,
+                revision=3,
                 root=http_tree(),
-                edition=MINIMAL,
-                alternatives=[MINIMAL | {"id": 4}, ROOM | {"id": 2}, LOTUS | {"id": 3}],
+                edition=FLOWING,
+                alternatives=[FLOWING | {"id": 5}, ROOM | {"id": 2}, LOTUS | {"id": 3}],
                 previews=PREVIEWS,
             )
         else:

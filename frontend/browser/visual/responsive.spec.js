@@ -231,7 +231,8 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
     await fit(page, w, h);
   }
 
-  await page.getByLabel('Лимон', { exact: true }).press('Enter');
+  await page.locator('[data-tier=group][aria-label=Цитрусові]').press('Enter');
+  await page.getByRole('button', { name: 'Лимон', exact: true }).press('Enter');
   await page.waitForURL(/new-degustation/);
   await expect(page.locator('.tray .pill')).toHaveCount(1);
 
@@ -442,11 +443,16 @@ test.describe('phone interaction', () => {
 
   test('guest tap, groups, matrix, last chip, drawer and rotation', async ({ page }) => {
     await page.goto('/');
-    const lemon = page.locator('[data-ring]').and(page.getByLabel('Lemon', { exact: true }));
+    const citrus = page.locator('[data-tier=group][aria-label=Citrus]');
+    await citrus.tap();
+    const browser = page.locator('[data-family-browser]');
+    const lemon = browser.getByRole('button', { name: 'Lemon', exact: true });
     await lemon.scrollIntoViewIfNeeded();
-    const b = await lemon.locator('text').boundingBox();
+    const b = await lemon.boundingBox();
     await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
     await page.waitForURL(/new-degustation/);
+    await expect(citrus.locator('circle')).toHaveCount(1);
+    await citrus.tap();
     await expect(lemon).toHaveAttribute('aria-pressed', 'true');
     await page.getByText('Track infusions').tap();
     const matrix = page.getByRole('dialog');
@@ -469,13 +475,22 @@ test.describe('phone interaction', () => {
     await page.getByText('Confirm', { exact: true }).tap();
     await page.locator('.tray .disclose').tap();
     await page.getByLabel('Remove Lemon · Infusion 20', { exact: true }).tap();
-    await page
-      .locator('[data-ring]')
-      .evaluateAll((nodes) =>
-        nodes
-          .slice(0, 40)
-          .forEach((n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))),
-      );
+    // Populate the compact tray through the same family choices a phone exposes.
+    const family = browser.getByRole('combobox');
+    let remaining = 40;
+
+    for (let index = 1; remaining > 0 && index <= 16; index++) {
+      await family.selectOption({ index });
+      const selected = await browser.locator('[data-strength-id]').evaluateAll((nodes, count) => {
+        const targets = nodes.slice(0, count);
+        targets.forEach((node) => node.click());
+        return targets.length;
+      }, remaining);
+      remaining -= selected;
+    }
+
+    expect(remaining).toBe(0);
+    await family.selectOption({ index: 0 });
     await expect(page.locator('.tray button')).toHaveCount(40);
     const last = page.locator('.tray button').last();
     await last.tap();

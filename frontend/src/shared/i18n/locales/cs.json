@@ -1,4 +1,10 @@
 {
+  "familyBrowser": {
+    "label": "Rodina vůní",
+    "all": "Všechny rodiny",
+    "pick": "Otevřete rodinu vůní a vyberte vůni.",
+    "hold": "Intenzitu nastavíte podržením názvu vůně."
+  },
   "registration": {
     "join": "Vytvořit účet",
     "registration": "Než budete pokračovat, přečtěte si zásady ochrany osobních údajů.",
@@ -97,6 +103,7 @@
     "folds": "Sklady papíru",
     "saved": "Uloženo s tímto kolem",
     "minimalHint": "144 vůní v 16 rodinách",
+    "flowingHint": "136 vůní v 16 rodinách",
     "roomHint": "120 vůní, chuť, textura a charakter",
     "lotusHint": "Vůně z T room na okvětních lístcích lotosu"
   },

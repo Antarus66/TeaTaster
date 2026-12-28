@@ -53,3 +53,21 @@ PY
 
 Run both root verification modes for acceptance. Keep unexpected failures
 visible and inspect diagnostics locally without copying raw logs or tokens.
+
+## Minimalist publication review
+
+Reviewed the wheels feature at `0afaa21`. Run the [two backend modes and
+populated upgrade](README.md#minimalist-publications). Only the management
+command performs stock upgrades or restoration. Existing administrative
+permissions still govern composition edits, publication and default changes.
+There is no new HTTP write or permission. No new exception or skip applies.
+
+| Design question | Decision and evidence |
+| --- | --- |
+| Responsibility | `seed_wheel` delegates the successor to `seeding.flowing.update_minimalist`. The first run exposed LAYER on the new top-level module. Moving it under the seeding package restored boundary checks and retained the migration's public import. |
+| Configuration | The original fixture supplies labels and identity. The ordered successor fixture supplies the groupings and colors. `wheel_contract.flowing_tree` checks both fixture digests and each published node. |
+| Compatibility | `review_minimalist_upgrade` keeps a pending draft, history and grant through the change. It asserts exact private replay and anonymous read, rejects Lychee on the successor, and preserves both publications on rollback. |
+| Interface size | `queries.free_editions` fetches revision with the existing descriptors. `EditionTests` checks three current-read queries. The sharing projection retains only revision and root. |
+| Transport independence | `publish_wheel` uses domain validation and locks Head then Wheel in the transaction. `CompetingPublicationTests` exercises simultaneous updates and an editor holding the head lock. |
+| Shared policy | `WheelVersion.selectable` and the editable wheel use `validators.supports_artwork`. `FlowingTests` checks mismatched versions, style and key, malformed nesting, hidden options and premium protection. |
+| Simplicity | Existing ordered membership rows support both hierarchies. `FlowingTests` verifies shared rows survive the update and partial writes roll back, so no additional tables or destructive migration are needed. |

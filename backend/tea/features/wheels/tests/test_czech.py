@@ -121,7 +121,10 @@ class CzechTests(TestCase):
         versions = WheelVersion.objects.all()
         self.assertEqual(versions.filter(edition__key="room").count(), 3)
         self.assertEqual(versions.filter(edition__key="lotus").count(), 2)
-        self.assertEqual(versions.filter(edition__key="minimal").count(), 1)
+        self.assertCountEqual(
+            versions.filter(edition__key="minimal").values_list("revision", flat=True),
+            [1, 3],
+        )
         self.assertEqual(WheelTranslation.objects.count(), 0)
         self.assertEqual(CatalogNode.objects.filter(standalone=False).count(), 170)
         labels = {n["id"]: n["cs"] for n in named_nodes(updated.root)}

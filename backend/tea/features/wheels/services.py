@@ -16,7 +16,13 @@ from .models import (
 from .queries import export_review, free_editions
 from .snapshots import build_composition, build_snapshot, named_nodes, project_root
 from .types import LANGUAGES, PREMIUM_STYLES, catalog_labels, edition_metadata
-from .validators import validate_artwork_version, validate_label, validate_review
+from .validators import (
+    publication_revision,
+    validate_artwork_version,
+    validate_glaze,
+    validate_label,
+    validate_review,
+)
 
 
 def publish_snapshot(head, revision=None):
@@ -141,7 +147,7 @@ def choose_default(wheel_id):
         or not wheel.current.selectable
     ):
         raise ValidationError("Choose one published free wheel.")
-    validate_artwork_version(wheel.artwork_version)
+    validate_artwork_version(wheel)
     head.default_wheel = wheel
     head.save(update_fields=["default_wheel"])
 
@@ -162,11 +168,14 @@ def publish_wheel(wheel_id):
         family__node__retired=False,
         aroma__node__retired=False,
     ).select_related("aroma__node")
+    root = build_composition(families, choices)
+    if wheel.artwork_version == 2:
+        validate_glaze(root)
     wheel.current = WheelVersion.objects.create(
         edition=wheel.edition,
         premium=wheel.premium,
-        revision=wheel.current.revision if wheel.current else 2,
-        root=build_composition(families, choices),
+        revision=publication_revision(wheel),
+        root=root,
     )
     wheel.save(update_fields=["current"])
     return wheel.current
@@ -178,7 +187,7 @@ def refresh_reference(registry, head):
     versions = registry.get_model("tea", "WheelVersion").objects
     room = wheels.get(key="room")
     lotus = wheels.get(key="lotus")
-    validate_artwork_version(lotus.artwork_version)
+    validate_artwork_version(lotus)
     room.current = head.current
     room.save(update_fields=["current"])
     lotus.current = versions.create(

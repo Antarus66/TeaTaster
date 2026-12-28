@@ -132,7 +132,7 @@ test('a pending save stays locked and a rejection returns to the intact form', a
   await page.getByText('New tea', { exact: true }).click();
   await page.getByLabel('Tea name').fill('Return to Spring Mist');
   await page.getByLabel('Tea type').selectOption({ label: 'Green' });
-  await page.getByLabel('Notes').fill('Keep the notes');
+  await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Keep the notes');
   const response = Promise.withResolvers();
   await page.route(pattern('tastings/'), async (route) => {
     if (route.request().method() !== 'POST') return route.fallback();
@@ -155,8 +155,10 @@ test('a pending save stays locked and a rejection returns to the intact form', a
   await expect(tab(page, 'Full wheel')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/Could not save/)).toBeVisible();
   await expect(page.getByLabel('Tea name')).toHaveValue('Return to Spring Mist');
-  await expect(page.getByLabel('Notes')).toHaveValue('Keep the notes');
-  await expect(page.getByLabel('Notes')).toBeEnabled();
+  await expect(page.getByRole('textbox', { name: 'Notes', exact: true })).toHaveValue(
+    'Keep the notes',
+  );
+  await expect(page.getByRole('textbox', { name: 'Notes', exact: true })).toBeEnabled();
   await expect(page.getByText(/Could not save/)).toBeInViewport();
   await page.locator('.switch').click();
   await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
@@ -171,7 +173,11 @@ test.describe('phone profile', () => {
     await page.goto('/new-degustation');
     await page.getByText('Track infusions').click();
     await expect(page.getByRole('button', { name: 'Add infusion' })).toBeVisible();
-    await leaf(page).press('3');
+    await page.locator('[data-tier=group][aria-label=Citrus]').tap();
+    await page
+      .locator('[data-family-browser]')
+      .getByRole('button', { name: 'Lemon', exact: true })
+      .press('3');
     await expect(page.locator('.tray [data-intensity]')).toHaveText('3');
     await page.getByLabel('Switch language').tap();
     await page.getByRole('menuitem', { name: 'Українська' }).tap();

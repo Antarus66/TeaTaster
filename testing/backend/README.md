@@ -26,6 +26,35 @@ the new leaf and the rollback boundary. Keep the upgraded database for
 read-only code rollback. Reversing the catalog migration would discard
 wheel membership and artwork information and is deliberately blocked.
 
+## Minimalist publications
+
+Run `python manage.py seed_wheel` in the API container after migrations.
+This preserves the original 144-aroma publication. For a stock catalog it
+publishes Flowing hues once, through the same command on a fresh install or
+an existing database. It leaves local publications and unfinished edits
+intact. A skip message means that an administrator must review those edits.
+Do not reset or overwrite them to force this update.
+
+To roll back the standard wheel, run
+`python manage.py seed_wheel --restore-minimalist-v1` in the API container
+with readers for both artworks still installed. This checks both published
+and editable trees and refuses to replace intervening edits. It restores
+the original Minimalist pointer and its editable family links under the
+catalog lock. It preserves the default selection, hidden choices, both
+publications and their shared aromas. A later ordinary seed respects this
+rollback. Check both pinned reads, the current offer if visible, and one
+saved result on each edition. No database downgrade is required.
+
+The [upgrade probe](upgrade_probe.py) saves a tasting with Lychee on the
+original Minimalist, keeps a pending draft and issues a share grant. After
+two seeds it compares the owner's history, detail, public result and grant,
+replays the original request and submits the draft. It verifies the new
+publication rejects Lychee. It saves a new tasting and checks that both
+versions survive the pointer rollback. [The HTTP and seed checks](wheel_contract.py)
+independently reconstruct the subgroup order, colors, trilingual labels
+and UUID reuse from the two reviewed fixtures. The legacy baseline and
+migration digests remain in place.
+
 ## Active and historical verification
 
 Both commands need local Git history for the original

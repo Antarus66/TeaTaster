@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { Failure } from '@/shared/http';
 import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
 import {
@@ -74,6 +75,22 @@ export const liveDraft: Draft = {
   },
   tea: spring.tea.id,
   rating: spring.rating,
+};
+
+export const flowingDraft: Draft = {
+  ...liveDraft,
+  wheel: {
+    id: 5,
+    edition: { key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 2 },
+    revision: 3,
+    published: spring.started_at,
+    root: { color: flowingTree.raw.color, children: flowingTree.raw.children ?? [] },
+  },
+  picks: { 'sample-2-8': [1, 2], 'sample-3-9': [2], 'light-honey': [2] },
+  intensities: {
+    1: { 'sample-2-8': 2 },
+    2: { 'sample-2-8': 4, 'sample-3-9': 3, 'light-honey': 2 },
+  },
 };
 
 export const catalog = wheelCatalog(liveDraft);

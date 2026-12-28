@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import {
   Alert,
+  FlowingProvider,
   Button,
   Heading,
   Landscape,
@@ -10,6 +11,7 @@ import {
   ScrollToolbar,
   Text,
 } from '@/design-system';
+import { isFlowing } from '@/shared/models/wheel';
 import { phoneWheel } from '@/shared/utils/wheelSize';
 import { useSquare } from '@/shared/hooks';
 import type { api } from '@/shared/http';
@@ -124,6 +126,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
     </ScrollPanel>
   );
 
+  const flowing = isFlowing(draft?.wheel.edition, draft?.wheel.revision);
   const selectionsPanel = (
     <ScrollPanel
       title={t('ui.selections')}
@@ -133,6 +136,9 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       toolbar={!dimensions.wide && tracking}
     >
       {!phone && !noticeInDetails && notice}
+      {flowing && tree && draft && !draft.pending && (
+        <LiveWheel draft={draft} size="browser" tree={tree} picks={picks} group={group} />
+      )}
       {draft && !draft.pending && (
         <AromaList
           selected={picks}
@@ -145,32 +151,38 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
   );
 
   const renderWorkspace = (editable: boolean) => (
-    <div
-      ref={area}
-      className={`workspace ${workspaceStyles.workspace} ${styles.workspace}`}
-      style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
-      data-details={panes.active}
-      data-compact-wheel={diameter !== undefined && diameter < 112}
+    <FlowingProvider
+      companion={!draft?.pending}
+      identity={[draft?.id, draft?.wheel.id].join(':')}
+      onOpen={panes.active && !draft?.pending ? panes.showSelections : undefined}
     >
-      {detailsPanel}
-      <div className={`circle ${workspaceStyles.circle}`} ref={ref}>
-        {editable && size > 0 && tree && draft && (
-          <LiveWheel draft={draft} size={size} tree={tree} picks={picks} group={group} />
+      <div
+        ref={area}
+        className={`workspace ${workspaceStyles.workspace} ${styles.workspace}`}
+        style={phone ? { gridTemplateRows: `auto ${diameter}px minmax(0,1fr) auto` } : undefined}
+        data-details={panes.active}
+        data-compact-wheel={diameter !== undefined && diameter < 112}
+      >
+        {detailsPanel}
+        <div className={`circle ${workspaceStyles.circle}`} ref={ref}>
+          {editable && size > 0 && tree && draft && (
+            <LiveWheel draft={draft} size={size} tree={tree} picks={picks} group={group} />
+          )}
+        </div>
+        {phone && notice ? (
+          <div className={styles.summaryWithNotice}>
+            {paneSwitch}
+            {notice}
+          </div>
+        ) : (
+          paneSwitch
+        )}
+        {selectionsPanel}
+        {assigning && (
+          <AssignmentDialog draft={assigning} selected={picks} onClose={closeAssignment} />
         )}
       </div>
-      {phone && notice ? (
-        <div className={styles.summaryWithNotice}>
-          {paneSwitch}
-          {notice}
-        </div>
-      ) : (
-        paneSwitch
-      )}
-      {selectionsPanel}
-      {assigning && (
-        <AssignmentDialog draft={assigning} selected={picks} onClose={closeAssignment} />
-      )}
-    </div>
+    </FlowingProvider>
   );
 
   return (
@@ -180,6 +192,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
         identity={draft ? draft.owner + ':' + draft.id : ''}
         mode="live"
         edition={draft?.wheel.edition}
+        revision={draft?.wheel.revision}
         picker={picker}
         data={live.profile}
         current={group || undefined}

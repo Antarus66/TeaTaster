@@ -1,12 +1,45 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import '@/shared/i18n';
+import { flowingLayout, reviewRoot } from '@/shared/models/wheel';
+import {
+  flowingTree,
+  minimalTree,
+} from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { WheelPreview } from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+it('keeps the approved localized groups and all retained Spring Mist identities', () => {
+  const original = minimalTree.leaves();
+  const current = flowingTree.leaves();
+  expect(reviewRoot({ revision: 3, root: flowingTree.raw })).toBe(flowingTree.raw);
+  expect(original).toHaveLength(144);
+  expect(current).toHaveLength(136);
+  const seeds = new Set(current.map((node) => node.id));
+  expect(original.filter((node) => !seeds.has(node.id)).map((node) => node.name)).toEqual([
+    'Grapefruit',
+    'Lime',
+    'Plum',
+    'Blackcurrant',
+    'Muscat grape',
+    'Honeydew melon',
+    'Longan',
+    'Lychee',
+  ]);
+
+  for (const compact of [false, true]) {
+    const { families } = flowingLayout(flowingTree, compact);
+    expect(families).toHaveLength(16);
+    expect(families.flatMap((f) => f.parts)).toHaveLength(44);
+    expect(families[2].angle).toBeCloseTo(0, 10);
+    expect(families[3].parts.map((p) => p.leaves.length)).toEqual([3, 2, 3, 2, 2]);
+    expect(families.reduce((sum, f) => sum + f.span, 0)).toBeCloseTo(360, 10);
+  }
 });
 
 it('cancels the hovered canvas on leave, motion change, failed drawing and close', () => {

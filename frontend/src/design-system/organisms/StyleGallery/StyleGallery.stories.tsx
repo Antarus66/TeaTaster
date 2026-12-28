@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fireEvent, within } from 'storybook/test';
+import { expect, fireEvent, waitFor, within } from 'storybook/test';
 import { useState } from 'react';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
 import type { WheelOption, WheelPreviewKey } from '@/shared/types/wheel';
@@ -10,9 +10,14 @@ const options: WheelOption[] = [
   { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
 ];
 
-function Gallery({ previews }: { previews?: WheelPreviewKey[] }) {
-  const [edition, choose] = useState(options[0]);
-  return <StyleGallery edition={edition} picker={{ options, choose, previews }} />;
+type GalleryProps = { previews?: WheelPreviewKey[]; flowing?: boolean };
+
+function Gallery({ previews, flowing }: GalleryProps) {
+  const choices = flowing
+    ? [{ ...options[0], id: 4, artwork_version: 2 }, ...options.slice(1)]
+    : options;
+  const [edition, choose] = useState(choices[0]);
+  return <StyleGallery edition={edition} picker={{ options: choices, choose, previews }} />;
 }
 const meta = { title: 'Organisms/Style gallery', component: Gallery } satisfies Meta<
   typeof Gallery
@@ -25,6 +30,28 @@ const open: Story['play'] = async ({ canvas, userEvent }) => {
   await within(document.body).findByRole('dialog');
 };
 export const Free: Story = { play: open };
+const openFlowing: Story['play'] = async (context) => {
+  await open(context);
+  const dialog = await within(document.body).findByRole('dialog');
+  const tiles = dialog.querySelectorAll('[data-choose=minimal]');
+  await expect(tiles).toHaveLength(1);
+  await expect(tiles[0]).toHaveAttribute('aria-pressed', 'true');
+  await expect(tiles[0]).toHaveTextContent('136');
+  await waitFor(async () => {
+    await expect(tiles[0].querySelector('svg[data-flowing=true]')).toBeVisible();
+  });
+};
+export const FlowingHues: Story = { args: { flowing: true }, play: openFlowing };
+export const FlowingHuesPhone: Story = {
+  args: { flowing: true },
+  globals: phone,
+  play: openFlowing,
+};
+export const FlowingHuesCzech: Story = {
+  args: { flowing: true },
+  globals: { locale: 'cs' },
+  play: openFlowing,
+};
 export const SelectLotus: Story = {
   play: async (context) => {
     await open(context);

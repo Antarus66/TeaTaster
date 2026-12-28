@@ -1,4 +1,5 @@
 import { languages, requiredLabels } from '@/shared/i18n/format';
+import { isFlowing } from '@/shared/models/wheel/flowing';
 import {
   previewKeys,
   type RawAromaTree,
@@ -42,12 +43,12 @@ function countLabels(node: Record<string, unknown>, counts: Map<string, number>)
 
 // Existing persisted drafts can omit inherited colors. Only newly received trees
 // are narrowed to RawAromaTree, for which each color must be a string.
-function checkNodes(items: unknown, colors: boolean, outer?: Set<string>) {
+function checkNodes(items: unknown, colors: boolean, revision: number, outer?: Set<string>) {
   const leaves = new Set<string>();
   const counts = new Map<string, number>();
   const ids = new Set<string>();
 
-  function check(children: unknown, eligible = true) {
+  function check(children: unknown, depth = 0, eligible = true) {
     if (!Array.isArray(children) || children.length === 0) throw Error('Missing tree');
 
     for (const n of children) {
@@ -63,11 +64,15 @@ function checkNodes(items: unknown, colors: boolean, outer?: Set<string>) {
         throw Error('Invalid ring');
       }
 
+      if (revision === 3 && (n.ring || n.kind !== (depth < 2 ? 'category' : 'leaf'))) {
+        throw Error('Invalid Flowing hues hierarchy');
+      }
+
       countLabels(n, counts);
       ids.add(n.id);
 
       if (n.kind === 'category') {
-        check(n.children, eligible && !n.ring);
+        check(n.children, depth + 1, eligible && !n.ring);
       } else if (n.kind === 'leaf' && n.children === undefined) {
         leaves.add(n.id);
 
@@ -80,7 +85,9 @@ function checkNodes(items: unknown, colors: boolean, outer?: Set<string>) {
 
   check(items);
 
-  if (requiredLabels.some((key) => !counts.has(key))) throw Error('Invalid wheel');
+  const required = revision === 3 ? languages : requiredLabels;
+
+  if (required.some((key) => !counts.has(key))) throw Error('Invalid wheel');
 
   if ([...counts.values()].some((count) => count !== ids.size)) {
     throw Error('Incomplete wheel labels');
@@ -110,7 +117,13 @@ function edition(value: unknown): value is WheelEdition {
 }
 
 function selectable(value: unknown): value is WheelOption {
-  return record(value) && positive(value.id) && edition(value) && freeStyles.has(value.style);
+  return (
+    record(value) &&
+    positive(value.id) &&
+    edition(value) &&
+    freeStyles.has(value.style) &&
+    (value.artwork_version === 1 || isFlowing(value))
+  );
 }
 
 // Private history may use a renderer that is unavailable for new selections.
@@ -147,29 +160,35 @@ function checkEditions(
   }
 }
 
-function checkVersion(wheel: TreeSource, requireId: boolean) {
+function checkVersion(wheel: TreeSource & Pick<Wheel, 'edition'>, requireId: boolean) {
   if (requireId && !positive(wheel.id)) {
     throw Error('Invalid wheel ID');
   }
 
-  if (wheel.revision !== 1 && wheel.revision !== 2) throw Error('Unsupported wheel');
+  const { edition, revision } = wheel;
 
-  return wheel.revision;
+  if (revision === 3 && isFlowing(edition, revision) && (edition || !requireId)) return revision;
+
+  if ((revision === 1 || revision === 2) && (!edition || edition.artwork_version === 1)) {
+    return revision;
+  }
+
+  throw Error('Unsupported wheel');
 }
 
 export function validateWheel(wheel: TreeSource, requireId = false, outer?: Set<string>) {
   checkEditions(wheel);
-  checkVersion(wheel, requireId);
+  const revision = checkVersion(wheel, requireId);
 
   if (!record(wheel.root)) throw Error('Missing tree');
 
-  return checkNodes(wheel.root.children, false, outer);
+  return checkNodes(wheel.root.children, false, revision, outer);
 }
 
-function checkTree(root: unknown): asserts root is RawAromaTree {
+function checkTree(root: unknown, revision: number): asserts root is RawAromaTree {
   if (!record(root) || typeof root.color !== 'string') throw Error('Invalid wheel color');
 
-  checkNodes(root.children, true);
+  checkNodes(root.children, true, revision);
 }
 
 // Older saved reviews predate explicit colors. Match AromaTree's inheritance
@@ -188,12 +207,12 @@ function inheritedColors(node: unknown, fallback = ''): unknown {
 
 export function reviewRoot(wheel: TreeSource): RawAromaTree {
   checkEditions(wheel);
-  checkVersion(wheel, false);
+  const revision = checkVersion(wheel, false);
   const root =
     record(wheel.root) && !('color' in wheel.root)
       ? inheritedColors(wheel.root, 'white')
       : wheel.root;
-  checkTree(root);
+  checkTree(root, revision);
   return root;
 }
 
@@ -203,6 +222,6 @@ export function publishedWheel(wheel: TreeSource & Pick<Wheel, 'id' | 'published
 
   if (!label(wheel.published)) throw Error('Missing publication');
 
-  checkTree(wheel.root);
+  checkTree(wheel.root, revision);
   return { ...wheel, root: wheel.root, revision };
 }

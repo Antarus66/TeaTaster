@@ -332,12 +332,82 @@ def require_read_only():
             raise AssertionError("Rollback database accepted a write")
 
 
+def review_minimalist_upgrade():
+    """Exercise the v1 publication before and after the successor."""
+    from django.core.management import call_command
+
+    from tea.features.wheels.models import CatalogNode, WheelVersion
+    from tea.features.wheels.seeding import initialize_catalog, print_edition, seed
+    from tea.tests.fixtures import accepted_member, payload
+
+    seed()
+    print_edition()
+    initialize_catalog()
+    owner = visitor(historical=False)
+    owner.force_login(accepted_member("flowing"))
+    guest = visitor(historical=False)
+    original = read(guest, "wheels/current/")
+    assert original["edition"]["artwork_version"] == 1
+    lychee = str(CatalogNode.objects.get(seed="sample-3-17").pk)
+    draft = payload() | {
+        "wheel": original["id"],
+        "groups": [{"number": 2, "picks": [lychee], "intensities": {lychee: 3}}],
+    }
+    receipt = post(owner, "tastings/", data=draft)
+    path = f"tastings/{receipt['id']}/"
+    grant = path + "sharing/"
+    published = post(
+        owner,
+        grant,
+        200,
+        {"enabled": True},
+        "patch",
+        HTTP_IF_MATCH=owner.get(owner.prefix + grant)["ETag"],
+    )
+    token = published["path"].split("/")[-1]
+    public = f"public/tastings/{token}/"
+    saved = read(owner, path)
+    timeline = read(owner, "tastings/")
+    shared = read(guest, public)
+    assert shared["wheel"] == {"revision": 1, "root": original["root"]}
+    pending = draft | {"draft_id": str(uuid.uuid4())}
+
+    call_command("seed_wheel")
+    call_command("seed_wheel")
+    current = read(guest, "wheels/current/")
+    assert current["revision"] == 3 and current["edition"]["artwork_version"] == 2
+    assert WheelVersion.objects.count() == 5
+    assert read(owner, path) == saved
+    assert read(owner, "tastings/") == timeline
+    assert read(owner, grant) == published
+    assert read(guest, public) == shared
+    assert post(owner, "tastings/", 200, draft) == receipt
+    post(owner, "tastings/", 400, pending | {"wheel": current["id"]})
+    resumed = post(owner, "tastings/", data=pending)
+    assert post(owner, "tastings/", 200, pending) == resumed
+    assert read(owner, f"tastings/{resumed['id']}/")["wheel"] == saved["wheel"]
+    successor = post(owner, "tastings/", data=payload() | {"wheel": current["id"]})
+    new_path = f"tastings/{successor['id']}/"
+    new_result = read(owner, new_path)
+    assert new_result["wheel"]["root"] == current["root"]
+
+    call_command("seed_wheel", "--restore-minimalist-v1")
+    call_command("seed_wheel")
+    assert read(guest, "wheels/current/") == original
+    assert read(owner, new_path) == new_result
+    assert read(guest, public) == shared
+    assert WheelVersion.objects.count() == 5
+    return True
+
+
 def main(action, state):
     os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
     django.setup()
     if settings.SECRET_KEY != "verification-only" or not settings.DEBUG:
         raise RuntimeError("Use only a disposable verification stack.")
-    if action == "populate":
+    if action == "flowing":
+        result = review_minimalist_upgrade()
+    elif action == "populate":
         result = populate()
     else:
         if action == "rollback":

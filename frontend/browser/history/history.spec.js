@@ -34,7 +34,7 @@ test('Taste again only carries the active tea', async ({ page }) => {
   await page.getByText('Taste again').click();
   await page.getByText('Discard and start new').click();
   await expect(page).toHaveURL(/new-degustation/);
-  await expect(page.locator('[data-ring]')).toHaveCount(144);
+  await expect(page.locator('[data-ring]')).toHaveCount(136);
   const draft = await page.evaluate(
     () => Object.values(JSON.parse(localStorage['tea.drafts']).slots).flat()[0],
   );
@@ -116,7 +116,7 @@ test('all seven filters preserve the complete original picks and corrected tea',
   await expect(card.locator('.pill')).toHaveCount(2);
   await expect(card.locator('.pill').filter({ hasText: 'Lemon' })).toHaveCSS(
     'background-color',
-    'rgb(234, 134, 93)',
+    'rgb(221, 148, 95)',
   );
   await expect(card.locator('button')).toHaveCount(0);
   await expect(card.locator('time')).not.toContainText(':');
@@ -144,7 +144,7 @@ test('all seven filters preserve the complete original picks and corrected tea',
   await expect(lemons).toHaveCount(2);
 
   for (const lemon of await lemons.all()) {
-    await expect(lemon.locator('..')).toHaveCSS('background-color', 'rgb(234, 134, 93)');
+    await expect(lemon.locator('..')).toHaveCSS('background-color', 'rgb(221, 148, 95)');
   }
 });
 

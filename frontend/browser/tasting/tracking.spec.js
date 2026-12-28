@@ -11,7 +11,8 @@ async function startTracking(page) {
 test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await page.goto('/new-degustation');
   const track = page.getByText('Track infusions');
-  const lemon = page.getByLabel('Lemon', { exact: true });
+  await page.locator('[data-tier=family][aria-label="Fresh fruit"]').press('Enter');
+  const lemon = page.getByRole('button', { name: 'Lemon', exact: true });
   await lemon.press('Enter');
   await track.click();
   await page.getByLabel('Lemon 3', { exact: true }).check();
@@ -27,9 +28,9 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await expect(page.getByLabel('Remove Lemon · Infusion 3')).toBeVisible();
   await page.getByText('Infusion', { exact: true }).click();
   await track.click();
-  await page.getByLabel('Raspberry', { exact: true }).press('Enter');
+  await page.getByRole('button', { name: 'Raspberry', exact: true }).press('Enter');
   await expect(page.getByLabel('Remove Raspberry', { exact: true })).toBeVisible();
-  await expect(page.locator('[aria-pressed=true]')).toHaveCount(2);
+  await expect(page.locator('[data-tier=group] circle')).toHaveCount(2);
   await page.reload();
   await track.click();
   const matrix = page.getByRole('dialog');
@@ -68,7 +69,7 @@ test('matrix removal across ranges is reversible until confirmation', async ({ p
   const tracking = page.getByLabel('Track infusions');
 
   for (const name of ['Lemon', 'Raspberry']) {
-    const leaf = page.getByLabel(name, { exact: true });
+    const leaf = page.locator('[data-ring=outer]').and(page.getByLabel(name, { exact: true }));
     await leaf.press('Enter');
     await expect(leaf).toHaveAttribute('aria-pressed', 'true');
   }
@@ -121,7 +122,8 @@ test('matrix removal across ranges is reversible until confirmation', async ({ p
 test('repeat, toggle and remove a different infusion in a fixed tray', async ({ page }) => {
   await page.goto('/new-degustation');
   await startTracking(page);
-  const pick = () => page.getByLabel('Lemon', { exact: true }).press('Enter');
+  await page.locator('[data-tier=group][aria-label=Citrus]').press('Enter');
+  const pick = () => page.getByRole('button', { name: 'Lemon', exact: true }).press('Enter');
   await pick();
   await page.getByText('Infusion', { exact: true }).click();
   const input = page.getByLabel('Infusion number');
@@ -135,13 +137,20 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
   await page.locator('.tray .disclose').click();
   await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
   await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
+  // Fill the tray on a wide wheel and return to the same draft on the phone.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.locator('[data-ring]')).toHaveCount(136);
   await page
-    .locator('[data-ring]')
+    .locator('[data-ring][data-selected=false]')
     .evaluateAll((nodes) =>
       nodes
         .slice(15, 55)
         .forEach((n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))),
     );
+  await expect(page.locator('[data-ring][data-selected=true]')).toHaveCount(41);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 375, height: 720 });
+  await expect(page.locator('[data-tier=group] circle')).toHaveCount(41);
   const tray = page.locator('.tray');
   await expect
     .poll(() =>
@@ -174,15 +183,15 @@ test('live markers follow number without losing focus', async ({ page }) => {
   await startTracking(page);
   const svg = page.locator('svg[aria-label="Aroma wheel"]');
   await svg.getByLabel('Fresh fruit', { exact: true }).dispatchEvent('click');
-  await expect(svg.locator('[data-category][tabindex]')).toHaveCount(0);
-  const lemon = svg.getByLabel('Lemon', { exact: true });
+  await expect(svg.locator('[data-category][tabindex]')).toHaveCount(16);
+  const lemon = page.getByRole('button', { name: 'Lemon', exact: true });
   await lemon.press('Enter');
-  await expect(lemon).toHaveAttribute('data-selected', 'true');
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
   await page.getByText('Infusion', { exact: true }).click();
   await page.getByLabel('Next infusion').click();
-  await expect(lemon).toHaveAttribute('data-selected', 'false');
+  await expect(lemon).toHaveAttribute('aria-pressed', 'false');
   await page.getByLabel('Previous infusion').click();
   await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
-  await expect(lemon).toHaveAttribute('data-selected', 'false');
+  await expect(lemon).toHaveAttribute('aria-pressed', 'false');
   await expect(svg.locator(':scope > g[transform*="scale"]')).toHaveCount(0);
 });

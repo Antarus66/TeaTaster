@@ -54,6 +54,14 @@ for (const story of entries) {
       await expect(page.locator('.account')).toHaveCSS('opacity', '1');
     }
 
+    // Opening the print and fading in the gallery happen after the root is visible.
+    // Scan the selected sample in its settled state, not the underlying wheel.
+    if (story.id === 'pages-tasting-wheels--preview-only') {
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.locator('[data-sample=brush]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(dialog.locator('..')).toHaveCSS('opacity', '1');
+    }
+
     // The assignment stories open a dialog from their play function.
     if (
       story.id.startsWith('pages-live-tasting-assign-infusions--') ||

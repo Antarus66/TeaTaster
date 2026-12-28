@@ -196,7 +196,38 @@ async function bin(read, id) {
   await read('purge', 'Confirmed', proof(replacement));
 }
 
-export async function exerciseResources(read, login, wheel, leaf, retire) {
+async function checkOriginal(read, original, wheel, tea) {
+  const fruit = original.root.children[3].children.find((note) => note.en === 'Lychee');
+  const family = wheel.root.children[3];
+  const draft = {
+    draft_id: randomUUID(),
+    tea,
+    started_at: '2026-01-02T03:04:05Z',
+    tracking: false,
+    wheel: wheel.id,
+  };
+
+  for (const [variant, node] of [
+    ['retiredFruit', fruit],
+    ['family', family],
+    ['subgroup', family.children[0]],
+  ]) {
+    await read('save', variant, { body: { ...draft, groups: [{ picks: [node.id] }] } });
+  }
+
+  const groups = [{ picks: [fruit.id], intensities: { [fruit.id]: 3 } }];
+  const body = { ...draft, wheel: original.id, groups };
+  const saved = await read('save', 'OriginalCreated', { body });
+  assert.deepEqual(await read('save', 'OriginalReplay', { body }), saved);
+  const review = await read('detail', 'OriginalReview', { id: saved.id });
+  assert.deepEqual(review.wheel, original);
+  assert.equal(review.tracking, false);
+  assert.deepEqual(review.groups[0].picks, groups[0].picks);
+  assert.deepEqual(review.groups[0].intensities, groups[0].intensities);
+  await read('detail', 'privateReview', { id: saved.id, anonymous: true });
+}
+
+export async function exerciseResources(read, login, wheel, leaf, retire, original) {
   const member = await read('session', 'Member');
   assert.ok(member.user.id && member.user.role === 'member' && member.csrf);
   await invalidRequests(read);
@@ -213,6 +244,11 @@ export async function exerciseResources(read, login, wheel, leaf, retire) {
     groups: [{ number: 1, picks: [leaf], intensities: { [leaf]: 4 } }],
   };
   const { detail, receipt } = await submit(read, tea.data, body);
+  assert.equal(detail.wheel.revision, 3);
+  assert.deepEqual(detail.wheel.edition, wheel.edition);
+  assert.deepEqual(detail.wheel.root, wheel.root);
+  assert.deepEqual(detail.groups[0].intensities, body.groups[0].intensities);
+  await checkOriginal(read, original, wheel, tea.data.id);
 
   for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge']) {
     await inspect(read, key);

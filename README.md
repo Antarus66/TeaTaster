@@ -22,7 +22,15 @@ This sample tasting follows Spring Mist oolong through six infusions.
 
 ## Choosing a tasting wheel
 
-New installations start on **Minimalist**. An administrator can open
+New installations start on **Minimalist**. Its Flowing hues publication
+has 16 families, 44 subgroups and 136 aromas. Open a family or subgroup
+to inspect it. Select an aroma on the wheel or in Selections. On compact
+screens the list contains all the choices in the open family. Press Escape
+or choose All families to return to the swirl. Saved and shared reviews
+allow inspection and infusion filtering. They keep the recorded publication,
+including the original 144-aroma Minimalist for older tastings.
+
+An administrator can open
 [Wheels → Wheel availability](http://127.0.0.1:8080/admin/tea/wheel/availability/)
 in Django admin. Access requires an active staff superuser. Production also
 requires staff admission at the gateway.
