@@ -369,9 +369,12 @@ test('a late review cannot replace the current decision after focus refresh', as
     .mockResolvedValueOnce(memberReview('current'));
   vi.stubGlobal('fetch', request);
   render(<PendingGate />);
-  await screen.findByText('waiting');
+  // The waiting state can render before the first terms request starts.
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+  expect(screen.getByText('waiting')).toBeTruthy();
   fireEvent.focus(window);
   await screen.findByText('current');
+  expect(request).toHaveBeenCalledTimes(4);
   await act(async () => stale.resolve(memberReview('required')));
   expect(screen.getByText('current')).toBeTruthy();
   expect(screen.queryByRole('checkbox')).toBeNull();
