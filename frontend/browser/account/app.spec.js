@@ -37,6 +37,7 @@ test('a guest opens Settings from the drawer without starting a tasting', async 
   await expect(page).toHaveURL('/settings');
   await expect(drawer).toHaveCount(0);
   await expect(page.locator('main')).toContainText('Local drafts');
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeFocused();
   await menu.click();
   await expect(settings).toHaveAttribute('aria-current', 'page');
   await page.keyboard.press('Escape');
@@ -74,8 +75,12 @@ test('profile menu', async ({ page }) => {
   await actions.nth(1).click();
   await expect(page).toHaveURL('/settings');
   await expect(menu).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeFocused();
   await profile.click();
   await expect(menu.locator('[aria-current="page"]')).toHaveText('Settings');
+  await actions.first().press('Enter');
+  await expect(page).toHaveURL('/account');
+  await expect(page.getByRole('heading', { name: 'Account', exact: true })).toBeFocused();
 });
 
 test('profile links administrators to wheel management and follows session changes', async ({

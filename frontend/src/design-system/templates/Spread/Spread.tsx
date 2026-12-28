@@ -25,7 +25,7 @@ export function Spread({ title, subtitle, description, children, footer }: Sprea
               {subtitle}
             </div>
           )}
-          <Heading level={1} size="display">
+          <Heading level={1} size="display" tabIndex={-1}>
             {title}
           </Heading>
           {description && <p>{description}</p>}

@@ -197,7 +197,9 @@ export function AccountPanel({
       )}
       <main className={styles.main}>
         <div className={styles.hero}>
-          <Heading level={1}>{t('memberAccount.title')}</Heading>
+          <Heading level={1} tabIndex={-1}>
+            {t('memberAccount.title')}
+          </Heading>
           <div>
             <Landscape scene="terraces" />
           </div>

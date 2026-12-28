@@ -39,6 +39,7 @@ export const Introduction: Story = {
     const title = canvas.getByRole('heading', { level: 1 });
     const art = canvasElement.querySelector('[data-landscape]');
     await expect(title).toBeVisible();
+    await expect(title).toHaveAttribute('tabindex', '-1');
     await expect(art).toHaveAttribute('aria-hidden', 'true');
     await expect(art).toHaveStyle({ pointerEvents: 'none' });
   },

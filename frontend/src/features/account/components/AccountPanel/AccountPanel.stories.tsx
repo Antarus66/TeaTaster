@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect } from 'storybook/test';
 
 import {
   AccountPanel,
@@ -89,7 +90,12 @@ const meta = {
 } satisfies Meta<typeof Fixture>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Member: Story = { args: { scenario: 'member' } };
+export const Member: Story = {
+  args: { scenario: 'member' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
+  },
+};
 export const Resume: Story = {
   args: { scenario: 'tasting' },
   globals: { locale: 'ua', viewport: { value: 'phone' } },

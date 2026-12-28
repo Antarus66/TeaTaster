@@ -302,6 +302,7 @@ test('guest draft controls work offline without a saved result', async ({ page, 
   await expect(page.getByText('Resume', { exact: true })).toBeVisible();
   await context.setOffline(true);
   const settings = await guestSettings(page);
+  await expect(settings.getByRole('heading', { name: 'Settings' })).toBeFocused();
   await expect(settings).toContainText('30 days');
   await expect(settings.getByRole('checkbox')).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);

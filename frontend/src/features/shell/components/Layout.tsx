@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
 
 import {
@@ -43,12 +43,25 @@ export default function Layout({
   const { pathname, events } = router;
   const { draft, resume } = useDraft();
   const [offlineSettings, setOfflineSettings] = useState(false);
+  const destination = offlineSettings ? '/settings' : pathname;
+  const previous = useRef(destination);
   const showSettings = () => setOfflineSettings(true);
   const closeSettings = () => setOfflineSettings(false);
   const returnToWork = () => {
     if (draft) resume();
     else void router.push('/');
   };
+
+  // Only a new destination should take focus away from the closed menu's trigger.
+  useEffect(() => {
+    if (previous.current === destination) return;
+
+    previous.current = destination;
+
+    if (destination === '/account' || destination === '/settings') {
+      document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+    }
+  }, [destination]);
 
   // The first offline visit cannot rely on the Settings route having been prefetched.
   useEffect(() => {
@@ -62,8 +75,8 @@ export default function Layout({
     <>
       <Header onOfflineSettings={showSettings} offlineSettings={offlineSettings} />
       <RegistrationGate
-        accountPage={pathname === '/account'}
-        settingsPage={pathname === '/settings' || offlineSettings}
+        accountPage={destination === '/account'}
+        settingsPage={destination === '/settings'}
         onReturn={returnToWork}
       >
         {offlineSettings ? <SettingsPage closeOffline={closeSettings} /> : children}
