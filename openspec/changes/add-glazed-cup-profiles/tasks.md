@@ -22,9 +22,9 @@ After group 1, this group owns only the 2D glaze modules and their colocated tes
 
 After group 1, this group owns the 3D module, reusable numeric strip geometry and their tests. Use a test texture until group 2 supplies the finished well. Leave scene wiring to group 4.
 
-- [ ] 3.1 Build the twisted strips and narrow reflective edges from adjacent same-aroma pairs. Test both endpoints against measured coordinates, verify the two runs for 1, 2, 4, 5 and exclude bridges over absent, empty or other-only infusions. Confirm isolated and untracked points produce no ribbons.
-- [ ] 3.2 Use an orthographic Three.js scene with the glazed dish, local texture, soft light and clear coat. Test alignment with the shared frame during lift, orbit, zoom and resize. Verify selected and subdued layers preserve all heights and the same base plane.
-- [ ] 3.3 Bound pixel density and render on change. Test repeated create, update and dispose cycles, context loss and initialization failure, including listener and GPU resource cleanup. Document the module's browser-only lifecycle and confirm the 2D path has no Three.js runtime import.
+- [x] 3.1 Build the twisted strips and narrow reflective edges from adjacent same-aroma pairs. Test both endpoints against measured coordinates, verify the two runs for 1, 2, 4, 5 and exclude bridges over absent, empty or other-only infusions. Confirm isolated and untracked points produce no ribbons.
+- [x] 3.2 Use an orthographic Three.js scene with the glazed dish, local texture, soft light and clear coat. Test alignment with the shared frame during lift, orbit, zoom and resize. Verify selected and subdued layers preserve all heights and the same base plane.
+- [x] 3.3 Bound pixel density and render on change. Test repeated create, update and dispose cycles, context loss and initialization failure, including listener and GPU resource cleanup. Document the module's browser-only lifecycle and confirm the 2D path has no Three.js runtime import.
 
 ## 4. Integrate and verify shared components
 
