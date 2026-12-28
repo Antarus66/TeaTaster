@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import i18n from '@/shared/i18n';
 import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
-import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/inspection';
+import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
 afterEach(cleanup);

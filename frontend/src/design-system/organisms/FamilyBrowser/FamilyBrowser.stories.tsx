@@ -1,27 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import type { Aroma } from '@/shared/models/wheel';
 import { useState } from 'react';
 import { expect } from 'storybook/test';
 
 import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
-import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/inspection';
+import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
 function Sample({ review = false }: { review?: boolean }) {
   const [picked, set] = useState(['sample-3-9', 'lemon']);
+  const toggle = (note: Aroma) =>
+    set((ids) => (ids.includes(note.id) ? ids.filter((id) => id !== note.id) : [...ids, note.id]));
   return (
     <FlowingProvider>
-      <FamilyBrowser
-        tree={flowingTree}
-        selected={picked}
-        onPick={
-          review
-            ? undefined
-            : (note) =>
-                set((ids) =>
-                  ids.includes(note.id) ? ids.filter((id) => id !== note.id) : [...ids, note.id],
-                )
-        }
-      />
+      <FamilyBrowser tree={flowingTree} selected={picked} onPick={review ? undefined : toggle} />
     </FlowingProvider>
   );
 }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, Select } from '@/design-system';
 import { useIntensity, type Editor } from '@/design-system/organisms/AromaCircle/useIntensity';
-import { useFlowingInspection } from '@/design-system/organisms/FamilyBrowser/inspection';
+import { useFlowingInspection } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { AromaTree, type Aroma } from '@/shared/models/wheel';
 
 import styles from '@/design-system/organisms/FamilyBrowser/FamilyBrowser.module.css';
@@ -41,6 +41,11 @@ function Choices({
       );
     }
 
+    const choose = () => {
+      open(group.id);
+      onPick(note);
+    };
+
     return (
       <Button
         key={note.id}
@@ -48,15 +53,14 @@ function Choices({
         className={styles.note}
         aria-pressed={picked}
         data-strength-id={note.id}
-        onClick={() => {
-          open(group.id);
-          onPick(note);
-        }}
+        onClick={choose}
       >
         {name}
       </Button>
     );
   });
+
+  const inspect = () => (groupId === group.id ? close() : open(group.id));
 
   return (
     <div
@@ -69,7 +73,7 @@ function Choices({
         variant="quiet"
         className={styles.caption}
         aria-pressed={group.id === groupId}
-        onClick={() => (groupId === group.id ? close() : open(group.id))}
+        onClick={inspect}
       >
         {label}
       </Button>
@@ -114,24 +118,29 @@ export function FamilyBrowser({ tree, selected, onPick, intensity, hideOverview 
     if (next) open(next.id, event.currentTarget);
   }
 
+  const options = families.map((item) => (
+    <option key={item.id} value={item.id}>
+      {item.label(i18n.language)}
+    </option>
+  ));
+  const groups =
+    family &&
+    categories(family).map((group) => (
+      <Choices key={group.id} group={group} selected={selected} onPick={onPick} />
+    ));
+
   return (
     <div className={styles.browser} data-family-browser="">
       <label className={styles.title}>
         {t('familyBrowser.label')}
         <Select className={styles.select} value={family?.id ?? ''} onChange={choose}>
           <option value="">{t('familyBrowser.all')}</option>
-          {families.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label(i18n.language)}
-            </option>
-          ))}
+          {options}
         </Select>
       </label>
       {family && (
         <div ref={list} className={styles.list} {...editor.handlers}>
-          {categories(family).map((group) => (
-            <Choices key={group.id} group={group} selected={selected} onPick={onPick} />
-          ))}
+          {groups}
           {editor.overlay}
         </div>
       )}
