@@ -59,8 +59,10 @@ test('Cloudy Mountains preserves compatible observations and phone inspection ac
   expect(await draft(page)).toBe(saved);
   await page.reload();
   await expect(page.locator(drawing)).toBeVisible();
-  await expect(strengths).toHaveText(['4', '2']);
+  // Phone shows only the active infusion. The desktop tray includes both.
+  await expect(strengths).toHaveText('2');
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(strengths).toHaveText(['4', '2']);
   await choose(page, 'room');
   await page.locator('[data-ring=taste]').first().press('Enter');
   await choose(page, 'cloudy-mountains');

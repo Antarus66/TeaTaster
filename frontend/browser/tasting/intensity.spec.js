@@ -141,6 +141,16 @@ for (const drawing of ['minimalist', 'cloudy-mountains']) {
       if (drawing === 'cloudy-mountains') {
         await page.locator('[data-trigger=gallery]').click();
         await page.locator('[data-style=cloudy-mountains]').click();
+        await expect(page.locator('[data-trigger=gallery]')).toHaveAccessibleName(
+          /Cloudy Mountains/,
+        );
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () => JSON.parse(localStorage['tea.drafts']).slots.guest[0].wheel.revision,
+            ),
+          )
+          .toBe(4);
       }
 
       await expect(page.locator('svg[data-artwork=' + drawing + ']')).toBeVisible();

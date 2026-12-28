@@ -24,6 +24,7 @@ type Props = {
 
 function Dial(chart: Drawing) {
   const { layout, inspection } = chart;
+
   if (layout.drawing === 'cloudy-mountains') return <CloudyMountains {...chart} />;
 
   const active =
