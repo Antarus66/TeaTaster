@@ -7,6 +7,7 @@ from tea.features.wheels.seeding import (
     refresh_offers,
     seed,
 )
+from tea.features.wheels.seeding.citrus import initialize_citrus
 from tea.features.wheels.seeding.flowing import update_minimalist
 
 
@@ -32,3 +33,4 @@ class Command(BaseCommand):
         refresh_offers()
         if warning := update_minimalist():
             self.stderr.write(warning)
+        initialize_citrus()

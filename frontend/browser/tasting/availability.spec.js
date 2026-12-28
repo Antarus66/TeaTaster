@@ -30,10 +30,10 @@ test('administrator switches update the picker without replacing a tasting', asy
   await admin.locator('#id_password').fill(process.env.TEST_ADMIN_PASSWORD);
   await admin.getByRole('button', { name: 'Log in' }).click();
   await admin.getByRole('link', { name: 'Wheel availability' }).click();
-  await expect(admin.getByRole('switch')).toHaveCount(6);
+  await expect(admin.getByRole('switch')).toHaveCount(7);
   await expect(admin.locator('svg[data-flowing=true]')).toBeVisible();
   await expect(minimal).toBeDisabled();
-  await expect(admin.getByRole('status')).toContainText('6 / 6');
+  await expect(admin.getByRole('status')).toContainText('6 / 7');
 
   await enableStyles(page);
   await page.goto('/new-degustation');
@@ -47,7 +47,7 @@ test('administrator switches update the picker without replacing a tasting', asy
     await setEnabled(room, false);
     await setEnabled(ripple, false);
     await admin.reload();
-    await expect(admin.getByRole('status')).toContainText('4 / 6');
+    await expect(admin.getByRole('status')).toContainText('4 / 7');
     await trigger.click();
     await expect(gallery.locator('[data-choose]')).toHaveCount(2);
     await expect(gallery.locator('[data-choose=room],[data-style=ripple]')).toHaveCount(0);
@@ -100,6 +100,6 @@ test('administrator switches update the picker without replacing a tasting', asy
     await setEnabled(ripple, true);
     await setEnabled(brush, true);
     await setEnabled(folds, true);
-    await expect(admin.getByRole('status')).toContainText('6 / 6');
+    await expect(admin.getByRole('status')).toContainText('6 / 7');
   }
 });

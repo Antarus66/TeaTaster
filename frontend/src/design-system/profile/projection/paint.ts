@@ -2,6 +2,7 @@ import { maxRadius, polar, turn, type Geometry, type Vertex } from '@/shared/mod
 import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
 
 import type { TastingStyle } from '@/design-system/profile/styles/catalog';
+import { paintCitrus } from '@/design-system/profile/styles/citrus';
 import { paintSurface } from '@/design-system/profile/styles/surfaces';
 import { tokens } from '@/design-system/tokens';
 import {
@@ -250,6 +251,18 @@ export function paint(
   ctx.lineCap = 'round';
 
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
+
+  if (style === 'citrus') {
+    const observations = paintCitrus(canvas, model, reveal, hover);
+    // Attach each leader to its strongest visible tip, keeping hit testing in
+    // drawing order when different infusions happen to share a radius.
+    const ordered = [...observations].sort(
+      (a, b) => b.point.level - a.point.level || b.point.y - a.point.y,
+    );
+    drawAnnotations(canvas, ordered, slots, state.names, hover);
+    ctx.restore();
+    return observations;
+  }
 
   if (style === 'classic' || style === 'minimalist') drawGrid(canvas, model, reveal);
 

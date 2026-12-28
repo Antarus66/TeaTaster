@@ -8,7 +8,7 @@ import { MemberHeading, Timeline } from '@/features/history';
 import { useDraft } from '@/features/tasting';
 import { readCurrentWheel } from '@/features/shell/services/wheel';
 import { useSession } from '@/features/account';
-import { AromaTree, isFlowing, publishedWheel, type Aroma } from '@/shared/models/wheel';
+import { AromaTree, isCitrus, isFlowing, publishedWheel, type Aroma } from '@/shared/models/wheel';
 import { useSquare } from '@/shared/hooks';
 
 import homeStyles from '@/features/shell/components/Home/Home.module.css';
@@ -44,6 +44,7 @@ function Preview() {
   }, []);
 
   const flowing = isFlowing(preview?.edition);
+  const compact = isCitrus(preview?.edition) ? size <= 620 : flowing && size <= 580;
   const startWithAroma = (n: Aroma) => start(undefined, n.id);
 
   return (
@@ -65,7 +66,7 @@ function Preview() {
             t('ui.loading')
           )}
         </div>
-        {flowing && preview && size > 0 && size <= 580 && (
+        {compact && preview && size > 0 && (
           <FamilyBrowser
             tree={preview.tree}
             selected={[]}

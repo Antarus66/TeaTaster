@@ -12,7 +12,7 @@ from tea.features.accounts.models import Identity
 from tea.features.collection.models import Tea
 from tea.features.sharing.models import ShareLink
 from tea.features.wheels.models import CatalogNode, Wheel, WheelFamily, WheelVersion
-from tea.features.wheels.services import choose_default, publish_wheel
+from tea.features.wheels.services import choose_default, publish_wheel, set_availability
 from tea.tests.fixtures import accepted_member, payload
 
 from ..models import ObservationGroup, Pick, Tasting
@@ -114,6 +114,45 @@ class WheelAdmissionTests(TestCase):
         shared = APIClient().get(f"/api/v2/public/tastings/{link.token}/")
         self.assertEqual(shared.status_code, 200)
         self.assertEqual(set(shared.json()["wheel"]), {"revision", "root"})
+
+    def test_citrus_preserves_ownership_strengths_and_anonymous_shape(self):
+        self.client.force_authenticate(self.owner)
+        wheel = Wheel.objects.get(key="citrus")
+        set_availability(wheel.pk, True)
+        choose_default(wheel.pk)
+        old = wheel.current
+        body = self.body | {"wheel": old.pk}
+        for seed in ("citrus-family-0", "citrus-group-0-0", "sample-3-17"):
+            invalid = CatalogNode.objects.get(seed=seed)
+            groups = [{"number": 1, "picks": [str(invalid.pk)]}]
+            self.assertEqual(self.send(body | {"groups": groups}).status_code, 400)
+        self.assertFalse(Tea.objects.exists())
+        self.assertFalse(Tasting.objects.exists())
+        body["groups"][1]["intensities"] = {str(self.lemon.pk): 4}
+        created = self.send(body)
+        self.assertEqual(created.status_code, 201)
+        tasting = Tasting.objects.get()
+        link = ShareLink.objects.create(tasting=tasting)
+        choose_default(self.minimal.pk)
+        set_availability(wheel.pk, False)
+        CatalogNode.objects.filter(seed="citrus-family-0").update(en="New greens")
+        changed = publish_wheel(wheel.pk)
+        self.assertNotEqual(changed.root, old.root)
+        retried = self.send(body)
+        self.assertEqual(retried.status_code, 200)
+        self.assertEqual(retried.json(), created.json())
+        self.assertEqual(Tasting.objects.count(), 1)
+        result = self.client.get(created["Location"]).json()
+        self.assertEqual(result["wheel"]["edition"], old.edition)
+        self.assertEqual(result["wheel"]["id"], old.pk)
+        self.assertEqual(result["wheel"]["root"], old.root)
+        self.assertNotIn("intensities", result["groups"][0])
+        self.assertEqual(result["groups"][1]["intensities"], {str(self.lemon.pk): 4})
+        self.client.force_authenticate(accepted_member("other"))
+        self.assertEqual(self.client.get(created["Location"]).status_code, 404)
+        public = APIClient().get(f"/api/v2/public/tastings/{link.token}/").json()
+        self.assertEqual(public["wheel"], {"revision": 5, "root": old.root})
+        self.assertEqual(public["groups"], result["groups"])
 
     def test_republish_and_change_default_do_not_move_a_saved_wheel(self):
         self.client.force_authenticate(self.owner)

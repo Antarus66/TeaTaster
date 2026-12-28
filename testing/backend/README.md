@@ -56,6 +56,32 @@ independently reconstruct the subgroup order, colors, trilingual labels
 and UUID reuse from the two reviewed fixtures. The legacy baseline and
 migration digests remain in place.
 
+## Citrus publication
+
+Migration `0022_citrus` extends the catalog editor choices. After publication,
+a reverse migration stops before an older schema can discard the hidden
+wheel list and silently enable Citrus. The check leaves untouched catalogs
+reversible through the existing `0018_wheel_catalog` boundary. Run the existing
+`seed_wheel` command after migration. It creates a free Citrus publication
+at revision 5, initially hidden. The administrator retains the current
+default, enabled wheels and premium previews. Run the command again to
+confirm the same edition remains in place. Enabling or hiding Citrus later
+uses the existing superuser availability control.
+
+The first publication uses `backend/tea/seed/citrus.json`. Its group keys
+belong to Citrus and its 136 aroma keys resolve to existing catalog UUIDs.
+The compatibility check derives a second, independent expected tree from
+the two reviewed Glazed Cup fixtures. It compares all labels, order, colors
+and relationships. If a key is already taken, a translation is missing,
+or a required aroma is unavailable, inspect the catalog and approved fixture
+before retrying. Keep historical versions and administrator edits intact.
+
+To withdraw a previously enabled wheel, choose another enabled free default
+if necessary, then hide Citrus. Retain the reader, memberships and published
+versions for saved tastings and drafts. The populated upgrade exercise checks
+both original migration branches, the hidden offer, exact older reads and
+a read-only code rollback.
+
 ## Active and historical verification
 
 Both commands need local Git history for the original

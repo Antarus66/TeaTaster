@@ -24,7 +24,12 @@ type Props = {
   picker: WheelPicker;
   liveStyle?: { current?: PremiumStyle; choose: (style?: PremiumStyle) => void };
 };
-const drawings = { minimalist: 'minimal', classic: 'room', lotus: 'lotus' } as const;
+const drawings = {
+  minimalist: 'minimal',
+  classic: 'room',
+  lotus: 'lotus',
+  citrus: 'citrus',
+} as const;
 
 export function StyleGallery({ edition, picker, liveStyle }: Props) {
   const { t } = useTranslation();
@@ -70,7 +75,7 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
       (!edition ||
         (option.style === edition.style && option.artwork_version === edition.artwork_version));
     const title = wheelName(option, t);
-    const hint = flowing ? 'flowingHint' : key + 'Hint';
+    const hint = flowing || key === 'citrus' ? 'flowingHint' : key + 'Hint';
     const description = option.key === key ? t('styleGallery.' + hint) : undefined;
     function apply() {
       liveStyle?.choose();

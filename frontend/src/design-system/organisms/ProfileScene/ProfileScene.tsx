@@ -14,12 +14,17 @@ import { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
 import s from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 
 const Disk = memo(AromaCircle);
-type DiskStyle = CSSProperties & { '--unfold': number; '--inner-opacity': number };
+type DiskStyle = CSSProperties & {
+  '--unfold': number;
+  '--lift': number;
+  '--inner-opacity': number;
+};
 
 function diskStyle(frame: Projection): DiskStyle {
   return {
     transform: 'matrix(' + frame.matrix.join(',') + ')',
     '--unfold': frame.unfold,
+    '--lift': frame.lift,
     '--inner-opacity': Math.max(0, 1 - frame.unfold * 2),
   };
 }
@@ -70,7 +75,13 @@ function Stage(props: StageProps) {
         data-angle={stage.camera.azimuth.toFixed(2)}
       >
         {frame && data.tree && (
-          <div className={s.disk} aria-hidden="true" inert style={diskStyle(frame)}>
+          <div
+            className={s.disk}
+            data-names={state.names}
+            aria-hidden="true"
+            inert
+            style={diskStyle(frame)}
+          >
             <Disk
               width={1060}
               aromaTree={data.tree}

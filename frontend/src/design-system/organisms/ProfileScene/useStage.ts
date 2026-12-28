@@ -15,9 +15,11 @@ import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
 import { levels } from '@/design-system/profile/projection/annotations';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
+import { citrusPigment } from '@/design-system/profile/styles/citrus';
 import { paint } from '@/design-system/profile/projection/paint';
 import {
   clamp,
+  citrusCamera,
   hitTest,
   initialCamera,
   matches,
@@ -77,19 +79,26 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
   return bounds;
 }
 
-function useStageModel(data: SceneProps['data'], state: SceneProps['state'], flowing?: boolean) {
+function useStageModel(
+  data: SceneProps['data'],
+  state: SceneProps['state'],
+  layoutKind?: boolean | 'citrus',
+) {
   const { t, i18n } = useTranslation();
   const { selection } = state;
-  const model = useMemo(() => profileGeometry(data, flowing), [data, flowing]);
+  const model = useMemo(() => profileGeometry(data, layoutKind), [data, layoutKind]);
   const labels = useMemo(
     () =>
       new Map(
         model.outer.map((leaf) => [
           leaf.id,
-          { name: leaf.label(i18n.language), color: leaf.getColor() },
+          {
+            name: leaf.label(i18n.language),
+            color: layoutKind === 'citrus' ? citrusPigment(leaf) : leaf.getColor(),
+          },
         ]),
       ),
-    [model, i18n.language],
+    [model, i18n.language, layoutKind],
   );
 
   const selected = useMemo(
@@ -187,9 +196,10 @@ function useStageCamera(
   zoom: number,
   zoomTo: (zoom: number) => void,
   moving: boolean,
+  home: typeof initialCamera,
   show: (hint: Hint | undefined) => void,
 ) {
-  const [camera, orient] = useState(initialCamera);
+  const [camera, orient] = useState(home);
 
   function act(key: string) {
     if (moving) return;
@@ -198,7 +208,7 @@ function useStageCamera(
     const { tilt, azimuth } = camera;
     switch (key) {
       case 'Home':
-        orient(initialCamera);
+        orient(home);
         zoomTo(1);
         break;
       case '-':
@@ -236,8 +246,9 @@ export function useStage({
   failed,
 }: StageProps) {
   const { style, recover, flowing } = useAppearance();
-  // The glazed disk uses nonuniform angles. A generic disk would misplace its points.
-  const projectionFailure = !flowing && style !== 'classic' && recover ? recover : failed;
+  const layoutKind = style === 'citrus' ? 'citrus' : flowing;
+  // Only uniformly spaced editions can recover using the classic disk.
+  const projectionFailure = !layoutKind && style !== 'classic' && recover ? recover : failed;
   const { t, i18n } = useTranslation();
   const { view, selection } = state;
   const tower = view === 'tower';
@@ -248,10 +259,16 @@ export function useStage({
   const tip = useRef<HTMLOutputElement>(null);
   const drag = useRef<Drag | null>(null);
   const marks = useRef<Mark[]>([]);
-  const profile = useStageModel(data, state, flowing);
+  const profile = useStageModel(data, state, layoutKind);
   const { model, labels } = profile;
   const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
-  const { camera, orient, act } = useStageCamera(zoom, zoomTo, moving, show);
+  const { camera, orient, act } = useStageCamera(
+    zoom,
+    zoomTo,
+    moving,
+    style === 'citrus' ? citrusCamera : initialCamera,
+    show,
+  );
   const frame =
     bounds &&
     projection(

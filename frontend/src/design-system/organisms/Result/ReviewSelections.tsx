@@ -95,7 +95,7 @@ function InfusionFilter({ model, active, choose }: Pick<Props, 'model' | 'active
 }
 
 export function ReviewSelections({ model, selected, phone, tracking, active, choose }: Props) {
-  const { flowing } = useAppearance();
+  const { flowing, style } = useAppearance();
   const { t } = useTranslation();
   const { groups, choices } = model;
   return (
@@ -105,7 +105,9 @@ export function ReviewSelections({ model, selected, phone, tracking, active, cho
       hideTitle={phone}
       className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${phoneStyles.picks}`}
     >
-      {flowing && model.tree && <FamilyBrowser tree={model.tree} selected={selected} />}
+      {(flowing || style === 'citrus') && model.tree && (
+        <FamilyBrowser tree={model.tree} selected={selected} />
+      )}
       <ScrollTray
         className={`tray ${workspaceStyles.tray}`}
         role="region"

@@ -19,6 +19,15 @@ const initial: WheelRow[] = [
   },
   { id: '2', key: 'room', name: 'Tea Room', style: 'classic', enabled: true, primary: false },
   { id: '3', key: 'lotus', name: 'Lotus folio', style: 'lotus', enabled: false, primary: false },
+  {
+    id: '6',
+    key: 'citrus',
+    name: 'Citrus',
+    style: 'citrus',
+    artwork_version: 1,
+    enabled: false,
+    primary: false,
+  },
   { id: 'brush', style: 'brush', enabled: true, primary: false },
   { id: 'ripple', style: 'ripple', enabled: false, primary: false },
   { id: 'folds', style: 'folds', enabled: true, primary: false },
@@ -55,6 +64,13 @@ export const ChangeDefault: Story = {
     await expect(
       canvasElement.querySelector('[data-id="1"] svg[data-flowing=true]'),
     ).toBeInTheDocument();
+    const citrus = canvas.getByRole('switch', { name: 'Citrus' });
+    await expect(citrus).not.toBeChecked();
+    await expect(
+      canvasElement.querySelector('[data-id="6"] svg[data-artwork=citrus]'),
+    ).toBeInTheDocument();
+    await userEvent.click(citrus);
+    await expect(citrus).toBeChecked();
     const room = canvas.getByRole('switch', { name: 'Tea Room' });
     await userEvent.click(room);
     await expect(room).not.toBeChecked();
