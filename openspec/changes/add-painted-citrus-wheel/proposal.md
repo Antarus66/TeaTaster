@@ -10,7 +10,7 @@ Tasters want a legible, illustrated wheel that feels like a botanical print on w
 - Publish the independent 16 families, 44 subgroups and 136 aromas, including 12 fresh fruits, with English, Ukrainian and Czech labels and stable aroma identities.
 - Keep the warm paper, transparent family washes, serif family captions, fine dividers and fruit illustration. Retain the desktop radial choices and compact subgroup overview with an accessible list.
 - Pin the drawing and hierarchy through draft recovery, save, private review and public review. Preserve existing intensity, grouping, filtering, wheel switching, authorization and privacy behavior.
-- Use **01 · Orange peel** for both Taste profile and Taste evolution 3D. Show translucent washes from above and connect consecutive infusions with delicate ribbons in 3D. Keep the fruit, measured points and accessible tracing consistent across views.
+- Use **01 · Orange peel** for both Taste profile and Taste evolution 3D. Show separate filled citrus segments from above and connect their edges with a fine mesh wherever an aroma repeats in consecutive infusions. Keep the fruit, measured points and accessible tracing consistent across views.
 - Prepare all three views without changing the default or enabling an offer.
 
 ## Capabilities

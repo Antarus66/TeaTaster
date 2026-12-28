@@ -267,8 +267,10 @@ artwork 1 and revision 5. Public reviews need only the revision and tree.
 Use the same `FlowingProvider` and `FamilyBrowser` for inspection. At widths
 up to 620 px the face shows families and subgroups. The browser exposes the
 aromas. Above that width they also appear on the rim. Both Orange peel
-projections always use the wide positions. The fruit and paper are decorative
-and allow pointer input to pass through.
+projections always use the wide positions. The flat view draws one filled
+segment per observation. In 3D the mesh joins the same segment edges only
+for repeated aromas in consecutive infusions. The fruit and paper are
+decorative and allow pointer input to pass through.
 
 See Organisms / Aroma circle / Citrus, Organisms / Style gallery / Citrus
 and Templates / Citrus / Orange peel Profile and Orange peel 3D.

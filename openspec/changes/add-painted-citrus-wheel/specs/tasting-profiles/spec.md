@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Orange peel Taste profile
-A Citrus tasting SHALL show the Orange peel profile directly from above. Each visible outer aroma MUST use its midpoint on the pinned wide wheel and its effective strength on the existing five-step scale. The translucent washes and pale inner edges MUST leave the measured points and their versioned colors legible.
+A Citrus tasting SHALL show the Orange peel profile directly from above. Each visible outer aroma MUST use its midpoint on the pinned wide wheel and its effective strength on the existing five-step scale. Each observation MUST appear as a translucent citrus segment with a legible point in its versioned color. The flat drawing MUST omit strokes on the segments, interior veins and any shared contour joining different aromas.
 
 #### Scenario: Read the print from above
 - **WHEN** a viewer opens Taste profile for a Citrus tasting with several recorded infusions
@@ -17,7 +17,7 @@ A Citrus tasting SHALL show the Orange peel profile directly from above. Each vi
 - **AND** inspection, the table and accessible descriptions distinguish the unset value from the recorded four without changing the tasting
 
 ### Requirement: Orange peel Taste evolution 3D
-Citrus 3D SHALL lift the same observations above the illustrated wheel according to their actual infusion numbers. Translucent ribbons MUST connect only adjacent numbered layers with drawable observations. A line tracing one aroma MUST join only its occurrences in consecutive infusions. Decorative marks MUST have no selectable values.
+Citrus 3D SHALL lift the same observations above the illustrated wheel according to their actual infusion numbers. The translucent mesh MUST start and end on the same segment edges used in the flat view. Only matching aroma IDs on consecutive numbered layers may connect. A line tracing one aroma MUST join only its occurrences in consecutive infusions. Decorative marks MUST have no selectable values.
 
 #### Scenario: Follow consecutive infusions
 - **WHEN** Mandarin is recorded at strengths five, four and two in infusions two, three and four
@@ -26,12 +26,12 @@ Citrus 3D SHALL lift the same observations above the illustrated wheel according
 
 #### Scenario: Keep a break in the sequence
 - **WHEN** infusions one and three contain visible aromas and infusion two is absent or has no drawable aromas
-- **THEN** the two visible layers retain their numbered heights with no intermediate contour or connecting ribbon
-- **AND** when only one aroma is missing from an otherwise populated intermediate layer, its individual trace breaks at that layer
+- **THEN** the two visible layers retain their numbered heights with no intermediate segment or connecting mesh
+- **AND** when only one aroma is missing from an otherwise populated intermediate layer, both the mesh and the individual trace for that aroma break at that layer
 
 #### Scenario: Inspect untracked or empty data
 - **WHEN** tracking is disabled
-- **THEN** both projections show only the unnumbered session data without a sequence, numbered controls or connecting ribbons
+- **THEN** both projections show only the unnumbered session data without a sequence, numbered controls or connecting mesh
 - **WHEN** no visible aroma can be plotted
 - **THEN** the localized empty state leaves Full wheel reachable without drawing a sample observation
 
