@@ -11,7 +11,7 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 
 #### Scenario: Free choices
 - **WHEN** a guest or member opens Wheel
-- **THEN** enabled free editions are selectable without payment, including Glazed Cup, Tea Room and Lotus folio locally
+- **THEN** enabled free editions are selectable without payment, including Glazed Cup, Tea Room, Lotus folio and Shino locally
 - **AND** production excludes Tea Room from the picker
 - **AND** choosing a free edition applies its composition and corresponding artwork to all three views
 - **AND** Ink currents with Brush wakes, Ink currents with Ripple pools and Mountain fan with Paper folds remain preview-only until monetization is separately introduced
@@ -56,7 +56,7 @@ The gallery SHALL support English, Ukrainian and Czech, phone and desktop layout
 #### Scenario: Open and dismiss
 - **WHEN** a visitor opens Wheel by keyboard
 - **THEN** focus enters a labeled dialog, controls identify state without color alone and the background cannot be operated
-- **AND** wide screens show three square free cards above three square premium cards, while phone cards remain horizontal rows
+- **AND** wide screens show square cards for the enabled free wheels above any available premium cards, while phone cards remain horizontal rows
 - **WHEN** the visitor returns from a preview or dismisses with Escape or Close
 - **THEN** focus returns to the gallery or its trigger respectively, with no change to the wheel or tasting data
 
@@ -90,3 +90,11 @@ The live picker SHALL show only enabled choices after refreshing the catalog. A 
 - **THEN** hidden samples disappear from the picker and sample navigation
 - **AND** no empty premium section remains if all are hidden
 - **AND** re-enabling a sample restores preview access only
+
+### Requirement: Shino gallery preview
+The Shino card SHALL use the published wheel design and the same Painted Petals renderer as the live views.
+
+#### Scenario: Preview before choosing Shino
+- **WHEN** the desktop hover preview runs with motion enabled
+- **THEN** the Shino illustration transitions through the Painted Petals profile and 3D layers using the fixed sample
+- **AND** leaving the card restores the stationary full wheel without changing the draft
