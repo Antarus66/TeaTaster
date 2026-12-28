@@ -44,7 +44,7 @@ The frontend owner uses the wheel and profile models under `frontend/src/shared/
 
 ## 6. Prototype handoff
 
-- [ ] 6.1 In the owning checkout only, reconcile the local study with the permanent stories. Check references and ownership before cleaning up the temporary Orange peel study. Preserve the Quiet and Painted collections, including Painted Citrus. Recheck the catalog and design gate before archival.
+- [x] 6.1 In the owning checkout only, reconcile the local study with the permanent stories. Check references and ownership before cleaning up the temporary Orange peel study. Preserve the Quiet and Painted collections, including Painted Citrus. Recheck the catalog and design gate before archival.
 
 The original desktop and phone studies were compared with the permanent components. See [verification](verification.md) for the comparison and handoff. The two superseded Orange peel studies were moved out of the source catalog. Quiet and Painted studies remain available in the original checkout.
 

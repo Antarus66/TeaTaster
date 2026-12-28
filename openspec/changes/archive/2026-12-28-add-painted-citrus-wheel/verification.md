@@ -9,7 +9,7 @@ The initial staging run kept Citrus hidden. The approved free offer below supers
 ## Catalog and data
 
 - The wheels team owns `initialize_citrus`, invoked by `seed_wheel`. It locks the head before the wheel in one transaction. New editions use the free catalog’s existing availability rule. Subsequent seeds preserve administrative edits. The verified seed contains 16 families, 44 subgroups and 136 distinct aroma keys, including 12 fresh fruits. The category nodes are independent and the leaves reuse existing UUIDs. The order, English, Ukrainian and Czech captions and pigments match the [approved vocabulary](references/vocabulary.json).
-- Superusers retain availability controls. Owners retain access to an exact pinned edition. Shared reads expose just the revision and root for the wheel. The [backend review](../../../testing/backend/behavior.md) covers the seven design questions, lock ordering, query budgets and caller boundaries.
+- Superusers retain availability controls. Owners retain access to an exact pinned edition. Shared reads expose just the revision and root for the wheel. The [backend review](../../../../testing/backend/behavior.md) covers the seven design questions, lock ordering, query budgets and caller boundaries.
 - An early guard rejected a legacy pinned appearance. `fd6d251` narrowed the check to conflicting Citrus identifiers, and the historical and invalid-pair tests passed together. `d98d59f` blocks reversing the availability schema after publication. To withdraw, first select another default if necessary, hide the entry and retain the current schema, publications and compatible readers.
 - The initial default backend run hit a PostgreSQL connection timeout and the process limit under host contention. The identical gate passed via `python3 testing/backend/verify.py --strict`. It covered 112 harness tests, 377 Django tests, 33 active-only tests, 181 historical requests, 133 routes, 17 v2 resources, 27 schema operations and 22 application migrations. No tests were skipped. Two seeds preserved 401 IDs. The populated upgrade and read-only rollback passed with six versions, previous receipts, pending drafts, owner and shared data. Isolated PostgreSQL storage used a temporary memory volume.
 
@@ -28,7 +28,7 @@ The TypeScript review covered narrowed edition checks, public versus private tre
 
 The development gateway served the integrated backend from the batch worktree. Both the implementation run at `78dccb6` and the final application run at `98762db000c67e7b1b32415c4af538d3e1ff6a70` passed strict verification. The latter completed on 2026-12-28 at 20:35:25 UTC. The source fingerprint was `e095a2a32758cb3a0df74b402672f01808a88ade742d2616e7da9e1f7583a7cd` and the pair input was `c45fd36473cd6c6d4a714e4b128ff1cd46765b40e4efbdf72041153a3d3755e9`.
 
-`npm run api:generate` and `npm run api:check` left the pair clean. `npm run api:test` passed 152 cases including 148 JSON validators, plus 22 strict transport tests. `npm run api:verify` passed 15 control tests, 306 real requests and 210 retired-route denials. The [Citrus exercise](../../../frontend/verification/api/live/versioned/citrus.mjs) covers these 22 requests.
+`npm run api:generate` and `npm run api:check` left the pair clean. `npm run api:test` passed 152 cases including 148 JSON validators, plus 22 strict transport tests. `npm run api:verify` passed 15 control tests, 306 real requests and 210 retired-route denials. The [Citrus exercise](../../../../frontend/verification/api/live/versioned/citrus.mjs) covers these 22 requests.
 
 | Feature | Strict cases and HTTP status |
 | --- | --- |
@@ -94,3 +94,50 @@ A fresh Storybook render from `31e793c` matched all 12 flat captures byte for by
 The standalone `npm run verify:design` passed lint, type checking, 535 unit tests and 514 of 515 catalog cases. The phone hover screenshot timed out waiting for the inactive header to reappear. Both widths passed on retry and all 19 boards passed with a single worker. On the combined branch `npm run verify:frontend` passed 40 architecture tests, source checks, 536 unit tests and 522 of 523 catalog cases before stopping at the desktop variant of that same hover check. Both header checks passed together in isolation. No screenshot references, thresholds or test timeouts changed.
 
 For the combined branch rerun, Playwright merged the two isolated header checks and the remaining 521 checks into one report with all 523 passing. All 19 visual boards passed with one worker. The optimized build and continuity check passed, covering 536 unit results, the catalog and board results, and discovery of 154 browser journeys. The 13 affected browser journeys above were the ones executed. Both branches passed strict change validation and all 37 OpenSpec checks. Source-only prototype handoff remains separate.
+
+## Free catalog and final handoff
+
+The approved free offer replaces the hidden staging configuration. The first
+publication is enabled. Repeated seeding leaves the default and any explicit
+withdrawal alone. Existing picker decisions and premium authorization are
+unchanged. Deployment and any public release remain separate.
+
+The wheels feature owns the seed, publication and availability checks. See
+the seven decisions in the backend review above. Migration `0023_citrus_shino`
+joins both histories and refuses destructive rollback before either side is
+unapplied. The populated upgrade covered both source histories, 461 catalog
+rows, saved sessions, links, draft, translations, replay and read-only rollback.
+The final backend gate passed boundaries, HTTP, migrations, 112 harness tests,
+378 Django tests and 33 active-only tests. There are no new exceptions.
+
+The design system owns the gallery, wheel and profile renderer. The tasting
+workspace supplies the pinned data and selection. Readability comes from the
+dedicated Citrus style folder. The same key and revision checks make the
+appearance predictable. The profile model keeps the shared mesh with the
+measurement geometry. Catalog visibility remains independent of rendering.
+TypeScript checks cover narrowed styles, live versus review placement and
+the typed hover argument shared with the Ripple renderer.
+
+- The development schema generation and comparison left the generated pair
+  unchanged. The final strict run at `1f6738db` used source
+  `ccfb5c6fbf2c136dfae65bd212755fe0d1691a7ecc9b85d86adedf726a8a87f8`.
+  All 307 cases and 210 retired route denials passed. The ordinary and
+  negotiated responses include Citrus. The withdrawal check excludes it
+  while retaining readable pinned versions. The local contract tests passed
+  152 response cases and 22 strict transports.
+- The 16 gateway journeys covered availability, withdrawal, restore, live
+  profiles, saving, owner and public review. With the gateway's actual picker
+  setting, a guest selected free Citrus, recorded Mandarin at 5 and reloaded
+  with the same wheel and intensity. The administrator's default did not move.
+- The first design run crossed a Ripple update and missed that example and
+  two header screenshots. The complete frontend rerun passed the same design
+  checks including those three cases. It passed 592 unit tests, 570 catalog
+  checks and 19 boards with existing baselines. The optimized build and
+  continuity checks passed.
+- Storybook on desktop and phone covered the wheel and both projections in
+  English, Ukrainian and Czech. Keyboard, touch, accessible names, traces
+  and the animated picker preview were checked. All 31 permanent IDs in the
+  handoff resolve. The source catalog lost only the two temporary Orange peel
+  IDs. All 20 Quiet and Painted studies were retained, including Painted
+  Citrus. The comparison images were retained. The temporary source and
+  earlier untracked draft were backed up outside the project during Apply.
