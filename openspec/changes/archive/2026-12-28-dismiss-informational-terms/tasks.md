@@ -64,3 +64,11 @@ Verified the two sources against the approved copy and searched for references. 
 - Verified locally with synthetic identities, simulated provider login and Chromium. Production was unchanged.
 
 - `npm run verify:frontend` passed by stage on the same source. The first run stopped at the intermittent Ukrainian board. Reran all boards, the build and the continuity checks successfully. A second full run timed out during the 390 px profile header hover comparison. It passed in the full design check and the original frontend catalog. The last targeted rerun passed both 390 px and 1440 px. No threshold, reference, timeout or test was changed to obtain a pass. Neither aggregate run completed uninterrupted.
+
+### Integration verification
+
+The final integration run resolved the earlier verification gap. On the terms branch merged in `ecd5abb`, `npm run verify:frontend` passed from start to finish, including 465 unit tests, 454 Storybook checks, all 19 unchanged visual references, the production build and continuity checks. The backend verifier passed 112 harness tests, 369 Django tests and 33 tests without historical adapters. No tests were skipped.
+
+The strict API run for `2e294b11506e7d1d9ebe0f5c7d9d245a9bbf40ea` used source `f517493962fd704901e10b7bc0558e0f5484052eedf5f82de919ecf5854bf0eb` and input `c45fd36473cd6c6d4a714e4b128ff1cd46765b40e4efbdf72041153a3d3755e9`. The unit checks passed. The gateway verified 284 responses and 210 retired route denials. Initial dismissal and replay both returned 204. The next read returned 200 with the original receipt.
+
+Merged the separate wheel copy edits in all three languages. On local main, the 17 focused gate and design system tests and all 37 OpenSpec checks passed. The archive retains all four selected screenshots.
