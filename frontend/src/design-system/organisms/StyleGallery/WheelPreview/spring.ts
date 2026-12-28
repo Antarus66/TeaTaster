@@ -45,7 +45,7 @@ export const minimalTree = new AromaTree({
 
 // The two standard Minimalist publications share leaf identities and translations.
 export const flowingTree = new AromaTree({
-  color: 'white',
+  color: schema.color,
   children: glaze.map(({ color, groups }, index) => {
     const { notes, ...family } = families[index];
     const labels = new Map(notes.map((note) => [note.id, note]));
