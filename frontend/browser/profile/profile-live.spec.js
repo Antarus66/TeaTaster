@@ -47,9 +47,10 @@ test('live 3D rests on the wheel until a second infusion has choices', async ({ 
   await tower.click();
   await expect(caption).toHaveText(second);
   expect(await wheelCenter()).toBeCloseTo(ground, 1);
-  const canvas = stage.locator('canvas');
+  const canvas = stage.locator('canvas[role=img]');
+  const angle = Number(await stage.getAttribute('data-angle'));
   await canvas.press('ArrowRight');
-  await expect(stage).toHaveAttribute('data-angle', '-0.45');
+  await expect(stage).toHaveAttribute('data-angle', (angle + 0.21).toFixed(2));
   await canvas.press('=');
   await expect(stage).toHaveAttribute('data-zoom', '1.18');
   await canvas.press('Home');
@@ -305,7 +306,7 @@ test.describe('Watercolor', () => {
     await expect(stage.locator('[data-level]')).toHaveCount(2);
     await expect(stage.locator('[data-level="2"]')).toHaveCount(0);
     await expect(cell).toHaveAttribute('aria-pressed', 'true');
-    const canvas = stage.locator('canvas');
+    const canvas = stage.locator('canvas[role=img]');
     const initial = await stage.getAttribute('data-angle');
     await canvas.press('ArrowRight');
     await expect(stage).not.toHaveAttribute('data-angle', initial);

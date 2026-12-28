@@ -12,7 +12,7 @@ At `1882046`, the catalog supports versioned wheels, a free default, administrat
 
 Preserve the user’s selected Full wheel and maintain compatibility with the production shell, appearance resolver, historical records and three synchronized views. Preserve the Quiet and Painted collections, including Quiet Citrus. Keep the approved Orange peel pair available for comparison until the production views are verified. The prototypes are local visual references only.
 
-Implement all three Citrus views together using the existing workspace. Keep Storybook code and fixture data out of the application bundle. No change to entitlements, default, monetization, production flags, legal permission or rollout is authorized. The nonpremium, initially unavailable catalog entry below is a planning assumption.
+Implement all three Citrus views together using the existing workspace. Keep Storybook code and fixture data out of the application bundle. No change to entitlements, default, monetization, production flags, legal permission or rollout is authorized. Citrus is a free choice in the existing picker.
 
 ## Decisions
 
@@ -24,7 +24,7 @@ Django `tea.features.wheels` owns the explicit metadata checks in types, validat
 
 Initialize via the existing wheel publisher and a frozen independent seed. Use `seed` for identity resolution against the verified seed-to-UUID map, never translated names or array positions. Use the existing aroma identities, with separate family and subgroup records wherever shared edits would affect another edition. Preserve family pigments, subgroup tints, deep emphasis, order and localized labels. Use an atomic operation with Head locked before Wheel. Verify membership, all translations and uniqueness before moving the current pointer. Abort on collisions or missing mappings. A successful bootstrap is idempotent and preserves staff changes.
 
-Stage Citrus locally without offering it. Provision a hidden entry using the existing availability path in the publication transaction and retain current head choices. Verification of all three views is required before a future rollout. Installation must leave the offer closed. Only the established authorized admin operation can change availability or the default. Do not rely on hiding the live picker for authorization.
+The first publication makes Citrus available without a subscription. The catalog uses the same visibility and picker rules as other free editions. Preserve the current default and all existing visibility choices. Repeated initialization respects an administrator who withdrew Citrus. Only the established authorized admin operation can change availability or the default. Keep the picker flag independent of authorization.
 
 ### The print and browser
 
@@ -42,7 +42,7 @@ The selected illustration is a generated digital study inspired by [Kubo Shunman
 
 ### Orange peel in both projections
 
-The original IDs below identify the approved studies in the source checkout under `frontend/stories/CitrusPrototype/`. The [permanent comparison stories](../../../frontend/stories/profile/CitrusProjections.stories.tsx) render the production profile model, projection, tracing panel and camera. The [printed base](../../../frontend/src/design-system/organisms/AromaCircle/Citrus/Plate.tsx) and [paint](../../../frontend/src/design-system/profile/styles/citrus.ts) share [artwork 1 pigments](../../../frontend/src/design-system/organisms/AromaCircle/Citrus/print/ink.ts).
+The original IDs below identify the studies previously reviewed under `frontend/stories/CitrusPrototype/`. The [permanent comparison stories](../../../frontend/stories/profile/CitrusProjections.stories.tsx) render the production profile model, projection, tracing panel and camera. The [printed base](../../../frontend/src/design-system/organisms/AromaCircle/Citrus/Plate.tsx) and [paint](../../../frontend/src/design-system/profile/styles/citrus.ts) share [artwork 1 pigments](../../../frontend/src/design-system/organisms/AromaCircle/Citrus/print/ink.ts).
 
 | View | Reference and treatment |
 | --- | --- |
@@ -89,5 +89,5 @@ Keep existing routes and content types. Maintain runtime validation and independ
 
 1. Confirm the integrated Flowing hues baseline and agree on the edition, seed map and revision. Serialize migrations, appearance dispatch and generated client changes.
 2. Build the publisher and design system against independent fixtures in parallel. Verify fresh install, populated upgrades, custom catalogs, collision rollback and retry. Wire consumers only after shared controls and contract verification pass.
-3. Check the Full wheel, Orange peel profile and Orange peel 3D together in the local catalog and gateway. Compare live, restored, owner and public readings. Keep the production default, offers and release decisions unchanged.
-4. To withdraw a future offer, select an existing enabled default if necessary, hide Citrus and retain its pinned readers, artwork, translations and versions. Do not delete historical records or roll back to a reader that cannot display a recorded Citrus edition.
+3. Check the Full wheel, Orange peel profile and Orange peel 3D together in the local catalog and gateway. Compare live, restored, owner and public readings. Check the initial free offer and confirm the current default and flag remain unchanged. Production release is separate.
+4. To withdraw the offer, select an existing enabled default if necessary, hide Citrus and retain its pinned readers, artwork, translations and versions. Do not delete historical records or roll back to a reader that cannot display a recorded Citrus edition.

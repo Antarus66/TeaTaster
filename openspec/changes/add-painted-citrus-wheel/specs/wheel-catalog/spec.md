@@ -3,13 +3,13 @@
 ## ADDED Requirements
 
 ### Requirement: Independent Citrus publication
-The catalog SHALL support a distinct Citrus edition with its own immutable artwork and ordered hierarchy. Its first publication MUST contain the approved 16 families, 44 subgroups and 136 distinct aroma identities. Existing wheel publications, visibility choices, grants and the administrator's default MUST remain unchanged.
+The catalog SHALL support a distinct Citrus edition with its own immutable artwork and ordered hierarchy. Its first publication MUST contain the approved 16 families, 44 subgroups and 136 distinct aroma identities. The first publication SHALL be free and enabled. Existing wheel publications, visibility choices, grants and the administrator's default MUST remain unchanged.
 
 #### Scenario: Initialize Citrus alongside existing wheels
 - **WHEN** an installation prepares the first Citrus publication
 - **THEN** its labels, order, relationships, family pigments and subgroup tints match the approved reference in English, Ukrainian and Czech
 - **AND** Fresh fruit contains 12 choices and shared aromas retain their existing identities
-- **AND** no new offer or default switch occurs during installation
+- **AND** Citrus is available as a free choice when wheel picking is enabled and the existing default stays selected
 
 #### Scenario: Repeat publication safely
 - **WHEN** initialization runs again after an administrator edits a family or changes a default or visibility setting

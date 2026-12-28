@@ -6,7 +6,7 @@
 - [x] 1.2 Confirm integration of `add-flowing-hues-wheel` with its versioned hierarchy, revision 3 dispatch, browser, historical tests and legacy scoping. Pin the target commit. Compare the Citrus margins against the Flowing geometry and verify a free revision. Cloudy Mountains reserves 4, so use 5 for Citrus.
 - [x] 1.3 Agree on the exact edition and revision pair, UUID continuity, immutable reference and independent valid and invalid examples for the four consumer groups in [design.md](design.md). Allocate migrations and serialize common appearance, catalog and generated file edits.
 
-## 2. Prepare publication without a new offer
+## 2. Prepare independent publication
 
 After group 1 the Django wheels owner can work in `backend/tea/features/wheels/`, the seed and migrations alongside group 3. Coordinate migration order with other backend work. Keep shared API generation with one integrator.
 
@@ -37,17 +37,18 @@ The frontend owner uses the wheel and profile models under `frontend/src/shared/
 - [x] 5.1 After groups 3 and 4, wire the Citrus wheel, browser and both Orange peel projections into live, guest, draft resume, preview, owner and public workspaces using the existing view availability rules. Reuse existing controls, preserving selections, filters, focus and read-only restrictions. Keep the existing default and no new offer.
 - [x] 5.2 Verify wide and phone page stories in English, Ukrainian and Czech, including the 320-pixel layout, long labels and desktop and phone reference states. Confirm selection does not resize the wheel, and local images do not affect hit testing. Run `npm run verify:design` and `npm run verify:frontend` without replacing unrelated baselines.
 - [x] 5.3 Run affected gateway journeys for availability, both picking decisions, publication, intensity, tracking, save, replay, review, sharing and profile parity. Confirm all existing wheel identities survive. Switch between all three views, trace a repeated aroma in both projections and verify the same Citrus geometry and recorded values after save, reopening and authorized sharing. Test withdrawal in a disposable local environment.
-- [x] 5.4 Repeat `npm run api:check`, `npm run api:test` and strict `npm run api:verify` before completion. Record the serving revision, runtime evidence, architecture review, TypeScript decisions, role boundaries and outstanding gaps. Keep user-facing availability closed. A future release needs a separate decision.
+- [x] 5.4 Repeat `npm run api:check`, `npm run api:test` and strict `npm run api:verify` before completion. Record the serving revision, runtime evidence, architecture review, TypeScript decisions, role boundaries and outstanding gaps. A future release needs a separate decision.
 - [x] 5.5 Refine Orange peel after visual review. Draw only individual segments over the strength guides in 2D and grow the 3D mesh directly from matching segment edges on consecutive infusions. Verify the shared profile, projected gallery, touch and keyboard traces, missing measurements and both sizes without changing the full wheel.
 - [x] 5.6 Join all leaves in the 3D overview into one continuous mesh. Connect the perimeter through each layer's tips and span consecutive populated layers even when aromas change. Keep isolated tracing, missing infusion gaps and the approved 2D view. Test and compare the gallery, profile and review stories on phone and desktop.
+- [ ] 5.7 Offer Citrus free on initial publication. Preserve explicit visibility choices and the existing default on reseed. Verify the catalog, anonymous picker, withdrawal, pinned review and strict API requests.
 
 ## 6. Prototype handoff
 
 - [ ] 6.1 In the owning checkout only, reconcile the local study with the permanent stories. Check references and ownership before cleaning up the temporary Orange peel study. Preserve the Quiet and Painted collections, including Painted Citrus. Recheck the catalog and design gate before archival.
 
-The parallel batch compared the selected desktop and phone studies with the production components, including English and Ukrainian. See [verification](verification.md) for the checks. No prototype files were removed. The original `pages-prototypes-citrus--a` and `pages-prototypes-citrus--a-tower` live in the untracked directory `/Users/Andrii/.codex/worktrees/eefa/tea-taster/frontend/stories/CitrusPrototype/`. It lies outside the batch. The local plan folder in the same source checkout also remains untracked. Preserve it when bringing the integrated change into that checkout.
+The original desktop and phone studies were compared with the permanent components. See [verification](verification.md) for the comparison and handoff. The two superseded Orange peel studies were moved out of the source catalog. Quiet and Painted studies remain available in the original checkout.
 
-The permanent stories below are in `/Users/Andrii/Code/Pet/tea-citrus-ct28/integration`. Run `npm run storybook` from its frontend directory.
+Run `npm run storybook` from the frontend directory for the permanent stories.
 
 | Story ID prefix | Suffixes after the double hyphen |
 | --- | --- |
