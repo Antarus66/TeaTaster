@@ -1,15 +1,34 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '@/shared/i18n';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
 import { samplePath } from '@/design-system/organisms/StyleGallery/Thumbnail';
 import { premium } from '@/design-system/profile/styles/catalog';
 
-afterEach(cleanup);
+import type { WheelOption } from '@/shared/types/wheel';
+
+const options: WheelOption[] = [
+  { id: 2, key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 },
+  { id: 1, key: 'room', name: 'T room', style: 'classic', artwork_version: 1 },
+  { id: 3, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
+];
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 test('a locked sample only receives local images with navigation, recovery and no apply', async () => {
   const change = vi.fn();
-  render(<StyleGallery granted={false} style="lotus" change={change} />);
+  render(<StyleGallery edition={options[2]} picker={{ options, choose: change }} />);
   fireEvent.click(screen.getByRole('button'));
   fireEvent.click(screen.getByRole('button', { name: /Brush wakes/ }));
   const dialog = screen.getByRole('dialog');
@@ -22,16 +41,35 @@ test('a locked sample only receives local images with navigation, recovery and n
   expect(image.getAttribute('src')).toBe(samplePath('en', 'brush', 'profile'));
   fireEvent.error(image);
   expect(sample.getByText('This sample image is unavailable.')).toBeTruthy();
-  fireEvent.click(sample.getByRole('button', { name: /All styles/ }));
+  fireEvent.click(sample.getByRole('button', { name: /All wheels/ }));
   expect(change).not.toHaveBeenCalled();
-  fireEvent.click(sample.getByRole('button', { name: /Classic/ }));
-  expect(change).toHaveBeenCalledExactlyOnceWith('classic');
+  fireEvent.click(sample.getByRole('button', { name: /^T room/ }));
+  expect(change).toHaveBeenCalledExactlyOnceWith(options[1]);
 });
 
-test.each(premium)('only granted choices apply %s', (key) => {
+test.each(premium)('an injected %s option stays preview-only', (key) => {
   const change = vi.fn();
-  render(<StyleGallery granted style="classic" change={change} />);
+  const injected = { ...options[0], id: 99, key, style: key };
+  render(<StyleGallery picker={{ options: [...options, injected], choose: change }} />);
   fireEvent.click(screen.getByRole('button'));
   fireEvent.click(screen.getByRole('dialog').querySelector('[data-style=' + key + ']')!);
-  expect(change).toHaveBeenCalledExactlyOnceWith(key);
+  expect(change).not.toHaveBeenCalled();
+  expect(screen.getByRole('img')).toBeTruthy();
+});
+
+test('orders the free catalog as published and passes the selected edition back', () => {
+  const choose = vi.fn();
+  const extra = { ...options[0], id: 6, key: 'winter', name: 'Winter' };
+  render(<StyleGallery edition={options[0]} picker={{ options: [extra, ...options], choose }} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Wheel Minimalist' }));
+  const dialog = screen.getByRole('dialog', { name: 'Choose a wheel' });
+  expect(
+    Array.from(
+      dialog.querySelectorAll<HTMLButtonElement>('[data-choose]'),
+      (node) => node.dataset.choose,
+    ),
+  ).toEqual(['winter', 'minimal', 'room', 'lotus']);
+  expect(within(dialog).getByRole('button', { pressed: true }).textContent).toContain('Minimalist');
+  fireEvent.click(within(dialog).getByRole('button', { name: /Winter/ }));
+  expect(choose).toHaveBeenCalledExactlyOnceWith(extra);
 });

@@ -1,0 +1,109 @@
+.free.free {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.free button.card.card {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--tt-space-8);
+  text-align: center;
+  padding-top: var(--tt-space-24);
+}
+
+.phone {
+  display: contents;
+}
+
+.stage,
+.sample {
+  display: none;
+}
+
+.free .card .caption {
+  padding-top: 0;
+}
+
+@media (min-width: 741px) {
+  .free .card .wheel,
+  .phone,
+  .stills {
+    display: none;
+  }
+
+  .sample {
+    display: block;
+  }
+
+  .free button.card.card,
+  .paid button.card.card {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1;
+    overflow: clip;
+    padding: var(--tt-space-24) var(--tt-space-10) var(--tt-space-12);
+    gap: var(--tt-space-6);
+    justify-items: center;
+  }
+
+  .free .caption > :last-child {
+    min-height: 2lh;
+  }
+
+  .stage {
+    display: block;
+    position: relative;
+    height: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--tt-radius-round);
+    mix-blend-mode: darken;
+    min-height: 0;
+  }
+
+  .disk {
+    --unfold: 0;
+    --inner-opacity: 1;
+  }
+
+  .stage canvas {
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@media (max-width: 740px) {
+  .free.free {
+    grid-template-columns: 1fr;
+  }
+
+  .free button.card.card {
+    display: grid;
+    grid-template-columns: min(24%, 84px) 1fr;
+    gap: var(--tt-space-4) var(--tt-space-10);
+    padding: var(--tt-space-8) var(--tt-space-10);
+    text-align: left;
+    justify-items: start;
+  }
+
+  .free .card .wheel {
+    grid-row: span 2;
+    width: 100%;
+  }
+
+  .free .card .status {
+    position: static;
+    font-size: var(--tt-type-caption);
+  }
+}
+
+.thumbnail {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}

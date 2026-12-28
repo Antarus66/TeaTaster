@@ -1,33 +1,54 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { useAppearanceChoice } from '@/design-system/profile/styles/appearance';
-import { artwork, included, premium, permitted } from '@/design-system/profile/styles/catalog';
+import { useEditionAppearance } from '@/design-system/profile/styles/appearance';
+import { artwork, included, premium, isFreeWheel } from '@/design-system/profile/styles/catalog';
 
-test('five linked styles with one shared ink wheel and plan', () => {
-  expect([...included, ...premium]).toEqual(['classic', 'lotus', 'brush', 'ripple', 'folds']);
-  expect(artwork.brush).toBe(artwork.ripple);
+function edition(style: string, artwork_version = 1) {
+  return { id: 4, key: 'recorded', name: 'Tea', style, artwork_version };
+}
 
-  for (const key of [...included, ...premium]) {
-    expect(permitted(key, true)).toBe(true);
-    expect(permitted(key, false)).toBe(key === 'classic' || key === 'lotus');
+test('published free artwork applies across live and review, missing metadata uses Classic', () => {
+  for (const style of included) {
+    const wheel = edition(style);
+    expect(isFreeWheel(wheel)).toBe(true);
+
+    for (const mode of ['live', 'review'] as const) {
+      const { result } = renderHook(() => useEditionAppearance(wheel, mode));
+      expect(result.current).toMatchObject({ style, failed: false });
+    }
   }
+
+  const { result } = renderHook(() => useEditionAppearance(undefined, 'review'));
+  expect(result.current).toMatchObject({ style: 'classic', failed: false });
 });
-test('revocation and owner changes discard premium choices, even after switching back', () => {
+
+test.each(premium)('a pinned %s remains visible only on review', (style) => {
+  const wheel = edition(style);
+  expect(isFreeWheel(wheel)).toBe(false);
+  expect(artwork.brush).toBe(artwork.ripple);
   const { result, rerender } = renderHook(
-    ({ owner, access }) => useAppearanceChoice(owner, access),
-    { initialProps: { owner: 'first', access: true } },
+    ({ review }) => useEditionAppearance(wheel, review ? 'review' : 'live'),
+    { initialProps: { review: true } },
   );
-  act(() => result.current.change('folds'));
-  expect(result.current.style).toBe('folds');
-  rerender({ owner: 'second', access: true });
+  expect(result.current.style).toBe(style);
+  rerender({ review: false });
   expect(result.current.style).toBe('classic');
-  act(() => result.current.change('ripple'));
-  rerender({ owner: 'second', access: false });
-  act(() => result.current.change('brush'));
-  rerender({ owner: 'second', access: true });
-  expect(result.current.style).toBe('classic');
-  act(() => result.current.change('lotus'));
+  rerender({ review: true });
+  expect(result.current.style).toBe(style);
+});
+
+test('unsupported and failed drawings fall back without changing the saved edition', () => {
+  const wheel = edition('lotus');
+  const { result, rerender } = renderHook((current) => useEditionAppearance(current, 'review'), {
+    initialProps: wheel,
+  });
   act(() => result.current.recover());
-  expect(result.current.failed).toBe(true);
-  expect(result.current.style).toBe('classic');
+  expect(result.current).toMatchObject({ failed: true, style: 'classic' });
+  expect(wheel.style).toBe('lotus');
+  rerender(edition('minimalist'));
+  expect(result.current.style).toBe('minimalist');
+  rerender(edition('lotus', 2));
+  expect(result.current).toMatchObject({ failed: true, style: 'classic' });
+  rerender(edition('unknown'));
+  expect(result.current).toMatchObject({ failed: true, style: 'classic' });
 });

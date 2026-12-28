@@ -10,8 +10,10 @@ import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import type { TastingStyle } from '@/design-system/profile/styles/catalog';
+import { minimalTree, infusions } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
+const minimalData = { tree: minimalTree, groups: infusions, tracking: true };
 type Example = {
   style?: TastingStyle;
   fixture: keyof typeof profileFixtures;
@@ -31,7 +33,7 @@ function SceneExample({
 }: Example) {
   const { t } = useTranslation();
   const id = useId();
-  const data = profileFixtures[fixture];
+  const data = style === 'minimalist' ? minimalData : profileFixtures[fixture];
   const [state, set] = useState<ProfileState>({
     ...profileState,
     view,
@@ -180,6 +182,15 @@ export const Empty: Story = { args: { fixture: 'inner', view: 'profile' } };
 export const MissingWheel: Story = { args: { fixture: 'unavailable' } };
 export const Twenty: Story = { globals: phone, args: { fixture: 'many' } };
 export const Phone: Story = { globals: phone };
+export const Minimalist: Story = { args: { style: 'minimalist', view: 'wheel' } };
+export const MinimalistProfile: Story = {
+  args: { style: 'minimalist', view: 'profile' },
+  globals: { locale: 'cs' },
+};
+export const MinimalistTower: Story = {
+  args: { style: 'minimalist', view: 'tower' },
+  globals: phone,
+};
 export const LotusFolio: Story = { args: { style: 'lotus', view: 'wheel' } };
 export const Petals: Story = {
   args: { style: 'lotus', view: 'profile', selection: { kind: 'group', number: 3 } },

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { View } from '@/shared/types/profile';
 
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
-import { AppearanceContext, useAppearanceChoice } from '@/design-system/profile/styles/appearance';
+import { AppearanceContext, useEditionAppearance } from '@/design-system/profile/styles/appearance';
 import { Alert, TabPanel, Tabs } from '@/design-system';
 import type { WorkspaceProps } from '@/design-system/profile/workspace';
 import { useProfileController } from '@/design-system/profile/useProfileController';
@@ -27,7 +27,8 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
   const id = useId();
   const { access, slot } = useStyleHeader();
   const scope = [access?.generation, identity].join(':');
-  const appearance = useAppearanceChoice(scope, access?.granted === true);
+  const appearance = useEditionAppearance(props.edition, mode);
+  const picker = mode === 'live' && !props.pending ? props.picker : undefined;
   const wheel = state.view === 'wheel';
   const [projecting, setProjecting] = useState<string>();
 
@@ -63,15 +64,8 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
       {data.tree &&
         access &&
         slot &&
-        createPortal(
-          <StyleGallery
-            key={scope}
-            style={appearance.style}
-            granted={access.granted}
-            change={appearance.change}
-          />,
-          slot,
-        )}
+        picker &&
+        createPortal(<StyleGallery key={scope} edition={props.edition} picker={picker} />, slot)}
       {data.tree ? (
         <HeaderTabs>
           <Tabs<View>

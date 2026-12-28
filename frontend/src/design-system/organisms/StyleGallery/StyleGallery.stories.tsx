@@ -2,11 +2,17 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fireEvent, within } from 'storybook/test';
 import { useState } from 'react';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
-import type { TastingStyle } from '@/design-system/profile/styles/catalog';
+import type { WheelOption } from '@/shared/types/wheel';
 
-function Gallery({ granted = false }: { granted?: boolean }) {
-  const [style, change] = useState<TastingStyle>('classic');
-  return <StyleGallery granted={granted} style={style} change={change} />;
+const options: WheelOption[] = [
+  { id: 3, key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 },
+  { id: 1, key: 'room', name: 'T room', style: 'classic', artwork_version: 1 },
+  { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
+];
+
+function Gallery() {
+  const [edition, choose] = useState(options[0]);
+  return <StyleGallery edition={edition} picker={{ options, choose }} />;
 }
 const meta = { title: 'Organisms/Style gallery', component: Gallery } satisfies Meta<
   typeof Gallery
@@ -19,7 +25,16 @@ const open: Story['play'] = async ({ canvas, userEvent }) => {
   await within(document.body).findByRole('dialog');
 };
 export const Free: Story = { play: open };
-export const Unlocked: Story = { args: { granted: true }, play: open };
+export const SelectLotus: Story = {
+  play: async (context) => {
+    await open(context);
+    const dialog = await within(document.body).findByRole('dialog');
+    await context.userEvent.click(within(dialog).getByRole('button', { name: /Lotus folio/ }));
+    await expect(
+      await context.canvas.findByRole('button', { name: /Wheel Lotus folio/ }),
+    ).toBeVisible();
+  },
+};
 export const Phone: Story = { globals: phone, play: open };
 const preview: Story['play'] = async (context) => {
   await open(context);

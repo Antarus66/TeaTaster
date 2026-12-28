@@ -1,26 +1,32 @@
 import { createContext, useContext, useState } from 'react';
-import { permitted, type TastingStyle } from '@/design-system/profile/styles/catalog';
+import { included, isPremium, type TastingStyle } from '@/design-system/profile/styles/catalog';
+import type { WheelEdition } from '@/shared/types/wheel';
+import type { ProfileRoute } from '@/shared/types/profile';
 
 type Appearance = { style: TastingStyle; recover?: () => void };
 export const AppearanceContext = createContext<Appearance>({ style: 'classic' });
 export const useAppearance = () => useContext(AppearanceContext);
 
-// Access belongs to the account. The selected artwork belongs only to this mounted workspace.
-export function useAppearanceChoice(identity: string, granted: boolean) {
-  const [choice, set] = useState<{ identity: string; style: TastingStyle; failed?: boolean }>({
-    identity,
-    style: 'classic',
-  });
-  const current = identity === choice.identity && permitted(choice.style, granted);
+function drawing(edition: WheelEdition | undefined, mode: ProfileRoute['mode']) {
+  if (!edition) return 'classic';
 
-  if (!current) set({ identity, style: 'classic' });
+  if (edition.artwork_version !== 1) return;
 
-  const style = current ? choice.style : 'classic';
-  function change(next: TastingStyle) {
-    if (permitted(next, granted)) set({ identity, style: next });
-  }
+  if (isPremium(edition.style) && mode === 'review') return edition.style;
+
+  return included.find((key) => key === edition.style);
+}
+
+// A published edition controls the drawing. Only a rendering failure is local to the workspace.
+export function useEditionAppearance(
+  edition: WheelEdition | undefined,
+  mode: ProfileRoute['mode'],
+) {
+  const [unavailable, setUnavailable] = useState<WheelEdition>();
+  const style = drawing(edition, mode);
+  const failed = !style || (!!unavailable && unavailable === edition);
   function recover() {
-    set({ identity, style: 'classic', failed: true });
+    setUnavailable(edition);
   }
-  return { style, change, recover, failed: current && choice.failed };
+  return { style: failed ? ('classic' as const) : style, recover, failed };
 }

@@ -11,7 +11,8 @@ import ReviewWheel from '@/design-system/organisms/ReviewWheel';
 import ProfileWorkspace from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
-import { ActionRow, Heading, Landscape, Rating, ScrollPanel, Text } from '@/design-system';
+import { wheelName } from '@/design-system/profile/styles/catalog';
+import { ActionRow, Heading, Icon, Landscape, Rating, ScrollPanel, Text } from '@/design-system';
 import { PaneSwitch } from '@/design-system/molecules/scroll/PaneSwitch';
 import { ReviewSelections } from '@/design-system/organisms/Result/ReviewSelections';
 
@@ -84,6 +85,14 @@ function ReviewDetails({ result, facts, actions, primary, phone }: ReviewDetails
             <Text tone="caption">{tastingDate(result.started_at, i18n.language, true)}</Text>
           </time>
         </div>
+        {result.wheel.edition && (
+          <ActionRow data-saved-wheel={result.wheel.edition.key}>
+            <Icon glyph="Lock" />
+            <Text>
+              {t('styleGallery.saved')} · {wheelName(result.wheel.edition, t)}
+            </Text>
+          </ActionRow>
+        )}
         {!!result.rating && (
           <ActionRow>
             <Text tone="caption">{t('ui.rating')}</Text>
@@ -175,6 +184,7 @@ export function Result({ result, actions, primary }: ResultProps) {
       title={result.tea.name}
       facts={[result.tea.type_name, result.tea.year].filter(Boolean).join(' · ')}
       mode="review"
+      edition={result.wheel.edition}
       current={active || undefined}
       onFilter={changeFilter}
       Scene={ProfileScene}
