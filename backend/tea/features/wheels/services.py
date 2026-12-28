@@ -16,7 +16,7 @@ from .models import (
 from .queries import export_review
 from .snapshots import build_composition, build_snapshot, named_nodes, project_root
 from .types import LANGUAGES, catalog_labels, edition_metadata
-from .validators import validate_label, validate_review
+from .validators import validate_artwork_version, validate_label, validate_review
 
 
 def publish_snapshot(head, revision=None):
@@ -27,9 +27,12 @@ def publish_snapshot(head, revision=None):
     for node in nodes:
         for value in catalog_labels(node).values():
             validate_label(value)
+    root = build_snapshot(nodes, omit_empty=True)
+    if not root["children"]:
+        raise ValidationError("Keep at least one active choice in T room.")
     head.current = WheelVersion.objects.create(
         revision=revision or (head.current.revision if head.current else 1),
-        root=build_snapshot(nodes),
+        root=root,
     )
     head.save(update_fields=["current"])
     if head.default_wheel_id:
@@ -119,6 +122,7 @@ def choose_default(wheel_id):
         or not wheel.current.selectable
     ):
         raise ValidationError("Choose one published free wheel.")
+    validate_artwork_version(wheel.artwork_version)
     head.default_wheel = wheel
     head.save(update_fields=["default_wheel"])
 
@@ -155,6 +159,7 @@ def refresh_reference(registry, head):
     versions = registry.get_model("tea", "WheelVersion").objects
     room = wheels.get(key="room")
     lotus = wheels.get(key="lotus")
+    validate_artwork_version(lotus.artwork_version)
     room.current = head.current
     room.save(update_fields=["current"])
     lotus.current = versions.create(
@@ -165,10 +170,11 @@ def refresh_reference(registry, head):
         ),
     )
     lotus.save(update_fields=["current"])
-    _reference_rows(registry, [room, lotus])
+    visible = {node["id"] for node in named_nodes(room.current.root)}
+    _reference_rows(registry, [room, lotus], visible)
 
 
-def _reference_rows(registry, wheels):
+def _reference_rows(registry, wheels, visible):
     nodes = registry.get_model("tea", "CatalogNode").objects.filter(standalone=False)
     families = registry.get_model("tea", "Family")
     aromas = registry.get_model("tea", "Aroma")
@@ -188,7 +194,7 @@ def _reference_rows(registry, wheels):
                 wheel=wheel, family_id=n.pk, parent_id=n.parent_id, position=n.position
             )
             for n in nodes
-            if n.kind == "category" and not n.retired
+            if n.kind == "category" and str(n.pk) in visible
             for wheel in wheels
         ]
     )
@@ -196,6 +202,6 @@ def _reference_rows(registry, wheels):
         [
             links(family_id=n.parent_id, aroma_id=n.pk, position=n.position)
             for n in nodes
-            if n.kind == "leaf" and n.parent_id and not n.retired
+            if n.kind == "leaf" and n.parent_id and str(n.pk) in visible
         ]
     )

@@ -12,6 +12,7 @@ from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import ObservationGroup, Pick, PurgedReceipt, Tasting
 from tea.features.wheels.models import WheelVersion
 from tea.tests.fixtures import TASTINGS_URL, payload
+from tea.tests.migrations import historical_fixture
 
 
 class TrashTests(TransactionTestCase):
@@ -25,15 +26,12 @@ class TrashTests(TransactionTestCase):
         grant = ShareLink.objects.create(tasting_id=active, include_notes=True)
         fields = ("pk", "draft_id", "fingerprint", "share_revision")
         identities = list(Tasting.objects.order_by("pk").values_list(*fields))
-        executor = MigrationExecutor(connection)
-        latest = executor.loader.graph.leaf_nodes()
-        try:
-            old = executor.migrate([("tea", "0011_wheel_translations")]).apps
-            old.get_model("tea", "Tasting").objects.filter(pk__in=[first, last]).update(
-                deleted_at=now()
-            )
-        finally:
-            MigrationExecutor(connection).migrate(latest)
+        old = historical_fixture(self, "0011_wheel_translations")
+        old.get_model("tea", "Tasting").objects.filter(pk__in=[first, last]).update(
+            deleted_at=now()
+        )
+        latest = MigrationExecutor(connection)
+        latest.migrate(latest.loader.graph.leaf_nodes())
         self.assertEqual(
             list(Tasting.objects.order_by("pk").values_list(*fields)), identities
         )

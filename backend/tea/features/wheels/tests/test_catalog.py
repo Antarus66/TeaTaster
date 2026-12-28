@@ -123,15 +123,15 @@ class EditionTests(TestCase):
             list(iter_leaf_eligibility(initial.root)),
             [(str(lemon.pk), True), (str(custom.pk), True)],
         )
-        Wheel.objects.filter(pk=wheel.pk).update(
-            name="Renamed", style="minimalist", artwork_version=2
-        )
+        Wheel.objects.filter(pk=wheel.pk).update(name="Renamed", style="minimalist")
         self.assertEqual(self.client.get(CURRENT).json()["edition"], initial.edition)
         custom.node.retired = True
         publish(custom.node, Head.objects.get().current_id)
         later = publish_wheel(wheel.pk)
         self.assertEqual(later.revision, initial.revision)
-        self.assertEqual(later.edition["artwork_version"], 2)
+        self.assertEqual(later.edition["artwork_version"], 1)
+        self.assertEqual(later.edition["style"], "minimalist")
+        self.assertEqual(len(list(iter_leaf_eligibility(later.root))), 1)
         self.assertEqual(self.client.get(CURRENT).json()["id"], later.pk)
         pinned = self.client.get(f"/api/v2/wheels/{initial.pk}/").json()
         self.assertEqual(pinned["root"], initial.root)
@@ -140,6 +140,83 @@ class EditionTests(TestCase):
         self.assertEqual(export_review()["head"], self.room.current_id)
         with self.assertRaises(DatabaseError), transaction.atomic():
             WheelVersion.objects.filter(pk=initial.pk).update(edition=later.edition)
+
+    def test_reassigning_an_aroma_drops_the_old_aliases(self):
+        old = FamilyAroma.objects.get(
+            family__node__standalone=True, aroma__node__seed="mown-grass"
+        )
+        self.assertIn("en", old.labels)
+        original = self.minimal.current
+        new = component("leaf", "Rind").aroma
+        self.client.force_login(User.objects.create_superuser("admin"))
+        url = f"/admin/tea/family/{old.family_id}/change/"
+        data = {
+            "familyaroma_set-INITIAL_FORMS": 1,
+            "familyaroma_set-TOTAL_FORMS": 1,
+            "familyaroma_set-0-id": old.pk,
+            "familyaroma_set-0-aroma": new.pk,
+            "familyaroma_set-0-position": old.position,
+        }
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        old.refresh_from_db()
+        self.assertEqual(old.aroma_id, new.pk)
+        self.assertEqual(old.labels, {})
+        later = publish_wheel(self.minimal.pk)
+        note = next(n for n in named_nodes(later.root) if n["id"] == str(new.pk))
+        self.assertEqual([note[k] for k in ("en", "ua", "cs")], ["Rind"] * 3)
+        original.refresh_from_db()
+        self.assertNotIn(str(new.pk), dict(iter_leaf_eligibility(original.root)))
+
+    def test_reference_prunes_empty_branches_and_preserves_the_editor(self):
+        parent = CatalogNode(
+            kind="category", position=0, en="Fruit", ua="Fruit", cs="Fruit"
+        )
+        empty = publish(parent, self.room.current_id)
+        self.assertNotIn(str(parent.pk), {n["id"] for n in named_nodes(empty.root)})
+        leaf = CatalogNode(
+            kind="leaf", parent=parent, position=0, en="Zest", ua="Zest", cs="Zest"
+        )
+        filled = publish(leaf, empty.pk)
+        self.assertIn(str(leaf.pk), dict(iter_leaf_eligibility(filled.root)))
+        leaf.retired = True
+        pruned = publish(leaf, filled.pk)
+        self.assertEqual(export_review()["head"], pruned.pk)
+        self.lotus.refresh_from_db()
+        self.assertEqual(self.lotus.current.root, pruned.root)
+        self.assertNotIn(str(parent.pk), {n["id"] for n in named_nodes(pruned.root)})
+        self.assertFalse(WheelFamily.objects.filter(family_id=parent.pk).exists())
+        self.assertTrue(CatalogNode.objects.filter(pk=parent.pk).exists())
+        leaf.retired = False
+        restored = publish(leaf, pruned.pk)
+        self.assertEqual(filled.root, restored.root)
+
+    def test_unknown_artwork_cannot_publish_or_replace_the_default(self):
+        choose_default(self.room.pk)
+        Wheel.objects.filter(pk=self.minimal.pk).update(artwork_version=2)
+        original = self.minimal.current
+        count = WheelVersion.objects.count()
+        with self.assertRaisesRegex(ValidationError, "Unsupported artwork"):
+            publish_wheel(self.minimal.pk)
+        self.assertEqual(WheelVersion.objects.count(), count)
+        self.minimal.refresh_from_db()
+        self.assertEqual(self.minimal.current, original)
+        self.assertRaises(ValidationError, choose_default, self.minimal.pk)
+
+        # A historical publication can outlive a supported renderer.
+        historical = WheelVersion.objects.create(
+            root=original.root, edition=self.minimal.edition
+        )
+        Wheel.objects.filter(pk=self.minimal.pk).update(
+            current=historical, artwork_version=1
+        )
+        self.assertRaises(ValidationError, choose_default, self.minimal.pk)
+        current = self.client.get(CURRENT).json()
+        self.assertEqual(current["id"], self.room.current_id)
+        self.assertEqual(
+            [option["key"] for option in current["alternatives"]], ["room", "lotus"]
+        )
+        pinned = self.client.get(f"/api/v2/wheels/{historical.pk}/").json()
+        self.assertEqual(pinned["edition"], historical.edition)
 
     def test_invalid_publication_rolls_back(self):
         initial = self.minimal.current

@@ -111,5 +111,8 @@ class Migration(migrations.Migration):
             model_name='wheelfamily',
             constraint=models.UniqueConstraint(fields=('wheel', 'family'), name='one_family'),
         ),
-        migrations.RunPython(backfill_catalog, migrations.RunPython.noop),
+        # No reverse. Dropping the membership and edition fields would
+        # put standalone nodes in T room and strip artwork from saved
+        # tastings. Run older code read-only against the upgraded schema.
+        migrations.RunPython(backfill_catalog),
     ]
