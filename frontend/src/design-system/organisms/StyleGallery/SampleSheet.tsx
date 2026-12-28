@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, TabPanel, Tabs } from '@/design-system';
 
-import { artwork, premium, type PremiumStyle } from '@/design-system/profile/styles/catalog';
+import { artwork, type PremiumStyle } from '@/design-system/profile/styles/catalog';
 import type { View } from '@/shared/types/profile';
 import s from '@/design-system/organisms/StyleGallery/StyleGallery.module.css';
 
@@ -25,9 +25,11 @@ function Still({ src, alt }: { src: string; alt: string }) {
 // The only content source is the offline Spring Mist asset set.
 export function SampleSheet({
   style,
+  allowed,
   select,
 }: {
   style: PremiumStyle;
+  allowed: readonly PremiumStyle[];
   select: (style: PremiumStyle) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -41,7 +43,7 @@ export function SampleSheet({
     t('styleGallery.' + style),
     label,
   ].join(' · ');
-  const samples = premium.map((key) => {
+  const samples = allowed.map((key) => {
     const choose = () => select(key);
     return (
       <Button

@@ -1,57 +1,71 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Draft } from '@/features/tasting/models/draft';
 import { readCurrentWheel } from '@/features/tasting/services/api';
 import type { api } from '@/shared/http';
 import { publishedWheel } from '@/shared/models/wheel';
-import type { WheelOption } from '@/shared/types/wheel';
+import type { Wheel } from '@/shared/types/wheel';
 
-// Older drafts have a pinned tree but no menu. Recover only the free options,
-// never the new default tree, and leave the offline copy unchanged.
+type Menu = Pick<Wheel, 'alternatives' | 'previews'>;
+
+// Availability changes independently of a draft's pinned tree. Refresh
+// only the menu, without writing the draft or replacing its original wheel.
 export function useWheelOptions(
   draft: Draft | undefined,
   generation: number | undefined,
   request: typeof api,
 ) {
   const { owner, id, wheel } = draft ?? {};
-  const [recovered, setRecovered] = useState<{
-    owner?: string;
-    id?: string;
-    generation?: number;
-    options?: WheelOption[];
-  }>();
+  const latest = useRef<AbortController | null>(null);
+  const [recovered, setRecovered] = useState<
+    Menu & {
+      owner?: string;
+      id?: string;
+      generation?: number;
+    }
+  >();
+
+  const refresh = useCallback(async () => {
+    latest.current?.abort();
+    const ticket = new AbortController();
+    latest.current = ticket;
+    try {
+      const { alternatives, previews } = publishedWheel(await readCurrentWheel(request));
+
+      if (!alternatives?.length || ticket.signal.aborted) return false;
+
+      setRecovered({ owner, id, generation, alternatives, previews });
+      return true;
+    } catch {
+      return false;
+    }
+  }, [request, owner, id, generation]);
 
   useEffect(() => {
-    if (!wheel || wheel.alternatives || generation === undefined) return;
+    if (!wheel || generation === undefined) return;
 
     let active = true;
 
-    async function recover() {
-      try {
-        const { alternatives } = publishedWheel(await readCurrentWheel(request));
-
-        if (active) setRecovered({ owner, id, generation, options: alternatives });
-      } catch {
-        // The original edition remains editable offline. Retry on reconnect.
-      }
+    if (!wheel.alternatives) {
+      queueMicrotask(() => {
+        if (active) void refresh();
+      });
     }
 
-    void recover();
-    window.addEventListener('online', recover);
+    window.addEventListener('online', refresh);
     return () => {
       active = false;
-      window.removeEventListener('online', recover);
+      latest.current?.abort();
+      window.removeEventListener('online', refresh);
     };
-  }, [wheel, owner, id, generation, request]);
+  }, [wheel, generation, refresh]);
 
-  if (!wheel || wheel.alternatives) return wheel?.alternatives;
-
-  if (
+  const menu =
     recovered &&
     recovered.generation === generation &&
     recovered.owner === owner &&
     recovered.id === id
-  ) {
-    return recovered.options;
-  }
+      ? recovered
+      : wheel;
+  return { options: menu?.alternatives, previews: menu?.previews, refresh };
 }

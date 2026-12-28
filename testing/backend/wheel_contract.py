@@ -8,6 +8,9 @@ from uuid import UUID
 from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
+AVAILABILITY = "0019_wheel_availability"
+AVAILABILITY_DIGEST = "4c92e350d2009b496cbff393f0533cd669027aa58fc913e36463ca8cd515958b"
+PREVIEWS = ["brush", "ripple", "folds"]
 MIGRATION_DIGEST = "4373156921be31095bc0cedbeba57e9a288346d39000887e0d459156c4d01e1a"
 SAMPLE_DIGEST = "0a01439c007de71ae9f0050f161dd8085bd13aea09fd3e63f17e004812f4d0f2"
 SEED = Path(__file__).resolve().parents[2] / "backend/tea/seed"
@@ -49,7 +52,8 @@ def minimal_tree(identifier):
 
 def extend_runtime(runtime):
     runtime["migrations"][MIGRATION + ".py"] = MIGRATION_DIGEST
-    runtime["seed"]["applied"].append(MIGRATION)
+    runtime["migrations"][AVAILABILITY + ".py"] = AVAILABILITY_DIGEST
+    runtime["seed"]["applied"].extend([MIGRATION, AVAILABILITY])
     keys = set(runtime["seed"]["keys"])
     minimal_tree(keys.add)
     if len(keys) != 281:
@@ -82,7 +86,16 @@ def extend_schema(schema):
             "properties": fields,
             "required": sorted(fields),
         }
+    models["PreviewsEnum"] = {
+        "type": "string",
+        "enum": PREVIEWS,
+        "description": "\n".join(f"* `{key}` - {key}" for key in PREVIEWS),
+    }
     models["Wheel"]["properties"].update(
+        previews={
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/PreviewsEnum"},
+        },
         edition={"$ref": "#/components/schemas/WheelEdition"},
         alternatives={
             "type": "array",
@@ -127,6 +140,11 @@ def extend_http(projected):
         for model in ("aroma", "family", "wheel")
         for path, name, args in original
     ]
+    changelist = next(row for row in routes if row[0] == "admin/tea/wheel/")
+    routes.insert(
+        routes.index(changelist),
+        ["admin/tea/wheel/availability/", "tea_wheel_availability", []],
+    )
     for path, read in projected["versioned"].items():
         body = json.loads(read["body"])
         if path.endswith("/current/"):
@@ -136,6 +154,7 @@ def extend_http(projected):
                 root=http_tree(),
                 edition=MINIMAL,
                 alternatives=[MINIMAL | {"id": 4}, ROOM | {"id": 2}, LOTUS | {"id": 3}],
+                previews=PREVIEWS,
             )
         else:
             body.update(edition=ROOM)

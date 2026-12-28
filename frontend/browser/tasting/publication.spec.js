@@ -63,7 +63,8 @@ test('admin publication during a guest tasting preserves the historical public r
   let lemon;
   await setDefault('T room');
   try {
-    const { alternatives, ...before } = await current();
+    const { alternatives, previews, ...before } = await current();
+    expect(previews).toEqual(['brush', 'ripple', 'folds']);
     expect(alternatives).toHaveLength(3);
     expect(before.edition.key).toBe('room');
     lemon = before.root.children

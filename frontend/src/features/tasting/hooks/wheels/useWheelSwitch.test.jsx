@@ -264,3 +264,28 @@ test('a quota error keeps both the rendered edition and the next edit on the ori
     notes: 'Retry',
   });
 });
+
+test('opening the picker refreshes the menu but preserves a hidden current edition', async () => {
+  const request = vi
+    .fn()
+    .mockResolvedValue({ ...target, alternatives: [alternatives[1]], previews: [] });
+  const { result } = await openDraft(initial, request);
+  await act(async () => {
+    expect(await result.current.picker.refresh()).toBe(true);
+  });
+  expect(result.current.picker.options).toEqual([alternatives[1]]);
+  expect(result.current.picker.previews).toEqual([]);
+  expect(result.current.draft).toEqual(initial);
+  expect(load().slots.guest[0]).toEqual(initial);
+  await act(() => result.current.picker.choose(alternatives[2]));
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+test('a failed availability refresh cannot reopen a stale picker or change a draft', async () => {
+  const { result } = await openDraft(initial, vi.fn().mockRejectedValue(new Error('offline')));
+  await act(async () => {
+    expect(await result.current.picker.refresh()).toBe(false);
+  });
+  expect(result.current.draft).toEqual(initial);
+  expect(result.current.message.removed).toBeUndefined();
+});

@@ -9,3 +9,5 @@ README.md
 test-results
 .git
 storybook-static
+public/wheel-controls/*
+!public/wheel-controls/.gitignore

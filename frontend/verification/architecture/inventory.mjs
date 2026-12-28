@@ -28,7 +28,8 @@ const ignored = [
   'playwright-report',
 ];
 
-const configuration = /^(?:next-env\.d\.ts|(?:next|eslint|playwright|vitest)\.config\.[cm]?[jt]s)$/;
+const configuration =
+  /^(?:next-env\.d\.ts|(?:next|eslint|playwright|vite|vitest)\.config\.[cm]?[jt]s)$/;
 
 export function inventory(report, root = '.') {
   const files = new Map();

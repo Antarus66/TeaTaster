@@ -8,6 +8,7 @@ export function switchWheel(
   wheel: Wheel,
   choice: WheelOption,
   alternatives: WheelOption[],
+  previews?: Wheel['previews'],
 ): Draft {
   if (draft.pending || draft.wheel.id === choice.id) return draft;
 
@@ -28,5 +29,8 @@ export function switchWheel(
   const leaves = validateWheel(wheel, true, outer);
   const picks = Object.fromEntries(Object.entries(draft.picks).filter(([id]) => leaves.has(id)));
 
-  return { ...withPicks(draft, picks, outer), wheel: { ...wheel, alternatives } };
+  return {
+    ...withPicks(draft, picks, outer),
+    wheel: { ...wheel, alternatives, ...(previews ? { previews } : {}) },
+  };
 }

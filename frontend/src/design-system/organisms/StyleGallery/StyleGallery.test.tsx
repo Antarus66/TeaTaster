@@ -73,3 +73,18 @@ test('orders the free catalog as published and passes the selected edition back'
   fireEvent.click(within(dialog).getByRole('button', { name: /Winter/ }));
   expect(choose).toHaveBeenCalledExactlyOnceWith(extra);
 });
+
+test('only enabled samples are available in both the picker and its viewer', () => {
+  const picker = { options, choose: vi.fn() };
+  const view = render(<StyleGallery picker={{ ...picker, previews: ['folds'] }} />);
+  fireEvent.click(screen.getByRole('button'));
+  const dialog = screen.getByRole('dialog');
+  expect(dialog.querySelector('[data-style=brush]')).toBeNull();
+  fireEvent.click(dialog.querySelector('[data-style=folds]')!);
+  expect(dialog.querySelectorAll('[data-sample]')).toHaveLength(1);
+  view.rerender(<StyleGallery picker={{ ...picker, previews: [] }} />);
+  expect(dialog.querySelector('[data-print]')).toBeNull();
+  expect(within(dialog).queryByText('Premium wheels')).toBeNull();
+  expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(3);
+  expect(picker.choose).not.toHaveBeenCalled();
+});

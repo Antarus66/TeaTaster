@@ -27,9 +27,25 @@ export function StyleGallery({ edition, picker }: Props) {
   const options = picker.options.filter(isFreeWheel);
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [sample, select] = useState<PremiumStyle>();
+  const previews = picker.previews ?? premium;
+  const [selected, select] = useState<PremiumStyle>();
+  const sample = selected && previews.includes(selected) ? selected : undefined;
+  const [loading, setLoading] = useState(false);
   const origin = useRef<PremiumStyle>(undefined);
-  const launch = () => setOpen(true);
+  async function launch() {
+    if (loading) return;
+
+    if (picker.refresh) {
+      setLoading(true);
+      try {
+        if (!(await picker.refresh())) return;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    setOpen(true);
+  }
   const dismiss = () => setOpen(false);
   const reset = () => select(undefined);
   const name = (key: PremiumStyle) => t('styleGallery.' + artwork[key]);
@@ -113,6 +129,7 @@ export function StyleGallery({ edition, picker }: Props) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={t('styleGallery.styles') + ' ' + current}
+        aria-busy={loading}
         onClick={launch}
         data-trigger="gallery"
         data-open="picker"
@@ -148,17 +165,21 @@ export function StyleGallery({ edition, picker }: Props) {
           <IconButton autoFocus glyph="X" aria-label={t('ui.close')} onClick={dismiss} />
         </header>
         {sample ? (
-          <SampleSheet style={sample} select={select} />
+          <SampleSheet style={sample} allowed={previews} select={select} />
         ) : (
           <div className={s.content}>
             <p>{t('styleGallery.description')}</p>
             <div className={s.free + ' ' + layout.free}>{options.map(free)}</div>
-            <div className={s.rule}>
-              <h3>{t('styleGallery.premium')}</h3>
-            </div>
-            <p className={layout.stills}>{t('styleGallery.note')}</p>
-            <p className={layout.sample}>{t('styleGallery.sample')}</p>
-            <div className={s.paid + ' ' + layout.paid}>{premium.map(preview)}</div>
+            {previews.length > 0 && (
+              <>
+                <div className={s.rule}>
+                  <h3>{t('styleGallery.premium')}</h3>
+                </div>
+                <p className={layout.stills}>{t('styleGallery.note')}</p>
+                <p className={layout.sample}>{t('styleGallery.sample')}</p>
+                <div className={s.paid + ' ' + layout.paid}>{previews.map(preview)}</div>
+              </>
+            )}
           </div>
         )}
       </Dialog>

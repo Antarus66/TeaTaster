@@ -212,18 +212,26 @@ See Molecules / Language picker / Native names and Czech phone.
 ## Tasting wheels
 
 Supply the pinned `edition` to `ProfileWorkspace` for both live and saved
-tastings. Use `picker={{ options, choose }}` on editable drafts. The shell
+tastings. Use `picker={{ options, previews, refresh, choose }}` on editable drafts. The shell
 enables the header slot through `ProfileHeaderScope` when `tasting_styles` is
 on. Pending drafts, reviews and missing trees have no picker. This decision
 does not change the pinned drawing. Older records without an edition keep
 the T room layout on the original tree.
 
 `StyleGallery` receives the current `edition` and `picker`. It displays the
-published free options in catalog order. Choosing a card passes the full
+enabled published options in catalog order after a successful refresh.
+A missing `previews` list keeps the original examples for older responses.
+An empty list hides the sample section. Choosing a card passes the full
 option to `choose`. Premium cards open the local Spring Mist sample viewer,
 including on accounts with a historical grant. Only a hovered illustration
 above 740 px animates the sample. Phones, touch, keyboard focus and reduced
 motion keep previews still.
+
+`WheelAvailability` is the administration entry. Pass published rows, a
+return URL, an optional error and `onChange(id, action)`. Rows expose an
+accessible switch, the locked default and a default action for enabled
+free alternatives. The caller handles the server form and supplies the
+resulting state. See Pages / Administration / Wheel availability.
 
 `useEditionAppearance` resolves the artwork version for `AppearanceContext`.
 `AromaCircle`, `ProfileScene` and `ProfilePanel` use the same tree. Minimalist

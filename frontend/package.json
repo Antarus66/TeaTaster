@@ -25,7 +25,7 @@
     "build-storybook": "storybook build --disable-telemetry",
     "test:storybook": "PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/.storybook.json playwright test --config .storybook/playwright.config.mjs --reporter=list,json",
     "tokens": "node src/design-system/tokens/generate.mjs",
-    "prebuild": "node verification/openapi/pair.mjs && npm run tokens -- --check",
+    "prebuild": "node verification/openapi/pair.mjs && npm run tokens -- --check && npm run admin:build",
     "prebuild-storybook": "node verification/openapi/pair.mjs && npm run tokens -- --check",
     "test:boards": "PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/verification.json playwright test --config verification/playwright.config.mjs --reporter=list,json",
     "verify:code": "npm run lint && npm run typecheck",
@@ -40,7 +40,8 @@
     "api:check": "node verification/openapi/generate.mjs --check",
     "api:test": "node verification/openapi/cases/run.mjs",
     "api:verify": "node verification/api/verify.mjs",
-    "predev": "node verification/openapi/pair.mjs",
+    "admin:build": "vite build --config vite.config.mjs",
+    "predev": "node verification/openapi/pair.mjs && npm run admin:build",
     "prestorybook": "node verification/openapi/pair.mjs",
     "pretypecheck": "node verification/openapi/pair.mjs",
     "pretest": "node verification/openapi/pair.mjs"

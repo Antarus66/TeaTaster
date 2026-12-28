@@ -53,12 +53,31 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
   const { access } = useStyleHeader();
   const { draft, ready, edit } = useDraft();
   const source = access && ready && !draft?.pending ? draft : undefined;
-  const options = useWheelOptions(source, access?.generation, request);
+  const {
+    options,
+    previews,
+    refresh: refreshMenu,
+  } = useWheelOptions(source, access?.generation, request);
   const beginRequest = useRequestSequence(source, access?.generation, request);
   const [result, setResult] = useState<SwitchResult>();
   const dismiss = () => setResult(undefined);
 
   if (result && !visible(result, source)) dismiss();
+
+  async function refresh() {
+    const active = beginRequest();
+
+    if (!source || !active) return false;
+
+    const fresh = await refreshMenu();
+
+    if (!active()) return false;
+
+    if (!fresh) setResult({ failed: source });
+    else if (result && 'failed' in result) dismiss();
+
+    return fresh;
+  }
 
   async function choose(choice: WheelOption) {
     if (!source || !options?.includes(choice)) return;
@@ -72,7 +91,7 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
 
       if (!active()) return;
 
-      const next = switchWheel(source, target, choice, options);
+      const next = switchWheel(source, target, choice, options, previews);
       const applied = await edit((current) => (current === source ? next : current), active);
 
       if (applied && Object.keys(source.picks).some((id) => !Object.hasOwn(next.picks, id))) {
@@ -91,7 +110,7 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
     if (active) void edit((current) => (current === source ? result.previous : current), active);
   }
 
-  const picker = source && options?.length ? { options, choose } : undefined;
+  const picker = source && options?.length ? { options, previews, refresh, choose } : undefined;
   const removed =
     result && 'previous' in result && source
       ? { previous: result.previous, labels: result.labels, current: source, undo }

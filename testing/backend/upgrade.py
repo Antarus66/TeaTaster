@@ -240,6 +240,8 @@ def check_catalog(report, storage, rollback, translated):
 
     if not rollback:
         assert rows["tea.Head"][0].pop("default_wheel_id") == catalog["default"]
+        assert rows["tea.Head"][0].pop("hidden_choices") == []
+        models["tea.Head"]["fields"].pop("hidden_choices")
         models["tea.Head"]["fields"].pop("default_wheel")
         models["tea.CatalogNode"]["fields"].pop("standalone")
         models["tea.WheelVersion"]["fields"].pop("edition")
@@ -325,6 +327,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         "0016_terms_receipt",
         "0017_merge_styles_and_terms",
         wheel_contract.MIGRATION,
+        wheel_contract.AVAILABILITY,
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
@@ -427,6 +430,8 @@ def check(root):
         clone(before, candidate)
         candidate.manage("migrate", "--noinput")
         candidate.manage("seed_wheel")
+        # Check rollback to the forward-only catalog migration.
+        candidate.manage("migrate", "tea", wheel_contract.MIGRATION, "--noinput")
         # A schema downgrade must fail before removing any catalog data.
         try:
             candidate.manage(
@@ -441,6 +446,7 @@ def check(root):
             print("Refused destructive catalog rollback. Checking retained data.")
         else:
             raise AssertionError("Reversed the published wheel catalog.")
+        candidate.manage("migrate", "--noinput")
         migrated, evidence = original_shape(probe(candidate, "review", state), state)
         compare(baseline, migrated)
         assert not evidence["receipts"]

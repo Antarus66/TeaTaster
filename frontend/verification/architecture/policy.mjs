@@ -76,6 +76,7 @@ export const secondary = [
   'design-system/tokens/fonts/fonts.css',
   'design-system/assets/paper/page.css',
   'design-system/organisms/AromaCircle/AromaCircle.tsx',
+  'design-system/organisms/WheelAvailability/WheelAvailability.tsx',
   'shared/i18n/format.ts',
   'shared/constants/featureFlags.ts',
   'shared/constants/tasting.ts',

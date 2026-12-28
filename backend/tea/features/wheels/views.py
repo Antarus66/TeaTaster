@@ -1,4 +1,6 @@
-from django.shortcuts import get_object_or_404
+from django.core.exceptions import ValidationError
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -9,8 +11,9 @@ from config.controls import wheel as wheel_controls
 from config.views import V2APIView
 
 from .models import Head
-from .queries import free_editions, published_wheels, visible_previews
+from .queries import free_editions, management_rows, published_wheels, visible_previews
 from .serializers import WheelSerializer
+from .services import choose_default, set_availability
 
 
 def published_response(pk, request):
@@ -46,3 +49,35 @@ class PinnedWheelView(V2APIView):
     @extend_schema(operation_id="v2_pinned_wheel", responses=WHEEL_READ, auth=[])
     def get(self, request, pk):
         return published_response(pk, request)
+
+
+def update_choice(data):
+    choice = data.get("choice", "")
+    if choice.isascii() and choice.isdecimal() and len(choice) <= 19:
+        choice = int(choice)
+    action = data.get("action")
+    if action == "default" and isinstance(choice, int) and choice < 2**63:
+        choose_default(choice)
+    elif action in ("enable", "disable"):
+        set_availability(choice, action == "enable")
+    else:
+        raise ValidationError("Invalid wheel action.")
+
+
+@require_http_methods(["GET", "POST"])
+def availability(request):
+    error = False
+    if request.method == "POST":
+        try:
+            update_choice(request.POST)
+        except ValidationError:
+            error = True
+        else:
+            return redirect("admin:tea_wheel_availability")
+    head = get_object_or_404(Head, pk=1)
+    return render(
+        request,
+        "admin/tea/wheel/availability.html",
+        {"rows": management_rows(head), "error": error},
+        status=400 if error else 200,
+    )

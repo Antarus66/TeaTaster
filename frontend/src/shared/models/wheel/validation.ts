@@ -1,5 +1,11 @@
 import { languages, requiredLabels } from '@/shared/i18n/format';
-import type { RawAromaTree, Wheel, WheelEdition, WheelOption } from '@/shared/types/wheel';
+import {
+  previewKeys,
+  type RawAromaTree,
+  type Wheel,
+  type WheelEdition,
+  type WheelOption,
+} from '@/shared/types/wheel';
 
 type TreeSource = {
   root: unknown;
@@ -7,6 +13,7 @@ type TreeSource = {
   id?: number;
   edition?: unknown;
   alternatives?: unknown;
+  previews?: unknown;
 };
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -109,8 +116,19 @@ function selectable(value: unknown): value is WheelOption {
 // Private history may use a renderer that is unavailable for new selections.
 function checkEditions(
   wheel: TreeSource,
-): asserts wheel is TreeSource & Pick<Wheel, 'edition' | 'alternatives'> {
+): asserts wheel is TreeSource & Pick<Wheel, 'edition' | 'alternatives' | 'previews'> {
   if (wheel.edition !== undefined && !edition(wheel.edition)) throw Error('Invalid wheel edition');
+
+  const { previews } = wheel;
+
+  if (
+    previews !== undefined &&
+    (!Array.isArray(previews) ||
+      previews.some((key) => !previewKeys.includes(key)) ||
+      new Set(previews).size !== previews.length)
+  ) {
+    throw Error('Invalid wheel previews');
+  }
 
   if (wheel.alternatives === undefined) return;
 

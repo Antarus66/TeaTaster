@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next';
-import type { WheelEdition, WheelOption } from '@/shared/types/wheel';
+import { previewKeys, type WheelEdition, type WheelOption } from '@/shared/types/wheel';
 
 export const included = ['minimalist', 'classic', 'lotus'] as const;
-export const premium = ['brush', 'ripple', 'folds'] as const;
+export const premium = previewKeys;
 export type PremiumStyle = (typeof premium)[number];
 export type TastingStyle = (typeof included)[number] | PremiumStyle;
 export type FreeWheel = WheelOption & { readonly style: (typeof included)[number] };

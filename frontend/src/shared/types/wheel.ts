@@ -19,6 +19,9 @@ export type WheelEdition = Readonly<{
 
 export type WheelOption = WheelEdition & { readonly id: number };
 
+export const previewKeys = ['brush', 'ripple', 'folds'] as const;
+export type WheelPreviewKey = (typeof previewKeys)[number];
+
 export type Wheel = {
   id: number;
   published: string;
@@ -26,4 +29,5 @@ export type Wheel = {
   root: RawAromaTree;
   edition?: WheelEdition;
   alternatives?: WheelOption[];
+  previews?: WheelPreviewKey[];
 };

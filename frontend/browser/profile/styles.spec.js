@@ -46,11 +46,12 @@ test('the free gallery keeps the draft intact across editing, measured views and
   const before = await snapshot(page);
   const calls = [];
   page.on('request', (req) => {
-    if (req.url().includes('/api/')) calls.push(req.method());
+    if (req.url().includes('/api/')) calls.push(req.method() + ' ' + new URL(req.url()).pathname);
   });
   const sample = await example(page);
   expect(await snapshot(page)).toEqual(before);
-  expect(calls).toEqual([]);
+  const current = 'GET /api/v2/wheels/current/';
+  expect(calls).toEqual([current]);
   await choose(page, 'lotus');
   await expect(page.locator('[data-artwork=lotus] [data-ring]')).toHaveCount(142);
   await expect(lemon(page)).toHaveAttribute('aria-pressed', 'true');
@@ -80,7 +81,18 @@ test('the free gallery keeps the draft intact across editing, measured views and
   await expect(page.locator('.tray [data-intensity]')).toHaveText('5');
   await page.locator('[data-ring=taste]').first().press('Enter');
   expect((await example(page)).equals(sample)).toBe(true);
-  expect(calls).toEqual(['GET', 'GET', 'GET']);
+  const pinned = (key) =>
+    'GET /api/v2/wheels/' + before.wheel.alternatives.find((option) => option.key === key).id + '/';
+  expect(calls).toEqual([
+    current,
+    current,
+    pinned('lotus'),
+    current,
+    pinned('room'),
+    current,
+    pinned('lotus'),
+    current,
+  ]);
   await page.getByRole('button', { name: /^Remove Lemon · Intensity 5/ }).click();
   await expect(lemon(page)).toHaveAttribute('aria-pressed', 'false');
   await page.reload();

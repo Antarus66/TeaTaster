@@ -1,5 +1,5 @@
 .page {
-  background: var(--tt-color-paper) url('/paper-fibre.png') repeat;
+  background: var(--tt-color-paper) var(--tt-paper-texture) repeat;
   min-height: 100vh;
   color: var(--tt-color-ink);
   font: var(--tt-type-prominent)/var(--tt-line-height-body) var(--tt-font-body);

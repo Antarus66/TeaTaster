@@ -20,7 +20,9 @@ read-only rollback. This also starts separate disposable databases at
 `0015_identity_premium_styles` and `0016_terms_receipt`, verifies identity
 and access preservation, and checks consent and removal history through
 the empty `0017_merge_styles_and_terms` merge migration and the
-`0018_wheel_catalog` data migration. Keep the upgraded database for
+`0018_wheel_catalog` data migration. Migration `0019_wheel_availability`
+adds an initially empty list of hidden choices. The upgrade probe checks
+the new leaf and the rollback boundary. Keep the upgraded database for
 read-only code rollback. Reversing the catalog migration would discard
 wheel membership and artwork information and is deliberately blocked.
 
@@ -195,6 +197,12 @@ fixture results separate from exercised production routes.
 
 The `tasting_styles` release flag controls picker visibility. When it is off,
 the picker stays hidden for every account, even with a grant.
+
+Active staff superusers can switch published free wheels and premium
+samples on or off at `/admin/tea/wheel/availability/`. The current catalog
+filters its alternatives and sample keys. Check both direct GET and POST
+access, CSRF, default protection, publication and competing updates in
+`tea/features/wheels/tests/test_availability.py`.
 
 All three premium wheels remain previews. Private reviews retain their
 published artwork even after a grant is revoked. For compatibility tests,

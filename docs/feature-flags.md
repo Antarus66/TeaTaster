@@ -15,10 +15,14 @@ docker compose exec api python manage.py check_feature_flag tasting_styles
 ```
 
 Off, missing or unavailable decisions hide the picker. The draft keeps its
-selected version and all three views. When enabled, the gallery offers
-Minimalist, T room and Lotus folio. The three premium examples stay locked,
-including for accounts with a historical `premium_styles` grant. Refocus
-the tab to refresh the session.
+selected version and all three views. Refocus the tab to refresh the session.
+
+With the flag on, the gallery fetches current choices on open. In Django
+admin, **Wheels → Wheel availability** controls each free wheel and locked
+sample separately. Turning off a sample also removes it from the preview
+viewer. Even an account with a historical `premium_styles` grant can only
+preview the enabled samples. Only an active staff superuser can manage these
+choices. The administrator's free default applies with either flag setting.
 
 Private reviews always use their saved edition, including a previously
 available premium drawing. Public links keep the shared tree with the

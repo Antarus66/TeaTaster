@@ -2,10 +2,12 @@ import type { ComponentType, ReactNode } from 'react';
 
 import type { PanelProps, ProfileData, ProfileRoute, SceneProps } from '@/shared/types/profile';
 
-import type { WheelEdition, WheelOption } from '@/shared/types/wheel';
+import type { WheelEdition, WheelOption, WheelPreviewKey } from '@/shared/types/wheel';
 
 export type WheelPicker = Readonly<{
   options: readonly WheelOption[];
+  previews?: readonly WheelPreviewKey[];
+  refresh?: () => Promise<boolean>;
   choose: (option: WheelOption) => void;
 }>;
 

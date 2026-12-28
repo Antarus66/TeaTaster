@@ -22,12 +22,20 @@ This sample tasting follows Spring Mist oolong through six infusions.
 
 ## Choosing a tasting wheel
 
-New tastings start on **Minimalist**. In [Django admin](http://127.0.0.1:8080/admin/tea/wheel/),
-select one published free wheel and run **Use as the default wheel**.
-This changes future starts. Existing drafts and private reviews keep their
-own version. The [Wheel action](docs/feature-flags.md#tasting-wheel-picker)
-lets a taster switch between Minimalist, T room and Lotus folio before saving.
-An immediate Undo restores any selections missing from the new wheel.
+New installations start on **Minimalist**. An administrator can open
+[Wheels → Wheel availability](http://127.0.0.1:8080/admin/tea/wheel/availability/)
+in Django admin. Access requires an active staff superuser. Production also
+requires staff admission at the gateway.
+
+Each switch saves immediately. Choose **Set as default** on an enabled free
+wheel before turning off the previous default. The new default applies to
+future tastings. The existing **Use as the default wheel** action follows
+the same rules. Premium switches only control which examples appear.
+
+The [Wheel action](docs/feature-flags.md#tasting-wheel-picker) refreshes the
+choices each time it opens. Minimalist, T room and Lotus folio are initially
+available. Undo restores observations removed by a switch. A draft can still
+be saved and reviewed on its original wheel after an administrator hides it.
 
 To build a new wheel, create standalone category and leaf entries under
 Catalog nodes or reuse existing entries. Order the aromas in Families,

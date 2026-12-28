@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fireEvent, within } from 'storybook/test';
 import { useState } from 'react';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
-import type { WheelOption } from '@/shared/types/wheel';
+import type { WheelOption, WheelPreviewKey } from '@/shared/types/wheel';
 
 const options: WheelOption[] = [
   { id: 3, key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 },
@@ -10,9 +10,9 @@ const options: WheelOption[] = [
   { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
 ];
 
-function Gallery() {
+function Gallery({ previews }: { previews?: WheelPreviewKey[] }) {
   const [edition, choose] = useState(options[0]);
-  return <StyleGallery edition={edition} picker={{ options, choose }} />;
+  return <StyleGallery edition={edition} picker={{ options, choose, previews }} />;
 }
 const meta = { title: 'Organisms/Style gallery', component: Gallery } satisfies Meta<
   typeof Gallery
@@ -51,3 +51,6 @@ export const MissingImage: Story = {
     await fireEvent.error(img);
   },
 };
+
+export const NoPremium: Story = { args: { previews: [] }, play: open };
+export const SinglePreview: Story = { args: { previews: ['brush'] }, play: preview };
