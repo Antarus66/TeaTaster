@@ -1,7 +1,7 @@
 export * from '@/shared/models/wheel/AromaTree';
 export * from '@/shared/models/wheel/layout';
 export { resolveDrawing, familyDrawing, type FamilyDrawing } from '@/shared/models/wheel/edition';
-export { flowingLayout, isFlowing } from '@/shared/models/wheel/flowing';
+export { compactWheel, flowingLayout, isFlowing } from '@/shared/models/wheel/flowing';
 export {
   missingLanguages,
   validateWheel,
