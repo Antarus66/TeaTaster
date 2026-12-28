@@ -1,6 +1,7 @@
 const { enableStyles } = require('#browser/profile/styleFlag.js');
 const { pattern } = require('#browser/shared/api/protocol.js');
-const { reject } = require('#browser/shared/api/mocks.js');
+const { reject, respond } = require('#browser/shared/api/mocks.js');
+const { read, roomDefault } = require('#browser/shared/fixture.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 
@@ -162,6 +163,117 @@ test('a pending save stays locked and a rejection returns to the intact form', a
   await expect(page.getByText(/Could not save/)).toBeInViewport();
   await page.locator('.switch').click();
   await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
+});
+
+async function rotateByTouch(page, canvas) {
+  const client = await page.context().newCDPSession(page);
+  const bounds = await canvas.boundingBox();
+  const x = Math.round(bounds.x + bounds.width / 2);
+  const y = Math.round(bounds.y + bounds.height / 2);
+  const touch = (type, touchPoints) =>
+    client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', [{ x, y }]);
+  await touch('touchMove', [{ x: x + 70, y }]);
+  await touch('touchEnd', []);
+  await client.detach();
+}
+
+test.describe('Watercolor', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, hasTouch: true, reducedMotion: 'reduce' });
+
+  test('Brush wakes keeps the trace, working infusion and pinned draft through reversal', async ({
+    page,
+  }) => {
+    test.skip(!process.env.MOCK_OAUTH);
+    await page.goto('/');
+    await login(page);
+    const session = await read(page, 'session/');
+    await page.route(pattern('session/'), (route) =>
+      respond(route, {
+        ...session,
+        user: { ...session.user, premium_styles: true },
+        feature_flags: { ...session.feature_flags, tasting_styles: true, premium_wheels: true },
+      }),
+    );
+    await roomDefault(page);
+    await page.goto('/new-degustation');
+    await expect(page.getByLabel('Profile menu')).toBeVisible();
+    await page.getByLabel('Track infusions').click();
+    await expect.poll(async () => (await draft(page)).tracking).toBe(true);
+    await leaf(page, 'Jasmine').press('Enter');
+    await expect(page.getByLabel('Remove Jasmine · Infusion 1')).toBeVisible();
+    await choose(page, 3);
+    await leaf(page, 'Jasmine').press('4');
+    await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
+    const before = await draft(page);
+    const picker = page.locator('[data-trigger=gallery]');
+    await picker.click();
+    await page.locator('[data-style=brush]').click();
+    await expect(picker).toHaveAccessibleName(/Brush wakes/);
+
+    const plan = tab(page, 'Taste profile');
+    const tower = tab(page, 'Taste evolution 3D');
+    const stage = page.locator('[data-ready="3d"]');
+    const table = page.getByRole('table');
+    const jasmine = table.getByRole('button', { name: 'Jasmine', exact: true });
+    await plan.click();
+    const flat = page.locator('[data-ready="2d"]');
+    await expect(flat).toHaveAttribute('data-points', '1');
+    await expect(table.getByRole('button', { name: 'Infusion 3', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await expect(flat).toHaveAttribute('data-points', '2');
+    await expect(
+      table.getByRole('button', { name: /Jasmine · Infusion 1 · Intensity unset/ }),
+    ).toBeVisible();
+    const cell = table.getByRole('button', { name: /Jasmine · Infusion 3 · Intensity 4/ });
+    await cell.press('Space');
+    await expect(cell).toHaveAttribute('aria-pressed', 'true');
+    await tower.click();
+    await expect(stage.locator('[data-level]')).toHaveCount(2);
+    await expect(stage.locator('[data-level="2"]')).toHaveCount(0);
+    await expect(cell).toHaveAttribute('aria-pressed', 'true');
+    const canvas = stage.locator('canvas');
+    const initial = await stage.getAttribute('data-angle');
+    await canvas.press('ArrowRight');
+    await expect(stage).not.toHaveAttribute('data-angle', initial);
+    await canvas.press('=');
+    await expect(stage).toHaveAttribute('data-zoom', '1.18');
+    await canvas.press('Home');
+    await expect(stage).toHaveAttribute('data-zoom', '1.00');
+    await expect(stage).toHaveAttribute('data-angle', initial);
+    await rotateByTouch(page, canvas);
+    await expect(stage).not.toHaveAttribute('data-angle', initial);
+    const names = page.getByRole('checkbox', { name: 'Names' });
+    const levels = page.getByRole('checkbox', { name: 'Infusions' });
+    await names.uncheck();
+    await expect(levels).toBeChecked();
+    await levels.uncheck();
+    await names.check();
+    await expect(levels).not.toBeChecked();
+    await levels.check();
+
+    await jasmine.click();
+    await expect(jasmine).toHaveAttribute('aria-pressed', 'true');
+    await tab(page, 'Infusions').click();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await plan.click();
+    await expect(page.locator('[data-ready="moving"]')).toBeAttached();
+    await tower.click();
+    await expect(stage).toBeVisible();
+    await expect(tab(page, 'Infusions')).toHaveAttribute('aria-selected', 'true');
+    await tab(page, 'Table').click();
+    await expect(jasmine).toHaveAttribute('aria-pressed', 'true');
+    await tab(page, 'Full wheel').click();
+    await expect(page.getByLabel('Infusion number')).toHaveValue('3');
+    await expect(page.locator('svg[data-artwork=ink]').first()).toBeVisible();
+    expect(await draft(page)).toEqual(before);
+    await page.reload();
+    await expect(picker).toHaveAccessibleName(/Tea Room/);
+    expect(await draft(page)).toEqual(before);
+  });
 });
 
 test.describe('phone profile', () => {

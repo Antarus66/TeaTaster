@@ -19,7 +19,7 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 #### Scenario: Granted choices
 - **WHEN** an account with a historical manual grant views an enabled premium choice
 - **THEN** the example is available without checkout, price, purchase action or automatic grant
-- **AND** the two Ink currents samples share their wheel and profile and differ in 3D
+- **AND** the Brush wakes sample uses Watercolor in both projections and the Ripple pools sample retains its own artwork
 
 #### Scenario: Continue working
 - **WHEN** a taster switches from a projection

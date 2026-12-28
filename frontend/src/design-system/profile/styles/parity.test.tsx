@@ -185,7 +185,7 @@ test.each(['levels', 'sparse', 'rated', 'inner', 'session', 'empty', 'spring'] a
     const canvas = document.createElement('canvas');
     const ctx = Object.assign(Object.create(CanvasRenderingContext2DMock.prototype), { canvas });
 
-    for (const time of [stops.profile, stops.tower]) {
+    for (const time of [stops.profile, (stops.profile + stops.tower) / 2, stops.tower]) {
       const state = { ...profileState, names: false };
       const frame = projection(bounds, bounds, initialCamera, time, state, 425, 6);
       const draw = (style: TastingStyle) =>
@@ -215,6 +215,9 @@ class CanvasRenderingContext2DMock {
   save() {}
   restore() {}
   clip() {}
+  createRadialGradient() {
+    return { addColorStop() {} };
+  }
   createLinearGradient() {
     return { addColorStop() {} };
   }

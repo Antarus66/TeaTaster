@@ -362,6 +362,24 @@ export const SpringTower: Story = {
   play: projection('3d'),
 };
 
+const inkCurrents: Display = {
+  ...profileResult,
+  wheel: {
+    ...profileResult.wheel,
+    edition: { key: 'brush', name: 'Ink currents', style: 'brush', artwork_version: 1 },
+  },
+};
+
+export const WatercolorProfile: Story = {
+  args: { result: inkCurrents },
+  play: projection('2d'),
+};
+
+export const WatercolorTower: Story = {
+  args: { result: inkCurrents },
+  play: projection('3d'),
+};
+
 export const LongTower: Story = {
   args: { result: longProfile },
   play: projection('3d'),
