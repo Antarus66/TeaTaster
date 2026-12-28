@@ -10,12 +10,18 @@ import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import type { TastingStyle } from '@/design-system/profile/styles/catalog';
-import { minimalTree, infusions } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import {
+  flowingTree,
+  minimalTree,
+  infusions,
+} from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
 const minimalData = { tree: minimalTree, groups: infusions, tracking: true };
+const flowingData = { ...minimalData, tree: flowingTree };
 type Example = {
   style?: TastingStyle;
+  flowing?: boolean;
   fixture: keyof typeof profileFixtures;
   view: View;
   selection?: Selection;
@@ -25,6 +31,7 @@ type Example = {
 
 function SceneExample({
   style = 'classic',
+  flowing = false,
   fixture,
   view,
   selection = { kind: 'all' },
@@ -33,7 +40,11 @@ function SceneExample({
 }: Example) {
   const { t } = useTranslation();
   const id = useId();
-  const data = style === 'minimalist' ? minimalData : profileFixtures[fixture];
+  const data = flowing
+    ? flowingData
+    : style === 'minimalist'
+      ? minimalData
+      : profileFixtures[fixture];
   const [state, set] = useState<ProfileState>({
     ...profileState,
     view,
@@ -81,7 +92,7 @@ function SceneExample({
   const selections = data.groups.flatMap((g) => [...g.picks]);
 
   return (
-    <AppearanceContext.Provider value={{ style }}>
+    <AppearanceContext.Provider value={{ style, flowing }}>
       <main
         style={{
           display: 'grid',
@@ -122,7 +133,13 @@ function SceneExample({
           }}
         >
           {data.tree && state.view === 'wheel' && rest === 'wheel' && wheelRect && (
-            <AromaCircle width={wheelRect.width} aromaTree={data.tree} selected={selections} />
+            <AromaCircle
+              width={wheelRect.width}
+              aromaTree={data.tree}
+              selected={selections}
+              flowing={flowing}
+              projection={flowing}
+            />
           )}
           <ProfileScene
             data={data}
@@ -190,6 +207,23 @@ export const MinimalistProfile: Story = {
 export const MinimalistTower: Story = {
   args: { style: 'minimalist', view: 'tower' },
   globals: phone,
+};
+const checkFlowing: Story['play'] = async ({ canvasElement }) => {
+  await waitFor(async () => {
+    const stage = canvasElement.querySelector('[data-ready="2d"],[data-ready="3d"]');
+    await expect(stage?.querySelector('svg[data-flowing=true]')).toBeInTheDocument();
+    await expect(stage).toHaveAttribute('data-points', /^[1-9]/);
+  });
+};
+export const FlowingHuesProfile: Story = {
+  args: { style: 'minimalist', view: 'profile', flowing: true },
+  globals: { locale: 'cs' },
+  play: checkFlowing,
+};
+export const FlowingHuesTower: Story = {
+  args: { style: 'minimalist', view: 'tower', flowing: true },
+  globals: phone,
+  play: checkFlowing,
 };
 export const LotusFolio: Story = { args: { style: 'lotus', view: 'wheel' } };
 export const Petals: Story = {

@@ -11,6 +11,7 @@ import {
   type PremiumStyle,
 } from '@/design-system/profile/styles/catalog';
 import { publicIdentity } from '@/shared/constants';
+import { isFlowing } from '@/shared/models/wheel';
 import { useTranslation } from 'react-i18next';
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { WheelPicker } from '@/design-system/profile/workspace';
@@ -56,12 +57,14 @@ export function StyleGallery({ edition, picker }: Props) {
   }
   function free(option: FreeWheel) {
     const key = drawings[option.style];
+    const flowing = isFlowing(option);
     const active =
       option.key === (edition?.key ?? 'room') &&
       (!edition ||
         (option.style === edition.style && option.artwork_version === edition.artwork_version));
     const title = wheelName(option, t);
-    const description = option.key === key ? t('styleGallery.' + key + 'Hint') : undefined;
+    const hint = flowing ? 'flowingHint' : key + 'Hint';
+    const description = option.key === key ? t('styleGallery.' + hint) : undefined;
     function apply() {
       picker.choose(option);
       dismiss();
@@ -76,9 +79,9 @@ export function StyleGallery({ edition, picker }: Props) {
         className={s.tile + ' ' + layout.card}
       >
         <span className={s.art + ' ' + layout.wheel} aria-hidden="true" inert>
-          <WheelPreview wheel={key} open={open} phone />
+          <WheelPreview wheel={key} flowing={flowing} open={open} phone />
         </span>
-        <WheelPreview wheel={key} open={open} />
+        <WheelPreview wheel={key} flowing={flowing} open={open} />
         <span className={s.caption + ' ' + layout.caption}>
           <span className={s.name}>{title}</span>
           <span>{description}</span>

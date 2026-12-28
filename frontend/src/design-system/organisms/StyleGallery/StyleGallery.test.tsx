@@ -88,3 +88,17 @@ test('only enabled samples are available in both the picker and its viewer', () 
   expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(3);
   expect(picker.choose).not.toHaveBeenCalled();
 });
+
+test('the successor is one free Minimalist with its own artwork and count', () => {
+  const choose = vi.fn();
+  const successor = { ...options[0], id: 4, artwork_version: 2 };
+  const current = [successor, ...options.slice(1)];
+  render(<StyleGallery edition={options[0]} picker={{ options: current, choose }} />);
+  fireEvent.click(screen.getByRole('button'));
+  const cards = within(screen.getByRole('dialog')).getAllByRole('button', { name: /Minimalist/ });
+  expect(cards).toHaveLength(1);
+  expect(cards[0].getAttribute('aria-pressed')).toBe('false');
+  expect(cards[0].textContent).toContain('136 aromas in 16 families');
+  fireEvent.click(cards[0]);
+  expect(choose).toHaveBeenCalledExactlyOnceWith(successor);
+});

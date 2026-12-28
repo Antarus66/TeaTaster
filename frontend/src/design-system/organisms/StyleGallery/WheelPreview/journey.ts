@@ -4,6 +4,7 @@ import type { PremiumStyle, TastingStyle } from '@/design-system/profile/styles/
 import { profileGeometry } from '@/shared/models/profile';
 import type { ProfileState } from '@/shared/types/profile';
 import {
+  flowingTree,
   infusions,
   profileTree,
   minimalTree,
@@ -18,6 +19,7 @@ export function presentation(key: PreviewKey): TastingStyle {
 const spring = { tracking: true, groups: infusions };
 const standard = profileGeometry({ ...spring, tree: profileTree });
 const minimal = profileGeometry({ ...spring, tree: minimalTree });
+const glazed = profileGeometry({ ...spring, tree: flowingTree }, true);
 
 const view: ProfileState = {
   view: 'profile',
@@ -53,8 +55,9 @@ export function play(
   canvas: HTMLCanvasElement,
   size: number,
   failed: () => void,
+  flowing = false,
 ) {
-  const model = key === 'minimal' ? minimal : standard;
+  const model = flowing ? glazed : key === 'minimal' ? minimal : standard;
   const labels = new Map(
     model.outer.map((leaf) => [leaf.id, { name: leaf.label('en'), color: leaf.getColor() }]),
   );

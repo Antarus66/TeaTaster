@@ -1,4 +1,4 @@
-import { layout } from '@/shared/models/wheel';
+import { flowingLayout, layout } from '@/shared/models/wheel';
 
 import type { Face, Plane } from '@/shared/models/profile/geometry/types';
 import type { ProfileData, ProfilePoint } from '@/shared/types/profile';
@@ -54,8 +54,16 @@ function contour(points: ProfilePoint[]) {
 
 // The complete pinned ordering and last recorded number set the scales.
 // No selection, locale, measurements or viewport participate in this model.
-export function profileGeometry({ tree, groups }: ProfileData) {
+export function profileGeometry({ tree, groups }: ProfileData, flowing = false) {
   const outer = tree ? layout(tree).outer : [];
+  const angles =
+    tree && flowing
+      ? flowingLayout(tree, false).families.flatMap(({ parts }) =>
+          parts.flatMap(({ leaves }) =>
+            leaves.map(({ angle }) => (turn * ((angle + 360) % 360)) / 360),
+          ),
+        )
+      : outer.map((_, index) => (turn * (index + 0.5)) / outer.length);
   const last = Math.max(1, ...groups.map((g) => g.number ?? 1));
   const step = Math.min(85, 425 / Math.max(1, last - 1));
   const planes: Plane[] = groups.map(({ number, picks, intensities }) => {
@@ -68,7 +76,7 @@ export function profileGeometry({ tree, groups }: ProfileData) {
       const recorded = intensities?.[id];
       const level = recorded ?? 4;
       const radius = (maxRadius * level) / 5;
-      const angle = (turn * (index + 0.5)) / outer.length;
+      const angle = angles[index];
       points.push({ id, number, recorded, level, angle, radius, ...polar(angle, radius, height) });
     });
 
