@@ -111,8 +111,8 @@ export default function AromaCircle(props: Props) {
   const dimensions = {
     width,
     height: width,
-    '--fan-start': fan && `from ${-fan.halfSweep}deg`,
-    '--fan-sweep': fan && `${2 * fan.halfSweep}deg`,
+    '--fan-start': fan && `from ${fan.start}deg`,
+    '--fan-sweep': fan && `${fan.sweep}deg`,
     '--fan-hinge': fan && `${50 + fan.hinge / 10}%`,
   };
   const viewBox =

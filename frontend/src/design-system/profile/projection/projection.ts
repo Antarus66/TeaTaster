@@ -3,8 +3,8 @@ import type { ProfilePoint, ProfileState, Selection, View } from '@/shared/types
 import type { TastingStyle } from '@/design-system/profile/styles/catalog';
 
 export const stops: Record<View, number> = { wheel: 0, profile: 960, tower: 2410 };
-// Give the two edges time to meet before revealing the measured aroma sectors.
-const fanDuration = 600;
+// Give the two edges time to meet before revealing the measurements.
+const fanDuration = 760;
 export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x));
 export const ease = (t: number) => t ** 3 * (10 + t * (-15 + t * 6));
 export const initialCamera = { azimuth: -0.66, tilt: 0.226, zoom: 1 };

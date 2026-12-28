@@ -8,7 +8,7 @@ export const series = (length: number) => Array.from({ length }, (_, i) => i);
 
 // The SVG folds and the paper grain share the same pivot in a 1000-unit square.
 export function fanGeometry(opening: number) {
-  return { halfSweep: 96 + 84 * opening, hinge: 42 * (1 - opening) };
+  return { start: -96 * (1 - opening), sweep: 192 + 168 * opening, hinge: 42 * (1 - opening) };
 }
 
 export function polar(angle: number, r: number) {

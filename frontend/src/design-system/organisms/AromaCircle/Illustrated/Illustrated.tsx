@@ -93,21 +93,22 @@ export function Illustrated({ tree, selected, onPick, motif, projection, fanOpen
     [groups, selected, onPick, i18n.language],
   );
   const Design = designs[motif];
-  // Keep the measured drawing static while only the fan ribs move.
+  // The fan itself becomes the measured sectors. Only its inner ring fades in.
+  const fan = motif === 'mountain';
   const measured = useMemo(
     () =>
       projection && (
         <g className={s.project}>
-          <Design plate={plate} open />
+          {!fan && <Design plate={plate} open />}
           <MeasuredRing plate={plate} outer={model.outer} step={model.step} />
         </g>
       ),
-    [projection, Design, plate, model],
+    [projection, Design, plate, model, fan],
   );
   return (
     <g className={s.art}>
-      <g className={projection ? s.source : undefined}>
-        <Design plate={plate} opening={fanOpening} />
+      <g className={projection && !fan ? s.source : undefined}>
+        <Design plate={plate} opening={fanOpening ?? (projection ? 1 : 0)} />
       </g>
       {measured}
     </g>
