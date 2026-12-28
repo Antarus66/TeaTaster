@@ -212,7 +212,7 @@ const checkFlowing: Story['play'] = async ({ canvasElement }) => {
   await waitFor(async () => {
     const stage = canvasElement.querySelector('[data-ready="2d"],[data-ready="3d"]');
     await expect(stage?.querySelector('svg[data-flowing=true]')).toBeInTheDocument();
-    await expect(stage).toHaveAttribute('data-points', /^[1-9]/);
+    await expect(stage).toHaveAttribute('data-points', '32');
   });
 };
 export const FlowingHuesProfile: Story = {
