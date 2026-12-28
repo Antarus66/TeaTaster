@@ -121,6 +121,39 @@ class MountainSeedTests(TestCase):
         self.assertIsNone(draft.current_id)
         self.assertFalse(draft.families.exists())
 
+    def test_incompatible_legacy_default_is_preserved_but_not_offered(self):
+        # Before the key was reserved, a user could publish it as Lotus.
+        wheel = Wheel.objects.create(key=KEY, style="lotus", name="Personal")
+        previous = WheelVersion.objects.create(
+            revision=2,
+            edition=wheel.edition,
+            root=Wheel.objects.get(key="lotus").current.root,
+        )
+        wheel.current = previous
+        wheel.save(update_fields=["current"])
+        Head.objects.update(default_wheel=wheel)
+        warning = StringIO()
+        call_command("seed_wheel", stderr=warning)
+        self.assertIn(KEY, warning.getvalue())
+        response = self.client.get("/api/v2/wheels/current/").json()
+        self.assertEqual(response["id"], self.source.current_id)
+        self.assertNotIn(KEY, [option["key"] for option in response["alternatives"]])
+        wheel.refresh_from_db()
+        self.assertEqual(wheel.current_id, previous.pk)
+        self.assertEqual(wheel.current.edition, previous.edition)
+
+    def test_new_publication_can_replace_the_only_excluded_default(self):
+        choose_default(Wheel.objects.get(key="room").pk)
+        hidden = [self.source.pk, Wheel.objects.get(key="lotus").pk]
+        for choice in hidden:
+            set_availability(choice, False)
+        with self.settings(EXCLUDED_WHEEL_KEYS=("room",)):
+            call_command("seed_wheel")
+            current = self.client.get("/api/v2/wheels/current/").json()
+        self.assertEqual(current["edition"]["key"], KEY)
+        self.assertEqual(len(current["alternatives"]), 1)
+        self.assertEqual(Head.objects.get().hidden_choices, hidden)
+
     def test_preserve_local_membership_and_alias(self):
         link = FamilyAroma.objects.filter(
             family__node__seed="flowing-group-0-0"

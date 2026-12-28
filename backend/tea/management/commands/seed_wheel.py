@@ -4,6 +4,7 @@ from django.db import transaction
 from tea.features.wheels.seeding import (
     initialize_catalog,
     print_edition,
+    refresh_labels,
     refresh_offers,
     seed,
 )
@@ -30,8 +31,9 @@ class Command(BaseCommand):
         seed()
         print_edition()
         initialize_catalog()
-        refresh_offers()
+        refresh_labels()
         if warning := update_minimalist():
             self.stderr.write(warning)
         if warning := add_cloudy_mountains():
             self.stderr.write(warning)
+        refresh_offers()
