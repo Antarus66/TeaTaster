@@ -26,8 +26,12 @@ test('Cloudy Mountains preserves compatible observations and phone inspection ac
   await page.getByLabel('Track infusions').click();
   const lemon = page.locator('[data-ring=outer][aria-label=Lemon]');
   const strengths = page.locator('.tray [data-intensity]');
+  const infusion = page.getByLabel('Infusion number');
+  await expect(infusion).toHaveValue('1');
   await lemon.press('4');
+  await expect(strengths).toHaveText('4');
   await page.getByLabel('Next infusion').click();
+  await expect(infusion).toHaveValue('2');
   await lemon.press('2');
   await expect(strengths).toHaveText(['4', '2']);
 
@@ -38,7 +42,7 @@ test('Cloudy Mountains preserves compatible observations and phone inspection ac
     ).toBeVisible();
     await expect(strengths).toHaveText(['4', '2']);
     await expect(page.locator('[data-missing]')).toHaveCount(0);
-    await expect(page.getByLabel('Infusion number')).toHaveValue('2');
+    await expect(infusion).toHaveValue('2');
   }
 
   const svg = page.locator(drawing);
