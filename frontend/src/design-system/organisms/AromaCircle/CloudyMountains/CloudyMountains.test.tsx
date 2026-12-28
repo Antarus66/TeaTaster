@@ -85,6 +85,7 @@ it.each(['en', 'ua', 'cs'])(
     if (language === 'en') {
       const dried = container.querySelector('[aria-label="Dried fruit"]');
       expect(dried?.querySelectorAll('textPath')).toHaveLength(2);
+      expect(dried?.textContent).toBe('DRIED FRUIT');
     }
   },
 );

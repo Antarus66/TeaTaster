@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { ArcLabel } from '@/design-system';
 import type { Wedge } from '@/design-system/organisms/AromaCircle/Flowing/types';
 
@@ -21,15 +23,17 @@ export function Heading({ position, radius, compact, label }: HeadingProps) {
     const arc = radius + (lines.length - 1 - index * 2) * (reverse ? -16 : 16);
     const text = line.toUpperCase();
     return (
-      <ArcLabel
-        key={index}
-        label={text}
-        radius={arc}
-        size={size}
-        length={Math.min(span * arc - 18, text.length * size * 0.62)}
-        reverse={reverse}
-        weight={400}
-      />
+      <Fragment key={index}>
+        {index > 0 && ' '}
+        <ArcLabel
+          label={text}
+          radius={arc}
+          size={size}
+          length={Math.min(span * arc - 18, text.length * size * 0.62)}
+          reverse={reverse}
+          weight={400}
+        />
+      </Fragment>
     );
   });
 }
