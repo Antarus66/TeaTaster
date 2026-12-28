@@ -4,9 +4,9 @@
 
 The reference checks in 1.1 can start immediately. Integration depends on the versioned wheel change. Keep the prototype available for comparison.
 
-- [ ] 1.1 Check the [approved reference](references/vocabulary.json) against the desktop and phone examples in [design.md](design.md). Record the 16 families, 44 subgroups, 136 unique seed keys, 12 fruits, three languages, 16 dividers and 28 internal boundaries in acceptance fixtures. Confirm the original story opens and returns to All families.
-- [ ] 1.2 Verify that `select-versioned-tasting-wheels` is integrated, including its archived specs, 144-choice Minimalist v1, historical reads, free wheel checks and versioned gallery fixture. Run its existing catalog and Minimalist tests unchanged. Record the base commit and which availability changes are present.
-- [ ] 1.3 Agree on the shared publication contract in [design.md](design.md). Check revision 3 is available, capture v1 and v2 examples with expected UUID continuity and public field sets, and pin the next migration number with `manage-wheel-availability`. Verify proposed examples against the existing API shapes before dependent work.
+- [x] 1.1 Check the [approved reference](references/vocabulary.json) against the desktop and phone examples in [design.md](design.md). Record the 16 families, 44 subgroups, 136 unique seed keys, 12 fruits, three languages, 16 dividers and 28 internal boundaries in acceptance fixtures. Confirm the original story opens and returns to All families.
+- [x] 1.2 Verify that `select-versioned-tasting-wheels` is integrated, including its archived specs, 144-choice Minimalist v1, historical reads, free wheel checks and versioned gallery fixture. Run its existing catalog and Minimalist tests unchanged. Record the base commit and which availability changes are present.
+- [x] 1.3 Agree on the shared publication contract in [design.md](design.md). Check revision 3 is available, capture v1 and v2 examples with expected UUID continuity and public field sets, and pin the next migration number with `manage-wheel-availability`. Verify proposed examples against the existing API shapes before dependent work.
 
 ## 2. Prepare publication and historical reads
 
