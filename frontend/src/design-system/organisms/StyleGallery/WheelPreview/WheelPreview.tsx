@@ -2,6 +2,7 @@ import { useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } 
 import { usePaintedPetals } from '@/design-system/profile/styles/shino/painted';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
+import type { FamilyDrawing } from '@/shared/models/wheel';
 import { useSquare } from '@/shared/hooks';
 import {
   flowingTree,
@@ -24,15 +25,15 @@ type DiskProps = {
   wheel: PreviewKey;
   size: number;
   moving?: boolean;
-  flowing?: boolean;
+  face?: FamilyDrawing;
   fanOpening?: number;
 };
 
-function Disk({ wheel, size, moving, flowing, fanOpening }: DiskProps) {
+function Disk({ wheel, size, moving, face, fanOpening }: DiskProps) {
   const tree =
     wheel === 'shino'
       ? shinoTree
-      : flowing || wheel === 'citrus'
+      : face
         ? flowingTree
         : wheel === 'minimal'
           ? minimalTree
@@ -42,18 +43,19 @@ function Disk({ wheel, size, moving, flowing, fanOpening }: DiskProps) {
       <AromaCircle
         width={size}
         aromaTree={tree}
-        flowing={flowing}
+        face={face}
         projection={moving}
         fanOpening={fanOpening}
-        miniature={wheel === 'minimal' || wheel === 'shino' || wheel === 'citrus'}
+        miniature={wheel === 'minimal' || wheel === 'shino' || !!face}
       />
     </AppearanceContext.Provider>
   );
 }
 
-type Props = { wheel: PreviewKey; open: boolean; phone?: boolean; flowing?: boolean };
+type Props = { wheel: PreviewKey; open: boolean; phone?: boolean; face?: FamilyDrawing };
 
-export function WheelPreview({ wheel, open, phone, flowing }: Props) {
+export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) {
+  const face = wheel === 'cloudy-mountains' || wheel === 'citrus' ? wheel : suppliedFace;
   const { ref, size } = useSquare();
   const disk = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -90,7 +92,7 @@ export function WheelPreview({ wheel, open, phone, flowing }: Props) {
       stop,
       setFanOpening,
       currentSurface,
-      flowing,
+      face,
     );
     window.addEventListener('blur', stop);
     preference.addEventListener('change', stop);
@@ -99,12 +101,12 @@ export function WheelPreview({ wheel, open, phone, flowing }: Props) {
       preference.removeEventListener('change', stop);
       window.removeEventListener('blur', stop);
     };
-  }, [open, hovering, size, wheel, flowing]);
+  }, [open, hovering, size, wheel, face]);
 
   if (phone) {
     return (
       <span ref={ref} className={s.thumbnail}>
-        {size > 0 && <Disk wheel={wheel} size={size} flowing={flowing} />}
+        {size > 0 && <Disk wheel={wheel} size={size} face={face} />}
       </span>
     );
   }
@@ -132,7 +134,7 @@ export function WheelPreview({ wheel, open, phone, flowing }: Props) {
             wheel={wheel}
             size={1060}
             moving={open && hovering}
-            flowing={flowing}
+            face={face}
             fanOpening={open && hovering && wheel === 'folds' ? fanOpening : undefined}
           />
         </span>

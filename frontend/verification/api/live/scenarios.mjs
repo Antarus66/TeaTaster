@@ -114,7 +114,7 @@ async function readWheel(call) {
   assert.ok([...leaves].every((key) => previous.has(key)));
   assert.equal(lemonId(original.root.children), leaf);
   assert.deepEqual(previews, ['brush', 'ripple', 'folds']);
-  assert.equal(alternatives.length, 5);
+  assert.equal(alternatives.length, 6);
   assert.deepEqual(
     alternatives.find((item) => item.key === 'minimal'),
     { id: cup.id, ...cup.edition },
@@ -160,13 +160,13 @@ async function readWheel(call) {
   await call('v2PinnedFormat', { id, accept: 'application/xml' });
   await call('v2MissingPinned', { id: missing });
   await call('headV2Missing', { id: missing });
-  return { wheel, leaf, original, legacy: publishedWheel(historic) };
+  return { wheel, leaf, original, cup, legacy: publishedWheel(historic) };
 }
 
 export async function exercise(
   call,
   login,
-  { project, removeFixtures, stopDatabase, seedTeas, seedNotice, retire, changeAccess },
+  { project, removeFixtures, stopDatabase, seedTeas, seedNotice, retire, changeAccess, catalog },
 ) {
   check((await call('ready')).ready === true);
   await call('headReady');
@@ -174,14 +174,19 @@ export async function exercise(
   await call('redoc');
   const read = resourceReader(call);
   const guest = await denialCases(read);
-  const { wheel, leaf, original, legacy } = await readWheel(call);
+  const { wheel, leaf, original, cup, legacy } = await readWheel(call);
   await call('termsGuest');
   await call('rightsGuest');
   await login(guest.csrf);
   await registration(call);
   await emptyAccount(call, login);
   await seedTeas();
-  const member = await exerciseResources(read, login, wheel, leaf, retire, original, legacy);
+  const member = await exerciseResources(read, login, wheel, leaf, retire, original, {
+    legacy,
+    cup,
+    call,
+    catalog,
+  });
   await exerciseNegotiation(call, login, member, wheel, leaf);
   await exerciseCitrus(project, call, wheel, original);
   check(member.user.premium_styles === false);
@@ -203,10 +208,10 @@ export async function exercise(
 
   // The protected admin fixture cannot exercise ordinary member erasure.
   await changeAccess('member', member.user.id);
-  await populatedAccount(call, login, member.user);
-  await seedNotice();
+  const replacement = await populatedAccount(call, login, member.user);
+  await seedNotice(replacement);
   await dismissal(call);
-  await removeFixtures();
+  await removeFixtures(replacement);
   await unavailableAccount(call);
   await read('session', 'unavailable');
   await call('v2MissingCurrent');

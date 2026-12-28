@@ -183,13 +183,16 @@
   fill-opacity: calc(0.32 * (1 - var(--unfold)));
 }
 
-.chartAnchor:has([data-artwork='shino'])::after,
-.chartAnchor:has([data-artwork='minimalist'])::after {
+.chartAnchor:has(
+    [data-artwork='minimalist'],
+    [data-artwork='shino'],
+    [data-artwork='cloudy-mountains']
+  )::after {
   display: none;
 }
 
-.chartAnchor svg[data-artwork='shino'],
-.chartAnchor svg[data-artwork='minimalist'] {
+.chartAnchor
+  svg:is([data-artwork='minimalist'], [data-artwork='shino'], [data-artwork='cloudy-mountains']) {
   text-transform: none;
   color: var(--tt-color-ink);
   user-select: none;
@@ -203,20 +206,29 @@
   stroke-width: 2;
 }
 
-.chartAnchor [data-flowing='true'] [role='button'] {
+.chartAnchor :is([data-flowing='true'], [data-artwork='cloudy-mountains']) [role='button'] {
   cursor: pointer;
 }
 
-.chartAnchor [data-flowing='true'] [data-ring='outer'] text {
+.chartAnchor
+  :is([data-flowing='true'], [data-artwork='cloudy-mountains'])
+  [data-ring='outer']
+  text {
   letter-spacing: var(--tt-tracking-wheel-choice);
 }
 
-.chartAnchor [data-flowing='true'] [role='button']:hover > :first-child {
+.chartAnchor
+  :is([data-flowing='true'], [data-artwork='cloudy-mountains'])
+  [role='button']:hover
+  > :first-child {
   stroke: var(--tt-color-focus);
   stroke-width: 1.75;
 }
 
-.chartAnchor [data-flowing='true'] [role='button']:focus-visible > :first-child {
+.chartAnchor
+  :is([data-flowing='true'], [data-artwork='cloudy-mountains'])
+  [role='button']:focus-visible
+  > :first-child {
   stroke: var(--tt-color-high-contrast);
   stroke-width: 4;
 }
@@ -233,6 +245,11 @@
 /* Keep the labels outside the expanding profile plot. */
 .chartAnchor[data-projection='true'] [data-artwork='minimalist'] [data-ring='outer'] > text {
   translate: 0 calc(-27px * var(--unfold));
+}
+
+/* Leave the shared center visible behind the plotted points. */
+.chartAnchor[data-projection='true'] [data-artwork='cloudy-mountains'] [data-tier='group'] text {
+  opacity: calc(1 - 0.8 * var(--unfold));
 }
 
 .chartAnchor:has([data-artwork='citrus'])::after {

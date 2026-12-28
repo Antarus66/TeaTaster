@@ -5,7 +5,10 @@ import type { Projection } from '@/design-system/profile/projection/projection';
 import { blue, cream, lakeWash } from '@/design-system/profile/styles/ripple/pigments';
 import { tokens } from '@/design-system/tokens';
 
-type Style = Exclude<TastingStyle, 'classic' | 'minimalist' | 'shino' | 'citrus'>;
+type Style = Exclude<
+  TastingStyle,
+  'classic' | 'minimalist' | 'shino' | 'cloudy-mountains' | 'citrus'
+>;
 const { paper, ink, muted, star } = tokens.color;
 const steps = (count: number, at: (t: number) => Vertex) =>
   Array.from({ length: count + 1 }, (_, i) => at(i / count));

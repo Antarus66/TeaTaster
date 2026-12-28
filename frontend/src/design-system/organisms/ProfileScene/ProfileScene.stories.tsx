@@ -4,6 +4,7 @@ import { expect, waitFor } from 'storybook/test';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { FamilyDrawing } from '@/shared/models/wheel';
 import type { ProfileEvent, ProfileState, Selection, View } from '@/shared/types/profile';
 
 import { evolutionGuidance } from '@/design-system/labels/profile';
@@ -25,7 +26,7 @@ const flowingData = { ...minimalData, tree: flowingTree };
 type Example = {
   mode?: 'live' | 'review';
   style?: TastingStyle;
-  flowing?: boolean;
+  face?: FamilyDrawing;
   sample?: keyof typeof cupSamples;
   fixture: keyof typeof profileFixtures;
   view: View;
@@ -37,7 +38,7 @@ type Example = {
 function SceneExample({
   mode = 'review',
   style = 'classic',
-  flowing = false,
+  face,
   sample,
   fixture,
   view,
@@ -51,7 +52,7 @@ function SceneExample({
   const data =
     style === 'shino'
       ? shinoData
-      : flowing
+      : face
         ? cupData
         : style === 'minimalist'
           ? minimalData
@@ -103,7 +104,7 @@ function SceneExample({
   const selections = data.groups.flatMap((g) => [...g.picks]);
 
   return (
-    <AppearanceContext.Provider value={{ style, flowing }}>
+    <AppearanceContext.Provider value={{ style, face }}>
       <main
         style={{
           display: 'grid',
@@ -148,8 +149,8 @@ function SceneExample({
               width={wheelRect.width}
               aromaTree={data.tree}
               selected={selections}
-              flowing={flowing}
-              projection={flowing}
+              face={face}
+              projection={!!face}
             />
           )}
           <ProfileScene
@@ -239,12 +240,12 @@ const checkFlowing: Story['play'] = async ({ canvasElement }) => {
   });
 };
 export const FlowingHuesProfile: Story = {
-  args: { style: 'minimalist', view: 'profile', flowing: true },
+  args: { style: 'minimalist', view: 'profile', face: 'flowing' },
   globals: { locale: 'cs' },
   play: checkFlowing,
 };
 export const FlowingHuesTower: Story = {
-  args: { style: 'minimalist', view: 'tower', flowing: true },
+  args: { style: 'minimalist', view: 'tower', face: 'flowing' },
   globals: phone,
   play: checkFlowing,
 };
@@ -303,6 +304,27 @@ export const SparseInk: Story = { args: { style: 'brush', fixture: 'sparse' } };
 export const EmptyFan: Story = { args: { style: 'folds', fixture: 'inner' } };
 export const Transition: Story = { args: { view: 'wheel' } };
 
+const checkMountains: Story['play'] = async ({ canvasElement }) => {
+  await waitFor(async () => {
+    const stage = canvasElement.querySelector('[data-ready="2d"],[data-ready="3d"]');
+    const disk = stage?.querySelector('svg[data-artwork="cloudy-mountains"]');
+    await expect(disk?.querySelectorAll('image')).toHaveLength(1);
+    await expect(disk?.querySelectorAll('[data-ring=outer]')).toHaveLength(136);
+    await expect(disk?.querySelector('[role=button]')).toBeNull();
+    await expect(stage).toHaveAttribute('data-points', '32');
+  });
+};
+export const CloudyMountainsProfile: Story = {
+  args: { style: 'cloudy-mountains', view: 'profile', face: 'cloudy-mountains' },
+  globals: { locale: 'cs' },
+  play: checkMountains,
+};
+export const CloudyMountainsTower: Story = {
+  args: { style: 'cloudy-mountains', view: 'tower', face: 'cloudy-mountains' },
+  globals: phone,
+  play: checkMountains,
+};
+
 const checkPetals: Story['play'] = async ({ canvasElement }) => {
   await waitFor(
     async () => {
@@ -325,7 +347,7 @@ export const ShinoTower: Story = {
   play: checkPetals,
 };
 
-const cup = { style: 'minimalist', flowing: true, sample: 'reference' } as const;
+const cup = { style: 'minimalist', face: 'flowing', sample: 'reference' } as const;
 function verifyCup(view: '2d' | '3d', count: number): Story['play'] {
   return async ({ canvasElement }) => {
     await waitFor(

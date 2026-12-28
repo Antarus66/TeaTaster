@@ -8,12 +8,24 @@ from uuid import UUID
 from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
+FULL_CATALOG = "0024_merge_citrus_mountains"
+FULL_DIGEST = "a07aa95d4ab1ea86da3c77e56cb93d0bbf141aa7da8e173c43d3a0a9f56f4056"
 COMBINED_MIGRATION = "0023_citrus_shino"
 COMBINED_DIGEST = "3b5ccdc470be707d11a96e75f646487cca263bbefe04ae4febc2a983008d6e6d"
 CITRUS_MIGRATION = "0022_citrus"
 CITRUS_DIGEST = "03d5934db05638dfc06d07565cda5160257149c1a9e6a1cb1a20e340c0af58e3"
 CITRUS = dict(key="citrus", name="Citrus", style="citrus", artwork_version=1)
 AVAILABILITY = "0019_wheel_availability"
+CATALOG_JOIN = "0022_merge_shino_mountains"
+CATALOG_JOIN_DIGEST = "f61873e0e51e3a848dcb02d147a0624c234ba4ce28b9663ed814ab0128f7eee0"
+MOUNTAINS = "0021_cloudy_mountains"
+MOUNTAINS_DIGEST = "25250bb7bea6204d102a34f519534313fcb4cb857f476663840fdcb0ef396bc4"
+CLOUDY = dict(
+    key="cloudy-mountains",
+    name="Cloudy Mountains",
+    style="cloudy-mountains",
+    artwork_version=1,
+)
 AVAILABILITY_DIGEST = "4c92e350d2009b496cbff393f0533cd669027aa58fc913e36463ca8cd515958b"
 PREVIEWS = ["brush", "ripple", "folds"]
 MIGRATION_DIGEST = "4373156921be31095bc0cedbeba57e9a288346d39000887e0d459156c4d01e1a"
@@ -144,11 +156,21 @@ def citrus_tree(identifier):
 def extend_runtime(runtime):
     runtime["migrations"][MIGRATION + ".py"] = MIGRATION_DIGEST
     runtime["migrations"][AVAILABILITY + ".py"] = AVAILABILITY_DIGEST
+    runtime["migrations"][MOUNTAINS + ".py"] = MOUNTAINS_DIGEST
     runtime["migrations"][SHINO_MIGRATION + ".py"] = SHINO_DIGEST
     runtime["migrations"][MERGE_MIGRATION + ".py"] = MERGE_DIGEST
     runtime["migrations"][DEFAULT_MIGRATION + ".py"] = DEFAULT_DIGEST
+    runtime["migrations"][CATALOG_JOIN + ".py"] = CATALOG_JOIN_DIGEST
     runtime["seed"]["applied"].extend(
-        [MIGRATION, AVAILABILITY, SHINO_MIGRATION, MERGE_MIGRATION, DEFAULT_MIGRATION]
+        [
+            MIGRATION,
+            AVAILABILITY,
+            SHINO_MIGRATION,
+            MOUNTAINS,
+            MERGE_MIGRATION,
+            CATALOG_JOIN,
+            DEFAULT_MIGRATION,
+        ]
     )
     keys = set(runtime["seed"]["keys"])
     minimal_tree(keys.add)
@@ -171,12 +193,15 @@ def extend_runtime(runtime):
     runtime["seed"]["keys"] = sorted(keys)
     runtime["migrations"][CITRUS_MIGRATION + ".py"] = CITRUS_DIGEST
     runtime["migrations"][COMBINED_MIGRATION + ".py"] = COMBINED_DIGEST
-    runtime["seed"]["applied"].extend([CITRUS_MIGRATION, COMBINED_MIGRATION])
+    runtime["migrations"][FULL_CATALOG + ".py"] = FULL_DIGEST
+    runtime["seed"]["applied"].extend(
+        [CITRUS_MIGRATION, COMBINED_MIGRATION, FULL_CATALOG]
+    )
 
 
 def check_editions(wheels):
     """Check all additional trees before the original two digests."""
-    first, room, lotus, minimal, flowing, shino, citrus = wheels
+    first, room, lotus, minimal, flowing, shino, cloudy, citrus = wheels
     if shino != {"id": 6, "revision": 1, "root": shino_tree(str)}:
         raise ValueError("Shino differs from the selected design.")
     if lotus != room | {"id": 3}:
@@ -185,7 +210,9 @@ def check_editions(wheels):
         raise ValueError("Minimalist differs from the selected design.")
     if flowing != {"id": 5, "revision": 3, "root": flowing_tree(str)}:
         raise ValueError("Flowing hues differs from the selected design.")
-    if citrus != {"id": 7, "revision": 5, "root": citrus_tree(str)}:
+    if cloudy != {"id": 7, "revision": 4, "root": flowing["root"]}:
+        raise ValueError("Cloudy Mountains differs from the verified Glazed Cup tree.")
+    if citrus != {"id": 8, "revision": 5, "root": citrus_tree(str)}:
         raise ValueError("Citrus differs from the approved vocabulary.")
     return [first, room]
 
@@ -289,7 +316,8 @@ def extend_http(projected):
                     FLOWING | {"id": 5},
                     ROOM | {"id": 2},
                     LOTUS | {"id": 3},
-                    CITRUS | {"id": 7},
+                    CLOUDY | {"id": 7},
+                    CITRUS | {"id": 8},
                 ],
                 previews=PREVIEWS,
             )

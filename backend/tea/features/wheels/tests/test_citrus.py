@@ -15,6 +15,7 @@ from ..queries import read_seed
 from ..seeding import initialize_catalog, print_edition, seed, seed_shino
 from ..seeding.citrus import initialize_citrus
 from ..seeding.flowing import update_minimalist
+from ..seeding.mountains import add_cloudy_mountains
 from ..services import choose_default, publish_wheel, set_availability
 from ..snapshots import iter_leaf_eligibility, named_nodes
 
@@ -28,6 +29,7 @@ def stock():
     initialize_catalog()
     update_minimalist()
     seed_shino()
+    add_cloudy_mountains()
 
 
 class CitrusTests(TestCase):

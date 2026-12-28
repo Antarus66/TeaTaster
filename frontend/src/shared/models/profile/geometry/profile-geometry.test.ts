@@ -39,7 +39,7 @@ it('projects the wide midpoint of each glazed sector independently of compact la
       { number: 3, picks: ['a0'], fields: [], intensities: { a0: 2 as const } },
     ],
   };
-  const { planes } = profileGeometry(data, true);
+  const { planes } = profileGeometry(data, 'flowing');
   const wide = flowingLayout(tree, false).families.flatMap((f) => f.parts[0].leaves);
   const compact = flowingLayout(tree, true).families[0].parts[0].leaves[0];
   expect(compact.angle).not.toBeCloseTo(wide[0].angle);
@@ -145,9 +145,9 @@ it('anchors numbered geometry to the wheel and preserves the gap before the firs
 });
 
 it('grounds live sessions without numbering them or moving recorded infusions', () => {
-  const [session] = profileGeometry(fixtures.session, false, 'wheel').planes;
+  const [session] = profileGeometry(fixtures.session, undefined, 'wheel').planes;
   const [review] = profileGeometry(fixtures.session).planes;
-  const [first] = profileGeometry(fixtures.levels, false, 'wheel').planes;
+  const [first] = profileGeometry(fixtures.levels, undefined, 'wheel').planes;
   expect(session.number).toBeUndefined();
   expect(first.number).toBe(1);
   expect(session.points).toEqual(review.points.map((point) => ({ ...point, y: 0 })));
@@ -159,7 +159,7 @@ it('grounds live sessions without numbering them or moving recorded infusions', 
     expect([...plane.points, ...plane.outline].every((vertex) => vertex.y === 0)).toBe(true);
   }
 
-  expect(profileGeometry(fixtures.sparse, false, 'wheel').planes).toEqual(
+  expect(profileGeometry(fixtures.sparse, undefined, 'wheel').planes).toEqual(
     profileGeometry(fixtures.sparse).planes,
   );
 });

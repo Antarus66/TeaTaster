@@ -1,41 +1,32 @@
+const { pattern } = require('#browser/shared/api/protocol.js');
 const { enableStyles } = require('#browser/profile/styleFlag.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 const { read } = require('#browser/shared/fixture.js');
 
-test('administrator switches update the picker without replacing a tasting', async ({
-  page,
-  newPage,
-}) => {
-  test.skip(!process.env.MOCK_OAUTH || !process.env.TEST_ADMIN_PASSWORD);
-  test.setTimeout(60_000);
+async function setEnabled(control, checked) {
+  if ((await control.isChecked()) !== checked) await control.click();
 
+  await expect(control).toBeChecked({ checked });
+}
+
+async function openCatalog(page, newPage) {
   const admin = await newPage();
-  const minimal = admin.getByRole('switch', { name: 'Glazed Cup' });
-  const room = admin.getByRole('switch', { name: 'Tea Room' });
   const shino = admin.getByRole('switch', { name: 'Shino' });
-  const ripple = admin.getByRole('switch', { name: /Ripple pools/ });
-  const brush = admin.getByRole('switch', { name: /Brush wakes/ });
-  const folds = admin.getByRole('switch', { name: /Paper folds/ });
-  const trigger = page.locator('[data-trigger=gallery]');
-  const gallery = page.getByRole('dialog');
-  const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
-  async function setEnabled(control, checked) {
-    if ((await control.isChecked()) !== checked) await control.click();
-
-    await expect(control).toBeChecked({ checked });
-  }
-
+  const minimal = admin.getByRole('switch', { name: 'Glazed Cup' });
   await admin.goto('/admin/tea/wheel/');
   await admin.locator('#id_username').fill('browser-admin');
   await admin.locator('#id_password').fill(process.env.TEST_ADMIN_PASSWORD);
   await admin.getByRole('button', { name: 'Log in' }).click();
   await admin.getByRole('link', { name: 'Wheel availability' }).click();
-  await expect(admin.getByRole('switch')).toHaveCount(8);
+  await expect(admin.getByRole('switch')).toHaveCount(9);
   await expect(admin.locator('svg[data-flowing=true]')).toBeVisible();
   await expect(shino).toBeDisabled();
-  await expect(admin.getByRole('status')).toContainText('8 / 8');
+  await expect(admin.getByRole('status')).toContainText('9 / 9');
 
+  const trigger = page.locator('[data-trigger=gallery]');
+  const gallery = page.getByRole('dialog');
+  const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
   await enableStyles(page);
   await page.goto('/new-degustation');
   await expect(trigger).toHaveAccessibleName(/Shino/);
@@ -44,14 +35,82 @@ test('administrator switches update the picker without replacing a tasting', asy
   const before = await draft();
   expect(before).toBeTruthy();
 
+  return { admin, minimal, shino, trigger, gallery, before, draft };
+}
+
+test('Cloudy Mountains stays pinned after hiding, a default change and a lost session', async ({
+  page,
+  newPage,
+}) => {
+  test.skip(!process.env.MOCK_OAUTH || !process.env.TEST_ADMIN_PASSWORD);
+  test.setTimeout(60_000);
+
+  const { admin, shino, trigger, gallery, before, draft } = await openCatalog(page, newPage);
+  const cloudy = admin.getByRole('switch', { name: 'Cloudy Mountains' });
+  try {
+    await admin.getByRole('button', { name: 'Set as default · Cloudy Mountains' }).click();
+    await expect(cloudy).toBeDisabled();
+    const guest = await newPage();
+    await guest.goto('/');
+    await expect(guest.locator('svg[data-artwork=cloudy-mountains]')).toBeVisible();
+    await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
+    await guest.goto('/new-degustation');
+    await expect(guest.locator('svg[data-artwork=cloudy-mountains]')).toBeVisible();
+    await expect(trigger).toHaveAccessibleName(/Shino/);
+    expect(await draft()).toBe(before);
+    await admin.getByRole('button', { name: 'Set as default · Shino' }).click();
+    await expect(shino).toBeDisabled();
+    await guest.locator('[data-ring=outer][aria-label=Lemon]').press('3');
+    await expect(guest.locator('.tray [data-intensity]')).toHaveText('3');
+    const pinned = await guest.evaluate(() => localStorage.getItem('tea.drafts'));
+    expect(JSON.parse(pinned).slots.guest[0].wheel.revision).toBe(4);
+    await setEnabled(cloudy, false);
+    await guest.reload();
+    await expect(guest.locator('svg[data-artwork=cloudy-mountains]')).toBeVisible();
+    await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
+    await expect(guest.locator('.tray [data-intensity]')).toHaveText('3');
+    expect(await guest.evaluate(() => localStorage.getItem('tea.drafts'))).toBe(pinned);
+    await trigger.click();
+    await expect(gallery.locator('[data-choose]')).toHaveCount(3);
+    await expect(gallery.locator('[data-choose=cloudy-mountains]')).toHaveCount(0);
+    await guest.route(pattern('session/'), (route) => route.abort());
+    await guest.reload();
+    await expect(guest.getByText('Retry session')).toBeVisible();
+    await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
+    expect(await guest.evaluate(() => localStorage.getItem('tea.drafts'))).toBe(pinned);
+    await page.keyboard.press('Escape');
+  } finally {
+    await setEnabled(cloudy, true);
+
+    if (await shino.isEnabled()) {
+      await admin.getByRole('button', { name: 'Set as default · Shino' }).click();
+      await expect(shino).toBeDisabled();
+    }
+  }
+});
+
+test('administrator switches update the picker without replacing a tasting', async ({
+  page,
+  newPage,
+}) => {
+  test.skip(!process.env.MOCK_OAUTH || !process.env.TEST_ADMIN_PASSWORD);
+  test.setTimeout(60_000);
+
+  const { admin, minimal, trigger, gallery, before, draft } = await openCatalog(page, newPage);
+  const shino = admin.getByRole('switch', { name: 'Shino' });
+  const room = admin.getByRole('switch', { name: 'Tea Room' });
+  const ripple = admin.getByRole('switch', { name: /Ripple pools/ });
+  const brush = admin.getByRole('switch', { name: /Brush wakes/ });
+  const folds = admin.getByRole('switch', { name: /Paper folds/ });
   try {
     await setEnabled(room, false);
     await setEnabled(ripple, false);
     await admin.reload();
-    await expect(admin.getByRole('status')).toContainText('6 / 8');
+    await expect(admin.getByRole('status')).toContainText('7 / 9');
     await trigger.click();
-    await expect(gallery.locator('[data-choose]')).toHaveCount(2);
+    await expect(gallery.locator('[data-choose]')).toHaveCount(3);
     await expect(gallery.locator('[data-choose=citrus]')).toBeVisible();
+    await expect(gallery.locator('[data-choose=cloudy-mountains]')).toBeVisible();
     await expect(gallery.locator('[data-choose=shino]')).toBeVisible();
     await expect(gallery.locator('[data-choose=room],[data-style=ripple]')).toHaveCount(0);
     await expect(gallery).not.toContainText(/Tea Room|T room|Minimalist/i);
@@ -72,7 +131,7 @@ test('administrator switches update the picker without replacing a tasting', asy
     await trigger.click();
     await expect(gallery.locator('[data-choose=room]')).toBeVisible();
     await expect(gallery.locator('[data-style=minimalist],[data-style=shino]')).toHaveCount(0);
-    await expect(gallery.locator('[data-style]')).toHaveCount(3);
+    await expect(gallery.locator('[data-style]')).toHaveCount(4);
     await page.keyboard.press('Escape');
     await expect(trigger).toHaveAccessibleName(/Shino/);
     expect(await draft()).toBe(before);
@@ -106,6 +165,6 @@ test('administrator switches update the picker without replacing a tasting', asy
     await setEnabled(ripple, true);
     await setEnabled(brush, true);
     await setEnabled(folds, true);
-    await expect(admin.getByRole('status')).toContainText('8 / 8');
+    await expect(admin.getByRole('status')).toContainText('9 / 9');
   }
 });

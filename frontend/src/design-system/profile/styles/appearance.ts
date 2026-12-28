@@ -1,6 +1,6 @@
 import type { ProfileSurface } from '@/design-system/profile/projection/paint';
 import { createContext, useContext, useState } from 'react';
-import { identifiesCitrus, isCitrus, isFlowing } from '@/shared/models/wheel';
+import { resolveDrawing, familyDrawing, type FamilyDrawing } from '@/shared/models/wheel';
 import {
   included,
   isPremium,
@@ -14,7 +14,7 @@ import type { ProfileRoute } from '@/shared/types/profile';
 type Appearance = {
   surface?: ProfileSurface;
   style: TastingStyle;
-  flowing?: boolean;
+  face?: FamilyDrawing;
   recover?: () => void;
 };
 export const AppearanceContext = createContext<Appearance>({ style: 'classic' });
@@ -25,17 +25,15 @@ export function drawing(
   mode: ProfileRoute['mode'],
   revision?: number,
 ) {
-  if (isCitrus(edition, revision)) return 'citrus';
+  const face = resolveDrawing(edition, revision);
 
-  if (identifiesCitrus(edition)) return;
+  if (!face) return;
 
-  if (isFlowing(edition, revision)) return 'minimalist';
+  if (face === 'cloudy-mountains' || face === 'citrus') return face;
 
-  if (revision !== undefined && revision !== 1 && revision !== 2) return;
+  if (face === 'flowing') return 'minimalist';
 
   if (!edition) return 'classic';
-
-  if (edition.artwork_version !== 1) return;
 
   if (isPremium(edition.style) && mode === 'review') return edition.style;
 
@@ -56,7 +54,7 @@ export function useEditionAppearance(
   }
   return {
     style: failed ? ('classic' as const) : style,
-    flowing: isFlowing(edition, revision),
+    face: failed ? undefined : familyDrawing(edition, revision),
     recover,
     failed,
   };

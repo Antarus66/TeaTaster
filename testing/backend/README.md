@@ -23,8 +23,11 @@ the empty `0017_merge_styles_and_terms` merge migration and the
 `0018_wheel_catalog` data migration. Migration `0019_wheel_availability`
 adds an initially empty list of hidden choices. Migration
 `0020_termsnoticedismissal` starts with no dismissed notices and preserves receipts. Migration `0020_shino` publishes Shino without changing the default.
-Migration `0021_merge_shino_terms` joins both histories. The upgrade probe checks
-the new leaf and the rollback boundary. Keep the upgraded database for
+Migration `0021_merge_shino_terms` joins both histories. Migration
+`0022_merge_shino_mountains` joins that branch with `0021_cloudy_mountains`
+and preserves both style choices. Migration `0024_merge_citrus_mountains`
+joins that history with `0023_citrus_shino` and retains all six free styles.
+The upgrade probe checks both paths to the new leaf and the rollback boundary. Keep the upgraded database for
 read-only code rollback. Reversing the catalog migration would discard
 wheel membership and artwork information and is deliberately blocked.
 
@@ -57,11 +60,31 @@ independently reconstruct the subgroup order, colors, trilingual labels
 and UUID reuse from the two reviewed fixtures. The legacy baseline and
 migration digests remain in place.
 
+## Cloudy Mountains
+
+Install revision 4 readers in the API and browser together before advertising
+this wheel. Apply all migrations through `0024_merge_citrus_mountains`.
+A clean seed publishes Glazed Cup before Shino. On a populated installation,
+migration `0020_shino` can publish Shino first. Use the actual publication
+IDs returned by the catalog. Both paths offer Shino, Cloudy Mountains and
+Citrus in that order. Existing pins stay unchanged when Citrus was installed
+before Cloudy Mountains.
+Run `python manage.py seed_wheel` after migration to create the separate
+free publication from verified Glazed Cup memberships. A conflict message
+requires review of local edits. Existing publications, hidden choices,
+memberships and the current default survive subsequent runs.
+
+For rollback, an active staff superuser can select another enabled free
+default at `/admin/tea/wheel/availability/` and disable Cloudy Mountains
+there. Keep the compatible readers, migration, relations and publications.
+Check a pinned draft, owner detail and public grant after disabling. To
+offer the latest publication again, use the same administration page.
+
 ## Citrus publication
 
 Migration `0022_citrus` adds Citrus to the editor. Migration
 `0023_citrus_shino` preserves both choices when joining the two histories.
-After publication, the rollback guard stops a downgrade before either
+After publication, the guard on the final join stops a downgrade before either
 history is removed. An untouched catalog can still roll back to the
 `0018_wheel_catalog` boundary.
 
@@ -263,7 +286,10 @@ filters its alternatives and sample keys. Check both direct GET and POST
 access, CSRF, default protection, publication and competing updates in
 `tea/features/wheels/tests/test_availability.py`.
 
-All three premium wheels remain previews. Private reviews retain their
+With both `tasting_styles` and `premium_wheels` enabled, a member with a
+`premium_styles` grant can apply an enabled premium drawing while tasting.
+Other users with picker access see the sample viewer. The live drawing
+does not change the saved edition. Private reviews retain their
 published artwork even after a grant is revoked. For compatibility tests,
 a trusted operator can set the historical grant flag for an existing
 identity. Confirm the account's exact UUID

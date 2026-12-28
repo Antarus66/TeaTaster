@@ -1,5 +1,5 @@
 .free.free {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(204px, 1fr));
 }
 
 .free button.card.card {

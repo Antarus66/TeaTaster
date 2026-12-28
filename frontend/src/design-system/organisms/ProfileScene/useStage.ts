@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { shinoAngles } from '@/shared/models/wheel';
+import { shinoAngles, type FamilyDrawing } from '@/shared/models/wheel';
 import { profileGeometry } from '@/shared/models/profile';
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
@@ -93,7 +93,7 @@ function useStageModel(
   data: SceneProps['data'],
   state: SceneProps['state'],
   mode: SceneProps['mode'],
-  layoutKind?: boolean | 'citrus',
+  face?: FamilyDrawing,
 ) {
   const { t, i18n } = useTranslation();
   const { selection } = state;
@@ -103,11 +103,11 @@ function useStageModel(
     () =>
       profileGeometry(
         data,
-        layoutKind,
+        face,
         placement,
         style === 'shino' && data.tree ? shinoAngles(data.tree) : undefined,
       ),
-    [data, style, layoutKind, placement],
+    [data, style, face, placement],
   );
   const labels = useMemo(
     () =>
@@ -116,11 +116,11 @@ function useStageModel(
           leaf.id,
           {
             name: leaf.label(i18n.language),
-            color: layoutKind === 'citrus' ? citrusPigment(leaf) : leaf.getColor(),
+            color: face === 'citrus' ? citrusPigment(leaf) : leaf.getColor(),
           },
         ]),
       ),
-    [model, i18n.language, layoutKind],
+    [model, i18n.language, face],
   );
 
   const selected = useMemo(
@@ -270,10 +270,10 @@ export function useStage({
   towerFailed = failed,
   factory,
 }: StageProps) {
-  const { style, recover, flowing, surface: override } = useAppearance();
-  const layoutKind = style === 'citrus' ? 'citrus' : flowing;
+  const { style, recover, face, surface: override } = useAppearance();
+  const flowing = face === 'flowing';
   // Only uniformly spaced editions can recover using the classic disk.
-  const projectionFailure = !layoutKind && style !== 'classic' && recover ? recover : failed;
+  const projectionFailure = !face && style !== 'classic' && recover ? recover : failed;
   const petals = usePaintedPetals(style === 'shino' && !override);
   const surface = override ?? petals.surface;
   const { t, i18n } = useTranslation();
@@ -286,7 +286,7 @@ export function useStage({
   const tip = useRef<HTMLOutputElement>(null);
   const drag = useRef<Drag | null>(null);
   const marks = useRef<Mark[]>([]);
-  const profile = useStageModel(data, state, mode, layoutKind);
+  const profile = useStageModel(data, state, mode, face);
   const { model, labels } = profile;
   const glaze = useMemo(
     () => (flowing ? glazeData(model, selection) : undefined),
@@ -446,7 +446,7 @@ export function useStage({
 
   return {
     ...profile,
-    flowing,
+    face,
     layer,
     showLayer,
     t,

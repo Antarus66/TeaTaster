@@ -39,7 +39,7 @@ def _categories(artwork):
             yield f"flowing-group-{i}-{j}", key, j, group, notes
 
 
-def _check_stock(wheel, version, *, active=True):
+def verified_stock_groups(wheel, version, *, active=True):
     """Check the frozen tree, editable relations and aliases."""
     artwork = version.edition.get("artwork_version")
     expected = dict(
@@ -103,11 +103,11 @@ def update_minimalist(*, restore=False):
     if len(versions) != (2 if restore else 1):
         return SKIPPED
     try:
-        original = _check_stock(wheel, versions[0], active=not restore)
+        original = verified_stock_groups(wheel, versions[0], active=not restore)
         if restore:
             if versions[1].revision != 3:
                 return SKIPPED
-            _check_stock(wheel, versions[1])
+            verified_stock_groups(wheel, versions[1])
     except ValidationError:
         return SKIPPED
     if restore:

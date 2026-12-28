@@ -1,3 +1,4 @@
+const { enableStyles } = require('#browser/profile/styleFlag.js');
 const { pattern } = require('#browser/shared/api/protocol.js');
 const { reject } = require('#browser/shared/api/mocks.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
@@ -126,66 +127,89 @@ test.describe('phone intensity', () => {
   });
 });
 
-test('tracked and session values survive offline edits, guest claim, rejection and exact retry', async ({
-  page,
-  context,
-}) => {
-  test.skip(!process.env.MOCK_OAUTH);
+for (const drawing of ['minimalist', 'cloudy-mountains']) {
+  test(
+    (drawing === 'minimalist' ? '' : 'Cloudy Mountains ') +
+      'tracked and session values survive offline edits, guest claim, rejection and exact retry',
+    async ({ page, context }) => {
+      test.skip(!process.env.MOCK_OAUTH);
 
-  await page.goto('/new-degustation');
-  const track = page.getByLabel('Track infusions');
-  await track.click();
-  await expect(track).toBeChecked();
-  await context.setOffline(true);
-  await leaf(page).press('4');
-  await expect(marker(page)).toHaveText('4');
-  const number = page.getByLabel('Infusion number');
-  await number.fill('2');
-  await number.press('Enter');
-  await expect(number).toHaveValue('2');
-  await leaf(page).press('2');
-  await expect(marker(page)).toHaveText(['4', '2']);
-  await track.click();
-  await expect(track).not.toBeChecked();
-  await expect(marker(page)).toHaveCount(0);
-  await leaf(page).press('3');
-  await expect(marker(page)).toHaveText('3');
-  await context.setOffline(false);
-  await page.reload();
-  await expect(marker(page)).toHaveText('3');
-  await track.click();
-  await expect(track).toBeChecked();
-  await expect(marker(page)).toHaveText(['4', '2']);
-  await login(page);
-  await expect(marker(page)).toHaveText(['4', '2']);
-  await page.getByText('New tea').click();
-  await page.getByLabel('Tea name').fill('Intensity ' + Date.now());
-  await page.getByLabel('Tea type').selectOption({ label: 'Green' });
-  const bodies = [];
-  await page.route(pattern('tastings/'), async (route) => {
-    if (route.request().method() !== 'POST') return route.continue();
+      if (drawing === 'cloudy-mountains') await enableStyles(page);
 
-    bodies.push(route.request().postDataJSON());
+      await page.goto('/new-degustation');
 
-    if (bodies.length === 1) return reject(route, 400, 'Rejected');
+      if (drawing === 'cloudy-mountains') {
+        await page.locator('[data-trigger=gallery]').click();
+        await page.locator('[data-style=cloudy-mountains]').click();
+        await expect(page.locator('[data-trigger=gallery]')).toHaveAccessibleName(
+          /Cloudy Mountains/,
+        );
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () => JSON.parse(localStorage['tea.drafts']).slots.guest[0].wheel.revision,
+            ),
+          )
+          .toBe(4);
+      }
 
-    const response = await route.fetch();
+      await expect(page.locator('svg[data-artwork=' + drawing + ']')).toBeVisible();
+      const track = page.getByLabel('Track infusions');
+      await track.click();
+      await expect(track).toBeChecked();
+      await context.setOffline(true);
+      await leaf(page).press('4');
+      await expect(marker(page)).toHaveText('4');
+      const number = page.getByLabel('Infusion number');
+      await number.fill('2');
+      await number.press('Enter');
+      await expect(number).toHaveValue('2');
+      await leaf(page).press('2');
+      await expect(marker(page)).toHaveText(['4', '2']);
+      await track.click();
+      await expect(track).not.toBeChecked();
+      await expect(marker(page)).toHaveCount(0);
+      await leaf(page).press('3');
+      await expect(marker(page)).toHaveText('3');
+      await context.setOffline(false);
+      await page.reload();
+      await expect(page.locator('svg[data-artwork=' + drawing + ']')).toBeVisible();
+      await expect(marker(page)).toHaveText('3');
+      await track.click();
+      await expect(track).toBeChecked();
+      await expect(marker(page)).toHaveText(['4', '2']);
+      await login(page);
+      await expect(marker(page)).toHaveText(['4', '2']);
+      await page.getByText('New tea').click();
+      await page.getByLabel('Tea name').fill('Intensity ' + Date.now());
+      await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+      const bodies = [];
+      await page.route(pattern('tastings/'), async (route) => {
+        if (route.request().method() !== 'POST') return route.continue();
 
-    if (bodies.length === 2) return route.abort();
+        bodies.push(route.request().postDataJSON());
 
-    await route.fulfill({ response });
-  });
-  const save = page.getByText('Save tasting', { exact: true });
-  await save.click();
-  await expect(page.getByText(/Could not save/)).toBeVisible();
-  await expect(marker(page)).toHaveText(['4', '2']);
-  await save.click();
-  await expect(page.getByText(/Save not confirmed/)).toBeVisible();
-  await page.reload();
-  await expect(page.locator('[data-ring][role=button]')).toHaveCount(0);
-  await page.getByText('Retry save').click();
-  await expect(page).toHaveURL(/saved=/);
-  expect(bodies[2]).toEqual(bodies[1]);
-  const key = bodies[1].groups[0].picks[0];
-  expect(bodies[1].groups.map((g) => g.intensities)).toEqual([{ [key]: 4 }, { [key]: 2 }]);
-});
+        if (bodies.length === 1) return reject(route, 400, 'Rejected');
+
+        const response = await route.fetch();
+
+        if (bodies.length === 2) return route.abort();
+
+        await route.fulfill({ response });
+      });
+      const save = page.getByText('Save tasting', { exact: true });
+      await save.click();
+      await expect(page.getByText(/Could not save/)).toBeVisible();
+      await expect(marker(page)).toHaveText(['4', '2']);
+      await save.click();
+      await expect(page.getByText(/Save not confirmed/)).toBeVisible();
+      await page.reload();
+      await expect(page.locator('[data-ring][role=button]')).toHaveCount(0);
+      await page.getByText('Retry save').click();
+      await expect(page).toHaveURL(/saved=/);
+      expect(bodies[2]).toEqual(bodies[1]);
+      const key = bodies[1].groups[0].picks[0];
+      expect(bodies[1].groups.map((g) => g.intensities)).toEqual([{ [key]: 4 }, { [key]: 2 }]);
+    },
+  );
+}

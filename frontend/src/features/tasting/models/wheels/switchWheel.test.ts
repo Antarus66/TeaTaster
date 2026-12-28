@@ -78,6 +78,50 @@ test.each([true, false])('an edition survives recovery with tracking %s', (track
   });
 });
 
+test.each([true, false])(
+  'Glazed Cup and Cloudy Mountains preserve all assignments with tracking %s',
+  (tracking) => {
+    const glaze = { ...minimal, artwork_version: 2 };
+    const mist = {
+      key: 'cloudy-mountains',
+      style: 'cloudy-mountains',
+      name: 'Cloudy Mountains',
+      artwork_version: 1,
+    };
+    const from = { ...glaze, id: 5 };
+    const to = { ...mist, id: 6 };
+    const offers = [from, to];
+    const group = {
+      ...family,
+      cs: 'Citrus',
+      children: [
+        { ...fruit, cs: 'Limetka' },
+        { ...flower, cs: 'Lípa' },
+      ],
+    };
+    const root = { ...wheel.root, children: [{ ...group, id: 'family', children: [group] }] };
+    const original = {
+      ...wheel,
+      id: from.id,
+      root,
+      revision: 3,
+      edition: glaze,
+      alternatives: offers,
+    };
+    const mountains = { ...wheel, id: to.id, root, revision: 4, edition: mist };
+    const draft = { ...source, wheel: original, tracking };
+    const chosen = switchWheel(draft, mountains, to, offers);
+    expect(chosen).toEqual({ ...draft, wheel: { ...mountains, alternatives: offers } });
+    expect(submission(chosen)).toEqual({ ...submission(draft), wheel: to.id });
+    write({ schema: 4, slots: { guest: [chosen] } });
+    const [offline] = load(true).slots.guest;
+    expect(offline).toEqual(chosen);
+    const retry = { ...offline, pending: submission(offline) };
+    expect(switchWheel(retry, original, from, offers)).toBe(retry);
+    expect(switchWheel(offline, original, from, offers)).toEqual(draft);
+  },
+);
+
 test('new IDs with identical labels remove all selections even when tracking is off', () => {
   const draft = { ...source, tracking: false };
   const root = { ...wheel.root, children: [{ ...fruit, id: 'new' }] };

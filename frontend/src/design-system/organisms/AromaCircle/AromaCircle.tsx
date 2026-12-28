@@ -2,7 +2,7 @@ import type { ProfileGroup } from '@/shared/types/profile';
 import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { layout, type Aroma, type AromaTree } from '@/shared/models/wheel';
+import { layout, type Aroma, type AromaTree, type FamilyDrawing } from '@/shared/models/wheel';
 
 import type { WheelEdition } from '@/shared/types/wheel';
 import { drawing, useAppearance } from '@/design-system/profile/styles/appearance';
@@ -28,7 +28,7 @@ type Props = {
   preview?: boolean;
   previewEdition?: WheelEdition;
   miniature?: boolean;
-  flowing?: boolean;
+  face?: FamilyDrawing;
   projection?: boolean;
   infusion?: ProfileGroup;
   fanOpening?: number;
@@ -89,10 +89,13 @@ export default function AromaCircle(props: Props) {
   const model = useMemo(() => layout(aromaTree), [aromaTree]);
   const { outer, taste, character, spans, levels } = model;
   const { style } = useAppearance();
-  const flowing = props.flowing && !isPremium(style);
-  const motif = flowing
-    ? 'minimalist'
-    : artwork[preview ? (drawing(props.previewEdition, 'live') ?? 'classic') : style];
+  const face = isPremium(style) ? undefined : props.face;
+  const motif =
+    face === 'cloudy-mountains' || face === 'citrus'
+      ? face
+      : face
+        ? 'minimalist'
+        : artwork[preview ? (drawing(props.previewEdition, 'live') ?? 'classic') : style];
   const editor = useIntensity(outer, intensity);
   const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
 
@@ -120,7 +123,7 @@ export default function AromaCircle(props: Props) {
     '--fan-hinge': fan && `${50 + fan.hinge / 10}%`,
   };
   const viewBox =
-    motif === 'shino'
+    motif === 'cloudy-mountains' || motif === 'shino'
       ? '-494 -494 988 988'
       : motif === 'citrus'
         ? projection
@@ -128,7 +131,7 @@ export default function AromaCircle(props: Props) {
           : '-494 -494 988 988'
         : motif === 'classic'
           ? '-1060 -1060 2120 2120'
-          : motif === 'minimalist' && !flowing
+          : motif === 'minimalist' && !face
             ? '-510 -510 1020 1020'
             : '-500 -500 1000 1000';
   const choices = {
@@ -152,15 +155,16 @@ export default function AromaCircle(props: Props) {
         height={width}
         viewBox={viewBox}
         data-artwork={motif}
-        data-flowing={flowing}
+        data-flowing={face === 'flowing' || undefined}
         data-aroma-wheel=""
         aria-label={t('ui.wheel')}
         onPointerDown={touch.rememberTouch}
         onPointerCancel={touch.clearTouch}
         onClickCapture={touch.redirectClick}
       >
-        {flowing ? (
+        {(face && face !== 'citrus') || motif === 'cloudy-mountains' ? (
           <Flowing
+            face={face ?? 'cloudy-mountains'}
             tree={aromaTree}
             width={width}
             choices={choices}

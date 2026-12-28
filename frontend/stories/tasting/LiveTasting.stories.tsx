@@ -11,6 +11,7 @@ import {
   flowingDraft,
   liveDraft,
   LiveFixture,
+  mountainDraft,
   teaCeremony,
 } from '@stories/tasting/LiveFixture';
 
@@ -553,6 +554,59 @@ export const FlowingPending: Story = {
 export const FlowingRecovery: Story = {
   ...RejectedSave,
   args: { ...RejectedSave.args, ...glazed, draft: waiting },
+};
+
+export const CloudyMountains: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  args: { draft: mountainDraft },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-trigger=gallery]')).toBeVisible(),
+    );
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector('svg[data-artwork=cloudy-mountains] image'),
+      ).toBeInTheDocument(),
+    );
+  },
+};
+
+export const CloudyGuest: Story = {
+  ...CloudyMountains,
+  args: { draft: { ...mountainDraft, owner: 'guest', tea: undefined } },
+};
+
+export const CloudyPhone: Story = {
+  ...FlowingPhone,
+  args: { draft: mountainDraft },
+};
+
+export const CloudyStylesOff: Story = {
+  args: { draft: mountainDraft, stylesEnabled: false },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelector('svg[data-artwork=cloudy-mountains]')).toBeVisible(),
+    );
+    await expect(canvasElement.querySelector('[data-trigger=gallery]')).toBeNull();
+  },
+};
+
+export const CloudyMissingDecision: Story = {
+  ...CloudyStylesOff,
+  args: { draft: mountainDraft, stylesEnabled: null },
+};
+
+const pendingMountains = { ...mountainDraft, pending: submission(mountainDraft) };
+
+export const CloudyPending: Story = {
+  ...UnconfirmedRetry,
+  globals: { locale: 'cs' },
+  args: { ...UnconfirmedRetry.args, draft: pendingMountains },
+};
+
+export const CloudyRecovery: Story = {
+  ...RejectedSave,
+  args: { ...RejectedSave.args, draft: pendingMountains },
 };
 
 const glazedDraft = {

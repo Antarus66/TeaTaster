@@ -4,12 +4,14 @@ from django.db import transaction
 from tea.features.wheels.seeding import (
     initialize_catalog,
     print_edition,
+    refresh_labels,
     refresh_offers,
     seed,
     seed_shino,
 )
 from tea.features.wheels.seeding.citrus import initialize_citrus
 from tea.features.wheels.seeding.flowing import update_minimalist
+from tea.features.wheels.seeding.mountains import add_cloudy_mountains
 
 
 class Command(BaseCommand):
@@ -31,9 +33,12 @@ class Command(BaseCommand):
         seed()
         print_edition()
         fresh = initialize_catalog(premium=True)
+        refresh_labels()
         if warning := update_minimalist():
             self.stderr.write(warning)
         seed_shino()
+        if warning := add_cloudy_mountains():
+            self.stderr.write(warning)
         initialize_citrus()
         if fresh:
             from tea.features.wheels.models import Head, Wheel

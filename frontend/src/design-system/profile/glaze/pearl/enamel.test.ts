@@ -5,7 +5,7 @@ import { profileGeometry } from '@/shared/models/profile';
 import { glazeData, type Glaze } from '@/design-system/profile/glaze/contract';
 import { enamel } from '@/design-system/profile/glaze/pearl/enamel';
 
-const model = profileGeometry(glazedCup, true);
+const model = profileGeometry(glazedCup, 'flowing');
 const size = 96;
 
 function render(glaze: Glaze) {
@@ -49,7 +49,7 @@ test('one trail ends at the strongest visible pearl and shortens when filtered',
 
   const group = glazeData(model, { kind: 'group', number: 1 });
   const onlyFirst = glazeData(
-    profileGeometry({ ...glazedCup, groups: glazedCup.groups.slice(0, 1) }, true),
+    profileGeometry({ ...glazedCup, groups: glazedCup.groups.slice(0, 1) }, 'flowing'),
     { kind: 'all' },
   );
   const single = render(onlyFirst);

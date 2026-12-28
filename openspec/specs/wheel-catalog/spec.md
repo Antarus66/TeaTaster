@@ -103,7 +103,7 @@ Administrators SHALL be able to compose wheels from independently stored familie
 
 #### Scenario: Initialize and extend
 - **WHEN** an installation initializes or upgrades
-- **THEN** Shino becomes the enabled default on initialization and on the one-time tier upgrade. Tea Room stays free where permitted. Glazed Cup and Lotus folio become premium editions
+- **THEN** Shino becomes the enabled default on initialization and on the one-time tier upgrade. Cloudy Mountains and Citrus remain free, as does Tea Room where permitted. Glazed Cup and Lotus folio become premium editions
 - **AND** the original 144-aroma Minimalist remains available to pinned drafts and results, while new Glazed Cup tastings use the 136-aroma Glazed Cup publication in the same slot
 - **AND** Tea Room preserves the established catalog and Lotus folio shares its aroma identities
 - **AND** the upgrade preserves earlier wheel versions for drafts and saved results. Subsequent publication respects the administrator’s visibility settings and default
@@ -189,6 +189,31 @@ The catalog SHALL expose a complete publication atomically, preserve local custo
 #### Scenario: Independent wheels
 - **WHEN** the update runs twice and an earlier Tea Room or Lotus folio result is opened
 - **THEN** both earlier wheels keep their hierarchy, order, colors, artwork and selections, and the second update creates no extra versions or choices
+
+### Requirement: Independent Cloudy Mountains publication
+The catalog SHALL publish Cloudy Mountains as a separate enabled free wheel with its own immutable publication and drawing. The stock edition SHALL reuse the same ordered families, subgroups, aromas, localized labels and underlying colors as stock Glazed Cup. Installing the wheel MUST preserve valid administrator decisions.
+
+#### Scenario: Publish the standard edition
+- **WHEN** a standard installation publishes Cloudy Mountains for the first time
+- **THEN** it has its own identity and publication ID, distinct from Glazed Cup
+- **AND** all 16 families, 44 subgroups and 136 aromas have the same stable identities and English, Ukrainian and Czech labels across the two stock drawings
+- **AND** only individual aromas can carry picks and intensity, including the 12 aromas in Fresh fruit
+- **AND** the existing default, hidden offers and premium restrictions remain in effect
+
+#### Scenario: Administer the two publications separately
+- **WHEN** an authorized administrator changes one wheel’s availability or publishes a later composition for that wheel
+- **THEN** the other wheel keeps its publication and availability
+- **AND** both earlier publications remain readable by their own IDs
+- **WHEN** the administrator makes the enabled Cloudy Mountains publication the default
+- **THEN** subsequent starts use it even with the picker off and no existing draft or result changes
+
+#### Scenario: Reconcile without destroying local work
+- **WHEN** setup runs again after an administrator edits or hides Cloudy Mountains
+- **THEN** it preserves those edits and settings without duplicate identities, memberships or publications
+- **WHEN** the first installation encounters a conflicting identity or incompatible local source memberships
+- **THEN** it reports the conflict and leaves the existing catalog usable without a partial Cloudy Mountains offer
+- **WHEN** publication fails partway through
+- **THEN** no partially created wheel or membership is visible and a retry can safely publish once
 
 ### Requirement: Independent Shino publication
 The catalog SHALL publish Shino as a free edition with key and style `shino`, artwork version 1 and its own ordered families and subgroups. After the tier upgrade, reseeding MUST preserve the chosen free default and existing publications.

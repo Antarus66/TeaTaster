@@ -1,5 +1,5 @@
 import { citrusPigment } from '@/design-system/profile/styles/citrus';
-import { shinoAngles } from '@/shared/models/wheel';
+import { shinoAngles, type FamilyDrawing } from '@/shared/models/wheel';
 import { glazeData } from '@/design-system/profile/glaze/contract';
 import { paint, type ProfileSurface } from '@/design-system/profile/projection/paint';
 import {
@@ -20,7 +20,8 @@ import {
   minimalTree,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
-export type PreviewKey = 'shino' | 'citrus' | 'minimal' | 'room' | 'lotus' | PremiumStyle;
+export type PreviewKey =
+  'shino' | 'citrus' | 'minimal' | 'room' | 'lotus' | 'cloudy-mountains' | PremiumStyle;
 
 export function presentation(key: PreviewKey): TastingStyle {
   return key === 'minimal' ? 'minimalist' : key === 'room' ? 'classic' : key;
@@ -29,15 +30,19 @@ export function presentation(key: PreviewKey): TastingStyle {
 const spring = { tracking: true, groups: infusions };
 const standard = profileGeometry({ ...spring, tree: profileTree });
 const minimal = profileGeometry({ ...spring, tree: minimalTree });
-const glazed = profileGeometry({ ...spring, tree: flowingTree }, true);
+const shared = { ...spring, tree: flowingTree };
+const nested = {
+  flowing: profileGeometry(shared, 'flowing'),
+  citrus: profileGeometry(shared, 'citrus'),
+  'cloudy-mountains': profileGeometry(shared, 'cloudy-mountains'),
+};
 
 const shino = profileGeometry(
   { ...spring, tree: shinoTree },
-  false,
+  undefined,
   'raised',
   shinoAngles(shinoTree),
 );
-const citrus = profileGeometry({ ...spring, tree: flowingTree }, 'citrus');
 
 const view: ProfileState = {
   view: 'profile',
@@ -75,18 +80,16 @@ export function play(
   failed: () => void,
   setFanOpening: (progress: number) => void,
   currentSurface: () => ProfileSurface | undefined,
-  flowing = false,
+  face?: FamilyDrawing,
 ) {
-  const model =
-    key === 'citrus'
-      ? citrus
-      : flowing
-        ? glazed
-        : key === 'shino'
-          ? shino
-          : key === 'minimal'
-            ? minimal
-            : standard;
+  const flowing = face === 'flowing';
+  const model = face
+    ? nested[face]
+    : key === 'shino'
+      ? shino
+      : key === 'minimal'
+        ? minimal
+        : standard;
   const glaze = flowing ? glazeData(model, view.selection) : undefined;
   const labels = new Map(
     model.outer.map((leaf) => [

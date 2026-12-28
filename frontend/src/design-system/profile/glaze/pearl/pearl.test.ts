@@ -13,7 +13,7 @@ import { well, paintWell, paintPearls } from '@/design-system/profile/glaze/pear
 
 afterEach(() => vi.restoreAllMocks());
 
-const model = profileGeometry(glazedCup, true);
+const model = profileGeometry(glazedCup, 'flowing');
 const all = glazeData(model, { kind: 'all' });
 const labels = new Map(
   model.outer.map((leaf) => [leaf.id, { name: leaf.name, color: leaf.getColor() }]),
@@ -86,7 +86,7 @@ test('coincident recorded and unset intensities retain both targets and focused 
         { ...row, number: 2, intensities: { moss: 4 } },
       ],
     },
-    true,
+    'flowing',
   );
   const plan = frame(stops.profile);
   const marks = paintPearls(ctx, plan, glazeData(paired, { kind: 'all' }), labels);
@@ -142,7 +142,7 @@ test('edits, filters, replacement palettes and bounded density replace the cache
   const group = glazeData(model, { kind: 'group', number: 2 });
   expect(well(group, 64)).not.toBe(texture);
   const edited = glazeData(
-    profileGeometry({ ...glazedCup, groups: glazedCup.groups.slice(1) }, true),
+    profileGeometry({ ...glazedCup, groups: glazedCup.groups.slice(1) }, 'flowing'),
     all.selection,
   );
   expect(well(edited, 64)).not.toBe(texture);
@@ -154,7 +154,7 @@ test('edits, filters, replacement palettes and bounded density replace the cache
   const dense = glazeData(
     profileGeometry(
       { ...glazedCup, groups: [{ picks: model.outer.map((leaf) => leaf.id), fields: [] }] },
-      true,
+      'flowing',
     ),
     all.selection,
   );

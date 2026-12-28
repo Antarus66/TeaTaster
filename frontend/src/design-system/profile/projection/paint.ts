@@ -313,7 +313,13 @@ export function paint(
     return pearls;
   }
 
-  if (!surface && (style === 'classic' || style === 'minimalist' || style === 'shino')) {
+  const contours =
+    style === 'classic' ||
+    style === 'minimalist' ||
+    style === 'shino' ||
+    style === 'cloudy-mountains';
+
+  if (!surface && contours) {
     drawGrid(canvas, model, reveal);
   }
 
@@ -344,7 +350,7 @@ export function paint(
         trace,
       );
       ctx.restore();
-    } else if (style === 'classic' || style === 'minimalist' || style === 'shino') {
+    } else if (contours) {
       drawSurface(canvas, plane, strong, emphasis, body);
     } else if (style !== 'brush') {
       const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;

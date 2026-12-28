@@ -93,11 +93,26 @@ export const flowingDraft: Draft = {
   },
 };
 
+export const mountainDraft: Draft = {
+  ...flowingDraft,
+  wheel: {
+    ...flowingDraft.wheel,
+    id: 7,
+    edition: {
+      key: 'cloudy-mountains',
+      style: 'cloudy-mountains',
+      name: 'Cloudy Mountains',
+      artwork_version: 1,
+    },
+    revision: 4,
+  },
+};
+
 export const citrusDraft: Draft = {
   ...flowingDraft,
   wheel: {
     ...flowingDraft.wheel,
-    id: 6,
+    id: 8,
     edition: { key: 'citrus', name: 'Citrus', style: 'citrus', artwork_version: 1 },
     revision: 5,
   },
@@ -117,7 +132,12 @@ export const citrusDraft: Draft = {
   },
 };
 
-export const catalog = wheelCatalog(liveDraft);
+export const catalog = wheelCatalog(
+  liveDraft,
+  flowingDraft.wheel,
+  mountainDraft.wheel,
+  citrusDraft.wheel,
+);
 
 async function request<T>(path: string): Promise<T> {
   if (path === 'teas/') return { results: [spring.tea], next: null } as T;
@@ -163,7 +183,7 @@ export function LiveFixture({
   expanded?: boolean;
   granted?: boolean;
   premiumEnabled?: boolean;
-  stylesEnabled?: boolean;
+  stylesEnabled?: boolean | null;
   sessionFailed?: boolean;
   rejectSave?: boolean;
   beforeSave?: () => 'proceed' | 'review' | 'waiting';
@@ -191,11 +211,14 @@ export function LiveFixture({
   return (
     <SessionContext.Provider
       value={{
-        featureFlags: {
-          [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
-          [FEATURE_FLAGS.PREMIUM_WHEELS]: premiumEnabled,
-          [FEATURE_FLAGS.TASTING_STYLES]: !failed && stylesEnabled,
-        },
+        featureFlags:
+          stylesEnabled === null
+            ? undefined
+            : {
+                [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
+                [FEATURE_FLAGS.PREMIUM_WHEELS]: premiumEnabled,
+                [FEATURE_FLAGS.TASTING_STYLES]: !failed && stylesEnabled,
+              },
         user: draft.owner === 'guest' ? null : { ...user, premium_styles: granted },
         failed,
         login: openDialog,

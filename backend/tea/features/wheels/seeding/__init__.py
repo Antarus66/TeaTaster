@@ -1,5 +1,4 @@
 from django.apps import apps
-from django.conf import settings
 from django.db import transaction
 
 from ..models import CatalogNode, Head, Wheel
@@ -117,19 +116,18 @@ def initialize_catalog(registry=apps, *, premium=False):
     return True
 
 
-def refresh_offers():
-    """Update stock labels and handle an excluded former default."""
-    head = Head.objects.select_for_update().get(pk=1)
+def refresh_labels():
+    """Update stock names before creating any new publication."""
     Wheel.objects.filter(key="room", name="T room").update(name=room_edition()["name"])
     Wheel.objects.filter(key="minimal", name="Minimalist").update(name=GLAZED_CUP)
-    excluded = settings.EXCLUDED_WHEEL_KEYS
-    if (
-        not excluded
-        or not head.default_wheel_id
-        or head.default_wheel.key not in excluded
-    ):
-        return
+
+
+def refresh_offers():
+    """Resolve an unavailable default after adding all offers."""
+    head = Head.objects.select_for_update().get(pk=1)
     options = offered_editions(head.hidden_choices, free_only=True)
+    if not head.default_wheel_id or head.default_wheel_id in options:
+        return
     if not options:
         raise ValueError("Enable another free wheel before excluding the default.")
     preferred = (pk for pk, row in options.items() if row["key"] == "shino")

@@ -9,12 +9,15 @@ LAUNCH = ("tea", "0016_terms_receipt")
 MERGED = ("tea", "0017_merge_styles_and_terms")
 CATALOG = ("tea", "0018_wheel_catalog")
 DISMISSALS = ("tea", "0020_termsnoticedismissal")
+MOUNTAINS = ("tea", "0021_cloudy_mountains")
 COMBINED = ("tea", "0023_citrus_shino")
 CITRUS = ("tea", "0022_citrus")
+FULL_CATALOG = ("tea", "0024_merge_citrus_mountains")
 AVAILABILITY = ("tea", "0019_wheel_availability")
 DEFAULT = ("tea", "0022_shino_default")
 JOINED = ("tea", "0021_merge_shino_terms")
 SHINO = ("tea", "0020_shino")
+CATALOG_JOIN = ("tea", "0022_merge_shino_mountains")
 
 
 def check_history(start):
@@ -57,7 +60,7 @@ def check_history(start):
     assert other not in executor.loader.applied_migrations
     assert not executor.loader.graph.nodes[MERGED].operations
     assert not executor.loader.graph.nodes[JOINED].operations
-    assert executor.loader.graph.leaf_nodes("tea") == [COMBINED]
+    assert executor.loader.graph.leaf_nodes("tea") == [FULL_CATALOG]
     executor.migrate([CATALOG])
     executor = MigrationExecutor(connection)
     executor.migrate([AVAILABILITY])
@@ -67,9 +70,11 @@ def check_history(start):
     executor.migrate([branch])
     executor = MigrationExecutor(connection)
     assert not executor.migration_plan([branch])
-    executor.migrate([COMBINED])
-    executor = MigrationExecutor(connection)
-    assert not executor.migration_plan([COMBINED])
+    history = (JOINED, COMBINED) if start == STYLES else (MOUNTAINS, CATALOG_JOIN)
+    for step in (*history, FULL_CATALOG):
+        executor.migrate([step])
+        executor = MigrationExecutor(connection)
+        assert not executor.migration_plan([step])
     assert {
         STYLES,
         LAUNCH,
@@ -80,13 +85,17 @@ def check_history(start):
         SHINO,
         JOINED,
         DEFAULT,
+        MOUNTAINS,
+        CATALOG_JOIN,
         CITRUS,
         COMBINED,
+        FULL_CATALOG,
     } <= executor.loader.applied_migrations.keys()
-    models = executor.loader.project_state([COMBINED]).apps
-    style = models.get_model("tea", "Wheel")._meta.get_field("style")
-    assert ("citrus", "citrus") in style.choices
-    assert ("shino", "shino") in style.choices
+    models = executor.loader.project_state([FULL_CATALOG]).apps
+    styles = dict(models.get_model("tea", "Wheel")._meta.get_field("style").choices)
+    assert styles["cloudy-mountains"] == "cloudy-mountains"
+    assert styles["shino"] == "shino"
+    assert styles["citrus"] == "citrus"
     assert not models.get_model("tea", "TermsNoticeDismissal").objects.exists()
     restored = models.get_model("tea", "Identity").objects.get(user_id=user.pk)
     assert restored.pk == identity.pk and restored.premium_styles is (start == STYLES)
@@ -100,4 +109,4 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", COMBINED[1])
+    print("Verified", start[1], "through", FULL_CATALOG[1])

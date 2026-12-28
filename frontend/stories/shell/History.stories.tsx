@@ -23,7 +23,13 @@ import Collection from '@/pages/collection';
 import TastingBin from '@/features/history/components/TastingBin';
 
 import { choices, comparison, spring } from '@stories/review/springMist';
-import { catalog, citrusDraft, flowingDraft, liveDraft } from '@stories/tasting/LiveFixture';
+import {
+  catalog,
+  citrusDraft,
+  flowingDraft,
+  liveDraft,
+  mountainDraft,
+} from '@stories/tasting/LiveFixture';
 import { historicalWheel } from '@stories/review/historicalWheel';
 
 import listingStyles from '@/design-system/styles/layout/listing.module.css';
@@ -167,13 +173,15 @@ const meta = {
       };
     }
 
-    const edition = parameters.citrus
-      ? citrusDraft.wheel
-      : parameters.flowing
-        ? flowingDraft.wheel
-        : parameters.minimalist
-          ? catalog.draft.wheel
-          : liveDraft.wheel;
+    const edition = parameters.mountains
+      ? mountainDraft.wheel
+      : parameters.citrus
+        ? citrusDraft.wheel
+        : parameters.flowing
+          ? flowingDraft.wheel
+          : parameters.minimalist
+            ? catalog.draft.wheel
+            : liveDraft.wheel;
     const root = edition.root;
     const wheel = {
       ...edition,
@@ -384,6 +392,24 @@ export const FlowingGuestPhone: Story = {
       canvasElement.querySelectorAll('[data-family-browser] [data-strength-id]'),
     ).toHaveLength(12);
   },
+};
+
+export const CloudyMountains: Story = {
+  parameters: { guest: true, mountains: true },
+  render: () => <Home />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll('svg[data-artwork=cloudy-mountains] [data-tier=group]'),
+      ).toHaveLength(44),
+    );
+  },
+};
+
+export const CloudyMountainsPhone: Story = {
+  ...CloudyMountains,
+  globals: { viewport: { value: 'phone' }, locale: 'ua' },
+  play: FlowingGuestPhone.play,
 };
 
 export const Library: Story = {

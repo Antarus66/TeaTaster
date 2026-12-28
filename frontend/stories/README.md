@@ -137,6 +137,39 @@ wheel. Czech assignment opens the matrix. Pages / History / Czech history
 shows Citron and Citronová kůra under one ID. Preview language changes are
 local to the catalog. See the [review guide](../../openspec/changes/archive/2026-12-26-add-czech-language/terminology.md).
 
+
+## Cloudy Mountains
+
+Use the permanent `organisms-aroma-circle-cloudy-mountains--` stories.
+`overview` and `lemon` use the selected study's Orchid, Peach and Light
+honey fixture. `phone` and `phone-lemon` show the Ukrainian compact face.
+`compact` and `focused` straddle the 620 px boundary. `empty`, `read-only`
+and `missing-landscape` cover Czech inspection and graceful image failure.
+
+Check `organisms-profile-scene--cloudy-mountains-profile` and
+`organisms-profile-scene--cloudy-mountains-tower` for the detailed geometry.
+`organisms-style-gallery--cloudy-mountains` selects the fifth free card by
+keyboard. In that group compare One Free, Two Free, Without Tea Room, Free
+and Phone. Open `pages-administration-wheel-availability--cloudy-mountains`
+to switch defaults without altering the samples.
+
+For the full screens, open the following permanent Storybook IDs.
+
+- `pages-history--cloudy-mountains` shows the guest default. Append
+  `-phone` to open Fresh fruit and inspect its 12 choices.
+- `pages-tasting-wheels--desktop` and `pages-tasting-wheels--phone` show the
+  five local offers. In `pages-tasting-wheels--cloudy-mountains` the taster
+  switches from Glazed Cup and keeps every observation.
+- `pages-live-tasting--cloudy-mountains` has Orchid, Peach and Light honey
+  selected in infusion 2. Compare `cloudy-guest`, `cloudy-phone`,
+  `cloudy-styles-off`, `cloudy-missing-decision`, `cloudy-pending` and
+  `cloudy-recovery` under the same prefix.
+- `pages-review--cloudy-mountains` switches from All to the first infusion
+  and back. Compare `cloudy-profile`, `shared-cloudy-mountains`,
+  `shared-cloudy-tower` and `cloudy-missing-edition` under that prefix.
+  Public review uses the saved root and revision. A damaged private wheel
+  keeps the tasting details visible alongside Retry.
+
 ## Glazed Cup inspection
 
 In Pages / Review and Pages / Live tasting, **Pearl trails** and **Glaze

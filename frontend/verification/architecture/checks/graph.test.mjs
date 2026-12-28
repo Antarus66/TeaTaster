@@ -99,6 +99,27 @@ test('visits re-exports, type references, lazy imports, requires and CSS', () =>
   );
 });
 
+test('a gradient angle is not an import alongside CSS module dependencies', () => {
+  const paths = [];
+  graph(
+    new Map([
+      [
+        'src/styles/fan.css',
+        source(
+          'fan.css',
+          ".fan{mask-image:conic-gradient(from -96deg at 50% 54.2%,red,blue);background:url('paper.png');composes: base from 'brush.css';}",
+        ),
+      ],
+    ]),
+    () => {},
+    (_, name) => {
+      paths.push(name);
+      return undefined;
+    },
+  );
+  expect(paths).toEqual(['./paper.png', './brush.css']);
+});
+
 test('aliases work internally but cannot bypass a feature boundary', () => {
   const messages = [];
   graph(

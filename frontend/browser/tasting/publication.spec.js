@@ -70,6 +70,7 @@ test('admin publication during a guest tasting preserves the historical public r
       'minimal',
       'room',
       'lotus',
+      'cloudy-mountains',
       'citrus',
     ]);
     expect(before.edition.key).toBe('room');

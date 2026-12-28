@@ -1,38 +1,5 @@
 import { AromaTree } from '@/shared/models/wheel/AromaTree';
-import type { WheelEdition } from '@/shared/types/wheel';
-
-// Public results use revision alone. Admin preview rows may omit edition fields.
-export function isFlowing(edition?: Partial<WheelEdition>, revision?: number): boolean {
-  if (!edition) return revision === 3;
-
-  return (
-    edition.key === 'minimal' &&
-    edition.style === 'minimalist' &&
-    edition.artwork_version === 2 &&
-    (revision === undefined || revision === 3)
-  );
-}
-
-export const citrusRevision = 5;
-
-export function isCitrus(edition?: Partial<WheelEdition>, revision?: number): boolean {
-  if (!edition) return revision === citrusRevision;
-
-  return (
-    edition.key === 'citrus' &&
-    edition.style === 'citrus' &&
-    edition.artwork_version === 1 &&
-    (revision === undefined || revision === citrusRevision)
-  );
-}
-
-export function identifiesCitrus(edition: Partial<WheelEdition> | undefined): boolean {
-  return edition?.key === 'citrus' || edition?.style === 'citrus';
-}
-
-export function hasFamilyBrowser(edition?: Partial<WheelEdition>, revision?: number): boolean {
-  return isFlowing(edition, revision) || isCitrus(edition, revision);
-}
+import type { FamilyDrawing } from '@/shared/models/wheel/publication/edition';
 
 function categories(parent: AromaTree) {
   return parent.children.map((node) => {
@@ -80,13 +47,32 @@ function layoutBands(tree: AromaTree, compact: boolean, padding: number) {
 export function citrusLayout(tree: AromaTree, compact: boolean) {
   const families = layoutBands(tree, compact, compact ? 1 : 0.8);
   return compact
-    ? { compact, well: 187, split: 408, rim: 484, families }
-    : { compact, well: 131, split: 254, rim: 312, families };
+    ? { drawing: 'citrus' as const, compact, well: 187, split: 408, rim: 484, families }
+    : { drawing: 'citrus' as const, compact, well: 131, split: 254, rim: 312, families };
 }
 
-export function flowingLayout(tree: AromaTree, compact: boolean) {
-  const families = layoutBands(tree, compact, compact ? 1.3 : 1.05);
+export function compactWheel(drawing: FamilyDrawing, width: number) {
+  return width <= (drawing === 'flowing' ? 580 : 620);
+}
+
+export function flowingLayout(
+  tree: AromaTree,
+  compact: boolean,
+  drawing: FamilyDrawing = 'flowing',
+) {
+  if (drawing === 'citrus') return citrusLayout(tree, compact);
+
+  const mountains = drawing === 'cloudy-mountains';
+  const padding = mountains ? (compact ? 1 : 0.8) : compact ? 1.3 : 1.05;
+  const families = layoutBands(tree, compact, padding);
+
+  if (mountains) {
+    return compact
+      ? { drawing, compact, well: 166, split: 408, rim: 408, families }
+      : { drawing, compact, well: 126, split: 257, rim: 426, families };
+  }
+
   return compact
-    ? { compact, well: 170, split: 390, rim: 390, families }
-    : { compact, well: 127, split: 254, rim: 414, families };
+    ? { drawing, compact, well: 170, split: 390, rim: 390, families }
+    : { drawing, compact, well: 127, split: 254, rim: 414, families };
 }

@@ -43,6 +43,7 @@ class EditionTests(TestCase):
         cls.room = Wheel.objects.get(key="room")
         cls.lotus = Wheel.objects.get(key="lotus")
         cls.shino = Wheel.objects.get(key="shino")
+        cls.mountains = Wheel.objects.get(key="cloudy-mountains")
         cls.citrus = Wheel.objects.get(key="citrus")
 
     def test_published_choices_pinned_ids_and_complete_compositions(self):
@@ -59,6 +60,7 @@ class EditionTests(TestCase):
                     self.minimal,
                     self.room,
                     self.lotus,
+                    self.mountains,
                     self.citrus,
                 )
             ],
@@ -148,7 +150,7 @@ class EditionTests(TestCase):
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().default_wheel, self.room)
         self.assertEqual(self.client.get(CURRENT).json()["id"], self.room.current_id)
-        self.assertEqual(WheelVersion.objects.count(), 7)
+        self.assertEqual(WheelVersion.objects.count(), 8)
         Head.objects.update(current=None)
         self.assertEqual(self.client.get(CURRENT).status_code, 404)
 
@@ -167,7 +169,7 @@ class EditionTests(TestCase):
             with self.assertRaises(ValidationError):
                 choose_default(key)
             self.assertEqual(Head.objects.get().default_wheel, self.shino)
-        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 5)
+        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 6)
         self.shino.premium = True
         self.assertRaises(ValidationError, self.shino.full_clean)
 
@@ -276,7 +278,7 @@ class EditionTests(TestCase):
         self.assertEqual(current["id"], self.room.current_id)
         self.assertEqual(
             [option["key"] for option in current["alternatives"]],
-            ["shino", "room", "lotus", "citrus"],
+            ["shino", "room", "lotus", "cloudy-mountains", "citrus"],
         )
         pinned = self.client.get(f"/api/v2/wheels/{historical.pk}/").json()
         self.assertEqual(pinned["edition"], historical.edition)

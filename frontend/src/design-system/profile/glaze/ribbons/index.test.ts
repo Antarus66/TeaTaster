@@ -37,7 +37,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const model = profileGeometry(glazedCup, true);
+const model = profileGeometry(glazedCup, 'flowing');
 const all = glazeData(model, { kind: 'all' });
 const well = document.createElement('canvas');
 

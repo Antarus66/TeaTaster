@@ -6,13 +6,14 @@ import {
   artwork,
   premiumName,
   premium,
+  previewDrawing,
   isPublishedWheel,
   wheelName,
   type PublishedWheel,
   type PremiumStyle,
 } from '@/design-system/profile/styles/catalog';
 import { publicIdentity } from '@/shared/constants';
-import { isFlowing, isPremiumEdition } from '@/shared/models/wheel';
+import { familyDrawing, isPremiumEdition } from '@/shared/models/wheel';
 import { useTranslation } from 'react-i18next';
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { WheelPicker } from '@/design-system/profile/workspace';
@@ -25,13 +26,6 @@ type Props = {
   picker: WheelPicker;
   liveStyle?: { current?: PremiumStyle; choose: (style?: PremiumStyle) => void };
 };
-const drawings = {
-  minimalist: 'minimal',
-  classic: 'room',
-  lotus: 'lotus',
-  shino: 'shino',
-  citrus: 'citrus',
-} as const;
 
 export function StyleGallery({ edition, picker, liveStyle }: Props) {
   const { t } = useTranslation();
@@ -80,15 +74,15 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
   function tile(option: PublishedWheel) {
     const paidWheel = isPremiumEdition(option.key);
     const locked = paidWheel && !liveStyle;
-    const key = drawings[option.style];
-    const flowing = isFlowing(option);
+    const key = previewDrawing[option.style];
+    const face = familyDrawing(option);
     const active =
       !liveStyle?.current &&
       option.key === (edition?.key ?? 'room') &&
       (!edition ||
         (option.style === edition.style && option.artwork_version === edition.artwork_version));
     const title = wheelName(option, t);
-    const hint = flowing || key === 'citrus' ? 'flowingHint' : key + 'Hint';
+    const hint = face ? 'flowingHint' : key + 'Hint';
     const description = option.key === key ? t('styleGallery.' + hint) : undefined;
     function apply() {
       if (locked) {
@@ -113,9 +107,9 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
         className={s.tile + ' ' + layout.card}
       >
         <span className={s.art + ' ' + layout.wheel} aria-hidden="true" inert>
-          <WheelPreview wheel={key} flowing={flowing} open={open} phone />
+          <WheelPreview wheel={key} face={face} open={open} phone />
         </span>
-        <WheelPreview wheel={key} flowing={flowing} open={open} />
+        <WheelPreview wheel={key} face={face} open={open} />
         <span className={s.caption + ' ' + layout.caption}>
           <span className={s.name}>{title}</span>
           <span>{description}</span>
@@ -227,8 +221,8 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
         {detail ? (
           <div className={s.sheet} aria-hidden="true" inert>
             <WheelPreview
-              wheel={drawings[detail.style]}
-              flowing={isFlowing(detail)}
+              wheel={previewDrawing[detail.style]}
+              face={familyDrawing(detail)}
               open={false}
               phone
             />

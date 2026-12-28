@@ -14,10 +14,13 @@ const problems = {
 };
 
 export function checkProblem({ name, status }, data) {
-  const [kind, detail] =
-    name === 'resource-save-conflict' || name === 'vendor-conflict'
-      ? ['draft-conflict', 'The draft was saved with different content.']
-      : problems[status];
+  const [kind, detail] = [
+    'resource-save-conflict',
+    'resource-save-cloudConflict',
+    'vendor-conflict',
+  ].includes(name)
+    ? ['draft-conflict', 'The draft was saved with different content.']
+    : problems[status];
   const { errors, ...base } = data;
   assert.deepEqual(base, {
     type: 'urn:tea-taster:problem:' + kind,

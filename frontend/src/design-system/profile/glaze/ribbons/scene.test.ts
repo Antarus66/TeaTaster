@@ -8,7 +8,7 @@ import { initialCamera, projection } from '@/design-system/profile/projection/pr
 import { profileGeometry } from '@/shared/models/profile';
 import type { ProfileGroup, ProfileState } from '@/shared/types/profile';
 
-const model = profileGeometry(glazedCup, true);
+const model = profileGeometry(glazedCup, 'flowing');
 const all = glazeData(model, { kind: 'all' });
 const well = document.createElement('canvas');
 
@@ -46,7 +46,7 @@ test.each([
   { gap: 'other-only', third: [{ number: 3, picks: ['pear'], fields: [] }] },
 ])('two runs and their trim stay separate over an $gap infusion', ({ third }) => {
   const groups = [moss(1), moss(2), ...third, moss(4), moss(5)];
-  const glaze = glazeData(profileGeometry({ ...glazedCup, groups }, true), all.selection);
+  const glaze = glazeData(profileGeometry({ ...glazedCup, groups }, 'flowing'), all.selection);
   const work = new Sculpture();
   work.update(glaze, well);
   expect(glaze.pairs.map(({ from, to }) => [from.number, to.number])).toEqual([
@@ -77,7 +77,7 @@ test.each([true, false])(
   (tracking) => {
     const groups = [tracking ? moss(1) : { picks: ['moss'], fields: [] }];
     const glaze = glazeData(
-      profileGeometry({ ...glazedCup, groups, tracking }, true),
+      profileGeometry({ ...glazedCup, groups, tracking }, 'flowing'),
       all.selection,
     );
     const work = new Sculpture();

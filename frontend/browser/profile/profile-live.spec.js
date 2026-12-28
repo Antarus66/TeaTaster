@@ -47,13 +47,15 @@ test('live 3D rests on the wheel until a second infusion has choices', async ({ 
   await tower.click();
   await expect(caption).toHaveText(second);
   expect(await wheelCenter()).toBeCloseTo(ground, 1);
+  // Glazed Cup has a decorative WebGL layer behind the interactive canvas.
   const canvas = stage.locator('canvas[role=img]');
-  const angle = Number(await stage.getAttribute('data-angle'));
+  await expect(stage).toHaveAttribute('data-angle', '0.28');
   await canvas.press('ArrowRight');
-  await expect(stage).toHaveAttribute('data-angle', (angle + 0.21).toFixed(2));
+  await expect(stage).toHaveAttribute('data-angle', '0.49');
   await canvas.press('=');
   await expect(stage).toHaveAttribute('data-zoom', '1.18');
   await canvas.press('Home');
+  await expect(stage).toHaveAttribute('data-angle', '0.28');
   await expect(stage).toHaveAttribute('data-zoom', '1.00');
   await expect(caption).toHaveText(second);
   await tab(page, 'Taste profile').click();

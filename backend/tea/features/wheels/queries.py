@@ -7,12 +7,14 @@ from pathlib import Path
 from django.apps import apps
 from django.conf import settings
 from django.contrib.postgres.expressions import ArraySubquery
-from django.db.models import OuterRef
+from django.db.models import Case, OuterRef, When
 from django.db.models.functions import JSONObject
 
 from .models import CatalogNode, Head, Wheel, WheelTranslation, WheelVersion
 from .snapshots import build_snapshot, named_nodes, source_id, version_source
 from .types import (
+    CITRUS,
+    CLOUDY,
     LANGUAGES,
     PREMIUM_STYLES,
     REVIEWED_SEEDS,
@@ -47,7 +49,11 @@ def offered_editions(hidden=(), *, free_only=False):
         .exclude(key__in=settings.EXCLUDED_WHEEL_KEYS)
         .select_related("current")
         .only("pk", "current__edition", "current__premium", "current__revision")
-        .order_by("pk")
+        # Upgrades may create these wheels in a different order.
+        .order_by(
+            Case(When(key=CLOUDY, then=1), When(key=CITRUS, then=2), default=0),
+            "pk",
+        )
     )
     return {
         row.pk: dict(row.current.display_edition, id=row.current_id)

@@ -1,4 +1,4 @@
-"""Publish the first Citrus print once, initially hidden."""
+"""Publish the first Citrus print once as a free offer."""
 
 from django.core.exceptions import ValidationError
 from django.db import transaction

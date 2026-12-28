@@ -302,17 +302,27 @@ resulting state. See Pages / Administration / Wheel availability.
 shares the wheel selection and intensity controls. `Result` shows the saved
 wheel name and honors historical premium drawings independently of access.
 
-For Flowing hues, resolve the pinned drawing with `isFlowing(edition, revision)`.
-A public review can supply revision 3 alone. Wrap the interactive
-`AromaCircle flowing` and `FamilyBrowser` in one `FlowingProvider`. The provider
+Resolve the three-level drawing with `familyDrawing(edition, revision)`.
+Pass its `face` to `AromaCircle` and `profileGeometry`. Public review uses
+revision 3 for Flowing hues or 4 for Cloudy Mountains and the frozen tree.
+Private publications also require a matching key, style and artwork version.
+Wrap interactive `AromaCircle` and `FamilyBrowser` in one `FlowingProvider`. The provider
 keeps inspection local and calls `onOpen` to reveal Selections. Give the
 browser the same tree, active selected IDs, `onPick` and intensity editor as
 the circle. Omit both callbacks to inspect a saved result. Use `hideOverview`
-for a compact guest preview. A width through 580 px keeps the 44 subgroup
-labels and moves the 136 choices to the browser. Larger wheels also show
-every choice on the face. Miniatures and projections are inert.
+for a compact guest preview. `compactWheel(face, width)` uses the measured
+square through 580 px for Flowing hues and through 620 px for Cloudy Mountains.
+Compact wheels retain the 44 subgroup labels. The browser keeps all 136
+choices accessible. Larger wheels and both projections use the detailed
+midpoints. Miniatures and projections are inert.
 
-For Citrus, use `isCitrus(edition, revision)` with key and style `citrus`,
+Cloudy Mountains uses the local center cell in
+`assets/paper/cloudy-mountains.png`, a single radial fade and the published
+family and group colors. Image failure leaves an empty paper well. The
+gallery and administrator preview share the compact miniature. The free
+section wraps at narrow widths and shows one card per row on phones.
+
+For Citrus, use `resolveDrawing(edition, revision) === 'citrus'` with key and style `citrus`,
 artwork 1 and revision 5. Public reviews need only the revision and tree.
 Use the same `FlowingProvider` and `FamilyBrowser` for inspection. At widths
 up to 620 px the face shows families and subgroups. The browser exposes the

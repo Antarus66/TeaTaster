@@ -114,6 +114,7 @@ export async function exerciseNegotiation(call, login, member, wheel, leaf) {
   assert.deepEqual(previews, ['brush', 'ripple', 'folds']);
   assert.deepEqual(alternatives.map((item) => item.key).sort(), [
     'citrus',
+    'cloudy-mountains',
     'lotus',
     'minimal',
     'room',

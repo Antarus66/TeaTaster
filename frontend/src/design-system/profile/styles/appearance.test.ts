@@ -11,7 +11,7 @@ import {
 function edition(style: string, artwork_version = 1) {
   return {
     id: 4,
-    key: style === 'citrus' ? 'citrus' : 'recorded',
+    key: style === 'cloudy-mountains' || style === 'citrus' ? style : 'recorded',
     name: 'Tea',
     style,
     artwork_version,
@@ -77,11 +77,27 @@ test('only the paired Minimalist edition or public revision 3 enables Flowing hu
   const shared = renderHook(() => useEditionAppearance(undefined, 'review', 3));
   const original = renderHook(() => useEditionAppearance(edition('minimalist'), 'review', 1));
   const mismatch = renderHook(() => useEditionAppearance(minimal, 'review', 2));
-  const expected = { style: 'minimalist', flowing: true, failed: false };
+  const expected = { style: 'minimalist', face: 'flowing', failed: false };
   expect(live.result.current).toMatchObject(expected);
   expect(shared.result.current).toMatchObject(expected);
-  expect(original.result.current).toMatchObject({ style: 'minimalist', flowing: false });
-  expect(mismatch.result.current).toMatchObject({ failed: true, flowing: false });
+  expect(original.result.current).toMatchObject({ style: 'minimalist', face: undefined });
+  expect(mismatch.result.current).toMatchObject({ failed: true, face: undefined });
+});
+
+test('Cloudy Mountains resolves a public revision independently of the identical glazed tree', () => {
+  const mountain = edition('cloudy-mountains');
+  const expected = { style: 'cloudy-mountains', face: 'cloudy-mountains', failed: false };
+  expect(isPublishedWheel({ ...mountain, key: 'other' })).toBe(false);
+  expect(isPublishedWheel({ ...mountain, style: 'classic' })).toBe(false);
+  expect(renderHook(() => useEditionAppearance(mountain, 'live', 4)).result.current).toMatchObject(
+    expected,
+  );
+  expect(
+    renderHook(() => useEditionAppearance(undefined, 'review', 4)).result.current,
+  ).toMatchObject(expected);
+  expect(renderHook(() => useEditionAppearance(mountain, 'review', 3)).result.current.failed).toBe(
+    true,
+  );
 });
 
 test('live styles reset on grant loss, catalog removal, and account or draft changes', () => {

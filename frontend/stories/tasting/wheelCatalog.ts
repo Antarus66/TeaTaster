@@ -1,45 +1,56 @@
-import {
-  flowingTree,
-  minimalTree,
-  shinoTree,
-} from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { minimalTree, shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import type { Wheel, WheelOption } from '@/shared/types/wheel';
 import type { Draft } from '@/features/tasting/models/draft';
 
-const alternatives: WheelOption[] = [
-  { id: 6, key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 2 },
-  { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
-  { id: 3, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
-  { id: 5, key: 'shino', name: 'Shino', style: 'shino', artwork_version: 1 },
-];
+function option({ id, edition }: Wheel): WheelOption {
+  if (!edition) throw Error('A current wheel must identify its edition');
 
-export function wheelCatalog(reference: Draft) {
-  const versions = alternatives.map(({ id, ...edition }): Wheel => {
-    const base = reference.wheel;
+  return { id, ...edition };
+}
 
-    if (edition.key !== 'minimal' && edition.key !== 'shino') return { ...base, id, edition };
+export function wheelCatalog(reference: Draft, glazed: Wheel, mountains: Wheel, citrus: Wheel) {
+  const shinoRoot = shinoTree.raw;
 
-    const root = edition.key === 'shino' ? shinoTree.raw : flowingTree.raw;
+  if ('kind' in shinoRoot) throw Error('Expected the complete Shino specimen');
 
-    if ('kind' in root) throw Error('Expected the complete wheel specimen');
-
-    return { ...base, id, edition, revision: edition.key === 'minimal' ? 3 : 1, root };
-  });
+  const versions: Wheel[] = [
+    glazed,
+    {
+      ...reference.wheel,
+      id: 1,
+      edition: { key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
+    },
+    {
+      ...reference.wheel,
+      id: 3,
+      edition: { key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
+    },
+    {
+      ...reference.wheel,
+      id: 6,
+      edition: { key: 'shino', name: 'Shino', style: 'shino', artwork_version: 1 },
+      revision: 1,
+      root: shinoRoot,
+    },
+    mountains,
+    citrus,
+  ];
+  const alternatives = versions.map(option);
   const current = { ...versions[3], alternatives };
   const root = minimalTree.raw;
 
-  if ('kind' in root) throw Error('Expected the original publication');
+  if ('kind' in root) throw Error('Expected the complete historical Glazed Cup specimen');
 
-  const original = {
-    ...versions[0],
-    root,
-    id: 4,
-    revision: 1,
-    edition: { key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 1 },
-  };
   const draft: Draft = {
     ...reference,
-    wheel: { ...original, alternatives },
+    wheel: {
+      ...reference.wheel,
+      id: 4,
+      revision: 1,
+      root,
+      alternatives,
+      edition: { key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 1 },
+    },
     picks: { lemon: [1, 2], rose: [1], jasmine: [2] },
     intensities: { 1: { lemon: 4 }, 2: { lemon: 2 } },
   };
@@ -49,6 +60,6 @@ export function wheelCatalog(reference: Draft) {
 
     return versions.find(({ id }) => path === 'wheels/' + id + '/');
   }
-  const shino: Draft = { ...draft, wheel: versions[3] };
+  const shino: Draft = { ...draft, wheel: { ...versions[3], alternatives } };
   return { draft, room, read, shino, standard: { ...draft, wheel: current } };
 }

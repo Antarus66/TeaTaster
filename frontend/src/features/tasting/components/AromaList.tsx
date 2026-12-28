@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { hasFamilyBrowser, type Aroma } from '@/shared/models/wheel';
+import type { Aroma } from '@/shared/models/wheel';
 import { visibleGroups, type GroupDisclosure } from '@/features/tasting/models/infusions/groups';
 
 import { SelectionTray } from '@/features/tasting/components/SelectionTray/SelectionTray';
@@ -13,6 +13,7 @@ export default function AromaList({
   ...props
 }: {
   selected: Aroma[];
+  withBrowser: boolean;
   decoration?: React.ReactNode;
   onCurrent: (number: number) => void;
 } & GroupDisclosure) {
@@ -27,7 +28,6 @@ export default function AromaList({
   return (
     <SelectionTray
       {...props}
-      flowing={hasFamilyBrowser(draft.wheel.edition, draft.wheel.revision)}
       rows={visibleGroups(draft, selected, i18n.language)}
       remove={removeAroma}
     />

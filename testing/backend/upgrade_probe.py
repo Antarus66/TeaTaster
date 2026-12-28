@@ -338,6 +338,7 @@ def review_minimalist_upgrade():
 
     from tea.features.wheels.models import CatalogNode, Head, Wheel, WheelVersion
     from tea.features.wheels.seeding import initialize_catalog, print_edition, seed
+    from tea.features.wheels.services import choose_default, set_availability
     from tea.tests.fixtures import accepted_member, payload
 
     seed()
@@ -376,10 +377,17 @@ def review_minimalist_upgrade():
     call_command("seed_wheel")
     current = read(guest, "wheels/current/")
     assert current["revision"] == 3 and current["edition"]["artwork_version"] == 2
-    assert WheelVersion.objects.count() == 7
+    assert WheelVersion.objects.count() == 8
     citrus = Wheel.objects.get(key="citrus")
     assert Head.objects.get().hidden_choices == []
-    assert any(row["key"] == "citrus" for row in current["alternatives"])
+    assert [row["key"] for row in current["alternatives"]] == [
+        "shino",
+        "minimal",
+        "room",
+        "lotus",
+        "cloudy-mountains",
+        "citrus",
+    ]
     offered = read(guest, f"wheels/{citrus.current_id}/")
     assert offered["revision"] == 5 and offered["edition"]["style"] == "citrus"
     assert read(owner, path) == saved
@@ -396,6 +404,21 @@ def review_minimalist_upgrade():
     new_result = read(owner, new_path)
     assert new_result["wheel"]["root"] == current["root"]
 
+    mountains = Wheel.objects.get(key="cloudy-mountains")
+    choose_default(mountains.pk)
+    paper = read(guest, "wheels/current/")
+    assert paper["revision"] == 4 and paper["id"] != current["id"]
+    assert paper["root"] == current["root"]
+    assert read(owner, new_path) == new_result
+    assert read(guest, public) == shared
+    next_draft = payload() | {"wheel": paper["id"]}
+    choose_default(Wheel.objects.get(key="minimal").pk)
+    set_availability(mountains.pk, False)
+    assert read(guest, f"wheels/{mountains.current_id}/")["root"] == paper["root"]
+    finished = post(owner, "tastings/", data=next_draft)
+    assert post(owner, "tastings/", 200, next_draft) == finished
+    paper_path = f"tastings/{finished['id']}/"
+    assert read(owner, paper_path)["wheel"]["revision"] == 4
     call_command("seed_wheel", "--restore-minimalist-v1")
     call_command("seed_wheel")
     restored = read(guest, "wheels/current/")
@@ -407,7 +430,7 @@ def review_minimalist_upgrade():
     assert read(owner, new_path) == new_result
     assert read(guest, f"wheels/{citrus.current_id}/") == offered
     assert read(guest, public) == shared
-    assert WheelVersion.objects.count() == 7
+    assert WheelVersion.objects.count() == 8
     return True
 
 

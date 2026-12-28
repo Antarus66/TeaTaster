@@ -106,7 +106,9 @@ export async function populatedAccount(call, login, owner) {
   assert.equal(review.state, 'registration');
   const { kind, locale, digest, version } = review.documents[0];
   await call('returnAgreement', { body: { kind, locale, digest, version, accepted: true } });
-  assert.notEqual((await call('returnRights')).id, owner.id);
+  const replacement = await call('returnRights');
+  assert.notEqual(replacement.id, owner.id);
+  return replacement.id;
 }
 
 export async function unavailableAccount(call) {

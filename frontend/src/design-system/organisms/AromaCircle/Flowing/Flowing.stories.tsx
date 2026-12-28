@@ -33,7 +33,7 @@ function GlazedWheel({
       >
         {size > 0 && (
           <AromaCircle
-            flowing
+            face="flowing"
             width={size}
             aromaTree={flowingTree}
             selected={selected}

@@ -5,7 +5,7 @@ import { initialCamera, projection } from '@/design-system/profile/projection/pr
 import { maxRadius, profileGeometry } from '@/shared/models/profile';
 import type { ProfileState } from '@/shared/types/profile';
 
-const model = profileGeometry(glazedCup, true);
+const model = profileGeometry(glazedCup, 'flowing');
 const all = glazeData(model, { kind: 'all' });
 
 test('Spring Mist keeps every measurement and only adjacent observations share a band', () => {
@@ -33,13 +33,13 @@ test('missing levels, empty groups and unnumbered sets stay distinct', () => {
     { number: 3, picks: [], fields: [] },
     { ...group, number: 20 },
   ];
-  const sparse = glazeData(profileGeometry({ ...glazedCup, groups }, true), { kind: 'all' });
+  const sparse = glazeData(profileGeometry({ ...glazedCup, groups }, 'flowing'), { kind: 'all' });
   expect(sparse.pairs).toHaveLength(1);
   expect(sparse.points.map((p) => p.recorded)).toEqual([undefined, 4, undefined]);
   expect(sparse.points[0].radius).toEqual(sparse.points[1].radius);
   expect(sparse.points[2].y).toBeCloseTo(sparse.points[1].y * 19);
   const session = glazeData(
-    profileGeometry({ ...glazedCup, groups: [group], tracking: false }, true),
+    profileGeometry({ ...glazedCup, groups: [group], tracking: false }, 'flowing'),
     { kind: 'all' },
   );
   expect(session.points[0].number).toBeUndefined();

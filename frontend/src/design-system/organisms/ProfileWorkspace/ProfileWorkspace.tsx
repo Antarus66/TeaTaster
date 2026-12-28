@@ -41,7 +41,12 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
     picker?.previews,
   );
   const appearance = liveStyle?.current
-    ? { style: liveStyle.current, flowing: false, recover: () => liveStyle.choose(), failed: false }
+    ? {
+        style: liveStyle.current,
+        face: undefined,
+        recover: () => liveStyle.choose(),
+        failed: false,
+      }
     : pinned;
   const wheel = state.view === 'wheel';
   const [projecting, setProjecting] = useState<string>();

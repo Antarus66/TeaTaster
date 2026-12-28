@@ -51,6 +51,9 @@ button.mini.mini[aria-pressed='true'] {
 .paper.gallery {
   width: 810px;
 }
+.paper.gallery:has(.free > :nth-child(4)) {
+  width: 970px;
+}
 .paper.detail {
   width: 670px;
 }

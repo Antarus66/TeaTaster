@@ -24,9 +24,11 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-// Only styles that accept the historical mixed-ring tree can share Classic's targets.
-// The three-level Citrus publication has its own midpoint and rendering cases.
-const styles = [...included, ...premium].filter((style) => style !== 'citrus');
+const styles = [...included, ...premium];
+// Shino, Citrus and Cloudy Mountains use their own published trees and have dedicated parity checks.
+const legacyStyles = styles.filter(
+  (style) => style !== 'citrus' && style !== 'cloudy-mountains' && style !== 'shino',
+);
 
 test('the reference wheel retains all paths including homonyms and unequal widths', () => {
   const { outer, spans, taste, character } = layout(profileTree);
@@ -90,9 +92,7 @@ test.each(['en', 'ua', 'cs'])(
       const reference = read();
       expect(reference).toHaveLength(tree.leaves().length);
 
-      // Shino has a different hierarchy and replaces the note ring with a list
-      // at this width. Check its published tree in the dedicated test below.
-      for (const style of styles.filter((s) => s !== 'shino')) {
+      for (const style of legacyStyles) {
         rerender(view(style));
         expect(read()).toEqual(reference);
 
@@ -226,6 +226,8 @@ class CanvasRenderingContext2DMock {
   arc() {}
   clearRect() {}
   fillRect() {}
+  rect() {}
+  bezierCurveTo() {}
   translate() {}
   scale() {}
   rotate() {}

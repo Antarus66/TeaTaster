@@ -39,6 +39,12 @@ export function resourceProbes() {
 }
 
 export const errors = {
+  cloudFamily: [400, ['save']],
+  cloudGroup: [400, ['save']],
+  cloudForeign: [400, ['save']],
+  cloudConflict: [409, ['save']],
+  cloudOther: [404, ['detail']],
+  cloudRevoked: [404, ['public']],
   family: [400, ['save']],
   subgroup: [400, ['save']],
   premiumEdition: [400, ['save']],
@@ -85,22 +91,44 @@ function tuple(key, status) {
 }
 
 const successes = {
-  session: ['Guest', 'Member', 'AfterDenial', 'Reconnect', 'Granted', 'Revoked', 'Admin'],
-  leave: ['Logout'],
+  session: [
+    'Guest',
+    'Member',
+    'AfterDenial',
+    'Reconnect',
+    'CloudGuest',
+    'OtherMember',
+    'OtherGuest',
+    'CloudReturn',
+    'Granted',
+    'Revoked',
+    'Admin',
+  ],
+  leave: ['Logout', 'CloudLeave', 'OtherLeave'],
   types: ['Types'],
   teas: ['Page', 'Next', 'Archived', 'Options'],
   create: ['Created', 'IgnoredCreate'],
   tea: ['Detail'],
   edit: ['Updated', 'Archive', 'IgnoredEdit'],
   timeline: ['Timeline'],
-  save: ['Created', 'Replay', 'Purged', 'OriginalCreated', 'OriginalReplay'],
-  detail: ['Review', 'OriginalReview'],
+  save: [
+    'Created',
+    'Replay',
+    'Purged',
+    'OriginalCreated',
+    'OriginalReplay',
+    'CloudCreated',
+    'CloudReplay',
+    'CloudLooseCreated',
+    'CloudLooseReplay',
+  ],
+  detail: ['Review', 'OriginalReview', 'CloudReview', 'CloudLooseReview', 'CloudHidden'],
   correct: ['Corrected'],
   state: ['Active'],
   move: ['Trashed', 'Repeat', 'Restored', 'Again'],
-  grant: ['Private', 'AfterDenial', 'Disabled'],
-  change: ['Issued', 'Consent', 'Revoked'],
-  public: ['Visitor', 'WithNotes', 'SignedIn'],
+  grant: ['Private', 'AfterDenial', 'Disabled', 'CloudPrivate'],
+  change: ['Issued', 'Consent', 'Revoked', 'CloudOn', 'CloudOff'],
+  public: ['Visitor', 'WithNotes', 'SignedIn', 'CloudVisitor', 'CloudPinned'],
   trash: ['Page', 'Replaced', 'Retained'],
   purge: ['Confirmed'],
 };
@@ -112,7 +140,13 @@ export function resourceCases() {
     for (const variant of variants) {
       const code =
         ['create', 'save'].includes(key) &&
-        ['Created', 'OriginalCreated', 'IgnoredCreate'].includes(variant)
+        [
+          'Created',
+          'OriginalCreated',
+          'CloudCreated',
+          'CloudLooseCreated',
+          'IgnoredCreate',
+        ].includes(variant)
           ? 201
           : ['leave', 'purge'].includes(key)
             ? 204

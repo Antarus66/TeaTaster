@@ -16,6 +16,43 @@ const wheel = {
   published: date,
   root: { children: [{ ...choice, kind: 'leaf', color: '' }], color: '#765432' },
 };
+const cloud = {
+  ...wheel,
+  id: 6,
+  revision: 4,
+  root: {
+    color: '#765432',
+    children: [
+      {
+        id: '39fb2dee-2f2c-4214-94dc-f46187824f19',
+        kind: 'category',
+        color: '#ddb16d',
+        en: 'Fresh fruit',
+        ua: 'Фрукти',
+        cs: 'Ovoce',
+        children: [
+          {
+            id: '7cf21d51-80f3-4f4f-9777-392c2e07d8c6',
+            kind: 'category',
+            color: '#d8bc5c',
+            en: 'Citrus',
+            ua: 'Цитруси',
+            cs: 'Citrusy',
+            children: [
+              { id: uuid, kind: 'leaf', color: '#d8bc5c', en: 'Lemon', ua: 'Лимон', cs: 'Citron' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  edition: {
+    key: 'cloudy-mountains',
+    style: 'cloudy-mountains',
+    name: 'Cloudy Mountains',
+    artwork_version: 1,
+  },
+};
 const groups = [{ number: 1, picks: [uuid], intensities: { [uuid]: 3 }, volume: 95.5 }];
 const result = { ...summary, saved_at: date, groups, wheel };
 const publicResult = {
@@ -28,7 +65,7 @@ const publicResult = {
 const guest = {
   user: null,
   csrf: 'test',
-  feature_flags: { tea_taster_probe: false, tasting_styles: false },
+  feature_flags: { tea_taster_probe: false, tasting_styles: false, premium_wheels: false },
 };
 const sessionUser = { id: uuid, name: 'Tester', image: null, role: 'member' };
 const member = { csrf: 'test', user: { ...sessionUser, premium_styles: false } };
@@ -158,7 +195,11 @@ const successes = [
       guest,
       { ...member, feature_flags: { tea_taster_probe: true } },
       { ...member, feature_flags: { tea_taster_probe: false, tasting_styles: true } },
-      { ...member, user: { ...sessionUser, premium_styles: true } },
+      {
+        ...member,
+        user: { ...sessionUser, premium_styles: true },
+        feature_flags: { tea_taster_probe: false, tasting_styles: true, premium_wheels: true },
+      },
     ],
     [
       { csrf: 'test' },
@@ -178,6 +219,7 @@ const successes = [
       { ...guest, feature_flags: { tea_taster_probe: true, tasting_styles: 'false' } },
       { ...member, feature_flags: { tea_taster_probe: false, tasting_styles: 1 } },
       { ...member, feature_flags: { tea_taster_probe: true, tasting_styles: null } },
+      { ...member, feature_flags: { tea_taster_probe: true, premium_wheels: 'true' } },
     ],
     [
       '/user',
@@ -197,6 +239,7 @@ const successes = [
       '/feature_flags/tasting_styles',
       '/feature_flags/tasting_styles',
       '/feature_flags/tasting_styles',
+      '/feature_flags/premium_wheels',
     ],
   ),
   example(
@@ -293,7 +336,7 @@ const successes = [
       method,
       'tastings/{id}/',
       200,
-      [result],
+      [result, { ...result, wheel: cloud }],
       [
         { ...result, groups: [{ ...groups[0], intensities: { [uuid]: 6 } }] },
         { ...result, groups: [{ picks: ['invalid'] }] },
@@ -316,6 +359,7 @@ const successes = [
     200,
     [
       publicResult,
+      { ...publicResult, wheel: { revision: cloud.revision, root: cloud.root } },
       { ...publicResult, notes: null },
       { ...publicResult, notes: 'Shared with consent' },
     ],
@@ -349,6 +393,15 @@ const successes = [
         path === 'wheels/current/'
           ? { ...wheel, alternatives: [{ ...edition, id: wheel.id }], previews: ['brush'] }
           : wheel,
+        path === 'wheels/current/'
+          ? {
+              ...cloud,
+              alternatives: [
+                { ...cloud.edition, id: cloud.id },
+                { ...edition, id: wheel.id },
+              ],
+            }
+          : cloud,
         { ...wheel, previews: [] },
         { id: 1, published: date, revision: 1, root: wheel.root },
       ],

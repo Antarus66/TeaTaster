@@ -85,7 +85,7 @@ test('inspect inactive picks without activating or clearing the current prompt',
 
 test('Flowing hues explains both inspection and intensity without requiring a radial target', () => {
   const rows = [{ number: 1, items: [], current: true, temporary: true }];
-  render(<SelectionTray onCurrent={vi.fn()} flowing rows={rows} remove={vi.fn()} />);
+  render(<SelectionTray onCurrent={vi.fn()} withBrowser rows={rows} remove={vi.fn()} />);
   expect(screen.getByText('Open a family and choose an aroma.')).toBeTruthy();
   expect(screen.getByText('Hold an aroma to set its intensity.')).toBeTruthy();
 });

@@ -1,4 +1,4 @@
-import { citrusLayout, flowingLayout, layout } from '@/shared/models/wheel';
+import { flowingLayout, layout, type FamilyDrawing } from '@/shared/models/wheel';
 
 import type { Face, Plane } from '@/shared/models/profile/geometry/types';
 import type { ProfileData, ProfilePoint } from '@/shared/types/profile';
@@ -61,17 +61,16 @@ function contour(points: ProfilePoint[], folded: boolean) {
 // No selection, locale, measurements or viewport participate in this model.
 export function profileGeometry(
   { tree, groups }: ProfileData,
-  layoutKind: boolean | 'citrus' = false,
+  face?: FamilyDrawing,
   sessionPlacement: 'wheel' | 'raised' = 'raised',
   pinned?: ReadonlyMap<string, number>,
 ) {
-  const bands = layoutKind === 'citrus' ? citrusLayout : flowingLayout;
-  const reach = layoutKind === 'citrus' ? citrusRadius : maxRadius;
+  const reach = face === 'citrus' ? citrusRadius : maxRadius;
   const sessionHeight = sessionPlacement === 'wheel' ? 0 : 55;
   const outer = tree ? layout(tree).outer : [];
   const angles =
-    tree && layoutKind
-      ? bands(tree, false).families.flatMap(({ parts }) =>
+    tree && face
+      ? flowingLayout(tree, false, face).families.flatMap(({ parts }) =>
           parts.flatMap(({ leaves }) =>
             leaves.map(({ angle }) => (turn * ((angle + 360) % 360)) / 360),
           ),
@@ -94,7 +93,7 @@ export function profileGeometry(
     });
 
     // Citrus uses the perimeter for its 3D mesh, with separate leaves in place of folds.
-    return { number, height, points, ...contour(points, layoutKind !== 'citrus') };
+    return { number, height, points, ...contour(points, face !== 'citrus') };
   });
   const washes: Wash[] = [];
 
@@ -108,7 +107,7 @@ export function profileGeometry(
       lower.points.length &&
       upper.points.length
     ) {
-      washes.push(betweenPlanes(lower, upper, layoutKind === 'citrus'));
+      washes.push(betweenPlanes(lower, upper, face === 'citrus'));
     }
   }
 

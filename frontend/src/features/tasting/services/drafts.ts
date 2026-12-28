@@ -1,6 +1,6 @@
 import { isInfusionNumber } from '@/shared/models/tasting';
 import type { Draft } from '@/features/tasting/models/draft';
-import { validateWheel } from '@/shared/models/wheel';
+import { isRetiredOffer, validateWheel } from '@/shared/models/wheel';
 import type { Wheel } from '@/shared/types/wheel';
 
 export const key = 'tea.drafts';
@@ -64,6 +64,21 @@ function upgradeDraft(draft: Draft, schema: number, now: number) {
   if (schema < 4) draft.editedAt ??= now;
 
   if (!Number.isSafeInteger(draft.editedAt)) throw Error('Invalid edit time');
+
+  const { wheel } = draft;
+
+  if (!Array.isArray(wheel.alternatives)) return false;
+
+  const offers = wheel.alternatives.filter(
+    (option) => !isRetiredOffer(option, wheel.revision) || option.id === wheel.id,
+  );
+
+  if (offers.length === wheel.alternatives.length) return false;
+
+  if (offers.length) wheel.alternatives = offers;
+  else delete wheel.alternatives;
+
+  return true;
 }
 
 function validateDraft(draft: Draft, owner: string) {
@@ -121,7 +136,8 @@ export function load(recover = false): Store {
     if (!Array.isArray(list)) throw Error('Invalid draft list');
 
     for (const d of list) {
-      upgradeDraft(d, store.schema, now);
+      if (upgradeDraft(d, store.schema, now)) changed = true;
+
       validateDraft(d, owner);
     }
 

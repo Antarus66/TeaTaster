@@ -90,7 +90,7 @@ function Stage(props: StageProps) {
               width={1060}
               aromaTree={data.tree}
               selected={stage.selected}
-              flowing={stage.flowing}
+              face={stage.face}
               fanOpening={frame.fanOpening}
               projection
               infusion={infusion}
@@ -173,12 +173,12 @@ function Stage(props: StageProps) {
 
 export default function ProfileScene(props: SceneProps) {
   const { t } = useTranslation();
-  const { flowing } = useAppearance();
+  const { face } = useAppearance();
   const { tree } = props.data;
   const [failure, setFailure] = useState<{ tree: typeof tree; tower: boolean }>();
   const fail = useCallback(() => setFailure({ tree, tower: false }), [tree]);
   const towerFailed = useCallback(() => setFailure({ tree, tower: true }), [tree]);
-  const tower = !!flowing && props.state.view === 'tower';
+  const tower = face === 'flowing' && props.state.view === 'tower';
   const failed = failure?.tree === tree && (!failure.tower || tower);
   const unavailable = !tree || failed;
   const factory = useTowerModule(tower && !unavailable, towerFailed);

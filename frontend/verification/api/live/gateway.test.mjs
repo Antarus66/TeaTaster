@@ -241,10 +241,33 @@ test('disposable Django gateway satisfies the published contract and product beh
               ]
             : ['tasting_styles', action, id]),
         ]),
-      seedNotice: () =>
+      catalog: (key, enabled) =>
         compose(project, [
           'exec',
           '-T',
+          '-e',
+          'TEST_WHEEL=' + key,
+          'api',
+          'python',
+          'manage.py',
+          'shell',
+          '-c',
+          [
+            'import os',
+            'from tea.models import Wheel',
+            'from tea.features.wheels.services import choose_default, set_availability',
+            'wheel = Wheel.objects.get(key=os.environ["TEST_WHEEL"])',
+            'cloud = Wheel.objects.get(key="cloudy-mountains")',
+            'choose_default(wheel.pk)',
+            'set_availability(cloud.pk, ' + (enabled ? 'True' : 'False') + ')',
+          ].join('; '),
+        ]),
+      seedNotice: (id) =>
+        compose(project, [
+          'exec',
+          '-T',
+          '-e',
+          'TEST_IDENTITY=' + id,
           'api',
           'python',
           'manage.py',
@@ -253,7 +276,8 @@ test('disposable Django gateway satisfies the published contract and product beh
           [
             'from tea.features.accounts.terms.snapshots import notice',
             'from tea.models import Identity, TermsReceipt',
-            'owner = Identity.objects.get().user',
+            'import os',
+            'owner = Identity.objects.get(pk=os.environ["TEST_IDENTITY"]).user',
             'previous = notice("terms", "en", "1.0.0")',
             'TermsReceipt.objects.filter(user=owner).delete()',
             'TermsReceipt.objects.create(user=owner, version=previous.version, digest=previous.digest, locale=previous.locale)',
@@ -270,16 +294,18 @@ test('disposable Django gateway satisfies the published contract and product beh
           '-c',
           'from tea.models import Identity, Tea, TeaType; owner=Identity.objects.get().user; kind=TeaType.objects.first(); Tea.objects.bulk_create([Tea(owner=owner,type=kind,name=f"Fixture {n:03d}") for n in range(100)])',
         ]),
-      removeFixtures: () =>
+      removeFixtures: (id) =>
         compose(project, [
           'exec',
           '-T',
+          '-e',
+          'TEST_IDENTITY=' + id,
           'api',
           'python',
           'manage.py',
           'shell',
           '-c',
-          'from tea.models import Identity, Head; Identity.objects.get().delete(); Head.objects.get().delete()',
+          'import os; from tea.models import Identity, Head; Identity.objects.get(pk=os.environ["TEST_IDENTITY"]).delete(); Head.objects.get().delete()',
         ]),
       stopDatabase: () => compose(project, ['stop', '-t', '5', 'db'], { timeout: 20000 }),
     });

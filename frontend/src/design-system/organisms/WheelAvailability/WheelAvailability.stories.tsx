@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import {
   WheelAvailability,
@@ -8,7 +8,7 @@ import {
 } from '@/design-system/organisms/WheelAvailability/WheelAvailability';
 
 const initial: WheelRow[] = [
-  { id: '5', key: 'shino', name: 'Shino', style: 'shino', enabled: true, primary: true },
+  { id: '4', key: 'shino', name: 'Shino', style: 'shino', enabled: true, primary: true },
   {
     id: '1',
     key: 'minimal',
@@ -20,6 +20,15 @@ const initial: WheelRow[] = [
   },
   { id: '2', key: 'room', name: 'Tea Room', style: 'classic', enabled: true, primary: false },
   { id: '3', key: 'lotus', name: 'Lotus folio', style: 'lotus', enabled: false, primary: false },
+  {
+    id: '5',
+    key: 'cloudy-mountains',
+    name: 'Cloudy Mountains',
+    style: 'cloudy-mountains',
+    artwork_version: 1,
+    enabled: true,
+    primary: false,
+  },
   {
     id: '6',
     key: 'citrus',
@@ -62,14 +71,20 @@ export const ChangeDefault: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('switch', { name: 'Shino' })).toBeDisabled();
-    await expect(
-      canvasElement.querySelector('[data-id="1"] svg[data-flowing=true]'),
-    ).toBeInTheDocument();
+    await waitFor(async () =>
+      expect(
+        canvasElement.querySelector('[data-id="1"] svg[data-flowing=true]'),
+      ).toBeInTheDocument(),
+    );
     const citrus = canvas.getByRole('switch', { name: 'Citrus' });
+    await expect(citrus).toBeChecked();
+    await waitFor(async () =>
+      expect(
+        canvasElement.querySelector('[data-id="6"] svg[data-artwork=citrus]'),
+      ).toBeInTheDocument(),
+    );
+    await userEvent.click(citrus);
     await expect(citrus).not.toBeChecked();
-    await expect(
-      canvasElement.querySelector('[data-id="6"] svg[data-artwork=citrus]'),
-    ).toBeInTheDocument();
     await userEvent.click(citrus);
     await expect(citrus).toBeChecked();
     const room = canvas.getByRole('switch', { name: 'Tea Room' });
@@ -78,6 +93,21 @@ export const ChangeDefault: Story = {
     await userEvent.click(room);
     await userEvent.click(canvas.getByRole('button', { name: /Set as default · Tea Room/ }));
     await expect(room).toBeDisabled();
+    await expect(canvas.getByRole('switch', { name: 'Shino' })).toBeEnabled();
+  },
+};
+
+export const CloudyMountains: Story = {
+  play: async ({ canvasElement, canvas, userEvent }) => {
+    await waitFor(async () =>
+      expect(
+        canvasElement.querySelector('[data-id="5"] svg[data-artwork=cloudy-mountains] image'),
+      ).toBeInTheDocument(),
+    );
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Set as default · Cloudy Mountains/ }),
+    );
+    await expect(canvas.getByRole('switch', { name: 'Cloudy Mountains' })).toBeDisabled();
     await expect(canvas.getByRole('switch', { name: 'Shino' })).toBeEnabled();
   },
 };

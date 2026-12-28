@@ -178,7 +178,7 @@ def publish_wheel(wheel_id):
     ).select_related("aroma__node")
     root = build_composition(families, choices)
     revision = publication_revision(wheel)
-    if revision in (3, CITRUS_REVISION):
+    if revision in (3, 4, CITRUS_REVISION):
         validate_grouped_wheel(root)
     wheel.current = WheelVersion.objects.create(
         edition=wheel.edition,

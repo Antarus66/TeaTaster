@@ -3,7 +3,13 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { isPremiumEdition } from '@/shared/models/wheel';
 import { premium } from '@/design-system/profile/styles/catalog';
 import { profileDraft } from '@stories/profile/profileFixtures';
-import { LiveFixture, catalog, liveDraft } from '@stories/tasting/LiveFixture';
+import {
+  LiveFixture,
+  catalog,
+  liveDraft,
+  flowingDraft,
+  mountainDraft,
+} from '@stories/tasting/LiveFixture';
 
 const meta = {
   title: 'Pages/Tasting wheels',
@@ -74,6 +80,10 @@ export const Phone: Story = {
   globals: { locale: 'ua', viewport: { value: 'phone' } },
   play: Desktop.play,
 };
+export const CloudyMountains: Story = {
+  args: { draft: flowingDraft, granted: true },
+  play: apply('cloudy-mountains'),
+};
 export const LotusFolio: Story = { args: { granted: true }, play: apply('lotus') };
 export const LegacyDraft: Story = {
   args: { draft: liveDraft, granted: true },
@@ -115,6 +125,17 @@ function applyVisual(style: string, artwork: string): NonNullable<Story['play']>
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   };
 }
+export const CloudyMountainsLivePreview: Story = {
+  args: { granted: true, draft: mountainDraft },
+  play: async (context) => {
+    await applyVisual('brush', 'ink')(context);
+    await apply('cloudy-mountains')?.(context);
+    await expect(
+      context.canvasElement.querySelector('[data-artwork=cloudy-mountains] image'),
+    ).toBeVisible();
+  },
+};
+
 const spring = profileDraft();
 export const BrushWakes: Story = {
   args: {

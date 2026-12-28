@@ -1,10 +1,5 @@
 import { languages, requiredLabels } from '@/shared/i18n/format';
-import {
-  citrusRevision,
-  identifiesCitrus,
-  isCitrus,
-  isFlowing,
-} from '@/shared/models/wheel/flowing';
+import { resolveDrawing, citrusRevision } from '@/shared/models/wheel/publication/edition';
 import {
   previewKeys,
   type RawAromaTree,
@@ -49,8 +44,8 @@ function countLabels(node: Record<string, unknown>, counts: Map<string, number>)
 // Existing persisted drafts can omit inherited colors. Only newly received trees
 // are narrowed to RawAromaTree, for which each color must be a string.
 function checkNodes(items: unknown, colors: boolean, revision: number, outer?: Set<string>) {
+  const nested = revision === 3 || revision === 4 || revision === citrusRevision;
   const leaves = new Set<string>();
-  const grouped = revision === 3 || revision === citrusRevision;
   const counts = new Map<string, number>();
   const ids = new Set<string>();
 
@@ -70,7 +65,7 @@ function checkNodes(items: unknown, colors: boolean, revision: number, outer?: S
         throw Error('Invalid ring');
       }
 
-      if (grouped && (n.ring || n.kind !== (depth < 2 ? 'category' : 'leaf'))) {
+      if (nested && (n.ring || n.kind !== (depth < 2 ? 'category' : 'leaf'))) {
         throw Error('Invalid wheel hierarchy');
       }
 
@@ -91,7 +86,7 @@ function checkNodes(items: unknown, colors: boolean, revision: number, outer?: S
 
   check(items);
 
-  const required = grouped ? languages : requiredLabels;
+  const required = nested ? languages : requiredLabels;
 
   if (required.some((key) => !counts.has(key))) throw Error('Invalid wheel');
 
@@ -106,7 +101,14 @@ export function isPremiumEdition(key?: string) {
   return key === 'minimal' || key === 'lotus';
 }
 
-const publishedStyles = new Set(['classic', 'lotus', 'minimalist', 'shino', 'citrus']);
+const publishedStyles = new Set([
+  'classic',
+  'lotus',
+  'minimalist',
+  'shino',
+  'cloudy-mountains',
+  'citrus',
+]);
 const savedStyles = new Set([...publishedStyles, 'brush', 'ripple', 'folds']);
 
 function positive(value: unknown): value is number {
@@ -122,8 +124,7 @@ function edition(value: unknown): value is WheelEdition {
     value.name.length <= 100 &&
     label(value.style) &&
     savedStyles.has(value.style) &&
-    positive(value.artwork_version) &&
-    (!identifiesCitrus(value) || isCitrus(value))
+    positive(value.artwork_version)
   );
 }
 
@@ -133,7 +134,21 @@ function selectable(value: unknown): value is WheelOption {
     positive(value.id) &&
     edition(value) &&
     publishedStyles.has(value.style) &&
-    (value.artwork_version === 1 || isFlowing(value))
+    resolveDrawing(value) !== undefined
+  );
+}
+
+// Citrus and Cloudy Mountains were published independently. Either draft
+// could cache a legacy offer under the other wheel's newly reserved key.
+export function isRetiredOffer(value: unknown, revision: number) {
+  return (
+    record(value) &&
+    positive(value.id) &&
+    edition(value) &&
+    ((value.key === 'cloudy-mountains' && revision !== 4) ||
+      (value.key === 'citrus' && revision !== citrusRevision)) &&
+    value.artwork_version === 1 &&
+    ['classic', 'minimalist', 'lotus', 'shino'].includes(value.style)
   );
 }
 
@@ -178,23 +193,15 @@ function checkVersion(wheel: TreeSource & Pick<Wheel, 'edition'>, requireId: boo
 
   const { edition, revision } = wheel;
 
-  if (revision === citrusRevision || identifiesCitrus(edition)) {
-    const publicRead = !requireId && wheel.id === undefined;
+  const drawing = resolveDrawing(edition, revision);
 
-    if (revision === citrusRevision && isCitrus(edition, revision) && (edition || publicRead)) {
-      return revision;
-    }
+  if (!drawing || !positive(revision)) throw Error('Unsupported wheel');
 
-    throw Error('Unsupported wheel');
-  }
+  const privateVersion = requireId || 'id' in wheel || 'published' in wheel;
 
-  if (revision === 3 && isFlowing(edition, revision) && (edition || !requireId)) return revision;
+  if (privateVersion && !edition && drawing !== 'legacy') throw Error('Missing wheel edition');
 
-  if ((revision === 1 || revision === 2) && (!edition || edition.artwork_version === 1)) {
-    return revision;
-  }
-
-  throw Error('Unsupported wheel');
+  return revision;
 }
 
 export function validateWheel(wheel: TreeSource, requireId = false, outer?: Set<string>) {
@@ -226,9 +233,12 @@ function inheritedColors(node: unknown, fallback = ''): unknown {
   };
 }
 
-export function reviewRoot(wheel: TreeSource): RawAromaTree {
+export function reviewRoot(wheel: TreeSource, owner = false): RawAromaTree {
   checkEditions(wheel);
-  const revision = checkVersion(wheel, false);
+  const requireId =
+    (wheel.revision === 4 || wheel.revision === citrusRevision) &&
+    (owner || 'id' in wheel || 'edition' in wheel || 'published' in wheel);
+  const revision = checkVersion(wheel, requireId);
   const root =
     record(wheel.root) && !('color' in wheel.root)
       ? inheritedColors(wheel.root, 'white')

@@ -11,7 +11,7 @@ import workspaceStyles from '@/design-system/styles/layout/workspace.module.css'
 
 type TrayProps = GroupDisclosure & {
   decoration?: React.ReactNode;
-  flowing?: boolean;
+  withBrowser?: boolean;
   onCurrent: (number: number) => void;
   rows: ReturnType<typeof visibleGroups>;
   remove: (id: string, n?: number) => void;
@@ -59,7 +59,7 @@ export function SelectionTray({
   expanded,
   onToggle,
   decoration,
-  flowing,
+  withBrowser,
 }: TrayProps) {
   const { t } = useTranslation();
   const active = rows.find((row) => row.current)?.number;
@@ -70,7 +70,7 @@ export function SelectionTray({
       key={row.number}
       row={row}
       onCurrent={onCurrent}
-      pickHint={t(flowing ? 'familyBrowser.pick' : 'ui.pickHint')}
+      pickHint={t(withBrowser ? 'familyBrowser.pick' : 'ui.pickHint')}
       remove={removePick}
       expanded={expanded}
       onToggle={onToggle}
@@ -91,7 +91,7 @@ export function SelectionTray({
         tone="caption"
         style={{ display: 'block', marginBlock: 'var(--tt-space-8)', textAlign: 'center' }}
       >
-        {t(flowing ? 'familyBrowser.hold' : 'ui.intensityHint')}
+        {t(withBrowser ? 'familyBrowser.hold' : 'ui.intensityHint')}
       </Text>
     </ScrollTray>
   );

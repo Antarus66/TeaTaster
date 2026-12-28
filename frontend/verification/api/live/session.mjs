@@ -31,8 +31,8 @@ export function createSession(origin) {
     return response;
   }
 
-  async function login(csrf, purpose) {
-    const redirect = await send('/accounts/github/login/', {
+  async function login(csrf, purpose, provider = 'github') {
+    const redirect = await send('/accounts/' + provider + '/login/', {
       method: 'POST',
       body: new URLSearchParams({
         csrfmiddlewaretoken: csrf,
