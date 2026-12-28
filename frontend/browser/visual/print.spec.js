@@ -1,6 +1,10 @@
 const { expectWheelPaper } = require('#browser/shared/wheelPaper.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 
+const { roomDefault } = require('#browser/shared/fixture.js');
+
+test.beforeEach(async ({ page }) => roomDefault(page));
+
 test('printed labels fit in all weights and languages', async ({ page }, info) => {
   await page.setViewportSize({ width: 1150, height: 1130 });
   await page.goto('/new-degustation');

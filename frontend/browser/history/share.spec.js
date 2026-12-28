@@ -132,7 +132,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.getByRole('heading', { name })).toBeVisible();
   await expect(guest.getByText(/Corrected/)).toBeVisible();
   await expect(guest.getByText('Plum')).toHaveCount(0);
-  await expect(guest.locator('[data-ring]')).toHaveCount(142);
+  await expect(guest.locator('[data-ring]')).toHaveCount(144);
   await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
   await expect(guest.locator('svg[data-artwork]')).toHaveAttribute('data-artwork', 'classic');
   expect(new URL(url).search).toBe('');
@@ -142,7 +142,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.getByRole('slider')).toHaveCount(0);
   await guest.getByRole('button', { name: 'Infusion 1' }).click();
   await expect(guest.locator('[data-selected=true]')).toHaveText('Lemon');
-  await expect(guest.locator('[data-category] textPath').first()).toHaveText('Berries');
+  await expect(guest.locator('[data-category] textPath').first()).toHaveText('Greens');
   await expect(guest.locator('[data-ring="taste"][role="button"]')).toHaveCount(0);
   await guest.setViewportSize({ width: 390, height: 844 });
   await guest.locator('.switch').click();

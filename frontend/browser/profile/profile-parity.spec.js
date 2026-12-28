@@ -1,3 +1,4 @@
+const { roomDefault } = require('#browser/shared/fixture.js');
 const { endpoint } = require('#browser/shared/api/protocol.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
@@ -64,6 +65,7 @@ for (const tracking of [true, false]) {
     async ({ page, newPage }) => {
       test.setTimeout(60000);
 
+      await roomDefault(page);
       await page.goto('/new-degustation');
       await login(page);
       const toggle = page.getByLabel('Track infusions');

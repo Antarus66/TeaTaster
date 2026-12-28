@@ -11,7 +11,7 @@ test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
 
 async function record(page) {
-  const { get, id, wheel } = await fixture(page, 'github', true);
+  const { get, id, wheel } = await fixture(page, 'github', true, 'lotus');
   const { tea, groups } = await get('tastings/' + id + '/');
   const [lemon] = groups[0].picks;
   const result = await write(page, 'tastings/', {
@@ -57,8 +57,8 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   await expect(page.locator("[data-ready='2d']")).toHaveAttribute('data-points', '4');
   await table.getByRole('button', { name: 'Lemon', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('1, 3, 20');
-  await page.locator('[data-trigger=gallery]').click();
-  await page.locator('[data-style=lotus]').click();
+  await expect(page.locator('[data-trigger=gallery]')).toHaveCount(0);
+  expect(before.wheel.edition.key).toBe('lotus');
   await expect(page.locator('[data-ready="2d"] svg[data-artwork=lotus]')).toBeAttached();
   await expect(page.getByRole('status')).toContainText('1, 3, 20');
   await table.getByRole('button', { name: /^Lemon · Infusion 1 · Intensity 4 of 5/ }).click();

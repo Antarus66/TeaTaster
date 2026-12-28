@@ -34,7 +34,7 @@ test('Taste again only carries the active tea', async ({ page }) => {
   await page.getByText('Taste again').click();
   await page.getByText('Discard and start new').click();
   await expect(page).toHaveURL(/new-degustation/);
-  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await expect(page.locator('[data-ring]')).toHaveCount(144);
   const draft = await page.evaluate(
     () => Object.values(JSON.parse(localStorage['tea.drafts']).slots).flat()[0],
   );

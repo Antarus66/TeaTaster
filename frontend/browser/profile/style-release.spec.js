@@ -13,14 +13,15 @@ async function checkGateway(page, path) {
   await page.goto(path);
   const { data } = await (await discovery).json();
   const enabled = data.feature_flags.tasting_styles;
+  const editable = path === '/new-degustation';
 
   if (process.env.TEA_TEST_FLAGS) expect(enabled).toBe(process.env.TEA_TEST_FLAGS === 'on');
 
   await expect(page.getByRole('tab')).toHaveCount(3);
-  await expect(page.locator('svg[data-artwork=classic]')).toBeVisible();
-  await expect(page.locator('[data-trigger=gallery]')).toHaveCount(enabled ? 1 : 0);
+  await expect(page.locator('svg[data-artwork=minimalist]')).toBeVisible();
+  await expect(page.locator('[data-trigger=gallery]')).toHaveCount(enabled && editable ? 1 : 0);
 
-  if (enabled) {
+  if (enabled && editable) {
     await page.locator('[data-trigger=gallery]').click();
     await expect(page.locator('[data-style=lotus]')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -28,7 +29,7 @@ async function checkGateway(page, path) {
 
   await page.getByRole('tab').nth(1).click();
   await expect(page.locator('[data-ready="2d"]')).toBeVisible();
-  await expect(page.locator('[data-trigger=gallery]')).toHaveCount(enabled ? 1 : 0);
+  await expect(page.locator('[data-trigger=gallery]')).toHaveCount(enabled && editable ? 1 : 0);
 }
 
 test('live tasting follows the gateway style decision', async ({ page }) => {
@@ -36,20 +37,17 @@ test('live tasting follows the gateway style decision', async ({ page }) => {
   await checkGateway(page, '/new-degustation');
 });
 
-test('private review follows the gateway style decision', async ({ page }) => {
+test('private review keeps the saved wheel under either gateway decision', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
 
   const { path } = await fixture(page, 'github', true);
   await checkGateway(page, path);
 });
 
-test('disabling styles dismisses the picker, restores Classic and preserves the active review', async ({
-  page,
-}) => {
+test('disabling the picker preserves a draft and its selected artwork', async ({ page }) => {
   test.skip(!process.env.MOCK_OAUTH);
 
-  const { path, get, id } = await fixture(page, 'github', true);
-  const original = await get('tastings/' + id + '/');
+  const { get } = await fixture(page, 'github', true);
   const session = await get('session/');
   let enabled = true;
   await page.route(pattern('session/'), (route) =>
@@ -59,7 +57,7 @@ test('disabling styles dismisses the picker, restores Classic and preserves the 
       feature_flags: { tea_taster_probe: true, tasting_styles: enabled },
     }),
   );
-  await page.goto(path);
+  await page.goto('/new-degustation');
   const trigger = page.locator('[data-trigger=gallery]');
   await trigger.click();
   await page.locator('[data-style=lotus]').click();
@@ -74,9 +72,8 @@ test('disabling styles dismisses the picker, restores Classic and preserves the 
   await expect(trigger).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(profile).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('[data-artwork=lotus]')).toHaveCount(0);
+  await expect(page.locator('[data-artwork=lotus]')).toBeAttached();
   enabled = true;
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await expect(trigger).toHaveAccessibleName(/Classic/);
-  expect(await get('tastings/' + id + '/')).toEqual(original);
+  await expect(trigger).toHaveAccessibleName(/Lotus/);
 });

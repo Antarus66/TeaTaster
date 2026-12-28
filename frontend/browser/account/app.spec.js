@@ -1,6 +1,6 @@
 const { pattern } = require('#browser/shared/api/protocol.js');
 const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
-const { read } = require('#browser/shared/fixture.js');
+const { read, roomDefault } = require('#browser/shared/fixture.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { session } = require('#browser/shared/contracts.js');
 
@@ -31,7 +31,7 @@ test('fixed wheel, pick, translate and remove', async ({ page }) => {
   await page.reload();
   const svg = page.locator('svg[data-aroma-wheel]');
   await expect(svg).toHaveCount(1);
-  await svg.getByLabel('Berries', { exact: true }).dispatchEvent('click');
+  await svg.getByLabel('Fresh fruit', { exact: true }).dispatchEvent('click');
   await svg.getByLabel('Raspberry', { exact: true }).press('Enter');
   await expect(page.getByLabel('Remove Raspberry')).toBeVisible();
   await page.getByLabel('Switch language').click();
@@ -71,7 +71,8 @@ test('failed identity lookup is not a guest', async ({ page }) => {
 });
 
 test('nested category and stable identity', async ({ page }) => {
-  const getWheel = () => read(page, 'wheels/current/');
+  const room = await roomDefault(page);
+  const getWheel = () => read(page, 'wheels/' + room.id + '/');
   const before = await getWheel();
   await page.goto('/new-degustation');
   await page.reload();
@@ -91,6 +92,7 @@ test('nested category and stable identity', async ({ page }) => {
 });
 
 test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ page }) => {
+  await roomDefault(page);
   await page.goto('/new-degustation');
   const nodes = page.locator('svg [data-ring]');
   const lemon = nodes.filter({ hasText: 'Lemon' });
@@ -115,6 +117,7 @@ test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ p
 test('hover previews picks and selection stays stronger across rings after a family tap', async ({
   page,
 }, info) => {
+  await roomDefault(page);
   await page.goto('/new-degustation');
   const svg = page.locator('svg[data-aroma-wheel]');
 
@@ -180,6 +183,7 @@ for (const touch of [false, true]) {
     test('selected fill and outline extend together and the tip toggles the pick', async ({
       page,
     }) => {
+      await roomDefault(page);
       await page.goto('/new-degustation');
       const wheel = page.locator('[data-aroma-wheel]');
       const lemon = wheel.getByLabel('Lemon', { exact: true });

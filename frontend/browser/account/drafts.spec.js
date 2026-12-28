@@ -42,7 +42,7 @@ test('guarded Start, direct resume and failed initialization', async ({ page }) 
   await start.click();
   await page.getByText('Discard and start new').click();
   await page.waitForURL(/new-degustation/);
-  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await expect(page.locator('[data-ring]')).toHaveCount(144);
   expect((await active(page)).id).not.toBe(original.id);
 });
 
@@ -71,7 +71,7 @@ test('cancel, claim, switch accounts and resolve guest collision', async ({ page
   await logout();
   await login(page, 'google');
   await page.goto('/new-degustation');
-  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await expect(page.locator('[data-ring]')).toHaveCount(144);
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(0);
   await logout();
   await page.goto('/new-degustation');
@@ -89,7 +89,7 @@ test('offline navigation and local recovery without posting', async ({ page, con
     if (req.url().includes('tastings/') && req.method() === 'POST') posts++;
   });
   await page.goto('/new-degustation');
-  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await expect(page.locator('[data-ring]')).toHaveCount(144);
   await context.setOffline(true);
   await page.getByLabel('Fruits', { exact: true }).dispatchEvent('click');
   await pick(page);
@@ -107,7 +107,7 @@ test('offline navigation and local recovery without posting', async ({ page, con
 
 test('write failure keeps picks for retry', async ({ page }) => {
   await page.goto('/new-degustation');
-  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await expect(page.locator('[data-ring]')).toHaveCount(144);
   await page.evaluate(() => {
     window.original = Storage.prototype.setItem;
     Storage.prototype.setItem = () => {
@@ -126,7 +126,7 @@ test('write failure keeps picks for retry', async ({ page }) => {
 
 test('an immediate reload keeps the last visible selection', async ({ page }) => {
   await page.goto('/new-degustation');
-  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await expect(page.locator('[data-ring]')).toHaveCount(144);
   await page.evaluate(() => {
     void navigator.locks.request('tea.drafts', () => new Promise((r) => setTimeout(r, 150)));
   });
@@ -154,13 +154,13 @@ test('sign out hides account picks in another open tab', async ({ page, context 
 
 test('a stale tab cannot overwrite a newer revision', async ({ page, context }) => {
   await page.goto('/new-degustation');
-  await expect(page.locator('[data-ring]')).toHaveCount(142);
+  await expect(page.locator('[data-ring]')).toHaveCount(144);
   const second = await context.newPage();
   await second.addInitScript(() =>
     window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true),
   );
   await second.goto('/new-degustation');
-  await expect(second.locator('[data-ring]')).toHaveCount(142);
+  await expect(second.locator('[data-ring]')).toHaveCount(144);
   await pick(page);
   await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
   await second.getByLabel('Raspberry').press('Enter');
@@ -190,7 +190,7 @@ test('preview exploration, duplicate activation, resume, stale preview and repla
   await page.reload();
   await expect(lemon).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/');
-  const fresh = page.getByLabel('Fresh', { exact: true });
+  const fresh = page.getByLabel('Rose', { exact: true });
   await fresh.press('Enter');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -206,7 +206,9 @@ test('preview exploration, duplicate activation, resume, stale preview and repla
       ...old.wheel,
       root: {
         ...old.wheel.root,
-        children: old.wheel.root.children.filter((x) => x.ring !== 'character'),
+        children: old.wheel.root.children.filter(
+          (family) => !family.children.some((item) => item.en === 'Rose'),
+        ),
       },
     }),
   );
@@ -216,12 +218,12 @@ test('preview exploration, duplicate activation, resume, stale preview and repla
   await page.unroute(pattern('wheels/current/'));
   await page.reload();
   await page
-    .locator('[data-ring=taste]')
-    .and(page.getByLabel('Sweet', { exact: true }))
+    .locator('[data-ring=outer]')
+    .and(page.getByLabel('Jasmine', { exact: true }))
     .press('Enter');
   await page.getByText('Discard and start new').click();
   await page.waitForURL(/new-degustation/);
-  await expect(page.locator('[data-selected=true]')).toHaveText('Sweet');
+  await expect(page.locator('[data-selected=true]')).toHaveText('Jasmine');
   expect((await active(page)).id).not.toEqual(old.id);
 });
 

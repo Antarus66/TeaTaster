@@ -36,12 +36,20 @@ test('admin publication during a guest tasting preserves the historical public r
   page.setDefaultTimeout(10_000);
   const admin = await newPage();
   const current = () => read(page, 'wheels/current/');
-  const before = await current();
-  const lemon = before.root.children
-    .find((n) => n.en === 'Fruits')
-    .children[0].children.find((n) => n.en === 'Lemon');
-  const edit = async (label, retired) => {
-    await admin.goto('/admin/tea/catalognode/' + lemon.id + '/change/');
+  const setDefault = async (name) => {
+    await admin.goto('/admin/tea/wheel/');
+    const row = admin
+      .locator('#result_list tr')
+      .filter({ has: admin.getByText(name, { exact: true }) });
+    await row.locator('[name=_selected_action]').check();
+    await admin.locator('[name=action]').selectOption('set_default');
+    await admin.locator('button[name=index]').click();
+    await expect(admin.locator('.success')).toBeVisible();
+    expect((await current()).edition.name).toBe(name);
+  };
+  expect((await current()).edition.name).toBe('Minimalist');
+  const edit = async (id, label, retired) => {
+    await admin.goto('/admin/tea/catalognode/' + id + '/change/');
     await admin.locator('#id_en').fill(label);
     await admin.locator('#id_cs').fill(label === 'Lemon' ? 'Citron' : 'Citronová kůra');
     await admin.locator('#id_retired').setChecked(retired);
@@ -52,26 +60,34 @@ test('admin publication during a guest tasting preserves the historical public r
   await admin.locator('#id_username').fill('browser-admin');
   await admin.locator('#id_password').fill(process.env.TEST_ADMIN_PASSWORD);
   await admin.getByRole('button', { name: 'Log in' }).click();
-  await page.goto('/new-degustation');
-  await page.getByText('Track infusions').click();
-  await expect(page.getByLabel('Track infusions')).toBeChecked();
-  const lemonLeaf = page.getByLabel('Lemon', { exact: true });
-  const levels = page.locator('.tray [data-intensity]');
-  await lemonLeaf.press('4');
-  await expect(levels).toHaveText('4');
-  const input = page.getByLabel('Infusion number');
-  await input.fill('3');
-  await input.press('Enter');
-  await expect(page.getByText('Infusion 3 · current', { exact: true })).toBeVisible();
-  await lemonLeaf.press('2');
-  await expect(levels).toHaveText(['4', '2']);
-  await page.getByText('Track infusions').click();
-  await expect(page.getByText('Edit infusions')).toHaveCount(0);
+  let lemon;
+  await setDefault('T room');
   try {
-    await edit('Changed lemon', false);
+    const { alternatives, ...before } = await current();
+    expect(alternatives).toHaveLength(3);
+    expect(before.edition.key).toBe('room');
+    lemon = before.root.children
+      .find((n) => n.en === 'Fruits')
+      .children[0].children.find((n) => n.en === 'Lemon');
+    await page.goto('/new-degustation');
+    await page.getByText('Track infusions').click();
+    await expect(page.getByLabel('Track infusions')).toBeChecked();
+    const lemonLeaf = page.getByLabel('Lemon', { exact: true });
+    const levels = page.locator('.tray [data-intensity]');
+    await lemonLeaf.press('4');
+    await expect(levels).toHaveText('4');
+    const input = page.getByLabel('Infusion number');
+    await input.fill('3');
+    await input.press('Enter');
+    await expect(page.getByText('Infusion 3 · current', { exact: true })).toBeVisible();
+    await lemonLeaf.press('2');
+    await expect(levels).toHaveText(['4', '2']);
+    await page.getByText('Track infusions').click();
+    await expect(page.getByText('Edit infusions')).toHaveCount(0);
+    await edit(lemon.id, 'Changed lemon', false);
     expect(JSON.stringify(await current())).toContain('Changed lemon');
     expect(JSON.stringify(await current())).toContain('Citronová kůra');
-    await edit('Changed lemon', true);
+    await edit(lemon.id, 'Changed lemon', true);
     expect(JSON.stringify(await current())).not.toContain(lemon.id);
     await page.reload();
     await page.getByText('Track infusions').click();
@@ -138,7 +154,11 @@ test('admin publication during a guest tasting preserves the historical public r
     await expect(page.locator('[data-ring]')).toHaveCount(141);
     await expect(page.getByLabel('Citron', { exact: true })).toHaveCount(0);
   } finally {
-    await edit('Lemon', false);
+    try {
+      if (lemon) await edit(lemon.id, 'Lemon', false);
+    } finally {
+      await setDefault('Minimalist');
+    }
     await admin.close();
   }
 });

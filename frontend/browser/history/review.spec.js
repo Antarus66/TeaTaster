@@ -9,7 +9,7 @@ test.skip(!process.env.MOCK_OAUTH);
 test('historical wheel ignores drift, filters without mutation and survives resize', async ({
   page,
 }) => {
-  const { path, get, id, wheel } = await fixture(page, 'github', true);
+  const { path, get, id, wheel } = await fixture(page, 'github', true, 'room');
   const saved = () => get('tastings/' + id + '/');
   const before = await saved();
   await page.goto('/new-degustation');

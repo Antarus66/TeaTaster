@@ -1,5 +1,6 @@
 const { login } = require('#browser/shared/login.js');
-const { endpoint, dataOf, accept } = require('#browser/shared/api/protocol.js');
+const { respond } = require('#browser/shared/api/mocks.js');
+const { endpoint, dataOf, accept, pattern } = require('#browser/shared/api/protocol.js');
 
 function readResponse(page, path, params) {
   return page.request.get(endpoint(path), { params, headers: { Accept: accept }, maxRedirects: 0 });
@@ -47,11 +48,28 @@ async function move(page, path, state) {
   return write(page, path + 'state/', { state }, 'PATCH');
 }
 
-async function fixture(page, provider = 'github', rated = false) {
+async function edition(page, key) {
+  const current = await read(page, 'wheels/current/');
+
+  if (!key || current.edition.key === key) return current;
+
+  const { id } = current.alternatives.find((item) => item.key === key);
+  const pinned = await read(page, 'wheels/' + id + '/');
+  return { ...pinned, alternatives: current.alternatives };
+}
+
+// Keep the original print and inner-ring journeys on the actual T room publication.
+async function roomDefault(page) {
+  const room = await edition(page, 'room');
+  await page.route(pattern('wheels/current/'), (route) => respond(route, room));
+  return room;
+}
+
+async function fixture(page, provider = 'github', rated = false, wheelKey) {
   await page.goto('/');
   await login(page, provider);
   const get = (path) => read(page, path);
-  const wheel = await get('wheels/current/');
+  const wheel = await edition(page, wheelKey);
   const nodes = (parent) => parent.children.flatMap((n) => (n.children ? nodes(n) : [n]));
   const leaf = (name) => nodes(wheel.root).find((n) => n.en === name).id;
   const name = 'Mist ' + Date.now();
@@ -88,4 +106,4 @@ async function allTeas(page) {
   return rows;
 }
 
-module.exports = { fixture, readResponse, read, send, write, issue, move, allTeas };
+module.exports = { fixture, roomDefault, readResponse, read, send, write, issue, move, allTeas };
