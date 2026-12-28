@@ -69,6 +69,26 @@ Record only route templates and redacted outcomes.
 | trash/ | GET 200 with trashed summaries and entry versions. |
 | trash/purges/ | POST 204 with no representation. |
 
+### Minimalist publications
+
+Read the selected or pinned wheel before interpreting the tree. The original
+stock Minimalist has key `minimal`, style `minimalist`, artwork version 1,
+revision 1 and 144 aromas. The successor keeps the same key and style. It
+pairs artwork version 2 with revision 3. Its 16 families contain 44 subgroups
+and 136 aromas. Family colors are the base pigments. Subgroup colors are the
+corresponding tints. Label changes and later editorial publications can alter
+the tree while retaining the same artwork version.
+
+Send the numeric publication ID as `wheel` when saving and the UUIDs of its
+leaves as `picks`. A family, subgroup or absent aroma fails validation.
+A resumed draft stays on its pinned publication. An earlier draft containing
+Lychee remains valid on its original wheel. Private review preserves edition
+metadata. The public wheel still exposes only `revision` and `root`. Use
+revision 3 to identify Flowing hues there.
+
+Install readers that understand both editions before running the existing
+`seed_wheel` command. See the [rollback and verification instructions](../testing/backend/README.md#minimalist-publications).
+
 ### Terms and pending registration
 
 A verified new applicant remains a guest. Follow the session’s `terms` link
