@@ -64,7 +64,7 @@ In Full wheel, Selections SHALL stay reachable beside the wheel on wide screens 
 - **AND** clearing the selection restores the hover weight while hovered and the normal weight after leaving
 
 ### Requirement: Printed wheel overview
-For the original T room artwork the tasting screen SHALL reproduce the face of the card in `examples/tea-room-aroma-wheel-uk.jpg` as a true circle with the same clockwise order, muted sector colors, hairline dividers, uppercase lettering with radial outer aromas and character words, curved family, subgroup and taste or texture labels, narrow family band, two inner descriptor rings, blush left semicircle and central framed Tea Room teapot.
+For the original Tea Room artwork the tasting screen SHALL reproduce the face of the card in `examples/tea-room-aroma-wheel-uk.jpg` as a true circle with the same clockwise order, muted sector colors, hairline dividers, uppercase lettering with radial outer aromas and character words, curved family, subgroup and taste or texture labels, narrow family band, two inner descriptor rings, blush left semicircle and central framed Tea Room teapot.
 
 #### Scenario: Ukrainian overview
 - **WHEN** a taster opens the Ukrainian wheel

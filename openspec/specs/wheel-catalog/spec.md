@@ -19,7 +19,7 @@ The initial published wheel SHALL reproduce the supplied tree, sibling order, co
 - **AND** the expanded wheel still has 120 outer, 10 taste and texture, and 12 character choices
 
 ### Requirement: Immediate publication
-Each successful reference catalog edit SHALL publish immutable T room and Lotus folio versions in one transaction. Other wheel compositions SHALL publish an immutable snapshot when an administrator explicitly publishes the wheel. Every named node MUST store all configured languages together in that version. English, Ukrainian and Czech labels MUST satisfy the same publication checks.
+Each successful reference catalog edit SHALL publish immutable Tea Room and Lotus folio versions in one transaction. Other wheel compositions SHALL publish an immutable snapshot when an administrator explicitly publishes the wheel. Every named node MUST store all configured languages together in that version. English, Ukrainian and Czech labels MUST satisfy the same publication checks.
 
 #### Scenario: Reorganize the wheel
 - **WHEN** an administrator edits the reference catalog and adds a nested category, moves a leaf, changes order or color, or renames a node
@@ -103,9 +103,9 @@ Administrators SHALL be able to compose wheels from independently stored familie
 
 #### Scenario: Initialize and extend
 - **WHEN** an installation initializes or upgrades
-- **THEN** the stock catalog retains three free wheel identities, Minimalist, T room and Lotus folio, with Minimalist as the initial default
-- **AND** the original 144-aroma Minimalist remains available to pinned drafts and results, while new stock tastings use the 136-aroma Flowing hues publication in the same Minimalist slot
-- **AND** T room preserves the established catalog and Lotus folio shares its aroma identities
+- **THEN** the stock catalog retains three free wheel identities, Glazed Cup, Tea Room and Lotus folio, with Glazed Cup as the initial default
+- **AND** the original 144-aroma Minimalist remains available to pinned drafts and results, while new stock tastings use the 136-aroma Glazed Cup publication in the same slot
+- **AND** Tea Room preserves the established catalog and Lotus folio shares its aroma identities
 - **AND** publication respects administrator visibility settings and an existing choice of default
 - **AND** repeated initialization preserves edits, chosen default and existing identities
 - **WHEN** an administrator associates an existing aroma with a family on another wheel
@@ -118,7 +118,20 @@ Administrators SHALL be able to compose wheels from independently stored familie
 - **AND** premium, missing or unpublished defaults are rejected without losing the previous default
 
 ### Requirement: Administrator wheel availability
-Only an active staff superuser SHALL be able to inspect or change the availability controls. The administrator SHALL be able to turn each published free wheel or built-in premium example on and off independently. An availability change MUST persist immediately without republishing the wheel.
+Only an active staff superuser SHALL be able to inspect or change the availability controls. The administrator SHALL be able to turn each published free wheel permitted in that environment or built-in premium example on and off independently. An availability change MUST persist immediately without republishing the wheel.
+
+#### Scenario: Wheel names on existing installations
+- **WHEN** a stock edition or saved draft has the former reference name or the former name of either stock artwork version under the minimal key
+- **THEN** the app shows Tea Room or Glazed Cup respectively, without rewriting the saved publication
+- **AND** the original 144-aroma publication is kept for historical records only and custom names remain unchanged
+
+#### Scenario: Tea Room availability
+- **WHEN** a local installation offers the three stock free wheels
+- **THEN** the picker labels the reference wheel Tea Room, including when a draft carries its original abbreviated label
+- **AND** choosing it leaves the installation default unchanged
+- **WHEN** production starts or an administrator tries to offer Tea Room there
+- **THEN** the server excludes it from new offers and default selection while retaining pinned drafts and results
+- **AND** an installation that previously defaulted to Tea Room uses the enabled Glazed Cup or another enabled free wheel on upgrade
 
 #### Scenario: Authorization
 - **WHEN** a guest, member, inactive account or staff user without superuser access requests the management page or submits its form
@@ -138,11 +151,11 @@ Only an active staff superuser SHALL be able to inspect or change the availabili
 - **THEN** the previous default may be disabled even under competing updates
 
 ### Requirement: Successor to the original Minimalist publication
-After initialization of the original 144-aroma Minimalist, the standard catalog SHALL publish Flowing hues as the next immutable artwork and composition of the same free wheel. The publication SHALL contain 16 ordered families, 44 ordered subgroups and 136 distinct outer aromas with their approved English, Ukrainian and Czech labels and colors.
+After initialization of the original 144-aroma Minimalist, the standard catalog SHALL publish the Flowing hues design as Glazed Cup, the next immutable artwork and composition of the same free wheel. The publication SHALL contain 16 ordered families, 44 ordered subgroups and 136 distinct outer aromas with their approved English, Ukrainian and Czech labels and colors.
 
 #### Scenario: Standard catalog
 - **WHEN** a new installation finishes publishing the standard wheels or an unchanged original Minimalist receives the update
-- **THEN** the current Minimalist contains, in order, Greens, Herbs, Floral, Fresh fruit, Dried fruit, Honey, Cream, Nuts, Grain, Spices, Wood, Forest, Mineral, Marine, Roast and Aged
+- **THEN** Glazed Cup contains, in order, Greens, Herbs, Floral, Fresh fruit, Dried fruit, Honey, Cream, Nuts, Grain, Spices, Wood, Forest, Mineral, Marine, Roast and Aged
 - **AND** each aroma belongs to exactly one subgroup within one family, each subgroup has choices and the family, subgroup and aroma labels are complete in all three languages
 - **AND** the prior wheel identities, the administrator's default, availability and any premium restrictions remain intact
 
@@ -174,5 +187,5 @@ The catalog SHALL expose a complete publication atomically, preserve local custo
 - **AND** a new Flowing hues tasting rejects a Lychee pick, a family ID or a subgroup ID
 
 #### Scenario: Independent wheels
-- **WHEN** the update runs twice and an earlier T room or Lotus folio result is opened
+- **WHEN** the update runs twice and an earlier Tea Room or Lotus folio result is opened
 - **THEN** both earlier wheels keep their hierarchy, order, colors, artwork and selections, and the second update creates no extra versions or choices

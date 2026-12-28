@@ -9,6 +9,7 @@ from .types import (
     FREE_STYLES,
     PREMIUM_STYLES,
     catalog_labels,
+    display_edition,
     edition_metadata,
     room_edition,
 )
@@ -79,6 +80,10 @@ class WheelVersion(models.Model):
             and self.edition.get("style") in FREE_STYLES
             and supports_artwork(self.edition, self.revision)
         )
+
+    @property
+    def display_edition(self):
+        return display_edition(self.edition)
 
     @property
     def display_root(self):

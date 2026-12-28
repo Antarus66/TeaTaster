@@ -3,8 +3,8 @@ import type { Wheel, WheelOption } from '@/shared/types/wheel';
 import type { Draft } from '@/features/tasting/models/draft';
 
 const alternatives: WheelOption[] = [
-  { id: 4, key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 },
-  { id: 1, key: 'room', name: 'T room', style: 'classic', artwork_version: 1 },
+  { id: 4, key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 1 },
+  { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
   { id: 3, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
 ];
 
@@ -16,7 +16,7 @@ export function wheelCatalog(reference: Draft) {
 
     const root = minimalTree.raw;
 
-    if ('kind' in root) throw Error('Expected the complete Minimalist specimen');
+    if ('kind' in root) throw Error('Expected the complete Glazed Cup specimen');
 
     return { ...base, id, edition, revision: 1, root };
   });

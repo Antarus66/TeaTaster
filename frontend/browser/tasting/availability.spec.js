@@ -11,8 +11,8 @@ test('administrator switches update the picker without replacing a tasting', asy
   test.setTimeout(60_000);
 
   const admin = await newPage();
-  const minimal = admin.getByRole('switch', { name: 'Minimalist' });
-  const room = admin.getByRole('switch', { name: 'T room' });
+  const minimal = admin.getByRole('switch', { name: 'Glazed Cup' });
+  const room = admin.getByRole('switch', { name: 'Tea Room' });
   const ripple = admin.getByRole('switch', { name: /Ripple pools/ });
   const brush = admin.getByRole('switch', { name: /Brush wakes/ });
   const folds = admin.getByRole('switch', { name: /Paper folds/ });
@@ -31,12 +31,13 @@ test('administrator switches update the picker without replacing a tasting', asy
   await admin.getByRole('button', { name: 'Log in' }).click();
   await admin.getByRole('link', { name: 'Wheel availability' }).click();
   await expect(admin.getByRole('switch')).toHaveCount(6);
+  await expect(admin.locator('svg[data-flowing=true]')).toBeVisible();
   await expect(minimal).toBeDisabled();
   await expect(admin.getByRole('status')).toContainText('6 / 6');
 
   await enableStyles(page);
   await page.goto('/new-degustation');
-  await expect(trigger).toHaveAccessibleName(/Minimalist/);
+  await expect(trigger).toHaveAccessibleName(/Glazed Cup/);
   await page.locator('[data-ring=outer][aria-label=Lemon]').press('3');
   await expect(page.locator('.tray [data-intensity]')).toHaveText('3');
   const before = await draft();
@@ -57,18 +58,18 @@ test('administrator switches update the picker without replacing a tasting', asy
     await expect(gallery).toHaveCount(0);
 
     await setEnabled(room, true);
-    await admin.getByRole('button', { name: 'Set as default · T room' }).click();
+    await admin.getByRole('button', { name: 'Set as default · Tea Room' }).click();
     await expect(room).toBeDisabled();
     await setEnabled(minimal, false);
     await setEnabled(brush, false);
     await setEnabled(folds, false);
-    expect((await read(page, 'wheels/current/')).edition.name).toBe('T room');
+    expect((await read(page, 'wheels/current/')).edition.name).toBe('Tea Room');
     await trigger.click();
     await expect(gallery.locator('[data-choose=room]')).toBeVisible();
     await expect(gallery.locator('[data-choose=minimal],h3')).toHaveCount(0);
     await expect(gallery.locator('[data-style]')).toHaveCount(2);
     await page.keyboard.press('Escape');
-    await expect(trigger).toHaveAccessibleName(/Minimalist/);
+    await expect(trigger).toHaveAccessibleName(/Glazed Cup/);
     expect(await draft()).toBe(before);
 
     await login(page);
@@ -90,7 +91,7 @@ test('administrator switches update the picker without replacing a tasting', asy
     await setEnabled(minimal, true);
 
     if (await minimal.isEnabled()) {
-      await admin.getByRole('button', { name: 'Set as default · Minimalist' }).click();
+      await admin.getByRole('button', { name: 'Set as default · Glazed Cup' }).click();
       await expect(minimal).toBeDisabled();
     }
 

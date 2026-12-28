@@ -71,3 +71,21 @@ There is no new HTTP write or permission. No new exception or skip applies.
 | Transport independence | `publish_wheel` uses domain validation and locks Head then Wheel in the transaction. `CompetingPublicationTests` exercises simultaneous updates and an editor holding the head lock. |
 | Shared policy | `WheelVersion.selectable` and the editable wheel use `validators.supports_artwork`. `FlowingTests` checks mismatched versions, style and key, malformed nesting, hidden options and premium protection. |
 | Simplicity | Existing ordered membership rows support both hierarchies. `FlowingTests` verifies shared rows survive the update and partial writes roll back, so no additional tables or destructive migration are needed. |
+
+## Wheel names and production availability
+
+The wheels feature owns the name mapping and the offer list. The stock
+`minimal` key displays Glazed Cup and `room` displays Tea Room. The original
+metadata remains in frozen snapshots. Compatibility tests use the published
+labels while exercising historical IDs. No migration, new permission,
+exception or test skip is required.
+
+| Review | Decision and evidence |
+| --- | --- |
+| Responsibility | The seed command calls `refresh_offers` with the Head lock inside its transaction. Mutable stock names change only when their original labels match. |
+| Configuration | The production settings exclude the room key. The local settings permit all three free keys. The release flag still controls the picker independently. |
+| Compatibility | `test_original_label_is_corrected_without_rewriting_history` checks repeated initialization, the pinned read and the unchanged stored version. The Glazed Cup test checks both generations and a custom title. |
+| Interface | `display_edition` supplies the serializer and free options. The administrator receives the existing artwork version for the thumbnail. No private field enters public results. |
+| Transport | Both administrator entry points use the same locked availability and default operations. Only the existing authenticated superuser control can change those settings. |
+| Shared policy | Free offers and administrator choices omit excluded keys. The default action rejects them independently. Existing version reads and eligibility for pinned drafts retain the same rules. |
+| Simplicity | A previous excluded default moves to the visible Glazed Cup or another enabled free option during seeding. An empty eligible list aborts the transaction. No snapshots are deleted. |

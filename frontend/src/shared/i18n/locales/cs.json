@@ -91,7 +91,7 @@
     "others": "Všechna kola",
     "type": "Ukázkový obrázek",
     "unavailable": "Obrázek ukázky není dostupný.",
-    "fallback": "Tato kresba není dostupná. Stejné vůně se zobrazují v rozložení T room.",
+    "fallback": "Tato kresba není dostupná. Stejné vůně se zobrazují v rozložení Tea Room.",
     "classic": "Klasika",
     "lotus": "Lotosový list",
     "ink": "Proudy inkoustu",
@@ -105,7 +105,7 @@
     "minimalHint": "144 vůní v 16 rodinách",
     "flowingHint": "136 vůní v 16 rodinách",
     "roomHint": "120 vůní, chuť, textura a charakter",
-    "lotusHint": "Vůně z T room na okvětních lístcích lotosu"
+    "lotusHint": "Vůně z Tea Room na okvětních lístcích lotosu"
   },
   "profile": {
     "view": "Zobrazení degustace",

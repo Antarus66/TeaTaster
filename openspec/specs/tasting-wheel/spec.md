@@ -36,7 +36,7 @@ Saved sessions SHALL use their pinned artwork version with the complete original
 #### Scenario: Access ends
 - **WHEN** the owner reopens a saved premium tasting after losing access, a default changes or the gallery is disabled
 - **THEN** the owner can still inspect the original wheel, profile and tower without reselecting it or gaining a new entitlement
-- **AND** older records without a stored style keep their original tree using T room
+- **AND** older records without a stored style keep their original tree using Tea Room
 
 ### Requirement: Historical filtering
 Tracked history SHALL offer All infusions by default and a filter for each recorded number. Untracked history SHALL show all picks without numbered filters.
@@ -240,7 +240,7 @@ Saved review SHALL display the recorded optional intensity at the upper right of
 Wheel selection SHALL support distinct compositions. A drawing for a given edition MUST preserve its complete stable identities, hierarchy, ring membership, order, localized names, measured angles and versioned colors.
 
 #### Scenario: Preserve the reference wheel
-- **WHEN** a taster switches between the original T room and Lotus folio editions
+- **WHEN** a taster switches between the original Tea Room and Lotus folio editions
 - **THEN** all 120 outer aromas, 10 taste and texture choices, 12 character choices and their recorded strengths and assignments remain available under the same identities
 - **AND** the two meanings of Lime remain distinct
 

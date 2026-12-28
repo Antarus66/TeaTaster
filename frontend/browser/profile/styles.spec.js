@@ -40,7 +40,7 @@ test('the free gallery keeps the draft intact across editing, measured views and
 }) => {
   await enableStyles(page);
   await page.goto('/new-degustation');
-  await expect(trigger(page)).toHaveAccessibleName(/Minimalist/);
+  await expect(trigger(page)).toHaveAccessibleName(/Glazed Cup/);
   await lemon(page).press('3');
   await expect(page.locator('.tray [data-intensity]')).toHaveText('3');
   const before = await snapshot(page);
@@ -163,7 +163,7 @@ test('missing aromas are removed immediately and Undo restores all original inte
   expect(Object.keys((await snapshot(page)).picks)).toHaveLength(1);
   await expect(page.locator('.tray [data-intensity]')).toHaveText('3');
   await page.locator('[data-undo]').click();
-  await expect(trigger(page)).toHaveAccessibleName(/T room/);
+  await expect(trigger(page)).toHaveAccessibleName(/Tea Room/);
   const restored = await snapshot(page);
   expect(restored).toMatchObject({
     wheel: original.wheel,
@@ -173,7 +173,9 @@ test('missing aromas are removed immediately and Undo restores all original inte
   await expect(page.locator('[data-missing]')).toHaveCount(0);
 });
 
-test('failed artwork uses T room layout without rewriting the chosen edition', async ({ page }) => {
+test('failed artwork uses Tea Room layout without rewriting the chosen edition', async ({
+  page,
+}) => {
   await enableStyles(page);
   await page.goto('/new-degustation');
   await lemon(page).press('4');

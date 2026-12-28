@@ -55,7 +55,7 @@ test('missing revision, malformed publications and incomplete label sets fail in
 });
 
 test('pinned editions are independent of selectable free wheels', () => {
-  const edition = { key: 'room', name: 'T room', style: 'classic', artwork_version: 1 };
+  const edition = { key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 };
   const room = { ...edition, id: 1 };
   const premium = { ...edition, key: 'ink', style: 'brush' };
   const current = { ...source, edition, alternatives: [room] };

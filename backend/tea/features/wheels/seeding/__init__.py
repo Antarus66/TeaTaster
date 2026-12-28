@@ -1,11 +1,12 @@
 from django.apps import apps
+from django.conf import settings
 from django.db import transaction
 
-from ..models import CatalogNode, Head
-from ..queries import read_seed, seed_labels
+from ..models import CatalogNode, Head, Wheel
+from ..queries import free_editions, read_seed, seed_labels
 from ..services import publish_snapshot, refresh_reference
 from ..snapshots import build_composition
-from ..types import LANGUAGES, edition_metadata, room_edition
+from ..types import GLAZED_CUP, LANGUAGES, edition_metadata, room_edition
 
 
 @transaction.atomic
@@ -104,12 +105,32 @@ def initialize_catalog(registry=apps):
     if not head or not head.current_id or head.default_wheel_id:
         return
     wheels = registry.get_model("tea", "Wheel").objects
-    minimal = wheels.create(key="minimal", name="Minimalist", style="minimalist")
+    minimal = wheels.create(key="minimal", name=GLAZED_CUP, style="minimalist")
     wheels.create(**room_edition())
     wheels.create(key="lotus", name="Lotus folio", style="lotus")
     refresh_reference(registry, head)
     _seed_minimalist(registry, minimal)
     head.default_wheel = minimal
+    head.save(update_fields=["default_wheel"])
+
+
+def refresh_offers():
+    """Update stock labels and handle an excluded former default."""
+    head = Head.objects.select_for_update().get(pk=1)
+    Wheel.objects.filter(key="room", name="T room").update(name=room_edition()["name"])
+    Wheel.objects.filter(key="minimal", name="Minimalist").update(name=GLAZED_CUP)
+    excluded = settings.EXCLUDED_WHEEL_KEYS
+    if (
+        not excluded
+        or not head.default_wheel_id
+        or head.default_wheel.key not in excluded
+    ):
+        return
+    options = free_editions(head.hidden_choices)
+    if not options:
+        raise ValueError("Enable another free wheel before excluding the default.")
+    preferred = (pk for pk, row in options.items() if row["key"] == "minimal")
+    head.default_wheel_id = next(preferred, next(iter(options)))
     head.save(update_fields=["default_wheel"])
 
 

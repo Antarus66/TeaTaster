@@ -216,7 +216,7 @@ tastings. Use `picker={{ options, previews, refresh, choose }}` on editable draf
 enables the header slot through `ProfileHeaderScope` when `tasting_styles` is
 on. Pending drafts, reviews and missing trees have no picker. This decision
 does not change the pinned drawing. Older records without an edition keep
-the T room layout on the original tree.
+the Tea Room layout on the original tree.
 
 `StyleGallery` receives the current `edition` and `picker`. It displays the
 enabled published options in catalog order after a successful refresh.

@@ -81,7 +81,7 @@ export const flowingDraft: Draft = {
   ...liveDraft,
   wheel: {
     id: 5,
-    edition: { key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 2 },
+    edition: { key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 2 },
     revision: 3,
     published: spring.started_at,
     root: { color: flowingTree.raw.color, children: flowingTree.raw.children ?? [] },

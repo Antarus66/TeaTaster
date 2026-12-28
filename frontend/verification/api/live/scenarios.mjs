@@ -59,7 +59,7 @@ async function readWheel(call) {
   assert.deepEqual(publishedWheel(pinned), defaultWheel);
   assert.deepEqual(defaultWheel.edition, {
     key: 'minimal',
-    name: 'Minimalist',
+    name: 'Glazed Cup',
     style: 'minimalist',
     artwork_version: 2,
   });
@@ -109,7 +109,7 @@ async function readWheel(call) {
   );
 
   for (const [key, name, style, scenario] of [
-    ['room', 'T room', 'classic', 'v2Room'],
+    ['room', 'Tea Room', 'classic', 'v2Room'],
     ['lotus', 'Lotus folio', 'lotus', 'v2Lotus'],
   ]) {
     const option = alternatives.find((entry) => entry.key === key);

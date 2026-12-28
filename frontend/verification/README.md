@@ -289,7 +289,7 @@ are unchanged. Review the Linux SHA256SUMS in the same diff as any approved
 change. CI only reads these files.
 
 The versioned wheel picker changes the English and Ukrainian header on
-boards 1, 10, 12, 13, 16 and 18. These existing T room fixtures now show
+boards 1, 10, 12, 13, 16 and 18. These existing Tea Room fixtures now show
 Wheel or Коло. Read-only reviews on boards 4 and 8 omit the action. On
 both macOS arm64 and Linux x64 the reviewed captures differ only at rows
 15–32. The original paper, wheel artwork, controls and dimensions below
@@ -328,3 +328,16 @@ keeps history active, Pat's initial and the keyboard focus ring. Linux font
 metrics allow all four links on the first line. The original 3-drawer.png
 and its hash are retained on each platform. Compare the active drawer with
 3-member-drawer.png. No other board changed for this menu.
+
+### Tea Room and Glazed Cup labels
+
+The picker and the administrator use the stock labels Tea Room and Glazed Cup.
+The earlier Minimalist name is accepted on saved editions. Only the stock labels
+are mapped. IDs, selections and customized titles remain unchanged. The admin
+preview reads the published artwork version and shares the gallery's predicate.
+
+Renaming Tea Room changes the historical desktop header on boards 1, 10, 16
+and 18. The reviewed 1440 × 900 candidates on macOS arm64 and Linux x64 differ
+only within rows 15 through 32. The English and Ukrainian labels fit. The full
+area below the header matched exactly, including the paper and wheel. The
+reference checksums reflect those eight files. No tolerances changed.

@@ -55,6 +55,8 @@ MESSAGE_STORAGE = base.MESSAGE_STORAGE
 LOGGING = deepcopy(base.LOGGING)
 
 DEBUG = False
+# Keep the reference artwork out of new offers pending permission.
+EXCLUDED_WHEEL_KEYS = ("room",)
 FEATURE_FLAG_SDK_KEY = inputs.get(SDK_KEY_FILE, "") if job == "api" else ""
 FEATURE_FLAGS_FILE = ""
 SECRET_KEY = inputs["DJANGO_SECRET_KEY"] if job == "api" else secrets.token_urlsafe(48)

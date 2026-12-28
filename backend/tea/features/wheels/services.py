@@ -1,4 +1,5 @@
 from django.apps import apps
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
@@ -35,7 +36,7 @@ def publish_snapshot(head, revision=None):
             validate_label(value)
     root = build_snapshot(nodes, omit_empty=True)
     if not root["children"]:
-        raise ValidationError("Keep at least one active choice in T room.")
+        raise ValidationError("Keep at least one active choice in Tea Room.")
     head.current = WheelVersion.objects.create(
         revision=revision or (head.current.revision if head.current else 1),
         root=root,
@@ -141,6 +142,7 @@ def choose_default(wheel_id):
     wheel = Wheel.objects.select_related("current").filter(pk=wheel_id).first()
     if (
         not wheel
+        or wheel.key in settings.EXCLUDED_WHEEL_KEYS
         or wheel.pk in head.hidden_choices
         or not wheel.current_id
         or wheel.premium

@@ -58,7 +58,7 @@ async function edition(page, key) {
   return { ...pinned, alternatives: current.alternatives };
 }
 
-// Keep the original print and inner-ring journeys on the actual T room publication.
+// Keep the original print and inner-ring journeys on the actual Tea Room publication.
 async function roomDefault(page) {
   const room = await edition(page, 'room');
   await page.route(pattern('wheels/current/'), (route) => respond(route, room));

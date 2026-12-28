@@ -5,19 +5,16 @@ import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGaller
 import type { WheelOption, WheelPreviewKey } from '@/shared/types/wheel';
 
 const options: WheelOption[] = [
-  { id: 3, key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 },
-  { id: 1, key: 'room', name: 'T room', style: 'classic', artwork_version: 1 },
+  { id: 4, key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 2 },
+  { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
   { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
 ];
 
-type GalleryProps = { previews?: WheelPreviewKey[]; flowing?: boolean };
+type GalleryProps = { previews?: WheelPreviewKey[] };
 
-function Gallery({ previews, flowing }: GalleryProps) {
-  const choices = flowing
-    ? [{ ...options[0], id: 4, artwork_version: 2 }, ...options.slice(1)]
-    : options;
-  const [edition, choose] = useState(choices[0]);
-  return <StyleGallery edition={edition} picker={{ options: choices, choose, previews }} />;
+function Gallery({ previews }: GalleryProps) {
+  const [edition, choose] = useState(options[0]);
+  return <StyleGallery edition={edition} picker={{ options, choose, previews }} />;
 }
 const meta = { title: 'Organisms/Style gallery', component: Gallery } satisfies Meta<
   typeof Gallery
@@ -37,18 +34,18 @@ const openFlowing: Story['play'] = async (context) => {
   await expect(tiles).toHaveLength(1);
   await expect(tiles[0]).toHaveAttribute('aria-pressed', 'true');
   await expect(tiles[0]).toHaveTextContent('136');
+  await expect(tiles[0]).toHaveTextContent('Glazed Cup');
+  await expect(dialog.querySelector('[data-choose=room]')).toHaveTextContent('Tea Room');
   await waitFor(async () => {
     await expect(tiles[0].querySelector('svg[data-flowing=true]')).toBeVisible();
   });
 };
-export const FlowingHues: Story = { args: { flowing: true }, play: openFlowing };
+export const FlowingHues: Story = { play: openFlowing };
 export const FlowingHuesPhone: Story = {
-  args: { flowing: true },
   globals: phone,
   play: openFlowing,
 };
 export const FlowingHuesCzech: Story = {
-  args: { flowing: true },
   globals: { locale: 'cs' },
   play: openFlowing,
 };
