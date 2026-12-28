@@ -11,14 +11,15 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 
 #### Scenario: Free choices
 - **WHEN** a guest or member opens Wheel
-- **THEN** enabled free editions are selectable without payment, including Glazed Cup, Tea Room, Lotus folio and Cloudy Mountains locally
+- **THEN** enabled free editions are selectable without payment, including Glazed Cup, Tea Room, Lotus folio, Shino and Cloudy Mountains locally
 - **AND** production excludes Tea Room from the picker
 - **AND** choosing a free edition applies its composition and corresponding artwork to all three views
-- **AND** Ink currents with Brush wakes, Ink currents with Ripple pools and Mountain fan with Paper folds remain preview-only until monetization is separately introduced
+- **AND** Ink currents with Brush wakes, Ink currents with Ripple pools and Mountain fan with Paper folds remain previews for guests, members without a grant and members without an affirmative `premium_wheels` decision
 
 #### Scenario: Granted choices
-- **WHEN** an account with a historical manual grant views an enabled premium choice
-- **THEN** the example is available without checkout, price, purchase action or automatic grant
+- **WHEN** a member with a `premium_styles` grant chooses an enabled premium drawing with both `tasting_styles` and `premium_wheels` enabled
+- **THEN** the drawing applies to the live tasting without changing the published edition of the draft or saved tasting
+- **AND** there is no checkout, price, purchase action or automatic grant
 - **AND** the two Ink currents samples share their wheel and profile and differ in 3D
 
 #### Scenario: Continue working
@@ -65,7 +66,7 @@ The gallery SHALL support English, Ukrainian and Czech, phone and desktop layout
 - **THEN** the visitor can exit and continue with the same data and no personal tasting appears as a sample
 
 ### Requirement: Hover previews
-The gallery SHALL animate only the hovered wheel illustration on wide screens using a fixed example. Clicking a premium entry SHALL still open the static sample viewer.
+The gallery SHALL animate only the hovered wheel illustration on wide screens using a fixed example. Clicking a locked premium entry SHALL still open the static sample viewer.
 
 #### Scenario: Preview a wheel
 - **WHEN** a pointing device hovers over any wide-screen wheel with motion allowed
@@ -89,13 +90,13 @@ The live picker SHALL show only enabled choices after refreshing the catalog. A 
 - **WHEN** an administrator hides one or all premium samples
 - **THEN** hidden samples disappear from the picker and sample navigation
 - **AND** no empty premium section remains if all are hidden
-- **AND** re-enabling a sample restores preview access only
+- **AND** re-enabling a sample restores its visibility without changing the release decisions or the member’s grant
 
 ### Requirement: Cloudy Mountains choice and previews
 Cloudy Mountains SHALL appear as a free choice with its own name, recognizable miniature of the single painted landscape and botanical rim and accessible selection state wherever the current catalog permits that choice. Its previews MUST respect the existing fixed sample, motion and access rules.
 
-#### Scenario: Four local free choices
-- **WHEN** a guest or member opens Wheel with all four local stock choices enabled
+#### Scenario: Five local free choices
+- **WHEN** a guest or member opens Wheel with all five local stock choices enabled
 - **THEN** each is reachable once without clipping, horizontal overflow, payment or a premium badge
 - **AND** keyboard and touch users can choose Cloudy Mountains and return to the same live view
 - **AND** the active indicator identifies Cloudy Mountains independently of Glazed Cup even though both use the same aromas
@@ -112,3 +113,11 @@ Cloudy Mountains SHALL appear as a free choice with its own name, recognizable m
 - **THEN** the preview shows that drawing without a gallery and starting a new tasting uses its current publication
 - **WHEN** the picker decision is absent or false
 - **THEN** neither choosing a default nor resuming a Cloudy Mountains tasting enables the picker
+
+### Requirement: Shino gallery preview
+The Shino card SHALL use the published wheel design and the same Painted Petals renderer as the live views.
+
+#### Scenario: Preview before choosing Shino
+- **WHEN** the desktop hover preview runs with motion enabled
+- **THEN** the Shino illustration transitions through the Painted Petals profile and 3D layers using the fixed sample
+- **AND** leaving the card restores the stationary full wheel without changing the draft

@@ -103,7 +103,7 @@ Administrators SHALL be able to compose wheels from independently stored familie
 
 #### Scenario: Initialize and extend
 - **WHEN** an installation initializes or upgrades from a standard catalog
-- **THEN** the stock catalog offers four free wheel identities for local use, Glazed Cup, Tea Room, Lotus folio and Cloudy Mountains, with Glazed Cup as the initial default
+- **THEN** the stock catalog offers five free wheel identities for local use, Glazed Cup, Tea Room, Lotus folio, Shino and Cloudy Mountains, with Glazed Cup as the initial default
 - **AND** the original 144-aroma Minimalist remains available to pinned drafts and results, while new tastings on that wheel use the 136-aroma Glazed Cup publication in the same slot
 - **AND** Tea Room preserves the established catalog and Lotus folio shares its aroma identities
 - **AND** publication respects administrator visibility settings and an existing choice of default
@@ -126,7 +126,7 @@ Only an active staff superuser SHALL be able to inspect or change the availabili
 - **AND** the original 144-aroma publication is kept for historical records only and custom names remain unchanged
 
 #### Scenario: Tea Room availability
-- **WHEN** a local installation offers all four stock free wheels
+- **WHEN** a local installation offers Tea Room
 - **THEN** the picker labels the reference wheel Tea Room, including when a draft carries its original abbreviated label
 - **AND** choosing it leaves the installation default unchanged
 - **WHEN** production starts or an administrator tries to offer Tea Room there
@@ -214,3 +214,16 @@ The catalog SHALL publish Cloudy Mountains as a separate enabled free wheel with
 - **THEN** it reports the conflict and leaves the existing catalog usable without a partial Cloudy Mountains offer
 - **WHEN** publication fails partway through
 - **THEN** no partially created wheel or membership is visible and a retry can safely publish once
+
+### Requirement: Independent Shino publication
+The catalog SHALL publish Shino as a free edition with key and style `shino`, artwork version 1 and its own ordered families and subgroups. Adding Shino MUST preserve the chosen default and existing publications.
+
+#### Scenario: Initialize the stock edition
+- **WHEN** the eligible stock catalog is seeded
+- **THEN** Shino contains 16 families, 44 subgroups and 136 distinct aromas, including 12 in Fresh fruit
+- **AND** those aromas reuse the stock Glazed Cup aroma identities while Shino retains its own hierarchy, localized labels and colors
+- **AND** repeating the seed preserves the publication identity and administrator choices
+
+#### Scenario: Respect local retirements
+- **WHEN** an installation lacks an eligible aroma required for the initial Shino publication
+- **THEN** initialization skips Shino without reactivating the aroma or publishing a partial wheel
