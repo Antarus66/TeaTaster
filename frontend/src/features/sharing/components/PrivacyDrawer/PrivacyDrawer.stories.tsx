@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, within } from 'storybook/test';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,12 +13,14 @@ import type { GrantAction } from '@/features/sharing/types/api';
 import { profileResult } from '@stories/profile/profileFixtures';
 
 const noop = () => {};
-type State = 'active' | 'private' | 'pending' | 'loading' | 'error' | 'guest' | 'visible';
+type State =
+  'active' | 'private' | 'pending' | 'loading' | 'error' | 'guest' | 'visible' | 'unavailable';
 
 function PrivacyExample({ state }: { state: State }) {
   const { t } = useTranslation();
   const [open, show] = useState(true);
   const [draft, setDraft] = useState(state !== 'private');
+  const [unavailable, setUnavailable] = useState(state === 'unavailable');
   const guest = state === 'guest';
   const user = guest
     ? null
@@ -40,6 +43,8 @@ function PrivacyExample({ state }: { state: State }) {
     (forget.current = value ?? forget.current);
 
   const clearDraft = async () => setDraft(false);
+
+  const retryDraft = () => setUnavailable(false);
 
   const copyLink = async () => {};
 
@@ -94,9 +99,20 @@ function PrivacyExample({ state }: { state: State }) {
         <PrivacyDrawer
           close={closeDrawer}
           tea={profileResult.tea.name}
-          draft={state === 'pending' ? 'pending' : draft ? 'available' : 'empty'}
-          onExit={guest ? undefined : savePreference}
-          clear={clearDraft}
+          drafts={{
+            owner: user?.id ?? 'guest',
+            draft: unavailable
+              ? 'unavailable'
+              : state === 'pending'
+                ? 'pending'
+                : draft
+                  ? 'available'
+                  : 'empty',
+            revision: 'spring/1',
+            onExit: guest ? undefined : savePreference,
+            clear: clearDraft,
+            retry: retryDraft,
+          }}
           copy={copyLink}
           manage={guest ? undefined : manageLink}
         />
@@ -120,3 +136,19 @@ export const PendingSave: Story = { args: { state: 'pending' } };
 export const Loading: Story = { args: { state: 'loading' } };
 export const Retry: Story = { args: { state: 'error' } };
 export const GuestDraft: Story = { args: { state: 'guest' } };
+export const StorageUnavailable: Story = { args: { state: 'unavailable' } };
+export const ConfirmRemoval: Story = {
+  args: { state: 'active' },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+  play: async ({ userEvent }) => {
+    const drawer = within(await within(document.body).findByRole('dialog'));
+    await userEvent.click(
+      await drawer.findByRole('button', {
+        name: /Clear draft now|Видалити чернетку|Smazat koncept nyní/,
+      }),
+    );
+    await expect(
+      await drawer.findByRole('button', { name: /Cancel|Скасувати|Zrušit/ }),
+    ).toHaveFocus();
+  },
+};
