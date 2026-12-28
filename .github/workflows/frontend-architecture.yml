@@ -121,11 +121,11 @@ jobs:
           python-version: '3.12'
       - name: Check deployment tooling and prepare dependencies
         run: |
-          (cd frontend && npm ci && npx playwright install --with-deps chromium)
+          (cd frontend && npm ci)
           docker compose -f compose.yaml -f compose.test.yaml config --quiet
           python3 -B -m unittest discover -s testing/deployment -v
           docker pull postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
-      - name: Rehearse recovery, retention and privacy on independent projects
+      - name: Rehearse database access, retention and recovery on independent projects
         run: |
           set -euo pipefail
           (
@@ -133,9 +133,8 @@ jobs:
             python3 -B testing/deployment/managed_tls.py "$image"
             python3 -B testing/deployment/managed_roles.py "$image"
             python3 -B testing/deployment/test_recovery.py --offline "$image"
-            python3 -B testing/deployment/privacy.py
           ) &
-          privacy=$!
+          database=$!
           (
             python3 -B testing/deployment/restore_privacy.py
             python3 -B testing/deployment/rehearse_retention.py
@@ -148,7 +147,7 @@ jobs:
 
           # Let all disposable projects finish cleanup before reporting a failure.
           failed=0
-          wait "$privacy" || { echo "::error::Database or privacy checks failed"; failed=1; }
+          wait "$database" || { echo "::error::Database checks failed"; failed=1; }
           wait "$retention" || { echo "::error::Retention or replay failed"; failed=1; }
           wait "$recovery" || { echo "::error::Restore or startup checks failed"; failed=1; }
           exit "$failed"
@@ -167,7 +166,7 @@ jobs:
   policy:
     name: Workflow integrity
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -194,6 +193,10 @@ jobs:
           "$RUNNER_TEMP/actionlint" .github/workflows/*.yml
       - name: Check frontend architecture, formatting, lint and types
         run: cd frontend && npm ci && npm run verify:source
+      - name: Check browser privacy policy and rollback on a dedicated gateway
+        run: |
+          (cd frontend && npx playwright install --with-deps chromium --only-shell)
+          python3 -B testing/deployment/privacy.py
   required:
     name: Tea Taster CI
     if: always()
