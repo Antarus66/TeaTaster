@@ -24,3 +24,13 @@ The existing shell and tasting current wheel, pinned wheel, save and receipt typ
 | GET public/tastings/{token}/ | 200 before and after the default change and hiding. Only revision and root appear inside wheel. No private edition, ID, notes or extra fields. After revocation the same link returns 404. |
 
 The full machine report is generated locally by `npm run api:verify` at `frontend/test-results/api-contract.json`. It contains no session cookies, real tokens or request bodies.
+
+## Integrated journeys
+
+The five focused browser journeys passed together on `9c4e2b8` through the development gateway with a disposable administrator and test OAuth providers. The app retained production data handling and the tests used real database writes.
+
+- Both tests in `browser/tasting/availability.spec.js` verified the separate admin preview, default changes, a hidden choice, the disabled picker, failed session recovery, a previously opened guest draft and a member saving an unavailable edition.
+- `browser/tasting/intensity.spec.js` verified two infusions, untracked state, offline edits, guest claim, rejection, a lost response and replay of the exact Cloudy Mountains save body.
+- The two cases in `browser/tasting/mountains.spec.js` checked switching both ways, four options, keyboard focus, touch, filtering, incompatible selections with Undo, saved and public review, both profile views, denial to another user, absence of private requests and revocation.
+- The phone tray shows the current infusion only. Resizing back to desktop shows both strengths. The stored draft preserved both occurrences. The initial browser test expected both in the compact tray and was corrected to check both views.
+- A separate hover run in `browser/profile/styles.spec.js` checked a single animated preview at a time. The production Tea Room restriction was exercised through Django's exclusion setting. The actual production deployment remains untouched.
