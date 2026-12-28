@@ -16,10 +16,14 @@ import {
 import { initialCamera, projection, stops } from '@/design-system/profile/projection/projection';
 import { paint } from '@/design-system/profile/projection/paint';
 import { families } from '@/design-system/organisms/AromaCircle/Illustrated/families';
+import { gold, water } from '@/design-system/profile/styles/ripple/pigments';
 import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { edge } from '@/design-system/profile/styles/surfaces';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 const styles = [...included, ...premium];
 // Shino and Cloudy Mountains use their own published trees and have dedicated parity checks.
 const legacyStyles = styles.filter((style) => style !== 'cloudy-mountains' && style !== 'shino');
@@ -182,6 +186,13 @@ test.each(['levels', 'sparse', 'rated', 'inner', 'session', 'empty', 'spring'] a
     const model = profileGeometry(profileFixtures[key]);
     const labels = new Map(model.outer.map((l) => [l.id, { name: l.name, color: l.getColor() }]));
     const bounds = { width: 832, height: 830, left: 0, top: 0 };
+    vi.stubGlobal(
+      'Path2D',
+      class {
+        lineTo() {}
+        closePath() {}
+      },
+    );
     const canvas = document.createElement('canvas');
     const ctx = Object.assign(Object.create(CanvasRenderingContext2DMock.prototype), { canvas });
 
@@ -212,13 +223,68 @@ class CanvasRenderingContext2DMock {
   setLineDash() {}
   arc() {}
   clearRect() {}
+  fillRect() {}
+  translate() {}
+  scale() {}
+  rotate() {}
   save() {}
   restore() {}
   clip() {}
-  createRadialGradient() {
-    return { addColorStop() {} };
-  }
   createLinearGradient() {
     return { addColorStop() {} };
   }
+  createRadialGradient() {
+    return { addColorStop() {} };
+  }
 }
+
+test.each(['profile', 'tower'] as const)('Ripple pools outlines the stone itself in %s', (view) => {
+  const model = profileGeometry(profileFixtures.measured);
+  const labels = new Map(model.outer.map((l) => [l.id, { name: l.name, color: l.getColor() }]));
+  const state = {
+    ...profileState,
+    view,
+    names: false,
+    selection: { kind: 'group', number: 3 } as const,
+  };
+  const bounds = { width: 832, height: 830, left: 0, top: 0 };
+  const frame = projection(bounds, bounds, initialCamera, stops[view], state, 425, 6);
+  const point = model.planes[2].points[0];
+  vi.stubGlobal(
+    'Path2D',
+    class {
+      lineTo() {}
+      closePath() {}
+    },
+  );
+
+  const arcs = vi.fn();
+  const stopsSeen = vi.fn();
+  const surfaces: Path2D[] = [];
+  const outlines: Path2D[] = [];
+  const ctx = Object.assign(Object.create(CanvasRenderingContext2DMock.prototype), {
+    arc: arcs,
+    createLinearGradient: () => ({ addColorStop: stopsSeen }),
+    clip(path: Path2D) {
+      if (path) surfaces.push(path);
+    },
+    stroke(this: CanvasRenderingContext2D, path?: Path2D) {
+      if (this.strokeStyle === gold && path) outlines.push(path);
+    },
+  });
+  const marks = paint(ctx, frame, model, state, labels, [], undefined, { style: 'ripple' });
+  const waves = arcs.mock.calls.length;
+  expect(outlines).toHaveLength(0);
+  expect(surfaces).toHaveLength(marks.length);
+  expect(stopsSeen).toHaveBeenCalledWith(0, water[0]);
+  expect(stopsSeen).toHaveBeenCalledWith(1, water[2]);
+
+  if (view === 'tower') expect(waves).toBe(0);
+
+  arcs.mockClear();
+  surfaces.length = 0;
+  expect(paint(ctx, frame, model, state, labels, [], point, { style: 'ripple' })).toEqual(marks);
+  expect(arcs).toHaveBeenCalledTimes(waves);
+  expect(outlines).toHaveLength(1);
+  expect(surfaces).toContain(outlines[0]);
+});

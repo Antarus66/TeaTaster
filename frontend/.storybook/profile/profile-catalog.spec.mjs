@@ -174,3 +174,38 @@ test.describe('native gestures', () => {
     await expect(stage).toHaveAttribute('data-zoom', '1.00');
   });
 });
+
+test('Ripple pools follows edits and keeps its rim in both projections', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'tasting-wheels--ripple-pools');
+  const wheel = tab(page, 'Full wheel');
+  const note = page.locator('[data-artwork=ripple] [data-id="mown-grass"]');
+  const stage = page.locator('[data-ready="2d"]');
+
+  async function profile(points) {
+    await tab(page, 'Taste profile').click();
+    await expect(stage).toHaveAttribute('data-points', String(points));
+    await expect(stage.locator('[data-artwork]')).toHaveAttribute('data-artwork', 'ripple');
+    return stage.locator('canvas').evaluate((canvas) => canvas.toDataURL());
+  }
+
+  await expect(page.locator('[data-trigger=gallery]')).toHaveAccessibleName('Wheel Ripple pools');
+  await expect(note).toHaveAttribute('aria-pressed', 'false');
+  const before = await profile(2);
+  await wheel.click();
+  await note.press('5');
+  const added = await profile(3);
+  expect(added !== before).toBe(true);
+  await wheel.click();
+  await note.press('2');
+  const changed = await profile(3);
+  expect(changed !== added).toBe(true);
+  await wheel.click();
+  await note.press('Enter');
+  expect((await profile(2)) === before).toBe(true);
+  await tab(page, 'Taste evolution 3D').click();
+  const tower = page.locator('[data-ready="3d"]');
+  await expect(tower.locator('[data-artwork]')).toHaveAttribute('data-artwork', 'ripple');
+  await tab(page, 'Taste profile').click();
+  await expect(stage.locator('[data-artwork]')).toHaveAttribute('data-artwork', 'ripple');
+});

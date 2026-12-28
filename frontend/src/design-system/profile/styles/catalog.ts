@@ -15,7 +15,7 @@ export const artwork = {
   lotus: 'lotus',
   'cloudy-mountains': 'cloudy-mountains',
   brush: 'ink',
-  ripple: 'ink',
+  ripple: 'ripple',
   folds: 'mountain',
 } as const satisfies Record<TastingStyle, string>;
 
@@ -45,14 +45,17 @@ export function stockName(edition: Partial<WheelEdition>, t: TFunction) {
   return edition.name;
 }
 
+export function premiumName(style: PremiumStyle, t: TFunction) {
+  const title = t('styleGallery.' + artwork[style]);
+  return style === 'ripple' ? title : title + ' · ' + t('styleGallery.' + style);
+}
+
 export function wheelName(edition: WheelEdition | undefined, t: TFunction) {
   if (!edition || (edition.key === 'room' && edition.name === 'T room')) return 'Tea Room';
 
   if (edition.key === 'minimal' && edition.name === 'Minimalist') return 'Glazed Cup';
 
-  if (isPremium(edition.style)) {
-    return t('styleGallery.' + artwork[edition.style]) + ' · ' + t('styleGallery.' + edition.style);
-  }
+  if (isPremium(edition.style)) return premiumName(edition.style, t);
 
   return stockName(edition, t) ?? edition.name;
 }

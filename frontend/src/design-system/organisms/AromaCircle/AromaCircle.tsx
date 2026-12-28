@@ -1,3 +1,4 @@
+import type { ProfileGroup } from '@/shared/types/profile';
 import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -28,6 +29,7 @@ type Props = {
   miniature?: boolean;
   face?: FamilyDrawing;
   projection?: boolean;
+  infusion?: ProfileGroup;
   fanOpening?: number;
   selected?: string[];
   intensity?: Editor;
@@ -182,6 +184,7 @@ export default function AromaCircle(props: Props) {
             selected={selected}
             onPick={onPick}
             motif={motif}
+            infusion={props.infusion}
             projection={projection}
             fanOpening={props.fanOpening}
           />

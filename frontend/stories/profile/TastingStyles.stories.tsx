@@ -156,7 +156,10 @@ export const BrushWakes: Story = {
     );
   },
 };
-export const RipplePools: Story = { args: { granted: true }, play: applyVisual('ripple', 'ink') };
+export const RipplePools: Story = {
+  args: { granted: true },
+  play: applyVisual('ripple', 'ripple'),
+};
 export const PaperFoldsPhone: Story = {
   args: { granted: true },
   globals: Phone.globals,

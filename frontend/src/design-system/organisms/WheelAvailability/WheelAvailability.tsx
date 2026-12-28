@@ -5,7 +5,7 @@ import { familyDrawing, resolveDrawing } from '@/shared/models/wheel';
 import { languageFor } from '@/shared/i18n/format';
 import { WheelPreview } from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview';
 import {
-  artwork,
+  premiumName,
   isPremium,
   previewDrawing,
   stockName,
@@ -36,9 +36,7 @@ function AvailabilityRow({ item, onChange }: { item: WheelRow; onChange: Props['
   const copy = labels[languageFor(i18n.language).key];
   const { style, id, primary, enabled } = item;
   const preview = isPremium(style);
-  const title = preview
-    ? t('styleGallery.' + artwork[style]) + ' · ' + t('styleGallery.' + style)
-    : stockName(item, t);
+  const title = preview ? premiumName(style, t) : stockName(item, t);
   const change = () => onChange(id, enabled ? 'disable' : 'enable');
   const makeDefault = () => onChange(id, 'default');
 
