@@ -110,7 +110,9 @@ export async function exerciseNegotiation(call, login, member, wheel, leaf) {
   session(await read('discovery'), member.user);
   const links = self(root + 'wheels/' + wheel.id + '/');
   assert.deepEqual(envelope(await read('wheel'), links), wheel);
-  assert.deepEqual(envelope(await read('pinned', { id: wheel.id }), links), wheel);
+  const { alternatives, ...pinned } = wheel;
+  assert.equal(alternatives.length, 3);
+  assert.deepEqual(envelope(await read('pinned', { id: wheel.id }), links), pinned);
   const tea = await collection(call, read);
   const body = {
     draft_id: randomUUID(),
@@ -121,7 +123,7 @@ export async function exerciseNegotiation(call, login, member, wheel, leaf) {
     tracking: true,
     groups: [{ number: 1, picks: [leaf], intensities: { [leaf]: 4 } }],
   };
-  await submit(read, body, tea, wheel);
+  await submit(read, body, tea, pinned);
   await read('csrf', { omitCsrf: true });
   await read('logout');
   const guest = session(await read('guest'), null);

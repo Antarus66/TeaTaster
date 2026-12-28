@@ -53,3 +53,33 @@ test('missing revision, malformed publications and incomplete label sets fail in
     }),
   ).toThrow('Incomplete');
 });
+
+test('pinned editions are independent of selectable free wheels', () => {
+  const edition = { key: 'room', name: 'T room', style: 'classic', artwork_version: 1 };
+  const room = { ...edition, id: 1 };
+  const premium = { ...edition, key: 'ink', style: 'brush' };
+  const current = { ...source, edition, alternatives: [room] };
+  expect(publishedWheel(current)).toEqual(current);
+  expect(reviewRoot({ ...source, edition: premium })).toBe(root);
+
+  for (const invalid of [
+    { key: 'with space' },
+    { name: '' },
+    { style: 'unknown' },
+    { artwork_version: 0 },
+    { artwork_version: 1.5 },
+  ]) {
+    expect(() => reviewRoot({ ...source, edition: { ...edition, ...invalid } })).toThrow();
+  }
+
+  for (const alternatives of [
+    null,
+    [null],
+    [{ ...room, id: -1 }],
+    [{ ...premium, id: 2 }],
+    [room, { ...room, id: 2 }],
+    [room, { ...room, key: 'another' }],
+  ]) {
+    expect(() => publishedWheel({ ...current, alternatives })).toThrow();
+  }
+});

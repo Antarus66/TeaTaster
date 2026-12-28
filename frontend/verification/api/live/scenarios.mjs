@@ -55,7 +55,40 @@ async function readWheel(call) {
   const id = wheel.id;
   assert.deepEqual(await call('v2CurrentTasting', { service: tastingWheelV2 }), wheel);
   const pinned = await call('v2Pinned', { id, service: () => readPinnedWheelV2(api, id) });
-  assert.deepEqual(publishedWheel(pinned), wheel);
+  const { alternatives, ...defaultWheel } = wheel;
+  assert.deepEqual(publishedWheel(pinned), defaultWheel);
+  assert.deepEqual(defaultWheel.edition, {
+    key: 'minimal',
+    name: 'Minimalist',
+    style: 'minimalist',
+    artwork_version: 1,
+  });
+  assert.equal(leaves.size, 144);
+  assert.equal(alternatives.length, 3);
+  assert.deepEqual(
+    alternatives.find((item) => item.key === 'minimal'),
+    { id, ...wheel.edition },
+  );
+
+  for (const [key, name, style, scenario] of [
+    ['room', 'T room', 'classic', 'v2Room'],
+    ['lotus', 'Lotus folio', 'lotus', 'v2Lotus'],
+  ]) {
+    const option = alternatives.find((entry) => entry.key === key);
+    const target = publishedWheel(
+      await call(scenario, {
+        id: option.id,
+        service: () => readPinnedWheelV2(api, option.id),
+      }),
+    );
+    assert.deepEqual(target.edition, { key, name, style, artwork_version: 1 });
+    assert.deepEqual(option, { id: target.id, ...target.edition });
+    assert.equal(target.alternatives, undefined);
+    assert.equal(validateWheel(target, true).size, 142);
+    assert.equal(lemonId(target.root.children), leaf);
+  }
+
+  const missing = Math.max(...alternatives.map((item) => item.id)) + 1;
   const historic = await call('v2Historic', { id: 1 });
   publishedWheel(historic);
   await call('headV2Current');
@@ -64,8 +97,8 @@ async function readWheel(call) {
   await call('v2WheelMethod', { id });
   await call('v2CurrentFormat', { accept: 'text/html' });
   await call('v2PinnedFormat', { id, accept: 'application/xml' });
-  await call('v2MissingPinned', { id: id + 1 });
-  await call('headV2Missing', { id: id + 1 });
+  await call('v2MissingPinned', { id: missing });
+  await call('headV2Missing', { id: missing });
   return { wheel, leaf };
 }
 

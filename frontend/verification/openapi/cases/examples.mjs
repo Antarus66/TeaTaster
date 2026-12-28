@@ -8,7 +8,9 @@ const date = '2026-08-15T14:00:00Z';
 const tea = { id: 4, name: 'Spring', type: 2, type_name: 'Green', archived_at: null };
 const summary = { id: 7, tea, started_at: date, tracking: true, rating: null };
 const choice = { id: uuid, en: 'Tea', ua: 'Чай', cs: 'Čaj' };
+const edition = { key: 'room', name: 'T room', style: 'classic', artwork_version: 1 };
 const wheel = {
+  edition,
   id: 1,
   revision: 2,
   published: date,
@@ -342,8 +344,15 @@ const successes = [
       'GET',
       path,
       200,
-      [wheel],
       [
+        path === 'wheels/current/'
+          ? { ...wheel, alternatives: [{ ...edition, id: wheel.id }] }
+          : wheel,
+        { id: 1, published: date, revision: 1, root: wheel.root },
+      ],
+      [
+        { ...wheel, edition: { ...edition, artwork_version: 0 } },
+        { ...wheel, alternatives: [{ ...edition, id: 'one' }] },
         { ...wheel, published: 'invalid' },
         { ...wheel, revision: -1 },
         { ...wheel, root: 7 },
@@ -351,7 +360,16 @@ const successes = [
         { id: 1, published: date, root: wheel.root },
         { id: 1, published: date },
       ],
-      ['/published', '/revision', '/root', '/root/children/0/en', '/revision', '/revision'],
+      [
+        '/edition/artwork_version',
+        '/alternatives/0/id',
+        '/published',
+        '/revision',
+        '/root',
+        '/root/children/0/en',
+        '/revision',
+        '/revision',
+      ],
     ),
   ),
 ];

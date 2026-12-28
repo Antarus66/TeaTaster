@@ -1,7 +1,13 @@
 import { languages, requiredLabels } from '@/shared/i18n/format';
-import type { RawAromaTree, Wheel } from '@/shared/types/wheel';
+import type { RawAromaTree, Wheel, WheelEdition, WheelOption } from '@/shared/types/wheel';
 
-type TreeSource = { root: unknown; revision?: number; id?: number };
+type TreeSource = {
+  root: unknown;
+  revision?: number;
+  id?: number;
+  edition?: unknown;
+  alternatives?: unknown;
+};
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -76,8 +82,55 @@ function checkNodes(items: unknown, colors: boolean, outer?: Set<string>) {
   return leaves;
 }
 
+const freeStyles = new Set(['classic', 'lotus', 'minimalist']);
+const savedStyles = new Set([...freeStyles, 'brush', 'ripple', 'folds']);
+
+function positive(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+function edition(value: unknown): value is WheelEdition {
+  return (
+    record(value) &&
+    label(value.key) &&
+    /^[a-zA-Z0-9_-]{1,50}$/.test(value.key) &&
+    label(value.name) &&
+    value.name.length <= 100 &&
+    label(value.style) &&
+    savedStyles.has(value.style) &&
+    positive(value.artwork_version)
+  );
+}
+
+function selectable(value: unknown): value is WheelOption {
+  return record(value) && positive(value.id) && edition(value) && freeStyles.has(value.style);
+}
+
+// Private history may use a renderer that is unavailable for new selections.
+function checkEditions(
+  wheel: TreeSource,
+): asserts wheel is TreeSource & Pick<Wheel, 'edition' | 'alternatives'> {
+  if (wheel.edition !== undefined && !edition(wheel.edition)) throw Error('Invalid wheel edition');
+
+  if (wheel.alternatives === undefined) return;
+
+  if (!Array.isArray(wheel.alternatives)) throw Error('Invalid wheel options');
+
+  const ids = new Set<number>();
+  const keys = new Set<string>();
+
+  for (const option of wheel.alternatives) {
+    if (!selectable(option) || ids.has(option.id) || keys.has(option.key)) {
+      throw Error('Invalid wheel option');
+    }
+
+    ids.add(option.id);
+    keys.add(option.key);
+  }
+}
+
 function checkVersion(wheel: TreeSource, requireId: boolean) {
-  if (requireId && (!Number.isSafeInteger(wheel.id) || !wheel.id || wheel.id < 1)) {
+  if (requireId && !positive(wheel.id)) {
     throw Error('Invalid wheel ID');
   }
 
@@ -87,6 +140,7 @@ function checkVersion(wheel: TreeSource, requireId: boolean) {
 }
 
 export function validateWheel(wheel: TreeSource, requireId = false, outer?: Set<string>) {
+  checkEditions(wheel);
   checkVersion(wheel, requireId);
 
   if (!record(wheel.root)) throw Error('Missing tree');
@@ -115,6 +169,7 @@ function inheritedColors(node: unknown, fallback = ''): unknown {
 }
 
 export function reviewRoot(wheel: TreeSource): RawAromaTree {
+  checkEditions(wheel);
   checkVersion(wheel, false);
   const root =
     record(wheel.root) && !('color' in wheel.root)
@@ -125,6 +180,7 @@ export function reviewRoot(wheel: TreeSource): RawAromaTree {
 }
 
 export function publishedWheel(wheel: TreeSource & Pick<Wheel, 'id' | 'published'>): Wheel {
+  checkEditions(wheel);
   const revision = checkVersion(wheel, true);
 
   if (!label(wheel.published)) throw Error('Missing publication');
