@@ -17,13 +17,21 @@ export function useFlowingInspection() {
   return value;
 }
 
-type Props = { children: ReactNode; onOpen?: () => void };
+type Props = { children: ReactNode; identity?: string; onOpen?: () => void };
 
 // Only the wheel and its companion browser share this transient navigation state.
-export function FlowingProvider({ children, onOpen }: Props) {
+export function FlowingProvider({ children, identity, onOpen }: Props) {
+  const [scope, setScope] = useState(identity);
   const [groupId, select] = useState<string>();
   const [lastGroupId, remember] = useState<string>();
   const opener = useRef<Element | undefined>(undefined);
+
+  // Reset inspection alone. A wheel change must not remount the draft form.
+  if (scope !== identity) {
+    setScope(identity);
+    select(undefined);
+    remember(undefined);
+  }
 
   function open(id: string, trigger?: Element) {
     if (trigger) opener.current = trigger;

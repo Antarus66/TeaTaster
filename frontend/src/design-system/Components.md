@@ -211,7 +211,7 @@ See Molecules / Language picker / Native names and Czech phone.
 
 ## Tasting wheels
 
-Supply the pinned `edition` to `ProfileWorkspace` for both live and saved
+Supply the pinned `edition` and `revision` to `ProfileWorkspace` for both live and saved
 tastings. Use `picker={{ options, previews, refresh, choose }}` on editable drafts. The shell
 enables the header slot through `ProfileHeaderScope` when `tasting_styles` is
 on. Pending drafts, reviews and missing trees have no picker. This decision
@@ -238,6 +238,18 @@ resulting state. See Pages / Administration / Wheel availability.
 shares the wheel selection and intensity controls. `Result` shows the saved
 wheel name and honors historical premium drawings independently of access.
 
+For Flowing hues, resolve the pinned drawing with `isFlowing(edition, revision)`.
+A public review can supply revision 3 alone. Wrap the interactive
+`AromaCircle flowing` and `FamilyBrowser` in one `FlowingProvider`. The provider
+keeps inspection local and calls `onOpen` to reveal Selections. Give the
+browser the same tree, active selected IDs, `onPick` and intensity editor as
+the circle. Omit both callbacks to inspect a saved result. Use `hideOverview`
+for a compact guest preview. A width through 580 px keeps the 44 subgroup
+labels and moves the 136 choices to the browser. Larger wheels also show
+every choice on the face. Miniatures and projections are inert.
+
+See Organisms / Aroma circle / Flowing hues, Family browser, Style gallery /
+Flowing hues and Profile scene / Flowing hues Profile and Tower.
 See Organisms / Profile scene / Minimalist, Minimalist Profile and Minimalist
 Tower. Organisms / Style gallery covers Free, Select Lotus, Phone, Sample,
 Czech Sample and Missing Image.
