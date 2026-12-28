@@ -1,0 +1,58 @@
+## MODIFIED Requirements
+
+### Requirement: One gallery for three views
+The application SHALL present one Wheel action in the header across Full wheel, Taste profile and Taste evolution 3D only for editable live drafts with an affirmative tasting_styles decision. The action MUST identify the active wheel, free choices and premium previews.
+
+#### Scenario: Free choices
+- **WHEN** a guest or member opens Wheel
+- **THEN** Minimalist, T room and Lotus folio are selectable without payment
+- **AND** choosing a free edition applies its composition and corresponding artwork to all three views
+- **AND** Ink currents with Brush wakes, Ink currents with Ripple pools and Mountain fan with Paper folds remain preview-only until monetization is separately introduced
+
+#### Scenario: Granted choices
+- **WHEN** an account with a historical manual grant views a premium choice
+- **THEN** the example is available without checkout, price, purchase action or automatic grant
+- **AND** the two Ink currents samples share their wheel and profile and differ in 3D
+
+#### Scenario: Continue working
+- **WHEN** a taster switches from a projection
+- **THEN** the same view, active infusion, compatible selection, panel and valid camera settings remain
+- **AND** navigation among the three views maintains the chosen wheel
+
+#### Scenario: Public and unavailable states
+- **WHEN** a visitor opens a public tasting, home wheel, missing wheel or loading state
+- **THEN** there is no gallery or disclosure of owner access and loading and recovery remain usable
+
+#### Scenario: Disabled or unavailable styles
+- **WHEN** the decision is missing, false or invalidated, a submission is pending, or the viewer is reviewing a saved or shared tasting
+- **THEN** the picker is absent and the pinned wheel remains available
+- **AND** a new tasting uses the administrator's current default independently of the flag
+
+### Requirement: Accessible selection and fallback
+The gallery SHALL support English, Ukrainian and Czech, phone and desktop layouts, keyboard operation and reduced motion. Changes to access or drawing availability MUST leave the tasting usable.
+
+#### Scenario: Open and dismiss
+- **WHEN** a visitor opens Wheel by keyboard
+- **THEN** focus enters a labeled dialog, controls identify state without color alone and the background cannot be operated
+- **AND** wide screens show three square free cards above three square premium cards, while phone cards remain horizontal rows
+- **WHEN** the visitor returns from a preview or dismisses with Escape or Close
+- **THEN** focus returns to the gallery or its trigger respectively, with no change to the wheel or tasting data
+
+#### Scenario: Access changes
+- **WHEN** access changes or a preview fails
+- **THEN** the visitor can exit and continue with the same data and no personal tasting appears as a sample
+
+## ADDED Requirements
+
+### Requirement: Hover previews
+The gallery SHALL animate only the hovered wheel illustration on wide screens using a fixed example. Clicking a premium entry SHALL still open the static sample viewer.
+
+#### Scenario: Preview a wheel
+- **WHEN** a pointing device hovers over any wide-screen wheel with motion allowed
+- **THEN** it shows the wheel, taste profile, 3D evolution and return to the wheel while the pointer remains there
+- **AND** leaving the illustration stops playback and immediately restores the stationary wheel
+- **AND** no selection, local edit or tasting request occurs
+
+#### Scenario: Static interaction
+- **WHEN** the gallery is idle, on a phone, receiving a tap or keyboard focus, or reduced motion is requested
+- **THEN** the wheel preview stays still and selection and sample controls remain available
