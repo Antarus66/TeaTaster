@@ -17,7 +17,12 @@ A Citrus tasting SHALL show the Orange peel profile directly from above. Each vi
 - **AND** inspection, the table and accessible descriptions distinguish the unset value from the recorded four without changing the tasting
 
 ### Requirement: Orange peel Taste evolution 3D
-Citrus 3D SHALL lift the same observations above the illustrated wheel according to their actual infusion numbers. The translucent mesh MUST start and end on the same segment edges used in the flat view. Only matching aroma IDs on consecutive numbered layers may connect. A line tracing one aroma MUST join only its occurrences in consecutive infusions. Decorative marks MUST have no selectable values.
+Citrus 3D SHALL lift the same observations above the illustrated wheel according to their actual infusion numbers. The overview MUST form one translucent mesh through all the leaf tips. A closed contour around each layer MUST pass through its measured tips. The surface MUST span consecutive populated layers even if their sets of aromas differ. A line tracing one aroma MUST join only its occurrences in consecutive infusions. Decorative marks MUST have no selectable values.
+
+#### Scenario: Join different aromas in the overview
+- **WHEN** each consecutive infusion contains leaves and no aroma repeats on adjacent layers
+- **THEN** the overview joins the layers with one surface and preserves the visible filled leaves inside it
+- **AND** the mesh adds no observed values, targets or individual aroma traces
 
 #### Scenario: Follow consecutive infusions
 - **WHEN** Mandarin is recorded at strengths five, four and two in infusions two, three and four
@@ -27,7 +32,7 @@ Citrus 3D SHALL lift the same observations above the illustrated wheel according
 #### Scenario: Keep a break in the sequence
 - **WHEN** infusions one and three contain visible aromas and infusion two is absent or has no drawable aromas
 - **THEN** the two visible layers retain their numbered heights with no intermediate segment or connecting mesh
-- **AND** when only one aroma is missing from an otherwise populated intermediate layer, both the mesh and the individual trace for that aroma break at that layer
+- **AND** when only one aroma is missing from an otherwise populated intermediate layer, the common surface continues but the isolated mesh and trace for that aroma break at that layer
 
 #### Scenario: Inspect untracked or empty data
 - **WHEN** tracking is disabled

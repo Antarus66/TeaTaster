@@ -3,6 +3,7 @@ import { mix, type Geometry, type Plane } from '@/shared/models/profile';
 import type { ProfilePoint, Selection } from '@/shared/types/profile';
 import { citrusInk } from '@/design-system/organisms/AromaCircle/Citrus/print/ink';
 import { paintSegment, paintSegmentMesh } from '@/design-system/profile/projection/citrusSegments';
+import { paintPerimeter, paintSurfaceMesh } from '@/design-system/profile/projection/citrusSurface';
 import { deep } from '@/design-system/organisms/AromaCircle/Flowing/glaze/ink';
 import {
   clamp,
@@ -32,23 +33,17 @@ type Ink = {
   labels: Map<string, { name: string; color: string }>;
 };
 
-function connections(ink: Ink, lower: Plane, upper: Plane) {
-  const { ctx, frame, labels, selection } = ink;
-
+function traceAroma(ink: Ink, lower: Plane, upper: Plane, id: string) {
   if (!lower.number || upper.number !== lower.number + 1) return;
 
-  const origins = new Map(lower.points.map((point) => [point.id, point]));
+  const from = lower.points.find((point) => point.id === id);
+  const to = upper.points.find((point) => point.id === id);
 
-  for (const point of upper.points) {
-    const previous = origins.get(point.id);
+  if (!from || !to) return;
 
-    if (!previous || !matches(selection, point) || !matches(selection, previous)) continue;
-
-    const color = labels.get(point.id)!.color;
-    ctx.globalAlpha = frame.lift;
-    const trace = selection.kind === 'aroma' ? deep(color) : undefined;
-    paintSegmentMesh(ctx, frame, previous, point, color, trace);
-  }
+  const color = ink.labels.get(id)!.color;
+  ink.ctx.globalAlpha = ink.frame.lift;
+  paintSegmentMesh(ink.ctx, ink.frame, from, to, color, deep(color));
 }
 
 function layers(ink: Ink, model: Geometry, last: number, reveal: number) {
@@ -68,9 +63,24 @@ function layers(ink: Ink, model: Geometry, last: number, reveal: number) {
   for (const [index, plane] of model.planes.entries()) {
     if (!plane.points.length) continue;
 
-    if (frame.lift && index > 0) connections(ink, model.planes[index - 1], plane);
-
     const color = washColor(plane.number, last);
+
+    if (frame.lift && selection.kind === 'all') {
+      const wash = model.washes.find((layer) => layer.upper === plane.number);
+
+      if (wash) paintSurfaceMesh(ctx, frame, wash, washColor(wash.lower, last), ink.labels);
+    }
+
+    const isolated = selection.kind === 'group' && selection.number === plane.number;
+
+    if (frame.lift && (selection.kind === 'all' || isolated)) {
+      ctx.globalAlpha = frame.lift;
+      paintPerimeter(ctx, frame, plane, color);
+    }
+
+    if (frame.lift && selection.kind === 'aroma' && index > 0) {
+      traceAroma(ink, model.planes[index - 1], plane, selection.id);
+    }
 
     for (const point of plane.points) {
       const active = matches(selection, point);
