@@ -287,7 +287,10 @@ export function useStage({
 
       if (!ctx) return projectionFailure();
 
-      marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, style);
+      marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, {
+        style,
+        flowing,
+      });
       const stage = el.parentElement!;
       stage.dataset.points = String(marks.current.length);
       stage.dataset.labels = String(marks.current.filter((m) => m.label).length);

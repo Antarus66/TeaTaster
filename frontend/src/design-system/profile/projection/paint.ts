@@ -235,8 +235,9 @@ export function paint(
   labels: Labels,
   slots: Level[],
   hover?: ProfilePoint,
-  style: TastingStyle = 'classic',
+  appearance: { style: TastingStyle; flowing?: boolean } = { style: 'classic' },
 ) {
+  const { style } = appearance;
   const { width, height, lift, unfold } = frame;
   const { selection } = state;
   const group = 'number' in selection ? selection.number : undefined;

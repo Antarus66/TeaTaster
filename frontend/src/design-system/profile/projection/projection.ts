@@ -104,7 +104,22 @@ export function projection(
 
   const matrix = wheelTransform(basis, scale, cx - width / 2, cy - height / 2);
 
-  return { width, height, span, cx, cy, scale, matrix, lift, unfold, project, mark, size, columns };
+  return {
+    width,
+    height,
+    span,
+    cx,
+    cy,
+    scale,
+    matrix,
+    basis,
+    lift,
+    unfold,
+    project,
+    mark,
+    size,
+    columns,
+  };
 }
 
 export type Projection = ReturnType<typeof projection>;

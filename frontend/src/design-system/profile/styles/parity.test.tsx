@@ -157,7 +157,7 @@ test.each(['levels', 'sparse', 'rated', 'inner', 'session', 'empty', 'spring'] a
       const state = { ...profileState, names: false };
       const frame = projection(bounds, bounds, initialCamera, time, state, 425, 6);
       const draw = (style: TastingStyle) =>
-        paint(ctx, frame, model, state, labels, [], undefined, style);
+        paint(ctx, frame, model, state, labels, [], undefined, { style });
       const baseline = draw('classic');
 
       for (const style of styles) expect(draw(style)).toEqual(baseline);

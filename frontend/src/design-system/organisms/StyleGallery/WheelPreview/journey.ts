@@ -97,7 +97,7 @@ export function play(
     disk.style.setProperty('--unfold', String(frame.unfold));
     disk.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     canvas.dataset.view = time === 0 ? 'wheel' : time <= stops.profile ? 'profile' : 'tower';
-    paint(ctx, frame, model, view, labels, [], undefined, style);
+    paint(ctx, frame, model, view, labels, [], undefined, { style, flowing });
   }
   pending = requestAnimationFrame(draw);
   return restore;
