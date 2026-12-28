@@ -4,17 +4,17 @@
 
 Start here. The selected [B · Morning mist drawing and reference images](design.md#selected-visual-reference) are available independently of the catalog service.
 
-- [ ] 1.1 Use a base containing `add-flowing-hues-wheel` and `manage-wheel-availability`. Verify the archived changes, Glazed Cup revision 3, current administrator controls, Tea Room exclusions and original publication reads. Record the base commit and baseline failures.
-- [ ] 1.2 Confirm the proposed free key, style, artwork 1 and unallocated revision 4 against existing readers and publications. Reserve the next model migration with the account-data owner. Record an independent example for each current, pinned, administrator and public representation, including mismatched pairs that must fail.
-- [ ] 1.3 Check the reference vocabulary hash against the archived stock attachment. Verify the 16/44/136 tree, 12 Fresh fruit leaves, order, captions, aliases, colors and stable identities in all three languages. Record the expected Lemon and Orchid sector midpoints from the approved drawing for geometry tests. Verify the source illustration hash and the center cell against the approved captures.
+- [x] 1.1 Use a base containing `add-flowing-hues-wheel` and `manage-wheel-availability`. Verify the archived changes, Glazed Cup revision 3, current administrator controls, Tea Room exclusions and original publication reads. Record the base commit and baseline failures.
+- [x] 1.2 Confirm the proposed free key, style, artwork 1 and unallocated revision 4 against existing readers and publications. Reserve the next model migration with the account-data owner. Record an independent example for each current, pinned, administrator and public representation, including mismatched pairs that must fail.
+- [x] 1.3 Check the reference vocabulary hash against the archived stock attachment. Verify the 16/44/136 tree, 12 Fresh fruit leaves, order, captions, aliases, colors and stable identities in all three languages. Record the expected Lemon and Orchid sector midpoints from the approved drawing for geometry tests. Verify the source illustration hash and the center cell against the approved captures.
 
 ## 2. Publish the separate wheel
 
 After group 1 the wheels owner can work in `backend/tea/features/wheels/`, the seed command, the ordered migration and backend tests alongside group 3. Follow the [catalog requirements](specs/wheel-catalog/spec.md).
 
-- [ ] 2.1 Register the free style and model choice migration. Test edition, revision, free eligibility and hierarchy validation, including a reserved name or style paired with legacy artwork, a missing translation and an invalid inner or aggregate choice. Verify older supported combinations still pass.
-- [ ] 2.2 Publish once from verified stock relations under the existing locks. Test a clean install, populated upgrade, repeat and concurrent setup, conflicting keys, custom memberships and injected failure. Assert distinct publication IDs, shared UUIDs, zero duplicate links and rollback of incomplete writes.
-- [ ] 2.3 Exercise offer and default administration with allowed and denied accounts, CSRF, simultaneous writes, hidden choices, a custom default and production Tea Room exclusion. Verify independent publication, later re-enabling, old pinned reads and immutable history. Document and exercise the disable-and-retain rollback.
+- [x] 2.1 Register the free style and model choice migration. Test edition, revision, free eligibility and hierarchy validation, including a reserved name or style paired with legacy artwork, a missing translation and an invalid inner or aggregate choice. Verify older supported combinations still pass.
+- [x] 2.2 Publish once from verified stock relations under the existing locks. Test a clean install, populated upgrade, repeat and concurrent setup, conflicting keys, custom memberships and injected failure. Assert distinct publication IDs, shared UUIDs, zero duplicate links and rollback of incomplete writes.
+- [x] 2.3 Exercise offer and default administration with allowed and denied accounts, CSRF, simultaneous writes, hidden choices, a custom default and production Tea Room exclusion. Verify independent publication, later re-enabling, old pinned reads and immutable history. Document and exercise the disable-and-retain rollback.
 - [ ] 2.4 Extend populated upgrade coverage with older drafts, results and grants. Run `python3 testing/backend/upgrade.py`, `python3 testing/backend/verify.py` and `python3 testing/backend/verify.py --strict` from the root and record outcomes.
 
 ## 3. Build the shared drawing and controls

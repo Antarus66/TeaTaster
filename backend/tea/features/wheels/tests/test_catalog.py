@@ -42,6 +42,7 @@ class EditionTests(TestCase):
         cls.minimal = Wheel.objects.get(key="minimal")
         cls.room = Wheel.objects.get(key="room")
         cls.lotus = Wheel.objects.get(key="lotus")
+        cls.mountains = Wheel.objects.get(key="cloudy-mountains")
 
     def test_free_choices_pinned_ids_and_complete_compositions(self):
         with self.assertNumQueries(3):
@@ -52,7 +53,7 @@ class EditionTests(TestCase):
             current["alternatives"],
             [
                 wheel.edition | {"id": wheel.current_id}
-                for wheel in (self.minimal, self.room, self.lotus)
+                for wheel in (self.minimal, self.room, self.lotus, self.mountains)
             ],
         )
         for choice in current["alternatives"]:
@@ -95,7 +96,7 @@ class EditionTests(TestCase):
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().default_wheel, self.lotus)
         self.assertEqual(self.client.get(CURRENT).json()["id"], self.lotus.current_id)
-        self.assertEqual(WheelVersion.objects.count(), 5)
+        self.assertEqual(WheelVersion.objects.count(), 6)
         Head.objects.update(current=None)
         self.assertEqual(self.client.get(CURRENT).status_code, 404)
 
@@ -114,7 +115,7 @@ class EditionTests(TestCase):
             with self.assertRaises(ValidationError):
                 choose_default(key)
             self.assertEqual(Head.objects.get().default_wheel, self.minimal)
-        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 3)
+        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 4)
         self.minimal.premium = True
         self.assertRaises(ValidationError, self.minimal.full_clean)
 
@@ -222,7 +223,8 @@ class EditionTests(TestCase):
         current = self.client.get(CURRENT).json()
         self.assertEqual(current["id"], self.room.current_id)
         self.assertEqual(
-            [option["key"] for option in current["alternatives"]], ["room", "lotus"]
+            [option["key"] for option in current["alternatives"]],
+            ["room", "lotus", "cloudy-mountains"],
         )
         pinned = self.client.get(f"/api/v2/wheels/{historical.pk}/").json()
         self.assertEqual(pinned["edition"], historical.edition)
@@ -275,8 +277,8 @@ class UpgradeTests(TestCase):
 class ConcurrentDefaultTests(TransactionTestCase):
     def test_competing_free_choices_replace_one_pointer(self):
         call_command("seed_wheel")
-        ready = Barrier(2, timeout=10)
         keys = list(Wheel.objects.exclude(key="minimal").values_list("pk", flat=True))
+        ready = Barrier(len(keys), timeout=10)
 
         def select(pk):
             try:
@@ -285,6 +287,6 @@ class ConcurrentDefaultTests(TransactionTestCase):
             finally:
                 connections.close_all()
 
-        with ThreadPoolExecutor(2) as pool:
+        with ThreadPoolExecutor(len(keys)) as pool:
             list(pool.map(select, keys))
         self.assertIn(Head.objects.get().default_wheel_id, keys)

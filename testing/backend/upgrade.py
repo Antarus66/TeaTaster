@@ -241,14 +241,16 @@ def check_catalog(report, storage, rollback, translated):
     assert len(catalog["family"]) == 104
     assert len(catalog["aroma"]) == 237
     assert len(catalog["familyaroma"]) == 422
-    assert len(catalog["wheelfamily"]) == 116
-    assert [row["current_id"] for row in catalog["wheel"]] == [5, 2, 3]
+    assert len(catalog["wheelfamily"]) == 176
+    assert [row["current_id"] for row in catalog["wheel"]] == [5, 2, 3, 6]
     assert catalog["default"] == catalog["wheel"][0]["id"]
-    assert len(versions) == 5
+    assert len(versions) == 6
     assert versions[2]["root"] == versions[1]["root"]
     assert versions[3]["root"] == wheel_contract.minimal_tree(ids.__getitem__)
     assert versions[4]["root"] == wheel_contract.flowing_tree(ids.__getitem__)
     assert versions[4]["revision"] == 3
+    assert versions[5]["revision"] == 4
+    assert versions[5]["root"] == versions[4]["root"]
 
     if not rollback:
         assert rows["tea.Head"][0].pop("default_wheel_id") == catalog["default"]
@@ -264,6 +266,7 @@ def check_catalog(report, storage, rollback, translated):
             wheel_contract.LOTUS,
             wheel_contract.MINIMAL,
             wheel_contract.FLOWING,
+            wheel_contract.CLOUDY,
         ]
         for version, edition in zip(versions, expected, strict=True):
             assert version.pop("edition") == edition and not version.pop("premium")
@@ -343,6 +346,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         wheel_contract.MIGRATION,
         wheel_contract.AVAILABILITY,
         "0020_termsnoticedismissal",
+        wheel_contract.MOUNTAINS,
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
@@ -516,7 +520,7 @@ if __name__ == "__main__":
         with compatibility.fresh_stack(root) as stock:
             stock.manage("migrate", "--noinput")
             assert probe(stock, "flowing")
-            print("Verified Minimalist versions, history, grants, retry and rollback.")
+            print("Verified Glazed Cup and Cloudy Mountains, history, grants, retry and rollback.")
         check_merge_paths(root)
         counts = check(root)
     except subprocess.SubprocessError as error:

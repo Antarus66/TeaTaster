@@ -2,13 +2,16 @@ from unicodedata import normalize
 
 from django.core.exceptions import ValidationError
 
-from .types import LANGUAGES, available_labels, edition_metadata
+from .types import CLOUDY, LANGUAGES, available_labels, edition_metadata
 
 
 def supports_artwork(edition, revision):
     version = edition.get("artwork_version")
-    if type(version) is not int:
+    if type(version) is not int or type(revision) is not int:
         return False
+    key, style = edition.get("key"), edition.get("style")
+    if CLOUDY in (key, style):
+        return key == style == CLOUDY and version == 1 and revision == 4
     if version == 1:
         return revision in (1, 2)
     return (
@@ -20,6 +23,8 @@ def supports_artwork(edition, revision):
 
 
 def publication_revision(wheel):
+    if wheel.key == CLOUDY:
+        return 4
     if wheel.artwork_version == 2:
         return 3
     if wheel.current_id and wheel.current.revision == 1:
@@ -28,13 +33,15 @@ def publication_revision(wheel):
 
 
 def validate_artwork_version(wheel):
+    if wheel.key == CLOUDY and wheel.premium:
+        raise ValidationError("Cloudy Mountains requires a free wheel.")
     if wheel.artwork_version == 2 and wheel.premium:
         raise ValidationError("Flowing hues requires the free Glazed Cup wheel.")
     if not supports_artwork(edition_metadata(wheel), publication_revision(wheel)):
         raise ValidationError({"artwork_version": "Unsupported artwork version."})
 
 
-def validate_glaze(root):
+def validate_subgroups(root):
     """Every aroma needs a family and a subgroup."""
     for family in root["children"]:
         if family.get("ring") or not family.get("children"):

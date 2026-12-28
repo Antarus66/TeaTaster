@@ -20,9 +20,9 @@ from .types import LANGUAGES, PREMIUM_STYLES, catalog_labels, edition_metadata
 from .validators import (
     publication_revision,
     validate_artwork_version,
-    validate_glaze,
     validate_label,
     validate_review,
+    validate_subgroups,
 )
 
 
@@ -171,12 +171,13 @@ def publish_wheel(wheel_id):
         aroma__node__retired=False,
     ).select_related("aroma__node")
     root = build_composition(families, choices)
-    if wheel.artwork_version == 2:
-        validate_glaze(root)
+    revision = publication_revision(wheel)
+    if revision in (3, 4):
+        validate_subgroups(root)
     wheel.current = WheelVersion.objects.create(
         edition=wheel.edition,
         premium=wheel.premium,
-        revision=publication_revision(wheel),
+        revision=revision,
         root=root,
     )
     wheel.save(update_fields=["current"])

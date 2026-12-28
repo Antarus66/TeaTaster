@@ -336,7 +336,8 @@ def review_minimalist_upgrade():
     """Exercise the v1 publication before and after the successor."""
     from django.core.management import call_command
 
-    from tea.features.wheels.models import CatalogNode, WheelVersion
+    from tea.features.wheels.models import CatalogNode, Wheel, WheelVersion
+    from tea.features.wheels.services import choose_default, set_availability
     from tea.features.wheels.seeding import initialize_catalog, print_edition, seed
     from tea.tests.fixtures import accepted_member, payload
 
@@ -376,7 +377,7 @@ def review_minimalist_upgrade():
     call_command("seed_wheel")
     current = read(guest, "wheels/current/")
     assert current["revision"] == 3 and current["edition"]["artwork_version"] == 2
-    assert WheelVersion.objects.count() == 5
+    assert WheelVersion.objects.count() == 6
     assert read(owner, path) == saved
     assert read(owner, "tastings/") == timeline
     assert read(owner, grant) == published
@@ -391,12 +392,27 @@ def review_minimalist_upgrade():
     new_result = read(owner, new_path)
     assert new_result["wheel"]["root"] == current["root"]
 
+    mountains = Wheel.objects.get(key="cloudy-mountains")
+    choose_default(mountains.pk)
+    paper = read(guest, "wheels/current/")
+    assert paper["revision"] == 4 and paper["id"] != current["id"]
+    assert paper["root"] == current["root"]
+    assert read(owner, new_path) == new_result
+    assert read(guest, public) == shared
+    next_draft = payload() | {"wheel": paper["id"]}
+    choose_default(Wheel.objects.get(key="minimal").pk)
+    set_availability(mountains.pk, False)
+    assert read(guest, f"wheels/{mountains.current_id}/")["root"] == paper["root"]
+    finished = post(owner, "tastings/", data=next_draft)
+    assert post(owner, "tastings/", 200, next_draft) == finished
+    paper_path = f"tastings/{finished['id']}/"
+    assert read(owner, paper_path)["wheel"]["revision"] == 4
     call_command("seed_wheel", "--restore-minimalist-v1")
     call_command("seed_wheel")
     assert read(guest, "wheels/current/") == original
     assert read(owner, new_path) == new_result
     assert read(guest, public) == shared
-    assert WheelVersion.objects.count() == 5
+    assert WheelVersion.objects.count() == 6
     return True
 
 

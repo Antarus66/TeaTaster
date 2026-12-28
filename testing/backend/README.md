@@ -56,6 +56,21 @@ independently reconstruct the subgroup order, colors, trilingual labels
 and UUID reuse from the two reviewed fixtures. The legacy baseline and
 migration digests remain in place.
 
+## Cloudy Mountains
+
+Install revision 4 readers in the API and browser together before advertising
+this wheel. Migration `0021_cloudy_mountains` extends the style choices.
+Run `python manage.py seed_wheel` after migration to create the separate
+free publication from verified Glazed Cup memberships. A conflict message
+requires review of local edits. Existing publications, hidden choices,
+memberships and the current default survive subsequent runs.
+
+For rollback, an active staff superuser can select another enabled free
+default at `/admin/tea/wheel/availability/` and disable Cloudy Mountains
+there. Keep the compatible readers, migration, relations and publications.
+Check a pinned draft, owner detail and public grant after disabling. To
+offer the latest publication again, use the same administration page.
+
 ## Active and historical verification
 
 Both commands need local Git history for the original

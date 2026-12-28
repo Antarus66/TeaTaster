@@ -20,6 +20,7 @@ class AvailabilityTests(TestCase):
         call_command("seed_wheel")
         cls.minimal = Wheel.objects.get(key="minimal")
         cls.room = Wheel.objects.get(key="room")
+        cls.mountains = Wheel.objects.get(key="cloudy-mountains")
         cls.admin = User.objects.create_superuser("admin")
 
     def test_only_active_staff_superusers_can_view_and_post(self):
@@ -37,10 +38,14 @@ class AvailabilityTests(TestCase):
                 for response in (
                     client.get(ADMIN),
                     client.post(ADMIN, {"action": "disable", "choice": self.room.pk}),
+                    client.post(
+                        ADMIN, {"action": "default", "choice": self.mountains.pk}
+                    ),
                 ):
                     self.assertEqual(response.status_code, 302)
                     self.assertIn("/admin/login/", response.url)
                 self.assertEqual(Head.objects.get().hidden_choices, [])
+                self.assertEqual(Head.objects.get().default_wheel, self.minimal)
 
     def test_authorized_form_and_csrf(self):
         client = Client(enforce_csrf_checks=True)
@@ -50,6 +55,27 @@ class AvailabilityTests(TestCase):
         self.assertContains(page, "wheel-rows")
         cup = next(row for row in page.context["rows"] if row.get("key") == "minimal")
         self.assertEqual((cup["name"], cup["artwork_version"]), ("Glazed Cup", 2))
+        row = next(
+            r for r in page.context["rows"] if r.get("key") == "cloudy-mountains"
+        )
+        self.assertEqual(
+            row,
+            {
+                "id": str(self.mountains.pk),
+                "key": "cloudy-mountains",
+                "style": "cloudy-mountains",
+                "name": "Cloudy Mountains",
+                "artwork_version": 1,
+                "enabled": True,
+                "primary": False,
+            },
+        )
+        action = {"choice": self.mountains.pk, "action": "default"}
+        self.assertEqual(client.post(ADMIN, action).status_code, 403)
+        self.assertEqual(Head.objects.get().default_wheel, self.minimal)
+        action["csrfmiddlewaretoken"] = client.cookies["csrftoken"].value
+        self.assertRedirects(client.post(ADMIN, action), ADMIN)
+        self.assertEqual(Head.objects.get().default_wheel, self.mountains)
         post = {"choice": self.room.pk, "action": "disable"}
         self.assertEqual(client.post(ADMIN, post).status_code, 403)
         self.assertEqual(Head.objects.get().hidden_choices, [])
@@ -79,7 +105,10 @@ class AvailabilityTests(TestCase):
         new = publish_wheel(self.minimal.pk)
         data = self.client.get(CURRENT).json()
         self.assertEqual(data["edition"]["key"], "room")
-        self.assertEqual([x["key"] for x in data["alternatives"]], ["room", "lotus"])
+        self.assertEqual(
+            [x["key"] for x in data["alternatives"]],
+            ["room", "lotus", "cloudy-mountains"],
+        )
         self.assertEqual(self.client.get(pinned).json(), before)
         set_availability(self.minimal.pk, True)
         options = self.client.get(CURRENT).json()["alternatives"]
@@ -106,7 +135,7 @@ class AvailabilityTests(TestCase):
         data = self.client.get(CURRENT).json()
         names = {row["key"]: row["name"] for row in data["alternatives"]}
         self.assertEqual(names["room"], "Tea Room")
-        self.assertEqual(set(names), {"room", "minimal", "lotus"})
+        self.assertEqual(set(names), {"room", "minimal", "lotus", "cloudy-mountains"})
         saved = self.client.get(f"/api/v2/wheels/{version.pk}/").json()
         self.assertEqual(saved["edition"], dict(original, name="Tea Room"))
 
@@ -141,7 +170,8 @@ class AvailabilityTests(TestCase):
             data = self.client.get(CURRENT).json()
             self.assertEqual(data["edition"]["key"], "minimal")
             self.assertEqual(
-                [o["key"] for o in data["alternatives"]], ["minimal", "lotus"]
+                [o["key"] for o in data["alternatives"]],
+                ["minimal", "lotus", "cloudy-mountains"],
             )
             for action in ("enable", "default"):
                 response = self.client.post(
@@ -173,13 +203,18 @@ class AvailabilityTests(TestCase):
         set_availability("folds", True)
         data = self.client.get(CURRENT).json()
         self.assertEqual(data["previews"], ["folds"])
-        self.assertEqual(len(data["alternatives"]), 3)
+        self.assertEqual(len(data["alternatives"]), 4)
 
 
 class AvailabilityConcurrencyTests(TransactionTestCase):
     def test_first_valid_change_protects_the_default(self):
         call_command("seed_wheel")
-        pk = Wheel.objects.get(key="room").pk
+        self.compete_for_default("room")
+        choose_default(Wheel.objects.get(key="minimal").pk)
+        self.compete_for_default("cloudy-mountains")
+
+    def compete_for_default(self, key):
+        pk = Wheel.objects.get(key=key).pk
         ready = Barrier(2, timeout=10)
 
         def compete(disable):
