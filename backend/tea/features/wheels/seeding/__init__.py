@@ -1,11 +1,11 @@
 from django.apps import apps
 from django.db import transaction
 
-from .models import CatalogNode, Head
-from .queries import read_seed, seed_labels
-from .services import publish_snapshot, refresh_reference
-from .snapshots import build_composition
-from .types import LANGUAGES, edition_metadata, room_edition
+from ..models import CatalogNode, Head
+from ..queries import read_seed, seed_labels
+from ..services import publish_snapshot, refresh_reference
+from ..snapshots import build_composition
+from ..types import LANGUAGES, edition_metadata, room_edition
 
 
 @transaction.atomic

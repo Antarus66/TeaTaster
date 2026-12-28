@@ -1,8 +1,8 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from tea.features.wheels.flowing import update_minimalist
 from tea.features.wheels.seeding import initialize_catalog, print_edition, seed
+from tea.features.wheels.seeding.flowing import update_minimalist
 
 
 class Command(BaseCommand):
