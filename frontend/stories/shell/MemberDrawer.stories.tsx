@@ -1,22 +1,25 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, within } from 'storybook/test';
 
 import { SessionContext } from '@/features/account';
 import { Layout } from '@/features/shell';
+import { DraftContext } from '@/features/tasting';
 
 const noop = () => {};
 
 function MemberDrawer({
   session,
 }: {
-  session: 'member' | 'missing' | 'guest' | 'pending' | 'checking' | 'failed';
+  session: 'member' | 'admin' | 'missing' | 'long' | 'guest' | 'pending' | 'checking' | 'failed';
 }) {
   const member = {
     id: 'sample',
-    name: session === 'missing' ? '' : 'Alex Novak',
+    name: session === 'missing' ? '' : session === 'long' ? 'Олександр'.repeat(12) : 'Alex Novak',
+    email: session === 'long' ? 'alex'.repeat(22) + '@example.invalid' : undefined,
     image: null,
     premium_styles: false,
-    role: 'member' as const,
-  };
+    role: session === 'admin' ? 'admin' : 'member',
+  } as const;
   const user = session === 'pending' ? undefined : session === 'guest' ? null : member;
   return (
     <SessionContext.Provider
@@ -29,7 +32,17 @@ function MemberDrawer({
         refresh: noop,
       }}
     >
-      <Layout />
+      <DraftContext.Provider
+        value={{
+          ready: true,
+          start: noop,
+          resume: noop,
+          edit: async () => false,
+          acknowledge: async () => {},
+        }}
+      >
+        <Layout />
+      </DraftContext.Provider>
     </SessionContext.Provider>
   );
 }
@@ -37,13 +50,72 @@ function MemberDrawer({
 const meta = {
   title: 'Pages/Member Drawer',
   component: MemberDrawer,
-  parameters: { layout: 'fullscreen', nextjs: { router: { pathname: '/account' } } },
+  parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof MemberDrawer>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Member: Story = { args: { session: 'member' } };
-export const Missing: Story = { args: { session: 'missing' } };
-export const Guest: Story = { args: { session: 'guest' } };
-export const Pending: Story = { args: { session: 'pending' } };
-export const Failure: Story = { args: { session: 'failed' } };
-export const Checking: Story = { args: { session: 'checking' } };
+
+const openDrawer: Story['play'] = async ({ args, canvas, userEvent }) => {
+  await userEvent.click(
+    canvas.getByRole('button', { name: /Open menu|Відкрити меню|Otevřít nabídku/ }),
+  );
+  const drawer = await within(document.body).findByRole('navigation');
+  await expect(drawer.querySelectorAll('[data-layout="drawer"] a')).toHaveLength(4);
+  await expect(drawer.querySelector('a[href="/account"]')).toBeNull();
+  await expect(drawer.querySelectorAll('a[href="/collection"]')).toHaveLength(
+    args.session === 'member' ? 1 : 0,
+  );
+  await expect(drawer.querySelectorAll('a[href="/settings"]')).toHaveLength(
+    args.session === 'guest' ? 1 : 0,
+  );
+  await expect(drawer.querySelectorAll(':scope > button')).toHaveLength(
+    args.session === 'guest' ? 1 : 0,
+  );
+};
+
+const openProfile: Story['play'] = async ({ args, canvas, userEvent, parameters }) => {
+  await userEvent.click(
+    canvas.getByRole('button', { name: /Profile menu|Меню профілю|Nabídka profilu/ }),
+  );
+  const menu = await within(document.body).findByRole('menu');
+  const items = within(menu).getAllByRole('menuitem');
+
+  if (args.session === 'admin') {
+    await expect(items[0]).toHaveAttribute('href', '/admin/tea/wheel/availability/');
+    await expect(items[0]).toHaveFocus();
+  } else {
+    await expect(items).toHaveLength(3);
+  }
+
+  await expect(menu.querySelector('[aria-current="page"]')).toHaveAttribute(
+    'href',
+    parameters.nextjs.router.pathname,
+  );
+};
+
+export const Member: Story = { args: { session: 'member' }, play: openDrawer };
+export const Guest: Story = { args: { session: 'guest' }, play: openDrawer };
+export const GuestPhone: Story = {
+  ...Guest,
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+};
+export const Pending: Story = { args: { session: 'pending' }, play: openDrawer };
+export const Failure: Story = { args: { session: 'failed' }, play: openDrawer };
+export const Checking: Story = { args: { session: 'checking' }, play: openDrawer };
+
+export const Missing: Story = {
+  args: { session: 'missing' },
+  parameters: { nextjs: { router: { pathname: '/account' } } },
+  play: openProfile,
+};
+export const LongIdentity: Story = {
+  args: { session: 'long' },
+  parameters: { nextjs: { router: { pathname: '/settings' } } },
+  globals: { locale: 'cs', viewport: { value: 'phone' } },
+  play: openProfile,
+};
+export const Administrator: Story = { ...Missing, args: { session: 'admin' } };
+export const AdministratorPhone: Story = {
+  ...Administrator,
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+};

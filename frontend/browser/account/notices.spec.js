@@ -100,6 +100,42 @@ test('both sign-in surfaces keep a private tasting when a notice closes', async 
   }
 });
 
+test('all four drawer notices restore focus, scroll and the edited tasting', async ({ page }) => {
+  await page.goto('/new-degustation');
+  const lemon = page.getByLabel('Lemon', { exact: true });
+  await lemon.press('Enter');
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await page.setViewportSize({ width: 320, height: 300 });
+  const trigger = page.getByRole('button', { name: 'Open menu' });
+  await trigger.press('Enter');
+  const drawer = page.locator('.drawer');
+  const links = drawer.locator('nav > :last-child a');
+  await expect(links).toHaveText(['Operator', 'Privacy', 'Terms of use', 'Cookies']);
+  const kinds = ['legal', 'privacy', 'terms', 'cookies'];
+  const scroll = () => drawer.evaluate((element) => element.scrollTop);
+
+  for (const [index, kind] of kinds.entries()) {
+    const link = links.nth(index);
+    await expect(link).toHaveAttribute('href', new RegExp('^/' + kind + '\\?lang=en&version='));
+    await link.focus();
+    const before = await scroll();
+    await page.keyboard.press('Enter');
+    const reader = page.getByRole('dialog').filter({ has: page.getByRole('article') });
+    await expect(reader.locator('article')).toHaveAttribute('lang', 'en');
+    await page.keyboard.press('Escape');
+    await expect(reader).toBeHidden();
+    await expect(drawer.getByRole('navigation')).toBeVisible();
+    await expect(link).toBeFocused();
+    expect(await scroll()).toBe(before);
+  }
+
+  expect(await scroll()).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(page).toHaveURL(/new-degustation/);
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('a public notice transmits no tasting identifier and protects its referrer', async ({
   page,
 }) => {

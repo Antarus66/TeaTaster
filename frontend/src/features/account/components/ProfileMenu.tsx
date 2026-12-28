@@ -1,4 +1,5 @@
-import React from 'react';
+import type React from 'react';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 
 import { MenuItem } from '@/design-system/overlays';
@@ -8,35 +9,55 @@ import { useSession } from '@/features/account/hooks/useSession';
 
 import navigationStyles from '@/design-system/styles/layout/navigation.module.css';
 
-interface ProfileMenuProps {
+export interface ProfileNavigation {
+  currentPage: string;
+  onNavigateSettings: React.MouseEventHandler<HTMLAnchorElement>;
+}
+
+interface ProfileMenuProps extends ProfileNavigation {
   anchorEl: Element | null;
-  onClose: (e: React.MouseEvent<HTMLElement>) => void;
+  onClose: () => void;
   UserCard: React.ReactNode;
 }
 
-const ProfileMenu: React.FC<ProfileMenuProps> = ({ anchorEl, onClose, UserCard }) => {
+const ProfileMenu: React.FC<ProfileMenuProps> = ({
+  anchorEl,
+  onClose,
+  UserCard,
+  currentPage,
+  onNavigateSettings,
+}) => {
   const { t } = useTranslation();
+  const { user, logout } = useSession();
+  const isAdmin = user?.role === 'admin';
 
-  const { logout } = useSession();
-  const handleSignout = (event: React.MouseEvent<HTMLElement>) => {
-    event.preventDefault();
+  const openSettings = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    onClose();
+    onNavigateSettings(event);
+  };
+
+  const handleSignout = () => {
+    onClose();
     logout();
-    onClose(event);
   };
 
   return (
     <Menu
       slotProps={{
         paper: { className: `account ${navigationStyles.account}` },
-        list: { disablePadding: true },
+        list: {
+          disablePadding: true,
+          'aria-label': t('navbar.profile-menu'),
+          subheader: <li role="presentation">{UserCard}</li>,
+        },
       }}
       id="menu-appbar"
       anchorEl={anchorEl}
+      disableAutoFocusItem={!isAdmin}
       anchorOrigin={{
         vertical: 'bottom',
         horizontal: 'right',
       }}
-      keepMounted
       transformOrigin={{
         vertical: 'top',
         horizontal: 'right',
@@ -44,9 +65,29 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ anchorEl, onClose, UserCard }
       open={Boolean(anchorEl)}
       onClose={onClose}
     >
-      {UserCard}
-      <MenuItem onClick={handleSignout}>
-        <span>{t('navbar.signout')}</span>
+      {isAdmin && (
+        <MenuItem component="a" href="/admin/tea/wheel/availability/" onClick={onClose}>
+          {t('navbar.administration')}
+        </MenuItem>
+      )}
+      <MenuItem
+        component={Link}
+        href="/account"
+        aria-current={currentPage === '/account' ? 'page' : undefined}
+        onClick={onClose}
+      >
+        {t('memberAccount.title')}
+      </MenuItem>
+      <MenuItem
+        component={Link}
+        href="/settings"
+        aria-current={currentPage === '/settings' ? 'page' : undefined}
+        onClick={openSettings}
+      >
+        {t('settings.title')}
+      </MenuItem>
+      <MenuItem className={navigationStyles.signOut} onClick={handleSignout}>
+        {t('navbar.signout')}
       </MenuItem>
     </Menu>
   );
