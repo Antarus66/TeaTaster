@@ -9,6 +9,7 @@ LAUNCH = ("tea", "0016_terms_receipt")
 MERGED = ("tea", "0017_merge_styles_and_terms")
 CATALOG = ("tea", "0018_wheel_catalog")
 DISMISSALS = ("tea", "0020_termsnoticedismissal")
+MOUNTAINS = ("tea", "0021_cloudy_mountains")
 AVAILABILITY = ("tea", "0019_wheel_availability")
 
 
@@ -51,7 +52,7 @@ def check_history(start):
     other = LAUNCH if start == STYLES else STYLES
     assert other not in executor.loader.applied_migrations
     assert not executor.loader.graph.nodes[MERGED].operations
-    assert executor.loader.graph.leaf_nodes("tea") == [DISMISSALS]
+    assert executor.loader.graph.leaf_nodes("tea") == [MOUNTAINS]
     executor.migrate([CATALOG])
     executor = MigrationExecutor(connection)
     executor.migrate([AVAILABILITY])
@@ -60,6 +61,9 @@ def check_history(start):
     executor.migrate([DISMISSALS])
     executor = MigrationExecutor(connection)
     assert not executor.migration_plan([DISMISSALS])
+    executor.migrate([MOUNTAINS])
+    executor = MigrationExecutor(connection)
+    assert not executor.migration_plan([MOUNTAINS])
     assert {
         STYLES,
         LAUNCH,
@@ -67,8 +71,11 @@ def check_history(start):
         CATALOG,
         AVAILABILITY,
         DISMISSALS,
+        MOUNTAINS,
     } <= executor.loader.applied_migrations.keys()
-    models = executor.loader.project_state([DISMISSALS]).apps
+    models = executor.loader.project_state([MOUNTAINS]).apps
+    styles = dict(models.get_model("tea", "Wheel")._meta.get_field("style").choices)
+    assert styles["cloudy-mountains"] == "cloudy-mountains"
     assert not models.get_model("tea", "TermsNoticeDismissal").objects.exists()
     restored = models.get_model("tea", "Identity").objects.get(user_id=user.pk)
     assert restored.pk == identity.pk and restored.premium_styles is (start == STYLES)
@@ -82,4 +89,4 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", DISMISSALS[1])
+    print("Verified", start[1], "through", MOUNTAINS[1])

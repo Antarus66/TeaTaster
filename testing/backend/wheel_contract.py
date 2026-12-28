@@ -9,6 +9,14 @@ from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
 AVAILABILITY = "0019_wheel_availability"
+MOUNTAINS = "0021_cloudy_mountains"
+MOUNTAINS_DIGEST = "25250bb7bea6204d102a34f519534313fcb4cb857f476663840fdcb0ef396bc4"
+CLOUDY = dict(
+    key="cloudy-mountains",
+    name="Cloudy Mountains",
+    style="cloudy-mountains",
+    artwork_version=1,
+)
 AVAILABILITY_DIGEST = "4c92e350d2009b496cbff393f0533cd669027aa58fc913e36463ca8cd515958b"
 PREVIEWS = ["brush", "ripple", "folds"]
 MIGRATION_DIGEST = "4373156921be31095bc0cedbeba57e9a288346d39000887e0d459156c4d01e1a"
@@ -82,7 +90,8 @@ def flowing_tree(identifier):
 def extend_runtime(runtime):
     runtime["migrations"][MIGRATION + ".py"] = MIGRATION_DIGEST
     runtime["migrations"][AVAILABILITY + ".py"] = AVAILABILITY_DIGEST
-    runtime["seed"]["applied"].extend([MIGRATION, AVAILABILITY])
+    runtime["migrations"][MOUNTAINS + ".py"] = MOUNTAINS_DIGEST
+    runtime["seed"]["applied"].extend([MIGRATION, AVAILABILITY, MOUNTAINS])
     keys = set(runtime["seed"]["keys"])
     minimal_tree(keys.add)
     if len(keys) != 281:
@@ -100,13 +109,15 @@ def extend_runtime(runtime):
 
 def check_editions(wheels):
     """Check all additional trees before the original two digests."""
-    first, room, lotus, minimal, flowing = wheels
+    first, room, lotus, minimal, flowing, cloudy = wheels
     if lotus != room | {"id": 3}:
         raise ValueError("Lotus no longer matches the reference.")
     if minimal != {"id": 4, "revision": 1, "root": minimal_tree(str)}:
         raise ValueError("Minimalist differs from the selected design.")
     if flowing != {"id": 5, "revision": 3, "root": flowing_tree(str)}:
         raise ValueError("Flowing hues differs from the selected design.")
+    if cloudy != {"id": 6, "revision": 4, "root": flowing["root"]}:
+        raise ValueError("Cloudy Mountains differs from the verified Glazed Cup tree.")
     return [first, room]
 
 
@@ -192,7 +203,12 @@ def extend_http(projected):
                 revision=3,
                 root=http_tree(),
                 edition=FLOWING,
-                alternatives=[FLOWING | {"id": 5}, ROOM | {"id": 2}, LOTUS | {"id": 3}],
+                alternatives=[
+                    FLOWING | {"id": 5},
+                    ROOM | {"id": 2},
+                    LOTUS | {"id": 3},
+                    CLOUDY | {"id": 6},
+                ],
                 previews=PREVIEWS,
             )
         else:

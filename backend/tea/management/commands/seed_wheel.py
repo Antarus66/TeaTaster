@@ -8,6 +8,7 @@ from tea.features.wheels.seeding import (
     seed,
 )
 from tea.features.wheels.seeding.flowing import update_minimalist
+from tea.features.wheels.seeding.mountains import add_cloudy_mountains
 
 
 class Command(BaseCommand):
@@ -31,4 +32,6 @@ class Command(BaseCommand):
         initialize_catalog()
         refresh_offers()
         if warning := update_minimalist():
+            self.stderr.write(warning)
+        if warning := add_cloudy_mountains():
             self.stderr.write(warning)
