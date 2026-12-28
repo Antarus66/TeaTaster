@@ -66,17 +66,27 @@ export function useDraftStorage(owner: string, onSaved: (result: number) => Prom
     return () => window.removeEventListener('storage', changed);
   }, [load]);
 
-  function persist(list: Draft[], optimistic = false) {
+  function persist(list: Draft[], optimistic = false, stillCurrent?: () => boolean) {
     // Keep rapid edits ordered. Publish wheel changes only after the write,
     // but keep controlled form inputs responsive while a lock is pending.
-    memory.current = list;
+    const source = memory.current;
+    const eligible = stillCurrent && (() => source === memory.current && stillCurrent());
 
-    if (optimistic) setRecords(list);
+    // Keep a requested edition out of both the UI and subsequent edits until
+    // it has won the lock. A form edit or save while waiting cancels the switch.
+    if (!eligible) memory.current = list;
+
+    if (optimistic && !eligible) setRecords(list);
 
     const pending = queue.current.then(async () => {
       try {
-        await replace(owner, disk.current, list);
+        const saved = await replace(owner, disk.current, list, eligible);
+
+        if (!saved) return false;
+
         disk.current = list;
+
+        if (eligible && memory.current === source) memory.current = list;
 
         if (memory.current === list) setRecords(list);
 
@@ -106,18 +116,19 @@ export function useDraftStorage(owner: string, onSaved: (result: number) => Prom
     await load();
   }
 
-  function edit(change: (draft: Draft) => Draft) {
+  function edit(change: (draft: Draft) => Draft, stillCurrent?: () => boolean) {
     const [current] = memory.current;
 
     if (!current || memory.current.length !== 1) return Promise.resolve(false);
 
     const next = change(current);
 
-    if (next === current) return Promise.resolve(true);
+    if (next === current) return Promise.resolve(!stillCurrent);
 
     return persist(
       [{ ...next, revision: current.revision + 1 }],
       canPublishImmediately(current, next),
+      stillCurrent,
     );
   }
 

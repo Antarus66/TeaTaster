@@ -166,13 +166,21 @@ export function compareAndSwap(store: Store, owner: string, expected: Draft[], n
   write(store);
 }
 
-export function replace(owner: string, expected: Draft[], next: Draft[]) {
+export function replace(
+  owner: string,
+  expected: Draft[],
+  next: Draft[],
+  stillCurrent?: () => boolean,
+) {
   return locked((store) => {
+    if (stillCurrent && !stillCurrent()) return false;
+
     const persisted = next.map((draft) => {
       const original = expected.find((d) => d.id === draft.id && d.revision === draft.revision);
       return original ? draft : { ...draft, editedAt: Date.now() };
     });
     compareAndSwap(store, owner, expected, persisted);
+    return true;
   });
 }
 

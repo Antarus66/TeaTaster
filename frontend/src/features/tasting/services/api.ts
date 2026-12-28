@@ -17,8 +17,8 @@ import type {
   TeaTypesResponse,
 } from '@/features/tasting/types/resources';
 
-export function readCurrentWheel() {
-  return currentWheel().then(({ data }) => data);
+export function readCurrentWheel(request = api) {
+  return request === api ? currentWheel().then(({ data }) => data) : readCurrentWheelV2(request);
 }
 
 export function readPinnedWheel(request: typeof api, id: PinnedWheelV2Id) {
@@ -27,8 +27,8 @@ export function readPinnedWheel(request: typeof api, id: PinnedWheelV2Id) {
     : readPinnedWheelV2(request, id);
 }
 
-export function readCurrentWheelV2(): Promise<CurrentWheelV2Response> {
-  return api<CurrentWheelV2Response>('wheels/current/', undefined, 'GET', { version: 'v2' });
+export function readCurrentWheelV2(request = api): Promise<CurrentWheelV2Response> {
+  return request<CurrentWheelV2Response>('wheels/current/', undefined, 'GET', { version: 'v2' });
 }
 
 export async function readPinnedWheelV2(

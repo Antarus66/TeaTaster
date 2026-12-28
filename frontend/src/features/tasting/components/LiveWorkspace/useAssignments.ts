@@ -6,6 +6,9 @@ export function useAssignments(draft: Draft | undefined, area: RefObject<HTMLDiv
   const [assigning, setAssigning] = useState<Draft>();
   const trackingRef = useRef<HTMLDivElement>(null);
 
+  // An assignment dialog stages edits against one exact draft revision.
+  if (assigning && (assigning !== draft || draft.pending)) setAssigning(undefined);
+
   function closeAssignment() {
     setAssigning(undefined);
     // Rotation can unmount the element to which Dialog normally returns focus.
