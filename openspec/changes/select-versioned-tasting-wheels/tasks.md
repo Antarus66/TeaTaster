@@ -30,9 +30,9 @@ The tasting worker owns tasting feature code and its tests. Reconciliation can p
 Coordinator serializes generated files, gateway fixtures and verification after the owning groups deliver.
 
 - [x] 5.1 Regenerate types, validators and flags against the development API and verify current and pinned wheel examples with api:check, api:test and strict api:verify.
-- [ ] 5.2 Verify tasting create, replay, detail and sharing privacy through independent cases with api:test and strict api:verify after generation and again at completion.
-- [ ] 5.3 Exercise gateway selection, flag states, save, historical review and regression cases on isolated services. Run backend checks, verify:frontend, verify:design and OpenSpec validation. Document decisions, ownership, reviews and any gaps.
-- [ ] 5.4 Compare production stories with revision 4 at desktop and phone sizes. Following verification, remove only the temporary WheelPickerPrototype files, recheck the catalog, run final checks and record results.
+- [x] 5.2 Verify tasting create, replay, detail and sharing privacy through independent cases with api:test and strict api:verify after generation and again at completion.
+- [x] 5.3 Exercise gateway selection, flag states, save, historical review and regression cases on isolated services. Run backend checks, verify:frontend, verify:design and OpenSpec validation. Document decisions, ownership, reviews and any gaps.
+- [x] 5.4 Compare production stories with revision 4 at desktop and phone sizes. Following verification, remove only the temporary WheelPickerPrototype files, recheck the catalog, run final checks and record results.
 
 ### Verification notes for 5.4
 
@@ -41,3 +41,5 @@ The comparison ran in `/Users/Andrii/Code/Pet/tea-wheel-d28/integration` on Stor
 Before removal, `npm run verify:design` passed 439 unit tests, 417 catalog checks and 19 macOS boards. Linux x64 passed 19 boards. Gateway checks covered the on and off decisions, portal dismissal, keyboard and phone input, hover, loss and undo, admin publication, private access, and a real switched save and reload. The application preserves the production workspace behind the dialog.
 
 Removed only `frontend/stories/WheelPickerPrototype.stories.tsx` and its exclusive `frontend/stories/WheelPickerPrototype/` directory, including `pages-prototypes-wheel-picker--d`. Kept the approved screenshots. No copy of this temporary study remained in the source checkout. Permanent coverage includes `pages-tasting-wheels--desktop`, `--phone`, `--lotus-folio`, `--legacy-draft`, `--removed-aromas`, `--restore`, `--preview-only`, `pages-history--minimalist-guest`, `pages-review--saved-minimalist`, `--saved-lotus` and `--former-premium`.
+
+After removal both catalogs listed 357 entries with no temporary picker ID. All 439 unit tests, 416 Storybook checks and 139 gateway journeys passed, plus ten journeys with the flag enabled. The integrated production build and continuity check passed. The macOS board stage needed a separate rerun for an intermittent one-level difference beside the form. Both checkouts passed 19 of 19 comparisons using separate workers. See the [review and verification record](evidence.md) for individual results, limitations, strict API fingerprints and corrected findings.
