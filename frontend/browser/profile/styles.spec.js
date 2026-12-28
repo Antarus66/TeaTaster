@@ -79,7 +79,10 @@ test('the free gallery keeps the draft intact across editing, measured views and
   expect(after.wheel.id).not.toBe(before.wheel.id);
   await lemon(page).press('5');
   await expect(page.locator('.tray [data-intensity]')).toHaveText('5');
-  await page.locator('[data-ring=taste]').first().press('Enter');
+  const taste = page.locator('[data-ring=taste]').first();
+  await taste.press('Enter');
+  // A concurrent draft revision invalidates an in-flight gallery refresh.
+  await expect(taste).toHaveAttribute('aria-pressed', 'true');
   expect((await example(page)).equals(sample)).toBe(true);
   const pinned = (key) =>
     'GET /api/v2/wheels/' + before.wheel.alternatives.find((option) => option.key === key).id + '/';
