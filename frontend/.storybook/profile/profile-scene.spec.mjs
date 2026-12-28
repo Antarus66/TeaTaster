@@ -155,6 +155,50 @@ test('a direct sweep reverses from the visible pose, and a motion preference cha
   await expect(page.locator('[data-level]')).toHaveCount(0);
 });
 
+test('Mountain fan opens both edges into a circle before revealing the profile and folds back', async ({
+  page,
+}) => {
+  const start = new Date('2026-01-01T12:00:00Z');
+  await page.clock.install({ time: start });
+  await open(page, 'mountain-fan');
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
+  const tabs = page.getByRole('tab');
+  const stage = page.locator('[data-ready]');
+  const folds = page.locator('[data-artwork="mountain"] [data-category][role="button"]');
+  // The outermost ribs are half a fold inside each edge of the paper.
+  const sweep = () =>
+    folds.evaluateAll((ribs) => {
+      const angle = (rib) => rib.transform.baseVal.getItem(0).angle;
+      return ((angle(ribs.at(-1)) - angle(ribs[0])) * ribs.length) / (ribs.length - 1);
+    });
+  await expect(folds).toHaveCount(16);
+  expect(await sweep()).toBe(192);
+  await tabs.nth(1).click();
+  await expect(stage).toHaveAttribute('data-ready', 'moving');
+  await page.clock.fastForward(300);
+  await expect.poll(sweep).toBeCloseTo(276);
+  await expect(stage).toHaveAttribute('data-unfold', '0.000');
+  await page.clock.fastForward(300);
+  await expect.poll(sweep).toBeCloseTo(360);
+  await expect(stage).toHaveAttribute('data-unfold', '0.000');
+  await page.clock.fastForward(400);
+  await expect(stage).toHaveAttribute('data-ready', '2d');
+  await tabs.first().click();
+  await expect(stage).toHaveAttribute('data-ready', 'moving');
+  await page.clock.fastForward(660);
+  await expect.poll(sweep).toBeCloseTo(276);
+  await tabs.nth(2).click();
+  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
+  expect(await sweep()).toBeCloseTo(276);
+  await page.clock.fastForward(300);
+  await expect.poll(sweep).toBeCloseTo(360);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(stage).toHaveAttribute('data-ready', '3d');
+  await tabs.first().click();
+  await expect(stage).toHaveCount(0);
+  expect(await sweep()).toBe(192);
+});
+
 test.describe('phone', () => {
   test.use({ hasTouch: true, deviceScaleFactor: 2 });
 

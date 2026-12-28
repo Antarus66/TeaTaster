@@ -63,6 +63,7 @@ export function play(
   canvas: HTMLCanvasElement,
   size: number,
   failed: () => void,
+  setFanOpening: (progress: number) => void,
   flowing = false,
 ) {
   const camera = key === 'citrus' ? citrusCamera : initialCamera;
@@ -105,7 +106,10 @@ export function play(
     if (time === last) return;
 
     last = time;
-    const frame = projection(bounds, bounds, camera, time, view, height, 0);
+    const frame = projection(bounds, bounds, camera, time, view, height, 0, style);
+
+    if (frame.fanOpening !== undefined) setFanOpening(frame.fanOpening);
+
     disk.style.transform = 'matrix(' + frame.matrix.join(',') + ')';
     disk.style.setProperty('--lift', String(frame.lift));
     disk.style.setProperty('--unfold', String(frame.unfold));

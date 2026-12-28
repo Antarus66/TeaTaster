@@ -18,9 +18,15 @@ import s from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview.
 const motion =
   '(min-width: 741px) and (any-hover: hover) and (prefers-reduced-motion: no-preference)';
 
-type DiskProps = { wheel: PreviewKey; size: number; moving?: boolean; flowing?: boolean };
+type DiskProps = {
+  wheel: PreviewKey;
+  size: number;
+  moving?: boolean;
+  flowing?: boolean;
+  fanOpening?: number;
+};
 
-function Disk({ wheel, size, moving, flowing }: DiskProps) {
+function Disk({ wheel, size, moving, flowing, fanOpening }: DiskProps) {
   const tree =
     flowing || wheel === 'citrus' ? flowingTree : wheel === 'minimal' ? minimalTree : profileTree;
   return (
@@ -30,6 +36,7 @@ function Disk({ wheel, size, moving, flowing }: DiskProps) {
         aromaTree={tree}
         flowing={flowing}
         projection={moving}
+        fanOpening={fanOpening}
         miniature={wheel === 'minimal' || wheel === 'citrus'}
       />
     </AppearanceContext.Provider>
@@ -43,6 +50,7 @@ export function WheelPreview({ wheel, open, phone, flowing }: Props) {
   const disk = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [hovering, setHovering] = useState(false);
+  const [fanOpening, setFanOpening] = useState(0);
 
   function enter(event: PointerEvent) {
     if (
@@ -54,6 +62,7 @@ export function WheelPreview({ wheel, open, phone, flowing }: Props) {
       return;
     }
 
+    setFanOpening(0);
     setHovering(true);
   }
   const stop = () => setHovering(false);
@@ -62,7 +71,7 @@ export function WheelPreview({ wheel, open, phone, flowing }: Props) {
     if (!open || !hovering || !size || !disk.current || !canvas.current) return;
 
     const preference = matchMedia(motion);
-    const cancel = play(wheel, disk.current, canvas.current, size, stop, flowing);
+    const cancel = play(wheel, disk.current, canvas.current, size, stop, setFanOpening, flowing);
     window.addEventListener('blur', stop);
     preference.addEventListener('change', stop);
     return () => {
@@ -99,7 +108,13 @@ export function WheelPreview({ wheel, open, phone, flowing }: Props) {
           style={{ transform: 'scale(' + size / 1060 + ')' }}
           inert
         >
-          <Disk wheel={wheel} size={1060} moving={open && hovering} flowing={flowing} />
+          <Disk
+            wheel={wheel}
+            size={1060}
+            moving={open && hovering}
+            flowing={flowing}
+            fanOpening={open && hovering && wheel === 'folds' ? fanOpening : undefined}
+          />
         </span>
       )}
       {open && hovering && <canvas ref={canvas} width={size * 3} height={size * 3} />}

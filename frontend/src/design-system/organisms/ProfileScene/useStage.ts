@@ -279,6 +279,7 @@ export function useStage({
       state,
       model.planes.at(-1)?.height ?? 55,
       data.tracking ? model.planes.length : 0,
+      style,
     );
   const slots =
     frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
