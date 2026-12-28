@@ -5,86 +5,95 @@ import {
   Alert,
   Button,
   Checkbox,
-  Heading,
   Landscape,
   LegalFooter,
   LegalLinks,
+  Spread,
 } from '@/design-system';
+import { notice } from '@/shared/models/notices';
 
 import styles from '@/features/account/components/Registration/Registration.module.css';
 
 type Stage = 'unchecked' | 'stale' | 'unavailable' | 'submitting' | 'submitted' | 'cancelling';
 type Mode = 'registration' | 'required' | 'notice';
 
-export function Registration({
-  mode,
-  stage,
-  version,
-  onAgree,
-  onRetry,
-  onLeave,
-}: {
+type DecisionProps = {
   mode: Mode;
   stage: Stage;
-  version?: string;
   onAgree: () => void;
   onRetry: () => void;
   onLeave: () => void;
-}) {
+};
+
+export function Registration({ version, ...decision }: DecisionProps & { version?: string }) {
+  const { t, i18n } = useTranslation();
+  const { mode, stage } = decision;
+  const entry = version ? notice('terms', i18n.language, version) : undefined;
+  const unavailable = stage === 'unavailable' || !entry;
+
+  return (
+    <Spread
+      title={t(mode === 'registration' ? 'registration.join' : 'registration.title')}
+      subtitle={entry && t('registration.version', { version: entry.version })}
+      description={t('registration.' + mode)}
+      footer={<LegalFooter attributionOnly />}
+    >
+      <LegalLinks layout="panel" version={entry?.version} />
+      <Landscape scene="terraces" feathered />
+      <Decision
+        key={[mode, i18n.language, version, stage === 'stale', unavailable].join('/')}
+        {...decision}
+        stage={unavailable ? 'unavailable' : stage}
+      />
+    </Spread>
+  );
+}
+
+function Decision({ mode, stage, onAgree, onRetry, onLeave }: DecisionProps) {
   const { t } = useTranslation();
   const [checked, setChecked] = useState(false);
   const registering = mode === 'registration';
   const unavailable = stage === 'unavailable';
+  const needsChoice = !unavailable && mode !== 'notice';
   const submitted = stage === 'submitting' || stage === 'submitted';
   const busy = submitted || stage === 'cancelling';
+  const leaveLabel = registering
+    ? 'ui.cancel'
+    : mode === 'notice'
+      ? 'ui.close'
+      : 'registration.later';
   const toggle = (event: ChangeEvent<HTMLInputElement>) => setChecked(event.currentTarget.checked);
   const submit = () => {
-    if (checked && !busy) onAgree();
+    if (needsChoice && checked && !busy) onAgree();
   };
+
   return (
-    <div className={styles.viewport}>
-      <main className={styles.main}>
-        <div className={styles.hero}>
-          <Heading level={1}>
-            {registering ? t('registration.join') : t('registration.title')}
-          </Heading>
-          <div>
-            <Landscape scene="terraces" />
-          </div>
-        </div>
-        <section>
-          <p>{t('registration.' + mode)}</p>
-          <LegalLinks version={version} />
-          {stage === 'stale' && <Alert>{t('registration.stale')}</Alert>}
-          {unavailable && <Alert>{t('registration.unavailable')}</Alert>}
-          {stage === 'submitted' && <p role="status">{t('registration.submitted')}</p>}
-          {!unavailable && mode !== 'notice' && (
-            <label className={styles.choice}>
-              <Checkbox disabled={busy} checked={checked || submitted} onChange={toggle} />
-              {t('registration.agree')}
-            </label>
-          )}
-          <div className={styles.actions}>
-            {unavailable ? (
-              <Button onClick={onRetry}>{t('ui.retry')}</Button>
-            ) : (
-              mode !== 'notice' && (
-                <Button variant="primary" busy={busy} disabled={!checked} onClick={submit}>
-                  {registering ? t('registration.join') : t('registration.accept')}
-                </Button>
-              )
-            )}
-            <Button variant="quiet" disabled={busy} onClick={onLeave}>
-              {registering
-                ? t('ui.cancel')
-                : mode === 'notice'
-                  ? t('ui.close')
-                  : t('registration.later')}
-            </Button>
-          </div>
-        </section>
-      </main>
-      <LegalFooter />
-    </div>
+    <>
+      {stage === 'stale' && <Alert>{t('registration.stale')}</Alert>}
+      {unavailable && <Alert>{t('registration.unavailable')}</Alert>}
+      {stage === 'submitted' && <p role="status">{t('registration.submitted')}</p>}
+      {needsChoice && (
+        <label className={styles.choice}>
+          <Checkbox disabled={busy} checked={checked || submitted} onChange={toggle} />
+          {t('registration.agree')}
+        </label>
+      )}
+      <div className={styles.actions}>
+        {needsChoice && (
+          <Button variant="primary" busy={submitted} disabled={!checked || busy} onClick={submit}>
+            {t(registering ? 'registration.join' : 'registration.accept')}
+          </Button>
+        )}
+        {unavailable && <Button onClick={onRetry}>{t('ui.retry')}</Button>}
+        <Button
+          variant={mode === 'notice' ? 'primary' : 'quiet'}
+          busy={stage === 'cancelling'}
+          disabled={busy}
+          onClick={onLeave}
+        >
+          {t(leaveLabel)}
+        </Button>
+      </div>
+    </>
   );
 }
