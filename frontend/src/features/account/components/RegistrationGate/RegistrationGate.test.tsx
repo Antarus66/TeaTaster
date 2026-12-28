@@ -169,6 +169,18 @@ test('focus hides pending decisions until the replacement registration has a fre
   ]);
 });
 
+function conflictResponse() {
+  return Response.json(
+    {
+      type: 'urn:tea-taster:problem:draft-conflict',
+      status: 409,
+      title: 'Conflict',
+      detail: 'Changed',
+    },
+    { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+  );
+}
+
 test.each(['unknown version', 'changed digest'])(
   'after a 409 with %s only an explicit Retry reloads the same page and leaves the draft untouched',
   async (change) => {
@@ -177,22 +189,13 @@ test.each(['unknown version', 'changed digest'])(
     vi.stubGlobal('location', { href: url, search: '?draft=guest', reload });
     const draft = JSON.stringify({ slots: { guest: [{ id: 'guest', picks: { lemon: 1 } }] } });
     localStorage.setItem('tea.drafts', draft);
-    const conflict = Response.json(
-      {
-        type: 'urn:tea-taster:problem:draft-conflict',
-        status: 409,
-        title: 'Conflict',
-        detail: 'Changed',
-      },
-      { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
-    );
     const incompatible =
       change === 'unknown version' ? { version: '999.0.0' } : { digest: '0'.repeat(64) };
     const request = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(pendingSession('original'))
       .mockResolvedValueOnce(pendingReview())
-      .mockResolvedValueOnce(conflict)
+      .mockResolvedValueOnce(conflictResponse())
       .mockResolvedValueOnce(pendingReview(incompatible));
     vi.stubGlobal('fetch', request);
     const card = render(<PendingGate />);
@@ -406,6 +409,116 @@ test('deferred member discovery failure can be reopened and retried before a dec
   fireEvent.click(screen.getByText('Retry'));
   expect(await screen.findByRole('checkbox', { checked: false })).toBeTruthy();
   expect(request.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
+});
+
+test('a pending decision stays locked across a visit to Settings', async () => {
+  const confirmation = Promise.withResolvers<Response>();
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('required'))
+    .mockReturnValueOnce(confirmation.promise)
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('current'));
+  vi.stubGlobal('fetch', request);
+  const gate = render(<PendingGate />);
+  fireEvent.click(await screen.findByRole('checkbox'));
+  const accept = { name: 'Accept terms' };
+  fireEvent.click(screen.getByRole('button', accept));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+  gate.rerender(<PendingGate page="settings" />);
+  expect(screen.getByText('Guest draft')).toBeTruthy();
+  gate.rerender(<PendingGate />);
+  expect(screen.getByRole('checkbox').hasAttribute('disabled')).toBe(true);
+  expect(screen.getByRole('button', accept).hasAttribute('disabled')).toBe(true);
+  await act(async () => confirmation.resolve(memberReview('current', '1.0.0', 'POST')));
+  expect(await screen.findByText('current')).toBeTruthy();
+  expect(request.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
+});
+
+test('focus waits for the pending decision and then reads the new session’s review', async () => {
+  const confirmation = Promise.withResolvers<Response>();
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('required'))
+    .mockReturnValueOnce(confirmation.promise)
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('required', '1.0.2'));
+  vi.stubGlobal('fetch', request);
+  render(<PendingGate />);
+  fireEvent.click(await screen.findByRole('checkbox'));
+  fireEvent.click(screen.getByRole('button', { name: 'Accept terms' }));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+  fireEvent.focus(window);
+  expect(await screen.findByText('waiting')).toBeTruthy();
+  expect(request).toHaveBeenCalledTimes(4);
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  await act(async () => confirmation.resolve(memberReview('current', '1.0.0', 'POST')));
+  expect(await screen.findByRole('checkbox', { checked: false })).toBeTruthy();
+  expect(request).toHaveBeenCalledTimes(5);
+});
+
+test('cancelling registration stays locked while visiting Settings', async () => {
+  const cancellation = Promise.withResolvers<Response>();
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(pendingSession('original'))
+    .mockResolvedValueOnce(pendingReview())
+    .mockReturnValueOnce(cancellation.promise)
+    .mockResolvedValueOnce(pendingSession('replacement'))
+    .mockResolvedValueOnce(pendingReview());
+  vi.stubGlobal('fetch', request);
+  const gate = render(<PendingGate />);
+  const cancel = { name: 'Cancel' };
+  fireEvent.click(await screen.findByRole('button', cancel));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+  gate.rerender(<PendingGate page="settings" />);
+  gate.rerender(<PendingGate />);
+  expect(screen.getByRole('button', cancel).hasAttribute('disabled')).toBe(true);
+  await act(async () => cancellation.reject(Error('offline')));
+  await waitFor(() =>
+    expect(screen.getByRole('button', cancel).hasAttribute('disabled')).toBe(false),
+  );
+  expect(screen.getByRole('checkbox', { checked: false })).toBeTruthy();
+  expect(request.mock.calls.map(([, options]) => options?.method)).toEqual([
+    'GET',
+    'GET',
+    'DELETE',
+    'GET',
+    'GET',
+  ]);
+});
+
+test('a failed 409 refresh cannot restore the rejected agreement after deferring', async () => {
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('required'))
+    .mockResolvedValueOnce(conflictResponse())
+    .mockRejectedValueOnce(Error('offline'))
+    .mockResolvedValueOnce(memberSession())
+    .mockResolvedValueOnce(memberReview('required', '1.0.2'));
+  vi.stubGlobal('fetch', request);
+  const gate = render(<PendingGate />);
+  fireEvent.click(await screen.findByRole('checkbox'));
+  fireEvent.click(screen.getByRole('button', { name: 'Accept terms' }));
+  await screen.findByRole('button', { name: 'Retry' });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue without accepting' }));
+  gate.rerender(<PendingGate page="account" />);
+  fireEvent.click(screen.getByText('unavailable'));
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Accept terms' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+  expect(await screen.findByRole('checkbox', { checked: false })).toBeTruthy();
+  expect(request.mock.calls.map(([, options]) => options?.method)).toEqual([
+    'GET',
+    'GET',
+    'POST',
+    'GET',
+    'GET',
+    'GET',
+  ]);
 });
 
 test('return from Account waits for confirmation and never replays the triggering action', async () => {

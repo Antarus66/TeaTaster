@@ -89,33 +89,31 @@ function Gate({ accountPage, onReturn, flow, children, pending }: ActiveGate) {
       read={read}
       locale={locale}
       available={available}
-      replace={flow.replace}
+      flow={flow}
       onLeave={leave}
       onAccepted={accountPage && requested ? onReturn : undefined}
     />
   );
 }
 
-type Stage = 'unchecked' | 'stale' | 'unavailable' | 'submitting' | 'submitted' | 'cancelling';
-
 function Review({
   read,
   locale,
   available,
-  replace,
+  flow,
   onLeave,
   onAccepted,
 }: {
   read: ReviewRead;
   locale: Language;
   available: boolean;
-  replace: (read: ReviewRead) => void;
+  flow: ReviewFlow;
   onLeave: () => void;
   onAccepted?: () => void;
 }) {
   const { refresh, failed, checking } = useSession();
-  const [stage, setStage] = useState<Stage>('unchecked');
-  const { source, signal, review } = read;
+  const { decide, replace } = flow;
+  const { source, signal, review, stage } = read;
   const pending = source.data.user === null;
   const visible = useRef(false);
 
@@ -128,15 +126,15 @@ function Review({
   }, []);
 
   async function agree() {
-    if (!review || stage === 'submitting') return;
+    if (signal.aborted || (stage !== 'unchecked' && stage !== 'stale')) return;
 
-    setStage('submitting');
+    replace({ source, signal, review, stage: 'submitting' });
     try {
       await acceptTerms(review, locale);
 
       if (signal.aborted) return;
 
-      setStage('submitted');
+      replace({ source, signal, review, stage: 'submitted' });
       refresh();
 
       if (visible.current) onAccepted?.();
@@ -149,46 +147,49 @@ function Review({
 
           if (signal.aborted) return;
 
-          replace({ source, signal, review: updated });
-          setStage('stale');
+          replace({ source, signal, review: updated, stage: 'stale' });
           return;
         } catch {
           // A failed refresh must never restore the obsolete agreement.
         }
       }
 
-      if (!signal.aborted) setStage('unavailable');
+      if (!signal.aborted) replace({ source, signal, stage: 'unavailable' });
     }
   }
 
-  async function leave() {
-    if (!pending) {
-      onLeave();
-      return;
-    }
+  async function cancel() {
+    if (signal.aborted) return;
 
-    setStage('cancelling');
+    replace({ source, signal, review, stage: 'cancelling' });
     try {
       await endSession(source.data);
     } catch {
-      if (!signal.aborted) setStage('unavailable');
+      // Recheck the session even if the cancellation response was lost.
     }
 
-    if (!signal.aborted) refresh();
+    if (signal.aborted) return;
+
+    replace({ source, signal, stage: 'unavailable' });
+    refresh();
   }
 
+  const submit = () => decide(agree);
+  const leave = () => (pending ? decide(cancel) : onLeave());
   const state = review?.data.state;
   // Rediscovery cannot update the immutable notice manifest in this page's bundle.
   const reloadPage = () => location.reload();
   const mode = pending ? 'registration' : state === 'notice' ? 'notice' : 'required';
+  const busy = stage === 'submitting' || stage === 'cancelling';
+  const unavailable = !available || failed || (checking && stage !== 'submitted');
 
   return (
     <Registration
       key={[locale, review?.data.version, stage === 'stale'].join('/')}
       mode={mode}
-      stage={!available || failed || (checking && stage !== 'submitted') ? 'unavailable' : stage}
+      stage={!busy && unavailable ? 'unavailable' : stage}
       version={review?.data.version}
-      onAgree={agree}
+      onAgree={submit}
       onRetry={review && !available ? reloadPage : refresh}
       onLeave={leave}
     />
