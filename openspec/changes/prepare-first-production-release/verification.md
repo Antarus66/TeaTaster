@@ -241,3 +241,31 @@ four wheel tests passed, including a matching but obsolete 136-aroma
 fixture. The [first migration check](../../../deployment/HOSTING.md#database-and-worker-checks)
 applies before task 2.2. The disposable run supplies no evidence about
 records in the managed database.
+
+### Rechecks after the catalog update
+
+- The isolated rehearsal on `1d058a69` passed startup, recovery, repeated
+  setup, role separation, interrupted import, restore, rollback and
+  rotation. Both gateways rejected retired requests. HTTPS, staff policy,
+  limits and local security events passed.
+- The combined backend on `5cbdcd4f` passed 116 harness tests, 464
+  application tests and 36 repeats without the historical adapters.
+  No skips or missing tests were reported. The 871 scenario inventory
+  remains a count. The check covered 38 migrations and 280 stable IDs.
+  Both populated migration paths passed through 0032. All 146 deployment
+  tests, 15 workflow denial cases and 12 mock account journeys passed.
+- On `5ac798c3`, regeneration and the schema check agreed. The 152
+  response cases and 22 strict transport cases passed. The two live
+  local checks verified 519 and 447 requests, plus 210 retired denials
+  each. The source digest was
+  `5f7d3b86b53f74065044de01e98a8569eeaab2beea53596328f7c162edf1c80f`.
+  The generated input digest was unchanged from `dae5f4f6`. Eight
+  album and notice tests and 258 accessibility and layout checks passed.
+- In the first local catalog run, 173 of 174 journeys passed. The
+  remaining infusion test looked for Raspberry in the Bright fruit
+  panel. The seed and the rendered panel place it under Ripe fruit.
+  Opening that family before selecting Raspberry retained the keyboard,
+  draft and infusion assertions. All six tracking tests passed with that
+  step. No timeout or baseline changed.
+
+The release checks must use fresh evidence for the protected main revision.
