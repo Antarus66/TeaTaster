@@ -221,7 +221,7 @@ jobs:
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
           if [[ "$ACTION" == prepare ]]; then
             test "$MAINTENANCE" = true
-            test "$GITHUB_SHA" = "$REVISION"
+            test -z "$CANDIDATE"
             test "$CALLER" = "Antarus66/TeaTaster/.github/workflows/prepare.yml@refs/heads/main"
           else
             [[ "$ACTION" == publish || "$ACTION" == rollback ]]
@@ -238,28 +238,68 @@ jobs:
       actions: read
       id-token: write
     steps:
+      - name: Verify the selected commit and dispatch remain on protected main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          tip="$(gh api "$api/branches/main" |
+            jq -er 'select(.name=="main" and .protected==true) | .commit.sha | select(test("^[0-9a-f]{40}\\z"))')"
+          require_ancestor() {
+            local base="$1" head="$2"
+            if [[ "$base" == "$head" ]]; then return 0; fi
+            # With no page parameters GitHub includes the comparison head last.
+            gh api "$api/compare/$base...$head" |
+              jq -e --arg base "$base" --arg head "$head" '
+                .status=="ahead" and .behind_by==0 and
+                (.ahead_by | type=="number" and .>0 and floor==.) and
+                .base_commit.sha==$base and .merge_base_commit.sha==$base and
+                .commits[-1].sha==$head
+              ' >/dev/null
+          }
+          require_ancestor "$REVISION" "$GITHUB_SHA"
+          require_ancestor "$GITHUB_SHA" "$tip"
       - name: Resolve only the successful trusted push and immutable image archive
         if: inputs.action == 'prepare'
         env:
           GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$api/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          run="$(gh api "$api/actions/workflows/frontend-architecture.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" |
-            jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | select(.head_sha==$sha and .repository.id==451509933 and .head_repository.id==451509933 and .event=="push" and .head_branch=="main" and .path==".github/workflows/frontend-architecture.yml" and .run_attempt==1 and .status=="completed" and .conclusion=="success")')"
-          id="$(jq -er .id <<< "$run")"
-          attempt="$(jq -er .run_attempt <<< "$run")"
-          gh api "$api/actions/runs/$id/jobs" |
-            jq -e '(.jobs | map(.name) | sort) == ["Backend","Browser","Containers and recovery","Frontend architecture","Live API contract","Tea Taster CI","Workflow integrity"] and all(.jobs[]; .conclusion=="success")'
-          gh api "$api/actions/runs/$id/artifacts" |
-            jq -e --arg sha "$GITHUB_SHA" --arg attempt "$attempt" --arg run "$id" '
+          id="$(gh api "$api/actions/workflows/frontend-architecture.yml/runs?branch=main&event=push&head_sha=$REVISION" |
+            jq -er --arg sha "$REVISION" '
+              def trusted: .id==451509933 and .full_name=="Antarus66/TeaTaster" and .owner.id==7629380;
+              .workflow_runs[0] |
+              select(.head_sha==$sha and (.repository | trusted) and (.head_repository | trusted) and
+                .event=="push" and .head_branch=="main" and .path==".github/workflows/frontend-architecture.yml" and
+                .run_attempt==1 and .status=="completed" and .conclusion=="success") |
+              .id | select(type=="number" and .>0 and floor==.)
+            ')"
+          gh api "$api/actions/runs/$id/jobs?per_page=100" |
+            jq -e --arg sha "$REVISION" --argjson run "$id" '
+              .total_count==(.jobs | length) and
+              (.jobs | map(.name) | sort) == ["Backend","Browser","Containers and recovery","Frontend architecture","Live API contract","Tea Taster CI","Workflow integrity"] and
+              all(.jobs[]; .run_id==$run and .head_sha==$sha and .status=="completed" and .conclusion=="success")
+            ' >/dev/null
+          gh api "$api/actions/runs/$id/artifacts?per_page=100" |
+            jq -e --arg sha "$REVISION" --argjson run "$id" '
               def single($prefix):
-                [.artifacts[] | select(.name==($prefix+"-"+$sha+"-"+$attempt) and .expired==false and
-                  (.digest | test("^sha256:[0-9a-f]{64}$")) and .id>0)] |
-                if length==1 then .[0] else error("Missing or duplicate artifact") end;
+                [.artifacts[] | select(.name==($prefix+"-"+$sha+"-1"))] |
+                if length==1 then .[0] else error("Missing or duplicate artifact") end |
+                now as $time | (.created_at | fromdateiso8601) as $created |
+                select((.id | type=="number" and .>0 and floor==.) and
+                  (.workflow_run==null or (.workflow_run.id==$run and .workflow_run.head_sha==$sha)) and
+                  .expired==false and (.expires_at | fromdateiso8601)>$time and
+                  $created<=$time and $time-$created<(3*86400) and
+                  (.digest | test("^sha256:[0-9a-f]{64}\\z")));
+              select(.total_count==(.artifacts | length)) |
               single("tea") as $image | single("contract") as $api |
-              {run:$run,artifact:$image.id,digest:$image.digest,contract:$api.id,contractDigest:$api.digest}
+              select($image.id!=$api.id) |
+              {run:($run|tostring),artifact:$image.id,digest:$image.digest,contract:$api.id,contractDigest:$api.digest}
             ' > "$RUNNER_TEMP/ci.json"
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:

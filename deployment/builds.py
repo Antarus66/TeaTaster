@@ -154,7 +154,7 @@ def stage_archives(github, revision, proof, directory, expected, now):
     return ids, images
 
 
-def register(worker, client, service, ids, directory):
+def register(worker, client, service, ids, directory, *, check=None):
     """Only a restricted image worker can load and push. Pin registry readbacks."""
     if not re.fullmatch("[a-z][a-z0-9-]{0,50}", service):
         raise ValueError("Invalid service")
@@ -168,6 +168,8 @@ def register(worker, client, service, ids, directory):
             raise ValueError("Wrong image platform or ID")
 
     def registry():
+        if check:
+            check(23)
         rows = client.get_container_images(serviceName=service)["containerImages"]
         values = {r["image"]: r["digest"] for r in rows}
         if len(values) != len(rows):

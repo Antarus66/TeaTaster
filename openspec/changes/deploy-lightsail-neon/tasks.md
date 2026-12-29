@@ -33,6 +33,7 @@ After group 1, the CI owner can work alongside groups 3 and 4. Own CI workflows 
 - [x] 2.6 Wire strict OpenSpec and workflow policy validation. Document job ownership and cost measurement. Demonstrate an intentional failure blocks the aggregate result without suppressing independent suites.
 
 - [ ] 2.7 On the combined revision, compare approved operator and contact inputs, upstream rights and notice digest with the UI and API. Rebuild and run all checks. Prove a passing PR, preview build, stale document or different revision cannot be promoted. This blocks promotion, not fixture testing.
+- [x] 2.8 Pin a successful protected main push across later merges. Keep manual release decisions. Check ancestry, workflow content, the exact run and both artifacts. Test concurrent updates, unrelated revisions, stale evidence and changed workflows without a live dispatch.
 
 ## 3. Runtime, Neon and the HTTPS edge
 
@@ -45,6 +46,8 @@ After group 1, the runtime owner edits `backend/config/`, the cloud gateway prof
 - [x] 3.5 Implement and document the closed edge, tester access and trusted gateway. Check v2 discovery, negotiated conditional writes, Link, problem responses, no-store, hidden operational paths and retired v1 404 before redirects. Test denial through default and alternate origins, forged addresses and staff headers, expired tester access, stale edge state, redirects, callback returns, cache policy, rate classes and log privacy.
 - [x] 3.6 Run the backend verification commands from 2.2. Record access, transaction and compatibility evidence for the affected callers, the seven backend review questions, skips and any exceptions with owner, scope, reason, evidence and removal condition.
 - [x] 3.7 Add a repeatable five-browser interaction check using real responses and the existing tasting wheel journey. Document the four device and database groups from design decision 6. Test visible selection, timeout, nearest-rank p75, missing evidence and limits exactly at and above 2.5 seconds. Keep real cloud tests outside PR jobs.
+- [x] 3.8 Replace fixed journal sessions on Lightsail with the verified AWS signing helper. Test refresh, rejected certificates, interrupted delivery, retry and unchanged Compose behavior. Run the backend and deployment checks.
+- [ ] 3.9 Verify renewal and certificate replacement on the private installation. Test expiry alerts, revocation, retries and denied access to unrelated records before release.
 
 ## 4. Independent backups and recovery
 

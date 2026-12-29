@@ -50,6 +50,7 @@ assert db["OPTIONS"]["sslmode"] == "verify-full"
 assert db["CONN_MAX_AGE"] == 0
 assert db["PASSWORD"] == Path("/run/secrets/RUNTIME_PASSWORD").read_text()
 """
+    check += Path(__file__).with_name("check_signer.py").read_text()
     subprocess.run(
         [
             "docker",

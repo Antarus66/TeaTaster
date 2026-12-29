@@ -197,6 +197,31 @@ CloudFront readback checks the store version around the admission read.
 See [GetKey](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudfront-keyvaluestore/client/get_key.html)
 and [DescribeKeyValueStore](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudfront-keyvaluestore/client/describe_key_value_store.html).
 
+## Execution time
+
+Install matching controller and layer versions. Use the Lambda
+[remaining time](https://docs.aws.amazon.com/lambda/latest/dg/python-context.html)
+for each invocation. Limit work to the earliest of that timeout, the
+25-minute workflow decision and the reviewed manifest expiry. The last
+180 seconds are for failure handling. A longer CLI wait cannot extend
+any of these limits.
+
+Before consuming a dispatch, require more than 180 working seconds for
+preparation or 120 for admission. Check the time again after review.
+Allow a full 180 seconds before a maintenance request or private start.
+Allow 23 seconds for each checked SDK request and 30 for a GitHub read.
+The permanent opening check also budgets for the readback, receipt and
+two lock writes. The final writes still require conditional success.
+
+These checks cannot interrupt a provider call already in progress.
+Use an independent watchdog. On failure, stop forward work and use the
+remaining invocation time for closure. A missing readback, expired
+review or uncertain job can prevent a complete drain. Verify closure,
+locks and data independently. Never free a slot on a timer.
+Rehearse both slow and successful operations with isolated inputs before
+installation. Measure end-to-end execution and closure time in the real
+environment. Keep access closed if either exceeds its budget.
+
 ## Private review and quota jobs
 
 Build `JOB` from [package.py](provider/package.py) and independently
