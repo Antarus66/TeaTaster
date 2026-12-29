@@ -266,6 +266,20 @@ then highest ID. A plain empty page is `{"results":[],"next":null}`.
 The timeline uses `page` and supports `name`, `producer`, `type`,
 `rating`, `aroma`, `start`, `end` and `zone` filters.
 
+The owner timeline includes `profile_faces` once per page in both representations
+(under `data` for the vendor media type). Join each result’s `profile.publication_id`
+to exactly one face. Its revision and optional edition identify the historical
+drawing. A nullable `drawing` contains root color, ordered leaf `slots` and
+preorder category `bands` with zero-based depth and half-open slot ranges
+`[start, end)`. Empty color inherits from the parent. Bands preserve rings
+and family keys. A null drawing means that the saved artwork is unavailable.
+
+Use the result’s ordered `profile.groups` for inspection. Each carries
+`picks`, optional recorded `intensities` (1–5) and the original `number`
+only for a tracked group. Unset strengths are absent. Distinct card choices
+still aggregate across groups. Notes, measurements and other pages’ profiles
+are excluded. No separate detail or wheel request is necessary.
+
 Follow the exact relative `Link` targets for `next` and `prev`.
 Keep the account, resource and filters fixed. Cursor pages expose
 the signed `next` value until the last page and have no `prev`.

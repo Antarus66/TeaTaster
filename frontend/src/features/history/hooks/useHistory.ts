@@ -63,6 +63,11 @@ export function useHistory(initial: Filters = {}) {
     setPage(1);
   }
 
+  function retryPage() {
+    setPending(true);
+    setRevision((n) => n + 1);
+  }
+
   function refresh() {
     setTurn(undefined);
     setPage(1);
@@ -80,6 +85,7 @@ export function useHistory(initial: Filters = {}) {
     page,
     goToPage,
     refresh,
+    retryPage,
     revision,
     canPrevious: !!source?._links.prev,
     canNext: !!source?._links.next,

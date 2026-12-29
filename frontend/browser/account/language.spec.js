@@ -119,7 +119,7 @@ test('tentative fields and applied history criteria retain their IDs and page', 
 
     if (query.has('start')) {
       months.push(query);
-      return respond(r, { total: 0, results: [], aromas: [] });
+      return respond(r, { total: 0, results: [], aromas: [], profile_faces: [] });
     }
 
     requests.push(query);
@@ -127,6 +127,7 @@ test('tentative fields and applied history criteria retain their IDs and page', 
     return respond(r, {
       total: 22,
       results: [],
+      profile_faces: [],
       aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }],
     });
   });

@@ -18,3 +18,4 @@ export {
   reviewRoot,
 } from '@/shared/models/wheel/publication/validation';
 export * from '@/shared/models/wheel/shino/layout';
+export { profileTree, type FaceDrawing } from '@/shared/models/wheel/publication/face';

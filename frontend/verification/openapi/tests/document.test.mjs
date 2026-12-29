@@ -98,3 +98,22 @@ test('guest rule is narrow, leaves other compositions and original data intact',
   user.nullable = false;
   assert.throws(() => review(doc), /compatibility/);
 });
+
+test('only the required saved profile drawing accepts an explicit null', () => {
+  const doc = fixture();
+  const drawing = { $ref: '#/components/schemas/ProfileDrawing' };
+  const entry = { allOf: [drawing], nullable: true };
+  doc.components.schemas.ProfileDrawing = { type: 'object' };
+  const face = { type: 'object', properties: { drawing: entry }, required: ['drawing'] };
+  doc.components.schemas.ProfileFace = face;
+  const reviewed = review(doc);
+  assert.deepEqual(reviewed.components.schemas.ProfileFace.properties.drawing, {
+    anyOf: [drawing, { type: 'null' }],
+  });
+  assert.equal(face.properties.drawing, entry);
+  face.required = [];
+  assert.throws(() => review(doc), /compatibility/);
+  face.required = ['drawing'];
+  entry.nullable = false;
+  assert.throws(() => review(doc), /compatibility/);
+});

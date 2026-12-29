@@ -30,7 +30,10 @@ for (const { id, name, story, viewport, locale } of boards) {
 
     if (id === 3) await expect(page.locator('nav')).toBeVisible();
 
-    if (id === 7) await expect(page.getByText('Pat', { exact: true })).toBeVisible();
+    if (id === 7) {
+      await expect(page.getByText('Pat', { exact: true })).toBeVisible();
+      await expect(page.locator('.account')).toHaveCSS('opacity', '1');
+    }
 
     if (id === 4) {
       await expect(page.locator('button[aria-pressed=true]').first()).toContainText('Infusion 2');
@@ -46,6 +49,11 @@ for (const { id, name, story, viewport, locale } of boards) {
 
     if ([2, 3, 11, 14, 17].includes(id)) {
       await expect(page.locator('.filters .pill')).toHaveCount(id === 14 ? 1 : 2);
+    }
+
+    // The saved wheel is painted after its square enters the viewport.
+    if ([2, 3, 7, 14, 19].includes(id)) {
+      await expect(page.locator('.record canvas[data-points]').first()).toBeVisible();
     }
 
     if (id === 18 || id === 1) await expect(page.getByRole('alert').first()).toBeVisible();

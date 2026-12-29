@@ -1,3 +1,4 @@
+import { checkProfile, checkProfiles } from '#verification/api/live/history/profiles.mjs';
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 
@@ -117,6 +118,7 @@ async function submit(read, tea, body) {
   assert.equal(timeline.results[0].id, id);
   assert.equal(timeline.results[0].choices[0].id, body.groups[0].picks[0]);
   const { data, etag } = await read('detail', 'Review', { id, capture: true });
+  checkProfile(timeline, data);
   assert.equal(data.wheel.id, body.wheel);
   assert.deepEqual(data.tea, tea);
   assert.equal(data.notes, body.notes);
@@ -255,6 +257,7 @@ export async function exerciseResources(read, login, wheel, leaf, retire, origin
   assert.deepEqual(detail.wheel.root, wheel.root);
   assert.deepEqual(detail.groups[0].intensities, body.groups[0].intensities);
   const originalPick = await checkOriginal(read, original, wheel, tea.data.id, catalog, leaf);
+  await checkProfiles(catalog.project, catalog.call, detail, originalPick);
   await checkMountains({ ...catalog, read, login, owner: member.user.id, wheel, original, body });
 
   for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge']) {

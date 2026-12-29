@@ -551,13 +551,13 @@
     "11-filter-panel.png 9da08bb55327d4aec6a7b99082b88601f225161ef32fc32196b688ed4081c05b",
     "12-phone-tasting.png 2df40e904be07eb69bdef0c39ecbb8849ba7a366f5bb7f10ed64b7ecbbf1f5bf",
     "13-phone-uk.png 510a23b091deb41c32180829333db3a9275d0c05eae180fb2f7d6868c9fd7001",
-    "14-phone-history.png 22bf6826434f34137bdcdcb1a0c7a3d18fb8e64abefb678c40e576b431c19447",
+    "14-phone-history.png d378212f3fdf2394ca637e471895ebaff740ee2bbf2e28d814bbfe526bff3ebe",
     "15-filter-sheet.png a91aa0b1f6a8eb9928137ed80e6f50207a9287af9849cafca8117b96e0622fb0",
     "16-crowded.png 8104f1e6a4d8b1ec96d571a6bbf458b0fc23377e02456a1150d9eca738e5ae41",
     "17-no-results.png 8900a163fd123976a723db0aea977dad17c24c1e1909e2db8c4c2f731a16a32b",
     "18-desktop-uk.png 9f0636bfce201acd4d316efe10ae835babc80fed087dfde2e05f24e04bf073e7",
-    "19-comparison.png e5423f4ff0a0cb67d555b0efc6a5cb90a122d09c495579e0869f154ab58a1a04",
-    "2-history.png 1c4e90dfe2bfc9cd6ad906f1558d9dcee87c7f2f9fe0288267720df70e5e4663",
+    "19-comparison.png 75baeea6063471632ac5d325ecebd76d1aa50d0209d2bde8a708e9fbe8ad581e",
+    "2-history.png 58daad57e29283a8171ccd4c0af928946d7f0d82ed0295efc35e11ffe3a98ff9",
     "3-drawer.png aa5aaffa6026c39cfa5fc254ec8b7a89481af4e18658cbaf1deab1673501b226",
     "3-member-drawer.png 83d67840e7164071f2ec28c0320a02b6490173b01b3afa52f7c80b59026970c9",
     "4-review-single.png f06bcaa26d41e0c21a55510c25a9c958b35cb299c8258d1f632e920088e3868f",
@@ -566,8 +566,8 @@
     "7-profile.png 0c5b1ca87b240dba075d3f9e5dc26e1d9b39fcfbd86494c27ad30c065047dce3",
     "8-review-all.png f05d261aee48510055eccd442588826ec89678c68688658724c96b9cade275fc",
     "9-overview.png 7013f1fe28f2bb1ff55a4c2001b39a7a0af231d0355dc05f2e335c74e0569f09",
-    "3-library-drawer.png fc3f8f5af7c6ce9c956713a31966fef055325078887d4ae4f2f6124a600ae9c2",
-    "7-account-menu.png 37c06f6ac3904d2aabf838d2e916eaba4bc613bc4df259c9b9de759f4ee93280"
+    "3-library-drawer.png 503fccaa1bcf599bc49727e439c8fa38ebba857383066292b94f4d0504cb8964",
+    "7-account-menu.png b5de2ef145d2d348f474a6a9b5b509ef169f1d3e1209274bc02e855e32836b25"
   ],
   "unit": [
     "src/design-system/molecules/scroll/ScrollPanel/ScrollPanel.test.jsx | a single frame keeps the same named scroll region, field and focus when compact",

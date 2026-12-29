@@ -80,6 +80,7 @@ INTERFACES = {
         "queries.published_wheels",
         "queries.translation_rows",
         "serializers.AromaChoiceSerializer",
+        "serializers.WheelEditionSerializer",
         "serializers.WheelSerializer",
         "snapshots.iter_colored_leaves",
         "snapshots.iter_leaf_eligibility",

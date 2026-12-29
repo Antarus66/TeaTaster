@@ -1,3 +1,4 @@
+import { checkProfile } from '#verification/api/live/history/profiles.mjs';
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 
@@ -91,6 +92,7 @@ async function submit(read, body, tea, wheel) {
   const active = await read('active', { id, capture: true });
   const current = await read('detail', { id, capture: true });
   const data = detail(current.data, id, wheel.id, active.etag);
+  checkProfile(timeline, data);
   assert.deepEqual(data.tea, tea);
   assert.deepEqual(data.wheel, wheel);
   assert.equal(data.notes, body.notes);

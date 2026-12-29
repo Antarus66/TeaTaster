@@ -383,3 +383,29 @@ The Black and Lemon combination has zero matches. For the live contract,
 inspect the three month reads and the exact-day case in the API report.
 `test-results/history-month.json` records the size in decoded JSON bytes for
 the 41-record fixture without storing tasting details.
+
+### Saved tasting profiles
+
+Review the two 432 px cards in boards 2, 3 and 7. Check the linked tea,
+date, optional rating, chips, square projection and footer on each.
+Board 14 keeps one 358 px column below the month. Board 19 compares
+the same saved card with the detail list. Check Lemon once on the card
+and twice in the list. Keep the editor, sheet and no-results references
+(11, 15 and 17) unless a separate change alters them.
+
+Open Pages / History / Square Album to compare with the selected design
+without a calendar. On Spring Mist check ten chips and 23 observations.
+The card has one link covering the passive preview and all chip rows.
+Verify top-right alignment and full-width overflow rows in Organisms /
+History album / Many Aromas. Check the desktop and phone examples with the
+calendar and applied filters in place.
+
+On desktop the three activity dots on 20 December have two observed
+Chromium renderings. Five comparisons across macOS ARM and emulated
+Linux x64 produced the same 23 edge pixels at x=1078–1091, y=526–528,
+with a maximum channel change of two. The complete alternate frames in
+`visual/history-raster.mjs` apply only to boards 2, 3 and 7 at 1440 × 900.
+The dimmed drawer on 3 changes 20 pixels on macOS and 16 on Linux in
+the same bounds, with a maximum channel change of one. Each original RGBA value must match
+and every other pixel must stay identical. The reference-host tests
+reject subsets, extra changes, other boards and other dimensions.

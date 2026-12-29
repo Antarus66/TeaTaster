@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import czech_contract
+import profile_contract
 import retirement
 import terms_contract
 import v1_contract
@@ -62,7 +63,7 @@ class IsolatedStack:
         self.project = "tea_verify_" + uuid.uuid4().hex
         self.password = uuid.uuid4().hex
 
-    def compose(self, *args, stdin=None):
+    def compose(self, *args, stdin=None, timeout=600):
         env = {
             key: value
             for key, value in os.environ.items()
@@ -93,7 +94,7 @@ class IsolatedStack:
             text=True,
             capture_output=True,
             check=True,
-            timeout=600,
+            timeout=timeout,
         ).stdout
 
     def build(self):
@@ -255,6 +256,8 @@ def test_inventory(stack, *, mixed=False, modules=()):
                     "python",
                     "-",
                     stdin="import history\nhistory.install()\n" + source,
+                    # Both suites run in this one container.
+                    timeout=1800,
                 )
         else:
             output = stack.python(source)
@@ -471,14 +474,9 @@ def check(root, reference):
     runtime["seed"]["applied"].sort()
     expected = v1_contract.expected_schema(czech_contract.expected_schema(schema))
     runtime["mixed"] = True
-    return Run(root).run(
-        runtime,
-        wheel_contract.extend_schema(
-            terms_contract.extend_schema(
-                retirement.active_schema(v2_contract.expected_schema(expected))
-            )
-        ),
-    )
+    active = retirement.active_schema(v2_contract.expected_schema(expected))
+    current = wheel_contract.extend_schema(terms_contract.extend_schema(active))
+    return Run(root).run(runtime, profile_contract.extend_schema(current))
 
 
 def capture(root, destination):

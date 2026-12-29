@@ -8,7 +8,8 @@ from tea.features.wheels.queries import published_wheels, translation_rows
 from tea.features.wheels.snapshots import iter_colored_leaves
 
 from .exceptions import TastingInputError
-from .models import Pick, Tasting
+from .models import ObservationGroup, Pick, Tasting
+from .snapshots import profile_face
 
 PAGE_SIZE = 20
 
@@ -32,7 +33,7 @@ def tasting_details(user):
     return with_tasting_details(active_tastings(user))
 
 
-def _historical_choices(rows):
+def _historical_choices(rows, page):
     """Use the newest saved label per ID and pinned colors per card."""
     memberships = (
         Pick.objects.filter(group__tasting__in=rows)
@@ -45,13 +46,19 @@ def _historical_choices(rows):
 
     choices = {}
     colors = {}
-    versions = published_wheels().filter(pk__in=by_version).order_by("pk")
+    faces = []
+    pins = {row.wheel_id for row in page}
+    versions = published_wheels().filter(pk__in=pins.union(by_version)).order_by("pk")
     for version in versions:
-        for node in iter_colored_leaves(version.display_root):
-            if node["id"] in by_version[version.pk]:
+        root = version.display_root
+        if version.pk in pins:
+            faces.append(profile_face(version, root))
+        picked = by_version.get(version.pk, ())
+        for node in iter_colored_leaves(root):
+            if node["id"] in picked:
                 colors[version.pk, node["id"]] = node
                 choices[node["id"]] = {k: v for k, v in node.items() if k != "color"}
-    return list(choices.values()), colors
+    return list(choices.values()), colors, faces
 
 
 def _filter_dates(rows, filters):
@@ -87,17 +94,33 @@ def _filter_tastings(rows, filters):
     return _filter_dates(rows, filters)
 
 
-def _attach_card_choices(page, colors):
-    # Keep the first occurrence of each pick across the tasting.
+def _attach_card_profiles(page, colors):
+    # A left join keeps groups without picks. Pick order also defines
+    # the first occurrence of each distinct chip across the ceremony.
     card_picks = {row.pk: {} for row in page}
-    picks = (
-        Pick.objects.filter(group__tasting__in=page)
-        .order_by("pk")
-        .values_list("group__tasting_id", "node_id")
+    groups = {row.pk: {} for row in page}
+    observations = (
+        ObservationGroup.objects.filter(tasting__in=page)
+        .order_by("picks__pk")
+        .values_list("tasting_id", "key", "picks__node_id", "picks__intensity")
     )
-    for tasting_id, node_id in picks:
-        card_picks[tasting_id][str(node_id)] = None
+    for tasting_id, key, node_id, strength in observations:
+        group = groups[tasting_id].setdefault(key, {"picks": []})
+        if key:
+            group["number"] = key
+        if node_id is None:
+            continue
+        leaf = str(node_id)
+        card_picks[tasting_id][leaf] = None
+        group["picks"].append(leaf)
+        if strength is not None:
+            group.setdefault("intensities", {})[leaf] = strength
     for row in page:
+        saved = groups[row.pk]
+        row.profile = {
+            "publication_id": row.wheel_id,
+            "groups": [saved[key] for key in sorted(saved)],
+        }
         row.choices = [
             colors[row.wheel_id, node]
             for node in card_picks[row.pk]
@@ -107,15 +130,22 @@ def _attach_card_choices(page, colors):
 
 def get_timeline(user, filters):
     """Return all owner choices, the filtered count and one page."""
+    active = active_tastings(user)
     rows = (
-        active_tastings(user).select_related("tea__type").order_by("-started_at", "-id")
+        _filter_tastings(active, filters)
+        .select_related("tea__type")
+        .order_by("-started_at", "-id")
     )
-    aromas, colors = _historical_choices(rows)
-    rows = _filter_tastings(rows, filters)
     offset = (filters.get("page", 1) - 1) * PAGE_SIZE
     page = list(rows[offset : offset + PAGE_SIZE])
-    _attach_card_choices(page, colors)
-    return {"aromas": aromas, "total": rows.count(), "results": page}
+    aromas, colors, faces = _historical_choices(active, page)
+    _attach_card_profiles(page, colors)
+    return {
+        "aromas": aromas,
+        "total": rows.count(),
+        "results": page,
+        "profile_faces": faces,
+    }
 
 
 def descriptor_usage():

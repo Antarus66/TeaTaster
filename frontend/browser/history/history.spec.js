@@ -118,7 +118,9 @@ test('all seven filters preserve the complete original picks and corrected tea',
     'background-color',
     'rgb(221, 148, 95)',
   );
-  await expect(card.locator('button')).toHaveCount(0);
+  await expect(card.locator('.chips button')).toHaveCount(0);
+  await expect(card.locator('button,[aria-haspopup]')).toHaveCount(0);
+  await expect(card.getByRole('link')).toHaveAccessibleName(name);
   await expect(card.locator('time')).not.toContainText(':');
   expect(calls).toEqual([]);
   await filter(page, 'rating', '5');

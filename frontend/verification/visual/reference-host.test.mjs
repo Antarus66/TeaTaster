@@ -6,6 +6,7 @@ import test from 'node:test';
 import sharp from 'sharp';
 import { compare } from '#verification/pixels.mjs';
 import { referenceHost } from '#verification/visual/reference-host.mjs';
+import { markerFrames, matchesHistoryMarkers } from '#verification/visual/history-raster.mjs';
 import { matchesRunnerWheel } from '#verification/visual/wheel-raster.mjs';
 
 test('only the two reviewed hosts have references', () => {
@@ -117,5 +118,38 @@ test('one unexpected pixel is a failure with all three artifacts', async () => {
     ]);
   } finally {
     await rm(folder, { recursive: true, force: true });
+  }
+});
+
+test('history accepts only an entire observed set of dot edges on its original boards', async () => {
+  const mac = referenceHost('darwin', 'arm64');
+  assert.equal(markerFrames.size, 6);
+
+  for (const [path, changes] of markerFrames) {
+    const count = path.endsWith('3-library-drawer.png')
+      ? path.includes('linux-x64')
+        ? 16
+        : 20
+      : 23;
+    assert.equal(changes.length, count);
+    const expected = await sharp(path).ensureAlpha().raw().toBuffer();
+    const actual = Buffer.from(expected);
+
+    for (const [x, y, before, after] of changes) {
+      assert.ok(x >= 1078 && x <= 1091 && y >= 526 && y <= 528);
+      assert.equal(matchesHistoryMarkers(path, expected, actual, 1440, 900), false);
+      const offset = (y * 1440 + x) * 4;
+      assert.equal(expected.readUInt32BE(offset), before);
+      actual.writeUInt32BE(after, offset);
+    }
+
+    assert.equal(matchesHistoryMarkers(path, expected, actual, 1440, 900), true);
+    assert.equal(matchesHistoryMarkers(path, expected, actual, 900, 1440), false);
+    assert.equal(
+      matchesHistoryMarkers(mac + '19-comparison.png', expected, actual, 1440, 900),
+      false,
+    );
+    actual[0] ^= 1;
+    assert.equal(matchesHistoryMarkers(path, expected, actual, 1440, 900), false);
   }
 });

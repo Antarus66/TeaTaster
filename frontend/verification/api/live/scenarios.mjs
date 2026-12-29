@@ -220,7 +220,7 @@ export async function exercise(
   await registration(call);
   await emptyAccount(call, login);
   await seedTeas();
-  const context = { legacy, cup, call, catalog, survivor };
+  const context = { legacy, cup, call, catalog, survivor, project };
   const { member, originalPick } = await exerciseResources(
     read,
     login,

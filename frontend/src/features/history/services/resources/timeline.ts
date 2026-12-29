@@ -1,3 +1,4 @@
+import { prepareTimeline } from '@/features/history/models/profiles';
 import type { TimelineQueryV2, TimelineResponseV2 } from '@/features/history/types/resources';
 import { api, type ResponseObserver } from '@/shared/http';
 
@@ -42,13 +43,6 @@ export async function readTimelineV2(
     version: 'v2',
     onResponse,
   });
-  const ids = new Set<number>();
-
-  for (const { id } of timeline.results) {
-    if (!Number.isSafeInteger(id) || id < 1 || ids.has(id)) throw Error('Invalid tasting ID');
-
-    ids.add(id);
-  }
-
+  prepareTimeline(timeline);
   return timeline;
 }

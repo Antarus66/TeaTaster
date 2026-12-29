@@ -231,9 +231,10 @@ test('infusion controls stay left of the wheel without reducing full-height SVG'
 }, info) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/new-degustation');
+  const wheel = page.locator('svg[data-aroma-wheel]');
+  await expect(wheel.locator('[data-ring]')).toHaveCount(142);
   await page.getByLabel('Switch language').click();
   await page.getByRole('menuitem', { name: 'Українська' }).click();
-  const wheel = page.locator('svg[data-aroma-wheel]');
   await expect(wheel).toBeVisible();
   const original = await wheel.boundingBox();
   const header = await page.locator('header').boundingBox();
