@@ -5,7 +5,7 @@ test.beforeEach(serveCatalog);
 
 async function openTrace(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1120, height: 680 });
   // Record the lower endpoint cutouts on the visible canvas to check the actual paint,
   // independently of the selection summary and logical pair count.
   await page.addInitScript(() => {
@@ -80,10 +80,10 @@ test('the trace survives label and projection changes', async ({ page }) => {
   await links(3);
 });
 
-test('the table and aroma selector trace repeated notes and clear single targets', async ({
+test('the table clears the trace for single cells and infusions and restores it for a row', async ({
   page,
 }) => {
-  const { links, selector } = await openTrace(page);
+  const { links } = await openTrace(page);
   const moss = page.locator('tr[data-trace=true]');
   await moss.locator('td button').first().click();
   await links(0);
@@ -94,6 +94,11 @@ test('the table and aroma selector trace repeated notes and clear single targets
     .getByRole('button', { name: 'Infusion 1', exact: true })
     .click();
   await links(0);
+});
+test('the aroma selector links repeated notes and leaves isolated occurrences unconnected', async ({
+  page,
+}) => {
+  const { links, selector } = await openTrace(page);
 
   for (const [id, count] of [
     ['jasmine', 5],
