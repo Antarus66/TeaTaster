@@ -27,7 +27,7 @@ def connect(name):
 
 
 def provision(attempt):
-    with connect("postgres") as connection:
+    with connect("tea_owner") as connection:
         connection.execute(LOCK)
         provision_roles(
             connection,
@@ -95,6 +95,9 @@ def exercise():
             "SELECT current_setting('fixture.rehearsal')"
         ).fetchone() != (sys.argv[1],):
             raise RuntimeError("Not a disposable rehearsal")
+        # Only the disposable cluster initializer needs superuser rights.
+        connection.execute("CREATE ROLE tea_owner LOGIN CREATEROLE NOSUPERUSER")
+        connection.execute("ALTER DATABASE tea OWNER TO tea_owner")
     try:
         provision("interrupt")
     except InterruptedError:
