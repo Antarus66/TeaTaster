@@ -102,12 +102,21 @@ class DomainPreviewTests(unittest.TestCase):
                            ("BUSINESS_ADDRESS", "address")):
             self.assertEqual(result["planned"]["TEA_PUBLIC_" + key], operator[field])
         host = result["planned"]["PUBLIC_HOST"]
+        self.assertEqual(host, "www.teawheel.com")
+        self.assertEqual(operator["origin"],"https://"+host)
+        self.assertEqual(result["planned"]["TEA_PUBLIC_SUPPORT_EMAIL"], "support@teawheel.com")
+        self.assertEqual(result["planned"]["TEA_PUBLIC_PRIVACY_EMAIL"], "privacy@teawheel.com")
+        self.assertEqual(result["providers"]["deletionInstructions"], operator["origin"]+"/privacy#data-deletion")
         self.assertIn(host.encode(), viewer_code(host))
         for name, url in result["providers"]["callbacks"].items():
             self.assertEqual(url, f"https://{host}/accounts/{name}/login/callback/")
         for change in (
             {"preview": False},
             {"forwardTo": "private@example.invalid"},
+            {"host":"teawheel.com"},
+            {"host":"www.other.invalid"},
+            {"supportEmail":"support@www.teawheel.com"},
+            {"privacyEmail":"privacy@www.teawheel.com"},
             {"supportEmail": plan["privacyEmail"]},
             {"privacyEmail": "privacy@example.invalid"},
         ):

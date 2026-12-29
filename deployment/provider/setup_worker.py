@@ -59,7 +59,7 @@ def run():
     job, host, deadline = message["job"], message["host"], message["deadline"]
     check(job in ("provision", "migrate") and time.time() < deadline)
     os.environ.update(TEA_DATABASE="neon", TEA_NEON_HOST=host,
-                      PUBLIC_ORIGIN="https://teawheel.com", TEA_JOB=job,
+                      PUBLIC_ORIGIN="https://www.teawheel.com", TEA_JOB=job,
                       DJANGO_SETTINGS_MODULE="config.production")
     keys = (*db.DATABASE_KEYS, "BACKUP_PASSWORD") if job == "provision" else (
         "MIGRATE_PASSWORD",

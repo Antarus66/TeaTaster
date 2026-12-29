@@ -16,7 +16,7 @@ from auth_probe import probe
 from release import digest
 
 
-ORIGIN = "https://teawheel.com"
+ORIGIN = "https://www.teawheel.com"
 SESSION = ORIGIN + "/api/v2/session/"
 MEDIA = "application/vnd.tea-taster+json"
 NOW = 1_800_000_000
@@ -52,7 +52,7 @@ def cookie(name, value):
         name=name,
         value=value,
         secure=True,
-        domain="teawheel.com",
+        domain="www.teawheel.com",
         httpOnly=name != "csrftoken",
         path="/",
         sameSite="Lax",
@@ -63,11 +63,11 @@ class AuthProbeChecks(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch("auth_probe.time.time", return_value=NOW))
         self.identity = dict(
-            host="teawheel.com", deployment="d" * 64, revision="a" * 40
+            host="www.teawheel.com", deployment="d" * 64, revision="a" * 40
         )
         self.candidate = digest(self.identity)
         self.state = dict(
-            host="teawheel.com",
+            host="www.teawheel.com",
             mode="test",
             deployment="d" * 64,
             testerDigest=sha256(TESTER.encode()).hexdigest(),
@@ -161,6 +161,7 @@ class AuthProbeChecks(unittest.TestCase):
             dict(mode="closed"),
             dict(mode="opening"),
             dict(host="other.test"),
+            dict(host="teawheel.com"),
             dict(deployment="c" * 64),
             dict(expires=NOW),
             dict(expires=NOW + 901),
@@ -181,6 +182,8 @@ class AuthProbeChecks(unittest.TestCase):
             [token, cookie("sessionid", "marker")],
             [token | {"secure": False}],
             [token | {"domain": ".teawheel.com"}],
+            [token | {"domain": "teawheel.com"}],
+            [token | {"domain": ".www.teawheel.com"}],
             [token | {"httpOnly": False}],
         ):
             self.cookies = cookies

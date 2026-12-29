@@ -96,7 +96,7 @@ cookie and the required viewer headers `Origin`, `Sec-Fetch-Site`,
 `Content-Type` and `X-Tea-CSRF`. Strip the attempt cookie on all other
 behaviors. Reject encoded bodies. Never forward product credentials.
 
-Set `STAFF_ORIGIN` to `https://teawheel.com` without a trailing slash.
+Set `STAFF_ORIGIN` to `https://www.teawheel.com` without a trailing slash.
 Overwrite `X-Tea-Deployment` at the trusted edge with the active 64-digit
 lowercase hex digest in `STAFF_DEPLOYMENT`. Use a separate
 [origin custom header](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html)
@@ -122,7 +122,7 @@ and policies with the reviewed configuration before opening traffic.
 1. Keep the signing key with an independent restricted signer. Never give
    it to the application, release workflow or broker. Independently
    authenticate the enrolled operator before issuing a grant. Sign only
-   the exact bytes from `operator_policy("teawheel.com")` with SHA-256.
+   the exact bytes from `operator_policy("www.teawheel.com")` with SHA-256.
    This [custom policy](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-setting-signed-cookie-custom-policy.html)
    covers the canonical HTTPS staff entry prefix for five minutes.
 2. Transfer the [signed cookies](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-cookies.html)

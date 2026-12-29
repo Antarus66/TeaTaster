@@ -12,7 +12,7 @@ import time
 
 from journal import unique
 
-HOST = "teawheel.com"
+HOST = "www.teawheel.com"
 MEDIA = "application/vnd.tea-taster+json"
 LIMIT = 2**20
 HEX = r"[a-f0-9]{64}"

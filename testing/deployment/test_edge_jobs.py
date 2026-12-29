@@ -19,7 +19,7 @@ from release import digest
 from test_auth_probe import GUEST, MEDIA, NOW
 
 ACCOUNT = "123456789012"
-HOST = "teawheel.com"
+HOST = "www.teawheel.com"
 ARN = f"arn:aws:cloudfront::{ACCOUNT}:key-value-store/store-id"
 BUCKET = "tea-evidence"
 DEPLOYMENT = "d" * 64
@@ -167,6 +167,7 @@ class EdgeJobs(unittest.TestCase):
     def test_deny_untrusted_target_or_caller(self):
         for drift in (
             dict(host="wrong.example"),
+            dict(host="teawheel.com"),
             dict(edge=ARN.replace(ACCOUNT, "987654321000")),
             dict(extra="redirect"),
         ):
