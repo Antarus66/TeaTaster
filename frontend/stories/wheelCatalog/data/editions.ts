@@ -197,6 +197,15 @@ const revisedAromas = {
   ripple: 'tea-views-revised-aromas--ripple-pools',
 } satisfies Record<Exclude<DesignId, 'classic'>, Story>;
 
+function dianHong(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<string, Story> {
+  if (style !== 'shino' && style !== 'cloudy-mountains') return {};
+
+  const args = '&args=wheel:' + style + ';initial:' + view;
+  return {
+    'Dian Hong · Honey and malt': `tea-views-dian-hong--a${args}`,
+  };
+}
+
 const editions = designs.map(({ style, name }): Row => {
   const { edition, tree } = editionSample(style);
   const { outer, taste, character } = layout(tree);
@@ -216,11 +225,16 @@ const editions = designs.map(({ style, name }): Row => {
     ...example,
     variants: {
       ...variants,
-      tower,
+      tower: { ...tower, ...dianHong(style, 'tower') },
+      profile: { ...variants.profile, ...dianHong(style, 'profile') },
       wheel:
         style === 'classic'
           ? variants.wheel
-          : { ...variants.wheel, 'Revised aromas · 128': revisedAromas[style] },
+          : {
+              ...variants.wheel,
+              'Revised aromas · 128': revisedAromas[style],
+              ...dianHong(style, 'wheel'),
+            },
     },
     id: style,
     name,

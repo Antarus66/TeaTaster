@@ -6,7 +6,7 @@ import { AppearanceContext, useEditionAppearance } from '@/design-system/profile
 import type { DesignId } from '@/design-system/wheels';
 import { useSquare } from '@/shared/hooks';
 import type { ProfileEvent, ProfileState, View } from '@/shared/types/profile';
-import { glazedCup } from '@stories/profile/glazedCup';
+import { dianHong } from '@/design-system/profile/dianHong';
 import { profileState } from '@stories/profile/profileFixtures';
 import { editionSample } from '@stories/tasting/wheelCatalog';
 import { useLabels } from '@stories/wheelCatalog/labels';
@@ -26,6 +26,8 @@ export class PreviewBoundary extends Component<{ children: ReactNode }> {
     return this.state.failed ? <Unavailable /> : this.props.children;
   }
 }
+
+const groups = dianHong.groups.map((group) => ({ ...group, fields: [] }));
 
 export function Scene({ style, view }: { style: DesignId; view: View }) {
   const { ref, size } = useSquare();
@@ -59,7 +61,7 @@ export function Scene({ style, view }: { style: DesignId; view: View }) {
         ) : (
           <ProfileScene
             mode="review"
-            data={{ ...glazedCup, tree }}
+            data={{ tracking: dianHong.tracking, groups, tree }}
             state={state}
             dispatch={dispatch}
           />

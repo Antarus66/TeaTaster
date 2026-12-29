@@ -156,11 +156,15 @@ Use [Wheel availability](http://127.0.0.1:6024/?path=/story/pages-administration
 
 The Django page uses a separate entry built by `npm run admin:build` before development and production builds. After changing the entry in a running local container, run `docker compose exec web npm run admin:build` from the repository root and reload the page.
 
-Open the [desktop gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--desktop) or the [Ukrainian phone gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--phone). Hover over a wide-screen illustration to preview Taste profile and Taste evolution 3D. Move away to stop. Touch, narrow screens and reduced motion keep a still wheel. Locked premium cards open the fixed Spring Mist examples. With access, selecting a card switches to that published wheel.
+Open the [desktop gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--desktop) or the [Ukrainian phone gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--phone). Hover over a wide-screen illustration to preview Taste profile and Taste evolution 3D. Move away to stop. Touch, narrow screens and reduced motion keep a still wheel. Current TeaWheel locked sample sheets show the fixed Yunnan Dian Hong session. Earlier sample sheets retain Spring Mist. With access, selecting a card switches to that published wheel.
 
 [Removed aromas](http://127.0.0.1:6024/?path=/story/pages-live-tasting-wheel-switch--removed-aromas) opens a draft after a change from Tea Room to Glazed Cup. Undo restores the previous assignments. [Saved Lotus](http://127.0.0.1:6024/?path=/story/pages-review--saved-lotus) and [Former premium](http://127.0.0.1:6024/?path=/story/pages-review--former-premium) show read-only artwork when the picker is unavailable.
 
 ## Tasting profiles
+
+Search for **Dian Hong** in the wheel catalog to open **Honey and malt** in Wheel, 2D and 3D.
+The sample has eight infusions and 38 observations. In Shino 3D, select Malt to see seven
+connections. The same story supplies the offline prints for all eight current TeaWheel designs.
 
 Open **Fine lines** in [Profile scene](http://127.0.0.1:6024/?path=/story/organisms-profile-scene--fine-lines),
 [Live tasting wheels](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--fine-lines)

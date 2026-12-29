@@ -24,7 +24,7 @@ export function useLabels() {
     },
     view: { wheel: text('Wheel', 'Коло', 'Kolo'), profile: '2D', tower: '3D' },
     long: { wheel: t('profile.wheel'), profile: t('profile.plan'), tower: t('profile.tower') },
-    infusions: text('6 infusions', '6 проливів', '6 nálevů'),
+    infusions: text('8 infusions', '8 проливів', '8 nálevů'),
     aromas: text('aromas', 'ароматів', 'vůní'),
     note: text(
       '120 aromas, 10 tastes and textures, 12 character notes',

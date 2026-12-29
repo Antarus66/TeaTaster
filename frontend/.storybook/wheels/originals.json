@@ -113,17 +113,20 @@
       "versions": {
         "profile": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist",
-          "Edited mist": "organisms-profile-scene--edited-mist"
+          "Edited mist": "organisms-profile-scene--edited-mist",
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:profile"
         },
         "tower": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist-tower",
-          "Edited mist": "organisms-profile-scene--edited-mist-tower"
+          "Edited mist": "organisms-profile-scene--edited-mist-tower",
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:tower"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--f",
           "Painted wheel": "pages-prototypes-painted-wheel--f",
           "Morning light": "pages-prototypes-painted-wheel--morning",
-          "Revised aromas · 128": "tea-views-revised-aromas--cloudy-mountains"
+          "Revised aromas · 128": "tea-views-revised-aromas--cloudy-mountains",
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:wheel"
         }
       }
     },
@@ -410,7 +413,8 @@
           "Exposed clay": "pages-prototypes-shino--c",
           "Iron bridge": "pages-prototypes-shino--b",
           "Painted petals": "pages-prototypes-shino--i",
-          "Pooled glaze": "pages-prototypes-shino--a"
+          "Pooled glaze": "pages-prototypes-shino--a",
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:shino;initial:profile"
         },
         "tower": {
           "Crackle glaze": "pages-prototypes-shino--h",
@@ -418,12 +422,14 @@
           "Iron bridge": "pages-prototypes-shino--e",
           "Painted petals": "pages-prototypes-shino--j",
           "Pooled glaze": "pages-prototypes-shino--d",
-          "Fine lines": "pages-review--fine-lines&args=initialWheel:shino"
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:shino",
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:shino;initial:tower"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--j",
           "Painted wheel": "pages-prototypes-painted-wheel--j",
-          "Revised aromas · 128": "tea-views-revised-aromas--shino"
+          "Revised aromas · 128": "tea-views-revised-aromas--shino",
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:shino;initial:wheel"
         }
       }
     },
