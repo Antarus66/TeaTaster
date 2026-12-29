@@ -422,6 +422,42 @@ class Controller(unittest.TestCase):
             self.invoke("publish", 13)
         self.assertEqual(self.invoke("rollback", 14)["state"], "public")
 
+    def test_pin_survives_merges_before_and_during_private_preparation(self):
+        dispatched, tip = "c" * 40, "d" * 40
+        self.github.pinned_ancestor.side_effect = lambda older, newer: (
+            (older, newer) in {(REV, dispatched), (dispatched, tip)}
+        )
+
+        def branch():
+            head = dispatched if self.github.main.call_count == 1 else tip
+            return dict(sha=head, protected=True)
+
+        self.github.main.side_effect = branch
+        result = self.invoke(change={"head_sha": dispatched})
+        self.assertEqual(result["state"], "private")
+        self.github.pinned_ancestor.assert_any_call(REV, dispatched)
+        self.github.pinned_ancestor.assert_any_call(dispatched, tip)
+        self.github.trusted_workflows.assert_any_call(tip, "tea-prepare")
+        self.github.latest_push.assert_called_with(builds.CI, REV)
+        self.assertEqual(
+            self.store.read("candidates/" + result["candidate"])[0]["identity"][
+                "revision"
+            ],
+            REV,
+        )
+
+    def test_pin_rejects_rewrites_or_workflow_drift_at_either_boundary(self):
+        dispatched, tip = "c" * 40, "d" * 40
+        self.github.main.return_value = dict(sha=tip, protected=True)
+        for rejected in (REV, dispatched):
+            self.github.pinned_ancestor.side_effect = (
+                lambda older, newer: older != rejected
+            )
+            with self.assertRaisesRegex(ValueError, "Unverified main"):
+                self.invoke(change={"head_sha": dispatched})
+        self.site.close_and_drain.assert_not_called()
+        self.github.download.assert_not_called()
+
     def test_untrusted_or_changed_dispatch(self):
         for bad in (
             dict(status="cancelled"),

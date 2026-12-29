@@ -142,7 +142,17 @@ rotation, real wake and idle behavior on the intended service before launch.
 ## Owner decisions
 
 Only the owner may dispatch **Prepare release** for a reviewed main revision.
-This begins a maintenance window, potentially covering the entire private
+Pin the last eligible successful main push by its full SHA. Verify the run,
+seven jobs, both artifact IDs and both digests. A green preview has no
+deployable image archive. Never use a PR build or substitute a newer SHA.
+The selected build must belong to the history of the dispatch commit.
+The dispatch commit must remain on protected main. Check the reviewed
+workflow hashes on the build, dispatch and current tip. An unrelated merge
+can proceed without delaying the selected build. If history or workflow
+trust changes, stop and repeat the review. The identity-only checks still
+use the exact current main SHA.
+
+Preparation begins a maintenance window that can cover the entire private
 verification period. Verify a fresh pre-change recovery point before migration.
 Keep the candidate private until the owner separately starts **Deploy production**
 for that exact candidate. Reject stale, missing or different evidence. Rollback

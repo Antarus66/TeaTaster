@@ -23,12 +23,16 @@ def authorize(event):
         or event["protected"] is not True
         or event["trusted"] is not True
         or operation not in {"prepare", "publish", "rollback"}
+        or not re.fullmatch("[a-f0-9]{40}", event["main"])
         or not re.fullmatch("[a-f0-9]{40}", event["revision"])
         or not re.fullmatch("[1-9][0-9]*", event["run"])
     ):
         raise ValueError("Untrusted release decision")
     if operation == "prepare":
-        if event["maintenance"] is not True or event["main"] != event["revision"]:
+        if event["maintenance"] is not True or (
+            event["main"] != event["revision"]
+            and event.get("selection") != [event["revision"], event["main"]]
+        ):
             raise ValueError("Maintenance or revision mismatch")
     elif not re.fullmatch(HEX, event["candidate"]):
         raise ValueError("Missing candidate")
@@ -68,12 +72,31 @@ def dispatch(github, intent, environment, now):
         str(run["id"]) != intent["run"]
         or run["status"] != "in_progress"
         or run["display_title"] != title
-        or run["head_sha"] != branch["sha"]
+        or not all(
+            re.fullmatch("[0-9a-f]{40}", sha)
+            for sha in (intent["revision"], run["head_sha"], branch["sha"])
+        )
         or not timedelta() <= now - issued < timedelta(minutes=25)
         or any(run[key]["type"] != "User" for key in ("actor", "triggering_actor"))
         or (preparing and intent["candidate"])
     ):
         raise ValueError("Stale, cancelled or mismatched dispatch")
+    # A new merge can advance the tip during this decision. Recheck
+    # protection and workflow pins on every guard, but keep the original
+    # dispatch and selected build stable in the decision record.
+    tip = branch["sha"]
+    dispatched = run["head_sha"]
+    selected = intent["revision"]
+    if (
+        branch["protected"] is not True
+        or github.trusted_workflows(tip, environment) is not True
+        or (dispatched != tip and github.pinned_ancestor(dispatched, tip) is not True)
+        or (
+            selected != dispatched
+            and github.pinned_ancestor(selected, dispatched) is not True
+        )
+    ):
+        raise ValueError("Unverified main history or workflow")
     event = dict(
         owner=OWNER,
         repository=REPOSITORY,
@@ -84,8 +107,8 @@ def dispatch(github, intent, environment, now):
         event=run["event"],
         attempt=run["run_attempt"],
         protected=branch["protected"],
-        trusted=github.trusted_workflows(run["head_sha"], environment),
-        main=branch["sha"],
+        trusted=True,
+        main=dispatched,
         action=action,
         revision=intent["revision"],
         maintenance=preparing,
@@ -93,5 +116,7 @@ def dispatch(github, intent, environment, now):
         run=intent["run"],
         issued=issued.isoformat(),
     )
+    if selected != dispatched:
+        event["selection"] = [selected, dispatched]
     authorize(event)
     return event

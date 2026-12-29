@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -89,9 +90,30 @@ class GitHub:
         return dict(sha=row["commit"]["sha"], protected=row["protected"])
 
     def trusted_workflows(self, revision, environment):
-        if set(self.pins) != WORKFLOWS or not protected(
+        return protected(
             self.protections(revision, environment), revision, environment
-        ):
+        ) and self.pinned_files(revision)
+
+    def pinned_ancestor(self, revision, head):
+        """Check the selected commit against a particular immutable head."""
+        if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (revision, head)):
+            return False
+        # Without pagination GitHub includes the final commit, even for
+        # comparisons longer than 250 commits.
+        result = self.get(f"compare/{revision}...{head}")
+        return (
+            result["status"] == "ahead"
+            and result["base_commit"]["sha"] == revision
+            and result["merge_base_commit"]["sha"] == revision
+            and result["behind_by"] == 0
+            and result["ahead_by"] > 0
+            and bool(result["commits"])
+            and result["commits"][-1]["sha"] == head
+            and self.pinned_files(revision)
+        )
+
+    def pinned_files(self, revision):
+        if set(self.pins) != WORKFLOWS or not re.fullmatch("[0-9a-f]{40}", revision):
             return False
         for path, digest in self.pins.items():
             with self.request(

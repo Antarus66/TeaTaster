@@ -86,6 +86,41 @@ class AuthorityChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.auth(REV, ENV)
 
+    def test_ancestor_requires_a_verified_compare_and_pinned_files(self):
+        pins = dict.fromkeys(WORKFLOWS, hashlib.sha256(b"reviewed").hexdigest())
+        gh = GitHub("synthetic", pins, self.auth)
+        head = "c" * 40
+        row = dict(
+            status="ahead",
+            ahead_by=2,
+            behind_by=0,
+            base_commit=dict(sha=REV),
+            merge_base_commit=dict(sha=REV),
+            commits=[dict(sha="d" * 40), dict(sha=head)],
+        )
+        with (
+            patch.object(gh, "get", return_value=row) as compare,
+            patch.object(gh, "request", side_effect=lambda *a: BytesIO(b"reviewed")),
+        ):
+            self.assertFalse(gh.pinned_ancestor("../main", head))
+            compare.assert_not_called()
+            self.assertTrue(gh.pinned_ancestor(REV, head))
+            compare.assert_called_once_with(f"compare/{REV}...{head}")
+            for drift in (
+                dict(status="diverged"),
+                dict(commits=[]),
+                dict(commits=[dict(sha=REV)]),
+                dict(base_commit=dict(sha=head)),
+                dict(merge_base_commit=dict(sha=head)),
+                dict(behind_by=1),
+                dict(ahead_by=0),
+            ):
+                compare.return_value = row | drift
+                self.assertFalse(gh.pinned_ancestor(REV, head))
+            compare.return_value = row
+            pins["frontend-architecture.yml"] = "0" * 64
+            self.assertFalse(gh.pinned_ancestor(REV, head))
+
     def test_additional_writer_or_bypass(self):
         writers = self.rows["collaborators?affiliation=all&per_page=100"]
         writers.append(writers[0] | dict(id=999))
