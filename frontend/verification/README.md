@@ -89,8 +89,10 @@ and two on each of the phone boards 12 and 13. Each observed difference
 was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
-for that board. Combinations of partial matches are invalid. Keep the
-reference PNGs and checksums intact.
+for that board. Combinations of partial matches are invalid. The new guest
+landing uses its own reviewed Linux reference. The recorded alternate pixels
+from the previous guest wheel have been retired. Keep the reference PNGs
+and checksums intact.
 
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under
