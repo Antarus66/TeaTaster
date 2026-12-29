@@ -111,6 +111,22 @@ Forward required methods, cookies, CSRF headers and queries. Disable shared cach
 
 Keep account secrets in a managed store such as [SSM SecureString](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html). Preserve file inputs for Compose. In cloud mode render only each recipient's allowlisted inputs through a protected deploy client. Treat Lightsail environment fields as secret-bearing configuration visible through [deployment history](https://docs.aws.amazon.com/cli/latest/reference/lightsail/get-container-service-deployments.html). Restrict read, deploy and log access, suppress responses and debug output, and test with canaries including audit records and historical versions before real injection. Never place secrets in arguments, images, Git, artifacts, checkpoints or chat. Revoke superseded credentials at source. Block the deployment if confidentiality or rotation cannot be demonstrated.
 
+Use IAM Roles Anywhere for the removal journal on Lightsail. The API
+uses the AWS signing helper to request temporary credentials. Pin the
+helper version and verify its checksum for the target architecture.
+Deliver only the dedicated client certificate, its private key and
+the reviewed references through the protected deployment channel.
+Keep the signing authority and its private key outside the service.
+The application must renew the session before expiry. Reject static
+AWS keys, expired certificates and other credential sources.
+Keep standalone Compose storage and local tests independent.
+
+Check that each removal reaches S3 before the application confirms delivery.
+Keep the existing transaction, event order, conditional writes and byte comparison.
+Test a lost reply and a failed renewal. Preserve pending events for retry.
+Check replacement and revocation before activation. Monitor certificate expiry
+separately. Session renewal does not replace the client certificate.
+
 ### 5. Neon connections and health
 
 Keep technical policy in `backend/config/`. Replace the fixed `db` host in `production.py` and `database.py` with one validated connection policy supporting Compose and an explicit Neon profile. Select database `tea` on PostgreSQL 17. Require [hostname and CA verification](https://neon.com/docs/connect/connect-securely) with bounded connect time and no downgrade. Use [direct connections](https://neon.com/docs/connect/connection-pooling) for setup, migrations, backup and restore, and initially for the two Gunicorn workers with short connection lifetimes. Pooling can break the existing session lock.
