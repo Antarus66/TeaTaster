@@ -13,9 +13,17 @@ const row = {
   tea,
   started_at: '2026-03-01T10:00:00Z',
   tracking: true,
+  profile: { publication_id: 1, groups: [{ number: 1, picks: [aroma.id] }] },
   choices: [{ ...aroma, color: '#67aa11' }],
 };
-const timeline: TimelineResponseV2 = { total: 41, results: [row], aromas: [aroma] };
+const timeline: TimelineResponseV2 = {
+  total: 41,
+  results: [row],
+  aromas: [aroma],
+  profile_faces: [
+    { publication_id: 1, revision: 1, drawing: { slots: row.choices, bands: [], color: 'white' } },
+  ],
+};
 
 beforeEach(() => {
   vi.stubGlobal('fetch', request.mockReset());

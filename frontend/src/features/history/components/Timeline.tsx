@@ -60,6 +60,7 @@ function Records({ history, start }: { history: History; start: () => void }) {
         error={error}
         filtered={!!Object.keys(query).length || !!calendar.selected}
         clear={clearFilters}
+        retry={history.retryPage}
         start={start}
       />
       {showPagination && (

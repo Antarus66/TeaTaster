@@ -62,6 +62,7 @@ export const secondary = [
   'design-system/organisms/MetadataForm/MetadataForm.tsx',
   'design-system/organisms/ProfilePanel/ProfilePanel.tsx',
   'design-system/organisms/ProfileScene/ProfileScene.tsx',
+  'design-system/organisms/ProfilePreview/ProfilePreview.tsx',
   'design-system/organisms/ProfileWorkspace/ProfileWorkspace.tsx',
   'design-system/organisms/Result/Result.tsx',
   'design-system/organisms/TeaForm/TeaForm.tsx',

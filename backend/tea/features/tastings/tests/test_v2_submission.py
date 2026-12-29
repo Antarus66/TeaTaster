@@ -169,4 +169,6 @@ class VersionedSubmissionTests(TestCase):
         )
         self.client.force_authenticate(accepted_member("other"))
         foreign = self.client.get(link).json()
-        self.assertEqual(foreign, {"results": [], "total": 0, "aromas": []})
+        self.assertEqual(
+            foreign, {"results": [], "total": 0, "aromas": [], "profile_faces": []}
+        )

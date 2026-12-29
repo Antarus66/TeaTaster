@@ -1,3 +1,5 @@
+import { matchesFrame } from '#verification/visual/frame.mjs';
+
 // Each entry is one complete observed Linux raster, stored as a lossless
 // delta (x, y, reference RGBA, runner RGBA). Never mix individual pixels
 // from different runs. See the run links in verification/README.md.
@@ -51,17 +53,5 @@ export function matchesRunnerWheel(path, expected, actual, width, height) {
 
   if (!patterns) return false;
 
-  return patterns.some((changes) => {
-    const runner = Buffer.from(expected);
-
-    for (const [x, y, before, after] of changes) {
-      const offset = (y * width + x) * 4;
-
-      if (runner.readUInt32BE(offset) !== before) return false;
-
-      runner.writeUInt32BE(after, offset);
-    }
-
-    return runner.equals(actual);
-  });
+  return patterns.some((changes) => matchesFrame(changes, expected, actual, width));
 }

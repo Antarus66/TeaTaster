@@ -79,10 +79,33 @@ const terms = {
   receipt: { ...reviewed, accepted_at: date },
 };
 const empty = { results: [], next: null };
+const level = { number: 1, picks: [uuid], intensities: { [uuid]: 3 } };
+const profile = {
+  publication_id: 1,
+  groups: [level, { number: 3, picks: [uuid] }, { number: 5, picks: [] }],
+};
+const slot = { ...choice, color: '#765432' };
+const drawing = {
+  color: '#765432',
+  slots: [slot],
+  bands: [
+    {
+      ...slot,
+      id: '39fb2dee-2f2c-4214-94dc-f46187824f19',
+      depth: 0,
+      start: 0,
+      end: 1,
+      ring: 'taste',
+    },
+  ],
+};
+const face = { publication_id: 1, edition, revision: 2, drawing };
+const card = { ...summary, profile, choices: [slot] };
 const history = {
+  profile_faces: [face],
   aromas: [choice],
   total: 1,
-  results: [{ ...summary, choices: [{ ...choice, color: '#765432' }] }],
+  results: [card],
 };
 
 function example(method, route, status, valid, invalid, invalidPaths) {
@@ -218,6 +241,15 @@ const successes = [
         ...guest,
         feature_flags: {
           ...guest.feature_flags,
+          auth_github: true,
+          auth_google: false,
+          auth_facebook: false,
+        },
+      },
+      {
+        ...guest,
+        feature_flags: {
+          ...guest.feature_flags,
           auth_github: false,
           auth_google: false,
           auth_facebook: false,
@@ -335,23 +367,51 @@ const successes = [
     200,
     [
       history,
-      { aromas: [], results: [], total: 0 },
+      { aromas: [], results: [], total: 0, profile_faces: [] },
+      { ...history, profile_faces: [{ ...face, drawing: null }] },
+      {
+        ...history,
+        results: [
+          { ...card, tracking: false, profile: { ...profile, groups: [{ picks: [uuid] }] } },
+        ],
+      },
       { ...history, total: 41 },
       { ...history, results: [{ ...history.results[0], started_at: '2026-03-29T22:00:00Z' }] },
     ],
     [
       { ...history, total: '1' },
+      { ...history, profile_faces: [{ ...face, publication_id: 0 }] },
+      {
+        ...history,
+        profile_faces: [{ ...face, drawing: { ...drawing, slots: [{ ...slot, id: 'invalid' }] } }],
+      },
+      {
+        ...history,
+        profile_faces: [
+          { ...face, drawing: { ...drawing, bands: [{ ...drawing.bands[0], depth: -1 }] } },
+        ],
+      },
+      ...[{ number: 21 }, { picks: ['invalid'] }, { intensities: { [uuid]: 0 } }].map((change) => ({
+        ...history,
+        results: [{ ...card, profile: { ...profile, groups: [{ ...level, ...change }] } }],
+      })),
       { ...history, aromas: [{ ...choice, id: 'invalid' }] },
       ...['en', 'ua', 'cs'].flatMap((language) => {
         const invalid = { ...choice, [language]: 42 };
         return [
           { ...history, aromas: [invalid] },
-          { ...history, results: [{ ...summary, choices: [{ ...invalid, color: '#765432' }] }] },
+          { ...history, results: [{ ...card, choices: [{ ...invalid, color: '#765432' }] }] },
         ];
       }),
     ],
     [
       '/total',
+      '/profile_faces/0/publication_id',
+      '/profile_faces/0/drawing/slots/0/id',
+      '/profile_faces/0/drawing/bands/0/depth',
+      '/results/0/profile/groups/0/number',
+      '/results/0/profile/groups/0/picks/0',
+      '/results/0/profile/groups/0/intensities/' + uuid,
       '/aromas/0/id',
       ...['en', 'ua', 'cs'].flatMap((language) => [
         '/aromas/0/' + language,

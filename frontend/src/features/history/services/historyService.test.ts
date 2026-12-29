@@ -67,7 +67,14 @@ afterEach(() => {
 test('timeline preserves totals and optional labels, encoding dates, numeric filters and zone', async () => {
   const history: HistoryResponse = {
     total: 82,
-    results: [{ ...summary, choices: [{ ...aroma, color: '#67aa11', cs: 'Čaj' }] }],
+    profile_faces: [{ publication_id: 1, revision: 1, drawing: null }],
+    results: [
+      {
+        ...summary,
+        profile: { publication_id: 1, groups: [{ number: 3, picks: [aroma.id] }] },
+        choices: [{ ...aroma, color: '#67aa11', cs: 'Čaj' }],
+      },
+    ],
     aromas: [aroma],
   };
   const kinds = [{ id: 2, name: 'Green' }];
@@ -93,8 +100,21 @@ test('timeline preserves totals and optional labels, encoding dates, numeric fil
   expect(request.mock.calls[1][0]).toBe('/api/v2/tea-types/');
   expect(types).toEqual(kinds);
   expect(timeline).toEqual({
-    ...history,
-    results: [{ ...history.results[0], rating: null, tea: { ...tea, producer: '', year: null } }],
+    total: 82,
+    aromas: [aroma],
+    results: [
+      {
+        ...history.results[0],
+        rating: null,
+        tea: { ...tea, producer: '', year: null },
+        wheel: { id: 1, revision: 1 },
+        profile: {
+          tree: null,
+          tracking: true,
+          groups: [{ number: 3, picks: [aroma.id], fields: [] }],
+        },
+      },
+    ],
   });
 });
 
@@ -169,7 +189,8 @@ test('restore checks returned state and purge sends the reviewed batches with em
 
 test('a late timeline cannot replace the latest page', async () => {
   const delayed = Promise.withResolvers<Response>();
-  const newest = { total: 25, results: [], aromas: [] };
+  const newest = { total: 25, results: [], aromas: [], profile_faces: [] };
+  const expected = { total: 25, results: [], aromas: [] };
   const next =
     base +
     'tastings/?page=2&zone=' +
@@ -192,9 +213,9 @@ test('a late timeline cannot replace the latest page', async () => {
   act(() => result.current.refresh());
   await waitFor(() => expect(request).toHaveBeenCalledTimes(4));
   act(() => result.current.goToPage(2));
-  await waitFor(() => expect(result.current.data).toEqual(newest));
+  await waitFor(() => expect(result.current.data).toEqual(expected));
   await act(async () => delayed.resolve(reply('tastings/', { ...newest, total: 1 })));
   expect(result.current.page).toBe(2);
-  expect(result.current.data).toEqual(newest);
+  expect(result.current.data).toEqual(expected);
   expect(result.current.pending).toBe(false);
 });

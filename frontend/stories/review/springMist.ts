@@ -1,3 +1,4 @@
+import { AromaTree } from '@/shared/models/wheel';
 import type { TimelineData } from '@/features/history';
 import type { Display } from '@/shared/types/tasting';
 
@@ -35,7 +36,7 @@ export const occurrences = [
   [0, 9, 10, 11, 12, 13, 14],
 ].map((ids, index) => ({ number: index + 1, picks: ids.map(String) }));
 
-export const spring: TimelineData['results'][number] = {
+const base = {
   id: 1,
   tea: {
     id: 1,
@@ -53,12 +54,22 @@ export const spring: TimelineData['results'][number] = {
 };
 
 export const comparison = {
-  ...spring,
+  ...base,
   groups: occurrences,
   notes: '',
   wheel: {
     revision: 2,
-    published: spring.started_at,
+    published: base.started_at,
     root: { color: schema.color, children: choices.map((c) => ({ ...c, kind: 'leaf' as const })) },
   },
 } satisfies Display;
+
+export const spring: TimelineData['results'][number] = {
+  ...base,
+  wheel: { id: 1, revision: comparison.wheel.revision },
+  profile: {
+    tree: new AromaTree(comparison.wheel.root),
+    tracking: true,
+    groups: occurrences.map((group) => ({ ...group, fields: [] })),
+  },
+};

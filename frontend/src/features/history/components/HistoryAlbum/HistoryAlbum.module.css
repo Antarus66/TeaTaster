@@ -1,0 +1,113 @@
+.container {
+  container: history / inline-size;
+}
+.album {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tt-space-16);
+  align-items: start;
+}
+article.square {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  isolation: isolate;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--tt-space-18);
+  gap: var(--tt-space-14);
+  overflow-wrap: anywhere;
+}
+.line,
+.edition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--tt-space-4) var(--tt-space-12);
+  color: var(--tt-color-muted);
+}
+.line {
+  margin-bottom: var(--tt-space-12);
+}
+.line time,
+.edition {
+  font-size: var(--tt-type-caption);
+  font-variant-numeric: tabular-nums;
+}
+.square .name {
+  font-size: var(--tt-type-empty);
+}
+.name .review {
+  font: inherit;
+  color: var(--tt-color-green);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: var(--tt-space-4);
+  text-decoration-color: var(--tt-color-line);
+}
+.square:hover .review {
+  text-decoration-color: currentColor;
+}
+.details {
+  margin-top: var(--tt-space-4);
+  color: var(--tt-color-soft);
+}
+.review::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.square:has(.review:focus-visible) {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: var(--tt-state-focus-offset);
+}
+.spread {
+  display: flow-root;
+  --side: 57%;
+}
+.print {
+  float: right;
+  width: var(--side);
+  margin-left: var(--tt-space-6);
+}
+.spread .aromas {
+  display: block;
+  font-size: 0;
+  line-height: 0;
+}
+.spread .aromas > span {
+  margin: 0 var(--tt-space-6) var(--tt-space-6) 0;
+  vertical-align: top;
+  line-height: normal;
+  max-width: calc(100% - var(--tt-space-6));
+}
+.edition {
+  gap: var(--tt-space-4) var(--tt-space-8);
+  border-top: 1px solid var(--tt-color-card-rule);
+  padding-block-start: var(--tt-space-12);
+}
+@container history (max-width: 758px) {
+  .album {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 490px;
+    margin-inline: auto;
+  }
+}
+@container history (max-width: 538px) {
+  article.square {
+    padding: var(--tt-space-12) var(--tt-space-14);
+    gap: var(--tt-space-12);
+  }
+  .square .name {
+    font-size: var(--tt-type-card);
+  }
+  .spread {
+    --side: 53%;
+  }
+  .line {
+    margin-bottom: var(--tt-space-8);
+  }
+}

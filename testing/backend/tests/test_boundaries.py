@@ -220,7 +220,8 @@ class BoundaryTests(unittest.TestCase):
         )
         self.write(
             "tea/features/tastings/serializers/history.py",
-            "from ...wheels.serializers import AromaChoiceSerializer",
+            "from ...wheels.serializers import AromaChoiceSerializer, "
+            "WheelEditionSerializer",
         )
         self.findings()
         self.write(

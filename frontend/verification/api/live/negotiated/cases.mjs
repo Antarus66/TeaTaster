@@ -29,6 +29,9 @@ const variants = {
   purged: 'POST tastings/ 200',
   conflict: 'POST tastings/ 409',
   timeline: 'GET tastings/ 200',
+  profileSession: 'GET session/ 200',
+  profileMixed: 'GET tastings/ 200',
+  profileEmpty: 'GET tastings/ 200',
   month1: 'GET tastings/ 200',
   month2: 'GET tastings/ 200',
   month3: 'GET tastings/ 200',
@@ -70,5 +73,7 @@ export function negotiatedCases() {
   for (let i = 0; i < 41; i++) cases['vendor-monthSave' + i] = cases['vendor-save'];
 
   cases.monthPlain = 'GET /api/v2/tastings/ 200 application/json';
+  cases.profileMixed = cases.monthPlain;
+  cases.profileEmpty = cases.monthPlain;
   return cases;
 }

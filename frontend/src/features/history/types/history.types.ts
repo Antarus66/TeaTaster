@@ -8,6 +8,8 @@ import type {
   TrashQueryV2,
   TrashRowV2,
 } from '@/features/history/types/resources';
+import type { ProfileData } from '@/shared/types/profile';
+import type { Wheel } from '@/shared/types/wheel';
 import type { Summary } from '@/shared/types/tasting';
 
 export type HistoryQuery = TimelineQueryV2;
@@ -22,6 +24,10 @@ export type RestoreId = RestoreIdV2;
 export type PurgeBody = PurgeBodyV2;
 
 // Keep the presentation model shared with review and stories after filling optional fields.
-export type TimelineData = Omit<HistoryResponse, 'results'> & {
-  results: (Summary & Pick<HistoryRow, 'choices'>)[];
+export type TimelineData = Omit<HistoryResponse, 'results' | 'profile_faces'> & {
+  results: (Summary &
+    Pick<HistoryRow, 'choices'> & {
+      profile: ProfileData;
+      wheel: Pick<Wheel, 'id' | 'revision' | 'edition'>;
+    })[];
 };

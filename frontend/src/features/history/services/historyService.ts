@@ -8,19 +8,24 @@ import {
   followTypes,
   restoreRow,
 } from '@/features/history/services/controls';
-import type { Continuation, TrashDocument } from '@/features/history/types/controls';
+import { prepareTimeline } from '@/features/history/models/profiles';
+import type {
+  Continuation,
+  TrashDocument,
+  TeaTypesDocument,
+  TimelineDocument,
+} from '@/features/history/types/controls';
 import type { Filters } from '@/features/history/models/historyFilters';
 import { trashEntry } from '@/features/history/models/trash';
 import type {
   HistoryQuery,
-  HistoryRow,
   RestoreId,
   TimelineData,
   TrashItem,
   TrashRow,
 } from '@/features/history/types/history.types';
 
-function summary(row: HistoryRow | TrashRow): Summary {
+function summary(row: TrashRow): Summary {
   return { ...row, tea: teaDetails(row.tea), rating: row.rating ?? null };
 }
 
@@ -42,17 +47,16 @@ export function timelineQuery(
   };
 }
 
-export async function loadHistory(filters: Filters, page: number, turn?: Continuation) {
+export async function loadHistory(
+  filters: Filters,
+  page: number,
+  turn?: Continuation,
+): Promise<readonly [TimelineData, TeaTypesDocument['data'], TimelineDocument]> {
   const [source, types] = await Promise.all([
     followTimeline(timelineQuery(filters, page), turn),
     followTypes(),
   ]);
-  const history = source.data;
-  const timeline: TimelineData = {
-    ...history,
-    results: history.results.map((row) => ({ ...summary(row), choices: row.choices })),
-  };
-  return [timeline, types.data, source] as const;
+  return [prepareTimeline(source.data), types.data, source];
 }
 
 export async function loadTrash(current: () => boolean): Promise<TrashItem[]> {

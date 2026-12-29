@@ -61,6 +61,7 @@ test('negotiated examples cover both sides of each ownership and lifecycle trans
   assert.deepEqual(actions(session), [
     guestActions,
     ['sign-in-facebook', 'sign-in-github'],
+    ['sign-in-github'],
     [],
     memberActions,
     memberActions,

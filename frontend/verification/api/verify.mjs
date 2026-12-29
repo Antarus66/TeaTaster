@@ -18,7 +18,7 @@ for (const name of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
   process.on(name, () => controller.abort());
 }
 
-function run(command, args, env = {}) {
+function run(command, args, env = {}, timeout = 180000) {
   signal.throwIfAborted();
 
   return new Promise((resolve, reject) => {
@@ -26,7 +26,7 @@ function run(command, args, env = {}) {
       env: { ...process.env, NEXT_PUBLIC_API_VALIDATION: 'strict', ...env },
       stdio: 'inherit',
       signal,
-      timeout: 180000,
+      timeout,
     });
     child.on('error', reject);
     child.on('close', (code) =>
@@ -61,6 +61,7 @@ async function verify() {
       {
         TEA_GATE_PROJECT: project,
       },
+      330000,
     );
     evidence = JSON.parse(readFileSync(temporary, 'utf8'));
     checkEvidence(evidence.results, evidence.mode);

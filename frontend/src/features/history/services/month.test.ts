@@ -21,6 +21,7 @@ function page(index: number, size: number, total: number, next?: number) {
       tracking: true,
       tea: { id: 4, name: 'Spring', type: 2, type_name: 'Green', archived_at: null },
       choices: [],
+      profile: { publication_id: 1, groups: [{ number: 1, picks: [] }] },
     };
   });
   const link = (n: number) => ({ href: '/api/v2/tastings/?page=' + (n + 1) });
@@ -29,6 +30,7 @@ function page(index: number, size: number, total: number, next?: number) {
       results,
       aromas: [],
       total,
+      profile_faces: results.length ? [{ publication_id: 1, revision: 1, drawing: null }] : [],
     },
     _items: {},
     _actions: {},

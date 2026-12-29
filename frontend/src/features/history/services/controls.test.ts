@@ -79,7 +79,12 @@ function timeline(path: string, next?: string, prev?: string) {
     .filter(Boolean)
     .join(', ');
   return reply(
-    { data: { total: 42, results: [], aromas: [] }, _links: links, _items: {}, _actions: {} },
+    {
+      data: { total: 42, results: [], aromas: [], profile_faces: [] },
+      _links: links,
+      _items: {},
+      _actions: {},
+    },
     nav ? { Link: nav } : {},
   );
 }

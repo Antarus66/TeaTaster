@@ -405,8 +405,10 @@ Cloudy Mountains uses **Sea of mist** in both projections. The
 [cloud painter](wheels/designs/CloudyMountains/profile/draw.ts) receives the
 resolved profile geometry, published pigments and selection. Its overhead
 bank combines all matching readings per aroma. The strongest sets the reach.
-The optional relief module builds solids per infusion for an active 3D view
-or gallery journey. The shared scene owns projection, hit targets, annotation
+The optional relief module builds one filled cloud per populated infusion
+for an active 3D view or gallery journey. Its rounded lobes overlap at a
+common center. Tracing a point keeps the full infusion body intact.
+The shared scene owns projection, hit targets, annotation
 and the reset camera. An isolated group keeps its original height. Orbit,
 the tracing panel and retry leave observations untouched. Stills use the
 same flat painter without initializing the volume.
@@ -500,3 +502,13 @@ localized `labels` and `summary`, and a `days` map keyed by local date. Each ent
 provides a positive count, accessible date and count label, and a read-only
 preview. Only marked dates call `onPick`. Handle toggling in the owner and
 update the display in `onMonth`. Keep the same component mounted across widths.
+
+## Saved profile preview
+
+Import `ProfilePreview` and `wheelName` from
+`@/design-system/organisms/ProfilePreview/ProfilePreview`. Pass the saved
+`edition`, `revision`, tea `title` and complete read-only profile `data`.
+Give the preview a square area. It paints all saved observations near the
+viewport, with a localized image label and a passive fallback for missing
+artwork. It adds no link, button, camera or selector. The parent card owns
+navigation to the saved tasting.

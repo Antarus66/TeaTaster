@@ -81,6 +81,25 @@ export function review(source) {
 
   session.properties.user = { anyOf: [account, { type: 'null' }] };
 
+  // Only the timeline drawing can be explicitly unavailable. Keep its key required.
+  // Remove when both compilers support nullable allOf references directly.
+  const face = doc.components.schemas.ProfileFace;
+
+  if (face || doc.paths['/api/v2/tastings/']?.get) {
+    const drawing = { $ref: '#/components/schemas/ProfileDrawing' };
+
+    if (
+      !isDeepStrictEqual(face?.properties?.drawing, { allOf: [drawing], nullable: true }) ||
+      !face.required?.includes('drawing')
+    ) {
+      throw Error(
+        'Review compatibility rule at #/components/schemas/ProfileFace/properties/drawing',
+      );
+    }
+
+    face.properties.drawing = { anyOf: [drawing, { type: 'null' }] };
+  }
+
   return doc;
 }
 

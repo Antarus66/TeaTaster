@@ -298,6 +298,16 @@ Use the `appearance` control under **Organisms / Scroll panel** to compare
 Selections. Switch infusions and open Details on a phone to check the green
 rules. Review and tracing examples retain the default woven treatment.
 
+### Tasting history calendar
+
+Use **Organisms / Activity calendar** for the shared controls, keyboard focus,
+loading and retry states. **Pages / History / Calendar** renders the member
+timeline on 29 December 2026 with 13 December tastings across nine days.
+Hover or focus 19 December to inspect the three teas. Activate it to narrow
+the cards, then remove the Day chip. Calendar Phone, Preview, Selected, Retry,
+Loading, Busy Month, Empty Month and Six Weeks cover the other states.
+The local responses apply the same date bounds and page size as member history.
+
 ### Sea of mist
 
 Open **Tea views / Wheel catalog / Reading pane** and select Cloudy Mountains.
@@ -305,7 +315,9 @@ The wheel is locked. The 2D and 3D tabs use the production scene and 39
 Spring Mist readings. Use the arrow keys to orbit and Home to reset.
 In **Organisms / Profile scene**, compare **Sea Of Mist** and **Sea Of Mist Tower**
 with **Edited Mist** and **Edited Mist Tower**. Jasmine recedes and Coffee and
-Moss grow. Dense, Sparse, Empty and Session Mist cover long tastings, gaps,
+Moss grow. Open **Single Infusion Mist** and tilt from the side to overhead.
+The eight readings share one cloud without loops, strands or holes.
+Dense, Sparse, Empty and Session Mist cover long tastings, gaps,
 empty groups and unnumbered picks. The original Cloudy Mountains Profile
 and Tower stories keep their separate 32-point fixture.
 
@@ -316,12 +328,18 @@ for the [wheel](wheelCatalog/prints/cloudy-mountains-wheel.jpg),
 [profile](wheelCatalog/prints/cloudy-mountains-profile.jpg) and
 [tower](wheelCatalog/prints/cloudy-mountains-tower.jpg).
 
-### Tasting history calendar
+### Saved profiles in tasting history
 
-Use **Organisms / Activity calendar** for the shared controls, keyboard focus,
-loading and retry states. **Pages / History / Calendar** renders the member
-timeline on 29 December 2026 with 13 December tastings across nine days.
-Hover or focus 19 December to inspect the three teas. Activate it to narrow
-the cards, then remove the Day chip. Calendar Phone, Preview, Selected, Retry,
-Loading, Busy Month, Empty Month and Six Weeks cover the other states.
-The local responses apply the same date bounds and page size as member history.
+Use **Pages / History / Square Album** to check the six mixed publications in
+the 880 px results area. Switch among English, Ukrainian and Czech. Spring Mist
+has ten distinct chips and 23 outer observations. The whole card links to the
+saved tasting, including the passive square. Check the focus outline with Tab.
+**Album Untracked** omits the count, rating and producer. **Album Unavailable**
+shows a missing face and keeps the link available. **Calendar**, **Busy Month**, **Desktop**, **Phone**,
+**Loading**, **Failure**, **No Results** and **Empty Month** cover the frame.
+
+**Organisms / History album** exercises missing numbers, an empty group and long
+labels. **Many Aromas** shows chips wrapping below the top-right square.
+**Organisms / Profile preview** covers two records sharing a face,
+unavailable artwork, unnumbered sets and the 20-infusion drawing. The
+thumbnail renders only when it approaches the viewport.

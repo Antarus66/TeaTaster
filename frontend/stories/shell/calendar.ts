@@ -1,18 +1,15 @@
 import type { TimelineData } from '@/features/history';
 import type { Filters } from '@/features/history/models/historyFilters';
 import { page } from '@stories/shell/discovery';
-import { choices, spring } from '@stories/review/springMist';
+import { aromas, face, storedPicks } from '@stories/shell/historyFace';
+import { spring } from '@stories/review/springMist';
 
 type RecordEntry = TimelineData['results'][number];
 export const calendarTypes = ['Oolong', 'Black', 'Green', 'White'].map((name, i) => ({
   name,
   id: i + 1,
 }));
-export const aromas = choices.map((choice, i) => ({
-  ...choice,
-  id: '5086bd2e-6454-414e-93d6-' + String(i + 1).padStart(12, '0'),
-  color: choice.color === 'white' ? '#ffffff' : choice.color,
-}));
+export { aromas };
 const teas = [
   ['Spring Mist', 'Cloud Ridge', 1, [1, 4, 9, 7, 2]],
   ['Silver Needle', 'Fuding', 4, [9, 6, 3, 7]],
@@ -111,9 +108,11 @@ export function calendarPage(key: string, fixture?: string) {
       rating,
       tracking,
       choices,
+      profile: storedPicks(choices),
     }));
   return page(key, results, {
     total: rows.length,
     aromas,
+    profile_faces: results.length ? [face] : [],
   });
 }

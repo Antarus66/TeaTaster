@@ -16,13 +16,16 @@ test('staged dates and options survive rotation, apply once and preserve criteri
 
     const query = new URL(r.request().url()).searchParams;
 
-    if (query.has('start')) return respond(r, { total: 0, results: [], aromas: [] });
+    if (query.has('start')) {
+      return respond(r, { total: 0, results: [], aromas: [], profile_faces: [] });
+    }
 
     requests.push(query);
 
     return respond(r, {
       total: 22,
       results: [],
+      profile_faces: [],
       aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }],
     });
   });
@@ -86,7 +89,7 @@ test('all seven criteria remain stable across locale changes and stale results',
     const query = Object.fromEntries(new URL(r.request().url()).searchParams);
 
     if (query.start && query.start !== query.end) {
-      return respond(r, { total: 0, results: [], aromas: [] });
+      return respond(r, { total: 0, results: [], aromas: [], profile_faces: [] });
     }
 
     requests.push(query);
@@ -96,6 +99,7 @@ test('all seven criteria remain stable across locale changes and stale results',
     await respond(r, {
       total: query.name === 'Old' ? 0 : 22,
       results: [],
+      profile_faces: [],
       aromas: [{ id: choiceId(1), en: 'Retired', ua: 'Знятий' }],
     });
   });
@@ -186,6 +190,7 @@ test('calendar loads complete months, retries a failed continuation and pages a 
     id: 22 - index,
     tracking: true,
     choices: [],
+    profile: { publication_id: 1, groups: [{ number: 1, picks: [] }] },
     started_at: index === 21 ? '2026-12-02T10:00:00Z' : '2026-12-19T13:00:00Z',
     tea: {
       id: 4,
@@ -220,6 +225,7 @@ test('calendar loads complete months, retries a failed continuation and pages a 
     return respond(r, {
       results: rows.slice((current - 1) * 20, current * 20),
       total: rows.length,
+      profile_faces: rows.length ? [{ publication_id: 1, revision: 1, drawing: null }] : [],
       aromas: [],
     });
   });

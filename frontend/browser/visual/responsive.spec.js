@@ -145,7 +145,23 @@ async function member(page) {
       const date = started_at.slice(0, 10);
       return (!start || date >= start) && (!end || date <= end);
     });
-    return respond(route, { results, aromas, total: results.length });
+    const face = {
+      publication_id: 1,
+      revision: 1,
+      drawing: { color: 'white', bands: [], slots: aromas },
+    };
+    return respond(route, {
+      results: results.map((card) => ({
+        ...card,
+        profile: {
+          publication_id: 1,
+          groups: [{ number: 1, picks: card.choices.map((choice) => choice.id) }],
+        },
+      })),
+      profile_faces: results.length ? [face] : [],
+      aromas,
+      total: results.length,
+    });
   });
 }
 
@@ -167,15 +183,16 @@ test('history, drawer, profile and editor match the desktop frames and reflow', 
   await filter(page, 'type', '1');
   await filter(page, 'start', '2026-11-01');
   const save = (name) => page.screenshot({ path: info.outputPath(name + '.png') });
-  await box(page.locator('.record').first(), { x: 98, width: 880, y: 193 });
+  await box(page.locator('.record').first(), { x: 98, width: 432, height: 432, y: 193 });
   const calendar = page.getByRole('region', { name: 'Tasting calendar' });
   await box(calendar, { x: 1002, width: 340, y: 193 });
   await expect(calendar).toContainText('2 tastings · 2 days');
   await box(page.locator('.record .pill').first(), { height: 22 });
   await expect(page.locator('.record time').first()).toHaveText('20 Dec 2026');
   await box(page.locator('.title'), { y: 76 });
-  await expect(page.locator('.record').last()).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.record').first()).toHaveCSS('margin-bottom', '10px');
+  await box(page.locator('.record').nth(1), { x: 546, width: 432, y: 193 });
+  await box(page.locator('.record').last(), { x: 98, width: 432, y: 641 });
+  await expect(page.locator('.record').nth(1)).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.chips').first()).toHaveCSS('gap', '6px');
   await save('history');
   const menu = page.locator('header').getByLabel('Open menu');
@@ -427,7 +444,9 @@ test('history paging, loading failure, empty results and filter retention', asyn
 
     if (state === 'failed') return route.abort();
 
-    if (params.get('end')) return respond(route, { total: 0, results: [], aromas: [] });
+    if (params.get('end')) {
+      return respond(route, { total: 0, results: [], aromas: [], profile_faces: [] });
+    }
 
     const results =
       state === 'empty'
@@ -445,10 +464,16 @@ test('history paging, loading failure, empty results and filter retention', asyn
                 type_name: 'Green',
               },
               choices: [],
+              profile: { publication_id: 1, groups: [{ picks: [] }] },
             },
           ];
 
-    return respond(route, { total: results.length ? 21 : 0, results, aromas: [] });
+    return respond(route, {
+      total: results.length ? 21 : 0,
+      results,
+      aromas: [],
+      profile_faces: results.length ? [{ publication_id: 1, revision: 1, drawing: null }] : [],
+    });
   });
   await page.goto('/');
   await filter(page, 'name', 'Spring');

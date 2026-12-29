@@ -106,7 +106,7 @@ function item(path: string, id: number) {
 export function page(
   path: string,
   results: Row[],
-  timeline?: { total: number; aromas: unknown[] },
+  timeline?: { total: number; aromas: unknown[]; profile_faces: unknown[] },
 ) {
   const headers: Record<string, string> = {};
   const links: Record<string, { href: string }> = { self: link(path) };

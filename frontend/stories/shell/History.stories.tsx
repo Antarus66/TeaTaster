@@ -1,4 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { useState } from 'react';
+import {
+  ArchiveButton,
+  ArchiveDrawer,
+  ChipList,
+  FlavorChip,
+  Heading,
+  Panel,
+  Text,
+} from '@/design-system';
+import HistoryFilters, {
+  type Filters,
+} from '@/features/history/components/HistoryFilters/HistoryFilters';
+import { album, matchesFilters } from '@stories/history/album';
 import { Timeline } from '@/features/history';
 import { calendarPage, calendarTypes, aromas } from '@stories/shell/calendar';
 import homeStyles from '@/features/shell/components/Home/Home.module.css';
@@ -13,10 +27,10 @@ import { DraftContext } from '@/features/tasting';
 import { Layout } from '@/features/shell';
 import HistoryResults from '@/features/history/components/HistoryResults';
 import MemberHeading from '@/features/history/components/MemberHeading';
+import { AromaTree } from '@/shared/models/wheel';
 import { projectReview } from '@/shared/models/tasting';
 import { tastingDate } from '@/shared/i18n/format';
 import type { RawAroma } from '@/shared/types/wheel';
-import { ChipList, FlavorChip, Heading, Panel, Text } from '@/design-system';
 import Home from '@/pages';
 import Collection from '@/pages/collection';
 
@@ -94,10 +108,20 @@ function History({ empty = false, compact = false, comparisonMode = false, calen
         <section style={{ flex: '0 1 500px' }}>
           <Heading>{t('ui.tastings')}</Heading>
           <HistoryResults
-            data={{ ...data, total: 1, results: [spring] }}
+            data={{
+              ...data,
+              total: 1,
+              results: [
+                {
+                  ...spring,
+                  profile: { ...spring.profile, tree: new AromaTree(historicalWheel.root) },
+                },
+              ],
+            }}
             filtered={false}
             pending={false}
             error={false}
+            retry={noop}
             clear={noop}
             start={noop}
           />
@@ -134,7 +158,8 @@ const meta = {
     // Wire examples need timezone offsets and UUIDs. Keep the local story's
     // display dates and the IDs used by the wheel comparison unchanged.
     const started = new Date(spring.started_at).toISOString();
-    const card = { ...spring, started_at: started };
+    const { id, tea, tracking, rating } = spring;
+    const card = { id, tea, tracking, rating, started_at: started };
     let failed = false;
     const archivedTea = { ...spring.tea, id: 9001, name: 'Osmanthus' };
     const teas = data.results.map((r) => ({ ...r.tea, id: r.id }));
@@ -577,3 +602,76 @@ export const SixWeeks: Story = {
     await expect(canvasElement.querySelectorAll('tbody tr')).toHaveLength(6);
   },
 };
+
+function AlbumPage({
+  unavailable = false,
+  untracked = false,
+}: {
+  unavailable?: boolean;
+  untracked?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [query, apply] = useState<Filters>({});
+  const clear = () => apply({});
+  const matches = album.results.filter((record) => matchesFilters(record, query));
+  const results = matches.map((entry, index) => {
+    if (index !== 0) return entry;
+
+    if (unavailable) return { ...entry, profile: { ...entry.profile, tree: null } };
+
+    if (untracked) {
+      const picks = entry.choices.map((choice) => choice.id);
+      return {
+        ...entry,
+        rating: null,
+        tea: { ...entry.tea, producer: '' },
+        tracking: false,
+        profile: { tree: entry.profile.tree, tracking: false, groups: [{ picks, fields: [] }] },
+      };
+    }
+
+    return entry;
+  });
+  const [bin, openBin] = useState(false);
+  const show = () => openBin(true);
+  const hide = () => openBin(false);
+  return (
+    <main className={`paper listing ${listingStyles.paper} ${listingStyles.listing}`}>
+      <MemberHeading start={noop} ready />
+      <HistoryFilters query={query} data={album} types={calendarTypes} onApply={apply} />
+      <HistoryResults
+        data={{ ...album, results, total: results.length }}
+        filtered={!!Object.keys(query).length}
+        error={false}
+        pending={false}
+        clear={clear}
+        start={noop}
+      />
+      <ArchiveButton open={bin} label={t('ui.viewTrash')} onOpen={show} />
+      <ArchiveDrawer
+        open={bin}
+        title={t('ui.deletedTastings')}
+        closeLabel={t('ui.close')}
+        onClose={hide}
+      >
+        <Text>{t('ui.empty')}</Text>
+      </ArchiveDrawer>
+    </main>
+  );
+}
+
+export const SquareAlbum: Story = {
+  render: () => <AlbumPage />,
+  play: async ({ canvasElement }) => {
+    const first = await within(canvasElement).findByRole('link', { name: 'Spring Mist' });
+    const card = first.closest('article');
+    await waitFor(() =>
+      expect(card?.querySelector('[data-points]')).toHaveAttribute('data-points', '23'),
+    );
+    await expect(card?.querySelectorAll('.pill')).toHaveLength(10);
+    await expect(first).toHaveAttribute('href', '/tastings/1');
+    await expect(card?.querySelector('button,[aria-haspopup]')).toBeNull();
+  },
+};
+export const AlbumUntracked: Story = { render: () => <AlbumPage untracked /> };
+export const AlbumUnavailable: Story = { render: () => <AlbumPage unavailable /> };

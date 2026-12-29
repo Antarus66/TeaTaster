@@ -19,7 +19,7 @@ beforeEach(() => {
     data,
     [],
     {
-      data,
+      data: { ...data, profile_faces: [] },
       _items: {},
       _links: { self: { href: '/api/v2/tastings/' }, next: link },
       _actions: {},
