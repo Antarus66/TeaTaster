@@ -15,28 +15,12 @@ import time
 import uuid
 
 from journal import verified_events, verified_head
-from monitor import ENCRYPTION, checksum, latest
+from monitor import ENCRYPTION, REQUIRED, checksum, latest
 from snapshot import capture, inventory
 
 POSTGRES = (
     "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
 )
-REQUIRED = {
-    "auth_user",
-    "django_migrations",
-    "tea_tasting",
-    "tea_wheelversion",
-    "tea_sharelink",
-    "tea_identity",
-    "tea_pick",
-    "tea_purgedreceipt",
-    "tea_removalevent",
-    "tea_recoveryposition",
-    "tea_termsreceipt",
-    "django_session",
-    "tea_tea",
-    "tea_observationgroup",
-}
 UTC = timezone.utc
 
 

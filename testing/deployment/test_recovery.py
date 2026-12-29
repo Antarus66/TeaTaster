@@ -180,6 +180,30 @@ class Copies(unittest.TestCase):
         self.items[copy["key"]] = b"altered"
         self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
 
+    @patch("recovery.inspect", return_value=sorted(REQUIRED))
+    def test_monitor_rejects_stale_archive_and_malformed_inventory(self, inspect):
+        copy = backup(self.s3, "bucket", DATABASE, sample(b"copy"), NOW)
+        self.record_drill(copy, 1)
+        for hours in (-48, -26, 1):
+            self.modified = NOW + timedelta(hours=hours)
+            self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
+        self.modified = NOW
+        for changes in (
+            dict(migrations=[None]),
+            dict(migrations=["0016_terms", "0016_terms"]),
+            dict(migrations=["0016_terms", "0001_initial"]),
+            dict(tables="tea_termsreceipt"),
+            dict(tables=["tea_termsreceipt"]),
+            dict(postgres=17.0),
+            dict(version=1),
+            dict(bytes=4.0),
+        ):
+            with self.subTest(changes=changes):
+                self.items[f"receipts/{copy['run']}.json"] = json.dumps(
+                    copy | changes
+                ).encode()
+                self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
+
     def test_reject_unsafe_storage(self):
         self.s3.get_bucket_versioning.return_value = {}
         with self.assertRaises(ValueError):

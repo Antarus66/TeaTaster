@@ -10,6 +10,22 @@ import re
 
 
 ENCRYPTION = "AES256"
+REQUIRED = {
+    "auth_user",
+    "django_migrations",
+    "tea_tasting",
+    "tea_wheelversion",
+    "tea_sharelink",
+    "tea_identity",
+    "tea_pick",
+    "tea_purgedreceipt",
+    "tea_removalevent",
+    "tea_recoveryposition",
+    "tea_termsreceipt",
+    "django_session",
+    "tea_tea",
+    "tea_observationgroup",
+}
 
 
 def checksum(data):
@@ -63,9 +79,19 @@ def verified_drill(drill, database, now):
         return False
 
 
+def inventory_matches(items, pattern):
+    return (
+        isinstance(items, list)
+        and bool(items)
+        and all(isinstance(item, str) and re.fullmatch(pattern, item) for item in items)
+        and items == sorted(set(items))
+    )
+
+
 def fresh(s3, bucket, database, now, details=None):
     copy = latest(s3, bucket, "receipts")
-    age = now - datetime.fromisoformat(copy["created"])
+    created = datetime.fromisoformat(copy["created"])
+    age = now - created
     if (
         details is not None
         and copy.get("database") == database
@@ -78,9 +104,12 @@ def fresh(s3, bucket, database, now, details=None):
         timedelta(0) <= age < timedelta(hours=26)
         and verified_drill(drill, database, now)
         and re.fullmatch(r"[a-f0-9]{64}", copy["counts"])
-        and isinstance(copy["migrations"], list)
-        and copy["migrations"]
-        and "tea_termsreceipt" in copy["tables"]
+        and inventory_matches(copy["migrations"], r"[0-9]{4}_\w+")
+        and inventory_matches(copy["tables"], r"\w+")
+        and REQUIRED.issubset(copy["tables"])
+        and isinstance(copy["version"], str)
+        and type(copy["bytes"]) is int
+        and type(copy["postgres"]) is int
         and re.fullmatch(r"[a-f0-9]{32}", copy["run"])
         and copy["key"] == f"archives/{copy['run']}.dump"
         and copy["version"] not in (None, "null", "")
@@ -97,6 +126,8 @@ def fresh(s3, bucket, database, now, details=None):
     )
     return (
         info.get("ServerSideEncryption") == ENCRYPTION
+        and created.replace(microsecond=0) <= info["LastModified"] <= now
+        and now - info["LastModified"] < timedelta(hours=26)
         and info["ContentLength"] == copy["bytes"]
         and info["ChecksumSHA256"] == copy["checksum"]
         and info["VersionId"] == copy["version"]
