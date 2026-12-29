@@ -138,6 +138,40 @@ and production configuration are complete. Opening the application cannot
 enable either provider. Follow the [release flags](../docs/feature-flags.md#sign-in-providers)
 for later activation.
 
+### Private GitHub-only route check
+
+After authorized private preparation, use the protected candidate ID and its
+stored identity. Supply a read-only function that returns the current
+admission record and ETag, as in `Site.gate()`. Keep cloud credentials
+outside the browser. Follow [tester admission](EDGE.md#admission-and-revocation)
+to give a fresh isolated synchronous Playwright Python context only the
+short-lived tester cookie. Use [APIRequestContext](https://playwright.dev/python/docs/api/class-apirequestcontext#api-request-context-fetch)
+with support for `max_retries` (1.46 or later). Disable tracing, network
+logging and browser state persistence. Invoke the check from the reviewed
+checkout in that same process.
+
+```python
+from deployment.auth_probe import probe
+
+try:
+    result = probe(context, candidate=candidate_id, identity=identity, gate=read_gate)
+finally:
+    context.close()
+```
+
+Record only the returned summary in the restricted record. Stop on failure.
+Revoke tester access under the [edge procedure](EDGE.md#admission-and-revocation).
+The check verifies anonymous GitHub-only discovery, sends a CSRF-protected
+login POST and a callback GET without a code for Facebook and Google,
+and rechecks the guest and gate. It follows no redirects. Both disabled
+routes must return 404. Verify absence of credentials and outbound exchanges,
+both sign-in surfaces, actual GitHub login, logout and deletion independently
+under [provider evidence](../testing/deployment/LAUNCH.md#provider-evidence).
+This check cannot approve release.
+
+Run the offline cases without Playwright or a provider account with
+`python3 -B -m unittest discover -s testing/deployment -p test_auth_probe.py`.
+
 ## Promotion checkpoint
 
 Run `node docs/legal/operator-preview.mjs` to review the registered office,
