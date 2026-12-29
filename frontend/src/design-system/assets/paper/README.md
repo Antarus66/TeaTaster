@@ -44,3 +44,11 @@ vector output of the Closing wash revision 1 studies (seeds 1–8 in order,
 sail, bridge, pagoda, bamboo, terraces, pine, village and plum). Their ink
 colors were sampled from the shared theme. Keep them as separate resources so
 rendering one scene loads only its drawing. The edge fade belongs to Landscape.
+
+## Flat paper rollers
+
+The three transparent WebP pairs in `rollers/` come from revision 1 of the flat paper study.
+They depict Rolled paper, Pale bamboo and Celadon silk.
+Keep the upper and lower lighting distinct. ScrollPanel paints them over a
+flat, ruled paper base. The base stays readable if either strip or the tile
+fails to load. Compact panels omit the rolls.

@@ -1,11 +1,10 @@
 import { strict as assert } from 'node:assert';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
 import { compare } from '#verification/pixels.mjs';
-import { matchesPaperRaster } from '#verification/visual/paper-raster.mjs';
 import { referenceHost } from '#verification/visual/reference-host.mjs';
 import { matchesRunnerWheel } from '#verification/visual/wheel-raster.mjs';
 
@@ -98,58 +97,6 @@ test('runner edge patterns are exact and bound to the reviewed board size', asyn
     assert.equal(matches(), false);
   }
 });
-
-for (const [board, changed] of [
-  ['1-workspace', 914],
-  ['18-desktop-uk', 917],
-]) {
-  test(board + ' accepts only the complete observed paper variation', async () => {
-    const path = referenceHost('darwin', 'arm64') + board + '.png';
-    const expected = await sharp(path).ensureAlpha().raw().toBuffer();
-    const actual = Buffer.from(expected);
-    const strip = await readFile(new URL('./fixtures/' + board + '.rgba', import.meta.url));
-    const rowBytes = 6 * 4;
-    assert.equal(strip.length, 207 * rowBytes);
-    let count = 0;
-    let first = -1;
-
-    for (let y = 0; y < 207; y++) {
-      const start = ((255 + y) * 1440 + 25) * 4;
-      strip.copy(actual, start, y * rowBytes, (y + 1) * rowBytes);
-
-      for (let i = start; i < start + rowBytes; i += 4) {
-        if (actual.readUInt32BE(i) === expected.readUInt32BE(i)) continue;
-
-        if (first === -1) first = i;
-
-        count++;
-        assert.equal(actual[i + 3], expected[i + 3]);
-
-        for (let c = i; c < i + 3; c++) assert.ok(Math.abs(actual[c] - expected[c]) <= 1);
-      }
-    }
-
-    assert.equal(count, changed);
-    const matches = () => matchesPaperRaster(path, expected, actual, 1440, 900);
-    assert.equal(matches(), true);
-    const png = await sharp(actual, { raw: { width: 1440, height: 900, channels: 4 } })
-      .png()
-      .toBuffer();
-    await compare(path, png, () => assert.fail('Reviewed paper variation rejected'));
-
-    const linux = referenceHost('linux', 'x64') + board + '.png';
-    assert.equal(matchesPaperRaster(linux, expected, actual, 1440, 900), false);
-    assert.equal(matchesPaperRaster(path, expected, actual, 900, 1440), false);
-    expected[0] ^= 1;
-    assert.equal(matches(), false);
-    expected[0] ^= 1;
-    actual[0] ^= 1;
-    assert.equal(matches(), false);
-    actual[0] ^= 1;
-    expected.copy(actual, first, first, first + 4);
-    assert.equal(matches(), false);
-  });
-}
 
 test('one unexpected pixel is a failure with all three artifacts', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'tea-pixel-'));

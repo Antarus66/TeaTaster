@@ -28,3 +28,28 @@ test('a single frame keeps the same named scroll region, field and focus when co
   expect(document.activeElement).toBe(input);
   expect(input.value).toBe('Spring Mist');
 });
+
+test('appearance changes preserve the named region, ordered slots and focused field', () => {
+  const panel = (appearance) => (
+    <ScrollPanel title="Tea" appearance={appearance} toolbar="Before" footer="After">
+      <Input aria-label="Notes" />
+    </ScrollPanel>
+  );
+  const { rerender, container } = render(panel());
+  const frame = container.firstElementChild;
+  const region = screen.getByRole('region', { name: 'Tea' });
+  const input = screen.getByRole('textbox');
+  input.focus();
+  input.value = 'Mist';
+  expect(frame.dataset.appearance).toBe('woven');
+
+  for (const appearance of ['rolled-paper', 'pale-bamboo', 'celadon-silk', 'woven']) {
+    rerender(panel(appearance));
+    expect(frame.dataset.appearance).toBe(appearance);
+    expect(screen.getByRole('region', { name: 'Tea' })).toBe(region);
+    expect(region.textContent).toBe('TeaBeforeAfter');
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe('Mist');
+    expect(frame.lastElementChild.getAttribute('aria-hidden')).toBe('true');
+  }
+});

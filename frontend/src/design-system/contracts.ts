@@ -182,6 +182,7 @@ export type LandscapeScene =
   | 'plum';
 
 export type ScrollPanelProps = {
+  appearance?: 'woven' | 'rolled-paper' | 'pale-bamboo' | 'celadon-silk';
   title: string;
   children: ReactNode;
   toolbar?: ReactNode;

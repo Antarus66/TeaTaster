@@ -385,6 +385,10 @@ test('detailed labels stay passive while aromas and fan folds remain usable', as
   for (const style of ['shino', 'cloudy-mountains', 'citrus']) {
     await choose(page, style);
     const wheel = page.locator('svg[data-artwork=' + style + ']');
+    await expect(wheel).toBeVisible();
+    await expect(page.locator('.workspace [data-appearance="celadon-silk"]:visible')).toHaveCount(
+      2,
+    );
     const before = await snapshot(page);
 
     for (const tier of ['family', 'group']) {

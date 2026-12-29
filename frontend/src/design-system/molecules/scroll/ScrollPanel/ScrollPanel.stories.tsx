@@ -2,10 +2,20 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Input, Landscape, Panel, ScrollPanel } from '@/design-system';
+import {
+  Button,
+  Input,
+  Landscape,
+  Panel,
+  ScrollPanel,
+  type ScrollPanelProps,
+} from '@/design-system';
 import { tokens } from '@/design-system/tokens';
 
-function Example({ compact = false }: { compact?: boolean }) {
+function Example({
+  compact = false,
+  appearance,
+}: Pick<ScrollPanelProps, 'compact' | 'appearance'>) {
   const { t, i18n } = useTranslation();
   const cs = i18n.language === 'cs';
   const ua = i18n.language === 'ua';
@@ -24,6 +34,19 @@ function Example({ compact = false }: { compact?: boolean }) {
     Array.from({ length: 10 }, (_, i) => (
       <Input key={i} aria-label={t('ui.infusion', { number: i + 1 })} />
     ));
+
+  const details = (surface: ScrollPanelProps['appearance']) => (
+    <ScrollPanel
+      appearance={surface}
+      title={t('ui.details')}
+      compact={small}
+      decoration={paint && <Landscape scene="bridge" />}
+      footer={<Button>{t('ui.confirm')}</Button>}
+    >
+      <Input aria-label={t('ui.tea')} defaultValue="Spring Mist" />
+      {inputs}
+    </ScrollPanel>
+  );
 
   return (
     <div style={{ display: 'grid', gap: tokens.space[16] }}>
@@ -47,35 +70,40 @@ function Example({ compact = false }: { compact?: boolean }) {
           gap: tokens.space[24],
         }}
       >
-        <ScrollPanel
-          title={t('ui.details')}
-          compact={small}
-          decoration={paint && <Landscape scene="bridge" />}
-          footer={<Button>{t('ui.confirm')}</Button>}
-        >
-          <Input aria-label={t('ui.tea')} defaultValue="Spring Mist" />
-          {inputs}
-        </ScrollPanel>
-        <ScrollPanel
-          title={t('ui.selections')}
-          compact={small}
-          decoration={<Landscape scene="pine" />}
-        >
-          <span>
-            {cs
-              ? 'Zelený čaj s tóny jasmínu a růžových lístků'
-              : ua
-                ? 'Зелений чай з ароматом жасмину та пелюсток троянди'
-                : 'Green tea with hints of jasmine and rose petals'}
-          </span>
-        </ScrollPanel>
+        {details(appearance)}
+        {appearance ? (
+          details('woven')
+        ) : (
+          <ScrollPanel
+            title={t('ui.selections')}
+            compact={small}
+            decoration={<Landscape scene="pine" />}
+          >
+            <span>
+              {cs
+                ? 'Zelený čaj s tóny jasmínu a růžových lístků'
+                : ua
+                  ? 'Зелений чай з ароматом жасмину та пелюсток троянди'
+                  : 'Green tea with hints of jasmine and rose petals'}
+            </span>
+          </ScrollPanel>
+        )}
         <Panel>Spring Mist</Panel>
       </div>
     </div>
   );
 }
 
-const meta = { title: 'Organisms/Scroll panel', component: Example } satisfies Meta<typeof Example>;
+const meta = {
+  title: 'Organisms/Scroll panel',
+  component: Example,
+  argTypes: {
+    appearance: {
+      control: 'select',
+      options: ['woven', 'rolled-paper', 'pale-bamboo', 'celadon-silk'],
+    },
+  },
+} satisfies Meta<typeof Example>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -85,3 +113,7 @@ export const Compact: Story = {
   args: { compact: true },
   globals: { viewport: { value: 'phone' } },
 };
+
+export const RolledPaper: Story = { args: { appearance: 'rolled-paper' } };
+export const PaleBamboo: Story = { args: { appearance: 'pale-bamboo' } };
+export const CeladonSilk: Story = { args: { appearance: 'celadon-silk' } };

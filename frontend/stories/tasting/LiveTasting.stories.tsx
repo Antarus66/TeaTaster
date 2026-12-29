@@ -44,6 +44,16 @@ export const HangingScrolls: Story = {
   args: { draft: measured },
   play: async ({ canvasElement }) => {
     await waitFor(async () => {
+      const panels = canvasElement.querySelectorAll('[data-appearance="celadon-silk"]');
+      await expect(panels).toHaveLength(2);
+
+      for (const panel of panels) {
+        const rolls = panel.querySelector(':scope > span[aria-hidden]');
+        await expect(rolls).toBeInTheDocument();
+
+        if (window.innerWidth <= 570) await expect(rolls).not.toBeVisible();
+      }
+
       const expected = window.innerWidth > 570 ? ['hills', 'valley'] : [];
       const art = canvasElement.querySelectorAll<HTMLElement>('[data-landscape]');
       await expect(Array.from(art, (el) => el.getAttribute('data-landscape'))).toEqual(expected);

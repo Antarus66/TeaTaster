@@ -561,3 +561,59 @@ test('Czech ceremony announces rating, tea details and mixed sensory choices', a
   await confirm.click();
   await expect(dialog).toHaveCount(0);
 });
+
+for (const [appearance, asset] of [
+  ['rolled-paper', 'paper'],
+  ['pale-bamboo', 'bamboo'],
+  ['celadon-silk', 'celadon'],
+]) {
+  test(`${appearance} keeps fixed rolls and a usable sheet without decorative images`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const url = `http://catalog.local/iframe.html?viewMode=story&id=organisms-scroll-panel--${appearance}&globals=locale:en`;
+    const frame = page.locator(`[data-appearance="${appearance}"]`);
+    const sheet = frame.getByRole('region');
+    const rolls = frame.locator(':scope > span[aria-hidden]');
+    const woven = page.locator('[data-appearance="woven"]').getByRole('region');
+    const height = (region) => region.evaluate((el) => [el.clientHeight, el.scrollHeight]);
+    await page.goto(url);
+    await expect(rolls).toHaveCSS('pointer-events', 'none');
+    await expect(rolls).toHaveCSS('background-image', new RegExp(`${asset}-head.*${asset}-foot`));
+    const bounds = await rolls.boundingBox();
+    await page.getByText('More fields', { exact: true }).click();
+    expect(await height(sheet)).toEqual(await height(woven));
+    await sheet.getByRole('button').focus();
+    expect(await sheet.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    expect(await rolls.boundingBox()).toEqual(bounds);
+    await page.getByText('Compact', { exact: true }).click();
+    await expect(rolls).toBeHidden();
+    await expect(sheet).toHaveCSS('border-top-width', '3px');
+
+    for (const missing of [
+      new RegExp(`${asset}-head`),
+      new RegExp(`${asset}-foot`),
+      new RegExp(`${asset}-(head|foot)`),
+      /paper-fibre/,
+    ]) {
+      const failed = [];
+      await page.route(missing, (route) => {
+        failed.push(route.request().url());
+        return route.abort();
+      });
+      await page.reload();
+      await expect(sheet).toBeVisible();
+      await expect.poll(() => failed.length).toBeGreaterThan(0);
+      expect(await rolls.boundingBox()).toEqual(bounds);
+      expect(await sheet.boundingBox()).toEqual(await frame.boundingBox());
+      expect(
+        await frame.evaluate((el) => getComputedStyle(el, '::before').backgroundColor),
+      ).not.toBe('rgba(0, 0, 0, 0)');
+      await sheet.getByRole('textbox').fill('Mist');
+      await expect(sheet.getByRole('textbox')).toBeFocused();
+      await page.unroute(missing);
+    }
+
+    expect(await violations(page)).toEqual([]);
+  });
+}

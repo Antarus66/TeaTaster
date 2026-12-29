@@ -132,3 +132,48 @@
   mask-position: bottom;
   mask-repeat: no-repeat;
 }
+
+@media (min-width: 571px) {
+  .frame:not([data-appearance='woven']):not([data-compact='true']) {
+    isolation: isolate;
+  }
+
+  /* Keep the paper behind the scrolling section and its original border space. */
+  .frame:not([data-appearance='woven']):not([data-compact='true'])::before {
+    content: '';
+    position: absolute;
+    inset: var(--tt-space-8) 0;
+    z-index: -1;
+    pointer-events: none;
+    border-inline: 1px solid var(--tt-color-card-rule);
+    background: var(--tt-paper-texture), var(--tt-color-panel);
+  }
+
+  .frame:not([data-appearance='woven']):not([data-compact='true']) > .sheet {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+
+  .frame[data-appearance='rolled-paper'] > span {
+    --roll-head: url('~@/design-system/assets/paper/rollers/paper-head.webp');
+    --roll-foot: url('~@/design-system/assets/paper/rollers/paper-foot.webp');
+  }
+
+  .frame[data-appearance='pale-bamboo'] > span {
+    --roll-head: url('~@/design-system/assets/paper/rollers/bamboo-head.webp');
+    --roll-foot: url('~@/design-system/assets/paper/rollers/bamboo-foot.webp');
+  }
+
+  .frame[data-appearance='celadon-silk'] > span {
+    --roll-head: url('~@/design-system/assets/paper/rollers/celadon-head.webp');
+    --roll-foot: url('~@/design-system/assets/paper/rollers/celadon-foot.webp');
+  }
+
+  .frame:not([data-appearance='woven']) > span {
+    background:
+      var(--roll-head) center top / 100% 32px no-repeat,
+      var(--roll-foot) center bottom / 100% 32px no-repeat;
+    filter: none;
+  }
+}

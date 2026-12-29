@@ -106,6 +106,18 @@ within their container width. Omit `feathered` for the standard vertical wash.
 
 ## Hanging scrolls
 
+Set `appearance` on each scroll. The flat sheets share the same texture and fine side rules.
+
+| Appearance | Rollers and sheet |
+| --- | --- |
+| `woven` (default) | Dark rollers, woven bands and shaded edges |
+| `rolled-paper` | Ivory rolls with exposed wood tips on flat paper |
+| `pale-bamboo` | Pale bamboo with narrow sage edging on flat paper |
+| `celadon-silk` | Muted green silk with slim brass rings on flat paper |
+
+Switch appearances under **Organisms / Scroll panel**. Each uses the same space.
+Compact mode hides all rollers and retains the green rules.
+
 Use `ScrollPanel` for one complete hanging scroll. Place its root in a bounded
 area with 8 px clearance at the sides. The frame and rollers stay fixed while
 the section scrolls. Its `ref` points to that section. Pass a localized `title`

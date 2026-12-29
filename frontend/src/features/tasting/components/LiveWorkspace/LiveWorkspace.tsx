@@ -91,6 +91,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
 
   const detailsPanel = (
     <ScrollPanel
+      appearance="celadon-silk"
       title={t('ui.details')}
       className={`panel details ${workspaceStyles.panel} ${workspaceStyles.details} ${styles.details}`}
       hideTitle={phone}
@@ -133,6 +134,7 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
 
   const selectionsPanel = (destination: CategoryDestination) => (
     <ScrollPanel
+      appearance="celadon-silk"
       title={t('ui.selections')}
       className={`panel picks ${workspaceStyles.panel} ${workspaceStyles.picks} ${styles.picks}`}
       hideTitle={phone}

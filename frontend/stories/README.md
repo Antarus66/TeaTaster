@@ -289,6 +289,15 @@ Compare Pages / Review / Saved Shino phone, Saved Citrus, Shared Citrus,
 Flowing hues and Shared Flowing hues. Switch infusions and inspect a group.
 Read-only lists show selected aromas without pick or intensity controls.
 
+### Scroll panel appearances
+
+Use the `appearance` control under **Organisms / Scroll panel** to compare
+**Rolled Paper**, **Pale Bamboo** and **Celadon Silk** against Woven. See also **Comparison** and
+**Compact**. Toggle More fields and Artwork to inspect independent scrolling.
+**Pages / Live tasting / Hanging scrolls** uses Celadon silk on Details and
+Selections. Switch infusions and open Details on a phone to check the green
+rules. Review and tracing examples retain the default woven treatment.
+
 ### Sea of mist
 
 Open **Tea views / Wheel catalog / Reading pane** and select Cloudy Mountains.

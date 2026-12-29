@@ -8,6 +8,7 @@ import scroll from '@/design-system/styles/scroll.module.css';
 import styles from '@/design-system/molecules/scroll/ScrollPanel/ScrollPanel.module.css';
 
 export function ScrollPanel({
+  appearance = 'woven',
   title,
   children,
   toolbar,
@@ -20,7 +21,11 @@ export function ScrollPanel({
   tabIndex,
 }: ScrollPanelProps) {
   return (
-    <div className={classes(styles.frame, className)} data-compact={compact}>
+    <div
+      className={classes(styles.frame, className)}
+      data-compact={compact}
+      data-appearance={appearance}
+    >
       <Panel
         variant="scroll"
         className={styles.sheet}
