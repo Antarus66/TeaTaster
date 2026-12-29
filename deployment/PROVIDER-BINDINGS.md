@@ -149,9 +149,9 @@ and [DescribeKeyValueStore](https://boto3.amazonaws.com/v1/documentation/api/lat
 ## Private review and quota jobs
 
 Build `JOB` from [package.py](provider/package.py) and independently
-review its digest and three source hashes. The entrypoint is
+review its digest and all source hashes. The entrypoint is
 [`job.handler`](provider/job.py). Use one numbered target per operation
-and caller. Both controllers can request these checks and alerts. Restrict invocation
+and caller. Use the controller matrix above. Restrict invocation
 to the corresponding controller execution role with IAM. Lambda receives
 the controller ARN in the request for matching only. It cannot authenticate
 the caller from that value. Deny direct invocation by the workflows.
@@ -208,12 +208,85 @@ Bound the job timeout below the controller's 20-second read timeout and
 measure real latency. An invalid request, replay, provider error or response
 over 65,536 bytes yields no success receipt. Do not retry automatically.
 
-**Still open for installation.** Verify IAM, KMS, the independent sources,
-quota collection, live timings, marker retention and the worker separately.
-The package rejects all other operations. Supply separate reviewed handlers
-for observations, closure and drain, backup and recovery checks,
-setup and its receipts, private startup, readiness, compatibility, authority
-and smoke tests. Keep release disabled until all required operations work.
+## Maintenance and inspection jobs
+
+The [dispatch table](provider/job.py) covers all 19 operations in the
+controller matrix. These are source packages. Verify installation, caller
+isolation, timing, independent observations and recovery before activation.
+Keep the release switches off if any proof or publisher is unavailable.
+
+Build the SDK runtime separately from the source ZIPs. Pin and test a
+compatible [Boto3 CRT installation](https://docs.aws.amazon.com/boto3/latest/guide/quickstart.html)
+on each target architecture. CloudFront KeyValueStore requires
+[SigV4A and version 2 session tokens](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-function-restrictions.html).
+Use regional STS. Test actual signing from both controllers, the relevant
+jobs and each disposable worker.
+
+### One maintenance request
+
+1. Bind the latest protected record to one operation. In `data`, include
+   the [backup](BACKUP-WORKER.md) or [setup](SETUP-WORKER.md) fields and
+   a separate `relay` object. Set its `bucket` to the release bucket and
+   `edge` to the approved store ARN. For setup also supply
+   `registry_digest` in `relay`. Verify the association of the protected
+   CI archive, Docker image ID and registry manifest independently. Stop
+   on an unknown association. Never substitute one digest for another.
+2. The controller submits and polls with the run ID, digest of the closed
+   gate and its ETag, database fingerprint and operation arguments. The
+   [relay](provider/relay.py) checks the active decision, lock version and
+   current closed gate. Use the prefix
+   `maintenance/<service>/<run>/<operation>/`. Only the relay creates
+   `request.json`. Allow it to read the decision, lock, request and result.
+   Limit [ListBucket](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html)
+   to the exact result prefixes. Require versioning, owner checks, AES256,
+   checksums and conditional creation. Deny deletion and replacement.
+3. Launch a disposable worker from a trusted supervisor on request creation.
+   Bind the run independently. Install only the matching `SETUP` or
+   `BACKUP` ZIP. Extract it into an empty protected directory on the
+   reviewed worker. Use `python3 -B -m maintenance_worker` from that directory.
+   Supply the pinned job settings above except the controller ARN, plus
+   `AWS_REGION` and `TEA_WORKER_RUN`. Do not accept arguments from an event.
+   Verify the exact execution role before launch. Only the matching worker
+   may create `claimed.json` and `result.json`. It reads its own request,
+   lock, decision, gate and protected source. Scope any database, registry
+   and archive permissions separately. Never extend GitHub trust to a
+   supervisor or give the relay database access.
+4. The worker claims once before execution. It rechecks the context and
+   request version before returning proof. The controller polls for up to
+   180 seconds. Enforce the earliest of request, source and dispatch expiry.
+   Destroy the host on success, error or timeout using an independent
+   watchdog. A lost response can mean a job started. Keep the durable lock
+   and edge closed. Reconcile requests, running processes, database state
+   and backups before manual recovery. Never retry a claim or clear a lock
+   from elapsed time alone.
+
+### Closure and independent evidence
+
+For each closure append a fresh 32-character hex challenge directory to
+the drain prefix. Configure `database`, at least two distinct `locations`
+and `relay`. An independent observer must read the request and verify
+the same closed gate, database and lock. After the issue second collect a
+503 from every configured location and check actual writers and active
+jobs. Only the observer may create the corresponding result. Bind
+`request` to the canonical request digest, `version` to its S3 version,
+`observed` to the UTC epoch second and include the actual `database`,
+`locations`, `active_writers` and `running_jobs`. Require empty lists for
+both activity checks within 60 seconds. Repeat after failure even if the
+gate is unchanged. An uncertain worker blocks release of the lock.
+
+| Reader | Independent source and timing |
+| --- | --- |
+| [Private start](provider/inspection.py) | Check service size, host and deployment through the Frankfurt Lightsail API. Only the prepare controller starts a deployment. Poll for up to 180 seconds under the closed gate. |
+| [Inspection history](provider/inspection.py) | Supply current versioned records below `inspections/<service>/<operation>/`. Produce observations at activation, before candidate storage. Bind setup receipts to the three serving images. Bind readiness and compatibility to the identity that also includes provision and migration. |
+| [Recovery](provider/recovery_jobs.py) | Publish `release-verification/<service>/verify_backup/<run>.json` before backup verification and `release-verification/<service>/recovery/<candidate>.json` before recovery checks. Verify archive versions, inventory, restore drill and the active alarm independently. |
+| [Edge checks](provider/edge_jobs.py) | Pin the host and store. For smoke also pin the release bucket. Verify anonymous denial while closed and the guest journey during opening. |
+| [Authority](dispatch.py) | Use the read-only GitHub credential reference, approved workflow pins and reviewed environment settings. Reconstruct the owner decision in the admission job. |
+
+The protected infrastructure must supply the supervisor and watchdog,
+independent evidence publishers, restricted [staff client and signer](STAFF.md)
+and separate role grants. Rehearse denial, latency, role isolation and
+teardown with the edge closed. Offline tests cannot substitute for these
+checks.
 
 ## Registration and local rollback
 
