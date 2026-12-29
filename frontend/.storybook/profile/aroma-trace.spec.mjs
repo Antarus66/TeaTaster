@@ -33,9 +33,13 @@ async function openTrace(page) {
     await expect(stage).toHaveAttribute('data-links', String(n));
     await expect.poll(starts).toHaveLength(n);
   };
-  await links(3);
-  await expect(stage).toHaveAttribute('data-surface', 'kiln-freckles');
+  // The story enters 3D before its play function selects Moss. Wait for both
+  // the lazy renderer and the actual selection before measuring the trace.
   const selector = page.locator('select:has(option[value=moss])');
+  await stage.and(page.locator('[data-surface="kiln-freckles"]')).waitFor();
+  await selector.locator('option[value=moss]:checked').waitFor({ state: 'attached' });
+  await expect(selector).toHaveValue('moss');
+  await links(3);
   return { stage, canvas, starts, links, selector };
 }
 
