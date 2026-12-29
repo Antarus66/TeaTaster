@@ -245,6 +245,8 @@ class Controller(unittest.TestCase):
         self.gate = dict(
             mode="test",
             version=1,
+            testerDigest=hashlib.sha256(b"b" * 64).hexdigest(),
+            expires=int(self.clock.timestamp()) + 600,
             host=self.config["host"],
             deployment=self.config["deployment"],
         )
@@ -516,6 +518,16 @@ class Controller(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.invoke("publish", 49)
         self.site.edge.put_key.assert_not_called()
+
+    def test_expired_tester_grant_blocks_opening_and_closes(self):
+        self.private()
+        self.gate["expires"] = int(self.clock.timestamp())
+        with self.assertRaises(ValueError):
+            self.invoke("publish", 13)
+        self.site.edge.put_key.assert_not_called()
+        self.site.smoke.assert_not_called()
+        self.assertEqual(self.gate["mode"], "closed")
+        self.assertNotIn(self.store.path("approved/13"), self.client.rows)
 
     def test_expired_smoke_window_cannot_be_committed(self):
         self.private()
