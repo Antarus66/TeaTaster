@@ -11,6 +11,9 @@ from journal import unique
 from release import digest
 from .authority_checks import require
 
+# The controller SDK client has one 3s connection and one 20s read.
+REQUEST_SECONDS = 23
+MAINTENANCE_SECONDS = 180
 
 # Both controllers must be able to close and drain after a failed change.
 COMMON_JOBS = {
@@ -76,6 +79,26 @@ class Site:
         self._inspection_gate = None
         self._inspection_deadline = None
         self.run = None
+        self._deadline = None
+
+    def set_deadline(self, check):
+        """Bind the controller's remaining time before starting a release."""
+        require(callable(check) and self._deadline is None and self._worker is None)
+        self._deadline = check
+
+    def _check(self, seconds=0):
+        if self._deadline is None:
+            return float("inf")
+        return self._deadline(seconds)
+
+    def _read_secret(self, ref):
+        self._check(REQUEST_SECONDS)
+        return self.read(ref)
+
+    def _wait(self, seconds):
+        # Leave time for the request after a polling delay.
+        self._check(seconds + REQUEST_SECONDS)
+        time.sleep(seconds)
 
     @property
     def worker(self):
@@ -83,7 +106,9 @@ class Site:
 
         require(self.prepare)
         if self._worker is None:
-            self._worker = Worker(self.service, self.profile["worker"], self.read)
+            self._worker = Worker(
+                self.service, self.profile["worker"], self._read_secret, self._check
+            )
         return self._worker
 
     def job(self, operation, *args):
@@ -98,7 +123,9 @@ class Site:
             nonce=secrets.token_hex(16),
             issued=int(time.time()),
         )
-        response = self.client("lambda").invoke(
+        client = self.client("lambda")
+        self._check(REQUEST_SECONDS)
+        response = client.invoke(
             FunctionName=arn,
             InvocationType="RequestResponse",
             Payload=json.dumps(request, allow_nan=False).encode(),
@@ -107,6 +134,7 @@ class Site:
             require(response["StatusCode"] == 200 and "FunctionError" not in response)
             require(response["ExecutedVersion"] == arn.split(":")[-1])
             data = stream.read(65537)
+        self._check()
         require(len(data) <= 65536)
         row = json.loads(data, object_pairs_hook=unique)
         require(set(row) == {"request", "observed", "result"})
@@ -159,11 +187,15 @@ class Site:
             )
             is True
         )
-        result = {"origin": self.read(refs["origin"])}
+        result = {"origin": self._read_secret(refs["origin"])}
         for group in ("api", "journal"):
-            result[group] = {name: self.read(ref) for name, ref in refs[group].items()}
+            result[group] = {
+                name: self._read_secret(ref) for name, ref in refs[group].items()
+            }
         validate_journal_identity(
-            dict(result["journal"], AWS_DEFAULT_REGION=self.profile["config"]["region"]),
+            dict(
+                result["journal"], AWS_DEFAULT_REGION=self.profile["config"]["region"]
+            ),
             account=self.account,
         )
         return result
@@ -176,9 +208,11 @@ class Site:
 
     def gate(self):
         def version():
+            self._check(REQUEST_SECONDS)
             return self.edge.describe_key_value_store(KvsARN=self.arn)["ETag"]
 
         etag = version()
+        self._check(REQUEST_SECONDS)
         row = self.edge.get_key(KvsARN=self.arn, Key="admission")
         state = json.loads(row["Value"], object_pairs_hook=unique)
         require(bool(etag) and etag == version())
@@ -195,6 +229,7 @@ class Site:
         current, etag = self.gate()
         require(current["deployment"] == deployment)
         if current["mode"] != "closed":
+            self._check(REQUEST_SECONDS)
             expected = edge_transition(
                 self.edge,
                 self.arn,
@@ -226,10 +261,11 @@ class Site:
         require(self.run is not None and self.prepare)
         require(not self._pending)
         self._require_drain()
+        self._check(MAINTENANCE_SECONDS)
         # Even a failed submit may have reached durable storage. Keep the
         # lease locked unless the claimed operation verifiably completed.
         self._pending = True
-        result = self._exchange(operation, self._drained, 180, *args)
+        result = self._exchange(operation, self._drained, MAINTENANCE_SECONDS, *args)
         self._require_drain()
         self._pending = False
         return result
@@ -239,7 +275,7 @@ class Site:
         params = self.run, digest(gate), self.manifest["database"], *args
         require(self._reviewed_job(operation, "submit", *params) == "pending")
         while time.monotonic() < deadline:
-            time.sleep(3)
+            self._wait(3)
             require(self.gate() == gate and time.monotonic() < deadline)
             result = self._reviewed_job(operation, "poll", *params)
             if result != "pending":
@@ -320,6 +356,7 @@ class Site:
         # Consume the exact closed version that survived the writer drain.
         closed, etag = self.gate()
         require(self._drained == (closed, etag))
+        self._check(MAINTENANCE_SECONDS)
         self._drained = None
         replacement = closed | {"deployment": candidate}
         if replacement != closed:
@@ -334,11 +371,12 @@ class Site:
         require(self.gate() == (replacement, etag))
         require(self.fenced() and self.gate() == (replacement, etag))
         require(time.time() < self.manifest["expires"])
+        self._check(MAINTENANCE_SECONDS)
         response = self.lightsail.create_container_service_deployment(**desired)
         require(response["containerService"]["containerServiceName"] == self.service)
         # Do not retry the create request. Poll only an independently confirmed
         # activation of this exact candidate while its gate stays closed.
-        deadline = time.monotonic() + 180
+        deadline = time.monotonic() + MAINTENANCE_SECONDS
         while time.monotonic() < deadline:
             require(self.gate() == (replacement, etag))
             status = self._reviewed_job("private_start", candidate)
@@ -350,7 +388,7 @@ class Site:
                 self._inspection_deadline = time.monotonic() + 180
                 return True
             require(status == "pending")
-            time.sleep(5)
+            self._wait(5)
         raise ValueError("Private startup timed out")
 
     def _proof(self, operation, *args):
@@ -370,7 +408,7 @@ class Site:
             require(self.gate() == gate and time.monotonic() < deadline)
             if result != "pending":
                 return result
-            time.sleep(3)
+            self._wait(3)
         raise ValueError("Missing protected observation")
 
     def observe(self, observation, manifest, version):
