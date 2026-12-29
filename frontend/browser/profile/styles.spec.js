@@ -215,9 +215,9 @@ test('failed artwork uses Tea Room layout without rewriting the chosen edition',
   await lemon(page).press('4');
   await choose(page, 'lotus');
   await page.evaluate(() => {
-    const original = CanvasRenderingContext2D.prototype.createLinearGradient;
-    CanvasRenderingContext2D.prototype.createLinearGradient = function () {
-      CanvasRenderingContext2D.prototype.createLinearGradient = original;
+    const original = CanvasRenderingContext2D.prototype.fill;
+    CanvasRenderingContext2D.prototype.fill = function () {
+      CanvasRenderingContext2D.prototype.fill = original;
       throw Error('Missing pigment');
     };
   });

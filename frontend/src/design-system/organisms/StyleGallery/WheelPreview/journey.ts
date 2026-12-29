@@ -1,3 +1,4 @@
+import { lotusPaper } from '@/design-system/wheels/designs/LotusFolio/profile/fibre';
 import {
   loadRelief,
   type CreateRelief,
@@ -119,6 +120,12 @@ export function play(
   let ctx: CanvasRenderingContext2D | null = null;
   let pending = 0;
   let last = -1;
+  const releasePaper =
+    style === 'lotus'
+      ? lotusPaper.subscribe(() => {
+          last = -1;
+        })
+      : undefined;
   function draw(now: number) {
     try {
       if (!ctx) {
@@ -180,6 +187,7 @@ export function play(
       style,
       glaze,
       surface,
+      paperTile: lotusPaper.read(),
       preview: true,
       relief,
       draft: true,
@@ -188,6 +196,7 @@ export function play(
   pending = requestAnimationFrame(draw);
   return restore;
   function restore() {
+    releasePaper?.();
     active = false;
     disk.style.visibility = '';
     relief = undefined;

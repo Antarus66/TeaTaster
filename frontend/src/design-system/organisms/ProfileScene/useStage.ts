@@ -1,3 +1,4 @@
+import { useLotusPaper } from '@/design-system/wheels/designs/LotusFolio/profile/fibre';
 import type { CreateRelief } from '@/design-system/wheels/designs/CloudyMountains/profile/draw';
 import {
   glazeData,
@@ -264,6 +265,7 @@ export function useStage({
   createRelief,
 }: StageProps) {
   const { style, recover, face, surface: override } = useAppearance();
+  const paperTile = useLotusPaper(style === 'lotus');
   const flowing = face === 'flowing';
   // Only uniformly spaced editions can recover using the classic disk.
   const projectionFailure = !face && style !== 'classic' && recover ? recover : failed;
@@ -365,12 +367,14 @@ export function useStage({
           (lifted && needsCeramic
             ? (ceramic?.artwork(state, i18n.language, sections.current) ?? pendingKiln)
             : petals.surface),
+        paperTile,
         relief,
         draft: moving || !!drag.current?.moved,
       });
       const stage = el.parentElement!;
 
       if (ceramic) stage.dataset.surface = 'kiln-freckles';
+      else if (paperTile) stage.dataset.surface = 'veined-paper';
       else if (!lifted && petals.ready) stage.dataset.surface = 'painted-petals';
       else delete stage.dataset.surface;
 

@@ -1,3 +1,4 @@
+import { useLotusPaper } from '@/design-system/wheels/designs/LotusFolio/profile/fibre';
 import { useTranslation } from 'react-i18next';
 import { useLayoutEffect, useRef } from 'react';
 
@@ -34,6 +35,7 @@ export function Still({ data, failed }: { data: ProfileData; failed: () => void 
   const { t } = useTranslation();
   const { model, labels, selected, empty } = useStageModel(data, overview, 'review', face);
   const { surface, ready } = usePaintedPetals(style === 'shino');
+  const paperTile = useLotusPaper(style === 'lotus');
   const flowing = face === 'flowing';
   const frame =
     bounds &&
@@ -64,6 +66,7 @@ export function Still({ data, failed }: { data: ProfileData; failed: () => void 
         style,
         glaze,
         surface,
+        paperTile,
       });
       target.dataset.points = String(marks.length);
     } catch {
@@ -76,7 +79,7 @@ export function Still({ data, failed }: { data: ProfileData; failed: () => void 
       className={s.still}
       inert
       aria-hidden="true"
-      data-surface={ready ? 'painted-petals' : undefined}
+      data-surface={paperTile ? 'veined-paper' : ready ? 'painted-petals' : undefined}
     >
       {frame && <ProfileDisk data={data} frame={frame} selected={selected} names={false} />}
       <canvas ref={canvas} />

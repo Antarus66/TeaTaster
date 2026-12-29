@@ -19,6 +19,8 @@ import { families } from '@/design-system/wheels/rendering/Illustrated/families'
 import { gold, water } from '@/design-system/wheels/designs/RipplePools/profile/pigments';
 import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { petals } from '@/design-system/wheels/designs/Shino/profile/petals';
+import { glazedCup } from '@stories/profile/glazedCup';
+import { stemPath } from '@/design-system/wheels/designs/LotusFolio/profile/paper';
 import { edge } from '@/design-system/profile/styles/surfaces';
 
 afterEach(() => {
@@ -310,3 +312,66 @@ test('Shino session texture stays in place on the plan when a saved view raises 
   }
   expect(texture('raised')).toEqual(texture('wheel'));
 });
+
+test('one curved Lotus stem meets populated bases and skips empty levels', () => {
+  const { planes } = profileGeometry(glazedCup);
+  const path = stemPath(planes);
+  expect(path).toHaveLength(101);
+
+  for (const [index, plane] of planes.entries()) {
+    expect(path[index * 20].x).toBeCloseTo(0);
+    expect(path[index * 20].y).toBe(plane.height - 33);
+  }
+
+  const gap = stemPath([planes[0], { ...planes[1], points: [] }, planes[2]]);
+  expect(gap).toHaveLength(21);
+  expect(gap[10].x).toBeCloseTo(5);
+  expect(gap[20].y).toBe(planes[2].height - 33);
+  expect(stemPath([])).toEqual([]);
+  expect(stemPath([planes[0]])).toEqual([]);
+  expect(stemPath(profileGeometry(profileFixtures.session).planes)).toEqual([]);
+});
+
+test.each(['profile', 'tower'] as const)(
+  'Lotus keeps matte colors and measured tips in %s',
+  (view) => {
+    const model = profileGeometry(glazedCup);
+    const labels = new Map(model.outer.map((l) => [l.id, { name: l.name, color: l.getColor() }]));
+    const original = structuredClone(model.planes);
+    const state = { ...profileState, view, names: false };
+    const bounds = { width: 832, height: 830, left: 0, top: 0 };
+    const camera = { ...initialCamera, zoom: 1.3, azimuth: 0.6 };
+    const frame = projection(bounds, bounds, camera, stops[view], state, 425, 6);
+    const colors: string[] = [];
+    const widths: number[] = [];
+    const save = vi.fn();
+    const restore = vi.fn();
+    const ctx = Object.assign(Object.create(CanvasRenderingContext2DMock.prototype), {
+      save,
+      restore,
+      createLinearGradient: vi.fn(),
+      fill(this: CanvasRenderingContext2D) {
+        if (this.globalAlpha === 0.72) colors.push(String(this.fillStyle));
+      },
+      stroke(this: CanvasRenderingContext2D) {
+        if (this.globalAlpha === 0.62) widths.push(this.lineWidth);
+      },
+    });
+    const marks = paint(ctx, frame, model, state, labels, [], undefined, { style: 'lotus' });
+    expect(ctx.createLinearGradient).not.toHaveBeenCalled();
+    expect(restore.mock.calls.length).toBe(save.mock.calls.length);
+    expect(widths).toEqual(view === 'tower' ? [2.6 * frame.scale] : []);
+    expect(model.planes).toEqual(original);
+    const points = model.planes.flatMap((plane) => plane.points);
+    expect(marks.map((mark) => mark.point)).toEqual(points);
+
+    if (view === 'tower') {
+      const depth = (p: { x: number; z: number }) =>
+        p.z * frame.basis.cosine - p.x * frame.basis.sine;
+      const ordered = model.planes.flatMap((plane) =>
+        [...plane.points].sort((a, b) => depth(a) - depth(b)),
+      );
+      expect(colors).toEqual(ordered.map((point) => labels.get(point.id)!.color));
+    }
+  },
+);

@@ -37,6 +37,7 @@ function illustrated(
 const hasCloudStudies =
   Object.keys(import.meta.glob('../../CloudStudiesPrototype/*.stories.tsx')).length > 0;
 
+const lotusPlates = plates('a', ['Open blooms', 'Floating leaves', 'Silk lantern'], 'print:a');
 const examples = {
   brush: illustrated(
     'ink',
@@ -56,7 +57,11 @@ const examples = {
   lotus: illustrated(
     'lotus',
     trio(`${scene}lotus-folio`, `${scene}petals`, `${scene}open-blooms`),
-    plates('a', ['Open blooms', 'Floating leaves', 'Silk lantern'], 'print:a'),
+    {
+      wheel: { ...lotusPlates.wheel, 'Veined paper': `${scene}veined-paper&args=view:wheel` },
+      profile: { ...lotusPlates.profile, 'Veined paper': `${scene}veined-paper&args=view:profile` },
+      tower: { ...lotusPlates.tower, 'Veined paper': `${scene}veined-paper&args=view:tower` },
+    },
     trio(
       'pages-review--saved-lotus',
       'pages-review--historical-lotus-profile',
