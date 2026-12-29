@@ -103,6 +103,7 @@ class Site:
             data = stream.read(65537)
         require(len(data) <= 65536)
         row = json.loads(data, object_pairs_hook=unique)
+        require(set(row) == {"request", "observed", "result"})
         require(row["request"] == digest(request))
         require(
             type(row["observed"]) is int
@@ -137,9 +138,13 @@ class Site:
 
     def secrets(self):
         require(self.manifest is not None and time.time() < self.manifest["expires"])
-        require(self.job("credentials", self.manifest["credential_version"]) is True)
-        refs = self.profile["secrets"]
+        refs = self.profile.get("secrets")
+        require(isinstance(refs, dict) and set(refs) == {"origin", "api", "journal"})
         validate_secret_names(refs)
+        require(
+            self.job("credentials", self.manifest["credential_version"], digest(refs))
+            is True
+        )
         result = {"origin": self.read(refs["origin"])}
         for group in ("api", "journal"):
             result[group] = {name: self.read(ref) for name, ref in refs[group].items()}
