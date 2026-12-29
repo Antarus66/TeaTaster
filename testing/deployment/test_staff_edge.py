@@ -139,6 +139,11 @@ class StaffRoutes(unittest.TestCase):
                 self.assertEqual(result["uri"], path)
                 self.assertNotIn("x-tea-staff-origin", result["headers"])
 
+    def test_cloudfront_viewer_avoids_unsupported_for_of(self):
+        # Node accepts this syntax, but CloudFront JS 2.0 rejects the entire viewer.
+        source = policy.viewer_code("www.teawheel.com")
+        self.assertNotRegex(source, rb"\bfor\s*\([^;)]*\bof\b")
+
     def test_incomplete_duplicate_or_wrong_operator_cookie_form_denied(self):
         state = CLOSED | {"mode": "open"}
         grants = [

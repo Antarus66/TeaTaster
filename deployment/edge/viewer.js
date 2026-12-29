@@ -36,9 +36,10 @@ function allowed(state, cookie) {
 // CloudFront verifies the signature and expiry with the behavior's trusted
 // key group. Require the custom cookie form and reject ambiguous input here.
 function operatorCookies(cookies) {
-  for (const name of ['CloudFront-Policy', 'CloudFront-Signature',
-      'CloudFront-Key-Pair-Id', 'CloudFront-Hash-Algorithm']) {
-    const cookie = cookies[name];
+  const names = ['CloudFront-Policy', 'CloudFront-Signature',
+    'CloudFront-Key-Pair-Id', 'CloudFront-Hash-Algorithm'];
+  for (let i = 0; i < names.length; i++) {
+    const cookie = cookies[names[i]];
     if (!cookie || !cookie.value || cookie.multiValue) return false;
   }
   return !cookies['CloudFront-Expires'] && cookies['CloudFront-Hash-Algorithm'].value === 'SHA256';

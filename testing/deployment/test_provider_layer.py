@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from fixtures import ROOT
+from journal_fixture import journal_inputs
 from test_controller import Ledger, REPO, REV
 
 sys.path.insert(0, str(ROOT / "deployment"))
@@ -84,6 +85,70 @@ class AuthorityChecks(unittest.TestCase):
         self.rows[""]["owner"] = dict(id=123, type="User")
         with self.assertRaises(ValueError):
             self.auth(REV, ENV)
+
+    def test_ancestor_requires_a_verified_compare_and_pinned_files(self):
+        pins = dict.fromkeys(WORKFLOWS, hashlib.sha256(b"reviewed").hexdigest())
+        gh = GitHub("synthetic", pins, self.auth)
+        head = "c" * 40
+        row = dict(
+            status="ahead",
+            ahead_by=2,
+            behind_by=0,
+            base_commit=dict(sha=REV),
+            merge_base_commit=dict(sha=REV),
+            commits=[dict(sha="d" * 40), dict(sha=head)],
+        )
+        with (
+            patch.object(gh, "get", return_value=row) as compare,
+            patch.object(gh, "request", side_effect=lambda *a: BytesIO(b"reviewed")),
+        ):
+            self.assertFalse(gh.pinned_ancestor("../main", head))
+            compare.assert_not_called()
+            self.assertTrue(gh.pinned_ancestor(REV, head))
+            compare.assert_called_once_with(f"compare/{REV}...{head}")
+            for drift in (
+                dict(status="diverged"),
+                dict(commits=[]),
+                dict(commits=[dict(sha=REV)]),
+                dict(base_commit=dict(sha=head)),
+                dict(merge_base_commit=dict(sha=head)),
+                dict(behind_by=1),
+                dict(ahead_by=0),
+            ):
+                compare.return_value = row | drift
+                self.assertFalse(gh.pinned_ancestor(REV, head))
+            compare.return_value = row
+            pins["frontend-architecture.yml"] = "0" * 64
+            self.assertFalse(gh.pinned_ancestor(REV, head))
+
+    def test_merge_between_protection_reads_checks_both_tips(self):
+        from dispatch import verified_tip
+
+        pins = dict.fromkeys(WORKFLOWS, hashlib.sha256(b"reviewed").hexdigest())
+        gh = GitHub("synthetic", pins, self.auth)
+        tip = "c" * 40
+        self.rows["branches/main"] = dict(commit=dict(sha=tip), protected=True)
+        with (
+            patch.object(
+                gh,
+                "main",
+                side_effect=[
+                    dict(sha=REV, protected=True),
+                    dict(sha=tip, protected=True),
+                ],
+            ) as main,
+            patch.object(gh, "pinned_ancestor", return_value=True) as ancestry,
+            patch.object(gh, "request", side_effect=lambda *a: BytesIO(b"reviewed")),
+        ):
+            self.assertEqual(verified_tip(gh, ENV), tip)
+            self.assertEqual(main.call_count, 2)
+            ancestry.assert_called_once_with(REV, tip)
+            main.reset_mock()
+            main.side_effect = [dict(sha=REV, protected=True)]
+            self.rows["branches/main"]["protected"] = False
+            with self.assertRaises(ValueError):
+                verified_tip(gh, ENV)
+            main.assert_called_once()
 
     def test_additional_writer_or_bypass(self):
         writers = self.rows["collaborators?affiliation=all&per_page=100"]
@@ -244,10 +309,7 @@ class SiteChecks(unittest.TestCase):
         refs = dict(
             origin="edge",
             api=dict.fromkeys(API_KEYS, "api"),
-            journal=dict.fromkeys(
-                ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"),
-                "journal",
-            ),
+            journal=journal_inputs(),
         )
         self.profile["secrets"] = refs
         for key in ("GOOGLE_ID", "GOOGLE_SECRET", "FACEBOOK_ID", "FACEBOOK_SECRET"):
@@ -259,7 +321,19 @@ class SiteChecks(unittest.TestCase):
                 self.site.secrets()
             self.read.assert_not_called()
             del refs["api"][key]
+        journal = refs["journal"]
+        refs["journal"] = {"AWS_SESSION_TOKEN": "stale"}
+        with self.assertRaisesRegex(ValueError, "Invalid secret recipients"):
+            self.site.secrets()
+        self.read.assert_not_called()
+        refs["journal"] = journal
+        self.read.side_effect = lambda ref: ref
         self.assertEqual(set(self.site.secrets()["api"]), set(API_KEYS))
+        refs["journal"] = {
+            k: v.replace(ACCOUNT, "111111111111") for k, v in journal.items()
+        }
+        with self.assertRaisesRegex(ValueError, "^TEA_JOURNAL_ROLE_ARN$"):
+            self.site.secrets()
 
     def test_stale_job_or_wrong_version(self):
         self.site.reviewed(REV)
@@ -302,6 +376,137 @@ class SiteChecks(unittest.TestCase):
             self.assertTrue(self.site.close_and_drain("tea"))
         env = dict(PUBLIC_HOST=host, TEA_DEPLOYMENT=candidate)
         return dict(serviceName="tea", containers=dict(gateway=dict(environment=env)))
+
+    def set_remaining(self, remaining):
+        self.left = remaining
+
+        def check(seconds=0):
+            if self.left <= seconds:
+                raise TimeoutError
+            return self.left
+
+        self.site.set_deadline(check)
+
+    def test_deadline_applies_to_each_provider_request_and_secret_read(self):
+        from cloud import API_KEYS
+
+        self.set_remaining(23)
+        with self.assertRaises(TimeoutError):
+            self.site.reviewed(REV)
+        self.client.invoke.assert_not_called()
+        with self.assertRaises(ValueError):
+            self.site.set_deadline(lambda seconds: 900)
+        self.left = 90
+        self.site.reviewed(REV)
+        self.results["credentials"] = True
+        self.profile["secrets"] = dict(
+            origin="edge", api=dict.fromkeys(API_KEYS, "api"), journal=journal_inputs()
+        )
+
+        def take_time(ref):
+            self.left = 22
+            return ref
+
+        self.read.side_effect = take_time
+        with self.assertRaises(TimeoutError):
+            self.site.secrets()
+        self.read.assert_called_once_with("edge")
+
+    def test_no_submission_or_gate_change_without_a_full_operation_window(self):
+        desired = self.prepare_closed()
+        self.set_remaining(180)
+        self.client.invoke.reset_mock()
+        for operation, args in (
+            (self.site.backup, ("12",)),
+            (self.site.verify_empty, ("f" * 64,)),
+            (self.site.setup, ("provision", "image", "digest", "12")),
+            (self.site.setup, ("migrate", "image", "digest", "12")),
+            (self.site.start_private, (desired,)),
+        ):
+            with (
+                self.subTest(operation=operation, args=args),
+                self.assertRaises(TimeoutError),
+            ):
+                operation(*args)
+        self.assertFalse(self.site._pending)
+        for call in self.client.invoke.call_args_list:
+            self.assertEqual(json.loads(call.kwargs["Payload"])["operation"], "fenced")
+        self.edge.put_key.assert_not_called()
+        self.start.assert_not_called()
+
+    def test_start_rechecks_the_deadline_after_the_closed_gate_changes(self):
+        desired = self.prepare_closed()
+        self.set_remaining(181)
+
+        def update(**params):
+            self.left = 179
+            self.edge.get_key.return_value = {"Value": params["Value"]}
+            self.edge.describe_key_value_store.return_value = {"ETag": "2"}
+            return {"ETag": "2"}
+
+        self.edge.put_key.side_effect = update
+        with self.assertRaises(TimeoutError):
+            self.site.start_private(desired)
+        self.edge.put_key.assert_called_once()
+        self.start.assert_not_called()
+
+    def test_poll_requires_time_for_next_request_and_keeps_uncertain_lock(self):
+        self.prepare_closed()
+        self.set_remaining(181)
+        invoke = self.client.invoke.side_effect
+
+        def submit(**params):
+            request = json.loads(params["Payload"])
+            if request["operation"] == "backup":
+                self.assertEqual(request["args"][0], "submit")
+                self.results["backup"] = "pending"
+                self.left = 25
+            return invoke(**params)
+
+        self.client.invoke.side_effect = submit
+        with patch("provider.tea_host.site.time.sleep") as wait:
+            with self.assertRaises(TimeoutError):
+                self.site.backup("12")
+        wait.assert_not_called()
+        self.assertTrue(self.site._pending)
+        self.left = 90  # The controller makes its cleanup reserve available.
+        self.assertFalse(self.site.close_and_drain("tea"))
+
+    def test_cleanup_reserve_still_allows_emergency_close_and_drain(self):
+        self.prepare_closed()
+        self.gate("opening")
+        self.set_remaining(0)
+        with self.assertRaises(TimeoutError):
+            self.site.gate()
+
+        self.edge.get_key.reset_mock()
+
+        def close(**params):
+            self.edge.get_key.assert_called_once()
+            self.assertEqual(json.loads(params["Value"])["mode"], "closed")
+            self.gate("closed")
+            self.edge.describe_key_value_store.return_value = {"ETag": "2"}
+            return {"ETag": "2"}
+
+        self.left = 90
+        self.edge.put_key.side_effect = close
+        with patch("provider.tea_host.site.time.sleep"):
+            self.assertTrue(self.site.close_and_drain("tea"))
+        self.edge.put_key.assert_called_once()
+
+    def test_worker_inherits_the_shrinking_controller_deadline(self):
+        self.profile["worker"] = {}
+        self.set_remaining(60)
+        worker = self.site.worker
+        self.assertEqual(worker.remaining(), 60)
+        self.left = 12.5
+        self.assertEqual(worker.remaining(), 12.5)
+        with self.assertRaises(TimeoutError):
+            worker.read("ticket")
+        self.read.assert_not_called()
+        self.left = 0
+        with self.assertRaises(TimeoutError):
+            worker.remaining()
 
     def test_changed_gate_blocks_backup_and_setup_before_mutation(self):
         self.prepare_closed()
@@ -645,6 +850,22 @@ class TransferChecks(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             self.worker.push("tea", "api", self.image)
         self.worker.session.close.assert_called_once_with()
+
+    def test_worker_uses_the_shorter_socket_timeout_and_closes_on_expiry(self):
+        self.worker.session = Mock()
+        self.worker.check = Mock(side_effect=[8.5, 2.5, TimeoutError])
+        self.worker.session.recv.return_value = b"partial"
+        self.worker.loaded = dict.fromkeys(("api", "gateway", "web"), self.image)
+        with self.assertRaises(TimeoutError):
+            self.worker.push("tea", "api", self.image)
+        connection = self.worker.session
+        self.assertEqual(
+            [call.args[0] for call in connection.settimeout.call_args_list], [8.5, 2.5]
+        )
+        connection.sendall.assert_called_once()
+        connection.recv.assert_called_once()
+        connection.close.assert_called_once_with()
+        self.assertFalse(self.worker.pushed)
 
     def test_separate_reproducible_packages(self):
         from zipfile import ZipFile
