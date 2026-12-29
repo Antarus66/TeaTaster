@@ -1,4 +1,20 @@
 {
+  "calendar": {
+    "name": "Календар дегустацій",
+    "previous": "Попередній місяць",
+    "next": "Наступний місяць",
+    "reset": "Цей місяць",
+    "day": "День",
+    "more": "Ще {{count}}",
+    "sessions_one": "{{count}} дегустація",
+    "sessions_few": "{{count}} дегустації",
+    "sessions_many": "{{count}} дегустацій",
+    "sessions_other": "{{count}} дегустацій",
+    "days_one": "{{count}} день",
+    "days_few": "{{count}} дні",
+    "days_many": "{{count}} днів",
+    "days_other": "{{count}} днів"
+  },
   "familyBrowser": {
     "pick": "Відкрийте родину й виберіть аромат.",
     "hold": "Утримуйте аромат, щоб задати інтенсивність."

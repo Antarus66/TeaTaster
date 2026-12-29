@@ -112,11 +112,21 @@ export function page(
   if (timeline) {
     const params = new URLSearchParams(path.split('?')[1]);
     const number = Number(params.get('page') ?? 1);
-    const rel = number === 1 ? 'next' : 'prev';
-    params.set('page', String(number === 1 ? 2 : 1));
-    const target = link('tastings/?' + params);
-    links[rel] = target;
-    headers.Link = '<' + target.href + '>; rel="' + rel + '"';
+    const navigation = [];
+
+    for (const [rel, next] of [
+      ['prev', number - 1],
+      ['next', number + 1],
+    ] as const) {
+      if (next < 1 || (next - 1) * 20 >= timeline.total) continue;
+
+      params.set('page', String(next));
+      const target = link('tastings/?' + params);
+      links[rel] = target;
+      navigation.push('<' + target.href + '>; rel="' + rel + '"');
+    }
+
+    if (navigation.length) headers.Link = navigation.join(', ');
   }
 
   const data = { results, ...(timeline ?? { next: null }) };

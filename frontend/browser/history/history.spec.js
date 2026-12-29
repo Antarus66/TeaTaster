@@ -169,3 +169,21 @@ test('trash bookmark, retry, drawer focus and filter retention', async ({ page }
   await expect(bin).toBeFocused();
   await expect(page.locator('.filters')).toContainText('No matches here');
 });
+
+test.describe('member calendar on a short phone', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
+  test('a saved tasting opens on tap and keeps the original criteria', async ({ page }) => {
+    const { name } = await fixture(page);
+    await page.goto('/');
+    await filter(page, 'name', name);
+    const calendar = page.getByRole('region', { name: 'Tasting calendar' });
+    await expect(calendar).toContainText('1 tasting · 1 day');
+    const marked = calendar.getByRole('button', { name: /, 1 tasting$/ });
+    await marked.tap();
+    await expect(page.getByRole('link', { name })).toBeInViewport();
+    await expect(page.locator('.filters')).toContainText(name);
+    await page.getByRole('button', { name: /Remove Day/ }).tap();
+    await expect(marked).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.filters')).toContainText(name);
+  });
+});

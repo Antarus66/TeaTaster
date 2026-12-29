@@ -1,0 +1,213 @@
+.panel.panel {
+  display: block;
+  padding: var(--tt-space-10) var(--tt-space-16) var(--tt-space-12);
+  border-color: var(--tt-color-card-rule);
+  overflow: visible;
+}
+
+.calendar {
+  max-width: 410px;
+  margin-inline: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.turn,
+.top,
+.info {
+  display: flex;
+  align-items: center;
+}
+
+.top,
+.info {
+  justify-content: space-between;
+  padding-inline-start: var(--tt-space-8);
+}
+
+.month::first-letter,
+.grid th::first-letter {
+  text-transform: uppercase;
+}
+
+.month {
+  text-wrap: balance;
+}
+
+.info {
+  color: var(--tt-color-muted);
+  margin-top: calc(-1 * var(--tt-space-6));
+  min-height: var(--tt-size-control);
+  margin-bottom: var(--tt-space-6);
+  gap: var(--tt-space-6);
+}
+
+.reset.reset {
+  padding-inline: var(--tt-space-6);
+  white-space: nowrap;
+}
+
+.arrow.arrow {
+  display: grid;
+  place-items: center;
+  width: var(--tt-size-target);
+  height: var(--tt-size-target);
+  color: var(--tt-color-green);
+  border-radius: var(--tt-radius-round);
+}
+
+.arrow.arrow:enabled:hover {
+  box-shadow: none;
+  background: var(--tt-color-tint);
+}
+
+.arrow:disabled {
+  opacity: 0.3;
+}
+
+.arrow span {
+  width: 9px;
+  height: 9px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: translateX(2px) rotate(-135deg);
+}
+
+.arrow + .arrow span {
+  transform: translateX(-2px) rotate(45deg);
+}
+
+.grid {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.grid th {
+  border-top: 1px solid var(--tt-color-card-rule);
+  font-size: var(--tt-type-caption);
+  height: var(--tt-size-control);
+  font-weight: var(--tt-weight-heading);
+  color: var(--tt-color-muted);
+}
+
+.grid td {
+  padding: 0;
+  text-align: center;
+}
+
+.plain.plain,
+.day.day {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: var(--tt-size-target);
+  min-width: 0;
+  width: 100%;
+  border: none;
+  padding: 0;
+  color: var(--tt-color-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--tt-type-brewing);
+}
+
+.number {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: var(--tt-size-save);
+  height: var(--tt-size-save);
+  border-radius: var(--tt-radius-round);
+}
+
+.day .number {
+  color: var(--tt-color-selected-ink);
+  font-weight: var(--tt-weight-strong);
+  background: var(--tt-color-tint);
+  padding-bottom: var(--tt-space-4);
+}
+
+.calendar [aria-current='date'] > .number {
+  color: var(--tt-color-green);
+  outline: 1px solid var(--tt-color-green);
+  outline-offset: -1px;
+}
+
+.day.day:enabled:hover {
+  box-shadow: none;
+  filter: none;
+}
+
+.day:is(:hover, :focus-visible) .number {
+  outline: 1px solid var(--tt-color-green);
+}
+
+.day[aria-pressed='true'] .number {
+  background: var(--tt-color-green);
+  color: var(--tt-color-on-green);
+}
+
+.dots {
+  display: flex;
+  gap: 2px;
+  position: absolute;
+  bottom: var(--tt-space-6);
+  inset-inline: 0;
+  justify-content: center;
+}
+
+.dots i {
+  background: currentColor;
+  width: var(--tt-space-4);
+  height: var(--tt-space-4);
+  border-radius: var(--tt-radius-round);
+}
+
+.tip.tip {
+  color: var(--tt-color-ink);
+  background: var(--tt-color-panel);
+  border: 1px solid var(--tt-color-rule);
+  box-shadow: var(--tt-state-shadow);
+  padding: var(--tt-space-12) var(--tt-space-16);
+  border-radius: var(--tt-radius-panel);
+  font: var(--tt-type-body)/var(--tt-line-height-body) var(--tt-font-body);
+  max-width: min(300px, calc(100vw - 2 * var(--tt-space-16)));
+}
+
+@media (max-width: 739px) {
+  .panel.panel {
+    padding: var(--tt-space-6) var(--tt-space-12) var(--tt-space-10);
+  }
+}
+
+@media (max-width: 363px) {
+  .panel.panel {
+    padding-inline: var(--tt-space-4);
+  }
+
+  .month.month {
+    font-size: var(--tt-type-phone-card);
+  }
+
+  .number {
+    width: var(--tt-size-control);
+    height: var(--tt-size-control);
+  }
+}
+
+.hidden {
+  display: none;
+}
+.plain.plain:enabled {
+  cursor: default;
+  background: transparent;
+  box-shadow: none;
+}
+.calendar .day[aria-current='date'][aria-pressed='true'] .number {
+  outline: 1px solid var(--tt-color-on-green);
+  outline-offset: -3px;
+}
+.calendar button:focus-visible {
+  outline: 2px solid var(--tt-color-focus);
+  outline-offset: -2px;
+}

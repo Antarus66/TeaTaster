@@ -60,11 +60,11 @@
 }
 
 @media (max-width: 570px) {
-  .header h1 {
+  .header:global(.title) h1 {
     font-size: var(--tt-type-phone-page);
   }
 
-  .header {
+  .header:global(.title) {
     align-items: center;
     margin-bottom: 12px;
   }
@@ -93,5 +93,23 @@
 
   .card time {
     font-size: var(--tt-type-caption);
+  }
+}
+
+.content {
+  display: grid;
+  align-items: start;
+  gap: var(--tt-space-16);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.records {
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .content {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--tt-space-24);
   }
 }

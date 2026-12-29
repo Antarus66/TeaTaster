@@ -108,13 +108,21 @@ test('tentative fields and applied history criteria retain their IDs and page', 
   page,
 }) => {
   const requests = [];
+  const months = [];
   await currentTerms(page);
   await page.route(pattern('session/'), (r) => respond(r, session('Owner')));
   await page.route(pattern('tea-types/'), (r) => respond(r, []));
   await page.route(matches('tastings/'), (r) => {
     if (r.request().method() !== 'GET') return r.fallback();
 
-    requests.push(new URL(r.request().url()).searchParams);
+    const query = new URL(r.request().url()).searchParams;
+
+    if (query.has('start')) {
+      months.push(query);
+      return respond(r, { total: 0, results: [], aromas: [] });
+    }
+
+    requests.push(query);
 
     return respond(r, {
       total: 22,
@@ -135,11 +143,14 @@ test('tentative fields and applied history criteria retain their IDs and page', 
   await expect(aroma.locator(':checked')).toHaveText('Знятий');
   await expect(name).toHaveValue(' Mist ');
   expect(requests.map((q) => q.get('page'))).toEqual(['1', '2']);
+  expect(months).toHaveLength(1);
   await button(page, 'Застосувати').click();
   await expect(page.locator('.filters')).toContainText('Знятий');
   await choose(page, 'EN');
   await expect(page.locator('.filters')).toContainText('Retired');
   expect(requests).toHaveLength(3);
+  expect(months).toHaveLength(2);
+  expect(Object.fromEntries(months[1])).toMatchObject({ name: 'Mist', aroma: choiceId(1) });
   expect(Object.fromEntries(requests[2])).toMatchObject({
     name: 'Mist',
     aroma: choiceId(1),

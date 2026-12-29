@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { useState } from 'react';
+import { Timeline } from '@/features/history';
+import { calendarPage, calendarTypes, aromas } from '@stories/shell/calendar';
+import homeStyles from '@/features/shell/components/Home/Home.module.css';
 import { expect, waitFor, userEvent, within } from 'storybook/test';
 import { useTranslation } from 'react-i18next';
 
@@ -11,16 +13,12 @@ import { DraftContext } from '@/features/tasting';
 import { Layout } from '@/features/shell';
 import HistoryResults from '@/features/history/components/HistoryResults';
 import MemberHeading from '@/features/history/components/MemberHeading';
-import HistoryFilters, {
-  type Filters,
-} from '@/features/history/components/HistoryFilters/HistoryFilters';
 import { projectReview } from '@/shared/models/tasting';
 import { tastingDate } from '@/shared/i18n/format';
 import type { RawAroma } from '@/shared/types/wheel';
 import { ChipList, FlavorChip, Heading, Panel, Text } from '@/design-system';
 import Home from '@/pages';
 import Collection from '@/pages/collection';
-import TastingBin from '@/features/history/components/TastingBin';
 
 import { choices, comparison, spring } from '@stories/review/springMist';
 import {
@@ -59,26 +57,14 @@ const member = {
   role: 'member' as const,
 };
 
-const types = [
-  { id: 1, name: 'Oolong' },
-  { id: 2, name: 'Black' },
-];
-
-function History({
-  empty = false,
-  compact = false,
-  comparisonMode = false,
-  pending = false,
-  error = false,
-}) {
-  const [query, apply] = useState<Filters>(
-    empty
-      ? { type: '2', aroma: '0' }
+function History({ empty = false, compact = false, comparisonMode = false, calendar = false }) {
+  const initialFilters = calendar
+    ? {}
+    : empty
+      ? { type: '2', aroma: aromas[0].id }
       : compact
         ? { type: '1' }
-        : { type: '1', start: '2025-01-01' },
-  );
-  const filtered = !!Object.keys(query).length;
+        : { type: '1', start: '2025-01-01' };
   const { t, i18n } = useTranslation();
 
   if (comparisonMode) {
@@ -130,24 +116,13 @@ function History({
     );
   }
 
-  const clearFilters = () => apply({});
-
   return (
-    <>
-      <main className={`paper listing ${listingStyles.paper} ${listingStyles.listing}`}>
-        <TastingBin onRestore={noop} />
-        <MemberHeading start={noop} ready resume={noop} />
-        <HistoryFilters query={query} types={types} data={data} onApply={apply} />
-        <HistoryResults
-          data={empty && filtered ? { ...data, total: 0, results: [] } : data}
-          filtered={filtered}
-          pending={pending}
-          error={error}
-          clear={clearFilters}
-          start={noop}
-        />
-      </main>
-    </>
+    <main
+      className={`paper listing ${listingStyles.paper} ${listingStyles.listing} ${homeStyles.history}`}
+    >
+      <MemberHeading start={noop} ready resume={calendar ? undefined : noop} />
+      <Timeline start={noop} owner={member.id} initialFilters={initialFilters} today="2026-12-29" />
+    </main>
   );
 }
 
@@ -160,7 +135,7 @@ const meta = {
     // display dates and the IDs used by the wheel comparison unchanged.
     const started = new Date(spring.started_at).toISOString();
     const card = { ...spring, started_at: started };
-    const lemon = { ...choices[0], id: '5086bd2e-6454-414e-93d6-9c60ddba48c1' };
+    let failed = false;
     const archivedTea = { ...spring.tea, id: 9001, name: 'Osmanthus' };
     const teas = data.results.map((r) => ({ ...r.tea, id: r.id }));
     let nodeId = 0;
@@ -207,27 +182,20 @@ const meta = {
 
       if (key === 'wheels/current/') return wire.self('wheels/' + wheel.id + '/', wheel);
 
-      if (key === 'tea-types/') return wire.self(key, types);
+      if (key === 'tea-types/') return wire.self(key, calendarTypes);
 
       if (key.startsWith('tastings/?')) {
-        const peel = {
-          ...lemon,
-          en: 'Lemon peel',
-          ua: 'Лимонна цедра',
-          cs: 'Citronová kůra',
-          color: '#de9982',
-        };
-        const params = new URLSearchParams(key.split('?')[1]);
-        const page = Number(params.get('page') ?? 1);
-        const rows = Array.from({ length: 24 }, (_, index) => ({
-          ...card,
-          id: 24 - index,
-          choices: [index % 2 === 0 ? peel : lemon],
-        }));
-        return wire.page(key, rows.slice((page - 1) * 20, page * 20), {
-          total: rows.length,
-          aromas: [peel],
-        });
+        const bounded = new URLSearchParams(key.split('?')[1]).has('end');
+        const target = bounded ? 'month' : 'list';
+
+        if (parameters.loading === target) return new Promise<Response>(() => {});
+
+        if (parameters.failed === target && !failed) {
+          failed = true;
+          return new Response(null, { status: 503 });
+        }
+
+        return calendarPage(key, parameters.fixture);
       }
 
       if (key === 'trash/' || key === 'teas/?archived=true') {
@@ -319,12 +287,12 @@ export const RemoveLastFilter: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(chip).not.toBeInTheDocument();
     await expect(canvasElement.querySelector('.filters .pill')).toBeNull();
-    await expect(canvasElement.querySelector('.record .pill')).toBeTruthy();
+    await waitFor(() => expect(canvasElement.querySelector('.record .pill')).toBeTruthy());
   },
 };
 
-export const Loading: Story = { render: () => <History pending /> };
-export const Failure: Story = { render: () => <History error /> };
+export const Loading: Story = { parameters: { loading: 'list' } };
+export const Failure: Story = { parameters: { failed: 'list' } };
 
 export const Comparison: Story = {
   render: () => <History comparisonMode />,
@@ -556,3 +524,54 @@ export const CzechHistory: Story = {
   render: () => <Home />,
 };
 export const CzechEmpty: Story = { globals: { locale: 'cs' }, render: () => <History empty /> };
+
+export const Calendar: Story = {
+  render: () => <History calendar />,
+  parameters: { fixture: 'journal' },
+};
+export const CalendarPhone: Story = {
+  ...Calendar,
+  globals: { viewport: { value: 'phone' }, locale: 'ua' },
+};
+export const CalendarPreview: Story = {
+  ...Calendar,
+  play: async ({ canvasElement }) => {
+    const day = await within(canvasElement).findByRole('button', {
+      name: /19.*3 (tastings|дегустації|degustace)/,
+    });
+    await userEvent.hover(day);
+    await expect(await within(document.body).findByRole('tooltip')).toHaveTextContent(
+      'Golden Buds',
+    );
+  },
+};
+export const CalendarSelected: Story = {
+  ...CalendarPhone,
+  play: async ({ canvasElement }) => {
+    const day = await within(canvasElement).findByRole('button', {
+      name: /19.*3 (tastings|дегустації|degustace)/,
+    });
+    await userEvent.click(day);
+    await waitFor(() => expect(canvasElement.querySelectorAll('article')).toHaveLength(3));
+  },
+};
+export const CalendarRetry: Story = {
+  ...Calendar,
+  parameters: { fixture: 'journal', failed: 'month' },
+};
+export const CalendarLoading: Story = {
+  ...Calendar,
+  parameters: { fixture: 'journal', loading: 'month' },
+};
+export const BusyMonth: Story = { ...Calendar, parameters: { fixture: 'busy' } };
+export const EmptyMonth: Story = { ...Calendar, parameters: { fixture: 'empty' } };
+export const SixWeeks: Story = {
+  ...Calendar,
+  play: async ({ canvasElement }) => {
+    const previous = await within(canvasElement).findByRole('button', {
+      name: /Previous month|Попередній місяць|Předchozí měsíc/,
+    });
+    await userEvent.click(previous);
+    await expect(canvasElement.querySelectorAll('tbody tr')).toHaveLength(6);
+  },
+};

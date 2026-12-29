@@ -372,3 +372,14 @@ references for boards 1, 16 and 18 also differed in the Selections panel.
 Separate captures at `f4936de7` reproduced those older references. The
 reviewed replacements preserve the exact panel pixels from `e08f7720`.
 Both macOS paper variants retain the same strip and comparison rules.
+
+### Member history calendar
+
+Review boards 2, 3, 7, 14 and 17 with the calendar below the filters.
+At desktop width confirm an 880 px records column beside a 340 px panel.
+At 390 px check the first tea and date below the inline month. The active
+fixture has three sessions on 20 December and a separate outline on the 29th.
+The Black and Lemon combination has zero matches. For the live contract,
+inspect the three month reads and the exact-day case in the API report.
+`test-results/history-month.json` records the size in decoded JSON bytes for
+the 41-record fixture without storing tasting details.

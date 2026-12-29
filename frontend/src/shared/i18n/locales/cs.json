@@ -1,4 +1,20 @@
 {
+  "calendar": {
+    "name": "Kalendář degustací",
+    "previous": "Předchozí měsíc",
+    "next": "Další měsíc",
+    "reset": "Tento měsíc",
+    "day": "Den",
+    "more": "Další {{count}}",
+    "sessions_one": "{{count}} degustace",
+    "sessions_few": "{{count}} degustace",
+    "sessions_many": "{{count}} degustací",
+    "sessions_other": "{{count}} degustací",
+    "days_one": "{{count}} den",
+    "days_few": "{{count}} dny",
+    "days_many": "{{count}} dní",
+    "days_other": "{{count}} dní"
+  },
   "familyBrowser": {
     "pick": "Otevřete rodinu vůní a vyberte vůni.",
     "hold": "Intenzitu nastavíte podržením názvu vůně."

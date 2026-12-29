@@ -29,6 +29,13 @@ const variants = {
   purged: 'POST tastings/ 200',
   conflict: 'POST tastings/ 409',
   timeline: 'GET tastings/ 200',
+  month1: 'GET tastings/ 200',
+  month2: 'GET tastings/ 200',
+  month3: 'GET tastings/ 200',
+  monthDay: 'GET tastings/ 200',
+  monthInvalid: 'GET tastings/ 400',
+  monthDenied: 'GET tastings/ 403',
+  monthTrash: 'GET tastings/ 200',
   detail: 'GET tastings/{id}/ 200',
   correct: 'PATCH tastings/{id}/ 200',
   stale: 'PATCH tastings/{id}/ 412',
@@ -60,5 +67,8 @@ export function negotiatedCases() {
     cases['vendor-' + name] = [method, '/api/v2/' + path, status, media].join(' ');
   }
 
+  for (let i = 0; i < 41; i++) cases['vendor-monthSave' + i] = cases['vendor-save'];
+
+  cases.monthPlain = 'GET /api/v2/tastings/ 200 application/json';
   return cases;
 }

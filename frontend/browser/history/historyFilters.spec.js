@@ -14,7 +14,11 @@ test('staged dates and options survive rotation, apply once and preserve criteri
   await page.route(matches('tastings/'), (r) => {
     if (r.request().method() !== 'GET') return r.fallback();
 
-    requests.push(new URL(r.request().url()).searchParams);
+    const query = new URL(r.request().url()).searchParams;
+
+    if (query.has('start')) return respond(r, { total: 0, results: [], aromas: [] });
+
+    requests.push(query);
 
     return respond(r, {
       total: 22,
@@ -24,7 +28,7 @@ test('staged dates and options survive rotation, apply once and preserve criteri
   });
   await page.goto('/');
   const toggle = page.locator('.filters>button').first();
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect.poll(() => requests.length).toBe(2);
   await toggle.click();
   const form = page.getByRole('form');
@@ -80,6 +84,11 @@ test('all seven criteria remain stable across locale changes and stale results',
     if (r.request().method() !== 'GET') return r.fallback();
 
     const query = Object.fromEntries(new URL(r.request().url()).searchParams);
+
+    if (query.start && query.start !== query.end) {
+      return respond(r, { total: 0, results: [], aromas: [] });
+    }
+
     requests.push(query);
 
     if (query.name === 'Old') await delayed;
@@ -91,7 +100,7 @@ test('all seven criteria remain stable across locale changes and stale results',
     });
   });
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeVisible();
   await filter(page, 'name', 'Old');
   await expect.poll(() => requests.length).toBe(2);
   const bar = page.locator('.filters');
@@ -126,8 +135,11 @@ test('all seven criteria remain stable across locale changes and stale results',
   expect(positions[4]).toBeGreaterThan(positions[0]);
   await form.getByText('Apply').click();
   await expect(toggle).toBeFocused();
-  await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeVisible();
+  // A one-day applied interval bounds both the list and the independent month read.
+  await expect.poll(() => requests.length).toBe(4);
   expect(requests[2]).toMatchObject({ ...all, page: '1' });
+  expect(requests[3]).toEqual(requests[2]);
   const stale = page.waitForResponse((r) => r.url().includes('name=Old'));
   release();
   await (await stale).finished();
@@ -139,7 +151,7 @@ test('all seven criteria remain stable across locale changes and stale results',
     'Прибрати Оцінка · 4',
   );
   await expect(page.locator('.actions button').last()).toBeVisible();
-  expect(requests).toHaveLength(3);
+  expect(requests).toHaveLength(4);
   await toggle.click();
   await form.locator('[name=name]').fill('Discard');
   await page.keyboard.press('Escape');
@@ -161,4 +173,85 @@ test('all seven criteria remain stable across locale changes and stale results',
   await page.setViewportSize({ width: 1440, height: 900 });
   await clear.click();
   await expect(bar.locator('.pill')).toHaveCount(0);
+});
+
+test('calendar loads complete months, retries a failed continuation and pages a selected day', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-29T12:00Z'));
+  await currentTerms(page);
+  await page.route(pattern('session/'), (r) => respond(r, session('Owner')));
+  await page.route(pattern('tea-types/'), (r) => respond(r, []));
+  const sessions = Array.from({ length: 22 }, (_, index) => ({
+    id: 22 - index,
+    tracking: true,
+    choices: [],
+    started_at: index === 21 ? '2026-12-02T10:00:00Z' : '2026-12-19T13:00:00Z',
+    tea: {
+      id: 4,
+      name: index === 21 ? 'White Peony' : 'Golden Buds',
+      type: 1,
+      type_name: 'Oolong',
+      archived_at: null,
+    },
+  }));
+  let failed = false;
+  const reads = [];
+  await page.route(matches('tastings/'), (r) => {
+    const {
+      start,
+      end,
+      page: current,
+    } = Object.fromEntries(new URL(r.request().url()).searchParams);
+
+    if (start && start !== end) {
+      reads.push(current);
+
+      if (!failed && current === '2') {
+        failed = true;
+        return r.abort('failed');
+      }
+    }
+
+    const rows = sessions.filter(
+      (row) =>
+        !start || (row.started_at.slice(0, 10) >= start && row.started_at.slice(0, 10) <= end),
+    );
+    return respond(r, {
+      results: rows.slice((current - 1) * 20, current * 20),
+      total: rows.length,
+      aromas: [],
+    });
+  });
+  await page.goto('/');
+  const calendar = page.getByRole('region', { name: 'Tasting calendar' });
+  await expect(calendar.getByText('Retry')).toBeVisible();
+  await expect(page.locator('article')).toHaveCount(20);
+  await expect(calendar.locator('[aria-pressed]')).toHaveCount(0);
+  await calendar.getByText('Retry').click();
+  await expect(calendar).toContainText('22 tastings · 2 days');
+  expect(reads).toEqual(['1', '2', '1', '2']);
+  const late = calendar.getByRole('button', { name: /2 December, 1 tasting/ });
+  await late.hover();
+  await expect(page.getByRole('tooltip')).toContainText('White Peony');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  await page.mouse.move(0, 0);
+  const busy = calendar.getByRole('button', { name: /19 December, 21 tastings/ });
+  await busy.focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tooltip')).toContainText('17 more');
+  await page.keyboard.press('Enter');
+  await expect(busy).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.locator('article')).toHaveCount(1);
+  await expect(page.locator('article')).toHaveText(/Golden Buds/);
+  await page.getByRole('button', { name: /Remove Day/ }).click();
+  await expect(page.locator('article')).toHaveCount(20);
+  expect(reads).toHaveLength(4);
+  await calendar.getByRole('button', { name: 'Previous month' }).click();
+  await expect(calendar).toContainText('0 tastings · 0 days');
+  await calendar.getByText('This month').click();
+  await expect(late).toBeVisible();
 });

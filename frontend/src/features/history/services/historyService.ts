@@ -24,7 +24,11 @@ function summary(row: HistoryRow | TrashRow): Summary {
   return { ...row, tea: teaDetails(row.tea), rating: row.rating ?? null };
 }
 
-function timelineQuery(filters: Filters, page: number): HistoryQuery {
+export function timelineQuery(
+  filters: Filters,
+  page: number,
+  zone = Intl.DateTimeFormat().resolvedOptions().timeZone,
+): HistoryQuery {
   return {
     name: filters.name,
     producer: filters.producer,
@@ -34,7 +38,7 @@ function timelineQuery(filters: Filters, page: number): HistoryQuery {
     end: filters.end,
     rating: filters.rating === undefined ? undefined : Number(filters.rating),
     page,
-    zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    zone,
   };
 }
 

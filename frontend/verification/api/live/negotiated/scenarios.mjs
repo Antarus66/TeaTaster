@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 
+import { checkMonth } from '#verification/api/live/negotiated/activity.mjs';
 import { vendor } from '#verification/api/live/negotiated/cases.mjs';
 import {
   root,
@@ -135,6 +136,7 @@ export async function exerciseNegotiation(call, login, member, wheel, leaf) {
     groups: [{ number: 1, picks: [leaf], intensities: { [leaf]: 4 } }],
   };
   await submit(read, body, tea, pinned);
+  await checkMonth(call, read, body);
   await read('csrf', { omitCsrf: true });
   await read('logout');
   const guest = session(await read('guest'), null);

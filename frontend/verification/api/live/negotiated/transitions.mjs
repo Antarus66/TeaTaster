@@ -72,6 +72,10 @@ export async function lifecycle(read, id, active, move) {
   assert.deepEqual(envelope(trashed.data, self(path), stateControls(path, true)), {
     state: 'trashed',
   });
+  const month = await read('monthTrash', {
+    query: '?name=Negotiated&zone=UTC&start=2026-03-01&end=2026-03-31&page=1',
+  });
+  assert.equal(month.data.total, 0);
   const page = await read('bin');
   const old = confirmation(page, id, path, trashed.etag);
   const restore = page._items[id]._actions.restore;

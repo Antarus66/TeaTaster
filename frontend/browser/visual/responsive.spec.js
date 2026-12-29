@@ -137,7 +137,16 @@ async function member(page) {
     { id: 2, name: 'Green' },
   ]);
   await stub('teas/', { results: teas, next: null });
-  await stub('tastings/', { results: cards, aromas, total: 3 });
+  await page.route(matches('tastings/'), (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+
+    const { start, end } = Object.fromEntries(new URL(route.request().url()).searchParams);
+    const results = cards.filter(({ started_at }) => {
+      const date = started_at.slice(0, 10);
+      return (!start || date >= start) && (!end || date <= end);
+    });
+    return respond(route, { results, aromas, total: results.length });
+  });
 }
 
 async function locale(page) {
@@ -149,6 +158,7 @@ async function locale(page) {
 test('history, drawer, profile and editor match the desktop frames and reflow', async ({
   page,
 }, info) => {
+  await page.clock.setFixedTime(new Date('2026-12-29T12:00Z'));
   await member(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/new-degustation');
@@ -157,7 +167,10 @@ test('history, drawer, profile and editor match the desktop frames and reflow', 
   await filter(page, 'type', '1');
   await filter(page, 'start', '2026-11-01');
   const save = (name) => page.screenshot({ path: info.outputPath(name + '.png') });
-  await box(page.locator('.record').first(), { x: 280, width: 880, y: 193 });
+  await box(page.locator('.record').first(), { x: 98, width: 880, y: 193 });
+  const calendar = page.getByRole('region', { name: 'Tasting calendar' });
+  await box(calendar, { x: 1002, width: 340, y: 193 });
+  await expect(calendar).toContainText('2 tastings · 2 days');
   await box(page.locator('.record .pill').first(), { height: 22 });
   await expect(page.locator('.record time').first()).toHaveText('20 Dec 2026');
   await box(page.locator('.title'), { y: 76 });
@@ -413,6 +426,8 @@ test('history paging, loading failure, empty results and filter retention', asyn
     const number = params.get('page');
 
     if (state === 'failed') return route.abort();
+
+    if (params.get('end')) return respond(route, { total: 0, results: [], aromas: [] });
 
     const results =
       state === 'empty'

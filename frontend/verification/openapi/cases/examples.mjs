@@ -309,7 +309,12 @@ const successes = [
     'GET',
     'tastings/',
     200,
-    [history, { aromas: [], results: [], total: 0 }],
+    [
+      history,
+      { aromas: [], results: [], total: 0 },
+      { ...history, total: 41 },
+      { ...history, results: [{ ...history.results[0], started_at: '2026-03-29T22:00:00Z' }] },
+    ],
     [
       { ...history, total: '1' },
       { ...history, aromas: [{ ...choice, id: 'invalid' }] },

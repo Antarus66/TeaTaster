@@ -80,3 +80,4 @@ export type { CategoryDestination } from '@/design-system/organisms/AromaCircle/
 export { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 export { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
 export { ShinoShelf } from '@/design-system/wheels/designs/Shino/wheel/Shino/browser/ShinoShelf';
+export { ActivityCalendar } from '@/design-system/organisms/ActivityCalendar/ActivityCalendar';

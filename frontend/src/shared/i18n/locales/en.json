@@ -1,4 +1,20 @@
 {
+  "calendar": {
+    "name": "Tasting calendar",
+    "previous": "Previous month",
+    "next": "Next month",
+    "reset": "This month",
+    "day": "Day",
+    "more": "{{count}} more",
+    "sessions_one": "{{count}} tasting",
+    "sessions_few": "{{count}} tastings",
+    "sessions_many": "{{count}} tastings",
+    "sessions_other": "{{count}} tastings",
+    "days_one": "{{count}} day",
+    "days_few": "{{count}} days",
+    "days_many": "{{count}} days",
+    "days_other": "{{count}} days"
+  },
   "familyBrowser": {
     "pick": "Open a family and choose an aroma.",
     "hold": "Hold an aroma to set its intensity."

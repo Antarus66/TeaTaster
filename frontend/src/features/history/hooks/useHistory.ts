@@ -7,10 +7,10 @@ import type { Continuation, TimelineDocument } from '@/features/history/types/co
 import type { TimelineData } from '@/features/history/types/history.types';
 import type { Filters } from '@/features/history/models/historyFilters';
 
-export function useHistory() {
+export function useHistory(initial: Filters = {}) {
   const [revision, setRevision] = useState(0);
   const [pending, setPending] = useState(true);
-  const [query, setQuery] = useState<Filters>({});
+  const [query, setQuery] = useState<Filters>(initial);
   const [page, setPage] = useState(1);
   const [turn, setTurn] = useState<Continuation>();
   const [source, setSource] = useState<TimelineDocument>();
@@ -56,13 +56,17 @@ export function useHistory() {
   }
 
   function update(filters: Filters) {
-    setQuery(filters);
+    setQuery({ ...filters });
+    setSource(undefined);
     setTurn(undefined);
     setPending(true);
     setPage(1);
   }
 
   function refresh() {
+    setTurn(undefined);
+    setPage(1);
+    setPending(true);
     setRevision((n) => n + 1);
   }
 
@@ -76,6 +80,7 @@ export function useHistory() {
     page,
     goToPage,
     refresh,
+    revision,
     canPrevious: !!source?._links.prev,
     canNext: !!source?._links.next,
   };

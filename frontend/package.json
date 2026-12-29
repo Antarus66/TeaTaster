@@ -47,6 +47,7 @@
     "pretest": "node verification/openapi/pair.mjs"
   },
   "dependencies": {
+    "@daypicker/react": "10.0.3",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11",
     "@emotion/styled": "^11",

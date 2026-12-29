@@ -99,7 +99,9 @@ export default function Home() {
 
   if (user) {
     return (
-      <main className={`paper listing ${listingStyles.paper} ${listingStyles.listing}`}>
+      <main
+        className={`paper listing ${listingStyles.paper} ${listingStyles.listing} ${homeStyles.history}`}
+      >
         <MemberHeading resume={draft ? resume : undefined} start={startTasting} ready={ready} />
         <Timeline owner={user.id} key={user.id} start={startTasting} />
       </main>

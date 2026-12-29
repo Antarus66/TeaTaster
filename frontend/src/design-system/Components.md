@@ -487,3 +487,12 @@ TeaWheel tree. Keep the historical edition (artwork 1) on its pinned tree.
 `Organisms/Style gallery` includes current, locked and historical Lotus examples.
 Both animated and stationary samples select the same membership. Illustrated
 motifs use stable `family_key` values independently of labels or order.
+
+### ActivityCalendar
+
+Use `ActivityCalendar` for one always-open, Monday-first month. Pass a controlled
+`month` (YYYY-MM), local `today` and optional `selected` (YYYY-MM-DD), `locale`,
+localized `labels` and `summary`, and a `days` map keyed by local date. Each entry
+provides a positive count, accessible date and count label, and a read-only
+preview. Only marked dates call `onPick`. Handle toggling in the owner and
+update the display in `onMonth`. Keep the same component mounted across widths.

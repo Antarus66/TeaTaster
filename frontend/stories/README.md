@@ -315,3 +315,13 @@ Cloudy Tower** for read-only inspection. The earlier prints remain available
 for the [wheel](wheelCatalog/prints/cloudy-mountains-wheel.jpg),
 [profile](wheelCatalog/prints/cloudy-mountains-profile.jpg) and
 [tower](wheelCatalog/prints/cloudy-mountains-tower.jpg).
+
+### Tasting history calendar
+
+Use **Organisms / Activity calendar** for the shared controls, keyboard focus,
+loading and retry states. **Pages / History / Calendar** renders the member
+timeline on 29 December 2026 with 13 December tastings across nine days.
+Hover or focus 19 December to inspect the three teas. Activate it to narrow
+the cards, then remove the Day chip. Calendar Phone, Preview, Selected, Retry,
+Loading, Busy Month, Empty Month and Six Weeks cover the other states.
+The local responses apply the same date bounds and page size as member history.
