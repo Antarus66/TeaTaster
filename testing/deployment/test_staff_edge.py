@@ -1,8 +1,19 @@
 """Keep staff secrets and attempts isolated from the application origin."""
 
+import json
 import unittest
+from unittest.mock import patch
 from test_edge_cloud import HOST, ENDPOINT, CLOSED, evaluate
 from deployment.edge import staff, policy
+
+
+# Synthetic request fields only. CloudFront owns cryptographic verification.
+GRANT = {
+    "CloudFront-Policy": {"value": "synthetic-policy"},
+    "CloudFront-Signature": {"value": "synthetic-signature"},
+    "CloudFront-Key-Pair-Id": {"value": "fixture-key"},
+    "CloudFront-Hash-Algorithm": {"value": "SHA256"},
+}
 
 
 class StaffRoutes(unittest.TestCase):
@@ -18,6 +29,7 @@ class StaffRoutes(unittest.TestCase):
             broker_host="abcde12345.execute-api.eu-central-1.amazonaws.com",
             broker_policy_id="broker",
             broker_key="a" * 64,
+            operator_key_group_id="11111111-2222-4333-8444-555555555555",
         )
 
     def test_exact_paths_have_separate_cookies_and_origin_secrets(self):
@@ -37,7 +49,16 @@ class StaffRoutes(unittest.TestCase):
             [r["PathPattern"] for r in routes],
             ["/staff-access/begin", "/staff-access/finish"],
         )
+        self.assertNotIn("TrustedKeyGroups", config["DefaultCacheBehavior"])
         for route in routes:
+            self.assertEqual(
+                route["TrustedKeyGroups"],
+                dict(
+                    Enabled=True,
+                    Quantity=1,
+                    Items=[self.settings["operator_key_group_id"]],
+                ),
+            )
             self.assertEqual(route["TargetOriginId"], broker["Id"])
             self.assertEqual(route["ViewerProtocolPolicy"], "https-only")
             self.assertEqual(route["CachePolicyId"], policy.CACHING_DISABLED)
@@ -73,22 +94,90 @@ class StaffRoutes(unittest.TestCase):
                 )
             ),
             dict(broker_policy_id="app"),
+            dict(operator_key_group_id=None),
+            dict(operator_key_group_id=""),
+            dict(operator_key_group_id="*"),
+            dict(operator_key_group_id="fixture-group"),
             dict(broker_key="c" * 64),
         ):
             with self.assertRaises(ValueError):
                 staff.with_staff(**(self.settings | drift))
 
-    def test_viewer_rejects_non_post_query_and_unknown_staff_path(self):
+    def test_operator_policy_only_covers_the_short_staff_entry_window(self):
+        with patch.object(staff.time, "time", return_value=1000):
+            policy_bytes = staff.operator_policy(HOST)
+        self.assertNotIn(b" ", policy_bytes)
+        self.assertEqual(
+            json.loads(policy_bytes),
+            {
+                "Statement": [
+                    {
+                        "Resource": f"https://{HOST}/staff-access/*",
+                        "Condition": {
+                            "DateGreaterThan": {"AWS:EpochTime": 999},
+                            "DateLessThan": {"AWS:EpochTime": 1300},
+                        },
+                    }
+                ],
+            },
+        )
+        for host in ("*.example.test", "localhost", HOST + "/admin"):
+            with self.assertRaises(ValueError):
+                staff.operator_policy(host)
+
+    def test_open_and_opening_cannot_allocate_anonymous_staff_attempts(self):
+        for state in (
+            CLOSED | {"mode": "opening", "expires": 1100},
+            CLOSED | {"mode": "open"},
+        ):
+            self.assertEqual(evaluate(state)["uri"], "/api/v2/session/")
+            for path in ("/staff-access/begin", "/staff-access/finish"):
+                self.assertEqual(
+                    evaluate(state, path=path, query={})["statusCode"], 403
+                )
+                result = evaluate(state, path=path, query={}, extra_cookies=GRANT)
+                self.assertEqual(result["uri"], path)
+                self.assertNotIn("x-tea-staff-origin", result["headers"])
+
+    def test_incomplete_duplicate_or_wrong_operator_cookie_form_denied(self):
+        state = CLOSED | {"mode": "open"}
+        grants = [
+            {k: v for k, v in GRANT.items() if k != missing} for missing in GRANT
+        ] + [
+            GRANT | {"CloudFront-Policy": {"value": "a", "multiValue": [{}, {}]}},
+            GRANT | {"CloudFront-Expires": {"value": "1100"}},
+            GRANT | {"CloudFront-Hash-Algorithm": {"value": "SHA1"}},
+            GRANT | {"CloudFront-Signature": {"value": ""}},
+        ]
+        for grant in grants:
+            result = evaluate(
+                state, path="/staff-access/begin", query={}, extra_cookies=grant
+            )
+            self.assertEqual(result["statusCode"], 403)
+            self.assertNotIn("synthetic", str(result))
+
+    def test_credentialed_requests_still_require_gate_method_path_and_plain_body(self):
         state = CLOSED | {"mode": "open"}
         for path in ("/staff-access/begin", "/staff-access/finish"):
-            self.assertEqual(evaluate(CLOSED, path=path, query={})["statusCode"], 503)
-            self.assertEqual(
-                evaluate(state, path=path, method="GET", query={})["statusCode"], 403
-            )
-            self.assertEqual(evaluate(state, path=path)["statusCode"], 403)
-            result = evaluate(state, path=path, query={})
-            self.assertEqual(result["uri"], path)
-            self.assertNotIn("x-tea-staff-origin", result["headers"])
-        self.assertEqual(
-            evaluate(state, path="/staff-access/other", query={})["statusCode"], 403
-        )
+            request = dict(path=path, query={}, extra_cookies=GRANT)
+            self.assertEqual(evaluate(CLOSED, **request)["statusCode"], 503)
+            for change in (
+                {"method": "GET"},
+                {"method": "OPTIONS"},
+                {"query": {"Policy": {"value": "synthetic"}}},
+                {"path": "/staff-access/other"},
+                {"extra_headers": {"content-encoding": {"value": "gzip"}}},
+                {"extra_headers": {"content-encoding": {"value": ""}}},
+                {
+                    "extra_cookies": GRANT
+                    | {
+                        "__Host-tea_staff_attempt": {
+                            "value": "a",
+                            "multiValue": [{}, {}],
+                        }
+                    }
+                },
+            ):
+                self.assertEqual(
+                    evaluate(state, **(request | change))["statusCode"], 403
+                )
