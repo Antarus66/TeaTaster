@@ -142,7 +142,17 @@ rotation, real wake and idle behavior on the intended service before launch.
 ## Owner decisions
 
 Only the owner may dispatch **Prepare release** for a reviewed main revision.
-This begins a maintenance window, potentially covering the entire private
+Pin the last eligible successful main push by its full SHA. Verify the run,
+seven jobs, both artifact IDs and both digests. A green preview has no
+deployable image archive. Never use a PR build or substitute a newer SHA.
+The selected build must belong to the history of the dispatch commit.
+The dispatch commit must remain on protected main. Check the reviewed
+workflow hashes on the build, dispatch and current tip. An unrelated merge
+can proceed without delaying the selected build. If history or workflow
+trust changes, stop and repeat the review. The identity-only checks still
+use the exact current main SHA.
+
+Preparation begins a maintenance window that can cover the entire private
 verification period. Verify a fresh pre-change recovery point before migration.
 Keep the candidate private until the owner separately starts **Deploy production**
 for that exact candidate. Reject stale, missing or different evidence. Rollback
@@ -224,9 +234,20 @@ Never supply it to the browser, setup, retention or recovery processes.
 No privilege from bootstrap, migration or backup belongs on the serving node.
 Secrets in deployment history, stale credentials and journal access are live
 blockers. Verify historical read restrictions, CloudTrail and logs with
-canaries. Demonstrate renewable credentials for the restricted removal journal
-before relying on session credentials, including rotation without loss of
-delivery. Fail closed if the provider cannot supply those guarantees.
+canaries. Check both the controller and the private-start inspector.
+Both can read the service configuration. Stop if the provider exposes
+secrets to an unapproved identity or to a log.
+
+Follow the [journal procedure](JOURNAL.md). Use one versioned SecureString
+per entry in the journal group. Give only the API container the six
+`TEA_JOURNAL_` inputs. Replace the three fixed AWS session inputs together.
+Reject a reference shared with any other input. Keep the signing authority
+offline. Verify the [signing helper](https://docs.aws.amazon.com/rolesanywhere/latest/userguide/credential-helper.html)
+version and both published SHA-256 values when you update the image.
+Run a private delivery check across session expiry, then test replacement
+and revocation. Check that the previous identity cannot start a session.
+Confirm that an interrupted delivery leaves a pending event. Retry it
+and compare the bytes before you approve release.
 
 ## Recovery jobs
 
@@ -296,9 +317,11 @@ one of `preview`, `sessions`, `deliver` or `expire`. Follow the
 Use `TEA_JOB=retention`, the production settings module, the canonical
 origin and the direct Neon configuration. Mount only the runtime password
 at `/run/secrets/RUNTIME_PASSWORD`. Never reuse the API environment.
-The job rejects Lightsail input variables, backup credentials and extra
-secret files. Verify access to the independent removal journal before
-enabling expiration. Disable every timer during recovery.
+The job rejects `TEA_INPUT_` variables, backup credentials and extra
+secret files. Supply the journal group, `TEA_REMOVAL_BUCKET` and
+`AWS_DEFAULT_REGION=eu-central-1` only for managed `deliver` and `expire`.
+Omit them for `preview`, `sessions` and standalone Compose. Verify access
+to the independent removal journal before enabling expiration. Disable every timer during recovery.
 
 Use the [launch scope](../openspec/changes/verify-public-launch-readiness/coverage.md)
 for applicable controls. Keep the public profile in preview while a needed field

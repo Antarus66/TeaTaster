@@ -55,6 +55,12 @@ Every pre-launch and scheduled restore drill and every proposed recovery cutover
 - **THEN** reconciliation applies every subsequent removal through the verified watermark and repeating it preserves the same result
 - **AND** the erased account, removed history, former links and restored sessions cannot be used while unrelated records remain intact
 
+#### Scenario: Temporary credentials expire during journal delivery
+- **WHEN** a managed runtime session expires
+- **THEN** the API renews its restricted access before it confirms the next removal
+- **AND** a failed renewal or a rejected certificate prevents acknowledgment without losing pending removals
+- **AND** the next attempt checks the stored bytes and cannot replace an existing event
+
 #### Scenario: Incomplete reconciliation
 - **WHEN** the watermark is unavailable, behind the restored state or inconsistent with a missing, altered or out-of-order event, or session invalidation fails
 - **THEN** recovery fails without advancing the verified drill receipt or admitting traffic and the original installation remains intact

@@ -12,6 +12,12 @@ host = production_host(os.environ)
 job = os.environ["TEA_JOB"]
 if job == "api":
     inputs = serving_inputs(os.environ)
+    if os.environ.get("TEA_DATABASE") == "neon":
+        from .journal_identity import validate_client
+
+        if not os.environ.get("TEA_REMOVAL_BUCKET"):
+            raise ValueError("TEA_REMOVAL_BUCKET")
+        validate_client(os.environ)
     password = inputs["RUNTIME_PASSWORD"]
 elif job == "migrate":
     password = credentials(["MIGRATE_PASSWORD"])["MIGRATE_PASSWORD"]

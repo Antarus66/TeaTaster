@@ -37,7 +37,15 @@ def invoke(intent, context, bindings, settings):
         store.target,
         context.invoked_function_arn.split(":")[4],
     )
-    report = launch(intent, env, reader, store, bindings.site, coordination)
+    report = launch(
+        intent,
+        env,
+        reader,
+        store,
+        bindings.site,
+        coordination,
+        milliseconds=context.get_remaining_time_in_millis,
+    )
     return report | dict(
         run_url=f"https://github.com/{REPO}/actions/runs/{intent['run']}"
     )

@@ -13,6 +13,7 @@ from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 from fixtures import ROOT
+from journal_fixture import journal_inputs
 
 sys.path.insert(0, str(ROOT / "deployment"))
 from cloud import API_KEYS
@@ -40,10 +41,7 @@ def reference(name):
 REFS = {
     "origin": reference("origin"),
     "api": {key: reference(key) for key in API_KEYS},
-    "journal": {
-        key: reference(key)
-        for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN")
-    },
+    "journal": {key: reference(key) for key in journal_inputs()},
 }
 
 
@@ -402,9 +400,14 @@ class PrivateJobChecks(unittest.TestCase):
                     dict(ARN=arn, Type="SecureString", Version=1) for arn in Names
                 ]
             )
+            self.site.read.side_effect = lambda ref: journal_inputs().get(
+                ref["arn"].split("/")[-1], "synthetic-marker"
+            )
             self.site.secrets()
             self.assertIs(live.call_args.kwargs["WithDecryption"], False)
-            self.assertEqual(self.site.read.call_count, len(API_KEYS) + 4)
+            self.assertEqual(
+                self.site.read.call_count, len(API_KEYS) + len(REFS["journal"]) + 1
+            )
         self.assertEqual(len(self.markers), 5)
 
     def test_alert_is_derived_from_reviewed_meters_only(self):
@@ -440,6 +443,15 @@ class PrivateJobChecks(unittest.TestCase):
             self.assertEqual(job.handler(self.event, self.context), {"blocked": True})
         send.assert_called_once()
 
+    def test_reused_journal_parameter_cannot_reach_another_recipient(self):
+        refs = REFS | {"origin": REFS["journal"]["TEA_JOURNAL_PRIVATE_KEY"]}
+        source = {"data": dict(credential_version="v", references=refs)}
+        with self.assertRaises(ValueError):
+            job.credentials(
+                source, ["v", digest(refs)], self.clients.__getitem__, ACCOUNT
+            )
+        self.clients["ssm"].get_parameters.assert_not_called()
+
     def test_metadata_batches_respect_the_ten_name_limit(self):
         refs = REFS | {"api": {f"key{i}": reference(f"key{i}") for i in range(11)}}
         source = {"data": dict(credential_version="v", references=refs)}
@@ -452,7 +464,7 @@ class PrivateJobChecks(unittest.TestCase):
                 source, ["v", digest(refs)], self.clients.__getitem__, ACCOUNT
             )
         )
-        self.assertEqual([len(c.kwargs["Names"]) for c in live.call_args_list], [10, 5])
+        self.assertEqual([len(c.kwargs["Names"]) for c in live.call_args_list], [10, 8])
         self.assertTrue(
             all(c.kwargs["WithDecryption"] is False for c in live.call_args_list)
         )

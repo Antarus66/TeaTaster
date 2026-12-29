@@ -17,6 +17,12 @@ Each protected workflow SHALL obtain only the authority for its reviewed reposit
 - **WHEN** the issuer, audience, owner, repository, branch, workflow or environment differs from the approved identity
 - **THEN** access is denied before any privileged operation
 
+#### Scenario: Journal identity rotation
+- **WHEN** the operator replaces the certificate for the application journal
+- **THEN** the new identity can read and conditionally create only removal events
+- **AND** the previous identity cannot start another session after revocation
+- **AND** failure to verify the identity, its isolation or its expiry prevents activation
+
 ### Requirement: Database credential isolation
 The service SHALL bind database access to a verified endpoint and distinct setup, migration, runtime and backup privileges without revealing credentials in operational output.
 

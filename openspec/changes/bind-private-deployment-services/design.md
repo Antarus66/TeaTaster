@@ -17,6 +17,16 @@ Prove each workload can reach exactly its intended resources. Distinguish local 
 5. **Keep the provider implementation independent.** Build deployment/provider/tea_host as a standalone Lambda layer from a reviewed revision. Pin its digest outside Git. Exclude it from controller ZIPs and application images. Review tea_host.bindings() against release_runtime.invoke and controller.Controls. Supply storage, github_token(), protections(revision, environment) and site. Test the six request fields owner, action, run, candidate, revision and ci. Reject extras. Obtain an independent read-only GitHub credential, verify dispatch actor and trigger, protected main, workflow pins, CI and artifact provenance. Bind the exact invoked version ARN and reviewed ZIP and layer hashes. Test version matching before allowing callers.
 6. **Observe actual effects.** Implement site checks for cost, quota, configuration, restricted credentials, closure and drain, backup, one-shot setup, private readiness, recovery, admission and smoke checks. Exercise traffic-changing operations only against isolated substitutes. Use a clean disposable registration worker for verified image bytes because the controller must remain independent of Docker. Compare returned IDs with provider digests. Initialize the evidence lock once with setup authority after independently confirmed closure. Conditional updates must reject races. Never initialize on read failure.
 
+7. **Separate the removal journal identity.** Bind one client certificate
+   to one trust anchor, profile and role in Frankfurt. Restrict its role
+   to conditional creation and readback under the removal prefix.
+   Deny access to verified heads, backup contents and release records.
+   Check the certificate identity and the account before use. Keep the
+   signing key for the authority offline. Use separate approval for live
+   keys, grants and provider changes. Revoke the previous identity after
+   the replacement passes a delivery check. Account for existing sessions
+   during revocation. Verify history and log redaction with harmless markers.
+
 ## Risks / Trade-offs
 
 - Partial setup or timeout → keep release disabled, reconcile provider state before retry and reject missing observations. Bound worker duration, temporary storage and costs.

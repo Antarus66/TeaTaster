@@ -12,10 +12,11 @@ from .authority_checks import require
 
 
 class Worker:
-    def __init__(self, service, profile, read):
+    def __init__(self, service, profile, read, check=None):
         self.service = service
         self.profile = profile
         self.read = read
+        self.check = check
         self.session = None
         self.loaded = {}
         self.pushed = set()
@@ -24,6 +25,8 @@ class Worker:
 
     def remaining(self):
         left = self.deadline - time.monotonic()
+        if self.check is not None:
+            left = min(left, self.check())
         if left <= 0:
             raise TimeoutError("Registration expired")
         return min(left, 120)
@@ -34,6 +37,7 @@ class Worker:
         context = ssl.create_default_context()
         raw = socket.create_connection((host, 443), timeout=self.remaining())
         try:
+            raw.settimeout(self.remaining())
             self.session = context.wrap_socket(raw, server_hostname=host)
         except BaseException:
             raw.close()
@@ -66,10 +70,11 @@ class Worker:
             size = path.stat().st_size
             require(0 < size <= 2**31)
             with path.open("rb") as stream:
-                msg.update(
-                    size=size,
-                    checksum=hashlib.file_digest(stream, "sha256").hexdigest(),
-                )
+                checksum = hashlib.sha256()
+                while chunk := stream.read(1024**2):
+                    self.remaining()
+                    checksum.update(chunk)
+                msg.update(size=size, checksum=checksum.hexdigest())
                 stream.seek(0)
                 self.send(json.dumps(msg).encode() + b"\n")
                 while chunk := stream.read(1024**2):
@@ -82,6 +87,7 @@ class Worker:
             chunk = self.session.recv(1024)
             require(bool(chunk) and len(data) + len(chunk) <= 2048)
             data.extend(chunk)
+        self.remaining()
         require(json.loads(data, object_pairs_hook=unique) == dict(msg, verified=True))
 
     def load_verified(self, path, image_id):

@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from fixtures import ROOT
+from journal_fixture import journal_inputs
 
 sys.path.insert(0, str(ROOT / "deployment"))
 from cloud import (
@@ -229,14 +230,36 @@ class Launch(unittest.TestCase):
         creds = dict(
             origin=secrets.token_hex(32),
             api={k: secrets.token_hex(32) for k in API_KEYS},
-            journal=dict.fromkeys(
-                ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"],
-                "fixture",
-            ),
+            journal=journal_inputs(),
         )
         with self.assertRaises(ValueError):
             deployment(config | {"canary_verified": False}, images, creds)
         desired = deployment(config, images, creds)
+        fixed = dict.fromkeys(
+            ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"),
+            "old-session",
+        )
+        for invalid in (
+            fixed,
+            creds["journal"] | fixed,
+            *(creds["journal"] | {key: ""} for key in journal_inputs()),
+            creds["journal"] | {"TEA_JOURNAL_CLIENT": "other"},
+            creds["journal"]
+            | {"TEA_JOURNAL_ROLE_ARN": "arn:aws:iam::123456789012:role/admin"},
+            *(
+                creds["journal"] | {key: value.replace("123456789012", "999999999999")}
+                for key, value in journal_inputs().items()
+                if "rolesanywhere" in value
+            ),
+        ):
+            with self.assertRaises(ValueError):
+                deployment(config, images, creds | {"journal": invalid})
+        with self.assertRaises(ValueError):
+            deployment(config | {"region": "eu-west-1"}, images, creds)
+        for key, value in creds["journal"].items():
+            self.assertEqual(desired["containers"]["api"]["environment"][key], value)
+            for name in ("web", "gateway"):
+                self.assertNotIn(value, str(desired["containers"][name]))
         edge = desired["publicEndpoint"]
         self.assertEqual(edge["containerName"], "gateway")
         self.assertEqual(edge["healthCheck"]["path"], "/healthz")
@@ -252,7 +275,9 @@ class Launch(unittest.TestCase):
         flag_key = secrets.token_hex(32)
         flagged["api"]["LAUNCHDARKLY_SDK_KEY"] = flag_key
         recipients = deployment(config, images, flagged)["containers"]
-        self.assertEqual(serving_inputs(recipients["api"]["environment"]), flagged["api"])
+        self.assertEqual(
+            serving_inputs(recipients["api"]["environment"]), flagged["api"]
+        )
         for recipient in ("web", "gateway"):
             self.assertNotIn(flag_key, str(recipients[recipient]))
         flagged["api"]["LAUNCHDARKLY_SDK_KEY"] = "invalid"
