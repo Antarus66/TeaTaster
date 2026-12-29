@@ -1,6 +1,6 @@
 """Owner-authorized orchestration. Privileged provider clients are injected by setup."""
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -105,9 +105,10 @@ class Controls:
                 self.github, self.revision, archive, Path(folder), self.manifest, now()
             )
             self.guard()
-            self.names, self.digests = register(
-                self.site.worker, self.site.lightsail, self.store.target, ids, images
-            )
+            with closing(self.site.worker) as worker:
+                self.names, self.digests = register(
+                    worker, self.site.lightsail, self.store.target, ids, images
+                )
         self.guard()
         self.revalidate_build()
         return self.names

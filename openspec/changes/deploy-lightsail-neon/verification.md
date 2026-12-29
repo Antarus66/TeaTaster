@@ -266,3 +266,45 @@ the previous authority, current mail records and validation CNAME intact.
   [package hashes](../prepare-first-production-release/verification.md#package-review)
   for an offline review. The verified archives contain 19 controller, four
   layer and three worker Python files. No package was uploaded or activated.
+
+## 29 December 2026 · access and CI
+
+This checkpoint supersedes the earlier account challenges and deferred
+branch protection. It covers 1.1 and 6.1. It grants no release authority.
+
+- Repeated offline preflight and domain preview on clean protected main
+  `201e4c11`. Both withheld authorization. Compared the remote, repository
+  and owner IDs, region, account access, MFA, recovery, registration and
+  renewal. Saved private DNS, TTL, DNSSEC, rollback and cost records.
+- GitHub required up-to-date pull requests with **Tea Taster CI** and
+  **Frontend architecture** from GitHub Actions, including for admins.
+  The sole writer has no independent reviewer. All four environments
+  allow main only. Paid Actions usage was blocked and billed usage
+  remained within the limit at inspection. Recheck after usage posts.
+- [PR 3](https://github.com/Antarus66/TeaTaster/pull/3) deliberately omitted
+  a reviewed API operation. The [failed run](https://github.com/Antarus66/TeaTaster/actions/runs/52586084232)
+  blocked the merge. The test branch was closed without merging.
+  [PR 2](https://github.com/Antarus66/TeaTaster/pull/2) included PR 1.
+  All seven [main checks](https://github.com/Antarus66/TeaTaster/actions/runs/52586739579)
+  passed. The preview emitted a contract receipt only.
+- [PR 4](https://github.com/Antarus66/TeaTaster/pull/4) passed its
+  [seven checks](https://github.com/Antarus66/TeaTaster/actions/runs/52588498201).
+  It separates manual recovery from recurring work and fixes repository
+  lookup. The [protected push](https://github.com/Antarus66/TeaTaster/actions/runs/52591713970)
+  passed all seven checks and produced only the expected contract receipt.
+  Repeat on the current revision before preparation.
+- Registered the GitHub OIDC issuer and checked the four destination
+  settings. The local role templates matched the workflow names and
+  issuer claim names. No workload role was granted. Keep 6.2–6.5 and
+  6.8 open for actual charges, alerts, scoped access and live tests.
+
+### Offline provider checks after the protected push
+
+The combined suite passed 158 tests. An incomplete operation map now
+blocks before the credential read or service mutation. A registry timeout
+after three loads closes the registration connection before maintenance.
+The local worker accepted one TLS connection with a temporary test
+certificate. It rejected a wrong ticket, nonprivate addresses and failed
+handshakes. The test simulated image registration. The real listener,
+certificate, versioned job handlers and independent teardown still need
+installation and provider checks.

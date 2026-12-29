@@ -5,16 +5,13 @@ mail routing and sign-in callbacks. These values still need verification.
 
 ## Setup checkpoint
 
-On 28 December 2026 read-only inspection found public repository
-Antarus66/TeaTaster, ID 451509933, owner 7629380. The main branch at
-024489a644493a2237e4de6a13024940725801d2 had no branch protection.
-These local changes have no remote CI result. Before applying anything
-read the repository and main branch APIs again. Inspect actual writers,
-rules, environment restrictions, billed usage and available reviewers.
-The December access review found only the owner, no pending invitations,
-no deploy keys and no installed repository apps. The existing public main
-passed all seven checks. Verify the integrated revision separately.
-Stop if either numeric ID changes or trusted workflow protection is missing.
+On 29 December 2026 the public repository Antarus66/TeaTaster, ID
+451509933, owner 7629380, required current PR checks on main. The rule
+also applied to administrators. [Verification](../openspec/changes/deploy-lightsail-neon/verification.md)
+records the passing and blocked merges. Recheck the sole writer, exact
+GitHub Actions checks, branch rules, environments, billed usage and latest
+push before each release. Stop if either numeric ID changes or trusted
+workflow protection is missing.
 
 The [operator record](operator.json) contains the approved public fields.
 The registered office matches the Czech [ARES record](https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/29629594)
@@ -174,25 +171,27 @@ region and transfer against the same candidate. A local run grants no approval.
 
 ## Enablement remains blocked
 
-PR checks can run with no cloud identity. **Do not enable either privileged
-switch yet.** The checkout supplies GitHub-side workflows, a locally tested
-[release controller](DELIVERY.md) and recovery operations. No production controller endpoint,
-deployment credentials, edge binding, independent alerts or storage have
-been installed. A preview of the legal text builds for CI and yields no
-eligible image archive. The first public document release needs the approved
+PR checks can run without cloud access. **Keep release, recovery and
+recurring recovery disabled.** The GitHub issuer and the four main-only
+environment destinations are configured. They grant no deployment rights.
+Check existing storage and notification settings before any setup. Verify
+the roles, numbered controllers and jobs, disposable worker, recovery
+delivery and closed edge before enabling each path. Follow
+[delivery](DELIVERY.md) and the [recovery activation procedure](DRILL.md#separate-rehearsal-and-recurring-operation).
+Preview notices yield no eligible image archive. The first public document release needs the approved
 versioned public.json and matching source snapshots in both images.
 
 Before enablement the agent reads the owner and repository IDs, protected
 ref, audiences, reviewer availability and permissions back from the provider.
-Select the common approved region. Create restricted environments tea-prepare,
+Confirm the approved region in the restricted environments tea-prepare,
 tea-admission, tea-backup and tea-drill. Pin the approved reusable workflow
 identity in AWS trust. Check that the OIDC subject is unique to this
 repository and environment, audience is sts.amazonaws.com, owner and actor
 are correct for release roles, and the trusted ref and caller cannot be
 substituted. Test denied assumptions with synthetic inputs. Restrict changes
 to workflow definitions and protected environment variables. If the provider
-cannot enforce that boundary leave TEA_RELEASE_ENABLED and TEA_RECOVERY_ENABLED
-unset. Branch protection alone does not establish this trust.
+cannot enforce that boundary leave TEA_RELEASE_ENABLED, TEA_RECOVERY_ENABLED
+and TEA_RECOVERY_SCHEDULE_ENABLED unset. Branch protection alone does not establish this trust.
 
 Set TEA_REGION, TEA_AWS_ACCOUNT and the individual TEA_ROLE_ARN in each
 protected environment. The two release roles may invoke only their own

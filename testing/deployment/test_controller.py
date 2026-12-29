@@ -648,6 +648,27 @@ class Controller(unittest.TestCase):
         with self.assertRaises(ValueError):
             builds.selected(self.github, REV, self.clock)
 
+    def test_registry_lookup_failure_closes_worker_before_maintenance(self):
+        self.site.lightsail.get_container_images.side_effect = TimeoutError
+        with self.assertRaises(TimeoutError):
+            self.invoke()
+        worker = self.site.worker
+        self.assertEqual(worker.load_verified.call_count, 3)
+        worker.push.assert_not_called()
+        worker.close.assert_called_once_with()
+        for call in worker.load_verified.call_args_list:
+            self.assertFalse(call.args[0].exists())
+        self.site.close_and_drain.assert_not_called()
+
+    def test_successful_registration_closes_worker_before_maintenance(self):
+        def drain(name):
+            self.assertEqual(self.site.worker.push.call_count, 3)
+            self.site.worker.close.assert_called_once_with()
+            return self.close(name)
+
+        self.site.close_and_drain.side_effect = drain
+        self.assertEqual(self.invoke()["state"], "private")
+
     def test_reject_stale_contract_or_mutable_registry(self):
         self.manifest["input"] = "e" * 64
         with self.assertRaises(ValueError):
@@ -660,6 +681,7 @@ class Controller(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             self.invoke(run=13)
+        self.site.worker.close.assert_called_once_with()
         self.site.close_and_drain.assert_not_called()
 
     def test_stale_preview_and_extra_artifact_files(self):
