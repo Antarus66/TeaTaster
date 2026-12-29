@@ -1,5 +1,5 @@
 name: Prepare release
-run-name: tea prepare ${{ inputs.revision }} ${{ inputs.maintenance && 'maintenance' || 'declined' }}
+run-name: ${{ inputs.identity_only && format('tea identity tea-prepare {0}', github.sha) || format('tea prepare {0} {1}', inputs.revision, inputs.maintenance && 'maintenance' || 'declined') }}
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +9,11 @@ on:
         required: true
       maintenance:
         description: I authorize a maintenance window and private preparation
+        type: boolean
+        default: false
+        required: true
+      identity_only:
+        description: Check AWS identity only with maintenance off and the current main SHA
         type: boolean
         default: false
         required: true
@@ -23,4 +28,4 @@ jobs:
     with:
       revision: ${{ inputs.revision }}
       maintenance: ${{ inputs.maintenance }}
-      action: prepare
+      action: ${{ inputs.identity_only && 'check-prepare' || 'prepare' }}
