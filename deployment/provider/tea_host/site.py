@@ -282,23 +282,39 @@ class Site:
         require(time.time() < self.manifest["expires"])
         response = self.lightsail.create_container_service_deployment(**desired)
         require(response["containerService"]["containerServiceName"] == self.service)
-        return self.job("private_start", self.manifest["deployment"]) is True
+        # Do not retry the create request. Poll only an independently confirmed
+        # activation of this exact candidate while its gate stays closed.
+        deadline = time.monotonic() + 180
+        while time.monotonic() < deadline:
+            require(self.gate() == (replacement, etag))
+            status = self._reviewed_job("private_start", candidate)
+            if status is True:
+                require(
+                    time.monotonic() < deadline and self.gate() == (replacement, etag)
+                )
+                return True
+            require(status == "pending")
+            time.sleep(5)
+        raise ValueError("Private startup timed out")
 
     def observe(self, observation, manifest, version):
         require(manifest == self.manifest and type(version) is int and version > 0)
-        return self.job("observe", observation, digest(manifest), version) is True
+        return (
+            self._reviewed_job("observe", observation, digest(manifest), version)
+            is True
+        )
 
     def setup_receipt(self, job, identity):
-        return self.job("setup_receipt", job, digest(identity))
+        return self._reviewed_job("setup_receipt", job, digest(identity))
 
     def private_readiness(self, identity):
-        return self.job("ready", digest(identity)) is True
+        return self._reviewed_job("ready", digest(identity)) is True
 
     def verify_recovery(self, identity):
         return self.job("recovery", digest(identity)) is True
 
     def compatible(self, identity, action):
-        return self.job("compatible", digest(identity), action) is True
+        return self._reviewed_job("compatible", digest(identity), action) is True
 
     def authority_current(self, event, identity):
         return (

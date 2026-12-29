@@ -338,11 +338,32 @@ class SiteChecks(unittest.TestCase):
             return {"ETag": "2"}
 
         self.edge.put_key.side_effect = change
-        self.assertTrue(self.site.start_private(desired))
+        self.results["private_start"] = "pending"
+        with patch(
+            "provider.tea_host.site.time.sleep",
+            side_effect=lambda seconds: self.results.update(private_start=True),
+        ) as sleep:
+            self.assertTrue(self.site.start_private(desired))
+            sleep.assert_called_once_with(5)
         with self.assertRaises(ValueError):
             self.site.start_private(desired)
         self.start.assert_called_once_with(**desired)
         self.edge.put_key.assert_called_once()
+
+    def test_private_activation_never_retries_the_write_on_timeout(self):
+        desired = self.prepare_closed()
+        self.site.manifest["deployment"] = "d" * 64
+        self.profile["config"]["deployment"] = "d" * 64
+        desired["containers"]["gateway"]["environment"]["TEA_DEPLOYMENT"] = "d" * 64
+        self.results["private_start"] = "pending"
+        with (
+            patch("provider.tea_host.site.time.sleep"),
+            patch("provider.tea_host.site.time.monotonic", side_effect=[0, 5, 181]),
+            self.assertRaisesRegex(ValueError, "timed out"),
+        ):
+            self.site.start_private(desired)
+        self.start.assert_called_once_with(**desired)
+        self.edge.put_key.assert_not_called()
 
     def test_prepare_rejects_changed_gate_or_gateway_before_write(self):
         desired = self.prepare_closed()

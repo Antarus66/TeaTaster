@@ -569,6 +569,7 @@ class PrivateJobChecks(unittest.TestCase):
                     "authority_checks.py",
                     "authority.py",
                     "dispatch.py",
+                    "inspection.py",
                     "github_reader.py",
                 },
             )

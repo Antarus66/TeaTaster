@@ -14,6 +14,11 @@ from github_reader import GitHub
 from costs import estimate, pressure
 from journal import unique
 
+if __package__:
+    from . import inspection
+else:
+    import inspection
+
 HEX = r"[a-f0-9]{64}"
 LABEL = r"[a-zA-Z0-9._-]{1,80}"
 REGION = "eu-central-1"
@@ -202,6 +207,11 @@ OPERATIONS = {
     "allowances": ((), allowances),
     "alert": ((HEX,), alert),
     "credentials": ((LABEL, HEX), credentials),
+    "private_start": ((HEX,), inspection.private_start),
+    "setup_receipt": (("provision|migrate", HEX), inspection.setup_receipt),
+    "observe": (("|".join(inspection.OBSERVATIONS), HEX, int), inspection.observe),
+    "ready": ((HEX,), inspection.ready),
+    "compatible": ((HEX, "publish|rollback"), inspection.compatible),
     "authority": ((r"[1-9][0-9]*", "publish|rollback", HEX, HEX), authority),
 }
 
@@ -252,7 +262,13 @@ def validate(event, context, env):
         require(args[-2:] == [env["TEA_REVISION"], env["TEA_CONFIGURATION_SHA256"]])
         args = args[:-2]
     require(len(args) == len(patterns))
-    require(all(matches(pattern, value) for pattern, value in zip(patterns, args)))
+    for pattern, value in zip(patterns, args):
+        if pattern is int:
+            require(type(value) is int and value > 0)
+        elif pattern is dict:
+            require(isinstance(value, dict) and bool(value))
+        else:
+            require(matches(pattern, value))
     require(matches("[a-f0-9]{40}", env["TEA_REVISION"]))
     require(operation != "reviewed" or args[0] == env["TEA_REVISION"])
     require(matches(HEX, env["TEA_CONFIGURATION_SHA256"]))
