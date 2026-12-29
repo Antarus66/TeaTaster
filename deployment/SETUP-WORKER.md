@@ -41,6 +41,55 @@ The module has no public entry point and grants no authority.
    check only. Never accept caller-provided source data or retry an
    uncertain result.
 
+## Verify the preceding operations
+
+For `provision` and `migrate`, pin exactly these fields in the protected
+`data.relay` object before removing it for worker execution.
+
+| Field | Verified value |
+| --- | --- |
+| `bucket`, `edge` | Same release bucket and closed gate store ARN as the drain job |
+| `registry_digest` | Registry digest of the reviewed API image |
+| `locations` | Same independent observation sites as the drain job |
+| `sources` | Map of preceding operation names to [relay.digest](provider/relay.py) of each complete approved source record, including its relay settings if present |
+
+Pin `drain`, `backup` and exactly one of `empty` or `verify_backup`. For
+`migrate` also pin `provision`. Build the records in that order. Rebuild
+dependent pins after a change. The relay takes the stage, run, gate digest,
+database fingerprint and the original 32-character lowercase hex drain
+challenge before the three worker arguments below. Supply the same challenge
+on submit and poll. The challenge selects protected evidence. It does not
+give permission to run a job.
+
+Use the prefix `maintenance/<service>/<run>/` in the release bucket.
+Give the setup relay and matching disposable worker only `s3:GetObject`
+on the following additional keys for that run. Preserve the existing
+owner, version, checksum, encryption and write restrictions.
+
+| Prefix | Required objects |
+| --- | --- |
+| `drain/<challenge>/` | `request.json` and `result.json` |
+| `backup/` | `request.json`, `claimed.json` and `result.json` |
+| `empty/` for a first installation | `request.json`, `claimed.json` and `result.json` |
+| `verify_backup/` for a snapshot | `result.json` |
+| `provision/` for migration only | `request.json`, `claimed.json` and `result.json` |
+
+Only the [independent backup verifier](DRILL.md#release-verification-jobs)
+may conditionally create `verify_backup/result.json`. Allow it a single
+`s3:PutObject` with AES256, SHA-256 and `If-None-Match: *` after verification.
+The marker binds the exact receipt digest, decision run, database, revision,
+configuration, source and completion time. Setup needs no archive access.
+
+The relay verifies the same decision and lock versions, closed gate and
+ETag, database, revision and configuration. It checks the drain observation
+within 60 seconds of its request and each completed worker step within its
+original 180 seconds. The active decision must still be valid. Migration
+requires the matching provision label, registry digest, Docker image ID,
+challenge, worker claim and successful result. The relay pins the contents
+and versions of the earlier objects and checks them around the one-use claim,
+execution and result. A missing, changed or conflicting object blocks the
+operation. Measure the extra reads against the live timeout before activation.
+
 ## Worker inputs
 
 Call `execute(record, args, client, account)` after removing the relay's
