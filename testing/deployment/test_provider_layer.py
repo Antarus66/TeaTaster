@@ -17,6 +17,23 @@ from provider.tea_host import Authority, Evidence, parameter
 ENV = "tea-prepare"
 ACCOUNT = "123456789012"
 REGION = "eu-central-1"
+FUNCTION = f"arn:aws:lambda:{REGION}:{ACCOUNT}:function:"
+
+
+def job_targets(environment):
+    # Independent inventory of controller calls, including both failure paths.
+    common = (
+        "reviewed allowances alert credentials observe fenced drain "
+        "setup_receipt ready recovery"
+    )
+    specific = {
+        "tea-prepare": "backup empty verify_backup provision migrate private_start",
+        "tea-admission": "compatible authority smoke",
+    }
+    return {
+        name: FUNCTION + "tea-job-" + name.replace("_", "-") + ":5"
+        for name in (common + " " + specific[environment]).split()
+    }
 
 
 class AuthorityChecks(unittest.TestCase):
@@ -154,22 +171,7 @@ class SiteChecks(unittest.TestCase):
             service="tea",
             config=config,
             edge=f"arn:aws:cloudfront::{ACCOUNT}:key-value-store/sample",
-            jobs=dict.fromkeys(
-                (
-                    "allowances",
-                    "reviewed",
-                    "credentials",
-                    "smoke",
-                    "provision",
-                    "fenced",
-                    "verify_backup",
-                    "recovery",
-                    "observe",
-                    "private_start",
-                    "authority",
-                ),
-                arn + "tea-job-test:5",
-            ),
+            jobs=job_targets(ENV),
             credential_version="v2",
         )
         self.site = Site(self.profile, self.aws.__getitem__, self.read)
@@ -275,10 +277,64 @@ class SiteChecks(unittest.TestCase):
             self.site.gate()
         self.edge.put_key.assert_not_called()
 
+    def test_validate_all_targets_before_connecting(self):
+        from provider.tea_host.site import Site
+
+        clients = Mock()
+        for role, foreign in (("tea-prepare", "smoke"), ("tea-admission", "migrate")):
+            profile = self.profile | {"controller": FUNCTION + role + ":3"}
+            jobs = job_targets(role)
+            for name in jobs:
+                incomplete = jobs.copy()
+                del incomplete[name]
+                with (
+                    self.subTest(role=role, missing=name),
+                    self.assertRaises(ValueError),
+                ):
+                    Site(profile | {"jobs": incomplete}, clients, self.read)
+            for invalid in (
+                None,
+                list(jobs),
+                jobs | {foreign: jobs["reviewed"]},
+                jobs | {"unexpected": jobs["reviewed"]},
+            ):
+                with (
+                    self.subTest(role=role, invalid=invalid),
+                    self.assertRaises(ValueError),
+                ):
+                    Site(profile | {"jobs": invalid}, clients, self.read)
+            target = jobs["recovery"]
+            for arn in (
+                None,
+                target.replace(REGION, "eu-west-1"),
+                target.replace(ACCOUNT, "012345678901"),
+                target.replace("tea-job-", "tea-"),
+                target.removesuffix(":5"),
+                target.replace(":5", ":$LATEST"),
+                target.replace(":5", ":0"),
+            ):
+                with self.subTest(role=role, arn=arn), self.assertRaises(ValueError):
+                    Site(
+                        profile | {"jobs": jobs | {"recovery": arn}}, clients, self.read
+                    )
+        clients.assert_not_called()
+        self.read.assert_not_called()
+
+    def test_selected_targets_cannot_change_after_validation(self):
+        original = self.profile["jobs"]["allowances"]
+        self.profile["jobs"]["allowances"] = FUNCTION + "tea-job-other:5"
+        self.site.allowances()
+        self.assertEqual(self.client.invoke.call_args.kwargs["FunctionName"], original)
+
     def test_admission_and_smoke(self):
+        from provider.tea_host.site import Site
+
         with self.assertRaises(ValueError):
             self.site.smoke("key")
-        self.site.prepare = False
+        self.profile.update(
+            controller=FUNCTION + "tea-admission:3", jobs=job_targets("tea-admission")
+        )
+        self.site = Site(self.profile, self.aws.__getitem__, self.read)
         with self.assertRaises(ValueError):
             self.site.start_private({"serviceName": "tea"})
         self.aws["lightsail"].create_container_service_deployment.assert_not_called()
@@ -455,9 +511,8 @@ assert "image_worker" not in sys.modules
 
 
 class FactoryChecks(unittest.TestCase):
-    def test_scoped_profile_and_early_version_failure(self):
+    def setUp(self):
         import json
-        from provider.tea_host import bindings
         from types import SimpleNamespace
 
         arn = f"arn:aws:lambda:{REGION}:{ACCOUNT}:function:tea-prepare:3"
@@ -479,6 +534,7 @@ class FactoryChecks(unittest.TestCase):
             reviewers_unavailable=True,
             edge=f"arn:aws:cloudfront::{ACCOUNT}:key-value-store/sample",
             github=dict(arn=prefix + "read", version=2),
+            jobs=job_targets(ENV),
         )
         ssm = Mock()
 
@@ -499,19 +555,47 @@ class FactoryChecks(unittest.TestCase):
         sdk = Mock()
         sdk.client.side_effect = lambda name, **kwargs: ssm if name == "ssm" else Mock()
         modules = {"boto3": sdk, "botocore.config": SimpleNamespace(Config=Mock())}
-        with patch.dict(sys.modules, modules), patch.dict(
-            "os.environ", env, clear=True
+        self.enterContext(patch.dict(sys.modules, modules))
+        self.enterContext(patch.dict("os.environ", env, clear=True))
+        self.profile, self.ssm, self.sdk = profile, ssm, sdk
+        self.profile_name = prefix + "profile:1"
+
+    def test_scoped_profile_and_early_version_failure(self):
+        from provider.tea_host import bindings
+
+        bound = bindings()
+        self.assertEqual(bound.github_token(), "synthetic")
+        self.assertEqual(bound.storage.account, ACCOUNT)
+        self.assertIsInstance(bound.protections, Authority)
+        self.assertTrue(bound.site.prepare)
+        self.profile["bucket"] = "wrong"
+        with self.assertRaises(ValueError):
+            bindings()
+        with patch.dict(
+            "os.environ", AWS_LAMBDA_FUNCTION_VERSION="4"
+        ), self.assertRaises(ValueError):
+            bindings()
+        self.assertEqual(self.ssm.get_parameter.call_count, 3)
+
+    def test_missing_late_job_blocks_token_read_and_service_access(self):
+        from provider.tea_host import bindings
+
+        for role, missing in (
+            ("tea-prepare", "private_start"),
+            ("tea-admission", "smoke"),
         ):
-            bound = bindings()
-            self.assertEqual(bound.github_token(), "synthetic")
-            self.assertEqual(bound.storage.account, ACCOUNT)
-            self.assertIsInstance(bound.protections, Authority)
-            self.assertTrue(bound.site.prepare)
-            profile["bucket"] = "wrong"
-            with self.assertRaises(ValueError):
-                bindings()
-            with patch.dict(
-                "os.environ", AWS_LAMBDA_FUNCTION_VERSION="4"
+            arn = FUNCTION + role + ":3"
+            self.profile.update(controller=arn, jobs=job_targets(role))
+            del self.profile["jobs"][missing]
+            self.ssm.get_parameter.reset_mock()
+            self.sdk.reset_mock()
+            with self.subTest(role=role), patch.dict(
+                "os.environ", TEA_ENVIRONMENT=role, TEA_CONTROLLER_VERSION_ARN=arn
             ), self.assertRaises(ValueError):
                 bindings()
-            self.assertEqual(ssm.get_parameter.call_count, 3)
+            self.ssm.get_parameter.assert_called_once_with(
+                Name=self.profile_name, WithDecryption=True
+            )
+            self.assertEqual(
+                [call.args[0] for call in self.sdk.client.call_args_list], ["ssm"]
+            )

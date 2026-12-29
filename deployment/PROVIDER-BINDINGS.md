@@ -114,13 +114,24 @@ The secrets entry contains parameter references grouped by origin, api and
 journal. Require a live credentials check before reading these. Confirm
 session renewal and access to Lightsail history before use.
 
-The adapter expects independently reviewed, numbered Lambda job targets.
-This is a transport contract, not authority to create functions. Several
-operations can share a target only if they have the same authority.
-Map reviewed, allowances, alert, credentials, observe, fenced, drain,
-backup, empty, verify_backup, provision, migrate, private_start,
-setup_receipt, ready, recovery, compatible, authority and smoke to
-appropriate targets. Keep preparation writes inaccessible to admission.
+Supply exactly the common operations and the operations for the selected
+controller in each `jobs` map. Admission handles both publication and rollback.
+Both controllers need `drain` and `fenced` for emergency closure.
+
+| Controller | Required operations |
+| --- | --- |
+| Both | `reviewed`, `allowances`, `alert`, `credentials`, `observe`, `fenced`, `drain`, `setup_receipt`, `ready`, `recovery` |
+| `tea-prepare` only | `backup`, `empty`, `verify_backup`, `provision`, `migrate`, `private_start` |
+| `tea-admission` only | `compatible`, `authority`, `smoke` |
+
+Before reading the GitHub token or making any release change, the adapter
+checks the entire map and fixes the selection for that invocation. Each
+value must be a numbered Lambda ARN for a `tea-job-` function in the
+controller account in `eu-central-1`. A missing, extra or malformed entry
+blocks setup. Independently verify that each target exists and implements
+the intended operation. Several operations can share one target only if
+they require the same authority. Keep preparation writes inaccessible to
+admission.
 Restrict each target to the expected caller and operations through IAM
 and target validation. Do not rely on the payload for authentication.
 

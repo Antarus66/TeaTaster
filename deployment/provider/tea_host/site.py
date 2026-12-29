@@ -4,6 +4,7 @@ import json
 import re
 import secrets
 import time
+from types import MappingProxyType
 
 from cloud import edge_transition, validate_secret_names
 from journal import unique
@@ -11,18 +12,62 @@ from release import digest
 from .authority_checks import require
 
 
+# Both controllers must be able to close and drain after a failed change.
+COMMON_JOBS = {
+    "reviewed",
+    "allowances",
+    "alert",
+    "credentials",
+    "observe",
+    "fenced",
+    "drain",
+    "setup_receipt",
+    "ready",
+    "recovery",
+}
+CONTROLLER_JOBS = {
+    "tea-prepare": {
+        "backup",
+        "empty",
+        "verify_backup",
+        "provision",
+        "migrate",
+        "private_start",
+    },
+    "tea-admission": {"compatible", "authority", "smoke"},
+}
+
+
+def job_targets(jobs, account, controller):
+    """Validate the entire operation map before any release side effect."""
+    require(controller in CONTROLLER_JOBS)
+    require(
+        isinstance(jobs, dict)
+        and jobs.keys() == COMMON_JOBS | CONTROLLER_JOBS[controller]
+    )
+    target = re.compile(
+        f"arn:aws:lambda:eu-central-1:{account}:function:tea-job-[a-z-]+:[1-9][0-9]*"
+    )
+    for arn in jobs.values():
+        require(isinstance(arn, str) and target.fullmatch(arn) is not None)
+    return MappingProxyType(jobs.copy())
+
+
 class Site:
     def __init__(self, profile, client, read):
         self.profile, self.read, self.client = profile, read, client
         self.service = profile["service"]
         self.arn = profile["edge"]
-        self.account = profile["controller"].split(":")[4]
+        self.controller = profile["controller"]
+        parts = self.controller.split(":")
+        self.account = parts[4]
+        self.prepare = parts[6] == "tea-prepare"
+        self.jobs = job_targets(profile.get("jobs"), self.account, parts[6])
         require(
             self.arn.startswith(f"arn:aws:cloudfront::{self.account}:key-value-store/")
         )
         self.edge = client("cloudfront-keyvaluestore")
         self.lightsail = client("lightsail")
-        self.prepare = ":function:tea-prepare:" in profile["controller"]
         self.manifest = None
         self._worker = None
 
@@ -37,18 +82,12 @@ class Site:
 
     def job(self, operation, *args):
         # Targets come solely from protected settings. Never send process secrets.
-        arn = self.profile["jobs"][operation]
-        require(
-            re.fullmatch(
-                f"arn:aws:lambda:eu-central-1:{self.account}:function:tea-job-[a-z-]+:[1-9][0-9]*",
-                arn,
-            )
-            is not None
-        )
+        require(operation in self.jobs)
+        arn = self.jobs[operation]
         request = dict(
             service=self.service,
             operation=operation,
-            controller=self.profile["controller"],
+            controller=self.controller,
             args=args,
             nonce=secrets.token_hex(16),
             issued=int(time.time()),
