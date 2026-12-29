@@ -335,7 +335,9 @@ const checkMountains: Story['play'] = async ({ canvasElement }) => {
       const stage = canvasElement.querySelector('[data-ready="2d"],[data-ready="3d"]');
       const disk = stage?.querySelector('svg[data-artwork="cloudy-mountains"]');
       await expect(disk?.querySelectorAll('image')).toHaveLength(1);
-      await expect(disk?.querySelectorAll('[data-ring=outer]')).toHaveLength(128);
+      const labels = Array.from(disk?.querySelectorAll('[data-ring=outer] > text') ?? []);
+      await expect(labels).toHaveLength(128);
+      await expect(labels.every((label) => getComputedStyle(label).opacity === '1')).toBe(true);
       await expect(disk?.querySelector('[role=button]')).toBeNull();
       await expect(stage).toHaveAttribute('data-points', '40');
     },

@@ -290,9 +290,9 @@
   opacity: calc(1 - var(--unfold));
 }
 
-/* The overhead bank labels measured crests. Reveal the detailed rim again on lift. */
+/* Keep the complete aroma rim at full contrast in both projections. */
 .chartAnchor[data-projection='true'] [data-artwork='cloudy-mountains'] [data-tier='note'] > text {
-  opacity: calc(1 - var(--unfold, 0) + var(--lift, 0));
+  opacity: 1;
 }
 
 .chartAnchor[data-projection='true'] [data-artwork='cloudy-mountains'] [data-tier='note'] > path {

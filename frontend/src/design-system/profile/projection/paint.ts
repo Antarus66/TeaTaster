@@ -333,17 +333,7 @@ export function paint(
   const contours = style === 'classic' || style === 'minimalist' || style === 'shino';
   const mist =
     style === 'cloudy-mountains'
-      ? paintMist(
-          ctx,
-          frame,
-          model,
-          labels,
-          selection,
-          reveal,
-          state.names,
-          appearance.relief,
-          appearance.draft,
-        )
+      ? paintMist(ctx, frame, model, labels, selection, reveal, appearance.relief, appearance.draft)
       : undefined;
 
   if (!surface && contours) {
