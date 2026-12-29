@@ -69,6 +69,7 @@ test('deletion instructions are public without a session or an action', async ({
   const unexpected = [];
   page.on('request', (request) => {
     const url = new URL(request.url());
+
     if (
       request.method() !== 'GET' ||
       url.pathname.startsWith('/api/') ||
