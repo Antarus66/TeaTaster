@@ -38,13 +38,18 @@ const edited = {
     return { ...group, picks: Object.keys(intensities), intensities };
   }),
 };
+const mistSamples = {
+  ...cupSamples,
+  edited,
+  single: { ...cupSamples.reference, groups: [{ ...cupSamples.reference.groups[2], number: 1 }] },
+};
 const minimalData = { tree: minimalTree, groups: infusions, tracking: true };
 const flowingData = { ...minimalData, tree: flowingTree };
 type Example = {
   mode?: 'live' | 'review';
   style?: TastingStyle;
   face?: FamilyDrawing;
-  sample?: keyof typeof cupSamples | 'edited';
+  sample?: keyof typeof mistSamples;
   traced?: boolean;
   fixture: keyof typeof profileFixtures;
   view: View;
@@ -67,7 +72,7 @@ function SceneExample({
 }: Example) {
   const { t } = useTranslation();
   const id = useId();
-  const cupData = sample === 'edited' ? edited : sample ? cupSamples[sample] : flowingData;
+  const cupData = sample ? mistSamples[sample] : flowingData;
   const data = traced
     ? { tree: editionSample(style).tree, groups: traceGroups, tracking: true }
     : style === 'shino'
@@ -386,6 +391,10 @@ function verifyCup(view: '2d' | '3d', count: number): Story['play'] {
 const mist = { style: 'cloudy-mountains', face: 'cloudy-mountains', sample: 'reference' } as const;
 export const SeaOfMist: Story = { args: { ...mist, view: 'profile' }, play: verifyCup('2d', 39) };
 export const SeaOfMistTower: Story = { args: mist, play: verifyCup('3d', 39) };
+export const SingleInfusionMist: Story = {
+  args: { ...mist, sample: 'single', names: false },
+  play: verifyCup('3d', 8),
+};
 export const EditedMist: Story = {
   args: { ...mist, sample: 'edited', view: 'profile' },
   play: verifyCup('2d', 44),
