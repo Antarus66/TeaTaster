@@ -150,10 +150,70 @@ for their own environments. The writer has conditional creation access to
 archives and receipts. Only the drill can read the specified archive version.
 Both deny deletion, retention changes and release operations. The independent
 monitor needs version reads for archive metadata, receipt reads and version
-listing. Treat it as sensitive. The template includes the hourly invocation
-rule and permission. Install it separately from the storage template only
-after verifying account restrictions, alarm routing and charges. Confirm
-scheduled and manual subjects with the real provider before activation.
+listing. Treat it as sensitive. Confirm scheduled and manual subjects with
+the real provider before activation.
+
+### Prepare the independent alarm
+
+1. Verify the account, region, existing backup bucket, database fingerprint,
+   standard SNS topic and confirmed private destination. Check the estimated
+   costs for the metric, alarm, notifications, Lambda and storage calls.
+   Obtain approval before installing permissions, incurring charges or
+   sending any test notification. The alarm can notify on creation even
+   with all schedules off.
+2. Inspect CloudWatch and the existing stack resources. There must be a
+   single trusted producer of the dimensionless `Fresh` metric in
+   `TeaTaster/Recovery` in this account and region. Stop on any other
+   producer, conflicting ownership or uncertain readback.
+3. Use only the `monitor` member of the rendered JSON as the CloudFormation
+   template. Review a change set with `HourlyState=DISABLED` and an explicit
+   `AlarmOwner`. Keep both GitHub switches off. Never recreate the bucket
+   to install an alarm.
+
+| Alarm inventory | AlarmOwner | Required check |
+| --- | --- | --- |
+| One verified alarm, including `Missing` from [the storage stack](recovery-storage.yaml) | `Existing` | Read its settings and topic back independently. This choice creates no alarm. |
+| No matching alarm and the proposed name is free | `Monitor` | The monitor stack creates `<stack-name>-Fresh`. Check the proposed name and ARN before creation. |
+
+Both paths require enabled actions, statistic `Minimum`, one 7,200-second
+period, `LessThanThreshold` with threshold 1, missing data set to
+`breaching` and only the approved topic as the alarm action. Preserve the
+same owner on updates.
+Changing `Monitor` to `Existing` can delete the alarm. Reject any unexpected
+deletion or replacement. Verify that only the hourly rule can invoke the
+monitor through EventBridge. Grant separate manual invocation only to the
+authorized operator. The Lambda role cannot change alarms or topic policies.
+
+Verify the [topic policy](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Notify_Users_Alarm_Changes.html)
+before installation. Allow `cloudwatch.amazonaws.com` only `sns:Publish`
+on the exact topic with `ArnEquals` on `aws:SourceArn` for the full alarm
+ARN and `StringEquals` on `aws:SourceAccount` for its account. Preserve
+other required statements. The template leaves the existing topic policy
+untouched. Check the monitor and recovery roles' direct publish access
+separately. Verify encryption permissions if the topic uses a customer key.
+
+### Verify delivery before recurring operation
+
+- Check a failed recovery job with isolated inputs and a working notification
+  role. Verify the immediate SNS message with the run ID and no new success
+  receipt. A failure before authentication can prevent direct notification.
+- Invoke the monitor manually on isolated evidence. Confirm missing or
+  invalid evidence, a copy aged 26 hours, an overdue drill or a retained
+  archive version aged 29 days produces `Fresh=0` and a sanitized SNS
+  message. Check the age and recovery reference where available. A valid
+  copy, drill and version inventory produce `Fresh=1`. A failed metric
+  write triggers a direct alert attempt and fails the invocation.
+- Test monitor absence separately. With the hourly rule still disabled,
+  observe a healthy alarm transition to `ALARM` as data stops. Check the
+  alarm history and actual receipt. [CloudWatch can evaluate older samples](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html),
+  so allow for evaluation delay. A zero can keep the minimum low after a
+  successful check. Do not expect another alarm notification until a new
+  state transition. Verify return to `OK` with valid evidence.
+- Record UTC times, redacted receipts, cleanup and the next checks. Block
+  activation on missing evidence. Keep the alarm active while investigating.
+  Follow [separate activation and rollback](#separate-rehearsal-and-recurring-operation).
+
+### Backup and replay checks
 
 The backup exports a [PostgreSQL snapshot](https://www.postgresql.org/docs/17/functions-admin.html#FUNCTIONS-SNAPSHOT-SYNCHRONIZATION)
 while the exporter remains open. The inventory and [pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html)

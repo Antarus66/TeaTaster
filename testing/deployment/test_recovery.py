@@ -136,34 +136,34 @@ class Copies(unittest.TestCase):
             verified_copy(s3, "bucket", DATABASE, receipt, NOW)
         s3.delete_object.assert_not_called()
 
+    def record_drill(self, copy, age):
+        self.items["drills/test"] = json.dumps(
+            dict(
+                created=(NOW - timedelta(days=age)).isoformat(),
+                database=DATABASE,
+                seconds=5,
+                image=IMAGE,
+                snapshot_verified=True,
+                runtime_verified=True,
+                replays=2,
+                sessions=0,
+                verified_at=(NOW - timedelta(days=age)).isoformat(),
+                head_version="version",
+                watermark=0,
+                journal_sha256=hashlib.sha256(b"").hexdigest(),
+                run=copy["run"],
+            )
+        ).encode()
+
     @patch("recovery.inspect", return_value=sorted(REQUIRED))
     def test_monitor_uses_independent_time(self, inspect):
         copy = backup(self.s3, "bucket", DATABASE, sample(b"sample"), NOW)
 
-        def record(age):
-            self.items["drills/test"] = json.dumps(
-                dict(
-                    created=(NOW - timedelta(days=age)).isoformat(),
-                    database=DATABASE,
-                    seconds=5,
-                    image=IMAGE,
-                    snapshot_verified=True,
-                    runtime_verified=True,
-                    replays=2,
-                    sessions=0,
-                    verified_at=(NOW - timedelta(days=age)).isoformat(),
-                    head_version="version",
-                    watermark=0,
-                    journal_sha256=hashlib.sha256(b"").hexdigest(),
-                    run=copy["run"],
-                )
-            ).encode()
-
         with self.assertRaises(ValueError):
             fresh(self.s3, "bucket", DATABASE, NOW)
-        record(33)
+        self.record_drill(copy, 33)
         self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
-        record(1)
+        self.record_drill(copy, 1)
         head = self.s3.head_object.side_effect
         self.s3.head_object.side_effect = lambda **kw: {
             k: v for k, v in head(**kw).items() if k != "ServerSideEncryption"

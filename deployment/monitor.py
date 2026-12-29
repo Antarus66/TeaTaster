@@ -123,25 +123,43 @@ def check_versions(s3, bucket, now):
 
 def handler(event, context):
     import boto3
+    from botocore.config import Config
 
+    # Leave room for both alert paths inside the 60-second invocation.
+    config = Config(
+        connect_timeout=2, read_timeout=4, retries={"total_max_attempts": 1}
+    )
     details = dict(minutes="unknown", run="unavailable")
     try:
-        s3 = boto3.client("s3")
+        s3 = boto3.client("s3", config=config)
         bucket = os.environ["BACKUP_BUCKET"]
         now = datetime.now(timezone.utc)
         ok = fresh(s3, bucket, os.environ["DATABASE_FINGERPRINT"], now, details)
         ok = ok and check_versions(s3, bucket, now)
     except Exception:
         ok = False
-    boto3.client("cloudwatch").put_metric_data(
-        Namespace="TeaTaster/Recovery",
-        MetricData=[dict(MetricName="Fresh", Value=int(ok))],
-    )
-    if not ok:
-        boto3.client("sns").publish(
+    try:
+        boto3.client("cloudwatch", config=config).put_metric_data(
+            Namespace="TeaTaster/Recovery",
+            MetricData=[dict(MetricName="Fresh", Value=int(ok))],
+        )
+    except Exception:
+        # A failed metric write must not suppress the direct alert.
+        metric_failed = True
+    else:
+        metric_failed = False
+    if ok and not metric_failed:
+        return
+    status = "Recovery metric failed" if metric_failed else "Recovery unverified"
+    try:
+        boto3.client("sns", config=config).publish(
             TopicArn=os.environ["ALERT_TOPIC"],
             Message=(
-                f"Recovery unverified. Backup age {details['minutes']} minutes. "
+                f"{status}. Backup age {details['minutes']} minutes. "
                 f"Recovery reference {details['run']}. Keep admission closed."
             ),
         )
+    except Exception:
+        raise RuntimeError("Recovery notification failed") from None
+    if metric_failed:
+        raise RuntimeError("Recovery metric failed")
