@@ -78,8 +78,30 @@ access separation and alert delivery before enabling
 `TEA_RECOVERY_ENABLED`. The protected workflow builds the backend from the
 reviewed revision before AWS authentication. It pins the local Docker image
 ID for this run. The owner can select `drill` in the **Protected recovery**
-workflow on protected main. Scheduled drills run monthly. No app or cloud
-credentials enter either offline container.
+workflow on protected main. No app or cloud credentials enter either
+offline container.
+
+### Separate rehearsal and recurring operation
+
+1. Set the repository variables `TEA_RECOVERY_ENABLED` and
+   `TEA_RECOVERY_SCHEDULE_ENABLED` to `false` during setup. Read back the
+   hourly rule with `HourlyState=DISABLED`. Keep the missing-signal alarm
+   active. Expect a missing signal until the monitor sends a fresh metric.
+2. After access and alert checks, set only `TEA_RECOVERY_ENABLED=true`
+   for the authorized manual backup and drill. Check that the scheduled
+   worker stays skipped. Verify the archive, replay, independent alert
+   delivery and a manual monitor invocation. Return the switch to `false`
+   at the end of the test window.
+3. After separate approval for recurring work, update the monitor stack
+   with `HourlyState=ENABLED`. Verify the live rule and delivery first.
+   Enable both repository switches and check the first daily backup
+   and monthly drill. A schedule trigger alone cannot prove success.
+4. To stop automatic jobs, set `TEA_RECOVERY_SCHEDULE_ENABLED=false`.
+   To stop manual dispatch too, set `TEA_RECOVERY_ENABLED=false`.
+   Check pending and running jobs separately. Keep monitoring active
+   while investigating missed backups. To revert monitor activation,
+   restore `HourlyState=DISABLED` and verify the actual rule and alarms.
+   Preserve stored copies and keep public admission closed on any gap.
 
 The runner checks the archive version, database identity, checksum, freshness
 and table inventory, including terms receipts. It restores in one transaction
