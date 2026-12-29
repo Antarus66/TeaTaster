@@ -13,6 +13,9 @@ from release_store import Store, Lease
 DB = "a" * 64
 IMAGE = "sha256:" + "b" * 64
 RUN = "17"
+CHALLENGE = "c" * 32
+SETUP = [CHALLENGE, ":tea.api.1", IMAGE, RUN]
+BASE = f"maintenance/tea/{RUN}/"
 
 
 class Maintenance(unittest.TestCase):
@@ -143,11 +146,73 @@ class Maintenance(unittest.TestCase):
             self.consume()
         self.assertEqual(self.call("poll", RUN), "pending")
 
-    def test_setup_binds_database_gate_and_registry(self):
+    def prepare_setup(self, snapshot=False):
+        key, proof = self.drain_request(CHALLENGE)
+        relay.create(self.s3, self.target, key, proof)
+        self.assertIs(self.call("poll", CHALLENGE), True)
+        sources = {"drain": relay.digest(self.record)}
+        data = self.record["data"]
+        locations = data.pop("locations")
+        self.record["operation"] = "backup"
+        data["mode"] = "snapshot" if snapshot else "initial"
+        sources["backup"] = relay.digest(self.record)
+        if snapshot:
+            self.execute.return_value = dict(
+                database=DB,
+                decision=RUN,
+                created=datetime.fromtimestamp(self.now, timezone.utc).isoformat(),
+                version="v1",
+                key="archives/" + "a" * 32 + ".dump",
+                bytes=4,
+                checksum=relay.checksum(b"dump"),
+                postgres=17,
+                counts="c" * 64,
+                migrations=["0016_terms_receipt"],
+                tables=["sample"],
+                run="a" * 32,
+            )
+        self.call("submit", RUN)
+        self.consume()
+        receipt = self.call("poll", RUN)
+        self.execute.return_value = True
+        if snapshot:
+            self.verification = self.record | dict(
+                operation="verify_backup", data=dict(database=DB, bucket="tea-backups")
+            )
+            sources["verify_backup"] = relay.digest(self.verification)
+            self.receipt = receipt
+            relay.verified_backup(
+                self.verification, receipt, self.client, ACCOUNT, "tea-private"
+            )
+        else:
+            self.record["operation"] = "empty"
+            sources["empty"] = relay.digest(self.record)
+            self.call("submit", DB)
+            self.consume()
+            self.assertIs(self.call("poll", DB), True)
+        del data["mode"]
+        data["image_id"] = "sha256:" + "f" * 64
+        data["relay"].update(
+            sources=sources, locations=locations, registry_digest=IMAGE
+        )
+        self.record["operation"] = "provision"
+        self.execute.reset_mock()
+
+    def provision(self):
+        self.call("submit", *SETUP)
+        self.consume()
+        self.assertIs(self.call("poll", *SETUP), True)
+        self.execute.assert_called_once()
+        self.assertEqual(self.execute.call_args.args[1], SETUP[1:])
+        self.record["data"]["relay"]["sources"]["provision"] = relay.digest(self.record)
         self.record["operation"] = "migrate"
-        self.record["data"]["relay"]["registry_digest"] = IMAGE
-        args = [":tea.api.1", IMAGE, RUN]
-        for i, bad in enumerate([":wrong.api.1", "sha256:" + "e" * 64, "22"]):
+        self.execute.reset_mock()
+
+    def test_setup_binds_database_gate_and_registry(self):
+        self.prepare_setup()
+        self.provision()
+        args = SETUP
+        for i, bad in enumerate(["bad", ":wrong.api.1", "sha256:" + "e" * 64, "22"]):
             mutated = args.copy()
             mutated[i] = bad
             with self.assertRaises(ValueError):
@@ -163,6 +228,126 @@ class Maintenance(unittest.TestCase):
         self.execute.return_value = True
         self.consume()
         self.assertIs(self.call("poll", *args), True)
+
+    def test_requires_exact_provision_result_before_migration(self):
+        self.prepare_setup()
+        self.provision()
+        for part in ("request", "claimed", "result"):
+            key = BASE + "provision/" + part + ".json"
+            obj = self.ledger.rows.pop(key)
+            with self.assertRaises((KeyError, ValueError)):
+                self.call("submit", *SETUP)
+            self.ledger.rows[key] = obj
+        with self.assertRaises(ValueError):
+            self.call("submit", CHALLENGE, ":tea.api.2", IMAGE, RUN)
+        data = self.record["data"]
+        with (
+            patch.dict(data, image_id="sha256:" + "e" * 64),
+            self.assertRaises(ValueError),
+        ):
+            self.call("submit", *SETUP)
+        for field in ("revision", "configuration"):
+            with (
+                patch.dict(self.record, {field: "e" * len(self.record[field])}),
+                self.assertRaises(ValueError),
+            ):
+                self.call("submit", *SETUP)
+        for source in data["relay"]["sources"]:
+            with (
+                patch.dict(data["relay"]["sources"], {source: "a" * 64}),
+                self.assertRaises(ValueError),
+            ):
+                self.call("submit", *SETUP)
+        self.execute.assert_not_called()
+
+    def test_changed_versions_before_claim_or_after_execution_deny_migration(self):
+        self.prepare_setup()
+        self.provision()
+        self.call("submit", *SETUP)
+        for step in (f"drain/{CHALLENGE}", "backup", "empty", "provision"):
+            for name in (
+                ("request", "result")
+                if step.startswith("drain")
+                else ("request", "claimed", "result")
+            ):
+                key = BASE + step + "/" + name + ".json"
+                with (
+                    patch.dict(self.ledger.rows[key], VersionId="new"),
+                    self.assertRaises(ValueError),
+                ):
+                    self.consume()
+        self.execute.assert_not_called()
+
+        def changed(*args):
+            self.ledger.rows[BASE + "provision/result.json"]["VersionId"] = "new"
+            return True
+
+        self.execute.side_effect = changed
+        with self.assertRaises(ValueError):
+            self.consume()
+        self.assertIn(BASE + "migrate/claimed.json", self.ledger.rows)
+        self.assertNotIn(BASE + "migrate/result.json", self.ledger.rows)
+
+    def test_incomplete_or_failed_steps_cannot_authorize_migration(self):
+        self.prepare_setup()
+        self.provision()
+        self.now += 200
+        for path, changes in (
+            (f"drain/{CHALLENGE}/result", dict(active_writers=["writer"])),
+            ("backup/result", dict(result={"empty": False})),
+            ("empty/result", dict(result=False)),
+            ("provision/claimed", dict(request="f" * 64)),
+            ("provision/result", dict(version="other")),
+            ("provision/result", dict(completed=self.now)),
+            ("provision/result", dict(result=1)),
+        ):
+            key = BASE + path + ".json"
+            original, _ = relay.load(self.s3, self.target, key)
+            with self.subTest(path=path, changes=changes), patch.dict(self.ledger.rows):
+                del self.ledger.rows[key]
+                relay.create(self.s3, self.target, key, original | changes)
+                with self.assertRaises(ValueError):
+                    self.call("submit", *SETUP)
+
+    def test_setup_requires_current_challenge_and_bound_history(self):
+        self.prepare_setup()
+        with self.assertRaises((KeyError, ValueError)):
+            self.call("submit", "f" * 32, *SETUP[1:])
+        with (
+            patch.dict(self.record["data"]["relay"], locations=["one", "two"]),
+            self.assertRaises(ValueError),
+        ):
+            self.call("submit", *SETUP)
+        self.edge.describe_key_value_store.return_value = {"ETag": "new"}
+        self.args[1] = relay.digest((self.gate, "new"))
+        with self.assertRaises(ValueError):
+            self.call("submit", *SETUP)
+
+    def test_verified_snapshot_marker_is_required_and_immutable(self):
+        self.prepare_setup(snapshot=True)
+        with self.assertRaises(ValueError):
+            relay.verified_backup(
+                self.verification, self.receipt, self.client, ACCOUNT, "tea-private"
+            )
+        marker = BASE + "verify_backup/result.json"
+        obj = self.ledger.rows.pop(marker)
+        with self.assertRaises((KeyError, ValueError)):
+            self.call("submit", *SETUP)
+        relay.verified_backup(
+            self.verification,
+            self.receipt | dict(version="other"),
+            self.client,
+            ACCOUNT,
+            "tea-private",
+        )
+        with self.assertRaises(ValueError):
+            self.call("submit", *SETUP)
+        self.ledger.rows[marker] = obj
+        self.provision()
+        self.now += 181
+        self.call("submit", *SETUP)
+        self.consume()
+        self.assertIs(self.call("poll", *SETUP), True)
 
     def drain_request(self, nonce):
         self.record["operation"] = "drain"

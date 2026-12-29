@@ -10,6 +10,7 @@ import time
 from journal import unique
 
 METHODS = {"backup", "empty", "provision", "migrate"}
+SETUP = {"provision", "migrate"}
 HEX = r"[a-f0-9]{64}"
 LIMIT = 65536
 LIFETIME = 180
@@ -78,8 +79,8 @@ def binding(record, run, account):
     require(re.fullmatch("[0-9]{12}", account))
     relay = record["data"]["relay"]
     fields = {"bucket", "edge"}
-    if record["operation"] in ("provision", "migrate"):
-        fields.add("registry_digest")
+    if record["operation"] in SETUP:
+        fields.update({"registry_digest", "locations", "sources"})
     require(set(relay) == fields)
     require(re.fullmatch("[a-z0-9][a-z0-9-]{1,61}[a-z0-9]", relay["bucket"]))
     require(
@@ -132,6 +133,9 @@ def current(record, run, client, account):
         decision=decision_version,
         gate=digest((gate, tag)),
         expires=int(issued.timestamp()) + 1500,
+        revision=record["revision"],
+        configuration=record["configuration"],
+        database=record["data"]["database"],
     )
 
 
@@ -149,19 +153,39 @@ def check_args(record, run, args):
 
 
 def verify(record, run, request, client, account):
-    require(set(request) == {"source", "args", "context", "issued", "run"})
+    fields = {"source", "args", "context", "issued", "run"}
+    if record["operation"] in SETUP:
+        fields.update({"challenge", "predecessors", "image_id"})
+    require(set(request) == fields)
     require(request["source"] == digest(record) and request["run"] == run)
     require(
         type(request["issued"]) is int
         and 0 <= time.time() - request["issued"] < LIFETIME
     )
     check_args(record, run, request["args"])
+    if record["operation"] in SETUP:
+        require(request["image_id"] == record["data"]["image_id"])
+        require(
+            request["predecessors"] == predecessors(record, request, client, account)
+        )
+    # Check the live fence after the historical reads, immediately before use.
     require(request["context"] == current(record, run, client, account))
+    require(time.time() < deadline(record, request))
+
+
+def deadline(record, request):
+    return min(
+        record["expires"], request["issued"] + LIFETIME, request["context"]["expires"]
+    )
 
 
 def relay(record, args, client, account):
     stage, run, gate, database, *params = args
     require(database == record["data"]["database"] and re.fullmatch(HEX, database))
+    setup = record["operation"] in SETUP
+    if setup:
+        challenge, *params = params
+        require(re.fullmatch("[a-f0-9]{32}", challenge))
     check_args(record, run, params)
     target, path = binding(record, run, account)
     s3 = client("s3")
@@ -174,11 +198,16 @@ def relay(record, args, client, account):
             issued=int(time.time()),
         )
         require(request["context"]["gate"] == gate)
+        if setup:
+            request.update(challenge=challenge, image_id=record["data"]["image_id"])
+            request["predecessors"] = predecessors(record, request, client, account)
         create(s3, target, path + "request.json", request)
         return "pending"
     require(stage == "poll")
     request, version = load(s3, target, path + "request.json")
     require(request["args"] == params and request["context"]["gate"] == gate)
+    if setup:
+        require(request["challenge"] == challenge)
     verify(record, run, request, client, account)
     pair = read_result(s3, target, path)
     if pair is None:
@@ -255,22 +284,176 @@ def consume(record, run, client, account, execute):
     verify(record, run, request, client, account)
     params = record["data"].copy()
     del params["relay"]
-    deadline = min(
-        record["expires"], request["issued"] + LIFETIME, request["context"]["expires"]
-    )
-    require(time.time() < deadline)
+    expires = deadline(record, request)
+    require(time.time() < expires)
     result = execute(
-        record | dict(data=params, expires=deadline), request["args"], client, account
+        record | dict(data=params, expires=expires), request["args"], client, account
     )
     validate_result(record, run, result)
     verify(record, run, request, client, account)
     require(load(s3, target, path + "request.json") == (request, version))
+    require(time.time() < expires)
     create(
         s3,
         target,
         path + "result.json",
         proof | dict(completed=int(time.time()), result=result),
     )
+
+
+def marker(record, source, receipt, completed):
+    return dict(
+        source=source,
+        run=receipt["decision"],
+        receipt=digest(receipt),
+        revision=record["revision"],
+        configuration=record["configuration"],
+        database=record["data"]["database"],
+        completed=completed,
+    )
+
+
+def verified_backup(record, receipt, client, account, bucket):
+    """Only the independent verifier creates this marker after archive checks."""
+    run = receipt["decision"]
+    require(record["operation"] == "verify_backup" and re.fullmatch("[1-9][0-9]*", run))
+    require(receipt["database"] == record["data"]["database"])
+    require(record["observed"] <= time.time() < record["expires"])
+    key = f"maintenance/{record['service']}/{run}/verify_backup/result.json"
+    target = dict(Bucket=bucket, ExpectedBucketOwner=account)
+    create(
+        client("s3"),
+        target,
+        key,
+        marker(record, digest(record), receipt, int(time.time())),
+    )
+
+
+def check_sites(sites):
+    require(
+        isinstance(sites, list) and len(sites) >= 2 and len(set(sites)) == len(sites)
+    )
+    require(all(re.fullmatch("[a-z0-9-]{1,48}", s) for s in sites))
+
+
+def check_drain(request, version, row, sites, database):
+    observed = row["observed"]
+    require(
+        type(observed) is int
+        and 0 < observed - request["issued"] < 60
+        and observed <= time.time()
+    )
+    require(
+        row
+        == dict(
+            request=digest(request),
+            version=version,
+            observed=observed,
+            database=database,
+            locations=dict.fromkeys(sites, 503),
+            active_writers=[],
+            running_jobs=[],
+        )
+    )
+
+
+def predecessors(record, request, client, account):
+    """Rebuild the chain from immutable job objects, including their versions."""
+    run, context, nonce = request["run"], request["context"], request["challenge"]
+    require(re.fullmatch("[a-f0-9]{32}", nonce))
+    require(re.fullmatch("sha256:" + HEX, request["image_id"]))
+    data = record["data"]["relay"]
+    sources = data["sources"]
+    migrate = record["operation"] == "migrate"
+    initial = "empty" in sources
+    expected = {"drain", "backup", "empty" if initial else "verify_backup"}
+    if migrate:
+        expected.add("provision")
+    require(
+        sources.keys() == expected
+        and all(re.fullmatch(HEX, v) for v in sources.values())
+    )
+    check_sites(data["locations"])
+    database = context["database"]
+    target, _ = binding(record, run, account)
+    s3 = client("s3")
+    base = f"maintenance/{record['service']}/{run}/"
+    pins = []
+
+    def read(path):
+        pair = load(s3, target, base + path + ".json")
+        pins.append(digest(pair))
+        return pair
+
+    drain_path = f"drain/{nonce}/"
+    challenge, version = read(drain_path + "request")
+    issued = challenge["issued"]
+    require(type(issued) is int and context["expires"] - 1500 <= issued)
+    require(
+        challenge
+        == dict(
+            run=run,
+            context=context,
+            nonce=nonce,
+            source=sources["drain"],
+            issued=issued,
+        )
+    )
+    observation, _ = read(drain_path + "result")
+    check_drain(challenge, version, observation, data["locations"], database)
+
+    def completed(operation, args, after, **extra):
+        prior, version = read(operation + "/request")
+        issued = prior["issued"]
+        require(type(issued) is int and issued >= after)
+        require(
+            prior
+            == dict(
+                run=run,
+                source=sources[operation],
+                context=context,
+                args=args,
+                issued=issued,
+                **extra,
+            )
+        )
+        claim, _ = read(operation + "/claimed")
+        require(claim == dict(request=digest(prior), version=version))
+        result, _ = read(operation + "/result")
+        end = result["completed"]
+        require(
+            type(end) is int
+            and 0 <= end - issued < LIFETIME
+            and end <= request["issued"]
+        )
+        require(result == claim | dict(completed=end, result=result["result"]))
+        if operation != "backup":
+            require(result["result"] is True)
+        return end, result["result"]
+
+    end, receipt = completed("backup", [run], observation["observed"])
+    mode = "initial" if initial else "snapshot"
+    validate_result(
+        dict(operation="backup", data=dict(mode=mode, database=database)), run, receipt
+    )
+    if initial:
+        end, _ = completed("empty", [database], end)
+    else:
+        row, _ = read("verify_backup/result")
+        verified = row["completed"]
+        require(type(verified) is int and end <= verified <= request["issued"])
+        require(row == marker(record, sources["verify_backup"], receipt, verified))
+        end = verified
+    if migrate:
+        completed(
+            "provision",
+            request["args"],
+            end,
+            challenge=nonce,
+            image_id=request["image_id"],
+            predecessors=digest(pins),
+        )
+    return digest(pins)
 
 
 def drain(record, args, client, account):
@@ -280,10 +463,7 @@ def drain(record, args, client, account):
     data = record["data"]
     require(set(data) == {"relay", "locations", "database"})
     sites = data["locations"]
-    require(
-        isinstance(sites, list) and len(sites) >= 2 and len(set(sites)) == len(sites)
-    )
-    require(all(re.fullmatch("[a-z0-9-]{1,48}", s) for s in sites))
+    check_sites(sites)
     require(re.fullmatch(HEX, database) and database == data["database"])
     target, path = binding(record, run, account)
     path += nonce + "/"
@@ -305,20 +485,7 @@ def drain(record, args, client, account):
     if pair is None:
         return "pending"
     row, _ = pair
-    observed = row["observed"]
-    require(type(observed) is int and issued < observed <= time.time())
-    require(
-        row
-        == dict(
-            request=digest(request),
-            version=version,
-            observed=observed,
-            database=database,
-            locations=dict.fromkeys(sites, 503),
-            active_writers=[],
-            running_jobs=[],
-        )
-    )
+    check_drain(request, version, row, sites, database)
     require(
         current(record, run, client, account) == context and time.time() - issued < 60
     )
