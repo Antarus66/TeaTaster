@@ -1,5 +1,6 @@
 """Independently versioned quota and review jobs. Invocation permission belongs to IAM."""
 
+from datetime import datetime, timezone
 import base64
 from hashlib import sha256
 import json
@@ -7,6 +8,9 @@ import os
 import re
 import time
 
+from authority import OWNER
+from dispatch import dispatch
+from github_reader import GitHub
 from costs import estimate, pressure
 from journal import unique
 
@@ -145,12 +149,60 @@ def credentials(record, args, client, account):
     return True
 
 
+def authority(record, args, client, account):
+    """Independently reconstruct the owner decision from GitHub using a read-only token."""
+    if __package__:
+        from .tea_host.authority_checks import Authority
+    else:
+        from authority_checks import Authority
+
+    run, action, candidate, expected = args
+    data = record["data"]
+    require(set(data) == {"github", "workflow_pins", "reviewers_unavailable"})
+    github = data["github"]
+    require(set(github) == {"arn", "version"})
+    require(
+        matches(
+            f"arn:aws:ssm:{REGION}:{account}:parameter/teawheel/[A-Za-z0-9_./-]+",
+            github["arn"],
+        )
+    )
+    require(type(github["version"]) is int and github["version"] > 0)
+    response = client("ssm").get_parameter(Name=github["arn"], WithDecryption=True)[
+        "Parameter"
+    ]
+    require(response["ARN"] == github["arn"] and response["Type"] == "SecureString")
+    require(
+        type(response["Version"]) is int and response["Version"] == github["version"]
+    )
+    token = response["Value"]
+    require(bool(token.strip()))
+    checks = Authority(token, data["reviewers_unavailable"])
+    reader = GitHub(token, data["workflow_pins"], checks)
+    intent = dict(
+        run=run,
+        action=action,
+        revision=record["revision"],
+        owner=OWNER,
+        candidate=candidate,
+    )
+    actual = dispatch(
+        reader,
+        intent,
+        "tea-admission",
+        datetime.fromtimestamp(time.time(), timezone.utc),
+    )
+    require(digest(actual) == expected)
+    return True
+
+
 # A job version has exactly one operation. Unknown operations have no fallback.
 OPERATIONS = {
     "reviewed": ((r"[a-f0-9]{40}",), reviewed),
     "allowances": ((), allowances),
     "alert": ((HEX,), alert),
     "credentials": ((LABEL, HEX), credentials),
+    "authority": ((r"[1-9][0-9]*", "publish|rollback", HEX, HEX), authority),
 }
 
 
@@ -182,6 +234,17 @@ def validate(event, context, env):
     )
     operation = event["operation"]
     require(operation == env["TEA_JOB_OPERATION"] and operation in OPERATIONS)
+    if operation in {"authority", "compatible", "smoke"}:
+        require(":function:tea-admission:" in event["controller"])
+    if operation in {
+        "backup",
+        "empty",
+        "verify_backup",
+        "provision",
+        "migrate",
+        "private_start",
+    }:
+        require(":function:tea-prepare:" in event["controller"])
     patterns, read = OPERATIONS[operation]
     args = event["args"]
     require(isinstance(args, list))
@@ -298,7 +361,8 @@ def handler(event, context):
         request = digest(event)
         claim(client("s3"), event, account, env["TEA_RELEASE_BUCKET"], request)
         record = approved_record(client("ssm"), env)
-        result = read(record, event["args"], client, account)
+        args = event["args"] if event["operation"] == "reviewed" else event["args"][:-2]
+        result = read(record, args, client, account)
         now = time.time()
         require(0 <= now - event["issued"] < 30 and now < record["expires"])
         reply = dict(request=request, observed=int(now), result=result)

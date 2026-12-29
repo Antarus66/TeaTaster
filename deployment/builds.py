@@ -8,8 +8,8 @@ import shutil
 import stat
 from zipfile import ZipFile
 
-from authority import REPOSITORY, REPO, OWNER, MAIN
-from cloud import authorize, verify_archive, IMAGES
+from dispatch import check_repository, dispatch as dispatch
+from cloud import verify_archive, IMAGES
 from journal import unique
 
 JOBS = {
@@ -26,69 +26,6 @@ DIGEST = r"sha256:[0-9a-f]{64}"
 IMAGE_FILES = {"SHA256SUMS", "revision"} | {
     n + suffix for n in IMAGES for suffix in (".tar", ".id")
 }
-
-
-def check_repository(run):
-    for key in ("repository", "head_repository"):
-        repo = run[key]
-        if (
-            str(repo["id"]) != REPOSITORY
-            or repo["full_name"] != REPO
-            or str(repo["owner"]["id"]) != OWNER
-        ):
-            raise ValueError("Unexpected repository")
-    if run["head_branch"] != "main" or run["run_attempt"] != 1:
-        raise ValueError("Untrusted branch or attempt")
-
-
-def dispatch(github, intent, environment, now):
-    """Treat the invocation as a lookup hint. Re-read the run and protected policy."""
-    action = intent["action"]
-    preparing = action == "prepare"
-    if (
-        environment != ("tea-prepare" if preparing else "tea-admission")
-        or str(intent["owner"]) != OWNER
-        or not re.fullmatch("[1-9][0-9]*", intent["run"])
-    ):
-        raise ValueError("Wrong release authority")
-    run = github.run(int(intent["run"]))
-    check_repository(run)
-    branch = github.main()
-    title = f"tea {action} {intent['revision']} " + (
-        "maintenance" if preparing else intent["candidate"]
-    )
-    issued = datetime.fromisoformat(run["created_at"])
-    if (
-        str(run["id"]) != intent["run"]
-        or run["status"] != "in_progress"
-        or run["display_title"] != title
-        or run["head_sha"] != branch["sha"]
-        or not timedelta() <= now - issued < timedelta(minutes=25)
-        or any(run[key]["type"] != "User" for key in ("actor", "triggering_actor"))
-        or (preparing and intent["candidate"])
-    ):
-        raise ValueError("Stale, cancelled or mismatched dispatch")
-    event = dict(
-        owner=OWNER,
-        repository=REPOSITORY,
-        actor=str(run["actor"]["id"]),
-        triggering=str(run["triggering_actor"]["id"]),
-        caller=run["path"],
-        ref=MAIN,
-        event=run["event"],
-        attempt=run["run_attempt"],
-        protected=branch["protected"],
-        trusted=github.trusted_workflows(run["head_sha"], environment),
-        main=branch["sha"],
-        action=action,
-        revision=intent["revision"],
-        maintenance=preparing,
-        candidate=intent["candidate"],
-        run=intent["run"],
-        issued=issued.isoformat(),
-    )
-    authorize(event)
-    return event
 
 
 def selected(github, revision, now, hint=None):

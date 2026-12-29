@@ -20,6 +20,7 @@ MODULES = (
     "cloud",
     "controller",
     "costs",
+    "dispatch",
     "github_reader",
     "journal",
     "launch",

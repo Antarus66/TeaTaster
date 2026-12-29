@@ -303,7 +303,15 @@ class Site:
     def authority_current(self, event, identity):
         return (
             not self.prepare
-            and self.job("authority", digest(event), digest(identity)) is True
+            and event.get("candidate") == digest(identity)
+            and self._reviewed_job(
+                "authority",
+                event["run"],
+                event["action"],
+                event["candidate"],
+                digest(event),
+            )
+            is True
         )
 
     def smoke(self, key):
