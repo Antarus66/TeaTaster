@@ -18,7 +18,7 @@ DEPLOYMENT = "a" * 64
 CLOSED = {"mode": "closed", "host": HOST, "version": 1, "deployment": DEPLOYMENT}
 
 
-def evaluate(state, *, host=HOST, path="/api/v2/session/", method="POST", cookie="", duplicate=False):
+def evaluate(state, *, host=HOST, path="/api/v2/session/", method="POST", cookie="", duplicate=False, query=None):
     """Provide a synthetic JS 2.0 runtime with no network or credentials."""
     event = {
         "viewer": {"ip": "192.0.2.10"},
@@ -31,10 +31,11 @@ def evaluate(state, *, host=HOST, path="/api/v2/session/", method="POST", cookie
                 "x-tea-deployment": {"value": "forged"},
                 "x-tea-viewer": {"value": "forged"},
                 "x-tea-staff": {"value": "1"},
+                "x-tea-staff-origin": {"value": "forged"},
                 "cloudfront-forwarded-proto": {"value": "https"},
                 "if-match": {"value": '"proof"'},
             },
-            "querystring": {"code": {"value": "private"}},
+            "querystring": {"code": {"value": "private"}} if query is None else query,
             "cookies": {
                 "__Host-tea_tester": {"value": cookie},
                 "sessionid": {"value": "session"},

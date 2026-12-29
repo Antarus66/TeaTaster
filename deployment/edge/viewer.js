@@ -50,6 +50,12 @@ async function handler(event) {
     if (!event.viewer || !event.viewer.ip) return reject(403);
 
     // The origin request policy only forwards the application allowlist.
+    delete headers['x-tea-staff-origin'];
+    if (request.uri.startsWith('/staff-access')) {
+      if ((request.uri !== '/staff-access/begin' && request.uri !== '/staff-access/finish') ||
+          request.method !== 'POST' || Object.keys(request.querystring).length ||
+          (request.cookies['__Host-tea_staff_attempt'] && request.cookies['__Host-tea_staff_attempt'].multiValue)) return reject(403);
+    }
     delete headers['x-tea-origin'];
     delete headers['x-tea-staff'];
     delete headers['cloudfront-forwarded-proto'];
