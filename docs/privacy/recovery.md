@@ -9,8 +9,10 @@ records or copy them into logs, tickets, artifacts or the repository.
 - Standalone production Compose needs a persistent directory mounted at
   `/var/lib/tea-removals` owned by the API identity with mode 0700. Preserve it
   separately from PostgreSQL, including across container replacements.
-- With `TEA_DATABASE=neon`, configure `TEA_REMOVAL_BUCKET`, the AWS region and
-  restricted SDK credentials on the protected runtime and maintenance jobs.
+- With `TEA_DATABASE=neon`, configure `TEA_REMOVAL_BUCKET`,
+  `AWS_DEFAULT_REGION=eu-central-1` and the [journal certificate](../../deployment/JOURNAL.md)
+  for the API and the `deliver` and `expire` jobs only. Keep the certificate
+  and its key out of the session cleanup, preview and restore jobs.
   Use an independent private encrypted bucket. Limit the writer to conditional
   object creation and reading under `removals/`. Deny replacement, public access
   and deletion by the application identity. Give recovery operators read access.

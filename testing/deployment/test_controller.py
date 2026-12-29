@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 from fixtures import ROOT
+from journal_fixture import journal_inputs
 
 sys.path.insert(0, str(ROOT / "deployment"))
 import builds
@@ -156,7 +157,7 @@ class Controller(unittest.TestCase):
             staff="staff.example.test",
             endpoint="tea.test.cs.amazonlightsail.com",
             journal="journal",
-            region="eu-west-1",
+            region="eu-central-1",
             canary_verified=True,
             csp="enforce",
             deployment="d" * 64,
@@ -191,10 +192,7 @@ class Controller(unittest.TestCase):
         self.site.secrets.return_value = dict(
             origin=secrets.token_hex(32),
             api={k: secrets.token_hex(32) for k in API_KEYS},
-            journal=dict.fromkeys(
-                ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"],
-                "synthetic",
-            ),
+            journal=journal_inputs(),
         )
         for check in (
             "close_and_drain",

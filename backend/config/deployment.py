@@ -45,6 +45,19 @@ class InvalidSetting(ValueError):  # noqa: N818
     """Report only the setting name at startup."""
 
 
+def validate_retention_journal(values, action):
+    """Keep non-delivery jobs independent of the managed identity."""
+    if values.get("TEA_DATABASE") == "neon" and action in ("deliver", "expire"):
+        validate_journal_identity(values)
+        if not values.get("TEA_REMOVAL_BUCKET"):
+            raise InvalidSetting("TEA_REMOVAL_BUCKET")
+    elif any(
+        name.startswith(("AWS_", "TEA_JOURNAL_")) or name == "TEA_REMOVAL_BUCKET"
+        for name in values
+    ):
+        raise InvalidSetting("TEA_JOURNAL")
+
+
 def validate_journal_identity(values, account=None):
     """Check the same identity in the controller and serving process."""
     fixed = ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN")

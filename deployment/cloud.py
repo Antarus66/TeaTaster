@@ -7,7 +7,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from config.deployment import API_KEYS, BUDGETS, SDK_KEY_FILE, domain
+from config.deployment import (
+    API_KEYS,
+    BUDGETS,
+    JOURNAL_KEYS,
+    SDK_KEY_FILE,
+    domain,
+    validate_journal_identity,
+)
 from config.managed import connection_options, serving_inputs
 from dispatch import authorize
 from performance import verify
@@ -30,11 +37,10 @@ def setup_action(*, authenticated, approved, existing, wanted, owner_verified):
 
 def validate_secret_names(secrets):
     """Check both references and resolved credentials before use."""
-    if set(secrets["api"]) - {SDK_KEY_FILE} != set(API_KEYS) or set(secrets["journal"]) != {
-        "AWS_ACCESS_KEY_ID",
-        "AWS_SECRET_ACCESS_KEY",
-        "AWS_SESSION_TOKEN",
-    }:
+    if (
+        set(secrets["api"]) - {SDK_KEY_FILE} != set(API_KEYS)
+        or set(secrets["journal"]) != set(JOURNAL_KEYS)
+    ):
         raise ValueError("Invalid secret recipients")
 
 
@@ -94,6 +100,7 @@ def deployment(config, images, secrets):
     api.update(secrets["journal"])
     if not all(isinstance(v, str) and v for v in api.values()):
         raise ValueError("Missing credential")
+    validate_journal_identity(api)
     serving_inputs(api)
     return dict(
         serviceName=name,

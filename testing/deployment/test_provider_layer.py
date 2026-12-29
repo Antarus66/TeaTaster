@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from fixtures import ROOT
+from journal_fixture import journal_inputs
 from test_controller import Ledger, REPO, REV
 
 sys.path.insert(0, str(ROOT / "deployment"))
@@ -244,10 +245,7 @@ class SiteChecks(unittest.TestCase):
         refs = dict(
             origin="edge",
             api=dict.fromkeys(API_KEYS, "api"),
-            journal=dict.fromkeys(
-                ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"),
-                "journal",
-            ),
+            journal=journal_inputs(),
         )
         self.profile["secrets"] = refs
         for key in ("GOOGLE_ID", "GOOGLE_SECRET", "FACEBOOK_ID", "FACEBOOK_SECRET"):
@@ -259,7 +257,19 @@ class SiteChecks(unittest.TestCase):
                 self.site.secrets()
             self.read.assert_not_called()
             del refs["api"][key]
+        journal = refs["journal"]
+        refs["journal"] = {"AWS_SESSION_TOKEN": "stale"}
+        with self.assertRaisesRegex(ValueError, "Invalid secret recipients"):
+            self.site.secrets()
+        self.read.assert_not_called()
+        refs["journal"] = journal
+        self.read.side_effect = lambda ref: ref
         self.assertEqual(set(self.site.secrets()["api"]), set(API_KEYS))
+        refs["journal"] = {
+            k: v.replace(ACCOUNT, "111111111111") for k, v in journal.items()
+        }
+        with self.assertRaisesRegex(ValueError, "^TEA_JOURNAL_ROLE_ARN$"):
+            self.site.secrets()
 
     def test_stale_job_or_wrong_version(self):
         self.site.reviewed(REV)

@@ -6,7 +6,7 @@ import secrets
 import time
 from types import MappingProxyType
 
-from cloud import edge_transition, validate_secret_names
+from cloud import edge_transition, validate_journal_identity, validate_secret_names
 from journal import unique
 from release import digest
 from .authority_checks import require
@@ -162,6 +162,10 @@ class Site:
         result = {"origin": self.read(refs["origin"])}
         for group in ("api", "journal"):
             result[group] = {name: self.read(ref) for name, ref in refs[group].items()}
+        validate_journal_identity(
+            dict(result["journal"], AWS_DEFAULT_REGION=self.profile["config"]["region"]),
+            account=self.account,
+        )
         return result
 
     def allowances(self):

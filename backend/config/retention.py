@@ -9,7 +9,12 @@ from django.core.management import call_command
 from django.db import connection
 
 from .database import LOCK, verify_runtime_access
-from .deployment import API_KEYS, DATABASE_KEYS, SDK_KEY_FILE
+from .deployment import (
+    API_KEYS,
+    DATABASE_KEYS,
+    SDK_KEY_FILE,
+    validate_retention_journal,
+)
 from .health import database_is_ready
 
 
@@ -22,12 +27,18 @@ def run(action):
         or any(key.startswith("TEA_INPUT_") for key in os.environ)
         or any(
             key in os.environ
-            for key in (*API_KEYS, *DATABASE_KEYS, SDK_KEY_FILE, "BACKUP_PASSWORD")
+            for key in (
+                *API_KEYS,
+                *DATABASE_KEYS,
+                SDK_KEY_FILE,
+                "BACKUP_PASSWORD",
+            )
         )
         or {path.name for path in Path("/run/secrets").iterdir()}
         != {"RUNTIME_PASSWORD"}
     ):
         raise ValueError
+    validate_retention_journal(os.environ, action)
     django.setup()
     try:
         # Hold the setup lock across independent batch commits.
