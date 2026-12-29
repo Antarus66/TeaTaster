@@ -14,7 +14,7 @@ from .models import (
     WheelTranslation,
     WheelVersion,
 )
-from .queries import export_review, offered_editions
+from .queries import eligible_editions, export_review, offered_editions, section_ids
 from .snapshots import build_composition, build_snapshot, named_nodes, project_root
 from .types import (
     CITRUS_REVISION,
@@ -121,6 +121,28 @@ def import_review(manifest, *, dry_run=False):
         CatalogNode.objects.bulk_update(changed, list(LANGUAGES))
         WheelTranslation.objects.bulk_create(pending)
     return len(pending), len(changed)
+
+
+class StaleOrderError(Exception):
+    """Another administrator changed this section since it was read."""
+
+
+@transaction.atomic
+def reorder_choices(section, before, order):
+    """Only replace the reviewed section under the catalog lock."""
+    if section not in ("free", "premium"):
+        raise ValidationError("Invalid wheel section.")
+    head = Head.objects.select_for_update().get(pk=1)
+    editions = eligible_editions()
+    current = section_ids(head.picker_order, section, editions)
+    for ids in (before, order):
+        if not ids or len(ids) != len(current) or set(ids) != set(current):
+            raise ValidationError("Supply the complete wheel section once.")
+    if before != current:
+        raise StaleOrderError
+    if order != current:
+        head.picker_order[section] = order
+        head.save(update_fields=["picker_order"])
 
 
 @transaction.atomic

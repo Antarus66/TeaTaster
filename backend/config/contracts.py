@@ -153,7 +153,8 @@ def http_contract(result, **kwargs):
             "additionalProperties": False,
         }
         wheel["required"] = sorted(
-            wheel["properties"].keys() - {"edition", "alternatives", "previews"}
+            wheel["properties"].keys()
+            - {"edition", "alternatives", "previews", "premium_order"}
         )
     for name in ("PublicResult", "PublicWheel", "PublicTea", "GroupData"):
         schemas[name]["additionalProperties"] = False

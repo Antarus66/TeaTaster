@@ -380,6 +380,7 @@ def review_minimalist_upgrade():
     assert WheelVersion.objects.count() == 8
     citrus = Wheel.objects.get(key="citrus")
     assert Head.objects.get().hidden_choices == []
+    assert Head.objects.get().picker_order == {}
     assert [row["key"] for row in current["alternatives"]] == [
         "shino",
         "minimal",

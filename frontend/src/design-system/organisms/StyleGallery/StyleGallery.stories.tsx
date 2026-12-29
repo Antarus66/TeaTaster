@@ -12,10 +12,10 @@ const citrus: WheelOption = {
   artwork_version: 1,
 };
 const options: WheelOption[] = [
+  { id: 5, key: 'shino', name: 'Shino', style: 'shino', artwork_version: 1 },
   { id: 4, key: 'minimal', name: 'Glazed Cup', style: 'minimalist', artwork_version: 2 },
   { id: 1, key: 'room', name: 'Tea Room', style: 'classic', artwork_version: 1 },
   { id: 2, key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 1 },
-  { id: 5, key: 'shino', name: 'Shino', style: 'shino', artwork_version: 1 },
   {
     id: 6,
     key: 'cloudy-mountains',
@@ -26,21 +26,23 @@ const options: WheelOption[] = [
   citrus,
 ];
 
-type GalleryProps = { granted?: boolean; previews?: WheelPreviewKey[]; choices?: WheelOption[] };
+type GalleryProps = {
+  premiumOrder?: string[];
+  active?: WheelOption;
+  granted?: boolean;
+  previews?: WheelPreviewKey[];
+  choices?: WheelOption[];
+};
 
-function Gallery({ granted, previews, choices = options }: GalleryProps) {
-  const [edition, choose] = useState(
-    choices[0]?.key === 'citrus'
-      ? choices[0]
-      : (choices.find((option) => option.key === 'shino') ?? choices[0]),
-  );
+function Gallery({ granted, previews, premiumOrder, choices = options, active }: GalleryProps) {
+  const [edition, choose] = useState(active ?? choices[0]);
   const [current, select] = useState<WheelPreviewKey>();
   const liveStyle = granted ? { current, choose: select } : undefined;
   return (
     <StyleGallery
       liveStyle={liveStyle}
       edition={edition}
-      picker={{ options: choices, choose, previews }}
+      picker={{ options: choices, choose, previews, premiumOrder }}
     />
   );
 }
@@ -160,7 +162,7 @@ export const NoPremium: Story = {
 export const SinglePreview: Story = { args: { previews: ['brush'] }, play: preview };
 
 export const OneFree: Story = { args: { choices: [options[4]] }, play: open };
-export const TwoFree: Story = { args: { choices: [options[3], options[4]] }, play: open };
+export const TwoFree: Story = { args: { choices: [options[0], options[4]] }, play: open };
 export const CloudyMountains: Story = {
   play: async (context) => {
     await open(context);
@@ -192,3 +194,40 @@ export const Granted: Story = {
   },
 };
 export const GrantedPhone: Story = { args: { granted: true }, globals: phone, play: open };
+
+export const Reordered: Story = {
+  args: {
+    choices: [citrus, options[3], options[0], options[1], options[4]],
+    active: options[4],
+    premiumOrder: ['ripple', 'lotus', 'brush', 'minimal', 'folds'],
+    previews: ['ripple', 'brush', 'folds'],
+  },
+  play: async (context) => {
+    await open(context);
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(dialog.querySelector('[data-choose]')).toHaveAttribute('data-choose', 'citrus');
+    await expect(
+      Array.from(dialog.querySelectorAll('[data-style]'), (card) =>
+        card.getAttribute('data-style'),
+      ),
+    ).toEqual([
+      'citrus',
+      'shino',
+      'cloudy-mountains',
+      'ripple',
+      'lotus',
+      'brush',
+      'minimalist',
+      'folds',
+    ]);
+    await expect(dialog.querySelector('[aria-pressed=true]')).toHaveAttribute(
+      'data-choose',
+      'cloudy-mountains',
+    );
+    await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-style=ripple]')!);
+    await expect(dialog.querySelector('[data-sample]')).toHaveAttribute('data-sample', 'ripple');
+    await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-back]')!);
+    await waitFor(async () => expect(dialog.querySelector('[data-style=ripple]')).toHaveFocus());
+  },
+};
+export const ReorderedPhone: Story = { ...Reordered, globals: phone };

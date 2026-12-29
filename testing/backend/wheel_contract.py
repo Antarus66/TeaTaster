@@ -8,6 +8,8 @@ from uuid import UUID
 from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
+PICKER_ORDER = "0025_picker_order"
+ORDER_DIGEST = "c6270f89633a7cdc763059668cc68e8a59ef37715ace05109adf81175239d32d"
 FULL_CATALOG = "0024_merge_citrus_mountains"
 FULL_DIGEST = "a07aa95d4ab1ea86da3c77e56cb93d0bbf141aa7da8e173c43d3a0a9f56f4056"
 COMBINED_MIGRATION = "0023_citrus_shino"
@@ -194,8 +196,9 @@ def extend_runtime(runtime):
     runtime["migrations"][CITRUS_MIGRATION + ".py"] = CITRUS_DIGEST
     runtime["migrations"][COMBINED_MIGRATION + ".py"] = COMBINED_DIGEST
     runtime["migrations"][FULL_CATALOG + ".py"] = FULL_DIGEST
+    runtime["migrations"][PICKER_ORDER + ".py"] = ORDER_DIGEST
     runtime["seed"]["applied"].extend(
-        [CITRUS_MIGRATION, COMBINED_MIGRATION, FULL_CATALOG]
+        [CITRUS_MIGRATION, COMBINED_MIGRATION, FULL_CATALOG, PICKER_ORDER]
     )
 
 
@@ -238,6 +241,7 @@ def extend_schema(schema):
         "description": "\n".join(f"* `{key}` - {key}" for key in PREVIEWS),
     }
     models["Wheel"]["properties"].update(
+        premium_order={"type": "array", "items": {"type": "string", "maxLength": 50}},
         previews={
             "type": "array",
             "items": {"$ref": "#/components/schemas/PreviewsEnum"},

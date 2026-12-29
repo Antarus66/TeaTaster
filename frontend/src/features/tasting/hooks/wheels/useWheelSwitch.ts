@@ -56,6 +56,7 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
   const {
     options,
     previews,
+    premiumOrder,
     refresh: refreshMenu,
   } = useWheelOptions(source, access?.generation, request);
   const beginRequest = useRequestSequence(source, access?.generation, request);
@@ -93,7 +94,7 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
 
       if (!active()) return;
 
-      const next = switchWheel(source, target, choice, options, previews);
+      const next = switchWheel(source, target, choice, options, previews, premiumOrder);
       const applied = await edit((current) => (current === source ? next : current), active);
 
       if (applied && Object.keys(source.picks).some((id) => !Object.hasOwn(next.picks, id))) {
@@ -112,7 +113,8 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
     if (active) void edit((current) => (current === source ? result.previous : current), active);
   }
 
-  const picker = source && options?.length ? { options, previews, refresh, choose } : undefined;
+  const picker =
+    source && options?.length ? { options, previews, premiumOrder, refresh, choose } : undefined;
   const removed =
     result && 'previous' in result && source
       ? { previous: result.previous, labels: result.labels, current: source, undo }

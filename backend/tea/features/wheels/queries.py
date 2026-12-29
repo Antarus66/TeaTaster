@@ -42,7 +42,7 @@ def published_wheels():
     return WheelVersion.objects.annotate(loaded_translations=translation_rows("pk"))
 
 
-def offered_editions(hidden=(), *, free_only=False):
+def eligible_editions():
     """Expose the published descriptors only, never pending edits."""
     rows = (
         Wheel.objects.filter(current__isnull=False)
@@ -56,37 +56,91 @@ def offered_editions(hidden=(), *, free_only=False):
         )
     )
     return {
-        row.pk: dict(row.current.display_edition, id=row.current_id)
+        row.pk: row.current
         for row in sorted(
             rows, key=lambda row: row.current.edition.get("key") != "shino"
         )
-        if row.pk not in hidden
-        and (row.current.selectable or (not free_only and row.current.premium_option))
+        if row.current.selectable or row.current.premium_option
     }
 
 
-def visible_previews(head):
-    return [key for key in PREMIUM_STYLES if key not in head.hidden_choices]
+def offered_editions(hidden=(), *, free_only=False):
+    """Keep fallback and seed selection independent of the picker."""
+    return {
+        pk: dict(version.display_edition, id=version.pk)
+        for pk, version in eligible_editions().items()
+        if pk not in hidden and (not free_only or version.selectable)
+    }
+
+
+def section_of(version):
+    return "premium" if version.premium else "free"
+
+
+def section_ids(preferences, section, editions):
+    """Retain disabled rows, drop obsolete IDs and append new offers."""
+    available = [
+        str(pk) for pk, version in editions.items() if section_of(version) == section
+    ]
+    if section == "premium":
+        available.extend(PREMIUM_STYLES)
+    saved = [key for key in preferences.get(section, []) if key in available]
+    return list(dict.fromkeys(saved + available))
+
+
+def picker_options(head):
+    editions = eligible_editions()
+    free = section_ids(head.picker_order, "free", editions)
+    premium = section_ids(head.picker_order, "premium", editions)
+    # Preserve the API's historical interleaving of edition slots.
+    queues = {
+        "free": iter(free),
+        "premium": (key for key in premium if key not in PREMIUM_STYLES),
+    }
+    ids = [int(next(queues[section_of(version)])) for version in editions.values()]
+    options = {
+        pk: dict(editions[pk].display_edition, id=editions[pk].pk)
+        for pk in ids
+        if pk not in head.hidden_choices
+    }
+    previews = [
+        key
+        for key in premium
+        if key in PREMIUM_STYLES and key not in head.hidden_choices
+    ]
+    keys = {str(pk): option["key"] for pk, option in options.items()}
+    keys.update({key: key for key in previews})
+    return options, previews, [keys[key] for key in premium if key in keys]
 
 
 def management_rows(head):
-    hidden = head.hidden_choices
-    rows = [
-        {
-            "id": str(pk),
-            "name": option["name"],
-            "key": option["key"],
-            "style": option["style"],
-            "artwork_version": option["artwork_version"],
-            "enabled": pk not in hidden,
-            "primary": head.default_wheel_id == pk,
-        }
-        for pk, option in offered_editions().items()
-    ]
-    rows.extend(
-        {"id": key, "style": key, "enabled": key not in hidden, "primary": False}
-        for key in PREMIUM_STYLES
-    )
+    editions = eligible_editions()
+    rows = []
+    for section in ("free", "premium"):
+        for key in section_ids(head.picker_order, section, editions):
+            if key in PREMIUM_STYLES:
+                rows.append(
+                    {
+                        "id": key,
+                        "style": key,
+                        "enabled": key not in head.hidden_choices,
+                        "primary": False,
+                    }
+                )
+            else:
+                pk = int(key)
+                option = editions[pk].display_edition
+                rows.append(
+                    {
+                        "id": key,
+                        "name": option["name"],
+                        "style": option["style"],
+                        "key": option["key"],
+                        "artwork_version": option["artwork_version"],
+                        "enabled": pk not in head.hidden_choices,
+                        "primary": head.default_wheel_id == pk,
+                    }
+                )
     return rows
 
 

@@ -5,6 +5,7 @@ import {
   WheelAvailability,
   type WheelAction,
   type WheelRow,
+  type OrderResult,
 } from '@/design-system/organisms/WheelAvailability/WheelAvailability';
 
 const initial: WheelRow[] = [
@@ -19,7 +20,7 @@ const initial: WheelRow[] = [
     primary: false,
   },
   { id: '2', key: 'room', name: 'Tea Room', style: 'classic', enabled: true, primary: false },
-  { id: '3', key: 'lotus', name: 'Lotus folio', style: 'lotus', enabled: false, primary: false },
+  { id: '3', key: 'lotus', name: 'Lotus folio', style: 'lotus', enabled: true, primary: false },
   {
     id: '5',
     key: 'cloudy-mountains',
@@ -42,8 +43,17 @@ const initial: WheelRow[] = [
   { id: 'ripple', style: 'ripple', enabled: false, primary: false },
   { id: 'folds', style: 'folds', enabled: true, primary: false },
 ];
-function Screen({ error = false }: { error?: boolean }) {
-  const [rows, setRows] = useState(initial);
+type Demo = { error?: boolean; result?: OrderResult | 'pending'; choices?: WheelRow[] };
+function Screen({ error = false, result = 'saved', choices = initial }: Demo) {
+  const [rows, setRows] = useState(choices);
+  const [revision, reset] = useState(0);
+  const save = async (): Promise<OrderResult> =>
+    result === 'pending' ? new Promise(() => {}) : result;
+  function refresh(stale: boolean) {
+    if (stale) setRows([...initial.slice(2), ...initial.slice(0, 2)]);
+
+    reset(revision + 1);
+  }
   function change(id: string, action: WheelAction) {
     if (error) return;
 
@@ -55,7 +65,17 @@ function Screen({ error = false }: { error?: boolean }) {
       }),
     );
   }
-  return <WheelAvailability rows={rows} onChange={change} error={error} />;
+  return (
+    <WheelAvailability
+      key={revision}
+      conflict={revision > 0 && result === 'conflict'}
+      onReorder={save}
+      onRefresh={refresh}
+      rows={rows}
+      onChange={change}
+      error={error}
+    />
+  );
 }
 const meta = {
   title: 'Pages/Administration/Wheel availability',
@@ -111,3 +131,31 @@ export const CloudyMountains: Story = {
     await expect(canvas.getByRole('switch', { name: 'Shino' })).toBeEnabled();
   },
 };
+
+const move: Story['play'] = async ({ canvas, userEvent }) => {
+  const handle = canvas.getByRole('button', { name: /Citrus.*4\/4/ });
+  await userEvent.click(handle);
+  await userEvent.click(canvas.getByRole('button', { name: /Shino.*1\/4/ }));
+};
+export const Reordered: Story = {
+  play: async (context) => {
+    await move(context);
+    const citrus = context.canvas.getByRole('button', { name: /Citrus.*1\/4/ });
+    await waitFor(async () => expect(citrus).toHaveFocus());
+    await expect(context.canvas.getByText(/Order saved/)).toBeVisible();
+  },
+};
+export const Saving: Story = { args: { result: 'pending' }, play: move };
+export const FailedOrder: Story = {
+  args: { result: 'rejected' },
+  play: move,
+  globals: { locale: 'cs' },
+};
+export const Conflict: Story = { args: { result: 'conflict' }, play: move };
+export const Unconfirmed: Story = {
+  args: { result: 'unknown' },
+  play: move,
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+};
+export const Single: Story = { args: { choices: [initial[0]] } };
+export const Empty: Story = { args: { choices: [] } };

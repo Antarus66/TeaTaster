@@ -153,6 +153,19 @@ async function request<T>(path: string): Promise<T> {
   throw new Error('Offline preview');
 }
 
+async function reorderedMenu<T>(path: string): Promise<T> {
+  if (path !== 'wheels/current/') return request<T>(path);
+
+  const current = catalog.standard.wheel;
+  const [shino, cup, room, lotus, cloud, citrus] = current.alternatives;
+  return {
+    ...current,
+    alternatives: [citrus, lotus, shino, cup, room, cloud],
+    previews: ['ripple', 'brush', 'folds'],
+    premium_order: ['ripple', 'lotus', 'brush', 'minimal', 'folds'],
+  } as T;
+}
+
 async function rejectWrite<T>(path: string): Promise<T> {
   if (path !== 'tastings/') return request<T>(path);
 
@@ -174,6 +187,7 @@ export function LiveFixture({
   premiumEnabled = true,
   stylesEnabled = true,
   sessionFailed = false,
+  reordered = false,
   rejectSave = false,
   beforeSave,
   onProvider = noop,
@@ -185,6 +199,7 @@ export function LiveFixture({
   premiumEnabled?: boolean;
   stylesEnabled?: boolean | null;
   sessionFailed?: boolean;
+  reordered?: boolean;
   rejectSave?: boolean;
   beforeSave?: () => 'proceed' | 'review' | 'waiting';
   onProvider?: (provider: SignInProvider) => void;
@@ -249,7 +264,7 @@ export function LiveFixture({
               owner={draft.owner === 'guest' ? undefined : user.id}
               refresh={refresh}
               beforeSave={beforeSave}
-              request={rejectSave ? rejectWrite : request}
+              request={rejectSave ? rejectWrite : reordered ? reorderedMenu : request}
               initialDetails={expanded ? draft.id : null}
             />
             {afterWorkspace}

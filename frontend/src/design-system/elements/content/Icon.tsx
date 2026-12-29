@@ -1,9 +1,31 @@
-import { Lock, ArchiveRestore, Funnel, History, Leaf, Menu, Pencil, Trash2, X } from 'lucide-react';
+import {
+  GripVertical,
+  Lock,
+  ArchiveRestore,
+  Funnel,
+  History,
+  Leaf,
+  Menu,
+  Pencil,
+  Trash2,
+  X,
+} from 'lucide-react';
 import type { ComponentPropsWithRef as Props } from 'react';
 
 import type * as C from '@/design-system/contracts';
 
-const glyphs = { Lock, ArchiveRestore, Funnel, History, Leaf, Menu, Pencil, Trash2, X };
+const glyphs = {
+  GripVertical,
+  Lock,
+  ArchiveRestore,
+  Funnel,
+  History,
+  Leaf,
+  Menu,
+  Pencil,
+  Trash2,
+  X,
+};
 
 export function Icon({ glyph, ...props }: Props<'span'> & { glyph?: C.Glyph }) {
   if (glyph) {

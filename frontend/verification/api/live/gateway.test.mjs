@@ -163,6 +163,9 @@ function collector(session, events, results, executions) {
 
     if (input.ignored) {
       assert.ok(service && data === undefined);
+    } else if (input.unwrap) {
+      assert.ok(service && expected.media === vendor);
+      assert.deepEqual(data, received.data.data);
     } else if (expected.status < 400) {
       assert.deepEqual(data, received.data);
     }

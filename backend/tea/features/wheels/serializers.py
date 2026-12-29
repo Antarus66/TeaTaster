@@ -37,6 +37,9 @@ class WheelSerializer(serializers.ModelSerializer):
     root = serializers.JSONField(source="display_root")
     edition = WheelEditionSerializer(source="display_edition", required=False)
     alternatives = WheelOptionSerializer(many=True, required=False)
+    premium_order = serializers.ListField(
+        child=serializers.CharField(max_length=50), required=False
+    )
     previews = serializers.ListField(
         child=serializers.ChoiceField(choices=PREMIUM_STYLES), required=False
     )
@@ -51,4 +54,5 @@ class WheelSerializer(serializers.ModelSerializer):
             "edition",
             "alternatives",
             "previews",
+            "premium_order",
         )

@@ -71,6 +71,25 @@ Record only route templates and redacted outcomes.
 | trash/ | GET 200 with trashed summaries and entry versions. |
 | trash/purges/ | POST 204 with no representation. |
 
+### Picker order
+
+For both media types, use the order of `alternatives` within each of the
+free and premium groups. A customized premium group includes `premium_order`
+with the enabled public keys of both premium editions and styles in display
+order. When absent, show the premium editions followed by the styles.
+The first item need not be the default. The top-level publication remains
+the default. Use `previews` in the supplied order, including for sample
+navigation. An empty list means no previews. Disabled entries are omitted.
+Pinned reads omit both lists. All edition IDs in these responses identify
+publications.
+
+The CSRF-protected admin form at `/admin/tea/wheel/availability/` accepts
+`action=reorder`, one `section` of `free` or `premium` and repeated
+`before` and `order` fields. Include every row in that section once in each
+list, even disabled rows. Use the management row IDs (stable wheel IDs or
+preview keys). Only a 204 confirms the save. A 400 rejects invalid input
+and a 409 requires a fresh read of the page before another edit.
+
 ### Minimalist publications
 
 Read the selected or pinned wheel before interpreting the tree. The original

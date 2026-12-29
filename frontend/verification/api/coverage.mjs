@@ -27,7 +27,26 @@ export const citrusCases = {
 };
 
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
+function orderCases() {
+  const cases = {
+    'vendor-orderSession': 'GET /api/v2/session/ 200 ' + vendor,
+    orderPinned: 'GET /api/v2/wheels/{id}/ 200',
+    'vendor-orderPinned': 'GET /api/v2/wheels/{id}/ 200 ' + vendor,
+  };
+
+  for (const stage of ['Initial', 'Mixed', 'Hidden', 'Empty', 'Restored']) {
+    for (const client of ['Shell', 'Tasting']) {
+      const name = 'order' + stage + client;
+      cases[name] = 'GET /api/v2/wheels/current/ 200';
+      cases['vendor-' + name] = cases[name] + ' ' + vendor;
+    }
+  }
+
+  return cases;
+}
+
 const cases = {
+  ...orderCases(),
   rightsGuest: 'GET /api/v2/account/ 403 application/problem+json',
   rightsFormat: 'GET /api/v2/account/ 406 application/problem+json',
   rightsUnavailable: 'GET /api/v2/account/ 503 application/problem+json',

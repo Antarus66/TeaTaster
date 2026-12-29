@@ -1,5 +1,5 @@
 from django.core.exceptions import ValidationError
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 from drf_spectacular.utils import extend_schema
@@ -14,12 +14,11 @@ from config.views import V2APIView
 from .models import Head
 from .queries import (
     management_rows,
-    offered_editions,
+    picker_options,
     published_wheels,
-    visible_previews,
 )
 from .serializers import WheelSerializer
-from .services import choose_default, set_availability
+from .services import StaleOrderError, choose_default, reorder_choices, set_availability
 
 
 def published_response(pk, request):
@@ -28,14 +27,16 @@ def published_response(pk, request):
         head = get_object_or_404(Head, pk=1, current__isnull=False)
         pk = head.current_id
         if head.default_wheel_id:
-            options = offered_editions(head.hidden_choices)
+            options, previews, premium_order = picker_options(head)
             pk = options.get(head.default_wheel_id, {}).get("id")
     version = get_object_or_404(published_wheels(), pk=pk)
     if version.conflicting_citrus:
         raise Http404
     if options is not None:
         version.alternatives = list(options.values())
-        version.previews = visible_previews(head)
+        version.previews = previews
+        if "premium" in head.picker_order:
+            version.premium_order = premium_order
     data = WheelSerializer(version).data
     return Response(present(request, data, wheel_controls))
 
@@ -72,10 +73,25 @@ def update_choice(data):
         raise ValidationError("Invalid wheel action.")
 
 
+def update_order(data):
+    sections = data.getlist("section")
+    if len(sections) != 1 or data.getlist("action") != ["reorder"]:
+        return HttpResponse(status=400)
+    try:
+        reorder_choices(sections[0], data.getlist("before"), data.getlist("order"))
+    except ValidationError:
+        return HttpResponse(status=400)
+    except StaleOrderError:
+        return HttpResponse(status=409)
+    return HttpResponse(status=204)
+
+
 @require_http_methods(["GET", "POST"])
 def availability(request):
     error = False
     if request.method == "POST":
+        if "reorder" in request.POST.getlist("action"):
+            return update_order(request.POST)
         try:
             update_choice(request.POST)
         except ValidationError:

@@ -14,8 +14,7 @@
   display: contents;
 }
 
-.stage,
-.sample {
+.stage {
   display: none;
 }
 
@@ -24,19 +23,14 @@
 }
 
 @media (min-width: 741px) {
-  .paid.paid:has(.wheel) {
+  .paid.paid:not(:has(> :nth-child(3))) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .paid .card .wheel,
   .free .card .wheel,
-  .phone,
-  .stills {
+  .phone {
     display: none;
-  }
-
-  .sample {
-    display: block;
   }
 
   .free button.card.card,

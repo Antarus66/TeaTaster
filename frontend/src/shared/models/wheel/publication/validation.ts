@@ -15,6 +15,7 @@ type TreeSource = {
   edition?: unknown;
   alternatives?: unknown;
   previews?: unknown;
+  premium_order?: unknown;
 };
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -155,7 +156,8 @@ export function isRetiredOffer(value: unknown, revision: number) {
 // Private history may use a renderer that is unavailable for new selections.
 function checkEditions(
   wheel: TreeSource,
-): asserts wheel is TreeSource & Pick<Wheel, 'edition' | 'alternatives' | 'previews'> {
+): asserts wheel is TreeSource &
+  Pick<Wheel, 'edition' | 'alternatives' | 'previews' | 'premium_order'> {
   if (wheel.edition !== undefined && !edition(wheel.edition)) throw Error('Invalid wheel edition');
 
   const { previews } = wheel;
@@ -169,7 +171,11 @@ function checkEditions(
     throw Error('Invalid wheel previews');
   }
 
-  if (wheel.alternatives === undefined) return;
+  if (wheel.alternatives === undefined) {
+    if (wheel.premium_order !== undefined) throw Error('Missing wheel options');
+
+    return;
+  }
 
   if (!Array.isArray(wheel.alternatives)) throw Error('Invalid wheel options');
 
@@ -183,6 +189,23 @@ function checkEditions(
 
     ids.add(option.id);
     keys.add(option.key);
+  }
+
+  if (wheel.premium_order !== undefined) {
+    const order = wheel.premium_order;
+    const editions = [...keys].filter(isPremiumEdition);
+
+    if (
+      !Array.isArray(previews) ||
+      !Array.isArray(order) ||
+      order.length !== editions.length + previews.length ||
+      new Set(order).size !== order.length ||
+      order.some((key) => !editions.includes(key) && !previews.includes(key)) ||
+      order.filter(isPremiumEdition).some((key, index) => key !== editions[index]) ||
+      order.filter((key) => !isPremiumEdition(key)).some((key, index) => key !== previews[index])
+    ) {
+      throw Error('Invalid premium wheel order');
+    }
   }
 }
 

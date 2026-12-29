@@ -175,3 +175,32 @@ export const PaperFoldsPhone: Story = {
 };
 export const FailedRefresh: Story = { args: { granted: true, sessionFailed: true } };
 export const StylesOff: Story = { args: { granted: true, stylesEnabled: false } };
+
+export const Reordered: Story = {
+  args: { draft: mountainDraft, reordered: true },
+  play: async ({ canvasElement }) => {
+    const dialog = await open(canvasElement);
+    const cards = Array.from(dialog.querySelectorAll('[data-style]'), (card) =>
+      card.getAttribute('data-style'),
+    );
+    await expect(cards).toEqual([
+      'citrus',
+      'shino',
+      'classic',
+      'cloudy-mountains',
+      'ripple',
+      'lotus',
+      'brush',
+      'minimalist',
+      'folds',
+    ]);
+    await expect(dialog.querySelector('[aria-pressed=true]')).toHaveAttribute(
+      'data-choose',
+      'cloudy-mountains',
+    );
+  },
+};
+export const ReorderedPhone: Story = {
+  ...Reordered,
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+};

@@ -30,4 +30,5 @@ export type Wheel = {
   edition?: WheelEdition;
   alternatives?: WheelOption[];
   previews?: WheelPreviewKey[];
+  premium_order?: string[];
 };

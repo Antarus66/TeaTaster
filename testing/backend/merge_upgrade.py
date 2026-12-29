@@ -12,6 +12,7 @@ DISMISSALS = ("tea", "0020_termsnoticedismissal")
 MOUNTAINS = ("tea", "0021_cloudy_mountains")
 COMBINED = ("tea", "0023_citrus_shino")
 CITRUS = ("tea", "0022_citrus")
+PICKER_ORDER = ("tea", "0025_picker_order")
 FULL_CATALOG = ("tea", "0024_merge_citrus_mountains")
 AVAILABILITY = ("tea", "0019_wheel_availability")
 DEFAULT = ("tea", "0022_shino_default")
@@ -60,7 +61,7 @@ def check_history(start):
     assert other not in executor.loader.applied_migrations
     assert not executor.loader.graph.nodes[MERGED].operations
     assert not executor.loader.graph.nodes[JOINED].operations
-    assert executor.loader.graph.leaf_nodes("tea") == [FULL_CATALOG]
+    assert executor.loader.graph.leaf_nodes("tea") == [PICKER_ORDER]
     executor.migrate([CATALOG])
     executor = MigrationExecutor(connection)
     executor.migrate([AVAILABILITY])
@@ -71,7 +72,7 @@ def check_history(start):
     executor = MigrationExecutor(connection)
     assert not executor.migration_plan([branch])
     history = (JOINED, COMBINED) if start == STYLES else (MOUNTAINS, CATALOG_JOIN)
-    for step in (*history, FULL_CATALOG):
+    for step in (*history, FULL_CATALOG, PICKER_ORDER):
         executor.migrate([step])
         executor = MigrationExecutor(connection)
         assert not executor.migration_plan([step])
@@ -90,8 +91,9 @@ def check_history(start):
         CITRUS,
         COMBINED,
         FULL_CATALOG,
+        PICKER_ORDER,
     } <= executor.loader.applied_migrations.keys()
-    models = executor.loader.project_state([FULL_CATALOG]).apps
+    models = executor.loader.project_state([PICKER_ORDER]).apps
     styles = dict(models.get_model("tea", "Wheel")._meta.get_field("style").choices)
     assert styles["cloudy-mountains"] == "cloudy-mountains"
     assert styles["shino"] == "shino"
@@ -109,4 +111,4 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", FULL_CATALOG[1])
+    print("Verified", start[1], "through", PICKER_ORDER[1])

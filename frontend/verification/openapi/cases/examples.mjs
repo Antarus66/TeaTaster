@@ -402,6 +402,27 @@ const successes = [
               ],
             }
           : cloud,
+        ...(path === 'wheels/current/'
+          ? [
+              {
+                ...wheel,
+                alternatives: [
+                  { key: 'citrus', name: 'Citrus', style: 'citrus', id: 8, artwork_version: 1 },
+                  { key: 'lotus', name: 'Lotus folio', style: 'lotus', id: 3, artwork_version: 1 },
+                  { ...edition, id: wheel.id },
+                  {
+                    key: 'minimal',
+                    name: 'Glazed Cup',
+                    style: 'minimalist',
+                    id: 5,
+                    artwork_version: 2,
+                  },
+                ],
+                previews: ['ripple', 'brush', 'folds'],
+                premium_order: ['ripple', 'lotus', 'brush', 'minimal', 'folds'],
+              },
+            ]
+          : []),
         { ...wheel, previews: [] },
         { id: 1, published: date, revision: 1, root: wheel.root },
       ],
@@ -409,6 +430,7 @@ const successes = [
         { ...wheel, edition: { ...edition, artwork_version: 0 } },
         { ...wheel, alternatives: [{ ...edition, id: 'one' }] },
         { ...wheel, previews: ['unlisted'] },
+        { ...wheel, premium_order: [42] },
         { ...wheel, published: 'invalid' },
         { ...wheel, revision: -1 },
         { ...wheel, root: 7 },
@@ -420,6 +442,7 @@ const successes = [
         '/edition/artwork_version',
         '/alternatives/0/id',
         '/previews/0',
+        '/premium_order/0',
         '/published',
         '/revision',
         '/root',

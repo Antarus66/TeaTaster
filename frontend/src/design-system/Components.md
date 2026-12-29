@@ -251,19 +251,19 @@ Use the complete profile before filtering. Reviews omit guidance and keep
 their existing unnumbered placement.
 
 Supply the pinned `edition` and `revision` to `ProfileWorkspace` for both live and saved
-tastings. Use `picker={{ options, previews, refresh, choose }}` on editable drafts. The shell
+tastings. Use `picker={{ options, previews, premiumOrder, refresh, choose }}` on editable drafts. The shell
 enables the header slot through `ProfileHeaderScope` when `tasting_styles` is
 on. Pending drafts, reviews and missing trees have no picker. This decision
 does not change the pinned drawing. Older records without an edition keep
 the Tea Room layout on the original tree.
 
 `StyleGallery` receives the current `edition` and `picker`. It displays the
-enabled published options with Shino first, followed by Tea Room where available.
+enabled options in catalog order within Free wheels and Premium wheels. The default and active selections do not affect that order.
 Glazed Cup and Lotus folio are premium editions. A locked card shows a static
 wheel specimen. With the grant and premium flag, choosing either pins its
 published composition and artwork to the draft.
-A missing `previews` list keeps the original examples for older responses.
-An empty list hides the sample section. Choosing a card passes the full
+All premium wheels share a single order. Use `premiumOrder` to mix editions and styles by public key when present. A missing `previews` list keeps the original examples for older responses.
+An empty list omits the visual styles. Hide the premium heading when no premium choices remain. Choosing a card passes the full
 edition to `choose`. Premium style samples open the local Spring Mist sample viewer,
 unless both the premium_wheels decision and account grant are present. In that case,
 a granted session supplies `liveStyle` to apply enabled visuals across the three
@@ -292,10 +292,14 @@ Phone, and Pages / Tasting wheels /
 Ripple Pools for the live selection.
 
 `WheelAvailability` is the administration entry. Pass published rows, a
-return URL, an optional error and `onChange(id, action)`. Rows expose an
-accessible switch, the locked default and a default action for enabled
-free alternatives. The caller handles the server form and supplies the
-resulting state. See Pages / Administration / Wheel availability.
+return URL, optional error, `onChange(id, action)`, `onReorder(move)` and
+`onRefresh(conflict)`. The shell submits the protected form and reloads
+authoritative rows on conflict or recovery. A move contains the section and
+complete before and proposed ID lists including disabled rows. Each
+`ReorderHandle` accepts a drag, two taps or vertical arrow keys within its
+own list. The visible rank skips disabled rows. Switching visibility and
+setting a free default remain separate actions. See Molecules / Records /
+Reorder handle and Pages / Administration / Wheel availability.
 
 `useEditionAppearance` resolves the artwork version for `AppearanceContext`.
 `AromaCircle`, `ProfileScene` and `ProfilePanel` use the same tree. Minimalist

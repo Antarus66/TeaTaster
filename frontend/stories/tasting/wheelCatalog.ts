@@ -35,7 +35,9 @@ export function wheelCatalog(reference: Draft, glazed: Wheel, mountains: Wheel, 
     mountains,
     citrus,
   ];
-  const alternatives = versions.map(option);
+  const alternatives = [versions[3], glazed, versions[1], versions[2], mountains, citrus].map(
+    option,
+  );
   const current = { ...versions[3], alternatives };
   const root = minimalTree.raw;
 

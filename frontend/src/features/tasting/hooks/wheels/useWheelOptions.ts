@@ -6,7 +6,7 @@ import type { api } from '@/shared/http';
 import { publishedWheel } from '@/shared/models/wheel';
 import type { Wheel } from '@/shared/types/wheel';
 
-type Menu = Pick<Wheel, 'alternatives' | 'previews'>;
+type Menu = Pick<Wheel, 'alternatives' | 'previews' | 'premium_order'>;
 
 // Availability changes independently of a draft's pinned tree. Refresh
 // only the menu, without writing the draft or replacing its original wheel.
@@ -30,11 +30,13 @@ export function useWheelOptions(
     const ticket = new AbortController();
     latest.current = ticket;
     try {
-      const { alternatives, previews } = publishedWheel(await readCurrentWheel(request));
+      const { alternatives, previews, premium_order } = publishedWheel(
+        await readCurrentWheel(request),
+      );
 
       if (!alternatives?.length || ticket.signal.aborted) return false;
 
-      setRecovered({ owner, id, generation, alternatives, previews });
+      setRecovered({ owner, id, generation, alternatives, previews, premium_order });
       return true;
     } catch {
       return false;
@@ -67,5 +69,10 @@ export function useWheelOptions(
     recovered.id === id
       ? recovered
       : wheel;
-  return { options: menu?.alternatives, previews: menu?.previews, refresh };
+  return {
+    options: menu?.alternatives,
+    previews: menu?.previews,
+    premiumOrder: menu?.premium_order,
+    refresh,
+  };
 }

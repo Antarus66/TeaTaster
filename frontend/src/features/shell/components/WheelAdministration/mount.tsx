@@ -2,8 +2,10 @@ import { createRoot } from 'react-dom/client';
 import {
   WheelAvailability,
   type WheelAction,
+  type WheelOrder,
   type WheelRow,
 } from '@/design-system/organisms/WheelAvailability/WheelAvailability';
+import { saveOrder } from '@/features/shell/components/WheelAdministration/reorder';
 import { TeaThemeProvider } from '@/design-system/theme/theme';
 import { restoreLanguage } from '@/shared/i18n';
 import '@/design-system/tokens/fonts/fonts.css';
@@ -29,12 +31,24 @@ function mount() {
     form.requestSubmit();
   };
 
+  const reorder = (move: WheelOrder) => saveOrder(form, move);
+  const conflict = new URLSearchParams(location.search).get('order') === 'conflict';
+
+  if (conflict) history.replaceState(null, '', location.pathname);
+
+  function refresh(stale: boolean) {
+    if (stale) location.replace(location.pathname + '?order=conflict');
+    else location.reload();
+  }
   restoreLanguage();
   createRoot(panel).render(
     <TeaThemeProvider>
       <WheelAvailability
         rows={rows}
         onChange={submit}
+        conflict={conflict}
+        onRefresh={refresh}
+        onReorder={reorder}
         back={panel.dataset.back}
         error={panel.dataset.error === 'true'}
       />

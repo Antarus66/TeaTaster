@@ -115,6 +115,7 @@ class WheelVersion(models.Model):
 class Head(models.Model):
     # Stable wheel IDs and built-in sample keys share the default lock.
     hidden_choices = models.JSONField(default=list, editable=False)
+    picker_order = models.JSONField(default=dict, editable=False)
 
     default_wheel = models.ForeignKey(
         "Wheel", on_delete=models.PROTECT, null=True, editable=False

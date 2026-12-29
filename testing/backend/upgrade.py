@@ -262,6 +262,8 @@ def check_catalog(report, storage, rollback, translated):
     if not rollback:
         assert rows["tea.Head"][0].pop("default_wheel_id") == catalog["default"]
         assert rows["tea.Head"][0].pop("hidden_choices") == []
+        assert rows["tea.Head"][0].pop("picker_order") == {}
+        models["tea.Head"]["fields"].pop("picker_order")
         models["tea.Head"]["fields"].pop("hidden_choices")
         models["tea.Head"]["fields"].pop("default_wheel")
         models["tea.CatalogNode"]["fields"].pop("standalone")
@@ -369,6 +371,7 @@ def original_shape(report, state, *, translated=False, rollback=False):
         wheel_contract.CITRUS_MIGRATION,
         wheel_contract.COMBINED_MIGRATION,
         wheel_contract.FULL_CATALOG,
+        wheel_contract.PICKER_ORDER,
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
@@ -500,6 +503,8 @@ def check(root):
             print("Refused to drop visibility decisions after Citrus publication.")
         else:
             raise AssertionError("Reversed the published Citrus catalog.")
+        # The additive order field can reverse before the Citrus guard.
+        candidate.manage("migrate", "--noinput")
         migrated, evidence = original_shape(probe(candidate, "review", state), state)
         compare(baseline, migrated)
         assert not evidence["receipts"]

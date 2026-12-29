@@ -298,3 +298,23 @@ test('a failed availability refresh cannot reopen a stale picker or change a dra
   expect(result.current.draft).toEqual(initial);
   expect(result.current.message.removed).toBeUndefined();
 });
+
+test('refresh the two menu groups without writing to the draft', async () => {
+  const updated = {
+    ...original,
+    alternatives: [alternatives[2], alternatives[0], alternatives[1]],
+    previews: ['ripple', 'brush'],
+    premium_order: ['ripple', 'lotus', 'brush', 'minimal'],
+  };
+  const { result, lock } = await openDraft(initial, vi.fn().mockResolvedValue(updated));
+  lock.mockClear();
+  const before = localStorage.getItem('tea.drafts');
+  await act(async () => {
+    expect(await result.current.picker.refresh()).toBe(true);
+  });
+  expect(result.current.picker.options).toEqual(updated.alternatives);
+  expect(result.current.picker.premiumOrder).toEqual(updated.premium_order);
+  expect(result.current.draft).toEqual(initial);
+  expect(localStorage.getItem('tea.drafts')).toBe(before);
+  expect(lock).not.toHaveBeenCalled();
+});

@@ -9,6 +9,7 @@ export function switchWheel(
   choice: WheelOption,
   alternatives: WheelOption[],
   previews?: Wheel['previews'],
+  premiumOrder?: Wheel['premium_order'],
 ): Draft {
   if (draft.pending || draft.wheel.id === choice.id) return draft;
 
@@ -31,6 +32,11 @@ export function switchWheel(
 
   return {
     ...withPicks(draft, picks, outer),
-    wheel: { ...wheel, alternatives, ...(previews ? { previews } : {}) },
+    wheel: {
+      ...wheel,
+      alternatives,
+      ...(previews ? { previews } : {}),
+      ...(premiumOrder ? { premium_order: premiumOrder } : {}),
+    },
   };
 }

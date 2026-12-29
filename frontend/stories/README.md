@@ -69,7 +69,7 @@ available for comparison when the production account and legal stories ship.
 
 ## Tasting wheels
 
-Use [Wheel availability](http://127.0.0.1:6024/?path=/story/pages-administration-wheel-availability--desktop) to compare Desktop, Phone, Rejected and Change Default. Switch Tea Room off and on with Space, select it as default and check that its switch locks. The stories use local state. The gateway page posts to Django's protected form. Under Organisms / Style gallery, Without Tea Room shows Glazed Cup and Lotus folio as the free choices. No Premium hides the entire group and Single Preview limits navigation to one sample.
+Use [Wheel availability](http://127.0.0.1:6024/?path=/story/pages-administration-wheel-availability--desktop) to compare Desktop, Phone, Reordered, Saving, Failed Order, Unconfirmed, Conflict and Change Default. Drag Citrus first or tap its handle and then Shino. Move Ripple pools above Glazed Cup with the arrow keys. The two groups number visible rows independently. Open Reordered in both Style gallery and Tasting wheels to check a single premium sequence with Ripple pools first and Cloudy Mountains still active. Switch Tea Room off and on with Space, select it as default and check that its switch locks. The stories use local state. The gateway page posts to Django's protected form. Under Organisms / Style gallery, Without Tea Room keeps Glazed Cup and Lotus folio under Premium wheels. No Premium hides the entire group and Single Preview limits navigation to one sample.
 
 The Django page uses a separate entry built by `npm run admin:build` before development and production builds. After changing the entry in a running local container, run `docker compose exec web npm run admin:build` from the repository root and reload the page.
 

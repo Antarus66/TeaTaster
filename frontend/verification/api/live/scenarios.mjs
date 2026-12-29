@@ -9,6 +9,7 @@ import { api } from '@/shared/http';
 import { publishedWheel, validateWheel } from '@/shared/models/wheel';
 import { vendor } from '#verification/api/live/negotiated/cases.mjs';
 import { session } from '#verification/api/live/negotiated/controls.mjs';
+import { checkOrder } from '#verification/api/live/versioned/order.mjs';
 import { exerciseCitrus } from '#verification/api/live/versioned/citrus.mjs';
 import { exerciseNegotiation } from '#verification/api/live/negotiated/scenarios.mjs';
 import {
@@ -175,6 +176,7 @@ export async function exercise(
   const read = resourceReader(call);
   const guest = await denialCases(read);
   const { wheel, leaf, original, cup, legacy } = await readWheel(call);
+  await checkOrder(project, call, wheel);
   await call('termsGuest');
   await call('rightsGuest');
   await login(guest.csrf);

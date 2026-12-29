@@ -12,6 +12,7 @@ import {
   type PublishedWheel,
   type PremiumStyle,
 } from '@/design-system/profile/styles/catalog';
+import { locale } from '@/shared/i18n/format';
 import { publicIdentity } from '@/shared/constants';
 import { familyDrawing, isPremiumEdition } from '@/shared/models/wheel';
 import { useTranslation } from 'react-i18next';
@@ -28,14 +29,12 @@ type Props = {
 };
 
 export function StyleGallery({ edition, picker, liveStyle }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const current = liveStyle?.current
     ? t('styleGallery.' + liveStyle.current)
     : wheelName(edition, t);
   const options = picker.options.filter(isPublishedWheel);
-  const included = options
-    .filter((option) => !isPremiumEdition(option.key))
-    .sort((a, b) => Number(b.key === 'shino') - Number(a.key === 'shino'));
+  const included = options.filter((option) => !isPremiumEdition(option.key));
   const paid = options.filter((option) => isPremiumEdition(option.key));
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -172,6 +171,20 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
 
   if (!options.length) return null;
 
+  const freeCards = included.map(tile);
+  const premiumCards = new Map(paid.map((option) => [option.key, tile(option)]));
+
+  for (const key of previews) premiumCards.set(key, preview(key));
+
+  const order = picker.premiumOrder ?? Array.from(premiumCards.keys());
+  const cards = order.map((key) => premiumCards.get(key));
+  const temporary =
+    liveStyle && previews.length > 0
+      ? new Intl.ListFormat(locale(i18n.language), { type: 'disjunction' }).format(
+          previews.map(name),
+        )
+      : undefined;
+
   return (
     <div className={s.switcher}>
       <Button
@@ -232,25 +245,21 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
         ) : (
           <div className={s.content}>
             <p>{t('styleGallery.description')}</p>
-            <div className={s.free + ' ' + layout.free}>{included.map(tile)}</div>
+            <div className={s.free + ' ' + layout.free}>{freeCards}</div>
             {(paid.length > 0 || previews.length > 0) && (
               <>
                 <div className={s.rule}>
                   <h3>{t('styleGallery.premium')}</h3>
                 </div>
-                {paid.length > 0 && (
-                  <div className={s.paid + ' ' + layout.paid}>{paid.map(tile)}</div>
+                {temporary && (
+                  <p>
+                    {t('styleGallery.liveOnly', {
+                      styles: temporary,
+                      wheel: wheelName(edition, t),
+                    })}
+                  </p>
                 )}
-                {previews.length > 0 &&
-                  (liveStyle ? (
-                    <p>{t('styleGallery.liveOnly', { wheel: wheelName(edition, t) })}</p>
-                  ) : (
-                    <>
-                      <p className={layout.stills}>{t('styleGallery.note')}</p>
-                      <p className={layout.sample}>{t('styleGallery.sample')}</p>
-                    </>
-                  ))}
-                <div className={s.paid + ' ' + layout.paid}>{previews.map(preview)}</div>
+                <div className={s.paid + ' ' + layout.paid}>{cards}</div>
               </>
             )}
           </div>

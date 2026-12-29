@@ -97,6 +97,9 @@ test('only enabled samples are available in both the picker and its viewer', () 
   fireEvent.click(screen.getByRole('button'));
   const dialog = screen.getByRole('dialog');
   expect(dialog.querySelector('[data-style=brush]')).toBeNull();
+  expect(dialog.querySelector('[data-style=folds]')?.parentElement).toBe(
+    dialog.querySelector('[data-style=lotus]')?.parentElement,
+  );
   fireEvent.click(dialog.querySelector('[data-style=folds]')!);
   expect(dialog.querySelectorAll('[data-sample]')).toHaveLength(1);
   view.rerender(<StyleGallery picker={{ ...picker, previews: [] }} />);
@@ -131,4 +134,53 @@ test('the successor is one premium Glazed Cup with its own artwork and count', (
   expect(cards[0].textContent).toContain('136 aromas in 16 families');
   fireEvent.click(cards[0]);
   expect(choose).toHaveBeenCalledExactlyOnceWith(successor);
+});
+
+test('keep supplied section and sample order independent of the active wheel', () => {
+  const citrus: WheelOption = {
+    id: 6,
+    key: 'citrus',
+    name: 'Citrus',
+    style: 'citrus',
+    artwork_version: 1,
+  };
+  const shino: WheelOption = {
+    id: 7,
+    key: 'shino',
+    name: 'Shino',
+    style: 'shino',
+    artwork_version: 1,
+  };
+  const choices = [citrus, options[2], options[1], options[0], shino];
+  const choose = vi.fn();
+  render(
+    <StyleGallery
+      edition={options[1]}
+      picker={{
+        options: choices,
+        choose,
+        previews: ['ripple', 'brush', 'folds'],
+        premiumOrder: ['ripple', 'lotus', 'brush', 'minimal', 'folds'],
+      }}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button'));
+  const dialog = screen.getByRole('dialog');
+  expect(
+    Array.from(dialog.querySelectorAll('[data-style]'), (el) => el.getAttribute('data-style')),
+  ).toEqual(['citrus', 'classic', 'shino', 'ripple', 'lotus', 'brush', 'minimalist', 'folds']);
+  expect(dialog.querySelector('[aria-pressed=true]')?.getAttribute('data-choose')).toBe('room');
+  fireEvent.click(dialog.querySelector('[data-style=brush]')!);
+  expect(
+    Array.from(dialog.querySelectorAll('[data-sample]'), (el) => el.getAttribute('data-sample')),
+  ).toEqual(['ripple', 'brush', 'folds']);
+  expect(choose).not.toHaveBeenCalled();
+});
+test('omitted previews use the original samples while an empty list hides the section', () => {
+  const picker = { options: [options[1]], choose: vi.fn() };
+  const view = render(<StyleGallery picker={picker} />);
+  fireEvent.click(screen.getByRole('button'));
+  expect(screen.getByRole('dialog').querySelectorAll('[data-style]')).toHaveLength(4);
+  view.rerender(<StyleGallery picker={{ ...picker, previews: [] }} />);
+  expect(screen.queryByText('Premium wheels')).toBeNull();
 });

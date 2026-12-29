@@ -10,7 +10,16 @@ export type ButtonProps = Props<'button'> & {
 };
 
 export type Glyph =
-  'Menu' | 'X' | 'History' | 'Leaf' | 'Funnel' | 'Pencil' | 'Trash2' | 'ArchiveRestore' | 'Lock';
+  | 'GripVertical'
+  | 'Menu'
+  | 'X'
+  | 'History'
+  | 'Leaf'
+  | 'Funnel'
+  | 'Pencil'
+  | 'Trash2'
+  | 'ArchiveRestore'
+  | 'Lock';
 
 export type IconButtonProps = Omit<ButtonProps, 'variant'> & {
   glyph?: Glyph;

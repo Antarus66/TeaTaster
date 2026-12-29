@@ -27,6 +27,7 @@ Migration `0021_merge_shino_terms` joins both histories. Migration
 `0022_merge_shino_mountains` joins that branch with `0021_cloudy_mountains`
 and preserves both style choices. Migration `0024_merge_citrus_mountains`
 joins that history with `0023_citrus_shino` and retains all six free styles.
+Migration `0025_picker_order` adds an empty order preference and keeps the existing publication IDs.
 The upgrade probe checks both paths to the new leaf and the rollback boundary. Keep the upgraded database for
 read-only code rollback. Reversing the catalog migration would discard
 wheel membership and artwork information and is deliberately blocked.
@@ -63,7 +64,7 @@ migration digests remain in place.
 ## Cloudy Mountains
 
 Install revision 4 readers in the API and browser together before advertising
-this wheel. Apply all migrations through `0024_merge_citrus_mountains`.
+this wheel. Apply all migrations through `0025_picker_order`.
 A clean seed publishes Glazed Cup before Shino. On a populated installation,
 migration `0020_shino` can publish Shino first. Use the actual publication
 IDs returned by the catalog. Both paths offer Shino, Cloudy Mountains and
