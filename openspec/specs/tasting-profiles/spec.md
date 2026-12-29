@@ -396,12 +396,12 @@ The glazed views SHALL preserve the existing trace, panel, camera and reversible
 - **AND** a successful retry restores the glazed view for the current tasting and selection
 
 ### Requirement: Orange peel Taste profile
-A Citrus tasting SHALL show the Orange peel profile directly from above. Each visible outer aroma MUST use its midpoint on the pinned wide wheel and its effective strength on the existing five-step scale. Each observation MUST appear as a translucent citrus segment with a legible point in its versioned color. The flat drawing MUST omit strokes on the segments, interior veins and any shared contour joining different aromas.
+A Citrus tasting SHALL show the Orange peel profile directly from above. Each visible outer aroma MUST use its midpoint on the pinned wide wheel and its effective strength on the existing five-step scale. Each translucent segment MUST use the same pinned aroma color as the legible point at its tip. The flat drawing MUST omit strokes on the segments, interior veins and any shared contour joining different aromas.
 
 #### Scenario: Read the print from above
 - **WHEN** a viewer opens Taste profile for a Citrus tasting with several recorded infusions
 - **THEN** the stepped strength guides surround the small fruit illustration on warm paper and the printed aroma rim retains its family colors
-- **AND** overlapping green, amber and persimmon washes taper to the measured points, with the illustration clear of the innermost strength
+- **AND** each leaf tapers to its measured point and retains its aroma color across infusions, with the illustration clear of the innermost strength
 - **AND** resizing, translating or tracing a subset preserves every observation's angle and radius
 
 #### Scenario: Compare a missing strength with a recorded four
@@ -416,7 +416,7 @@ Citrus 3D SHALL lift the same observations above the illustrated wheel according
 - **WHEN** a viewer opens Taste evolution 3D with several aromas in one infusion and a repeated aroma across infusions
 - **THEN** each leaf's translucent fill and outline MUST use the pinned color of the aroma point at its tip, including when tracing an aroma or isolating an infusion
 - **AND** the same aroma keeps its color across infusions while the layer contours retain their infusion colors
-- **AND** returning to Taste profile restores the flat infusion washes
+- **AND** switching between Taste profile and Taste evolution 3D preserves each leaf’s aroma color throughout the transition
 
 #### Scenario: Join different aromas in the overview
 - **WHEN** each consecutive infusion contains leaves and no aroma repeats on adjacent layers

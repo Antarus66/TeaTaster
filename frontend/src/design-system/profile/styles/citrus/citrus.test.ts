@@ -5,7 +5,6 @@ import type { ProfileGroup, Selection } from '@/shared/types/profile';
 import type { Intensity } from '@/shared/types/tasting';
 import { flowingTree as tree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { citrusPigment } from '@/design-system/profile/styles/citrus';
-import { citrusInk } from '@/design-system/organisms/AromaCircle/Citrus/print/ink';
 import { citrusCamera, projection, stops } from '@/design-system/profile/projection/projection';
 import { paint } from '@/design-system/profile/projection/paint';
 import { profileState } from '@stories/profile/profileFixtures';
@@ -130,14 +129,13 @@ function inspect(
   return { marks, frame, stems, strokes, fills, lineCount, leafColors };
 }
 
-test('Citrus leaves use infusion washes in 2D and their aroma point colors in 3D', () => {
+test('Citrus leaves match their aroma points in both views and throughout the transition', () => {
   const model = geometry({ number: 1, picks: [mandarin, 'jasmine'], fields: [] }, reading(2, 2));
-  const flat = inspect(model, stops.profile);
-  const first = new Set([citrusInk.washes[0]]);
-  expect(flat.leafColors).toEqual([first, first, new Set([citrusInk.washes.at(-1)])]);
 
-  const tower = inspect(model, stops.tower);
-  expect(tower.leafColors).toEqual(tower.marks.map(({ color }) => new Set([color])));
+  for (const time of [stops.profile, (stops.profile + stops.tower) / 2, stops.tower]) {
+    const { leafColors, marks } = inspect(model, time);
+    expect(leafColors).toEqual(marks.map(({ color }) => new Set([color])));
+  }
 });
 
 test('the flat print is one unlined two-sided segment per observation', () => {
