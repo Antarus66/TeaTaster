@@ -25,7 +25,7 @@ For the current sole-owner branch policy, check reviewer availability and the ex
 
 ### 2.3 Preserve mail during the DNS change
 
-Use the [apex runbook](../../../deployment/DOMAIN.md). The certificate is recorded as issued. Recheck it and the existing delegation. Verify external DNS signing, key rotation and monitored replies with both addresses before the switch. Keep a private rollback copy. Only a closed, verified distribution can receive the website records. A successful DNS answer alone cannot prove message delivery.
+Use the [website runbook](../../../deployment/DOMAIN.md). The previous apex certificate does not establish www coverage. Verify the www certificate and renewal, local mail delivery, authenticated replies and automatic key rotation. Preserve a private rollback copy. Only a closed, verified distribution can receive the website CNAME.
 
 ### 2.4 Reconcile production notices
 
@@ -35,7 +35,7 @@ Review the operator, supplier and transfer facts and all four documents in Engli
 
 - A later merge can invalidate the reviewed SHA. Use a fresh protected push, repeat affected checks and rebuild evidence. Never promote a stale successful run.
 - Provisioning too early incurs cost. Postpone the node until mail, trust, budgets and recovery checks are ready. Verify actual charges and alert delivery.
-- A working website can mask broken mail. Recheck authoritative answers and both monitored channels after delegation. Restore the recorded delegation if verification fails.
+- Check both mail routes and authoritative DNS after the website change. Keep admission closed and restore the previous www records if verification fails.
 
 ## Migration Plan
 

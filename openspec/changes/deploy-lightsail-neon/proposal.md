@@ -8,7 +8,7 @@ Tea Taster needs an affordable first launch with automated checks on every pull 
 
 - Preserve the existing strict v2 contract job. Require fresh generated-client, real HTTP, retirement and edge results for the same revision before release.
 
-- Prepare accounts, billing alerts, email, certificate validation and protected automation alongside the remaining application work. Reuse the registered `teawheel.com` at Český hosting. Plan Route 53 for DNS and keep mail at Český hosting. Preserve the existing website until a closed CloudFront distribution and both mail routes are verified.
+- Prepare accounts, billing alerts, mail, certificate validation and protected automation in parallel. Keep registration, DNS, both mailboxes and automatic DKIM rotation at Český hosting. Use `https://www.teawheel.com` for the application. Change only the approved website records after verifying the closed edge.
 - Have the implementation agent configure and verify GitHub, AWS, Neon, DNS, OAuth, monitoring and recovery through authorized tools. Defer the billed Lightsail node until private testing is near. Provider setup ends with public application access closed and no new application deployment. Deliver working automation and a short operator guide.
 - Run the full repeatable test suite, disposable deployment and restore rehearsals, and all three production image builds on pull requests and on `main`. Keep CI isolated from live infrastructure.
 - Deploy Next.js, Django/Gunicorn and Nginx together on one **$15/month Amazon Lightsail Container Service Small** (0.5 shared vCPU, 1 GB) node with **Neon Free PostgreSQL 17**. Preserve local Compose. Check the full bill against $15/month hosting and $25/month including domain and extras before incurring charges.
