@@ -107,6 +107,48 @@ Verify direct requests without this secret fail. Rotate it under a closed
 gate, revoke existing access and retest. Never record header values,
 cookies, codes, passwords, payloads or provider tokens in logs or URLs.
 
+## Restrict staff entry independently
+
+Use [the staff builder](edge/staff.py) for the distribution. Supply
+`with_staff` with the reviewed application settings, `broker_host`,
+`broker_key`, the ID of `staff_policy(name)` as `broker_policy_id` and
+the dedicated CloudFront key group ID as `operator_key_group_id`. Keep
+the key group separate from every application and tester credential.
+Check that only the approved public key is active. Verify both POST paths
+enable this [trusted key group](https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_TrustedKeyGroups.html)
+and the default behavior stays independent. Compare the deployed function
+and policies with the reviewed configuration before opening traffic.
+
+1. Keep the signing key with an independent restricted signer. Never give
+   it to the application, release workflow or broker. Independently
+   authenticate the enrolled operator before issuing a grant. Sign only
+   the exact bytes from `operator_policy("teawheel.com")` with SHA-256.
+   This [custom policy](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-setting-signed-cookie-custom-policy.html)
+   covers the canonical HTTPS staff entry prefix for five minutes.
+2. Transfer the [signed cookies](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-cookies.html)
+   privately to the isolated operator browser. Set `CloudFront-Policy`,
+   `CloudFront-Signature`, `CloudFront-Key-Pair-Id` and
+   `CloudFront-Hash-Algorithm` with value `SHA256` for the algorithm.
+   Use host-only session cookies with Path /staff-access/, Secure,
+   HttpOnly and SameSite Strict. Never issue signed URLs. During private
+   testing also require the separate [tester grant](EDGE.md).
+3. CloudFront verifies signatures and expiry. The viewer function checks
+   the cookie fields and rejects duplicates, query strings, OPTIONS and
+   any Content-Encoding header before origin policy filtering. The origin
+   receives only the attempt cookie. The operator must still complete
+   Cognito MFA and Django sign-in.
+4. Verify missing, forged, expired and wrong-key grants cannot reach the
+   broker or consume its quota. Verify a valid grant works on both routes
+   and no signing cookies reach either origin. Test ordinary guest and
+   member access without grants. Keep the routes closed on any mismatch.
+   Clear the grant after use. On suspected compromise close admission,
+   revoke staff sessions, replace the signing key and verify denial with
+   the previous key after propagation.
+
+The local package generates the distribution and unsigned policy. Install
+the key group and independently controlled signer separately. Local tests
+use synthetic cookie fields and cannot prove provider signature checks.
+
 ## Protected browser client contract
 
 Use an independently reviewed same-origin client. Keep credentials and
