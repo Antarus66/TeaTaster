@@ -130,7 +130,13 @@ class Controls:
 
     def verified_backup(self, receipt):
         if receipt.get("empty") is True:
-            return self.site.verify_empty(self.manifest["database"]) is True
+            return (
+                set(receipt) == {"empty"}
+                and self.manifest["operation"] == "publish"
+                and self.lease.previous["mode"] == "closed"
+                and not self.lease.previous["candidate"]
+                and self.site.verify_empty(self.manifest["database"]) is True
+            )
         return (
             receipt["database"] == self.manifest["database"]
             and receipt["decision"] == self.event["run"]
@@ -175,17 +181,6 @@ class Controls:
         version = inspect_service(self.site.lightsail, desired, self.digests)
         if type(version) is not int or version < 1:
             raise ValueError("Unversioned service")
-        for observation in (
-            "certificate",
-            "canonical_origin",
-            "policy",
-            "schema",
-            "credentials",
-            "response_headers",
-            "private_gate",
-            "staff",
-        ):
-            require(self.site.observe(observation, manifest, version))
         identity = dict(
             revision=self.revision,
             images=self.digests,
@@ -204,6 +199,41 @@ class Controls:
             input_digest=manifest["input"],
             build=self.proof,
         )
+        if self.event["action"] == "prepare":
+            self.lease.verify()
+            full = identity | {
+                "images": self.digests
+                | dict.fromkeys(("provision", "migrate"), self.digests["api"])
+            }
+            # Publish only correlation data. This never satisfies an inspection.
+            self.store.write(
+                "inspection-requests/" + self.event["run"],
+                dict(
+                    revision=self.revision,
+                    deployment=manifest["deployment"],
+                    manifest=digest(manifest),
+                    version=version,
+                    serving=digest(identity),
+                    candidate=digest(full),
+                    issued=now().isoformat(),
+                ),
+            )
+        for observation in (
+            "certificate",
+            "canonical_origin",
+            "policy",
+            "schema",
+            "credentials",
+            "response_headers",
+            "private_gate",
+            "staff",
+        ):
+            require(self.site.observe(observation, manifest, version))
+        if self.event["action"] == "prepare":
+            self.lease.verify()
+            require(
+                inspect_service(self.site.lightsail, desired, self.digests) == version
+            )
         return identity
 
     def setup_receipt(self, job, identity):
@@ -214,6 +244,17 @@ class Controls:
 
     def recover(self, identity):
         self.guard()
+        if self.event["action"] != "prepare" and self.backup_time is None:
+            return (
+                self.site.verify_recovery(
+                    identity,
+                    dict(
+                        prepared=self.prepared.isoformat(),
+                        decision=self.issue.isoformat(),
+                    ),
+                )
+                is True
+            )
         return self.site.verify_recovery(identity) is True
 
     def result(self, kind, identity):
@@ -224,7 +265,13 @@ class Controls:
             revision=self.revision,
             action=self.event["action"],
             run=self.event["run"],
-            checks="private-ready" if kind == "private" else "admission-verified",
+            checks=(
+                "admission-verified"
+                if kind != "private"
+                else "private-recovery-pending"
+                if self.backup_time is None
+                else "private-ready"
+            ),
             migrations="verified",
             rollback=identity["rollback"],
             risk="quota-warning" if self.alerts else "single-node",
@@ -284,6 +331,11 @@ class Controls:
         self.backup_time = (
             datetime.fromisoformat(row["backup_at"]) if row["backup_at"] else None
         )
+        if self.backup_time is None:
+            require(
+                row["receipt"] == digest({"empty": True})
+                and row["operation"] == "publish"
+            )
         self.revalidate_build()
         return self.inspect()
 

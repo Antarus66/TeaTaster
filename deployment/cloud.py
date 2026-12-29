@@ -199,7 +199,10 @@ def run(event, controls):
                 identity = inspected_identity(
                     controls, controls.stage_private(images), event["revision"]
                 )
-                if not controls.ready(identity) or not controls.recover(identity):
+                # An empty install has no recoverable schema until this run.
+                # Yield the shared maintenance slot before its first backup.
+                initial = isinstance(backup, dict) and backup.get("empty") is True
+                if not controls.ready(identity) or (not initial and not controls.recover(identity)):
                     raise ValueError("Private verification failed")
                 return controls.store_private(identity, backup)
             except BaseException:

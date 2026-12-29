@@ -192,7 +192,7 @@ class Jobs(unittest.TestCase):
         if operation == "recovery":
             function = recovery
             data.update(alarm=ALARM, topic=TOPIC)
-            default = [CANDIDATE]
+            default = [CANDIDATE, {"mode": "standard"}]
         else:
             function = verify_backup
             default = [dict(self.backup, decision=DECISION)]
@@ -202,6 +202,24 @@ class Jobs(unittest.TestCase):
     def rejected(self, *args):
         with self.assertRaisesRegex(ValueError, "^Unverified recovery$"):
             self.verify(*args)
+
+    def test_initial_recovery_postdates_preparation_and_predates_approval(self):
+        def at(minutes):
+            return (NOW - timedelta(minutes=minutes)).isoformat()
+
+        window = dict(prepared=at(11), decision=at(1))
+        key = f"release-verification/tea/recovery/{CANDIDATE}.json"
+        self.modified[key] = NOW - timedelta(minutes=2)
+        self.assertIs(self.verify(args=[CANDIDATE, window]), True)
+        for drift in (
+            dict(prepared=at(10)),
+            dict(decision=at(2)),
+            dict(decision=at(-1)),
+            dict(other=True),
+        ):
+            self.rejected("recovery", [CANDIDATE, window | drift])
+        self.drill["run"] = "f" * 32
+        self.rejected("recovery", [CANDIDATE, window])
 
     def test_owner_bound_readbacks_only(self):
         self.assertIs(self.verify("verify_backup"), True)

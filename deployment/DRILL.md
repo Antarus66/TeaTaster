@@ -23,6 +23,36 @@ an inconsistent stream, then restores the older copy in a separate empty
 instance and verifies two passes. Record only the outcome, timing and revision.
 Never print a database dump or individual removal records.
 
+## First installation
+
+The release and recovery workflows share one production lock. Never start
+recovery from inside Prepare or remove the lock. A new database has no
+application schema to back up before the first migration.
+
+1. For a first publication from a closed state without a candidate, require
+   both independent [empty checks](BACKUP-WORKER.md#first-installation).
+   Verify the migrations, exact images, setup receipts and private readiness.
+   Record the immutable private candidate with a null pre-change backup
+   time and the digest of the empty receipt. A successful preparation
+   with `private-recovery-pending` gives no recovery or admission approval.
+2. Keep the site closed and wait for Prepare to release the production
+   lock. With the approved recovery identity, back up this migrated
+   database. Obtain the independent head, run the isolated restore drill on
+   that exact archive, and verify monitor and alarm delivery. Do not start
+   a new backup between that drill and the first publication. A newer
+   archive needs a new drill. Retire the initial empty-install configuration.
+3. Have the independent publisher supply the candidate-bound recovery proof
+   after the drill. Check that the proof is current, then complete private
+   testing and the separate admission decision. Reissue the proof and
+   repeat the decision if it expires. For the first admission the latest
+   backup must follow preparation. Its run must match the drill, and the
+   attestation, drill and published evidence must precede the decision.
+   Recheck them before opening. If any check fails, keep access closed.
+
+An existing installation requires verified pre-change backup and recovery
+during preparation and current recovery at admission. Rollback never uses
+the empty exception.
+
 ## Independent head
 
 Use one protected, versioned, encrypted removal bucket per database lineage,

@@ -72,6 +72,9 @@ class Site:
         self._worker = None
         self._drained = None
         self._pending = False
+        self._challenge = None
+        self._inspection_gate = None
+        self._inspection_deadline = None
         self.run = None
 
     @property
@@ -243,6 +246,10 @@ class Site:
     def close_and_drain(self, service):
         require(service == self.service)
         self._drained = None
+        self._challenge = None
+        self._inspection_gate = None
+        self._inspection_deadline = None
+        challenge = secrets.token_hex(16)
         current, _ = self.gate()
         self.emergency_close(current["deployment"])
         closed, etag = self.gate()
@@ -258,12 +265,12 @@ class Site:
         if (
             self._pending
             or self.run is None
-            or self._exchange("drain", (closed, etag), 60, secrets.token_hex(16))
-            is not True
+            or self._exchange("drain", (closed, etag), 60, challenge) is not True
             or not self.fenced()
         ):
             return False
         require(self.gate() == (closed, etag))
+        self._challenge = challenge
         self._drained = (closed, etag)
         return True
 
@@ -287,12 +294,12 @@ class Site:
         return self.prepare and self._maintenance("empty", database) is True
 
     def verify_backup(self, receipt):
-        return self.prepare and self._reviewed_job("verify_backup", receipt) is True
+        return self.prepare and self._proof("verify_backup", receipt) is True
 
     def setup(self, job, image, image_digest, run):
         require(job in ("provision", "migrate"))
         require(run == self.run)
-        return self._maintenance(job, image, image_digest, run) is True
+        return self._maintenance(job, self._challenge, image, image_digest, run) is True
 
     def start_private(self, desired):
         require(
@@ -335,26 +342,53 @@ class Site:
                 require(
                     time.monotonic() < deadline and self.gate() == (replacement, etag)
                 )
+                self._inspection_gate = (replacement, etag)
+                self._inspection_deadline = time.monotonic() + 180
                 return True
             require(status == "pending")
             time.sleep(5)
         raise ValueError("Private startup timed out")
 
+    def _proof(self, operation, *args):
+        # Admission never waits for new evidence after an owner decision.
+        if not self.prepare:
+            result = self._reviewed_job(operation, *args)
+            require(result != "pending")
+            return result
+        gate, deadline = self._inspection_gate, self._inspection_deadline
+        if operation == "verify_backup":
+            gate, deadline = self._drained, time.monotonic() + 60
+        if gate is None:
+            return False
+        while time.monotonic() < deadline:
+            require(self.gate() == gate)
+            result = self._reviewed_job(operation, *args)
+            require(self.gate() == gate and time.monotonic() < deadline)
+            if result != "pending":
+                return result
+            time.sleep(3)
+        raise ValueError("Missing protected observation")
+
     def observe(self, observation, manifest, version):
         require(manifest == self.manifest and type(version) is int and version > 0)
-        return (
-            self._reviewed_job("observe", observation, digest(manifest), version)
-            is True
-        )
+        return self._proof("observe", observation, digest(manifest), version) is True
 
     def setup_receipt(self, job, identity):
-        return self._reviewed_job("setup_receipt", job, digest(identity))
+        return self._proof("setup_receipt", job, digest(identity))
 
     def private_readiness(self, identity):
-        return self._reviewed_job("ready", digest(identity)) is True
+        return self._proof("ready", digest(identity)) is True
 
-    def verify_recovery(self, identity):
-        return self._reviewed_job("recovery", digest(identity)) is True
+    def verify_recovery(self, identity, window=None):
+        require(window is None or not self.prepare)
+        return (
+            self._proof(
+                "recovery",
+                digest(identity),
+                {"mode": "standard"} if window is None else window,
+            )
+            is True
+        )
 
     def compatible(self, identity, action):
         return self._reviewed_job("compatible", digest(identity), action) is True

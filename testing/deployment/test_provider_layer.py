@@ -339,6 +339,10 @@ class SiteChecks(unittest.TestCase):
             [r["args"][:2] for r in requests if r["operation"] == "migrate"],
             [["submit", "12"], ["poll", "12"]],
         )
+        challenges = {
+            r["args"][4] for r in requests if r["operation"] in ("drain", "migrate")
+        }
+        self.assertEqual(challenges, {self.site._challenge})
         self.results["backup"] = "pending"
         with (
             patch(
@@ -412,6 +416,39 @@ class SiteChecks(unittest.TestCase):
             self.site.start_private(desired)
         self.start.assert_called_once_with(**desired)
         self.edge.put_key.assert_called_once()
+
+    def test_wait_for_independent_proof_under_one_closed_gate(self):
+        desired = self.prepare_closed()
+        self.site.manifest["deployment"] = self.profile["config"][
+            "deployment"
+        ] = desired["containers"]["gateway"]["environment"]["TEA_DEPLOYMENT"] = "d" * 64
+        self.assertTrue(self.site.start_private(desired))
+        self.results["ready"] = "pending"
+        with patch(
+            "provider.tea_host.site.time.sleep",
+            side_effect=lambda t: self.results.update(ready=True),
+        ) as delay:
+            self.assertTrue(self.site.private_readiness({}))
+            delay.assert_called_once_with(3)
+        self.results["observe"] = "pending"
+        with (
+            patch(
+                "provider.tea_host.site.time.sleep",
+                side_effect=lambda t: self.gate("test"),
+            ),
+            self.assertRaises(ValueError),
+        ):
+            self.site.observe("policy", self.site.manifest, 1)
+        self.gate("closed")
+        with (
+            patch(
+                "provider.tea_host.site.time.monotonic",
+                return_value=self.site._inspection_deadline,
+            ),
+            self.assertRaises(ValueError),
+        ):
+            self.site.private_readiness({})
+        self.start.assert_called_once_with(**desired)
 
     def test_private_activation_never_retries_the_write_on_timeout(self):
         desired = self.prepare_closed()

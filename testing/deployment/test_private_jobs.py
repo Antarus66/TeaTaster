@@ -286,6 +286,50 @@ class PrivateJobChecks(unittest.TestCase):
         self.assertEqual(job.handler(self.event, self.context), {"blocked": True})
         self.sdk.client.assert_not_called()
 
+    def test_proof_wait_is_limited_to_absence_of_exact_keys(self):
+        s3 = Mock()
+        for op, args, path in [
+            ("observe", ["schema", "a" * 64, 3], "a" * 64 + "/3/schema"),
+            ("setup_receipt", ["provision", "a" * 64], "provision/" + "a" * 64),
+            ("ready", ["a" * 64], "a" * 64),
+            ("recovery", ["a" * 64, {"mode": "standard"}], "a" * 64),
+            ("verify_backup", [{"decision": "14"}], "14"),
+        ]:
+            prefix = (
+                "release-verification"
+                if op in ("verify_backup", "recovery")
+                else "inspections"
+            )
+            key = f"{prefix}/tea/{op}/{path}.json"
+            record = dict(
+                service="tea", operation=op, data=dict(bucket="private-bucket")
+            )
+
+            def wait():
+                return job.awaiting_proof(record, args, lambda service: s3, ACCOUNT)
+
+            s3.list_objects_v2.return_value = dict(KeyCount=0, IsTruncated=False)
+            self.assertTrue(wait())
+            s3.list_objects_v2.assert_called_with(
+                Bucket="private-bucket",
+                ExpectedBucketOwner=ACCOUNT,
+                Prefix=key,
+                MaxKeys=1,
+            )
+            s3.list_objects_v2.return_value = dict(
+                KeyCount=1, IsTruncated=False, Contents=[{"Key": key}]
+            )
+            self.assertFalse(wait())
+            s3.list_objects_v2.return_value = dict(
+                KeyCount=1, IsTruncated=False, Contents=[{"Key": key + ".other"}]
+            )
+            with self.assertRaises(ValueError):
+                wait()
+            s3.list_objects_v2.side_effect = PermissionError
+            with self.assertRaises(PermissionError):
+                wait()
+            s3.list_objects_v2.side_effect = None
+
     def test_controller_to_job_round_trip(self):
         self.assertEqual(self.site.reviewed(REVISION), reviewed())
         self.read.assert_called_once_with(

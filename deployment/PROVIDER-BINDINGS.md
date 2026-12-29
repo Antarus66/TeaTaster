@@ -228,7 +228,8 @@ jobs and each disposable worker.
    the [backup](BACKUP-WORKER.md) or [setup](SETUP-WORKER.md) fields and
    a separate `relay` object. Set its `bucket` to the release bucket and
    `edge` to the approved store ARN. For setup also supply
-   `registry_digest` in `relay`. Verify the association of the protected
+   `registry_digest`, drain locations and the predecessor source pins in
+   `relay`. Verify the association of the protected
    CI archive, Docker image ID and registry manifest independently. Stop
    on an unknown association. Never substitute one digest for another.
 2. The controller submits and polls with the run ID, digest of the closed
@@ -259,6 +260,27 @@ jobs and each disposable worker.
    and edge closed. Reconcile requests, running processes, database state
    and backups before manual recovery. Never retry a claim or clear a lock
    from elapsed time alone.
+
+### Waiting for independent writers
+
+On activation, the prepare controller conditionally creates
+`releases/<service>/inspection-requests/<run>.json` with the revision,
+deployment, manifest digest, service version, serving identity digest,
+expected candidate digest and issue time. Give the inspection supervisor
+read access to that prefix. Check the decision and lock and reconstruct
+the live identity independently. Never derive success from this request.
+Install the event routing and observe real delivery before releasing.
+The request role cannot write the inspection results.
+
+Give the appropriate preparation readers exact-prefix listing rights to
+their own inspection or release-verification result paths. Only an empty
+listing can signal that a writer is pending. A bad value, unexpected key,
+permission failure or timeout blocks preparation. Allow at most 60 seconds
+for backup proof and a shared 180 seconds for inspection after activation.
+Verify the controller has enough remaining time for closure. A hard timeout
+leaves the lease for reconciliation. Admission never waits for future
+evidence. Follow the [first-install sequence](DRILL.md#first-installation)
+when the pre-change database was independently verified empty.
 
 ### Closure and independent evidence
 

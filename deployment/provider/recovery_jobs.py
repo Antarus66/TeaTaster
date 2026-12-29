@@ -158,7 +158,7 @@ def check_alarm(cw, data, account, now):
         require(point["Minimum"] == point["Maximum"] == 1)
 
 
-def evidence(record, operation, subject, s3, account, now):
+def evidence(record, operation, subject, s3, account, now, window=None):
     data = record["data"]
     candidate = operation == "recovery"
     extra = {"alarm", "topic"} if candidate else set()
@@ -210,6 +210,18 @@ def evidence(record, operation, subject, s3, account, now):
             verified_drill(drill, data["database"], now)
             and drill["image"] == proof["image"]
         )
+        if window is not None:
+            require(set(window) == {"prepared", "decision"})
+            require(drill["run"] == receipt["run"])
+            require(
+                instant(window["prepared"])
+                < instant(receipt["created"])
+                <= instant(drill["verified_at"])
+                <= instant(drill["created"])
+                <= published
+                < instant(window["decision"])
+                <= now
+            )
     # A replacement or revocation during verification invalidates the outcome.
     require(read(s3, target, path)[1] == version)
     return receipt
@@ -217,11 +229,14 @@ def evidence(record, operation, subject, s3, account, now):
 
 def recovery(record, args, client, account):
     try:
-        (subject,) = args
+        subject, window = args
+        require(isinstance(window, dict) and bool(window))
+        if window == {"mode": "standard"}:
+            window = None
         require(re.fullmatch(HEX, subject))
         now = datetime.fromtimestamp(time.time(), timezone.utc)
         check_alarm(client("cloudwatch"), record["data"], account, now)
-        evidence(record, "recovery", subject, client("s3"), account, now)
+        evidence(record, "recovery", subject, client("s3"), account, now, window)
         return True
     except Exception:
         raise ValueError("Unverified recovery") from None

@@ -207,7 +207,13 @@ def authority(record, args, client, account):
 # A job version has exactly one operation. Unknown operations have no fallback.
 RUN = r"[1-9][0-9]*"
 TASK = ("submit|poll", RUN, HEX, HEX)
-SETUP = (*TASK, r":[a-z][a-z0-9-]{0,50}\.api\.[1-9][0-9]*", "sha256:" + HEX, RUN)
+SETUP = (
+    *TASK,
+    r"[a-f0-9]{32}",
+    r":[a-z][a-z0-9-]{0,50}\.api\.[1-9][0-9]*",
+    "sha256:" + HEX,
+    RUN,
+)
 OPERATIONS = {
     "backup": ((*TASK, RUN), relay.relay),
     "empty": ((*TASK, HEX), relay.relay),
@@ -224,7 +230,7 @@ OPERATIONS = {
     "ready": ((HEX,), inspection.ready),
     "smoke": ((HEX,), edge_jobs.smoke),
     "fenced": ((HEX,), edge_jobs.fenced),
-    "recovery": ((HEX,), recovery_jobs.recovery),
+    "recovery": ((HEX, dict), recovery_jobs.recovery),
     "verify_backup": ((dict,), recovery_jobs.verify_backup),
     "compatible": ((HEX, "publish|rollback"), inspection.compatible),
     "authority": ((r"[1-9][0-9]*", "publish|rollback", HEX, HEX), authority),
@@ -371,6 +377,35 @@ def approved_record(ssm, env):
     return record
 
 
+def awaiting_proof(record, args, client, account):
+    """Only absence of an exact protected key is pending. Never retry a bad proof."""
+    op = record["operation"]
+    prefix = "inspections"
+    if op == "observe":
+        key = f"{args[1]}/{args[2]}/{args[0]}"
+    elif op == "setup_receipt":
+        key = "/".join(args)
+    elif op in ("ready", "recovery", "verify_backup"):
+        if op != "ready":
+            prefix = "release-verification"
+        key = args[0]["decision"] if op == "verify_backup" else args[0]
+        if op == "verify_backup":
+            require(matches(RUN, key))
+    else:
+        return False
+    path = f"{prefix}/{record['service']}/{op}/{key}.json"
+    bucket = record["data"]["bucket"]
+    require(matches("[a-z0-9][a-z0-9-]{1,61}[a-z0-9]", bucket))
+    page = client("s3").list_objects_v2(
+        Bucket=bucket, ExpectedBucketOwner=account, Prefix=path, MaxKeys=1
+    )
+    require(page["IsTruncated"] is False)
+    if page["KeyCount"] == 0 and not page.get("Contents"):
+        return True
+    require(page["KeyCount"] == 1 and page["Contents"][0]["Key"] == path)
+    return False
+
+
 def handler(event, context):
     """Return no request digest or result on any denial, including SDK failure."""
     try:
@@ -395,7 +430,16 @@ def handler(event, context):
         if event["operation"] in relay.METHODS | {"drain"}:
             require(record["data"]["relay"]["bucket"] == env["TEA_RELEASE_BUCKET"])
         args = event["args"] if event["operation"] == "reviewed" else event["args"][:-2]
-        result = read(record, args, client, account)
+        if ":function:tea-prepare:" in event["controller"] and awaiting_proof(
+            record, args, client, account
+        ):
+            result = "pending"
+        else:
+            result = read(record, args, client, account)
+        if event["operation"] == "verify_backup" and result is True:
+            relay.verified_backup(
+                record, args[0], client, account, env["TEA_RELEASE_BUCKET"]
+            )
         now = time.time()
         require(0 <= now - event["issued"] < 30 and now < record["expires"])
         reply = dict(request=request, observed=int(now), result=result)
