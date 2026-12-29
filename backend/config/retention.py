@@ -39,6 +39,10 @@ def run(action):
     ):
         raise ValueError
     validate_retention_journal(os.environ, action)
+    if os.environ.get("TEA_DATABASE") == "neon" and action in ("deliver", "expire"):
+        from .journal_identity import validate_client
+
+        validate_client(os.environ)
     django.setup()
     try:
         # Hold the setup lock across independent batch commits.

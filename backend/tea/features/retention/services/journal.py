@@ -81,6 +81,9 @@ def configured_journal():
     bucket = os.environ.get("TEA_REMOVAL_BUCKET")
     if not bucket:
         raise RecoveryGapError
-    import boto3
+    from config.journal_identity import journal_client
 
-    return S3Journal(boto3.client("s3"), bucket)
+    try:
+        return S3Journal(journal_client(), bucket)
+    except Exception:
+        raise RecoveryGapError("Journal configuration unavailable") from None

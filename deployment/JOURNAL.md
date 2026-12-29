@@ -27,13 +27,35 @@ with `If-None-Match: *`. The API formats the position as 20 decimal digits.
 check the width only. A separate deny excludes nested paths.
 Keep all other data outside `removals/`.
 
+## Prepare the six versioned inputs
+
+Use a separate SecureString for each name in the journal group.
+Deliver them only to the API container and the managed delivery and
+expiry jobs. Set the bucket separately with `TEA_REMOVAL_BUCKET`.
+
+| Name | Value |
+| --- | --- |
+| `TEA_JOURNAL_CERTIFICATE` | Standard base64 of the PEM client certificate |
+| `TEA_JOURNAL_PRIVATE_KEY` | Standard base64 of the unencrypted PEM client key |
+| `TEA_JOURNAL_CLIENT` | Approved subject CN |
+| `TEA_JOURNAL_TRUST_ANCHOR_ARN` | Frankfurt trust anchor ARN |
+| `TEA_JOURNAL_PROFILE_ARN` | Frankfurt profile ARN |
+| `TEA_JOURNAL_ROLE_ARN` | IAM ARN for `role/tea-journal` in the same account |
+
+Base64 provides no encryption. Do not copy values into commands, logs or tickets.
+Allow the unprivileged process to use anonymous files in `/dev/shm` and
+read its own descriptors through `/proc/self/fd`. Check the system clock.
+The API renews on demand in the final 90 seconds of a session. It allows
+five seconds of clock difference when checking the response and caps local
+use at 900 seconds or the certificate expiry, whichever comes first.
+
 ## Verify the private installation
 
 1. Confirm the account, Frankfurt region, and separate journal bucket.
    Verify versioning, default SSE-S3 encryption, blocked public access and no expiration or deletion of events.
    Reject any extra grant to the role or its sessions.
 2. Keep the dedicated authority key offline. Use the issuer common name (CN) `tea-journal-ca`.
-   Give each client a new key, serial and unique subject CN.
+   Give each client a new ECDSA P-256 key, serial and unique subject CN.
    Use `tea-journal-` followed by 16 lowercase hexadecimal characters.
    Set the leaf certificate extensions to include `BasicConstraints CA:FALSE`
    and `KeyUsage digitalSignature`. Match its subject CN to `TEA_JOURNAL_CLIENT`.
