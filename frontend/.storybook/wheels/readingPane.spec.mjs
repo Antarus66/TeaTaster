@@ -97,7 +97,7 @@ test('one sorted catalog keeps all original views, localized links and version-o
       await expect(page.getByRole('alert')).toHaveCount(0);
 
       if (item.collection === 'TeaWheel') {
-        await expect(page.locator('[role=tabpanel] p').first()).toContainText('136');
+        await expect(page.locator('[role=tabpanel] p').first()).toContainText('128');
       }
 
       if (item.name === 'Lotus folio') {
@@ -150,6 +150,9 @@ test('filtering retains the explicit choice and resets a newly selected design t
   await tab(page, 'Wheel').press('ArrowRight');
   await expect(tab(page, '2D')).toBeFocused();
   await expect(row(page, 'Shino')).toContainText('Painted petals');
+  await search.fill('Revised aromas');
+  await expect(page.locator('li[data-name]')).toHaveCount(8);
+  await expect(row(page, 'Tea Room')).toHaveCount(0);
   await search.fill('Fine lines');
   await expect(page.locator('li[data-name]')).toHaveCount(5);
   await search.fill('Sea of mist');
@@ -199,11 +202,11 @@ test('published illustrations share the same 39 observations and release their r
     const outer = art.locator('[data-ring=outer]');
     const identities = () =>
       outer.evaluateAll((choices) => choices.map((choice) => choice.dataset.id).sort());
-    await expect(outer).toHaveCount(136);
+    await expect(outer).toHaveCount(128);
     reference ??= await identities();
-    expect(new Set(reference).size).toBe(136);
+    expect(new Set(reference).size).toBe(128);
     expect(await identities()).toEqual(reference);
-    await expect(page.getByRole('tabpanel')).toContainText('TeaWheel · 136 aromas · 6 infusions');
+    await expect(page.getByRole('tabpanel')).toContainText('TeaWheel · 128 aromas · 6 infusions');
     await tab(page, '2D').click();
     await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '39');
     expect(await identities()).toEqual(reference);

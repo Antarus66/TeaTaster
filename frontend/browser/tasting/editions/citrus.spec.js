@@ -7,7 +7,7 @@ test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
 async function projections(page) {
   const view = (name) => page.getByRole('tab', { name, exact: true });
-  await expect(page.locator('svg[data-artwork=citrus] [data-ring=outer]')).toHaveCount(136);
+  await expect(page.locator('svg[data-artwork=citrus] [data-ring=outer]')).toHaveCount(128);
   await view('Taste profile').click();
   await expect(page.locator('[data-ready="2d"] [data-citrus-plate]')).toBeVisible();
   const select = page

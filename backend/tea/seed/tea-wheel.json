@@ -1,0 +1,1154 @@
+[
+  {
+    "en": "Greens",
+    "ua": "Зелень",
+    "cs": "Zeleň",
+    "color": "#87b1a0",
+    "groups": [
+      {
+        "en": "Vegetables",
+        "ua": "Овочі",
+        "cs": "Zelenina",
+        "color": "#7dac91",
+        "notes": [
+          {
+            "id": "sample-0-7",
+            "en": "Steamed spinach",
+            "ua": "Парений шпинат",
+            "cs": "Dušený špenát"
+          },
+          {
+            "id": "sample-0-6",
+            "en": "Asparagus",
+            "ua": "Спаржа",
+            "cs": "Chřest"
+          },
+          {
+            "id": "green-peas",
+            "en": "Green peas",
+            "ua": "Зелений горошок",
+            "cs": "Zelený hrášek"
+          },
+          {
+            "id": "sample-0-3",
+            "en": "Cucumber",
+            "ua": "Огірок",
+            "cs": "Okurka"
+          }
+        ]
+      },
+      {
+        "en": "Meadow",
+        "ua": "Лука",
+        "cs": "Louka",
+        "color": "#9cc0b7",
+        "notes": [
+          {
+            "id": "sample-0-2",
+            "en": "Crushed green leaves",
+            "ua": "Розтерте листя",
+            "cs": "Rozemnuté listy"
+          },
+          {
+            "id": "mown-grass",
+            "en": "Freshly cut grass",
+            "ua": "Свіжоскошена трава",
+            "cs": "Čerstvě sečená tráva"
+          },
+          {
+            "id": "clover",
+            "en": "Clover",
+            "ua": "Конюшина",
+            "cs": "Jetel"
+          },
+          {
+            "id": "sample-1-7",
+            "en": "Hay",
+            "ua": "Сіно",
+            "cs": "Seno"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Herbs",
+    "ua": "Трави",
+    "cs": "Bylinky",
+    "color": "#a9b579",
+    "groups": [
+      {
+        "en": "Woody herbs",
+        "ua": "Деревні трави",
+        "cs": "Dřevité byliny",
+        "color": "#b0b16f",
+        "notes": [
+          {
+            "id": "Bay-leaf",
+            "en": "Bay leaf",
+            "ua": "Лавровий лист",
+            "cs": "Bobkový list"
+          },
+          {
+            "id": "sample-1-6",
+            "en": "Sage",
+            "ua": "Шавлія",
+            "cs": "Šalvěj"
+          },
+          {
+            "id": "sample-1-4",
+            "en": "Thyme",
+            "ua": "Чебрець",
+            "cs": "Tymián"
+          },
+          {
+            "id": "sample-1-5",
+            "en": "Rosemary",
+            "ua": "Розмарин",
+            "cs": "Rozmarýn"
+          }
+        ]
+      },
+      {
+        "en": "Fresh herbs",
+        "ua": "Свіжі трави",
+        "cs": "Čerstvé bylinky",
+        "color": "#b0c38f",
+        "notes": [
+          {
+            "id": "sample-1-1",
+            "en": "Basil",
+            "ua": "Базилік",
+            "cs": "Bazalka"
+          },
+          {
+            "id": "sample-1-0",
+            "en": "Mint",
+            "ua": "М’ята",
+            "cs": "Máta"
+          },
+          {
+            "id": "sample-1-2",
+            "en": "Lemon balm",
+            "ua": "Меліса",
+            "cs": "Meduňka"
+          },
+          {
+            "id": "sample-2-7",
+            "en": "Lavender",
+            "ua": "Лаванда",
+            "cs": "Levandule"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Flowers",
+    "ua": "Квіти",
+    "cs": "Květy",
+    "color": "#cd9890",
+    "groups": [
+      {
+        "en": "Garden flowers",
+        "ua": "Садові квіти",
+        "cs": "Zahradní květy",
+        "color": "#ca8588",
+        "notes": [
+          {
+            "id": "lilac",
+            "en": "Lilac",
+            "ua": "Бузок",
+            "cs": "Šeřík"
+          },
+          {
+            "id": "rose",
+            "en": "Rose",
+            "ua": "Троянда",
+            "cs": "Růže"
+          },
+          {
+            "id": "jasmine",
+            "en": "Jasmine",
+            "ua": "Жасмин",
+            "cs": "Jasmín"
+          },
+          {
+            "id": "sample-2-8",
+            "en": "Orchid",
+            "ua": "Орхідея",
+            "cs": "Orchidej"
+          }
+        ]
+      },
+      {
+        "en": "Sweet blossoms",
+        "ua": "Солодкий цвіт",
+        "cs": "Sladké květy",
+        "color": "#d9b7a8",
+        "notes": [
+          {
+            "id": "osmanthus",
+            "en": "Osmanthus",
+            "ua": "Османтус",
+            "cs": "Osmanthus"
+          },
+          {
+            "id": "linden",
+            "en": "Linden blossom",
+            "ua": "Липа",
+            "cs": "Lipový květ"
+          },
+          {
+            "id": "elderflower",
+            "en": "Elderflower",
+            "ua": "Цвіт бузини",
+            "cs": "Bezový květ"
+          },
+          {
+            "id": "sample-2-3",
+            "en": "Orange blossom",
+            "ua": "Цвіт апельсина",
+            "cs": "Pomerančový květ"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Bright fruit",
+    "ua": "Свіжі фрукти",
+    "cs": "Svěží ovoce",
+    "color": "#ddb16d",
+    "groups": [
+      {
+        "en": "Citrus",
+        "ua": "Цитрусові",
+        "cs": "Citrusy",
+        "color": "#dd945f",
+        "notes": [
+          {
+            "id": "bergamot",
+            "en": "Bergamot",
+            "ua": "Бергамот",
+            "cs": "Bergamot"
+          },
+          {
+            "id": "sample-3-4",
+            "en": "Mandarin",
+            "ua": "Мандарин",
+            "cs": "Mandarinka"
+          },
+          {
+            "id": "lemon",
+            "en": "Lemon",
+            "ua": "Лимон",
+            "cs": "Citron"
+          },
+          {
+            "id": "lime-fruit",
+            "en": "Lime",
+            "ua": "Лайм",
+            "cs": "Limetka"
+          }
+        ]
+      },
+      {
+        "en": "Garden fruit",
+        "ua": "Садові плоди",
+        "cs": "Zahradní ovoce",
+        "color": "#e6d088",
+        "notes": [
+          {
+            "id": "gooseberry",
+            "en": "Gooseberry",
+            "ua": "Аґрус",
+            "cs": "Angrešt"
+          },
+          {
+            "id": "apple",
+            "en": "Apple",
+            "ua": "Яблуко",
+            "cs": "Jablko"
+          },
+          {
+            "id": "pear",
+            "en": "Pear",
+            "ua": "Груша",
+            "cs": "Hruška"
+          },
+          {
+            "id": "sample-3-14",
+            "en": "Muscat grape",
+            "ua": "Виноград мускат",
+            "cs": "Muškátový hrozen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Ripe fruit",
+    "ua": "Стиглі фрукти",
+    "cs": "Zralé ovoce",
+    "color": "#e0af6f",
+    "groups": [
+      {
+        "en": "Berries & cherry",
+        "ua": "Ягоди й вишня",
+        "cs": "Bobule a višně",
+        "color": "#e7da91",
+        "notes": [
+          {
+            "id": "sample-3-13",
+            "en": "Strawberry",
+            "ua": "Полуниця",
+            "cs": "Jahoda"
+          },
+          {
+            "id": "raspberry",
+            "en": "Raspberry",
+            "ua": "Малина",
+            "cs": "Malina"
+          },
+          {
+            "id": "sample-3-11",
+            "en": "Blackcurrant",
+            "ua": "Чорна смородина",
+            "cs": "Černý rybíz"
+          },
+          {
+            "id": "cherry",
+            "en": "Cherry",
+            "ua": "Вишня",
+            "cs": "Třešeň"
+          }
+        ]
+      },
+      {
+        "en": "Stone fruit",
+        "ua": "Кісточкові",
+        "cs": "Peckoviny",
+        "color": "#e0af6f",
+        "notes": [
+          {
+            "id": "sample-3-10",
+            "en": "Plum",
+            "ua": "Слива",
+            "cs": "Švestka"
+          },
+          {
+            "id": "sample-3-9",
+            "en": "Peach",
+            "ua": "Персик",
+            "cs": "Broskev"
+          },
+          {
+            "id": "sample-3-18",
+            "en": "Mango",
+            "ua": "Манго",
+            "cs": "Mango"
+          },
+          {
+            "id": "sample-3-7",
+            "en": "Apricot",
+            "ua": "Абрикос",
+            "cs": "Meruňka"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Dried fruit & preserves",
+    "ua": "Сухофрукти й варення",
+    "cs": "Sušené ovoce a zavařeniny",
+    "color": "#bc7f68",
+    "groups": [
+      {
+        "en": "Dried fruit",
+        "ua": "Сухофрукти",
+        "cs": "Sušené ovoce",
+        "color": "#b9655c",
+        "notes": [
+          {
+            "id": "dried-apricots",
+            "en": "Dried apricot",
+            "ua": "Курага",
+            "cs": "Sušená meruňka"
+          },
+          {
+            "id": "prunes",
+            "en": "Prune",
+            "ua": "Чорнослив",
+            "cs": "Sušená švestka"
+          },
+          {
+            "id": "raisin",
+            "en": "Raisin",
+            "ua": "Родзинки",
+            "cs": "Rozinka"
+          },
+          {
+            "id": "date",
+            "en": "Date",
+            "ua": "Фінік",
+            "cs": "Datle"
+          }
+        ]
+      },
+      {
+        "en": "Jammy fruit",
+        "ua": "Солодкі плоди",
+        "cs": "Sladké ovoce",
+        "color": "#c8a080",
+        "notes": [
+          {
+            "id": "fig",
+            "en": "Fig",
+            "ua": "Інжир",
+            "cs": "Fík"
+          },
+          {
+            "id": "sample-4-7",
+            "en": "Plum jam",
+            "ua": "Сливове варення",
+            "cs": "Švestkový džem"
+          },
+          {
+            "id": "sample-4-6",
+            "en": "Stewed apple",
+            "ua": "Тушковане яблуко",
+            "cs": "Dušené jablko"
+          },
+          {
+            "id": "sample-4-8",
+            "en": "Candied orange peel",
+            "ua": "Апельсинові цукати",
+            "cs": "Kandovaná kůra"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Spices",
+    "ua": "Прянощі",
+    "cs": "Koření",
+    "color": "#ce8463",
+    "groups": [
+      {
+        "en": "Aromatic spices",
+        "ua": "Духмяні спеції",
+        "cs": "Voňavé koření",
+        "color": "#cd6556",
+        "notes": [
+          {
+            "id": "sample-9-3",
+            "en": "Ginger",
+            "ua": "Імбир",
+            "cs": "Zázvor"
+          },
+          {
+            "id": "sample-9-4",
+            "en": "Black pepper",
+            "ua": "Чорний перець",
+            "cs": "Černý pepř"
+          },
+          {
+            "id": "cardamom",
+            "en": "Cardamom",
+            "ua": "Кардамон",
+            "cs": "Kardamom"
+          },
+          {
+            "id": "sample-9-6",
+            "en": "Star anise",
+            "ua": "Бадьян",
+            "cs": "Badyán"
+          }
+        ]
+      },
+      {
+        "en": "Baking spices",
+        "ua": "Для випічки",
+        "cs": "Do pečiva",
+        "color": "#d8a87d",
+        "notes": [
+          {
+            "id": "sample-9-1",
+            "en": "Clove",
+            "ua": "Гвоздика",
+            "cs": "Hřebíček"
+          },
+          {
+            "id": "sample-9-2",
+            "en": "Nutmeg",
+            "ua": "Мускатний горіх",
+            "cs": "Muškátový oříšek"
+          },
+          {
+            "id": "cinnamon",
+            "en": "Cinnamon",
+            "ua": "Кориця",
+            "cs": "Skořice"
+          },
+          {
+            "id": "vanilla",
+            "en": "Vanilla",
+            "ua": "Ваніль",
+            "cs": "Vanilka"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Honey & sugar",
+    "ua": "Мед і цукор",
+    "cs": "Med a cukr",
+    "color": "#d4ad50",
+    "groups": [
+      {
+        "en": "Honey & syrups",
+        "ua": "Мед і сиропи",
+        "cs": "Med a sirupy",
+        "color": "#d48e42",
+        "notes": [
+          {
+            "id": "light-honey",
+            "en": "Light honey",
+            "ua": "Світлий мед",
+            "cs": "Světlý med"
+          },
+          {
+            "id": "dark-honey",
+            "en": "Dark honey",
+            "ua": "Темний мед",
+            "cs": "Tmavý med"
+          },
+          {
+            "id": "sample-5-3",
+            "en": "Brown sugar",
+            "ua": "Коричневий цукор",
+            "cs": "Hnědý cukr"
+          },
+          {
+            "id": "sample-5-4",
+            "en": "Molasses",
+            "ua": "Меляса",
+            "cs": "Melasa"
+          }
+        ]
+      },
+      {
+        "en": "Caramel",
+        "ua": "Карамель",
+        "cs": "Karamel",
+        "color": "#ddce6b",
+        "notes": [
+          {
+            "id": "burnt-sugar",
+            "en": "Burnt sugar",
+            "ua": "Палений цукор",
+            "cs": "Přepálený cukr"
+          },
+          {
+            "id": "caramel",
+            "en": "Caramel",
+            "ua": "Карамель",
+            "cs": "Karamel"
+          },
+          {
+            "id": "toffee",
+            "en": "Toffee",
+            "ua": "Іриска",
+            "cs": "Karamelka"
+          },
+          {
+            "id": "condensed-milk",
+            "en": "Condensed milk",
+            "ua": "Згущене молоко",
+            "cs": "Kondenzované mléko"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Dairy & baking",
+    "ua": "Молочне й випічка",
+    "cs": "Mléko a pečivo",
+    "color": "#d2bda0",
+    "groups": [
+      {
+        "en": "Dairy",
+        "ua": "Молочне",
+        "cs": "Mléčné",
+        "color": "#cfac95",
+        "notes": [
+          {
+            "id": "boiled-milk",
+            "en": "Boiled milk",
+            "ua": "Кип'ячене молоко",
+            "cs": "Vařené mléko"
+          },
+          {
+            "id": "cream",
+            "en": "Cream",
+            "ua": "Вершки",
+            "cs": "Smetana"
+          },
+          {
+            "id": "sample-6-8",
+            "en": "Custard",
+            "ua": "Заварний крем",
+            "cs": "Žloutkový krém"
+          },
+          {
+            "id": "butter",
+            "en": "Butter",
+            "ua": "Вершкове масло",
+            "cs": "Máslo"
+          }
+        ]
+      },
+      {
+        "en": "Bakery",
+        "ua": "Випічка",
+        "cs": "Pečivo",
+        "color": "#ded5b8",
+        "notes": [
+          {
+            "id": "sponge-cake",
+            "en": "Sponge cake",
+            "ua": "Бісквіт",
+            "cs": "Piškot"
+          },
+          {
+            "id": "sample-8-7",
+            "en": "Biscuit",
+            "ua": "Печиво",
+            "cs": "Sušenka"
+          },
+          {
+            "id": "bread-crust",
+            "en": "Bread crust",
+            "ua": "Хлібна скоринка",
+            "cs": "Chlebová kůrka"
+          },
+          {
+            "id": "brown-bread",
+            "en": "Brown bread",
+            "ua": "Чорний хліб",
+            "cs": "Tmavý chléb"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Grains",
+    "ua": "Злаки",
+    "cs": "Obiloviny",
+    "color": "#c5b579",
+    "groups": [
+      {
+        "en": "Cereals",
+        "ua": "Крупи",
+        "cs": "Obilí",
+        "color": "#c2a16d",
+        "notes": [
+          {
+            "id": "malt",
+            "en": "Malt",
+            "ua": "Солод",
+            "cs": "Slad"
+          },
+          {
+            "id": "sample-8-3",
+            "en": "Oats",
+            "ua": "Овес",
+            "cs": "Oves"
+          },
+          {
+            "id": "rice-porridge",
+            "en": "Rice porridge",
+            "ua": "Рисова каша",
+            "cs": "Rýžová kaše"
+          },
+          {
+            "id": "sample-8-0",
+            "en": "Steamed rice",
+            "ua": "Рис на парі",
+            "cs": "Dušená rýže"
+          }
+        ]
+      },
+      {
+        "en": "Toasted grains",
+        "ua": "Смажені зерна",
+        "cs": "Pražená zrna",
+        "color": "#d1ce91",
+        "notes": [
+          {
+            "id": "popcorn",
+            "en": "Popcorn",
+            "ua": "Попкорн",
+            "cs": "Popcorn"
+          },
+          {
+            "id": "toasted-buckwheat",
+            "en": "Toasted buckwheat",
+            "ua": "Смажена гречка",
+            "cs": "Pražená pohanka"
+          },
+          {
+            "id": "sample-8-5",
+            "en": "Roasted barley",
+            "ua": "Смажений ячмінь",
+            "cs": "Pražený ječmen"
+          },
+          {
+            "id": "sample-8-4",
+            "en": "Toasted rice",
+            "ua": "Смажений рис",
+            "cs": "Pražená rýže"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Nuts & seeds",
+    "ua": "Горіхи й насіння",
+    "cs": "Ořechy a semena",
+    "color": "#be9271",
+    "groups": [
+      {
+        "en": "Seeds & kernels",
+        "ua": "Насіння та ядра",
+        "cs": "Semena a jádra",
+        "color": "#bb7b66",
+        "notes": [
+          {
+            "id": "roasted-sesame-seeds",
+            "en": "Roasted sesame",
+            "ua": "Смажений кунжут",
+            "cs": "Pražený sezam"
+          },
+          {
+            "id": "sunflower-seeds",
+            "en": "Sunflower seed",
+            "ua": "Соняшникове насіння",
+            "cs": "Slunečnicové semínko"
+          },
+          {
+            "id": "pumpkin-seeds",
+            "en": "Pumpkin seed",
+            "ua": "Гарбузове насіння",
+            "cs": "Dýňové semínko"
+          },
+          {
+            "id": "pine-nut",
+            "en": "Pine nut",
+            "ua": "Кедровий горіх",
+            "cs": "Piniový ořech"
+          }
+        ]
+      },
+      {
+        "en": "Nuts",
+        "ua": "Горіхи",
+        "cs": "Ořechy",
+        "color": "#cbb088",
+        "notes": [
+          {
+            "id": "Walnut",
+            "en": "Walnut",
+            "ua": "Волоський горіх",
+            "cs": "Vlašský ořech"
+          },
+          {
+            "id": "almond",
+            "en": "Almond",
+            "ua": "Мигдаль",
+            "cs": "Mandle"
+          },
+          {
+            "id": "roasted-chestnut",
+            "en": "Roasted chestnut",
+            "ua": "Печений каштан",
+            "cs": "Pečený kaštan"
+          },
+          {
+            "id": "hazelnut",
+            "en": "Hazelnut",
+            "ua": "Фундук",
+            "cs": "Lískový ořech"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Roast & smoke",
+    "ua": "Обсмаження й дим",
+    "cs": "Pražení a kouř",
+    "color": "#aa887f",
+    "groups": [
+      {
+        "en": "Cocoa & coffee",
+        "ua": "Какао й кава",
+        "cs": "Kakao a káva",
+        "color": "#a57776",
+        "notes": [
+          {
+            "id": "milk chocolate",
+            "en": "Milk chocolate",
+            "ua": "Молочний шоколад",
+            "cs": "Mléčná čokoláda"
+          },
+          {
+            "id": "sample-6-4",
+            "en": "Cocoa powder",
+            "ua": "Какао-порошок",
+            "cs": "Kakaový prášek"
+          },
+          {
+            "id": "dark chocolate",
+            "en": "Dark chocolate",
+            "ua": "Чорний шоколад",
+            "cs": "Hořká čokoláda"
+          },
+          {
+            "id": "coffee",
+            "en": "Coffee",
+            "ua": "Кава",
+            "cs": "Káva"
+          }
+        ]
+      },
+      {
+        "en": "Fire & smoke",
+        "ua": "Вогонь і дим",
+        "cs": "Oheň a kouř",
+        "color": "#b9a294",
+        "notes": [
+          {
+            "id": "sample-14-7",
+            "en": "Charred wood",
+            "ua": "Обгоріла деревина",
+            "cs": "Ohořelé dřevo"
+          },
+          {
+            "id": "ash",
+            "en": "Ash",
+            "ua": "Попіл",
+            "cs": "Popel"
+          },
+          {
+            "id": "fireplace",
+            "en": "Wood fire",
+            "ua": "Вогнище",
+            "cs": "Oheň v ohništi"
+          },
+          {
+            "id": "sample-14-2",
+            "en": "Pine smoke",
+            "ua": "Сосновий дим",
+            "cs": "Borový kouř"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Wood & resin",
+    "ua": "Дерево й смола",
+    "cs": "Dřevo a pryskyřice",
+    "color": "#aa927b",
+    "groups": [
+      {
+        "en": "Resinous",
+        "ua": "Смолисті",
+        "cs": "Pryskyřičné",
+        "color": "#a58171",
+        "notes": [
+          {
+            "id": "sample-10-5",
+            "en": "Pine resin",
+            "ua": "Соснова смола",
+            "cs": "Borová pryskyřice"
+          },
+          {
+            "id": "sample-10-4",
+            "en": "Pine needles",
+            "ua": "Соснова хвоя",
+            "cs": "Borové jehličí"
+          },
+          {
+            "id": "eucalyptus",
+            "en": "Eucalyptus",
+            "ua": "Евкаліпт",
+            "cs": "Eukalyptus"
+          },
+          {
+            "id": "camphor",
+            "en": "Camphor",
+            "ua": "Камфора",
+            "cs": "Kafr"
+          }
+        ]
+      },
+      {
+        "en": "Timber",
+        "ua": "Деревина",
+        "cs": "Dřevo",
+        "color": "#b9ab90",
+        "notes": [
+          {
+            "id": "sandal",
+            "en": "Sandalwood",
+            "ua": "Сандал",
+            "cs": "Santalové dřevo"
+          },
+          {
+            "id": "sample-10-0",
+            "en": "Cedar",
+            "ua": "Кедр",
+            "cs": "Cedr"
+          },
+          {
+            "id": "heated-wood",
+            "en": "Heated wood",
+            "ua": "Нагріте дерево",
+            "cs": "Prohřáté dřevo"
+          },
+          {
+            "id": "sample-10-1",
+            "en": "Oak",
+            "ua": "Дуб",
+            "cs": "Dub"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Cellar",
+    "ua": "Льох",
+    "cs": "Sklep",
+    "color": "#a196a3",
+    "groups": [
+      {
+        "en": "Barrel aged",
+        "ua": "У бочці",
+        "cs": "Ze sudu",
+        "color": "#988e9d",
+        "notes": [
+          {
+            "id": "oak-barrel",
+            "en": "Oak barrel",
+            "ua": "Дубова бочка",
+            "cs": "Dubový sud"
+          },
+          {
+            "id": "cognac",
+            "en": "Cognac",
+            "ua": "Коньяк",
+            "cs": "Koňak"
+          },
+          {
+            "id": "madeira",
+            "en": "Madeira",
+            "ua": "Мадера",
+            "cs": "Madeira"
+          },
+          {
+            "id": "sample-15-7",
+            "en": "Red wine",
+            "ua": "Червоне вино",
+            "cs": "Červené víno"
+          }
+        ]
+      },
+      {
+        "en": "Aged",
+        "ua": "Витримані",
+        "cs": "Vyzrálé",
+        "color": "#b4a9b4",
+        "notes": [
+          {
+            "id": "tobacco",
+            "en": "Tobacco",
+            "ua": "Тютюн",
+            "cs": "Tabák"
+          },
+          {
+            "id": "sample-15-2",
+            "en": "Leather",
+            "ua": "Шкіра",
+            "cs": "Kůže"
+          },
+          {
+            "id": "sample-15-1",
+            "en": "Old books",
+            "ua": "Старі книги",
+            "cs": "Staré knihy"
+          },
+          {
+            "id": "sample-15-4",
+            "en": "Damp cellar",
+            "ua": "Вологий льох",
+            "cs": "Vlhký sklep"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Forest floor",
+    "ua": "Лісова підстилка",
+    "cs": "Lesní půda",
+    "color": "#8f9e79",
+    "groups": [
+      {
+        "en": "Woodland",
+        "ua": "Ліс",
+        "cs": "Les",
+        "color": "#909970",
+        "notes": [
+          {
+            "id": "wet-wood",
+            "en": "Wet wood",
+            "ua": "Мокра деревина",
+            "cs": "Mokré dřevo"
+          },
+          {
+            "id": "forest-fog",
+            "en": "Forest fog",
+            "ua": "Лісовий туман",
+            "cs": "Mlha v lese"
+          },
+          {
+            "id": "moss",
+            "en": "Moss",
+            "ua": "Мох",
+            "cs": "Mech"
+          },
+          {
+            "id": "leaves",
+            "en": "Fallen leaves",
+            "ua": "Опале листя",
+            "cs": "Spadané listí"
+          }
+        ]
+      },
+      {
+        "en": "Earth & rain",
+        "ua": "Земля й дощ",
+        "cs": "Země a déšť",
+        "color": "#9bae8d",
+        "notes": [
+          {
+            "id": "mushrooms",
+            "en": "Mushroom",
+            "ua": "Гриби",
+            "cs": "Houby"
+          },
+          {
+            "id": "sample-11-3",
+            "en": "Damp soil",
+            "ua": "Волога земля",
+            "cs": "Vlhká zemina"
+          },
+          {
+            "id": "sample-11-5",
+            "en": "Rain on dry soil",
+            "ua": "Земля після дощу",
+            "cs": "Půda po dešti"
+          },
+          {
+            "id": "sample-12-0",
+            "en": "Wet stone",
+            "ua": "Мокрий камінь",
+            "cs": "Mokrý kámen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "en": "Stone & sea",
+    "ua": "Камінь і море",
+    "cs": "Kámen a moře",
+    "color": "#77a4a8",
+    "groups": [
+      {
+        "en": "Minerals",
+        "ua": "Мінерали",
+        "cs": "Minerály",
+        "color": "#6da39e",
+        "notes": [
+          {
+            "id": "sample-12-1",
+            "en": "Flint",
+            "ua": "Кремінь",
+            "cs": "Pazourek"
+          },
+          {
+            "id": "sample-12-2",
+            "en": "Chalk",
+            "ua": "Крейда",
+            "cs": "Křída"
+          },
+          {
+            "id": "metal",
+            "en": "Metal",
+            "ua": "Метал",
+            "cs": "Kov"
+          },
+          {
+            "id": "sea-air",
+            "en": "Sea air",
+            "ua": "Морське повітря",
+            "cs": "Mořský vzduch"
+          }
+        ]
+      },
+      {
+        "en": "Sea & broth",
+        "ua": "Море й бульйон",
+        "cs": "Moře a vývar",
+        "color": "#8cacb7",
+        "notes": [
+          {
+            "id": "algae",
+            "en": "Algae",
+            "ua": "Водорості",
+            "cs": "Řasy"
+          },
+          {
+            "id": "sample-13-0",
+            "en": "Nori",
+            "ua": "Норі",
+            "cs": "Nori"
+          },
+          {
+            "id": "sample-13-5",
+            "en": "Miso",
+            "ua": "Місо",
+            "cs": "Miso"
+          },
+          {
+            "id": "sample-13-4",
+            "en": "Vegetable broth",
+            "ua": "Овочевий бульйон",
+            "cs": "Zeleninový vývar"
+          }
+        ]
+      }
+    ]
+  }
+]

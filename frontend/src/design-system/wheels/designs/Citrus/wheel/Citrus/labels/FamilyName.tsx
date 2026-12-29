@@ -1,3 +1,4 @@
+import { rimLines } from '@/shared/models/wheel';
 import { Fragment } from 'react';
 import { ArcLabel } from '@/design-system';
 
@@ -9,7 +10,7 @@ export function FamilyName({ label, angle, radius, span, compact }: Caption) {
   const reverse = Math.cos(angle * rad) < 0;
   const size = compact ? 32 : 19;
   const tight = label.length * size * 0.5 > span * rad * radius - 16;
-  const lines = tight && label.includes(' ') ? label.split(' ') : [label];
+  const lines = rimLines(label, tight);
   const fontSize = tight && lines.length === 1 ? size * 0.89 : size;
 
   return lines.map((line, i) => {

@@ -33,10 +33,10 @@ const meta = { title: 'Organisms/Family browser', component: Sample } satisfies 
 export default meta;
 type Story = StoryObj<typeof meta>;
 const open: Story['play'] = async ({ canvas }) => {
-  const family = canvas.getByRole('button', { name: /^(Fresh fruit|Фрукти|Ovoce)$/ });
+  const family = canvas.getByRole('button', { name: /^(Bright fruit|Свіжі фрукти|Svěží ovoce)$/ });
   await fireEvent.keyDown(family, { key: 'Enter' });
   await expect(canvas.queryByRole('combobox')).toBeNull();
-  await expect(canvas.getAllByRole('group')).toHaveLength(5);
+  await expect(canvas.getAllByRole('group')).toHaveLength(2);
 };
 
 export const Overview: Story = {};

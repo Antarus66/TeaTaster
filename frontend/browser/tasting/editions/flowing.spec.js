@@ -15,7 +15,7 @@ test('Flowing hues preview and inspection preserve only the chosen aromas across
   await group.waitFor();
   const empty = await data();
   await group.tap();
-  await expect(choices.locator('[data-strength-id]')).toHaveCount(12);
+  await expect(choices.locator('[data-strength-id]')).toHaveCount(8);
   expect(await data()).toBe(empty);
   await lemon.tap();
   await page.waitForURL(/new-degustation/);
@@ -28,7 +28,7 @@ test('Flowing hues preview and inspection preserve only the chosen aromas across
   await lemon.focus();
   await page.setViewportSize({ width: 1440, height: 900 });
   const ring = page.locator('[data-ring=outer]');
-  await expect(ring).toHaveCount(136);
+  await expect(ring).toHaveCount(128);
   const center = page.locator('[data-tier=detail][aria-label=Lemon]');
   await expect(center).toHaveAttribute('aria-pressed', 'true');
   await expect(choices).toHaveCount(0);

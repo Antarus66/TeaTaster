@@ -8,6 +8,7 @@ STYLES = ("tea", "0015_identity_premium_styles")
 LAUNCH = ("tea", "0016_terms_receipt")
 MERGED = ("tea", "0017_merge_styles_and_terms")
 CATALOG = ("tea", "0018_wheel_catalog")
+DROP = ("tea", "0032_remove_obsolete_teawheel")
 SQUASH = ("tea", "0018_squashed_0031_wheel_catalog")
 DISMISSALS = ("tea", "0020_termsnoticedismissal")
 MOUNTAINS = ("tea", "0021_cloudy_mountains")
@@ -67,7 +68,7 @@ def check_history(start):
     other = LAUNCH if start == STYLES else STYLES
     assert other not in executor.loader.applied_migrations
     assert not executor.loader.graph.nodes[MERGED].operations
-    assert executor.loader.graph.leaf_nodes("tea") == [SQUASH]
+    assert executor.loader.graph.leaf_nodes("tea") == [DROP]
     # Start on the retained graph. Django must then recognize a
     # partially applied release and finish the original upgrades.
     executor.loader.replace_migrations = False
@@ -75,7 +76,7 @@ def check_history(start):
     assert not executor.loader.graph.nodes[JOINED].operations
     executor.migrate([CATALOG])
     executor = MigrationExecutor(connection)
-    assert executor.loader.graph.leaf_nodes("tea") == [DECISIONS]
+    assert executor.loader.graph.leaf_nodes("tea") == [DROP]
     executor.migrate([AVAILABILITY])
     executor = MigrationExecutor(connection)
     assert not executor.migration_plan([AVAILABILITY])
@@ -94,6 +95,7 @@ def check_history(start):
         VOCABULARY,
         MEMBERSHIPS,
         DECISIONS,
+        DROP,
     ):
         executor.migrate([step])
         executor = MigrationExecutor(connection)
@@ -121,9 +123,10 @@ def check_history(start):
         VOCABULARY,
         MEMBERSHIPS,
         DECISIONS,
+        DROP,
     } <= executor.loader.applied_migrations.keys()
-    assert executor.loader.graph.leaf_nodes("tea") == [SQUASH]
-    models = executor.loader.project_state([SQUASH]).apps
+    assert executor.loader.graph.leaf_nodes("tea") == [DROP]
+    models = executor.loader.project_state([DROP]).apps
     styles = dict(models.get_model("tea", "Wheel")._meta.get_field("style").choices)
     assert styles["cloudy-mountains"] == "cloudy-mountains"
     assert styles["shino"] == "shino"
@@ -141,4 +144,4 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", DECISIONS[1])
+    print("Verified", start[1], "through", DROP[1])

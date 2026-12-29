@@ -174,10 +174,10 @@ test('illustrated publications retain their measurements, artwork and sharing pe
       await page.locator('[data-trigger=gallery]').click();
       await page.locator('[data-choose="' + key + '"]').press('Enter');
       const model = 'svg[data-artwork="' + drawing + '"] [data-ring=outer]';
-      // A closing gallery also has the same 136 preview marks.
-      await expect(page.getByRole('tabpanel').locator(model)).toHaveCount(136);
+      // A closing gallery also has the same 128 preview marks.
+      await expect(page.getByRole('tabpanel').locator(model)).toHaveCount(128);
       await page.reload();
-      await expect(page.locator(model)).toHaveCount(136);
+      await expect(page.locator(model)).toHaveCount(128);
       await page.getByText('New tea', { exact: true }).click();
       await page.getByLabel('Tea name').fill('Spring ' + key + ' ' + Date.now());
       await page.getByLabel('Tea type').selectOption({ label: 'Green' });
@@ -199,7 +199,7 @@ test('illustrated publications retain their measurements, artwork and sharing pe
         await guest.goto(shared.path);
 
         for (const viewer of [page, guest]) {
-          await expect(viewer.locator(model)).toHaveCount(136);
+          await expect(viewer.locator(model)).toHaveCount(128);
           await expect(viewer.locator('[data-trigger=gallery]')).toHaveCount(0);
           await expect(viewer.locator('.tray [data-intensity]')).toHaveText('4');
 

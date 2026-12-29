@@ -92,7 +92,7 @@ const openFlowing: Story['play'] = async (context) => {
   const tiles = dialog.querySelectorAll('[data-style=minimalist]');
   await expect(tiles).toHaveLength(1);
   await expect(tiles[0]).not.toHaveAttribute('data-choose');
-  await expect(tiles[0]).toHaveTextContent('136');
+  await expect(tiles[0]).toHaveTextContent('128');
   await expect(tiles[0]).toHaveTextContent('Glazed Cup');
   await expect(dialog.querySelector('[data-choose=room]')).toHaveTextContent('Tea Room');
   await waitFor(async () => {

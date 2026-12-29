@@ -386,51 +386,21 @@ def require_read_only():
 
 
 def review_minimalist_upgrade():
-    """Exercise the v1 publication before and after the successor."""
+    """Check initial and repeated seeding on an empty database."""
     from django.core.management import call_command
 
-    from tea.features.wheels.models import CatalogNode, Head, Wheel, WheelVersion
-    from tea.features.wheels.seeding import initialize_catalog, print_edition, seed
+    from tea.features.wheels.models import Head, Wheel, WheelVersion
     from tea.features.wheels.services import choose_default, set_availability
     from tea.tests.fixtures import accepted_member, payload
 
-    seed()
-    print_edition()
-    initialize_catalog()
     owner = visitor(historical=False)
     owner.force_login(accepted_member("flowing"))
     guest = visitor(historical=False)
-    original = read(guest, "wheels/current/")
-    assert original["edition"]["artwork_version"] == 1
-    lychee = str(CatalogNode.objects.get(seed="sample-3-17").pk)
-    draft = payload() | {
-        "wheel": original["id"],
-        "groups": [{"number": 2, "picks": [lychee], "intensities": {lychee: 3}}],
-    }
-    receipt = post(owner, "tastings/", data=draft)
-    path = f"tastings/{receipt['id']}/"
-    grant = path + "sharing/"
-    published = post(
-        owner,
-        grant,
-        200,
-        {"enabled": True},
-        "patch",
-        HTTP_IF_MATCH=owner.get(owner.prefix + grant)["ETag"],
-    )
-    token = published["path"].split("/")[-1]
-    public = f"public/tastings/{token}/"
-    saved = read(owner, path)
-    timeline = read(owner, "tastings/")
-    shared = read(guest, public)
-    assert shared["wheel"] == {"revision": 1, "root": original["root"]}
-    pending = draft | {"draft_id": str(uuid.uuid4())}
-
     call_command("seed_wheel")
     call_command("seed_wheel")
     current = read(guest, "wheels/current/")
     assert current["revision"] == 14 and current["edition"]["style"] == "shino"
-    assert WheelVersion.objects.count() == 17
+    assert WheelVersion.objects.count() == 11
     citrus = Wheel.objects.get(key="citrus")
     assert Head.objects.get().hidden_choices == []
     assert Head.objects.get().picker_order == {}
@@ -447,15 +417,6 @@ def review_minimalist_upgrade():
     ]
     offered = read(guest, f"wheels/{citrus.current_id}/")
     assert offered["revision"] == 5 and offered["edition"]["style"] == "citrus"
-    assert read(owner, path) == saved
-    assert read(owner, "tastings/") == timeline
-    assert read(owner, grant) == published
-    assert read(guest, public) == shared
-    assert post(owner, "tastings/", 200, draft) == receipt
-    post(owner, "tastings/", 400, pending | {"wheel": current["id"]})
-    resumed = post(owner, "tastings/", data=pending)
-    assert post(owner, "tastings/", 200, pending) == resumed
-    assert read(owner, f"tastings/{resumed['id']}/")["wheel"] == saved["wheel"]
     successor = post(owner, "tastings/", data=payload() | {"wheel": current["id"]})
     new_path = f"tastings/{successor['id']}/"
     new_result = read(owner, new_path)
@@ -469,7 +430,6 @@ def review_minimalist_upgrade():
     assert cup["revision"] == 3 and cup["edition"]["artwork_version"] == 2
     assert paper["root"] == cup["root"]
     assert read(owner, new_path) == new_result
-    assert read(guest, public) == shared
     next_draft = payload() | {"wheel": paper["id"]}
     choose_default(Wheel.objects.get(key="shino").pk)
     set_availability(mountains.pk, False)
@@ -478,14 +438,6 @@ def review_minimalist_upgrade():
     assert post(owner, "tastings/", 200, next_draft) == finished
     paper_path = f"tastings/{finished['id']}/"
     assert read(owner, paper_path)["wheel"]["revision"] == 4
-    from django.core.management import CommandError
-
-    try:
-        call_command("seed_wheel", "--restore-minimalist-v1")
-    except CommandError as error:
-        assert "archived Minimalist" in str(error)
-    else:
-        raise AssertionError("Restored an archived composition")
     call_command("seed_wheel")
     restored = read(guest, "wheels/current/")
     assert restored == current | {
@@ -494,10 +446,8 @@ def review_minimalist_upgrade():
         ]
     }
     assert read(owner, new_path) == new_result
-    assert read(guest, public) == shared
     assert read(guest, f"wheels/{citrus.current_id}/") == offered
-    assert read(guest, public) == shared
-    assert WheelVersion.objects.count() == 17
+    assert WheelVersion.objects.count() == 11
     return True
 
 

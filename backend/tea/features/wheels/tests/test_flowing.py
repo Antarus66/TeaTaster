@@ -7,13 +7,13 @@ from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
-from django.core.management.base import CommandError
 from django.db import connections, transaction
 from django.test import TestCase, TransactionTestCase
 
 from ..models import CatalogNode, FamilyAroma, Head, Wheel, WheelFamily, WheelVersion
-from ..queries import read_seed
+from ..queries import read_migration_fixture
 from ..seeding import initialize_catalog, print_edition, seed
+from ..seeding.consolidation import consolidate
 from ..seeding.flowing import SKIPPED, update_minimalist
 from ..services import choose_default, publish_wheel, set_availability
 from ..snapshots import iter_leaf_eligibility
@@ -95,13 +95,15 @@ class FlowingTests(TestCase):
 
     def test_incomplete_stock_data_cannot_be_published(self):
         def omit_note(name):
-            result = read_seed(name)
+            result = read_migration_fixture(name)
             if name == "flowing-hues":
                 result[0]["groups"][0]["aromas"].pop()
             return result
 
         with (
-            patch("tea.features.wheels.seeding.flowing.read_seed", omit_note),
+            patch(
+                "tea.features.wheels.seeding.flowing.read_migration_fixture", omit_note
+            ),
             self.assertRaisesRegex(ValidationError, "Incomplete"),
         ):
             update_minimalist()
@@ -118,7 +120,7 @@ class FlowingTests(TestCase):
             ),
             self.assertRaises(RuntimeError),
         ):
-            call_command("seed_wheel")
+            update_minimalist()
         self.wheel.refresh_from_db()
         self.assertEqual(self.wheel.current_id, self.first.pk)
         self.assertEqual(self.wheel.artwork_version, 1)
@@ -129,11 +131,10 @@ class FlowingTests(TestCase):
         self.assertIsNone(update_minimalist())
 
     def test_restore_keeps_both_versions_and_repeat_seed_respects_rollback(self):
-        call_command("seed_wheel")
+        seed_legacy()
+        consolidate()
         self.wheel.refresh_from_db()
         successor = self.wheel.current
-        with self.assertRaises(CommandError):
-            call_command("seed_wheel", "--restore-minimalist-v1")
         call_command("seed_wheel")
         self.wheel.refresh_from_db()
         self.assertEqual(self.wheel.current, successor)
@@ -146,14 +147,13 @@ class FlowingTests(TestCase):
         )
 
     def test_republish_keeps_artwork_and_protects_edits_from_rollback(self):
-        call_command("seed_wheel")
+        seed_legacy()
+        consolidate()
         self.wheel.refresh_from_db()
         previous = self.wheel.current
         group = CatalogNode.objects.get(seed="flowing-group-0-0")
         group.en = "Early leaves"
         group.save()
-        with self.assertRaises(CommandError):
-            call_command("seed_wheel", "--restore-minimalist-v1")
         changed = publish_wheel(self.wheel.pk)
         self.assertEqual(changed.edition, previous.edition)
         self.assertEqual(changed.revision, 3)
@@ -165,8 +165,6 @@ class FlowingTests(TestCase):
         call_command("seed_wheel")
         self.wheel.refresh_from_db()
         self.assertEqual(self.wheel.current, changed)
-        with self.assertRaises(CommandError):
-            call_command("seed_wheel", "--restore-minimalist-v1")
 
     def test_version_two_is_scoped_to_nested_minimalist(self):
         wheel = self.wheel

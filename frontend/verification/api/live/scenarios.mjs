@@ -83,48 +83,18 @@ async function readWheel(call) {
     artwork_version: 2,
   });
   assert.equal(cup.revision, 3);
-  assert.equal(leaves.size, 136);
+  assert.equal(leaves.size, 128);
   const families = cup.root.children;
   assert.equal(families.length, 16);
-  assert.equal(families.flatMap((family) => family.children).length, 44);
+  assert.equal(families.flatMap((family) => family.children).length, 32);
   const fruit = families[3];
-  assert.deepEqual([fruit.en, fruit.color], ['Fresh fruit', '#ddb16d']);
+  assert.deepEqual([fruit.en, fruit.color], ['Bright fruit', '#ddb16d']);
   assert.deepEqual(
     fruit.children.flatMap((group) => group.children.map((n) => n.en)),
-    [
-      'Bergamot',
-      'Lemon',
-      'Mandarin',
-      'Apple',
-      'Pear',
-      'Apricot',
-      'Cherry',
-      'Peach',
-      'Raspberry',
-      'Strawberry',
-      'Mango',
-      'Pineapple',
-    ],
+    ['Bergamot', 'Mandarin', 'Lemon', 'Lime', 'Gooseberry', 'Apple', 'Pear', 'Muscat grape'],
   );
 
-  // The disposable catalog publishes Minimalist v1 immediately before its successor.
-  const original = publishedWheel(
-    await call('v2OriginalMinimalist', {
-      id: glazed.id - 1,
-      service: () => readPinnedWheelV2(api, glazed.id - 1),
-    }),
-  );
-  assert.deepEqual(original.edition, {
-    name: 'Glazed Cup',
-    key: 'minimal',
-    style: 'minimalist',
-    artwork_version: 1,
-  });
-  assert.equal(original.revision, 1);
-  const previous = validateWheel(original, true);
-  assert.equal(previous.size, 144);
-  assert.ok([...leaves].every((key) => previous.has(key)));
-  assert.equal(lemonId(original.root.children), leaf);
+  let foreignId;
   assert.deepEqual(previews, []);
   assert.equal(alternatives.length, 9);
   assert.deepEqual(
@@ -166,19 +136,20 @@ async function readWheel(call) {
     assert.equal(target.alternatives, undefined);
     const outer = new Set();
     const ids = validateWheel(target, true, outer);
-    assert.equal(ids.size, key === 'room' ? 142 : 136);
+    assert.equal(ids.size, key === 'room' ? 142 : 128);
     assert.equal(lemonId(target.root.children), leaf);
 
     if (key === 'room') {
       assert.equal(outer.size, 120);
-      assert.equal([...ids].filter((id) => leaves.has(id)).length, 48);
-      assert.equal(new Set([...leaves, ...ids]).size, 230);
-      assert.equal(new Set([...previous, ...leaves, ...ids]).size, 237);
+      assert.equal([...ids].filter((id) => leaves.has(id)).length, 66);
+      assert.equal(new Set([...leaves, ...ids]).size, 204);
+      foreignId = [...ids].find((id) => !leaves.has(id));
+      assert.ok(foreignId);
     } else {
       assert.equal(target.root.children.length, 16);
       const groups = target.root.children.flatMap((row) => row.children);
-      assert.equal(groups.length, 44);
-      assert.equal(target.root.children[3].children.flatMap((row) => row.children).length, 12);
+      assert.equal(groups.length, 32);
+      assert.equal(target.root.children[3].children.flatMap((row) => row.children).length, 8);
 
       for (const id of ids) assert.ok(leaves.has(id));
     }
@@ -196,7 +167,7 @@ async function readWheel(call) {
   await call('v2PinnedFormat', { id, accept: 'application/xml' });
   await call('v2MissingPinned', { id: missing });
   await call('headV2Missing', { id: missing });
-  return { wheel, leaf, original, cup, legacy: publishedWheel(historic) };
+  return { wheel, leaf, foreignId, cup, legacy: publishedWheel(historic) };
 }
 
 export async function exercise(
@@ -211,7 +182,7 @@ export async function exercise(
   const read = resourceReader(call);
   const guest = await denialCases(read);
   const { original: issued, survivor } = await reviewLemon(project);
-  const { wheel, leaf, original, cup, legacy } = await readWheel(call);
+  const { wheel, leaf, foreignId, cup, legacy } = await readWheel(call);
   assert.equal(leaf, issued);
   await checkOrder(project, call, wheel);
   await call('termsGuest');
@@ -227,11 +198,11 @@ export async function exercise(
     wheel,
     leaf,
     retire,
-    original,
+    foreignId,
     context,
   );
   await exerciseNegotiation(call, login, member, wheel, leaf);
-  await exerciseCitrus(project, call, wheel, original);
+  await exerciseCitrus(project, call, wheel, foreignId);
   check(member.user.premium_styles === false);
 
   for (const [action, label] of [

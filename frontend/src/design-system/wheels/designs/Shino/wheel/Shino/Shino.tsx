@@ -2,7 +2,7 @@ import { Fragment, useId, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { interpolateRgb } from 'd3';
-import { shinoBands, type Aroma, type AromaTree, type ShinoBand } from '@/shared/models/wheel';
+import { rimLines, shinoBands, type Aroma, type AromaTree, type ShinoBand } from '@/shared/models/wheel';
 import { languageFor } from '@/shared/i18n/format';
 import { band } from '@/design-system/organisms/AromaCircle/geometry';
 import type { Editor } from '@/design-system/wheels/interaction/useIntensity';
@@ -81,7 +81,7 @@ function Caption({ chart, row, deep }: SectionProps) {
   const radius = (head + 484) / 2;
   const size = compact ? 32 : 21;
   const tight = title.length * size * 0.5 > (span * Math.PI * radius) / 180 - 16;
-  const lines = tight && title.includes(' ') ? title.split(' ') : [title];
+  const lines = rimLines(title, tight);
   const labels = lines.map((line, i) => (
     <Fragment key={i}>
       {i > 0 && ' '}

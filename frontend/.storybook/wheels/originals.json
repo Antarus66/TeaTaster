@@ -97,7 +97,8 @@
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--e",
-          "Painted wheel": "pages-prototypes-painted-wheel--e"
+          "Painted wheel": "pages-prototypes-painted-wheel--e",
+          "Revised aromas · 128": "tea-views-revised-aromas--citrus"
         }
       }
     },
@@ -121,7 +122,8 @@
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--f",
           "Painted wheel": "pages-prototypes-painted-wheel--f",
-          "Morning light": "pages-prototypes-painted-wheel--morning"
+          "Morning light": "pages-prototypes-painted-wheel--morning",
+          "Revised aromas · 128": "tea-views-revised-aromas--cloudy-mountains"
         }
       }
     },
@@ -157,7 +159,8 @@
           "Glaze · Confluence · Cup base": "pages-prototypes-glaze--g",
           "Glaze · Confluence · All aromas": "pages-prototypes-glaze--h",
           "Glaze · Confluence · Fruit selection": "pages-prototypes-glaze--i",
-          "Glaze · Confluence · Flowing hues": "pages-prototypes-glaze--j"
+          "Glaze · Confluence · Flowing hues": "pages-prototypes-glaze--j",
+          "Revised aromas · 128": "tea-views-revised-aromas--glazed-cup"
         },
         "profile": {
           "Pearl trails": "pages-live-tasting--pearl-trails",
@@ -188,7 +191,8 @@
       "versions": {
         "wheel": {
           "Atlas II": "pages-prototypes-aroma-atlas--f",
-          "Atlas I": "print:f"
+          "Atlas I": "print:f",
+          "Revised aromas · 128": "tea-views-revised-aromas--ink-currents"
         },
         "profile": {
           "Atlas II": "pages-prototypes-aroma-atlas--f&args=initial:profile"
@@ -225,7 +229,8 @@
       "versions": {
         "wheel": {
           "Atlas II": "pages-prototypes-aroma-atlas--a",
-          "Atlas I": "print:a"
+          "Atlas I": "print:a",
+          "Revised aromas · 128": "tea-views-revised-aromas--lotus-folio"
         },
         "profile": {
           "Atlas II": "pages-prototypes-aroma-atlas--a&args=initial:profile"
@@ -320,7 +325,8 @@
       "versions": {
         "wheel": {
           "Atlas II": "pages-prototypes-aroma-atlas--d",
-          "Atlas I": "print:d"
+          "Atlas I": "print:d",
+          "Revised aromas · 128": "tea-views-revised-aromas--mountain-fan"
         },
         "profile": {
           "Atlas II": "pages-prototypes-aroma-atlas--d&args=initial:profile"
@@ -384,6 +390,9 @@
         "tower": {
           "Atlas III · F3": "pages-prototypes-aroma-atlas--f-3",
           "Fine lines": "pages-review--fine-lines&args=initialWheel:ripple"
+        },
+        "wheel": {
+          "Revised aromas · 128": "tea-views-revised-aromas--ripple-pools"
         }
       }
     },
@@ -413,7 +422,8 @@
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--j",
-          "Painted wheel": "pages-prototypes-painted-wheel--j"
+          "Painted wheel": "pages-prototypes-painted-wheel--j",
+          "Revised aromas · 128": "tea-views-revised-aromas--shino"
         }
       }
     },

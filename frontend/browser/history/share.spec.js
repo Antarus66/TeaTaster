@@ -150,7 +150,7 @@ test('anonymous historical result follows live tea corrections', async ({ page, 
   await expect(guest.getByRole('heading', { name })).toBeVisible();
   await expect(guest.getByText(/Corrected/)).toBeVisible();
   await expect(guest.getByText('Private notes about plum')).toHaveCount(0);
-  await expect(guest.locator('[data-ring]')).toHaveCount(136);
+  await expect(guest.locator('[data-ring]')).toHaveCount(128);
   const savedLemon = page.locator('[data-tier=note][data-selected=true][aria-label*="Lemon"]');
   const color = await savedLemon.getAttribute('data-color');
   expect(color).toBeTruthy();

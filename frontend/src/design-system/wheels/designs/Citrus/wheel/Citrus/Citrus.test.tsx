@@ -16,7 +16,7 @@ it('anchors Floral at noon and splits the remaining angle by subgroup weight', (
   const weights = rows.map(({ leaves }) => Math.max(leaves.length, 2.45));
   const unit = (360 - 16 * 1.6) / weights.reduce((sum, n) => sum + n, 0);
   expect(families[2].angle).toBeCloseTo(0);
-  expect(rows).toHaveLength(44);
+  expect(rows).toHaveLength(32);
   expect(rows.flatMap(({ leaves }) => leaves.map(({ node }) => node.id))).toEqual(
     tree.leaves().map(({ id }) => id),
   );
@@ -34,7 +34,7 @@ it('anchors Floral at noon and splits the remaining angle by subgroup weight', (
 
   for (const { parts } of compact.families) {
     for (const part of parts) {
-      expect(part.span).toBeCloseTo((360 - 16 * 2) / 44);
+      expect(part.span).toBeCloseTo((360 - 16 * 2) / 32);
     }
   }
 });
@@ -63,9 +63,9 @@ it.each(['en', 'ua', 'cs'])(
         n.getAttribute('transform'),
       ]);
     const before = read();
-    expect(before).toHaveLength(136);
+    expect(before).toHaveLength(128);
     expect(container.querySelectorAll('[data-tier=family]')).toHaveLength(16);
-    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(44);
+    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(32);
     expect(lemon.querySelector('circle')).toBeTruthy();
     expect(lemon.querySelector('text')?.getAttribute('font-weight')).toBe('700');
     expect(lemon.getAttribute('aria-pressed')).toBe('true');
@@ -85,7 +85,7 @@ it.each(['en', 'ua', 'cs'])(
     rerender(example(620));
     fireEvent.keyDown(container.querySelector('[data-id="group-3-0"]')!, { key: 'Enter' });
     expect(read()).toHaveLength(0);
-    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(44);
+    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(32);
     const button = container.querySelector('[data-strength-id=lemon]')!;
     expect(button.getAttribute('aria-pressed')).toBe('true');
     fireEvent.keyDown(button, { key: 'Escape' });
@@ -105,7 +105,7 @@ it('keeps projected artwork inert and aligned to the five recorded levels', () =
   );
   expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('-484 -484 968 968');
   expect(container.querySelector('[role=button]')).toBeNull();
-  expect(container.querySelectorAll('[data-rim-label]')).toHaveLength(136);
+  expect(container.querySelectorAll('[data-rim-label]')).toHaveLength(128);
   expect(container.querySelectorAll('[data-rim-label=true]')).toHaveLength(1);
   const guides = container.querySelectorAll('[data-strength-ring]');
   expect(guides).toHaveLength(5);

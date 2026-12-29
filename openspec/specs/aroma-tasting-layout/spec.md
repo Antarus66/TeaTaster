@@ -280,7 +280,7 @@ The Flowing hues wheel SHALL fit its available space as a complete circle. The c
 
 #### Scenario: Wide wheel
 - **WHEN** the wheel has more than 580 CSS pixels of available width
-- **THEN** the standard artwork shows all 136 radial aroma names outside the 44 radial subgroup names and inside the 16 curved family headers
+- **THEN** the standard artwork shows all 128 radial aroma names outside the 32 radial subgroup names and inside the 16 curved family headers
 - **AND** opening a subgroup shows its aromas in the center in published order without duplicating them in Selections
 - **AND** in an editable tasting each rim aroma remains reachable once by Tab while its center copy is visible
 
@@ -300,7 +300,7 @@ Cloudy Mountains SHALL fit its entire circle to the available wheel region. The 
 
 #### Scenario: Detailed face
 - **WHEN** the standard wheel has more than 620 CSS pixels of available square width
-- **THEN** it shows all 16 family headings, 44 subgroups and 136 individual aroma labels
+- **THEN** it shows all 16 family headings, 32 subgroups and 128 individual aroma labels
 - **AND** the radial aroma band sits between the subgroups and the curved family headings
 - **AND** families and subgroups have hover feedback only, with no companion list or family selector
 

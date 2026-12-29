@@ -167,8 +167,7 @@ class AvailabilityTests(TestCase):
 
     def test_glazed_cup_names_both_stock_versions_and_preserves_custom_names(self):
         cup = self.minimal.current
-        prior = WheelVersion.objects.get(edition__key="minimal", revision=1)
-        self.assertEqual(prior.display_edition["name"], "Glazed Cup")
+        self.assertEqual(WheelVersion.objects.filter(edition__key="minimal").count(), 1)
         self.assertEqual(cup.edition["name"], "Glazed Cup")
         older = dict(
             key="minimal", name="Minimalist", style="minimalist", artwork_version=2

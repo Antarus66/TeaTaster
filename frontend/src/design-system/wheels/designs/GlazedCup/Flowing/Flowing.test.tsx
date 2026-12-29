@@ -24,7 +24,7 @@ it('shares a cached surface by geometry and palette while keeping SVG IDs local'
   expect(ids.length).toBeGreaterThan(0);
   expect(new Set(ids).size).toBe(ids.length);
   expect(container.querySelectorAll('[role=button]')).toHaveLength(0);
-  expect(container.querySelectorAll('[data-projection=true] [data-ring=outer]')).toHaveLength(136);
+  expect(container.querySelectorAll('[data-projection=true] [data-ring=outer]')).toHaveLength(128);
 });
 
 it.each(['en', 'ua', 'cs'])(
@@ -52,7 +52,7 @@ it.each(['en', 'ua', 'cs'])(
     const { container, rerender } = render(view(581));
     expect(container.querySelectorAll('image')).toHaveLength(0);
     expect(container.querySelectorAll('[data-family-glaze] path')).toHaveLength(16);
-    expect(container.querySelectorAll('[data-flowing-washes] path')).toHaveLength(44);
+    expect(container.querySelectorAll('[data-flowing-washes] path')).toHaveLength(32);
     const headers = container.querySelectorAll('[data-tier=family]');
     const subgroup = container.querySelectorAll('[data-tier=group]');
     expect(headers).toHaveLength(16);
@@ -60,26 +60,26 @@ it.each(['en', 'ua', 'cs'])(
       groups.map((part) => part.group.label(language)),
     );
     const notes = container.querySelectorAll('[data-ring=outer]');
-    expect(notes).toHaveLength(136);
+    expect(notes).toHaveLength(128);
     expect(Array.from(notes, (el) => el.getAttribute('aria-label'))).toEqual(
       flowingTree.leaves().map((note) => note.label(language)),
     );
-    fireEvent.keyDown(subgroup[8], { key: 'Enter' });
+    fireEvent.keyDown(subgroup[4], { key: 'Enter' });
     expect(container.querySelectorAll('[data-tier=detail]')).toHaveLength(4);
     expect(headers[2].getAttribute('aria-pressed')).toBe('true');
     rerender(view(580));
     expect(container.querySelectorAll('[data-tier=family]')).toHaveLength(16);
-    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(44);
+    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(32);
     expect(container.querySelectorAll('[data-tier=detail],[data-ring]')).toHaveLength(0);
-    expect(subgroup[8].querySelectorAll('circle')).toHaveLength(1);
-    expect(subgroup[8].getAttribute('aria-pressed')).toBe('true');
-    fireEvent.keyDown(subgroup[8], { key: 'Escape' });
-    expect(document.activeElement).toBe(subgroup[8]);
-    expect(subgroup[8].getAttribute('aria-pressed')).toBe('false');
+    expect(subgroup[4].querySelectorAll('circle')).toHaveLength(1);
+    expect(subgroup[4].getAttribute('aria-pressed')).toBe('true');
+    fireEvent.keyDown(subgroup[4], { key: 'Escape' });
+    expect(document.activeElement).toBe(subgroup[4]);
+    expect(subgroup[4].getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(headers[2]);
-    expect(subgroup[8].getAttribute('aria-pressed')).toBe('true');
+    expect(subgroup[4].getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(headers[2]);
-    expect(subgroup[8].getAttribute('aria-pressed')).toBe('false');
+    expect(subgroup[4].getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(headers[0]);
     expect(subgroup[0].getAttribute('aria-pressed')).toBe('true');
     fireEvent.keyDown(subgroup[0], { key: ' ' });
@@ -111,7 +111,7 @@ it('activates a leaf once and keeps intensity independent of inspection', () => 
   expect(pick).not.toHaveBeenCalled();
   fireEvent.keyDown(first, { key: ' ' });
   expect(container.querySelectorAll('[data-tier=group][aria-pressed=true]')).toHaveLength(1);
-  expect(container.querySelectorAll('[data-tier=note][tabindex="0"]')).toHaveLength(136);
+  expect(container.querySelectorAll('[data-tier=note][tabindex="0"]')).toHaveLength(128);
   const detail = container.querySelectorAll('[data-tier=detail]')[0];
   expect(detail.getAttribute('tabindex')).toBe('-1');
   expect(detail.getAttribute('data-strength-id')).toBe(id);

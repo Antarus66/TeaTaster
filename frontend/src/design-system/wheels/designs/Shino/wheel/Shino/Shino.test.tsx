@@ -21,7 +21,7 @@ it('keeps Shino categories passive above 620px and restores focus after compact 
   );
   const { container, rerender } = render(example(621));
   const labels = container.querySelectorAll('[data-category]');
-  expect(labels).toHaveLength(60);
+  expect(labels).toHaveLength(48);
 
   for (const tier of labels) {
     expect(tier.getAttribute('role')).toBe('img');

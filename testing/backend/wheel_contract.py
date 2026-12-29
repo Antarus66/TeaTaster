@@ -12,6 +12,8 @@ SQUASH = "0018_squashed_0031_wheel_catalog"
 SQUASH_DIGEST = "c01560f95e5c849b672e401880954a23712075e6f8afaea138cf2aa35e55278d"
 MEMBERSHIPS = "0030_collection_memberships"
 MEMBERSHIPS_DIGEST = "9f1b8ad2db133f4873789d9438c1e6a02e85ec96b549380d9f4dbcc1c80126cc"
+DROP = "0032_remove_obsolete_teawheel"
+DROP_DIGEST = "59d308b9109af64a25b28f613922a3501cb9672a81e4eee8d753781f1462d6b9"
 DECISIONS = "0031_descriptor_decisions"
 DECISIONS_DIGEST = "15011cc21204a5b64b71626dafac32a8963ab71f5f1c5f9b3eebdab2d66b6179"
 VOCABULARY = "0029_sensory_vocabulary"
@@ -45,13 +47,10 @@ CLOUDY = dict(
 AVAILABILITY_DIGEST = "4c92e350d2009b496cbff393f0533cd669027aa58fc913e36463ca8cd515958b"
 PREVIEWS = ["brush", "ripple", "folds"]
 MIGRATION_DIGEST = "4373156921be31095bc0cedbeba57e9a288346d39000887e0d459156c4d01e1a"
-SAMPLE_DIGEST = "0a01439c007de71ae9f0050f161dd8085bd13aea09fd3e63f17e004812f4d0f2"
 SEED = Path(__file__).resolve().parents[2] / "backend/tea/seed"
-MINIMAL = dict(key="minimal", name="Glazed Cup", style="minimalist", artwork_version=1)
-FLOWING = MINIMAL | {"artwork_version": 2}
-FLOWING_DIGEST = "efeb288e1fc4c4338e0272e599970ff652463985c26ff5d548b1ff5390d40c37"
+FLOWING = dict(key="minimal", name="Glazed Cup", style="minimalist", artwork_version=2)
 ROOM = dict(key="room", name="Tea Room", style="classic", artwork_version=1)
-LOTUS = dict(key="lotus", name="Lotus folio", style="lotus", artwork_version=1)
+LOTUS = dict(key="lotus", name="Lotus folio", style="lotus", artwork_version=2)
 
 
 DEFAULT_MIGRATION = "0022_shino_default"
@@ -60,113 +59,7 @@ MERGE_MIGRATION = "0021_merge_shino_terms"
 MERGE_DIGEST = "66030a0dbf97e466ac6303c7c4acdfdd12e18ed62b04b73a937e37a88a63faf1"
 SHINO_MIGRATION = "0020_shino"
 SHINO_DIGEST = "5637d76111917340bc7bbbccb4ab2c6a4bb4889ad54042f0710c9d1111900837"
-SHINO_SAMPLE = "ba8fdb9247214177c3ac3e298ac0ae1139cff5f42015e17aee13587fab8f4346"
 SHINO = dict(key="shino", name="Shino", style="shino", artwork_version=1)
-
-
-def shino_tree(identifier):
-    data = (SEED / "shino.json").read_bytes()
-    if fingerprint(data) != SHINO_SAMPLE:
-        raise ValueError("Check the selected Shino fixture.")
-    notes = {
-        row["id"]: row
-        for group in json.loads((SEED / "minimalist.json").read_bytes())
-        for row in group["notes"]
-    }
-    families = []
-    for i, raw in enumerate(json.loads(data)):
-        groups = []
-        for j, entry in enumerate(raw.pop("groups")):
-            children = [
-                notes[key] | dict(kind="leaf", color="", id=identifier(key))
-                for key in entry.pop("aromas")
-            ]
-            groups.append(
-                dict(
-                    entry,
-                    kind="category",
-                    id=identifier(f"shino-group-{i}-{j}"),
-                    children=children,
-                )
-            )
-        families.append(
-            dict(
-                raw,
-                kind="category",
-                id=identifier(f"shino-family-{i}"),
-                children=groups,
-            )
-        )
-    return dict(color="white", children=families)
-
-
-def minimal_tree(identifier):
-    """Match the chosen design in PostgreSQL jsonb output order."""
-    data = (SEED / "minimalist.json").read_bytes()
-    if fingerprint(data) != SAMPLE_DIGEST:
-        raise ValueError("Check the selected Minimalist fixture.")
-    families = []
-    for index, row in enumerate(json.loads(data)):
-        family = dict(
-            cs=row["cs"],
-            en=row["en"],
-            id=identifier(f"minimal-family-{index}"),
-            ua=row["ua"],
-            kind="category",
-            color=row["color"],
-            children=[],
-        )
-        for note in row["notes"]:
-            family["children"].append(
-                dict(
-                    cs=note["cs"],
-                    en=note["en"],
-                    id=identifier(note["id"]),
-                    ua=note["ua"],
-                    kind="leaf",
-                    color="",
-                )
-            )
-        families.append(family)
-    return dict(color="white", children=families)
-
-
-def flowing_tree(identifier):
-    """Reuse the v1 leaves and their UUIDs in the reviewed new order."""
-    tree = minimal_tree(identifier)
-    raw = (SEED / "flowing-hues.json").read_bytes()
-    if fingerprint(raw) != FLOWING_DIGEST:
-        raise ValueError("Check the selected Flowing hues fixture.")
-    rows = zip(tree["children"], json.loads(raw), strict=True)
-    for i, (family, sample) in enumerate(rows):
-        choices = {note["id"]: note for note in family["children"]}
-        family.update(
-            id=identifier(f"flowing-family-{i}"), color=sample["color"], children=[]
-        )
-        for j, group in enumerate(sample["groups"]):
-            family["children"].append(
-                dict(
-                    cs=group["cs"],
-                    en=group["en"],
-                    id=identifier(f"flowing-group-{i}-{j}"),
-                    ua=group["ua"],
-                    kind="category",
-                    color=group["color"],
-                    children=[choices[identifier(k)] for k in group["aromas"]],
-                )
-            )
-    return tree
-
-
-def citrus_tree(identifier):
-    """Build the expected print independently of the Citrus fixture."""
-
-    def resolve(key):
-        if key.startswith("flowing-"):
-            key = key.replace("flowing-", "citrus-", 1)
-        return identifier(key)
-
-    return flowing_tree(resolve)
 
 
 def extend_runtime(runtime):
@@ -189,26 +82,13 @@ def extend_runtime(runtime):
         ]
     )
     keys = set(runtime["seed"]["keys"])
-    minimal_tree(keys.add)
-    if len(keys) != 281:
-        raise ValueError("Check the 49 shared aroma identifiers.")
-
-    def collect(seed):
-        keys.add(seed)
-        return seed
-
-    flowing_tree(collect)
-    if len(keys) != 341:
-        raise ValueError("Expected 16 family and 44 subgroup identifiers.")
-    current_keys = sorted(keys)
-    shino_tree(keys.add)
-    if len(keys) != 401:
-        raise ValueError("Shino must reuse 136 existing aromas.")
-    citrus_tree(collect)
-    if len(keys) != 461:
-        raise ValueError("Check Citrus family keys and shared leaf identities.")
-    runtime["seed"]["keys"] = current_keys
-    runtime["seed"]["published"] = [6, 2]
+    standard_tree(keys.add)
+    if len(keys) != 280:
+        raise ValueError("Check TeaWheel family and aroma identities.")
+    runtime["seed"]["keys"] = sorted(keys)
+    runtime["seed"]["published"] = [4, 2]
+    runtime["migrations"][DROP + ".py"] = DROP_DIGEST
+    runtime["seed"]["applied"].append(DROP)
     runtime["migrations"][SHARED + ".py"] = SHARED_DIGEST
     runtime["seed"]["applied"].extend([SHARED, ILLUSTRATED, NAMED])
     runtime["migrations"][VOCABULARY + ".py"] = VOCABULARY_DIGEST
@@ -230,31 +110,45 @@ def extend_runtime(runtime):
     )
 
 
-def grouped_tree(identifier, *, shino=False):
-    """Use Shino captions on the shared categories."""
-
-    def resolve(key):
-        return identifier(key.replace("shino-", "flowing-", 1))
-
-    tree = shino_tree(resolve) if shino else flowing_tree(resolve)
-    for i, family in enumerate(tree["children"]):
-        family["family_key"] = f"flowing-family-{i}"
-    return tree
+def standard_tree(identifier):
+    """Check both copies of the approved TeaWheel data."""
+    raw = (SEED / "tea-wheel.json").read_bytes()
+    preview = (
+        SEED.parents[2]
+        / "frontend/src/design-system/organisms/StyleGallery/WheelPreview/flowing.json"
+    )
+    digest = "ef5d107d4fb4af6e0b81728d7f6343822b2a1bfe200c5e78b35454917e5de511"
+    if fingerprint(raw) != digest or json.loads(preview.read_bytes()) != json.loads(
+        raw
+    ):
+        raise ValueError("Check the selected TeaWheel seed and gallery preview.")
+    families = []
+    for index, row in enumerate(json.loads(raw), 16):
+        key = f"flowing-family-{index}"
+        groups = row.pop("groups")
+        family = dict(row, kind="category", id=identifier(key), family_key=key)
+        family["children"] = []
+        families.append(family)
+        for j, group in enumerate(groups):
+            notes = group.pop("notes")
+            group.update(kind="category", id=identifier(f"flowing-group-{index}-{j}"))
+            group["children"] = [
+                dict(note, id=identifier(note["id"]), kind="leaf", color="")
+                for note in notes
+            ]
+            family["children"].append(group)
+    return dict(color="white", children=families)
 
 
 def check_editions(wheels):
     """Verify each historical and shared publication."""
-    first, room, lotus, minimal, *shared = wheels
-    if lotus != room | {"id": 3}:
-        raise ValueError("Historical Lotus differs from the original publication.")
-    if minimal != {"id": 4, "revision": 1, "root": minimal_tree(str)}:
-        raise ValueError("Minimalist differs from the selected design.")
-    grouped = grouped_tree(str)
+    first, room, *shared = wheels
+    grouped = standard_tree(str)
     expected = [
         (3, grouped),
         (2, room["root"]),
         (6, grouped),
-        (14, grouped_tree(str, shino=True)),
+        (14, grouped),
         (4, grouped),
         (5, grouped),
         (7, grouped),
@@ -262,7 +156,7 @@ def check_editions(wheels):
         (9, grouped),
     ]
     for index, ((revision, root), value) in enumerate(
-        zip(expected, shared, strict=True), 5
+        zip(expected, shared, strict=True), 3
     ):
         if value != {"id": index, "revision": revision, "root": root}:
             raise ValueError(
@@ -344,13 +238,7 @@ def http_tree():
     for branch in json.loads((SEED / "print.json").read_text())["branches"]:
         for node in branch["nodes"]:
             identifier(node["seed"])
-    flowing_tree(identifier)
-    for i, family in enumerate(json.loads((SEED / "shino.json").read_bytes())):
-        identifier(f"shino-family-{i}")
-        for j in range(len(family["groups"])):
-            identifier(f"shino-group-{i}-{j}")
-
-    return jsonb(grouped_tree(identifier, shino=True))
+    return jsonb(standard_tree(identifier))
 
 
 def extend_http(projected):
@@ -376,22 +264,22 @@ def extend_http(projected):
     free = {"composition": "TeaWheel", "premium": False}
     paid = {"composition": "TeaWheel", "premium": True}
     reads = projected["versioned"]
-    reads["/api/v2/wheels/6/"] = reads.pop("/api/v2/wheels/2/")
+    reads["/api/v2/wheels/4/"] = reads.pop("/api/v2/wheels/2/")
     for path, read in reads.items():
         body = json.loads(read["body"])
         if path.endswith("/current/"):
             body.update(
-                id=8,
+                id=6,
                 revision=14,
                 root=http_tree(),
                 edition=shino,
                 alternatives=[
-                    shino | {"id": 8},
-                    FLOWING | paid | {"id": 5},
-                    room | {"id": 6},
-                    LOTUS | paid | {"artwork_version": 2, "id": 7},
-                    CLOUDY | free | {"id": 9},
-                    CITRUS | free | {"id": 10},
+                    shino | {"id": 6},
+                    FLOWING | paid | {"id": 3},
+                    room | {"id": 4},
+                    LOTUS | paid | {"id": 5},
+                    CLOUDY | free | {"id": 7},
+                    CITRUS | free | {"id": 8},
                     *[
                         dict(
                             key=key,
@@ -407,13 +295,13 @@ def extend_http(projected):
                                 ("ripple-pools", "Ripple pools", "ripple"),
                                 ("mountain-fan", "Mountain fan", "folds"),
                             ],
-                            11,
+                            9,
                         )
                     ],
                 ],
                 previews=[],
             )
         else:
-            body.update(id=6, edition=room)
+            body.update(id=4, edition=room)
         read["body"] = json.dumps(body, separators=(",", ":"), ensure_ascii=False)
         read["head"][2] = str(len(read["body"].encode()))

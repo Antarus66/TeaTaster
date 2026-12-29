@@ -186,6 +186,17 @@ const examples = {
   },
 } satisfies Readonly<Record<DesignId, Examples>>;
 
+const revisedAromas = {
+  shino: 'tea-views-revised-aromas--shino',
+  'cloudy-mountains': 'tea-views-revised-aromas--cloudy-mountains',
+  citrus: 'tea-views-revised-aromas--citrus',
+  minimalist: 'tea-views-revised-aromas--glazed-cup',
+  brush: 'tea-views-revised-aromas--ink-currents',
+  lotus: 'tea-views-revised-aromas--lotus-folio',
+  folds: 'tea-views-revised-aromas--mountain-fan',
+  ripple: 'tea-views-revised-aromas--ripple-pools',
+} satisfies Record<Exclude<DesignId, 'classic'>, Story>;
+
 const editions = designs.map(({ style, name }): Row => {
   const { edition, tree } = editionSample(style);
   const { outer, taste, character } = layout(tree);
@@ -203,7 +214,14 @@ const editions = designs.map(({ style, name }): Row => {
     : variants.tower;
   return {
     ...example,
-    variants: { ...variants, tower },
+    variants: {
+      ...variants,
+      tower,
+      wheel:
+        style === 'classic'
+          ? variants.wheel
+          : { ...variants.wheel, 'Revised aromas · 128': revisedAromas[style] },
+    },
     id: style,
     name,
     stage: 'edition',

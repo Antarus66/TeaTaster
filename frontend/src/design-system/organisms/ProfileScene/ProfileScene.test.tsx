@@ -411,8 +411,8 @@ it('projects recorded mountain occurrences at the approved angles in both camera
   const [orchid, first] = planes[0].points;
   const [last] = planes[1].points;
   expect(orchid.recorded).toBeUndefined();
-  expect((orchid.angle * 180) / Math.PI).toBeCloseTo(5.89355, 5);
-  expect((first.angle * 180) / Math.PI).toBeCloseTo(19.280649, 5);
+  expect((orchid.angle * 180) / Math.PI).toBeCloseTo(358.69375, 5);
+  expect((first.angle * 180) / Math.PI).toBeCloseTo(18.58125, 5);
   expect(last.angle).toBe(first.angle);
   expect(first.radius / last.radius).toBeCloseTo(2 / 5);
   expect(planes.map((plane) => plane.number)).toEqual([1, 3]);

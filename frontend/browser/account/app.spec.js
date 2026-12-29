@@ -132,7 +132,7 @@ test('fixed wheel, pick, translate and remove', async ({ page }) => {
   await page.reload();
   const svg = page.locator('svg[data-aroma-wheel]');
   await expect(svg).toHaveCount(1);
-  await svg.getByLabel('Fresh fruit', { exact: true }).dispatchEvent('click');
+  await svg.getByLabel('Bright fruit', { exact: true }).dispatchEvent('click');
   await svg.getByLabel('Raspberry', { exact: true }).press('Enter');
   await expect(page.getByLabel('Remove Raspberry')).toBeVisible();
   await page.getByLabel('Switch language').click();

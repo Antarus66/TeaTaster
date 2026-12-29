@@ -84,11 +84,11 @@ it.each([
     expect(container.querySelector('[data-trigger=gallery]')).toBeNull();
 
     if (direct) {
-      expect(container.querySelectorAll('[data-tier=note]')).toHaveLength(136);
+      expect(container.querySelectorAll('[data-tier=note]')).toHaveLength(128);
       expect(container.querySelector('[data-family-browser]')).toBeNull();
       expect(citrus.hasAttribute('tabindex')).toBe(false);
     } else if (revision === 3 && width > 580) {
-      expect(container.querySelectorAll('[data-tier=note]')).toHaveLength(136);
+      expect(container.querySelectorAll('[data-tier=note]')).toHaveLength(128);
       expect(container.querySelector('[data-family-browser]')).toBeNull();
       expect(
         container.querySelector('[data-tier=detail][data-id=lemon][aria-label*="Lemon"]'),

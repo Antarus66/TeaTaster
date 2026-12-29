@@ -16,11 +16,11 @@ from ..models import (
     WheelFamily,
     WheelVersion,
 )
-from ..queries import read_seed
+from ..queries import read_migration_fixture
 from ..services.compositions import REFERENCE, STANDARD, issue, publish_collection
 from ..snapshots import build_composition, build_snapshot, named_nodes, source_id
 from ..types import LANGUAGES, display_edition, edition_metadata
-from .flowing import stage_grouped_source, verified_stock_groups
+from .flowing import verified_stock_groups
 
 STOCK = {"minimal", "cloudy-mountains", "citrus", "room", "lotus", "shino"}
 
@@ -212,7 +212,9 @@ def publish_stock(head, wheels, base, reference, seeds=None):
 
 def shino_overrides(base):
     result = {}
-    for family, custom in zip(base["children"], read_seed("shino"), strict=True):
+    for family, custom in zip(
+        base["children"], read_migration_fixture("shino"), strict=True
+    ):
         pairs = [
             (family, custom),
             *zip(family["children"], custom["groups"], strict=True),
@@ -224,23 +226,3 @@ def shino_overrides(base):
             if fields:
                 result[node["id"]] = fields
     return result
-
-
-def install_fresh():
-    """Only store the expanded reference and grouped source once."""
-    head = Head.objects.select_for_update().get(pk=1)
-    wheels = {w.key: w for w in Wheel.objects.select_for_update().order_by("pk")}
-    minimal = wheels["minimal"]
-    if warning := stage_grouped_source(minimal):
-        raise ValidationError(warning)
-    base = legacy_tree(minimal, published=False)
-    for key, name in (
-        ("shino", "Shino"),
-        ("cloudy-mountains", "Cloudy Mountains"),
-        ("citrus", "Citrus"),
-    ):
-        wheels[key] = Wheel.objects.create(key=key, name=name, style=key)
-    wheels["shino"].overrides = shino_overrides(base)
-    install(head, wheels, base, wheels["room"].current.display_root)
-    head.default_wheel = wheels["shino"]
-    head.save(update_fields=["default_wheel"])

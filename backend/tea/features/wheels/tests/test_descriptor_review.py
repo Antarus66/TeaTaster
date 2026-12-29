@@ -163,13 +163,13 @@ class AuditTests(TestCase):
         self.assertEqual(report, audited())
         self.assertFalse(any("UPDATE " in row["sql"] for row in captured))
         for key, value in {
-            "physical": 237,
-            "active": 230,
-            "canonical": 237,
-            "historical_only": 7,
-            "shared": 48,
+            "physical": 204,
+            "active": 204,
+            "canonical": 204,
+            "historical_only": 0,
+            "shared": 66,
             "aliases": 0,
-            "collections": {"TeaWheel": 136, "TeaRoom": 142},
+            "collections": {"TeaWheel": 128, "TeaRoom": 142},
         }.items():
             self.assertEqual(report["summary"][key], value)
         entries = report["descriptors"]
@@ -202,7 +202,19 @@ class AuditTests(TestCase):
         self.assertFalse(DescriptorDecision.objects.exists())
 
     def test_archive_uses_frozen_captions_and_blocks_overlaps(self):
-        source = MembershipArchive.objects.get(key="minimalist-v1")
+        version = WheelVersion.objects.get(edition__key="shino")
+        group = version.root["children"][0]["children"][0]
+        notes = [
+            {"descriptor_id": row["id"], "ring": ""} for row in group["children"][:2]
+        ]
+        payload = {
+            "schema": 1,
+            "versions": [version.pk],
+            "families": [{"members": notes, "ring": ""}],
+        }
+        source = MembershipArchive.objects.create(
+            key="synthetic", payload=payload, digest=source_id(payload)
+        )
         notes = source.payload["families"][0]["members"]
         pair = [n["descriptor_id"] for n in notes[:2]]
         scope = f"archive:{source.key}"

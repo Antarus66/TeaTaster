@@ -283,7 +283,7 @@ The Flowing hues Full wheel SHALL show the complete published hierarchy around a
 
 #### Scenario: All families
 - **WHEN** a taster opens the standard Flowing hues wheel or closes the active group, with or without recorded picks
-- **THEN** Floral is centered at twelve o’clock, the 16 muted colored family headers follow the outer arc and all 44 subgroup names remain visible inside the wheel
+- **THEN** Flowers is centered at twelve o’clock, the 16 muted colored family headers follow the outer arc and all 32 subgroup names remain visible inside the wheel
 - **AND** the pigments converge into a still, luminous swirl of jade, ivory, amber and copper in the center
 - **AND** recorded marks stay visible while the center is clear of captions, logos and controls
 
@@ -293,8 +293,8 @@ The Flowing hues Full wheel SHALL show the complete published hierarchy around a
 - **AND** no white dividing line occurs between subgroups or between aromas of the same family
 
 #### Scenario: Flowing hues within a family
-- **WHEN** a viewer compares adjacent subgroups, including the five in Fresh fruit
-- **THEN** each of the 28 internal boundaries joins related tints along one softly feathered, gently irregular curve without a gap or rigid radial seam
+- **WHEN** a viewer compares adjacent subgroups, including the two in Bright fruit
+- **THEN** each of the 16 internal boundaries joins related tints along one softly feathered, gently irregular curve without a gap or rigid radial seam
 - **AND** the tint continues into the corresponding aroma band on wide wheels
 - **AND** letters, focus outlines, selection marks and activation areas stay crisp and stationary when the language or active infusion changes
 
@@ -302,14 +302,14 @@ The Flowing hues Full wheel SHALL show the complete published hierarchy around a
 Flowing hues SHALL distinguish navigation from recording. Inspection SHALL be reversible without changing the wheel size, infusion, selections or strengths. Every aroma MUST remain reachable by keyboard, touch and pointer, with visible focus and localized accessible names and states.
 
 #### Scenario: Open and close a group
-- **WHEN** the taster opens Floral and then Sweet blossoms
+- **WHEN** the taster opens Flowers and then Sweet blossoms
 - **THEN** the active family and subgroup receive distinct emphasis and the center shows the inspected group without creating a pick
 - **WHEN** the taster activates the same header or subgroup again or presses Escape while inspecting
 - **THEN** the full swirl returns and focus stays on or returns to an available control
 
 #### Scenario: Pick and remove
 - **WHEN** a taster activates Orchid from the wide rim, the center or the compact list
-- **THEN** Sweet blossoms opens and Orchid toggles once for the current infusion, with matching selection feedback in Selections and wherever Orchid is visible
+- **THEN** Garden flowers opens and Orchid toggles once for the current infusion, with matching selection feedback in Selections and wherever Orchid is visible
 - **AND** a selected aroma on a wide wheel has a deep fill and bold light label, the family has a dot and the rim keeps its shape
 - **AND** hover, keyboard focus and the intensity gesture do not cause an extra toggle
 - **WHEN** the taster removes the last visible pick for that family
@@ -332,7 +332,7 @@ Cloudy Mountains SHALL combine the family and subgroup palette of A · Quiet wit
 
 #### Scenario: Read the complete wheel
 - **WHEN** a taster opens the standard Cloudy Mountains wheel
-- **THEN** Floral is centered at noon, family captions curve around the outside in published order and subgroup names read radially
+- **THEN** Flowers is centered at noon, family captions curve around the outside in published order and subgroup names read radially
 - **AND** narrow paper gaps separate families and fine internal lines distinguish adjacent subgroups on the detailed wheel
 - **AND** the painted edges meet the inner color washes without a hard frame, repeated landscape, dark wash across the aroma labels, glaze swirl or mechanical markings
 
@@ -347,7 +347,7 @@ Cloudy Mountains SHALL combine the family and subgroup palette of A · Quiet wit
 - **AND** category labels have no activation, persistent highlight or keyboard stop and Selections contains no companion choices
 
 #### Scenario: Inspect without recording
-- **WHEN** the wheel measures at most 620 CSS pixels and the taster opens Fresh fruit and inspects Citrus by pointer, touch or keyboard
+- **WHEN** the wheel measures at most 620 CSS pixels and the taster opens Bright fruit and inspects Citrus by pointer, touch or keyboard
 - **THEN** the family has a dark cap with light lettering, the subgroup has a stronger wash and bold label, and the compact list shows Lemon
 - **AND** the painting remains in place and the wheel size, active infusion, observations and strengths remain unchanged
 - **WHEN** the taster activates the same header or subgroup again or presses Escape while inspecting
@@ -385,7 +385,7 @@ A Cloudy Mountains tasting SHALL retain its pinned publication, artwork, localiz
 - **THEN** each keeps its original drawing, composition, colors and recorded selections
 
 ### Requirement: Shino full wheel and aroma list
-The Shino Full wheel SHALL keep the bridge in iron brushwork beneath a crackled glaze, with Floral centered at the top of the stock wheel. The detailed and compact presentations MUST expose the same published aroma choices.
+The Shino Full wheel SHALL keep the bridge in iron brushwork beneath a crackled glaze, with Flowers centered at the top of the stock wheel. The detailed and compact presentations MUST expose the same published aroma choices.
 
 #### Scenario: Inspect the detailed wheel
 - **WHEN** the taster opens the detailed Shino wheel
@@ -404,7 +404,7 @@ Citrus Full wheel SHALL match the selected Painted 05 reference in live and hist
 
 #### Scenario: See the approved illustration
 - **WHEN** a taster opens a complete Citrus wheel
-- **THEN** the fruit appears in the clear central space surrounded by the entire hierarchy, with Floral centered at the top in the initial publication
+- **THEN** the fruit appears in the clear central space surrounded by the entire hierarchy, with Flowers centered at the top in the initial publication
 - **AND** grain and illustrations leave controls and labels unobstructed
 - **WHEN** the local image cannot load
 - **THEN** the wheel retains its paper, colors, positions, accessible names and controls without requesting external artwork
@@ -419,13 +419,13 @@ Citrus Full wheel SHALL match the selected Painted 05 reference in live and hist
 Citrus SHALL allow family and subgroup navigation only on the compact wheel. Opening or closing a group there SHALL change only the inspected range. Editable Citrus tastings MUST support individual aroma selection, removal, infusion assignment and optional intensity through the existing controls.
 
 #### Scenario: Pick on the detailed print
-- **WHEN** a taster clicks Fresh fruit or Citrus and then picks Lemon on the detailed rim
+- **WHEN** a taster clicks Bright fruit or Citrus and then picks Lemon on the detailed rim
 - **THEN** only Lemon toggles, no inspection remains active and the fruit stays visible in the center
 - **AND** the taster can reach the same aroma again by keyboard without opening a list
 
 #### Scenario: Inspect then record
-- **WHEN** the taster opens Fresh fruit and Citrus within it on a compact wheel
-- **THEN** the compact list exposes Bergamot, Lemon and Mandarin without recording any of them
+- **WHEN** the taster opens Bright fruit and Citrus within it on a compact wheel
+- **THEN** the compact list exposes Bergamot, Mandarin, Lemon and Lime without recording any of them
 - **WHEN** the taster selects Lemon, sets a strength and browses a different group
 - **THEN** only Lemon is added for that action and its strength and infusion assignment remain unchanged
 - **AND** clearing the strength retains the pick with its rating unset

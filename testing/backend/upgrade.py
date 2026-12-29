@@ -4,7 +4,6 @@ import json
 import subprocess
 import sys
 from collections import Counter
-from hashlib import sha256
 from pathlib import Path
 from uuid import UUID
 
@@ -232,21 +231,31 @@ def check_terms(inventory, storage, state, rollback):
 
 
 def check_membership(catalog, nodes, ids, versions, ready):
-    assert len(nodes) == len(ids) == 341
-    assert len(catalog["new"]) == 171
-    assert len(catalog["family"]) == 104
+    assert len(nodes) == len(ids) == (280 if ready else 170)
+    assert len(catalog["new"]) == (110 if ready else 0)
+    assert len(catalog["family"]) == (76 if ready else 28)
     descriptors = catalog["sensorydescriptor"]
-    assert len(descriptors) == len({row["key"] for row in descriptors}) == 237
+    assert (
+        len(descriptors)
+        == len({row["key"] for row in descriptors})
+        == (204 if ready else 142)
+    )
     assert {row["descriptor_type"] for row in descriptors} == {
         "aroma",
         "taste",
         "texture",
         "character",
     }
-    assert len(catalog["familymembership"]) == (278 if ready else 422)
-    assert len(catalog["membershiparchive"]) == int(ready)
-    assert len(catalog["wheelfamily"]) == (0 if ready else 132)
-    assert len(catalog["placement"]) == (88 if ready else 104)
+    assert len(catalog["familymembership"]) == (270 if ready else 142)
+    assert not catalog["membershiparchive"]
+    if ready:
+        assert not catalog["wheelfamily"]
+    else:
+        assert len(catalog["wheelfamily"]) == 28
+        assert all(
+            row["wheel_id"] == catalog["default"] for row in catalog["wheelfamily"]
+        )
+    assert len(catalog["placement"]) == (76 if ready else 28)
     assert len(catalog["compositionversion"]) == (2 if ready else 0)
     assert {row["name"] for row in catalog["composition"]} == {"TeaWheel", "TeaRoom"}
     assert not catalog["wheeloperation"]
@@ -256,9 +265,11 @@ def check_membership(catalog, nodes, ids, versions, ready):
         row["source_descriptor_id"] is None for row in catalog["familymembership"]
     )
     wheels = catalog["wheel"]
-    assert len(wheels) == len(catalog["wheelname"]) == (9 if ready else 4)
-    assert catalog["default"] == wheels[3]["id"]
-    assert len(versions) == (19 if ready else 7)
+    assert len(wheels) == len(catalog["wheelname"]) == (9 if ready else 1)
+    assert catalog["default"] == next(
+        w["id"] for w in wheels if w["key"] == ("shino" if ready else "room")
+    )
+    assert len(versions) == (11 if ready else 2)
     return wheels
 
 
@@ -273,39 +284,34 @@ def check_version_fields(models, versions):
         fields.pop(field)
     for version in versions:
         version["root"] = version.pop("legacy_root")
-        if version["id"] <= 10:
+        if version["id"] <= 2:
             assert version.pop("issuer_id") is None
             assert version.pop("shared_id") is None
             assert not version.pop("overrides")
 
 
 def check_publications(catalog, versions, rows, ready, ids, wheels, rollback):
-    if ready:
-        assert [row["current_id"] for row in wheels] == list(range(11, 20))
-        assert [row["composition_id"] for row in wheels].count("TeaWheel") == 8
-        assert wheels[1]["composition_id"] == "TeaRoom"
-        roots = {r["composition_id"]: r for r in catalog["compositionversion"]}
-        assert roots["TeaWheel"]["root"] == wheel_contract.grouped_tree(ids.__getitem__)
-        assert len(roots["TeaRoom"]["root"]["children"]) == 16
-        assert versions[7]["root"] == wheel_contract.flowing_tree(ids.__getitem__)
-        assert versions[8]["root"] == versions[7]["root"]
-        assert [item["revision"] for item in versions[7:10]] == [3, 4, 5]
-        for wheel, publication in zip(wheels, versions[10:], strict=True):
-            assert publication["root"] is None
-            if not rollback:
-                assert publication["edition"]["key"] == wheel["key"]
-                assert publication["issuer_id"] == wheel["id"]
-                assert publication["shared_id"] == roots[wheel["composition_id"]]["id"]
-        head = rows["tea.Head"][0]
-        assert head["current_id"] == wheels[1]["current_id"]
-        head["current_id"] = 2
-    else:
-        assert [row["current_id"] for row in wheels] == [6, 2, 7, 5]
-        assert versions[4]["root"] == wheel_contract.shino_tree(ids.__getitem__)
-    assert versions[2]["root"] == versions[1]["root"]
-    assert versions[3]["root"] == wheel_contract.minimal_tree(ids.__getitem__)
-    assert versions[5]["root"] == versions[3]["root"]
-    assert versions[6]["root"] == versions[2]["root"]
+    room = next(w for w in wheels if w["key"] == "room")
+    assert room["composition_id"] == "TeaRoom"
+    head = rows["tea.Head"][0]
+    assert head["current_id"] == room["current_id"]
+    head["current_id"] = 2
+    if not ready:
+        assert room["current_id"] == 2
+        return
+    assert [row["composition_id"] for row in wheels].count("TeaWheel") == 8
+    roots = {r["composition_id"]: r for r in catalog["compositionversion"]}
+    assert roots["TeaWheel"]["root"] == wheel_contract.standard_tree(ids.__getitem__)
+    assert len(roots["TeaRoom"]["root"]["children"]) == 16
+    issued = {row["id"]: row for row in versions[2:]}
+    assert set(issued) == {wheel["current_id"] for wheel in wheels}
+    for wheel in wheels:
+        publication = issued[wheel["current_id"]]
+        assert publication["root"] is None
+        if not rollback:
+            assert publication["edition"]["key"] == wheel["key"]
+            assert publication["issuer_id"] == wheel["id"]
+            assert publication["shared_id"] == roots[wheel["composition_id"]]["id"]
 
 
 def membership_tuple(family, descriptor, position, labels):
@@ -314,30 +320,24 @@ def membership_tuple(family, descriptor, position, labels):
 
 def expected_memberships(source, ids, ready):
     """Derive expectations from the old rows and reviewed artwork."""
-    excluded = {
-        row["id"]
-        for row in source["family"]
-        if ready and row["seed"].startswith("shino-")
-    }
+    reference = {row["id"] for row in source["family"] if not row["standalone"]}
     original = {
         row["id"]: membership_tuple(
             row["family_id"], row["aroma_id"], row["position"], row["labels"]
         )
         for row in source["familyaroma"]
-        if row["family_id"] not in excluded
+        if row["family_id"] in reference
     }
+    assert len(original) == 142
     expected = list(original.values())
     if ready:
-        # Consolidation replaces the Shino-specific links with the
-        # grouped edition and retains the original Minimalist source.
-        for branch in wheel_contract.flowing_tree(ids.__getitem__)["children"]:
+        for branch in wheel_contract.standard_tree(ids.__getitem__)["children"]:
             for group in branch["children"]:
                 for position, entry in enumerate(group["children"]):
                     labels = {key: entry[key] for key in ("en", "ua", "cs")}
                     expected.append(
                         membership_tuple(group["id"], entry["id"], position, labels)
                     )
-    assert len(source["familyaroma"]) == len(expected) == 422
     return original, expected
 
 
@@ -353,7 +353,7 @@ def check_projection(source, catalog, ready):
     for table in ("family", "sensorydescriptor"):
         rows = {item["id"]: item for item in catalog[table]}
         for item in source[table]:
-            if ready and item["seed"].startswith("shino-"):
+            if item["standalone"]:
                 assert item["id"] not in rows
                 continue
             original[item["id"]] = item
@@ -383,10 +383,8 @@ def check_placements(placements, source, ids, ready):
     for row in source["family"]:
         if not row["standalone"]:
             expected[row["id"]] = ("TeaRoom", row["parent_id"], row["position"])
-        elif not ready:
-            expected[row["id"]] = (None, None, None)
     if ready:
-        tree = wheel_contract.flowing_tree(ids.__getitem__)
+        tree = wheel_contract.standard_tree(ids.__getitem__)
         for index, row in enumerate(tree["children"]):
             expected[row["id"]] = ("TeaWheel", None, index)
             for position, group in enumerate(row["children"]):
@@ -402,36 +400,6 @@ def check_placements(placements, source, ids, ready):
     compare(expected, actual)
 
 
-def archive_memberships(catalog, ids, original):
-    (archive,) = catalog["membershiparchive"]
-    assert archive["key"] == "minimalist-v1"
-    payload = archive["payload"]
-    encoded = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()
-    assert sha256(encoded).hexdigest() == archive["digest"]
-    assert payload["schema"] == 1 and payload["versions"] == [4, 6]
-    families = payload["families"]
-    assert len(families) == 16
-    assert sum(len(f["members"]) for f in families) == 144
-    for index, family in enumerate(families):
-        seed = f"minimal-family-{index}"
-        assert family["id"] == ids[seed] and family["position"] == index
-        old = original[family["id"]]
-        assert family["seed"] == seed and family["key"] == old["key"]
-        assert family["labels"] == {key: old[key] for key in ("en", "ua", "cs")}
-        check_context(family, old)
-        for position, member in enumerate(family["members"]):
-            assert member["descriptor_id"] == ids[member["seed"]]
-            assert member["key"] == "descriptor:seed:" + member["seed"]
-            assert member["position"] == position
-            check_context(member, original[member["descriptor_id"]])
-            yield (
-                member["id"],
-                membership_tuple(
-                    family["id"], member["descriptor_id"], position, member["labels"]
-                ),
-            )
-
-
 def reconciled_memberships(catalog, source, ids, ready):
     placements = {row["id"]: row for row in catalog["placement"]}
     original = check_projection(source, catalog, ready)
@@ -439,21 +407,14 @@ def reconciled_memberships(catalog, source, ids, ready):
     for group in placements.values():
         if group["family_id"] in original:
             check_context(group, original[group["family_id"]])
-    if not ready:
-        keys = ("wheel_id", "family_id", "parent_id", "position")
-        for rows in (catalog["wheelfamily"], source["wheelfamily"]):
-            assert len(rows) == 132
-        assert Counter(
-            tuple(row[k] for k in keys) for row in catalog["wheelfamily"]
-        ) == Counter(tuple(row[k] for k in keys) for row in source["wheelfamily"])
-    assert Counter(row["composition_id"] for row in placements.values()) == {
-        "TeaRoom": 28,
-        ("TeaWheel" if ready else None): (60 if ready else 76),
-    }
+    assert Counter(row["composition_id"] for row in placements.values()) == Counter(
+        TeaRoom=28, TeaWheel=48 if ready else 0
+    )
     active = set()
     for member in catalog["familymembership"]:
         group = placements[member["placement_id"]]
-        check_context(member, original[member["descriptor_id"]])
+        if group["composition_id"] == "TeaRoom":
+            check_context(member, original[member["descriptor_id"]])
         assert not group["legacy_parent_id"] and not group["legacy_wheel_id"]
         if group["composition_id"]:
             active.add(member["descriptor_id"])
@@ -466,9 +427,7 @@ def reconciled_memberships(catalog, source, ids, ready):
                 member["labels"],
             ),
         )
-    assert len(active) == (230 if ready else 142)
-    if ready:
-        yield from archive_memberships(catalog, ids, original)
+    assert len(active) == (204 if ready else 142)
 
 
 def check_vocabulary(inventory, storage, rollback, source, ready):
@@ -479,7 +438,7 @@ def check_vocabulary(inventory, storage, rollback, source, ready):
     original, expected = expected_memberships(source, ids, ready)
     actual = list(reconciled_memberships(catalog, source, ids, ready))
     by_id = dict(actual)
-    assert len(by_id) == len(actual) == 422
+    assert len(by_id) == len(actual) == len(expected)
     compare(original, {key: by_id[key] for key in original})
     reconcile(
         nodes,
@@ -529,32 +488,11 @@ def check_catalog(report, storage, rollback, translated, source):
         models["tea.WheelVersion"]["fields"].pop("premium")
         for node in nodes:
             assert node.pop("standalone") == (node["id"] in catalog["new"])
-        expected = [wheel_contract.ROOM] * 2 + [
-            wheel_contract.LOTUS,
-            wheel_contract.MINIMAL,
-            wheel_contract.SHINO,
-            wheel_contract.MINIMAL,
-            wheel_contract.LOTUS,
-            wheel_contract.FLOWING,
-            wheel_contract.CLOUDY,
-            wheel_contract.CITRUS,
-        ]
-        for version, edition in zip(
-            versions[:10], expected[: len(versions)], strict=True
-        ):
-            assert version.pop("edition") == edition
-            assert version.pop("premium") == (6 <= version["id"] <= 8)
+        for version in versions[:2]:
+            assert version.pop("edition") == wheel_contract.ROOM
+            assert not version.pop("premium")
         for key in ("detail", "private"):
             assert report["http"][key]["wheel"].pop("edition") == wheel_contract.ROOM
-        if translated:
-            maps = rows["tea.WheelTranslation"]
-            (lotus,) = [row for row in maps if row["version_id"] == 3]
-            (room,) = [row for row in maps if row["version_id"] == 2]
-            assert lotus["labels"] == room["labels"] and lotus["language"] == "cs"
-            maps.remove(lotus)
-            (paid,) = [row for row in maps if row["version_id"] == 7]
-            assert paid["labels"] == room["labels"] and paid["language"] == "cs"
-            maps.remove(paid)
 
     for name in (
         "Wheel",
@@ -679,6 +617,7 @@ def original_shape(report, state, source, *, translated=False, rollback=False):
         wheel_contract.MEMBERSHIPS,
         wheel_contract.DECISIONS,
         wheel_contract.SQUASH,
+        wheel_contract.DROP,
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
@@ -768,27 +707,17 @@ def review_inventory(stack, catalog):
         active[groups[member["placement_id"]]].add(member["descriptor_id"])
     both = active["TeaRoom"] & active["TeaWheel"]
     present = active["TeaRoom"] | active["TeaWheel"]
-    (archive,) = catalog["membershiparchive"]
-    historical = {
-        row["descriptor_id"]
-        for family in archive["payload"]["families"]
-        for row in family["members"]
-    } - present
+    assert not catalog["membershiparchive"]
     physical = {row["id"] for row in catalog["sensorydescriptor"]}
-    assert present | historical == physical
-    assert (len(physical), len(present), len(both), len(historical)) == (
-        237,
-        230,
-        48,
-        7,
-    )
+    assert present == physical
+    assert (len(physical), len(both)) == (204, 66)
     audit = json.loads(stack.manage("review_descriptors", "audit"))
     assert not audit["decisions"] and set(audit["descriptors"]) == physical
     summary = audit["summary"]
     assert summary["physical"] == summary["canonical"] == len(physical)
     assert summary["active"] == len(present) and summary["aliases"] == 0
     assert summary["shared"] == len(both)
-    assert summary["historical_only"] == len(historical)
+    assert summary["historical_only"] == 0
     assert summary["collections"] == {key: len(rows) for key, rows in active.items()}
     compare(audit, json.loads(stack.manage("review_descriptors", "audit")))
 
@@ -876,7 +805,7 @@ def check(root):
         except subprocess.CalledProcessError as error:
             if (
                 "IrreversibleError" not in error.stderr
-                or wheel_contract.SQUASH not in error.stderr
+                or wheel_contract.DROP not in error.stderr
             ):
                 raise
             print("Refused to reverse the consolidated wheel catalog.")
@@ -928,7 +857,7 @@ if __name__ == "__main__":
         with compatibility.fresh_stack(root) as stock:
             stock.manage("migrate", "--noinput")
             assert probe(stock, "flowing")
-            print("Verified both wheel upgrades, history, grants, retry and rollback.")
+            print("Verified direct wheel installation, repeat seeding and retry.")
         check_merge_paths(root)
         counts = check(root)
     except subprocess.SubprocessError as error:

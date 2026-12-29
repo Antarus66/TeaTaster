@@ -383,7 +383,7 @@ export const CitrusGuest: Story = {
     await waitFor(() =>
       expect(
         canvasElement.querySelectorAll('svg[data-artwork=citrus] [data-tier=group]'),
-      ).toHaveLength(44),
+      ).toHaveLength(32),
     );
   },
 };
@@ -399,7 +399,7 @@ export const FlowingGuest: Story = {
     await waitFor(() =>
       expect(
         canvasElement.querySelectorAll('svg[data-flowing=true] [data-tier=group]'),
-      ).toHaveLength(44),
+      ).toHaveLength(32),
     );
   },
 };
@@ -409,7 +409,7 @@ export const FlowingGuestPhone: Story = {
   globals: { viewport: { value: 'phone' }, locale: 'ua' },
   play: async ({ canvasElement, userEvent }) => {
     const fruit = await within(canvasElement).findByRole('button', {
-      name: /^(Fresh fruit|Фрукти|Ovoce)$/,
+      name: /^(Bright fruit|Свіжі фрукти|Svěží ovoce)$/,
     });
     await userEvent.click(fruit);
 
@@ -420,7 +420,7 @@ export const FlowingGuestPhone: Story = {
 
     await expect(
       canvasElement.querySelectorAll('[data-family-browser] [data-strength-id]'),
-    ).toHaveLength(12);
+    ).toHaveLength(8);
   },
 };
 
@@ -431,7 +431,7 @@ export const CloudyMountains: Story = {
     await waitFor(() =>
       expect(
         canvasElement.querySelectorAll('svg[data-artwork=cloudy-mountains] [data-tier=group]'),
-      ).toHaveLength(44),
+      ).toHaveLength(32),
     );
   },
 };

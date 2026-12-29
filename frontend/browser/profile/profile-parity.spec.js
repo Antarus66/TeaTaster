@@ -219,7 +219,7 @@ for (const { tracking, flowing } of [
                 ? 'svg[data-flowing=true] [data-ring]'
                 : 'svg[data-artwork=shino] [data-ring]',
             ),
-          ).toHaveCount(136);
+          ).toHaveCount(128);
         }
 
         const views = await inspect(viewer, tracking, flowing);

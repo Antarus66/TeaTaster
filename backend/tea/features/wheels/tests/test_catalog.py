@@ -74,29 +74,22 @@ class EditionTests(TestCase):
             self.assertEqual(data["edition"] | {"id": data["id"]}, choice)
             self.assertNotIn("alternatives", data)
         self.assertEqual(self.lotus.current.root, self.minimal.current.root)
-        self.assertEqual(
-            WheelVersion.objects.get(edition__key="lotus", revision=2).root,
-            self.room.current.root,
+        self.assertFalse(
+            WheelVersion.objects.filter(shared=None)
+            .exclude(edition__key="room")
+            .exists()
         )
         outer = dict(iter_leaf_eligibility(self.room.current.root))
         minimal = dict(iter_leaf_eligibility(current["root"]))
         self.assertEqual((len(outer), sum(outer.values())), (142, 120))
         self.assertEqual(len(current["root"]["children"]), 16)
-        original = WheelVersion.objects.get(edition__key="minimal", revision=1)
-        pinned = self.client.get(f"/api/v2/wheels/{original.pk}/").json()
-        earlier = dict(iter_leaf_eligibility(pinned["root"]))
-        self.assertEqual((len(earlier), sum(earlier.values())), (144, 144))
-        self.assertEqual(len(set(earlier).intersection(outer)), 49)
-        self.assertEqual((len(minimal), sum(minimal.values())), (136, 136))
-        self.assertEqual(len(set(minimal).intersection(outer)), 48)
-        self.assertTrue(minimal.keys() < earlier.keys())
+        self.assertEqual((len(minimal), sum(minimal.values())), (128, 128))
+        self.assertEqual(len(set(minimal).intersection(outer)), 66)
         lime, fruit = [
             str(Aroma.objects.get(seed=k).pk) for k in ("lime", "lime-fruit")
         ]
         self.assertNotEqual(lime, fruit)
-        self.assertIn(fruit, earlier)
-        self.assertNotIn(lime, earlier)
-        self.assertTrue({lime, fruit}.isdisjoint(minimal))
+        self.assertEqual({lime, fruit} & minimal.keys(), {fruit})
         self.assertTrue({lime, fruit} <= outer.keys())
 
     def test_premium_editions_require_both_a_grant_and_release(self):
@@ -131,10 +124,10 @@ class EditionTests(TestCase):
         self.assertEqual(self.shino.edition["style"], "shino")
         self.assertEqual(len(tree["children"]), 16)
         groups = [g for f in tree["children"] for g in f["children"]]
-        self.assertEqual(len(groups), 44)
+        self.assertEqual(len(groups), 32)
         leaves = dict(iter_leaf_eligibility(tree))
-        self.assertEqual((len(leaves), sum(leaves.values())), (136, 136))
-        self.assertEqual(len(list(iter_leaf_eligibility(tree["children"][3]))), 12)
+        self.assertEqual((len(leaves), sum(leaves.values())), (128, 128))
+        self.assertEqual(len(list(iter_leaf_eligibility(tree["children"][3]))), 8)
         self.assertEqual(
             set(leaves), set(dict(iter_leaf_eligibility(self.minimal.current.root)))
         )
@@ -160,7 +153,7 @@ class EditionTests(TestCase):
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().default_wheel, self.room)
         self.assertEqual(self.client.get(CURRENT).json()["id"], self.room.current_id)
-        self.assertEqual(WheelVersion.objects.count(), 13)
+        self.assertEqual(WheelVersion.objects.count(), 11)
         Head.objects.update(current=None)
         self.assertEqual(self.client.get(CURRENT).status_code, 404)
 
@@ -204,7 +197,7 @@ class EditionTests(TestCase):
         self.assertEqual(later.revision, initial.revision)
         self.assertEqual(later.edition["artwork_version"], 1)
         self.assertEqual(later.edition["style"], "citrus")
-        self.assertEqual(len(list(iter_leaf_eligibility(later.root))), 136)
+        self.assertEqual(len(list(iter_leaf_eligibility(later.root))), 128)
         self.assertEqual(self.client.get(CURRENT).json()["id"], later.pk)
         pinned = self.client.get(f"/api/v2/wheels/{initial.pk}/").json()
         self.assertEqual(pinned["root"], initial.root)
@@ -216,7 +209,7 @@ class EditionTests(TestCase):
 
     def test_reference_parent_cannot_enter_grouped_wheel(self):
         source = Placement.objects.get(
-            composition_id="TeaWheel", family__seed="flowing-group-0-0"
+            composition_id="TeaWheel", family__seed="flowing-group-16-0"
         )
         original_parent = source.parent
         source.parent = Placement.objects.get(
@@ -334,7 +327,7 @@ class EditionTests(TestCase):
     def test_invalid_publication_rolls_back(self):
         initial = self.minimal.current
         count = WheelVersion.objects.count()
-        CatalogNode.objects.filter(seed="flowing-group-0-0").update(en="Changed")
+        CatalogNode.objects.filter(seed="flowing-group-16-0").update(en="Changed")
         with (
             patch.object(Wheel, "save", side_effect=RuntimeError),
             self.assertRaises(RuntimeError),

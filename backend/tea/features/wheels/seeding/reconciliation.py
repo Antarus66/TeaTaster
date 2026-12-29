@@ -8,7 +8,7 @@ from django.core.management.color import no_style
 from django.db import connection, transaction
 
 from ..adapters import vocabulary_key
-from ..queries import read_seed
+from ..queries import read_migration_fixture
 from ..snapshots import project_root, source_id
 
 ARCHIVE = "minimalist-v1"
@@ -394,7 +394,7 @@ def _stock_children(family, seed, descriptors):
 
 
 def _stock_root(families, descriptors):
-    seeds = read_seed("minimalist")
+    seeds = read_migration_fixture("minimalist")
     if len(families) != 16 or len(seeds) != len(families):
         return None
     if not _stock_aliases(families, descriptors):

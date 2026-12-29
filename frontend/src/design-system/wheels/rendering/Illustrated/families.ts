@@ -37,10 +37,10 @@ const icons = new Map<string, number>([
 ]);
 // Only the published seed travels across installations, ordering and translations.
 const groupedMotifs = new Map(
-  [0, 1, 2, 3, 4, 7, 5, 8, 7, 6, 9, 1, 10, 11, 8, 9].map((motif, index) => [
-    `flowing-family-${index}`,
-    motif,
-  ]),
+  [
+    0, 1, 2, 3, 4, 7, 5, 8, 7, 6, 9, 1, 10, 11, 8, 9, 0, 1, 2, 3, 3, 4, 6, 7, 5, 7, 8, 8, 9, 9, 1,
+    11,
+  ].map((motif, index) => [`flowing-family-${index}`, motif]),
 );
 
 function motifFor(node: AromaTree | Aroma) {

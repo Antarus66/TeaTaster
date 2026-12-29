@@ -104,7 +104,7 @@ Administrators SHALL be able to compose wheels from independently stored familie
 #### Scenario: Initialize and extend
 - **WHEN** an installation initializes or upgrades
 - **THEN** Shino becomes the enabled default on initialization and on the one-time tier upgrade. Cloudy Mountains and Citrus remain free, as does Tea Room where permitted. Glazed Cup and Lotus folio become premium editions
-- **AND** the original 144-aroma Minimalist remains available to pinned drafts and results, while new Glazed Cup tastings use the 136-aroma Glazed Cup publication in the same slot
+- **AND** Glazed Cup uses only the 128-aroma TeaWheel publication
 - **AND** Tea Room preserves the established catalog and Lotus folio shares its aroma identities
 - **AND** the upgrade preserves earlier wheel versions for drafts and saved results. Subsequent publication respects the administrator’s visibility settings and default
 - **AND** repeated initialization preserves edits, chosen default and existing identities
@@ -123,7 +123,7 @@ Only an active staff superuser SHALL be able to inspect or change the availabili
 #### Scenario: Wheel names on existing installations
 - **WHEN** a stock edition or saved draft has the former reference name or the former name of either stock artwork version under the minimal key
 - **THEN** the app shows Tea Room or Glazed Cup respectively, without rewriting the saved publication
-- **AND** the original 144-aroma publication is kept for historical records only and custom names remain unchanged
+- **AND** custom names remain unchanged
 
 #### Scenario: Tea Room availability
 - **WHEN** a local installation offers Tea Room
@@ -150,45 +150,38 @@ Only an active staff superuser SHALL be able to inspect or change the availabili
 - **WHEN** a different enabled free default is selected
 - **THEN** the previous default may be disabled even under competing updates
 
-### Requirement: Successor to the original Minimalist publication
-After initialization of the original 144-aroma Minimalist, the standard catalog SHALL publish the Flowing hues design as Glazed Cup, the next immutable artwork and composition of the same wheel. The publication SHALL contain 16 ordered families, 44 ordered subgroups and 136 distinct outer aromas with their approved English, Ukrainian and Czech labels and colors.
+### Requirement: Glazed Cup publication
+The standard catalog SHALL publish Glazed Cup directly from TeaWheel. The publication SHALL contain 16 ordered families, 32 ordered subgroups and 128 distinct outer aromas with their approved English, Ukrainian and Czech labels and colors.
 
 #### Scenario: Standard catalog
-- **WHEN** a new installation finishes publishing the standard wheels or an unchanged original Minimalist receives the update
-- **THEN** Glazed Cup contains, in order, Greens, Herbs, Floral, Fresh fruit, Dried fruit, Honey, Cream, Nuts, Grain, Spices, Wood, Forest, Mineral, Marine, Roast and Aged
+- **WHEN** the stock wheels are installed or upgraded
+- **THEN** Glazed Cup contains, in order, Greens, Herbs, Flowers, Bright fruit, Ripe fruit, Dried fruit & preserves, Spices, Honey & sugar, Dairy & baking, Grains, Nuts & seeds, Roast & smoke, Wood & resin, Cellar, Forest floor and Stone & sea
 - **AND** each aroma belongs to exactly one subgroup within one family, each subgroup has choices and the family, subgroup and aroma labels are complete in all three languages
 - **AND** the prior wheel identities, the administrator's default, availability and any premium restrictions remain intact
 
-#### Scenario: Fresh fruit
-- **WHEN** a taster explores Fresh fruit in the new publication
-- **THEN** Citrus contains Bergamot, Lemon and Mandarin, Orchard fruit contains Apple and Pear, and Stone fruit contains Apricot, Cherry and Peach in those orders
-- **AND** Berries contains Raspberry and Strawberry, followed by Tropical fruit with Mango and Pineapple
-- **AND** the other 15 families keep all 124 of their original aromas in order
+#### Scenario: Balanced aroma families
+- **WHEN** the seed command initializes TeaWheel or migration 0032 replaces the former stock collection
+- **THEN** each of the 16 families has two subgroups of four aromas in seed order
+- **AND** Bright fruit starts with Bergamot, Mandarin, Lemon and Lime in Citrus, followed by Gooseberry, Apple, Pear and Muscat grape in Garden fruit
+- **AND** the eight stock TeaWheel designs use the same source, while the TeaRoom publication and its two inner rings remain unchanged
 
 #### Scenario: Stable choices across editions
 - **WHEN** a retained aroma is displayed, selected, saved, filtered or matched across wheels
 - **THEN** it keeps its existing identity even if its parent or its localized display label differs
-- **AND** only the 136 aromas are eligible for recording and intensity in this publication
-- **AND** Grapefruit, fruit Lime, Plum, Blackcurrant, Muscat grape, Honeydew melon, Longan and Lychee remain available in the original Minimalist and keep their identities wherever else present
+- **AND** only the 128 aromas are eligible for recording and intensity in this publication
 
-### Requirement: Safe Minimalist publication and replay
-The catalog SHALL expose a complete publication atomically, preserve local customizations and retain every historical wheel, draft and saved selection. Repeating the same update MUST preserve version counts, identities and subsequent administrator edits.
+### Requirement: Replace obsolete TeaWheel data
+The one-time migration SHALL remove obsolete TeaWheel publications and their test tastings atomically. Repeated seeding SHALL preserve the current publications and later administrator edits.
 
-#### Scenario: Customized catalog or failed update
-- **WHEN** the installed Minimalist composition or artwork has local changes, including unpublished membership edits
-- **THEN** the automatic update leaves them intact and reports the skipped publication
-- **WHEN** publication fails, encounters invalid membership or loses a race with an editor
-- **THEN** no partial update or stale overwrite is visible, and the previous version remains usable
+#### Scenario: Upgrade a stock catalog
+- **WHEN** the migration finishes on a stock installation
+- **THEN** the eight TeaWheel designs share the single approved collection
+- **AND** obsolete publications, the Minimalist archive and unused stock choices are absent
+- **AND** TeaRoom publications, selections and translations are unchanged
 
-#### Scenario: Old drafts and reviews
-- **WHEN** a guest resumes a pinned 144-aroma draft containing Lychee after publication, saves it as a member and retries that save
-- **THEN** the original version remains valid and the retry returns the same saved result
-- **AND** a subsequent private review still shows the original artwork, all 144 aromas, recorded infusions and strengths
-- **AND** a new Flowing hues tasting rejects a Lychee pick, a family ID or a subgroup ID
-
-#### Scenario: Independent wheels
-- **WHEN** the update runs twice and an earlier Tea Room or Lotus folio result is opened
-- **THEN** both earlier wheels keep their hierarchy, order, colors, artwork and selections, and the second update creates no extra versions or choices
+#### Scenario: Initialize an empty catalog
+- **WHEN** the seed runs twice
+- **THEN** it creates only one publication per TeaWheel design and no superseded TeaWheel versions
 
 ### Requirement: Independent Cloudy Mountains publication
 The catalog SHALL publish Cloudy Mountains as a separate enabled free wheel with its own immutable publication and drawing. The stock edition SHALL reuse the same ordered families, subgroups, aromas, localized labels and underlying colors as stock Glazed Cup. Installing the wheel MUST preserve valid administrator decisions.
@@ -196,8 +189,8 @@ The catalog SHALL publish Cloudy Mountains as a separate enabled free wheel with
 #### Scenario: Publish the standard edition
 - **WHEN** a standard installation publishes Cloudy Mountains for the first time
 - **THEN** it has its own identity and publication ID, distinct from Glazed Cup
-- **AND** all 16 families, 44 subgroups and 136 aromas have the same stable identities and English, Ukrainian and Czech labels across the two stock drawings
-- **AND** only individual aromas can carry picks and intensity, including the 12 aromas in Fresh fruit
+- **AND** all 16 families, 32 subgroups and 128 aromas have the same stable identities and English, Ukrainian and Czech labels across the two stock drawings
+- **AND** only individual aromas can carry picks and intensity, including the eight aromas in Bright fruit
 - **AND** the existing default, hidden offers and premium restrictions remain in effect
 
 #### Scenario: Administer the two publications separately
@@ -220,8 +213,8 @@ The catalog SHALL publish Shino as a free edition with key and style `shino`, ar
 
 #### Scenario: Initialize the stock edition
 - **WHEN** the eligible stock catalog is seeded
-- **THEN** Shino contains 16 families, 44 subgroups and 136 distinct aromas, including 12 in Fresh fruit
-- **AND** those aromas reuse the stock Glazed Cup aroma identities while Shino retains its own hierarchy, localized labels and colors
+- **THEN** Shino contains 16 families, 32 subgroups and 128 distinct aromas, including eight in Bright fruit
+- **AND** those aromas reuse the stock Glazed Cup aroma identities and share its hierarchy, localized labels and colors
 - **AND** repeating the seed preserves the publication identity and administrator choices
 
 #### Scenario: Respect local retirements
@@ -229,12 +222,12 @@ The catalog SHALL publish Shino as a free edition with key and style `shino`, ar
 - **THEN** initialization skips Shino without reactivating the aroma or publishing a partial wheel
 
 ### Requirement: Independent Citrus publication
-The catalog SHALL support a distinct Citrus edition with its own immutable artwork and ordered hierarchy. Its first publication MUST contain the approved 16 families, 44 subgroups and 136 distinct aroma identities. The first publication SHALL be free and enabled. Existing wheel publications, visibility choices, grants and the administrator's default MUST remain unchanged.
+The catalog SHALL support a distinct Citrus edition with its own immutable artwork and ordered hierarchy. Its first publication MUST contain the approved 16 families, 32 subgroups and 128 distinct aroma identities. The first publication SHALL be free and enabled. Existing wheel publications, visibility choices, grants and the administrator's default MUST remain unchanged.
 
 #### Scenario: Initialize Citrus alongside existing wheels
 - **WHEN** an installation prepares the first Citrus publication
 - **THEN** its labels, order, relationships, family pigments and subgroup tints match the approved reference in English, Ukrainian and Czech
-- **AND** Fresh fruit contains 12 choices and shared aromas retain their existing identities
+- **AND** Bright fruit contains eight choices and shared aromas retain their existing identities
 - **AND** Citrus is available as a free choice when wheel picking is enabled and the existing default stays selected
 
 #### Scenario: Repeat publication safely

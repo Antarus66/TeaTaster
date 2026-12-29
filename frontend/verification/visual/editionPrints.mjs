@@ -66,7 +66,7 @@ try {
           .locator('[data-ring]')
           .evaluateAll((nodes) => nodes.map((node) => node.dataset.id));
 
-        if (new Set(ids).size !== 136) {
+        if (new Set(ids).size !== 128) {
           throw Error('Unexpected wheel hierarchy ' + new Set(ids).size);
         }
 

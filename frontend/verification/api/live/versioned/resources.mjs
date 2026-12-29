@@ -199,8 +199,7 @@ async function bin(read, id) {
   await read('purge', 'Confirmed', proof(replacement));
 }
 
-async function checkOriginal(read, original, wheel, tea, { legacy, survivor }, leaf) {
-  const fruit = original.root.children[3].children.find((note) => note.en === 'Lychee');
+async function checkOriginal(read, foreignId, wheel, tea, { legacy, survivor, cup }, leaf) {
   const family = wheel.root.children[3];
   const draft = {
     draft_id: randomUUID(),
@@ -211,7 +210,7 @@ async function checkOriginal(read, original, wheel, tea, { legacy, survivor }, l
   };
 
   for (const [variant, id] of [
-    ['retiredFruit', fruit.id],
+    ['foreignChoice', foreignId],
     ['family', family.id],
     ['subgroup', family.children[0].id],
     ['unpublishedCanonical', survivor],
@@ -220,7 +219,7 @@ async function checkOriginal(read, original, wheel, tea, { legacy, survivor }, l
   }
 
   await read('save', 'premiumEdition', {
-    body: { ...draft, wheel: original.id, groups: [{ picks: [fruit.id] }] },
+    body: { ...draft, wheel: cup.id, groups: [{ picks: [leaf] }] },
   });
   const groups = [{ picks: [leaf], intensities: { [leaf]: 3 } }];
   const body = { ...draft, wheel: legacy.id, groups };
@@ -235,7 +234,7 @@ async function checkOriginal(read, original, wheel, tea, { legacy, survivor }, l
   return { tasting: saved.id, wheel: legacy.id, node: leaf, intensity: 3 };
 }
 
-export async function exerciseResources(read, login, wheel, leaf, retire, original, catalog) {
+export async function exerciseResources(read, login, wheel, leaf, retire, foreignId, catalog) {
   const member = await read('session', 'Member');
   assert.ok(member.user.id && member.user.role === 'member' && member.csrf);
   await invalidRequests(read);
@@ -256,9 +255,9 @@ export async function exerciseResources(read, login, wheel, leaf, retire, origin
   assert.deepEqual(detail.wheel.edition, wheel.edition);
   assert.deepEqual(detail.wheel.root, wheel.root);
   assert.deepEqual(detail.groups[0].intensities, body.groups[0].intensities);
-  const originalPick = await checkOriginal(read, original, wheel, tea.data.id, catalog, leaf);
+  const originalPick = await checkOriginal(read, foreignId, wheel, tea.data.id, catalog, leaf);
   await checkProfiles(catalog.project, catalog.call, detail, originalPick);
-  await checkMountains({ ...catalog, read, login, owner: member.user.id, wheel, original, body });
+  await checkMountains({ ...catalog, read, login, owner: member.user.id, wheel, foreignId, body });
 
   for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge']) {
     await inspect(read, key);

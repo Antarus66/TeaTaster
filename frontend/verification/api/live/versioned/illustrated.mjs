@@ -59,7 +59,7 @@ export async function illustrated(project, call, initial, leaf) {
 
     if (room) assert.equal(wheel.edition.name, name);
 
-    assert.equal(validateWheel(wheel, true).size, room ? 142 : 136);
+    assert.equal(validateWheel(wheel, true).size, room ? 142 : 128);
     assert.deepEqual((await call('vendor-' + name + 'Pinned', { id, accept: vendor })).data, wheel);
     const body = {
       draft_id: randomUUID(),

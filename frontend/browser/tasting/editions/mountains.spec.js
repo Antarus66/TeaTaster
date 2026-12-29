@@ -45,10 +45,10 @@ test('Cloudy Mountains preserves compatible observations and phone inspection ac
 
   const svg = page.locator(drawing);
   await expect(svg.locator('image')).toHaveCount(1);
-  await expect(svg.locator('[data-ring=outer]')).toHaveCount(136);
+  await expect(svg.locator('[data-ring=outer]')).toHaveCount(128);
   const saved = await draft(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(svg.locator('[data-tier=group]')).toHaveCount(44);
+  await expect(svg.locator('[data-tier=group]')).toHaveCount(32);
   await expect(svg.locator('[data-ring]')).toHaveCount(0);
   const citrus = svg.locator('[data-tier=group][aria-label=Citrus]');
   await citrus.tap();

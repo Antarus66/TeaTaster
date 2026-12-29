@@ -73,9 +73,9 @@ export function useLabels() {
       '120 vůní · 10 chutí a textur · 12 znaků',
     ),
     wheel: word(
-      '136 aromas · 16 families · 44 subgroups',
-      '136 ароматів · 16 родин · 44 підгрупи',
-      '136 vůní · 16 skupin · 44 podskupin',
+      '128 aromas · 16 families · 32 subgroups',
+      '128 ароматів · 16 родин · 32 підгрупи',
+      '128 vůní · 16 skupin · 32 podskupin',
     ),
   };
 }
