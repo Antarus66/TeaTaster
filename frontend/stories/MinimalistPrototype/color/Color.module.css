@@ -1,0 +1,47 @@
+.small {
+  display: none;
+}
+.scope svg [data-tier='family'] text {
+  font-family: var(--tt-font-wheel);
+}
+.scope [data-tier] > path:first-child {
+  transition: filter 0.14s ease;
+}
+.scope [data-tier]:hover > path:first-child {
+  filter: brightness(1.055);
+}
+.scope [data-tier]:focus-visible > path:first-child {
+  stroke: var(--tt-color-high-contrast);
+  stroke-width: 4;
+}
+.scope[data-design] section:first-child button[aria-pressed='true'] {
+  background: var(--tt-color-green);
+}
+@container (max-width:580px) {
+  .large {
+    display: none;
+  }
+  .small {
+    display: inline;
+  }
+  .twist {
+    transform: scale(1.27);
+  }
+  .scope[data-design='Twist'] .twist text:has(textPath) {
+    font-size: 28px;
+  }
+  .scope[data-design='Layers'] [data-tier='group'] text {
+    font-size: 25px;
+  }
+  .scope[data-design='Mosaic'] [data-tier='group'] text {
+    font-size: 25px;
+  }
+  .scope[data-design='Terrace'] svg [data-tier='family'] text:not(:has(textPath)) {
+    font-size: 29px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scope [data-tier] > path:first-child {
+    transition: none;
+  }
+}

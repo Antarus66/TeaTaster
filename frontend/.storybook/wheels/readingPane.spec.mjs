@@ -226,6 +226,7 @@ test('published illustrations share the same 39 observations and release their r
 
 test('a failed still or interactive canvas keeps the links and list usable', async ({ page }) => {
   await open(page);
+  await row(page, 'Bamboo crown').click();
   await page.route('**/bamboo-crown-profile-*.jpg*', (route) => route.abort());
   await tab(page, '2D').click();
   await expect(page.getByRole('alert')).toBeVisible();

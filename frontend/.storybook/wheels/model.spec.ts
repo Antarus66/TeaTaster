@@ -30,6 +30,7 @@ test('model sorts canonical names and combines aliases, sources, story and varia
   expect(reading(rows, 'Minimalist', '').visible.map((item) => item.name)).toEqual([
     'Glazed Cup',
     'Minimalist',
+    'Minimalist in color',
   ]);
   expect(reading(rows, '  Basket Weave ', 'study').selected?.name).toBe('Bamboo crown');
   expect(reading(rows, '  Basket Weave ', 'archive').selected).toBeUndefined();

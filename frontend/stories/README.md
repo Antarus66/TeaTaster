@@ -35,7 +35,16 @@ When moving an existing study, preserve its original Storybook ID in the story
 metadata so bookmarks and catalog links still work.
 
 - **Aroma atlas** and **Ink wheel** compare wheel designs and viewing modes.
-- **Independent wheel** contains Tea garden and Porcelain.
+- **Independent wheel** contains Silk spectrum, Tea garden and Porcelain.
+- **Minimalist wheel**, **Minimalist in color** and **Botanical washes** each
+  compare nine layouts. The archived Minimalist entry links to the first set.
+- **Glaze** follows ten studies from Pearl to Flowing hues under Glazed Cup.
+- **Paper wheel** compares Silk register, Wooden pointer, Turning lens and Tea leaf.
+- **Quiet wheel** and **Painted wheel** pair ten studies. Search the catalog by
+  design name to compare them. Cloudy Mountains also has Morning light, which
+  uses the earlier palette around the painted landscape. The Painted studies
+  use a local AI-generated illustration sheet and SVG effects. Brush marks
+  suggest handwriting and do not transcribe historical texts.
 - **Citrus** and **Shino** compare profile and 3D treatments.
 - **Cloud studies** shows Sea of mist.
 

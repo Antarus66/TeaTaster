@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ComponentType, type KeyboardEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Heading, IconButton } from '@/design-system';
 import {
@@ -7,9 +7,11 @@ import {
   related,
   type Label,
   type Family,
+  type Group,
   type Edition,
   type WheelProps,
 } from '@stories/IndependentWheelPrototype/data/edition';
+import { Silk } from '@stories/IndependentWheelPrototype/art/Silk';
 import { Garden } from '@stories/IndependentWheelPrototype/art/Garden';
 import { Porcelain } from '@stories/IndependentWheelPrototype/art/Porcelain';
 import { Sprig } from '@stories/IndependentWheelPrototype/art/Engraving';
@@ -17,7 +19,9 @@ import { Catalog } from '@stories/IndependentWheelPrototype/Catalog';
 import { Recordings } from '@stories/IndependentWheelPrototype/Recordings';
 import s from '@stories/IndependentWheelPrototype/Study.module.css';
 
-const drawings = { garden: Garden, porcelain: Porcelain };
+const drawings = { silk: Silk, garden: Garden, porcelain: Porcelain };
+export type GroupList = (family: Family) => Group[];
+const allGroups: GroupList = (family) => family.groups;
 const sample: Record<number, Record<string, number>> = {
   1: { Jasmine: 3, 'Bamboo leaf': 2 },
   2: { Orchid: 4, Peach: 3, 'Light honey': 2 },
@@ -70,19 +74,56 @@ function Header({
   );
 }
 
-export function Study({ edition }: { edition: Edition }) {
+export function Study({
+  edition,
+  drawing,
+  pigment,
+  startInOverview = false,
+  groupsFor = allGroups,
+}: {
+  edition: Edition;
+  groupsFor?: GroupList;
+  startInOverview?: boolean;
+  pigment?: (family: Family) => string;
+  drawing?: ComponentType<{ chart: WheelProps }>;
+}) {
   const { i18n } = useTranslation();
   const lang = i18n.language === 'ua' ? 1 : i18n.language === 'cs' ? 2 : 0;
   const [infusion, change] = useState(2);
   const [records, save] = useState(sample);
+  const [overviewVisible, setOverviewVisible] = useState(startInOverview);
   const [family, show] = useState(families[2]);
   const [group, focus] = useState(families[2].groups[2]);
   const levels = records[infusion] ?? {};
   const picks = Object.keys(levels).map(lookup);
-  const Dial = drawings[edition];
-  function open(next: Family, subgroup = next.groups[0]) {
+  const Dial = drawing ?? drawings[edition];
+
+  const overview = startInOverview
+    ? { visible: overviewVisible, show: () => setOverviewVisible(true) }
+    : undefined;
+  function returnToWheel(event: KeyboardEvent<HTMLDivElement>) {
+    if (
+      event.key !== 'Escape' ||
+      !overview ||
+      overview.visible ||
+      event.target instanceof HTMLSelectElement
+    ) {
+      return;
+    }
+
+    overview.show();
+    event.currentTarget.querySelector('select')?.focus({ preventScroll: true });
+  }
+  function open(next: Family, subgroup?: WheelProps['group']) {
+    if (overview && !overview.visible && !subgroup && next === family) {
+      overview.show();
+      return;
+    }
+
+    setOverviewVisible(false);
     show(next);
-    focus(subgroup);
+    const reopen = overview?.visible && next === family;
+    focus(subgroup ?? (reopen ? group : groupsFor(next)[0]));
   }
   function pick(label: Label) {
     const remaining = { ...levels };
@@ -98,17 +139,23 @@ export function Study({ edition }: { edition: Edition }) {
   function set(node: Label, strength: number) {
     save({ ...records, [infusion]: { ...levels, [node[0]]: strength } });
   }
-  const chart: WheelProps = { lang, edition, family, group, picks, open, pick };
+  const chart: WheelProps = { lang, edition, family, group, picks, open, pick, overview };
   return (
-    <div className={s.study} data-edition={edition}>
+    <div className={s.study} data-edition={edition} onKeyDownCapture={returnToWheel}>
       <Header lang={lang} infusion={infusion} change={change} />
       <main className={s.layout}>
         <div className={s.dial}>
           <Dial chart={chart} />
         </div>
         <div className={s.panel}>
-          <Catalog chart={chart} />
-          <Recordings chart={chart} infusion={infusion} levels={levels} set={set} />
+          <Catalog chart={chart} groups={groupsFor(family)} />
+          <Recordings
+            pigment={pigment}
+            chart={chart}
+            infusion={infusion}
+            levels={levels}
+            set={set}
+          />
         </div>
       </main>
     </div>

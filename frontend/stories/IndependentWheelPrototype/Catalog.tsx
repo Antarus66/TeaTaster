@@ -54,9 +54,18 @@ function NoteGroup({ chart, group }: { chart: WheelProps; group: Group }) {
     </div>
   );
 }
-export function Catalog({ chart }: { chart: WheelProps }) {
-  const { family, lang, open } = chart;
+export function Catalog({
+  chart,
+  groups: visible = chart.family.groups,
+}: {
+  chart: WheelProps;
+  groups?: Group[];
+}) {
+  const { family, lang, open, overview } = chart;
+  const all = ['All families', 'Усі родини', 'Všechny rodiny'][lang];
   const select = (event: ChangeEvent<HTMLSelectElement>) => {
+    if (event.target.value === 'all') return overview?.show();
+
     open(families[Number(event.target.value)]);
   };
   const options = families.map((f, i) => (
@@ -64,7 +73,7 @@ export function Catalog({ chart }: { chart: WheelProps }) {
       {f.name[lang]}
     </option>
   ));
-  const groups = family.groups.map((group) => (
+  const groups = visible.map((group) => (
     <NoteGroup chart={chart} group={group} key={group.name[0]} />
   ));
   const title = ['Aroma family', 'Родина ароматів', 'Rodina vůní'][lang];
@@ -77,18 +86,24 @@ export function Catalog({ chart }: { chart: WheelProps }) {
         <div className={s.picker}>
           <span className={s.label}>{title}</span>
           <Heading level={2} size="page">
-            {family.name[lang]} <span aria-hidden="true">⌄</span>
+            {overview?.visible ? all : family.name[lang]} <span aria-hidden="true">⌄</span>
           </Heading>
-          <Select aria-label={title} value={families.indexOf(family)} onChange={select}>
+          <Select
+            aria-label={title}
+            value={overview?.visible ? 'all' : families.indexOf(family)}
+            onChange={select}
+          >
+            {overview && <option value="all">{all}</option>}
             {options}
           </Select>
         </div>
       </div>
-
-      <div className={s.catalog}>
-        <Choice chart={chart} node={family.name} broad />
-        {groups}
-      </div>
+      {!overview?.visible && (
+        <div className={s.catalog}>
+          <Choice chart={chart} node={family.name} broad />
+          {groups}
+        </div>
+      )}
     </section>
   );
 }

@@ -31,6 +31,110 @@ function firstAtlas(name: string, wheel: Print): Study {
 }
 
 export const studies: readonly Study[] = [
+  {
+    name: 'Tea letter',
+    stage: 'study',
+    source: 'Painted wheel · 136',
+    stories: { wheel: 'pages-prototypes-painted-wheel--i' },
+    variants: { wheel: { 'Quiet wheel': 'pages-prototypes-quiet-wheel--i' } },
+  },
+  {
+    name: 'Dyed silk',
+    stage: 'study',
+    source: 'Painted wheel · 136',
+    stories: { wheel: 'pages-prototypes-painted-wheel--h' },
+    variants: { wheel: { 'Quiet wheel': 'pages-prototypes-quiet-wheel--h' } },
+  },
+  {
+    name: 'Autumn moon',
+    stage: 'study',
+    source: 'Painted wheel · 136',
+    stories: { wheel: 'pages-prototypes-painted-wheel--g' },
+    variants: { wheel: { 'Quiet wheel': 'pages-prototypes-quiet-wheel--g' } },
+  },
+  {
+    name: 'Ten Bamboo',
+    stage: 'study',
+    source: 'Painted wheel · 136',
+    stories: { wheel: 'pages-prototypes-painted-wheel--d' },
+    variants: { wheel: { 'Quiet wheel': 'pages-prototypes-quiet-wheel--d' } },
+  },
+  {
+    name: 'Waka',
+    stage: 'study',
+    source: 'Painted wheel · 136',
+    stories: { wheel: 'pages-prototypes-painted-wheel--c' },
+    variants: { wheel: { 'Quiet wheel': 'pages-prototypes-quiet-wheel--c' } },
+  },
+  {
+    name: 'Longquan',
+    stage: 'study',
+    source: 'Painted wheel · 136',
+    stories: { wheel: 'pages-prototypes-painted-wheel--b' },
+    variants: { wheel: { 'Quiet wheel': 'pages-prototypes-quiet-wheel--b' } },
+  },
+  {
+    name: 'Moonlit silk',
+    stage: 'study',
+    source: 'Painted wheel · 136',
+    stories: { wheel: 'pages-prototypes-painted-wheel--a' },
+    variants: { wheel: { 'Quiet wheel': 'pages-prototypes-quiet-wheel--a' } },
+  },
+  {
+    name: 'Minimalist in color',
+    stage: 'study',
+    source: 'Independent · 144 · Chroma',
+    stories: { wheel: 'pages-prototypes-minimalist-in-color--c-1' },
+    variants: {
+      wheel: {
+        Ripple: 'pages-prototypes-minimalist-in-color--c-2',
+        Glaze: 'pages-prototypes-minimalist-in-color--c-3',
+        Mosaic: 'pages-prototypes-minimalist-in-color--c-4',
+        Bloom: 'pages-prototypes-minimalist-in-color--c-5',
+        Layers: 'pages-prototypes-minimalist-in-color--c-6',
+        Terrace: 'pages-prototypes-minimalist-in-color--c-7',
+        Twist: 'pages-prototypes-minimalist-in-color--c-8',
+        Dusk: 'pages-prototypes-minimalist-in-color--c-9',
+      },
+    },
+  },
+  {
+    name: 'Botanical washes',
+    stage: 'study',
+    source: 'Independent · 144 · Chroma',
+    stories: { wheel: 'pages-prototypes-botanical-washes--b-1' },
+    variants: {
+      wheel: {
+        Ripple: 'pages-prototypes-botanical-washes--b-2',
+        Glaze: 'pages-prototypes-botanical-washes--b-3',
+        Mosaic: 'pages-prototypes-botanical-washes--b-4',
+        Bloom: 'pages-prototypes-botanical-washes--b-5',
+        Layers: 'pages-prototypes-botanical-washes--b-6',
+        Terrace: 'pages-prototypes-botanical-washes--b-7',
+        Twist: 'pages-prototypes-botanical-washes--b-8',
+        Dusk: 'pages-prototypes-botanical-washes--b-9',
+      },
+    },
+  },
+  {
+    name: 'Paper wheel',
+    stage: 'study',
+    source: 'Paper · 136 · Silk register',
+    stories: { wheel: 'pages-prototypes-paper-wheel--a' },
+    variants: {
+      wheel: {
+        'Wooden pointer': 'pages-prototypes-paper-wheel--b',
+        'Turning lens': 'pages-prototypes-paper-wheel--c',
+        'Tea leaf': 'pages-prototypes-paper-wheel--d',
+      },
+    },
+  },
+  {
+    name: 'Silk spectrum',
+    stage: 'study',
+    source: 'Independent · 144',
+    stories: { wheel: 'pages-prototypes-independent-wheel--a' },
+  },
   atlasStudy('Bamboo crown', 'i', ['Bamboo grove', 'Bound slips', 'Basket weave']),
   firstAtlas('Bamboo slips', 'print:c'),
   atlasStudy('Celadon seals', 'g', ['Tea bowls', 'Carved seals', 'Glazed vase']),
@@ -43,6 +147,19 @@ export const studies: readonly Study[] = [
   atlasStudy('Lunar almanac', 'h', ['Orrery', 'Star globe', 'Moon gates']),
   {
     name: 'Minimalist',
+    variants: {
+      wheel: {
+        Hairline: 'pages-prototypes-minimalist-wheel--m-1',
+        Edge: 'pages-prototypes-minimalist-wheel--m-2',
+        Wash: 'pages-prototypes-minimalist-wheel--m-3',
+        Index: 'pages-prototypes-minimalist-wheel--m-4',
+        Fold: 'pages-prototypes-minimalist-wheel--m-5',
+        Orbit: 'pages-prototypes-minimalist-wheel--m-6',
+        Dots: 'pages-prototypes-minimalist-wheel--m-7',
+        Spokes: 'pages-prototypes-minimalist-wheel--m-8',
+        Ink: 'pages-prototypes-minimalist-wheel--m-9',
+      },
+    },
     stage: 'archive',
     source: 'Minimalist · 144',
     stories: {

@@ -514,9 +514,10 @@ export function related(label: Label, other: Label) {
     )
   );
 }
-export type Edition = 'garden' | 'porcelain';
+export type Edition = 'silk' | 'garden' | 'porcelain';
 export type WheelProps = {
   edition: Edition;
+  overview?: { visible: boolean; show: () => void };
   lang: 0 | 1 | 2;
   family: Family;
   group: Group;

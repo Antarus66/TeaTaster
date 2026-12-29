@@ -37,7 +37,16 @@
   fill: currentColor;
 }
 
+.fan {
+  display: none;
+}
 @container (max-width: 580px) {
+  .fan {
+    display: inline;
+  }
+  .full {
+    display: none;
+  }
   .art [data-tier='family'] text:has(textPath) {
     font-size: 28px;
   }

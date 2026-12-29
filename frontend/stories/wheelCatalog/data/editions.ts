@@ -70,7 +70,11 @@ const examples = {
       'templates-citrus--orange-peel-3-d',
     ),
     variants: {
-      wheel: { 'TeaWheel · Spring Mist': 'pages-review--current-citrus' },
+      wheel: {
+        'TeaWheel · Spring Mist': 'pages-review--current-citrus',
+        'Quiet wheel': 'pages-prototypes-quiet-wheel--e',
+        'Painted wheel': 'pages-prototypes-painted-wheel--e',
+      },
       profile: {
         Empty: 'templates-citrus--empty',
         'Individual segments': 'templates-citrus--individual-segments',
@@ -89,7 +93,12 @@ const examples = {
   'cloudy-mountains': {
     interactive: true,
     variants: {
-      wheel: { 'TeaWheel · Spring Mist': 'pages-review--current-cloudy' },
+      wheel: {
+        'TeaWheel · Spring Mist': 'pages-review--current-cloudy',
+        'Quiet wheel': 'pages-prototypes-quiet-wheel--f',
+        'Painted wheel': 'pages-prototypes-painted-wheel--f',
+        'Morning light': 'pages-prototypes-painted-wheel--morning',
+      },
       profile: {
         'Sea of mist': 'organisms-profile-scene--sea-of-mist',
         'Edited mist': 'organisms-profile-scene--edited-mist',
@@ -117,6 +126,16 @@ const examples = {
     variants: {
       wheel: {
         'TeaWheel · Spring Mist': 'pages-review--current-glaze',
+        'Glaze · Pearl': 'pages-prototypes-glaze--a',
+        'Glaze · Confluence': 'pages-prototypes-glaze--b',
+        'Glaze · Celadon': 'pages-prototypes-glaze--c',
+        'Glaze · Sancai': 'pages-prototypes-glaze--d',
+        'Glaze · Confluence · Ink pool': 'pages-prototypes-glaze--e',
+        'Glaze · Confluence · White glaze': 'pages-prototypes-glaze--f',
+        'Glaze · Confluence · Cup base': 'pages-prototypes-glaze--g',
+        'Glaze · Confluence · All aromas': 'pages-prototypes-glaze--h',
+        'Glaze · Confluence · Fruit selection': 'pages-prototypes-glaze--i',
+        'Glaze · Confluence · Flowing hues': 'pages-prototypes-glaze--j',
         'Flowing hues': 'organisms-aroma-circle-flowing-hues--overview',
       },
       profile: {
@@ -132,7 +151,11 @@ const examples = {
   shino: {
     stories: trio(`${live}shino`, `${scene}shino-profile`, `${scene}shino-tower`),
     variants: {
-      wheel: { 'TeaWheel · Spring Mist': 'pages-review--current-shino' },
+      wheel: {
+        'TeaWheel · Spring Mist': 'pages-review--current-shino',
+        'Quiet wheel': 'pages-prototypes-quiet-wheel--j',
+        'Painted wheel': 'pages-prototypes-painted-wheel--j',
+      },
       profile: {
         'Crackle glaze': `${shino}g`,
         'Exposed clay': `${shino}c`,

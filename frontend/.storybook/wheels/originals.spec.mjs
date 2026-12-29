@@ -11,16 +11,16 @@ import {
 
 test('distinguish every original wheel study, print and argument', () => {
   const ids = [...new Set(stories.map((story) => story.split('&')[0]))];
-  expect(rows).toHaveLength(21);
-  expect(rows.flatMap((row) => Object.keys(row.views))).toHaveLength(47);
-  expect(stories).toHaveLength(109);
-  expect(ids).toHaveLength(93);
+  expect(rows).toHaveLength(32);
+  expect(rows.flatMap((row) => Object.keys(row.views))).toHaveLength(58);
+  expect(stories).toHaveLength(172);
+  expect(ids).toHaveLength(156);
   expect(
     ids.filter((id) =>
       /^pages-prototypes-(aroma-atlas|shino|ink-wheel|independent-wheel)--/.test(id),
     ),
-  ).toHaveLength(39);
-  expect(Object.keys(prints)).toHaveLength(44);
+  ).toHaveLength(40);
+  expect(Object.keys(prints)).toHaveLength(55);
   const files = Object.fromEntries(
     Object.keys(prints).map((name) => [
       name,

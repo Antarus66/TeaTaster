@@ -49,7 +49,7 @@ export function Target({ name, action, active, angle, children, kind }: TargetPr
     </g>
   );
 }
-function reverse(angle: number) {
+export function reverse(angle: number) {
   return Math.cos((angle * Math.PI) / 180) < 0;
 }
 
@@ -72,5 +72,23 @@ export function Curve({ angle, radius, size, label, max, weight = 500 }: Caption
       reverse={reverse(angle)}
       weight={weight}
     />
+  );
+}
+export function Radial({ angle, radius, size, label, max, weight = 450 }: CaptionProps) {
+  const flip = Math.sin((angle * Math.PI) / 180) < 0;
+  const length = label.length * size * 0.51 > max ? max : undefined;
+  return (
+    <text
+      transform={`translate(0 ${-radius}) rotate(${flip ? 90 : -90})`}
+      dominantBaseline="central"
+      textAnchor="middle"
+      fontSize={size}
+      fontWeight={weight}
+      textLength={length}
+      lengthAdjust="spacingAndGlyphs"
+      pointerEvents="none"
+    >
+      {label}
+    </text>
   );
 }

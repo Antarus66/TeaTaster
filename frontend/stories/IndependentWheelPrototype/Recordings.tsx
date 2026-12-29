@@ -3,17 +3,19 @@ import {
   parent,
   type WheelProps,
   type Label,
+  type Family,
 } from '@stories/IndependentWheelPrototype/data/edition';
 import s from '@stories/IndependentWheelPrototype/Study.module.css';
 
 type Props = {
   chart: WheelProps;
+  pigment?: (family: Family) => string;
   infusion: number;
   levels: Record<string, number>;
   set: (label: Label, strength: number) => void;
 };
 
-function Entry({ chart, infusion, levels, set, node }: Props & { node: Label }) {
+function Entry({ chart, infusion, levels, set, node, pigment }: Props & { node: Label }) {
   const { lang, pick } = chart;
   const name = node[lang];
   const family = parent(node);
@@ -46,7 +48,7 @@ function Entry({ chart, infusion, levels, set, node }: Props & { node: Label }) 
   });
   return (
     <div className={s.entry}>
-      <span className={s.swatch} style={{ background: family.color }} />
+      <span className={s.swatch} style={{ background: pigment?.(family) ?? family.color }} />
       <span>{name}</span>
       <div className={s.steps}>{steps}</div>
       <IconButton aria-label={remove} onClick={clear}>

@@ -1,0 +1,93 @@
+.scope {
+  min-height: 100dvh;
+  color: var(--tt-color-ink);
+  background: var(--tt-color-panel);
+}
+.scope header svg,
+.scope section svg {
+  display: none;
+}
+.scope section:first-child button {
+  border-radius: 0;
+}
+.scope section:first-child button[aria-pressed='true'] {
+  background: var(--tt-color-ink);
+}
+.scope section:first-child button:not([aria-pressed='true']) {
+  border-color: transparent;
+}
+.scope section:first-child button:not([aria-pressed='true']):hover {
+  background: var(--tt-color-paper);
+  box-shadow: none;
+}
+.scope section h2 {
+  letter-spacing: var(--tt-tracking-display);
+}
+.scope section[aria-live] span[data-lit='true'] {
+  background: var(--tt-color-ink);
+  border-color: var(--tt-color-ink);
+}
+.scope:is(
+    [data-design='Hairline'],
+    [data-design='Dots'],
+    [data-design='Ink'],
+    [data-design='Index']
+  )
+  section[aria-live]
+  div
+  > span[style] {
+  background: var(--tt-color-ink) !important;
+}
+.art {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  color: var(--tt-color-ink);
+  fill: var(--tt-color-ink);
+  font-family: var(--tt-font-wheel);
+  user-select: none;
+}
+.art text {
+  pointer-events: none;
+}
+.art [data-tier='note'] text {
+  letter-spacing: var(--tt-tracking-wheel-choice);
+}
+.art [data-tier]:hover > :first-child {
+  stroke-width: 1.75;
+  stroke: var(--tt-color-focus);
+}
+.art [data-tier]:focus-visible > :first-child {
+  stroke-width: 4;
+}
+.art .negative [data-tier]:is(:focus-visible, :hover) > :first-child {
+  stroke: var(--tt-color-line);
+  stroke-width: 4;
+}
+.small {
+  display: none;
+}
+@container (max-width:580px) {
+  .large {
+    display: none;
+  }
+  .small {
+    display: inline;
+  }
+  .scope .art [data-tier='family'] text:not(:has(textPath)) {
+    font-size: 34px;
+  }
+  .scope .art [data-tier='family'] text:has(textPath) {
+    font-size: 29px;
+  }
+  .scope[data-design='Index'] .art [data-tier='group'] text {
+    font-size: 25px;
+  }
+  .scope[data-design='Orbit'] .art [data-tier='group'] text {
+    font-size: 25px;
+  }
+  .scope[data-design='Fold'] .art [data-tier='note'] text {
+    font-size: 30px;
+  }
+}
