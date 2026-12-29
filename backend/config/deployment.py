@@ -4,10 +4,11 @@ import ipaddress
 import re
 from pathlib import Path
 
-from .social import PROVIDERS
+from .social import PRODUCTION_PROVIDERS as PROVIDERS
 
 DATABASE_USERS = {
     "bootstrap": "tea_bootstrap",
+    "owner": "tea_owner",
     "migrate": "tea_migrate",
     "api": "tea_runtime",
 }

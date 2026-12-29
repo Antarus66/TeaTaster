@@ -5,7 +5,13 @@ import { useTranslation } from 'react-i18next';
 
 import { ProviderActions, Text, type SignInProvider } from '@/design-system';
 
-function Example({ onSelect }: { onSelect: (provider: SignInProvider) => void }) {
+function Example({
+  enabled,
+  onSelect,
+}: {
+  enabled?: readonly SignInProvider[];
+  onSelect: (provider: SignInProvider) => void;
+}) {
   const { t } = useTranslation();
   const [selection, select] = useState<SignInProvider>();
 
@@ -17,7 +23,7 @@ function Example({ onSelect }: { onSelect: (provider: SignInProvider) => void })
 
   return (
     <>
-      <ProviderActions label={providerLabel} onSelect={choose} />
+      <ProviderActions enabled={enabled} label={providerLabel} onSelect={choose} />
       <Text role="status">{selection}</Text>
     </>
   );
@@ -115,4 +121,36 @@ export const UkrainianPhone: Story = {
 export const Czech: Story = {
   ...SignIn,
   globals: { locale: 'cs' },
+};
+
+export const FacebookAndGitHub: Story = {
+  args: { enabled: ['github', 'facebook'] },
+  play: async ({ args, canvas, userEvent }) => {
+    const buttons = canvas.getAllByRole('button');
+    await expect(buttons).toHaveLength(2);
+    const [facebook, github] = buttons;
+    await expect(facebook).toHaveAccessibleName(/Facebook$/);
+    await expect(github).toHaveAccessibleName(/GitHub$/);
+    await userEvent.tab();
+    await expect(facebook).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onSelect).toHaveBeenLastCalledWith('facebook');
+    await userEvent.tab();
+    await expect(github).toHaveFocus();
+    await userEvent.click(github);
+    await expect(args.onSelect).toHaveBeenLastCalledWith('github');
+  },
+};
+
+export const GitHubOnly: Story = {
+  args: { enabled: ['github'] },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+  play: async ({ args, canvas, userEvent }) => {
+    const github = canvas.getByRole('button');
+    await expect(github).toHaveAccessibleName(/GitHub$/);
+    await userEvent.tab();
+    await expect(github).toHaveFocus();
+    await userEvent.click(github);
+    await expect(args.onSelect).toHaveBeenCalledWith('github');
+  },
 };

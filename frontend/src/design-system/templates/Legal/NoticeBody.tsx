@@ -18,7 +18,13 @@ export function NoticeBody({ entry, headingId }: { entry?: Notice; headingId?: s
   }
 
   const [title, ...paragraphs] = entry.text.split('\n\n');
-  const renderParagraph = (paragraph: string) => <p key={paragraph}>{paragraph}</p>;
+  // The notice builder checks the final privacy paragraph for a deletion contact.
+  const deletionTarget = entry.kind === 'privacy' && !headingId ? paragraphs.length - 1 : -1;
+  const renderParagraph = (paragraph: string, index: number) => (
+    <p key={paragraph} id={index === deletionTarget ? 'data-deletion' : undefined}>
+      {paragraph}
+    </p>
+  );
   const language = languageFor(entry.locale);
   const date = new Intl.DateTimeFormat(language.locale, {
     dateStyle: 'medium',

@@ -52,6 +52,9 @@ class VersionedSessionTests(TestCase):
                 "tea_taster_probe": False,
                 "tasting_styles": False,
                 "premium_wheels": False,
+                "auth_github": True,
+                "auth_google": True,
+                "auth_facebook": True,
             },
         )
         self.assertTrue(data["csrf"])

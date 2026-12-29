@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, within } from 'storybook/test';
 
 import { SessionContext } from '@/features/account';
+import { guestProviders } from '@stories/shell/discovery';
 import { Layout } from '@/features/shell';
 import { DraftContext } from '@/features/tasting';
 
@@ -27,6 +28,7 @@ function MemberDrawer({
     <SessionContext.Provider
       value={{
         user,
+        offeredProviders: session === 'guest' ? guestProviders : [],
         checking: session === 'checking',
         failed: session === 'failed',
         login: noop,

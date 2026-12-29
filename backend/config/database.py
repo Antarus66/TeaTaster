@@ -26,7 +26,7 @@ def provision():
     with psycopg.connect(
         **{"connect_timeout": 5, **connection_options(os.environ)},
         dbname="tea",
-        user=DATABASE_USERS["bootstrap"],
+        user=DATABASE_USERS["owner" if managed else "bootstrap"],
         password=passwords["BOOTSTRAP_PASSWORD"],
     ) as conn:
         conn.execute(LOCK)

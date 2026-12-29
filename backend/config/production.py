@@ -6,7 +6,7 @@ from copy import deepcopy
 
 from .deployment import DATABASE_USERS, SDK_KEY_FILE, credentials, production_host
 from .managed import configure_database, serving_inputs
-from .social import check_providers
+from .social import PRODUCTION_PROVIDERS, check_providers
 
 host = production_host(os.environ)
 job = os.environ["TEA_JOB"]
@@ -40,7 +40,7 @@ STATIC_URL = base.STATIC_URL
 DEFAULT_AUTO_FIELD = base.DEFAULT_AUTO_FIELD
 REST_FRAMEWORK = base.REST_FRAMEWORK
 SPECTACULAR_SETTINGS = base.SPECTACULAR_SETTINGS
-PROVIDERS = base.PROVIDERS
+PROVIDERS = PRODUCTION_PROVIDERS
 AUTHENTICATION_BACKENDS = base.AUTHENTICATION_BACKENDS
 SOCIALACCOUNT_PROVIDERS = deepcopy(base.SOCIALACCOUNT_PROVIDERS)
 SOCIALACCOUNT_ADAPTER = base.SOCIALACCOUNT_ADAPTER
@@ -82,4 +82,4 @@ if job == "api":
             "client_id": inputs[provider.upper() + "_ID"],
             "secret": inputs[provider.upper() + "_SECRET"],
         }
-    check_providers(SOCIALACCOUNT_PROVIDERS)
+    check_providers(SOCIALACCOUNT_PROVIDERS, PROVIDERS)

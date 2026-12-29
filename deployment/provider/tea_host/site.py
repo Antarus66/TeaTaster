@@ -5,7 +5,7 @@ import re
 import secrets
 import time
 
-from cloud import edge_transition
+from cloud import edge_transition, validate_secret_names
 from journal import unique
 from release import digest
 from .authority_checks import require
@@ -100,6 +100,7 @@ class Site:
         require(self.manifest is not None and time.time() < self.manifest["expires"])
         require(self.job("credentials", self.manifest["credential_version"]) is True)
         refs = self.profile["secrets"]
+        validate_secret_names(refs)
         result = {"origin": self.read(refs["origin"])}
         for group in ("api", "journal"):
             result[group] = {name: self.read(ref) for name, ref in refs[group].items()}

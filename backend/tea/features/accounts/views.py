@@ -75,7 +75,7 @@ def _session_response(request):
             identity = Identity.objects.get(user=user)
         except Identity.DoesNotExist as error:
             raise SessionUnavailable from error
-        social = user.socialaccount_set.first()
+        social = user.socialaccount_set.filter(provider__in=settings.PROVIDERS).first()
         data = {
             "id": str(identity.pk),
             "name": user.get_full_name() or user.username,

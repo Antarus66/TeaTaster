@@ -93,6 +93,31 @@ class DatabaseTests(unittest.TestCase):
                 self.assertIn(f"ALTER ROLE {role} PASSWORD 'verifier'", statements)
             self.assertNotIn("synthetic-", str(statements))
 
+    def test_neon_provision_uses_the_owner_on_a_verified_direct_connection(self):
+        db = self.database()
+        host = "ep-synthetic-d27.eu-central-1.aws.neon.tech"
+        os.environ.update(TEA_DATABASE="neon", TEA_NEON_HOST=host)
+        self.credentials.return_value = PASSWORDS | {"BACKUP_PASSWORD": "synthetic"}
+        conn = self.connect.return_value.__enter__.return_value
+        conn.execute.return_value.fetchone.return_value = None
+        conn.pgconn.encrypt_password.return_value = b"verifier"
+
+        db.provision()
+
+        self.connect.assert_called_once_with(
+            user="tea_owner",
+            password=PASSWORDS["BOOTSTRAP_PASSWORD"],
+            dbname="tea",
+            host=host,
+            port="5432",
+            sslmode="verify-full",
+            sslrootcert="/etc/ssl/certs/ca-certificates.crt",
+            connect_timeout=8,
+        )
+        self.credentials.assert_called_once_with((*PASSWORDS, "BACKUP_PASSWORD"))
+        self.assertEqual(conn.execute.call_args_list[0], call(LOCK))
+        self.assertIn(call("CREATE ROLE tea_backup LOGIN"), conn.execute.call_args_list)
+
     def test_provisioning_rejects_excess_authority_and_wrong_ownership(self):
         db = self.database()
         conn = self.connect.return_value.__enter__.return_value

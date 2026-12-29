@@ -3,6 +3,7 @@
 from wsgiref.simple_server import WSGIRequestHandler, make_server
 
 from config.liveness import admit
+from config.social import PRODUCTION_PROVIDERS
 
 
 class Quiet(WSGIRequestHandler):
@@ -27,6 +28,9 @@ def app(request, start):
         start("403 Forbidden", [])
         return [b""]
     if path.startswith("/accounts/"):
+        if path.split("/")[2] not in PRODUCTION_PROVIDERS:
+            start("404 Not Found", [])
+            return [b""]
         start("302 Found", [("Location", "https://tea.example.test/new-degustation")])
         return [b""]
     if path == "/api/v2/tastings/7/":

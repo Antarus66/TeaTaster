@@ -31,7 +31,7 @@ Before creating services, validate inputs and the resolved configuration without
 | Contract | Producer and consumer | Verification before integration |
 | --- | --- | --- |
 | Single `PUBLIC_ORIGIN` | Operator supplies one HTTPS domain origin. Derive the edge host, Django host and probe Host from it. | Reject wildcards, local names, user info, paths, query strings, fragments and conflicting host overrides. |
-| Process settings | Production selects debug off, real WSGI, fixed production images, a generated Django secret and complete GitHub, Google and Facebook credential pairs for the API. | Reject debug or local callback flags, blank values, sample keys including the build key and Django deployment key warnings. Verify sanitized errors. |
+| Process settings | Production selects debug off, real WSGI, fixed production images, a generated Django secret and a complete credential pair for each enabled API provider only. | Reject debug or local callback flags, blank values, sample keys including the build key and Django deployment key warnings. Verify sanitized errors. |
 | Database credentials | Bootstrap, migration and runtime jobs each authenticate separately. The API receives only the runtime database credential. | Reject repeated roles, reused credentials and sample passwords. Check secret mounts and effective grants. |
 | Trusted ingress | The private gateway accepts only requests forwarded by the TLS edge. The edge supplies the verified client address and a generated correlation ID. | Validate the trusted source, canonical host, scheme and address with a disposable proxy before integration. |
 

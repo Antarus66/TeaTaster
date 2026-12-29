@@ -258,6 +258,7 @@ const meta = {
   },
   decorators: [
     (Story, ctx) => {
+      const guest = ctx.name === 'Guest' || ctx.parameters.guest;
       const ignoreChanges = async () => false;
 
       const ignoreAction = async () => {};
@@ -265,7 +266,8 @@ const meta = {
       return (
         <SessionContext.Provider
           value={{
-            user: ctx.name === 'Guest' || ctx.parameters.guest ? null : member,
+            user: guest ? null : member,
+            offeredProviders: guest ? wire.guestProviders : [],
             failed: false,
             login: noop,
             logout: noop,

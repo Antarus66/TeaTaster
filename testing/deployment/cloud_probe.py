@@ -5,6 +5,8 @@ import json
 import sys
 import time
 
+from config.social import PRODUCTION_PROVIDERS, PROVIDERS
+
 HOST = "tea.demo.cs.amazonlightsail.com"
 GATE = {
     "Host": HOST,
@@ -93,15 +95,23 @@ def active():
         data=b"{}",
     )
     assert body == b""
-    callback, _ = request("/accounts/github/login/callback/?code=fixture-private", 302)
-    assert callback["Location"] == "https://tea.example.test/new-degustation"
+    for provider in PROVIDERS:
+        path = f"/accounts/{provider}/login/"
+        enabled = provider in PRODUCTION_PROVIDERS
+        callback, _ = request(path + "callback/?code=fixture-private", 302 if enabled else 404)
+        if enabled:
+            assert callback["Location"] == "https://tea.example.test/new-degustation"
+        else:
+            login, _ = request(path, 404, method="POST")
+            assert "Location" not in callback and "Location" not in login
     share, _ = request("/share/fixture-private", 200)
     assert share["Referrer-Policy"] == "no-referrer" and share["X-Robots-Tag"] == "noindex"
     assert "nonce-" in " ".join(share.get_all("Content-Security-Policy"))
     assert not share.get("X-Tea-Style-Nonce")
+    login = f"/accounts/{PRODUCTION_PROVIDERS[0]}/login/"
     for path, code in (
         ("/api/v2/teas/", 200), ("/api/v2/public/tastings/fixture-private/", 200),
-        ("/accounts/google/login/", 302), ("/accounts/google/login/callback/", 302),
+        (login, 302), (login + "callback/", 302),
     ):
         for index in range(4):
             request(path, code if index < 3 else 429,

@@ -15,6 +15,7 @@ django.setup()
 
 from allauth.socialaccount.adapter import get_adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
+from config.social import PRODUCTION_PROVIDERS
 from django.contrib.auth.models import User
 from django.contrib.sessions.models import Session
 from django.db import transaction
@@ -35,8 +36,8 @@ origin = os.environ["PUBLIC_ORIGIN"]
 
 
 def exchange(browser, purpose=None):
-    provider = "github"
-    start = "/accounts/github/login/"
+    provider = PRODUCTION_PROVIDERS[0]
+    start = f"/accounts/{provider}/login/"
     csrf = browser.get("/api/v2/session/").json()["csrf"]
     fields = {"next": "/", "csrfmiddlewaretoken": csrf}
     if purpose:

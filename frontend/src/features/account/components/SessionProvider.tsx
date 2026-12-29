@@ -11,7 +11,7 @@ import { SessionContext } from '@/features/account/hooks/useSession';
 import { SignInContext } from '@/features/account/hooks/contexts/signInContext';
 import { SignInDialog } from '@/features/account/components/SignInDialog';
 import { RegistrationContext } from '@/features/account/hooks/contexts/registrationContext';
-import { termsSource } from '@/features/account/services/session';
+import { offeredProviders, termsSource } from '@/features/account/services/session';
 
 export function SessionProvider<Item>({
   children,
@@ -28,6 +28,7 @@ export function SessionProvider<Item>({
   const { notice, logout } = useLogout(sessionState, cleanup);
   const failedSignIn = failed || (session && !session.csrf);
   const status = failedSignIn ? 'failed' : session ? 'ready' : 'loading';
+  const offered = session && status === 'ready' ? offeredProviders(session) : [];
 
   useEffect(() => {
     if (!erased) return;
@@ -73,6 +74,7 @@ export function SessionProvider<Item>({
     <SessionContext.Provider
       value={{
         user: session?.user,
+        offeredProviders: offered,
         featureFlags: status === 'ready' ? session?.feature_flags : undefined,
         failed,
         checking: sessionState.checking,

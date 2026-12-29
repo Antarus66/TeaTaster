@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from config.deployment import (
     DATABASE_KEYS, MOUNTS, SDK_KEY_FILE, api_keys, credentials, validate_config,
 )
+from config.social import PROVIDERS
 
 
 def load(folder):
@@ -52,6 +53,9 @@ def validate_services(model, folder):
     services = model["services"]
     mounts = MOUNTS | {"api": api_keys(folder)}
     secret_names = {*DATABASE_KEYS, *MOUNTS["api"], SDK_KEY_FILE, "POSTGRES_PASSWORD"}
+    # Disabled provider credentials must never move into the environment.
+    for provider in PROVIDERS:
+        secret_names.update((provider.upper() + "_ID", provider.upper() + "_SECRET"))
     jobs = {"api": "serve", "migrate": "migrate", "provision": "provision"}
     if services.keys() != mounts.keys():
         raise ValueError("service inventory")
@@ -74,7 +78,9 @@ def validate_services(model, folder):
         env = service.get("environment", {})
         if env.get("DEBUG", "0") != "0" or "LOCAL_GITHUB_CALLBACK" in env:
             raise ValueError(name + " environment")
-        if secret_names.intersection(env):
+        if any(key.startswith("TEA_AUTH_") for key in env):
+            raise ValueError(name + " provider override")
+        if secret_names.intersection(env) or any(key.startswith("TEA_INPUT_") for key in env):
             raise ValueError(name + " secret environment")
         if name == "api" and service.get("healthcheck", {}).get("test") != [
             "CMD", "python", "-m", "config.liveness"

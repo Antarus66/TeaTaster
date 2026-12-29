@@ -13,6 +13,12 @@ export async function readSession(): Promise<Session> {
   return source.data;
 }
 
+export function offeredProviders(session: Session) {
+  const actions = sources.get(session)?._actions;
+  const providers = ['google', 'facebook', 'github'] as const;
+  return providers.filter((provider) => actions && Object.hasOwn(actions, 'sign-in-' + provider));
+}
+
 export function termsSource(session: Session): Discovery | undefined {
   const source = sources.get(session);
   return source?._links.terms ? source : undefined;

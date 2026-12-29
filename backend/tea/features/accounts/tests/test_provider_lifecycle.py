@@ -2,14 +2,21 @@
 
 import json
 from itertools import pairwise
+from unittest.mock import patch
 
 from allauth.socialaccount.models import SocialAccount, SocialToken
+from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.sessions.models import Session
 from django.test import Client, TestCase, override_settings
 
 from tea.features.accounts.models import Identity
+from tea.features.accounts.services import (
+    consume_recent_proof,
+    has_recent_proof,
+    start_verification,
+)
 from tea.features.accounts.terms.models import TermsReceipt
 from tea.features.tastings.models import Tasting
 from tea.tests.fixtures import PROVIDERS, payload
@@ -100,6 +107,63 @@ class ProviderLifecycleTests(TestCase):
         result, _ = verified_callback(client, provider, "/account", purpose)
         self.assertEqual(result.url, "/account")
         return account(client)
+
+    def test_disabled_provider_cannot_finish_an_outstanding_challenge(self):
+        for provider in ORDER:
+            client = self.members[provider]
+            state = begin_callback(client, provider, "/account", "delete")
+            with (
+                self.subTest(provider=provider),
+                self.settings(PROVIDERS=()),
+                patch.object(OAuth2Client, "get_access_token") as exchange,
+            ):
+                login = f"/accounts/{provider}/login/"
+                result = client.get(login + "callback/", {"state": state, "code": "x"})
+                self.assertEqual(result.status_code, 404)
+                exchange.assert_not_called()
+                result = client.post(
+                    login,
+                    {"next": "/account", "purpose": "delete"},
+                    HTTP_X_CSRFTOKEN=discovery(client)["data"]["csrf"],
+                )
+                self.assertEqual(result.status_code, 404)
+                self.assertEqual(account(client)["_actions"], {})
+
+    def test_disable_blocks_proof_and_preserves_member_data(self):
+        for provider in ORDER:
+            client = self.members[provider]
+            member = discovery(client)["data"]["user"]["id"]
+            active = tuple(name for name in ORDER if name != provider)
+            for purpose in ("export", "delete"):
+                verified = self.verify(client, provider, purpose)
+                with (
+                    self.subTest(provider=provider, purpose=purpose),
+                    self.settings(
+                        PROVIDERS=active,
+                        SOCIALACCOUNT_PROVIDERS={k: PROVIDERS[k] for k in active},
+                    ),
+                ):
+                    result = client.get(ACCOUNT, HTTP_ACCEPT=MEDIA)
+                    self.assertEqual(result.json()["_actions"], {})
+                    self.assertNotIn("export-account", result.json()["_links"])
+                    self.assertIsNone(result.json()["data"]["method"])
+                    request = result.wsgi_request
+                    self.assertFalse(has_recent_proof(request, purpose))
+                    self.assertFalse(consume_recent_proof(request, purpose))
+                    self.assertIsNone(start_verification(request, provider, purpose))
+                    if purpose == "export":
+                        self.assertEqual(client.get(EXPORT).status_code, 403)
+                    else:
+                        offer = verified["_actions"]["delete-account"]
+                        self.assertEqual(delete(client, offer).status_code, 403)
+                    session = discovery(client)["data"]
+                    self.assertEqual(session["user"]["id"], member)
+                    self.assertIsNone(session["user"]["image"])
+                    self.assertFalse(session["feature_flags"]["auth_" + provider])
+                    self.assertEqual(
+                        client.get(self.records[provider]).status_code, 200
+                    )
+                self.assertEqual(account(client)["data"]["method"], provider)
 
     def test_delayed_guest_return_cannot_switch_the_active_account(self):
         for provider, other in PROVIDER_PAIRS:

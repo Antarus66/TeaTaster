@@ -54,6 +54,16 @@ def authorize(event):
         raise ValueError("Missing candidate")
 
 
+def validate_secret_names(secrets):
+    """Check both references and resolved credentials before use."""
+    if set(secrets["api"]) - {SDK_KEY_FILE} != set(API_KEYS) or set(secrets["journal"]) != {
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_SESSION_TOKEN",
+    }:
+        raise ValueError("Invalid secret recipients")
+
+
 def deployment(config, images, secrets):
     """Build the AWS SDK request in memory only. Never print or persist it."""
     name = config["service"]
@@ -105,12 +115,7 @@ def deployment(config, images, secrets):
         AWS_DEFAULT_REGION=config["region"],
     )
     connection_options(api)
-    if set(secrets["api"]) - {SDK_KEY_FILE} != set(API_KEYS) or set(secrets["journal"]) != {
-        "AWS_ACCESS_KEY_ID",
-        "AWS_SECRET_ACCESS_KEY",
-        "AWS_SESSION_TOKEN",
-    }:
-        raise ValueError("Invalid secret recipients")
+    validate_secret_names(secrets)
     api.update({"TEA_INPUT_" + k: v for k, v in secrets["api"].items()})
     api.update(secrets["journal"])
     if not all(isinstance(v, str) and v for v in api.values()):

@@ -1,8 +1,23 @@
-import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import { FEATURE_FLAGS, SessionProvider, useFeatureFlag, useSession } from '@/features/account';
+import {
+  FEATURE_FLAGS,
+  LoginControls,
+  SessionProvider,
+  SignInOptions,
+  useFeatureFlag,
+  useSession,
+} from '@/features/account';
 import type { Session } from '@/features/account/types/session';
 import { resetDiscovery } from '@/shared/http';
 import '@/shared/i18n';
@@ -133,4 +148,109 @@ test('styles require their own positive decision and reset on an older session',
   await waitFor(() => expect(result.current.enabled).toBe(true));
   expect(result.current.styles).toBe(false);
   expect(result.current.user).toEqual(member);
+});
+
+function guestResponse(featureFlags?: Session['feature_flags'], omit: string[] = []) {
+  const data: Session = { user: null, csrf: 'sample', feature_flags: featureFlags };
+  // Supply actions independently of decisions so neither can enable a provider by itself.
+  const controls = offered({ path: '/api/v2/session/', method: 'GET' }, { user: null });
+  const actions = Object.entries(controls._actions).filter(([name]) => !omit.includes(name));
+  return Response.json(
+    { data, ...controls, _actions: Object.fromEntries(actions) },
+    { headers: { 'Content-Type': 'application/vnd.tea-taster+json' } },
+  );
+}
+
+function renderGuest() {
+  const navigate = vi.fn();
+  render(
+    <Account>
+      <LoginControls className="profile" currentPage="/" onNavigateSettings={navigate} />
+      <SignInOptions />
+    </Account>,
+  );
+}
+
+function visibleProviders() {
+  return screen
+    .queryAllByRole('button', { name: /^Sign in with / })
+    .map((button) => button.getAttribute('aria-label')?.replace('Sign in with ', ''));
+}
+
+test.each([
+  { google: false, facebook: true, github: true, expected: ['Facebook', 'GitHub'] },
+  { google: true, facebook: false, github: false, expected: ['Google'] },
+  { google: false, facebook: true, github: false, expected: ['Facebook'] },
+  { google: false, facebook: false, github: true, expected: ['GitHub'] },
+  { google: true, facebook: true, github: true, expected: ['Google', 'Facebook', 'GitHub'] },
+])(
+  'guest sign-in exposes only enabled providers $expected',
+  async ({ google, facebook, github, expected }) => {
+    request.mockResolvedValueOnce(
+      guestResponse({
+        [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
+        [FEATURE_FLAGS.AUTH_GOOGLE]: google,
+        [FEATURE_FLAGS.AUTH_FACEBOOK]: facebook,
+        [FEATURE_FLAGS.AUTH_GITHUB]: github,
+      }),
+    );
+    renderGuest();
+    await screen.findByRole('button', { name: 'Sign in' });
+    expect(visibleProviders()).toEqual(expected);
+    expect(request).toHaveBeenCalledOnce();
+  },
+);
+
+test('disabled sign-in hides the header trigger and retry reads the latest offers', async () => {
+  const disabled = {
+    [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
+    [FEATURE_FLAGS.AUTH_GOOGLE]: false,
+    [FEATURE_FLAGS.AUTH_FACEBOOK]: false,
+    [FEATURE_FLAGS.AUTH_GITHUB]: false,
+  };
+  request.mockResolvedValueOnce(guestResponse(disabled));
+  renderGuest();
+  await screen.findByRole('alert');
+  expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
+  expect(visibleProviders()).toEqual([]);
+  expect(screen.getAllByRole('link')).toHaveLength(4);
+
+  request.mockResolvedValueOnce(
+    guestResponse(
+      {
+        ...disabled,
+        [FEATURE_FLAGS.AUTH_FACEBOOK]: true,
+        [FEATURE_FLAGS.AUTH_GITHUB]: true,
+      },
+      ['sign-in-facebook'],
+    ),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Retry session' }));
+  await screen.findByRole('button', { name: 'Sign in' });
+  expect(visibleProviders()).toEqual(['GitHub']);
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('legacy sessions preserve offered actions without assuming missing providers', async () => {
+  request.mockResolvedValueOnce(guestResponse(undefined, ['sign-in-google']));
+  renderGuest();
+  await screen.findByRole('button', { name: 'Sign in' });
+  expect(visibleProviders()).toEqual(['Facebook', 'GitHub']);
+  request.mockResolvedValueOnce(
+    guestResponse({ [FEATURE_FLAGS.TEA_TASTER_PROBE]: true }, [
+      'sign-in-facebook',
+      'sign-in-github',
+    ]),
+  );
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  await waitFor(() => expect(visibleProviders()).toEqual(['Google']));
+  request.mockRejectedValueOnce(Error('offline'));
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  await screen.findByRole('alert');
+  expect(visibleProviders()).toEqual([]);
+  expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
 });

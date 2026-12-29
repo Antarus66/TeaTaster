@@ -30,6 +30,7 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await expect(page.getByLabel('Remove Lemon · Infusion 3')).toBeVisible();
   await page.getByText('Infusion', { exact: true }).click();
   await track.click();
+  await page.locator('[data-tier=family][aria-label="Ripe fruit"]').press('Enter');
   await page.getByRole('button', { name: 'Raspberry', exact: true }).press('Enter');
   await expect(page.getByLabel('Remove Raspberry', { exact: true })).toBeVisible();
   await expect(page.locator('[data-tier=group] circle')).toHaveCount(2);

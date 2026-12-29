@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
-from .social import PROVIDERS, provider_options
+from . import social
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,6 +25,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 if os.getenv("DJANGO_SETTINGS_MODULE") != "config.production":
     SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+    PROVIDERS = social.local_providers(os.environ)
+    provider_inputs = os.environ
+else:
+    PROVIDERS = social.PRODUCTION_PROVIDERS
+    provider_inputs = {}
 DEBUG = os.getenv("DEBUG") == "1"
 EXCLUDED_WHEEL_KEYS = ()
 FEATURE_FLAG_SDK_KEY = os.getenv("LAUNCHDARKLY_SDK_KEY", "").strip()
@@ -173,11 +178,11 @@ SOCIALACCOUNT_PROVIDERS = {
     name: {
         **options,
         "APP": {
-            "client_id": os.getenv(name.upper() + "_ID", ""),
-            "secret": os.getenv(name.upper() + "_SECRET", ""),
+            "client_id": provider_inputs.get(name.upper() + "_ID", ""),
+            "secret": provider_inputs.get(name.upper() + "_SECRET", ""),
         },
     }
-    for name, options in provider_options().items()
+    for name, options in social.provider_options(PROVIDERS).items()
 }
 SOCIALACCOUNT_ADAPTER = "tea.features.accounts.adapters.SocialAccountAdapter"
 SOCIALACCOUNT_STORE_TOKENS = False
