@@ -133,6 +133,17 @@ class PrivateJobChecks(unittest.TestCase):
             args={
                 "reviewed": [REVISION],
                 "allowances": [],
+                "verify_backup": [dict(decision="14", database="d" * 64)],
+                "migrate": [
+                    "submit",
+                    "14",
+                    "0" * 64,
+                    "d" * 64,
+                    "1" * 32,
+                    ":tea.api.1",
+                    "sha256:" + "2" * 64,
+                    "14",
+                ],
                 "authority": ["12", "publish", "a" * 64, "b" * 64],
                 "alert": [digest({"compute": "70%"})],
                 "credentials": ["rotation-2", digest(REFS)],
@@ -329,6 +340,46 @@ class PrivateJobChecks(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 wait()
             s3.list_objects_v2.side_effect = None
+
+    def test_setup_wire_requires_the_drain_challenge(self):
+        self.bind("migrate", {})
+        self.assertEqual(
+            job.validate(self.event, self.context, self.env), (ACCOUNT, job.relay.relay)
+        )
+        del self.event["args"][4]
+        with self.assertRaises(ValueError):
+            job.validate(self.event, self.context, self.env)
+
+    def test_verifier_receipt_only_after_checked_backup(self):
+        self.bind("verify_backup", dict(bucket="backup-bucket", database="d" * 64))
+        listing = self.clients["s3"].list_objects_v2
+        listing.return_value = dict(KeyCount=0, IsTruncated=False)
+        read = Mock(return_value=True)
+        with (
+            patch.dict(job.OPERATIONS, verify_backup=((dict,), read)),
+            patch.object(job.relay, "verified_backup") as marker,
+        ):
+            self.assertEqual(job.handler(self.event, self.context)["result"], "pending")
+            read.assert_not_called()
+            marker.assert_not_called()
+            listing.return_value = dict(
+                KeyCount=1,
+                IsTruncated=False,
+                Contents=[{"Key": "release-verification/tea/verify_backup/14.json"}],
+            )
+            self.event["nonce"] = "5" * 32
+            read.side_effect = ValueError
+            self.assertEqual(job.handler(self.event, self.context), {"blocked": True})
+            marker.assert_not_called()
+            self.event["nonce"] = "6" * 32
+            read.side_effect = None
+            self.assertIs(job.handler(self.event, self.context)["result"], True)
+            marker.assert_called_once()
+            record, receipt, client, account, bucket = marker.call_args.args
+            self.assertEqual(
+                (record, receipt, account, bucket),
+                (self.record, self.event["args"][0], ACCOUNT, "tea-evidence"),
+            )
 
     def test_controller_to_job_round_trip(self):
         self.assertEqual(self.site.reviewed(REVISION), reviewed())

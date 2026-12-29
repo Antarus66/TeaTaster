@@ -55,7 +55,7 @@ Keep registration on an isolated worker with no evidence or edge rights.
 Scope the seven evidence policies to one service in a separate private
 versioned bucket. Only initialize may create state, after proven closure.
 Prepare and admission conditionally replace state and create decisions.
-Prepare writes candidates. Admission reads candidates and proofs and
+Prepare writes candidates and inspection requests. Admission reads candidates and proofs and
 writes smoke and approval records. Individual submitted, verified, bursts
 and observations writers each own only their folder. Never initialize on
 a failed read. Deny deletes and bucket changes to all seven identities.
