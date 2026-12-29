@@ -86,19 +86,22 @@
           "Empty": "templates-citrus--empty",
           "Individual segments": "templates-citrus--individual-segments",
           "Mandarin profile": "templates-citrus--mandarin-profile",
-          "Same radius": "templates-citrus--same-radius"
+          "Same radius": "templates-citrus--same-radius",
+          "Guest landing": "pages-history--guest-profile"
         },
         "tower": {
           "Changing aromas": "templates-citrus--changing-aromas",
           "Infusion gaps": "templates-citrus--infusion-gaps",
           "Mandarin phone": "templates-citrus--mandarin-phone",
           "Segment mesh": "templates-citrus--segment-mesh",
-          "Untracked": "templates-citrus--untracked"
+          "Untracked": "templates-citrus--untracked",
+          "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--e",
           "Painted wheel": "pages-prototypes-painted-wheel--e",
-          "Revised aromas · 128": "tea-views-revised-aromas--citrus"
+          "Revised aromas · 128": "tea-views-revised-aromas--citrus",
+          "Guest landing": "pages-history--guest"
         }
       }
     },
@@ -113,17 +116,20 @@
       "versions": {
         "profile": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist",
-          "Edited mist": "organisms-profile-scene--edited-mist"
+          "Edited mist": "organisms-profile-scene--edited-mist",
+          "Guest landing": "pages-history--guest-profile"
         },
         "tower": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist-tower",
-          "Edited mist": "organisms-profile-scene--edited-mist-tower"
+          "Edited mist": "organisms-profile-scene--edited-mist-tower",
+          "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--f",
           "Painted wheel": "pages-prototypes-painted-wheel--f",
           "Morning light": "pages-prototypes-painted-wheel--morning",
-          "Revised aromas · 128": "tea-views-revised-aromas--cloudy-mountains"
+          "Revised aromas · 128": "tea-views-revised-aromas--cloudy-mountains",
+          "Guest landing": "pages-history--guest"
         }
       }
     },
@@ -389,10 +395,15 @@
       "versions": {
         "tower": {
           "Atlas III · F3": "pages-prototypes-aroma-atlas--f-3",
-          "Fine lines": "pages-review--fine-lines&args=initialWheel:ripple"
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:ripple",
+          "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
-          "Revised aromas · 128": "tea-views-revised-aromas--ripple-pools"
+          "Revised aromas · 128": "tea-views-revised-aromas--ripple-pools",
+          "Guest landing": "pages-history--guest"
+        },
+        "profile": {
+          "Guest landing": "pages-history--guest-profile"
         }
       }
     },

@@ -197,6 +197,13 @@ const revisedAromas = {
   ripple: 'tea-views-revised-aromas--ripple-pools',
 } satisfies Record<Exclude<DesignId, 'classic'>, Story>;
 
+function landing(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<string, Story> {
+  if (style !== 'ripple' && style !== 'citrus' && style !== 'cloudy-mountains') return {};
+
+  const target = { wheel: 'guest', profile: 'guest-profile', tower: 'guest-evolution' } as const;
+  return { 'Guest landing': `pages-history--${target[view]}` };
+}
+
 const editions = designs.map(({ style, name }): Row => {
   const { edition, tree } = editionSample(style);
   const { outer, taste, character } = layout(tree);
@@ -216,11 +223,16 @@ const editions = designs.map(({ style, name }): Row => {
     ...example,
     variants: {
       ...variants,
-      tower,
+      tower: { ...tower, ...landing(style, 'tower') },
+      profile: { ...variants.profile, ...landing(style, 'profile') },
       wheel:
         style === 'classic'
           ? variants.wheel
-          : { ...variants.wheel, 'Revised aromas · 128': revisedAromas[style] },
+          : {
+              ...variants.wheel,
+              'Revised aromas · 128': revisedAromas[style],
+              ...landing(style, 'wheel'),
+            },
     },
     id: style,
     name,

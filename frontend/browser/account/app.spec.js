@@ -13,7 +13,8 @@ test.beforeEach(async ({ page }) => {
 
 test('guest starts', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Start a degustation').click();
+  await page.getByRole('button', { name: 'Start tasting', exact: true }).click();
+  await page.waitForURL(/new-degustation/);
   await expect(page.locator('svg[data-aroma-wheel]')).toHaveCount(1);
   await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
   await expect(page.locator(wheelAdminLink)).toHaveCount(0);

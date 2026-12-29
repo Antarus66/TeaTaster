@@ -11,6 +11,7 @@ import {
 import { Surface } from '@/design-system';
 import { ProfileHeaderScope } from '@/design-system/profile/header';
 
+import styles from '@/design-system/styles/layout/navigation.module.css';
 import Header from '@/features/shell/components/Header';
 import { SettingsPage } from '@/features/shell/components/SettingsPage';
 import { useDraft, WheelAccessScope } from '@/features/tasting';
@@ -46,6 +47,7 @@ export default function Layout({
   const { pathname, events } = router;
   const { draft, resume } = useDraft();
   const [offlineSettings, setOfflineSettings] = useState(false);
+  const { user, failed, checking } = useSession();
   const destination = offlineSettings ? '/settings' : pathname;
   const previous = useRef(destination);
   const showSettings = () => setOfflineSettings(true);
@@ -74,9 +76,11 @@ export default function Layout({
     return () => events.off('routeChangeComplete', closeSettings);
   }, [events, offlineSettings]);
 
+  const header = <Header onOfflineSettings={showSettings} offlineSettings={offlineSettings} />;
+  const guestHome = destination === '/' && user === null && !failed && !checking;
   const content = (
     <>
-      <Header onOfflineSettings={showSettings} offlineSettings={offlineSettings} />
+      {guestHome ? <div className={styles.guestHeader}>{header}</div> : header}
       <RegistrationGate
         accountPage={destination === '/account'}
         settingsPage={destination === '/settings'}

@@ -1,90 +1,69 @@
-import { offered } from '#verification/openapi/cases/controls.mjs';
-import { navigate, resetDiscovery } from '@/shared/http';
-import React from 'react';
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { beforeEach, afterEach, expect, test, vi } from 'vitest';
+import '@/shared/i18n';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
 
-import i18n from '@/shared/i18n';
 import Home from '@/features/shell/components/Home/Home';
 
-const { start, preview } = vi.hoisted(() => ({
+const { start, resume, session, draft, measure } = vi.hoisted(() => ({
   start: vi.fn(),
-  preview: vi.fn(({ aromaTree }) => aromaTree.leaves()[0].name),
+  resume: vi.fn(),
+  session: { user: null },
+  draft: { ready: true },
+  measure: vi.fn(),
 }));
 
-vi.mock('next/dynamic', () => ({ default: () => preview }));
-vi.mock('@/features/account', () => ({ useSession: () => ({ user: null }) }));
+vi.mock('@/features/account', () => ({ useSession: () => session }));
 vi.mock('@/features/history', () => ({}));
-vi.mock('@/features/tasting', () => ({ useDraft: () => ({ ready: true, start }) }));
-vi.mock('@/shared/hooks', () => ({ useSquare: () => ({ size: 320 }) }));
-
-const leaf = {
-  id: 'd2717fbe-9c4a-4a80-aa4a-fd7a0149e364',
-  kind: 'leaf',
-  en: 'Jasmine',
-  ua: 'Жасмин',
-  color: '',
-};
-const wheel = {
-  id: 1,
-  published: '2026-01-01T10:00:00Z',
-  revision: 2,
-  root: { color: '', children: [leaf] },
-};
-
-function response(data, path = 'wheels/current/') {
-  return Response.json(
-    { data, ...offered({ path: '/api/v2/' + path, method: 'GET' }, data) },
-    {
-      headers: { 'Content-Type': 'application/vnd.tea-taster+json' },
-    },
-  );
-}
-
-beforeEach(async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockResolvedValue(response({ user: null, csrf: 'test' }, 'session/')),
-  );
-  await navigate('v2_session');
-});
+vi.mock('@/features/tasting', () => ({ useDraft: () => ({ ...draft, start, resume }) }));
+vi.mock('@/shared/hooks', () => ({ useSquare: () => ({ size: 0 }) }));
 
 afterEach(() => {
-  resetDiscovery();
   cleanup();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+  Object.assign(session, { user: null, failed: false });
+  Object.assign(draft, { ready: true, draft: undefined });
 });
 
-test('guest preview loads the published wheel and starts with its selected aroma', async () => {
-  const read = vi.fn().mockResolvedValue(response(wheel));
-  vi.stubGlobal('fetch', read);
-  render(<Home />);
-  await screen.findByText('Jasmine');
-  expect(read).toHaveBeenCalledExactlyOnceWith(
-    '/api/v2/wheels/current/',
-    expect.objectContaining({ method: 'GET' }),
-  );
-  const [props] = preview.mock.calls[0];
-  expect(props.preview).toBe(true);
-  props.onPick(props.aromaTree.leaves()[0]);
-  expect(start).toHaveBeenCalledExactlyOnceWith(undefined, leaf.id);
-});
+function renderGuest() {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: measure,
+    removeEventListener: measure,
+  }));
+  return render(<Home />);
+}
 
-test('a schema-valid but malformed root leaves the preview unavailable', async () => {
-  const root = { ...wheel.root, children: [leaf, leaf] };
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ ...wheel, root })));
-  render(<Home />);
-  expect((await screen.findByRole('alert')).textContent).toBe(i18n.t('ui.wheelMissing'));
-  expect(preview).not.toHaveBeenCalled();
-});
-
-test('a late response cannot reopen the preview after unmount', async () => {
-  const deferred = Promise.withResolvers();
-  vi.stubGlobal('fetch', vi.fn().mockReturnValue(deferred.promise));
-  const { unmount } = render(<Home />);
-  expect(screen.getByText(i18n.t('ui.loading'))).toBeDefined();
+test('the guest sample changes without reading a wheel or starting a draft', () => {
+  const request = vi.fn();
+  vi.stubGlobal('fetch', request);
+  const { unmount } = renderGuest();
+  expect(screen.getAllByRole('figure')).toHaveLength(3);
+  const jasmine = screen.getByRole('button', { name: 'Jasmine' });
+  expect(jasmine.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(jasmine);
+  expect(jasmine.getAttribute('aria-pressed')).toBe('false');
+  expect(start).not.toHaveBeenCalled();
+  expect(request).not.toHaveBeenCalled();
   unmount();
-  await act(async () => deferred.resolve(response(wheel)));
-  expect(preview).not.toHaveBeenCalled();
+  expect(measure).toHaveBeenCalledTimes(2);
+});
+
+test('explicit Start supplies no sample picks and Resume uses the existing draft', () => {
+  draft.draft = {};
+  renderGuest();
+  fireEvent.click(screen.getByRole('button', { name: 'Pear' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Start tasting' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+  expect(start).toHaveBeenCalledExactlyOnceWith();
+  expect(resume).toHaveBeenCalledExactlyOnceWith();
+});
+
+test('an unresolved or failed session hides the guest sample', () => {
+  session.user = undefined;
+  const { rerender } = renderGuest();
+  expect(screen.queryAllByRole('figure')).toHaveLength(0);
+  Object.assign(session, { user: null, failed: true });
+  rerender(<Home />);
+  expect(screen.queryAllByRole('figure')).toHaveLength(0);
 });
