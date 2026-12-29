@@ -11,6 +11,7 @@ import { publishedWheel, validateWheel } from '@/shared/models/wheel';
 import { DraftContext } from '@/features/tasting/hooks/useDraft';
 import { fresh } from '@/features/tasting/services/drafts';
 import { useDraftStorage } from '@/features/tasting/hooks/useDraftStorage';
+import { ContinueTastingDialog } from '@/features/tasting/components/ContinueTastingDialog/ContinueTastingDialog';
 import { DraftNotice } from '@/features/tasting/components/DraftNotice/DraftNotice';
 
 export function Drafts({ children, owner }: { children: ReactNode; owner: string }) {
@@ -157,11 +158,12 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
         <DialogTitle>{t('ui.chooseDraft')}</DialogTitle>
         {draftButtons}
       </Dialog>
-      <Dialog open={confirm} onClose={closeDialog}>
-        <DialogTitle>{t('ui.continue')}</DialogTitle>
-        <Button onClick={resume}>{t('ui.resume')}</Button>
-        <Button onClick={begin}>{t('ui.discard')}</Button>
-      </Dialog>
+      <ContinueTastingDialog
+        open={confirm}
+        onClose={closeDialog}
+        onResume={resume}
+        onDiscard={begin}
+      />
       {error && !(retryStorage && router.pathname === '/settings') && (
         <DraftNotice message={t(error)} retry={retry} reload={reload} />
       )}

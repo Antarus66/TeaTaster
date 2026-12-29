@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 
 import { Heading } from '@/design-system/elements/content/Heading';
 import { IconButton } from '@/design-system/elements/actions/IconButton';
@@ -28,6 +28,16 @@ export function PaperDialog({
 }: PaperDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  function focusClose() {
+    const button = closeButton.current;
+
+    // Strict Mode can leave focus on the dialog after autoFocus. Respect any user movement.
+    if (button && document.activeElement === button.closest('[role="dialog"]')) {
+      button.focus();
+    }
+  }
 
   return (
     <Dialog
@@ -36,10 +46,11 @@ export function PaperDialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       maxWidth={false}
-      slotProps={{ paper: { className: styles.paper } }}
+      slotProps={{ paper: { className: styles.paper }, transition: { onEntered: focusClose } }}
     >
       <div className={styles.content}>
         <IconButton
+          ref={closeButton}
           className={styles.close}
           aria-label={closeLabel}
           autoFocus

@@ -7,15 +7,32 @@ Local recovery, guest handoff and offline continuation.
 ## Requirements
 
 ### Requirement: Start and recovery
-Start SHALL capture a unique local draft, the click timestamp and the current complete wheel. The browser SHALL autosave each edit locally and automatically resume the unexpired active draft on return.
+Start SHALL capture a unique local draft, the click timestamp and the current complete wheel. The browser SHALL autosave each edit locally and automatically resume the unexpired active draft on return. Before a new tasting replaces an active draft, the app SHALL obtain explicit confirmation through the shared `PaperDialog`.
 
 #### Scenario: Refresh after a catalog update
 - **WHEN** a guest picks an aroma and within 30 days reopens the app after the catalog changes
 - **THEN** the original time, version and picks return without a server tasting being created
 
 #### Scenario: Explicit second start
-- **WHEN** a user with an active draft requests another tasting
-- **THEN** the app offers Resume or Discard and start new, replacing the draft only after explicit discard and successful initialization
+- **WHEN** a user with an active draft chooses Start, Taste again or a flavor on the guest preview
+- **THEN** the shared paper dialog asks “Continue the current tasting?” in the selected language
+- **AND** the primary Resume action precedes the destructive Discard and start new action in the visual and keyboard order
+- **AND** the two actions stay separate and wrap as needed on narrow screens
+
+#### Scenario: Keep the current tasting
+- **WHEN** the user dismisses the prompt with Close, Escape or the backdrop
+- **THEN** the app stays on the current page and preserves the draft
+- **WHEN** the user reopens the prompt and chooses Resume
+- **THEN** the app opens the unchanged draft without applying the requested tea or flavor
+
+#### Scenario: Replace the current tasting
+- **WHEN** the user chooses Discard and start new
+- **THEN** the app replaces the draft only after successfully initializing the new tasting
+- **AND** if initialization fails, the app reports the failure and keeps the original draft available
+
+#### Scenario: Inspect the replacement prompt in Storybook
+- **WHEN** a contributor opens the Desktop or Ukrainian Phone example under Pages / Live tasting / Continue tasting
+- **THEN** the production dialog shows the localized heading and both actions with initial focus on Close
 
 #### Scenario: Storage unavailable
 - **WHEN** a local write fails

@@ -231,6 +231,14 @@ The design system SHALL offer a flat, textured paper dialog with an optional dec
 - **WHEN** the user dismisses with Close or Escape
 - **THEN** focus returns to the initiating control when it remains available
 
+#### Scenario: Initial focus and the Close tooltip
+- **WHEN** the paper dialog automatically focuses Close
+- **THEN** the Close tooltip stays hidden so the heading remains readable
+- **WHEN** the user moves focus to another control while the dialog opens
+- **THEN** the end of the opening transition leaves focus on that control
+- **WHEN** the user tabs back to Close
+- **THEN** the localized tooltip appears
+
 #### Scenario: Limited viewport
 - **WHEN** a paper dialog opens on a narrow or short screen, including in Ukrainian
 - **THEN** its content and actions stay reachable within the viewport and the decorative art does not obstruct them
