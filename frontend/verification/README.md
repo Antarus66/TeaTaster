@@ -354,3 +354,28 @@ and 18. The reviewed 1440 × 900 candidates on macOS arm64 and Linux x64 differ
 only within rows 15 through 32. The English and Ukrainian labels fit. The full
 area below the header matched exactly, including the paper and wheel. The
 reference checksums reflect those eight files. No tolerances changed.
+
+### Header hierarchy and active wheel
+
+The shared navigation bar owns the wordmark size. Check its 24 px desktop
+size against the 19 px panel titles in Pages / Live tasting / Cloudy Mountains.
+The wordmark steps down to 20 px and then 17 px for compact layouts.
+The three view tabs stay centred. StyleGallery builds a single localized
+label for the button and its accessible name. Check keyboard focus in
+Organisms / Style gallery / Cloudy Mountains and the icon-only button at
+320 px. Foundations / Tokens / Overview shows the new sizes.
+
+The two header sizes keep the compact brand token available to other
+consumers. The selector inherits the button font, so the prefix and name
+stay together when the text wraps. The same inferred TypeScript string
+supplies the label, tooltip and accessible name. The existing edition
+lookup, callbacks and public types stay unchanged. ProfileWorkspace owns
+the space around the tabs for both the public heading and private link.
+
+Compare all 16 header boards and the typography samples on board 9.
+Boards 11 and 15 stay unchanged. Against `e08f7720`, all product captures
+match below the 48 px header on macOS arm64 and Linux x64. The older Linux
+references for boards 1, 16 and 18 also differed in the Selections panel.
+Separate captures at `f4936de7` reproduced those older references. The
+reviewed replacements preserve the exact panel pixels from `e08f7720`.
+Both macOS paper variants retain the same strip and comparison rules.

@@ -47,6 +47,8 @@ export const tokens = {
     card: '19px',
     phoneCard: '17px',
     sheet: '18px',
+    headerBrand: '24px',
+    phoneBrand: '20px',
     brand: '17px',
     panel: '16px',
     brewing: '14px',

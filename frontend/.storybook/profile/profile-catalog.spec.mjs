@@ -15,6 +15,34 @@ async function open(page, id, locale = 'en') {
 
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
 
+test('the header keeps the wordmark above panel titles and the wheel name in one font', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'live-tasting--cloudy-guest');
+  const brand = page.locator('header .brand');
+  const picker = page.getByRole('button', { name: 'Wheel: Cloudy Mountains', exact: true });
+  const label = picker.getByText('Wheel: Cloudy Mountains', { exact: true });
+  const fontSize = (node) => node.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  await expect(label).toBeVisible();
+  await expect(label).toHaveCSS('font-family', /^system-ui/);
+  expect(await fontSize(brand)).toBeGreaterThan(await fontSize(page.locator('.details h2')));
+
+  for (const width of [1261, 1024, 941, 761, 760, 471, 390, 375, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(picker).toBeInViewport({ ratio: 1 });
+    const tabs = await page.getByRole('tablist').first().boundingBox();
+    const button = await picker.boundingBox();
+    expect(button.height).toBeGreaterThanOrEqual(44);
+    expect(button.x >= tabs.x + tabs.width || button.y + button.height <= tabs.y).toBe(true);
+    await expect(label).toBeVisible({ visible: width > 370 });
+    const clipped = await label.evaluate(
+      (el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+    );
+    expect(clipped, `Wheel label at ${width}px`).toBe(false);
+  }
+});
+
 test('direct tower transition and reversal keep one interactive surface', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, 'live-tasting--spring-wheel');
@@ -189,7 +217,7 @@ test('Ripple pools follows edits and keeps its rim in both projections', async (
     return stage.locator('canvas').evaluate((canvas) => canvas.toDataURL());
   }
 
-  await expect(page.locator('[data-trigger=gallery]')).toHaveAccessibleName('Wheel Ripple pools');
+  await expect(page.locator('[data-trigger=gallery]')).toHaveAccessibleName('Wheel: Ripple pools');
   await expect(note).toHaveAttribute('aria-pressed', 'false');
   const before = await profile(2);
   await wheel.click();

@@ -573,10 +573,11 @@ export const FlowingRecovery: Story = {
 export const CloudyMountains: Story = {
   globals: { viewport: { value: 'desktop' } },
   args: { draft: mountainDraft },
-  play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      expect(canvasElement.querySelector('[data-trigger=gallery]')).toBeVisible(),
-    );
+  play: async ({ canvas, canvasElement }) => {
+    const label = /^(Wheel: Cloudy Mountains|Коло: Хмарні гори|Kolo: Hory v oblacích)$/;
+    const picker = await canvas.findByRole('button', { name: label });
+    await expect(picker).toBeVisible();
+    await expect(picker).toHaveAccessibleName(within(picker).getByText(label).innerText);
     await waitFor(() =>
       expect(
         canvasElement.querySelector('svg[data-artwork=cloudy-mountains] image'),

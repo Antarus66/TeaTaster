@@ -161,9 +161,9 @@ it('limits the gallery to editable drafts and keeps projected artwork when the f
     </ProfileHeaderScope>
   );
   const { container, rerender } = render(page(true));
-  expect(screen.getByRole('button', { name: 'Wheel Lotus folio' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Wheel: Lotus folio' })).toBeTruthy();
   fireEvent.click(screen.getByRole('tab', { name: 'Taste profile' }));
-  expect(screen.getByRole('button', { name: 'Wheel Lotus folio' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Wheel: Lotus folio' })).toBeTruthy();
 
   for (const event of [page(true, true), page(false)]) {
     rerender(event);

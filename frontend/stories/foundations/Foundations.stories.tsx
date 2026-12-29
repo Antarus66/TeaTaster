@@ -157,11 +157,17 @@ export function Overview() {
     gap: tokens.space[12],
   };
 
-  const examples = Object.entries(tokens.type).map(([key, value]) => (
-    <div key={key} style={{ fontSize: value, fontFamily: tokens.font.body }}>
-      {key} · {value}
-    </div>
-  ));
+  const examples = Object.entries(tokens.type).map(([key, value]) => {
+    const header = key === 'headerBrand' || key === 'phoneBrand';
+    const sample = header
+      ? { fontFamily: tokens.font.wordmark, fontWeight: tokens.weight.strong }
+      : { fontFamily: tokens.font.body };
+    return (
+      <div key={key} style={{ fontSize: value, ...sample }}>
+        {key} · {value}
+      </div>
+    );
+  });
 
   return (
     <main

@@ -64,7 +64,9 @@ pale green background. Occupancy dots remain independent of selection.
 
 Use `<Heading size="brand">Tea Wheel</Heading>` in compact headers and
 `<Heading size="display" wordmark>Tea Wheel</Heading>` for the large wordmark.
-Header and drawer links use `--tt-font-wordmark` at `--tt-weight-strong`.
+The navigation bar uses `--tt-font-wordmark` at `--tt-weight-strong` for both
+the home link and the public heading. Use `--tt-type-header-brand` on desktop,
+`--tt-type-phone-brand` through 820 px and `--tt-type-brand` through 370 px.
 Reserve Shippori Mincho for the product name.
 
 Ordinary headings, including display headings, use Lora at weight 500.
@@ -264,8 +266,11 @@ on. Pending drafts, reviews and missing trees have no picker. This decision
 does not change the pinned drawing. Older records without an edition keep
 the Tea Room layout on the original tree.
 
-`StyleGallery` receives the current `edition` and `picker`. It displays the
-enabled options in catalog order within Free wheels and Premium wheels. The default and active selections do not affect that order.
+`StyleGallery` receives the current `edition` and `picker`. The trigger uses one
+system sans label such as “Wheel: Cloudy Mountains” for both visible text and
+its accessible name. At 370 px and below only the leaf is visible.
+The gallery displays enabled options in catalog order within Free wheels and
+Premium wheels. The default and active selections do not affect that order.
 Glazed Cup and Lotus folio are premium editions. A locked card shows a static
 wheel specimen. With the grant and premium flag, choosing either pins its
 published composition and artwork to the draft.

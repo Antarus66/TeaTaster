@@ -63,7 +63,7 @@ test.each(premium)('an injected %s option stays preview-only', (key) => {
 test('an older draft keeps its identity and shows Tea Room in the picker', () => {
   const saved = { ...options[1], name: 'T room' };
   render(<StyleGallery edition={saved} picker={{ options, choose: vi.fn() }} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Wheel Tea Room' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Wheel: Tea Room' }));
   expect(screen.getByRole('button', { pressed: true }).textContent).toContain('Tea Room');
   expect(saved.name).toBe('T room');
 });
@@ -72,7 +72,7 @@ test('keeps custom free wheels selectable and locks both premium editions', () =
   const choose = vi.fn();
   const extra = { ...options[0], id: 6, key: 'winter', name: 'Winter' };
   render(<StyleGallery edition={options[0]} picker={{ options: [extra, ...options], choose }} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Wheel Glazed Cup' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Wheel: Glazed Cup' }));
   const dialog = screen.getByRole('dialog', { name: 'Choose a wheel' });
   expect(
     Array.from(
@@ -112,7 +112,7 @@ test('only enabled samples are available in both the picker and its viewer', () 
 test('an existing 136-aroma draft uses the Glazed Cup label', () => {
   const saved = { ...options[0], artwork_version: 2 };
   render(<StyleGallery edition={saved} picker={{ options, choose: vi.fn() }} />);
-  expect(screen.getByRole('button', { name: 'Wheel Glazed Cup' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Wheel: Glazed Cup' })).toBeTruthy();
   expect(saved.name).toBe('Minimalist');
 });
 

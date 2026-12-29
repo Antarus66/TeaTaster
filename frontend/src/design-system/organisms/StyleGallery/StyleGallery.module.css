@@ -27,8 +27,22 @@ button.trigger.trigger:hover,
 button.mini.mini:hover {
   background: var(--tt-color-tint);
 }
-.trigger strong {
-  font: var(--tt-weight-heading) var(--tt-type-prominent) var(--tt-font-heading);
+button.trigger.trigger {
+  min-width: var(--tt-size-target);
+  max-width: 100%;
+  font-weight: var(--tt-weight-heading);
+  font-size: var(--tt-type-prominent);
+  gap: var(--tt-space-6);
+}
+.triggerLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trigger svg {
+  flex: none;
+}
+.chevron {
+  padding-bottom: var(--tt-space-4);
 }
 button.mini.mini[aria-pressed='true'] {
   border-color: var(--tt-color-green);
@@ -278,13 +292,6 @@ button.tile.tile:hover {
     gap: 0;
     justify-content: start;
   }
-  .switcher {
-    gap: var(--tt-space-4);
-  }
-  button.trigger.trigger {
-    padding-inline: var(--tt-space-6);
-    font-size: var(--tt-type-caption);
-  }
 }
 
 .status svg {
@@ -311,28 +318,31 @@ button.tile.tile:hover {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.switcher {
-  flex: none;
-}
-button.trigger.trigger {
-  min-width: var(--tt-size-target);
-}
 @media (max-width: 1260px) {
-  .trigger.trigger > :not(svg) {
+  button.trigger.trigger {
+    padding: 0;
+    gap: var(--tt-space-4);
+    font-size: var(--tt-type-button);
+  }
+  .triggerLabel {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+@media (min-width: 371px) and (max-width: 470px), (min-width: 761px) and (max-width: 1100px) {
+  .trigger.trigger > svg {
     display: none;
   }
   button.trigger.trigger {
-    width: var(--tt-size-target);
-    padding: 0;
+    font-size: var(--tt-type-caption);
   }
 }
-@media (min-width: 380px) and (max-width: 760px), (min-width: 941px) and (max-width: 1260px) {
-  button.trigger.trigger {
-    width: auto;
-    gap: var(--tt-space-4);
-  }
-  .trigger.trigger > svg + span {
-    display: inline;
+@media (max-width: 370px) {
+  .trigger.trigger > span {
+    display: none;
   }
 }
 @media (min-width: 741px) {

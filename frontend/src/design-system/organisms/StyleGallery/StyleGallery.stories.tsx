@@ -114,7 +114,7 @@ export const SelectLotus: Story = {
     const dialog = await within(document.body).findByRole('dialog');
     await context.userEvent.click(within(dialog).getByRole('button', { name: /Lotus folio/ }));
     await expect(
-      await context.canvas.findByRole('button', { name: /Wheel Lotus folio/ }),
+      await context.canvas.findByRole('button', { name: /Wheel: Lotus folio/ }),
     ).toBeVisible();
   },
 };
@@ -178,7 +178,7 @@ export const CloudyMountains: Story = {
     card.focus();
     await context.userEvent.keyboard('{Enter}');
     await waitFor(async () =>
-      expect(context.canvas.getByRole('button', { name: /Wheel Cloudy Mountains/ })).toHaveFocus(),
+      expect(context.canvas.getByRole('button', { name: /Wheel: Cloudy Mountains/ })).toHaveFocus(),
     );
   },
 };
@@ -189,7 +189,7 @@ export const Granted: Story = {
     const dialog = await within(document.body).findByRole('dialog');
     await context.userEvent.click(within(dialog).getByRole('button', { name: /Brush wakes/ }));
     await expect(
-      await context.canvas.findByRole('button', { name: /Wheel Brush wakes/ }),
+      await context.canvas.findByRole('button', { name: /Wheel: Brush wakes/ }),
     ).toBeVisible();
   },
 };

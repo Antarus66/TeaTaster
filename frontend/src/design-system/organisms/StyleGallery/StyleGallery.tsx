@@ -33,6 +33,7 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
   const current = liveStyle?.current
     ? t('styleGallery.' + liveStyle.current)
     : wheelName(edition, t);
+  const triggerLabel = `${t('styleGallery.styles')}: ${current}`;
   const options = picker.options.filter(isPublishedWheel);
   const included = options.filter((option) => !isPremiumEdition(option.key));
   const paid = options.filter((option) => isPremiumEdition(option.key));
@@ -191,16 +192,18 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
         className={s.trigger}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t('styleGallery.styles') + ' ' + current}
+        aria-label={triggerLabel}
+        title={triggerLabel}
         aria-busy={loading}
         onClick={launch}
         data-trigger="gallery"
         data-open="picker"
       >
         <Icon glyph="Leaf" />
-        <span>{t('styleGallery.styles') + ' '}</span>
-        <strong>{current}</strong>
-        <span aria-hidden="true">⌄</span>
+        <span className={s.triggerLabel}>{triggerLabel}</span>
+        <span className={s.chevron} aria-hidden="true">
+          ⌄
+        </span>
       </Button>
       <Dialog
         open={open}
