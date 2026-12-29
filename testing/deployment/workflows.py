@@ -162,10 +162,24 @@ def summary_checks(command):
     """Run only the output filter against synthetic replies. Never execute a workflow shell."""
     selector = command.rsplit('--arg run "$GITHUB_RUN_ID"', 1)[1].split("'")[1]
     revision, candidate = "a" * 40, "b" * 64
-    for action, state, checks in (
-        ("prepare", "private", "private-ready"),
-        ("rollback", "public", "admission-verified"),
-        ("publish", "public", "admission-verified"),
+    pending = "private-recovery-pending"
+    instructions = (
+        "Keep public access closed",
+        "Wait for this workflow to finish",
+        "authorized backup",
+        "independent attestation of the removal journal head",
+        "authorized restore drill",
+        "recovery monitor and alarm",
+        "Request admission only after all four checks pass",
+    )
+    for action, state, checks, age in (
+        ("prepare", "private", pending, None),
+        ("prepare", "private", "private-ready", 0),
+        ("prepare", "private", "private-ready", 14),
+        ("rollback", "public", "admission-verified", 14),
+        ("publish", "public", "admission-verified", 14),
+        ("rollback", "public", "admission-verified", None),
+        ("publish", "public", "admission-verified", None),
     ):
         result = dict(
             action=action,
@@ -181,16 +195,26 @@ def summary_checks(command):
             within_plan=True,
             monthly_cents=1950,
             initial_cents=2700,
-            backup_age_seconds=14,
+            backup_age_seconds=age,
             protected="never-print-this",
         )
-        for mutation in (
-            {},
-            {"verified": False},
-            {"state": "closed"},
-            {"run": "7"},
-            {"within_plan": False},
-        ):
+        denied = [
+            result | {"verified": False},
+            result | {"state": "closed"},
+            result | {"run": "7"},
+            result | {"within_plan": False},
+            result | {"backup_age_seconds": "unknown"},
+            result | {"checks": "private-ready" if checks == pending else pending},
+        ]
+        if action == "prepare":
+            denied.extend(
+                [
+                    result | {"state": "public"},
+                    result | {"backup_age_seconds": 14 if age is None else None},
+                    {k: v for k, v in result.items() if k != "backup_age_seconds"},
+                ]
+            )
+        for reply in [result, *denied]:
             output = subprocess.run(
                 [
                     "jq",
@@ -210,17 +234,23 @@ def summary_checks(command):
                     selector,
                 ],
                 text=True,
-                input=json.dumps(result | mutation),
+                input=json.dumps(reply),
                 capture_output=True,
                 timeout=5,
             )
-            if mutation:
+            if reply is not result:
                 if output.returncode == 0 or output.stdout:
                     raise ValueError("Unsafe release summary")
             elif (
                 output.returncode
                 or "never-print-this" in output.stdout
                 or candidate not in output.stdout
+                or checks not in output.stdout
+                or any(
+                    (step in output.stdout) != (checks == pending)
+                    for step in instructions
+                )
+                or ("### First install" in output.stdout) != (checks == pending)
             ):
                 raise ValueError("Invalid owner summary")
 
