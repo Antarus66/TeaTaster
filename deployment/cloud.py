@@ -244,7 +244,19 @@ def edge_transition(
     if target != "closed":
         if admission is not True or type(epoch) is not int or epoch < 1:
             raise ValueError("Missing approval or clock")
-        if target == "opening" and current.get("mode") != "test":
+        if target == "opening" and (
+            set(current)
+            != {"version", "host", "deployment", "mode", "testerDigest", "expires"}
+            or type(current["version"]) is not int
+            or current["mode"] != "test"
+            or not isinstance(current["host"], str)
+            or not isinstance(expected, str)
+            or not re.fullmatch(HEX, expected)
+            or not isinstance(current["testerDigest"], str)
+            or not re.fullmatch(HEX, current["testerDigest"])
+            or type(current["expires"]) is not int
+            or not epoch < current["expires"] <= epoch + 900
+        ):
             raise ValueError("Missing verified private deployment")
         if target == "open" and (
             current.get("mode") != "opening"
