@@ -23,7 +23,9 @@ export function useProfileController(
 
   const current = data.tracking ? route.current || undefined : undefined;
   const state =
-    inspection.view === 'wheel' ? { ...inspection, selection: group(current) } : inspection;
+    inspection.view === 'wheel'
+      ? { ...inspection, selection: group(current) }
+      : { ...inspection, ...inspection.display[inspection.view] };
   const { selection } = state;
   const number = 'number' in selection ? selection.number : undefined;
   const numbers = data.tracking
@@ -64,7 +66,13 @@ export function useProfileController(
         break;
       case 'names':
       case 'infusions':
-        set({ ...state, [event.type]: !state[event.type] });
+        set({
+          ...inspection,
+          display: {
+            ...inspection.display,
+            [state.view]: { ...inspection.display[state.view], [event.type]: !state[event.type] },
+          },
+        });
         break;
       case 'select': {
         const choice = repeated(selection, event.selection) ? all : event.selection;

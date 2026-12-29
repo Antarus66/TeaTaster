@@ -41,12 +41,15 @@ it('opens on the current group, traces by ID and retains inspection when labels 
   );
   expect(state()).toMatchObject({ view: 'wheel', names: true, infusions: true });
   view('profile');
-  expect(state().selection).toEqual(group(1));
+  expect(state()).toMatchObject({ selection: group(1), names: false, infusions: true });
+  send({ type: 'names' });
+  send({ type: 'infusions' });
   select(lemon);
   expect(state().selection).toEqual(lemon);
   expect(result.current.data.groups.filter((g) => g.picks.includes(lemon.id))).toHaveLength(2);
   send({ type: 'panel', panel: 'infusions' });
   view('tower');
+  expect(state()).toMatchObject({ names: true, infusions: true });
   send({ type: 'names' });
   update({ data: { ...fixtures.rated, groups: fixtures.rated.groups.map((g) => ({ ...g })) } });
   expect(state()).toMatchObject({
@@ -66,7 +69,12 @@ it('opens on the current group, traces by ID and retains inspection when labels 
   view('wheel');
   expect(state().selection).toEqual(group(1));
   view('profile');
-  expect(state()).toMatchObject({ names: false, panel: 'infusions', selection: group(1) });
+  expect(state()).toMatchObject({
+    names: true,
+    infusions: false,
+    panel: 'infusions',
+    selection: group(1),
+  });
   expect(onCurrent).not.toHaveBeenCalled();
 });
 

@@ -56,7 +56,10 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   await tab(page, 'Taste profile').click();
   const table = page.getByRole('table');
   await expect(table.locator('thead [aria-pressed=true]')).toHaveText('3');
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'All', exact: true })
+    .and(page.locator('[aria-pressed]'))
+    .click();
   await expect(page.locator("[data-ready='2d']")).toHaveAttribute('data-points', '4');
   await table.getByRole('button', { name: 'Lemon', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('1, 3, 20');
@@ -86,7 +89,10 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   await expect(selected).toBeInViewport();
   await expect(strength).toHaveText(['4', '2']);
   await tab(page, 'Taste profile').click();
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'All', exact: true })
+    .and(page.locator('[aria-pressed]'))
+    .click();
   await tab(page, 'Full wheel').click();
   await expect(selected).toHaveText('All infusions');
   expect(await draft()).toBe(original);

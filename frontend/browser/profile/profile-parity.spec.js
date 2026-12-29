@@ -18,7 +18,10 @@ async function inspect(page, tracking, flowing, live = false) {
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
 
   if (tracking) {
-    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'All', exact: true })
+      .and(page.locator('[aria-pressed]'))
+      .click();
   } else {
     await expect(page.getByText('0', { exact: true })).toHaveCount(0);
   }
@@ -85,7 +88,10 @@ async function inspect(page, tracking, flowing, live = false) {
     traced = await snapshot();
     await row.locator('td button').first().click();
     await expect(stage).toHaveAttribute('data-links', '0');
-    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'All', exact: true })
+      .and(page.locator('[aria-pressed]'))
+      .click();
     await expect(page.locator('tr[data-trace=true]')).toHaveCount(0);
   }
 

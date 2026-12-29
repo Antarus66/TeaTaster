@@ -514,3 +514,9 @@ Give the preview a square area. It paints all saved observations near the
 viewport, with a localized image label and a passive fallback for missing
 artwork. It adds no link, button, camera or selector. The parent card owns
 navigation to the saved tasting.
+
+For Taste profile, pass `plan` to `CameraControls` with the summary and the
+applicable toggles. The camera bar keeps the toggles on the right and omits the
+rotation hint. `ProfileScene` owns the adjacent numbered column and its All
+button. The profile controller remembers each view's display choices for the
+open tasting.

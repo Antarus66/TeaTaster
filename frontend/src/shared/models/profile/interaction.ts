@@ -4,6 +4,7 @@ export type Input = ProfileRoute & { identity: string; data: ProfileData; curren
 
 type Inspection = ProfileState & {
   identity: string;
+  display: Record<'profile' | 'tower', Pick<ProfileState, 'names' | 'infusions'>>;
   // Only an explicit number choice may change the live editing group.
   manual?: number;
 };
@@ -18,6 +19,10 @@ export function initial(identity: string): Inspection {
   return {
     identity,
     view: 'wheel',
+    display: {
+      profile: { names: false, infusions: true },
+      tower: { names: true, infusions: true },
+    },
     panel: 'table',
     selection: all,
     names: true,
