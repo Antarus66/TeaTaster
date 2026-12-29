@@ -46,6 +46,13 @@ accessible name containing the aroma and number. Its label provides at least
 the removal scope. The compact action keeps the 44 px target and uses a muted
 16 px glyph with destructive hover feedback.
 
+`InfusionColumnCheckbox` combines the infusion `number` and an 18 px checkbox
+in one target of at least 44 × 44 px. Pass `state` as `none`, `mixed` or `all`
+and a localized `label` naming the infusion, count and action. The parent
+derives the state from editable rows. Clicking the number or box, tapping,
+Space and Enter call `onChange(number, checked)` once. The request is to
+select all unless the column is already full, in which case it clears.
+
 `InfusionRanges` receives a localized group `label`, an offset `start` of 0, 5,
 10 or 15, and four `occupied` flags in that order. Each occupied range displays
 a dot with the localized `occupiedLabel` as its accessible description.

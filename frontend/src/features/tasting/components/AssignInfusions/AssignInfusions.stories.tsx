@@ -37,9 +37,54 @@ const openEditor: Story['play'] = async ({ canvas, canvasElement }) => {
   edit.click();
   const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog');
   await within(dialog).findByRole('button', { name: '1–5', pressed: true });
+  await expect(columnControls(dialog)).toHaveLength(5);
 };
 
+function columnControls(dialog: HTMLElement) {
+  const [header] = within(dialog).getAllByRole('rowgroup');
+  return within(header).getAllByRole('checkbox');
+}
+
 export const Editing: Story = { play: openEditor };
+
+export const ColumnSelection: Story = {
+  args: { draft: { ...draft, current: 1 } },
+  play: async (context) => {
+    await openEditor(context);
+    const dialog = within(context.canvasElement.ownerDocument.body).getByRole('dialog');
+    const [first, second] = columnControls(dialog);
+    within(dialog)
+      .getByRole('checkbox', { name: /^(Jasmine|Жасмин|Jasmín) 2$/ })
+      .click();
+    await expect(second).toBePartiallyChecked();
+    first.focus();
+    first.click();
+    await expect(first).toBeChecked();
+    await expect(first).toHaveFocus();
+    await expect(second).toBePartiallyChecked();
+  },
+};
+
+export const Resume: Story = {
+  args: {
+    draft: {
+      ...draft,
+      picks: { 'light-honey': [1, 3], lemon: [], rose: [] },
+      intensities: { 1: { 'light-honey': 3 } },
+    },
+  },
+  play: async (context) => {
+    await openEditor(context);
+    const dialog = within(context.canvasElement.ownerDocument.body).getByRole('dialog');
+    const [first] = columnControls(dialog);
+    await expect(within(dialog).getAllByRole('rowheader')).toHaveLength(2);
+    await expect(first).not.toBePartiallyChecked();
+    within(dialog)
+      .getByRole('checkbox', { name: /^(Lemon|Лимон|Citron) 1$/ })
+      .click();
+    await expect(first).toBePartiallyChecked();
+  },
+};
 
 export const Partial: Story = {
   args: {
@@ -66,16 +111,22 @@ export const Partial: Story = {
     (await dialog.findByRole('checkbox', { name: /^(Raspberry|Малина|Malina) 17$/ })).click();
     dialog.getByRole('button', { name: '1–5' }).click();
     await dialog.findByRole('button', { name: '1–5', pressed: true });
+    const editor = within(context.canvasElement.ownerDocument.body).getByRole('dialog');
+    await expect(columnControls(editor)[0]).toBePartiallyChecked();
   },
 };
 
 export const FirstEnable: Story = {
   args: { draft: { ...draft, tracking: false, picks: { lemon: [], rose: [] } } },
-  play: async ({ canvas, canvasElement }) => {
-    (
-      await canvas.findByRole('checkbox', { name: /Track infusions|Відстежувати|Sledovat nálevy/ })
-    ).click();
-    const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog');
+  play: async (context) => {
+    await openEditor(context);
+    const dialog = within(context.canvasElement.ownerDocument.body).getByRole('dialog');
+
+    for (const header of columnControls(dialog)) {
+      await expect(header).not.toBeChecked();
+      await expect(header).not.toBePartiallyChecked();
+    }
+
     await expect(
       within(dialog).getByRole('button', { name: /Confirm|Підтвердити|Potvrdit/ }),
     ).toBeDisabled();
@@ -93,6 +144,7 @@ export const Empty: Story = {
       })
       .click();
     await within(dialog).findByRole('status');
+    await expect(within(dialog).queryByRole('table')).not.toBeInTheDocument();
   },
 };
 
@@ -105,5 +157,11 @@ export const Crowded: Story = {
       picks: Object.fromEntries(leaves.map(({ id }) => [id, []])),
     },
   },
-  play: openEditor,
+  play: async (context) => {
+    await openEditor(context);
+    const dialog = within(context.canvasElement.ownerDocument.body).getByRole('dialog');
+    const [first] = columnControls(dialog);
+    first.click();
+    await expect(first).toBeChecked();
+  },
 };

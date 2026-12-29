@@ -64,7 +64,9 @@ test('one staged map spans ranges without navigating the tasting or changing its
   fireEvent.click(cell('Lemon 17'));
   fireEvent.click(button('1–5'));
   expect(button('1–5').getAttribute('aria-pressed')).toBe('true');
-  expect(within(screen.getByRole('dialog')).getAllByRole('checkbox')).toHaveLength(10);
+  const [head, body] = within(screen.getByRole('table')).getAllByRole('rowgroup');
+  expect(within(head).getAllByRole('checkbox')).toHaveLength(5);
+  expect(within(body).getAllByRole('checkbox')).toHaveLength(10);
   fireEvent.click(cell('Lemon 3'));
   fireEvent.click(button('16–20'));
   expect(cell('Lemon 17').checked).toBe(true);
@@ -100,6 +102,37 @@ test('one staged map spans ranges without navigating the tasting or changing its
   }
 });
 
+test('column controls follow retained rows and preserve hidden assignments and strengths', () => {
+  const { draft, edit } = openEditor({ jasmine: [1, 3], lemon: [], rose: [] });
+  const first = cell(/Infusion 1 · 0 of 2 selected · Select all/);
+  fireEvent.click(cell('Lemon 1'));
+  expect(first.indeterminate).toBe(true);
+  fireEvent.click(first);
+  expect(first.checked).toBe(true);
+  expect(cell('Rose 1').checked).toBe(true);
+  fireEvent.click(cell('Rose 1'));
+  expect(first.indeterminate).toBe(true);
+  fireEvent.click(remove('Rose'));
+  expect(first.checked).toBe(true);
+  expect(cell(/Infusion 1 · 1 of 1 selected · Clear/)).toBe(first);
+  fireEvent.click(first);
+  expect(occupied('1–5')).toBeNull();
+  expect(button('Confirm').disabled).toBe(true);
+  fireEvent.click(button('16–20'));
+  fireEvent.click(cell(/Infusion 20 ·/));
+  fireEvent.click(button('1–5'));
+  expect(button('Confirm').disabled).toBe(false);
+  expect(edit).not.toHaveBeenCalled();
+  fireEvent.click(button('Confirm'));
+  const intensities = { 0: { lemon: 4 }, 1: { jasmine: 3 } };
+  expect(edit.mock.calls[0][0]({ ...draft, intensities })).toEqual({
+    ...draft,
+    tracking: true,
+    picks: { jasmine: [1, 3], lemon: [20] },
+    intensities,
+  });
+});
+
 test('re-enabling tracking keeps restored assignments when the final editable row is removed', async () => {
   const { draft, edit } = openEditor({ lemon: [1, 20], rose: [] });
   expect(screen.queryByText('Lemon')).toBeNull();
@@ -123,6 +156,8 @@ test('re-enabling tracking keeps restored assignments when the final editable ro
   expect(button('Confirm').disabled).toBe(true);
   fireEvent.click(remove('Rose'));
   await waitFor(() => expect(document.activeElement).toBe(button('Cancel')));
+  expect(screen.queryByRole('table')).toBeNull();
+  expect(screen.queryByText(/Select an infusion number/)).toBeNull();
   expect(screen.getByText(/Earlier assignments will be kept/)).toBeTruthy();
   fireEvent.click(button('Confirm'));
   expect(edit.mock.calls[0][0](draft)).toEqual({

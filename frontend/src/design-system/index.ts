@@ -26,6 +26,10 @@ export { ChipList } from '@/design-system/molecules/selections/ChipList';
 export { Rating } from '@/design-system/molecules/forms/Rating';
 export { NumberStepper } from '@/design-system/molecules/brewing/NumberStepper';
 export { CheckboxCell } from '@/design-system/molecules/forms/CheckboxCell';
+export {
+  InfusionColumnCheckbox,
+  type InfusionColumnCheckboxProps,
+} from '@/design-system/molecules/brewing/InfusionColumnCheckbox/InfusionColumnCheckbox';
 export { InfusionRanges } from '@/design-system/molecules/brewing/InfusionRanges';
 export { InfusionSelector } from '@/design-system/molecules/brewing/InfusionSelector';
 export { InfusionGroup } from '@/design-system/molecules/brewing/InfusionGroup';

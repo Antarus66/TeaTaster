@@ -570,7 +570,16 @@
   cursor: pointer;
 }
 
-.checkboxCell:has(:enabled):hover {
+.columnCheckbox {
+  align-content: center;
+  gap: var(--tt-space-4);
+  color: var(--tt-color-green);
+  font-size: var(--tt-type-prominent);
+  font-weight: var(--tt-weight-strong);
+}
+
+.checkboxCell:has(:enabled):hover,
+.columnCheckbox:focus-within {
   background: var(--tt-color-tint);
 }
 

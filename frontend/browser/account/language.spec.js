@@ -148,26 +148,37 @@ test('tentative fields and applied history criteria retain their IDs and page', 
 });
 
 test('staged matrix assignments survive a locale rerender and draft reload', async ({ page }) => {
+  await roomDefault(page);
   await page.goto('/new-degustation');
+  const guest = () => page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0]);
   await button(page, 'Lemon').press('Enter');
+  await expect(button(page, 'Remove Lemon')).toBeVisible();
+  const [lemon] = Object.keys((await guest()).picks);
+  await button(page, 'Rose').press('Enter');
   await page.getByLabel('Track infusions').click();
   await page.getByLabel('Lemon 1', { exact: true }).check();
-  const guest = () => page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0]);
   const before = await guest();
-  const [lemon] = Object.keys(before.picks);
+  const rose = Object.keys(before.picks).find((id) => id !== lemon);
   await page.getByLabel('Lemon 2', { exact: true }).check();
   await button(page, '16–20').click();
-  await page.getByLabel('Lemon 20', { exact: true }).check();
+  await page.getByRole('checkbox', { name: /^Infusion 20 ·/ }).check();
   // The dialog traps focus, so drive the locale control directly to test a live rerender.
   await page.getByLabel('Switch language').dispatchEvent('click');
   await page.getByRole('menuitem', { name: 'Українська' }).click();
   await expect(button(page, '16–20')).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByText('Натисніть номер проливу, щоб вибрати всі аромати в таблиці.'),
+  ).toBeVisible();
+  await expect(page.getByLabel(/^Пролив 20 · Вибрано 2 з 2/)).toBeChecked();
   await expect(page.getByLabel('Лимон 20', { exact: true })).toBeChecked();
   await button(page, '1–5').click();
+  await expect(page.getByLabel(/^Пролив 2 · Вибрано 1 з 2/)).toBeChecked({ indeterminate: true });
   await expect(page.getByLabel('Лимон 2', { exact: true })).toBeChecked();
   expect(await guest()).toEqual(before);
   await button(page, 'Підтвердити').click();
-  await expect.poll(async () => (await guest()).picks).toEqual({ [lemon]: [1, 2, 20] });
+  await expect
+    .poll(async () => (await guest()).picks)
+    .toEqual({ [lemon]: [1, 2, 20], [rose]: [20] });
   const stored = await guest();
   await page.reload();
   await expect(page.getByLabel('Відстежувати проливи')).toBeChecked();

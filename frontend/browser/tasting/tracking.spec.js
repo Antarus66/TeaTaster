@@ -40,7 +40,8 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   const last = matrix.getByRole('button', { name: '16–20', exact: true });
   await expect(matrix).not.toContainText('Lemon');
   await expect(first).toHaveAttribute('aria-pressed', 'true');
-  await expect(matrix.getByRole('checkbox')).toHaveCount(5);
+  await expect(matrix.locator('thead').getByRole('checkbox')).toHaveCount(5);
+  await expect(matrix.locator('tbody').getByRole('checkbox')).toHaveCount(5);
   await expect(matrix.getByRole('button', { name: 'Confirm' })).toBeDisabled();
   await last.press('Enter');
   await page.getByLabel('Raspberry 19').focus();
@@ -63,6 +64,89 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   for (const name of ['Raspberry · Infusion 20', 'Lemon · Infusion 1', 'Lemon · Infusion 3']) {
     await expect(page.getByLabel('Remove ' + name, { exact: true })).toBeVisible();
   }
+});
+
+test('column edits on resume preserve hidden picks, strengths and the current infusion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await roomDefault(page);
+  await page.goto('/new-degustation');
+  const track = page.getByLabel('Track infusions');
+  const number = page.getByLabel('Infusion number');
+  const leaf = (name) =>
+    page.locator('[data-ring=outer]').and(page.getByLabel(name, { exact: true }));
+  const guest = () => page.evaluate(() => JSON.parse(localStorage['tea.drafts']).slots.guest[0]);
+  await track.click();
+  await expect(number).toHaveValue('1');
+  await leaf('Lemon').press('4');
+  await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
+  await number.fill('3');
+  await number.press('Enter');
+  await expect(page.locator('.tray [aria-current=true]')).toContainText('Infusion 3');
+  await leaf('Lemon').press('Enter');
+  await expect(page.getByLabel('Remove Lemon · Infusion 3')).toBeVisible();
+  await track.click();
+  await expect(track).not.toBeChecked();
+  await leaf('Rose').press('3');
+  await expect(page.locator('.tray [data-intensity]')).toHaveText('3');
+  await leaf('Raspberry').press('Enter');
+  await expect(page.getByLabel('Remove Raspberry', { exact: true })).toBeVisible();
+  const before = await guest();
+  const [lemon] = Object.keys(before.intensities[1]);
+  const [rose] = Object.keys(before.intensities[0]);
+  const dialog = page.getByRole('dialog');
+  const first = dialog.locator('thead').getByRole('checkbox').first();
+  const remove = dialog.getByRole('button', { name: 'Remove Raspberry from all infusions' });
+
+  for (const dismiss of ['Cancel', 'Escape', 'backdrop']) {
+    await track.click();
+    await expect(first).toHaveAccessibleName(/Infusion 1 · 0 of 2 selected/);
+    await dialog.locator('thead').getByText('1', { exact: true }).click();
+    await expect(dialog.locator('tbody input:checked')).toHaveCount(2);
+    await remove.click();
+
+    if (dismiss === 'Cancel') {
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+    } else if (dismiss === 'Escape') {
+      await page.keyboard.press('Escape');
+    } else {
+      await page.mouse.click(10, 10);
+    }
+
+    await expect(dialog).toBeHidden();
+    await expect(track).not.toBeChecked();
+    expect(await guest()).toEqual(before);
+  }
+
+  await track.click();
+  await expect(dialog.getByRole('rowheader')).toHaveCount(2);
+  await dialog.getByLabel('Rose 1', { exact: true }).check();
+  await expect(first).toBeChecked({ indeterminate: true });
+  await first.press('Space');
+  await expect(first).toBeChecked();
+  await expect(first).toBeFocused();
+  await first.press('Enter');
+  await expect(dialog.locator('tbody input:checked')).toHaveCount(0);
+  const confirm = dialog.getByRole('button', { name: 'Confirm' });
+  await expect(confirm).toBeDisabled();
+  await first.check();
+  await dialog.getByLabel('Raspberry 1', { exact: true }).uncheck();
+  await expect(first).toBeChecked({ indeterminate: true });
+  await remove.click();
+  await expect(first).toBeChecked();
+  await dialog.getByRole('button', { name: '16–20', exact: true }).click();
+  await dialog.getByRole('checkbox', { name: /^Infusion 20 ·/ }).check();
+  expect(await guest()).toEqual(before);
+  await confirm.click();
+  await expect(number).toHaveValue('3');
+  await expect(page.getByLabel('Remove Rose · Infusion 20')).toBeVisible();
+  await page.reload();
+  await expect(number).toHaveValue('3');
+  const saved = await guest();
+  expect(saved.picks).toEqual({ [lemon]: [1, 3], [rose]: [1, 20] });
+  expect(saved.intensities).toEqual({ 0: { [rose]: 3 }, 1: { [lemon]: 4 } });
+  await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
 });
 
 test('matrix removal across ranges is reversible until confirmation', async ({ page }) => {

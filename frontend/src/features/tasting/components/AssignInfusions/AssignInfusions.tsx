@@ -1,17 +1,17 @@
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Dialog, InfusionRanges, Text } from '@/design-system';
+import { Button, Dialog, InfusionColumnCheckbox, InfusionRanges, Text } from '@/design-system';
 import { DialogActions, DialogContent, DialogTitle } from '@/design-system/overlays';
-import { locale } from '@/shared/i18n/format';
 import type { Aroma } from '@/shared/models/wheel';
-import { maxInfusions } from '@/shared/constants/tasting';
 import type { Draft } from '@/features/tasting/models/draft';
 
+import {
+  assignmentSummary,
+  setInfusion,
+} from '@/features/tasting/components/AssignInfusions/assignmentMatrix';
 import { AssignmentRow } from '@/features/tasting/components/AssignInfusions/AssignmentRow';
 import styles from '@/features/tasting/components/AssignInfusions/AssignInfusions.module.css';
-
-const rangeSize = 5;
 
 type Props = {
   aromas: Aroma[];
@@ -19,27 +19,6 @@ type Props = {
   onCancel: () => void;
   onConfirm: (picks: Draft['picks']) => void;
 };
-
-function assignmentSummary(aromas: Aroma[], picks: Draft['picks'], language: string) {
-  const rows = aromas
-    .filter(({ id }) => picks[id])
-    .sort(
-      (a, b) =>
-        a.label(language).localeCompare(b.label(language), locale(language)) ||
-        a.id.localeCompare(b.id),
-    );
-  const incomplete = rows.some(({ id }) => !picks[id].length);
-  // On re-enable the draft can also contain previously assigned, hidden aromas.
-  const occupied = Array<boolean>(Math.ceil(maxInfusions / rangeSize)).fill(false);
-
-  for (const { id } of rows) {
-    for (const n of picks[id]) {
-      occupied[Math.floor((n - 1) / rangeSize)] = true;
-    }
-  }
-
-  return { rows, occupied, incomplete };
-}
 
 export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }: Props) {
   const {
@@ -51,17 +30,20 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
   const guidance = useId();
   const cancel = useRef<HTMLButtonElement>(null);
   const removeButtons = useRef(new Map<string, HTMLButtonElement>());
-  const numbers = Array.from({ length: rangeSize }, (_, i) => start + i + 1);
-  const { rows, occupied, incomplete } = assignmentSummary(aromas, picks, language);
+  const { rows, numbers, columns, occupied, incomplete } = assignmentSummary(
+    aromas,
+    picks,
+    language,
+    start,
+  );
 
   function toggle(id: string, n: number) {
-    const values = picks[id];
-    setPicks({
-      ...picks,
-      [id]: values.includes(n)
-        ? values.filter((v) => v !== n)
-        : [...values, n].sort((a, b) => a - b),
-    });
+    setPicks(setInfusion(picks, [id], n, !picks[id].includes(n)));
+  }
+
+  function selectColumn(number: number, checked: boolean) {
+    const editableIds = rows.map(({ id }) => id);
+    setPicks(setInfusion(picks, editableIds, number, checked));
   }
 
   function remove(index: number) {
@@ -73,11 +55,24 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
     target?.focus();
   }
 
-  const headings = numbers.map((n) => (
-    <th scope="col" key={n}>
-      {n}
-    </th>
-  ));
+  const headings = columns.map(({ number, selected, state }) => {
+    const label = t(state === 'all' ? 'ui.clearInfusionColumn' : 'ui.selectInfusionColumn', {
+      number,
+      selected,
+      total: rows.length,
+    });
+
+    return (
+      <th scope="col" key={number}>
+        <InfusionColumnCheckbox
+          number={number}
+          state={state}
+          label={label}
+          onChange={selectColumn}
+        />
+      </th>
+    );
+  });
 
   const assignments = rows.map((aroma, index) => {
     const { id } = aroma;
@@ -126,6 +121,11 @@ export default function AssignInfusions({ aromas, initial, onCancel, onConfirm }
           />
         )}
       </div>
+      {!!rows.length && (
+        <Text tone="muted" className={styles.instruction}>
+          {t('ui.assignColumnHint')}
+        </Text>
+      )}
       {rows.length ? (
         <DialogContent className={styles.content}>
           <span id={guidance} hidden>

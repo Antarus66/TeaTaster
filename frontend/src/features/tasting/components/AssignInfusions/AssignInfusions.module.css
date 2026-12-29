@@ -26,9 +26,13 @@
   line-height: var(--tt-size-control);
 }
 
+.instruction {
+  margin: 0 var(--pad) var(--tt-space-4);
+}
+
 .dialog .content {
   padding: 0 var(--pad);
-  scroll-padding-top: var(--tt-size-control);
+  scroll-padding-top: var(--tt-size-header);
   overscroll-behavior: contain;
 }
 
@@ -58,7 +62,6 @@
   top: 0;
   z-index: 1;
   background: var(--tt-color-panel);
-  height: var(--tt-size-control);
   color: var(--tt-color-muted);
   font-size: var(--tt-type-caption);
 }

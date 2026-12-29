@@ -214,6 +214,45 @@ test('phone tracking shortcuts preserve assignments and matrix cancellation', as
   await expect(page.locator('.tray [aria-current=true]')).toHaveCount(1);
 });
 
+test('tapping an infusion number selects offscreen rows and still allows cell edits', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await roomDefault(page);
+  await page.goto('/new-degustation');
+  const aromas = page.locator('[data-ring=outer]');
+
+  for (let index = 0; index < 8; index++) {
+    const aroma = aromas.nth(index);
+    await aroma.press('Enter');
+    await expect(aroma).toHaveAttribute('aria-pressed', 'true');
+  }
+
+  await page.getByText('Track infusions').tap();
+  const matrix = page.getByRole('dialog');
+  const number = matrix.locator('thead').getByText('1', { exact: true });
+  const first = matrix.getByRole('checkbox', { name: /^Infusion 1 ·/ });
+  const last = matrix.locator('tbody tr').last().getByRole('checkbox').first();
+  const confirm = matrix.getByRole('button', { name: 'Confirm' });
+  const checked = matrix.locator('tbody input:checked');
+  await expect(matrix.getByRole('rowheader')).toHaveCount(8);
+  await expect(last).not.toBeInViewport();
+  await number.tap({ position: { x: 22, y: 9 } });
+  await expect(checked).toHaveCount(8);
+  await expect(last).toBeChecked();
+  await expect(confirm).toBeEnabled();
+  await last.scrollIntoViewIfNeeded();
+  await last.tap();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await expect(first).toBeChecked({ indeterminate: true });
+  await expect(checked).toHaveCount(7);
+  await expect(confirm).toBeDisabled();
+  await number.tap({ position: { x: 22, y: 9 } });
+  await expect(last).toBeChecked();
+  await expect(checked).toHaveCount(8);
+  await expect(confirm).toBeEnabled();
+});
+
 test('invalid measurement returns to the original infusion', async ({ page }) => {
   const requests = await workspace(page);
   await page.getByText('Track infusions').tap();
