@@ -16,6 +16,14 @@ DATABASE_KEYS = ("BOOTSTRAP_PASSWORD", "MIGRATE_PASSWORD", "RUNTIME_PASSWORD")
 API_KEYS = ("RUNTIME_PASSWORD", "DJANGO_SECRET_KEY") + tuple(
     provider.upper() + suffix for provider in PROVIDERS for suffix in ("_ID", "_SECRET")
 )
+JOURNAL_KEYS = (
+    "TEA_JOURNAL_CERTIFICATE",
+    "TEA_JOURNAL_PRIVATE_KEY",
+    "TEA_JOURNAL_TRUST_ANCHOR_ARN",
+    "TEA_JOURNAL_PROFILE_ARN",
+    "TEA_JOURNAL_ROLE_ARN",
+    "TEA_JOURNAL_CLIENT",
+)
 SDK_KEY_FILE = "LAUNCHDARKLY_SDK_KEY"
 MOUNTS = {
     "db": ("BOOTSTRAP_PASSWORD",),
@@ -35,6 +43,31 @@ BUDGETS = tuple(
 # Keep the exception name in startup diagnostics and preflight code.
 class InvalidSetting(ValueError):  # noqa: N818
     """Report only the setting name at startup."""
+
+
+def validate_journal_identity(values, account=None):
+    """Check the same identity in the controller and serving process."""
+    fixed = ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN")
+    if (
+        values.get("AWS_DEFAULT_REGION") != "eu-central-1"
+        or any(name in values for name in fixed)
+        or {k for k in values if k.startswith("TEA_JOURNAL_")} != set(JOURNAL_KEYS)
+        or not all(isinstance(values[k], str) and values[k] for k in JOURNAL_KEYS)
+    ):
+        raise InvalidSetting("TEA_JOURNAL")
+    role = re.fullmatch(
+        r"arn:aws:iam::([0-9]{12}):role/tea-journal", values["TEA_JOURNAL_ROLE_ARN"]
+    )
+    if not role or (account is not None and role[1] != account):
+        raise InvalidSetting("TEA_JOURNAL_ROLE_ARN")
+    prefix = f"arn:aws:rolesanywhere:eu-central-1:{role[1]}:"
+    uuid = r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    for name in ("trust-anchor", "profile"):
+        key = "TEA_JOURNAL_" + name.upper().replace("-", "_") + "_ARN"
+        if not re.fullmatch(prefix + name + "/" + uuid, values[key]):
+            raise InvalidSetting(key)
+    if not re.fullmatch("tea-journal-[0-9a-f]{16}", values["TEA_JOURNAL_CLIENT"]):
+        raise InvalidSetting("TEA_JOURNAL_CLIENT")
 
 
 def api_keys(folder=Path("/run/secrets")):
