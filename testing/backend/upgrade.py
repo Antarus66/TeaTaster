@@ -600,6 +600,24 @@ def check_catalog(report, storage, rollback, translated, source):
     nodes[:] = [node for node in nodes if node["id"] not in catalog["new"]]
 
 
+def check_room_profiles(timeline, state):
+    """Verify the v2 profile data before comparing the v1 timeline."""
+    faces = timeline.pop("profile_faces")
+    assert len(faces) == 2
+    assert {face["publication_id"] for face in faces} == {1, 2}
+    for face in faces:
+        assert face["edition"] == wheel_contract.ROOM
+        assert face["drawing"]["slots"]
+    for row in timeline["results"]:
+        source = (
+            state["draft"] if row["id"] == state["receipt"]["id"] else state["pending"]
+        )
+        assert row.pop("profile") == {
+            "publication_id": source["wheel"],
+            "groups": source["groups"],
+        }
+
+
 def original_shape(report, state, source, *, translated=False, rollback=False):
     """Compare reviewed additions separately from historical rows."""
     inventory = report["inventory"]
@@ -617,6 +635,7 @@ def original_shape(report, state, source, *, translated=False, rollback=False):
         for identity in rows["tea.Identity"]:
             assert identity.pop("premium_styles") is False
         assert report["http"]["user"].pop("premium_styles") is False
+        check_room_profiles(report["http"]["timeline"], state)
     storage["identities"] = checked_identities(inventory, state)
     check_catalog(report, storage, rollback, translated, source)
     check_translations(report, translated)
