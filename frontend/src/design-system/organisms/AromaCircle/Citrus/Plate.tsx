@@ -66,7 +66,7 @@ export function Plate(chart: Drawing) {
 
   return (
     <g pointerEvents="none" aria-hidden="true" data-citrus-plate="">
-      <Print radius={51} />
+      <Print radius={51} projection />
       {guides}
       {marks}
     </g>
