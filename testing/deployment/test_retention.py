@@ -12,12 +12,44 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fixtures import ROOT
+from journal_fixture import journal_inputs
+from config.deployment import validate_retention_journal
 from retention_evidence import verify
 
 SCHEDULE = ROOT / "deployment/retention"
 
 
 class SchedulerTests(unittest.TestCase):
+    def test_managed_journal_only_goes_to_delivery_jobs(self):
+        managed = dict(TEA_DATABASE="neon")
+        writer = dict(
+            managed,
+            AWS_DEFAULT_REGION="eu-central-1",
+            TEA_REMOVAL_BUCKET="test-journal",
+            **journal_inputs(),
+        )
+        for action in ("deliver", "expire"):
+            validate_retention_journal(writer, action)
+            for key in (*journal_inputs(), "AWS_DEFAULT_REGION", "TEA_REMOVAL_BUCKET"):
+                with (
+                    self.subTest(key=key, action=action),
+                    self.assertRaises(ValueError),
+                ):
+                    validate_retention_journal(
+                        {k: v for k, v in writer.items() if k != key}, action
+                    )
+            for bad in ("AWS_SESSION_TOKEN", "TEA_JOURNAL_OTHER"):
+                with self.assertRaises(ValueError):
+                    validate_retention_journal(writer | {bad: "stale"}, action)
+        for action in ("sessions", "preview"):
+            validate_retention_journal(managed, action)
+            with self.assertRaises(ValueError):
+                validate_retention_journal(writer, action)
+        for action in ("deliver", "expire", "sessions", "preview"):
+            validate_retention_journal({}, action)
+            with self.assertRaises(ValueError):
+                validate_retention_journal(journal_inputs(), action)
+
     def test_fixed_utc_jobs_and_command_allowlist(self):
         lines = (SCHEDULE / "tea-retention.cron").read_text().splitlines()
         self.assertIn("CRON_TZ=UTC", lines)

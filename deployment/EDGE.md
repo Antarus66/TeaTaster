@@ -9,6 +9,22 @@ Keep the service closed until the owner authorizes publication of the exact test
 3. Start one Small service with the gateway as its sole endpoint on port 8080. The web and API processes share the node and listen on loopback ports 3000 and 8000. Supply `PUBLIC_HOST`, `STAFF_HOST`, `LIGHTSAIL_ORIGIN`, `TEA_EDGE_KEY`, `TEA_DEPLOYMENT`, `CSP_MODE` and the four rate/burst pairs for login, callback, share and data. A partial cloud profile fails startup. When all three cloud selectors are absent the image uses the Compose TLS profile.
 4. Initialize a dedicated KeyValueStore with a single `admission` entry in closed mode. Use `deployment.edge.policy.viewer_code(host)` and `function_config(kvs_arn)` to bind a CloudFront Functions JavaScript 2.0 viewer-request function to the canonical hostname and that store. Deploy the reviewed function version. Create a dedicated origin request policy using `request_policy(name)`. Use its ID, the published function ARN, the verified certificate ARN, the exact Lightsail DNS endpoint and the same origin key with `distribution(...)`. Compare the deployed resources to the expected configuration under the controller lock. Verify denial at the edge and origin before changing traffic.
 
+### Verify the viewer before publication
+
+A `DEVELOPMENT` test of the `www.teawheel.com` viewer failed at
+line 39 of the original source. CloudFront rejected `for...of` in
+`operatorCookies` even though Node accepted it. Keep the indexed loop.
+Check changes against the [JavaScript 2.0 features](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-20.html).
+
+Before publishing, compare the `DEVELOPMENT` code bytes with
+`viewer_code("www.teawheel.com")`. Run [TestFunction](https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_TestFunction.html)
+with that version's ETag and synthetic viewer requests. Require an empty
+or absent `FunctionErrorMessage` and check `FunctionOutput` for each case.
+With admission closed, expect 503 for the canonical root, 403 for a
+different host and 404 for the canonical `/api/v1/` path. A 503 alone
+cannot distinguish closure from a store error. Verify the store binding
+and closed record separately. Leave the gate closed.
+
 ## Admission and revocation
 
 The KVS record has version 1, the canonical `host`, the exact `deployment` and a `mode` of `closed`, `test` or `open`. A missing record, read failure or unsupported version fails closed. The viewer rejects other hosts including the distribution hostname. It replaces the viewer address and deployment on admitted requests. CloudFront inserts the origin-only `X-Tea-Origin` header over HTTPS. The gateway checks the Lightsail Host, key, deployment, viewer address and protocol. A stale deployment cannot admit a replacement. Only an exact `GET /healthz` bypasses admission. It drops cookies and request data and tests the API worker on loopback without waking the database. Test private database readiness independently at startup and release.
