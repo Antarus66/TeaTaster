@@ -53,7 +53,6 @@ out of the evidence for the earlier dual release.
 | `DELETE /api/v2/account/` | account | erase |
 | `GET /api/v2/account/terms/` | registration | vendor-terms |
 | `POST /api/v2/account/terms/` | registration | vendor-acceptTerms |
-| `POST /api/v2/account/terms/dismissals/` | account | dismissNotice |
 
 ## Caller and distribution review
 
