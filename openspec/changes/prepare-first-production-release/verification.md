@@ -1,0 +1,91 @@
+# First production release verification
+
+## Local baseline on 29 December 2026
+
+Started from a clean clone of main at `53df317e`. Compared with
+[run 52547606534](https://github.com/Antarus66/TeaTaster/actions/runs/52547606534)
+at `d41d9aef`. The workflows, generated types and runtime validators, wheel
+migrations and failing fixtures were unchanged. Backend and frontend
+architecture passed that run. The required aggregate rejected these jobs.
+
+| Job | Step | Observation |
+| --- | --- | --- |
+| Live API contract | Transition inventory | Reproduced 27 served operations against 26 reviewed entries. Dismissal was absent from the review and strict evidence. |
+| Containers and recovery | Startup and restore | The common application fixture expects two versions on a fresh database. Local migration replay contained 13. |
+| Workflow integrity | Browser policy and rollback | Uses the same fixture before exercising the policy modes. The failure by itself says nothing about a live policy. |
+| Browser | Registration through erasure | Local English desktop GitHub reproduction found 136 Shino choices on the anonymous result. The old check expected 142 from a different edition. |
+
+The browser exercises mock provider exchanges and real local API requests.
+Production decisions require separate, protected observations.
+
+## Review of the repairs
+
+The work is limited to release checks and evidence. No model, migration,
+service, transaction, authorization, public response or screen changed.
+
+| Design question | Caller and observation |
+| --- | --- |
+| Responsibility | Accounts owns dismissal. The transition inventory links its own 204 probe to the existing endpoint. The release checker requires a distinct observation. |
+| Configuration | The browser journey uses the composition on the saved wheel. Tests cover 136 outer choices on TeaWheel and the 120, 10 and 12 choices on TeaRoom. |
+| Substitution | The launch tests reject acceptance in place of dismissal, wrong methods, duplicate keys and a receipt for a different revision or generated input. |
+| Consumer scope | The anonymous browser reads only the shared result. The authenticated owner exports the account. Both requests are checked separately. |
+| Application boundaries | The rehearsal invokes the existing catalog service for edits and the public endpoint for reads. No transport code was added to the service. |
+| Shared decisions | The controller uses the journal's duplicate-key rejection. Independent contract, review and evidence inventories are compared by operation. |
+| Simplicity | The browser compares IDs, ring membership and saved selections with visible controls. Count-only checks miss a duplicated or misplaced entry. |
+
+### API and public results
+
+- The inventory and recovery protection tests passed. The 23 historical
+  mappings remain intact. The six account additions, mapped operations
+  and readiness cover 27 distinct operations.
+- The three wheel tests passed, including missing, extra, duplicate, moved
+  and deselected entries and changes to saved and public data. The workflow
+  integrity check requires this step and rejected 15 unsafe variants.
+- The direct free journey passed 12 times. Each language/provider pair
+  (English/GitHub, Ukrainian/Google, Czech/Facebook) used the header and
+  details at 390 × 844 and 1440 × 900. Each run verified one registration,
+  save, anonymous read without private notes, authenticated export,
+  confirmed erasure (204) and anonymous reload (404). No third-party,
+  payment, tracking, unexpected API, private guest or server errors were
+  observed. The disposable gateway was removed.
+
+### Package review
+
+The local release controller now requires the dismissal observation.
+The following SHA-256 values identify the outputs of
+`python3 -B deployment/provider/package.py`. Rebuild and compare the
+installed packages before enabling a protected job.
+
+| Local output | SHA-256 |
+| --- | --- |
+| Controller | `dd77d267442ceb5af1bff15b69c32f34b3a1b256888eed23f345cd9d51eeea78` |
+| Layer | `ed9fe65a75590b8cdc725a0d2478d808f674106c197c3489a72947307898e980` |
+| Worker | `0deb854aea641ff2a98ccfb200850646b0e541233b9912b801c2c8e84278fb89` |
+
+### Live checks
+
+See [deployment checks](../deploy-lightsail-neon/verification.md#29-december-2026--mail-and-domain).
+These observations do not authorize a DNS switch or production use.
+
+### Local integration before push
+
+The repair includes the Storybook-only update at `b0ed4be2`. Local checks
+passed for 142 deployment tests, 10 Node checks, workflow policy,
+actionlint and 45 OpenSpec items. The CI workflow SHA-256 is
+`7116478b95ee298b26a7da5569ef7dc213ae93478dd9d8dea7a34192da40aaa2`.
+There is no installed binding for this new digest in this evidence.
+
+The recovery fixture checks four legacy versions, eight shared TeaWheel
+publications and one shared TeaRoom publication. It compares the two
+subsequent TeaRoom edits with the starting tree, the saved public result
+and private notes. The pending-migration probe runs on an empty database
+before the irreversible catalog install. The full database is preserved
+through the restart and restore checks.
+
+Both full rehearsal commands passed after a retry of the startup probe.
+They covered initial startup, repeated setup, isolation, interrupted
+import, rollback, restored publication history and credential rotation.
+Missing, substituted and mistranslated records were rejected. Report-only,
+enforcement and rollback each covered 30 distinct documents with zero
+application policy violations and zero page errors. The source and locked
+Python and JavaScript dependency audits also passed.

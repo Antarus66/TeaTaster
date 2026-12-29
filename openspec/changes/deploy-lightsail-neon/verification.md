@@ -211,3 +211,17 @@ backup environment needs the parameter name and only the drill environment
 needs the journal bucket. Nothing was uploaded. Both preflights still
 deny release. AWS initially showed three service-linked roles and zero
 identity providers.
+
+## 29 December 2026 — mail and domain
+
+- 6.6. The privacy inbox passed inbound delivery, authenticated reply
+  and return delivery. Support verification and monitoring remain open.
+  The provider confirmed that external DNS precludes automatic DKIM
+  rotation. A request for the manual procedure is pending. See
+  [DOMAIN.md](../../../deployment/DOMAIN.md#first-dns-migration).
+- 6.7 and 6.10. All 49 answers and TTLs matched the saved baseline
+  across three current and four proposed nameservers. The parent still
+  delegates to the original three, with a 172800-second TTL and no DS.
+  The rollback copy is private. Recheck ACM coverage and expiry and
+  verify the closed distribution before making any change. No records,
+  key settings or delegation changed.

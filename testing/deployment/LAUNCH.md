@@ -50,7 +50,7 @@ The Compose template and check commands now also require the following inputs.
    `inapplicable` for both the applicability and result with a verified basis.
    An unresolved condition prevents launch.
 5. The strict API reviewer verifies the actual report against the same source,
-   revision and generated input. Require all 25 product operations plus internal
+   revision and generated input. Require all 26 product operations plus internal
    readiness, including the account and terms resources. Verify every variant
    and retirement case. A health check cannot supply the missing evidence.
 6. Have the authorized evidence system export the verified checks dictionary

@@ -42,7 +42,7 @@ Case names below identify examples in [the strict live plan](../../frontend/veri
 
 ## Account operations added after retirement
 
-These five v2 operations have no historical v1 counterparts. Verify them
+These six v2 operations have no historical v1 counterparts. Verify them
 against the current generated contract and live success cases. Keep them
 out of the evidence for the earlier dual release.
 
@@ -53,6 +53,7 @@ out of the evidence for the earlier dual release.
 | `DELETE /api/v2/account/` | account | erase |
 | `GET /api/v2/account/terms/` | registration | vendor-terms |
 | `POST /api/v2/account/terms/` | registration | vendor-acceptTerms |
+| `POST /api/v2/account/terms/dismissals/` | account | dismissNotice |
 
 ## Caller and distribution review
 

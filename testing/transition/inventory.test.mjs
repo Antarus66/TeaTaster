@@ -13,6 +13,7 @@ const dual = read(
   '../../openspec/changes/archive/2026-12-27-drive-api-workflows-with-hypermedia/implementation.md',
 ).split('\n');
 const ready = 'GET /api/v1/ready/';
+const dismissal = 'POST /api/v2/account/terms/dismissals/';
 const key = ({ method, path }) => method + ' ' + path;
 const current = new Set(operations.map(key));
 const overlap = current.has('GET /api/v1/session/');
@@ -45,13 +46,18 @@ function check(table, added = accounts) {
   assert.equal(table.length, 23);
   const targets = new Set(table.map(([, target]) => target));
   assert.equal(targets.size, 20);
-  assert.equal(added.length, 5);
+  assert.equal(added.length, 6);
   for (const [route, owner, name] of added) {
     assert.ok(owner && route.includes(' /api/v2/account/'));
     assert.ok(!targets.has(route), 'Duplicate operation ' + route);
     const probe = plan.find((item) => item.name === name);
     assert.ok(probe && probe.status < 300, 'Missing success case ' + name);
     assert.equal(key(probe), route);
+    if (route === dismissal) {
+      assert.equal(name, 'dismissNotice');
+      assert.equal(probe.status, 204);
+      assert.equal(probe.outcome, 'empty');
+    }
     targets.add(route);
   }
   assert.deepEqual(current, new Set([ready, ...targets, ...(overlap ? sources : [])]));
@@ -109,4 +115,12 @@ test('requires distinct account operations with matching live cases', () => {
   const changed = structuredClone(accounts);
   changed[0][2] = accounts[1][2];
   assert.throws(() => check(rows, changed));
+});
+
+test('notice dismissal requires its own first successful request', () => {
+  const others = accounts.filter(([route]) => route !== dismissal);
+  assert.throws(() => check(rows, others));
+  for (const name of ['vendor-acceptTerms', 'dismissAgain', 'dismissStale']) {
+    assert.throws(() => check(rows, [...others, [dismissal, 'account', name]]));
+  }
 });

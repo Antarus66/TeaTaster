@@ -50,6 +50,7 @@ def check(document):
             "cd frontend && node ../testing/deployment/contract.mjs",
         },
         "journeys": {
+            "node --test testing/deployment/free-wheel.test.cjs",
             "bash testing/deployment/journeys.sh 2/2",
             "cd frontend && node ../testing/deployment/free-journey.cjs",
         },
@@ -245,6 +246,7 @@ if __name__ == "__main__":
         lambda d: d["on"].update(pull_request_target={}),
         lambda d: d["on"]["pull_request"].update(paths=["frontend/**"]),
         lambda d: d["jobs"]["journeys"]["steps"].pop(),
+        lambda d: d["jobs"]["journeys"]["steps"].pop(-3),
         lambda d: d["jobs"]["contract"]["steps"][-2].update(
             run="bash testing/deployment/journeys.sh 2/2"
         ),
@@ -268,7 +270,7 @@ if __name__ == "__main__":
         except ValueError:
             continue
         raise SystemExit("Unsafe workflow accepted")
-    print("Workflow policy and fourteen denial cases passed")
+    print("Workflow policy and fifteen denial cases passed")
 
     release = {}
     for name, triggers in {

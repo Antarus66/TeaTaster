@@ -113,6 +113,24 @@ async function documentResponse(state, response, mode, status) {
   return resources[0].value;
 }
 
+async function draftLeaf({ page, phone, language }) {
+  await expect(wheel(page)).toBeVisible();
+  const compact = phone && await wheel(page).getAttribute('data-artwork') === 'shino';
+  const lemon = language === 'uk' ? 'Лимон' : 'Lemon';
+  if (!compact) return page.getByLabel(lemon, { exact: true });
+  // The compact Shino wheel opens leaf buttons in the selections pane.
+  if (await page.locator('.workspace[data-details=true]').count()) await page.locator('.switch').click();
+  await button(page, language === 'uk' ? 'Цитрусові' : 'Citrus').press('Enter');
+  return button(page, lemon);
+}
+
+async function checkDraftLeaf(state, id) {
+  const leaf = await draftLeaf(state);
+  await expect(leaf).toHaveAttribute('data-id', id);
+  await expect(leaf).toHaveAttribute('aria-pressed', 'true');
+  await expect(state.page.locator('[data-ring][aria-pressed=true]')).toHaveCount(1);
+}
+
 async function guest(state, { mode, session }, provider, header) {
   phase = 'guest';
   const { page, t, phone } = state;
@@ -139,17 +157,20 @@ async function guest(state, { mode, session }, provider, header) {
   await expect(page.locator('style[data-n-href]').first()).toBeAttached();
   await check(state);
   phase = 'draft';
-  const leaf = page.locator('svg [data-ring][role="button"]').first();
+  const leaf = await draftLeaf(state);
+  const id = await leaf.getAttribute('data-id');
+  assert.ok(id);
   await leaf.press('Enter');
   const draft = () => page.evaluate(() => JSON.parse(localStorage.getItem('tea.drafts'))?.slots.guest?.[0]);
   await expect.poll(async () => Object.keys((await draft())?.picks || {}).length).toBe(1);
   const original = await draft();
+  assert.ok(Object.hasOwn(original.picks, id));
   if (phone) await page.locator('.switch').click();
   await expect(page.getByRole('group', { name: t.ui.keep })
     .getByRole('button', { name: /GitHub|Google|Facebook/i })).toHaveCount(3);
   await visit(state, '/new-degustation', mode);
   await expect(wheel(page)).toBeVisible();
-  await expect(page.locator('[data-ring][aria-pressed=true]')).toHaveCount(1);
+  await checkDraftLeaf(state, id);
   assert.deepEqual(await draft(), original);
   assert.ok(state.assets > 0);
   await check(state);
@@ -158,6 +179,7 @@ async function guest(state, { mode, session }, provider, header) {
   // checks exercise real callback handling with a stubbed token exchange.
   phase = 'provider';
   if (header) await signIn.click();
+  else if (phone) await page.locator('.switch').click();
   const surface = header ? dialog : page.getByRole('group', { name: t.ui.keep });
   await page.route('**/accounts/*/login/', route => {
     const request = route.request();
@@ -179,7 +201,7 @@ async function guest(state, { mode, session }, provider, header) {
   ]);
   await documentResponse(state, response, mode, 200);
   await expect(button(page, t.navbar['profile-menu'])).toBeVisible();
-  await expect(page.locator('[data-ring][aria-pressed=true]')).toHaveCount(1);
+  await checkDraftLeaf(state, id);
   await check(state);
   await state.context.close();
 }

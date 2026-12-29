@@ -6,6 +6,7 @@ const { createRequire } = require('node:module');
 const { resolve } = require('node:path');
 const { readFile } = require('node:fs/promises');
 const { execFileSync } = require('node:child_process');
+const { expectedChoices, checkRendered } = require('./free-wheel.cjs');
 const local = createRequire(resolve('package.json'));
 const { chromium, expect: baseExpect } = local('@playwright/test');
 const expect = baseExpect.configure({ timeout: 20000 });
@@ -15,6 +16,7 @@ const configurations = [
   ['ua', 'uk', 'Лимон', 'Google'],
   ['cs', 'cs', 'Citron', 'Facebook'],
 ];
+const citrus = { en: 'Citrus', ua: 'Цитрусові', cs: 'Citrusy' };
 const seenAccounts = new Set();
 const providerPath = /^\/accounts\/(github|google|facebook)\/login\/$/;
 const publicPath = /^\/api\/v2\/public\/tastings\/[\w-]+\/$/;
@@ -132,9 +134,33 @@ async function checkStorage(page) {
   );
 }
 
+// Compact Shino shows one family's read-only labels at a time. Compare each
+// position with the saved leaf ID and the selected state of that ID.
+async function checkPhoneFamilies(page, draft, locale) {
+  const families = draft.wheel.root.children;
+  const buttons = page.locator('[data-tier=family][role=button]');
+  const picks = page.locator('[data-picked]');
+  await expect(buttons).toHaveCount(families.length);
+  for (const [index, family] of families.entries()) {
+    await buttons.nth(index).press('Enter');
+    const choices = family.children.flatMap((group) => group.children);
+    await expect(picks).toHaveText(choices.map((choice) => choice[locale]));
+    const selected = await picks.evaluateAll((items) => items.map((item) => item.dataset.picked));
+    expect(selected).toEqual(choices.map((choice) => String(Object.hasOwn(draft.picks, choice.id))));
+  }
+  await expect(page.locator('[data-list-note], [data-ring]')).toHaveCount(0);
+}
+
 async function journey(browser, [locale, htmlLang, lemon, provider], viewport, source) {
   const { ui, navbar, registration, memberAccount: account } = local(languagePath(locale));
-  const options = { baseURL: origin, viewport, acceptDownloads: true, serviceWorkers: 'block' };
+  const phone = viewport.width === 390;
+  const options = {
+    baseURL: origin,
+    viewport,
+    hasTouch: phone,
+    acceptDownloads: true,
+    serviceWorkers: 'block',
+  };
   const ctx = await browser.newContext(options);
   const guest = await browser.newContext(options);
   const stats = {
@@ -170,13 +196,20 @@ async function journey(browser, [locale, htmlLang, lemon, provider], viewport, s
     step('guest draft');
     await page.goto('/new-degustation');
     await expect(page.locator('html')).toHaveAttribute('lang', htmlLang);
-    await page.getByLabel(lemon, { exact: true }).press('Enter');
+    const artwork = await page.locator('svg[data-aroma-wheel]').getAttribute('data-artwork');
+    const compact = phone && artwork === 'shino';
+    if (compact) await button(page, citrus[locale]).tap();
+    const choice = compact ? button(page, lemon) : page.getByLabel(lemon, { exact: true });
+    const lemonId = await choice.getAttribute('data-id');
+    if (compact) await choice.tap();
+    else await choice.press('Enter');
     const slots = () => page.evaluate(() => JSON.parse(localStorage.getItem('tea.drafts'))?.slots);
     await expect.poll(async () => Object.keys((await slots())?.guest?.[0]?.picks || {}).length).toBe(1);
     const draft = (await slots()).guest[0];
+    verify(lemonId && Object.hasOwn(draft.picks, lemonId), 'Wrong draft selection');
     step('provider and registration');
     if (source === 'header') await button(page, navbar.signin).click();
-    else if (viewport.width === 390) await page.locator('.switch').click();
+    else if (phone) await page.locator('.switch').click();
     const choose =
       source === 'header' ? page.getByRole('dialog') : page.getByRole('group', { name: ui.keep });
     await button(choose, ui.provider.replace('{{provider}}', provider)).click();
@@ -212,8 +245,9 @@ async function journey(browser, [locale, htmlLang, lemon, provider], viewport, s
     );
     step('save tasting');
     await page.locator('#tea-choice').waitFor({ state: 'attached' });
-    if (viewport.width === 390 && !(await page.locator('#tea-choice').isVisible()))
+    if (phone && !(await page.locator('#tea-choice').isVisible())) {
       await page.locator('.switch').click();
+    }
     await text(page, ui.newTea).click();
     await page.getByLabel(ui.teaName, { exact: true }).fill(tea);
     await page.getByLabel(ui.teaType).selectOption({ index: 1 });
@@ -224,12 +258,18 @@ async function journey(browser, [locale, htmlLang, lemon, provider], viewport, s
     step('history');
     const row = page.getByRole('link', { name: tea, exact: true });
     await expect(row).toBeVisible();
-    await row.click();
+    const [detail] = await Promise.all([
+      page.waitForResponse(
+        (r) => r.request().method() === 'GET' && /^\/api\/v2\/tastings\/\d+\/$/.test(pathOf(r)),
+      ),
+      row.click(),
+    ]);
+    const { data: saved } = await detail.json();
     await page.waitForURL(/\/tastings\/\d+$/);
     step('link creation with private notes hidden');
     const privacy = button(page, ui.privacy);
-    if (viewport.width === 390) {
-      await page.locator('[data-ring]').first().waitFor({ state: 'attached' });
+    if (phone) {
+      await page.locator('svg[data-aroma-wheel]').waitFor({ state: 'attached' });
       if (!(await privacy.isVisible())) await page.locator('.switch').click();
     }
     await privacy.click();
@@ -261,10 +301,27 @@ async function journey(browser, [locale, htmlLang, lemon, provider], viewport, s
       'Private notes leaked or wrong result',
     );
     await expect(publicPage.locator('html')).toHaveAttribute('lang', htmlLang);
-    await expect(publicPage.locator('[data-ring]')).toHaveCount(142);
+    step('saved edition and selections');
+    const choices = expectedChoices(draft, saved, publicBody.data);
+    await expect(publicPage.locator('svg[data-aroma-wheel]')).toHaveAttribute(
+      'data-artwork',
+      artwork,
+    );
+    if (compact) {
+      step('read-only phone family lists');
+      await checkPhoneFamilies(publicPage, draft, locale);
+    } else {
+      const marks = publicPage.locator('[data-ring]');
+      await expect(marks).toHaveCount(choices.length);
+      checkRendered(
+        choices,
+        await marks.evaluateAll((elements) =>
+          elements.map(({ dataset: { id, ring, selected } }) => ({ id, ring, selected })),
+        ),
+      );
+    }
     const title = publicPage.getByRole('heading', { name: tea, exact: true });
-    if (viewport.width === 390 && !(await title.isVisible()))
-      await publicPage.locator('.switch').click();
+    if (phone && !(await title.isVisible())) await publicPage.locator('.switch').click();
     await expect(title).toBeVisible();
     await expect(text(publicPage, note)).toHaveCount(0);
     step('open account through navigation');
@@ -333,7 +390,9 @@ async function journey(browser, [locale, htmlLang, lemon, provider], viewport, s
     verify((await publicAfter).status() === 404, 'Deleted result remained public');
     await expect(text(publicPage, ui.unavailable)).toBeVisible();
     await expect(title).toHaveCount(0);
-    await expect(publicPage.locator('[data-ring]')).toHaveCount(0);
+    await expect(
+      publicPage.locator('[data-aroma-wheel], [data-ring], [data-picked]'),
+    ).toHaveCount(0);
     step('traffic and storage checks');
     await checkStorage(page);
     await checkStorage(publicPage);
@@ -391,8 +450,8 @@ async function verifyJourney() {
     });
     try {
       for (const viewport of [
-        { width: 1440, height: 900 },
         { width: 390, height: 844 },
+        { width: 1440, height: 900 },
       ]) {
         for (const row of configurations) {
           for (const source of ['header', 'details']) {

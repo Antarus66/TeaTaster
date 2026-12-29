@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,8 +17,8 @@ from release import (
     CHECKS,
     CONDITIONS,
     CONTROLS,
-    OPERATIONS,
     STAGING,
+    STRICT_CASES,
     _compose_launch,
     _trusted,
     decision,
@@ -181,10 +182,37 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(self.verify(item), "Approved")
             self.assertIn(name, decision(self.identity, item, verified=self.trusted))
 
-    def test_every_security_denial_and_strict_case_is_mandatory(self):
-        self.assertEqual(
-            sum(len(methods.split()) for methods in OPERATIONS.values()), 26
+    def test_strict_operations_match_the_generated_contract(self):
+        # The JS inventory independently checks this same contract against
+        # the reviewed mappings, type declarations and successful live cases.
+        program = """
+            import {operations} from './src/shared/http/validation/validators.mjs';
+            const routes = operations.map(({method, path}) => method + ' ' + path);
+            console.log(JSON.stringify([...new Set(routes)]));
+        """
+        generated = subprocess.check_output(
+            ["node", "--input-type=module", "-e", program], cwd=ROOT / "frontend"
         )
+        routes = [case for case in STRICT_CASES if " /api/" in case]
+        self.assertCountEqual(routes, json.loads(generated))
+
+    def test_acceptance_and_other_methods_cannot_replace_dismissal(self):
+        dismissal = "POST /api/v2/account/terms/dismissals/"
+        cases = self.rows["strict-api"]["observations"]
+        self.assertEqual(cases["POST /api/v2/account/terms/"], "pass")
+        del cases[dismissal]
+        self.assertIn(dismissal, self.verify(self.record))
+        cases["GET /api/v2/account/terms/dismissals/"] = "pass"
+        self.assertIn(dismissal, self.verify(self.record))
+
+    def test_strict_evidence_cannot_cross_revisions_or_generated_inputs(self):
+        for key, value in (("revision", "a" * 40), ("input_digest", "a" * 64)):
+            with self.subTest(key=key):
+                stale = self.identity | {key: value}
+                self.rows["strict-api"]["candidate"] = digest(stale)
+                self.assertEqual(self.verify(self.record), "Blocked by strict-api")
+
+    def test_every_security_denial_and_strict_case_is_mandatory(self):
         for name, row in self.rows.items():
             for case in row.get("observations", {}):
                 with self.subTest(name=name, case=case):

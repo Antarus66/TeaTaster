@@ -103,9 +103,10 @@ class RollbackTests(unittest.TestCase):
         ))
         action = "template" if record is None else "check"
         argv = ["release.py", str(self.folder), self.project, "policy-2", "rotation-3", action]
+        body = record if isinstance(record, str) else json.dumps(record)
         with (
             patch.object(sys, "argv", argv),
-            patch.object(sys, "stdin", StringIO(json.dumps(record))),
+            patch.object(sys, "stdin", StringIO(body)),
             redirect_stdout(StringIO()) as output,
         ):
             if status is None:
@@ -139,6 +140,24 @@ class RollbackTests(unittest.TestCase):
 
     def evidence(self, identity):
         return self.folder / "evidence" / release.digest(identity)
+
+    def test_duplicate_operation_in_submission_or_receipt_blocks_release(self):
+        identity = self.cli()["candidate"]
+        directory = self.evidence(identity)
+        submission = self.receipts(identity)
+        checks = directory / "checks.json"
+        private_json(checks, submission["checks"])
+        private_json(directory / "approval.json", submission["approval"])
+        self.assertEqual(self.cli(submission, status=0), "Approved")
+
+        def duplicate(text):
+            key = '"POST /api/v2/account/terms/dismissals/": '
+            self.assertEqual(text.count(key), 1)
+            return text.replace(key, key + '"failed", ' + key)
+
+        self.assert_rejected(duplicate(json.dumps(submission)))
+        checks.write_text(duplicate(checks.read_text()))
+        self.assert_rejected(submission)
 
     def test_return_to_prior_images_requires_fresh_checks_and_later_authorization(self):
         self.project = "tea-release-original"

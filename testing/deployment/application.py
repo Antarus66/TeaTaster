@@ -1,5 +1,8 @@
 """Run via manage.py shell inside the disposable candidate. No external OAuth calls."""
 import os
+from collections import Counter
+from copy import deepcopy
+from unittest import TestCase
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
@@ -8,9 +11,10 @@ from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client
+from tea.features.wheels.models import Composition, Wheel
 from tea.features.wheels.queries import export_review
 from tea.features.wheels.services import import_review, publish
-from tea.features.wheels.snapshots import named_nodes
+from tea.features.wheels.snapshots import named_nodes, source_id
 from tea.features.wheels.validators import validate_review
 from tea.models import CatalogNode, Head, ShareLink, Tasting, WheelVersion
 from tea.tests.fixtures import accepted_member, payload, profile
@@ -83,9 +87,88 @@ def oauth(provider):
     assert len(users) == 1
 
 
+# The legacy publications predate the two shared collections.
+LEGACY = (("room", 1), ("room", 2), ("lotus", 2), ("minimal", 1))
+TEA_WHEEL = {
+    "minimal": 3,
+    "lotus": 6,
+    "shino": 14,
+    "cloudy-mountains": 4,
+    "citrus": 5,
+    "ink-currents": 7,
+    "ripple-pools": 8,
+    "mountain-fan": 9,
+}
+ORIGINAL = ("Lemon", "Лимон", "Citron")
+RENAMED = ("Rehearsal", "Лимон", "Citronová kůra")
+
+
+def publication(version, lemon):
+    names = [
+        (node["en"], node["ua"], node["cs"])
+        for node in named_nodes(version.display_root)
+        if node["id"] == lemon
+    ]
+    assert len(names) <= 1
+    collection = version.shared.composition_id if version.shared_id else None
+    assert version.issued if collection else version.legacy_publication
+    return (version.edition["key"], version.revision, collection, next(iter(names), None))
+
+
+def check_publications(rows, *, edited):
+    expected = [(key, rev, None, ORIGINAL) for key, rev in LEGACY]
+    expected.extend((key, rev, "TeaWheel", ORIGINAL) for key, rev in TEA_WHEEL.items())
+    expected.append(("room", 2, "TeaRoom", ORIGINAL))
+    if edited:
+        expected.extend([("room", 2, "TeaRoom", RENAMED), ("room", 2, "TeaRoom", None)])
+    assert Counter(rows) == Counter(expected), "Unexpected publication history"
+
+
+def check_edits(publications, lemon):
+    # No other choice, order, translation or artwork may change with these edits.
+    original, renamed, retired = publications
+    expected = deepcopy(original.display_root)
+    leaf = next(n for n in named_nodes(expected) if n["id"] == lemon)
+    leaf.update(en=RENAMED[0], cs=RENAMED[2])
+    assert renamed.display_root == expected
+    parent = next(n for n in named_nodes(expected) if leaf in n.get("children", []))
+    parent["children"].remove(leaf)
+    assert retired.display_root == expected
+
+
+def history(lemon, *, edited):
+    versions = list(
+        WheelVersion.objects.select_related("issuer", "shared").order_by("pk")
+    )
+    rows = [publication(v, lemon) for v in versions]
+    check_publications(rows, edited=edited)
+    standard = Composition.objects.get(pk="TeaWheel").current_id
+    room = Composition.objects.get(pk="TeaRoom").current_id
+    current = dict(Wheel.objects.values_list("key", "current_id"))
+    head = Head.objects.get()
+    assert head.default_wheel.key == "shino"
+    assert head.current_id == current["room"]
+    assert head.current.shared_id == room
+    assert publication(head.current, lemon)[-1] == (None if edited else ORIGINAL)
+    for version, (key, _, collection, _) in zip(versions, rows, strict=True):
+        if collection == "TeaWheel":
+            assert version.shared_id == standard and current[key] == version.pk
+    if edited:
+        check_edits([v for v in versions if v.shared_id and v.shared.composition_id == "TeaRoom"], lemon)
+    else:
+        # Corrupt copies only. Never change immutable database records.
+        check = TestCase()
+        check.assertRaises(AssertionError, check_publications, rows[1:], edited=False)
+        replaced = [rows[1], *rows[1:]]
+        check.assertRaises(AssertionError, check_publications, replaced, edited=False)
+        changed = [(*rows[0][:3], (*ORIGINAL[:2], "Wrong")), *rows[1:]]
+        check.assertRaises(AssertionError, check_publications, changed, edited=False)
+    return {v.pk: (v.edition, v.shared_id, v.issuer_id) for v in versions}
+
+
 def exercise_data():
-    assert WheelVersion.objects.count() == 2
-    # The rollback removed the added catalog field. The snapshots retain all labels.
+    lemon = CatalogNode.objects.get(seed="lemon")
+    initial = history(str(lemon.pk), edited=False)
     manifest = export_review()
     assert all(v["approved"] for v in manifest["versions"])
     import_review(manifest, dry_run=True)
@@ -111,7 +194,6 @@ def exercise_data():
         assert browser.get(share)["ETag"] == etag and not ShareLink.objects.exists()
     issued = write(browser, share, {"enabled": True}, method="PATCH", HTTP_IF_MATCH=etag)
     assert issued["ETag"] != etag and issued.json()["include_notes"] is False
-    lemon = CatalogNode.objects.get(seed="lemon")
     lemon.en = "Rehearsal"
     lemon.cs = "Citronová kůra"
     renamed = publish(lemon, Head.objects.get().current_id)
@@ -121,27 +203,40 @@ def exercise_data():
     retired = publish(lemon, renamed.pk)
     assert all(n["id"] != str(lemon.pk) for n in named_nodes(retired.root))
     User.objects.create_superuser("operator")
-    verify_data()
+    assert data["wheel"] == manifest["head"]
+    return verify_data(initial, manifest["versions"])
 
 
-def verify_data():
+def verify_data(initial=None, reviewed=None):
     assert User.objects.filter(username="owner").exists()
-    assert WheelVersion.objects.count() == 4
+    lemon = CatalogNode.objects.get(seed="lemon")
+    assert lemon.retired and (lemon.en, lemon.ua, lemon.cs) == RENAMED
+    leaf = str(lemon.pk)
+    versions = history(leaf, edited=True)
     stored = export_review(stored_only=True)
     validate_review(stored, stored)
-    assert Tasting.objects.get().wheel_id != Head.objects.get().current_id
+    if initial is not None:
+        assert {pk: versions[pk] for pk in initial} == initial
+        assert stored["versions"][:len(reviewed)] == reviewed
+    tasting = Tasting.objects.select_related("wheel__shared", "wheel__issuer").get()
+    assert publication(tasting.wheel, leaf) == ("room", 2, "TeaRoom", ORIGINAL)
+    assert tasting.wheel_id != Head.objects.get().current_id
     route = "/api/v2/public/tastings/" + ShareLink.objects.get().token + "/"
     result = client().get(route)
     assert result.status_code == 200 and "notes" not in result.json()
-    assert "Citron" in str(result.json()["wheel"])
-    assert "Citronová kůra" not in str(result.json()["wheel"])
-    assert Tasting.objects.get().notes == "fixture-private-notes"
+    public = result.json()
+    assert public["wheel"] == {"revision": 2, "root": tasting.wheel.display_root}
+    assert [(g["number"], g["picks"]) for g in public["groups"]] == [
+        (1, [leaf]), (5, [leaf]),
+    ]
+    assert tasting.notes == "fixture-private-notes"
+    return source_id([versions, stored["versions"], tasting.wheel_id, public["groups"]])
 
 
 if Tasting.objects.exists():
-    verify_data()
+    fingerprint = verify_data()
 else:
     for name in settings.PROVIDERS:
         oauth(name)
-    exercise_data()
-print("Candidate application checks passed")
+    fingerprint = exercise_data()
+print("Candidate application checks passed", fingerprint)

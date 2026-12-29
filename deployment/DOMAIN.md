@@ -51,12 +51,28 @@ describes provider-managed DNS. Support offered to stop automatic key
 regeneration on request. Leave regeneration enabled pending a decision.
 Copying the current keys alone cannot protect future replies.
 
-Confirm how new selectors for SMTP and webmail will be published before
-use and how long old selectors must remain. If the owner chooses manual
-rotation, obtain provider confirmation, document who initiates replacement
-and rehearse an emergency change before delegation. Never disable signing.
-Compare both live selectors and their full TXT values against the provider
-panel again immediately before switching. Stop on any mismatch.
+On 29 December support confirmed that it cannot rotate keys automatically
+with external DNS. It does not offer CNAME targets or delegation of
+`_domainkey`. Its manual replacement can interrupt outgoing authentication.
+The provider normally replaces keys every six months. This is not a
+guaranteed overlap window.
+
+Before moving the domain, the operator must agree the procedure with
+support for both SMTP and webmail. Keep the current signing service active.
+Stopping automatic replacement requires a separate owner decision.
+
+- Confirm whether the provider can supply new selectors before activation.
+  If so, publish the public TXT records in both zones, verify every server
+  and allow cached negative responses to expire before changing signers.
+  Keep old selectors for the agreed delivery and cache window.
+- If overlap is unavailable, obtain a documented maintenance and recovery
+  procedure. Establish how to hold outbound mail and verify inbound delivery
+  during replacement. Do not rely on an estimated interruption or assume
+  that restoring an old TXT record restores the signing key.
+- Rehearse planned and emergency changes with the provider's instructions.
+  Verify both selectors and full TXT values against the provider panel,
+  test both routes above and record the next review. Stop on any mismatch.
+  Repeat the comparison immediately before switching nameservers.
 
 1. Keep the existing delegation while preparing the public Route 53 zone.
    Request the CloudFront certificate for `teawheel.com` in `us-east-1`.

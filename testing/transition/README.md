@@ -6,7 +6,7 @@ consumers can change versions. Check each release independently.
 
 The [protected release evidence](protected-release.md) records the dual
 candidate and the local decision that preceded removal. The current
-application serves the 20 original v2 operations, five subsequent account
+application serves the 20 original v2 operations, six subsequent account
 operations and the operational probe. The initial gate below uses the
 scripts at the protected revision.
 For a release after removal run the [cross-release rehearsal](../recovery/README.md)

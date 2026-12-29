@@ -1,6 +1,7 @@
 """Exercise the documented launch and restore commands on disposable projects only."""
 import json
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -35,6 +36,7 @@ class Candidate:
         self.config.update({k: 60 if k.endswith("_RATE") else 3 for k in BUDGETS})
         (self.folder / "config.json").write_text(json.dumps(self.config))
         self.stack = Deployment(self.folder, self.name)
+        self.history = None
 
     def launch(self, action, data=None, fail=False):
         result = subprocess.run([sys.executable, "-B", "deployment/launch.py", str(self.folder),
@@ -61,7 +63,11 @@ class Candidate:
     def application(self):
         output = self.compose("exec", "-T", "api", "python", "manage.py", "shell",
                               data=(HERE / "application.py").read_bytes())
-        assert b"Candidate application checks passed" in output
+        match = re.search(rb"^Candidate application checks passed ([0-9a-f]{64})$", output, re.M)
+        assert match, "Missing application evidence"
+        if self.history is None:
+            self.history = match[1]
+        assert match[1] == self.history, "Publication history changed"
 
     def check_stack(self):
         self.compose(*PROBE)
@@ -114,11 +120,30 @@ class Candidate:
                 self.sql(undo)
         self.compose(*VERIFY)
 
+    def check_pending_upgrade(self):
+        # Exercise downgrade and recovery before the irreversible
+        # 0018 catalog installation. Keep the gateway stopped.
+        self.compose("up", "--no-build", "-d", "--wait", "db")
+        run = ("run", "-T", "--rm", "--no-deps")
+        self.compose(*run, "provision")
+        for target in ("0008", "0007"):
+            self.compose(*run, "migrate", "python", "manage.py", "migrate",
+                         "tea", target, "--noinput")
+        self.sql("GRANT SELECT ON django_migrations TO tea_runtime")
+        self.compose(*run, "api", "python", "manage.py", "shell", data=b"""
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import Client
+executor = MigrationExecutor(connection)
+assert ("tea", "0007_sharelink") in executor.loader.applied_migrations
+plan = executor.migration_plan(executor.loader.graph.leaf_nodes())
+assert any(m.name == "0008_pick_intensity" and not backwards for m, backwards in plan)
+response = Client(HTTP_HOST="tea.example.test").get("/api/v1/ready/", secure=True)
+assert response.status_code == 503 and response.json() == {"ready": False}
+""")
+
     def check_recovery(self):
         self.compose("stop", "gateway")
-        self.compose("run", "-T", "--rm", "--no-deps", "migrate",
-                     "python", "manage.py", "migrate", "tea", "0007", "--noinput")
-        self.compose(*PROBE, fail=True)
         self.compose("stop", "db")
         self.compose(*PROBE, fail=True)
         self.compose("exec", "-T", "api", "python", "-m", "config.liveness")
@@ -146,6 +171,8 @@ class Candidate:
         self.launch("restore", backup, fail=True)
         self.launch("up")
         self.check_stack()
+        assert original.history is not None
+        self.history = original.history
         self.application()
         assert self.sql("SELECT count(*) FROM pg_roles WHERE rolname='tea'") == b"0"
         old = (original.folder / "RUNTIME_PASSWORD").read_bytes()
@@ -177,6 +204,7 @@ def main():
             primary.launch("check")
             primary.launch("build")
             primary.check_startup()
+            primary.check_pending_upgrade()
             primary.launch("up")
             primary.check_stack()
             print("Fresh candidate and deployment checks passed", flush=True)

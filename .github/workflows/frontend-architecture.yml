@@ -73,6 +73,8 @@ jobs:
           node-version: '24.17.0'
           package-manager-cache: false
       - run: cd frontend && npm ci
+      - name: Reject incomplete or incorrect wheel results
+        run: node --test testing/deployment/free-wheel.test.cjs
       - name: Run browser journeys (2/2) and repeat the flag-on cases
         run: bash testing/deployment/journeys.sh 2/2
       - name: Exercise registration through erasure

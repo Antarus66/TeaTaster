@@ -10,6 +10,7 @@ import stat
 import subprocess
 import sys
 
+from journal import unique
 from launch import Deployment, ROOT
 from config.deployment import domain, production_host
 
@@ -183,6 +184,7 @@ OPERATIONS = {
     "/api/v2/trash/": "GET",
     "/api/v2/trash/purges/": "POST",
     "/api/v2/account/terms/": "GET POST",
+    "/api/v2/account/terms/dismissals/": "POST",
     "/api/v2/account/": "GET DELETE",
     "/api/v2/account/export/": "GET",
 }
@@ -349,7 +351,7 @@ def _protected(path):
         metadata = os.fstat(stream.fileno())
         if metadata.st_mode & 0o077 or not stat.S_ISREG(metadata.st_mode):
             raise ValueError("protected permissions")
-        return json.load(stream)
+        return json.load(stream, object_pairs_hook=unique)
 
 
 def _compose_launch(folder, identity):
@@ -392,7 +394,8 @@ def main():
         if args.action == "template":
             print(json.dumps(template(identity), indent=2))
             return
-        status = decision(identity, json.load(sys.stdin), verified=_trusted(folder, identity))
+        submission = json.load(sys.stdin, object_pairs_hook=unique)
+        status = decision(identity, submission, verified=_trusted(folder, identity))
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
         sys.exit("Blocked by invalid candidate or checklist")
     print(status)
