@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, within } from 'storybook/test';
 import { HistoryAlbum } from '@/features/history/components/HistoryAlbum/HistoryAlbum';
+import { tiles } from '@stories/history/tiles';
 import { album } from '@stories/history/album';
 
 const [first, second] = album.results;
@@ -85,5 +86,21 @@ export const ManyAromas: Story = {
       return rect.top >= square.bottom && rect.right > square.left;
     });
     await expect(below).toBe(true);
+  },
+};
+
+export const SquareMasonry: Story = {
+  args: { results: tiles },
+  play: async ({ canvasElement }) => {
+    const cards = within(canvasElement).getAllByRole('article');
+    const [first, second, third] = cards.map((card) => card.getBoundingClientRect());
+    await expect(cards[0].querySelectorAll('.pill')).toHaveLength(40);
+
+    if (first.left === second.left) {
+      await expect(second.top).toBeCloseTo(first.bottom + 16, 0);
+    } else {
+      await expect(third.left).toBe(second.left);
+      await expect(third.top).toBeCloseTo(second.bottom + 16, 0);
+    }
   },
 };

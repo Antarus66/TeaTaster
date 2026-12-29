@@ -5,6 +5,7 @@ import { ChipList, FlavorChip, Heading, Rating, RecordCard } from '@/design-syst
 import { ProfilePreview, wheelName } from '@/design-system/organisms/ProfilePreview/ProfilePreview';
 import { countLabel, localizedLabel, tastingDate } from '@/shared/i18n/format';
 import type { TimelineData } from '@/features/history/types/history.types';
+import { useMasonry } from '@/features/history/components/HistoryAlbum/useMasonry';
 import s from '@/features/history/components/HistoryAlbum/HistoryAlbum.module.css';
 
 type Entry = TimelineData['results'][number];
@@ -66,10 +67,13 @@ function Card({ entry }: { entry: Entry }) {
 }
 
 export function HistoryAlbum({ results }: Pick<TimelineData, 'results'>) {
+  const grid = useMasonry(results);
   const cards = results.map((entry) => <Card key={entry.id} entry={entry} />);
   return (
     <div className={s.container}>
-      <div className={s.album}>{cards}</div>
+      <div ref={grid} className={s.album}>
+        {cards}
+      </div>
     </div>
   );
 }

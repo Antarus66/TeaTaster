@@ -12,6 +12,7 @@ import {
 import HistoryFilters, {
   type Filters,
 } from '@/features/history/components/HistoryFilters/HistoryFilters';
+import { tiles } from '@stories/history/tiles';
 import { album, matchesFilters } from '@stories/history/album';
 import { Timeline } from '@/features/history';
 import { calendarPage, calendarTypes, aromas } from '@stories/shell/calendar';
@@ -602,16 +603,18 @@ export const SixWeeks: Story = {
 };
 
 function AlbumPage({
+  source = album.results,
   unavailable = false,
   untracked = false,
 }: {
+  source?: typeof album.results;
   unavailable?: boolean;
   untracked?: boolean;
 }) {
   const { t } = useTranslation();
   const [query, apply] = useState<Filters>({});
   const clear = () => apply({});
-  const matches = album.results.filter((record) => matchesFilters(record, query));
+  const matches = source.filter((record) => matchesFilters(record, query));
   const results = matches.map((entry, index) => {
     if (index !== 0) return entry;
 
@@ -673,3 +676,5 @@ export const SquareAlbum: Story = {
 };
 export const AlbumUntracked: Story = { render: () => <AlbumPage untracked /> };
 export const AlbumUnavailable: Story = { render: () => <AlbumPage unavailable /> };
+
+export const SquareMasonry: Story = { render: () => <AlbumPage source={tiles} /> };
