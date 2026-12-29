@@ -85,6 +85,11 @@ fails verification. The two existing Docker contexts remain separate.
    in Ukrainian and Czech. Confirm the operator status in all three texts.
    Replace the preview's supplier and transfer paragraph with reviewed facts.
    Never copy a private environment file or a credential.
+   Keep provider removal and account erasure instructions in the final
+   privacy paragraph in each translation. Include `{privacyEmail}`, the
+   signed-in steps and a way to ask without access to the provider.
+   Check the public `/privacy#data-deletion` link without signing in.
+   It must open the instructions without sending a request for erasure.
 4. Run `node docs/legal/build.mjs --write` and review the source, manifest,
    browser and server changes together. Verify against the previous release
    with `node docs/legal/build.mjs --base <previous-commit>`. Use its hexadecimal

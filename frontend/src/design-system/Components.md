@@ -220,7 +220,9 @@ localized notice in a scrollable dialog with Escape and focus return.
 Pass `version` for an immutable document set. `LegalFooter` adds attribution
 and accepts `shared` for the public copy warning. `NoticeBody` renders the
 exact plain text, version, date and language of an entry. A missing entry
-shows an unavailable message. See Templates / Legal.
+shows an unavailable message. On the full privacy page, the final paragraph
+has the stable `#data-deletion` target. A dialog with `headingId` does not
+duplicate that target. See Templates / Legal and Pages / Notices / Privacy.
 
 Use `PaperDialog` with `open`, `onClose`, a localized `title` and `closeLabel`.
 Pass optional `description` and `decoration`, such as `<Landscape scene="plum" />`.

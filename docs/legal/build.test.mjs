@@ -112,6 +112,18 @@ function publicSources(registered = false) {
   return sources;
 }
 
+test("every published privacy translation keeps the deletion contact at the link target", () => {
+  const profile = documentSubstitutions(publicProfile(input));
+  for (const locale of ["en", "ua", "cs"]) {
+    const sources = publicSources();
+    sources[locale].privacy.push("Unrelated paragraph");
+    assert.throws(
+      () => documentsFor(candidate, sources, profile),
+      /Missing deletion contact/,
+    );
+  }
+});
+
 test("the public allowlist accepts only complete profiles with optional business details", () => {
   for (const registered of [false, true]) {
     const data = registered ? { ...input, ...business } : input;

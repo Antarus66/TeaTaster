@@ -65,6 +65,38 @@ test('twelve anonymous documents keep exact language, version and no session or 
   expect(session).toEqual([]);
 });
 
+test('deletion instructions are public without a session or an action', async ({ page }) => {
+  const unexpected = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (
+      request.method() !== 'GET' ||
+      url.pathname.startsWith('/api/') ||
+      url.pathname.startsWith('/accounts/')
+    ) {
+      unexpected.push(request.method());
+    }
+  });
+
+  for (const [query, language, wording] of [
+    ['', 'en', /erase/i],
+    ['?lang=uk', 'uk', /видалити/iu],
+    ['?lang=cs', 'cs', /výmaz/iu],
+  ]) {
+    const response = await page.goto('/privacy' + query + '#data-deletion');
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain('id="data-deletion"');
+    const target = page.locator('#data-deletion');
+    await expect(page.getByRole('article')).toHaveAttribute('lang', language);
+    await expect(target).toBeInViewport();
+    await expect(target).toContainText(wording);
+    await expect(target).toContainText(/[^ ]+@[^ ]+/);
+    expect(await page.context().cookies()).toEqual([]);
+  }
+
+  expect(unexpected).toEqual([]);
+});
+
 test('both sign-in surfaces keep a private tasting when a notice closes', async ({ page }) => {
   await page.goto('/new-degustation');
   await page.getByLabel('Lemon', { exact: true }).press('Enter');
@@ -90,6 +122,7 @@ test('both sign-in surfaces keep a private tasting when a notice closes', async 
     await page.keyboard.press('Enter');
     const modal = page.getByRole('dialog', { name: 'Privacy policy' });
     await expect(modal).toBeVisible();
+    await expect(modal.locator('#data-deletion')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
     await expect(link).toBeFocused();

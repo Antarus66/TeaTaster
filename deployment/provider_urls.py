@@ -41,7 +41,7 @@ def registration_urls(config, manifest, *, preview):
         "home": origin + "/",
         "privacy": privacy,
         "terms": origin + "/terms",
-        "deletionInstructions": privacy,
+        "deletionInstructions": privacy + "#data-deletion",
         "callbacks": {
             provider: f"{origin}/accounts/{provider}/login/callback/"
             for provider in PRODUCTION_PROVIDERS

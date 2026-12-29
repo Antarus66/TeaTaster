@@ -30,7 +30,7 @@ class ProviderRegistrationTests(unittest.TestCase):
                 "home": origin + "/",
                 "privacy": origin + "/privacy",
                 "terms": origin + "/terms",
-                "deletionInstructions": origin + "/privacy",
+                "deletionInstructions": origin + "/privacy#data-deletion",
                 "callbacks": {"github": origin + "/accounts/github/login/callback/"},
             },
         )
