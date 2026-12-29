@@ -1,3 +1,10 @@
+import type {
+  Labels,
+  Plane,
+  PaintPoint,
+  ProfileSurface,
+} from '@/design-system/profile/projection/surface';
+import { lotusSurface } from '@/design-system/wheels/designs/LotusFolio/profile/paper';
 import {
   paintMist,
   type CreateRelief,
@@ -29,23 +36,11 @@ import {
 } from '@/design-system/profile/projection/projection';
 import { leaders, type Level } from '@/design-system/profile/projection/annotations';
 
+export type { ProfileSurface } from '@/design-system/profile/projection/surface';
+
 const { green, paper, panel, ink, muted } = tokens.color;
 
 // Every face, wash and point comes from the same outer leaves as the label map.
-type Labels = Map<string, { name: string; color: string }>;
-type Plane = Geometry['planes'][number];
-
-type PaintPoint = (mark: Mark, radius: number, opacity: number) => void;
-
-export type ProfileSurface = (
-  context: CanvasRenderingContext2D,
-  projection: Projection,
-  plane: Plane,
-  labels: Labels,
-  opacity: number,
-  trace?: string,
-) => void | PaintPoint;
-
 type Drawing = ReturnType<typeof drawing> & {
   labels: Labels;
   selection: ProfileState['selection'];
@@ -284,12 +279,13 @@ export function paint(
     glaze?: Glaze;
     links?: AromaTrace;
     surface?: ProfileSurface;
+    paperTile?: HTMLImageElement;
     preview?: boolean;
     relief?: ReturnType<CreateRelief>;
     draft?: boolean;
   } = { style: 'classic' },
 ) {
-  const { style, glaze, surface, links } = appearance;
+  const { style, glaze, links } = appearance;
   const { width, height, lift, unfold } = frame;
   const { selection } = state;
   const group = 'number' in selection ? selection.number : undefined;
@@ -330,6 +326,9 @@ export function paint(
     return pearls;
   }
 
+  const surface =
+    appearance.surface ??
+    (style === 'lotus' ? lotusSurface(ctx, frame, model, appearance.paperTile) : undefined);
   const contours = style === 'classic' || style === 'minimalist' || style === 'shino';
   const mist =
     style === 'cloudy-mountains'
@@ -375,7 +374,7 @@ export function paint(
       ctx.restore();
     } else if (contours) {
       drawSurface(canvas, plane, strong, emphasis, body);
-    } else if (style !== 'brush' && style !== 'cloudy-mountains') {
+    } else if (style !== 'brush' && style !== 'cloudy-mountains' && style !== 'lotus') {
       const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;
       const opacity = weight * reveal * (!group && model.planes.length > 1 ? 1 - 0.64 * flat : 1);
       paintSurface(ctx, frame, style, points, trace ? [] : plane.outline, tint, opacity);

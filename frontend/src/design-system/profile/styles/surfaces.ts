@@ -9,7 +9,7 @@ type Style = Exclude<
   TastingStyle,
   'classic' | 'minimalist' | 'shino' | 'cloudy-mountains' | 'citrus'
 >;
-const { paper, ink, muted, star } = tokens.color;
+const { paper, muted, star } = tokens.color;
 const steps = (count: number, at: (t: number) => Vertex) =>
   Array.from({ length: count + 1 }, (_, i) => at(i / count));
 
@@ -72,17 +72,6 @@ function tools(ctx: CanvasRenderingContext2D, frame: Projection, opacity: number
 }
 
 type Brushes = ReturnType<typeof tools>;
-
-function petal({ line, wash }: Brushes, point: ProfilePoint, color: string) {
-  const mid = edge('lotus', point, 0, 0);
-  const surface = wash(mid, point, [star, color, paper, color]);
-  const curve = (u: number) => steps(28, (t) => edge('lotus', point, t, u));
-  line([...curve(-1), ...curve(1).reverse()], muted, 1.3, 0.9, surface);
-
-  for (const u of [-0.8, -0.52, -0.24, 0, 0.24, 0.52, 0.8]) {
-    line(curve(u), u === 0 ? ink : muted, u === 0 ? 1.1 : 0.6, u === 0 ? 0.66 : 0.43);
-  }
-}
 
 function paperFan({ line, wash }: Brushes, p: ProfilePoint, color: string) {
   const pivot = polar(0, 0, p.y - 40);
@@ -149,7 +138,7 @@ function pool(
 export function paintSurface(
   ctx: CanvasRenderingContext2D,
   frame: Projection,
-  style: Exclude<Style, 'brush'>,
+  style: Exclude<Style, 'brush' | 'lotus'>,
   points: readonly ProfilePoint[],
   outline: readonly Vertex[],
   color: (id: string) => string,
@@ -169,28 +158,5 @@ export function paintSurface(
     const pigment = color(point.id);
 
     if (style === 'folds') paperFan(brushes, point, pigment);
-    else petal(brushes, point, pigment);
-  }
-
-  const height = points[0].y;
-
-  if (style === 'lotus') {
-    const root = polar(0, 0, height - 29);
-
-    for (let i = 0; i < 15; i++) {
-      const tip = polar((i * turn) / 15, 14 + 3 * (i % 3), height - 4 + 5 * Math.sin(i * 2));
-      brushes.line([root, tip], star, 1.4, 0.84);
-      brushes.line(
-        steps(10, (t) => ({
-          ...tip,
-          x: tip.x + 2.6 * Math.cos(turn * t),
-          y: tip.y + 2.6 * Math.sin(turn * t),
-        })),
-        star,
-        1,
-        1,
-        paper,
-      );
-    }
   }
 }
