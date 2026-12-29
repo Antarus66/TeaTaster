@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 // Reviewed stock compositions in the disposable database. Do not infer the
 // expected size from either the anonymous response or the rendered elements.
 const rings = {
-  TeaWheel: { outer: 136 },
+  TeaWheel: { outer: 128 },
   TeaRoom: { outer: 120, taste: 10, character: 12 },
 };
 

@@ -101,6 +101,24 @@ The six jobs share the work across independent runners.
 
 ## Database and worker checks
 
+Before the first managed migration, confirm the target database and
+inspect its current schema and migration history with read-only access.
+[Migration 0032](../backend/tea/migrations/0032_remove_obsolete_teawheel.py)
+can delete tastings attached to obsolete TeaWheel publications. Its
+deletion query does not distinguish test data from user data.
+
+- For an empty database, record the empty state and verify the fresh
+  installation against the new catalog.
+- For an existing installation with 0032 pending, keep writes stopped.
+  Check the existing publications and linked tastings, including archived
+  and trashed records. Include current versions if the old composition
+  will be replaced. Verify the backup and rehearse on an isolated copy.
+  Compare tasting, sharing and history records before and after the
+  migration. Stop if records would be lost or their status is unknown.
+  Resolve preservation with the owner before running on the real database.
+- For a database that already applied 0032, verify the recorded history.
+  Do not repeat the removal or change the migration record manually.
+
 Compose uses the local database. A managed job needs TEA_DATABASE=neon and
 a direct TEA_NEON_HOST with a verified CA and hostname. The backend refuses
 a pooler or an incomplete profile. Each worker checks pending migrations

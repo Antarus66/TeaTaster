@@ -116,8 +116,8 @@ def oauth(provider):
     assert len(users) == 1
 
 
-# The legacy publications predate the two shared collections.
-LEGACY = (("room", 1), ("room", 2), ("lotus", 2), ("minimal", 1))
+# After 0032 only the original TeaRoom publications predate the collections.
+LEGACY = (("room", 1), ("room", 2))
 TEA_WHEEL = {
     "minimal": 3,
     "lotus": 6,

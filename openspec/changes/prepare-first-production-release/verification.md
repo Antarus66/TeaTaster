@@ -218,3 +218,26 @@ records, the v2 cursor, receipt replay and read-only rollback. See the
 and [browser results](../verify-public-launch-readiness/verification.md#verification-on-dae5f4f6).
 Require a new green run on the combined head and repeat the checks on
 protected main. A passing local test cannot replace either run.
+
+### Updated catalog from `c14e960f`
+
+The catalog on main changed while the release checks ran. The earlier
+counts above describe their original revisions. The integrated checkout
+at `e9f4461c` contains main's complete upgrade harness, including the
+separate timeline profile checks. No migration or product code was
+modified to accommodate the release tests.
+
+A disposable PostgreSQL 17 database applied migration 0032 and seeded
+11 publications. Only the two original Room publications remain outside
+the shared collections. All eight TeaWheel publications and the shared
+TeaRoom publication retained the reviewed revisions and translations.
+Renaming and retiring the test leaf produced only the two expected new
+Room publications. The resulting total was 13. The probe rolled back
+the edits and removed its test database.
+
+The free journey checks 128 TeaWheel aromas against the saved and public
+results. TeaRoom retains 120, 10 and 12 choices in its three rings. All
+four wheel tests passed, including a matching but obsolete 136-aroma
+fixture. The [first migration check](../../../deployment/HOSTING.md#database-and-worker-checks)
+applies before task 2.2. The disposable run supplies no evidence about
+records in the managed database.
