@@ -46,7 +46,7 @@ def verify_wheel_catalog(connection):
     assert connection.execute("""
         SELECT count(*), count(DISTINCT key)
         FROM tea_sensorydescriptor
-    """).fetchone() == (237, 237)
+    """).fetchone() == (204, 204)
     assert connection.execute("""
         SELECT count(*) FROM tea_pick p
         LEFT JOIN tea_sensorydescriptor d ON p.node_id=d.id WHERE d.id IS NULL
@@ -65,12 +65,21 @@ def verify_wheel_catalog(connection):
         SELECT (SELECT count(*) FROM tea_placement WHERE composition_id='TeaWheel'),
                (SELECT count(*) FROM tea_compositionversion),
                (SELECT count(*) FROM tea_wheeloperation)
-    """).fetchone() == (60, 2, 0)
+    """).fetchone() == (48, 2, 0)
     assert connection.execute("""
         SELECT (SELECT count(*) FROM tea_placement WHERE composition_id='TeaRoom'),
                (SELECT count(*) FROM tea_familymembership),
+               (SELECT count(DISTINCT descriptor_id) FROM tea_familymembership),
                (SELECT count(*) FROM tea_membershiparchive)
-    """).fetchone() == (28, 278, 1)
+    """).fetchone() == (28, 270, 204, 0)
+    # The two compositions share 66 descriptors. A total alone can hide a
+    # missing aroma in one composition and an extra membership in the other.
+    assert connection.execute("""
+        SELECT p.composition_id, count(*), count(DISTINCT m.descriptor_id)
+        FROM tea_familymembership m
+        JOIN tea_placement p ON p.id=m.placement_id
+        GROUP BY p.composition_id ORDER BY p.composition_id
+    """).fetchall() == [("TeaRoom", 142, 142), ("TeaWheel", 128, 128)]
     assert connection.execute("""
         SELECT (SELECT count(*) FROM tea_descriptordecision),
                (SELECT count(*) FROM tea_sensorydescriptor WHERE canonical_id IS NOT NULL),

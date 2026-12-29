@@ -269,3 +269,25 @@ records in the managed database.
   step. No timeout or baseline changed.
 
 The release checks must use fresh evidence for the protected main revision.
+
+### Managed database rehearsal
+
+[Run 52575333040](https://github.com/Antarus66/TeaTaster/actions/runs/52575333040)
+on `be8e73da` rejected the database group. Running the same three groups
+locally isolated the failure to `testing/deployment/role_fixture.py`.
+The release tests still expected the old descriptor, placement and archive
+counts. The catalog checks in `verify_wheel_catalog` now match the reviewed
+0032 inventory. They also verify 142 distinct TeaRoom members and 128
+distinct TeaWheel members with 204 distinct descriptors across both.
+The migration, backup and runtime identities run the same read checks.
+
+The isolated PostgreSQL 17 retest passed setup, atomic grants, reader
+restrictions and runtime access. The synthetic restore and two removal
+passes also passed. No permissions, migrations, production settings or
+data changed. This does not verify the actual Neon roles.
+
+The combined gateway rerun on `be8e73da` passed 175 journeys, all 13
+additional flag cases and all four provider combinations. The separate
+frontend and design runs covered 790 unit tests, 822 Storybook checks
+and 19 boards. The latest source check also passed after the tracking
+test adjustment. These local runs do not authorize deployment.
