@@ -15,9 +15,11 @@ from costs import estimate, pressure
 from journal import unique
 
 if __package__:
-    from . import inspection
+    from . import inspection, edge_jobs, recovery_jobs
 else:
     import inspection
+    import edge_jobs
+    import recovery_jobs
 
 HEX = r"[a-f0-9]{64}"
 LABEL = r"[a-zA-Z0-9._-]{1,80}"
@@ -211,6 +213,10 @@ OPERATIONS = {
     "setup_receipt": (("provision|migrate", HEX), inspection.setup_receipt),
     "observe": (("|".join(inspection.OBSERVATIONS), HEX, int), inspection.observe),
     "ready": ((HEX,), inspection.ready),
+    "smoke": ((HEX,), edge_jobs.smoke),
+    "fenced": ((HEX,), edge_jobs.fenced),
+    "recovery": ((HEX,), recovery_jobs.recovery),
+    "verify_backup": ((dict,), recovery_jobs.verify_backup),
     "compatible": ((HEX, "publish|rollback"), inspection.compatible),
     "authority": ((r"[1-9][0-9]*", "publish|rollback", HEX, HEX), authority),
 }

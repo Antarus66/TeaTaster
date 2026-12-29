@@ -269,6 +269,7 @@ class SiteChecks(unittest.TestCase):
         self.assertEqual(self.site.allowances(), self.results["allowances"])
 
     def test_gate_race_and_failed_setup(self):
+        self.site.reviewed(REV)
         self.assertFalse(self.site.verify_backup({}))
         with self.assertRaises(ValueError):
             self.site.setup("provision", "image", "digest", "12")
@@ -461,6 +462,7 @@ class SiteChecks(unittest.TestCase):
             self.site.start_private({"serviceName": "tea"})
         self.aws["lightsail"].create_container_service_deployment.assert_not_called()
         self.assertFalse(self.site.authority_current({}, {}))
+        self.site.reviewed(REV)
         self.gate("opening")
         self.assertFalse(self.site.smoke("key"))
         self.results["smoke"] = True

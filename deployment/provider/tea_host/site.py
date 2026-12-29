@@ -228,7 +228,7 @@ class Site:
         state, _ = self.gate()
         return (
             state["mode"] == "closed"
-            and self.job("fenced", state["deployment"]) is True
+            and self._reviewed_job("fenced", state["deployment"]) is True
         )
 
     def _require_drain(self):
@@ -244,7 +244,7 @@ class Site:
         return self.prepare and self.job("empty", database) is True
 
     def verify_backup(self, receipt):
-        return self.prepare and self.job("verify_backup", receipt) is True
+        return self.prepare and self._reviewed_job("verify_backup", receipt) is True
 
     def setup(self, job, image, image_digest, run):
         require(job in ("provision", "migrate"))
@@ -311,7 +311,7 @@ class Site:
         return self._reviewed_job("ready", digest(identity)) is True
 
     def verify_recovery(self, identity):
-        return self.job("recovery", digest(identity)) is True
+        return self._reviewed_job("recovery", digest(identity)) is True
 
     def compatible(self, identity, action):
         return self._reviewed_job("compatible", digest(identity), action) is True
@@ -334,4 +334,4 @@ class Site:
         require(not self.prepare)
         state, _ = self.gate()
         require(state["mode"] == "opening" and time.time() < state["expires"])
-        return self.job("smoke", key) is True
+        return self._reviewed_job("smoke", key) is True
