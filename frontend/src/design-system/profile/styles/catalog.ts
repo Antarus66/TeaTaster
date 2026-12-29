@@ -56,6 +56,14 @@ export const previewDrawing = {
 export function stockName(edition: Partial<WheelEdition>, t: TFunction) {
   if (edition.key === 'lotus' && edition.name === 'Lotus folio') return t('styleGallery.lotus');
 
+  if (edition.key === 'citrus' && edition.name === wheelDesigns.citrus.name) {
+    return t('styleGallery.citrus');
+  }
+
+  if (edition.key === 'shino' && edition.name === wheelDesigns.shino.name) {
+    return t('styleGallery.shino');
+  }
+
   if (resolveDrawing(edition) === 'cloudy-mountains' && edition.name === 'Cloudy Mountains') {
     return t('styleGallery.cloudyMountains');
   }
