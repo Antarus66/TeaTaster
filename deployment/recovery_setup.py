@@ -146,9 +146,34 @@ def render(bucket, journal, parameter, alert, database):
                 "Type": "String",
                 "AllowedValues": ["DISABLED", "ENABLED"],
                 "Default": "DISABLED",
-            }
+            },
+            "AlarmOwner": {
+                "Type": "String",
+                "AllowedValues": ["Existing", "Monitor"],
+                "Description": "Reuse a verified Fresh alarm or create one in this stack.",
+            },
+        },
+        "Conditions": {
+            "CreateAlarm": {"Fn::Equals": [{"Ref": "AlarmOwner"}, "Monitor"]}
         },
         "Resources": {
+            "Missing": {
+                "Type": "AWS::CloudWatch::Alarm",
+                "Condition": "CreateAlarm",
+                "Properties": {
+                    "AlarmName": {"Fn::Sub": "${AWS::StackName}-Fresh"},
+                    "ActionsEnabled": True,
+                    "Namespace": "TeaTaster/Recovery",
+                    "MetricName": "Fresh",
+                    "Statistic": "Minimum",
+                    "Period": 7200,
+                    "EvaluationPeriods": 1,
+                    "ComparisonOperator": "LessThanThreshold",
+                    "Threshold": 1,
+                    "TreatMissingData": "breaching",
+                    "AlarmActions": [alert],
+                },
+            },
             "MonitorRole": {
                 "Type": "AWS::IAM::Role",
                 "Properties": {
