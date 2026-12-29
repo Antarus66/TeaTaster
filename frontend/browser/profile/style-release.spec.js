@@ -67,6 +67,7 @@ test('disabling the picker preserves a draft and its selected artwork', async ({
   await expect(trigger).toHaveAccessibleName(/Lotus/);
   const profile = page.getByRole('tab').nth(1);
   await profile.click();
+  await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-surface', 'veined-paper');
   await expect(page.locator('[data-ready="2d"]')).toBeVisible();
   await trigger.click();
   await expect(page.getByRole('dialog')).toBeVisible();
