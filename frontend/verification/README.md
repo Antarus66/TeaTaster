@@ -93,6 +93,8 @@ for that board. Combinations of partial matches are invalid. The new guest
 landing uses its own reviewed Linux reference. Its alternate frame records
 two one-level blue channel differences on the Ripple pools wheel from
 [run 52627836654](https://github.com/Antarus66/TeaTaster/actions/runs/52627836654/job/162858606798).
+A second complete frame differs only at one of those positions. See
+[run 52638751883](https://github.com/Antarus66/TeaTaster/actions/runs/52638751883/job/162894976217).
 The alternate pixels from the previous guest wheel have been retired. Keep
 the reference PNGs and checksums intact.
 
