@@ -56,21 +56,21 @@ visible and inspect diagnostics locally without copying raw logs or tokens.
 
 ## Minimalist publication review
 
-Reviewed the wheels feature at `0afaa21`. Run the [two backend modes and
-populated upgrade](README.md#minimalist-publications). Only the management
-command performs stock upgrades or restoration. Existing administrative
+Run the [backend checks and populated upgrade](README.md#minimalist-publications).
+Migration 0032 removes superseded TeaWheel data. The seed command installs
+the current collection on an empty database. Existing administrative
 permissions still govern composition edits, publication and default changes.
 There is no new HTTP write or permission. No new exception or skip applies.
 
 | Design question | Decision and evidence |
 | --- | --- |
-| Responsibility | `seed_wheel` delegates the successor to `seeding.flowing.update_minimalist`. The first run exposed LAYER on the new top-level module. Moving it under the seeding package restored boundary checks and retained the migration's public import. |
-| Configuration | The original fixture supplies labels and identity. The ordered successor fixture supplies the groupings and colors. `wheel_contract.flowing_tree` checks both fixture digests and each published node. |
-| Compatibility | `review_minimalist_upgrade` keeps a pending draft, history and grant through the change. It asserts exact private replay and anonymous read, rejects Lychee on the successor, and preserves both publications on rollback. |
+| Responsibility | `seed_wheel` delegates publication to `seeding.standard.install_fresh`. |
+| Configuration | `wheel_contract.standard_tree` checks the approved seed digest, gallery preview and published nodes. |
+| Compatibility | `review_minimalist_upgrade` checks direct publication, repeated seeding and exact replay after changing the default. The composition tests check removal of obsolete publications and linked test tastings. |
 | Interface size | `queries.free_editions` fetches revision with the existing descriptors. `EditionTests` checks three current-read queries. The sharing projection retains only revision and root. |
 | Transport independence | `publish_wheel` uses domain validation and locks Head then Wheel in the transaction. `CompetingPublicationTests` exercises simultaneous updates and an editor holding the head lock. |
 | Shared policy | `WheelVersion.selectable` and the editable wheel use `validators.supports_artwork`. `FlowingTests` checks mismatched versions, style and key, malformed nesting, hidden options and premium protection. |
-| Simplicity | Existing ordered membership rows support both hierarchies. `FlowingTests` verifies shared rows survive the update and partial writes roll back, so no additional tables or destructive migration are needed. |
+| Simplicity | The eight designs share a single composition and 128 ordered memberships. |
 
 ## Wheel names and production availability
 
@@ -100,7 +100,7 @@ descriptor. There is no new HTTP resource, role or verification exemption.
 | Review | Decision and evidence |
 | --- | --- |
 | Responsibility | `seed_wheel` invokes `initialize_citrus` after the existing updates. `CitrusTests` checks repeated initialization after administrative edits and publication. |
-| Configuration | The Citrus seed freezes labels, colors and ordered seed keys. `wheel_contract.citrus_tree` independently reconstructs them from the two earlier reviewed fixtures with Citrus family IDs. |
+| Configuration | All stock Citrus labels, colors and ordered seed keys come from the same TeaWheel source as Glazed Cup. |
 | Compatibility | `WheelAdmissionTests` saves explicit and unset intensities, changes the default and publication, then checks owner isolation, exact replay and the anonymous response. The upgrade probe checks older grants and a pending draft. |
 | Interface | `CitrusTests` checks three current-read queries and one pinned-read query. Sharing exposes only the revision and root of the wheel. The superuser form uses the existing permissions and CSRF checks. |
 | Transport independence | The seed, publisher and visibility service share the Head lock. `ConcurrentCitrusTests` runs two initializers. A simulated publication failure rolls back new rows and preserves visibility. |

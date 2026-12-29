@@ -47,7 +47,7 @@ async function offer(project, call, initial) {
   assert.equal(wheel.revision, 5);
   assert.deepEqual(validateWheel(wheel, true), validateWheel(initial, true));
   assert.equal(wheel.root.children.length, 16);
-  assert.equal(wheel.root.children.flatMap((family) => family.children).length, 44);
+  assert.equal(wheel.root.children.flatMap((family) => family.children).length, 32);
   assert.deepEqual(
     envelope(await call('vendor-citrusPinned', { id, accept: vendor }), links),
     wheel,
@@ -62,7 +62,7 @@ async function offer(project, call, initial) {
   return wheel;
 }
 
-async function save(call, wheel, original) {
+async function save(call, wheel, foreignId) {
   const choices = wheel.root.children[3].children[0];
   const mandarin = choices.children.find((note) => note.en === 'Mandarin').id;
   const tea = (await call('citrusTeas')).results[0].id;
@@ -78,11 +78,10 @@ async function save(call, wheel, original) {
       { number: 4, picks: [mandarin] },
     ],
   };
-  const foreign = original.root.children[3].children.find((note) => note.en === 'Lychee');
 
   for (const [name, node] of [
     ['citrusSubgroup', choices],
-    ['citrusForeign', foreign],
+    ['citrusForeign', { id: foreignId }],
   ]) {
     await call(name, { body: { ...body, groups: [{ number: 1, picks: [node.id] }] } });
   }
@@ -94,9 +93,9 @@ async function save(call, wheel, original) {
   return { id: receipt.id, groups: body.groups };
 }
 
-export async function exerciseCitrus(project, call, initial, original) {
+export async function exerciseCitrus(project, call, initial, foreignId) {
   const wheel = await offer(project, call, initial);
-  const { id, groups } = await save(call, wheel, original);
+  const { id, groups } = await save(call, wheel, foreignId);
   // Withdraw Citrus only after restoring the initial publication's wheel.
   assert.ok(Number.isSafeInteger(initial.id) && initial.id > 0);
   const invalid = await configure(

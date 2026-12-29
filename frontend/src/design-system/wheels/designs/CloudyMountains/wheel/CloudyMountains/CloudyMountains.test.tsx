@@ -15,8 +15,8 @@ it('pins the measured Morning mist angles to the stock tree', () => {
   const leaves = families.flatMap(({ parts }) => parts.flatMap((part) => part.leaves));
   expect([well, split, rim]).toEqual([126, 257, 426]);
   expect(families[2].angle).toBeCloseTo(0, 9);
-  expect(leaves.find(({ node }) => node.id === 'lemon')?.angle).toBeCloseTo(19.280649, 5);
-  expect(leaves.find(({ node }) => node.name === 'Orchid')?.angle).toBeCloseTo(5.89355, 5);
+  expect(leaves.find(({ node }) => node.id === 'lemon')?.angle).toBeCloseTo(18.58125, 5);
+  expect(leaves.find(({ node }) => node.name === 'Orchid')?.angle).toBeCloseTo(-1.30625, 5);
 });
 
 it.each(['en', 'ua', 'cs'])(
@@ -50,8 +50,8 @@ it.each(['en', 'ua', 'cs'])(
     expect(images[0].parentElement?.getAttribute('pointer-events')).toBe('none');
     expect(images[0].parentElement?.getAttribute('aria-hidden')).toBe('true');
     expect(container.querySelectorAll('[data-tier=family]')).toHaveLength(16);
-    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(44);
-    expect(container.querySelectorAll('[data-ring=outer]')).toHaveLength(136);
+    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(32);
+    expect(container.querySelectorAll('[data-ring=outer]')).toHaveLength(128);
     const lemon = container.querySelector('[data-id=lemon]');
     const group = container.querySelector('[data-id=group-3-0]');
 
@@ -91,9 +91,9 @@ it.each(['en', 'ua', 'cs'])(
     expect(compactGroup.getAttribute('aria-pressed')).toBe('false');
 
     if (language === 'en') {
-      const dried = container.querySelector('[aria-label="Dried fruit"]');
+      const dried = container.querySelector('[data-id="family-5"]');
       expect(dried?.querySelectorAll('textPath')).toHaveLength(2);
-      expect(dried?.textContent).toBe('DRIED FRUIT');
+      expect(dried?.textContent).toBe('DRIED FRUIT & PRESERVES');
     }
   },
 );
@@ -114,7 +114,7 @@ it('keeps read-only aromas available even when the landscape cannot load', () =>
   fireEvent.click(family);
   expect(family.getAttribute('role')).toBe('img');
   expect(container.querySelectorAll('image,[data-ring][role=button]')).toHaveLength(0);
-  expect(container.querySelectorAll('[data-ring][role=img]')).toHaveLength(136);
+  expect(container.querySelectorAll('[data-ring][role=img]')).toHaveLength(128);
 });
 
 it.each(['en', 'ua', 'cs'])(
@@ -141,14 +141,14 @@ it.each(['en', 'ua', 'cs'])(
         ),
       );
     const expected = read();
-    expect(expected).toHaveLength(196);
+    expect(expected).toHaveLength(176);
     rerender(view('cloudy-mountains'));
     expect(read()).toEqual(expected);
     expect(container.querySelectorAll('[data-tier=note][role=button][tabindex="0"]')).toHaveLength(
-      136,
+      128,
     );
     expect(
       container.querySelectorAll('[data-tier=group][role=img], [data-tier=family][role=img]'),
-    ).toHaveLength(60);
+    ).toHaveLength(48);
   },
 );

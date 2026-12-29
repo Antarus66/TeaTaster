@@ -332,7 +332,7 @@ The Flowing hues publication of Glazed Cup SHALL use Pearl trails for Taste prof
 
 #### Scenario: Inspect a current or saved tasting
 - **WHEN** a guest or member inspects a live Glazed Cup tasting or an owner reopens the same saved tasting after the default wheel changes
-- **THEN** the two views use the selected artwork and the original 16 families, 136 aromas, sector positions and colors
+- **THEN** the two views use the selected artwork and the original 16 families, 128 aromas, sector positions and colors
 - **AND** Full wheel and the tasting's picks, intensities and brewing information remain unchanged
 
 #### Scenario: Open a public Glazed Cup result

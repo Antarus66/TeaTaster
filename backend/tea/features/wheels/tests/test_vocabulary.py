@@ -18,13 +18,13 @@ class VocabularyTests(TestCase):
 
     def test_inventory(self):
         descriptors = SensoryDescriptor.objects
-        self.assertEqual(descriptors.count(), 237)
-        self.assertEqual(Family.objects.count(), 104)
+        self.assertEqual(descriptors.count(), 204)
+        self.assertEqual(Family.objects.count(), 76)
         self.assertEqual(descriptors.filter(descriptor_type="texture").count(), 5)
         self.assertEqual(descriptors.filter(descriptor_type="taste").count(), 5)
         self.assertEqual(descriptors.filter(descriptor_type="character").count(), 12)
         self.assertEqual(descriptors.filter(en="Lime").count(), 2)
-        self.assertEqual(len(set(descriptors.values_list("key", flat=True))), 237)
+        self.assertEqual(len(set(descriptors.values_list("key", flat=True))), 204)
         self.assertEqual(classification(None, "taste"), ("taste", True))
         with self.assertRaises(ValidationError):
             classification(None, "taste", legacy=True)

@@ -12,7 +12,7 @@ from ..models import (
     WheelFamily,
     WheelVersion,
 )
-from ..queries import read_seed
+from ..queries import read_migration_fixture
 from ..services import publish_wheel
 from ..snapshots import source_id
 from ..types import CITRUS, CITRUS_REVISION
@@ -23,7 +23,7 @@ PRINT = "941b766f74a28c8f12a823b8564c390065b4875f3635e19ff763292c14539663"
 
 
 def _categories():
-    families = read_seed(CITRUS)
+    families = read_migration_fixture(CITRUS)
     if source_id(families) != PRINT:
         raise ValidationError("Check the approved Citrus vocabulary.")
     for i, family in enumerate(families):

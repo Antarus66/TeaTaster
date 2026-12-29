@@ -7,7 +7,7 @@ const edition: Row = {
   id: 'minimalist',
   collection: 'TeaWheel',
   name: 'Glazed Cup',
-  source: 'TeaWheel · 136',
+  source: 'TeaWheel · 128',
   aliases: ['Flowing hues'],
   stories: { wheel: 'live--glazed', profile: 'live--plan', tower: 'live--tower' },
 };
@@ -20,7 +20,7 @@ test('model sorts canonical names and combines aliases, sources, story and varia
     ' GLAZED CUP ',
     ' flowing Hues ',
     'TeaWheel',
-    '136',
+    '128',
     'live--PLAN',
     'Minimalist',
   ]) {

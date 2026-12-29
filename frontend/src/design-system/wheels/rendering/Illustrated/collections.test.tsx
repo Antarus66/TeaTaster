@@ -28,7 +28,7 @@ test('published family keys retain their motif across installations, ordering an
 });
 
 for (const [name, tree, outer, inner] of [
-  ['TeaWheel', flowingTree, 136, 0],
+  ['TeaWheel', flowingTree, 128, 0],
   ['TeaRoom', profileTree, 120, 22],
 ] as const) {
   test.each(['brush', 'lotus', 'ripple', 'folds'] as const)(

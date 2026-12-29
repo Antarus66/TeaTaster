@@ -117,7 +117,7 @@ class WheelAdmissionTests(TestCase):
         choose_default(wheel.pk)
         old = wheel.current
         body = self.body | {"wheel": old.pk}
-        for seed in ("flowing-family-0", "flowing-group-0-0", "sample-3-17"):
+        for seed in ("flowing-family-16", "flowing-group-16-0", "lime"):
             invalid = CatalogNode.objects.get(seed=seed)
             groups = [{"number": 1, "picks": [str(invalid.pk)]}]
             self.assertEqual(self.send(body | {"groups": groups}).status_code, 400)
@@ -130,7 +130,7 @@ class WheelAdmissionTests(TestCase):
         link = ShareLink.objects.create(tasting=tasting)
         choose_default(Wheel.objects.get(key="shino").pk)
         set_availability(wheel.pk, False)
-        CatalogNode.objects.filter(seed="flowing-family-0").update(en="New greens")
+        CatalogNode.objects.filter(seed="flowing-family-16").update(en="New greens")
         changed = publish_wheel(wheel.pk)
         self.assertNotEqual(changed.root, old.root)
         retried = self.send(body)

@@ -1,3 +1,4 @@
+import { rimLines } from '@/shared/models/wheel';
 import { Fragment } from 'react';
 
 import { ArcLabel } from '@/design-system';
@@ -17,7 +18,7 @@ export function Heading({ position, radius, compact, label }: HeadingProps) {
   const tight = compact && label.length * 16 > span * radius - 18;
   const size = tight ? 28 : compact ? 32 : 21.5;
   const reverse = Math.cos(position.angle * radians) < 0;
-  const lines = tight && label.split(' ').length === 2 ? label.split(' ') : [label];
+  const lines = rimLines(label, tight);
 
   return lines.map((line, index) => {
     const arc = radius + (lines.length - 1 - index * 2) * (reverse ? -16 : 16);

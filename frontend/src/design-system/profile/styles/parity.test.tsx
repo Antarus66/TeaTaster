@@ -179,7 +179,7 @@ test.each(['en', 'ua', 'cs'])(
     rerender(view(358));
     expect(container.querySelectorAll('[data-ring=outer]')).toHaveLength(0);
     expect(container.querySelectorAll('[data-tier=family]')).toHaveLength(16);
-    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(44);
+    expect(container.querySelectorAll('[data-tier=group]')).toHaveLength(32);
   },
 );
 

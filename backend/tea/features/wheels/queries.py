@@ -181,6 +181,12 @@ def management_rows(head):
     return rows
 
 
+def read_migration_fixture(name):
+    """Read the frozen inputs used by the pre-0032 migration chain."""
+    directory = Path(apps.get_app_config("tea").path) / "migrations" / "fixtures"
+    return json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))
+
+
 def read_seed(name):
     directory = Path(apps.get_app_config("tea").path) / "seed"
     return json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))

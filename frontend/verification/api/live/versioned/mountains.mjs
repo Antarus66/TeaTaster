@@ -57,7 +57,7 @@ export async function checkMountains({
   login,
   owner,
   wheel,
-  original,
+  foreignId,
   cup,
   body,
 }) {
@@ -80,15 +80,14 @@ export async function checkMountains({
   assert.equal(cloud.id, id);
   assert.deepEqual({ id, ...cloud.edition }, option);
   assert.deepEqual(cloud.root, cup.root);
-  assert.equal(validateWheel(cloud, true).size, 136);
+  assert.equal(validateWheel(cloud, true).size, 128);
   const fruit = cloud.root.children[3];
-  const lychee = original.root.children[3].children.find((node) => node.en === 'Lychee');
   const draft = { ...body, wheel: id, draft_id: randomUUID() };
 
   for (const [variant, node] of [
     ['cloudFamily', fruit],
     ['cloudGroup', fruit.children[0]],
-    ['cloudForeign', lychee],
+    ['cloudForeign', { id: foreignId }],
   ]) {
     await read('save', variant, { body: { ...draft, groups: [{ number: 1, picks: [node.id] }] } });
   }

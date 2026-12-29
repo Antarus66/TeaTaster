@@ -33,10 +33,9 @@ design, revision and historical translation sources. The report aggregates
 saved observations across infusions,
 including trash. It omits owner and tasting identities and private notes.
 
-In the original fixture, TeaWheel has 136 choices and TeaRoom has 142.
-The 48 shared UUIDs count once, giving 230 active choices. Seven more
-appear only in historical material. The 237 physical descriptors initially
-represent 237 meanings. A merge retains the physical rows as well as all
+In a fresh installation, TeaWheel has 128 choices and TeaRoom has 142.
+The 66 shared UUIDs count once, giving 204 descriptors in total.
+A merge retains the physical rows as well as all
 existing selection IDs. Use `summary.active_canonical` to count meanings in
 active collections, `summary.canonical` to count all meanings and
 `summary.unresolved` to count open pairs. A customized installation can

@@ -650,7 +650,7 @@ export const CurrentLotus: Story = {
   play: async ({ canvasElement }) => {
     const drawing = () => canvasElement.querySelector('[data-artwork=lotus]');
     await waitFor(() => expect(drawing()).toBeVisible());
-    await expect(drawing()?.querySelectorAll('[data-ring=outer]')).toHaveLength(136);
+    await expect(drawing()?.querySelectorAll('[data-ring=outer]')).toHaveLength(128);
     await expect(drawing()?.querySelector('[data-ring=taste], [data-ring=character]')).toBeNull();
   },
 };

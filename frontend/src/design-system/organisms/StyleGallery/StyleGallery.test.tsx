@@ -109,7 +109,7 @@ test('only enabled samples are available in both the picker and its viewer', () 
   expect(picker.choose).not.toHaveBeenCalled();
 });
 
-test('an existing 136-aroma draft uses the Glazed Cup label', () => {
+test('an existing 128-aroma draft uses the Glazed Cup label', () => {
   const saved = { ...options[0], artwork_version: 2 };
   render(<StyleGallery edition={saved} picker={{ options, choose: vi.fn() }} />);
   expect(screen.getByRole('button', { name: 'Wheel: Glazed Cup' })).toBeTruthy();
@@ -131,7 +131,7 @@ test('the successor is one premium Glazed Cup with its own artwork and count', (
   const cards = within(screen.getByRole('dialog')).getAllByRole('button', { name: /Glazed Cup/ });
   expect(cards).toHaveLength(1);
   expect(cards[0].getAttribute('aria-pressed')).toBe('false');
-  expect(cards[0].textContent).toContain('136 aromas in 16 families');
+  expect(cards[0].textContent).toContain('128 aromas in 16 families');
   fireEvent.click(cards[0]);
   expect(choose).toHaveBeenCalledExactlyOnceWith(successor);
 });

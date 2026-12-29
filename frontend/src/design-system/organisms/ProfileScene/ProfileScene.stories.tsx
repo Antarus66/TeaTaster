@@ -261,7 +261,7 @@ const checkFlowing: Story['play'] = async ({ canvasElement }) => {
   await waitFor(async () => {
     const stage = canvasElement.querySelector('[data-ready="2d"],[data-ready="3d"]');
     await expect(stage?.querySelector('svg[data-flowing=true]')).toBeInTheDocument();
-    await expect(stage).toHaveAttribute('data-points', '32');
+    await expect(stage).toHaveAttribute('data-points', '40');
   });
 };
 export const FlowingHuesProfile: Story = {
@@ -335,9 +335,9 @@ const checkMountains: Story['play'] = async ({ canvasElement }) => {
       const stage = canvasElement.querySelector('[data-ready="2d"],[data-ready="3d"]');
       const disk = stage?.querySelector('svg[data-artwork="cloudy-mountains"]');
       await expect(disk?.querySelectorAll('image')).toHaveLength(1);
-      await expect(disk?.querySelectorAll('[data-ring=outer]')).toHaveLength(136);
+      await expect(disk?.querySelectorAll('[data-ring=outer]')).toHaveLength(128);
       await expect(disk?.querySelector('[role=button]')).toBeNull();
-      await expect(stage).toHaveAttribute('data-points', '32');
+      await expect(stage).toHaveAttribute('data-points', '40');
     },
     { timeout: 10000 },
   );

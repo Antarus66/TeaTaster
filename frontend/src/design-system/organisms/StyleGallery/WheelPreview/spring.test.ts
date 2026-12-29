@@ -11,12 +11,12 @@ it.each([true, false])(
     expect(rows).toHaveLength(16);
     expect(rows[2].angle).toBeCloseTo(0);
     expect(rows.reduce((sum, row) => sum + row.span, 0)).toBeCloseTo(360);
-    expect(groups).toHaveLength(44);
-    expect(rows[3].groups.flatMap((g) => g.leaves)).toHaveLength(12);
-    expect(notes).toHaveLength(136);
+    expect(groups).toHaveLength(32);
+    expect(rows[3].groups.flatMap((g) => g.leaves)).toHaveLength(8);
+    expect(notes).toHaveLength(128);
     const ids = new Set(notes.map(({ node }) => node.id));
-    expect(ids.size).toBe(136);
-    expect(minimalTree.leaves().filter((note) => !ids.has(note.id))).toHaveLength(8);
+    expect(ids.size).toBe(128);
+    expect(minimalTree.leaves().filter((note) => !ids.has(note.id))).toHaveLength(38);
 
     if (compact) expect(new Set(groups.map((g) => g.width.toFixed(5))).size).toBe(1);
   },
@@ -24,7 +24,7 @@ it.each([true, false])(
 
 it('aligns the projected aromas with the detailed Shino rim', () => {
   const angles = shinoAngles(shinoTree);
-  expect(angles.size).toBe(136);
+  expect(angles.size).toBe(128);
 
   for (const { groups } of shinoBands(shinoTree, false)) {
     for (const { leaves } of groups) {

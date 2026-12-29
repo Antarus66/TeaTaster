@@ -150,7 +150,6 @@ const cases = {
   v2MountainsOff: 'GET /api/v2/wheels/current/ 200',
   v2MountainsHidden: 'GET /api/v2/wheels/{id}/ 200',
   v2Restored: 'GET /api/v2/wheels/current/ 200',
-  v2OriginalMinimalist: 'GET /api/v2/wheels/{id}/ 200',
   v2Historic: 'GET /api/v2/wheels/{id}/ 200',
   v2MissingCurrent: 'GET /api/v2/wheels/current/ 404 application/problem+json',
   v2MissingPinned: 'GET /api/v2/wheels/{id}/ 404 application/problem+json',

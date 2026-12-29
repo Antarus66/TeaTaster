@@ -6,7 +6,6 @@ from uuid import uuid4
 
 from django.apps import apps
 from django.core.exceptions import ValidationError
-from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
 
 from ..seeding.reconciliation import (
@@ -16,6 +15,7 @@ from ..seeding.reconciliation import (
     stock_payload,
 )
 from ..snapshots import source_id
+from .legacy import seed_archived_catalog
 
 
 def entry(pk, *, standalone=False, parent=None, position=0, retired=False):
@@ -91,7 +91,7 @@ class SourceTests(SimpleTestCase):
 class ProvenanceTests(TestCase):
     def test_edit_preserves_the_whole_draft(self):
         with patch("tea.features.wheels.seeding.reconciliation.archive_minimalist"):
-            call_command("seed_wheel")
+            seed_archived_catalog()
         drafts = apps.get_model("tea", "Placement").objects.filter(
             family__seed__startswith="minimal-family-", composition=None
         )
@@ -107,7 +107,7 @@ class ProvenanceTests(TestCase):
         self.assertEqual(members.get(pk=first.pk).labels, {"ua": "Редакція"})
 
     def test_archive_has_complete_provenance(self):
-        call_command("seed_wheel")
+        seed_archived_catalog()
         archive = apps.get_model("tea", "MembershipArchive").objects.get(key=ARCHIVE)
         self.assertEqual(source_id(archive.payload), archive.digest)
         families = archive.payload["families"]

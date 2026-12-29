@@ -1,7 +1,7 @@
 import { AromaTree } from '@/shared/models/wheel/AromaTree';
 
 // The selected print keeps Floral at 12 o'clock. Wide wheels reserve space
-// for every note. Compact wheels give the 44 subgroups equal room.
+// for every note. Compact wheels give all subgroups equal room.
 export function shinoBands(tree: AromaTree, compact: boolean) {
   const margin = compact ? 2 : 1.6;
   const families = tree.children.filter((node): node is AromaTree => node instanceof AromaTree);
@@ -53,4 +53,15 @@ export function shinoAngles(tree: AromaTree) {
   }
 
   return angles;
+}
+
+// Split long rim captions into at most two arcs, keeping conjunctions
+// with the following noun.
+export function rimLines(title: string, tight: boolean) {
+  if (!tight || !title.includes(' ')) return [title];
+
+  const words = title.split(' ');
+  const conjunction = words.findIndex((word) => ['&', 'й', 'і', 'a'].includes(word));
+  const split = conjunction > 0 ? conjunction : Math.ceil(words.length / 2);
+  return [words.slice(0, split).join(' '), words.slice(split).join(' ')];
 }

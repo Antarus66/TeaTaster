@@ -26,7 +26,7 @@ test('Citrus uses every wide sector midpoint and five linear strength radii', ()
   const picks = full.map(({ node }) => node.id);
   const model = geometry({ number: 1, picks, fields: [] });
   const points = model.planes[0].points;
-  expect(points).toHaveLength(136);
+  expect(points).toHaveLength(128);
 
   for (const [i, point] of points.entries()) {
     expect(point.id).toBe(full[i].node.id);

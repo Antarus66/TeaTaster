@@ -30,3 +30,11 @@ def seed_legacy(stderr=None):
             stderr.write(warning)
     initialize_citrus()
     refresh_offers()
+
+
+def seed_archived_catalog():
+    """Recreate an archived catalog for migration tests."""
+    from ..seeding.consolidation import consolidate
+
+    seed_legacy()
+    consolidate()

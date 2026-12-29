@@ -134,23 +134,20 @@ Use same-origin POST with CSRF protection. Send one command per request.
 
 ### Minimalist publications
 
-Read the selected or pinned wheel before interpreting the tree. The original
-stock Minimalist has key `minimal`, style `minimalist`, artwork version 1,
-revision 1 and 144 aromas. The successor keeps the same key and style. It
-pairs artwork version 2 with revision 3. Its 16 families contain 44 subgroups
-and 136 aromas. Family colors are the base pigments. Subgroup colors are the
+Read the selected or pinned wheel before interpreting the tree. Glazed Cup
+uses key `minimal`, style `minimalist`, artwork version 2 and revision 3.
+Its 16 families contain 32 subgroups
+and 128 aromas. Family colors are the base pigments. Subgroup colors are the
 corresponding tints. Label changes and later editorial publications can alter
 the tree while retaining the same artwork version.
 
 Send the numeric publication ID as `wheel` when saving and the UUIDs of its
 leaves as `picks`. A family, subgroup or absent aroma fails validation.
-A resumed draft stays on its pinned publication. An earlier draft containing
-Lychee remains valid on its original wheel. Private review preserves edition
-metadata. The public wheel still exposes only `revision` and `root`. Use
-revision 3 to identify Flowing hues there.
+Migration 0032 removes obsolete TeaWheel publications and their test
+tastings. A request for a removed publication returns 404. Start a new
+draft if its wheel was removed. TeaRoom publications stay available.
 
-Install readers that understand both editions before running the existing
-`seed_wheel` command. See the [rollback and verification instructions](../testing/backend/README.md#minimalist-publications).
+See the [rollback and verification instructions](../testing/backend/README.md#minimalist-publications).
 
 ### Terms and pending registration
 

@@ -6,14 +6,14 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.core.management import call_command
 from django.db import connections
 from django.test import TestCase, TransactionTestCase
 
 from ..models import CatalogNode, Head, Wheel, WheelFamily, WheelVersion
-from ..queries import read_seed
+from ..queries import read_migration_fixture
 from ..seeding import initialize_catalog, print_edition, seed, seed_shino
 from ..seeding.citrus import initialize_citrus
+from ..seeding.consolidation import consolidate
 from ..seeding.flowing import update_minimalist
 from ..seeding.mountains import add_cloudy_mountains
 from ..services import choose_default, publish_wheel, set_availability
@@ -96,7 +96,7 @@ class CitrusTests(TestCase):
         group.save()
         count = WheelVersion.objects.count()
         with self.assertRaisesRegex(ValidationError, "unpublished"):
-            call_command("seed_wheel")
+            consolidate()
         group.refresh_from_db()
         self.assertEqual(group.en, "Unfinished")
         self.assertEqual(WheelVersion.objects.count(), count)
@@ -135,10 +135,11 @@ class CitrusTests(TestCase):
         self.assertEqual(wheel.current_id, previous)
 
     def test_incomplete_seed_or_lost_aroma_cancels_publication(self):
-        fixture = read_seed("citrus")
+        fixture = read_migration_fixture("citrus")
         del fixture[0]["groups"][0]["aromas"][0]["cs"]
         with patch(
-            "tea.features.wheels.seeding.citrus.read_seed", return_value=fixture
+            "tea.features.wheels.seeding.citrus.read_migration_fixture",
+            return_value=fixture,
         ):
             with self.assertRaisesRegex(ValidationError, "vocabulary"):
                 initialize_citrus()

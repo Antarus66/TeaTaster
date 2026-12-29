@@ -1,8 +1,10 @@
 """Preserve local choices and pinned versions."""
 
+from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
+from django.db.migrations.loader import MigrationLoader
 from django.test import TestCase
 
 from ..models import (
@@ -11,6 +13,7 @@ from ..models import (
     CompositionVersion,
     FamilyAroma,
     Head,
+    MembershipArchive,
     Placement,
     Wheel,
     WheelVersion,
@@ -31,17 +34,20 @@ class SharedCatalogTests(TestCase):
         )
         tea = Composition.objects.get(pk="TeaWheel")
         room = Composition.objects.get(pk="TeaRoom")
-        self.assertEqual(Placement.objects.filter(composition=tea).count(), 60)
+        self.assertEqual(Placement.objects.filter(composition=tea).count(), 48)
         self.assertEqual(
-            FamilyAroma.objects.filter(placement__composition=tea).count(), 136
+            FamilyAroma.objects.filter(placement__composition=tea).count(), 128
         )
         ids = dict(iter_leaf_eligibility(tea.current.root))
         other = dict(iter_leaf_eligibility(room.current.root))
         self.assertEqual(
-            (len(ids), len(other), len(ids.keys() & other.keys())), (136, 142, 48)
+            (len(ids), len(other), len(ids.keys() & other.keys())), (128, 142, 66)
         )
-        original = WheelVersion.objects.get(edition__key="minimal", revision=1)
-        self.assertEqual(len(list(iter_leaf_eligibility(original.root))), 144)
+        self.assertEqual(WheelVersion.objects.filter(shared=tea.current).count(), 8)
+        self.assertEqual(CompositionVersion.objects.filter(composition=tea).count(), 1)
+        self.assertFalse(MembershipArchive.objects.exists())
+        for family in tea.current.root["children"]:
+            self.assertEqual([len(g["children"]) for g in family["children"]], [4, 4])
         for wheel in Wheel.objects.select_related("current"):
             expected = room if wheel.key == "room" else tea
             self.assertEqual(wheel.composition_id, expected.pk)
@@ -62,7 +68,7 @@ class SharedCatalogTests(TestCase):
         citrus = Wheel.objects.get(key="citrus")
         Head.objects.update(hidden_choices=[citrus.pk])
         old = Composition.objects.get(pk="TeaWheel").current_id
-        category = CatalogNode.objects.get(seed="flowing-group-0-0")
+        category = CatalogNode.objects.get(seed="flowing-group-16-0")
         category.en = "New group"
         category.save(update_fields=["en"])
         call_command("seed_wheel")
@@ -112,6 +118,32 @@ class SharedCatalogTests(TestCase):
             _ = sample.root
 
 
+def remove_obsolete():
+    migration = MigrationLoader(None).disk_migrations[
+        "tea", "0032_remove_obsolete_teawheel"
+    ]
+    with connection.schema_editor(atomic=False) as editor:
+        editor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        editor.execute("SET CONSTRAINTS ALL DEFERRED")
+        migration.operations[0].code(apps, editor)
+
+
+class PendingUpgradeTests(TestCase):
+    def test_pending_translation_upgrade(self):
+        from ..seeding import initialize_catalog, print_edition, seed, seed_shino
+
+        seed()
+        print_edition()
+        initialize_catalog()
+        seed_shino()
+        room = Wheel.objects.get(key="room")
+        remove_obsolete()
+        call_command("seed_wheel")
+        self.assertEqual(Wheel.objects.get(key="room").pk, room.pk)
+        self.assertEqual(WheelVersion.objects.exclude(edition__key="room").count(), 8)
+        self.assertEqual(CatalogNode.objects.count(), 280)
+
+
 class PopulatedUpgradeTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -158,6 +190,33 @@ class PopulatedUpgradeTests(TestCase):
         self.assertEqual(head.hidden_choices, [keys[-1], wheels["lotus"].pk])
         self.assertEqual(head.picker_order, {"premium": list(map(str, keys))})
         self.assertEqual(CompositionVersion.objects.count(), 2)
+
+    def test_remove_obsolete_teawheel(self):
+        from tea.features.tastings.models import Tasting
+        from tea.features.wheels.seeding.consolidation import consolidate
+        from tea.features.wheels.seeding.illustrated import promote
+
+        from .test_descriptor_review import save_old_picks
+
+        consolidate()
+        promote()
+        room = Wheel.objects.get(key="room")
+        source = version_source(room.current)
+        old = Wheel.objects.get(key="minimal").current
+        note = next(iter_leaf_eligibility(old.root))[0]
+        save_old_picks(old, note)
+        remove_obsolete()
+        self.assertFalse(Tasting.objects.exists())
+        self.assertFalse(WheelVersion.objects.filter(pk=old.pk).exists())
+        self.assertFalse(MembershipArchive.objects.exists())
+        self.assertEqual(CompositionVersion.objects.count(), 2)
+        room.refresh_from_db()
+        self.assertEqual(version_source(room.current), source)
+        self.assertEqual(WheelVersion.objects.exclude(edition__key="room").count(), 8)
+        self.assertEqual(
+            Placement.objects.filter(composition_id="TeaWheel").count(), 48
+        )
+        self.assertEqual(CatalogNode.objects.count(), 280)
 
     def test_unrecognized_membership_and_work_abort(self):
         from ..models import WheelFamily

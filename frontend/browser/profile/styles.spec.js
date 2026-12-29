@@ -354,7 +354,7 @@ test('saving Shino pins its artwork and observations across reloads', async ({ p
   await expect(trigger(page)).toHaveAccessibleName(/Shino/);
   await expect(page.getByLabel('Tea name')).toHaveValue(tea);
   await expect(page.getByRole('textbox', { name: 'Notes' })).toHaveValue('Warm finish');
-  await expect(page.locator('[data-artwork=shino] [data-ring=outer]')).toHaveCount(136);
+  await expect(page.locator('[data-artwork=shino] [data-ring=outer]')).toHaveCount(128);
   await expect(lemon(page)).toHaveAttribute('aria-pressed', 'true');
   await checkPaintedPetals(page);
   await tab(page, 'Full wheel').click();

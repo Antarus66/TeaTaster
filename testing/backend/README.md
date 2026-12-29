@@ -47,33 +47,24 @@ installation complete [translation review](../../backend/CZECH.md) and
 repeat initialization. A second seed must preserve existing assignments
 and all published IDs.
 
-The old 144-aroma Minimalist and previous Lotus reference drawing stay
-available by pinned ID. Glazed Cup keeps key `minimal`, artwork 2 and
-revision 3. Its 136 outer aromas belong to the common TeaWheel source.
+Migration 0032 permanently removes obsolete TeaWheel publications, linked
+test tastings, the Minimalist archive and unused stock vocabulary. TeaRoom
+and its history stay intact. Restore a matching database and code backup
+to reverse this change. A fresh seed reads `backend/tea/seed/tea-wheel.json`
+directly. Glazed Cup keeps key `minimal`, artwork 2 and revision 3.
+Each family has two groups of four aromas.
 The first installation binds eight designs to TeaWheel and the classic
 drawing to TeaRoom. The default is Shino. A subsequent seed preserves
 staff edits and independent names. Check [the design matrix and form
 contract](../../backend/PRIVATE_API.md#named-wheel-administration).
-For the current grouped tree test the 60 ordered placements, 136 aroma
-links and 48 shared UUIDs with the reference. Verify 120 outer and 22
+For the current grouped tree test the 48 ordered placements, 128 aroma
+links and 66 shared UUIDs with the reference. Verify 120 outer and 22
 inner choices in TeaRoom.
 
-The consolidation preflight compares ordered IDs, category boundaries,
-labels, colors, active status, editable relationships and pinned data.
-Its INFO log contains per-wheel digests. A missing source, ambiguous
-name, key or revision, pending edit or incompatible membership aborts
-the affected transaction. Review that discrepancy against the backup
-before retrying. Keep any local edits and seek a reviewed mapping for
-custom data. Do not repair by copying another composition or changing
-historical roots.
-
-The old `--restore-minimalist-v1` option now rejects an attempted
-replacement. Before new writes, a verified backup can restore the old
-catalog. After new publications exist, suspend management writes and
-retain compatible readers. Choose a different enabled free default and
-hide an affected offer if necessary. Repair forward with a new
-publication. Verify a pinned draft, exact save replay, owner history
-and existing public share before reopening writes.
+Only legacy upgrades use the data in `backend/tea/migrations/fixtures/`.
+Fresh installations do not publish those collections. Verify that only
+one TeaWheel composition version exists immediately after installation.
+Check that a second seed leaves its eight publications unchanged.
 
 ## Cloudy Mountains
 
@@ -83,11 +74,7 @@ them from the catalog. No design-specific membership copy is required.
 
 ## Citrus publication
 
-Citrus uses free revision 5. The previous installation's dedicated
-groups are compared with the ordered Glazed Cup source before removal.
-The historical tree stays frozen. Keep the approved Citrus fixture for
-checking the previous implementation. Reassigning its named wheel
-does not alter the previous drawing or grant status.
+Citrus uses free revision 5 and shares the current TeaWheel composition.
 
 ## Active and historical verification
 

@@ -310,7 +310,7 @@ Glazed Cup, Lotus folio, Ink currents, Ripple pools and Mountain fan are
 premium editions. With the grant and premium flag, choosing a card passes the
 full publication to `choose`. Locked Glazed Cup and Lotus folio cards show a
 static wheel specimen. The other three open local Spring Mist sample sheets.
-`samplePath(language, style, view, true)` selects the 136-aroma wheel prints
+`samplePath(language, style, view, true)` selects the 128-aroma wheel prints
 and the three illustrated profile and tower samples. Generate them with
 `STORYBOOK_PORT=6024 node verification/visual/editionPrints.mjs` against
 Storybook running on that port. TeaRoom retains its original prints.
@@ -387,8 +387,8 @@ retain their own list. Miniatures and projections do not inspect categories.
 
 For Flowing hues (public revision 3), wrap `AromaCircle face="flowing"`
 and `FamilyBrowser` in the same provider. Above 580 px the rim offers all
-136 choices. Opening a group repeats its choices in the center while the rim
-retains a single tab stop per aroma. At 580 px or less the 44 subgroups lead
+128 choices. Opening a group repeats its choices in the center while the rim
+retains a single tab stop per aroma. At 580 px or less the 32 subgroups lead
 to the compact list. The list shares the circle's tree, selected IDs, pick
 handler and intensity editor. Omit both callbacks in review. Repeated activation
 or Escape dismisses inspection. No dropdown or empty overview is rendered.

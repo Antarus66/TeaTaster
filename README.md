@@ -23,10 +23,10 @@ This sample tasting follows Spring Mist oolong through six infusions.
 ## Choosing a tasting wheel
 
 New installations start on **Shino**. Eight of the nine stock wheels use
-**TeaWheel** with 16 families, 44 subgroups and 136 aromas. **Tea Room**
-uses **TeaRoom** with 120 outer aromas and 22 inner choices. Saved tastings
-and public links keep their original publication, including the earlier
-Lotus folio and the 144-aroma Minimalist.
+**TeaWheel** with 16 families, 32 subgroups and 128 aromas. **Tea Room**
+uses **TeaRoom** with 120 outer aromas and 22 inner choices. Migration 0032
+removes obsolete TeaWheel publications and their test tastings. It leaves
+TeaRoom publications and tastings unchanged.
 
 Open the [Wheel picker](docs/feature-flags.md#tasting-wheel-picker) to
 refresh current offers. Choose a wheel by name. Undo restores observations
@@ -63,8 +63,8 @@ editor republishes TeaRoom changes. All wheels bound to a changed collection
 advance together, including hidden ones. See the [migration and recovery
 guide](testing/backend/README.md#minimalist-publications).
 
-The two collections share 48 descriptor IDs. Their 230 active choices and
-seven historical choices belong to one vocabulary. A local caption can
+The two collections share 66 descriptor IDs. Together they use 204 distinct
+descriptors. A local caption can
 differ between collections. See the [descriptor review guide](backend/DESCRIPTOR_REVIEW.md)
 for duplicate checks and the [wheel migration guide](testing/backend/README.md#install-or-upgrade-the-wheel-catalog)
 for new installations and upgrades.

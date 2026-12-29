@@ -13,7 +13,7 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await wheelDefault(page, 'minimal');
   await page.goto('/new-degustation');
   const track = page.getByText('Track infusions');
-  await page.locator('[data-tier=family][aria-label="Fresh fruit"]').press('Enter');
+  await page.locator('[data-tier=family][aria-label="Bright fruit"]').press('Enter');
   const lemon = page.getByRole('button', { name: 'Lemon', exact: true });
   await lemon.press('Enter');
   await track.click();
@@ -263,7 +263,7 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
   await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
   // Fill the tray on a wide wheel and return to the same draft on the phone.
   await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(page.locator('[data-ring]')).toHaveCount(136);
+  await expect(page.locator('[data-ring]')).toHaveCount(128);
   await page
     .locator('[data-ring][data-selected=false]')
     .evaluateAll((nodes) =>
@@ -307,7 +307,7 @@ test('live markers follow number without losing focus', async ({ page }) => {
   await page.goto('/new-degustation');
   await startTracking(page);
   const svg = page.locator('svg[aria-label="Aroma wheel"]');
-  await svg.getByLabel('Fresh fruit', { exact: true }).dispatchEvent('click');
+  await svg.getByLabel('Bright fruit', { exact: true }).dispatchEvent('click');
   await expect(svg.locator('[data-category][tabindex]')).toHaveCount(16);
   const lemon = page.getByRole('button', { name: 'Lemon', exact: true });
   await lemon.press('Enter');

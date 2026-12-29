@@ -19,25 +19,17 @@ it('keeps the approved localized groups and all retained Spring Mist identities'
   const current = flowingTree.leaves();
   expect(reviewRoot({ revision: 3, root: flowingTree.raw })).toBe(flowingTree.raw);
   expect(original).toHaveLength(144);
-  expect(current).toHaveLength(136);
+  expect(current).toHaveLength(128);
   const seeds = new Set(current.map((node) => node.id));
-  expect(original.filter((node) => !seeds.has(node.id)).map((node) => node.name)).toEqual([
-    'Grapefruit',
-    'Lime',
-    'Plum',
-    'Blackcurrant',
-    'Muscat grape',
-    'Honeydew melon',
-    'Longan',
-    'Lychee',
-  ]);
+  expect(seeds.size).toBe(128);
+  expect(original.filter((node) => seeds.has(node.id))).toHaveLength(106);
 
   for (const compact of [false, true]) {
     const { families } = flowingLayout(flowingTree, compact);
     expect(families).toHaveLength(16);
-    expect(families.flatMap((f) => f.parts)).toHaveLength(44);
+    expect(families.flatMap((f) => f.parts)).toHaveLength(32);
     expect(families[2].angle).toBeCloseTo(0, 10);
-    expect(families[3].parts.map((p) => p.leaves.length)).toEqual([3, 2, 3, 2, 2]);
+    expect(families[3].parts.map((p) => p.leaves.length)).toEqual([4, 4]);
     expect(families.reduce((sum, f) => sum + f.span, 0)).toBeCloseTo(360, 10);
   }
 });
@@ -46,8 +38,8 @@ function expectDesktopMountainPreview(disk: Element) {
   const { families } = flowingLayout(flowingTree, false, 'cloudy-mountains');
   const angles = families.flatMap(({ parts }) => parts.map(({ angle }) => `rotate(${angle})`));
   expect(disk.querySelectorAll('[data-tier=family]:has(text)')).toHaveLength(16);
-  expect(disk.querySelectorAll('[data-tier=group] text')).toHaveLength(44);
-  expect(disk.querySelectorAll('[data-tier=note] text')).toHaveLength(136);
+  expect(disk.querySelectorAll('[data-tier=group] text')).toHaveLength(32);
+  expect(disk.querySelectorAll('[data-tier=note] text')).toHaveLength(128);
   expect(disk.querySelector('[role=button]')).toBeNull();
   const groups = disk.querySelectorAll('[data-tier=group]');
   expect(Array.from(groups, (group) => group.getAttribute('transform'))).toEqual(angles);

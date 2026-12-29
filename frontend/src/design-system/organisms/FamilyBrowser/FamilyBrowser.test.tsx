@@ -29,9 +29,9 @@ it('inspects without recording and routes each pick or strength gesture once', a
   );
   expect(view.queryByRole('combobox')).toBeNull();
   expect(view.container.querySelector('[data-family-browser]')).toBeNull();
-  const fruit = view.getByRole('button', { name: 'Fresh fruit' });
+  const fruit = view.getByRole('button', { name: 'Bright fruit' });
   fireEvent.click(fruit);
-  const orchard = view.getByRole('button', { name: 'Orchard fruit' });
+  const orchard = view.getByRole('button', { name: 'Garden fruit' });
   fireEvent.click(orchard);
   expect(pick).not.toHaveBeenCalled();
   const pear = view.getByRole('button', { name: 'Pear' });
@@ -51,7 +51,7 @@ it('inspects without recording and routes each pick or strength gesture once', a
   expect(view.container.querySelector('[data-family-browser]')).toBeNull();
 });
 
-it.each(['en', 'ua', 'cs'])('provides all 136 read-only aromas in %s', async (language) => {
+it.each(['en', 'ua', 'cs'])('provides all 128 read-only aromas in %s', async (language) => {
   await i18n.changeLanguage(language);
   const view = render(
     <AppearanceContext.Provider value={{ style: 'minimalist', face: 'flowing' }}>
@@ -70,5 +70,5 @@ it.each(['en', 'ua', 'cs'])('provides all 136 read-only aromas in %s', async (la
     count += view.container.querySelectorAll('[data-picked]').length;
   }
 
-  expect(count).toBe(136);
+  expect(count).toBe(128);
 });

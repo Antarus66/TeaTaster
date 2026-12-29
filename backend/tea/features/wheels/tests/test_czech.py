@@ -120,10 +120,10 @@ class CzechTests(TestCase):
         self.assertEqual(Head.objects.get().current_id, updated.pk)
         versions = WheelVersion.objects.all()
         self.assertEqual(versions.filter(edition__key="room").count(), 4)
-        self.assertEqual(versions.filter(edition__key="lotus").count(), 2)
+        self.assertEqual(versions.filter(edition__key="lotus").count(), 1)
         self.assertCountEqual(
             versions.filter(edition__key="minimal").values_list("revision", flat=True),
-            [1, 3],
+            [3],
         )
         self.assertEqual(WheelTranslation.objects.count(), 0)
         self.assertEqual(CatalogNode.objects.filter(standalone=False).count(), 170)
@@ -166,13 +166,9 @@ class CzechTests(TestCase):
         CatalogNode.objects.filter(seed="lemon").update(cs=None)
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().current_id, original.pk)
-        # Both published copies need a pinned translation supplement.
-        self.assertEqual(import_review(export_review()), (2, 1))
+        self.assertEqual(import_review(export_review()), (1, 1))
         self.assertEqual(original.translations.count(), 1)
-        self.assertEqual(
-            WheelTranslation.objects.get(version__edition__key="lotus").labels,
-            original.translations.get().labels,
-        )
+        self.assertFalse(WheelVersion.objects.filter(edition__key="lotus").exists())
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().current.revision, 2)
 

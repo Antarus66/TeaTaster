@@ -12,7 +12,7 @@ from ..models import (
     WheelFamily,
     WheelVersion,
 )
-from ..queries import read_seed
+from ..queries import read_migration_fixture
 from ..services import publish_wheel
 from ..snapshots import build_composition
 from ..types import GLAZED_CUP, catalog_labels, display_edition
@@ -23,13 +23,13 @@ SKIPPED = "Skipped Flowing hues. Review local Glazed Cup edits before publishing
 
 def _categories(artwork):
     """Reuse versioned labels by seed key."""
-    original = read_seed("minimalist")
+    original = read_migration_fixture("minimalist")
     if artwork == 1:
         for i, row in enumerate(original):
             yield f"minimal-family-{i}", None, i, row, row["notes"]
         return
     for i, (row, family) in enumerate(
-        zip(original, read_seed("flowing-hues"), strict=True)
+        zip(original, read_migration_fixture("flowing-hues"), strict=True)
     ):
         key = f"flowing-family-{i}"
         yield key, None, i, row | {"color": family["color"]}, []

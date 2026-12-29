@@ -2,7 +2,7 @@ from django.apps import apps
 from django.db import connection, transaction
 
 from ..models import CatalogNode, Head, Wheel
-from ..queries import offered_editions, read_seed, seed_labels
+from ..queries import offered_editions, read_migration_fixture, read_seed, seed_labels
 from ..services import publish_snapshot, refresh_reference
 from ..snapshots import build_composition
 from ..types import GLAZED_CUP, LANGUAGES, edition_metadata, room_edition
@@ -105,7 +105,7 @@ def print_edition():
 
 @transaction.atomic
 def initialize_catalog(registry=apps, *, premium=False):
-    """Used by the 0018 upgrade and the fresh seed command."""
+    """Reproduce the 0018 catalog for upgrades and migration tests."""
     heads = registry.get_model("tea", "Head").objects
     head = heads.select_for_update().filter(pk=1).first()
     if not head or not head.current_id or head.default_wheel_id:
@@ -169,7 +169,7 @@ def _seed_minimalist(registry, wheel):
     additions = []
     groups = []
     links = []
-    for index, raw in enumerate(read_seed("minimalist")):
+    for index, raw in enumerate(read_migration_fixture("minimalist")):
         labels = {key: raw[key] for key in LANGUAGES}
         node = nodes(
             seed=f"minimal-family-{index}",
@@ -224,7 +224,7 @@ def _seed_minimalist(registry, wheel):
 
 
 def _shino_categories():
-    for index, family in enumerate(read_seed("shino")):
+    for index, family in enumerate(read_migration_fixture("shino")):
         key = f"shino-family-{index}"
         yield key, None, index, family
         for position, group in enumerate(family["groups"]):
@@ -237,7 +237,9 @@ def _shino_membership(registry, wheel, aromas):
     member = registry.get_model("tea", "WheelFamily")
     link = registry.get_model("tea", "FamilyAroma")
     labels = {
-        note["id"]: note for row in read_seed("minimalist") for note in row["notes"]
+        note["id"]: note
+        for row in read_migration_fixture("minimalist")
+        for note in row["notes"]
     }
     categories = {}
     groups, links = [], []
