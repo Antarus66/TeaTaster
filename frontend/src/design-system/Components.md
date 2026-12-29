@@ -407,7 +407,9 @@ resolved profile geometry, published pigments and selection. Its overhead
 bank combines all matching readings per aroma. The strongest sets the reach.
 The optional relief module builds one filled cloud per populated infusion
 for an active 3D view or gallery journey. Its rounded lobes overlap at a
-common center. Tracing a point keeps the full infusion body intact.
+common center. The crown uses the 2D painter's ink crests and pale washes
+for that infusion's picks. Painted curls wrap around the sides and turn
+with the cloud. Tracing a point keeps the full infusion body intact.
 The shared scene owns projection, hit targets, annotation
 and the reset camera. An isolated group keeps its original height. Orbit,
 the tracing panel and retry leave observations untouched. Stills use the

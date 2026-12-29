@@ -317,6 +317,8 @@ In **Organisms / Profile scene**, compare **Sea Of Mist** and **Sea Of Mist Towe
 with **Edited Mist** and **Edited Mist Tower**. Jasmine recedes and Coffee and
 Moss grow. Open **Single Infusion Mist** and tilt from the side to overhead.
 The eight readings share one cloud without loops, strands or holes.
+Compare its painted crests with **Sea Of Mist**. Orbit to check that the
+ink curls turn with the cloud and disappear behind its nearer side.
 Dense, Sparse, Empty and Session Mist cover long tastings, gaps,
 empty groups and unnumbered picks. The original Cloudy Mountains Profile
 and Tower stories keep their separate 32-point fixture.

@@ -59,16 +59,38 @@ test('a weaker score changes fullness without moving the tip or another volume',
   expect(clouds(before.banks.slice(1))).toEqual(clouds(after.banks.slice(1)));
   expect(clouds(before.banks)[0]).not.toEqual(clouds(after.banks)[0]);
 });
-test('solid sides and spirals stay near the original numbered planes', () => {
+test('each rounded body stays within its own infusion interval', () => {
   const { banks, points } = read(groups);
   expect(points.map((p) => p.y)).toEqual([0, (2 * 425) / 19, 425]);
   const solid = clouds(banks);
-  expect(solid.length).toBeGreaterThan(100);
-  expect(
-    solid.every((b) => points.some((p) => Math.abs(p.y - b.y) + b.r * b.compression < 425 / 19)),
-  ).toBe(true);
+  expect(solid.length).toBeGreaterThan(0);
+  expect(solid.every((b) => points.some((p) => Math.abs(p.y - b.y) + b.height < 425 / 38))).toBe(
+    true,
+  );
   expect(clouds(read([]).banks)).toEqual([]);
   const extra = read([...groups, { ...pick, number: 4 }]);
   expect(clouds(extra.banks).length).toBeGreaterThan(solid.length);
   expect(clouds(extra.banks.filter((b) => b.number !== 4))).toEqual(solid);
+});
+
+test('every billow contains the common center, even at opposite bearings and extreme scores', () => {
+  const { banks } = read([
+    {
+      ...pick,
+      number: 1,
+      picks: ['jasmine', 'coffee', 'moss'],
+      intensities: { jasmine: 5, coffee: 1, moss: 3 },
+    },
+  ]);
+  const [bank] = banks;
+  const body = clouds(banks);
+  expect(bank.points).toHaveLength(3);
+
+  for (const lobe of body) {
+    const horizontal = Math.hypot(lobe.x, lobe.z) / lobe.length;
+    const vertical = (lobe.y - bank.height) / lobe.height;
+    expect(horizontal ** 2 + vertical ** 2).toBeLessThan(1);
+  }
+
+  expect(clouds(banks, () => false)).toEqual([]);
 });

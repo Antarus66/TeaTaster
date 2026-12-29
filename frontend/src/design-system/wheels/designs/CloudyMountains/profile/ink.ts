@@ -213,12 +213,27 @@ function bank(ctx: Pen, tips: Mark[]) {
   }
 }
 
+export function paintCrests(ctx: Pen, tips: ReturnType<typeof crowns>, size = 1) {
+  const [outline, mid, light] = pigments;
+
+  for (const p of tips) {
+    const a = p.angle;
+    const r = p.radius;
+    const side = Math.sin(a * 7 + 0.4) > 0 ? 1 : -1;
+    const n = size * Math.min(34, 9 + p.level * 2.25 + 0.31 * p.fullness);
+    const wake = (t: number) => xy(a + 0.86 * (1 - t), r * (0.36 + 0.6 * t));
+    ribbon(ctx, wake, (t) => t * t * n * 0.72, between(p.color, mid, 0.75), outline, 3);
+    plume(ctx, xy(a, r - 9), a + 0.36, n * 1.18, between(light, p.color, 0.35), outline, side);
+
+    if (r > 78) plume(ctx, xy(a - 0.25, r * 0.65), a - 0.88, n * 0.74, mid, outline, -side);
+  }
+}
+
 export function paintPlan(ctx: Pen, points: readonly Mark[], names: boolean) {
   const tips = crowns(points);
 
   if (!tips.length) return;
 
-  const [outline, mid, light] = pigments;
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
@@ -231,17 +246,7 @@ export function paintPlan(ctx: Pen, points: readonly Mark[], names: boolean) {
 
   bank(ctx, tips);
 
-  for (const p of tips) {
-    const a = p.angle;
-    const r = p.radius;
-    const side = Math.sin(a * 7 + 0.4) > 0 ? 1 : -1;
-    const n = Math.min(34, 9 + p.level * 2.25 + 0.31 * p.fullness);
-    const wake = (t: number) => xy(a + 0.86 * (1 - t), r * (0.36 + 0.6 * t));
-    ribbon(ctx, wake, (t) => t * t * n * 0.72, between(p.color, mid, 0.75), outline, 3);
-    plume(ctx, xy(a, r - 9), a + 0.36, n * 1.18, between(light, p.color, 0.35), outline, side);
-
-    if (r > 78) plume(ctx, xy(a - 0.25, r * 0.65), a - 0.88, n * 0.74, mid, outline, -side);
-  }
+  paintCrests(ctx, tips);
 
   // Reserve room on concentric arcs, including across the zero-degree seam.
   if (!names) {
