@@ -1,3 +1,4 @@
+import { fineLineWheels, traceGroups } from '@stories/profile/trace';
 import { glazedCup } from '@stories/profile/glazedCup';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
@@ -69,6 +70,7 @@ function Review({
   fail,
 }: {
   result: Display;
+  initialWheel?: (typeof fineLineWheels)[number];
   shared?: boolean;
   granted?: boolean;
   stylesEnabled?: boolean;
@@ -706,3 +708,38 @@ export const CurrentShino: Story = illustrated('shino');
 export const CurrentCitrus: Story = illustrated('citrus');
 export const CurrentGlaze: Story = illustrated('minimalist');
 export const CurrentCloudy: Story = illustrated('cloudy-mountains');
+
+function followAroma(id: string, count: number): Story['play'] {
+  return async ({ canvas, canvasElement, userEvent }) => {
+    const tabs = await canvas.findAllByRole('tab');
+    await userEvent.click(tabs[2]);
+    await userEvent.selectOptions(await canvas.findByRole('combobox'), id);
+    await waitFor(
+      () =>
+        expect(canvasElement.querySelector('[data-ready="3d"]')).toHaveAttribute(
+          'data-links',
+          String(count),
+        ),
+      { timeout: 8000 },
+    );
+  };
+}
+
+const traced = { ...springCup, wheel: catalog.editions.shino, groups: traceGroups };
+export const FineLines: Story = {
+  args: { result: traced, initialWheel: 'shino' },
+  argTypes: { initialWheel: { control: 'select', options: fineLineWheels } },
+  render: ({ initialWheel = 'shino', result, ...props }) => (
+    <Review
+      key={initialWheel}
+      {...props}
+      result={{ ...result, wheel: catalog.editions[initialWheel] }}
+    />
+  ),
+  play: followAroma('moss', 3),
+};
+export const SharedFineLines: Story = {
+  args: { shared: true, result: { ...sharedEdition(traced.wheel), groups: traceGroups } },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+  play: followAroma('lemon', 2),
+};

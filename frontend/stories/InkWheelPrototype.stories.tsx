@@ -4,7 +4,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Workspace } from '@stories/InkWheelPrototype/Workspace';
 
 const meta = {
-  title: 'Pages/Prototypes/Ink wheel',
+  title: 'Tea views/Ink wheel',
+  id: 'pages-prototypes-ink-wheel',
   component: Workspace,
   parameters: { layout: 'fullscreen', nextjs: { router: { pathname: '/new-degustation' } } },
 } satisfies Meta<typeof Workspace>;

@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Study } from '@stories/ShinoPrototype/Study';
 
 const meta = {
-  title: 'Pages/Prototypes/Shino',
+  title: 'Tea views/Shino',
+  id: 'pages-prototypes-shino',
   component: Study,
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof Study>;

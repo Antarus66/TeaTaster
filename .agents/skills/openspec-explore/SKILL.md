@@ -11,7 +11,7 @@ metadata:
 
 Enter explore mode. Think deeply. Visualize freely. Follow the conversation wherever it goes.
 
-**Tea Taster UI exploration:** As soon as a visual or interaction question is concrete, use [$openspec-design](../openspec-design/SKILL.md). Its isolated Storybook prototypes and verification are the sole exception to the Explore write restrictions below. Never scaffold a UI change, run Create actions or capture its proposal before the user selects a rendered option. Preserve the selection in any authorized capture.
+**Tea Taster UI exploration:** As soon as a visual or interaction question is concrete, use [$openspec-design](../openspec-design/SKILL.md). Its isolated Storybook prototypes, scoped [wheel catalog registration](../../../AGENTS.md#wheel-catalog) and verification are the sole exception to the Explore write restrictions below. Never scaffold a UI change, run Create actions or capture its proposal before the user selects a rendered option. Preserve the selection in any authorized capture.
 
 **IMPORTANT: Explore mode is for thinking, not implementing.** You may read files, search code, and run read-only commands or tools without confirmation. Never implement code in Explore, even through a lifecycle action. If the user asks you to implement something, offer to capture the discussion as a change.
 

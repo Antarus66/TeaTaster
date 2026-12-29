@@ -1,10 +1,10 @@
-import type { Geometry } from '@/shared/models/profile';
+import { adjacentPairs, type AdjacentPair, type Geometry } from '@/shared/models/profile';
 import type { ProfilePoint, Selection } from '@/shared/types/profile';
 import { matches, type Projection, type Mark } from '@/design-system/profile/projection/projection';
 
 export const wellRadius = 178;
 
-export type Pair = Readonly<{ from: ProfilePoint; to: ProfilePoint; active: boolean }>;
+export type Pair = AdjacentPair & Readonly<{ active: boolean }>;
 export type Glaze = Readonly<{
   points: readonly ProfilePoint[];
   visible: readonly ProfilePoint[];
@@ -28,24 +28,6 @@ export type Tower = {
 };
 export type CreateTower = (canvas: HTMLCanvasElement, failed: () => void) => Tower;
 
-function adjacent(points: readonly ProfilePoint[], selection: Selection): Pair[] {
-  const prior = new Map(points.map((p) => [p.number + '/' + p.id, p]));
-  const pairs: Pair[] = [];
-
-  // Use actual numbers so filtering, missing groups and input order cannot create bridges.
-  for (const to of points) {
-    if (to.number === undefined) continue;
-
-    const from = prior.get(to.number - 1 + '/' + to.id);
-
-    if (from) {
-      pairs.push({ from, to, active: matches(selection, from) || matches(selection, to) });
-    }
-  }
-
-  return pairs;
-}
-
 export function glazeData(model: Geometry, selection: Selection): Glaze {
   const points = model.planes.flatMap((plane) => plane.points);
   const visible = points.filter((p) => matches(selection, p));
@@ -60,7 +42,11 @@ export function glazeData(model: Geometry, selection: Selection): Glaze {
     points,
     visible,
     strongest: [...sources.values()],
-    pairs: adjacent(points, selection),
+    pairs: adjacentPairs(points).map(({ from, to }) => ({
+      from,
+      to,
+      active: matches(selection, from) || matches(selection, to),
+    })),
     colors: new Map(model.outer.map((leaf) => [leaf.id, leaf.getColor()])),
   };
 }

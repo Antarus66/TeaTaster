@@ -1,3 +1,7 @@
+import {
+  loadRelief,
+  type CreateRelief,
+} from '@/design-system/wheels/designs/CloudyMountains/profile/draw';
 import type { FamilyDrawing } from '@/shared/models/wheel';
 import { glazeData } from '@/design-system/wheels/designs/GlazedCup/profile/contract';
 import { paint, type ProfileSurface } from '@/design-system/profile/projection/paint';
@@ -91,7 +95,26 @@ export function play(
   const labels = sceneLabels(model, 'en', style);
   const bounds = { width: size, height: size, top: 0, left: 0 };
   const height = model.planes.at(-1)?.height ?? 0;
-  const start = performance.now();
+  let start = performance.now();
+  let active = true;
+  let relief: ReturnType<CreateRelief> | undefined;
+
+  if (style === 'cloudy-mountains') {
+    void loadRelief()
+      .then((create) => {
+        if (!active) return;
+
+        relief = create(model, labels, view.selection);
+        last = -1;
+      })
+      .catch(() => {
+        if (active) {
+          restore();
+          failed();
+        }
+      });
+  }
+
   const scale = canvas.width / size;
   let ctx: CanvasRenderingContext2D | null = null;
   let pending = 0;
@@ -114,7 +137,12 @@ export function play(
     }
   }
   function drawFrame(now: number, ctx: CanvasRenderingContext2D) {
-    const time = pose(Math.max(0, now - start));
+    const elapsed = Math.max(0, now - start);
+    const hold = style === 'cloudy-mountains' && !relief && elapsed > stops.profile;
+
+    if (hold) start = now - stops.profile;
+
+    const time = pose(hold ? stops.profile : elapsed);
 
     if (time === last) return;
 
@@ -143,11 +171,15 @@ export function play(
       glaze,
       surface: currentSurface(),
       preview: true,
+      relief,
+      draft: true,
     });
   }
   pending = requestAnimationFrame(draw);
   return restore;
   function restore() {
+    active = false;
+    relief = undefined;
     cancelAnimationFrame(pending);
     disk.style.transform = 'scale(' + size / 1060 + ')';
     disk.style.removeProperty('--unfold');

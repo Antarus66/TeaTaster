@@ -1,3 +1,9 @@
+import {
+  paintMist,
+  type CreateRelief,
+} from '@/design-system/wheels/designs/CloudyMountains/profile/draw';
+import { paintTrace } from '@/design-system/profile/projection/trace';
+import type { AromaTrace } from '@/design-system/wheels/rendering/trace';
 import { glazedLeaders } from '@/design-system/wheels/designs/GlazedCup/profile/leaders';
 import type { Glaze } from '@/design-system/wheels/designs/GlazedCup/profile/contract';
 import { paintBase } from '@/design-system/wheels/designs/GlazedCup/profile/draw';
@@ -276,11 +282,14 @@ export function paint(
   appearance: {
     style: TastingStyle;
     glaze?: Glaze;
+    links?: AromaTrace;
     surface?: ProfileSurface;
     preview?: boolean;
+    relief?: ReturnType<CreateRelief>;
+    draft?: boolean;
   } = { style: 'classic' },
 ) {
-  const { style, glaze, surface } = appearance;
+  const { style, glaze, surface, links } = appearance;
   const { width, height, lift, unfold } = frame;
   const { selection } = state;
   const group = 'number' in selection ? selection.number : undefined;
@@ -296,7 +305,7 @@ export function paint(
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
 
   if (style === 'citrus') {
-    const observations = paintCitrus(canvas, model, reveal, hover);
+    const observations = paintCitrus({ ...canvas, links }, model, reveal, hover);
     // Attach each leader to its strongest visible tip, keeping hit testing in
     // drawing order when different infusions happen to share a radius.
     const ordered = [...observations].sort(
@@ -309,6 +318,11 @@ export function paint(
 
   if (glaze) {
     paintBase(ctx, frame, glaze, !!appearance.preview);
+
+    if (links) {
+      for (const pair of links.pairs) paintTrace(ctx, frame, pair, links.ink);
+    }
+
     const pearls = paintPearls(ctx, frame, glaze, labels);
     drawAnnotations(canvas, pearls, slots, state.names, false, hover, true);
     ctx.restore();
@@ -316,11 +330,21 @@ export function paint(
     return pearls;
   }
 
-  const contours =
-    style === 'classic' ||
-    style === 'minimalist' ||
-    style === 'shino' ||
-    style === 'cloudy-mountains';
+  const contours = style === 'classic' || style === 'minimalist' || style === 'shino';
+  const mist =
+    style === 'cloudy-mountains'
+      ? paintMist(
+          ctx,
+          frame,
+          model,
+          labels,
+          selection,
+          reveal,
+          state.names,
+          appearance.relief,
+          appearance.draft,
+        )
+      : undefined;
 
   if (!surface && contours) {
     drawGrid(canvas, model, reveal);
@@ -335,6 +359,10 @@ export function paint(
 
   // Paint points with their plane. Later planes must occlude earlier points.
   for (const plane of model.planes) {
+    const pair = links?.pairs.find(({ to }) => to.number === plane.number);
+
+    if (links && pair) paintTrace(ctx, frame, pair, links.ink);
+
     const strong = !!group && group === plane.number;
     const weight = !group || strong ? 1 : 0.15 * lift;
     const emphasis = weight * reveal * (trace ? 0.4 : 1);
@@ -342,7 +370,9 @@ export function paint(
 
     let paintPoint: PaintPoint | void = undefined;
 
-    if (surface) {
+    if (mist) {
+      paintPoint = mist;
+    } else if (surface) {
       ctx.save();
       paintPoint = surface(
         ctx,
@@ -355,7 +385,7 @@ export function paint(
       ctx.restore();
     } else if (contours) {
       drawSurface(canvas, plane, strong, emphasis, body);
-    } else if (style !== 'brush') {
+    } else if (style !== 'brush' && style !== 'cloudy-mountains') {
       const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;
       const opacity = weight * reveal * (!group && model.planes.length > 1 ? 1 - 0.64 * flat : 1);
       paintSurface(ctx, frame, style, points, trace ? [] : plane.outline, tint, opacity);

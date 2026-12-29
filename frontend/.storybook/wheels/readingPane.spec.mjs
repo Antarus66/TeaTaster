@@ -65,7 +65,7 @@ test('one sorted catalog keeps all original views, localized links and version-o
   const { entries } = JSON.parse(readFileSync('storybook-static/index.json'));
   expect(
     Object.values(entries)
-      .filter((entry) => entry.title === 'Pages/Wheel catalog')
+      .filter((entry) => entry.title === 'Tea views/Wheel catalog')
       .map((entry) => entry.id),
   ).toEqual([id]);
   const base = '/review/catalog/';
@@ -108,6 +108,18 @@ test('one sorted catalog keeps all original views, localized links and version-o
   }
 
   verifyRows(items);
+  const destinations = new Set(
+    items
+      .flatMap((item) => [
+        ...Object.values(item.views),
+        ...Object.values(item.versions).flatMap((versions) => Object.values(versions)),
+      ])
+      .map((target) => target.split('&')[0]),
+  );
+  const studies = Object.values(entries).filter(
+    (entry) => entry.type === 'story' && entry.title.startsWith('Tea views/') && entry.id !== id,
+  );
+  expect(studies.filter((entry) => !destinations.has(entry.id))).toEqual([]);
 
   // Follow the actual manager URL, including both the locale and initial view.
   await row(page, 'Bamboo crown').click();
@@ -137,6 +149,13 @@ test('filtering retains the explicit choice and resets a newly selected design t
   await expect(page.locator('[aria-live=polite] h2')).toHaveText('Shino');
   await tab(page, 'Wheel').press('ArrowRight');
   await expect(tab(page, '2D')).toBeFocused();
+  await expect(row(page, 'Shino')).toContainText('Painted petals');
+  await search.fill('Fine lines');
+  await expect(page.locator('li[data-name]')).toHaveCount(5);
+  await search.fill('Sea of mist');
+  await expect(row(page, 'Cloudy Mountains')).toContainText('Sea of mist');
+  await search.fill('Mandarin phone');
+  await expect(row(page, 'Citrus')).toContainText('Mandarin phone');
   await search.fill('  sILK tassels   ');
   await expect(row(page, 'Mountain fan')).toHaveAttribute('aria-pressed', 'true');
   await filter.selectOption('trial');
@@ -169,6 +188,7 @@ test('published illustrations share the same 39 observations and release their r
   let reference;
 
   for (const [name, artwork] of [
+    ['Cloudy Mountains', 'cloudy-mountains'],
     ['Ink currents', 'ink'],
     ['Ripple pools', 'ripple'],
     ['Mountain fan', 'mountain'],

@@ -107,7 +107,6 @@ export function paintSegmentMesh(
   from: Vertex,
   to: Vertex,
   pigment: string,
-  trace?: string,
 ) {
   const lower = segment(frame, from);
   const upper = segment(frame, to);
@@ -136,14 +135,5 @@ export function paintSegmentMesh(
   }
 
   ctx.strokeStyle = pigment + 'a8';
-  ctx.stroke();
-
-  if (!trace) return;
-
-  ctx.beginPath();
-  ctx.moveTo(lower.tip.x, lower.tip.y);
-  thread(ctx, lower.tip, upper.tip, rise);
-  ctx.strokeStyle = trace;
-  ctx.lineWidth = 2.5;
   ctx.stroke();
 }

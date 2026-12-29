@@ -59,11 +59,6 @@ const preview: Preview = {
         phone: { name: 'Phone', styles: { width: '390px', height: '844px' } },
       },
     },
-    options: {
-      storySort: {
-        order: ['Foundations', 'Atoms', 'Molecules', 'Organisms', 'Templates', 'Pages'],
-      },
-    },
     nextjs: { router: { pathname: '/' } },
   },
   decorators: [

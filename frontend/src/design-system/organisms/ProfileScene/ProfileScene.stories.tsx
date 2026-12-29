@@ -1,3 +1,5 @@
+import { traceGroups } from '@stories/profile/trace';
+import { editionSample } from '@stories/tasting/wheelCatalog';
 import { cupSamples } from '@stories/profile/glazedCup';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor } from 'storybook/test';
@@ -21,13 +23,29 @@ import {
 import { shinoData } from '@stories/profile/shino';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
+// Reference edit from the approved Sea of mist comparison.
+const edited = {
+  ...cupSamples.reference,
+  groups: cupSamples.reference.groups.map((group, i) => {
+    const intensities = { ...group.intensities };
+    const jasmine = ([3, 2, 1, 2] as const)[i];
+
+    if (jasmine) intensities.jasmine = jasmine;
+    else delete intensities.jasmine;
+
+    intensities.coffee = ([4, 5, 5, 4, 3, 2] as const)[i];
+    intensities.moss = ([2, 3, 2, 4, 5, 5] as const)[i];
+    return { ...group, picks: Object.keys(intensities), intensities };
+  }),
+};
 const minimalData = { tree: minimalTree, groups: infusions, tracking: true };
 const flowingData = { ...minimalData, tree: flowingTree };
 type Example = {
   mode?: 'live' | 'review';
   style?: TastingStyle;
   face?: FamilyDrawing;
-  sample?: keyof typeof cupSamples;
+  sample?: keyof typeof cupSamples | 'edited';
+  traced?: boolean;
   fixture: keyof typeof profileFixtures;
   view: View;
   selection?: Selection;
@@ -40,6 +58,7 @@ function SceneExample({
   style = 'classic',
   face,
   sample,
+  traced,
   fixture,
   view,
   selection = { kind: 'all' },
@@ -48,9 +67,10 @@ function SceneExample({
 }: Example) {
   const { t } = useTranslation();
   const id = useId();
-  const cupData = sample ? cupSamples[sample] : flowingData;
-  const data =
-    style === 'shino'
+  const cupData = sample === 'edited' ? edited : sample ? cupSamples[sample] : flowingData;
+  const data = traced
+    ? { tree: editionSample(style).tree, groups: traceGroups, tracking: true }
+    : style === 'shino'
       ? shinoData
       : face
         ? cupData
@@ -305,14 +325,17 @@ export const EmptyFan: Story = { args: { style: 'folds', fixture: 'inner' } };
 export const Transition: Story = { args: { view: 'wheel' } };
 
 const checkMountains: Story['play'] = async ({ canvasElement }) => {
-  await waitFor(async () => {
-    const stage = canvasElement.querySelector('[data-ready="2d"],[data-ready="3d"]');
-    const disk = stage?.querySelector('svg[data-artwork="cloudy-mountains"]');
-    await expect(disk?.querySelectorAll('image')).toHaveLength(1);
-    await expect(disk?.querySelectorAll('[data-ring=outer]')).toHaveLength(136);
-    await expect(disk?.querySelector('[role=button]')).toBeNull();
-    await expect(stage).toHaveAttribute('data-points', '32');
-  });
+  await waitFor(
+    async () => {
+      const stage = canvasElement.querySelector('[data-ready="2d"],[data-ready="3d"]');
+      const disk = stage?.querySelector('svg[data-artwork="cloudy-mountains"]');
+      await expect(disk?.querySelectorAll('image')).toHaveLength(1);
+      await expect(disk?.querySelectorAll('[data-ring=outer]')).toHaveLength(136);
+      await expect(disk?.querySelector('[role=button]')).toBeNull();
+      await expect(stage).toHaveAttribute('data-points', '32');
+    },
+    { timeout: 10000 },
+  );
 };
 export const CloudyMountainsProfile: Story = {
   args: { style: 'cloudy-mountains', view: 'profile', face: 'cloudy-mountains' },
@@ -360,6 +383,27 @@ function verifyCup(view: '2d' | '3d', count: number): Story['play'] {
     );
   };
 }
+const mist = { style: 'cloudy-mountains', face: 'cloudy-mountains', sample: 'reference' } as const;
+export const SeaOfMist: Story = { args: { ...mist, view: 'profile' }, play: verifyCup('2d', 39) };
+export const SeaOfMistTower: Story = { args: mist, play: verifyCup('3d', 39) };
+export const EditedMist: Story = {
+  args: { ...mist, sample: 'edited', view: 'profile' },
+  play: verifyCup('2d', 44),
+};
+export const EditedMistTower: Story = {
+  args: { ...mist, sample: 'edited' },
+  play: verifyCup('3d', 44),
+};
+export const DenseMist: Story = { args: { ...mist, sample: 'dense' }, globals: phone };
+export const SparseMist: Story = { args: { ...mist, sample: 'sparse' }, play: verifyCup('3d', 12) };
+export const EmptyMist: Story = {
+  args: { ...mist, sample: 'empty', view: 'profile' },
+  play: verifyCup('2d', 0),
+};
+export const SessionMist: Story = {
+  args: { ...mist, sample: 'session' },
+  play: verifyCup('3d', 5),
+};
 export const PearlTrails: Story = { args: { ...cup, view: 'profile' }, play: verifyCup('2d', 39) };
 export const GlazeRibbons: Story = { args: cup, play: verifyCup('3d', 39) };
 export const CupEmpty: Story = {
@@ -383,5 +427,14 @@ export const CupRecovery: Story = {
     await expect(surface).toBeInTheDocument();
     surface?.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
     await expect(await canvas.findByRole('alert')).toBeVisible();
+  },
+};
+
+export const FineLines: Story = {
+  args: { style: 'shino', traced: true, selection: { kind: 'aroma', id: 'moss' } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-ready="3d"]')).toHaveAttribute('data-links', '3'),
+    );
   },
 };

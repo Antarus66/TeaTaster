@@ -7,6 +7,21 @@ const config: StorybookConfig = {
   staticDirs: [{ from: '../public/styles', to: '/styles' }],
   stories: ['../{stories,src}/**/*.stories.tsx'],
 
+  storySorts: [
+    {
+      order: [
+        'Foundations',
+        'Atoms',
+        'Molecules',
+        'Organisms',
+        'Templates',
+        'Pages',
+        'Tea views',
+        ['Wheel catalog', '*'],
+      ],
+    },
+  ],
+
   async viteFinal(config) {
     const { mergeConfig } = await import('vite');
 

@@ -1,3 +1,4 @@
+import type { CreateRelief } from '@/design-system/wheels/designs/CloudyMountains/profile/draw';
 import {
   glazeData,
   type CreateTower,
@@ -16,6 +17,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import type { FamilyDrawing } from '@/shared/models/wheel';
+import { aromaTrace } from '@/design-system/wheels/rendering/trace';
 import { sceneGeometry, sceneLabels, sceneCamera } from '@/design-system/wheels/rendering/scene';
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
@@ -55,9 +57,10 @@ export type StageProps = SceneProps &
     failed: () => void;
     towerFailed?: () => void;
     factory?: CreateTower;
+    createRelief?: CreateRelief;
   };
 
-function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () => void) {
+export function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () => void) {
   const [bounds, resize] = useState<DOMRectReadOnly>();
 
   useLayoutEffect(() => {
@@ -89,7 +92,7 @@ function useStageBounds(canvas: RefObject<HTMLCanvasElement | null>, failed: () 
   return bounds;
 }
 
-function useStageModel(
+export function useStageModel(
   data: SceneProps['data'],
   state: SceneProps['state'],
   mode: SceneProps['mode'],
@@ -174,7 +177,7 @@ function useStageHint(
   return { hint, show, context };
 }
 
-function prepareCanvas(el: HTMLCanvasElement, frame: Projection) {
+export function prepareCanvas(el: HTMLCanvasElement, frame: Projection) {
   const ctx = el.getContext('2d');
 
   if (!ctx) return null;
@@ -254,6 +257,7 @@ export function useStage({
   failed,
   towerFailed = failed,
   factory,
+  createRelief,
 }: StageProps) {
   const { style, recover, face, surface: override } = useAppearance();
   const flowing = face === 'flowing';
@@ -277,6 +281,22 @@ export function useStage({
     () => (flowing ? glazeData(model, selection) : undefined),
     [model, flowing, selection],
   );
+  const links = useMemo(
+    () =>
+      override
+        ? undefined
+        : aromaTrace({
+            tracking: data.tracking,
+            view,
+            selection,
+            model,
+            labels,
+            style,
+            face,
+            pairs: glaze?.pairs,
+          }),
+    [override, data.tracking, view, selection, model, labels, style, face, glaze],
+  );
   const { hint, show, context } = useStageHint(data, state, bounds, i18n.language);
   const { camera, orient, act } = useStageCamera(
     zoom,
@@ -298,6 +318,11 @@ export function useStage({
       style,
       flowing,
     );
+  const lifted = !!frame?.lift;
+  const relief = useMemo(
+    () => (lifted ? createRelief?.(model, labels, selection) : undefined),
+    [lifted, createRelief, model, labels, selection],
+  );
   const showLayer = Boolean(factory && glaze && frame && (tower || frame.lift > 0));
   const layer = useTowerLayer(showLayer ? factory : undefined, frame, glaze, towerFailed);
   const slots =
@@ -327,13 +352,17 @@ export function useStage({
       marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, {
         style,
         glaze,
+        links,
         surface,
+        relief,
+        draft: moving || !!drag.current?.moved,
       });
       const stage = el.parentElement!;
 
       if (petals.ready) stage.dataset.surface = 'painted-petals';
       else delete stage.dataset.surface;
 
+      stage.dataset.links = String(frame.lift && links ? links.pairs.length : 0);
       stage.dataset.points = String(marks.current.length);
       stage.dataset.labels = String(marks.current.filter((m) => m.label).length);
 
@@ -341,7 +370,8 @@ export function useStage({
         positionHint(tip.current, hint, frame);
       }
     } catch {
-      projectionFailure();
+      if (relief && tower) towerFailed();
+      else projectionFailure();
     }
   });
 
@@ -407,6 +437,8 @@ export function useStage({
     if (!start || e.pointerId !== start.id) return;
 
     drag.current = null;
+
+    if (relief && start.moved) orient({ ...camera });
 
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);

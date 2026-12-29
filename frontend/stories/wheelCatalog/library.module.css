@@ -68,6 +68,10 @@
   display: block;
   font-size: var(--tt-type-caption);
 }
+.title .names {
+  margin-top: var(--tt-space-4);
+  text-wrap: pretty;
+}
 .title small[data-stage='edition'] {
   color: var(--tt-color-green);
 }
@@ -189,6 +193,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     width: 100%;
+  }
+  .title .names {
+    flex-basis: 100%;
   }
 }

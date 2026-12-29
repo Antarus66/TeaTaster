@@ -125,6 +125,9 @@ In both branches, never create the root as a side effect: do not run `openspec i
      approved revision or return to Design for a fresh pick if unrecoverable.
      On retry after documented removal, verify the recorded comparison and
      repeat outstanding checks without recreating the prototype.
+   - For [wheel studies](../../../AGENTS.md#wheel-catalog), link the verified
+     permanent stories from the same wheel and modes. Retire temporary links
+     with their stories and rerun the catalog checks. Preserve other versions.
    - After successful comparison and verification, check references, ownership
      and local edits. Remove only this decision's temporary stories and exclusive
      dependencies, including deferred rejects. Preserve shared assets, screenshots,

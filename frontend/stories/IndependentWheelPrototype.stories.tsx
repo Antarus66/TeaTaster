@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Study } from '@stories/IndependentWheelPrototype/Study';
 
 const meta = {
-  title: 'Pages/Prototypes/Independent wheel',
+  title: 'Tea views/Independent wheel',
+  id: 'pages-prototypes-independent-wheel',
   component: Study,
   parameters: { layout: 'fullscreen' },
   argTypes: { edition: { control: false } },

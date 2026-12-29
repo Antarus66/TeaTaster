@@ -15,7 +15,7 @@ export type Design = Readonly<{
   views: readonly View[];
   preview: Exclude<DesignId, 'classic' | 'minimalist'> | 'room' | 'minimal';
   artwork: Exclude<DesignId, 'brush' | 'folds'> | 'ink' | 'mountain';
-  camera: 'citrus' | 'glazed' | 'standard';
+  camera: 'mist' | 'citrus' | 'glazed' | 'standard';
   pigment: 'citrus' | 'published';
   geometry: 'shino' | 'standard';
   radius: number;

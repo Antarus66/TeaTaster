@@ -1,5 +1,5 @@
 import { Component, useState, type ReactNode } from 'react';
-import { Alert } from '@/design-system';
+import { Alert, FlowingProvider } from '@/design-system';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import { AppearanceContext, useEditionAppearance } from '@/design-system/profile/styles/appearance';
@@ -34,7 +34,7 @@ export function Scene({ style, view }: { style: DesignId; view: View }) {
   const [state, set] = useState<ProfileState>({
     ...profileState,
     view,
-    names: false,
+    names: style === 'cloudy-mountains' && view === 'profile',
     infusions: false,
   });
   function dispatch(event: ProfileEvent) {
@@ -51,7 +51,11 @@ export function Scene({ style, view }: { style: DesignId; view: View }) {
     <AppearanceContext.Provider value={appearance}>
       <div className={s.scene} ref={ref} data-edition={style}>
         {view === 'wheel' ? (
-          size > 0 && <AromaCircle width={size} aromaTree={tree} locked />
+          size > 0 && (
+            <FlowingProvider width={size}>
+              <AromaCircle width={size} aromaTree={tree} locked projection={!!appearance.face} />
+            </FlowingProvider>
+          )
         ) : (
           <ProfileScene
             mode="review"

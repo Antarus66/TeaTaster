@@ -34,11 +34,38 @@ For OpenSpec changes, include design system reuse or extension, [Storybook cover
 and verification in the plan and acceptance criteria. Keep shared component work
 ahead of dependent screen changes, including when work runs in parallel.
 
+## Wheel catalog
+
+Use **Tea views → Wheel catalog → Reading pane** as the single Storybook index
+for wheel, 2D taste profile and 3D evolution explorations. Follow the
+[catalog guide](frontend/stories/README.md#tea-views) for files and fixtures.
+
+1. Put exploration stories under `Tea views/<Topic>` and link every option from
+   the catalog in the same change. Keep implemented circles under
+   `Organisms/Aroma circle`, production screens under `Pages` and unrelated
+   interface studies under `Pages/Prototypes`.
+2. Use one row per distinct wheel design, sorted alphabetically by its display
+   name. Give Tea garden and Porcelain separate rows. Group treatments such as
+   Painted petals under Shino. Show variation names in the row and make them
+   searchable. Keep review letters, collections and modes out of the row key.
+3. Link each version under every applicable **Wheel**, **2D** or **3D** tab.
+   For a shared study, link it from each supported wheel. Preserve story IDs,
+   locale and arguments so links open the intended wheel, mode and version.
+4. Keep reviewed studies and archives discoverable. When retiring a disposable
+   option, remove only its links and exclusive assets. Link a verified permanent
+   replacement from the same row before retiring the chosen prototype.
+5. Update [catalog checks](frontend/.storybook/wheels/) with the change. From
+   `frontend/`, run `npm run build-storybook` then `npm run test:storybook -- wheels/`.
+   Check the alphabetical list, search and direct links on desktop and phone.
+   Report the catalog link, wheel names, modes checked and any gaps.
+
 ## Choose UI designs before OpenSpec Propose
 
 During Explore, use [openspec-design](.agents/skills/openspec-design/SKILL.md)
-for visible UI or interaction changes. Explore may create and verify disposable
-Storybook prototypes only, alongside its normal planning permissions. Require
+for visible UI or interaction changes. Explore may also create and verify
+disposable Storybook prototypes and register them in the [wheel catalog](#wheel-catalog).
+Limit
+registration edits to the relevant catalog data, local previews and checks. Require
 the user's explicit choice of a rendered option before starting Propose or
 scaffolding a UI change, including direct proposal requests. Propose only the
 chosen design. Changes without UI impact follow the usual OpenSpec flow.

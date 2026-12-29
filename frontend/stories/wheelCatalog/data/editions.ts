@@ -1,4 +1,5 @@
 import { designs, type DesignId } from '@/design-system/wheels';
+import { fineLineWheels } from '@stories/profile/trace';
 import { layout } from '@/shared/models/wheel';
 import { editionSample } from '@stories/tasting/wheelCatalog';
 import { ordered, type Examples, type Story, type Row } from '@stories/wheelCatalog/data/model';
@@ -32,6 +33,9 @@ function illustrated(
     variants: { wheel: versions('wheel'), profile: versions('profile'), tower: versions('tower') },
   };
 }
+
+const hasCloudStudies =
+  Object.keys(import.meta.glob('../../CloudStudiesPrototype/*.stories.tsx')).length > 0;
 
 const examples = {
   brush: illustrated(
@@ -67,12 +71,40 @@ const examples = {
     ),
     variants: {
       wheel: { 'TeaWheel · Spring Mist': 'pages-review--current-citrus' },
-      profile: { 'Orange peel': 'templates-citrus--individual-segments' },
-      tower: { 'Orange peel': 'templates-citrus--segment-mesh' },
+      profile: {
+        Empty: 'templates-citrus--empty',
+        'Individual segments': 'templates-citrus--individual-segments',
+        'Mandarin profile': 'templates-citrus--mandarin-profile',
+        'Same radius': 'templates-citrus--same-radius',
+      },
+      tower: {
+        'Changing aromas': 'templates-citrus--changing-aromas',
+        'Infusion gaps': 'templates-citrus--infusion-gaps',
+        'Mandarin phone': 'templates-citrus--mandarin-phone',
+        'Segment mesh': 'templates-citrus--segment-mesh',
+        Untracked: 'templates-citrus--untracked',
+      },
     },
   },
   'cloudy-mountains': {
-    variants: { wheel: { 'TeaWheel · Spring Mist': 'pages-review--current-cloudy' } },
+    interactive: true,
+    variants: {
+      wheel: { 'TeaWheel · Spring Mist': 'pages-review--current-cloudy' },
+      profile: {
+        'Sea of mist': 'organisms-profile-scene--sea-of-mist',
+        'Edited mist': 'organisms-profile-scene--edited-mist',
+        ...(hasCloudStudies
+          ? { 'Cloud studies': 'pages-prototypes-cloud-studies--b&args=initialView:profile' }
+          : {}),
+      },
+      tower: {
+        'Sea of mist': 'organisms-profile-scene--sea-of-mist-tower',
+        'Edited mist': 'organisms-profile-scene--edited-mist-tower',
+        ...(hasCloudStudies
+          ? { 'Cloud studies': 'pages-prototypes-cloud-studies--b&args=initialView:tower' }
+          : {}),
+      },
+    },
     stories: trio(
       `${live}cloudy-mountains`,
       `${scene}cloudy-mountains-profile`,
@@ -137,7 +169,24 @@ const editions = designs.map(({ style, name }): Row => {
   const rings = taste.length + character.length;
   const collection = edition.composition;
   const source = collection + ' · ' + outer.length + (rings ? ' + ' + rings : '');
-  return { ...examples[style], id: style, name, stage: 'edition', collection, source };
+  const example: Examples = examples[style];
+  const variants = example.variants ?? {};
+  const hasLines = fineLineWheels.some((wheel) => wheel === style);
+  const tower = hasLines
+    ? {
+        ...variants.tower,
+        'Fine lines': `pages-review--fine-lines&args=initialWheel:${style}` as const,
+      }
+    : variants.tower;
+  return {
+    ...example,
+    variants: { ...variants, tower },
+    id: style,
+    name,
+    stage: 'edition',
+    collection,
+    source,
+  };
 });
 
 export const library = ordered([

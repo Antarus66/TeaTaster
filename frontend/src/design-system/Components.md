@@ -259,6 +259,13 @@ off prompts the taster to enable it. One recorded group prompts a second.
 Use the complete profile before filtering. Reviews omit guidance and keep
 their existing unnumbered placement.
 
+In Taste evolution 3D, selecting a row, point or aroma across all tracked
+infusions draws a fine line only between consecutive occurrences of that ID.
+All, one infusion, a single cell and the overhead view show no trace lines.
+The infusion label switch leaves the trace intact. The interactive stage
+supplies the optional measured pairs to the projection. History stills and
+gallery animations omit them. See **Profile scene / Fine lines**.
+
 The `@/design-system/wheels` entry exports lightweight `designs` and
 `wheelDesigns` metadata. Each design owns its definition, drawing and
 specialized profile assets under `wheels/designs`. For example, to extend
@@ -377,6 +384,16 @@ or Escape dismisses inspection. No dropdown or empty overview is rendered.
 For Cloudy Mountains (revision 4) and Citrus (revision 5), use the same compact list through
 620 px. Above 620 px the rim offers direct choices and category labels remain
 passive.
+
+Cloudy Mountains uses **Sea of mist** in both projections. The
+[cloud painter](wheels/designs/CloudyMountains/profile/draw.ts) receives the
+resolved profile geometry, published pigments and selection. Its overhead
+bank combines all matching readings per aroma. The strongest sets the reach.
+The optional relief module builds solids per infusion for an active 3D view
+or gallery journey. The shared scene owns projection, hit targets, annotation
+and the reset camera. An isolated group keeps its original height. Orbit,
+the tracing panel and retry leave observations untouched. Stills use the
+same flat painter without initializing the volume.
 
 Cloudy Mountains uses the local center cell in
 `assets/paper/cloudy-mountains.png`, a single radial fade and the published

@@ -1,7 +1,8 @@
+import { useMistModule } from '@/design-system/wheels/designs/CloudyMountains/profile/useMistModule';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { surfaceOpacity } from '@/design-system/wheels/designs/GlazedCup/profile/draw';
 import { useTowerModule } from '@/design-system/wheels/designs/GlazedCup/profile/useTower';
-import { memo, useCallback, useState, type CSSProperties } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { SceneProps } from '@/shared/types/profile';
@@ -9,28 +10,11 @@ import type { SceneProps } from '@/shared/types/profile';
 import { useStage, type StageProps } from '@/design-system/organisms/ProfileScene/useStage';
 import { Alert, Button, CameraControls, Text } from '@/design-system';
 import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
-import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
+import { ProfileDisk } from '@/design-system/wheels/rendering/ProfileDisk';
 import { InfusionMarkers } from '@/design-system/organisms/ProfileScene/InfusionMarkers';
-import type { Projection } from '@/design-system/profile/projection/projection';
 import { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
 
 import s from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
-
-const Disk = memo(AromaCircle);
-type DiskStyle = CSSProperties & {
-  '--unfold': number;
-  '--lift': number;
-  '--inner-opacity': number;
-};
-
-function diskStyle(frame: Projection): DiskStyle {
-  return {
-    transform: 'matrix(' + frame.matrix.join(',') + ')',
-    '--unfold': frame.unfold,
-    '--lift': frame.lift,
-    '--inner-opacity': Math.max(0, 1 - frame.unfold * 2),
-  };
-}
 
 function Stage(props: StageProps) {
   const { data, state, dispatch, moving, zoom } = props;
@@ -79,23 +63,13 @@ function Stage(props: StageProps) {
         data-angle={stage.camera.azimuth.toFixed(2)}
       >
         {frame && data.tree && (
-          <div
-            className={s.disk}
-            data-names={state.names}
-            aria-hidden="true"
-            inert
-            style={diskStyle(frame)}
-          >
-            <Disk
-              width={1060}
-              aromaTree={data.tree}
-              selected={stage.selected}
-              face={stage.face}
-              fanOpening={frame.fanOpening}
-              projection
-              infusion={infusion}
-            />
-          </div>
+          <ProfileDisk
+            frame={frame}
+            data={data}
+            names={state.names}
+            selected={stage.selected}
+            infusion={infusion}
+          />
         )}
         <span hidden id={stage.help}>
           {t(tower ? 'profile.towerHelp' : 'profile.planHelp')}
@@ -173,16 +147,20 @@ function Stage(props: StageProps) {
 
 export default function ProfileScene(props: SceneProps) {
   const { t } = useTranslation();
-  const { face } = useAppearance();
+  const { face, style } = useAppearance();
   const { tree } = props.data;
   const [failure, setFailure] = useState<{ tree: typeof tree; tower: boolean }>();
   const fail = useCallback(() => setFailure({ tree, tower: false }), [tree]);
   const towerFailed = useCallback(() => setFailure({ tree, tower: true }), [tree]);
-  const tower = face === 'flowing' && props.state.view === 'tower';
+  const tower = props.state.view === 'tower';
+  const flowing = face === 'flowing';
+  const clouds = style === 'cloudy-mountains';
   const failed = failure?.tree === tree && (!failure.tower || tower);
   const unavailable = !tree || failed;
-  const factory = useTowerModule(tower && !unavailable, towerFailed);
-  const motion = useMotion(props, unavailable, tower && (!factory || failed));
+  const factory = useTowerModule(flowing && tower && !unavailable, towerFailed);
+  const relief = useMistModule(clouds && tower && !unavailable, towerFailed);
+  const waiting = (flowing && !factory) || (clouds && !relief);
+  const motion = useMotion(props, unavailable, tower && (waiting || (!!failure?.tower && failed)));
 
   if (props.state.view === 'wheel' && (!motion.moving || unavailable)) return null;
 
@@ -197,5 +175,14 @@ export default function ProfileScene(props: SceneProps) {
     );
   }
 
-  return <Stage {...props} {...motion} failed={fail} factory={factory} towerFailed={towerFailed} />;
+  return (
+    <Stage
+      {...props}
+      {...motion}
+      failed={fail}
+      factory={factory}
+      createRelief={clouds ? relief : undefined}
+      towerFailed={towerFailed}
+    />
+  );
 }

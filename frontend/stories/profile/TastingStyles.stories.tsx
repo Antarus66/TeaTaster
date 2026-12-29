@@ -1,3 +1,4 @@
+import { traceGroups } from '@stories/profile/trace';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { glazedCup } from '@stories/profile/glazedCup';
@@ -217,5 +218,44 @@ export const LockedLotus: Story = {
     await waitFor(() => expect(dialog.querySelector('[data-artwork=lotus]')).toBeVisible());
     await expect(dialog.querySelector('[data-choose]')).toBeNull();
     await expect(dialog.querySelector('[data-ring=taste], [data-ring=character]')).toBeNull();
+  },
+};
+
+export const FineLines: Story = {
+  args: {
+    draft: {
+      ...profileDraft({ ...profileResult, groups: traceGroups }),
+      wheel: catalog.editions.shino,
+    },
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const tabs = await canvas.findAllByRole('tab');
+    await userEvent.click(tabs[2]);
+    const selector = await waitFor(() => {
+      const field = canvasElement.querySelector<HTMLSelectElement>(
+        'select:has(option[value=moss])',
+      );
+
+      if (!field) throw Error('Missing aroma selector');
+
+      return field;
+    });
+
+    for (const [id, count] of [
+      ['jasmine', '5'],
+      ['coffee', '0'],
+      ['lemon', '2'],
+      ['moss', '3'],
+    ]) {
+      await userEvent.selectOptions(selector, id);
+      await waitFor(
+        () =>
+          expect(canvasElement.querySelector('[data-ready="3d"]')).toHaveAttribute(
+            'data-links',
+            count,
+          ),
+        { timeout: 8000 },
+      );
+    }
   },
 };

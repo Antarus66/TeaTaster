@@ -1,3 +1,4 @@
+import { aromaTrace } from '@/design-system/wheels/rendering/trace';
 import { expect, test } from 'vitest';
 import { profileGeometry, turn } from '@/shared/models/profile';
 import { citrusLayout } from '@/shared/models/wheel';
@@ -94,6 +95,7 @@ function inspect(
   const strokes: number[][][] = [];
   const stems: number[][] = [];
   let lineCount = 0;
+  let end: number[] = [];
   const fills: number[][][] = [];
   const leafColors: Set<string>[] = [];
   let curves: number[][] = [];
@@ -110,7 +112,8 @@ function inspect(
     beginPath() {
       curves = [];
     },
-    lineTo() {
+    lineTo(...coords: number[]) {
+      end = coords;
       lineCount++;
     },
     bezierCurveTo(...coords: number[]) {
@@ -122,10 +125,18 @@ function inspect(
     stroke(this: CanvasRenderingContext2D) {
       if (curves.length) strokes.push(curves);
 
-      if (this.lineWidth === 2.5) stems.push(...curves);
+      if (this.lineWidth === Math.max(0.66, frame.scale) * 1.28 * 0.65) stems.push(end);
     },
   });
-  const marks = paint(ctx, frame, model, state, labels, [], undefined, { style: 'citrus' });
+  const links = aromaTrace({
+    model,
+    labels,
+    style: 'citrus',
+    selection,
+    tracking: true,
+    view: time === stops.tower ? 'tower' : 'profile',
+  });
+  const marks = paint(ctx, frame, model, state, labels, [], undefined, { style: 'citrus', links });
   return { marks, frame, stems, strokes, fills, lineCount, leafColors };
 }
 

@@ -52,10 +52,17 @@
       },
       "versions": {
         "profile": {
-          "Orange peel": "templates-citrus--individual-segments"
+          "Empty": "templates-citrus--empty",
+          "Individual segments": "templates-citrus--individual-segments",
+          "Mandarin profile": "templates-citrus--mandarin-profile",
+          "Same radius": "templates-citrus--same-radius"
         },
         "tower": {
-          "Orange peel": "templates-citrus--segment-mesh"
+          "Changing aromas": "templates-citrus--changing-aromas",
+          "Infusion gaps": "templates-citrus--infusion-gaps",
+          "Mandarin phone": "templates-citrus--mandarin-phone",
+          "Segment mesh": "templates-citrus--segment-mesh",
+          "Untracked": "templates-citrus--untracked"
         }
       }
     },
@@ -67,7 +74,16 @@
         "profile": "organisms-profile-scene--cloudy-mountains-profile",
         "tower": "organisms-profile-scene--cloudy-mountains-tower"
       },
-      "versions": {}
+      "versions": {
+        "profile": {
+          "Sea of mist": "organisms-profile-scene--sea-of-mist",
+          "Edited mist": "organisms-profile-scene--edited-mist"
+        },
+        "tower": {
+          "Sea of mist": "organisms-profile-scene--sea-of-mist-tower",
+          "Edited mist": "organisms-profile-scene--edited-mist-tower"
+        }
+      }
     },
     {
       "name": "Glazed Cup",
@@ -119,7 +135,8 @@
           "Atlas II": "pages-prototypes-aroma-atlas--f&args=initial:tower",
           "Brush wakes": "pages-prototypes-aroma-atlas--f-1",
           "Waterfall": "pages-prototypes-aroma-atlas--f-2",
-          "Ripple pools": "pages-prototypes-aroma-atlas--f-3"
+          "Ripple pools": "pages-prototypes-aroma-atlas--f-3",
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:brush"
         }
       }
     },
@@ -143,7 +160,8 @@
           "Atlas II": "pages-prototypes-aroma-atlas--a&args=initial:tower",
           "Open blooms": "pages-prototypes-aroma-atlas--a-1",
           "Floating leaves": "pages-prototypes-aroma-atlas--a-2",
-          "Silk lantern": "pages-prototypes-aroma-atlas--a-3"
+          "Silk lantern": "pages-prototypes-aroma-atlas--a-3",
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:lotus"
         }
       }
     },
@@ -194,7 +212,8 @@
           "Atlas II": "pages-prototypes-aroma-atlas--d&args=initial:tower",
           "Paper folds": "pages-prototypes-aroma-atlas--d-1",
           "Painted peaks": "pages-prototypes-aroma-atlas--d-2",
-          "Silk tassels": "pages-prototypes-aroma-atlas--d-3"
+          "Silk tassels": "pages-prototypes-aroma-atlas--d-3",
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:folds"
         }
       }
     },
@@ -232,7 +251,8 @@
       },
       "versions": {
         "tower": {
-          "Atlas III · F3": "pages-prototypes-aroma-atlas--f-3"
+          "Atlas III · F3": "pages-prototypes-aroma-atlas--f-3",
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:ripple"
         }
       }
     },
@@ -257,7 +277,8 @@
           "Exposed clay": "pages-prototypes-shino--f",
           "Iron bridge": "pages-prototypes-shino--e",
           "Painted petals": "pages-prototypes-shino--j",
-          "Pooled glaze": "pages-prototypes-shino--d"
+          "Pooled glaze": "pages-prototypes-shino--d",
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:shino"
         }
       }
     },

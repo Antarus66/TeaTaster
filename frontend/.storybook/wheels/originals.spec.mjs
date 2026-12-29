@@ -13,8 +13,8 @@ test('distinguish every original wheel study, print and argument', () => {
   const ids = [...new Set(stories.map((story) => story.split('&')[0]))];
   expect(rows).toHaveLength(21);
   expect(rows.flatMap((row) => Object.keys(row.views))).toHaveLength(47);
-  expect(stories).toHaveLength(93);
-  expect(ids).toHaveLength(81);
+  expect(stories).toHaveLength(109);
+  expect(ids).toHaveLength(93);
   expect(
     ids.filter((id) =>
       /^pages-prototypes-(aroma-atlas|shino|ink-wheel|independent-wheel)--/.test(id),
@@ -29,6 +29,8 @@ test('distinguish every original wheel study, print and argument', () => {
   );
   const index = JSON.parse(readFileSync('storybook-static/index.json'));
   verifyIndex(Object.values(index.entries), files);
+  const names = rows.map((row) => row.name);
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
 });
 
 test('reject equal-size substitutes for original wheel destinations', () => {

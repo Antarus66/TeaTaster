@@ -9,7 +9,12 @@ import {
   glazedCamera,
 } from '@/design-system/profile/projection/projection';
 
-const cameras = { citrus: citrusCamera, glazed: glazedCamera, standard: initialCamera };
+const cameras = {
+  mist: { azimuth: -0.81, tilt: 0.235, zoom: 1 },
+  citrus: citrusCamera,
+  glazed: glazedCamera,
+  standard: initialCamera,
+};
 
 export function sceneCamera(style: DesignId, face?: FamilyDrawing) {
   const camera = wheelDesigns[style].camera;

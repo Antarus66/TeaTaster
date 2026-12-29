@@ -11,7 +11,7 @@ export const cloudyMountains = {
   views: ['wheel', 'profile', 'tower'],
   preview: 'cloudy-mountains',
   artwork: 'cloudy-mountains',
-  camera: 'standard',
+  camera: 'mist',
   geometry: 'standard',
   pigment: 'published',
   radius: 494,

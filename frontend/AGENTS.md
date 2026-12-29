@@ -29,6 +29,13 @@ Record the owner, boundaries, four quality decisions, TypeScript review, checks
 and gaps. Complete shared work before dependent views. Run `npm run verify:frontend`
 in the frontend directory and the affected gateway journeys.
 
+## Storybook wheel studies
+
+Follow the [wheel catalog rules](../AGENTS.md#wheel-catalog) and
+[registration guide](stories/README.md#tea-views) for wheel, profile and
+evolution studies. Every exploration must be reachable by wheel name in
+**Tea views → Wheel catalog**, including during design review.
+
 ## Feature flags
 
 Read [release decisions](../docs/feature-flags.md) with `useFeatureFlag` and `FEATURE_FLAGS`

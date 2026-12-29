@@ -40,6 +40,28 @@ export function available(row: Row) {
   return views.filter((view) => row.stories[view]);
 }
 
+export function explorationNames(row: Row) {
+  const names = new Set<string>();
+
+  if (row.id === 'citrus') names.add('Orange peel');
+
+  for (const view of available(row)) {
+    for (const name of Object.keys(row.variants?.[view] ?? {})) {
+      if (
+        name === 'ProfileScene' ||
+        name.startsWith('TeaWheel ·') ||
+        name.startsWith('TeaRoom ·')
+      ) {
+        continue;
+      }
+
+      names.add(name);
+    }
+  }
+
+  return [...names].sort((a, b) => a.localeCompare(b, 'en'));
+}
+
 function matches(row: Row, query: string) {
   const names = [row.name, row.source, row.id];
 

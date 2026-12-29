@@ -287,7 +287,16 @@
 
 /* Leave the shared center visible behind the plotted points. */
 .chartAnchor[data-projection='true'] [data-artwork='cloudy-mountains'] [data-tier='group'] text {
-  opacity: calc(1 - 0.8 * var(--unfold));
+  opacity: calc(1 - var(--unfold));
+}
+
+/* The overhead bank labels measured crests. Reveal the detailed rim again on lift. */
+.chartAnchor[data-projection='true'] [data-artwork='cloudy-mountains'] [data-tier='note'] > text {
+  opacity: calc(1 - var(--unfold, 0) + var(--lift, 0));
+}
+
+.chartAnchor[data-projection='true'] [data-artwork='cloudy-mountains'] [data-tier='note'] > path {
+  opacity: calc(1 - 0.63 * var(--unfold, 0));
 }
 
 .chartAnchor:has([data-artwork='citrus'])::after {

@@ -75,6 +75,20 @@ async function inspect(page, tracking, flowing, live = false) {
   }
 
   const tower = await snapshot();
+  await expect(stage).toHaveAttribute('data-links', '0');
+  let traced;
+
+  if (tracking) {
+    const row = table.getByRole('row').filter({ hasText: 'Lemon' });
+    await row.locator('th button').click();
+    await expect(stage).toHaveAttribute('data-links', flowing ? '1' : '0');
+    traced = await snapshot();
+    await row.locator('td button').first().click();
+    await expect(stage).toHaveAttribute('data-links', '0');
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await expect(page.locator('tr[data-trace=true]')).toHaveCount(0);
+  }
+
   const layer = page.locator('[data-ready="3d"] canvas[aria-hidden=true]');
   const glazed = await page.locator('[data-ready="3d"] svg[data-flowing=true]').count();
   await expect(layer).toHaveCount(glazed);
@@ -104,7 +118,7 @@ async function inspect(page, tracking, flowing, live = false) {
   expect(flat === tower).toBe(false);
   await tab(page, 'Full wheel').click();
 
-  return { flat, tower, composite, names };
+  return { flat, tower, composite, names, traced };
 }
 
 for (const { tracking, flowing } of [
@@ -210,6 +224,7 @@ for (const { tracking, flowing } of [
 
         const views = await inspect(viewer, tracking, flowing);
         expect(views.names).toEqual(before.names);
+        expect(views.traced === before.traced, 'pinned trace pixels match').toBe(true);
         expect(views.flat === before.flat, 'plan pixels match').toBe(true);
 
         if (expectedTower === undefined) {

@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 import { Button, Heading, Input, Select } from '@/design-system';
 import { library } from '@stories/wheelCatalog/data/editions';
-import { reading, type Row as Design } from '@stories/wheelCatalog/data/model';
+import { explorationNames, reading, type Row as Design } from '@stories/wheelCatalog/data/model';
 import { useLabels } from '@stories/wheelCatalog/labels';
 import { Preview, specimen } from '@stories/wheelCatalog/Preview';
 import s from '@stories/wheelCatalog/library.module.css';
@@ -16,6 +16,7 @@ function Row({
   active: boolean;
 }) {
   const labels = useLabels();
+  const names = explorationNames(row);
   const inspect = () => select(row.id);
   return (
     <li
@@ -32,6 +33,7 @@ function Row({
         <span className={s.title}>
           {row.name}
           <small data-stage={row.stage}>{labels.stage[row.stage]}</small>
+          {names.length > 0 && <small className={s.names}>{names.join(' · ')}</small>}
         </span>
       </Button>
     </li>

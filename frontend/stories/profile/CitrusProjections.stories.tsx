@@ -92,7 +92,8 @@ function OrangePeel({ sample }: { sample: string }) {
 }
 
 const meta = {
-  title: 'Templates/Citrus',
+  title: 'Tea views/Citrus',
+  id: 'templates-citrus',
   component: OrangePeel,
   parameters: { layout: 'fullscreen' },
   args: { sample: 'six' },

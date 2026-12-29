@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Study } from '@stories/AromaAtlasPrototype/Study';
 
 const meta = {
-  title: 'Pages/Prototypes/Aroma atlas',
+  title: 'Tea views/Aroma atlas',
+  id: 'pages-prototypes-aroma-atlas',
   component: Study,
   args: { initial: 'wheel' },
   argTypes: {

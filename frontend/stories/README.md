@@ -15,7 +15,7 @@ Use the language toolbar to change among English, Ukrainian and Czech. The viewp
 offers 1440 × 900 and 390 × 844. The preview loads the production tokens and theme,
 with isolated translations and no session or draft provider. Use useTranslation for UI strings.
 Choose a sidebar path starting with Foundations, Atoms, Molecules, Organisms,
-Templates or Pages. Reference your public design-system export directly as the
+Templates, Pages or Tea views. Reference your public design-system export directly as the
 story meta component or in JSX. Type-only exports do not count. Keep the public
 barrel reserved for visual exports. Include variants, focus, errors and density
 where applicable. Exercise interactions with Playwright or a story play function.
@@ -27,14 +27,33 @@ editing token values and commit the regenerated stylesheet with its source.
 
 Use **Pages / Review / Saved Workspace** for Spring Mist with the live tasting wheel. Select infusion 2, reset to All infusions and switch Details on a phone. Compare Archived, Public, Untracked, Twenty Groups and Missing Wheel. In Correction Failure, open Edit metadata and apply to inspect the retained form. The catalog uses local fixtures. Real link creation, repeat tasting and trash are covered by browser journeys. **Foundations / Paper / Page Background** shows the shared canvas behind both surfaces.
 
-## Wheel catalog
+## Tea views
 
-Open [Pages → Wheel catalog → Reading pane](http://127.0.0.1:6024/?path=/story/pages-wheel-catalog--reading-pane).
+Group wheel and profile explorations under **Tea views**. Keep implemented circles
+under **Organisms → Aroma circle** and product journeys under **Pages**.
+When moving an existing study, preserve its original Storybook ID in the story
+metadata so bookmarks and catalog links still work.
+
+- **Aroma atlas** and **Ink wheel** compare wheel designs and viewing modes.
+- **Independent wheel** contains Tea garden and Porcelain.
+- **Citrus** and **Shino** compare profile and 3D treatments.
+- **Cloud studies** shows Sea of mist.
+
+### Wheel catalog
+
+Open [Tea views → Wheel catalog → Reading pane](http://127.0.0.1:6024/?path=/story/pages-wheel-catalog--reading-pane).
 This is the permanent entry for the selected B reading pane, formerly
 `pages-prototypes-wheel-catalog--b`. Search for a design, collection, old name,
 story or version. Pick one line, then Wheel, 2D or 3D. A link opens the original
 in another tab with the current language and view arguments. Clearing a filter
 restores the last design you chose.
+
+The catalog lists wheels alphabetically and shows exploration names below each wheel.
+Select a wheel and use **Wheel**, **2D** or **3D** to open its versions.
+For example, find **Sea of mist** under Cloudy Mountains in 2D and 3D, or
+**Fine lines** in 3D under Ink currents, Lotus folio, Mountain fan, Ripple pools and Shino.
+Add each new Tea views study to the matching catalog entry and include its
+destinations in the [catalog checks](../.storybook/wheels/originals.json).
 
 The catalog groups artwork by design. A named wheel in administration pairs a
 design with a compatible collection. Several named wheels can use one design
@@ -67,7 +86,8 @@ alongside its successor, **Glazed Cup**.
 
 ## Live prototypes
 
-Run `npm run storybook` from `frontend/` and open **Pages → Prototypes**. Keep
+Run `npm run storybook` from `frontend/` and open **Tea views** for wheel studies
+or **Pages → Prototypes** for interface studies. Keep
 the studies below and their fixtures available under their existing IDs, including
 after a design is selected or implemented. The [continuity inventory](../verification/architecture/continuity/expected.json)
 checks for missing entries. Each study uses local sample data. Reloading resets edits.
@@ -132,6 +152,14 @@ Open the [desktop gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-whee
 [Removed aromas](http://127.0.0.1:6024/?path=/story/pages-live-tasting-wheel-switch--removed-aromas) opens a draft after a change from Tea Room to Glazed Cup. Undo restores the previous assignments. [Saved Lotus](http://127.0.0.1:6024/?path=/story/pages-review--saved-lotus) and [Former premium](http://127.0.0.1:6024/?path=/story/pages-review--former-premium) show read-only artwork when the picker is unavailable.
 
 ## Tasting profiles
+
+Open **Fine lines** in [Profile scene](http://127.0.0.1:6024/?path=/story/organisms-profile-scene--fine-lines),
+[Live tasting wheels](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--fine-lines)
+or [Review](http://127.0.0.1:6024/?path=/story/pages-review--fine-lines).
+[Shared fine lines](http://127.0.0.1:6024/?path=/story/pages-review--shared-fine-lines)
+opens the Ukrainian phone example. Jasmine connects all six infusions, Moss
+skips 4, Lemon skips 3 and 4, and Coffee has three isolated marks. Choose All
+or inspect a cell to clear the lines.
 
 Compare [Watercolor Profile](http://127.0.0.1:6024/?path=/story/pages-review--watercolor-profile)
 and [Watercolor Tower](http://127.0.0.1:6024/?path=/story/pages-review--watercolor-tower)
@@ -251,3 +279,21 @@ selected chips can each scroll in short landscape.
 Compare Pages / Review / Saved Shino phone, Saved Citrus, Shared Citrus,
 Flowing hues and Shared Flowing hues. Switch infusions and inspect a group.
 Read-only lists show selected aromas without pick or intensity controls.
+
+### Sea of mist
+
+Open **Tea views / Wheel catalog / Reading pane** and select Cloudy Mountains.
+The wheel is locked. The 2D and 3D tabs use the production scene and 39
+Spring Mist readings. Use the arrow keys to orbit and Home to reset.
+In **Organisms / Profile scene**, compare **Sea Of Mist** and **Sea Of Mist Tower**
+with **Edited Mist** and **Edited Mist Tower**. Jasmine recedes and Coffee and
+Moss grow. Dense, Sparse, Empty and Session Mist cover long tastings, gaps,
+empty groups and unnumbered picks. The original Cloudy Mountains Profile
+and Tower stories keep their separate 32-point fixture.
+
+Check **Pages / Tasting wheels / Cloudy Mountains Live Preview** with a mouse
+and reduced motion. Check **Pages / Review / Cloudy Profile** and **Shared
+Cloudy Tower** for read-only inspection. The earlier prints remain available
+for the [wheel](wheelCatalog/prints/cloudy-mountains-wheel.jpg),
+[profile](wheelCatalog/prints/cloudy-mountains-profile.jpg) and
+[tower](wheelCatalog/prints/cloudy-mountains-tower.jpg).

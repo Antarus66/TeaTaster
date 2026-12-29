@@ -18,10 +18,14 @@ a prototype as part of this skill.
 2. Follow [AGENTS.md](../../../AGENTS.md) and the [catalog guide](../../../frontend/stories/README.md).
    Inspect the nearest page story, component API and tokens. Limit source edits
    to an isolated `frontend/stories/<Topic>Prototype.stories.tsx` and its local
-   prototype fixtures. Compose existing shared components with the real theme,
+   prototype fixtures, plus [wheel catalog registration](../../../AGENTS.md#wheel-catalog)
+   for wheel, profile and evolution studies. Compose shared components with the real theme,
    identical deterministic data and in-memory interactions. Flag missing shared
    controls for planning and disclose approximations.
-3. Default to three named story exports A/B/C under `Pages/Prototypes/<Topic>`.
+3. Default to three named story exports A/B/C. Use `Tea views/<Topic>` for wheel,
+   profile and evolution studies. Register each candidate by wheel name and mode,
+   verify its catalog link and share the catalog alongside the direct links.
+   Use `Pages/Prototypes/<Topic>` for other interface studies.
    Vary hierarchy, layout or interaction meaningfully within scope. Use the
    sidebar to switch. Run `npm run storybook` from `frontend/`, inspect each
    option at phone and desktop sizes in English and Ukrainian, exercise the
@@ -35,7 +39,7 @@ a prototype as part of this skill.
    pick, echo the story ID, revision, defining behavior and prototype paths.
    Immediately prune this review's rejected exports and branches, even if the
    user stays in Explore. Check references and local edits first. Remove only
-   helpers, artwork and fixtures exclusive to discarded options. Never sweep
+   catalog links, helpers, artwork and fixtures exclusive to discarded options. Never sweep
    by filename. Preserve shared files, unrelated work and ambiguous edits.
    In read-only mode leave everything intact. Report any deferred cleanup.
 6. Keep the chosen title, export and dependencies stable. Check the Storybook

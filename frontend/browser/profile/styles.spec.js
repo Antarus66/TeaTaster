@@ -261,7 +261,14 @@ test('only the hovered illustration animates and leaving restores the wheel', as
 
   await expect(gallery.locator('canvas')).toHaveCount(0);
   await gallery.locator('[data-preview=cloudy-mountains]').hover();
-  await expect(gallery.locator('[data-preview=cloudy-mountains] canvas')).toHaveCount(1);
+  const mist = gallery.locator('[data-preview=cloudy-mountains] canvas');
+  await expect(mist).toHaveCount(1);
+
+  for (const view of ['profile', 'tower', 'wheel']) {
+    await expect(mist).toHaveAttribute('data-view', view);
+  }
+
+  expect(await snapshot(page)).toEqual(before);
   await page.mouse.move(1, 1);
   await expect(gallery.locator('canvas')).toHaveCount(0);
   const preview = gallery.locator('[data-preview=room]');

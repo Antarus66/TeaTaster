@@ -229,6 +229,7 @@ class CanvasRenderingContext2DMock {
   fillRect() {}
   rect() {}
   bezierCurveTo() {}
+  transform() {}
   translate() {}
   scale() {}
   rotate() {}
