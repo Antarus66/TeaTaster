@@ -89,3 +89,103 @@ Missing, substituted and mistranslated records were rejected. Report-only,
 enforcement and rollback each covered 30 distinct documents with zero
 application policy violations and zero page errors. The source and locked
 Python and JavaScript dependency audits also passed.
+
+### Strict API checks
+
+On the clean baseline, generation and comparison left the types and
+runtime validators unchanged. All 152 response cases, 148 JSON validators
+and 22 strict transport tests passed. Strict gateway runs on the same
+source covered 466 cases with flags enabled and 394 with flags disabled,
+plus 210 retired-route denials in each. Dismissal and a repeat returned
+204. Invalid input, a missing CSRF token, unsupported form data, media
+negotiation and stale input returned 400, 403, 415, 406 and 409. Historic
+wheel reads passed. A timed-out run was discarded and repeated with the
+original timeout. These are local results with a disposable database.
+
+### Notice review
+
+All nine fields from the domain plan and applicable business record
+matched the current preview. The identity check, 12 notice tests and
+60 historical documents in both build contexts passed. A private draft
+removes the introductory preview paragraph from the three privacy texts.
+The other nine texts, including the terms, are unchanged. No new
+acceptance is proposed. This is pending operator and provider review.
+No effective date, public profile or release fingerprint was set.
+The release build rejected the preview. The production fingerprint
+cannot be calculated without the new approved public profile.
+
+## First repaired push
+
+[Run 52556200809](https://github.com/Antarus66/TeaTaster/actions/runs/52556200809)
+for `8450ed374e2668d420ab794121736549d3795099` completed on its first
+push attempt. GitHub Actions reported success on Backend, Frontend
+architecture, Browser, Live API contract, Containers and recovery,
+Workflow integrity and the Tea Taster CI aggregate. It ran before branch
+protection. The subsequent scroll-panel commit changed the main tip.
+Neither a later revision nor a production release inherits this result.
+
+On the clean repair commit, local regeneration left both generated files
+unchanged. The two strict runs repeated the baseline counts with the same
+source digest prefix `9fb8449da303` and input prefix `d2172ae2152b`.
+Revalidating each report under its matching flag setting passed. Local
+design verification passed 728 unit cases, 772 Storybook checks and
+19 visual boards without changing the references.
+
+### Frontend review
+
+The Storybook catalog owns the accessibility scan. A separate local
+frontend run found a contrast failure during the Provider actions play
+sequence. The snapshot showed both Facebook and GitHub tooltips after
+focus moved to GitHub. All three final states passed a separate scan.
+The product, component API and typed story remain unchanged.
+
+- **Readability.** The catalog names the provider stories and the final tooltip.
+- **Predictability.** Wait for the GitHub selection, a single tooltip and
+  full opacity. Keep the existing contrast rules and timeout.
+- **Cohesion.** The timing check stays beside the other catalog checks for
+  animated states.
+- **Coupling.** The test uses accessible roles and the existing status value.
+  It does not depend on generated style names.
+- **TypeScript.** The existing typed example owns the provider selection.
+  The JavaScript test adds no exported interface, cast or suppression.
+- **Evidence.** Sign In, Ukrainian Phone and Czech each passed five repetitions.
+  Account coverage included Review Terms, Offline, Verified Export and
+  Verified Delete. Notices included Operator, Privacy, Terms, Cookies and
+  Unavailable. Review included Public, Public Partial, Public Loading and
+  Public Unavailable. The one-page account design remains unchanged.
+
+The full gateway rerun on the repair commit passed all 170 browser
+journeys, including the six that failed under load, then passed all
+13 flag-enabled cases. The disposable gateway and its database were
+removed. The separate frontend rerun on that commit passed 771 of 772
+catalog checks. The provider tooltip timing issue above was the one
+failure. The follow-up test uses the scroll-panel commit as its base.
+
+Full local frontend verification with the targeted catalog wait on
+`c67348b0` passed the production build and continuity checks, 45
+architecture tests, 729 unit tests, 778 Storybook checks and 19 visual
+boards. No browser or application code depends on the new wait.
+
+The parallel calendar change at `5163e468` added 49 API cases. A separate
+clean regeneration, check, validator suite and strict gateway run in
+each flag state passed 515 enabled and 443 disabled cases, with 210
+retired requests denied per run. Each checked dismissal and a repeat.
+The generated files remained unchanged. The source digest changed.
+Repeat the combined verification on the final protected revision.
+
+### Initial combined checks
+
+The full backend check passed on a clean copy of `8450ed37`. Three
+earlier runs exceeded the Docker command timeout during the Django
+tests. The fourth run used the same timeout and the same test inventory.
+It passed all 115 harness tests, 453 Django tests and 33 repeat tests
+without the historical adapters. Neither suite skipped a test. It also
+passed the 181 historical requests, 37 application migrations, 27
+operations and two seed runs with 341 stable identifiers. The scenario
+inventory counts cases. It cannot verify behavior by itself.
+
+The follow-up based on `5163e468` passed 142 deployment tests, 10 Node
+tests, all 15 workflow denial cases, the source and dependency audits
+and 47 OpenSpec checks. Tasks 1.7, 5.1 and 5.2 record the initial
+verification. Run groups 5.1 and 5.2 again on the final revision with
+the approved inputs. Keep provider access and public traffic closed.

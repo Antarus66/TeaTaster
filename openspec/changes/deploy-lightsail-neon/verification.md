@@ -225,3 +225,29 @@ identity providers.
   The rollback copy is private. Recheck ACM coverage and expiry and
   verify the closed distribution before making any change. No records,
   key settings or delegation changed.
+
+For the recheck of 6.7, the public certificate transparency record for
+the single name `teawheel.com` matches the previous ACM readback and
+expires on 14 July 2027 at 16:40:09 UTC. The public record does not show
+current ACM attachment or renewal eligibility. Confirm both in the
+account when associating the closed distribution. Another 63 direct
+queries verified the different zones' own NS and SOA, parking only in
+the original zone, and the absence of proposed website targets. Keep
+the previous authority, current mail records and validation CNAME intact.
+
+### GitHub and service access
+
+- All four GitHub environments allow only the main branch and no tags.
+  Each had one deployment rule, no environment variables and no secrets.
+  The default workflow token reads code and packages. Outside contributors
+  require approval. Actions cannot create or approve pull requests.
+  Workflows pin action commits, but the repository-wide action policy still
+  permits all actions. The writer review requires fresh authentication.
+- The production database showed PostgreSQL 17 in Frankfurt and the owner
+  role only. Role separation, direct TLS checks and backup access remain
+  open. Refresh AWS account and billing observations in the console.
+  No roles, secrets, resources or billing settings changed.
+- For 6.8, the clean source at `8450ed37` reproduced the
+  [package hashes](../prepare-first-production-release/verification.md#package-review)
+  for an offline review. The verified archives contain 19 controller, four
+  layer and three worker Python files. No package was uploaded or activated.
