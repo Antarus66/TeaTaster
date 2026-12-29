@@ -65,8 +65,10 @@ class GitHub:
         self.http = build_opener(Downloads())
 
     def request(self, path, accept="application/vnd.github+json"):
+        # GitHub returns 404 for a trailing slash on the repository endpoint.
+        base = f"https://api.github.com/repos/{REPO}"
         req = Request(
-            f"https://api.github.com/repos/{REPO}/" + path,
+            f"{base}/{path}" if path else base,
             headers={
                 "Accept": accept,
                 "User-Agent": "TeaTaster-release-controller",

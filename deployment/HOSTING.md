@@ -255,7 +255,10 @@ grant access to the production database to the restore role.
 
 The daily job runs at 03:17 UTC. The monthly isolated restore runs at 04:17
 UTC on the first. Rehearse a backup and restore with the protected workflow
-before enabling scheduling. A valid versioned receipt records the database
+with only `TEA_RECOVERY_ENABLED=true`. Leave `TEA_RECOVERY_SCHEDULE_ENABLED`
+off and the independent hourly rule disabled until the separate
+[recurring operation decision](DRILL.md#separate-rehearsal-and-recurring-operation).
+A valid versioned receipt records the database
 fingerprint, time, size, PostgreSQL version, tables, S3 version and SHA-256.
 The writer checks the [upload response](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html)
 for SSE-S3, version and checksum. The monitor verifies

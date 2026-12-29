@@ -95,6 +95,15 @@ class RecoverySetup(unittest.TestCase):
             with self.assertRaises(ValueError):
                 render(**(self.target | bad))
 
+    def test_installation_does_not_schedule_monitoring(self):
+        monitor = self.assets["monitor"]
+        state = monitor["Parameters"]["HourlyState"]
+        self.assertEqual(state["Type"], "String")
+        self.assertEqual(state["Default"], "DISABLED")
+        self.assertEqual(set(state["AllowedValues"]), {"DISABLED", "ENABLED"})
+        hourly = monitor["Resources"]["Hourly"]["Properties"]
+        self.assertEqual(hourly["State"], {"Ref": "HourlyState"})
+
     def test_monitor_template_and_alert(self):
         resources = self.assets["monitor"]["Resources"]
         self.assertEqual(

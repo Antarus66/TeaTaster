@@ -140,24 +140,22 @@ def privileged(flows):
         != ["17 3 * * *", "17 4 1 * *"]
     ):
         raise ValueError("Unexpected recovery job")
-    conditions = worker["if"]
-    for term in (
-        "github.repository == 'Antarus66/TeaTaster'",
-        "github.repository_id == '451509933'",
-        "github.repository_owner_id == '7629380'",
-        "github.ref == 'refs/heads/main'",
-        "github.workflow_ref == 'Antarus66/TeaTaster/.github/workflows/recovery.yml@refs/heads/main'",
-        "github.ref_protected",
-        "github.run_attempt == 1",
-        "vars.TEA_RECOVERY_ENABLED == 'true'",
-        "github.event_name == 'schedule'",
-        "github.event_name == 'workflow_dispatch'",
-        "github.actor_id == '7629380'",
-        "github.actor == github.triggering_actor",
-        "github.actor == 'Antarus66'",
-    ):
-        if term not in conditions or conditions.count("||") != 3:
-            raise ValueError("Missing recovery authority")
+    # Match the full expression so a misplaced OR cannot bypass either switch.
+    expected = (
+        "github.repository == 'Antarus66/TeaTaster' && github.repository_id == '451509933' && "
+        "github.repository_owner_id == '7629380' && github.ref == 'refs/heads/main' && "
+        "github.workflow_ref == 'Antarus66/TeaTaster/.github/workflows/recovery.yml@refs/heads/main' && "
+        "github.ref_protected && github.run_attempt == 1 && "
+        "vars.TEA_RECOVERY_ENABLED == 'true' && "
+        "((github.event_name == 'schedule' && vars.TEA_RECOVERY_SCHEDULE_ENABLED == 'true' && "
+        "(github.event.schedule == '17 3 * * *' || github.event.schedule == '17 4 1 * *')) || "
+        "(github.event_name == 'workflow_dispatch' && "
+        "(github.event.inputs.operation == 'drill' || github.event.inputs.operation == 'backup') && "
+        "github.actor_id == '7629380' && github.actor == github.triggering_actor && "
+        "github.actor == 'Antarus66'))"
+    )
+    if worker["if"].strip() != expected:
+        raise ValueError("Unexpected recovery authority")
 
 
 def summary_checks(command):
@@ -287,10 +285,21 @@ if __name__ == "__main__":
             raise ValueError("Unexpected privileged workflow trigger or permissions")
         release[name] = flow
     privileged(release)
+    condition = release["protected-recovery"]["jobs"]["recovery"]["if"]
+    schedule = "vars.TEA_RECOVERY_SCHEDULE_ENABLED == 'true' && "
     for mutate in (
         lambda d: d["prepare"]["jobs"]["prepare"].update(secrets="inherit"),
         lambda d: d["recovery"]["concurrency"].update({"cancel-in-progress": "true"}),
         lambda d: d["protected-recovery"]["jobs"]["recovery"].update({"if": "true"}),
+        lambda d: d["protected-recovery"]["jobs"]["recovery"].update(
+            {"if": condition.replace(schedule, "")}
+        ),
+        lambda d: d["protected-recovery"]["jobs"]["recovery"].update(
+            {"if": condition.replace(schedule, schedule.replace("&&", "||"))}
+        ),
+        lambda d: d["protected-recovery"]["jobs"]["recovery"].update(
+            {"if": condition.replace("vars.TEA_RECOVERY_ENABLED == 'true' && ", "")}
+        ),
         lambda d: d["protected-release"]["jobs"]["dispatch"].update(
             environment="tea-admission"
         ),

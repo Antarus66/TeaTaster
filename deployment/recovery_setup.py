@@ -141,6 +141,13 @@ def render(bucket, journal, parameter, alert, database):
     )
     monitor = {
         "AWSTemplateFormatVersion": "2010-09-09",
+        "Parameters": {
+            "HourlyState": {
+                "Type": "String",
+                "AllowedValues": ["DISABLED", "ENABLED"],
+                "Default": "DISABLED",
+            }
+        },
         "Resources": {
             "MonitorRole": {
                 "Type": "AWS::IAM::Role",
@@ -180,7 +187,7 @@ def render(bucket, journal, parameter, alert, database):
                 "Type": "AWS::Events::Rule",
                 "Properties": {
                     "ScheduleExpression": "rate(1 hour)",
-                    "State": "ENABLED",
+                    "State": {"Ref": "HourlyState"},
                     "Targets": [
                         dict(
                             Arn={"Fn::GetAtt": ["Monitor", "Arn"]}, Id="RecoveryMonitor"

@@ -185,6 +185,21 @@ class Providers(unittest.TestCase):
         self.reader.pins["deploy.yml"] = "f" * 64
         self.assertFalse(self.trusted())
 
+    def test_repository_identity_and_nested_requests_use_canonical_paths(self):
+        reader = GitHub("fixture", {}, self.protections)
+        base = "https://api.github.com/repos/Antarus66/TeaTaster"
+        with patch.object(reader.http, "open") as send:
+            for path, suffix in (
+                ("", ""),
+                ("branches/main", "/branches/main"),
+                ("rulesets?per_page=100", "/rulesets?per_page=100"),
+            ):
+                with self.subTest(path=path):
+                    reader.request(path)
+                    request = send.call_args.args[0]
+                    self.assertEqual(request.full_url, base + suffix)
+                    self.assertEqual(request.get_header("Authorization"), "Bearer fixture")
+
     def test_artifact_redirect_omits_authentication(self):
         request = Request(
             "https://api.github.com/", headers={"Authorization": "Bearer fixture"}

@@ -24,7 +24,10 @@ claim, unexpected issuer, wildcard trust or failed negative control.
 | tea-backup | recovery.yml → protected-recovery.yml | Read backup parameter and bucket safety settings, create encrypted archives and receipts once, notify recovery topic |
 | tea-drill | recovery.yml → protected-recovery.yml | Read safety settings, receipts, versioned archive and journal with verified head, create encrypted drill receipt once, notify recovery topic |
 
-Keep TEA_RELEASE_ENABLED and TEA_RECOVERY_ENABLED off during setup.
+Keep TEA_RELEASE_ENABLED, TEA_RECOVERY_ENABLED and
+TEA_RECOVERY_SCHEDULE_ENABLED off during setup. Check that HourlyState
+defaults to DISABLED. Follow the [drill runbook](DRILL.md#separate-rehearsal-and-recurring-operation)
+for manual rehearsal, separate activation and rollback.
 Verify TEA_AWS_ACCOUNT, TEA_REGION (eu-central-1) and TEA_ROLE_ARN
 per environment. Pair TEA_CONTROLLER_VERSION_ARN with its immutable
 function version. For recovery check TEA_BACKUP_BUCKET, TEA_NEON_HOST
