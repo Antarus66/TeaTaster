@@ -81,6 +81,12 @@ Only the designated owner SHALL be able to start production preparation, publica
 - **THEN** only that revision's verified build can be deployed to production with public access closed and the owner receives its identity, checks, risk, backup status and rollback target
 - **AND** ordinary visitors cannot reach that candidate until a separate publish decision
 
+#### Scenario: Another pull request merges during preparation
+- **WHEN** the owner selects a successful protected main push and newer pull requests merge
+- **THEN** preparation uses only the selected SHA, its successful run, verified image archive and matching contract
+- **AND** it need not wait for checks on unrelated later revisions
+- **AND** it stops if ancestry, protected workflow content, approvals, current safety checks or artifact validity cannot be verified
+
 ### Requirement: Evidence-bound publication
 The release system SHALL require successful automated and live checks followed by the owner's authenticated decision for the same immutable candidate. It MUST preserve an audit trail and prevent overlapping or replayed releases.
 

@@ -33,6 +33,7 @@ After group 1, the CI owner can work alongside groups 3 and 4. Own CI workflows 
 - [x] 2.6 Wire strict OpenSpec and workflow policy validation. Document job ownership and cost measurement. Demonstrate an intentional failure blocks the aggregate result without suppressing independent suites.
 
 - [ ] 2.7 On the combined revision, compare approved operator and contact inputs, upstream rights and notice digest with the UI and API. Rebuild and run all checks. Prove a passing PR, preview build, stale document or different revision cannot be promoted. This blocks promotion, not fixture testing.
+- [ ] 2.8 Pin a successful protected main push across later merges. Keep manual release decisions. Check ancestry, workflow content, the exact run and both artifacts. Test concurrent updates, unrelated revisions, stale evidence and changed workflows without a live dispatch.
 
 ## 3. Runtime, Neon and the HTTPS edge
 
