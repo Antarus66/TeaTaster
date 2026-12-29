@@ -39,9 +39,9 @@ const nested = {
   }),
 };
 
-const shino = sceneGeometry({ data: { ...spring, tree: shinoTree }, style: 'shino' });
+export const shino = sceneGeometry({ data: { ...spring, tree: shinoTree }, style: 'shino' });
 
-const view: ProfileState = {
+export const view: ProfileState = {
   view: 'profile',
   panel: 'table',
   selection: { kind: 'all' },
@@ -76,7 +76,7 @@ export function play(
   size: number,
   failed: () => void,
   setFanOpening: (progress: number) => void,
-  currentSurface: () => ProfileSurface | undefined,
+  currentSurface: (lift: number) => ProfileSurface | undefined,
   face?: FamilyDrawing,
   teaWheel = false,
 ) {
@@ -166,10 +166,20 @@ export function play(
     disk.style.setProperty('--unfold', String(frame.unfold));
     disk.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     canvas.dataset.view = time === 0 ? 'wheel' : time <= stops.profile ? 'profile' : 'tower';
+    const surface = currentSurface(frame.lift);
+    const ceramic = key === 'shino' && frame.lift > 0 && surface !== undefined;
+
+    if (key === 'shino') {
+      disk.style.visibility = ceramic ? 'hidden' : '';
+
+      if (ceramic) canvas.dataset.surface = 'kiln-freckles';
+      else if (surface) canvas.dataset.surface = 'painted-petals';
+    }
+
     paint(ctx, frame, model, view, labels, [], undefined, {
       style,
       glaze,
-      surface: currentSurface(),
+      surface,
       preview: true,
       relief,
       draft: true,
@@ -179,6 +189,7 @@ export function play(
   return restore;
   function restore() {
     active = false;
+    disk.style.visibility = '';
     relief = undefined;
     cancelAnimationFrame(pending);
     disk.style.transform = 'scale(' + size / 1060 + ')';

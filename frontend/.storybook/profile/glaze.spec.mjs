@@ -74,3 +74,33 @@ test('the glazed surface follows camera controls and releases a drag without sel
   await expect(tower).toHaveAttribute('data-angle', '0.28');
   await expect(tower).toHaveAttribute('data-zoom', '1.00');
 });
+
+test('Shino keeps the selected ridge and table through context loss and retry', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === 'webgl2') window.kilnCanvas = this;
+
+      return context.call(this, type, ...args);
+    };
+  });
+  await open(page, 'kiln-freckles');
+  const tower = page.locator('[data-surface="kiln-freckles"]');
+  await expect(tower).toHaveAttribute('data-points', '43', { timeout: 15000 });
+  const names = page.getByRole('checkbox', { name: 'Names', exact: true });
+  await expect(names).not.toBeChecked();
+  await names.check();
+  const level = tower.locator('[data-level="3"]');
+  await level.click();
+  await expect(level).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() =>
+    window.kilnCanvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true })),
+  );
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('table')).toBeVisible();
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(level).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 });
+  await expect(names).toBeChecked();
+});

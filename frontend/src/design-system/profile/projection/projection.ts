@@ -156,12 +156,15 @@ export function hitTest(
   selection: Selection,
   tower: boolean,
   touch: boolean,
+  visible?: (point: ProfilePoint) => boolean,
 ) {
   let best: Mark | undefined;
   let distance = touch ? 24 : tower ? 20 : 22;
 
   for (const mark of marks) {
     const d = Math.hypot(at.x - mark.x, at.y - mark.y);
+
+    if (d > distance || (visible && !visible(mark.point))) continue;
 
     if (d < distance || (d === distance && (!best || matches(selection, mark.point)))) {
       distance = d;

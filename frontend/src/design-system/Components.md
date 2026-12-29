@@ -440,9 +440,9 @@ At 620 px or less a family or subgroup opens the aroma list. Larger wheels
 offer direct picks and passive labels.
 Reviews use the same shelf in read-only mode. The shared profile renderer
 aligns measurements to the full Shino rim. Leave the clay layer visible as the bridge
-and inner labels fade into the profile. Shino uses Painted Petals for both
-Taste profile and Taste evolution 3D in live and saved tastings. The petals and
-brush marks remain visible while the crackle texture loads. See Organisms / Aroma circle /
+and inner labels fade into the profile. Shino uses Painted Petals for Taste profile
+and Kiln freckles for Taste evolution 3D in live, saved and shared tastings.
+The 3D saucer carries the localized wheel artwork. See Organisms / Aroma circle /
 Shino for live, phone and review examples.
 
 See Organisms / Profile scene / Minimalist, Minimalist Profile and Minimalist
@@ -514,3 +514,7 @@ Give the preview a square area. It paints all saved observations near the
 viewport, with a localized image label and a passive fallback for missing
 artwork. It adds no link, button, camera or selector. The parent card owns
 navigation to the saved tasting.
+
+### Shino 3D
+
+ProfileScene uses Painted Petals in the plan and lazy-loads Kiln freckles for the Shino tower. Supply the published tree and actual groups through the existing profile props. The ceramic uses the stage geometry, localized wheel sections and standard camera. Each measured occurrence anchors a fired mark. The table keeps hidden occurrences accessible. Shino 3D starts with Names off and Infusions on where applicable. ProfileWorkspace owns explicit toggles. The gallery uses only its fixed sample.

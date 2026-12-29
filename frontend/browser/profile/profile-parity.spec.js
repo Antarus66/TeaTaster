@@ -55,7 +55,18 @@ async function inspect(page, tracking, flowing, live = false) {
   await tab(page, 'Taste evolution 3D').click();
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
   await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-points', String(count));
-  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toBeChecked();
+  const shino = flowing && !enabled;
+  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toBeChecked({
+    checked: !shino,
+  });
+
+  if (shino) {
+    await expect(page.locator('[data-ready="3d"]')).toHaveAttribute(
+      'data-surface',
+      'kiln-freckles',
+    );
+  }
+
   const stage = page.locator('[data-ready="3d"]');
   const guidance = stage.locator('[role=status]');
 

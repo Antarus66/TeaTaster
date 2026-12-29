@@ -36,11 +36,20 @@ test('one continuous aroma trace follows the measured marks and clears on single
     await expect.poll(starts).toHaveLength(n);
   };
   await links(3);
+  await expect(stage).toHaveAttribute('data-surface', 'kiln-freckles');
+  // The first moss freckle starts behind the clay. Turn it towards the viewer.
+  const hidden = (await starts())[0];
+  await canvas.hover({ position: hidden });
+  await expect(stage.locator('output')).toHaveCount(0);
+
+  for (let turn = 0; turn < 5; turn++) await canvas.press('ArrowRight');
+
   const first = (await starts())[0];
   const selector = page.locator('select:has(option[value=moss])');
   await selector.selectOption('');
   await links(0);
   await canvas.hover({ position: first });
+  await expect(stage.locator('output')).toContainText('Moss · Infusion 1');
   await links(0);
   await canvas.click({ position: first });
   await links(3);

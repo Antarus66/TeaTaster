@@ -1,3 +1,4 @@
+import { ShinoSections } from '@/design-system/wheels/designs/Shino/profile/sections';
 import { useMistModule } from '@/design-system/wheels/designs/CloudyMountains/profile/useMistModule';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { surfaceOpacity } from '@/design-system/wheels/designs/GlazedCup/profile/draw';
@@ -63,13 +64,15 @@ function Stage(props: StageProps) {
         data-angle={stage.camera.azimuth.toFixed(2)}
       >
         {frame && data.tree && (
-          <ProfileDisk
-            frame={frame}
-            data={data}
-            names={state.names}
-            selected={stage.selected}
-            infusion={infusion}
-          />
+          <ShinoSections.Provider value={stage.sections}>
+            <ProfileDisk
+              frame={frame}
+              data={data}
+              names={state.names}
+              selected={stage.selected}
+              infusion={infusion}
+            />
+          </ShinoSections.Provider>
         )}
         <span hidden id={stage.help}>
           {t(tower ? 'profile.towerHelp' : 'profile.planHelp')}

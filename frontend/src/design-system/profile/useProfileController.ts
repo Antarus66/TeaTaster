@@ -5,6 +5,7 @@ import type { ProfileEvent, ProfileProps } from '@/shared/types/profile';
 
 export function useProfileController(
   route: Input,
+  hideTowerNames = false,
 ): ProfileProps & { requestFullWheel: () => void } {
   const { identity, data } = route;
   const [inspection, set] = useState(() => initial(identity));
@@ -24,6 +25,10 @@ export function useProfileController(
   const current = data.tracking ? route.current || undefined : undefined;
   const state =
     inspection.view === 'wheel' ? { ...inspection, selection: group(current) } : inspection;
+  const visibleState =
+    hideTowerNames && state.view === 'tower' && !state.namesTouched
+      ? { ...state, names: false }
+      : state;
   const { selection } = state;
   const number = 'number' in selection ? selection.number : undefined;
   const numbers = data.tracking
@@ -63,6 +68,8 @@ export function useProfileController(
         set({ ...state, panel: event.panel });
         break;
       case 'names':
+        set({ ...state, names: !visibleState.names, namesTouched: true });
+        break;
       case 'infusions':
         set({ ...state, [event.type]: !state[event.type] });
         break;
@@ -81,5 +88,5 @@ export function useProfileController(
     }
   }
 
-  return { data, state, dispatch, requestFullWheel };
+  return { data, state: visibleState, dispatch, requestFullWheel };
 }
