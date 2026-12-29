@@ -45,6 +45,9 @@ jobs:
           mask-aws-account-id: true
       - name: Check protected copy
         env:
+          TEA_AWS_ACCOUNT: ${{ vars.TEA_AWS_ACCOUNT }}
+          TEA_SERVICE: ${{ vars.TEA_SERVICE }}
+          TEA_RELEASE_BUCKET: ${{ vars.TEA_RELEASE_BUCKET }}
           TEA_REMOVAL_BUCKET: ${{ vars.TEA_REMOVAL_BUCKET }}
           BACKUP_BUCKET: ${{ vars.TEA_BACKUP_BUCKET }}
           BACKUP_PARAMETER: ${{ vars.TEA_BACKUP_PARAMETER }}

@@ -24,11 +24,13 @@ def require(value):
         raise ValueError("Missing protected observation")
 
 
-def launch(intent, environment, github, store, site):
+def launch(intent, environment, github, store, site, coordination):
     """The controller's role sets the environment, never a request parameter."""
     event = dispatch(github, intent, environment, now())
     controls = Controls(intent, environment, github, store, site, event)
-    return run(event, controls)
+    controls.lease.consume()
+    with coordination.hold("release", event["run"]):
+        return run(event, controls)
 
 
 class Controls:

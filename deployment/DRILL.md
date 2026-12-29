@@ -53,6 +53,51 @@ An existing installation requires verified pre-change backup and recovery
 during preparation and current recovery at admission. Rollback never uses
 the empty exception.
 
+### Interrupted preparation
+
+A cancelled GitHub job can release its concurrency slot while the cloud
+controller or a worker continues. Before manual recovery, confirm the
+durable release state is unlocked. Verify no outstanding requests,
+workers or database writers remain. Keep the edge closed and reconcile
+any uncertain result with the operator. Do not clear the lock by age.
+Use the same account, bucket and service for both controllers and both
+recovery environments. Configure `TEA_AWS_ACCOUNT`, `TEA_RELEASE_BUCKET`
+and `TEA_SERVICE` in the protected recovery environments. Compare each
+with the reviewed controller ARN and profile. Verify the private bucket
+has versioning, encryption and public access blocks. Do not expire current
+coordination records or allow deletion. Review retention of old versions.
+
+1. Render the [policy fragments](DELIVERY.md#offline-checks). Grant
+   `coordinate-initialize` only to setup. After verified closure and with
+   no running operations, use
+   `Coordination(s3, bucket, service, account).initialize()` from
+   [release_store.py](release_store.py) once. Remove setup access.
+   Independently verify all three records. Reconcile any partial setup
+   before continuing. Never recreate a missing record automatically.
+2. Attach `coordinate-release` to the two controllers only. Attach
+   `coordinate-backup` and `coordinate-drill` to their corresponding
+   recovery roles only. Each can read the three exact coordination keys
+   and conditionally replace its own. Recovery gets no release records.
+   Verify denial of peer writes, unconditional writes and other services.
+3. Before work, each operation claims its own record and reads both
+   peers in the same bucket. These checks rely on [S3 consistency](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#ConsistencyModel)
+   and [conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes-enforce.html).
+   The release holds its claim across the entire controller run, including
+   its own pre-change backup. A normal return frees only the held version.
+   Any failure after entry leaves the claim in place. This includes a
+   rejected admission even when the release state has been restored.
+   Alert the operator immediately. Reconcile before retrying and before
+   the 26-hour backup deadline.
+4. For a stranded claim, stop triggers and confirm closure. Reconcile
+   controller, worker, database, release and recovery records first.
+   Record the run, version and ETag. After operator review, use isolated
+   repair access for that exact key. Write a new free generation with
+   `If-Match` on the reviewed ETag. Stop on conflict, verify the new
+   version and revoke repair access. Do not reuse the interrupted run.
+
+Keep scheduled recovery disabled until cancellation in both directions
+has been tested independently of GitHub concurrency on the installed roles.
+
 ## Independent head
 
 Use one protected, versioned, encrypted removal bucket per database lineage,
@@ -172,17 +217,18 @@ the job package root. Pin a separate approved job source for each operation
 in the [numbered handler](provider/job.py). Use the same reviewed region,
 account, database fingerprint and backup bucket across the release.
 
-| Operation | Exact source `data` fields | Argument before revision and configuration pins |
+| Operation | Exact source `data` fields | Arguments before revision and configuration pins |
 | --- | --- | --- |
 | `verify_backup` | `bucket`, `database` | The complete [backup receipt](recovery.py) plus `decision` as the decimal GitHub maintenance run string |
-| `recovery` | `bucket`, `database`, `alarm` (name), `topic` (SNS ARN) | The lowercase SHA-256 digest of the inspected launch identity |
+| `recovery` | `bucket`, `database`, `alarm` (name), `topic` (SNS ARN) | The inspected candidate digest followed by `{"mode":"standard"}`. For first admission supply `{"prepared":"<UTC time>","decision":"<UTC time>"}` as the second argument instead. |
 
 Use the reviewed alarm in eu-central-1 and a standard topic in the same
 account. Keep the candidate out of the pinned source. It becomes known
 only after private deployment. Arrange an independent publisher to read
 the protected run, actual candidate, original archive creation records
-and verified drill results. It must finish before the corresponding job
-is called. A missing publisher blocks release.
+and verified drill results. Preparation waits only for an absent proof
+within the [published bounds](PROVIDER-BINDINGS.md#waiting-for-independent-writers).
+Admission requires existing evidence. A missing publisher blocks release.
 
 1. During preparation, confirm the fenced backup belongs to this maintenance
    decision. Publish a receipt before migration. Never add `decision` to
@@ -193,7 +239,8 @@ is called. A missing publisher blocks release.
    with the reviewed revision and image. Record the Docker image ID from
    the drill. Keep it separate from registry manifest digests. Check the
    drill's original archive run independently. A later daily backup can
-   have a different run. Repeat the drill on candidate or evidence drift.
+   have a different run only after first admission. Repeat the drill on
+   candidate or evidence drift.
 3. Only this publisher can write
    `release-verification/<service>/<operation>/<subject>.json` in the
    backup bucket. Use conditional writes, preserve versions, deny deletion,
@@ -218,8 +265,13 @@ for `receipts/` and current object reads for those receipts and their own
 verification prefix. Grant `s3:GetObjectVersion` for archive
 [metadata checks](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html).
 That grant can read sensitive data. The jobs request metadata only.
-Keep writer and database permissions out of both roles. Retain the handler's
-separate pinned source read and conditional nonce write.
+Deny backup bucket writes and database access to both roles. Preparation
+readers need ListBucket limited to their exact proof prefixes. Retain
+the separate pinned source read and conditional nonce write. Only
+`verify_backup` creates the [verification marker](SETUP-WORKER.md)
+at `maintenance/<service>/<run>/verify_backup/result.json` in the
+release bucket. Require one conditional write after successful verification.
+This grant cannot create archive, drill or publisher evidence.
 
 Only `recovery` needs listing and reading `drills/`, `cloudwatch:DescribeAlarms`
 for the approved alarm and `cloudwatch:GetMetricStatistics` in the approved

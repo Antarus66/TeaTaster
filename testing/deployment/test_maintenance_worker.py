@@ -195,7 +195,7 @@ class Maintenance(unittest.TestCase):
         edge.describe_key_value_store.return_value = {"ETag": "test-version"}
         edge.get_key.return_value = {
             "Value": json.dumps(
-                dict(mode="closed", host="teawheel.com", deployment="d" * 64, version=1)
+                dict(mode="closed", host="www.teawheel.com", deployment="d" * 64, version=1)
             )
         }
         s3 = self.services["s3"]

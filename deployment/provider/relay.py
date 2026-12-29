@@ -125,7 +125,7 @@ def current(record, run, client, account):
     require(
         gate
         == dict(
-            host="teawheel.com", mode="closed", deployment=gate["deployment"], version=1
+            host="www.teawheel.com", mode="closed", deployment=gate["deployment"], version=1
         )
     )
     return dict(

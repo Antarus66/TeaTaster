@@ -8,7 +8,7 @@ The [main run at d41d9aef](https://github.com/Antarus66/TeaTaster/actions/runs/5
 
 - **2.1 CI.** Reconcile the operation inventory, release evidence, database fixtures and registration-through-erasure browser journey against the current product. Preserve negative tests, historical results and recovery guarantees.
 - **2.2 Infrastructure.** Use the reviewed deployment package and existing setup plans. Verify protection, billing, provider permissions, database isolation and recovery before enabling release jobs.
-- **2.3 Domain and email.** Verify mail continuity, signing and rollback before switching the apex to a closed production service.
+- **2.3 Domain and email.** Verify mail continuity, signing and rollback before pointing www at the closed distribution. Keep DNS at Český hosting.
 - **2.4 Notices.** Produce a new immutable production version after confirming public details and supplier facts. Bind the reviewed profile and both application builds to the same revision.
 - Exclude unfinished features, monetization, redesign, additional environments and changes to operator authority. Keep owner-authored designs out of the release backlog. Retain the existing license and third-party notices.
 

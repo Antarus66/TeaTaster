@@ -48,7 +48,7 @@ record's `data` object.
 | `fenced` | Preparation or admission | `host`, `edge` | Current deployment ID, which can still be the previous deployment |
 | `smoke` | Admission only | `host`, `edge`, `bucket` | The inspected candidate's `release.digest(identity)` for publication or rollback |
 
-Pin `host` to `teawheel.com`, `edge` to the exact same-account store ARN
+Pin `host` to `www.teawheel.com`, `edge` to the exact same-account store ARN
 from the reviewed distribution, and `bucket` to the approved versioned
 release bucket. Confirm the SDK supports the store's signing requirements.
 In addition to the job's source read and nonce creation, grant each job

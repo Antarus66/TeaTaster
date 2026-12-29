@@ -19,7 +19,7 @@ from costs import LINES, METERS
 from cloud import API_KEYS, BUDGETS, fingerprint
 from controller import launch
 from release import template, CONDITIONS
-from release_store import Lease, Store
+from release_store import Coordination, Lease, Store
 from monitor import checksum
 from recovery import source
 import test_recovery
@@ -299,12 +299,16 @@ class Controller(unittest.TestCase):
             action=action,
             ci=self.ci if prep else {},
         )
+        # Each isolated decision starts with reconciled coordination records.
+        coordination = Coordination(Ledger().s3, "protected", "tea", "123456789012")
+        coordination.initialize()
         return launch(
             hint,
             env or ("tea-prepare" if prep else "tea-admission"),
             self.github,
             self.store,
             self.site,
+            coordination,
         )
 
     def private(self, operation="publish"):
@@ -450,10 +454,15 @@ class Controller(unittest.TestCase):
             actor="7629380",
         )
         lease = Lease(self.store, event)
+        with self.assertRaises(ValueError), lease.hold():
+            self.fail("Accepted an unrecorded dispatch")
+        lease.consume()
         with lease.hold():
             with self.assertRaises(ValueError):
                 self.invoke()
             lease.outcome = lease.previous
+        with self.assertRaises(ValueError), lease.hold():
+            self.fail("Reused a recorded dispatch")
         with self.assertRaises(ValueError):
             self.invoke()
         self.site.close_and_drain.assert_not_called()

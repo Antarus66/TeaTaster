@@ -246,6 +246,11 @@ test("operator drafts cover each language without creating acceptance records", 
   const { address } = operator;
   assert.ok(address?.trim());
   assert.throws(() => operatorDrafts({ ...operator, address: "" }));
+  assert.equal(plan.host, "www.teawheel.com");
+  assert.equal(plan.supportEmail, "support@teawheel.com");
+  assert.equal(plan.privacyEmail, "privacy@teawheel.com");
+  assert.throws(() => operatorDrafts({ ...operator, origin: "https://teawheel.com" }));
+  assert.throws(() => operatorDrafts({ ...operator, supportEmail: "support@www.teawheel.com" }));
   const drafts = operatorDrafts(operator);
   assert.equal(drafts.length, 12);
   assert.equal(new Set(drafts.map((d) => d.kind + d.language)).size, 12);

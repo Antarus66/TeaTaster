@@ -91,6 +91,7 @@ def bindings():
     site = Site(profile, client, read)
     token = read(profile["github"])
     return SimpleNamespace(
+        coordination_client=client("s3"),
         storage=Evidence(client("s3"), account, profile["bucket"], profile["service"]),
         github_token=lambda: token,
         protections=Authority(token, profile["reviewers_unavailable"]),

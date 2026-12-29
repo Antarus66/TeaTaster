@@ -10,7 +10,10 @@ export function operatorDrafts(operator) {
   const { current, releases } = read("./releases.json");
   const release = releases.find((row) => row.version === current);
   if (plan.preview !== true || release?.preview !== true ||
-      operator.businessDisclosure !== "applicable") {
+      operator.businessDisclosure !== "applicable" ||
+      operator.origin !== "https://" + plan.host ||
+      operator.privacyEmail !== plan.privacyEmail ||
+      operator.supportEmail !== plan.supportEmail) {
     throw Error("Expected a business profile and preview documents");
   }
   const identity = publicProfile({

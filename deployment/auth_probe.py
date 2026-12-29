@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from journal import unique
 from release import digest
 
-HOST = "teawheel.com"
+HOST = "www.teawheel.com"
 ORIGIN = "https://" + HOST
 MEDIA = "application/vnd.tea-taster+json"
 SESSION = "/api/v2/session/"

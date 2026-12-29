@@ -1,6 +1,6 @@
 # Prepare Tea Wheel for managed hosting
 
-See the [teawheel.com preparation checklist](DOMAIN.md) for the planned host,
+See the [www.teawheel.com preparation checklist](DOMAIN.md) for the planned host,
 mail routing and sign-in callbacks. These values still need verification.
 
 ## Setup checkpoint
@@ -22,10 +22,10 @@ inputs for rehearsal.
 
 The agent checks the signed-in AWS, Neon and DNS identities and the common
 EU region, existing resource tags, previous configuration and effective
-quotas. Save this evidence outside the checkout. The certificate is
-issued and the Route 53 zone is prepared but undelegated. Keep
-Český hosting authoritative until
-[mail continuity](DOMAIN.md#first-dns-migration) is established. Neon has
+quotas. Save this evidence outside the checkout. The prior bare-domain
+certificate does not establish www coverage. Keep the existing Route 53
+zone undelegated. Retain DNS, mail and automatic DKIM rotation at
+Český hosting. Follow the [website procedure](DOMAIN.md#website-record-change). Neon has
 an owner role only. No CloudFront distribution or Lightsail service exists.
 Ask the owner only for provider challenges, legal decisions or specific
 cost and access authorization. Retry read-only inspection after a challenge.

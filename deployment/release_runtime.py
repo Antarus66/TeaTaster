@@ -11,7 +11,7 @@ from authority import REPO, release_role
 from controller import launch
 from github_reader import GitHub
 from performance import PerformanceFailure
-from release_store import Store
+from release_store import Coordination, Store
 
 
 def invoke(intent, context, bindings, settings):
@@ -31,7 +31,13 @@ def invoke(intent, context, bindings, settings):
         json.loads(settings["TEA_WORKFLOW_PINS"]),
         bindings.protections,
     )
-    report = launch(intent, env, reader, store, bindings.site)
+    coordination = Coordination(
+        bindings.coordination_client,
+        store.bucket,
+        store.target,
+        context.invoked_function_arn.split(":")[4],
+    )
+    report = launch(intent, env, reader, store, bindings.site, coordination)
     return report | dict(
         run_url=f"https://github.com/{REPO}/actions/runs/{intent['run']}"
     )
