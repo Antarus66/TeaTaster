@@ -412,6 +412,12 @@ A Citrus tasting SHALL show the Orange peel profile directly from above. Each vi
 ### Requirement: Orange peel Taste evolution 3D
 Citrus 3D SHALL lift the same observations above the illustrated wheel according to their actual infusion numbers. The overview MUST form one translucent mesh through all the leaf tips. A closed contour around each layer MUST pass through its measured tips. The surface MUST span consecutive populated layers even if their sets of aromas differ. A line tracing one aroma MUST join only its occurrences in consecutive infusions. Decorative marks MUST have no selectable values.
 
+#### Scenario: Match each 3D leaf to its aroma point
+- **WHEN** a viewer opens Taste evolution 3D with several aromas in one infusion and a repeated aroma across infusions
+- **THEN** each leaf's translucent fill and outline MUST use the pinned color of the aroma point at its tip, including when tracing an aroma or isolating an infusion
+- **AND** the same aroma keeps its color across infusions while the layer contours retain their infusion colors
+- **AND** returning to Taste profile restores the flat infusion washes
+
 #### Scenario: Join different aromas in the overview
 - **WHEN** each consecutive infusion contains leaves and no aroma repeats on adjacent layers
 - **THEN** the overview joins the layers with one surface and preserves the visible filled leaves inside it

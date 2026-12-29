@@ -1,3 +1,4 @@
+import { interpolateRgb, rgb } from 'd3';
 import type { Aroma } from '@/shared/models/wheel';
 import { mix, type Geometry, type Plane } from '@/shared/models/profile';
 import type { ProfilePoint, Selection } from '@/shared/types/profile';
@@ -24,6 +25,14 @@ const pigments = citrusInk.washes;
 function washColor(number: number | undefined, last: number) {
   const ratio = ((number ?? 1) - 1) / Math.max(1, last - 1);
   return pigments[Math.round(clamp(ratio) * (pigments.length - 1))];
+}
+
+function leafColor(wash: string, aroma: string, lift: number) {
+  if (lift === 0) return wash;
+
+  if (lift === 1) return aroma;
+
+  return rgb(interpolateRgb(wash, aroma)(lift)).formatHex();
 }
 
 type Ink = {
@@ -63,7 +72,7 @@ function layers(ink: Ink, model: Geometry, last: number, reveal: number) {
   for (const [index, plane] of model.planes.entries()) {
     if (!plane.points.length) continue;
 
-    const color = washColor(plane.number, last);
+    const layerColor = washColor(plane.number, last);
 
     if (frame.lift && selection.kind === 'all') {
       const wash = model.washes.find((layer) => layer.upper === plane.number);
@@ -75,7 +84,7 @@ function layers(ink: Ink, model: Geometry, last: number, reveal: number) {
 
     if (frame.lift && (selection.kind === 'all' || isolated)) {
       ctx.globalAlpha = frame.lift;
-      paintPerimeter(ctx, frame, plane, color);
+      paintPerimeter(ctx, frame, plane, layerColor);
     }
 
     if (frame.lift && selection.kind === 'aroma' && index > 0) {
@@ -85,6 +94,7 @@ function layers(ink: Ink, model: Geometry, last: number, reveal: number) {
     for (const point of plane.points) {
       const active = matches(selection, point);
       const context = selection.kind === 'group' ? 0.065 * frame.lift : 0.065;
+      const color = leafColor(layerColor, ink.labels.get(point.id)!.color, frame.lift);
       ctx.globalAlpha = (active ? mix(0.76, 0.96, frame.lift) : context) * reveal;
       paintSegment(ctx, frame, point, color);
     }
