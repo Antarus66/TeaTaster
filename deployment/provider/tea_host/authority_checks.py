@@ -18,6 +18,9 @@ class Authority:
         require(reviewers_unavailable is True)
         self.github = GitHub(token, {}, self)
 
+    def set_deadline(self, check):
+        self.github.check = check
+
     def read(self, path):
         with self.github.request(path) as response:
             url = urlparse(response.geturl())

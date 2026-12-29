@@ -479,7 +479,10 @@ class SiteChecks(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             self.site.gate()
 
+        self.edge.get_key.reset_mock()
+
         def close(**params):
+            self.edge.get_key.assert_called_once()
             self.assertEqual(json.loads(params["Value"])["mode"], "closed")
             self.gate("closed")
             self.edge.describe_key_value_store.return_value = {"ETag": "2"}

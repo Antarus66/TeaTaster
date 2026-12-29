@@ -228,6 +228,11 @@ class Site:
     def emergency_close(self, deployment):
         current, etag = self.gate()
         require(current["deployment"] == deployment)
+        self._close(current, etag)
+        return True
+
+    def _close(self, current, etag):
+        deployment = current["deployment"]
         if current["mode"] != "closed":
             self._check(REQUEST_SECONDS)
             expected = edge_transition(
@@ -245,7 +250,8 @@ class Site:
                 and state["mode"] == "closed"
                 and state["deployment"] == deployment
             )
-        return True
+            return state, actual
+        return current, etag
 
     def bind_decision(self, event):
         require(self.run is None and self.manifest is not None)
@@ -290,9 +296,8 @@ class Site:
         self._inspection_gate = None
         self._inspection_deadline = None
         challenge = secrets.token_hex(16)
-        current, _ = self.gate()
-        self.emergency_close(current["deployment"])
-        closed, etag = self.gate()
+        current, version = self.gate()
+        closed, etag = self._close(current, version)
         require(
             closed
             == dict(

@@ -68,6 +68,11 @@ class GitHub:
     def __init__(self, token, workflow_pins, protections):
         self.token, self.pins, self.protections = token, workflow_pins, protections
         self.http = build_opener(Downloads())
+        self.check = None
+
+    def set_deadline(self, check):
+        self.check = check
+        self.protections.set_deadline(check)
 
     def request(self, path, accept="application/vnd.github+json"):
         # GitHub returns 404 for a trailing slash on the repository endpoint.
@@ -80,6 +85,8 @@ class GitHub:
             },
         )
         req.add_unredirected_header("Authorization", "Bearer " + self.token)
+        if self.check:
+            self.check(30)
         return self.http.open(req, timeout=30)
 
     def get(self, path):
@@ -156,6 +163,8 @@ class GitHub:
             target.open("xb") as file,
         ):
             while chunk := source.read(1024 * 1024):
+                if self.check:
+                    self.check(30)
                 limit -= len(chunk)
                 if limit < 0:
                     raise ValueError("Artifact size limit exceeded")

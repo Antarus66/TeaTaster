@@ -66,7 +66,7 @@ class ProviderBindings(unittest.TestCase):
                     claims[prefix + "sub"], f"repo:{repo}:environment:{env}"
                 )
                 self.assertEqual(claims[prefix + "environment"], env)
-                self.assertIn(f'name: {claims[prefix + "workflow"]}\n', text)
+                self.assertIn(f"name: {claims[prefix + 'workflow']}\n", text)
                 self.assertEqual(
                     claims[prefix + "job_workflow_ref"],
                     f"{repo}/{path}@refs/heads/main",
@@ -129,7 +129,10 @@ class ProviderBindings(unittest.TestCase):
             (TARGETS[env], event | {"verified": True}),
         ]:
             with self.assertRaises(ValueError):
-                context = SimpleNamespace(invoked_function_arn=arn)
+                context = SimpleNamespace(
+                    invoked_function_arn=arn,
+                    get_remaining_time_in_millis=lambda: 900000,
+                )
                 release_runtime.invoke(payload, context, bindings, settings)
         self.assertEqual(bindings.mock_calls, [])
 
@@ -216,15 +219,26 @@ class ProviderBindings(unittest.TestCase):
                     RestrictPublicBuckets=True,
                 )
             }
-            context = SimpleNamespace(invoked_function_arn=arn)
-            with self.subTest(env=env), patch.dict(
-                sys.modules, tea_host=layer
-            ), patch.dict("os.environ", settings, clear=True), patch(
-                "release_runtime.launch", return_value={"verified": False}
-            ) as launch:
+            context = SimpleNamespace(
+                invoked_function_arn=arn, get_remaining_time_in_millis=lambda: 900000
+            )
+            with (
+                self.subTest(env=env),
+                patch.dict(sys.modules, tea_host=layer),
+                patch.dict("os.environ", settings, clear=True),
+                patch(
+                    "release_runtime.launch", return_value={"verified": False}
+                ) as launch,
+            ):
                 result = release_runtime.handler(event, context)
                 self.assertTrue(result["run_url"].endswith("/runs/77"))
-                intent, environment, reader, store, site, coordination = launch.call_args.args
+                self.assertIs(
+                    launch.call_args.kwargs["milliseconds"],
+                    context.get_remaining_time_in_millis,
+                )
+                intent, environment, reader, store, site, coordination = (
+                    launch.call_args.args
+                )
                 self.assertEqual(coordination.owner, {"ExpectedBucketOwner": ACCOUNT})
                 self.assertEqual(coordination.target, store.target)
                 self.assertEqual(coordination.bucket, store.bucket)

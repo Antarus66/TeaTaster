@@ -163,7 +163,9 @@ class Controller(unittest.TestCase):
             deployment="d" * 64,
             **dict.fromkeys(BUDGETS, "10"),
         )
+        self.remaining = 900000
         self.manifest = dict(
+            expires=int(self.clock.timestamp()) + 3600,
             prices=dict.fromkeys(LINES, 0)
             | {"hosting": 1500, "domain_first_year": 1200},
             charges_approved=True,
@@ -307,7 +309,81 @@ class Controller(unittest.TestCase):
             self.store,
             self.site,
             coordination,
+            milliseconds=lambda: self.remaining,
         )
+
+    def test_partial_dispatch_window_cannot_consume_a_decision(self):
+        for age in (1486, 1200, 1140):
+            with self.subTest(age=age), self.assertRaises(TimeoutError):
+                self.invoke(
+                    change={
+                        "created_at": (self.clock - timedelta(seconds=age)).isoformat()
+                    }
+                )
+        self.assertNotIn(self.store.path("decisions/12"), self.client.rows)
+        self.site.reviewed.assert_not_called()
+        self.site.worker.push.assert_not_called()
+
+    def test_invalid_or_short_invocation_cannot_consume_a_decision(self):
+        for remaining in (None, True, 900000.0, -1, 0, 360000):
+            self.remaining = remaining
+            with self.subTest(remaining=remaining), self.assertRaises(TimeoutError):
+                self.invoke()
+        self.assertNotIn(self.store.path("decisions/12"), self.client.rows)
+
+    def test_review_expiry_blocks_registration(self):
+        self.manifest["expires"] = int(self.clock.timestamp()) + 290
+        with self.assertRaises(TimeoutError):
+            self.invoke()
+        self.site.worker.push.assert_not_called()
+        self.site.close_and_drain.assert_not_called()
+
+    def test_controller_cannot_start_migration_with_insufficient_time(self):
+        def provision(*args):
+            self.remaining = 359999
+            return True
+
+        self.site.setup.side_effect = provision
+        with self.assertRaises(TimeoutError):
+            self.invoke()
+        self.assertEqual(
+            [x.args[0] for x in self.site.setup.call_args_list], ["provision"]
+        )
+        self.site.start_private.assert_not_called()
+        self.assertEqual(self.store.read("state")[0]["mode"], "closed")
+
+    def test_late_smoke_cannot_open_and_cleanup_can_use_reserve(self):
+        self.private()
+
+        def late(*args):
+            self.remaining = 110000
+            return True
+
+        def drain(name):
+            check = self.site.set_deadline.call_args.args[0]
+            self.assertEqual(check(60), 110)
+            return self.close(name)
+
+        self.site.smoke.side_effect = late
+        self.site.close_and_drain.side_effect = drain
+        with self.assertRaises(TimeoutError):
+            self.invoke("publish", 13)
+        self.assertEqual(self.site.edge.put_key.call_count, 1)
+        self.assertEqual(self.gate["mode"], "closed")
+        self.assertNotIn(self.store.path("approved/13"), self.client.rows)
+
+    def test_exhausted_cleanup_leaves_lock_for_independent_reconciliation(self):
+        self.private()
+
+        def exhausted(*args):
+            self.remaining = 40000
+            return True
+
+        self.site.smoke.side_effect = exhausted
+        with self.assertRaises(TimeoutError):
+            self.invoke("publish", 13)
+        self.site.emergency_close.assert_called_once()
+        self.assertEqual(self.store.read("state")[0]["mode"], "locked")
 
     def private(self, operation="publish"):
         self.manifest["operation"] = operation

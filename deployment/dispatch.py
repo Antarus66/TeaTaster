@@ -6,6 +6,7 @@ import re
 from authority import REPOSITORY, REPO, OWNER, MAIN
 from github_reader import MainAdvanced
 
+DISPATCH_WINDOW = timedelta(minutes=25)
 HEX = r"[a-f0-9]{64}"
 
 
@@ -98,7 +99,7 @@ def dispatch(github, intent, environment, now):
             re.fullmatch("[0-9a-f]{40}", sha)
             for sha in (intent["revision"], run["head_sha"])
         )
-        or not timedelta() <= now - issued < timedelta(minutes=25)
+        or not timedelta() <= now - issued < DISPATCH_WINDOW
         or any(run[key]["type"] != "User" for key in ("actor", "triggering_actor"))
         or (preparing and intent["candidate"])
     ):

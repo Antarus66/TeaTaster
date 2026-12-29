@@ -37,10 +37,9 @@ def setup_action(*, authenticated, approved, existing, wanted, owner_verified):
 
 def validate_secret_names(secrets):
     """Check both references and resolved credentials before use."""
-    if (
-        set(secrets["api"]) - {SDK_KEY_FILE} != set(API_KEYS)
-        or set(secrets["journal"]) != set(JOURNAL_KEYS)
-    ):
+    if set(secrets["api"]) - {SDK_KEY_FILE} != set(API_KEYS) or set(
+        secrets["journal"]
+    ) != set(JOURNAL_KEYS):
         raise ValueError("Invalid secret recipients")
 
 
@@ -130,9 +129,11 @@ def deployment(config, images, secrets):
     )
 
 
-def inspect_service(client, desired, digests):
+def inspect_service(client, desired, digests, *, check=None):
     """Read back provider state independently, including rotated credentials."""
     service = desired["serviceName"]
+    if check:
+        check(23)
     (actual,) = client.get_container_services(serviceName=service)["containerServices"]
     current = actual["currentDeployment"]
     if (
@@ -145,6 +146,8 @@ def inspect_service(client, desired, digests):
         or current["publicEndpoint"] != desired["publicEndpoint"]
     ):
         raise ValueError("Service drift")
+    if check:
+        check(23)
     registry = {
         i["image"]: i["digest"]
         for i in client.get_container_images(serviceName=service)["containerImages"]
@@ -209,11 +212,13 @@ def run(event, controls):
                 # An empty install has no recoverable schema until this run.
                 # Yield the shared maintenance slot before its first backup.
                 initial = isinstance(backup, dict) and backup.get("empty") is True
-                if not controls.ready(identity) or (not initial and not controls.recover(identity)):
+                if not controls.ready(identity) or (
+                    not initial and not controls.recover(identity)
+                ):
                     raise ValueError("Private verification failed")
                 return controls.store_private(identity, backup)
             except BaseException:
-                controls.close_and_drain()
+                controls.close_and_drain(failure=True)
                 raise
         identity = inspected_identity(
             controls, controls.inspect_private(event["candidate"]), event["revision"]
@@ -239,7 +244,7 @@ def run(event, controls):
                 raise ValueError("Smoke check failed")
             return controls.record_public(identity, event)
         except BaseException:
-            controls.close_and_drain()
+            controls.close_and_drain(failure=True)
             raise
 
 
