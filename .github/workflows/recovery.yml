@@ -1,4 +1,5 @@
 name: Protected recovery
+run-name: ${{ inputs.operation == 'check-backup' && format('tea identity tea-backup {0}', github.sha) || inputs.operation == 'check-drill' && format('tea identity tea-drill {0}', github.sha) || 'Protected recovery' }}
 on:
   schedule:
     - cron: '17 3 * * *'
@@ -7,7 +8,7 @@ on:
     inputs:
       operation:
         type: choice
-        options: [backup, drill]
+        options: [backup, drill, check-backup, check-drill]
         required: true
 permissions: {}
 concurrency:

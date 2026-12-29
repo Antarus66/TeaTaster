@@ -102,7 +102,177 @@ def pin(step):
         raise ValueError("Pin actions to a full SHA")
 
 
-def privileged(flows):
+OFF = (
+    "(vars.TEA_RELEASE_ENABLED == '' || vars.TEA_RELEASE_ENABLED == 'false') && "
+    "(vars.TEA_RECOVERY_ENABLED == '' || vars.TEA_RECOVERY_ENABLED == 'false') && "
+    "(vars.TEA_RECOVERY_SCHEDULE_ENABLED == '' || vars.TEA_RECOVERY_SCHEDULE_ENABLED == 'false')"
+)
+IDENTITY_OWNER = (
+    "github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && "
+    "github.repository == 'Antarus66/TeaTaster' && github.repository_id == '451509933' && "
+    "github.repository_owner_id == '7629380' && github.ref == 'refs/heads/main' && "
+    "github.ref_protected && github.actor_id == '7629380' && "
+    "github.actor == 'Antarus66' && github.actor == github.triggering_actor"
+)
+CALLERS = {
+    name: f"github.workflow_ref == 'Antarus66/TeaTaster/.github/workflows/{name}.yml@refs/heads/main'"
+    for name in ("prepare", "deploy", "recovery")
+}
+RELEASE_OPERATIONS = (
+    "(inputs.action == 'prepare' && github.event.inputs.identity_only == 'false' && "
+    "inputs.maintenance && github.event.inputs.maintenance == 'true') || "
+    "((inputs.action == 'publish' || inputs.action == 'rollback') && "
+    "inputs.action == github.event.inputs.operation && inputs.candidate != 'identity-only' && "
+    "inputs.candidate == github.event.inputs.candidate)"
+)
+
+
+def identity_callers(flows):
+    prepare = flows["prepare"]
+    deploy = flows["deploy"]
+    recovery = flows["recovery"]
+    selected = prepare["on"]["workflow_dispatch"]["inputs"]["identity_only"]
+    if (
+        {k: v for k, v in selected.items() if k != "description"}
+        != {"type": "boolean", "required": "true", "default": "false"}
+        or prepare["jobs"]["prepare"]["with"]
+        != {
+            "revision": "${{ inputs.revision }}",
+            "maintenance": "${{ inputs.maintenance }}",
+            "action": "${{ inputs.identity_only && 'check-prepare' || 'prepare' }}",
+        }
+        or deploy["jobs"]["admit"]["with"]
+        != {
+            "revision": "${{ inputs.revision }}",
+            "candidate": "${{ inputs.candidate }}",
+            "action": "${{ inputs.operation }}",
+        }
+    ):
+        raise ValueError("Mismatched identity dispatch")
+    for caller, choices in (
+        (deploy, ["publish", "rollback", "check-identity"]),
+        (recovery, ["backup", "drill", "check-backup", "check-drill"]),
+    ):
+        operation = caller["on"]["workflow_dispatch"]["inputs"]["operation"]
+        if operation["type"] != "choice" or operation["options"] != choices:
+            raise ValueError("Unknown identity operation")
+    titles = (
+        (
+            prepare,
+            "inputs.identity_only && format('tea identity tea-prepare {0}', github.sha) || "
+            "format('tea prepare {0} {1}', inputs.revision, inputs.maintenance && 'maintenance' || 'declined')",
+        ),
+        (
+            deploy,
+            "inputs.operation == 'check-identity' && format('tea identity tea-admission {0}', github.sha) || "
+            "format('tea {0} {1} {2}', inputs.operation, inputs.revision, inputs.candidate)",
+        ),
+        (
+            recovery,
+            "inputs.operation == 'check-backup' && format('tea identity tea-backup {0}', github.sha) || "
+            "inputs.operation == 'check-drill' && format('tea identity tea-drill {0}', github.sha) || 'Protected recovery'",
+        ),
+    )
+    for caller, expression in titles:
+        if caller.get("run-name") != "${{ " + expression + " }}":
+            raise ValueError("Ambiguous dispatch title")
+
+
+def identity(flows, source):
+    """Keep probes isolated even when repository and environment switches differ."""
+    identity_callers(flows)
+    if any("env" in flow or "defaults" in flow for flow in flows.values()):
+        raise ValueError("Unexpected shared workflow environment")
+    if not source.endswith(b"\n") or b"${{" in source:
+        raise ValueError("Invalid inline probe")
+    release = flows["protected-release"]["jobs"]
+    recovery = flows["protected-recovery"]["jobs"]
+    if (
+        set(release) != {"guard", "dispatch", "identity"}
+        or set(recovery) != {"recovery", "identity"}
+        or release["guard"].get("if") != RELEASE_OPERATIONS
+        or release["dispatch"].get("needs") != "guard"
+        or "if" in release["dispatch"]
+    ):
+        raise ValueError("Operational jobs must exclude identity checks")
+    cases = (
+        (
+            release,
+            "${{ inputs.action == 'check-prepare' && 'tea-prepare' || 'tea-admission' }}",
+            "inputs.revision == github.sha && github.event.inputs.revision == github.sha && "
+            "inputs.maintenance == false && "
+            f"(({CALLERS['prepare']} && inputs.action == 'check-prepare' && "
+            "github.event.inputs.identity_only == 'true' && github.event.inputs.maintenance == 'false' && "
+            "inputs.candidate == '') || "
+            f"({CALLERS['deploy']} && inputs.action == 'check-identity' && "
+            "github.event.inputs.operation == 'check-identity' && "
+            "inputs.candidate == 'identity-only' && github.event.inputs.candidate == 'identity-only'))",
+        ),
+        (
+            recovery,
+            "${{ github.event.inputs.operation == 'check-drill' && 'tea-drill' || 'tea-backup' }}",
+            CALLERS["recovery"]
+            + " && (github.event.inputs.operation == 'check-backup' || "
+            "github.event.inputs.operation == 'check-drill')",
+        ),
+    )
+    for jobs, environment, operation in cases:
+        expected = {
+            "if": f"{IDENTITY_OWNER} && {OFF} && {operation}",
+            "environment": environment,
+            "runs-on": "ubuntu-24.04",
+            "timeout-minutes": "5",
+            "permissions": {"id-token": "write"},
+            "steps": [
+                {
+                    "if": OFF,
+                    "env": {
+                        "TEA_ENVIRONMENT": environment,
+                        "TEA_REGION": "${{ vars.TEA_REGION }}",
+                        "TEA_AWS_ACCOUNT": "${{ vars.TEA_AWS_ACCOUNT }}",
+                    },
+                    "shell": "python3 -I {0}",
+                    "run": source.decode(),
+                }
+            ],
+        }
+        if jobs["identity"] != expected:
+            raise ValueError("Unreviewed identity job")
+
+
+def identity_denials(flows, source):
+    for name in ("protected-release", "protected-recovery"):
+        for mutate in (
+            lambda job: job.update({"if": "true"}),
+            lambda job: job.update({"if": job["if"].replace(" && " + OFF, "")}),
+            lambda job: job.update(
+                {"if": job["if"].replace("workflow_dispatch", "push")}
+            ),
+            lambda job: job.update(
+                {"if": job["if"].replace("refs/heads/main", "refs/heads/other")}
+            ),
+            lambda job: job.update(
+                {"if": job["if"].replace("github.run_attempt == 1", "true")}
+            ),
+            lambda job: job.update(environment="tea-other"),
+            lambda job: job["permissions"].update(contents="read"),
+            lambda job: job["steps"].append({"uses": "actions/checkout@main"}),
+            lambda job: job["steps"][0].pop("if"),
+            lambda job: job["steps"][0]["env"].update(TOKEN="${{ secrets.TOKEN }}"),
+            lambda job: job["steps"][0].update(shell="bash"),
+            lambda job: job["steps"][0].update(run="pass\n"),
+        ):
+            modified = deepcopy(flows)
+            mutate(modified[name]["jobs"]["identity"])
+            try:
+                identity(modified, source)
+            except ValueError:
+                continue
+            raise ValueError("Unsafe identity check accepted")
+
+
+def privileged(flows, source):
+    identity(flows, source)
     recovery_permissions = {"contents": "read", "id-token": "write"}
     release_permissions = recovery_permissions | {"actions": "read"}
     for name in ("prepare", "deploy", "recovery"):
@@ -130,7 +300,7 @@ def privileged(flows):
         or any("checkout" in step.get("uses", "") for step in dispatch["steps"])
     ):
         raise ValueError("Unexpected controller invocation permissions")
-    (worker,) = flows["protected-recovery"]["jobs"].values()
+    worker = flows["protected-recovery"]["jobs"]["recovery"]
     if (
         worker["permissions"] != recovery_permissions
         or worker["environment"]
@@ -320,14 +490,27 @@ if __name__ == "__main__":
         if set(flow["on"]) != triggers or flow["permissions"]:
             raise ValueError("Unexpected privileged workflow trigger or permissions")
         release[name] = flow
-    privileged(release)
+    source = Path("deployment/identity_probe.py").read_bytes()
+    privileged(release, source)
+    identity_denials(release, source)
     condition = release["protected-recovery"]["jobs"]["recovery"]["if"]
     schedule = "vars.TEA_RECOVERY_SCHEDULE_ENABLED == 'true' && "
     for mutate in (
         lambda d: d["prepare"]["jobs"]["prepare"].update(secrets="inherit"),
+        lambda d: d["prepare"]["jobs"]["prepare"]["with"].update(action="prepare"),
+        lambda d: d["deploy"]["jobs"]["admit"]["with"].update(action="publish"),
+        lambda d: d["deploy"].update({"run-name": "tea publish"}),
+        lambda d: d["recovery"]["on"]["workflow_dispatch"]["inputs"]["operation"][
+            "options"
+        ].pop(),
+        lambda d: d["protected-release"]["jobs"]["guard"].update({"if": "true"}),
+        lambda d: d["protected-release"]["jobs"]["dispatch"].update({"if": "always()"}),
+        lambda d: d["protected-recovery"].update(env={"TOKEN": "${{ secrets.TOKEN }}"}),
         lambda d: d["recovery"]["concurrency"].update({"cancel-in-progress": "true"}),
         lambda d: d["protected-recovery"]["jobs"]["recovery"].update({"if": "true"}),
-        lambda d: d["protected-recovery"]["jobs"]["recovery"]["steps"][-2]["env"].pop("TEA_SERVICE"),
+        lambda d: d["protected-recovery"]["jobs"]["recovery"]["steps"][-2]["env"].pop(
+            "TEA_SERVICE"
+        ),
         lambda d: d["protected-recovery"]["jobs"]["recovery"].update(
             {"if": condition.replace(schedule, "")}
         ),
@@ -350,13 +533,11 @@ if __name__ == "__main__":
         modified = deepcopy(release)
         mutate(modified)
         try:
-            privileged(modified)
+            privileged(modified, source)
         except ValueError:
             continue
         raise SystemExit("Unsafe privileged workflow accepted")
     jobs = release["protected-release"]["jobs"]
-    if set(jobs) != {"guard", "dispatch"} or jobs["dispatch"]["needs"] != "guard":
-        raise ValueError("Guard missing")
     if jobs["guard"].get("permissions") or "environment" in jobs["guard"]:
         raise ValueError("Privileged guard")
     policy = jobs["guard"]["steps"][0]["env"]["AUTHORIZED"]
@@ -374,4 +555,6 @@ if __name__ == "__main__":
         if clause not in policy or "||" in policy:
             raise ValueError("Owner control missing")
     summary_checks(jobs["dispatch"]["steps"][-1]["run"])
-    print("Release owner, dispatch, protection, recovery policy and summaries passed")
+    print(
+        "Identity isolation, release owner, dispatch, protection, recovery policy and summaries passed"
+    )
