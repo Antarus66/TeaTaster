@@ -120,11 +120,23 @@ jobs:
               (.backup_age_seconds==null or (.backup_age_seconds|type)=="number") and
               (.rollback | test("^[0-9a-f]{64}$")) and
               (.candidate | test("^[0-9a-f]{64}$")) and
-              (if $action=="prepare" then .state=="private" and .checks=="private-ready"
+              (if $action=="prepare" then .state=="private" and has("backup_age_seconds") and
+                 .checks==(if .backup_age_seconds==null then "private-recovery-pending" else "private-ready" end)
                else (.candidate==$id and .state=="public" and .checks=="admission-verified") end)) |
-             "### Verified " + .action + " · run " + .run,
+             (if .checks=="private-recovery-pending" then
+                "### First install · private · recovery pending · run " + .run
+              else "### Verified " + .action + " · run " + .run end),
              "* Candidate `" + .candidate + "` at `" + .revision + "` (" + .state + ")",
              "* Checks " + .checks + ", migrations verified, risk " + .risk,
              "* Pre-change backup " + (if .backup_age_seconds==null then "verified empty install" else (.backup_age_seconds|tostring) + " seconds old" end),
              "* Estimated USD " + (.monthly_cents / 100 | tostring) + " monthly, USD " + (.initial_cents / 100 | tostring) + " first payment",
-             "* Recovery target `" + .rollback + "`"' result.json >> "$GITHUB_STEP_SUMMARY"
+             "* Recovery target `" + .rollback + "`",
+             (if .checks=="private-recovery-pending" then
+                "",
+                "**Keep public access closed. Wait for this workflow to finish.**",
+                "1. Run the authorized backup in **Protected recovery**.",
+                "2. Obtain an independent attestation of the removal journal head.",
+                "3. Run the authorized restore drill in **Protected recovery**.",
+                "4. Verify the recovery monitor and alarm are healthy.",
+                "Request admission only after all four checks pass for this candidate."
+              else empty end)' result.json >> "$GITHUB_STEP_SUMMARY"

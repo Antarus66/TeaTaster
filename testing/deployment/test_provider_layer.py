@@ -196,6 +196,8 @@ class SiteChecks(unittest.TestCase):
         def invoke(**params):
             req = json.loads(params["Payload"])
             result = self.results.get(req["operation"], False)
+            if req["operation"] == "drain" and req["args"][0] == "submit":
+                result = "pending"
             data = dict(request=digest(req), observed=1000 + self.offset, result=result)
             return dict(
                 StatusCode=200,
@@ -269,11 +271,13 @@ class SiteChecks(unittest.TestCase):
         self.assertEqual(self.site.allowances(), self.results["allowances"])
 
     def test_gate_race_and_failed_setup(self):
+        self.site.reviewed(REV)
         self.assertFalse(self.site.verify_backup({}))
         with self.assertRaises(ValueError):
             self.site.setup("provision", "image", "digest", "12")
         self.prepare_closed()
-        self.assertFalse(self.site.setup("provision", "image", "digest", "12"))
+        with self.assertRaises(ValueError):
+            self.site.setup("provision", "image", "digest", "12")
         self.assertFalse(self.site.verify_recovery({}))
         self.gate("open")
         with self.assertRaises(ValueError):
@@ -288,10 +292,14 @@ class SiteChecks(unittest.TestCase):
         host = self.profile["config"]["host"]
         candidate = "a" * 64
         self.profile["config"]["deployment"] = candidate
-        self.site.manifest = self.row | dict(deployment=candidate, host=host)
+        self.site.manifest = self.row | dict(
+            deployment=candidate, host=host, database="f" * 64
+        )
+        self.site.bind_decision(dict(revision=REV, action="prepare", run="12"))
         self.start = self.aws["lightsail"].create_container_service_deployment
         self.start.return_value = {"containerService": {"containerServiceName": "tea"}}
-        self.assertTrue(self.site.close_and_drain("tea"))
+        with patch("provider.tea_host.site.time.sleep"):
+            self.assertTrue(self.site.close_and_drain("tea"))
         env = dict(PUBLIC_HOST=host, TEA_DEPLOYMENT=candidate)
         return dict(serviceName="tea", containers=dict(gateway=dict(environment=env)))
 
@@ -299,7 +307,7 @@ class SiteChecks(unittest.TestCase):
         self.prepare_closed()
         for change in (0, 4):
             for operation, args in [
-                (self.site.backup, ("123",)),
+                (self.site.backup, ("12",)),
                 (self.site.setup, ("migrate", "image", "digest", "12")),
             ]:
                 self.client.invoke.reset_mock()
@@ -315,6 +323,65 @@ class SiteChecks(unittest.TestCase):
                     ],
                     ["fenced"] if change else [],
                 )
+
+    def test_maintenance_submits_once_and_checks_gate_before_poll(self):
+        self.prepare_closed()
+        self.results["migrate"] = "pending"
+        with patch(
+            "provider.tea_host.site.time.sleep",
+            side_effect=lambda t: self.results.update(migrate=True),
+        ):
+            self.assertTrue(self.site.setup("migrate", "image", "digest", "12"))
+        requests = [
+            json.loads(c.kwargs["Payload"]) for c in self.client.invoke.call_args_list
+        ]
+        self.assertEqual(
+            [r["args"][:2] for r in requests if r["operation"] == "migrate"],
+            [["submit", "12"], ["poll", "12"]],
+        )
+        challenges = {
+            r["args"][4] for r in requests if r["operation"] in ("drain", "migrate")
+        }
+        self.assertEqual(challenges, {self.site._challenge})
+        self.results["backup"] = "pending"
+        with (
+            patch(
+                "provider.tea_host.site.time.sleep",
+                side_effect=lambda t: self.gate("open"),
+            ),
+            self.assertRaises(ValueError),
+        ):
+            self.site.backup("12")
+        with self.assertRaises(ValueError):
+            self.site.backup("13")
+        with self.assertRaises(ValueError):
+            self.site.bind_decision(dict(revision=REV, action="prepare", run="13"))
+
+    def test_uncertain_submission_cannot_release_the_lock_or_start_more_work(self):
+        self.prepare_closed()
+        self.results["backup"] = "pending"
+        with (
+            patch("provider.tea_host.site.time.monotonic", side_effect=[0, 181]),
+            self.assertRaises(ValueError),
+        ):
+            self.site.backup("12")
+        self.client.invoke.reset_mock()
+        self.assertFalse(self.site.close_and_drain("tea"))
+        with self.assertRaises(ValueError):
+            self.site.setup("migrate", "image", "digest", "12")
+        self.client.invoke.assert_not_called()
+
+    def test_repeat_drain_uses_a_fresh_challenge(self):
+        self.prepare_closed()
+        with patch("provider.tea_host.site.time.sleep"):
+            self.assertTrue(self.site.close_and_drain("tea"))
+        calls = [
+            json.loads(c.kwargs["Payload"]) for c in self.client.invoke.call_args_list
+        ]
+        args = [c["args"] for c in calls if c["operation"] == "drain"]
+        self.assertEqual([a[0] for a in args], ["submit", "poll"] * 2)
+        self.assertEqual(args[0][1:], args[1][1:])
+        self.assertNotEqual(args[0][4], args[2][4])
 
     def test_prepare_binds_closed_deployment_before_start_and_consumes_drain(self):
         desired = self.prepare_closed()
@@ -338,11 +405,65 @@ class SiteChecks(unittest.TestCase):
             return {"ETag": "2"}
 
         self.edge.put_key.side_effect = change
-        self.assertTrue(self.site.start_private(desired))
+        self.results["private_start"] = "pending"
+        with patch(
+            "provider.tea_host.site.time.sleep",
+            side_effect=lambda seconds: self.results.update(private_start=True),
+        ) as sleep:
+            self.assertTrue(self.site.start_private(desired))
+            sleep.assert_called_once_with(5)
         with self.assertRaises(ValueError):
             self.site.start_private(desired)
         self.start.assert_called_once_with(**desired)
         self.edge.put_key.assert_called_once()
+
+    def test_wait_for_independent_proof_under_one_closed_gate(self):
+        desired = self.prepare_closed()
+        self.site.manifest["deployment"] = self.profile["config"][
+            "deployment"
+        ] = desired["containers"]["gateway"]["environment"]["TEA_DEPLOYMENT"] = "d" * 64
+        self.assertTrue(self.site.start_private(desired))
+        self.results["ready"] = "pending"
+        with patch(
+            "provider.tea_host.site.time.sleep",
+            side_effect=lambda t: self.results.update(ready=True),
+        ) as delay:
+            self.assertTrue(self.site.private_readiness({}))
+            delay.assert_called_once_with(3)
+        self.results["observe"] = "pending"
+        with (
+            patch(
+                "provider.tea_host.site.time.sleep",
+                side_effect=lambda t: self.gate("test"),
+            ),
+            self.assertRaises(ValueError),
+        ):
+            self.site.observe("policy", self.site.manifest, 1)
+        self.gate("closed")
+        with (
+            patch(
+                "provider.tea_host.site.time.monotonic",
+                return_value=self.site._inspection_deadline,
+            ),
+            self.assertRaises(ValueError),
+        ):
+            self.site.private_readiness({})
+        self.start.assert_called_once_with(**desired)
+
+    def test_private_activation_never_retries_the_write_on_timeout(self):
+        desired = self.prepare_closed()
+        self.site.manifest["deployment"] = "d" * 64
+        self.profile["config"]["deployment"] = "d" * 64
+        desired["containers"]["gateway"]["environment"]["TEA_DEPLOYMENT"] = "d" * 64
+        self.results["private_start"] = "pending"
+        with (
+            patch("provider.tea_host.site.time.sleep"),
+            patch("provider.tea_host.site.time.monotonic", side_effect=[0, 5, 181]),
+            self.assertRaisesRegex(ValueError, "timed out"),
+        ):
+            self.site.start_private(desired)
+        self.start.assert_called_once_with(**desired)
+        self.edge.put_key.assert_not_called()
 
     def test_prepare_rejects_changed_gate_or_gateway_before_write(self):
         desired = self.prepare_closed()
@@ -440,6 +561,7 @@ class SiteChecks(unittest.TestCase):
             self.site.start_private({"serviceName": "tea"})
         self.aws["lightsail"].create_container_service_deployment.assert_not_called()
         self.assertFalse(self.site.authority_current({}, {}))
+        self.site.reviewed(REV)
         self.gate("opening")
         self.assertFalse(self.site.smoke("key"))
         self.results["smoke"] = True

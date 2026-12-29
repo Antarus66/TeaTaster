@@ -198,7 +198,9 @@ class Providers(unittest.TestCase):
                     reader.request(path)
                     request = send.call_args.args[0]
                     self.assertEqual(request.full_url, base + suffix)
-                    self.assertEqual(request.get_header("Authorization"), "Bearer fixture")
+                    self.assertEqual(
+                        request.get_header("Authorization"), "Bearer fixture"
+                    )
 
     def test_artifact_redirect_omits_authentication(self):
         request = Request(
@@ -257,7 +259,7 @@ class EvidencePermissions(unittest.TestCase):
         roles = render("example-evidence", "tea")
         for role, expected in {
             "initialize": {"state"},
-            "prepare": {"decisions", "state", "candidates"},
+            "prepare": {"decisions", "state", "candidates", "inspection-requests"},
             "admission": {"decisions", "state", "smoke", "approved"},
             **{
                 name: {name}

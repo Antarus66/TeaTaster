@@ -34,6 +34,58 @@ Disable shared caching and set minimum error TTLs to zero. Forward query strings
 
 AWS references cover [viewer fields](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-event-structure.html), [KVS helpers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-custom-methods.html), [CloudFront-generated headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html), [origin-only headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html), [cache settings](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html) and [custom origin request handling](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html).
 
+## Private edge observations
+
+Package [edge_jobs.py](provider/edge_jobs.py) and `journal.py` at the
+[private job](PROVIDER-BINDINGS.md#private-review-and-quota-jobs) ZIP root
+with the reviewed dispatcher. Use a separate numbered job per operation
+and caller. Retain the protected source, revision, configuration, expiry,
+nonce and caller checks. Set the following exact fields in the source
+record's `data` object.
+
+| Operation | Caller | Data fields | Single argument before revision and configuration |
+| --- | --- | --- | --- |
+| `fenced` | Preparation or admission | `host`, `edge` | Current deployment ID, which can still be the previous deployment |
+| `smoke` | Admission only | `host`, `edge`, `bucket` | The inspected candidate's `release.digest(identity)` for publication or rollback |
+
+Pin `host` to `teawheel.com`, `edge` to the exact same-account store ARN
+from the reviewed distribution, and `bucket` to the approved versioned
+release bucket. Confirm the SDK supports the store's signing requirements.
+In addition to the job's source read and nonce creation, grant each job
+only [cloudfront-keyvaluestore:DescribeKeyValueStore and cloudfront-keyvaluestore:GetKey](https://docs.aws.amazon.com/service-authorization/latest/reference/list_cloudfront-keyvaluestore.html)
+on that store. Grant only the smoke job `s3:GetObject` on
+`arn:aws:s3:::<bucket>/releases/<service>/candidates/*.json`. Keep candidate
+creation conditional and exclusive to preparation. Deny these jobs listing,
+overwriting evidence, deleting objects and changing the gate. Give them
+direct HTTPS access to the canonical host. Keep HTTP tracing off.
+
+Both jobs read the single `admission` entry in the ready store and compare
+its state and version before and after the probe. Each read checks the
+store ETag on both sides. Each GET uses a fresh TLS connection, validates
+the hostname and certificate and sends no credentials. Reject redirects,
+wrong response types, oversized bodies and timeouts. Never retain cookies,
+CSRF values or response bodies.
+
+* `fenced` requires the exact closed state and the viewer's empty 503 with
+  its privacy headers at `/`. This confirms denial at one observation point.
+  The separate `drain` job must establish propagation at all required
+  locations and verify that writers have stopped for the same closed gate
+  before database changes. Keep preparation disabled without that proof.
+* `smoke` reads the current protected candidate object by digest, checks
+  its checksum, encryption, version, identity and deployment, and reads it
+  again after the probes. The object version and ETag must stay unchanged.
+  Require the same unexpired `opening` state within the 120-second limit.
+  Check the Next.js homepage and the v2 guest session with the vendor
+  media type, secure CSRF cookie, no-store and GitHub as the only sign-in
+  action. Revisit this expectation before adding providers. The job starts
+  no OAuth flow. Keep the controller's separate live image inspection,
+  private browser journeys, owner authorization and conditional gate
+  transition. A successful response alone cannot identify the serving images.
+
+Verify the packaged jobs, actual store reads, canonical responses and
+failure closure on the authorized service before enabling sustained
+access. Offline tests supply no live evidence.
+
 ## Local verification
 
 From the repository root with Node 24, Python 3.12 and Docker, use disposable local images and fixture defaults.

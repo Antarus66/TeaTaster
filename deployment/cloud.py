@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from config.deployment import API_KEYS, BUDGETS, SDK_KEY_FILE, domain
 from config.managed import connection_options, serving_inputs
-from authority import OWNER, REPOSITORY
+from dispatch import authorize
 from performance import verify
 from release import decision, digest as fingerprint
 
@@ -26,32 +26,6 @@ def setup_action(*, authenticated, approved, existing, wanted, owner_verified):
     if existing is not None:
         return "reuse" if existing == wanted else "collision"
     return "create" if approved else "await-approval"
-
-
-def authorize(event):
-    operation = event["action"]
-    caller = "prepare" if operation == "prepare" else "deploy"
-    if (
-        event["repository"] != REPOSITORY
-        or event["owner"] != OWNER
-        or event["actor"] != OWNER
-        or event["triggering"] != OWNER
-        or event["caller"] != f".github/workflows/{caller}.yml"
-        or event["ref"] != "refs/heads/main"
-        or event["attempt"] != 1
-        or event["event"] != "workflow_dispatch"
-        or event["protected"] is not True
-        or event["trusted"] is not True
-        or operation not in {"prepare", "publish", "rollback"}
-        or not re.fullmatch("[a-f0-9]{40}", event["revision"])
-        or not re.fullmatch("[1-9][0-9]*", event["run"])
-    ):
-        raise ValueError("Untrusted release decision")
-    if operation == "prepare":
-        if event["maintenance"] is not True or event["main"] != event["revision"]:
-            raise ValueError("Maintenance or revision mismatch")
-    elif not re.fullmatch(HEX, event["candidate"]):
-        raise ValueError("Missing candidate")
 
 
 def validate_secret_names(secrets):
@@ -225,7 +199,10 @@ def run(event, controls):
                 identity = inspected_identity(
                     controls, controls.stage_private(images), event["revision"]
                 )
-                if not controls.ready(identity) or not controls.recover(identity):
+                # An empty install has no recoverable schema until this run.
+                # Yield the shared maintenance slot before its first backup.
+                initial = isinstance(backup, dict) and backup.get("empty") is True
+                if not controls.ready(identity) or (not initial and not controls.recover(identity)):
                     raise ValueError("Private verification failed")
                 return controls.store_private(identity, backup)
             except BaseException:
@@ -270,7 +247,19 @@ def edge_transition(
     if target != "closed":
         if admission is not True or type(epoch) is not int or epoch < 1:
             raise ValueError("Missing approval or clock")
-        if target == "opening" and current.get("mode") != "test":
+        if target == "opening" and (
+            set(current)
+            != {"version", "host", "deployment", "mode", "testerDigest", "expires"}
+            or type(current["version"]) is not int
+            or current["mode"] != "test"
+            or not isinstance(current["host"], str)
+            or not isinstance(expected, str)
+            or not re.fullmatch(HEX, expected)
+            or not isinstance(current["testerDigest"], str)
+            or not re.fullmatch(HEX, current["testerDigest"])
+            or type(current["expires"]) is not int
+            or not epoch < current["expires"] <= epoch + 900
+        ):
             raise ValueError("Missing verified private deployment")
         if target == "open" and (
             current.get("mode") != "opening"

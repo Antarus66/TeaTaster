@@ -91,7 +91,7 @@ class ProviderBindings(unittest.TestCase):
         policies["monitor"] = role["Properties"]
         expected = {
             "initialize": "38c01ac51454eedde90d4cdf021f9d1c2148157b30638af3776499d0dd7670be",
-            "prepare": "daf5db3c38c194dd01b4e6a6c60b0163a91f86daec319e5d5f46514a779458ed",
+            "prepare": "35bc9aff9d4a7fb8a493b4e2965e8eca54d2bcc8e9fb208a3581a518626e614c",
             "admission": "4371f3f4ffc6c26778597207590ff21c1eb2362920a729993d84a848c3e9e496",
             "submitted": "5f85c866ef95e09ec15165403b22b77e31006db41296113f0525644e5d20c02f",
             "verified": "92c40f1564d0a4b2c650a7a364e6f46cc1b127593a5fcdd7cc0ae61d3d04dfc5",

@@ -133,6 +133,18 @@ class PrivateJobChecks(unittest.TestCase):
             args={
                 "reviewed": [REVISION],
                 "allowances": [],
+                "verify_backup": [dict(decision="14", database="d" * 64)],
+                "migrate": [
+                    "submit",
+                    "14",
+                    "0" * 64,
+                    "d" * 64,
+                    "1" * 32,
+                    ":tea.api.1",
+                    "sha256:" + "2" * 64,
+                    "14",
+                ],
+                "authority": ["12", "publish", "a" * 64, "b" * 64],
                 "alert": [digest({"compute": "70%"})],
                 "credentials": ["rotation-2", digest(REFS)],
             }[operation],
@@ -205,6 +217,169 @@ class PrivateJobChecks(unittest.TestCase):
         raw = json.dumps(reply).encode()
         self.assertLessEqual(len(raw), 65536)
         return dict(StatusCode=200, ExecutedVersion="5", Payload=BytesIO(raw))
+
+    def test_admission_rechecks_live_dispatch_and_protection_with_pinned_reader(self):
+        from test_controller import OWNER, REPO
+        from dispatch import dispatch
+        from github_reader import WORKFLOWS
+
+        data = dict(
+            github=reference("github"),
+            workflow_pins=dict.fromkeys(WORKFLOWS, "a" * 64),
+            reviewers_unavailable=True,
+        )
+        self.bind("authority", data, FUNCTION + "tea-admission:7")
+        source = self.read.return_value
+        token = dict(
+            ARN=data["github"]["arn"], Type="SecureString", Version=1, Value="marker"
+        )
+        self.read.side_effect = (
+            lambda Name, WithDecryption: source
+            if Name == self.env["TEA_JOB_SOURCE_ARN"]
+            else dict(Parameter=token)
+        )
+        identity = dict(revision=REVISION)
+        candidate = digest(identity)
+        hint = dict(
+            owner="7629380",
+            candidate=candidate,
+            run="12",
+            action="publish",
+            revision=REVISION,
+        )
+        now = datetime.fromtimestamp(NOW, timezone.utc)
+        with patch.object(job, "GitHub") as github:
+            reader = github.return_value
+            reader.main.return_value = dict(sha=REVISION, protected=True)
+            reader.trusted_workflows.return_value = True
+            run = dict(
+                repository=REPO,
+                head_repository=REPO,
+                run_attempt=1,
+                head_branch="main",
+                head_sha=REVISION,
+                event="workflow_dispatch",
+                actor=OWNER,
+                triggering_actor=OWNER,
+                path=".github/workflows/deploy.yml",
+                id=12,
+                status="in_progress",
+                created_at=now.isoformat(),
+                display_title=f"tea publish {REVISION} {candidate}",
+            )
+            reader.run.return_value = run
+            event = dispatch(reader, hint, "tea-admission", now)
+            self.assertTrue(self.site.authority_current(event, identity))
+            reader.trusted_workflows.assert_called_with(REVISION, "tea-admission")
+            for drift in (
+                dict(status="cancelled"),
+                dict(run_attempt=2),
+                dict(display_title="changed"),
+                dict(actor=OWNER | {"id": 123}),
+            ):
+                reader.run.return_value = run | drift
+                with self.assertRaises(ValueError):
+                    self.site.authority_current(event, identity)
+            reader.run.return_value = run
+            with self.assertRaises(ValueError):
+                self.site.authority_current(event | {"main": "f" * 40}, identity)
+            token["Version"] = 2
+            with self.assertRaises(ValueError):
+                self.site.authority_current(event, identity)
+            self.assertFalse(
+                self.site.authority_current(event, identity | {"changed": True})
+            )
+
+    def test_prepare_cannot_invoke_admission_even_with_pinned_operation(self):
+        self.bind("authority", {}, FUNCTION + "tea-admission:7")
+        self.env["TEA_CONTROLLER_VERSION_ARN"] = CONTROLLER
+        self.event["controller"] = CONTROLLER
+        self.assertEqual(job.handler(self.event, self.context), {"blocked": True})
+        self.sdk.client.assert_not_called()
+
+    def test_proof_wait_is_limited_to_absence_of_exact_keys(self):
+        s3 = Mock()
+        for op, args, path in [
+            ("observe", ["schema", "a" * 64, 3], "a" * 64 + "/3/schema"),
+            ("setup_receipt", ["provision", "a" * 64], "provision/" + "a" * 64),
+            ("ready", ["a" * 64], "a" * 64),
+            ("recovery", ["a" * 64, {"mode": "standard"}], "a" * 64),
+            ("verify_backup", [{"decision": "14"}], "14"),
+        ]:
+            prefix = (
+                "release-verification"
+                if op in ("verify_backup", "recovery")
+                else "inspections"
+            )
+            key = f"{prefix}/tea/{op}/{path}.json"
+            record = dict(
+                service="tea", operation=op, data=dict(bucket="private-bucket")
+            )
+
+            def wait():
+                return job.awaiting_proof(record, args, lambda service: s3, ACCOUNT)
+
+            s3.list_objects_v2.return_value = dict(KeyCount=0, IsTruncated=False)
+            self.assertTrue(wait())
+            s3.list_objects_v2.assert_called_with(
+                Bucket="private-bucket",
+                ExpectedBucketOwner=ACCOUNT,
+                Prefix=key,
+                MaxKeys=1,
+            )
+            s3.list_objects_v2.return_value = dict(
+                KeyCount=1, IsTruncated=False, Contents=[{"Key": key}]
+            )
+            self.assertFalse(wait())
+            s3.list_objects_v2.return_value = dict(
+                KeyCount=1, IsTruncated=False, Contents=[{"Key": key + ".other"}]
+            )
+            with self.assertRaises(ValueError):
+                wait()
+            s3.list_objects_v2.side_effect = PermissionError
+            with self.assertRaises(PermissionError):
+                wait()
+            s3.list_objects_v2.side_effect = None
+
+    def test_setup_wire_requires_the_drain_challenge(self):
+        self.bind("migrate", {})
+        self.assertEqual(
+            job.validate(self.event, self.context, self.env), (ACCOUNT, job.relay.relay)
+        )
+        del self.event["args"][4]
+        with self.assertRaises(ValueError):
+            job.validate(self.event, self.context, self.env)
+
+    def test_verifier_receipt_only_after_checked_backup(self):
+        self.bind("verify_backup", dict(bucket="backup-bucket", database="d" * 64))
+        listing = self.clients["s3"].list_objects_v2
+        listing.return_value = dict(KeyCount=0, IsTruncated=False)
+        read = Mock(return_value=True)
+        with (
+            patch.dict(job.OPERATIONS, verify_backup=((dict,), read)),
+            patch.object(job.relay, "verified_backup") as marker,
+        ):
+            self.assertEqual(job.handler(self.event, self.context)["result"], "pending")
+            read.assert_not_called()
+            marker.assert_not_called()
+            listing.return_value = dict(
+                KeyCount=1,
+                IsTruncated=False,
+                Contents=[{"Key": "release-verification/tea/verify_backup/14.json"}],
+            )
+            self.event["nonce"] = "5" * 32
+            read.side_effect = ValueError
+            self.assertEqual(job.handler(self.event, self.context), {"blocked": True})
+            marker.assert_not_called()
+            self.event["nonce"] = "6" * 32
+            read.side_effect = None
+            self.assertIs(job.handler(self.event, self.context)["result"], True)
+            marker.assert_called_once()
+            record, receipt, client, account, bucket = marker.call_args.args
+            self.assertEqual(
+                (record, receipt, account, bucket),
+                (self.record, self.event["args"][0], ACCOUNT, "tea-evidence"),
+            )
 
     def test_controller_to_job_round_trip(self):
         self.assertEqual(self.site.reviewed(REVISION), reviewed())
@@ -481,7 +656,22 @@ class PrivateJobChecks(unittest.TestCase):
         self.assertEqual(sha256(binary).hexdigest(), proof["sha256"])
         with ZipFile(BytesIO(binary)) as archive:
             self.assertEqual(
-                set(archive.namelist()), {"job.py", "costs.py", "journal.py"}
+                set(archive.namelist()),
+                {
+                    "job.py",
+                    "costs.py",
+                    "journal.py",
+                    "authority_checks.py",
+                    "authority.py",
+                    "relay.py",
+                    "edge_jobs.py",
+                    "recovery_jobs.py",
+                    "monitor.py",
+                    "storage.py",
+                    "dispatch.py",
+                    "inspection.py",
+                    "github_reader.py",
+                },
             )
             script = "import sys; sys.path.insert(0, '.'); import job; assert job.handler({}, None) == {'blocked': True}"
             from tempfile import TemporaryDirectory

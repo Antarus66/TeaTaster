@@ -33,6 +33,17 @@ function allowed(state, cookie) {
   return crypto.createHash('sha256').update(cookie.value).digest('hex') === state.testerDigest;
 }
 
+// CloudFront verifies the signature and expiry with the behavior's trusted
+// key group. Require the custom cookie form and reject ambiguous input here.
+function operatorCookies(cookies) {
+  for (const name of ['CloudFront-Policy', 'CloudFront-Signature',
+      'CloudFront-Key-Pair-Id', 'CloudFront-Hash-Algorithm']) {
+    const cookie = cookies[name];
+    if (!cookie || !cookie.value || cookie.multiValue) return false;
+  }
+  return !cookies['CloudFront-Expires'] && cookies['CloudFront-Hash-Algorithm'].value === 'SHA256';
+}
+
 async function handler(event) {
   try {
     const request = event.request;
@@ -50,6 +61,13 @@ async function handler(event) {
     if (!event.viewer || !event.viewer.ip) return reject(403);
 
     // The origin request policy only forwards the application allowlist.
+    delete headers['x-tea-staff-origin'];
+    if (request.uri.startsWith('/staff-access')) {
+      if ((request.uri !== '/staff-access/begin' && request.uri !== '/staff-access/finish') ||
+          request.method !== 'POST' || Object.keys(request.querystring).length ||
+          headers['content-encoding'] || !operatorCookies(request.cookies) ||
+          (request.cookies['__Host-tea_staff_attempt'] && request.cookies['__Host-tea_staff_attempt'].multiValue)) return reject(403);
+    }
     delete headers['x-tea-origin'];
     delete headers['x-tea-staff'];
     delete headers['cloudfront-forwarded-proto'];

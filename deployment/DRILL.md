@@ -23,6 +23,36 @@ an inconsistent stream, then restores the older copy in a separate empty
 instance and verifies two passes. Record only the outcome, timing and revision.
 Never print a database dump or individual removal records.
 
+## First installation
+
+The release and recovery workflows share one production lock. Never start
+recovery from inside Prepare or remove the lock. A new database has no
+application schema to back up before the first migration.
+
+1. For a first publication from a closed state without a candidate, require
+   both independent [empty checks](BACKUP-WORKER.md#first-installation).
+   Verify the migrations, exact images, setup receipts and private readiness.
+   Record the immutable private candidate with a null pre-change backup
+   time and the digest of the empty receipt. A successful preparation
+   with `private-recovery-pending` gives no recovery or admission approval.
+2. Keep the site closed and wait for Prepare to release the production
+   lock. With the approved recovery identity, back up this migrated
+   database. Obtain the independent head, run the isolated restore drill on
+   that exact archive, and verify monitor and alarm delivery. Do not start
+   a new backup between that drill and the first publication. A newer
+   archive needs a new drill. Retire the initial empty-install configuration.
+3. Have the independent publisher supply the candidate-bound recovery proof
+   after the drill. Check that the proof is current, then complete private
+   testing and the separate admission decision. Reissue the proof and
+   repeat the decision if it expires. For the first admission the latest
+   backup must follow preparation. Its run must match the drill, and the
+   attestation, drill and published evidence must precede the decision.
+   Recheck them before opening. If any check fails, keep access closed.
+
+An existing installation requires verified pre-change backup and recovery
+during preparation and current recovery at admission. Rollback never uses
+the empty exception.
+
 ## Independent head
 
 Use one protected, versioned, encrypted removal bucket per database lineage,
@@ -130,6 +160,77 @@ continuity, consistent snapshot counts, sequence-backed inserts, grants and
 private readiness. Verify elapsed time, repeat the protected drill and
 reconcile newer writes before any proposed cutover. Preserve the original
 database and obtain a fresh owner decision for any traffic change.
+
+### Release verification jobs
+
+Keep the release controller, backup writer, drill worker and evidence
+publisher separate. The [verification jobs](provider/recovery_jobs.py)
+read the live backup store. They cannot create backups, attest to their
+own results, change schedules or open admission. Before installation,
+include `recovery_jobs.py`, `journal.py`, `monitor.py` and `storage.py` at
+the job package root. Pin a separate approved job source for each operation
+in the [numbered handler](provider/job.py). Use the same reviewed region,
+account, database fingerprint and backup bucket across the release.
+
+| Operation | Exact source `data` fields | Argument before revision and configuration pins |
+| --- | --- | --- |
+| `verify_backup` | `bucket`, `database` | The complete [backup receipt](recovery.py) plus `decision` as the decimal GitHub maintenance run string |
+| `recovery` | `bucket`, `database`, `alarm` (name), `topic` (SNS ARN) | The lowercase SHA-256 digest of the inspected launch identity |
+
+Use the reviewed alarm in eu-central-1 and a standard topic in the same
+account. Keep the candidate out of the pinned source. It becomes known
+only after private deployment. Arrange an independent publisher to read
+the protected run, actual candidate, original archive creation records
+and verified drill results. It must finish before the corresponding job
+is called. A missing publisher blocks release.
+
+1. During preparation, confirm the fenced backup belongs to this maintenance
+   decision. Publish a receipt before migration. Never add `decision` to
+   the original stored backup receipt. Empty installations follow the
+   separate empty-database check.
+2. After private startup and again before admission, reconstruct the complete
+   candidate including both setup receipts. Verify the isolated drill ran
+   with the reviewed revision and image. Record the Docker image ID from
+   the drill. Keep it separate from registry manifest digests. Check the
+   drill's original archive run independently. A later daily backup can
+   have a different run. Repeat the drill on candidate or evidence drift.
+3. Only this publisher can write
+   `release-verification/<service>/<operation>/<subject>.json` in the
+   backup bucket. Use conditional writes, preserve versions, deny deletion,
+   review retention of this new prefix and require TLS, AES256 and an S3
+   SHA-256 checksum. Use the current version of a unique-key JSON object
+   of at most 65,536 bytes. Its S3 modification time must fall within the
+   pinned observation window and be less than 25 minutes old. Refresh the
+   proof after any new version or change to the inventory. Check the
+   following exact fields before publishing.
+
+| Fields | Source |
+| --- | --- |
+| `service`, `operation`, `revision`, `configuration`, `database` | Match the reviewed job source and database |
+| `subject` | Decimal decision string for `verify_backup` or inspected candidate digest for `recovery` |
+| `run`, `receipt_version` | Latest backup's 32 lowercase hex run ID and current S3 version ID of `receipts/<run>.json` |
+| `retained` | Object mapping each [version reference](storage.py) to `["current", "<UTC ISO creation time>"]` or `["noncurrent", "<UTC ISO creation time>"]`. Include all retained archive generations and preserve original backup times. |
+| `drill_key`, `drill_version`, `image` | Only for `recovery`. Use the latest `drills/<32 lowercase hex>.json`, its current S3 version ID and the independently verified `sha256:` image ID. |
+
+Scope both job roles to bucket versioning, public access block, encryption
+and lifecycle readback, `ListBucketVersions` for `archives/`, `ListBucket`
+for `receipts/` and current object reads for those receipts and their own
+verification prefix. Grant `s3:GetObjectVersion` for archive
+[metadata checks](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html).
+That grant can read sensitive data. The jobs request metadata only.
+Keep writer and database permissions out of both roles. Retain the handler's
+separate pinned source read and conditional nonce write.
+
+Only `recovery` needs listing and reading `drills/`, `cloudwatch:DescribeAlarms`
+for the approved alarm and `cloudwatch:GetMetricStatistics` in the approved
+region. Confirm the [alarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_MetricAlarm.html)
+is enabled, matches the settings below and reads `OK`. Require at least one
+[recent observation](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_GetMetricStatistics.html)
+of the dimensionless `Fresh` metric. Every sample in the two-hour window
+must equal 1. Check the publisher and actual alert delivery
+separately. Verify denial of unauthorized reads and writes with the live
+roles. Preserve separate evidence for expiration, restoration, rollback
+and operator approval.
 
 ## Prepare and test recovery controls locally
 

@@ -310,19 +310,61 @@ class Launch(unittest.TestCase):
             inspect_service(client, updated, digests)
 
     def test_gate_requires_exact_generation(self):
+        import hashlib
+        import json
         from cloud import edge_transition
 
-        state = dict(
-            mode="test", host="tea.example.test", version=1, deployment="a" * 64
+        private = dict(
+            host="tea.example.test", version=1, deployment="a" * 64, mode="test"
         )
+        grant = dict(
+            testerDigest=hashlib.sha256(b"b" * 64).hexdigest(),
+            expires=901,
+        )
+        state = private | grant
         client = Mock()
         for candidate, authority in (("b" * 64, True), ("a" * 64, False)):
             with self.assertRaises(ValueError):
                 edge_transition(
-                    client, "arn", "v2", state, candidate, "opening", admission=authority, epoch=1
+                    client,
+                    "arn",
+                    "v2",
+                    state,
+                    candidate,
+                    "opening",
+                    admission=authority,
+                    epoch=1,
                 )
         with self.assertRaises(ValueError):
-            edge_transition(client,"arn","v2",state,"a"*64,"open",admission=True,epoch=1)
+            edge_transition(
+                client, "arn", "v2", state, "a" * 64, "open", admission=True, epoch=1
+            )
+        for invalid in (
+            private,
+            private | dict(testerDigest=grant["testerDigest"]),
+            private | dict(expires=901),
+            state | dict(testerDigest="a" * 63),
+            state | dict(testerDigest="A" * 64),
+            state | dict(testerDigest=123),
+            state | dict(expires=1),
+            state | dict(expires=0),
+            state | dict(expires=902),
+            state | dict(expires=900.0),
+            state | dict(expires="900"),
+            state | dict(version=True),
+            state | dict(extra=True),
+        ):
+            with self.subTest(state=invalid), self.assertRaises(ValueError):
+                edge_transition(
+                    client,
+                    "arn",
+                    "v2",
+                    invalid,
+                    "a" * 64,
+                    "opening",
+                    admission=True,
+                    epoch=1,
+                )
         client.put_key.assert_not_called()
         client.put_key.return_value = {"ETag": "v3"}
         self.assertEqual(
@@ -332,6 +374,27 @@ class Launch(unittest.TestCase):
             "v3",
         )
         self.assertEqual(client.put_key.call_args.kwargs["IfMatch"], "v2")
+        self.assertEqual(
+            json.loads(client.put_key.call_args.kwargs["Value"]),
+            private | dict(mode="opening", expires=121),
+        )
+
+    def test_malformed_tester_grant_can_still_be_closed(self):
+        import json
+        from cloud import edge_transition
+
+        state = dict(
+            mode="test", host="tea.example.test", version=1, deployment="a" * 64
+        )
+        client = Mock()
+        client.put_key.return_value = {"ETag": "v3"}
+        edge_transition(
+            client, "arn", "v2", state, state["deployment"], "closed", admission=False
+        )
+        self.assertEqual(
+            json.loads(client.put_key.call_args.kwargs["Value"]),
+            state | dict(mode="closed"),
+        )
 
     def test_all_three_images_must_be_intact(self):
         import hashlib

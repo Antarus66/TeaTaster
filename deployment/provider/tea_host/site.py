@@ -71,6 +71,11 @@ class Site:
         self.manifest = None
         self._worker = None
         self._drained = None
+        self._pending = False
+        self._challenge = None
+        self._inspection_gate = None
+        self._inspection_deadline = None
+        self.run = None
 
     @property
     def worker(self):
@@ -203,9 +208,48 @@ class Site:
             )
         return True
 
+    def bind_decision(self, event):
+        require(self.run is None and self.manifest is not None)
+        require(event["revision"] == self.manifest["revision"])
+        require(
+            event["action"]
+            == ("prepare" if self.prepare else self.manifest["operation"])
+        )
+        require(re.fullmatch("[1-9][0-9]*", event["run"]) is not None)
+        self.run = event["run"]
+
+    def _maintenance(self, operation, *args):
+        require(self.run is not None and self.prepare)
+        require(not self._pending)
+        self._require_drain()
+        # Even a failed submit may have reached durable storage. Keep the
+        # lease locked unless the claimed operation verifiably completed.
+        self._pending = True
+        result = self._exchange(operation, self._drained, 180, *args)
+        self._require_drain()
+        self._pending = False
+        return result
+
+    def _exchange(self, operation, gate, seconds, *args):
+        deadline = time.monotonic() + seconds
+        params = self.run, digest(gate), self.manifest["database"], *args
+        require(self._reviewed_job(operation, "submit", *params) == "pending")
+        while time.monotonic() < deadline:
+            time.sleep(3)
+            require(self.gate() == gate and time.monotonic() < deadline)
+            result = self._reviewed_job(operation, "poll", *params)
+            if result != "pending":
+                require(time.monotonic() < deadline and self.gate() == gate)
+                return result
+        raise ValueError("Private operation timed out")
+
     def close_and_drain(self, service):
         require(service == self.service)
         self._drained = None
+        self._challenge = None
+        self._inspection_gate = None
+        self._inspection_deadline = None
+        challenge = secrets.token_hex(16)
         current, _ = self.gate()
         self.emergency_close(current["deployment"])
         closed, etag = self.gate()
@@ -218,9 +262,15 @@ class Site:
                 mode="closed",
             )
         )
-        if self.job("drain", closed["deployment"]) is not True or not self.fenced():
+        if (
+            self._pending
+            or self.run is None
+            or self._exchange("drain", (closed, etag), 60, challenge) is not True
+            or not self.fenced()
+        ):
             return False
         require(self.gate() == (closed, etag))
+        self._challenge = challenge
         self._drained = (closed, etag)
         return True
 
@@ -228,7 +278,7 @@ class Site:
         state, _ = self.gate()
         return (
             state["mode"] == "closed"
-            and self.job("fenced", state["deployment"]) is True
+            and self._reviewed_job("fenced", state["deployment"]) is True
         )
 
     def _require_drain(self):
@@ -237,19 +287,19 @@ class Site:
         require(self.gate() == self._drained)
 
     def backup(self, run):
-        self._require_drain()
-        return self.job("backup", run)
+        require(run == self.run)
+        return self._maintenance("backup", run)
 
     def verify_empty(self, database):
-        return self.prepare and self.job("empty", database) is True
+        return self.prepare and self._maintenance("empty", database) is True
 
     def verify_backup(self, receipt):
-        return self.prepare and self.job("verify_backup", receipt) is True
+        return self.prepare and self._proof("verify_backup", receipt) is True
 
     def setup(self, job, image, image_digest, run):
         require(job in ("provision", "migrate"))
-        self._require_drain()
-        return self.job(job, image, image_digest, run) is True
+        require(run == self.run)
+        return self._maintenance(job, self._challenge, image, image_digest, run) is True
 
     def start_private(self, desired):
         require(
@@ -282,32 +332,83 @@ class Site:
         require(time.time() < self.manifest["expires"])
         response = self.lightsail.create_container_service_deployment(**desired)
         require(response["containerService"]["containerServiceName"] == self.service)
-        return self.job("private_start", self.manifest["deployment"]) is True
+        # Do not retry the create request. Poll only an independently confirmed
+        # activation of this exact candidate while its gate stays closed.
+        deadline = time.monotonic() + 180
+        while time.monotonic() < deadline:
+            require(self.gate() == (replacement, etag))
+            status = self._reviewed_job("private_start", candidate)
+            if status is True:
+                require(
+                    time.monotonic() < deadline and self.gate() == (replacement, etag)
+                )
+                self._inspection_gate = (replacement, etag)
+                self._inspection_deadline = time.monotonic() + 180
+                return True
+            require(status == "pending")
+            time.sleep(5)
+        raise ValueError("Private startup timed out")
+
+    def _proof(self, operation, *args):
+        # Admission never waits for new evidence after an owner decision.
+        if not self.prepare:
+            result = self._reviewed_job(operation, *args)
+            require(result != "pending")
+            return result
+        gate, deadline = self._inspection_gate, self._inspection_deadline
+        if operation == "verify_backup":
+            gate, deadline = self._drained, time.monotonic() + 60
+        if gate is None:
+            return False
+        while time.monotonic() < deadline:
+            require(self.gate() == gate)
+            result = self._reviewed_job(operation, *args)
+            require(self.gate() == gate and time.monotonic() < deadline)
+            if result != "pending":
+                return result
+            time.sleep(3)
+        raise ValueError("Missing protected observation")
 
     def observe(self, observation, manifest, version):
         require(manifest == self.manifest and type(version) is int and version > 0)
-        return self.job("observe", observation, digest(manifest), version) is True
+        return self._proof("observe", observation, digest(manifest), version) is True
 
     def setup_receipt(self, job, identity):
-        return self.job("setup_receipt", job, digest(identity))
+        return self._proof("setup_receipt", job, digest(identity))
 
     def private_readiness(self, identity):
-        return self.job("ready", digest(identity)) is True
+        return self._proof("ready", digest(identity)) is True
 
-    def verify_recovery(self, identity):
-        return self.job("recovery", digest(identity)) is True
+    def verify_recovery(self, identity, window=None):
+        require(window is None or not self.prepare)
+        return (
+            self._proof(
+                "recovery",
+                digest(identity),
+                {"mode": "standard"} if window is None else window,
+            )
+            is True
+        )
 
     def compatible(self, identity, action):
-        return self.job("compatible", digest(identity), action) is True
+        return self._reviewed_job("compatible", digest(identity), action) is True
 
     def authority_current(self, event, identity):
         return (
             not self.prepare
-            and self.job("authority", digest(event), digest(identity)) is True
+            and event.get("candidate") == digest(identity)
+            and self._reviewed_job(
+                "authority",
+                event["run"],
+                event["action"],
+                event["candidate"],
+                digest(event),
+            )
+            is True
         )
 
     def smoke(self, key):
         require(not self.prepare)
         state, _ = self.gate()
         require(state["mode"] == "opening" and time.time() < state["expires"])
-        return self.job("smoke", key) is True
+        return self._reviewed_job("smoke", key) is True

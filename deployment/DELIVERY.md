@@ -44,7 +44,10 @@ the review bundle and the results out of production evidence.
    and latest push, verifies both CI downloads and registers all three
    images before downtime. It closes the gate, drains writes, requires a new
    backup or an independently verified empty installation, runs provision
-   and migrate in order, starts the private service and checks recovery.
+   and migrate in order and starts the private service. Existing databases
+   require a recovery check here. A verified empty first installation
+   [requires recovery after this workflow finishes](DRILL.md#first-installation).
+   It returns `private-recovery-pending` and cannot open the service.
    A failed preflight leaves the existing service alone. A failed migration
    leaves access closed. The summary gives the candidate, run, revision,
    checks, pre-change backup age, estimated bills, risk and recovery target.

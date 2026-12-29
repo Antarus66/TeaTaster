@@ -245,6 +245,8 @@ class Controller(unittest.TestCase):
         self.gate = dict(
             mode="test",
             version=1,
+            testerDigest=hashlib.sha256(b"b" * 64).hexdigest(),
+            expires=int(self.clock.timestamp()) + 600,
             host=self.config["host"],
             deployment=self.config["deployment"],
         )
@@ -517,6 +519,16 @@ class Controller(unittest.TestCase):
             self.invoke("publish", 49)
         self.site.edge.put_key.assert_not_called()
 
+    def test_expired_tester_grant_blocks_opening_and_closes(self):
+        self.private()
+        self.gate["expires"] = int(self.clock.timestamp())
+        with self.assertRaises(ValueError):
+            self.invoke("publish", 13)
+        self.site.edge.put_key.assert_not_called()
+        self.site.smoke.assert_not_called()
+        self.assertEqual(self.gate["mode"], "closed")
+        self.assertNotIn(self.store.path("approved/13"), self.client.rows)
+
     def test_expired_smoke_window_cannot_be_committed(self):
         self.private()
 
@@ -584,8 +596,40 @@ class Controller(unittest.TestCase):
         self.site.setup.assert_not_called()
         self.registry.clear()
         self.site.verify_empty.return_value = True
-        self.assertEqual(self.invoke(run=14)["state"], "private")
-        self.assertTrue(self.site.verify_recovery.called)
+        result = self.invoke(run=14)
+        self.assertEqual(result["state"], "private")
+        self.assertEqual(result["checks"], "private-recovery-pending")
+        self.assertIsNone(result["backup_age_seconds"])
+        self.site.verify_recovery.assert_not_called()
+        request = self.store.read("inspection-requests/14")[0]
+        self.assertEqual(request["candidate"], result["candidate"])
+        self.assertEqual(request["version"], 5)
+
+    def test_initial_install_requires_post_migration_recovery_before_admission(self):
+        self.site.backup.side_effect = lambda run: dict(empty=True)
+        self.site.verify_empty.return_value = True
+        started = self.clock
+        self.private()
+        self.site.verify_recovery.return_value = False
+        with self.assertRaises(ValueError):
+            self.invoke("publish", 13)
+        self.site.edge.put_key.assert_not_called()
+        self.assertEqual(
+            self.site.verify_recovery.call_args.args[1],
+            dict(prepared=started.isoformat(), decision=self.clock.isoformat()),
+        )
+
+    def test_initial_exception_does_not_apply_to_rollback_or_extra_fields(self):
+        self.site.backup.side_effect = lambda run: dict(empty=True, extra=True)
+        self.site.verify_empty.return_value = True
+        with self.assertRaises(ValueError):
+            self.invoke()
+        self.registry.clear()
+        self.manifest["operation"] = "rollback"
+        self.site.backup.side_effect = lambda run: dict(empty=True)
+        with self.assertRaises(ValueError):
+            self.invoke(run=14)
+        self.site.setup.assert_not_called()
 
     def test_stale_backup_and_unavailable_review(self):
         self.github.trusted_workflows.return_value = False
