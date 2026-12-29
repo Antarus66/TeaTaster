@@ -1,14 +1,10 @@
 # Distribution inventory
 
-**Release blocked. Commercial compatibility has not been established.**
-Read the [27 December rights review](docs/ip-audit.md) for wheel provenance,
-brand issues, the verified font and server credit corrections and the
-Linux amd64 comparison at `c9b45c7` of the [web](frontend/Dockerfile),
-[API](backend/Dockerfile) and [gateway](deployment/gateway/Dockerfile).
-The original comparison at `90e8e703ded2f826257935c6010df5f65d173ea8`
-also covered Linux arm64 for the web and API. All were review builds.
-Withhold unresolved material from the service, source archives and image
-distributions. Verify the approved final artifacts separately.
+The owner confirmed authorship of the project designs on 29 December 2026.
+The [review record](docs/ip-audit.md) preserves the source history, provider
+marks, font credits and local image comparisons at `c9b45c7` and `90e8e703`.
+This inventory covers the free hosted service. It grants no commercial
+or binary redistribution rights.
 
 | Distributed notice | Location in the local build |
 | --- | --- |
@@ -27,12 +23,10 @@ existing grants, [tooling notices](.agents/THIRD_PARTY_NOTICES.md) and each
 skill's own terms. Repository tooling and design studies stay outside the
 two application images.
 
-| Withhold from release | Where it appears | Evidence needed to remove the hold |
-| --- | --- | --- |
-| [Wheel references and print treatment](docs/ip-audit.md#wheel-provenance) | The two JPEGs were removed from main in `2e23e4c`. The app uses a star where older documentation describes an emblem. | Obtain applicable rights for the card-derived elements or replace them. Review affected captures and exports. |
-| [Catalog](backend/tea/seed/) | The original 120 choices and their grouping trace to 2022. The later edition changed the palette, ordering and labels and added two rings. Review the API, frontend, exports and historical versions. | Retain evidence of independent selection and resolve the later adaptations and translations separately. |
-| [Public art](frontend/public/) and [paper vectors](frontend/src/design-system/assets/paper/) | The 27 gallery images are local Storybook captures. Their content can include the wheel. The [single-leaf favicon](frontend/src/design-system/assets/favicon.svg) is original project artwork. The tile and 12 SVGs appear in `/_next/static/media/`. | Check [illustration and brand rights](docs/ip-audit.md#what-users-can-receive). Regenerate only affected images. |
-| Reference captures and derivatives | [Design handoff](design-handoff/), [screenshots](docs/screenshots/), OpenSpec captures and [visual references](frontend/verification/references/). The archived Profile Atlas and Studio HTML embed vendor notices. | Retain embedded texts and review the underlying images, artwork and third-party material before sharing the repository or a standalone study. |
+The [wheel designs](docs/ip-audit.md#wheel-provenance), project artwork
+and application captures remain under the project notice to the extent
+of the owner’s original contributions. Third-party marks and embedded
+credits retain their respective terms.
 
 ## Browser and server review
 
@@ -61,12 +55,12 @@ two application images.
   separate from the MIT component license. Check provider marks independently.
 - [Provider artwork](frontend/src/design-system/assets/providers/) identifies Google,
   Facebook and GitHub for sign-in only. Rights remain with the respective owners.
-  See the [asset hashes, clear space and pending launch checks](docs/ip-audit.md#provider-artwork).
+  See the [asset hashes and clear space](docs/ip-audit.md#provider-artwork).
   Preserve Google's complete 40 px light button, and 5 px minimum clear space
   around the 20 px Facebook and GitHub marks. The [Google](https://developers.google.com/identity/branding-guidelines),
   [Meta](https://about.meta.com/brand/resources/facebook/logo/) and
   [GitHub](https://brand.github.com/foundations/logo) terms apply independently.
-  Confirm the use of these marks and required approvals before launch.
+  Keep provider requirements with the live sign-in checks.
 - Preserve the copyright, permission and disclaimer texts for
   [MIT](https://opensource.org/license/mit), ISC, BSD and similar licenses.
   Check non-endorsement conditions. Retain the license, applicable NOTICE

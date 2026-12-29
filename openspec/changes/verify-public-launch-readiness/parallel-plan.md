@@ -2,14 +2,14 @@
 
 **Planning only.** The owner approved nine changes and chose A · One page, revision 1. No implementation, release or spending approval follows from this plan.
 
-Start with the [154-item scope matrix](coverage.md). Use [dispatch.json](dispatch.json) for exact tasks, prerequisites, exclusive resources and exit criteria. The changes contain 123 unchecked tasks. The specification deltas cover behavior. The proprietary notice change covers documents only.
+Start with the [154-item scope matrix](coverage.md). Use [dispatch.json](dispatch.json) for exact tasks, prerequisites, exclusive resources and exit criteria. Use the current task files for completion status. The specification deltas cover behavior. The proprietary notice change covers documents only.
 
 ## Changes and workers
 
 ID | Proposal | Work | Technical decisions | First dependencies
 --- | --- | --- | --- | ---
 1 | [Application identity](../archive/2026-12-27-centralize-application-identity/proposal.md) | [7 tasks](../archive/2026-12-27-centralize-application-identity/tasks.md) | [Design](../archive/2026-12-27-centralize-application-identity/design.md) | None
-2 | [Source ownership](../protect-proprietary-source-code/proposal.md) | [6 tasks](../protect-proprietary-source-code/tasks.md) | [Design](../protect-proprietary-source-code/design.md) | None
+2 | [Source ownership](../protect-proprietary-source-code/proposal.md) | [5 tasks](../protect-proprietary-source-code/tasks.md) | [Design](../protect-proprietary-source-code/design.md) | None
 3 | [Public legal information](../archive/2026-12-28-publish-legal-information/proposal.md) | [16 tasks](../archive/2026-12-28-publish-legal-information/tasks.md) | [Design](../archive/2026-12-28-publish-legal-information/design.md) | 1, 2, 6 policy, integrated Czech support
 4 | [Terms acceptance](../archive/2026-12-28-implement-legal-document-acceptance/proposal.md) | [16 tasks](../archive/2026-12-28-implement-legal-document-acceptance/tasks.md) | [Design](../archive/2026-12-28-implement-legal-document-acceptance/design.md) | 3 documents, 8 provider proof, 6 recovery
 5 | [One account page](../archive/2026-12-28-implement-account-data-management/proposal.md) | [23 tasks](../archive/2026-12-28-implement-account-data-management/tasks.md) | [Design](../archive/2026-12-28-implement-account-data-management/design.md) | 3 for layout. Add 4, 6 and 7 for live operations
@@ -45,10 +45,9 @@ Step | Eligible assignments in this example
 7 | `account-actions`
 8 | `provider-integration` · `retention-check` · `catalog-cleanup`
 9 | `documents-close` · `agreement-close` · `recovery-drill`
-10 | `distribution`
-11 | `integrate`
-12 | `live-providers`
-13 | `live-decision`
+10 | `integrate`
+11 | `live-providers`
+12 | `live-decision`
 
 A missing reporting determination holds the live decision. Do not delay unrelated local work. An authorization gap for real providers holds only the affected live checks. No plan, simulation or local result authorizes a live deployment.
 

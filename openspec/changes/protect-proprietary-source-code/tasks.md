@@ -15,12 +15,6 @@ After group 1 own root LICENSE, attribution notices and the licensing section of
 - [x] 2.2 Explain public visibility and permission requests in README.md. Verify the relative LICENSE link and confirm there is no conflicting permissive claim.
 - [x] 2.3 Retain upstream notices and include THIRD_PARTY_NOTICES.md where needed. Check each distribution against the inventory and provide the operator-approved attribution to the legal worker.
 
-## 3. Distribution review
-
-Coordinate with the release worker after the proposed build is available. Do not edit CI or contribution policy.
-
-- [ ] 3.1 Compare repository, browser and distributable notices. Record the reviewed revision, any missing rights and whether commercial compatibility is established. Keep unresolved files out of the releasable set.
-
 ## Local review
 
 The owner confirmed © 2022–2026 Andrii Tarusin for his original work.
@@ -33,11 +27,12 @@ Real contact, operator and publication details remain with the legal owner.
 The [manual inventory](../../../THIRD_PARTY_NOTICES.md) records the package
 versions, shipped locations and holds. These are isolated review copies of
 `90e8e703ded2f826257935c6010df5f65d173ea8` with the notice changes.
-No publication or commercial clearance follows. Keep the entire build
-out of the release set while the catalog, Tea Room design, public art and
-binary redistribution issues remain unresolved.
+On 29 December 2026 the owner confirmed authorship of the project designs
+and removed the separate design and distribution review from the free
+launch. The earlier comparison below is historical. Existing upstream
+notices stay with their components. Commercial use is outside this release.
 
-### Local comparison for 3.1
+### Earlier local comparison
 
 The following SHA-256 values identify the locally built images. They are
 local Docker image IDs. No candidate archive or deployed image was approved.
@@ -77,24 +72,3 @@ local Docker image IDs. No candidate archive or deployed image was approved.
   at the base revision. The separate `npm run build` passed. The continuity
   check reported the same failed board. The legal UI and integration owners
   must review the final drawer against the selected design. No baseline changed.
-
-### Clean candidate recheck
-
-The release owner has no approved candidate yet. Keep 3.1 open through
-the [distribution prerequisites](../verify-public-launch-readiness/dispatch.json)
-`documents-close` and `agreement-close`.
-
-1. Check out the exact integrated revision into a clean directory. Confirm
-   the final public profile, target and inputs. Identify the web, API and
-   gateway image digests from the same build. Check the actual release
-   archives, excluding local caches, fixtures and private configuration.
-2. Repeat the lockfile and installed-package comparison with those images.
-   Inspect `/app/node_modules`, `/app/public`, `/app/.next/static`,
-   `/app/staticfiles`, wheel metadata and native libraries. Review the
-   browser module list again for any changed chunks or generated validators.
-3. Fetch each linked notice through the candidate gateway without a session.
-   Compare the response bodies with the repository or upstream texts.
-   Review the three language versions of the attribution with the legal owner.
-4. Record the exact revision and image digests, remaining rights gaps and
-   commercial-use decision. Exclude unresolved files and derivatives or
-   withhold the package containing them. Repeat after any bundle change.

@@ -440,23 +440,6 @@
       "exit": "A disposable restore and rollback drill passes."
     },
     {
-      "id": "distribution",
-      "change": "protect-proprietary-source-code",
-      "tasks": [
-        "3.1"
-      ],
-      "requires": [
-        "documents-close",
-        "agreement-close"
-      ],
-      "locks": [
-        "readme-notices"
-      ],
-      "owner": "change-worker",
-      "requiresAuthorizedStaging": false,
-      "exit": "Check the built distribution against approved notices. Recheck if the bundle changes."
-    },
-    {
       "id": "integrate",
       "change": "verify-public-launch-readiness",
       "tasks": [
@@ -467,7 +450,8 @@
         "4.5"
       ],
       "requires": [
-        "distribution",
+        "documents-close",
+        "agreement-close",
         "provider-integration",
         "recovery-drill"
       ],

@@ -16,11 +16,11 @@ Use a name-independent proprietary notice for verified original work. State the 
 
 Describe the distinction between public visibility and general reuse in the README. A public GitHub repository allows viewing and forking under [GitHub’s terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content). A permissive or general non-commercial grant exceeds the approved scope. Keep service terms and account content outside this notice.
 
-### Distribution review
+### Third-party notices
 
 Review the frontend lockfile, backend requirements, browser bundles, downloadable resources and redistributable repository files. Separate dev-only dependencies from distributed code. Check transitive notices and any earlier grants. Inspect `frontend/src/design-system/tokens/fonts/` for the Lora, Shippori Mincho and Source Sans 3 terms. Keep embedded upstream notices in place.
 
-Record each included component, version, provenance, applicable license, required text, shipped location and commercial restriction in a manual inventory. Create `THIRD_PARTY_NOTICES.md` where distribution needs a notice. Verify the final distribution includes each required copy. Pass only the approved holder and scope to the legal writer.
+Record each included component, version, provenance, applicable license, required text, shipped location and commercial restriction in a manual inventory. Create `THIRD_PARTY_NOTICES.md` where distribution needs a notice. Keep each required copy with its component. Pass only the approved holder and scope to the legal writer.
 
 ## Risks / Trade-offs
 
@@ -29,4 +29,4 @@ Record each included component, version, provenance, applicable license, require
 
 ## Migration Plan
 
-Review the distribution at a pinned revision. Publish only verified claims. Correct inaccurate notices by versioned amendment. A later notice cannot withdraw an earlier valid license.
+The owner confirmed authorship of the project designs. The free release has no separate design clearance step. Publish only verified claims. Correct inaccurate notices by versioned amendment. A later notice cannot withdraw an earlier valid license.

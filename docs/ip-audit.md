@@ -1,74 +1,26 @@
 # Tea Taster rights review
 
-**Decision on 27 December 2026 — hold public release.** This is an evidence
-review of `c9b45c739168d28c62778387c4596479a5ca0453` for the free service,
-with a [follow-up on the corrected notices](#notice-verification).
-Commit `2e23e4c` removed the two examples from main. No production approval,
-grant of rights, finding of infringement or commercial clearance follows from
-these checks. Keep [distribution task 3.1](../openspec/changes/protect-proprietary-source-code/tasks.md#3-distribution-review)
-open. Use this review alongside the [component inventory](../THIRD_PARTY_NOTICES.md).
-
 ## Wheel provenance
 
-| Layer | Evidence | Disposition |
-| --- | --- | --- |
-| Original catalog | The maintainer identifies independent tasting notes as the source of the original choices and grouping. The January 2022 files at `b75c4e8` (tree) and `62e3f9d` (English and Ukrainian) match today's [backend inputs](../backend/tea/seed/) byte for byte. | Retain the original notes and working drafts privately. The comparison establishes continuity. Git cannot independently establish provenance before the first commit. |
-| Russian reference | The former Russian JPEG visually matches the central wheel in a [2018 chart credited to Elena Ivanova](https://che-cho-cha.ru/files/krug-osnovnyh-deskriptorov-chaja.pdf). The chart, group boundaries, colors and interior arrangement correspond. The original signed sheet has additional material outside the circle. | No grant identified. This is a lead for the particular chart. The two references differ in labels, structure and styling. There is no basis here to attribute the entire Tea Taster catalog to this chart. |
-| Ukrainian reference | The former photograph shows a printed card with a framed teapot and TEA ROOM lettering. The distinctive mark matches the [Lviv shop's mark](https://tearoom.com.ua/wp-content/uploads/2025/04/cropped-cropped-logo-512-.png). See [Tea Room contacts](https://tearoom.com.ua/kontakty/). | The shop is a lead for finding the designer and any underlying licensors. The logo does not establish who may license the illustration, text, translations or selection. No authorization was identified for either reference. |
-| Print edition | The [archived design](../openspec/changes/archive/2026-12-20-match-tea-room-wheel/design.md) and commits `9bba40f` and `2168b58` document the deliberate match. [Print data](../backend/tea/seed/print.json) supplies all 14 replacement family colors, six Ukrainian overrides, 10 taste/texture choices and 12 character choices. [Seeding](../backend/tea/features/wheels/seeding.py) reverses the order within the last seven families. The [frontend tree](../frontend/aroma-schema.json) retains the same 120 leaves grouped in the same 14 families. | Treat these specific additions, visual composition, order and downstream translations as a separate review. The earlier origin of the outer data cannot clear this later adaptation. |
-| Current rendering | Commit `8e80142` replaced the central emblem with a star. The [current renderer](../frontend/src/design-system/organisms/AromaCircle/AromaCircle.tsx) and [review board](../frontend/verification/references/linux-x64/1-workspace.png) confirm it. The [old specification](../openspec/specs/aroma-tasting-layout/spec.md#requirement-printed-wheel-overview) and design handoff still describe the earlier emblem. | Keep the mark out. Treat historical reproduction instructions as provenance only. Update those requirements as part of the approved replacement design. |
-| Translations and copies | The 170-entry Czech seed arrived in `b439aa8`. All five seed files ship in the API. Saved wheel versions, UI, public results, exports, fixtures, illustrated variants, previews and screenshots require review. | Check the underlying choices and rendered layout independently of who translated each label. A translation, a redraw or an alternate theme alone cannot resolve the provenance question. |
+On 29 December 2026 the owner confirmed that he created the application
+designs and withdrew the separate design clearance task for the free
+service. This decision supersedes the earlier internal hold. The
+[proprietary notice](../LICENSE) covers the owner’s original work.
 
-The two JPEGs entered Git at `9aec681`. At review time both blobs were
-readable anonymously on the repository's main branch. Neither was present
-byte for byte in the three built filesystems. No other path in the reviewed
-tree used either blob. The owner chose to leave earlier Git history intact.
-
-### Decision paths
-
-1. **Keep the current visual treatment.** Obtain a written chain of permission
-   for the actual source material. Identify the author, publisher and any
-   earlier licensors. Cover adaptation, languages, public interactive display,
-   the public source repository, screenshots, embeds, service hosting and
-   downloads. Record the term, territory, attribution and limits on later
-   paid use. Check each reused contribution. Do not assume one party owns both.
-2. **Replace the reference-dependent material.** Retain independently supported
-   observations. Start from the tasting task and notes, with a new composition,
-   palette, grouping rationale and wording for the two inner dimensions.
-   Review the inherited captions, order and translations. Preserve existing
-   user picks and stable identifiers. Plan how old snapshots are read without
-   exposing disputed artwork. Review every live and historical display, then
-   regenerate the affected previews and public captures. Obtain design
-   approval before changing the interface.
-
-Individual factual observations and general tasting methods call for a
-different analysis from original artwork or creative selection and arrangement.
-The Czech statute addresses adaptations, including translations, and the
-limits of protected subject matter. See sections 2 and 12 of the
-[Czech Copyright Act, Ministry translation](https://mk.gov.cz/doc/cms_library/czech-republics-copyright-act-no-121_2000-as-amended_last-no-218_2025unofficial-010725_corr160226-21322.pdf).
-Originality of the arrangement and substantial investment in obtaining,
-verifying or presenting database contents are separate questions. See
-[Directive 96/9/EC, articles 3, 5 and 7](https://eur-lex.europa.eu/eli/dir/1996/9/oj/eng)
-and [CJEU C-604/10, paragraphs 37–46](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A62010CJ0604).
-No conclusion on protectability of a particular card or database is assumed.
-Seek a qualified assessment before relying on an exception or a disputed claim.
+The original catalog dates to `b75c4e8`. The [earlier print study](../openspec/changes/archive/2026-12-20-match-tea-room-wheel/design.md)
+records the references used at that time. The central emblem changed in
+`8e80142` and the reference JPEGs left the current tree in `2e23e4c`.
+Those historical records remain available. The authorship statement
+does not claim ownership of anyone else’s work.
 
 ## What users can receive
 
-| Finding | Evidence and action |
-| --- | --- |
-| Gallery | Commit `0959972` introduced the [Spring Mist capture script](../frontend/verification/stylePrints.mjs) and [27 WebP previews](../frontend/public/styles/spring-mist-v1/). It captures the app's own Storybook examples in English, Ukrainian and Czech. Each language has four wheels, two profiles and three towers. Start with the three Classic captures and check other views for affected labels and artwork. Preserve independent designs. A disabled flag or a locked style leaves these files publicly readable. |
-| Template branding | Removed the unused Vercel wordmark and replaced the triangle from commit `87eabad`. The [favicon](../frontend/public/favicon.ico) uses the owner-selected single tea leaf from an original design study. Its [vector](../frontend/src/design-system/assets/favicon.svg) uses the project palette. Run the [build script](../frontend/src/design-system/assets/favicon.mjs) after editing it. Verify both public paths on the release candidate. |
-| Sign-in buttons | Both guest surfaces use [ProviderActions](../frontend/src/design-system/molecules/forms/ProviderActions/ProviderActions.tsx). See the [provider artwork review](#provider-artwork) for sources, usage limits and outstanding launch evidence. |
-| Paper and illustrations | The procedural grain entered at `72a2ac7`. The paper tile and drawings trace to `2c14b72` and `27605e9`. All 12 paper SVGs matched shipped files. The style gallery entered at `0959972`. Local pen drawings cite the [Aroma Atlas](../design-handoff/prototypes/aroma-atlas/README.md). |
-| Fonts | All eight [WOFF2 files](../frontend/src/design-system/tokens/fonts/) matched the three pinned Fontsource tarballs and the built web image. All three package notices were present in the browser notices. The Source Sans 3 attribution was supplemented below. |
-| Source and captures | The [root notice](../LICENSE) covers only rights actually held in original material. Preserve [tooling notices](../.agents/THIRD_PARTY_NOTICES.md) and individual upstream licenses. The design studies, OpenSpec history and screenshots are separate from the image build contexts. Review screenshots and embedded dependencies before redistribution. |
-
-Retain creation records and check any external inputs for the [paper studies](../frontend/src/design-system/assets/paper/README.md)
-and illustrated versions. Code history alone does not establish authorship.
-The final name and logo still need a similarity search in the intended
-territories and service categories. This review does not certify availability.
-See [EUIPO's search guidance](https://www.euipo.europa.eu/en/trade-marks/before-applying/availability).
+Keep the [distribution inventory](../THIRD_PARTY_NOTICES.md) and upstream
+credits with their components. The historical review below concerns
+`c9b45c739168d28c62778387c4596479a5ca0453` and the follow-up notice fixes.
+It records local comparisons only. The project is offering a hosted free
+service. Commercial use and distribution of server images are outside
+that scope.
 
 ### Provider artwork
 
@@ -84,12 +36,12 @@ localized action name on both the chooser and the tasting footer.
 | [Meta logo pack](https://about.meta.com/brand/resources/facebook/logo/), `Facebook_Logo_Primary.png` | Use the primary blue mark with a white letter at 20 px, above the 16 px minimum. Leave at least one quarter of its width clear, or 5 px. | `2adfd474d91fd20c51084309ed000c1ae6cc7f5f70af14d375930f5a71301308` |
 | [GitHub brand toolkit](https://brand.github.com/foundations/logo), `GitHub_Invertocat_Black.svg` | Only use the standalone mark where GitHub is clearly identified. Keep it black on white at 20 px wide with its original proportions and at least 5 px clear around it. | `693d7abe6f899646cc2e96856723b45e95f71885a54910b2749f6decdf7e1ee1` |
 
-**Launch hold.** The owner must confirm the terms applicable to this app, including
-Meta's [Facebook Login](https://developers.facebook.com/docs/facebook-login/) requirements
-for a custom icon and GitHub's standalone mark in this context. Neither approval has
-been established. Keep launch blocked pending those confirmations, any required
-provider review and live sign-in checks for all three services. Google's supplied
-button is pre-approved artwork. It does not establish app verification.
+The [production sign-in checks](../openspec/changes/complete-production-authentication/tasks.md)
+cover the live provider configuration. Provider marks and any applicable
+provider approval remain separate from the owner’s artwork. Keep the
+[Facebook Login requirements](https://developers.facebook.com/docs/facebook-login/)
+and the GitHub brand terms with the provider records. No provider approval
+is implied by matching the files.
 
 ### Font attribution
 
@@ -198,11 +150,3 @@ assets. The API image and production infrastructure were unchanged.
 
 These checks close the identified text discrepancies. They do not establish
 complete coverage of every transitive component or binary redistribution right.
-
-## Conditions to close the review
-
-Resolve or replace the held material. Record approved uses and attribution
-outside Git where confidential. Compare the revised service, repository,
-notices and downloadable artifacts against a clean approved build, including
-the public identity and exact image digests. Repeat the checks whenever the
-content or distribution changes. Reopen the rights review before monetization.
