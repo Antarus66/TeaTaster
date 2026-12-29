@@ -72,6 +72,55 @@ snapshots. Inspect each changed statement before refreshing any digest.
 Neither command proves effective permissions. Test real allow and deny
 cases against isolated resources before enabling the relevant job.
 
+## Test role trust before you grant access
+
+Use this procedure only after the owner approves the four roles and the
+identity checks. Keep release, recovery and scheduled recovery disabled.
+Do not start a production job to test access.
+
+1. Check the protected main revision and the successful CI run.
+2. Check the workflow hashes and the exact trust documents for all four roles.
+3. Use the environment name as the role name. Use the root IAM path.
+4. Check the account and Frankfurt region in each environment.
+5. Check that the roles have no resource permissions.
+6. Start each manual check on main with the inputs in the table.
+7. Wait for each check to finish before you start the next check.
+
+Use the same full main SHA for all four checks. Stop if main changes.
+
+| Workflow | Environment | Inputs |
+| --- | --- | --- |
+| Prepare release | tea-prepare | revision = main SHA, maintenance = false, identity_only = true |
+| Deploy production | tea-admission | revision = main SHA, candidate = identity-only, operation = check-identity |
+| Protected recovery | tea-backup | operation = check-backup |
+| Protected recovery | tea-drill | operation = check-drill |
+
+Each run title must start with `tea identity`. Check the environment and
+the SHA in the title. Check that the identity step ran successfully.
+Reject a skipped step, a rerun or a run of any operational job.
+
+The [probe](identity_probe.py) requests one GitHub identity token per job.
+It sends the token only to the Frankfurt endpoint of AWS STS.
+Each request specifies a 15-minute session with an explicit deny for all actions.
+The probe discards the credentials. It does not use them to access resources.
+
+For each job, require the matching role, subject and audience.
+Require three HTTP 403 responses with the AWS error code `AccessDenied`.
+Require all four positive results and all twelve denials for the same configuration.
+A missing role can also cause a denial. A denial alone cannot prove isolation.
+
+Record the revision, time, run links and results in the private record.
+Never save tokens or returned credentials. Check the AWS audit events.
+Test resource permissions separately with harmless data.
+Keep controller invocation disabled until the numbered targets pass review.
+
+When you edit the probe, copy its exact text into both protected workflows.
+The workflow check compares each copy with the source file.
+The jobs use inline code to avoid a repository checkout.
+
+[GitHub identity tokens](https://docs.github.com/en/actions/reference/security/oidc)
+and [AWS role sessions](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html).
+
 ## Record and reverse
 
 Record UTC time, operator, scope (local, isolated provider or candidate),
@@ -84,7 +133,7 @@ On partial setup keep admission closed, stop newly enabled triggers,
 revoke new role trust and grants, rotate exposed versions and compare
 readbacks to the last verified configuration. Preserve the journal,
 backups, evidence, lock and independent alerts. Confirm a repeat
-comparison has no unplanned changes. Never dispatch to test setup.
+comparison has no unplanned changes. Never start an operational job to test setup.
 
 ## Single-repository source
 
