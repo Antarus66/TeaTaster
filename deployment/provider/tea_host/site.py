@@ -70,6 +70,7 @@ class Site:
         self.lightsail = client("lightsail")
         self.manifest = None
         self._worker = None
+        self._drained = None
 
     @property
     def worker(self):
@@ -165,7 +166,10 @@ class Site:
         state = json.loads(row["Value"], object_pairs_hook=unique)
         require(bool(etag) and etag == version())
         require(
-            state["version"] == 1 and state["host"] == self.profile["config"]["host"]
+            type(state["version"]) is int
+            and state["version"] == 1
+            and state["host"] == self.profile["config"]["host"]
+            and re.fullmatch("[a-f0-9]{64}", state["deployment"]) is not None
         )
         require(state["mode"] in ("closed", "test", "opening", "open"))
         return state, etag
@@ -193,9 +197,24 @@ class Site:
 
     def close_and_drain(self, service):
         require(service == self.service)
+        self._drained = None
         current, _ = self.gate()
         self.emergency_close(current["deployment"])
-        return self.job("drain", current["deployment"]) is True and self.fenced()
+        closed, etag = self.gate()
+        require(
+            closed
+            == dict(
+                version=1,
+                host=current["host"],
+                deployment=current["deployment"],
+                mode="closed",
+            )
+        )
+        if self.job("drain", closed["deployment"]) is not True or not self.fenced():
+            return False
+        require(self.gate() == (closed, etag))
+        self._drained = (closed, etag)
+        return True
 
     def fenced(self):
         state, _ = self.gate()
@@ -223,6 +242,30 @@ class Site:
             self.prepare and desired["serviceName"] == self.service and self.fenced()
         )
         require(self.manifest is not None and time.time() < self.manifest["expires"])
+        candidate = self.manifest["deployment"]
+        gateway = desired["containers"]["gateway"]["environment"]
+        require(
+            re.fullmatch("[a-f0-9]{64}", candidate) is not None
+            and gateway["TEA_DEPLOYMENT"] == candidate == self.config()["deployment"]
+            and gateway["PUBLIC_HOST"] == self.manifest["host"] == self.config()["host"]
+        )
+        # Consume the exact closed version that survived the writer drain.
+        closed, etag = self.gate()
+        require(self._drained == (closed, etag))
+        self._drained = None
+        replacement = closed | {"deployment": candidate}
+        if replacement != closed:
+            updated = self.edge.put_key(
+                KvsARN=self.arn,
+                Key="admission",
+                IfMatch=etag,
+                Value=json.dumps(replacement, separators=(",", ":")),
+            )["ETag"]
+            require(bool(updated) and updated != etag)
+            etag = updated
+        require(self.gate() == (replacement, etag))
+        require(self.fenced() and self.gate() == (replacement, etag))
+        require(time.time() < self.manifest["expires"])
         response = self.lightsail.create_container_service_deployment(**desired)
         require(response["containerService"]["containerServiceName"] == self.service)
         return self.job("private_start", self.manifest["deployment"]) is True
