@@ -245,7 +245,7 @@ class SiteChecks(unittest.TestCase):
             ),
         )
         self.profile["secrets"] = refs
-        for key in ("GOOGLE_ID", "GOOGLE_SECRET"):
+        for key in ("GOOGLE_ID", "GOOGLE_SECRET", "FACEBOOK_ID", "FACEBOOK_SECRET"):
             refs["api"][key] = "disabled"
             with self.subTest(key=key), self.assertRaisesRegex(
                 ValueError, "Invalid secret recipients"

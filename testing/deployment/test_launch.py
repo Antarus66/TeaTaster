@@ -138,7 +138,7 @@ class LaunchTests(unittest.TestCase):
         }
         for provider in ("github", "facebook", "google"):
             name = "staging-" + provider
-            expected, wrong = (disabled, enabled) if provider == "google" else (enabled, disabled)
+            expected, wrong = (enabled, disabled) if provider == "github" else (disabled, enabled)
             self.assertEqual(set(self.rows[name]["observations"]), expected)
             item = deepcopy(self.record)
             item["checks"][name]["observations"] = dict.fromkeys(wrong, "pass")

@@ -31,10 +31,7 @@ class ProviderRegistrationTests(unittest.TestCase):
                 "privacy": origin + "/privacy",
                 "terms": origin + "/terms",
                 "deletionInstructions": origin + "/privacy",
-                "callbacks": {
-                    name: f"{origin}/accounts/{name}/login/callback/"
-                    for name in ("facebook", "github")
-                },
+                "callbacks": {"github": origin + "/accounts/github/login/callback/"},
             },
         )
 

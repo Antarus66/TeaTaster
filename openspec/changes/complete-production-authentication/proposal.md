@@ -6,7 +6,7 @@ The application uses Google, Facebook and GitHub. Each production integration ne
 
 ## What Changes
 
-- Give GitHub, Google and Facebook independent release flags. Enable GitHub and Facebook for the first production release. Keep Google off until its registration and verification are complete. Keep all three available for local checks.
+- Give GitHub, Google and Facebook independent release flags. Enable only GitHub for the first production release. Keep Facebook and Google off until each passes registration and verification. Provide a direct, anonymous link to the deletion instructions for Meta. Keep all three available for local checks.
 - Check canonical origins, provider-specific permissions, credentials, data fields and token lifetime. Preserve development adapters.
 - Publish the correct provider-facing URLs through configuration. Supply deletion instructions or a verified callback when a provider requires it.
 - Verify sign-in, cancellation, reauthentication, sign-out and deletion across the configured providers.

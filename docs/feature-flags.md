@@ -14,10 +14,11 @@ Changing a targeting rule cannot activate an unverified provider.
 | --- | --- | --- | --- |
 | `auth_github` | `TEA_AUTH_GITHUB` | On | On |
 | `auth_google` | `TEA_AUTH_GOOGLE` | On | Off |
-| `auth_facebook` | `TEA_AUTH_FACEBOOK` | On | On |
+| `auth_facebook` | `TEA_AUTH_FACEBOOK` | On | Off |
 
 Use `0` or `1` in the local environment. For example, set
-`TEA_AUTH_GOOGLE=0`, recreate the API and restart the gateway to exercise the
+`TEA_AUTH_GOOGLE=0` and `TEA_AUTH_FACEBOOK=0`. Recreate the API and restart
+the gateway to exercise the
 first production combination. Restore `1` for full local integration tests.
 The isolated gateway suite checks each flag in both states.
 
@@ -29,7 +30,9 @@ can omit all three booleans. In that case the browser uses the offered forms.
 Missing forms cannot start a login. A disabled provider cannot supply a
 registration or verification proof. Keep the separate privacy contact available.
 
-To enable Google later, verify domain ownership, branding, public notices,
+To enable Facebook later, verify the live deletion instructions and complete
+Meta verification. For Google, complete the brand review. For each provider,
+verify domain ownership, branding, public notices,
 permissions and the registered callback. Review updated notices in all three
 languages. Change the production flag in a reviewed release. Add its ID and
 secret references to the protected API inputs and matching Compose mounts.

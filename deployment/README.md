@@ -22,7 +22,7 @@ Supply one file per name from a secret manager, using single-line text for crede
 | `BOOTSTRAP_PASSWORD` | PostgreSQL initializer and role provisioning |
 | `MIGRATE_PASSWORD`, `RUNTIME_PASSWORD` | Provisioner plus each corresponding job only. Use three unique random database passwords of at least 32 characters. |
 | `DJANGO_SECRET_KEY` | API only. Generate at least 50 random characters. |
-| `GITHUB_ID`, `GITHUB_SECRET`, `FACEBOOK_ID`, `FACEBOOK_SECRET` | API only. Use real registered pairs, with distinct secrets of at least 16 characters. |
+| `GITHUB_ID`, `GITHUB_SECRET` | API only. Use a registered pair and a distinct secret of at least 16 characters. |
 | `LAUNCHDARKLY_SDK_KEY` (optional) | API only. Use the LaunchDarkly Production server SDK key for [release flags](../docs/feature-flags.md). Omit the file to keep flags off. |
 | `TLS_CERT`, `TLS_KEY`, `STAFF_CA` | Gateway only. PEM chain for the application domain, matching unencrypted private key and trusted CA bundle for the staff verifier. |
 
@@ -70,7 +70,7 @@ The reference deployment combines the edge and gateway in a single Nginx process
 
 Register `https://<public-host>/accounts/<provider>/login/callback/` for each
 [enabled provider](../docs/feature-flags.md#sign-in-providers). The first release
-uses GitHub and Facebook. Omit Google credentials. Verify the disabled login
+uses only GitHub. Omit Facebook and Google credentials. Verify the disabled login
 and callback routes before admission. Test authorization and exchange, retry, cancellation, repeat login, safe return destinations and sign-out. Verify Secure session and CSRF cookies, HttpOnly sessions, same-origin writes and rejection of missing or foreign CSRF proof.
 
 Provision an independent staff access service before rollout. It must issue a short-lived, revocable Secure HttpOnly `tea_staff` cookie for the application host, scoped to `/admin`, after verified membership and MFA. Provide a separate authenticated enrollment and recovery path. Nginx calls `https://<STAFF_HOST>/verify` with that cookie and a generated ID, verifies the server certificate against `STAFF_CA` and requires a 2xx response. The service must return 403 for missing, expired, revoked or insufficient sessions. Do not return an HTML login page with status 200. No staff credential goes to the app. A successful decision still requires Django's active staff superuser for privileged actions. If the verifier is down, restore its service or trust bundle through an independently MFA-protected operator account. Revoke lost factors, re-enroll, retest nested paths and check the audit trail before resuming staff access. Never bypass either check.

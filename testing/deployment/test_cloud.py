@@ -242,7 +242,7 @@ class Launch(unittest.TestCase):
         self.assertEqual(edge["healthCheck"]["path"], "/healthz")
         api = desired["containers"]["api"]["environment"]
         self.assertEqual(serving_inputs(api), creds["api"])
-        for key in ("GOOGLE_ID", "GOOGLE_SECRET"):
+        for key in ("GOOGLE_ID", "GOOGLE_SECRET", "FACEBOOK_ID", "FACEBOOK_SECRET"):
             self.assertNotIn("TEA_INPUT_" + key, api)
             stale = deepcopy(creds)
             stale["api"][key] = "disabled"

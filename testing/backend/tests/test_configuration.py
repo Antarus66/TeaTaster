@@ -13,7 +13,7 @@ from unittest.mock import patch
 BACKEND = Path(__file__).resolve().parents[3] / "backend"
 HOST = "tea.example.org"
 SUPPORTED = ("github", "google", "facebook")
-ENABLED = ("github", "facebook")
+ENABLED = ("github",)
 PERMISSIONS = {
     "github": {"SCOPE": []},
     "google": {"SCOPE": ["profile"]},
@@ -24,8 +24,6 @@ API_KEYS = (
     "DJANGO_SECRET_KEY",
     "GITHUB_ID",
     "GITHUB_SECRET",
-    "FACEBOOK_ID",
-    "FACEBOOK_SECRET",
 )
 MUTABLE = ("MIDDLEWARE", "LOGGING", "DATABASES", "SOCIALACCOUNT_PROVIDERS")
 MIDDLEWARE = [
@@ -195,6 +193,8 @@ def run_probe(job, failure=""):
         "TEA_AUTH_FACEBOOK": "invalid",
         "GOOGLE_ID": synthetic("GOOGLE_ID"),
         "GOOGLE_SECRET": synthetic("GOOGLE_SECRET"),
+        "FACEBOOK_ID": synthetic("FACEBOOK_ID"),
+        "FACEBOOK_SECRET": synthetic("FACEBOOK_SECRET"),
         "PUBLIC_ORIGIN": "https://" + HOST
         if failure != "PUBLIC_ORIGIN"
         else "http://bad",
@@ -239,7 +239,7 @@ class ConfigurationTests(unittest.TestCase):
             **{"TEA_INPUT_" + key: synthetic(key) for key in API_KEYS},
         }
         self.assertEqual(set(managed.serving_inputs(values)), set(API_KEYS))
-        for field in ("GOOGLE_ID", "GOOGLE_SECRET"):
+        for field in ("GOOGLE_ID", "GOOGLE_SECRET", "FACEBOOK_ID", "FACEBOOK_SECRET"):
             with (
                 self.subTest(field=field),
                 self.assertRaisesRegex(ValueError, "TEA_SECRET_SOURCE"),

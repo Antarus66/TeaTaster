@@ -12,7 +12,7 @@ AUTH_FACEBOOK = "auth_facebook"
 PRODUCTION_AUTH_FLAGS = {
     AUTH_GITHUB: True,
     AUTH_GOOGLE: False,
-    AUTH_FACEBOOK: True,
+    AUTH_FACEBOOK: False,
 }
 AUTH_PROVIDERS = {key: key.removeprefix("auth_") for key in PRODUCTION_AUTH_FLAGS}
 

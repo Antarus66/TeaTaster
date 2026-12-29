@@ -46,7 +46,7 @@ services:
       <<: *settings
       TEA_JOB: api
     command: ["python", "-m", "config.database", "serve"]
-    secrets: [RUNTIME_PASSWORD, DJANGO_SECRET_KEY, GITHUB_ID, GITHUB_SECRET, FACEBOOK_ID, FACEBOOK_SECRET]
+    secrets: [RUNTIME_PASSWORD, DJANGO_SECRET_KEY, GITHUB_ID, GITHUB_SECRET]
     networks: [database, api]
     volumes: [tea-removals:/var/lib/tea-removals]
     depends_on:
@@ -104,8 +104,6 @@ secrets:
   DJANGO_SECRET_KEY: {file: "${INPUT_DIR:?}/DJANGO_SECRET_KEY"}
   GITHUB_ID: {file: "${INPUT_DIR:?}/GITHUB_ID"}
   GITHUB_SECRET: {file: "${INPUT_DIR:?}/GITHUB_SECRET"}
-  FACEBOOK_ID: {file: "${INPUT_DIR:?}/FACEBOOK_ID"}
-  FACEBOOK_SECRET: {file: "${INPUT_DIR:?}/FACEBOOK_SECRET"}
   TLS_CERT: {file: "${INPUT_DIR:?}/TLS_CERT"}
   TLS_KEY: {file: "${INPUT_DIR:?}/TLS_KEY"}
   STAFF_CA: {file: "${INPUT_DIR:?}/STAFF_CA"}

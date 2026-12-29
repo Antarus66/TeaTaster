@@ -39,7 +39,7 @@ import sys
 sys.path.insert(0,sys.argv[1])
 from deployment.release_runtime import handler
 from config.social import PRODUCTION_PROVIDERS
-assert PRODUCTION_PROVIDERS == ("github", "facebook")
+assert PRODUCTION_PROVIDERS == ("github",)
 assert handler({"secret":"do-not-return"},None) == {
     "verified":False,"reason":"Release blocked. Check the protected audit trail."
 }

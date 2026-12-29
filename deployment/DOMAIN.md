@@ -110,17 +110,22 @@ Stopping automatic replacement requires a separate owner decision.
 | --- | --- |
 | GitHub | `https://teawheel.com/accounts/github/login/callback/` |
 | Google (off for the first release) | `https://teawheel.com/accounts/google/login/callback/` |
-| Facebook | `https://teawheel.com/accounts/facebook/login/callback/` |
+| Facebook (off for the first release) | `https://teawheel.com/accounts/facebook/login/callback/` |
 
 Use `https://teawheel.com/` as home, `https://teawheel.com/terms` for terms
-and `https://teawheel.com/privacy` for privacy and deletion instructions.
+and `https://teawheel.com/privacy` for privacy. For Meta select **Data deletion
+instructions URL** and use `https://teawheel.com/privacy#data-deletion`.
+Verify public HTTPS access without a session and check the instructions
+in all three languages. Confirm that Meta accepts the link and approves
+the app for public use before enabling Facebook. Do not select the callback
+option for an instructions page.
 Verify the actual published documents and [provider requirements](../backend/tea/features/accounts/README.md#production-urls-and-removal)
 before submitting registrations. Test enabled sign-in, session deletion and
 provider removal with the site closed to the public. Verify that disabled
 providers have no credentials, sign-in forms or usable callback routes.
 Keep Google off until its [brand review](https://developers.google.com/identity/verification/authentication-policy-compliance)
 and production configuration are complete. Opening the application cannot
-enable Google. Follow the [release flags](../docs/feature-flags.md#sign-in-providers)
+enable either provider. Follow the [release flags](../docs/feature-flags.md#sign-in-providers)
 for later activation.
 
 ## Promotion checkpoint

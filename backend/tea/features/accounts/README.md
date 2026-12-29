@@ -24,9 +24,9 @@ Use the same URL for authorization and token exchange.
 
 The table describes supported integrations. Only enabled providers have
 credentials or login forms. The [release flags](../../../../docs/feature-flags.md#sign-in-providers)
-enable GitHub and Facebook for the first release. Google remains available
-locally. Its production callback must reject requests without exchanging a
-code. Keep the disabled provider's existing records available for privacy
+enable only GitHub for the first release. Google and Facebook remain available
+locally. Their production callbacks must reject requests without exchanging a
+code. Keep disabled providers’ existing records available for privacy
 requests. Never infer identity from another provider's email.
 
 Use the exact HTTPS `PUBLIC_ORIGIN` followed by the callback path above
@@ -71,7 +71,7 @@ guidance reviewed on 2026-12-27.
 | Provider | Registration checks | Selected removal mechanism |
 | --- | --- | --- |
 | Google web OAuth | Verify domain and brand, homepage description, privacy and terms links, contact and redirect URI. Disclose Google data access, use, storage and sharing. [OAuth policies](https://developers.google.com/identity/protocols/oauth2/policies) and [brand verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification) | Use the privacy instructions. The reviewed web OAuth guidance specifies no mandatory deletion callback. |
-| Meta Facebook Login | Set app domain, monitored contact, privacy, terms and valid OAuth redirect URI. [App settings](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/basic-settings) | Select the **instructions** option for User Data Deletion and supply `/privacy` as an absolute URL. Meta permits instructions in the privacy policy and describes a [separate optional callback](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/data-deletion-callback). |
+| Meta Facebook Login | Set app domain, monitored contact, privacy, terms and valid OAuth redirect URI. [App settings](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/basic-settings) | Select the **instructions** option for User Data Deletion and supply `/privacy#data-deletion` as an absolute URL. Meta permits instructions in the privacy policy and describes a [separate optional callback](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/data-deletion-callback). |
 | GitHub OAuth App | Set homepage and authorization callback. Verify prior permissions because omitting scope can reuse earlier grants. [OAuth registration](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) and [authorization](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) | Link the privacy instructions from the homepage. The reviewed OAuth App registration describes no deletion webhook field. |
 
 Open each link signed out. Verify the operator receives requests at

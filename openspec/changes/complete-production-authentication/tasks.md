@@ -19,9 +19,11 @@ After group 1 own the provider adapter boundary. Supply verified contracts to th
 
 ## 2a. Independent provider flags
 
-- [ ] 2a.1 Pin three production flags. Keep GitHub and Facebook on and Google off. Check local overrides, credentials, direct sign-in and callback denial, registration and reauthentication after disabling a provider.
+- [ ] 2a.1 Pin three production flags. Keep GitHub on and Facebook and Google off. Check local overrides, credentials, direct sign-in and callback denial, registration and reauthentication after disabling a provider.
 - [ ] 2a.2 Filter both entry points through the shared provider actions and session flags. Check all, two, one and no providers in typed Storybook examples and gateway journeys. Verify phone and desktop, keyboard access, translations and accessibility.
 - [ ] 2a.3 Regenerate session types, validators and flag constants. Run the combined checks in 3.1–3.3 again for this revision, including strict gateway verification in both flag states. Verify the release checker rejects missing or mismatched evidence for each provider.
+
+- [ ] 2a.4 Link to the public deletion instructions from the registration tool. Verify the shared template in Pages/Notices and a signed-out gateway in three languages. Preserve all earlier documents. Record the separate Meta approval needed before Facebook activation.
 
 ## 3. Combined verification
 

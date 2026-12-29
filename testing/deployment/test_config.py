@@ -65,7 +65,7 @@ class Configuration(unittest.TestCase):
         for name, value in [
             ("BOOTSTRAP_PASSWORD", None),
             ("GITHUB_SECRET", "   "),
-            ("FACEBOOK_ID", ""),
+            ("GITHUB_ID", ""),
             ("DJANGO_SECRET_KEY", "a" * 64),
             ("DJANGO_SECRET_KEY", "django-insecure-" + "abcd1234" * 9),
             ("MIGRATE_PASSWORD", "tea-local"),
@@ -98,9 +98,7 @@ class Configuration(unittest.TestCase):
             for provider in set(PROVIDERS) - set(PRODUCTION_PROVIDERS)
             for suffix in ("_ID", "_SECRET")
         }
-        self.assertEqual(enabled, {
-            "GITHUB_ID", "GITHUB_SECRET", "FACEBOOK_ID", "FACEBOOK_SECRET",
-        })
+        self.assertEqual(enabled, {"GITHUB_ID", "GITHUB_SECRET"})
         for key in disabled:
             self.assertFalse((self.folder / key).exists())
         deployment = Deployment(self.folder, "tea-release-preflight")
@@ -110,7 +108,10 @@ class Configuration(unittest.TestCase):
         keys = {item["source"] for item in services["api"]["secrets"]}
         self.assertEqual(keys, enabled | {"RUNTIME_PASSWORD", "DJANGO_SECRET_KEY"})
         self.assertTrue(disabled.isdisjoint(model["secrets"]))
-        for key in ("GOOGLE_ID", "TEA_INPUT_GOOGLE_SECRET", "TEA_AUTH_GOOGLE"):
+        for key in (
+            "GOOGLE_ID", "TEA_INPUT_GOOGLE_SECRET", "TEA_AUTH_GOOGLE",
+            "FACEBOOK_ID", "TEA_INPUT_FACEBOOK_SECRET", "TEA_AUTH_FACEBOOK",
+        ):
             contaminated = services["web"] | {"environment": {key: "1"}}
             with self.subTest(key=key), self.assertRaises(ValueError):
                 validate_services(model | {"services": services | {"web": contaminated}},

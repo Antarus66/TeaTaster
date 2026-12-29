@@ -61,6 +61,7 @@ verify_providers() {
   (cd frontend && node ../testing/deployment/provider-flags.cjs "$@")
 }
 
+verify_providers 1 0 0 github
 verify_providers 1 0 1 github facebook
 verify_providers 0 1 0 google
 verify_providers 0 0 0

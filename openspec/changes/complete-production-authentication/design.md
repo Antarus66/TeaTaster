@@ -15,7 +15,7 @@ Use `v2_session` and `v2_delete_session` with the offered sign-out action. Keep 
 ### Provider availability
 
 The release owns three boolean settings in `backend/config/flag_keys.py`.
-The first production profile enables GitHub and Facebook and disables Google.
+The first production profile enables GitHub and disables Facebook and Google.
 One reviewed profile controls credential delivery, Django routes, session
 decisions and the checks for each provider. Local switches exercise each
 combination without credentials or network calls to a flag vendor.
@@ -43,6 +43,18 @@ Check production settings against a trusted canonical HTTPS origin. Confirm /acc
 Inventory each provider’s requested fields, scopes, account mapping and actual retained values. Retain the minimum verified identity. Avoid email-based automatic linking. Treat provider email as optional. Prevent unused token persistence and remove obsolete tokens after verifying login compatibility. Review provider permissions before deployment. Reference the public privacy, terms and deletion instructions in every relevant production registration. Check against [Google’s production guidance](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification).
 
 ### Identity and removal contracts
+
+Use Meta’s [instructions option](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/basic-settings).
+Link to the deletion paragraph on the current privacy page at
+`/privacy#data-deletion`. Use the shared NoticeBody template on that page.
+Do not place a duplicate target in a dialog. Preserve the wording and
+digests of prior notices. Keep the privacy address and deletion steps in
+the final paragraph of each new privacy translation. Check the target
+without sign-in in Pages/Notices and through the gateway in all three
+languages. A GET must never initiate deletion. Keep a request about data
+from one provider separate from confirmed account erasure. Before enabling
+Facebook, verify the live link and Meta approval on the application.
+
 
 Provide a recent verification result bound to the current session, immutable provider principal, timestamp and intended account action. Require actual renewed provider verification. Never infer freshness from merely opening an existing session. Reject mismatched identity, replay, timeout and unsafe destinations. A return grants no deletion by itself. The acceptance worker owns pending signup logic and the account worker owns explicit action confirmation.
 

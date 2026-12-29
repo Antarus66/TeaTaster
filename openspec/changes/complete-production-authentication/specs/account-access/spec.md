@@ -7,9 +7,9 @@ Each enabled sign-in provider SHALL use its approved application identity and HT
 
 #### Scenario: First production release
 - **WHEN** a guest requests either sign-in surface on the first production release
-- **THEN** the session advertises Facebook and GitHub and omits the Google form
-- **AND** both surfaces offer only those enabled providers in the existing keyboard order
-- **AND** the production profile enables GitHub and Facebook and disables Google independently of local settings
+- **THEN** the session advertises GitHub and omits the Facebook and Google forms
+- **AND** both surfaces offer only GitHub with keyboard access
+- **AND** the production profile enables GitHub and disables Facebook and Google independently of local settings
 
 #### Scenario: Disabled provider
 - **WHEN** a provider is off
@@ -49,6 +49,11 @@ The service SHALL expose the deletion information required by each enabled provi
 #### Scenario: Instructions suffice
 - **WHEN** the provider accepts a deletion instructions URL
 - **THEN** the URL opens without authentication and describes the same verified request and removal process
+
+#### Scenario: Anonymous deletion instructions
+- **WHEN** a signed-out visitor opens `/privacy#data-deletion`
+- **THEN** the privacy notice targets the deletion instructions with a contact for requests without sign-in
+- **AND** English, Ukrainian and Czech versions work without creating a session, contacting a provider or initiating erasure
 
 #### Scenario: Required callback
 - **WHEN** a provider requires a machine callback

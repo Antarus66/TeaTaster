@@ -147,8 +147,8 @@ the disabled login POST. Both the POST and a direct callback GET must return
 independent restricted observations. A CSRF failure alone proves nothing
 about the provider switch.
 
-For the first production release expect live GitHub and Facebook evidence
-and disabled Google evidence. Require the exact observations in
+For the first production release expect live GitHub evidence and disabled
+Facebook and Google evidence. Require the exact observations in
 [release.py](../../deployment/release.py). Reject missing or stale results,
 the wrong combination of checks, and records from another candidate.
 The local three-provider journey still tests the full integration with
