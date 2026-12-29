@@ -1,0 +1,54 @@
+"""Reproducible, allowlisted layer and worker packages for offline review."""
+
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parents[2]
+LAYER = {
+    f"python/tea_host/{name}.py": f"deployment/provider/tea_host/{name}.py"
+    for name in ("__init__", "authority_checks", "site", "worker")
+}
+WORKER = {
+    "receiver.py": "deployment/provider/receiver.py",
+    "image_worker.py": "deployment/image_worker.py",
+    "journal.py": "deployment/journal.py",
+}
+
+
+def build(root, files):
+    output = BytesIO()
+    sources = {}
+    with ZipFile(output, "w") as archive:
+        for target, source in sorted(files.items()):
+            path = root / source
+            if path.resolve() != path or not path.is_file():
+                raise ValueError("Unexpected provider source")
+            data = path.read_bytes()
+            compile(data, source, "exec")
+            sources[source] = hashlib.sha256(data).hexdigest()
+            info = ZipInfo(target)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, data, compress_type=ZIP_DEFLATED)
+    data = output.getvalue()
+    return data, dict(sources=sources, sha256=hashlib.sha256(data).hexdigest())
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT / "deployment"))
+    from preflight import package
+
+    print(
+        json.dumps(
+            dict(
+                layer=build(ROOT, LAYER)[1],
+                worker=build(ROOT, WORKER)[1],
+                controller=hashlib.sha256(package(ROOT)).hexdigest(),
+            ),
+            indent=2,
+        )
+    )

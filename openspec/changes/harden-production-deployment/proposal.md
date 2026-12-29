@@ -10,7 +10,7 @@ The documented deployment command accepts local credentials and debug mode, give
 - Separate database bootstrap, migration and runtime credentials. Support fresh databases and a rehearsed, recoverable transition for existing data.
 - Accept one canonical HTTPS origin through a trusted edge. Keep service ports private, make internal readiness work with a strict host list, and verify cookies, CSRF and all three OAuth callbacks.
 - Require an MFA-protected staff access path in front of Django admin. Bound login, public sharing and costly API traffic. Capture security events without exposing bearer URLs, credentials or notes.
-- Require a release checklist linking the exact build and configuration to local and staging results. Keep public rollout blocked while high-priority controls lack evidence.
+- Require a release checklist linking the exact build and configuration to local results and observations from the production candidate. Keep public rollout blocked while high-priority controls lack evidence.
 
 ## Capabilities
 
@@ -25,7 +25,7 @@ None.
 
 ## Impact
 
-Remaining staging verification targets the integrated v2 product gateway. Preserve earlier evidence as historical and repeat affected checks on the actual candidate.
+Remaining production verification targets the integrated v2 product gateway. Preserve earlier evidence as historical and repeat affected checks on the actual candidate.
 
 This change covers the production Compose configuration, PostgreSQL provisioning, Django settings, gateway policy, deployment tests and operator instructions. Hosting stays portable. Staff MFA belongs to the access provider. Existing application controls, design system and Storybook examples supply regression coverage. Findings 4–9 have separate remediation paths.
 

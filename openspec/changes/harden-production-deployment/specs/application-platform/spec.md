@@ -102,12 +102,12 @@ Production SHALL report administrator denials, authentication failures, throttli
 - **THEN** the responsible layer records a distinguishable sanitized event and operators can verify the configured alert path
 
 ### Requirement: Production release evidence
-The release process SHALL require evidence for the candidate build and configuration covering validated startup, effective database privileges, recovery, readiness, HTTPS, account access, throttling and monitoring before public rollout.
+The release process SHALL require evidence for the candidate build and configuration covering validated startup, effective database privileges, recovery, readiness, HTTPS, account access, throttling and monitoring before public rollout. Live checks MUST run on production with public access closed and access restricted to authorized testers.
 
 #### Scenario: Incomplete verification
 - **WHEN** a required check fails, lacks evidence or pertains to a superseded control configuration
 - **THEN** release status is blocked and identifies the outstanding checks without exposing secrets
 
 #### Scenario: Verified candidate
-- **WHEN** the local and staging checks pass and any deployment warnings have documented, verified dispositions
+- **WHEN** the local checks and checks on the production candidate pass and any deployment warnings have documented, verified dispositions
 - **THEN** the candidate is eligible for operator approval with a recorded rollback procedure

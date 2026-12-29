@@ -10,7 +10,7 @@ Local security checks cannot establish the state of a real host. The release nee
 
 - Extend production checks for privacy, infrastructure, least privilege and rollback. Close gaps in code and deployment configuration.
 - Keep security and availability alerts. Exclude optional application error monitoring and automatic backup rotation.
-- Coordinate independent workers, contract checks and the final design comparison. Preserve the existing authority for release and staging evidence.
+- Coordinate independent workers, contract checks and the final design comparison. Preserve the existing authority for release and production verification evidence.
 
 ## Capabilities
 

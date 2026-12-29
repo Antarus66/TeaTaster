@@ -187,8 +187,8 @@ Only the owner can start **Prepare release**, which closes access for maintenanc
 and requires a verified recovery point before changing existing data. The service
 stays private during testing. The owner separately starts **Deploy production**
 for the verified candidate. Check the workflow summary and protected evidence
-before admission or rollback. The planned node costs $15 per month with a target
-of about $20 total. Recheck all charges before provisioning. The live setup and
+before admission or rollback. The planned node costs $15 per month with a monthly
+project limit of $25. Recheck all charges before provisioning. The live setup and
 [recovery drill](deployment/DRILL.md) still need verification.
 
 Follow the [production runbook](deployment/README.md) with a dedicated project, private inputs and a verified backup. From the repository root run `python3 deployment/launch.py /secure/tea tea-release-main check` before building. Keep public access closed until the release checks and operator approval are recorded.

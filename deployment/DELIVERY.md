@@ -72,7 +72,9 @@ review before a new owner decision.
 ## Duties that still require protected setup
 
 The tested controller is provider-independent. The account-specific
-`tea_host.bindings()` layer is deliberately absent. The package alone cannot
+`tea_host.bindings()` layer is deliberately excluded from the controller ZIP.
+Its [source](provider/tea_host) is separately packaged from the same
+reviewed repository. The package alone cannot
 run a deployment. Install and review that layer separately from application
 code after the owner authorizes provider access. Never load a binding, policy,
 credential or observation from a pull request or an image archive.
@@ -130,10 +132,12 @@ during admission invalidates the decision.
 ## Cost review
 
 Use integer USD cents for all lines from the checkpoint. Include the
-first-year and renewal domain prices separately. Use zero only for an
+first-year and renewal domain prices separately. Include the annual
+mailbox charge in each alternative once. Exclude VAT already included
+in these prices from the separate tax line. Use zero only for an
 independently verified free item. The calculator reports first payment
 and monthly cost using the higher annual price spread over twelve months,
-rounded up. The review limits are $15 for hosting and $20 monthly overall.
+rounded up. The review limits are $15 for hosting and $25 monthly overall.
 Separate consent is required for every purchase, including one-time items.
 Record storage, compute and transfer in comparable integer units per meter.
 Warn at 70% and 90% and block projected exhaustion. Never enable paid

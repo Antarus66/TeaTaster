@@ -1,0 +1,211 @@
+"""Trusted site readbacks and calls to separately authorized jobs."""
+
+import json
+import re
+import secrets
+import time
+
+from cloud import edge_transition
+from journal import unique
+from release import digest
+from .authority_checks import require
+
+
+class Site:
+    def __init__(self, profile, client, read):
+        self.profile, self.read, self.client = profile, read, client
+        self.service = profile["service"]
+        self.arn = profile["edge"]
+        self.account = profile["controller"].split(":")[4]
+        require(
+            self.arn.startswith(f"arn:aws:cloudfront::{self.account}:key-value-store/")
+        )
+        self.edge = client("cloudfront-keyvaluestore")
+        self.lightsail = client("lightsail")
+        self.prepare = ":function:tea-prepare:" in profile["controller"]
+        self.manifest = None
+        self._worker = None
+
+    @property
+    def worker(self):
+        from .worker import Worker
+
+        require(self.prepare)
+        if self._worker is None:
+            self._worker = Worker(self.service, self.profile["worker"], self.read)
+        return self._worker
+
+    def job(self, operation, *args):
+        # Targets come solely from protected settings. Never send process secrets.
+        arn = self.profile["jobs"][operation]
+        require(
+            re.fullmatch(
+                f"arn:aws:lambda:eu-central-1:{self.account}:function:tea-job-[a-z-]+:[1-9][0-9]*",
+                arn,
+            )
+            is not None
+        )
+        request = dict(
+            service=self.service,
+            operation=operation,
+            controller=self.profile["controller"],
+            args=args,
+            nonce=secrets.token_hex(16),
+            issued=int(time.time()),
+        )
+        response = self.client("lambda").invoke(
+            FunctionName=arn,
+            InvocationType="RequestResponse",
+            Payload=json.dumps(request, allow_nan=False).encode(),
+        )
+        with response["Payload"] as stream:
+            require(response["StatusCode"] == 200 and "FunctionError" not in response)
+            require(response["ExecutedVersion"] == arn.split(":")[-1])
+            data = stream.read(65537)
+        require(len(data) <= 65536)
+        row = json.loads(data, object_pairs_hook=unique)
+        require(row["request"] == digest(request))
+        require(
+            type(row["observed"]) is int
+            and request["issued"] <= row["observed"] <= time.time()
+        )
+        require(time.time() - row["observed"] < 30)
+        return row["result"]
+
+    def reviewed(self, revision):
+        row = self.job("reviewed", revision)
+        require(row["revision"] == revision and row["service"] == self.service)
+        require(row["credential_version"] == self.profile["credential_version"])
+        require(row["configuration"] == digest(self.config()))
+        require(row["reviewed"] is True and row["preview"] is False)
+        require(
+            row["charges_approved"] is True
+            and type(row["expires"]) is int
+            and time.time() < row["expires"]
+        )
+        if self.manifest is not None:
+            require(row == self.manifest)
+        self.manifest = row
+        return row
+
+    def config(self):
+        config = self.profile["config"]
+        require(
+            config["service"] == self.service and config["region"] == "eu-central-1"
+        )
+        require(config["canary_verified"] is True)
+        return config
+
+    def secrets(self):
+        require(self.manifest is not None and time.time() < self.manifest["expires"])
+        require(self.job("credentials", self.manifest["credential_version"]) is True)
+        refs = self.profile["secrets"]
+        result = {"origin": self.read(refs["origin"])}
+        for group in ("api", "journal"):
+            result[group] = {name: self.read(ref) for name, ref in refs[group].items()}
+        return result
+
+    def allowances(self):
+        return self.job("allowances")
+
+    def alert(self, alerts):
+        return self.job("alert", alerts) is True
+
+    def gate(self):
+        def version():
+            return self.edge.describe_key_value_store(KvsARN=self.arn)["ETag"]
+
+        etag = version()
+        row = self.edge.get_key(KvsARN=self.arn, Key="admission")
+        state = json.loads(row["Value"], object_pairs_hook=unique)
+        require(bool(etag) and etag == version())
+        require(
+            state["version"] == 1 and state["host"] == self.profile["config"]["host"]
+        )
+        require(state["mode"] in ("closed", "test", "opening", "open"))
+        return state, etag
+
+    def emergency_close(self, deployment):
+        current, etag = self.gate()
+        require(current["deployment"] == deployment)
+        if current["mode"] != "closed":
+            expected = edge_transition(
+                self.edge,
+                self.arn,
+                etag,
+                current,
+                deployment,
+                "closed",
+                admission=False,
+            )
+            state, actual = self.gate()
+            require(
+                expected == actual
+                and state["mode"] == "closed"
+                and state["deployment"] == deployment
+            )
+        return True
+
+    def close_and_drain(self, service):
+        require(service == self.service)
+        current, _ = self.gate()
+        self.emergency_close(current["deployment"])
+        return self.job("drain", current["deployment"]) is True and self.fenced()
+
+    def fenced(self):
+        state, _ = self.gate()
+        return (
+            state["mode"] == "closed"
+            and self.job("fenced", state["deployment"]) is True
+        )
+
+    def backup(self, run):
+        require(self.prepare and self.fenced())
+        return self.job("backup", run)
+
+    def verify_empty(self, database):
+        return self.prepare and self.job("empty", database) is True
+
+    def verify_backup(self, receipt):
+        return self.prepare and self.job("verify_backup", receipt) is True
+
+    def setup(self, job, image, image_digest, run):
+        require(self.prepare and job in ("provision", "migrate") and self.fenced())
+        return self.job(job, image, image_digest, run) is True
+
+    def start_private(self, desired):
+        require(
+            self.prepare and desired["serviceName"] == self.service and self.fenced()
+        )
+        require(self.manifest is not None and time.time() < self.manifest["expires"])
+        response = self.lightsail.create_container_service_deployment(**desired)
+        require(response["containerService"]["containerServiceName"] == self.service)
+        return self.job("private_start", self.manifest["deployment"]) is True
+
+    def observe(self, observation, manifest, version):
+        require(manifest == self.manifest and type(version) is int and version > 0)
+        return self.job("observe", observation, digest(manifest), version) is True
+
+    def setup_receipt(self, job, identity):
+        return self.job("setup_receipt", job, digest(identity))
+
+    def private_readiness(self, identity):
+        return self.job("ready", digest(identity)) is True
+
+    def verify_recovery(self, identity):
+        return self.job("recovery", digest(identity)) is True
+
+    def compatible(self, identity, action):
+        return self.job("compatible", digest(identity), action) is True
+
+    def authority_current(self, event, identity):
+        return (
+            not self.prepare
+            and self.job("authority", digest(event), digest(identity)) is True
+        )
+
+    def smoke(self, key):
+        require(not self.prepare)
+        state, _ = self.gate()
+        require(state["mode"] == "opening" and time.time() < state["expires"])
+        return self.job("smoke", key) is True

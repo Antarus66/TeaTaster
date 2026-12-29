@@ -145,3 +145,69 @@ remote change was made and no charges were authorized. Real permission
 denials, all-version expiry, alert delivery, private candidate performance,
 OAuth, staff MFA and launch decisions still require the intended host.
 Preview notices, missing contact fields and upstream rights remain blockers.
+
+## 28 December 2026 — private preparation
+
+- 6.7 passed for the planned apex. ACM issued the US East (N. Virginia)
+  certificate. Queries to all three existing and four proposed nameservers
+  agreed on validation, MX, SPF, DMARC and two DKIM selectors. Route 53 has
+  eight sets including its own NS and SOA. No website records were added.
+  The parent still delegates to Český hosting. Keep 6.6 and 6.10 open
+  pending the provider's response about external DNS and DKIM rotation.
+- The offline preview matches the three callback paths in DOMAIN.md.
+  Reopen 6.7 if the host changes. Provider registrations and live callbacks
+  remain unverified. The operator profile has no missing fields but notices
+  are still previews. Release authorization is false.
+- The four GitHub environments restrict deployment to main. Branch protection
+  remains deferred. Recheck writers with fresh authentication. No production
+  service or distribution exists. Neon still needs restricted roles.
+- The approved local limits are $15 hosting and $25 total monthly. A fixed
+  renewal estimate of about $20.82 before variable charges assumes 21% AWS
+  tax, one DNS zone and both mailboxes. Rounding each line up gives $20.83.
+  This estimate cannot authorize spending. Keep the existing AWS alert.
+- The isolated PostgreSQL rehearsal found 170 original and 171 standalone
+  catalog entries. The reader now has to match the migration account for
+  both groups. Role isolation, TLS rejection cases, offline recovery replay,
+  117 deployment tests, 12 notice tests and workflow policy checks passed.
+  Repeat on the reviewed revision and verify the actual host separately.
+- Backend verification passed with the pinned Ruff version, including 112
+  harness checks, 369 application tests, 33 tests without historical
+  adapters, 181 historical HTTP requests and two seeds with 341 stable IDs.
+
+### Bare domain retained after provider response
+
+The owner selected the apex. No new certificate or redirect is needed.
+Support confirmed external mail hosting with copied records and offered
+to stop automatic key regeneration. No such change was requested. Keep
+6.6 open for the rotation procedure and 6.10 blocked until it is verified.
+
+The parent returned the original three nameservers, a 172800-second NS
+TTL and no DS record. All 49 answers from the original and proposed servers
+matched the private baseline. An offline model held on 42 individual missing
+records and DS drift and simulated reverting delegation on TLS, denial and
+mail failure. This does not prove registrar rollback or cache propagation.
+
+GitHub displayed the subject prefix used by the local role templates.
+Workflow lint and fourteen synthetic denial cases passed. The access review below supersedes the earlier authentication gap. Branch protection remains deferred.
+No AWS role was installed and neither release switch was enabled.
+
+### 28 December 2026 — authenticated writer and billing review
+
+GitHub showed owner-only access, no invitations, no deploy keys and no
+installed repository apps. Each of the four deployment environments has
+one protection rule. GitHub Free showed zero billable Actions spend for
+December at inspection, below one cent of included compute consumed and
+0 GB of 0.5 GB storage displayed. These are account totals.
+
+Git transport and the GitHub API agreed on main at
+`024489a644493a2237e4de6a13024940725801d2`. The repository and owner
+IDs matched. All seven checks passed from GitHub Actions (app 15368).
+The local revision and pending edits have no such result. Keep 6.1 open
+for branch protection and passing and failing PR evidence.
+
+The offline environment inventory matches all four release and eight
+recovery variable names, excluding the two activation switches. Only the
+backup environment needs the parameter name and only the drill environment
+needs the journal bucket. Nothing was uploaded. Both preflights still
+deny release. AWS initially showed three service-linked roles and zero
+identity providers.

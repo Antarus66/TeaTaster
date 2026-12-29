@@ -1,7 +1,7 @@
 """Plan limits in USD cents. Never obtain credentials or change subscriptions."""
 
 HOSTING_LIMIT = 1500
-MONTHLY_LIMIT = 2000
+MONTHLY_LIMIT = 2500
 MONTHLY = {
     "hosting",
     "actions",

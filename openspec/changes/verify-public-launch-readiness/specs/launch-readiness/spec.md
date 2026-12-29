@@ -7,7 +7,7 @@ Protects a free public launch by requiring current evidence for the actual host,
 ## ADDED Requirements
 
 ### Requirement: Candidate-specific release decision
-The release check SHALL keep public access closed when any required outcome lacks current evidence. It MUST distinguish local checks, staging observations and release authorization.
+The release check SHALL keep public access closed when any required outcome lacks current evidence. It MUST distinguish local checks, observations from production with public access closed and release authorization.
 
 #### Scenario: Local results only
 - **WHEN** simulations, unit tests and local browser journeys all pass
@@ -22,8 +22,8 @@ The release check SHALL keep public access closed when any required outcome lack
 - **THEN** the checker reports an unresolved condition and keeps access closed
 - **AND** a justified inapplicable item creates no optional feature requirement
 
-#### Scenario: Verified staging
-- **WHEN** a matching candidate passes all local and staging checks
+#### Scenario: Verified production candidate
+- **WHEN** a matching candidate passes all local checks and checks on the production candidate
 - **THEN** the release report identifies the revision, approval state, gate, evidence and rollback target
 - **AND** a successful report alone cannot authorize deployment or open access
 
@@ -35,7 +35,7 @@ The release check SHALL keep public access closed when any required outcome lack
 The candidate SHALL protect private data, reject unsafe traffic, signal actionable security and availability incidents and support verified rollback and recovery.
 
 #### Scenario: Negative checks
-- **WHEN** a reviewer exercises unauthorized, cross-account, cross-origin and excessive requests in the controlled staging suite
+- **WHEN** a reviewer exercises unauthorized, cross-account, cross-origin and excessive requests against the production candidate with public access closed using controlled test accounts
 - **THEN** permissions, throttling, secure transport, headers, database roles, logging and administrator access meet the release criteria
 - **AND** production debugging and schema browsing remain inaccessible
 

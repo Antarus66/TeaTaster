@@ -2,6 +2,8 @@
 
 ## Context
 
+Run repeatable tests locally. Verify live controls on the same production host, ingress and configuration that will serve users. Restrict access to authorized testers until the owner approves publication. Use dedicated test identities and isolate restore drills from live data.
+
 See the [proposal](proposal.md) and the [platform](specs/application-platform/spec.md) and [account](specs/account-access/spec.md) deltas. The [roadmap](../../roadmap.md) leaves hosting open. The [base Compose file](../../../compose.yaml) shares its database environment across services, runs migrations and wheel initialization, then gates the gateway on an HTTP probe. [Nginx](../../../gateway.conf) forwards its local scheme. [Django](../../../backend/config/settings.py) derives cookie security from debug mode. The report tested local defaults. The real edge and existing production grants are unknown.
 
 ## Goals / Non-Goals
@@ -16,9 +18,9 @@ Provider procurement, a new sign-in or admin UI, domain model changes, live depl
 
 ## Decisions
 
-### Current staging contract
+### Production verification contract
 
-Use the [integrated API](../../../backend/PRIVATE_API.md) for staging. The canonical HTTP redirect excludes retired API traffic, which must receive a non-cacheable 404 before redirect. Forward v2 negotiation and proof headers without modification, keep session discovery read-only and use CSRF-protected session DELETE for logout. Verify v2 rate classes, conditional writes and anonymous sharing through the actual gateway. Keep the existing private readiness probe and hide operational and development paths publicly.
+Use the [integrated API](../../../backend/PRIVATE_API.md) for production verification. The canonical HTTP redirect excludes retired API traffic, which must receive a non-cacheable 404 before redirect. Forward v2 negotiation and proof headers without modification, keep session discovery read-only and use CSRF-protected session DELETE for logout. Verify v2 rate classes, conditional writes and anonymous sharing through the actual gateway. Keep the existing private readiness probe and hide operational and development paths publicly.
 
 ### 1. Validate a standalone production configuration
 
@@ -49,7 +51,7 @@ Use a staff policy at the edge for the entire normalized admin path, including t
 
 ### 4. Bound traffic and retain safe monitoring signals
 
-Apply separate request budgets at the production gateway using only the verified client address. Use one shared counter zone per class across workers. An installation with multiple gateways must enforce equivalent aggregate limits at a shared edge. Application-only throttling would still consume backend workers. Require a finite rate and burst per class in the deployment configuration, exercise small deterministic values in tests, and record staging-tuned values before release. [Nginx request limits](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html)
+Apply separate request budgets at the production gateway using only the verified client address. Use one shared counter zone per class across workers. An installation with multiple gateways must enforce equivalent aggregate limits at a shared edge. Application-only throttling would still consume backend workers. Require a finite rate and burst per class in the deployment configuration, exercise small deterministic values in tests, and record values verified on the production gateway before release. [Nginx request limits](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html)
 
 | Class | Coverage |
 | --- | --- |
@@ -62,9 +64,9 @@ Return 429 for excess traffic before proxying. Use explicit route precedence, pr
 
 Keep [existing path suppression](../../../backend/config/redaction.py). Emit allowlisted events from the layer that decides the outcome, including application authentication failures that return redirects. The edge owns staff denials, the gateway owns throttling and upstream HTTP failures, and Django owns application authentication and permission decisions. Use a generated request ID, fixed route class, outcome and status. Deduplicate correlated failures. Exclude raw request lines, exception payloads, cookies, tokens, OAuth values and notes from access logs, error logs, traces and alerts. Exercise synthetic events through the actual collection path. Blanket request logging risks recording bearer URLs. [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 
-### 5. Separate repeatable tests from staging evidence
+### 5. Separate repeatable tests from production evidence
 
-Use an isolated Compose project, temporary secrets, a disposable PostgreSQL 17 volume and test TLS ingress to verify the contracts. Keep test access decisions and provider substitutes confined to fixtures. Regression-check existing design-system surfaces with the [Storybook catalog](../../../frontend/stories/README.md) and browser journeys. Only real staging callbacks and staff admission can establish external integration.
+Use an isolated Compose project, temporary secrets, a disposable PostgreSQL 17 volume and test TLS ingress to verify the contracts. Keep test access decisions and provider substitutes confined to fixtures. Regression-check existing design-system surfaces with the [Storybook catalog](../../../frontend/stories/README.md) and browser journeys. Only real production callbacks and staff admission can establish external integration.
 
 Record the revision, image digests, non-secret configuration and policy versions, timestamp, verifier, results and redacted evidence in a release checklist. Bind each check to its relevant inputs. Mark missing, failed or stale checks as blocked. Review `manage.py check --deploy` against effective settings. For W008 record the verified edge redirect. For W004 document HSTS ownership, scope and rollout decision after HTTPS validation. Require resolution of other warnings. Local test results alone cannot authorize release. [Django deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/)
 
@@ -72,7 +74,7 @@ Record the revision, image digests, non-secret configuration and policy versions
 
 - **Production configuration drift** → Compare resolved configurations in tests and maintain a single documented launch command.
 - **Overly restrictive grants or interrupted upgrades** → Rehearse on restored data, verify sequences and catalog publication, and rerun provisioning before admission.
-- **Staff lockout or shared client budgets** → Verify independently authenticated staff recovery, denial during policy outages and ordinary traffic from shared networks on staging.
+- **Staff lockout or shared client budgets** → Verify independently authenticated staff recovery, denial during policy outages and ordinary traffic from shared networks on the production service with public access closed.
 - **Diagnostic data loss** → Validate safe event delivery and correlation end to end, including failures on share routes.
 
 ## Migration Plan
@@ -80,9 +82,9 @@ Record the revision, image digests, non-secret configuration and policy versions
 1. Build the candidate and run the local matrix. For fresh installs provision dedicated roles before migrations. For upgrades rehearse the following steps on a private restored copy.
 2. Before converting an existing database, drain writers, capture ownership and grants, take a protected backup and prove restore. Reconcile only the intended application objects. Rotate legacy shared credentials and remove old runtime access. Keep administrative recovery access separate.
 3. Apply migrations and idempotent seeding, reconcile grants, verify privileges, compare existing records and wheel versions, and exercise reads and writes. Admit the gateway only after internal readiness passes.
-4. Verify the candidate behind the intended edge on staging. Record evidence for every required check. Keep public traffic closed until release approval.
+4. Verify the candidate behind the intended edge on the production service with public access closed. Record evidence for every required check. Keep public traffic closed until release approval.
 5. On failure keep traffic closed. Roll back to a previously verified build and compatible restricted configuration. For partial ownership changes, reconcile from the saved inventory or restore to a fresh isolated database before reopening writes. If writes have resumed, preserve and reconcile subsequent changes before any restore. Never grant the API bootstrap privileges to recover service.
 
 ## Open Questions
 
-Which host, access provider, monitoring destination and client budgets will the operator select? Supply these environment-specific values before staging sign-off. The admission and evidence requirements apply to every selection.
+Which host, access provider, monitoring destination and client budgets will the operator select? Supply these environment-specific values before production verification. The admission and evidence requirements apply to every selection.

@@ -34,15 +34,15 @@ After group 3, integrate gateway and backend events under `backend/config/`, `ba
 - [x] 4.1 Add sanitized events for staff denials, failed authentication including redirects, throttles and server errors. Test the complete local event path, including a synthetic share failure delivered once. Assert fixture bearer paths, codes, cookies, secrets and notes are absent from captured logs, traces and alerts.
 - [x] 4.2 Deliver monitoring setup instructions and a release checklist keyed to build and configuration, with an owner, evidence and result per control. Exercise a complete sample and samples with stale, missing and failed checks. Verify only the complete passing sample is eligible for approval.
 
-## 5. Combined verification and staging sign-off
+## 5. Combined verification and production verification
 
-Requires groups 2–4. The integrator owns combined evidence. Staging requires the actual ingress, staff access provider, registered OAuth applications and monitoring destination. Keep those checks pending until observed.
+Requires groups 2–4. The integrator owns combined evidence. Production verification requires the actual ingress, staff access provider, registered OAuth applications and monitoring destination. Keep those checks pending until observed.
 
 - [x] 5.1 Launch the candidate using the documented procedure against both fresh and restored disposable data. Verify admission order, private ports, positive and negative readiness, grants, normal writes, monitoring and rollback. Run the Django suite and OpenAPI validation in the isolated test stack.
 - [x] 5.2 Verify local reload, legacy GitHub callback and mock-provider isolation. Reuse existing design-system components and inspect Pages/History/Guest and Pages/Review/Public in Storybook on desktop and phone in English and Ukrainian. Run `npm run verify:design` and the auth, draft, public review and admin journeys in the appropriate isolated environments. Record stories, outcomes and gaps per the [verification guide](../../../frontend/verification/README.md). When the sign-in redesign is integrated, recheck both provider entry points through the proxy.
-- [ ] 5.3 Run `python manage.py check --deploy` with release settings. Verify actual TLS, redirect, HSTS disposition, canonical host, cookie and CSRF behavior, internal readiness, and real GitHub, Google and Facebook login, v2 discovery and CSRF-protected session DELETE on staging. Record sanitized proof and resolve any unaccounted warnings.
+- [ ] 5.3 Run `python manage.py check --deploy` with release settings. Verify actual TLS, redirect, HSTS disposition, canonical host, cookie and CSRF behavior, internal readiness, and real GitHub, Google and Facebook login, v2 discovery and CSRF-protected session DELETE on the production service with public access closed. Record sanitized proof and resolve any unaccounted warnings.
 - [ ] 5.4 Verify staff MFA, Django authorization, private origins, v2 rate classes, proof and negotiation headers, retired v1 denial before redirects and sanitized alert delivery at the intended edge. Complete the candidate checklist with recovery evidence and record any blockers. Confirm public rollout stays blocked until all required checks pass and an operator approves.
 
 ## Verification record
 
-See [local results and staging blockers](verification.md) and the [production runbook](../../../deployment/README.md). Staging checks remain pending at the user's request.
+See [local results and production blockers](verification.md) and the [production runbook](../../../deployment/README.md). Live checks remain pending until the owner authorizes private access to the production candidate.

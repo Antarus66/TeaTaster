@@ -19,6 +19,25 @@ The implementation agent SHALL configure and verify the authorized provider acco
 - **THEN** the agent identifies the exact action, scope, cost and consequences, waits for that authorization and continues unrelated safe work
 - **AND** a budget, existing session or earlier approval for another action does not authorize the operation
 
+### Requirement: Provider preparation before first release
+The agent SHALL support authorized account, mail, certificate and infrastructure setup while application work continues. Setup MUST preserve public application denial and MUST NOT start a release, grant tester access, migrate production data or approve a revision.
+
+#### Scenario: Parallel work is incomplete
+- **WHEN** an integrated revision or live provider permission is still pending
+- **THEN** the agent can inventory resources, verify authorized settings and rehearse with isolated data independently
+- **AND** an unapproved charge, unknown cost or incompatible plan blocks the affected purchase without removing any access control
+- **AND** the agent defers new billed compute until the private test window approaches and its cost is authorized
+
+#### Scenario: First delegation to the closed distribution
+- **WHEN** the owner authorizes moving DNS for the registered domain
+- **THEN** the agent verifies the target zone, renewal record, working mail routes, rollback settings and closed HTTPS edge before changing nameservers
+- **AND** application traffic can reach only the closed CloudFront entry point through the canonical DNS records
+- **AND** the agent checks external resolution, TLS, access denial and two-way mail after propagation and keeps admission closed during any recovery
+
+#### Scenario: A contact route is unverified
+- **WHEN** either support or privacy cannot receive a test, reply from the intended address or protect a private destination
+- **THEN** the agent withholds promotion of the public profile and reports the affected route without exposing private contact data
+
 ### Requirement: Continuous verification of every revision
 GitHub Actions SHALL check every pull request and update, including changes to workflows or documentation, and every resulting revision of main. A successful result MUST cover all applicable automated checks on that exact revision.
 
@@ -52,9 +71,13 @@ Only the designated owner SHALL be able to start production preparation, publica
 - **WHEN** another writer, a bot, a rerun, an untrusted workflow, a different repository or a non-main ref attempts to release
 - **THEN** release authority is denied even if the request supplies the owner's name and a valid candidate ID
 
+#### Scenario: Local and production only
+- **WHEN** the owner prepares a release after local and CI checks
+- **THEN** the system MUST use the single production deployment for private verification and subsequent public access without requiring a separate staging environment
+
 #### Scenario: Explicit maintenance decision
 - **WHEN** the owner selects a passing main revision and authorizes private preparation with the stated downtime
-- **THEN** only that revision's verified build can enter private staging and the owner receives its identity, checks, risk, backup status and rollback target
+- **THEN** only that revision's verified build can be deployed to production with public access closed and the owner receives its identity, checks, risk, backup status and rollback target
 - **AND** ordinary visitors cannot reach that candidate until a separate publish decision
 
 ### Requirement: Evidence-bound publication
@@ -62,7 +85,8 @@ The release system SHALL require successful automated and live checks followed b
 
 #### Scenario: Approved release
 - **WHEN** the owner manually publishes the exact privately tested candidate with complete current evidence
-- **THEN** the system records who approved it and when, confirms the deployed images and configuration, and opens access to that candidate without rebuilding or rerunning migrations
+- **THEN** the system records who approved it and when, confirms the deployed images and configuration, and admits public verification for at most 120 seconds without rebuilding or rerunning migrations
+- **AND** sustained access requires a successful public check on the same deployment and unchanged gate version. Failure closes access and an interrupted check expires closed
 - **AND** the release reports the live identity and the result of public verification
 
 #### Scenario: Invalidated approval

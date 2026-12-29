@@ -15,24 +15,68 @@ a fixture. Never use the preview as a production config or provider approval.
    recovery and MFA. Check delegated nameservers and save a private copy
    of existing DNS records. Keep DNS with the current provider if it
    supports the required records. Preserve existing mail records.
-2. Forward only `support@teawheel.com` and `privacy@teawheel.com` to the
-   owner's verified, monitored destination mailbox. Keep the forwarding
-   target in the provider console. Never put it in Git, public TXT records,
-   screenshots, the browser build or a public contact field. Keep privacy
-   requests accessible only to authorized readers. Disable catch-all routing.
+2. Keep registration at Český hosting. Under **E-maily**, confirm that
+   the [included mailbox](https://www.cesky-hosting.cz/napoveda/domeny-a-dns/parkovani-domeny/)
+   remains available with external DNS. Use it for `support@teawheel.com`.
+   Keep the separate paid mailbox for `privacy@teawheel.com`.
+   Confirm both services continue with external DNS. Keep catch-all off.
+   Prefer direct IMAP and authenticated SMTP or webmail. The Gmail mobile
+   app can show a separate IMAP account in **All inboxes**. Use the full
+   address to sign in to [the provider's mail servers](https://www.cesky-hosting.cz/napoveda/e-maily/nastaveni-postovniho-klienta/).
+   Use TLS on `mail.cesky-hosting.cz` port 993 and
+   `smtp.cesky-hosting.cz` port 465 for human replies. Keep application
+   mail separate. [External forwarding can reject messages](https://www.cesky-hosting.cz/napoveda/e-maily/sprava-emailove-schranky/)
+   even when **Nechat kopii na serveru** is enabled.
+   Keep any approved private destination solely in the provider console.
 3. Use the mail provider's actual MX records. Configure authenticated
-   sending for each public alias with the outgoing provider. Check existing
+   sending for each mailbox with the outgoing provider. Check existing
    SPF before editing it, enable DKIM, and review DMARC alignment. Do not
    publish guessed values or create a second SPF policy.
-4. After authorization, send a harmless unique test to each alias from an
-   independent mailbox. Confirm receipt, reply as the corresponding alias
+4. After authorization, send a harmless unique test to each mailbox from an
+   independent mailbox. Confirm receipt, reply as the corresponding address
    and check delivery, sender, reply address, signatures, raw headers and
    authentication results for leakage of the private address. Send a reply
    back and check routing again. Record only date and pass or failure per
    route. DNS records alone cannot demonstrate either direction works.
-5. Update the supplier inventory for the forwarding and receiving services.
+5. Update the supplier inventory for the actual mail and DNS providers.
    Check the account privacy link during a pending terms update and signed
    out. Confirm someone monitors both addresses and handles deletion requests.
+
+## First DNS migration
+
+**Hold delegation until key rotation is coordinated.** On 28 December
+2026 support confirmed that mail can continue with external DNS if the
+provider's records are copied. The [general DKIM guide](https://www.cesky-hosting.cz/napoveda/e-maily/dkim/)
+describes provider-managed DNS. Support offered to stop automatic key
+regeneration on request. Leave regeneration enabled pending a decision.
+Copying the current keys alone cannot protect future replies.
+
+Confirm how new selectors for SMTP and webmail will be published before
+use and how long old selectors must remain. If the owner chooses manual
+rotation, obtain provider confirmation, document who initiates replacement
+and rehearse an emergency change before delegation. Never disable signing.
+Compare both live selectors and their full TXT values against the provider
+panel again immediately before switching. Stop on any mismatch.
+
+1. Keep the existing delegation while preparing the public Route 53 zone.
+   Request the CloudFront certificate for `teawheel.com` in `us-east-1`.
+   Put the ACM validation CNAME in both zones and retain it for renewal.
+   Copy live mail, verification and unrelated records. Use the new zone's
+   own NS and SOA. Recheck changes immediately before switching.
+2. Replace parking records in the new zone with an apex A alias to the
+   closed distribution. Add the AAAA alias only if IPv6 is enabled. Check
+   answers on each assigned server, certificate validity and denial of
+   application access on the canonical host and default service URLs.
+3. Check TTLs and parent DS records against the [AWS migration guide](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/migrate-dns-domain-in-use.html).
+   After authorization use **DNS → Nameservery → Změnit nameservery** at
+   Český hosting with the four assigned servers. Retain the old zone through
+   propagation. Verify external DNS, TLS and application denial, then repeat
+   both mail tests. If verification fails, keep access closed and follow
+   the approved plan to restore the prior delegation and DNSSEC state.
+   Keep the distribution closed and both zones serving the required mail
+   and validation records while caches expire. Check the parent delegation
+   and DS records again, then retest both addresses and application denial.
+   The observed parent NS TTL was 48 hours. Refresh it before the switch.
 
 ## Website and sign-in
 
@@ -61,8 +105,8 @@ removal with the site closed to the public.
 ## Promotion checkpoint
 
 Run `node docs/legal/operator-preview.mjs` to review the registered office,
-IČO and trade register in each operator notice. After verifying the origin
-and both aliases, update those three fields in [operator.json](operator.json).
+IČO and trade register in each operator notice. Recheck the planned origin and both mailbox
+addresses in [operator.json](operator.json) against the release inputs.
 The registration paragraphs are drafts for a new [notice version](../docs/legal/README.md).
 Keep historical versions intact. Review the actual providers and disclosures
 in all languages before producing snapshots. Validate the public identity,

@@ -38,7 +38,7 @@ Use a clean integration revision containing the other eight changes. The coordin
 
 ## 5. Live verification only
 
-After group 4 an authorized operator provides access to the intended private candidate. Local evidence cannot close this group.
+After group 4 an authorized operator grants testers access to the exact production candidate while public access stays closed. Local evidence cannot close this group.
 
 For 5.1 and 5.2 use the [transfer review](../../../docs/privacy/transfers.md)
 and [mail procedure](../../../docs/privacy/retention.md#correspondence).

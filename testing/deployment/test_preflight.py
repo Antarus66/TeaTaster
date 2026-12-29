@@ -91,7 +91,11 @@ assert handler({"secret":"do-not-return"},None) == {
             estimate(lines),
             dict(within_plan=True, monthly_cents=2000, initial_cents=2950),
         )
-        self.assertFalse(estimate(lines | dict(domain_renewal=1201))["within_plan"])
+        boundary = lines | dict(edge=500)
+        self.assertEqual(estimate(boundary)["monthly_cents"], 2500)
+        self.assertTrue(estimate(boundary)["within_plan"])
+        self.assertFalse(estimate(boundary | dict(domain_renewal=1201))["within_plan"])
+        self.assertFalse(estimate(lines | dict(hosting=1501))["within_plan"])
         for bad in (
             dict(tax=True),
             dict(hosting=None),

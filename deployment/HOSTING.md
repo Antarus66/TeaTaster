@@ -5,26 +5,32 @@ mail routing and sign-in callbacks. These values still need verification.
 
 ## Setup checkpoint
 
-On 27 December 2026 read-only inspection found public repository
+On 28 December 2026 read-only inspection found public repository
 Antarus66/TeaTaster, ID 451509933, owner 7629380. The main branch at
-d48bb5f693fe5c3a4cfe6f7b9e0415d40643406e had no branch protection.
+024489a644493a2237e4de6a13024940725801d2 had no branch protection.
 These local changes have no remote CI result. Before applying anything
 read the repository and main branch APIs again. Inspect actual writers,
-rules, environment restrictions, billed minutes and available reviewers.
+rules, environment restrictions, billed usage and available reviewers.
+The December access review found only the owner, no pending invitations,
+no deploy keys and no installed repository apps. The existing public main
+passed all seven checks. Verify the integrated revision separately.
 Stop if either numeric ID changes or trusted workflow protection is missing.
 
 The [operator record](operator.json) contains the approved public fields.
 The registered office matches the Czech [ARES record](https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/29629594)
-for the operator. Recheck the office and trade registration before release. Confirm an available domain
-with its renewal price and taxes. Verify both support and privacy aliases
-inbound and outbound. A null field blocks use as a public profile. Use
-synthetic inputs for rehearsal.
+for the operator. Recheck the office and trade registration before release.
+Recheck domain renewal pricing and taxes. Verify both mailboxes inbound
+and outbound. A null field blocks use as a public profile. Use synthetic
+inputs for rehearsal.
 
 The agent checks the signed-in AWS, Neon and DNS identities and the common
 EU region, existing resource tags, previous configuration and effective
-quotas. Save this evidence outside the checkout. No AWS resource, Neon
-project, identity provider, alert destination or DNS authority is verified
-yet. Ask the owner only for provider challenges, legal decisions or specific
+quotas. Save this evidence outside the checkout. The certificate is
+issued and the Route 53 zone is prepared but undelegated. Keep
+Český hosting authoritative until
+[mail continuity](DOMAIN.md#first-dns-migration) is established. Neon has
+an owner role only. No CloudFront distribution or Lightsail service exists.
+Ask the owner only for provider challenges, legal decisions or specific
 cost and access authorization. Retry read-only inspection after a challenge.
 Reuse exact matches, stop on a conflicting name, preserve unrelated records
 and do not create or resize anything when scope or cost is unresolved.
@@ -32,7 +38,8 @@ and do not create or resize anything when scope or cost is unresolved.
 Budget one Lightsail Small, 0.5 shared vCPU and 1 GB, at the planned $15 per
 month, with Neon Free PostgreSQL 17. Check offers, regional availability,
 CloudFront, S3, DNS, domain renewal, staff verification, monitoring, Actions
-storage and taxes before any purchase. The approximate total ceiling is $20.
+storage and taxes before any purchase. The overall monthly ceiling is $25.
+Keep the separate $20 AWS warning. It excludes external suppliers.
 Do not enable paid overages. Roll back only changes recorded in the protected
 checkpoint. Close admission before restoring an earlier configuration and
 preserve every database and recovery object.
@@ -217,8 +224,9 @@ processing is asynchronous. Verify actual deletion of every generation
 and reconcile with the applicable retention obligation before public use.
 
 Configure TEA_BACKUP_BUCKET, TEA_NEON_HOST and TEA_ALERT_TOPIC in both
-backup environments. Only the backup writer may read the one SecureString
-named by TEA_BACKUP_PARAMETER. Use an independently generated URL-safe
+recovery environments. Set TEA_REMOVAL_BUCKET only in tea-drill. Set
+TEA_BACKUP_PARAMETER only in tea-backup. This variable names the single
+SecureString that the backup writer may read. Keep its value out of GitHub. Use an independently generated URL-safe
 32 to 128 character password. Provision the restricted tea_backup role through
 the setup path with BACKUP_PASSWORD, grant read access after migration, and
 verify the effective grants. Permit PutObject on new archives and receipts,

@@ -1,0 +1,493 @@
+"""Isolated provider layer integration. No account or network required."""
+
+from io import BytesIO
+import hashlib
+import sys
+import unittest
+from unittest.mock import Mock, patch
+
+from fixtures import ROOT
+from test_controller import Ledger, REPO, REV
+
+sys.path.insert(0, str(ROOT / "deployment"))
+from github_reader import GitHub, WORKFLOWS
+from release_store import Store
+from provider.tea_host import Authority, Evidence, parameter
+
+ENV = "tea-prepare"
+ACCOUNT = "123456789012"
+REGION = "eu-central-1"
+
+
+class AuthorityChecks(unittest.TestCase):
+    def setUp(self):
+        self.auth = Authority("synthetic", True)
+        path = "environments/" + ENV
+        self.rows = {
+            "": REPO | dict(archived=False, default_branch="main"),
+            "collaborators?affiliation=all&per_page=100": [
+                dict(id=7629380, permissions=dict(push=True, maintain=True, admin=True))
+            ],
+            "rulesets?includes_parents=true&per_page=100": [],
+            "branches/main": dict(commit=dict(sha=REV), protected=True),
+            "branches/main/protection": dict(
+                enforce_admins=dict(enabled=True),
+                allow_force_pushes=dict(enabled=False),
+                allow_deletions=dict(enabled=False),
+                required_pull_request_reviews=dict(required_approving_review_count=0),
+                required_status_checks=dict(
+                    strict=True,
+                    checks=[
+                        dict(context=name, app_id=15368)
+                        for name in ("Tea Taster CI", "Frontend architecture")
+                    ],
+                ),
+            ),
+            path: dict(
+                name=ENV,
+                protection_rules=[dict(type="branch_policy")],
+                deployment_branch_policy=dict(
+                    protected_branches=False, custom_branch_policies=True
+                ),
+            ),
+            path
+            + "/deployment-branch-policies?per_page=100": dict(
+                total_count=1, branch_policies=[dict(name="main", type="branch")]
+            ),
+        }
+        self.auth.read = self.rows.__getitem__
+
+    def test_owner_and_workflow_drift(self):
+        pins = dict.fromkeys(WORKFLOWS, hashlib.sha256(b"reviewed").hexdigest())
+        gh = GitHub("synthetic", pins, self.auth)
+        with patch.object(gh, "request", side_effect=lambda *a: BytesIO(b"reviewed")):
+            self.assertTrue(gh.trusted_workflows(REV, ENV))
+            pins["prepare.yml"] = "f" * 64
+            self.assertFalse(gh.trusted_workflows(REV, ENV))
+        self.rows[""]["owner"] = dict(id=123, type="User")
+        with self.assertRaises(ValueError):
+            self.auth(REV, ENV)
+
+    def test_additional_writer_or_bypass(self):
+        writers = self.rows["collaborators?affiliation=all&per_page=100"]
+        writers.append(writers[0] | dict(id=999))
+        with self.assertRaises(ValueError):
+            self.auth(REV, ENV)
+        writers.pop()
+        rules = self.rows["branches/main/protection"]
+        rules["required_pull_request_reviews"]["bypass_pull_request_allowances"] = {
+            "apps": [{}]
+        }
+        with self.assertRaises(ValueError):
+            self.auth(REV, ENV)
+
+    def test_failed_checks_and_incomplete_readback(self):
+        rules = self.rows["branches/main/protection"]
+        rules["required_status_checks"]["checks"].pop()
+        with self.assertRaises(ValueError):
+            self.auth(REV, ENV)
+        auth = Authority("synthetic", True)
+        response = BytesIO(b"[]")
+        response.geturl = (
+            lambda: "https://api.github.com/repos/Antarus66/TeaTaster/collaborators"
+        )
+        response.headers = {"Link": "next"}
+        with patch.object(
+            auth.github, "request", return_value=response
+        ), self.assertRaises(ValueError):
+            auth.read("collaborators")
+
+    def test_versioned_parameter(self):
+        ssm = Mock()
+        prefix = f"arn:aws:ssm:{REGION}:{ACCOUNT}:parameter/teawheel/"
+        arn = prefix + "sample"
+        row = dict(ARN=arn, Version=2, Type="SecureString", Value="sample")
+        ssm.get_parameter.return_value = {"Parameter": row}
+        self.assertEqual(parameter(ssm, arn, 2, prefix), "sample")
+        ssm.get_parameter.assert_called_once_with(Name=arn + ":2", WithDecryption=True)
+        for key, value in (("Version", 1), ("Type", "String"), ("ARN", arn + "x")):
+            ssm.get_parameter.return_value = {"Parameter": row | {key: value}}
+            with self.assertRaises(ValueError):
+                parameter(ssm, arn, 2, prefix)
+
+    def test_race_and_failed_read(self):
+        ledger = Ledger()
+        client = Evidence(ledger.s3, ACCOUNT, "protected", "tea")
+        store = Store(client, "protected", "tea")
+        with self.assertRaises(KeyError):
+            store.read("state")
+        self.assertEqual(ledger.rows, {})
+        etag = store.initialize()
+        store.write("state", dict(mode="busy"), etag=etag)
+        with self.assertRaises(ValueError):
+            store.write("state", dict(mode="lost"), etag=etag)
+        self.assertEqual(store.read("state")[0], dict(mode="busy"))
+        self.assertEqual(
+            ledger.s3.get_object.call_args.kwargs["ExpectedBucketOwner"], ACCOUNT
+        )
+        with self.assertRaises(ValueError):
+            client.get_object(
+                Bucket="other", Key="releases/tea/state.json", ChecksumMode="ENABLED"
+            )
+
+
+class SiteChecks(unittest.TestCase):
+    def setUp(self):
+        import json
+        from provider.tea_host.site import Site
+        from release import digest
+
+        self.client = Mock()
+        self.edge = Mock()
+        self.aws = {
+            "lambda": self.client,
+            "cloudfront-keyvaluestore": self.edge,
+            "lightsail": Mock(),
+        }
+        self.read = Mock(return_value="synthetic-marker")
+        arn = f"arn:aws:lambda:{REGION}:{ACCOUNT}:function:"
+        config = dict(
+            host="tea.example.test", service="tea", region=REGION, canary_verified=True
+        )
+        self.profile = dict(
+            controller=arn + "tea-prepare:3",
+            service="tea",
+            config=config,
+            edge=f"arn:aws:cloudfront::{ACCOUNT}:key-value-store/sample",
+            jobs=dict.fromkeys(
+                (
+                    "allowances",
+                    "reviewed",
+                    "credentials",
+                    "smoke",
+                    "provision",
+                    "fenced",
+                    "verify_backup",
+                    "recovery",
+                    "observe",
+                    "private_start",
+                    "authority",
+                ),
+                arn + "tea-job-test:5",
+            ),
+            credential_version="v2",
+        )
+        self.site = Site(self.profile, self.aws.__getitem__, self.read)
+        self.row = dict(
+            revision=REV,
+            service="tea",
+            configuration=digest(config),
+            credential_version="v2",
+            reviewed=True,
+            preview=False,
+            charges_approved=True,
+            expires=1100,
+        )
+        self.clock = patch("provider.tea_host.site.time.time", return_value=1000)
+        self.clock.start()
+        self.addCleanup(self.clock.stop)
+        self.results = dict(reviewed=self.row, fenced=True)
+        self.offset = 0
+        self.version = "5"
+
+        def invoke(**params):
+            req = json.loads(params["Payload"])
+            result = self.results.get(req["operation"], False)
+            data = dict(request=digest(req), observed=1000 + self.offset, result=result)
+            return dict(
+                StatusCode=200,
+                ExecutedVersion=self.version,
+                Payload=BytesIO(json.dumps(data).encode()),
+            )
+
+        self.client.invoke.side_effect = invoke
+        self.edge.describe_key_value_store.return_value = {"ETag": "1"}
+        self.gate("closed")
+
+    def gate(self, mode):
+        import json
+
+        value = dict(
+            version=1,
+            host="tea.example.test",
+            deployment="d" * 64,
+            mode=mode,
+            expires=1050,
+        )
+        self.edge.get_key.return_value = {"Value": json.dumps(value)}
+
+    def test_expired_review_and_changed_credentials(self):
+        for drift in (
+            dict(expires=1000),
+            dict(credential_version="old"),
+            dict(charges_approved=False),
+        ):
+            self.results["reviewed"] = self.row | drift
+            with self.assertRaises(ValueError):
+                self.site.reviewed(REV)
+        self.results["reviewed"] = self.row
+        self.site.reviewed(REV)
+        with self.assertRaises(ValueError):
+            self.site.secrets()
+        self.read.assert_not_called()
+
+    def test_stale_job_or_wrong_version(self):
+        for self.offset, self.version in [(-1, "5"), (1, "5"), (0, "6")]:
+            with self.assertRaises(ValueError):
+                self.site.allowances()
+        self.offset, self.version = 0, "5"
+        self.results["allowances"] = {"storage": {"limit": 10}}
+        self.assertEqual(self.site.allowances(), self.results["allowances"])
+
+    def test_gate_race_and_failed_setup(self):
+        self.assertFalse(self.site.verify_backup({}))
+        self.assertFalse(self.site.setup("provision", "image", "digest", "12"))
+        self.assertFalse(self.site.verify_recovery({}))
+        self.gate("open")
+        with self.assertRaises(ValueError):
+            self.site.setup("migrate", "image", "digest", "12")
+        self.edge.describe_key_value_store.side_effect = [{"ETag": "1"}, {"ETag": "2"}]
+        with self.assertRaises(ValueError):
+            self.site.gate()
+        self.edge.put_key.assert_not_called()
+
+    def test_admission_and_smoke(self):
+        with self.assertRaises(ValueError):
+            self.site.smoke("key")
+        self.site.prepare = False
+        with self.assertRaises(ValueError):
+            self.site.start_private({"serviceName": "tea"})
+        self.aws["lightsail"].create_container_service_deployment.assert_not_called()
+        self.assertFalse(self.site.authority_current({}, {}))
+        self.gate("opening")
+        self.assertFalse(self.site.smoke("key"))
+        self.results["smoke"] = True
+        self.assertTrue(self.site.smoke("key"))
+
+
+class TransferChecks(unittest.TestCase):
+    def setUp(self):
+        from provider.tea_host.worker import Worker
+
+        self.ticket = "a" * 64
+        self.worker = Worker("tea", {}, None)
+        self.image = "sha256:" + "b" * 64
+
+    def test_wire_and_cleanup(self):
+        import socket
+        from concurrent.futures import ThreadPoolExecutor
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from provider.receiver import receive
+
+        left, right = socket.socketpair()
+        self.worker.session = left
+        self.addCleanup(left.close)
+        destroy = Mock()
+        with patch("provider.receiver.ImageWorker") as worker, ThreadPoolExecutor(
+            1
+        ) as pool, TemporaryDirectory() as folder:
+            task = pool.submit(receive, right, "tea", self.ticket, destroy)
+            left.sendall(self.ticket.encode())
+            try:
+                for name in ("api", "gateway", "web"):
+                    path = Path(folder) / (name + ".tar")
+                    path.write_bytes(b"fixture")
+                    self.assertEqual(
+                        self.worker.load_verified(path, self.image),
+                        ("linux", "amd64", self.image),
+                    )
+                for name in ("api", "gateway", "web"):
+                    self.worker.push("tea", name, self.image)
+            finally:
+                left.close()
+            task.result(timeout=3)
+            self.assertEqual(worker.return_value.load_verified.call_count, 3)
+            self.assertEqual(worker.return_value.push.call_count, 3)
+            destroy.assert_called_once_with()
+            self.assertTrue(self.worker.closed)
+            self.assertFalse(
+                worker.return_value.load_verified.call_args.args[0].exists()
+            )
+
+    def test_bad_checksum_or_timeout(self):
+        import json
+        from provider.receiver import receive
+
+        row = dict(
+            operation="load",
+            service="tea",
+            name="api",
+            image=self.image,
+            size=4,
+            checksum="f" * 64,
+        )
+        session = Mock()
+        session.makefile.return_value = BytesIO(
+            self.ticket.encode() + json.dumps(row).encode() + b"\ntest"
+        )
+        destroy = Mock()
+        with patch("provider.receiver.ImageWorker") as worker, self.assertRaises(
+            ValueError
+        ):
+            receive(session, "tea", self.ticket, destroy)
+        worker.return_value.load_verified.assert_not_called()
+        destroy.assert_called_once_with()
+        self.worker.session = Mock()
+        self.worker.deadline = 0
+        self.worker.loaded = dict.fromkeys(("api", "gateway", "web"), self.image)
+        with self.assertRaises(TimeoutError):
+            self.worker.push("tea", "api", self.image)
+        self.worker.session.close.assert_called_once_with()
+
+    def test_separate_reproducible_packages(self):
+        from zipfile import ZipFile
+        from provider.package import LAYER, WORKER, build
+        from preflight import package
+
+        layer, proof = build(ROOT, LAYER)
+        self.assertEqual((layer, proof), build(ROOT, LAYER))
+        self.assertEqual(set(ZipFile(BytesIO(layer)).namelist()), set(LAYER))
+        bundle = package(ROOT)
+        self.assertFalse(
+            any("tea_host" in p for p in ZipFile(BytesIO(bundle)).namelist())
+        )
+        for data in (bundle, layer):
+            with ZipFile(BytesIO(data)) as archive:
+                for path in archive.namelist():
+                    self.assertNotIn(b"push-container-image", archive.read(path))
+                    self.assertNotIn(b"import image_worker", archive.read(path))
+        worker, _ = build(ROOT, WORKER)
+        self.assertIn(
+            b"push-container-image", ZipFile(BytesIO(worker)).read("image_worker.py")
+        )
+
+    def test_isolated_layer_rollback(self):
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        from zipfile import ZipFile
+        from provider.package import LAYER, build
+        from preflight import package
+
+        layer, proof = build(ROOT, LAYER)
+        controller = package(ROOT)
+        check = """
+import sys
+sys.path[:0]=[".", "python"]
+from deployment.release_runtime import handler
+from tea_host import bindings
+from tea_host.site import Site
+from tea_host.worker import Worker
+assert callable(bindings)
+assert not handler({},None)["verified"]
+assert "image_worker" not in sys.modules
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with ZipFile(BytesIO(controller)) as archive:
+                archive.extractall(root)
+            previous = root / "approved.zip"
+            previous.write_bytes(layer)
+
+            def install(data):
+                if hashlib.sha256(data).hexdigest() != proof["sha256"]:
+                    raise ValueError("Unreviewed layer")
+                with ZipFile(BytesIO(data)) as archive:
+                    archive.extractall(root)
+                subprocess.run(
+                    [sys.executable, "-I", "-B", "-S", "-c", check],
+                    check=True,
+                    cwd=root,
+                    env={},
+                )
+
+            install(layer)
+            with self.assertRaises(ValueError):
+                install(layer + b"unreviewed")
+            module = root / "python/tea_host/site.py"
+            module.unlink()
+            install(previous.read_bytes())
+            self.assertEqual(
+                hashlib.sha256(module.read_bytes()).hexdigest(),
+                proof["sources"]["deployment/provider/tea_host/site.py"],
+            )
+
+    def test_unqualified_binding_rejected_before_provider_access(self):
+        from types import SimpleNamespace
+        from release_runtime import invoke
+
+        arn = f"arn:aws:lambda:{REGION}:{ACCOUNT}:function:tea-prepare"
+        for target in (arn, arn + ":$LATEST", arn + ":other", arn + ":5"):
+            bindings = Mock()
+            with self.assertRaises(ValueError):
+                invoke(
+                    {},
+                    SimpleNamespace(invoked_function_arn=target),
+                    bindings,
+                    dict(TEA_ENVIRONMENT=ENV, TEA_CONTROLLER_VERSION_ARN=arn + ":4"),
+                )
+            self.assertEqual(bindings.mock_calls, [])
+
+
+class FactoryChecks(unittest.TestCase):
+    def test_scoped_profile_and_early_version_failure(self):
+        import json
+        from provider.tea_host import bindings
+        from types import SimpleNamespace
+
+        arn = f"arn:aws:lambda:{REGION}:{ACCOUNT}:function:tea-prepare:3"
+        prefix = f"arn:aws:ssm:{REGION}:{ACCOUNT}:parameter/teawheel/"
+        env = dict(
+            TEA_CONTROLLER_VERSION_ARN=arn,
+            TEA_ENVIRONMENT=ENV,
+            AWS_LAMBDA_FUNCTION_VERSION="3",
+            AWS_REGION=REGION,
+            TEA_SERVICE="tea",
+            TEA_PROFILE_ARN=prefix + "profile",
+            TEA_PROFILE_VERSION="1",
+            TEA_RELEASE_BUCKET="tea-evidence",
+        )
+        profile = dict(
+            controller=arn,
+            service="tea",
+            bucket="tea-evidence",
+            reviewers_unavailable=True,
+            edge=f"arn:aws:cloudfront::{ACCOUNT}:key-value-store/sample",
+            github=dict(arn=prefix + "read", version=2),
+        )
+        ssm = Mock()
+
+        def parameter_value(Name, WithDecryption):
+            self.assertTrue(WithDecryption)
+            value = {
+                prefix + "profile:1": json.dumps(profile),
+                prefix + "read:2": "synthetic",
+            }[Name]
+            name, version = Name.rsplit(":", 1)
+            return dict(
+                Parameter=dict(
+                    ARN=name, Version=int(version), Type="SecureString", Value=value
+                )
+            )
+
+        ssm.get_parameter.side_effect = parameter_value
+        sdk = Mock()
+        sdk.client.side_effect = lambda name, **kwargs: ssm if name == "ssm" else Mock()
+        modules = {"boto3": sdk, "botocore.config": SimpleNamespace(Config=Mock())}
+        with patch.dict(sys.modules, modules), patch.dict(
+            "os.environ", env, clear=True
+        ):
+            bound = bindings()
+            self.assertEqual(bound.github_token(), "synthetic")
+            self.assertEqual(bound.storage.account, ACCOUNT)
+            self.assertIsInstance(bound.protections, Authority)
+            self.assertTrue(bound.site.prepare)
+            profile["bucket"] = "wrong"
+            with self.assertRaises(ValueError):
+                bindings()
+            with patch.dict(
+                "os.environ", AWS_LAMBDA_FUNCTION_VERSION="4"
+            ), self.assertRaises(ValueError):
+                bindings()
+            self.assertEqual(ssm.get_parameter.call_count, 3)
