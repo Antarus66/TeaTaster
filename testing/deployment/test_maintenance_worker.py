@@ -18,7 +18,7 @@ from fixtures import ROOT
 
 sys.path.insert(0, str(ROOT / "deployment"))
 from provider import maintenance_worker as worker, relay
-from provider.package import JOB, build
+from provider.package import BACKUP, SETUP, STAFF, BROKER, build
 
 
 ACCOUNT = "123456789012"
@@ -252,13 +252,36 @@ class Maintenance(unittest.TestCase):
             {"empty": True},
         )
 
+    def test_other_isolated_packages(self):
+        for files, check in [
+            (
+                SETUP,
+                "import maintenance_worker as worker, setup_worker; assert worker.executor('migrate') is setup_worker.execute and 'backup_worker.py' not in names",
+            ),
+            (
+                BROKER,
+                "from staff import broker; assert callable(broker.entry) and 'handler.py' not in names",
+            ),
+            (
+                STAFF,
+                "import handler; assert all(callable(f) for f in (handler.issue,handler.verify,handler.revoke)) and 'staff/broker.py' not in names",
+            ),
+        ]:
+            with TemporaryDirectory() as folder:
+                package = Path(folder, "host.zip")
+                package.write_bytes(build(ROOT, files)[0])
+                command = (
+                    "import sys,zipfile;sys.path.insert(0,sys.argv[1]);names=zipfile.ZipFile(sys.argv[1]).namelist();"
+                    + check
+                )
+                subprocess.run(
+                    [sys.executable, "-I", "-B", "-c", command, str(package)],
+                    cwd=folder,
+                    check=True,
+                )
+
     def test_flat_zip_uses_only_selected_worker(self):
-        files = JOB | {
-            "maintenance_worker.py": "deployment/provider/maintenance_worker.py",
-            "backup_worker.py": "deployment/provider/backup_worker.py",
-            "recovery.py": "deployment/recovery.py",
-            "snapshot.py": "deployment/snapshot.py",
-        }
+        files = BACKUP
         with TemporaryDirectory() as folder:
             package = Path(folder, "worker.zip")
             package.write_bytes(build(ROOT, files)[0])
