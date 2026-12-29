@@ -13,6 +13,7 @@ from unittest.mock import patch
 BACKEND = Path(__file__).resolve().parents[3] / "backend"
 HOST = "tea.example.org"
 SUPPORTED = ("github", "google", "facebook")
+ENABLED = ("github", "facebook")
 PERMISSIONS = {
     "github": {"SCOPE": []},
     "google": {"SCOPE": ["profile"]},
@@ -23,8 +24,6 @@ API_KEYS = (
     "DJANGO_SECRET_KEY",
     "GITHUB_ID",
     "GITHUB_SECRET",
-    "GOOGLE_ID",
-    "GOOGLE_SECRET",
     "FACEBOOK_ID",
     "FACEBOOK_SECRET",
 )
@@ -108,9 +107,9 @@ def expected(job):
                     "secret": synthetic(name.upper() + "_SECRET") if api else "",
                 },
             }
-            for name in SUPPORTED
+            for name in ENABLED
         },
-        "PROVIDERS": SUPPORTED,
+        "PROVIDERS": ENABLED,
     }
 
 
@@ -127,15 +126,23 @@ def successful_import(job, reads):
     before = snapshot(base)
     prod = import_module("config.production")
     deployment = import_module("config.deployment")
+    social = import_module("config.social")
+    prefix = "allauth.socialaccount.providers."
+    apps = tuple(
+        app.removeprefix(prefix)
+        for app in prod.INSTALLED_APPS
+        if app.startswith(prefix)
+    )
     result = {
         "mutated": changed(base, before),
         "effective": changed(prod, expected(job)),
-        "preflight": changed(
-            deployment, {"PROVIDERS": SUPPORTED, "API_KEYS": API_KEYS}
-        ),
+        "preflight": changed(deployment, {"PROVIDERS": ENABLED, "API_KEYS": API_KEYS}),
     }
     keys = API_KEYS if job == "api" else ("MIGRATE_PASSWORD",)
     checks = {
+        "local inventory": social.PROVIDERS == SUPPORTED,
+        "release policy": social.PRODUCTION_PROVIDERS == ENABLED,
+        "social apps": apps == ENABLED,
         "mounts": deployment.MOUNTS[job] == keys,
         "credential scope": tuple(reads) == keys,
         "secret source": prod.SECRET_KEY == synthetic("DJANGO_SECRET_KEY")
@@ -183,6 +190,11 @@ def run_probe(job, failure=""):
     env = {
         "DJANGO_SETTINGS_MODULE": "config.production",
         "TEA_JOB": job,
+        "TEA_AUTH_GITHUB": "0",
+        "TEA_AUTH_GOOGLE": "1",
+        "TEA_AUTH_FACEBOOK": "invalid",
+        "GOOGLE_ID": synthetic("GOOGLE_ID"),
+        "GOOGLE_SECRET": synthetic("GOOGLE_SECRET"),
         "PUBLIC_ORIGIN": "https://" + HOST
         if failure != "PUBLIC_ORIGIN"
         else "http://bad",
@@ -217,6 +229,24 @@ class ConfigurationTests(unittest.TestCase):
             with self.subTest(job=job):
                 self.assertEqual(result["effective"], [])
                 self.assertEqual(result["preflight"], [])
+
+    def test_managed_inputs_exclude_disabled_credentials(self):
+        with patch.object(sys, "path", [str(BACKEND), *sys.path]):
+            managed = import_module("config.managed")
+        values = {
+            "TEA_DATABASE": "neon",
+            "TEA_SECRET_SOURCE": "lightsail",
+            **{"TEA_INPUT_" + key: synthetic(key) for key in API_KEYS},
+        }
+        self.assertEqual(set(managed.serving_inputs(values)), set(API_KEYS))
+        for field in ("GOOGLE_ID", "GOOGLE_SECRET"):
+            with (
+                self.subTest(field=field),
+                self.assertRaisesRegex(ValueError, "TEA_SECRET_SOURCE"),
+            ):
+                managed.serving_inputs(
+                    values | {"TEA_INPUT_" + field: synthetic(field)}
+                )
 
     def test_validation_precedes_shared_import(self):
         for failure in (

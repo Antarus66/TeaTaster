@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from config.feature_flags import check_flag
+from config.flag_keys import AUTH_PROVIDERS
 
 
 class Command(BaseCommand):
@@ -16,7 +17,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         path = options["datafile"] or settings.FEATURE_FLAGS_FILE
-        if not path and not settings.FEATURE_FLAG_SDK_KEY:
+        if (
+            options["key"] not in AUTH_PROVIDERS
+            and not path
+            and not settings.FEATURE_FLAG_SDK_KEY
+        ):
             raise CommandError(
                 "Configure the feature flag provider or supply --datafile."
             )

@@ -1,4 +1,4 @@
-"""Evaluate server-side boolean flags through OpenFeature."""
+"""Evaluate server-side release and OpenFeature flags."""
 
 import atexit
 import logging
@@ -9,6 +9,7 @@ from django.conf import settings
 from openfeature import api
 from openfeature.evaluation_context import EvaluationContext
 
+from .flag_keys import AUTH_PROVIDERS
 from .flag_provider import create_provider
 
 _DOMAIN = "tea-taster"
@@ -30,6 +31,8 @@ atexit.register(api.shutdown)
 
 def is_enabled(key: str, *, subject_id: str) -> bool:
     """Return false without waiting for remote configuration."""
+    if key in AUTH_PROVIDERS:
+        return bool(subject_id) and AUTH_PROVIDERS[key] in settings.PROVIDERS
     sdk_key = settings.FEATURE_FLAG_SDK_KEY
     datafile = settings.FEATURE_FLAGS_FILE
     if not subject_id or not (sdk_key or datafile):
@@ -47,6 +50,8 @@ def is_enabled(key: str, *, subject_id: str) -> bool:
 
 def check_flag(key: str, *, subject_id: str, datafile: str = "") -> bool:
     """Probe a fresh provider without replacing the worker client."""
+    if key in AUTH_PROVIDERS:
+        return is_enabled(key, subject_id=subject_id)
     provider = create_provider(settings.FEATURE_FLAG_SDK_KEY, datafile, wait=True)
     try:
         context = EvaluationContext(targeting_key=subject_id)

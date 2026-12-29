@@ -127,6 +127,25 @@ class LaunchTests(unittest.TestCase):
             item["checks"][name]["scope"] = "local"
             self.assertIn(name, self.verify(item))
 
+    def test_authentication_evidence_tracks_the_reviewed_production_state(self):
+        enabled = {
+            "authorization", "token-exchange", "callback", "retry", "cancellation",
+            "invalid-state-denied", "repeat-login", "safe-return", "logout",
+        }
+        disabled = {
+            "sign-in-hidden", "login-post-denied", "callback-get-denied",
+            "no-token-exchange", "credentials-absent",
+        }
+        for provider in ("github", "facebook", "google"):
+            name = "staging-" + provider
+            expected, wrong = (disabled, enabled) if provider == "google" else (enabled, disabled)
+            self.assertEqual(set(self.rows[name]["observations"]), expected)
+            item = deepcopy(self.record)
+            item["checks"][name]["observations"] = dict.fromkeys(wrong, "pass")
+            self.assertIn(name, self.verify(item))
+            del item["checks"][name]["observations"]
+            self.assertIn(name, self.verify(item))
+
     def test_candidate_drift_cannot_reuse_old_evidence(self):
         for key, value in self.identity.items():
             copy = deepcopy(self.identity)

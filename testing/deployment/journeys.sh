@@ -9,6 +9,7 @@ case "$shard" in
   *) echo "Expected 1/2, 2/2 or all" >&2; exit 2 ;;
 esac
 export MOCK_OAUTH=1 PORT=0 TEST_ADMIN_PASSWORD
+export TEA_AUTH_GITHUB=1 TEA_AUTH_GOOGLE=1 TEA_AUTH_FACEBOOK=1
 export LAUNCHDARKLY_SDK_KEY='' FEATURE_FLAGS_FILE='' TEA_TEST_FLAGS=off
 TEST_ADMIN_PASSWORD="$(openssl rand -hex 24)"
 project="tea-ci-${GITHUB_RUN_ID:-$$}-${GITHUB_RUN_ATTEMPT:-1}-${shard%/*}"
@@ -49,3 +50,17 @@ export FEATURE_FLAGS_FILE=tea/tests/flags.json TEA_TEST_FLAGS=on TEA_TEST_PROJEC
 BASE_URL=$(origin)
 curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$BASE_URL/api/v1/ready/" >/dev/null
 (cd frontend && npx playwright test browser/profile/style-release.spec.js browser/profile/profile-{review,parity}.spec.js)
+
+# Use real API settings for each combination. Do not edit the browser response.
+verify_providers() {
+  export TEA_AUTH_GITHUB="$1" TEA_AUTH_GOOGLE="$2" TEA_AUTH_FACEBOOK="$3"
+  shift 3
+  "${stack[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 120 api
+  "${stack[@]}" restart gateway
+  BASE_URL=$(origin)
+  (cd frontend && node ../testing/deployment/provider-flags.cjs "$@")
+}
+
+verify_providers 1 0 1 github facebook
+verify_providers 0 1 0 google
+verify_providers 0 0 0

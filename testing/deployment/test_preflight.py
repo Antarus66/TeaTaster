@@ -29,6 +29,7 @@ class Preflight(unittest.TestCase):
         self.assertEqual(blob, package(ROOT))
         with tempfile.TemporaryDirectory() as output, ZipFile(BytesIO(blob)) as archive:
             self.assertEqual(set(archive.namelist()), FILES)
+            self.assertIn("backend/config/flag_keys.py", FILES)
             self.assertFalse(
                 any(x.endswith((".json", ".env", ".pem", ".sh")) for x in FILES)
             )
@@ -37,6 +38,8 @@ class Preflight(unittest.TestCase):
 import sys
 sys.path.insert(0,sys.argv[1])
 from deployment.release_runtime import handler
+from config.social import PRODUCTION_PROVIDERS
+assert PRODUCTION_PROVIDERS == ("github", "facebook")
 assert handler({"secret":"do-not-return"},None) == {
     "verified":False,"reason":"Release blocked. Check the protected audit trail."
 }

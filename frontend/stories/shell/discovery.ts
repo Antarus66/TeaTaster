@@ -36,6 +36,8 @@ function send(data: unknown, controls: object, headers: Record<string, string> =
   );
 }
 
+export const guestProviders = ['google', 'facebook', 'github'] as const;
+
 export function session(guest: boolean) {
   const links = { 'current-wheel': link('wheels/current/'), wheel: link('wheels/{id}/') };
   const user = {

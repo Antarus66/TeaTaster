@@ -131,7 +131,18 @@ async function checkDraftLeaf(state, id) {
   await expect(state.page.locator('[data-ring][aria-pressed=true]')).toHaveCount(1);
 }
 
-async function guest(state, { mode, session }, provider, header) {
+async function checkProviders(surface, providers) {
+  const available = Object.keys(providers).filter(name => providers[name]);
+  await expect(surface.getByRole('button', { name: /GitHub|Google|Facebook/i }))
+    .toHaveCount(available.length);
+  for (const [name, enabled] of Object.entries(providers)) {
+    const action = surface.getByRole('button', { name: new RegExp(name, 'i') });
+    if (enabled) await expect(action).toBeVisible();
+    else await expect(action).toHaveCount(0);
+  }
+}
+
+async function guest(state, { mode, session, providers }, provider, header) {
   phase = 'guest';
   const { page, t, phone } = state;
   await visit(state, '/', mode);
@@ -144,7 +155,7 @@ async function guest(state, { mode, session }, provider, header) {
   await signIn.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toHaveCSS('background-color', 'rgb(251, 248, 241)');
-  await expect(dialog.getByRole('button', { name: /GitHub|Google|Facebook/i })).toHaveCount(3);
+  await checkProviders(dialog, providers);
   await page.keyboard.press('Tab');
   await expect(dialog.locator(':focus')).toHaveCSS('outline-width', '2px');
   await check(state);
@@ -166,8 +177,7 @@ async function guest(state, { mode, session }, provider, header) {
   const original = await draft();
   assert.ok(Object.hasOwn(original.picks, id));
   if (phone) await page.locator('.switch').click();
-  await expect(page.getByRole('group', { name: t.ui.keep })
-    .getByRole('button', { name: /GitHub|Google|Facebook/i })).toHaveCount(3);
+  await checkProviders(page.getByRole('group', { name: t.ui.keep }), providers);
   await visit(state, '/new-degustation', mode);
   await expect(wheel(page)).toBeVisible();
   await checkDraftLeaf(state, id);
@@ -192,6 +202,7 @@ async function guest(state, { mode, session }, provider, header) {
       'set-cookie': 'sessionid=' + session + '; Path=/; HttpOnly; Secure; SameSite=Lax',
     } });
   });
+  await checkProviders(surface, providers);
   const action = surface.getByRole('button', { name: new RegExp(provider, 'i') });
   await expect(action).toBeVisible();
   await check(state);
@@ -324,10 +335,12 @@ async function matrix(browser, fixture, held) {
   phase = 'controls';
   await controls(browser, mode, policy, first.nonce);
   await errors(browser, mode);
+  const enabled = Object.keys(fixture.providers).filter(name => fixture.providers[name]);
+  assert.ok(enabled.length);
   let index = 0;
   for (const locale of ['en', 'ua']) {
     for (const width of [1440, 390]) {
-      const provider = ['github', 'google', 'facebook'][index % avatars.length];
+      const provider = enabled[index % enabled.length];
       await guest(await open(browser, width, locale), fixture, provider, index % 2 === 0);
       const path = await member(await open(browser, width, locale), fixture, avatars[index++ % avatars.length]);
       await shared(await open(browser, width, locale, true), path, mode);

@@ -193,6 +193,8 @@ class Launch(unittest.TestCase):
             "account",
             "retention",
             "staging-github",
+            "staging-google",
+            "staging-facebook",
             "reporting-duty",
             "restore-and-rollback",
         ):
@@ -240,6 +242,12 @@ class Launch(unittest.TestCase):
         self.assertEqual(edge["healthCheck"]["path"], "/healthz")
         api = desired["containers"]["api"]["environment"]
         self.assertEqual(serving_inputs(api), creds["api"])
+        for key in ("GOOGLE_ID", "GOOGLE_SECRET"):
+            self.assertNotIn("TEA_INPUT_" + key, api)
+            stale = deepcopy(creds)
+            stale["api"][key] = "disabled"
+            with self.assertRaisesRegex(ValueError, "Invalid secret recipients"):
+                deployment(config, images, stale)
         flagged = deepcopy(creds)
         flag_key = secrets.token_hex(32)
         flagged["api"]["LAUNCHDARKLY_SDK_KEY"] = flag_key

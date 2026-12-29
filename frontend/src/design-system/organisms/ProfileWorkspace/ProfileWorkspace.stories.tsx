@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { LangControls, Layout } from '@/features/shell';
 import { SessionContext } from '@/features/account';
+import { guestProviders } from '@stories/shell/discovery';
 import { phoneWheel } from '@/shared/utils/wheelSize';
 import { useSquare } from '@/shared/hooks';
 import type { PanelProps, SceneProps } from '@/shared/types/profile';
@@ -193,6 +194,7 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
           access === 'member'
             ? { id: 'preview', name: 'Pat', premium_styles: false, role: 'member', image: null }
             : null,
+        offeredProviders: access === 'guest' ? guestProviders : [],
         failed: false,
         login: noop,
         logout: noop,

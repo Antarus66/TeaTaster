@@ -22,6 +22,7 @@ import ua from '@/shared/i18n/locales/ua.json';
 import schema from '#aroma-schema';
 import { wheelCatalog } from '@stories/tasting/wheelCatalog';
 import { spring } from '@stories/review/springMist';
+import { guestProviders } from '@stories/shell/discovery';
 
 type Node = { name: string; color?: string; ring?: string; children?: Node[] };
 
@@ -201,6 +202,7 @@ export function LiveFixture({
   reordered = false,
   rejectSave = false,
   beforeSave,
+  providers = guestProviders,
   onProvider = noop,
 }: {
   draft: Draft;
@@ -213,6 +215,7 @@ export function LiveFixture({
   reordered?: boolean;
   rejectSave?: boolean;
   beforeSave?: () => 'proceed' | 'review' | 'waiting';
+  providers?: readonly SignInProvider[];
   onProvider?: (provider: SignInProvider) => void;
 }) {
   const [draft, setDraft] = useState(initial);
@@ -237,10 +240,14 @@ export function LiveFixture({
   return (
     <SessionContext.Provider
       value={{
+        offeredProviders: draft.owner === 'guest' && !failed ? providers : [],
         featureFlags:
           stylesEnabled === null
             ? undefined
             : {
+                [FEATURE_FLAGS.AUTH_GOOGLE]: providers.includes('google'),
+                [FEATURE_FLAGS.AUTH_FACEBOOK]: providers.includes('facebook'),
+                [FEATURE_FLAGS.AUTH_GITHUB]: providers.includes('github'),
                 [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
                 [FEATURE_FLAGS.PREMIUM_WHEELS]: premiumEnabled,
                 [FEATURE_FLAGS.TASTING_STYLES]: !failed && stylesEnabled,

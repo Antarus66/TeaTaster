@@ -3,6 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { useRef, useState } from 'react';
 
 import { SessionContext } from '@/features/account';
+import { guestProviders } from '@stories/shell/discovery';
 import type { LocalDraftProps } from '@/features/sharing';
 import Layout from '@/features/shell/components/Layout';
 import { Settings } from '@/features/shell/components/Settings/Settings';
@@ -30,7 +31,14 @@ function Example({ initial, guest, disconnected }: ExampleProps) {
 
   return (
     <SessionContext.Provider
-      value={{ user, failed: false, refresh: noop, login: noop, logout: noop }}
+      value={{
+        user,
+        offeredProviders: guest ? guestProviders : [],
+        failed: false,
+        refresh: noop,
+        login: noop,
+        logout: noop,
+      }}
     >
       <Layout>
         <Settings drafts={drafts} back={noop} disconnected={disconnected} />

@@ -12,13 +12,19 @@ const providers = [
 export type SignInProvider = (typeof providers)[number]['id'];
 
 export function ProviderActions({
+  enabled,
   label,
   onSelect,
 }: {
+  enabled?: readonly SignInProvider[];
   label: (name: string) => string;
   onSelect: (provider: SignInProvider) => void;
 }) {
-  const buttons = providers.map(({ id, name }) => {
+  const visible = providers.filter(({ id }) => !enabled || enabled.includes(id));
+
+  if (!visible.length) return null;
+
+  const buttons = visible.map(({ id, name }) => {
     const action = label(name);
 
     const chooseProvider = () => onSelect(id);

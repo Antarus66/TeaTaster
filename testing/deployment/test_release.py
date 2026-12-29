@@ -13,6 +13,8 @@ class Release(unittest.TestCase):
                          "csp_mode": "report-only", "csp_policy_version": "fixture"}
         self.record = template(self.identity)
         for row in self.record["checks"].values():
+            if "observations" in row:
+                row["observations"] = dict.fromkeys(row["observations"], "pass")
             row.update(owner="tester", timestamp="2025-01-01T10:00:00Z",
                        evidence="private-test-record", result="pass")
 
@@ -29,6 +31,16 @@ class Release(unittest.TestCase):
         self.assertEqual(self.decide(), "Approved")
         for key in self.identity:
             self.assertIn("Blocked", decision(self.identity | {key: "changed"}, self.record))
+
+    def test_provider_evidence_cannot_be_substituted(self):
+        checks = self.record["checks"]
+        for provider in ("github", "google", "facebook"):
+            key = "staging-" + provider
+            record = deepcopy(self.record)
+            del record["checks"][key]["observations"]
+            self.assertEqual(decision(self.identity, record), "Blocked by " + key)
+        checks["staging-google"]["observations"] = checks["staging-github"]["observations"]
+        self.assertEqual(self.decide(), "Blocked by staging-google")
 
     def test_blockers(self):
         for name in CONTROLS:

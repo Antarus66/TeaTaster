@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "deployment"))
 from launch import Deployment, load, validate_services
 from config.deployment import BUDGETS, MOUNTS, credentials, production_host
 from config.probe import ready
+from config.social import PRODUCTION_PROVIDERS, PROVIDERS
 
 
 class Configuration(unittest.TestCase):
@@ -64,7 +65,7 @@ class Configuration(unittest.TestCase):
         for name, value in [
             ("BOOTSTRAP_PASSWORD", None),
             ("GITHUB_SECRET", "   "),
-            ("GOOGLE_ID", ""),
+            ("FACEBOOK_ID", ""),
             ("DJANGO_SECRET_KEY", "a" * 64),
             ("DJANGO_SECRET_KEY", "django-insecure-" + "abcd1234" * 9),
             ("MIGRATE_PASSWORD", "tea-local"),
@@ -85,6 +86,35 @@ class Configuration(unittest.TestCase):
                             credentials(MOUNTS["api"], self.folder)
                 finally:
                     path.write_text(original)
+
+    def test_production_provider_mounts_follow_reviewed_flags(self):
+        enabled = {
+            provider.upper() + suffix
+            for provider in PRODUCTION_PROVIDERS
+            for suffix in ("_ID", "_SECRET")
+        }
+        disabled = {
+            provider.upper() + suffix
+            for provider in set(PROVIDERS) - set(PRODUCTION_PROVIDERS)
+            for suffix in ("_ID", "_SECRET")
+        }
+        self.assertEqual(enabled, {
+            "GITHUB_ID", "GITHUB_SECRET", "FACEBOOK_ID", "FACEBOOK_SECRET",
+        })
+        for key in disabled:
+            self.assertFalse((self.folder / key).exists())
+        deployment = Deployment(self.folder, "tea-release-preflight")
+        output = deployment.run("config", "--format", "json", capture_output=True)
+        model = json.loads(output.stdout)
+        services = model["services"]
+        keys = {item["source"] for item in services["api"]["secrets"]}
+        self.assertEqual(keys, enabled | {"RUNTIME_PASSWORD", "DJANGO_SECRET_KEY"})
+        self.assertTrue(disabled.isdisjoint(model["secrets"]))
+        for key in ("GOOGLE_ID", "TEA_INPUT_GOOGLE_SECRET", "TEA_AUTH_GOOGLE"):
+            contaminated = services["web"] | {"environment": {key: "1"}}
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_services(model | {"services": services | {"web": contaminated}},
+                                  self.folder)
 
     def test_origin_and_limits(self):
         values = ["", "http://tea.test", "https://*", "https://localhost",

@@ -109,14 +109,19 @@ Stopping automatic replacement requires a separate owner decision.
 | Provider | Planned exact callback |
 | --- | --- |
 | GitHub | `https://teawheel.com/accounts/github/login/callback/` |
-| Google | `https://teawheel.com/accounts/google/login/callback/` |
+| Google (off for the first release) | `https://teawheel.com/accounts/google/login/callback/` |
 | Facebook | `https://teawheel.com/accounts/facebook/login/callback/` |
 
 Use `https://teawheel.com/` as home, `https://teawheel.com/terms` for terms
 and `https://teawheel.com/privacy` for privacy and deletion instructions.
 Verify the actual published documents and [provider requirements](../backend/tea/features/accounts/README.md#production-urls-and-removal)
-before submitting registrations. Test sign-in, session deletion and provider
-removal with the site closed to the public.
+before submitting registrations. Test enabled sign-in, session deletion and
+provider removal with the site closed to the public. Verify that disabled
+providers have no credentials, sign-in forms or usable callback routes.
+Keep Google off until its [brand review](https://developers.google.com/identity/verification/authentication-policy-compliance)
+and production configuration are complete. Opening the application cannot
+enable Google. Follow the [release flags](../docs/feature-flags.md#sign-in-providers)
+for later activation.
 
 ## Promotion checkpoint
 

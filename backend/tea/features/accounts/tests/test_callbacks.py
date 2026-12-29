@@ -2,19 +2,21 @@
 
 from contextlib import contextmanager
 from importlib.util import find_spec, module_from_spec
+from itertools import product
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlparse
 
 from allauth.socialaccount.adapter import get_adapter
 from django.conf import settings
 from django.test import Client, TestCase, override_settings
-from django.urls import include, path, resolve, reverse
+from django.urls import NoReverseMatch, include, path, resolve, reverse
 from requests import Session
 
+from config.social import local_providers
 from tea.features.accounts.terms.urls import versioned as terms
 from tea.tests.fixtures import PROVIDERS, profile
 
-from .registration import complete_pending
+from .registration import MEDIA, SESSION, complete_pending
 
 SUPPORTED = ("github", "google", "facebook")
 HOST = "tea.example.org"
@@ -63,6 +65,71 @@ class ProviderInventoryTests(TestCase):
         with self.settings(SOCIALACCOUNT_PROVIDERS=PROVIDERS):
             for provider in SUPPORTED:
                 self.assertIn("state", authorize(self.client, provider))
+
+    def test_local_switches_are_explicit(self):
+        self.assertEqual(local_providers({}), SUPPORTED)
+        for provider in SUPPORTED:
+            key = "TEA_AUTH_" + provider.upper()
+            for value in ("", "false", "2"):
+                with (
+                    self.subTest(key=key, value=value),
+                    self.assertRaisesRegex(ValueError, key),
+                ):
+                    local_providers({key: value})
+
+    def assert_routes(self, active):
+        with account_routes(local=False):
+            for provider in SUPPORTED:
+                name = provider + "_callback"
+                if provider in active:
+                    self.assertEqual(
+                        reverse(name), f"/accounts/{provider}/login/callback/"
+                    )
+                else:
+                    with self.assertRaises(NoReverseMatch):
+                        reverse(name)
+
+    def assert_discovery(self, client, active):
+        session = client.get(SESSION, HTTP_ACCEPT=MEDIA).json()
+        self.assertEqual(
+            list(session["_actions"]), ["sign-in-" + name for name in active]
+        )
+        standard = client.get(SESSION).json()
+        for data in (standard, session["data"]):
+            for provider in SUPPORTED:
+                self.assertIs(
+                    data["feature_flags"]["auth_" + provider], provider in active
+                )
+        return standard["csrf"]
+
+    @patch.object(Session, "request")
+    def test_each_local_combination_limits_routes_and_direct_requests(self, exchange):
+        for choices in product(("0", "1"), repeat=len(SUPPORTED)):
+            switches = dict(zip(SUPPORTED, choices, strict=True))
+            active = tuple(k for k, v in switches.items() if v == "1")
+            values = {"TEA_AUTH_" + k.upper(): v for k, v in switches.items()}
+            self.assertEqual(local_providers(values), active)
+            apps = {name: PROVIDERS[name] for name in active}
+            with (
+                self.subTest(active=active),
+                self.settings(PROVIDERS=active, SOCIALACCOUNT_PROVIDERS=apps),
+            ):
+                self.assert_routes(active)
+                client = Client(enforce_csrf_checks=True)
+                csrf = self.assert_discovery(client, active)
+                for provider in SUPPORTED:
+                    login = f"/accounts/{provider}/login/"
+                    response = client.post(login, HTTP_X_CSRFTOKEN=csrf)
+                    if provider in active:
+                        self.assertEqual(response.status_code, 302)
+                        self.assertIn("state", parse_qs(urlparse(response.url).query))
+                    else:
+                        self.assertEqual(response.status_code, 404)
+                        self.assertNotIn("Location", response)
+                        result = client.get(login + "callback/", {"code": "fixture"})
+                        self.assertEqual(result.status_code, 404)
+                        self.assertNotIn("Location", result)
+        exchange.assert_not_called()
 
     @override_settings(PROVIDERS=("github", "google"))
     def test_missing_provider_is_detected(self):

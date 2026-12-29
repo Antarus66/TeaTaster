@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlparse
 
 from allauth.socialaccount.adapter import get_adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
+from config.social import PRODUCTION_PROVIDERS, PROVIDERS
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client
@@ -24,6 +25,8 @@ host = urlparse(origin).hostname
 assert host == "tea.example.test"
 assert settings.ALLOWED_HOSTS == [host] and not settings.DEBUG
 assert not settings.LOCAL_GITHUB_CALLBACK
+assert settings.PROVIDERS == PRODUCTION_PROVIDERS
+assert set(settings.SOCIALACCOUNT_PROVIDERS) == set(PRODUCTION_PROVIDERS)
 
 
 def client():
@@ -36,6 +39,32 @@ def write(browser, path, body, code=200, *, method="POST", **headers):
                     HTTP_X_CSRFTOKEN=browser.cookies["csrftoken"].value, **headers)
     assert response.status_code == code, response.status_code
     return response
+
+
+def provider_policy():
+    browser = client()
+    session = browser.get("/api/v2/session/").json()
+    discovery = browser.get(
+        "/api/v2/session/", HTTP_ACCEPT="application/vnd.tea-taster+json"
+    ).json()
+    assert discovery["data"]["feature_flags"] == session["feature_flags"]
+    assert {key: action["href"] for key, action in discovery["_actions"].items()} == {
+        "sign-in-" + name: f"/accounts/{name}/login/" for name in PRODUCTION_PROVIDERS
+    }
+    for provider in PROVIDERS:
+        enabled = provider in PRODUCTION_PROVIDERS
+        assert session["feature_flags"]["auth_" + provider] is enabled
+        if enabled:
+            continue
+        path = f"/accounts/{provider}/login/"
+        with patch.object(OAuth2Client, "get_access_token") as exchange:
+            request = {"next": "/", "csrfmiddlewaretoken": session["csrf"]}
+            start = browser.post(path, request, HTTP_ORIGIN=origin)
+            callback = browser.get(path + "callback/", {"code": "fixture", "state": "invalid"})
+            for response in (start, callback):
+                assert response.status_code == 404 and "Location" not in response
+            exchange.assert_not_called()
+        assert browser.get("/api/v2/session/").json()["user"] is None
 
 
 def oauth(provider):
@@ -233,10 +262,11 @@ def verify_data(initial=None, reviewed=None):
     return source_id([versions, stored["versions"], tasting.wheel_id, public["groups"]])
 
 
+provider_policy()
 if Tasting.objects.exists():
     fingerprint = verify_data()
 else:
-    for name in settings.PROVIDERS:
+    for name in PRODUCTION_PROVIDERS:
         oauth(name)
     fingerprint = exercise_data()
 print("Candidate application checks passed", fingerprint)

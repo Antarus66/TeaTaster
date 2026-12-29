@@ -60,6 +60,8 @@ test('negotiated examples cover both sides of each ownership and lifecycle trans
   const memberActions = ['create-tea', 'save-tasting', 'sign-out'];
   assert.deepEqual(actions(session), [
     guestActions,
+    ['sign-in-facebook', 'sign-in-github'],
+    [],
     memberActions,
     memberActions,
     memberActions,

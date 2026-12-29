@@ -231,6 +231,30 @@ class SiteChecks(unittest.TestCase):
             self.site.secrets()
         self.read.assert_not_called()
 
+    def test_stale_provider_references_fail_before_reading_any_secret(self):
+        from cloud import API_KEYS
+
+        self.site.reviewed(REV)
+        self.results["credentials"] = True
+        refs = dict(
+            origin="edge",
+            api=dict.fromkeys(API_KEYS, "api"),
+            journal=dict.fromkeys(
+                ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"),
+                "journal",
+            ),
+        )
+        self.profile["secrets"] = refs
+        for key in ("GOOGLE_ID", "GOOGLE_SECRET"):
+            refs["api"][key] = "disabled"
+            with self.subTest(key=key), self.assertRaisesRegex(
+                ValueError, "Invalid secret recipients"
+            ):
+                self.site.secrets()
+            self.read.assert_not_called()
+            del refs["api"][key]
+        self.assertEqual(set(self.site.secrets()["api"]), set(API_KEYS))
+
     def test_stale_job_or_wrong_version(self):
         for self.offset, self.version in [(-1, "5"), (1, "5"), (0, "6")]:
             with self.assertRaises(ValueError):

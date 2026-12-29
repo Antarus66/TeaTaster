@@ -22,6 +22,13 @@ Use the same URL for authorization and token exchange.
 
 ## Production provider inventory
 
+The table describes supported integrations. Only enabled providers have
+credentials or login forms. The [release flags](../../../../docs/feature-flags.md#sign-in-providers)
+enable GitHub and Facebook for the first release. Google remains available
+locally. Its production callback must reject requests without exchanging a
+code. Keep the disabled provider's existing records available for privacy
+requests. Never infer identity from another provider's email.
+
 Use the exact HTTPS `PUBLIC_ORIGIN` followed by the callback path above
 for both registration and token exchange. Use separate production apps.
 The deployment preflight rejects insecure origins, unexpected hosts,

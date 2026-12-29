@@ -4,6 +4,7 @@ from allauth.account.adapter import get_adapter as get_account_adapter
 from allauth.socialaccount.adapter import get_adapter
 from allauth.socialaccount.internal.flows.signup import complete_social_signup
 from allauth.socialaccount.models import SocialAccount, SocialLogin
+from django.conf import settings
 from django.contrib.auth import SESSION_KEY
 from django.contrib.sessions.models import Session
 from django.core.exceptions import PermissionDenied
@@ -20,6 +21,8 @@ def _binding(session):
 
 
 def start_registration(request, sociallogin):
+    if sociallogin.account.provider not in settings.PROVIDERS:
+        raise PermissionDenied
     session = request.session
     session.cycle_key()
     session.set_expiry(_SECONDS)
@@ -35,6 +38,20 @@ def start_registration(request, sociallogin):
     return destination
 
 
+def _available_provider(verified):
+    # Check before deserialization tries to resolve a disabled app.
+    if not isinstance(verified, dict):
+        return False
+    provider = verified.get("provider")
+    account = verified.get("account")
+    return (
+        isinstance(provider, dict)
+        and isinstance(account, dict)
+        and provider.get("id") in settings.PROVIDERS
+        and provider["id"] == account.get("provider")
+    )
+
+
 def pending_registration(request):
     attempt = request.session.get(_PENDING)
     if attempt is None:
@@ -46,6 +63,7 @@ def pending_registration(request):
         and attempt.get("binding") == _binding(request.session)
         and isinstance(attempt.get("issued"), (int, float))
         and 0 <= now().timestamp() - attempt["issued"] < _SECONDS
+        and _available_provider(attempt.get("verified"))
     ):
         return True
     request.session.pop(_PENDING)

@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 from edge import Edge
+from fixtures import AUTHENTICATION
 from policy_edge import documents, start_upstream, upstream_checks
 from rehearse import BUDGETS, Candidate, Deployment, HERE, ROOT
 from release import candidate as identity, hardening_decision as decision, hardening_template as template
@@ -39,7 +40,8 @@ def verify(candidate):
     """)
     edge = Edge(candidate)
     cases = start_upstream(candidate)
-    fixture = dict(port=candidate.config["HTTPS_PORT"], session=edge.session("owner").split("=")[1],
+    fixture = dict(port=candidate.config["HTTPS_PORT"], providers=AUTHENTICATION,
+                   session=edge.session("owner").split("=")[1],
                    id=int(candidate.sql("SELECT id FROM tea_tasting")))
     previous = None
     with subprocess.Popen(["node", str(HERE / "privacy.cjs")], cwd=ROOT / "frontend",

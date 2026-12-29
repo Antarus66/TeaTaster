@@ -13,11 +13,26 @@ import sys
 from journal import unique
 from launch import Deployment, ROOT
 from config.deployment import domain, production_host
+from config.social import PRODUCTION_PROVIDERS, PROVIDERS
+
+# Every supported provider needs protected evidence for its release state.
+ENABLED_LOGIN = (
+    "authorization", "token-exchange", "callback", "retry", "cancellation",
+    "invalid-state-denied", "repeat-login", "safe-return", "logout",
+)
+DISABLED_LOGIN = (
+    "sign-in-hidden", "login-post-denied", "callback-get-denied",
+    "no-token-exchange", "credentials-absent",
+)
+PROVIDER_CHECKS = {
+    f"staging-{name}": ENABLED_LOGIN if name in PRODUCTION_PROVIDERS else DISABLED_LOGIN
+    for name in PROVIDERS
+}
 
 CONTROLS = (
     "preflight-and-isolation", "runtime-grants", "restore-and-rollback", "readiness",
     "regression-tests", "deploy-warnings", "staging-tls-redirect-hsts", "staging-private-origins",
-    "staging-session-csrf", "staging-github", "staging-google", "staging-facebook",
+    "staging-session-csrf", *PROVIDER_CHECKS,
     "staging-browser-policy", "staging-staff-mfa-recovery", "staging-limits", "staging-alert-delivery",
 )
 
@@ -77,7 +92,10 @@ def hardening_template(identity):
     def row():
         return dict(candidate=digest(identity), owner="", timestamp="", evidence="", result="pending")
 
-    return dict(candidate=identity, checks={name: row() for name in CONTROLS}, approval=row())
+    checks = {name: row() for name in CONTROLS}
+    for name, cases in PROVIDER_CHECKS.items():
+        checks[name]["observations"] = dict.fromkeys(cases, "pending")
+    return dict(candidate=identity, checks=checks, approval=row())
 
 
 def timestamp(row, fingerprint, expected):
@@ -103,6 +121,9 @@ def hardening_decision(identity, record):
         return "Blocked by missing checklist"
     fingerprint = digest(identity)
     times = {key: timestamp(checks.get(key), fingerprint, "pass") for key in CONTROLS}
+    for name, cases in PROVIDER_CHECKS.items():
+        if times[name] and checks[name].get("observations") != dict.fromkeys(cases, "pass"):
+            times[name] = None
     missing = [key for key, when in times.items() if not when]
     if missing:
         return "Blocked by " + ", ".join(missing)
@@ -115,6 +136,7 @@ def hardening_decision(identity, record):
 # These observations supplement the original hardening controls. Only
 # protected records from the intended host count as staging evidence.
 STAGING = {
+    **PROVIDER_CHECKS,
     "staging-tls-redirect-hsts": (
         "https-redirect", "fixed-domain", "unknown-host-denied", "trusted-forwarding",
         "spoofed-forwarding-denied", "hsts-disposition",

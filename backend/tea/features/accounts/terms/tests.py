@@ -65,6 +65,30 @@ class PendingTests(TestCase):
         self.assertFalse(Tasting.objects.exists())
         self.assertFalse(TermsReceipt.objects.exists())
 
+    def test_disabled_provider_discards_pending_registration_before_lookup(self):
+        for provider in PROVIDERS:
+            verified_callback(self.client, provider, "/")
+            csrf = self.client.get(SESSION).json()["csrf"]
+            active = tuple(name for name in PROVIDERS if name != provider)
+            with (
+                self.subTest(provider=provider),
+                self.settings(
+                    PROVIDERS=active,
+                    SOCIALACCOUNT_PROVIDERS={name: PROVIDERS[name] for name in active},
+                ),
+                patch.object(adapters.SocialLogin, "deserialize") as deserialize,
+            ):
+                self.assertEqual(submit(self.client, csrf).status_code, 403)
+                deserialize.assert_not_called()
+                self.assertNotIn("tea_registration", self.client.session)
+                session = self.client.get(SESSION, HTTP_ACCEPT=MEDIA).json()
+                self.assertNotIn("terms", session["_links"])
+                self.assertNotIn("sign-in-" + provider, session["_actions"])
+                self.assertEqual(self.client.get(TERMS).status_code, 403)
+        self.assertFalse(User.objects.exists())
+        self.assertFalse(TermsReceipt.objects.exists())
+        self.assertFalse(SocialAccount.objects.exists())
+
     def test_fixed_timeout_and_rebound_session_discard_pending_data(self):
         instant = now()
         with patch.object(adapters, "now", return_value=instant):

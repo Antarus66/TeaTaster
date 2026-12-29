@@ -205,6 +205,24 @@ const successes = [
     200,
     [
       guest,
+      {
+        ...guest,
+        feature_flags: {
+          ...guest.feature_flags,
+          auth_github: true,
+          auth_google: false,
+          auth_facebook: true,
+        },
+      },
+      {
+        ...guest,
+        feature_flags: {
+          ...guest.feature_flags,
+          auth_github: false,
+          auth_google: false,
+          auth_facebook: false,
+        },
+      },
       { ...member, feature_flags: { tea_taster_probe: true } },
       { ...member, feature_flags: { tea_taster_probe: false, tasting_styles: true } },
       {
@@ -232,6 +250,9 @@ const successes = [
       { ...member, feature_flags: { tea_taster_probe: false, tasting_styles: 1 } },
       { ...member, feature_flags: { tea_taster_probe: true, tasting_styles: null } },
       { ...member, feature_flags: { tea_taster_probe: true, premium_wheels: 'true' } },
+      { ...guest, feature_flags: { tea_taster_probe: true, auth_github: 'true' } },
+      { ...guest, feature_flags: { tea_taster_probe: true, auth_google: 0 } },
+      { ...member, feature_flags: { tea_taster_probe: false, auth_facebook: null } },
     ],
     [
       '/user',
@@ -252,6 +273,9 @@ const successes = [
       '/feature_flags/tasting_styles',
       '/feature_flags/tasting_styles',
       '/feature_flags/premium_wheels',
+      '/feature_flags/auth_github',
+      '/feature_flags/auth_google',
+      '/feature_flags/auth_facebook',
     ],
   ),
   example(

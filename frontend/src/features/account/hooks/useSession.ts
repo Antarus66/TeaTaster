@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react';
 
+import type { SignInProvider } from '@/design-system';
 import type { Session, User } from '@/features/account/types/session';
 
 export const SessionContext = createContext<{
   // Undefined while resolving, null for a guest and User for a member.
   user: User | null | undefined;
   featureFlags?: Session['feature_flags'];
+  offeredProviders?: readonly SignInProvider[];
   failed: boolean;
   checking?: boolean;
   erased?: boolean;

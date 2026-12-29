@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from config.deployment import validate_config
-from config.social import PROVIDERS
+from config.social import PRODUCTION_PROVIDERS
 
 
 def registration_urls(config, manifest, *, preview):
@@ -44,7 +44,7 @@ def registration_urls(config, manifest, *, preview):
         "deletionInstructions": privacy,
         "callbacks": {
             provider: f"{origin}/accounts/{provider}/login/callback/"
-            for provider in PROVIDERS
+            for provider in PRODUCTION_PROVIDERS
         },
     }
 

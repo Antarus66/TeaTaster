@@ -228,7 +228,9 @@ The shared modal manages keyboard focus, dismissal and focus return. Decorative
 ink is hidden from assistive technology and yields on short viewports.
 
 `ProviderActions` presents Google, Facebook and GitHub in visual and keyboard
-order. Pass `label={(provider) => t('ui.provider', { provider })}` and
+order. Pass `enabled` with the available provider IDs to show a subset in
+the same order. Omit it for all three. An empty list renders no row.
+Pass `label={(provider) => t('ui.provider', { provider })}` and
 `onSelect` for the provider ID. Each 44 px target contains one 40 px white circle
 with a local [provider mark](assets/providers/). Google's light button includes
 its own outline. Use `--tt-color-provider-line` to match it on the other faces.
