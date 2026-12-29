@@ -146,6 +146,75 @@ CloudFront readback checks the store version around the admission read.
 See [GetKey](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudfront-keyvaluestore/client/get_key.html)
 and [DescribeKeyValueStore](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudfront-keyvaluestore/client/describe_key_value_store.html).
 
+## Private review and quota jobs
+
+Build `JOB` from [package.py](provider/package.py) and independently
+review its digest and three source hashes. The entrypoint is
+[`job.handler`](provider/job.py). Use one numbered target per operation
+and caller. Both controllers can request these checks and alerts. Restrict invocation
+to the corresponding controller execution role with IAM. Lambda receives
+the controller ARN in the request for matching only. It cannot authenticate
+the caller from that value. Deny direct invocation by the workflows.
+
+Supply these protected settings for each version.
+
+| Setting | Required value |
+| --- | --- |
+| `TEA_JOB_VERSION_ARN`, `TEA_CONTROLLER_VERSION_ARN` | Exact numbered job and caller ARNs in the same Frankfurt account |
+| `TEA_JOB_OPERATION`, `TEA_SERVICE` | One supported operation and the reviewed service name |
+| `TEA_REVISION`, `TEA_CONFIGURATION_SHA256` | Reviewed Git revision and `release.digest` of the deployed configuration |
+| `TEA_JOB_SOURCE_ARN`, `TEA_JOB_SOURCE_VERSION`, `TEA_JOB_SOURCE_SHA256` | SecureString under `/teawheel/jobs/`, positive parameter version and SHA-256 of the UTF-8 bytes of its value |
+| `TEA_RELEASE_BUCKET` | The approved private versioned evidence bucket |
+
+The protected record contains exactly `service`, `operation`, `revision`,
+`configuration`, `observed`, `expires` and `data`. Use integer UTC epoch
+seconds. Set a short validity period appropriate to the observation. Have
+an independent operator verify and refresh the source before it expires.
+Read the latest parameter on each call and compare its version and digest
+with the approved values. A replacement invalidates the old pin. Review
+and publish new numbered versions before using new inputs. For all jobs
+below except `reviewed`, append the active manifest revision and configuration
+digest to the listed arguments. Reject cross-release records before access.
+
+| Operation | Arguments | Required independent data and result |
+| --- | --- | --- |
+| `reviewed` | Full revision | The reviewed controller manifest, including the same expiry and configuration, approved prices and non-preview notices. Return that manifest after validation. |
+| `allowances` | None | Current storage, compute and transfer measurements with integer `used`, `projected` and `limit` values. Return the checked meters to the controller for alert handling. |
+| `alert` | `release.digest` of the nonempty warnings | The matching independent `meters` and a pinned Frankfurt SNS `topic` ARN. Recompute the warnings and send only meter names and levels. |
+| `credentials` | Rotation label and `release.digest` of the complete reference map | `credential_version` and `references` matching the protected profile. Compare every latest parameter ARN, version and SecureString type before returning true. |
+
+Grant only the alert role [SNS Publish](https://docs.aws.amazon.com/sns/latest/api/API_Publish.html)
+on that one topic. Verify its subscription and independently confirm actual
+receipt. A message ID proves only acceptance by SNS. On missing confirmation
+or unexpected levels stop preparation. Never send test traffic from CI.
+
+Install the matching provider layer with these jobs. The credential job
+uses [GetParameters](https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetParameters.html)
+in groups of up to ten with decryption off. Its role needs that action only for the referenced
+parameters. Grant decryption solely for the approved job record. Verify
+effective denials on the application keys. Never record the returned
+ciphertext. This verifies version metadata. Keep application access,
+actual rotation, secret delivery and canary tests separate.
+
+For replay protection allow only encrypted, conditional
+[PutObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html)
+under `job-nonces/<service>/<operation>/`. Require `If-None-Match: *`
+and AES256. Deny replacement, deletion and access to release records.
+Verify bucket ownership, versioning and public access blocks before use.
+The claim stores only a request digest. A failed read consumes the nonce.
+Retain markers beyond the request lifetime and check storage costs before
+activation. Requests must be younger than 30 seconds at entry and completion.
+Bound the job timeout below the controller's 20-second read timeout and
+measure real latency. An invalid request, replay, provider error or response
+over 65,536 bytes yields no success receipt. Do not retry automatically.
+
+**Still open for installation.** Verify IAM, KMS, the independent sources,
+quota collection, live timings, marker retention and the worker separately.
+The package rejects all other operations. Supply separate reviewed handlers
+for observations, closure and drain, backup and recovery checks,
+setup and its receipts, private startup, readiness, compatibility, authority
+and smoke tests. Keep release disabled until all required operations work.
+
 ## Registration and local rollback
 
 The prepare layer streams three files to a single disposable worker over
@@ -172,6 +241,7 @@ Run these from the root to inspect digests and repeat isolated checks.
     python3 -B deployment/provider/package.py
     python3 -B -m unittest discover -s testing/deployment -p test_provider_layer.py
     python3 -B -m unittest discover -s testing/deployment -p test_worker_ingress.py
+    python3 -B -m unittest discover -s testing/deployment -p test_private_jobs.py
 
 Review the complete source list before trusting digests. The build returns
 bytes in memory and prints only digests. The tests use local socket pairs, loopback TLS and simulated cloud clients. They do not prove network reachability or live IAM.

@@ -291,3 +291,36 @@ additional flag cases and all four provider combinations. The separate
 frontend and design runs covered 790 unit tests, 822 Storybook checks
 and 19 boards. The latest source check also passed after the tracking
 test adjustment. These local runs do not authorize deployment.
+
+## 29 December 2026 · private setup checks
+
+[PR 5](https://github.com/Antarus66/TeaTaster/pull/5) passed all seven
+[checks](https://github.com/Antarus66/TeaTaster/actions/runs/52595788111)
+at `9716f798`. The merge at `9c98bea6` has the same tree. This verifies
+the source for the private worker and operation map. It grants no cloud
+access. The isolated rehearsal on that source rejected interrupted imports,
+a missing removal event and an outdated watermark. The two replay passes
+completed and the temporary projects were removed.
+
+The combined follow-up passed 205 offline deployment tests, workflow policy
+and fifteen negative cases, lint and formatting for the changed Python
+files and all 49 strict OpenSpec validations. The checks cover the following
+parts of the six open changes.
+
+- Require the same closed gate version after draining writers and before
+  backup and setup. Bind the exact reviewed deployment before starting
+  a replacement. Reject a changed version or missing readback.
+- Match the review, quota, alert and credential jobs to the active release.
+  Reject stale references and replays. Use a fixed notification destination.
+  The other fifteen operations still need protected implementations.
+- Check independent recovery alarms, archive age, inventory and the expiry
+  policy for current and historical S3 versions. Keep schedules disabled.
+- Verify isolated staff challenge, revocation and expiry behavior. The
+  protected entry broker and operator enrollment remain open.
+- Exercise GitHub-only session discovery and disabled sign-in denials with
+  fixtures. Real browser and provider observations require the closed host.
+
+None of these results substitutes for live account permissions, alert
+delivery, spending approval, a protected restore or release authority.
+Keep the preview profile and both release actions disabled. Leave DNS and
+mail signing at the current provider pending a separate decision.

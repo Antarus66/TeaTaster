@@ -1,4 +1,4 @@
-"""Reproducible, allowlisted layer and worker packages for offline review."""
+"""Reproducible, allowlisted layer, job and worker packages for offline review."""
 
 import hashlib
 from io import BytesIO
@@ -11,6 +11,11 @@ ROOT = Path(__file__).resolve().parents[2]
 LAYER = {
     f"python/tea_host/{name}.py": f"deployment/provider/tea_host/{name}.py"
     for name in ("__init__", "authority_checks", "site", "worker")
+}
+JOB = {
+    "job.py": "deployment/provider/job.py",
+    "costs.py": "deployment/costs.py",
+    "journal.py": "deployment/journal.py",
 }
 WORKER = {
     "receiver.py": "deployment/provider/receiver.py",
@@ -47,6 +52,7 @@ if __name__ == "__main__":
             dict(
                 layer=build(ROOT, LAYER)[1],
                 worker=build(ROOT, WORKER)[1],
+                job=build(ROOT, JOB)[1],
                 controller=hashlib.sha256(package(ROOT)).hexdigest(),
             ),
             indent=2,

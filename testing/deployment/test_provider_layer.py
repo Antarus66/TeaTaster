@@ -2,6 +2,7 @@
 
 from io import BytesIO
 import hashlib
+import json
 import sys
 import unittest
 from unittest.mock import Mock, patch
@@ -214,7 +215,7 @@ class SiteChecks(unittest.TestCase):
             host="tea.example.test",
             deployment="d" * 64,
             mode=mode,
-            expires=1050,
+            **({} if mode == "closed" else {"expires": 1050}),
         )
         self.edge.get_key.return_value = {"Value": json.dumps(value)}
 
@@ -259,6 +260,7 @@ class SiteChecks(unittest.TestCase):
         self.assertEqual(set(self.site.secrets()["api"]), set(API_KEYS))
 
     def test_stale_job_or_wrong_version(self):
+        self.site.reviewed(REV)
         for self.offset, self.version in [(-1, "5"), (1, "5"), (0, "6")]:
             with self.assertRaises(ValueError):
                 self.site.allowances()
@@ -268,6 +270,9 @@ class SiteChecks(unittest.TestCase):
 
     def test_gate_race_and_failed_setup(self):
         self.assertFalse(self.site.verify_backup({}))
+        with self.assertRaises(ValueError):
+            self.site.setup("provision", "image", "digest", "12")
+        self.prepare_closed()
         self.assertFalse(self.site.setup("provision", "image", "digest", "12"))
         self.assertFalse(self.site.verify_recovery({}))
         self.gate("open")
@@ -277,6 +282,100 @@ class SiteChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.site.gate()
         self.edge.put_key.assert_not_called()
+
+    def prepare_closed(self):
+        self.results.update(drain=True, private_start=True)
+        host = self.profile["config"]["host"]
+        candidate = "a" * 64
+        self.profile["config"]["deployment"] = candidate
+        self.site.manifest = self.row | dict(deployment=candidate, host=host)
+        self.start = self.aws["lightsail"].create_container_service_deployment
+        self.start.return_value = {"containerService": {"containerServiceName": "tea"}}
+        self.assertTrue(self.site.close_and_drain("tea"))
+        env = dict(PUBLIC_HOST=host, TEA_DEPLOYMENT=candidate)
+        return dict(serviceName="tea", containers=dict(gateway=dict(environment=env)))
+
+    def test_changed_gate_blocks_backup_and_setup_before_mutation(self):
+        self.prepare_closed()
+        for change in (0, 4):
+            for operation, args in [
+                (self.site.backup, ("123",)),
+                (self.site.setup, ("migrate", "image", "digest", "12")),
+            ]:
+                self.client.invoke.reset_mock()
+                self.edge.describe_key_value_store.side_effect = [
+                    {"ETag": "1"}
+                ] * change + [{"ETag": "2"}] * 2
+                with self.assertRaises(ValueError):
+                    operation(*args)
+                self.assertEqual(
+                    [
+                        json.loads(call.kwargs["Payload"])["operation"]
+                        for call in self.client.invoke.call_args_list
+                    ],
+                    ["fenced"] if change else [],
+                )
+
+    def test_prepare_binds_closed_deployment_before_start_and_consumes_drain(self):
+        desired = self.prepare_closed()
+
+        def change(**args):
+            self.start.assert_not_called()
+            self.assertEqual(args["IfMatch"], "1")
+            self.assertEqual(args["Key"], "admission")
+            self.assertEqual(args["KvsARN"], self.profile["edge"])
+            self.assertEqual(
+                json.loads(args["Value"]),
+                dict(
+                    version=1,
+                    host="tea.example.test",
+                    deployment="a" * 64,
+                    mode="closed",
+                ),
+            )
+            self.edge.get_key.return_value = {"Value": args["Value"]}
+            self.edge.describe_key_value_store.return_value = {"ETag": "2"}
+            return {"ETag": "2"}
+
+        self.edge.put_key.side_effect = change
+        self.assertTrue(self.site.start_private(desired))
+        with self.assertRaises(ValueError):
+            self.site.start_private(desired)
+        self.start.assert_called_once_with(**desired)
+        self.edge.put_key.assert_called_once()
+
+    def test_prepare_rejects_changed_gate_or_gateway_before_write(self):
+        desired = self.prepare_closed()
+        env = desired["containers"]["gateway"]["environment"]
+        with patch.dict(env, TEA_DEPLOYMENT="b" * 64), self.assertRaises(ValueError):
+            self.site.start_private(desired)
+        self.edge.describe_key_value_store.return_value = {"ETag": "changed"}
+        with self.assertRaises(ValueError):
+            self.site.start_private(desired)
+        self.edge.put_key.assert_not_called()
+        self.start.assert_not_called()
+
+    def test_unconfirmed_closed_write_cannot_start_service(self):
+        desired = self.prepare_closed()
+        self.edge.put_key.return_value = {"ETag": "2"}
+        with self.assertRaises(ValueError):
+            self.site.start_private(desired)
+        self.start.assert_not_called()
+
+    def test_no_drain_receipt_from_a_changed_or_malformed_closed_gate(self):
+        self.results.update(drain=True)
+        self.gate("test")
+        raw = json.loads(self.edge.get_key.return_value["Value"])
+        for drift in (
+            dict(mode="closed"),
+            dict(mode="closed", version=True),
+            dict(mode="closed", deployment="unbound"),
+        ):
+            self.edge.get_key.return_value = {"Value": json.dumps(raw | drift)}
+            with self.assertRaises(ValueError):
+                self.site.close_and_drain("tea")
+        self.edge.put_key.assert_not_called()
+        self.client.invoke.assert_not_called()
 
     def test_validate_all_targets_before_connecting(self):
         from provider.tea_host.site import Site
@@ -322,6 +421,7 @@ class SiteChecks(unittest.TestCase):
         self.read.assert_not_called()
 
     def test_selected_targets_cannot_change_after_validation(self):
+        self.site.reviewed(REV)
         original = self.profile["jobs"]["allowances"]
         self.profile["jobs"]["allowances"] = FUNCTION + "tea-job-other:5"
         self.site.allowances()

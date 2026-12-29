@@ -70,6 +70,7 @@ class Site:
         self.lightsail = client("lightsail")
         self.manifest = None
         self._worker = None
+        self._drained = None
 
     @property
     def worker(self):
@@ -103,6 +104,7 @@ class Site:
             data = stream.read(65537)
         require(len(data) <= 65536)
         row = json.loads(data, object_pairs_hook=unique)
+        require(set(row) == {"request", "observed", "result"})
         require(row["request"] == digest(request))
         require(
             type(row["observed"]) is int
@@ -135,21 +137,33 @@ class Site:
         require(config["canary_verified"] is True)
         return config
 
+    def _reviewed_job(self, operation, *args):
+        require(self.manifest is not None and time.time() < self.manifest["expires"])
+        return self.job(
+            operation, *args, self.manifest["revision"], self.manifest["configuration"]
+        )
+
     def secrets(self):
         require(self.manifest is not None and time.time() < self.manifest["expires"])
-        require(self.job("credentials", self.manifest["credential_version"]) is True)
-        refs = self.profile["secrets"]
+        refs = self.profile.get("secrets")
+        require(isinstance(refs, dict) and set(refs) == {"origin", "api", "journal"})
         validate_secret_names(refs)
+        require(
+            self._reviewed_job(
+                "credentials", self.manifest["credential_version"], digest(refs)
+            )
+            is True
+        )
         result = {"origin": self.read(refs["origin"])}
         for group in ("api", "journal"):
             result[group] = {name: self.read(ref) for name, ref in refs[group].items()}
         return result
 
     def allowances(self):
-        return self.job("allowances")
+        return self._reviewed_job("allowances")
 
     def alert(self, alerts):
-        return self.job("alert", alerts) is True
+        return self._reviewed_job("alert", digest(alerts)) is True
 
     def gate(self):
         def version():
@@ -160,7 +174,10 @@ class Site:
         state = json.loads(row["Value"], object_pairs_hook=unique)
         require(bool(etag) and etag == version())
         require(
-            state["version"] == 1 and state["host"] == self.profile["config"]["host"]
+            type(state["version"]) is int
+            and state["version"] == 1
+            and state["host"] == self.profile["config"]["host"]
+            and re.fullmatch("[a-f0-9]{64}", state["deployment"]) is not None
         )
         require(state["mode"] in ("closed", "test", "opening", "open"))
         return state, etag
@@ -188,9 +205,24 @@ class Site:
 
     def close_and_drain(self, service):
         require(service == self.service)
+        self._drained = None
         current, _ = self.gate()
         self.emergency_close(current["deployment"])
-        return self.job("drain", current["deployment"]) is True and self.fenced()
+        closed, etag = self.gate()
+        require(
+            closed
+            == dict(
+                version=1,
+                host=current["host"],
+                deployment=current["deployment"],
+                mode="closed",
+            )
+        )
+        if self.job("drain", closed["deployment"]) is not True or not self.fenced():
+            return False
+        require(self.gate() == (closed, etag))
+        self._drained = (closed, etag)
+        return True
 
     def fenced(self):
         state, _ = self.gate()
@@ -199,8 +231,13 @@ class Site:
             and self.job("fenced", state["deployment"]) is True
         )
 
+    def _require_drain(self):
+        require(self.prepare and self._drained is not None)
+        require(self.gate() == self._drained and self.fenced())
+        require(self.gate() == self._drained)
+
     def backup(self, run):
-        require(self.prepare and self.fenced())
+        self._require_drain()
         return self.job("backup", run)
 
     def verify_empty(self, database):
@@ -210,7 +247,8 @@ class Site:
         return self.prepare and self.job("verify_backup", receipt) is True
 
     def setup(self, job, image, image_digest, run):
-        require(self.prepare and job in ("provision", "migrate") and self.fenced())
+        require(job in ("provision", "migrate"))
+        self._require_drain()
         return self.job(job, image, image_digest, run) is True
 
     def start_private(self, desired):
@@ -218,6 +256,30 @@ class Site:
             self.prepare and desired["serviceName"] == self.service and self.fenced()
         )
         require(self.manifest is not None and time.time() < self.manifest["expires"])
+        candidate = self.manifest["deployment"]
+        gateway = desired["containers"]["gateway"]["environment"]
+        require(
+            re.fullmatch("[a-f0-9]{64}", candidate) is not None
+            and gateway["TEA_DEPLOYMENT"] == candidate == self.config()["deployment"]
+            and gateway["PUBLIC_HOST"] == self.manifest["host"] == self.config()["host"]
+        )
+        # Consume the exact closed version that survived the writer drain.
+        closed, etag = self.gate()
+        require(self._drained == (closed, etag))
+        self._drained = None
+        replacement = closed | {"deployment": candidate}
+        if replacement != closed:
+            updated = self.edge.put_key(
+                KvsARN=self.arn,
+                Key="admission",
+                IfMatch=etag,
+                Value=json.dumps(replacement, separators=(",", ":")),
+            )["ETag"]
+            require(bool(updated) and updated != etag)
+            etag = updated
+        require(self.gate() == (replacement, etag))
+        require(self.fenced() and self.gate() == (replacement, etag))
+        require(time.time() < self.manifest["expires"])
         response = self.lightsail.create_container_service_deployment(**desired)
         require(response["containerService"]["containerServiceName"] == self.service)
         return self.job("private_start", self.manifest["deployment"]) is True

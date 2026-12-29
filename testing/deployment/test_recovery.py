@@ -136,34 +136,34 @@ class Copies(unittest.TestCase):
             verified_copy(s3, "bucket", DATABASE, receipt, NOW)
         s3.delete_object.assert_not_called()
 
+    def record_drill(self, copy, age):
+        self.items["drills/test"] = json.dumps(
+            dict(
+                created=(NOW - timedelta(days=age)).isoformat(),
+                database=DATABASE,
+                seconds=5,
+                image=IMAGE,
+                snapshot_verified=True,
+                runtime_verified=True,
+                replays=2,
+                sessions=0,
+                verified_at=(NOW - timedelta(days=age)).isoformat(),
+                head_version="version",
+                watermark=0,
+                journal_sha256=hashlib.sha256(b"").hexdigest(),
+                run=copy["run"],
+            )
+        ).encode()
+
     @patch("recovery.inspect", return_value=sorted(REQUIRED))
     def test_monitor_uses_independent_time(self, inspect):
         copy = backup(self.s3, "bucket", DATABASE, sample(b"sample"), NOW)
 
-        def record(age):
-            self.items["drills/test"] = json.dumps(
-                dict(
-                    created=(NOW - timedelta(days=age)).isoformat(),
-                    database=DATABASE,
-                    seconds=5,
-                    image=IMAGE,
-                    snapshot_verified=True,
-                    runtime_verified=True,
-                    replays=2,
-                    sessions=0,
-                    verified_at=(NOW - timedelta(days=age)).isoformat(),
-                    head_version="version",
-                    watermark=0,
-                    journal_sha256=hashlib.sha256(b"").hexdigest(),
-                    run=copy["run"],
-                )
-            ).encode()
-
         with self.assertRaises(ValueError):
             fresh(self.s3, "bucket", DATABASE, NOW)
-        record(33)
+        self.record_drill(copy, 33)
         self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
-        record(1)
+        self.record_drill(copy, 1)
         head = self.s3.head_object.side_effect
         self.s3.head_object.side_effect = lambda **kw: {
             k: v for k, v in head(**kw).items() if k != "ServerSideEncryption"
@@ -179,6 +179,30 @@ class Copies(unittest.TestCase):
         )
         self.items[copy["key"]] = b"altered"
         self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
+
+    @patch("recovery.inspect", return_value=sorted(REQUIRED))
+    def test_monitor_rejects_stale_archive_and_malformed_inventory(self, inspect):
+        copy = backup(self.s3, "bucket", DATABASE, sample(b"copy"), NOW)
+        self.record_drill(copy, 1)
+        for hours in (-48, -26, 1):
+            self.modified = NOW + timedelta(hours=hours)
+            self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
+        self.modified = NOW
+        for changes in (
+            dict(migrations=[None]),
+            dict(migrations=["0016_terms", "0016_terms"]),
+            dict(migrations=["0016_terms", "0001_initial"]),
+            dict(tables="tea_termsreceipt"),
+            dict(tables=["tea_termsreceipt"]),
+            dict(postgres=17.0),
+            dict(version=1),
+            dict(bytes=4.0),
+        ):
+            with self.subTest(changes=changes):
+                self.items[f"receipts/{copy['run']}.json"] = json.dumps(
+                    copy | changes
+                ).encode()
+                self.assertFalse(fresh(self.s3, "bucket", DATABASE, NOW))
 
     def test_reject_unsafe_storage(self):
         self.s3.get_bucket_versioning.return_value = {}
