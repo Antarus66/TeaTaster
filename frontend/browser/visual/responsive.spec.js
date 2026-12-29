@@ -26,34 +26,32 @@ const sizes = [
 
 async function fit(page, width, height, workspace = false) {
   await page.setViewportSize({ width, height });
-  await page.evaluate(
-    () =>
-      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
-  );
-  const overflow = await page.evaluate(() => ({
-    x: document.documentElement.scrollWidth - innerWidth,
-    y: document.documentElement.scrollHeight - innerHeight,
-    outside: Array.from(
-      document.querySelectorAll(
-        'button, input, select, textarea, .pill, .panel, .record, .teaRow, .preview, .hint, .drawer, .account, svg[data-aroma-wheel]',
-      ),
+  // The wheel previews repaint after their ResizeObserver measures the new card sizes.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => ({
+          x: document.documentElement.scrollWidth - innerWidth,
+          y: document.documentElement.scrollHeight - innerHeight,
+          outside: Array.from(
+            document.querySelectorAll(
+              'button, input, select, textarea, .pill, .panel, .record, .teaRow, .preview, .hint, .drawer, .account, svg[data-aroma-wheel]',
+            ),
+          )
+            .filter((n) => {
+              const r = n.getBoundingClientRect();
+
+              return (
+                r.width &&
+                !n.closest('.filters>div,[aria-hidden=true] .drawer,.MuiModal-hidden') &&
+                (r.left < -1 || r.right > innerWidth + 1)
+              );
+            })
+            .map((n) => n.outerHTML.slice(0, 100)),
+        })),
+      { message: 'Layout fits at ' + width + ' × ' + height },
     )
-      .filter((n) => {
-        const r = n.getBoundingClientRect();
-
-        return (
-          r.width &&
-          !n.closest('.filters>div,[aria-hidden=true] .drawer,.MuiModal-hidden') &&
-          (r.left < -1 || r.right > innerWidth + 1)
-        );
-      })
-      .map((n) => n.outerHTML.slice(0, 100)),
-  }));
-  expect(overflow.x, width + ' document width').toBe(0);
-
-  if (workspace) expect(overflow.y, height + ' workspace height').toBe(0);
-
-  expect(overflow.outside, 'outside ' + width).toEqual([]);
+    .toMatchObject({ x: 0, outside: [], ...(workspace ? { y: 0 } : {}) });
 }
 
 async function box(locator, expected) {

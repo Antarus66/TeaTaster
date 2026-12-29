@@ -146,10 +146,12 @@ async function guest(state, { mode, session, providers }, provider, header) {
   phase = 'guest';
   const { page, t, phone } = state;
   await visit(state, '/', mode);
-  await expect(wheel(page)).toBeVisible();
+  const sample = page.locator('[data-guest-journey]');
+  await expect(sample.locator('canvas')).toHaveCount(3);
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => [...document.fonts].some(font => font.status === 'loaded')));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-size', phone ? '34px' : '48px');
+  const heading = sample.getByRole('heading', { level: 1, name: t.guestLanding.titles0 });
+  await expect(heading).toHaveCSS('font-size', phone ? '27.3px' : '54.9px');
   phase = 'sign-in';
   const signIn = button(page, t.navbar.signin);
   await signIn.click();
@@ -162,7 +164,7 @@ async function guest(state, { mode, session, providers }, provider, header) {
   await page.keyboard.press('Escape');
   await expect(signIn).toBeFocused();
   phase = 'client-navigation';
-  await button(page, t.degustation['start-degustation']).click();
+  await button(page, t.guestLanding.start).click();
   await page.waitForURL('**/new-degustation');
   await expect(wheel(page)).toBeVisible();
   await expect(page.locator('style[data-n-href]').first()).toBeAttached();
@@ -314,7 +316,7 @@ async function matrix(browser, fixture, held) {
   const { mode } = fixture;
   if (held) {
     phase = 'previous-document';
-    await button(held.page, held.t.degustation['start-degustation']).click();
+    await button(held.page, held.t.guestLanding.start).click();
     await held.page.waitForURL('**/new-degustation');
     await expect(wheel(held.page)).toBeVisible();
     await check(held);
