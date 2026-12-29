@@ -1,5 +1,14 @@
 # Tea Taster agent instructions
 
+## Branches, worktrees and pull requests
+
+1. Give each task its own Git branch and separate worktree before making any
+   changes. Do all work for that task in its worktree. Leave the main checkout
+   and other tasks' branches and worktrees untouched.
+2. When the work is complete, run the applicable checks, commit the task's
+   changes, push the branch and open a pull request against `main`. Include
+   the pull request link and verification results in the handoff.
+
 ## Design system first
 
 These rules apply across the repository to every user-visible UI change, including
