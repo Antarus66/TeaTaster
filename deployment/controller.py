@@ -65,6 +65,7 @@ class Controls:
                         or self.manifest["charges_approved"] is not True
                     ):
                         raise ValueError("Cost review required")
+                    self.site.bind_decision(self.event)
                     self.check_capacity()
                     self.validate_config()
                     yield

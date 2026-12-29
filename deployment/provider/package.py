@@ -13,6 +13,7 @@ LAYER = {
     for name in ("__init__", "authority_checks", "site", "worker")
 }
 JOB = {
+    "relay.py": "deployment/provider/relay.py",
     "edge_jobs.py": "deployment/provider/edge_jobs.py",
     "recovery_jobs.py": "deployment/provider/recovery_jobs.py",
     "monitor.py": "deployment/monitor.py",

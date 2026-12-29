@@ -71,6 +71,7 @@ class Site:
         self.manifest = None
         self._worker = None
         self._drained = None
+        self.run = None
 
     @property
     def worker(self):
@@ -203,6 +204,32 @@ class Site:
             )
         return True
 
+    def bind_decision(self, event):
+        require(self.run is None and self.manifest is not None)
+        require(event["revision"] == self.manifest["revision"])
+        require(
+            event["action"]
+            == ("prepare" if self.prepare else self.manifest["operation"])
+        )
+        require(re.fullmatch("[1-9][0-9]*", event["run"]) is not None)
+        self.run = event["run"]
+
+    def _maintenance(self, operation, *args):
+        require(self.run is not None and self.prepare)
+        self._require_drain()
+        deadline = time.monotonic() + 180
+        result = self._reviewed_job(operation, "submit", self.run, *args)
+        require(result == "pending")
+        while time.monotonic() < deadline:
+            time.sleep(3)
+            require(self.gate() == self._drained)
+            result = self._reviewed_job(operation, "poll", self.run, *args)
+            if result != "pending":
+                require(time.monotonic() < deadline)
+                self._require_drain()
+                return result
+        raise ValueError("Private operation timed out")
+
     def close_and_drain(self, service):
         require(service == self.service)
         self._drained = None
@@ -218,7 +245,10 @@ class Site:
                 mode="closed",
             )
         )
-        if self.job("drain", closed["deployment"]) is not True or not self.fenced():
+        if (
+            self._reviewed_job("drain", self.run, closed["deployment"]) is not True
+            or not self.fenced()
+        ):
             return False
         require(self.gate() == (closed, etag))
         self._drained = (closed, etag)
@@ -237,19 +267,19 @@ class Site:
         require(self.gate() == self._drained)
 
     def backup(self, run):
-        self._require_drain()
-        return self.job("backup", run)
+        require(run == self.run)
+        return self._maintenance("backup", run)
 
     def verify_empty(self, database):
-        return self.prepare and self.job("empty", database) is True
+        return self.prepare and self._maintenance("empty", database) is True
 
     def verify_backup(self, receipt):
         return self.prepare and self._reviewed_job("verify_backup", receipt) is True
 
     def setup(self, job, image, image_digest, run):
         require(job in ("provision", "migrate"))
-        self._require_drain()
-        return self.job(job, image, image_digest, run) is True
+        require(run == self.run)
+        return self._maintenance(job, image, image_digest, run) is True
 
     def start_private(self, desired):
         require(

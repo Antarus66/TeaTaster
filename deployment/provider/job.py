@@ -15,11 +15,12 @@ from costs import estimate, pressure
 from journal import unique
 
 if __package__:
-    from . import inspection, edge_jobs, recovery_jobs
+    from . import inspection, edge_jobs, recovery_jobs, relay
 else:
     import inspection
     import edge_jobs
     import recovery_jobs
+    import relay
 
 HEX = r"[a-f0-9]{64}"
 LABEL = r"[a-zA-Z0-9._-]{1,80}"
@@ -204,7 +205,15 @@ def authority(record, args, client, account):
 
 
 # A job version has exactly one operation. Unknown operations have no fallback.
+RUN = r"[1-9][0-9]*"
+TASK = ("submit|poll", RUN)
+SETUP = (*TASK, r":[a-z][a-z0-9-]{0,50}\.api\.[1-9][0-9]*", "sha256:" + HEX, RUN)
 OPERATIONS = {
+    "backup": ((*TASK, RUN), relay.relay),
+    "empty": ((*TASK, HEX), relay.relay),
+    "provision": (SETUP, relay.relay),
+    "migrate": (SETUP, relay.relay),
+    "drain": ((RUN, HEX), relay.drain),
     "reviewed": ((r"[a-f0-9]{40}",), reviewed),
     "allowances": ((), allowances),
     "alert": ((HEX,), alert),

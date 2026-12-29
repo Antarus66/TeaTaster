@@ -274,7 +274,8 @@ class SiteChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.site.setup("provision", "image", "digest", "12")
         self.prepare_closed()
-        self.assertFalse(self.site.setup("provision", "image", "digest", "12"))
+        with self.assertRaises(ValueError):
+            self.site.setup("provision", "image", "digest", "12")
         self.assertFalse(self.site.verify_recovery({}))
         self.gate("open")
         with self.assertRaises(ValueError):
@@ -290,6 +291,7 @@ class SiteChecks(unittest.TestCase):
         candidate = "a" * 64
         self.profile["config"]["deployment"] = candidate
         self.site.manifest = self.row | dict(deployment=candidate, host=host)
+        self.site.bind_decision(dict(revision=REV, action="prepare", run="12"))
         self.start = self.aws["lightsail"].create_container_service_deployment
         self.start.return_value = {"containerService": {"containerServiceName": "tea"}}
         self.assertTrue(self.site.close_and_drain("tea"))
@@ -300,7 +302,7 @@ class SiteChecks(unittest.TestCase):
         self.prepare_closed()
         for change in (0, 4):
             for operation, args in [
-                (self.site.backup, ("123",)),
+                (self.site.backup, ("12",)),
                 (self.site.setup, ("migrate", "image", "digest", "12")),
             ]:
                 self.client.invoke.reset_mock()
@@ -316,6 +318,35 @@ class SiteChecks(unittest.TestCase):
                     ],
                     ["fenced"] if change else [],
                 )
+
+    def test_maintenance_submits_once_and_checks_gate_before_poll(self):
+        self.prepare_closed()
+        self.results["migrate"] = "pending"
+        with patch(
+            "provider.tea_host.site.time.sleep",
+            side_effect=lambda t: self.results.update(migrate=True),
+        ):
+            self.assertTrue(self.site.setup("migrate", "image", "digest", "12"))
+        requests = [
+            json.loads(c.kwargs["Payload"]) for c in self.client.invoke.call_args_list
+        ]
+        self.assertEqual(
+            [r["args"][:2] for r in requests if r["operation"] == "migrate"],
+            [["submit", "12"], ["poll", "12"]],
+        )
+        self.results["backup"] = "pending"
+        with (
+            patch(
+                "provider.tea_host.site.time.sleep",
+                side_effect=lambda t: self.gate("open"),
+            ),
+            self.assertRaises(ValueError),
+        ):
+            self.site.backup("12")
+        with self.assertRaises(ValueError):
+            self.site.backup("13")
+        with self.assertRaises(ValueError):
+            self.site.bind_decision(dict(revision=REV, action="prepare", run="13"))
 
     def test_prepare_binds_closed_deployment_before_start_and_consumes_drain(self):
         desired = self.prepare_closed()

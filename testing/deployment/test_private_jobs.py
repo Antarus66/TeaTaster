@@ -568,6 +568,7 @@ class PrivateJobChecks(unittest.TestCase):
                     "journal.py",
                     "authority_checks.py",
                     "authority.py",
+                    "relay.py",
                     "edge_jobs.py",
                     "recovery_jobs.py",
                     "monitor.py",
