@@ -152,11 +152,18 @@ The prepare layer streams three files to a single disposable worker over
 TLS. Pin the private host and certificate_sha256 and give this worker
 one 64-character random hex ticket via a versioned parameter reference.
 Use a fresh worker, ticket and empty daemon per attempt. Limit transport
-to the private network. The worker launcher must accept exactly one
-authenticated TLS connection, pass it to receiver.receive with the expected
-service, ticket and teardown callback, and enforce an independent hard
-lifetime. No listener or background job is installed by local tests.
-Require destroy on abrupt termination as well as receiver completion.
+to the private network. The trusted launcher must supply a prebound private listener and a server
+TLS context with the reviewed certificate and key. Call
+`receiver.serve_once(listener, context, service, ticket, destroy)`. It
+accepts one private peer, closes the listener, requires TLS 1.2 or newer
+and passes the session to `receive`. The client checks
+the server certificate. The receiver checks the one-use ticket before
+loading any image. Limit network ingress to the controller separately.
+The controller closes the connection on every registration outcome.
+The worker calls the teardown callback once on normal exit or a handled
+failure. Enforce an independent hard lifetime and destruction after
+abrupt termination. A local callback cannot cover a killed process.
+No persistent listener or background job is installed by local tests.
 The worker owns Docker and restricted Lightsail registration. Keep both
 out of the Lambda layer. The controller reads the registry independently.
 
@@ -164,10 +171,10 @@ Run these from the root to inspect digests and repeat isolated checks.
 
     python3 -B deployment/provider/package.py
     python3 -B -m unittest discover -s testing/deployment -p test_provider_layer.py
+    python3 -B -m unittest discover -s testing/deployment -p test_worker_ingress.py
 
 Review the complete source list before trusting digests. The build returns
-bytes in memory and prints only digests. The tests use local socket pairs
-and simulated clients. They do not prove network reachability or live IAM.
+bytes in memory and prints only digests. The tests use local socket pairs, loopback TLS and simulated cloud clients. They do not prove network reachability or live IAM.
 Retain approved bytes and their digests separately. If a candidate differs,
 discard it and restore the prior verified controller and layer pair in a
 clean directory. Recheck imports, disabled dispatch and the version pin.

@@ -67,8 +67,7 @@ class AuthorityChecks(unittest.TestCase):
                     protected_branches=False, custom_branch_policies=True
                 ),
             ),
-            path
-            + "/deployment-branch-policies?per_page=100": dict(
+            path + "/deployment-branch-policies?per_page=100": dict(
                 total_count=1, branch_policies=[dict(name="main", type="branch")]
             ),
         }
@@ -109,9 +108,10 @@ class AuthorityChecks(unittest.TestCase):
             lambda: "https://api.github.com/repos/Antarus66/TeaTaster/collaborators"
         )
         response.headers = {"Link": "next"}
-        with patch.object(
-            auth.github, "request", return_value=response
-        ), self.assertRaises(ValueError):
+        with (
+            patch.object(auth.github, "request", return_value=response),
+            self.assertRaises(ValueError),
+        ):
             auth.read("collaborators")
 
     def test_versioned_parameter(self):
@@ -249,8 +249,9 @@ class SiteChecks(unittest.TestCase):
         self.profile["secrets"] = refs
         for key in ("GOOGLE_ID", "GOOGLE_SECRET", "FACEBOOK_ID", "FACEBOOK_SECRET"):
             refs["api"][key] = "disabled"
-            with self.subTest(key=key), self.assertRaisesRegex(
-                ValueError, "Invalid secret recipients"
+            with (
+                self.subTest(key=key),
+                self.assertRaisesRegex(ValueError, "Invalid secret recipients"),
             ):
                 self.site.secrets()
             self.read.assert_not_called()
@@ -364,9 +365,11 @@ class TransferChecks(unittest.TestCase):
         self.worker.session = left
         self.addCleanup(left.close)
         destroy = Mock()
-        with patch("provider.receiver.ImageWorker") as worker, ThreadPoolExecutor(
-            1
-        ) as pool, TemporaryDirectory() as folder:
+        with (
+            patch("provider.receiver.ImageWorker") as worker,
+            ThreadPoolExecutor(1) as pool,
+            TemporaryDirectory() as folder,
+        ):
             task = pool.submit(receive, right, "tea", self.ticket, destroy)
             left.sendall(self.ticket.encode())
             try:
@@ -407,8 +410,9 @@ class TransferChecks(unittest.TestCase):
             self.ticket.encode() + json.dumps(row).encode() + b"\ntest"
         )
         destroy = Mock()
-        with patch("provider.receiver.ImageWorker") as worker, self.assertRaises(
-            ValueError
+        with (
+            patch("provider.receiver.ImageWorker") as worker,
+            self.assertRaises(ValueError),
         ):
             receive(session, "tea", self.ticket, destroy)
         worker.return_value.load_verified.assert_not_called()
@@ -571,9 +575,10 @@ class FactoryChecks(unittest.TestCase):
         self.profile["bucket"] = "wrong"
         with self.assertRaises(ValueError):
             bindings()
-        with patch.dict(
-            "os.environ", AWS_LAMBDA_FUNCTION_VERSION="4"
-        ), self.assertRaises(ValueError):
+        with (
+            patch.dict("os.environ", AWS_LAMBDA_FUNCTION_VERSION="4"),
+            self.assertRaises(ValueError),
+        ):
             bindings()
         self.assertEqual(self.ssm.get_parameter.call_count, 3)
 
@@ -589,9 +594,13 @@ class FactoryChecks(unittest.TestCase):
             del self.profile["jobs"][missing]
             self.ssm.get_parameter.reset_mock()
             self.sdk.reset_mock()
-            with self.subTest(role=role), patch.dict(
-                "os.environ", TEA_ENVIRONMENT=role, TEA_CONTROLLER_VERSION_ARN=arn
-            ), self.assertRaises(ValueError):
+            with (
+                self.subTest(role=role),
+                patch.dict(
+                    "os.environ", TEA_ENVIRONMENT=role, TEA_CONTROLLER_VERSION_ARN=arn
+                ),
+                self.assertRaises(ValueError),
+            ):
                 bindings()
             self.ssm.get_parameter.assert_called_once_with(
                 Name=self.profile_name, WithDecryption=True
