@@ -271,6 +271,58 @@ def identity_denials(flows, source):
             raise ValueError("Unsafe identity check accepted")
 
 
+def pinned_release(jobs):
+    """Validate how the filters tested in test_pinned_workflow.py receive their inputs."""
+    guard = jobs["guard"]["steps"][0]
+    history, push, credentials, invoke = jobs["dispatch"]["steps"]
+    revision = "${{ inputs.revision }}"
+    reader = {"GH_TOKEN": "${{ github.token }}", "REVISION": revision}
+    if (
+        guard["env"]["REVISION"] != revision
+        or '[[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]' not in guard["run"]
+        or 'test "$MAINTENANCE" = true' not in guard["run"]
+        or "GITHUB_SHA" in guard["run"]
+        or set(history) != {"name", "env", "run"}
+        or set(push) != {"name", "env", "run", "if"}
+        or push["if"] != "inputs.action == 'prepare'"
+        or history["env"] != reader
+        or push["env"] != reader
+        or not credentials.get("uses", "").startswith(
+            "aws-actions/configure-aws-credentials@"
+        )
+        or invoke["env"]["REVISION"] != revision
+        or '--arg revision "$REVISION"' not in invoke["run"]
+        or "--slurpfile ci ci.json" not in invoke["run"]
+    ):
+        raise ValueError("Missing or reordered release checks")
+    ancestry = history["run"]
+    build = push["run"]
+    if (
+        not all(
+            script.startswith("set -euo pipefail\n") for script in (ancestry, build)
+        )
+        or 'gh api "$api/branches/main"' not in ancestry
+        or 'gh api "$api/compare/$base...$head"' not in ancestry
+        or 'if [[ "$base" == "$head" ]]; then return 0; fi' not in ancestry
+        or ancestry.splitlines()[-2:]
+        != [
+            'require_ancestor "$REVISION" "$GITHUB_SHA"',
+            'require_ancestor "$GITHUB_SHA" "$tip"',
+        ]
+        or "GITHUB_SHA" in build
+        or 'frontend-architecture.yml/runs?branch=main&event=push&head_sha=$REVISION"'
+        not in build
+        or build.count('--arg sha "$REVISION"') != 3
+        or build.count('--argjson run "$id"') != 2
+        or any(
+            f'gh api "$api/actions/runs/$id/{path}?per_page=100"' not in build
+            for path in ("jobs", "artifacts")
+        )
+        or not build.rstrip().endswith('> "$RUNNER_TEMP/ci.json"')
+    ):
+        raise ValueError("Unpinned release evidence")
+
+
 def privileged(flows, source):
     identity(flows, source)
     recovery_permissions = {"contents": "read", "id-token": "write"}
@@ -293,6 +345,7 @@ def privileged(flows, source):
         }:
             raise ValueError("Maintenance must be serialized")
     dispatch = flows["protected-release"]["jobs"]["dispatch"]
+    pinned_release(flows["protected-release"]["jobs"])
     if (
         dispatch["permissions"] != release_permissions
         or dispatch["environment"]
@@ -504,6 +557,17 @@ if __name__ == "__main__":
             "options"
         ].pop(),
         lambda d: d["protected-release"]["jobs"]["guard"].update({"if": "true"}),
+        lambda d: d["protected-release"]["jobs"]["dispatch"]["steps"][0].update(
+            {"if": "false"}
+        ),
+        lambda d: d["protected-release"]["jobs"]["dispatch"]["steps"][1]["env"].update(
+            REVISION="${{ github.sha }}"
+        ),
+        lambda d: d["protected-release"]["jobs"]["dispatch"]["steps"][1].update(
+            run=d["protected-release"]["jobs"]["dispatch"]["steps"][1]["run"].replace(
+                "head_sha=$REVISION", "head_sha=$GITHUB_SHA"
+            )
+        ),
         lambda d: d["protected-release"]["jobs"]["dispatch"].update({"if": "always()"}),
         lambda d: d["protected-recovery"].update(env={"TOKEN": "${{ secrets.TOKEN }}"}),
         lambda d: d["recovery"]["concurrency"].update({"cancel-in-progress": "true"}),
