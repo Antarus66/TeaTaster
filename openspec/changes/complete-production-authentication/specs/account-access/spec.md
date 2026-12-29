@@ -5,6 +5,24 @@
 ### Requirement: Minimal production provider access
 Each enabled sign-in provider SHALL use its approved application identity and HTTPS callback. The service SHALL limit permission requests and retained fields to verified needs.
 
+#### Scenario: First production release
+- **WHEN** a guest requests either sign-in surface on the first production release
+- **THEN** the session advertises Facebook and GitHub and omits the Google form
+- **AND** both surfaces offer only those enabled providers in the existing keyboard order
+- **AND** the production profile enables GitHub and Facebook and disables Google independently of local settings
+
+#### Scenario: Disabled provider
+- **WHEN** a provider is off
+- **THEN** the service requires no credentials for it and denies a direct login POST and callback GET without exchanging a code
+- **AND** no pending registration or renewed proof can authorize a new action through it
+- **AND** an existing account keeps its records and access to the privacy contact
+- **AND** the candidate requires evidence of the disabled state in place of a successful login for that provider
+
+#### Scenario: Change provider availability
+- **WHEN** the operator enables a provider in a later release
+- **THEN** that release requires approved credentials and current live evidence for it
+- **AND** a denial record from an earlier release cannot satisfy the enabled checks
+
 #### Scenario: Production callback
 - **WHEN** Google, Facebook or GitHub completes an authorized production login
 - **THEN** the registered HTTPS address matches the request and token exchange

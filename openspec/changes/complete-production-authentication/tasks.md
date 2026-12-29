@@ -17,6 +17,12 @@ After group 1 own the provider adapter boundary. Supply verified contracts to th
 - [x] 2.3 If required, implement a verified provider callback. Test forged requests, duplicate delivery, application mismatch and a valid scoped removal. Otherwise verify the instructions-only path.
 - [x] 2.4 Use the integrated account erasure service for authorized full deletion. Test that unlinking an identity never erases another owner or unrelated account data.
 
+## 2a. Independent provider flags
+
+- [ ] 2a.1 Pin three production flags. Keep GitHub and Facebook on and Google off. Check local overrides, credentials, direct sign-in and callback denial, registration and reauthentication after disabling a provider.
+- [ ] 2a.2 Filter both entry points through the shared provider actions and session flags. Check all, two, one and no providers in typed Storybook examples and gateway journeys. Verify phone and desktop, keyboard access, translations and accessibility.
+- [ ] 2a.3 Regenerate session types, validators and flag constants. Run the combined checks in 3.1–3.3 again for this revision, including strict gateway verification in both flag states. Verify the release checker rejects missing or mismatched evidence for each provider.
+
 ## 3. Combined verification
 
 After group 2 integrate terms and account management. Keep live provider proof separate from local evidence.
@@ -24,4 +30,4 @@ After group 2 integrate terms and account management. Keep live provider proof s
 - [x] 3.1 Exercise each provider with new and returning members, both entry points, cancellation, draft handoff, logout and account deletion. Verify provider order and safe return.
 - [x] 3.2 For account authentication, run `npm run api:generate` and `npm run api:check` from `frontend/` against the updated development gateway. Verify the schema and validator pair together. Run `npm run api:test` and strict `npm run api:verify` for guest, member and staff discovery in both media, side-effect-free HEAD, missing identity 503, CSRF denial, bodyless DELETE 204 and retired logout 404, reauthentication and any new provider response contracts. Record real responses by variant during implementation and again before completion. Block sign-off on missing or failed coverage.
 - [x] 3.3 Run `python3 testing/backend/verify.py` from the repository root. Record migration, ownership, access, compatibility and scenario evidence. Identify any missing cases or skips before sign-off.
-- [ ] 3.4 Verify the three live sign-ins, logout, callback configuration and deletion paths on the authorized candidate. Leave unverified provider cases pending and supply redacted proof to readiness.
+- [ ] 3.4 Verify live sign-in, logout, callback configuration and deletion paths for each enabled provider on the authorized candidate. Prove that each disabled provider has no sign-in controls, credentials or token exchange. Verify login POST and callback GET denial. Leave unverified provider cases pending and supply redacted proof to readiness.

@@ -29,10 +29,10 @@ Guests SHALL have access to the tasting screen. Registered users SHALL manage on
 ## ADDED Requirements
 
 ### Requirement: Production provider callbacks
-Production sign-in SHALL use the canonical HTTPS origin for authorization and token exchange with GitHub, Google and Facebook. Completion SHALL retain the existing provider identity, state verification and local return destination restrictions.
+Production sign-in SHALL use the canonical HTTPS origin for authorization and token exchange with each enabled provider. Disabled providers MUST reject login and callback requests before token exchange. Completion SHALL retain the existing provider identity, state verification and local return destination restrictions.
 
 #### Scenario: Registered callback
-- **WHEN** a visitor signs in through each supported provider behind the production edge
+- **WHEN** a visitor signs in through each enabled provider behind the production edge
 - **THEN** the callback URL in both steps matches that provider's registered HTTPS address
 - **AND** successful login returns to an allowed application destination and repeat login resolves to the same account
 
