@@ -18,6 +18,10 @@ WORKFLOWS = {
 }
 
 
+class MainAdvanced(ValueError):
+    """Protection was intact but the tip changed between reads."""
+
+
 def protected(observed, revision, environment):
     """Evaluate provider readbacks. No reviewer means we need another trust boundary."""
     if (

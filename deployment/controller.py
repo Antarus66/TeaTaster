@@ -312,6 +312,7 @@ class Controls:
             prepared=now().isoformat(),
             manifest=digest(self.manifest),
         )
+        self.revalidate_build()
         self.store.write("candidates/" + key, entry)
         self.lease.outcome = dict(mode="private", candidate=key)
         return self.result("private", identity)
@@ -428,6 +429,7 @@ class Controls:
         if state["host"] != live["host"] or not etag:
             raise ValueError("Wrong origin")
         self.guard()
+        self.revalidate_build()
         self.changed = self.opening = True
         self.trial_etag = edge_transition(
             self.site.edge,
@@ -455,6 +457,7 @@ class Controls:
             dict(candidate=key, verified=now().isoformat(), versions=self.receipts),
         )
         self.guard()
+        self.revalidate_build()
         published = edge_transition(
             self.site.edge,
             self.site.arn,

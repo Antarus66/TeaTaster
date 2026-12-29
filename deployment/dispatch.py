@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 import re
 
 from authority import REPOSITORY, REPO, OWNER, MAIN
+from github_reader import MainAdvanced
 
 HEX = r"[a-f0-9]{64}"
 
@@ -51,6 +52,28 @@ def check_repository(run):
         raise ValueError("Untrusted branch or attempt")
 
 
+def verified_tip(github, environment):
+    """Retry one concurrent merge. Never retry a protection failure."""
+    previous = None
+    for _ in range(2):
+        branch = github.main()
+        tip = branch["sha"]
+        if branch["protected"] is not True or not re.fullmatch("[0-9a-f]{40}", tip):
+            raise ValueError("Unprotected main")
+        try:
+            if github.trusted_workflows(tip, environment) is not True:
+                raise ValueError("Untrusted workflow")
+        except MainAdvanced:
+            if previous is not None:
+                raise
+            previous = tip
+            continue
+        if previous is not None and github.pinned_ancestor(previous, tip) is not True:
+            raise ValueError("Unverified main history")
+        return tip
+    raise ValueError("Unstable main")
+
+
 def dispatch(github, intent, environment, now):
     """Treat the invocation as a lookup hint. Re-read the run and protected policy."""
     action = intent["action"]
@@ -63,7 +86,6 @@ def dispatch(github, intent, environment, now):
         raise ValueError("Wrong release authority")
     run = github.run(int(intent["run"]))
     check_repository(run)
-    branch = github.main()
     title = f"tea {action} {intent['revision']} " + (
         "maintenance" if preparing else intent["candidate"]
     )
@@ -74,7 +96,7 @@ def dispatch(github, intent, environment, now):
         or run["display_title"] != title
         or not all(
             re.fullmatch("[0-9a-f]{40}", sha)
-            for sha in (intent["revision"], run["head_sha"], branch["sha"])
+            for sha in (intent["revision"], run["head_sha"])
         )
         or not timedelta() <= now - issued < timedelta(minutes=25)
         or any(run[key]["type"] != "User" for key in ("actor", "triggering_actor"))
@@ -84,17 +106,12 @@ def dispatch(github, intent, environment, now):
     # A new merge can advance the tip during this decision. Recheck
     # protection and workflow pins on every guard, but keep the original
     # dispatch and selected build stable in the decision record.
-    tip = branch["sha"]
+    tip = verified_tip(github, environment)
     dispatched = run["head_sha"]
     selected = intent["revision"]
-    if (
-        branch["protected"] is not True
-        or github.trusted_workflows(tip, environment) is not True
-        or (dispatched != tip and github.pinned_ancestor(dispatched, tip) is not True)
-        or (
-            selected != dispatched
-            and github.pinned_ancestor(selected, dispatched) is not True
-        )
+    if (dispatched != tip and github.pinned_ancestor(dispatched, tip) is not True) or (
+        selected != dispatched
+        and github.pinned_ancestor(selected, dispatched) is not True
     ):
         raise ValueError("Unverified main history or workflow")
     event = dict(
@@ -106,7 +123,7 @@ def dispatch(github, intent, environment, now):
         ref=MAIN,
         event=run["event"],
         attempt=run["run_attempt"],
-        protected=branch["protected"],
+        protected=True,
         trusted=True,
         main=dispatched,
         action=action,

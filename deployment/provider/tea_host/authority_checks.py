@@ -4,7 +4,7 @@ import json
 from urllib.parse import urlparse
 
 from authority import CALLERS, OWNER, REPO, REPOSITORY
-from github_reader import GitHub
+from github_reader import GitHub, MainAdvanced
 from journal import unique
 
 
@@ -70,7 +70,9 @@ class Authority:
         require(policies["total_count"] == 1 and policy["name"] == "main")
         require(policy["type"] == "branch")
         branch = self.read("branches/main")
-        require(branch["protected"] is True and branch["commit"]["sha"] == revision)
+        require(branch["protected"] is True)
+        if branch["commit"]["sha"] != revision:
+            raise MainAdvanced("Main changed during protection checks")
         return dict(
             environment=environment,
             revision=revision,

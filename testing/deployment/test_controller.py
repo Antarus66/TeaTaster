@@ -572,6 +572,30 @@ class Controller(unittest.TestCase):
         self.assertEqual(self.gate["mode"], "closed")
         self.assertNotIn(self.store.path("approved/13"), self.client.rows)
 
+    def test_expired_build_during_setup_cannot_be_saved(self):
+        def expire(identity):
+            self.artifacts[0]["expired"] = True
+            return True
+
+        self.site.private_readiness.side_effect = expire
+        with self.assertRaisesRegex(ValueError, "Stale or unverified artifact"):
+            self.invoke()
+        self.assertEqual(self.gate["mode"], "closed")
+        self.assertFalse(any("/candidates/" in k for k in self.client.rows))
+
+    def test_changed_contract_during_smoke_cannot_be_published(self):
+        self.private()
+
+        def supersede(key):
+            self.artifacts[1]["digest"] = "sha256:" + "0" * 64
+            return True
+
+        self.site.smoke.side_effect = supersede
+        with self.assertRaisesRegex(ValueError, "CI proof superseded"):
+            self.invoke("publish", 13)
+        self.assertEqual(self.gate["mode"], "closed")
+        self.assertNotIn(self.store.path("approved/13"), self.client.rows)
+
     def test_expired_smoke_window_cannot_be_committed(self):
         self.private()
 

@@ -121,6 +121,35 @@ class AuthorityChecks(unittest.TestCase):
             pins["frontend-architecture.yml"] = "0" * 64
             self.assertFalse(gh.pinned_ancestor(REV, head))
 
+    def test_merge_between_protection_reads_checks_both_tips(self):
+        from dispatch import verified_tip
+
+        pins = dict.fromkeys(WORKFLOWS, hashlib.sha256(b"reviewed").hexdigest())
+        gh = GitHub("synthetic", pins, self.auth)
+        tip = "c" * 40
+        self.rows["branches/main"] = dict(commit=dict(sha=tip), protected=True)
+        with (
+            patch.object(
+                gh,
+                "main",
+                side_effect=[
+                    dict(sha=REV, protected=True),
+                    dict(sha=tip, protected=True),
+                ],
+            ) as main,
+            patch.object(gh, "pinned_ancestor", return_value=True) as ancestry,
+            patch.object(gh, "request", side_effect=lambda *a: BytesIO(b"reviewed")),
+        ):
+            self.assertEqual(verified_tip(gh, ENV), tip)
+            self.assertEqual(main.call_count, 2)
+            ancestry.assert_called_once_with(REV, tip)
+            main.reset_mock()
+            main.side_effect = [dict(sha=REV, protected=True)]
+            self.rows["branches/main"]["protected"] = False
+            with self.assertRaises(ValueError):
+                verified_tip(gh, ENV)
+            main.assert_called_once()
+
     def test_additional_writer_or_bypass(self):
         writers = self.rows["collaborators?affiliation=all&per_page=100"]
         writers.append(writers[0] | dict(id=999))
