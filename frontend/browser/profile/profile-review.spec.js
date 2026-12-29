@@ -58,6 +58,11 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   await expect(table.locator('thead [aria-pressed=true]')).toHaveText('3');
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await expect(page.locator("[data-ready='2d']")).toHaveAttribute('data-points', '4');
+
+  if (enabled) {
+    await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-surface', 'veined-paper');
+  }
+
   await table.getByRole('button', { name: 'Lemon', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('1, 3, 20');
   await expect(page.locator('[data-trigger=gallery]')).toHaveCount(0);
@@ -194,6 +199,14 @@ for (const signedIn of [false, true]) {
 
         await tab(visitor, signedIn ? 'Taste evolution 3D' : 'Розвиток смаку 3D').click();
         await expect(visitor.locator('[data-ready="3d"]')).toHaveAttribute('data-labels', /^[1-9]/);
+
+        if (enabled) {
+          await expect(visitor.locator('[data-ready="3d"]')).toHaveAttribute(
+            'data-surface',
+            'veined-paper',
+          );
+        }
+
         await expect(
           visitor.getByRole('button', { name: /^(Play|Pause|Пуск|Пауза)$/ }),
         ).toHaveCount(0);
