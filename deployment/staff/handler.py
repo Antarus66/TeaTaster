@@ -23,7 +23,7 @@ def _client(service):
         region_name=REGION,
         config=Config(
             connect_timeout=1,
-            read_timeout=2,
+            read_timeout=12 if service == "lambda" else 2,
             retries={"total_max_attempts": 1},
             ignore_configured_endpoint_urls=True,
         ),
@@ -76,6 +76,15 @@ def _read(store):
     return row.get("Item")
 
 
+def revision(previous):
+    if previous is None:
+        return "empty"
+    version = previous["revision"]["S"]
+    if not re.fullmatch("[0-9a-f]{32}", version):
+        raise ValueError("Invalid staff revision")
+    return version
+
+
 def _digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -122,13 +131,15 @@ def issue(event, context):
     try:
         _require_version(context, "issue")
         if (
-            set(event) != {"session", "code"}
+            set(event) != {"session", "code", "revision"}
             or not re.fullmatch(r"[!-~]{20,4096}", event["session"])
             or not re.fullmatch(r"[0-9]{6}", event["code"])
         ):
             return {"denied": True}
         store = _client("dynamodb")
         previous = _read(store)
+        if event["revision"] != revision(previous):
+            return {"denied": True}
         pool = os.environ["STAFF_POOL"]
         provider = _client("cognito-idp")
         username, subject = _member(provider, pool)

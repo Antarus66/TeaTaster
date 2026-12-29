@@ -17,7 +17,11 @@ from staff.policies import render
 
 POOL = "eu-central-1_Fixture"
 ACCOUNT = "123456789012"
-CHALLENGE = {"session": "synthetic-challenge-session", "code": "123456"}
+CHALLENGE = {
+    "session": "synthetic-challenge-session",
+    "code": "123456",
+    "revision": "empty",
+}
 DENIED = {"denied": True}
 
 
@@ -103,8 +107,12 @@ class Admission(unittest.TestCase):
         )
         self.idp.get_user.return_value = dict(user, UserAttributes=attrs)
 
+    def challenge(self):
+        version = self.slot.item["revision"]["S"] if self.slot.item else "empty"
+        return CHALLENGE | {"revision": version}
+
     def issue(self):
-        response = handler.issue(CHALLENGE, context("issue"))
+        response = handler.issue(self.challenge(), context("issue"))
         self.assertEqual(set(response), {"set_cookie"})
         cookie = response["set_cookie"]
         self.assertRegex(
@@ -179,9 +187,9 @@ class Admission(unittest.TestCase):
         self.idp.get_user.return_value["UserAttributes"] = [
             {"Name": "sub", "Value": "unexpected"}
         ]
-        self.assertEqual(handler.issue(CHALLENGE, context("issue")), DENIED)
+        self.assertEqual(handler.issue(self.challenge(), context("issue")), DENIED)
         self.auth.return_value = {"ChallengeName": "MFA_SETUP"}
-        self.assertEqual(handler.issue(CHALLENGE, context("issue")), DENIED)
+        self.assertEqual(handler.issue(self.challenge(), context("issue")), DENIED)
         self.assertIsNone(self.slot.item)
 
     def test_membership_loss_or_changed_identity(self):
@@ -194,7 +202,7 @@ class Admission(unittest.TestCase):
         ):
             self.members.return_value = page
             self.check(request(cookie))
-            self.assertEqual(handler.issue(CHALLENGE, context("issue")), DENIED)
+            self.assertEqual(handler.issue(self.challenge(), context("issue")), DENIED)
         self.members.return_value = original
         status = self.status.return_value
         for change in (
@@ -206,13 +214,13 @@ class Admission(unittest.TestCase):
         ):
             self.status.return_value = status | change
             self.check(request(cookie))
-            self.assertEqual(handler.issue(CHALLENGE, context("issue")), DENIED)
+            self.assertEqual(handler.issue(self.challenge(), context("issue")), DENIED)
         self.enroll("new-subject")
         self.check(request(cookie))
 
     def test_membership_revoked_during_mfa(self):
         self.members.side_effect = [self.members.return_value, {"Users": []}]
-        self.assertEqual(handler.issue(CHALLENGE, context("issue")), DENIED)
+        self.assertEqual(handler.issue(self.challenge(), context("issue")), DENIED)
         self.idp.get_user.assert_called_once()
         self.assertIsNone(self.slot.item)
 
@@ -244,11 +252,11 @@ class Admission(unittest.TestCase):
             return self.idp.get_user.return_value
 
         self.idp.get_user.side_effect = revoke_during_read
-        self.assertEqual(handler.issue(CHALLENGE, context("issue")), DENIED)
+        self.assertEqual(handler.issue(self.challenge(), context("issue")), DENIED)
         self.idp.get_user.side_effect = None
         cookie = self.issue()
         self.idp.get_user.side_effect = revoke_during_read
-        self.assertEqual(handler.issue(CHALLENGE, context("issue")), DENIED)
+        self.assertEqual(handler.issue(self.challenge(), context("issue")), DENIED)
         self.check(request(cookie))
         self.idp.get_user.side_effect = None
         cookie = self.issue()
@@ -266,7 +274,7 @@ class Admission(unittest.TestCase):
         failure = RuntimeError(cookie)
         with patch("sys.stdout", output), patch("sys.stderr", output):
             self.auth.side_effect = failure
-            self.assertEqual(handler.issue(CHALLENGE, context("issue")), DENIED)
+            self.assertEqual(handler.issue(self.challenge(), context("issue")), DENIED)
             self.members.side_effect = failure
             self.check(request(cookie))
             self.slot.get_item = Mock(side_effect=failure)
@@ -280,7 +288,7 @@ class Admission(unittest.TestCase):
 
 class Policy(unittest.TestCase):
     def test_exact_and_independent_grants(self):
-        roles = render(ACCOUNT, POOL, "test-slot", 17, 91)
+        roles = render(ACCOUNT, POOL, "test-slot", 17, 91, attempts="test-attempts")
         actions = {
             key: {action for s in role["Statement"] for action in s["Action"]}
             for key, role in roles.items()
@@ -295,10 +303,32 @@ class Policy(unittest.TestCase):
         self.assertEqual(actions["revoke"], {"dynamodb:PutItem"})
         self.assertEqual(
             actions["broker"],
-            {"cognito-idp:AdminInitiateAuth", "lambda:InvokeFunction"},
+            observe
+            | {
+                "cognito-idp:AdminInitiateAuth",
+                "lambda:InvokeFunction",
+                "dynamodb:GetItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:PutItem",
+            },
         )
         self.assertEqual(actions["recovery"], {"lambda:InvokeFunction"})
         self.assertNotIn("*", str(roles))
+        rules = roles["broker"]["Statement"]
+        read = rules[1]
+        self.assertEqual(read["Action"], ["dynamodb:GetItem"])
+        self.assertTrue(read["Resource"].endswith("/test-slot"))
+        self.assertEqual(
+            read["Condition"]["ForAllValues:StringEquals"],
+            {
+                "dynamodb:LeadingKeys": ["staff"],
+                "dynamodb:Attributes": ["slot", "revision"],
+            },
+        )
+        self.assertTrue(rules[2]["Resource"].endswith("/test-attempts"))
+        with self.assertRaises(ValueError):
+            render(ACCOUNT, POOL, "test-slot", 17, 91, attempts="test-slot")
         for caller, target in (("broker", "issue:17"), ("recovery", "revoke:91")):
             resource = roles[caller]["Statement"][-1]["Resource"]
             self.assertEqual(
@@ -316,4 +346,4 @@ class Policy(unittest.TestCase):
         self.assertEqual(rule["StringEqualsIfExists"]["dynamodb:ReturnValues"], "NONE")
         for table, version in (("test-slot", True), ("test-slot", 0), ("*", 1)):
             with self.assertRaises(ValueError):
-                render(ACCOUNT, POOL, table, version, 91)
+                render(ACCOUNT, POOL, table, version, 91, attempts="test-attempts")
