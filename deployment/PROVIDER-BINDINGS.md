@@ -146,12 +146,12 @@ CloudFront readback checks the store version around the admission read.
 See [GetKey](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudfront-keyvaluestore/client/get_key.html)
 and [DescribeKeyValueStore](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudfront-keyvaluestore/client/describe_key_value_store.html).
 
-## Private read jobs
+## Private review and quota jobs
 
 Build `JOB` from [package.py](provider/package.py) and independently
 review its digest and three source hashes. The entrypoint is
 [`job.handler`](provider/job.py). Use one numbered target per operation
-and caller. Both controllers can use these reads. Restrict invocation
+and caller. Both controllers can request these checks and alerts. Restrict invocation
 to the corresponding controller execution role with IAM. Lambda receives
 the controller ARN in the request for matching only. It cannot authenticate
 the caller from that value. Deny direct invocation by the workflows.
@@ -172,17 +172,25 @@ seconds. Set a short validity period appropriate to the observation. Have
 an independent operator verify and refresh the source before it expires.
 Read the latest parameter on each call and compare its version and digest
 with the approved values. A replacement invalidates the old pin. Review
-and publish new numbered versions before using new inputs.
+and publish new numbered versions before using new inputs. For all jobs
+below except `reviewed`, append the active manifest revision and configuration
+digest to the listed arguments. Reject cross-release records before access.
 
 | Operation | Arguments | Required independent data and result |
 | --- | --- | --- |
 | `reviewed` | Full revision | The reviewed controller manifest, including the same expiry and configuration, approved prices and non-preview notices. Return that manifest after validation. |
 | `allowances` | None | Current storage, compute and transfer measurements with integer `used`, `projected` and `limit` values. Return the checked meters to the controller for alert handling. |
+| `alert` | `release.digest` of the nonempty warnings | The matching independent `meters` and a pinned Frankfurt SNS `topic` ARN. Recompute the warnings and send only meter names and levels. |
 | `credentials` | Rotation label and `release.digest` of the complete reference map | `credential_version` and `references` matching the protected profile. Compare every latest parameter ARN, version and SecureString type before returning true. |
+
+Grant only the alert role [SNS Publish](https://docs.aws.amazon.com/sns/latest/api/API_Publish.html)
+on that one topic. Verify its subscription and independently confirm actual
+receipt. A message ID proves only acceptance by SNS. On missing confirmation
+or unexpected levels stop preparation. Never send test traffic from CI.
 
 Install the matching provider layer with these jobs. The credential job
 uses [GetParameters](https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetParameters.html)
-with decryption off. Its role needs that action only for the referenced
+in groups of up to ten with decryption off. Its role needs that action only for the referenced
 parameters. Grant decryption solely for the approved job record. Verify
 effective denials on the application keys. Never record the returned
 ciphertext. This verifies version metadata. Keep application access,
@@ -203,7 +211,7 @@ over 65,536 bytes yields no success receipt. Do not retry automatically.
 **Still open for installation.** Verify IAM, KMS, the independent sources,
 quota collection, live timings, marker retention and the worker separately.
 The package rejects all other operations. Supply separate reviewed handlers
-for alerts, observations, closure and drain, backup and recovery checks,
+for observations, closure and drain, backup and recovery checks,
 setup and its receipts, private startup, readiness, compatibility, authority
 and smoke tests. Keep release disabled until all required operations work.
 

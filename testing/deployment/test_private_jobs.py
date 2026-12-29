@@ -83,7 +83,14 @@ class PrivateJobChecks(unittest.TestCase):
         self.enterContext(patch("time.time", return_value=NOW))
         self.clients = {
             name: Mock()
-            for name in ("ssm", "s3", "lambda", "lightsail", "cloudfront-keyvaluestore")
+            for name in (
+                "ssm",
+                "s3",
+                "sns",
+                "lambda",
+                "lightsail",
+                "cloudfront-keyvaluestore",
+            )
         }
         self.sdk = Mock()
         self.sdk.client.side_effect = lambda name, **opts: self.clients[name]
@@ -126,11 +133,14 @@ class PrivateJobChecks(unittest.TestCase):
             args={
                 "reviewed": [REVISION],
                 "allowances": [],
+                "alert": [digest({"compute": "70%"})],
                 "credentials": ["rotation-2", digest(REFS)],
             }[operation],
             nonce="4" * 32,
             issued=NOW,
         )
+        if operation != "reviewed":
+            self.event["args"].extend([REVISION, digest(CONFIG)])
         self.record = dict(
             service="tea",
             operation=operation,
@@ -151,6 +161,8 @@ class PrivateJobChecks(unittest.TestCase):
             edge=f"arn:aws:cloudfront::{ACCOUNT}:key-value-store/sample",
         )
         self.site = Site(profile, self.clients.__getitem__, Mock())
+        if operation != "reviewed":
+            self.site.manifest = reviewed()
         self.clients["lambda"].invoke.side_effect = self.invoke
 
     def publish(self, raw=None):
@@ -219,6 +231,74 @@ class PrivateJobChecks(unittest.TestCase):
             self.assertIs(live.call_args.kwargs["WithDecryption"], False)
             self.assertEqual(self.site.read.call_count, len(API_KEYS) + 4)
         self.assertEqual(len(self.markers), 5)
+
+    def test_alert_is_derived_from_reviewed_meters_only(self):
+        topic = f"arn:aws:sns:{REGION}:{ACCOUNT}:tea-alerts"
+        meters = {name: dict(used=0, projected=1, limit=10) for name in METERS}
+        meters["compute"].update(used=7, projected=8)
+        self.bind("alert", dict(topic=topic, meters=meters))
+        send = self.clients["sns"].publish
+        send.return_value = {"MessageId": "test"}
+        self.assertTrue(self.site.alert({"compute": "70%"}))
+        send.assert_called_once_with(
+            TopicArn=topic,
+            Message="Tea Wheel quota warning. compute 70%. Check usage before release.",
+        )
+        for invalid in ({"compute": "90%"}, {"compute": "user text"}, {}):
+            with self.assertRaises(ValueError):
+                self.site.alert(invalid)
+        self.record["data"]["topic"] = topic.replace(ACCOUNT, "000000000000")
+        self.publish()
+        with self.assertRaises(ValueError):
+            self.site.alert({"compute": "70%"})
+        self.assertEqual(send.call_count, 1)
+
+    def test_alert_rejects_replay_and_missing_confirmation(self):
+        meters = {name: dict(used=0, projected=1, limit=10) for name in METERS}
+        meters["compute"].update(used=7, projected=8)
+        self.bind(
+            "alert", dict(topic=f"arn:aws:sns:{REGION}:{ACCOUNT}:tea", meters=meters)
+        )
+        send = self.clients["sns"].publish
+        send.return_value = {}
+        for _ in range(2):
+            self.assertEqual(job.handler(self.event, self.context), {"blocked": True})
+        send.assert_called_once()
+
+    def test_metadata_batches_respect_the_ten_name_limit(self):
+        refs = REFS | {"api": {f"key{i}": reference(f"key{i}") for i in range(11)}}
+        source = {"data": dict(credential_version="v", references=refs)}
+        live = self.clients["ssm"].get_parameters
+        live.side_effect = lambda Names, WithDecryption: dict(
+            Parameters=[dict(ARN=arn, Type="SecureString", Version=1) for arn in Names]
+        )
+        self.assertTrue(
+            job.credentials(
+                source, ["v", digest(refs)], self.clients.__getitem__, ACCOUNT
+            )
+        )
+        self.assertEqual([len(c.kwargs["Names"]) for c in live.call_args_list], [10, 5])
+        self.assertTrue(
+            all(c.kwargs["WithDecryption"] is False for c in live.call_args_list)
+        )
+
+    def test_records_pinned_to_another_release_cannot_authorize_this_one(self):
+        for op in ("allowances", "credentials", "alert"):
+            self.bind(op, {})
+            for var, name, changed in (
+                ("TEA_REVISION", "revision", "b" * 40),
+                ("TEA_CONFIGURATION_SHA256", "configuration", "f" * 64),
+            ):
+                with (
+                    patch.dict(self.env, {var: changed}),
+                    patch.dict(self.record, {name: changed}),
+                ):
+                    self.publish()
+                    self.assertEqual(
+                        job.handler(self.event, self.context), {"blocked": True}
+                    )
+        self.assertFalse(self.markers)
+        self.sdk.client.assert_not_called()
 
     def test_replay_denied_before_a_second_read(self):
         self.assertEqual(job.handler(self.event, self.context)["result"], reviewed())

@@ -260,6 +260,7 @@ class SiteChecks(unittest.TestCase):
         self.assertEqual(set(self.site.secrets()["api"]), set(API_KEYS))
 
     def test_stale_job_or_wrong_version(self):
+        self.site.reviewed(REV)
         for self.offset, self.version in [(-1, "5"), (1, "5"), (0, "6")]:
             with self.assertRaises(ValueError):
                 self.site.allowances()
@@ -269,6 +270,9 @@ class SiteChecks(unittest.TestCase):
 
     def test_gate_race_and_failed_setup(self):
         self.assertFalse(self.site.verify_backup({}))
+        with self.assertRaises(ValueError):
+            self.site.setup("provision", "image", "digest", "12")
+        self.prepare_closed()
         self.assertFalse(self.site.setup("provision", "image", "digest", "12"))
         self.assertFalse(self.site.verify_recovery({}))
         self.gate("open")
@@ -290,6 +294,27 @@ class SiteChecks(unittest.TestCase):
         self.assertTrue(self.site.close_and_drain("tea"))
         env = dict(PUBLIC_HOST=host, TEA_DEPLOYMENT=candidate)
         return dict(serviceName="tea", containers=dict(gateway=dict(environment=env)))
+
+    def test_changed_gate_blocks_backup_and_setup_before_mutation(self):
+        self.prepare_closed()
+        for change in (0, 4):
+            for operation, args in [
+                (self.site.backup, ("123",)),
+                (self.site.setup, ("migrate", "image", "digest", "12")),
+            ]:
+                self.client.invoke.reset_mock()
+                self.edge.describe_key_value_store.side_effect = [
+                    {"ETag": "1"}
+                ] * change + [{"ETag": "2"}] * 2
+                with self.assertRaises(ValueError):
+                    operation(*args)
+                self.assertEqual(
+                    [
+                        json.loads(call.kwargs["Payload"])["operation"]
+                        for call in self.client.invoke.call_args_list
+                    ],
+                    ["fenced"] if change else [],
+                )
 
     def test_prepare_binds_closed_deployment_before_start_and_consumes_drain(self):
         desired = self.prepare_closed()
@@ -396,6 +421,7 @@ class SiteChecks(unittest.TestCase):
         self.read.assert_not_called()
 
     def test_selected_targets_cannot_change_after_validation(self):
+        self.site.reviewed(REV)
         original = self.profile["jobs"]["allowances"]
         self.profile["jobs"]["allowances"] = FUNCTION + "tea-job-other:5"
         self.site.allowances()

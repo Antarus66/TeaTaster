@@ -137,13 +137,21 @@ class Site:
         require(config["canary_verified"] is True)
         return config
 
+    def _reviewed_job(self, operation, *args):
+        require(self.manifest is not None and time.time() < self.manifest["expires"])
+        return self.job(
+            operation, *args, self.manifest["revision"], self.manifest["configuration"]
+        )
+
     def secrets(self):
         require(self.manifest is not None and time.time() < self.manifest["expires"])
         refs = self.profile.get("secrets")
         require(isinstance(refs, dict) and set(refs) == {"origin", "api", "journal"})
         validate_secret_names(refs)
         require(
-            self.job("credentials", self.manifest["credential_version"], digest(refs))
+            self._reviewed_job(
+                "credentials", self.manifest["credential_version"], digest(refs)
+            )
             is True
         )
         result = {"origin": self.read(refs["origin"])}
@@ -152,10 +160,10 @@ class Site:
         return result
 
     def allowances(self):
-        return self.job("allowances")
+        return self._reviewed_job("allowances")
 
     def alert(self, alerts):
-        return self.job("alert", alerts) is True
+        return self._reviewed_job("alert", digest(alerts)) is True
 
     def gate(self):
         def version():
@@ -223,8 +231,13 @@ class Site:
             and self.job("fenced", state["deployment"]) is True
         )
 
+    def _require_drain(self):
+        require(self.prepare and self._drained is not None)
+        require(self.gate() == self._drained and self.fenced())
+        require(self.gate() == self._drained)
+
     def backup(self, run):
-        require(self.prepare and self.fenced())
+        self._require_drain()
         return self.job("backup", run)
 
     def verify_empty(self, database):
@@ -234,7 +247,8 @@ class Site:
         return self.prepare and self.job("verify_backup", receipt) is True
 
     def setup(self, job, image, image_digest, run):
-        require(self.prepare and job in ("provision", "migrate") and self.fenced())
+        require(job in ("provision", "migrate"))
+        self._require_drain()
         return self.job(job, image, image_digest, run) is True
 
     def start_private(self, desired):

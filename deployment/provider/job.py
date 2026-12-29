@@ -1,4 +1,4 @@
-"""Independently versioned read jobs. Invocation permission belongs to IAM."""
+"""Independently versioned quota and review jobs. Invocation permission belongs to IAM."""
 
 import base64
 from hashlib import sha256
@@ -86,6 +86,24 @@ def allowances(record, args, client, account):
     return meters
 
 
+def alert(record, args, client, account):
+    # The caller supplies neither free text nor a notification destination.
+    data = record["data"]
+    require(set(data) == {"meters", "topic"})
+    topic = data["topic"]
+    require(matches(f"arn:aws:sns:{REGION}:{account}:[a-zA-Z0-9_-]{{1,256}}", topic))
+    meters = allowances({"data": data["meters"]}, (), client, account)
+    alerts = pressure(meters)
+    require(bool(alerts) and digest(alerts) == args[0])
+    summary = ", ".join(f"{key} {alerts[key]}" for key in sorted(alerts))
+    response = client("sns").publish(
+        TopicArn=topic,
+        Message=f"Tea Wheel quota warning. {summary}. Check usage before release.",
+    )
+    require(bool(response["MessageId"]))
+    return True
+
+
 def credentials(record, args, client, account):
     data = record["data"]
     require(set(data) == {"credential_version", "references"})
@@ -112,14 +130,18 @@ def credentials(record, args, client, account):
 
     # Ask for the latest versions. Requesting the pinned historical values
     # here would not detect a rotation. Never request decryption of these.
-    response = client("ssm").get_parameters(
-        Names=sorted(expected), WithDecryption=False
-    )
-    require(not response.get("InvalidParameters"))
-    for row in response["Parameters"]:
-        require(row["Type"] == "SecureString" and type(row["Version"]) is int)
-        require(expected.pop(row["ARN"]) == row["Version"])
-    require(not expected)
+    names = sorted(expected)
+    ssm = client("ssm")
+    for start in range(0, len(names), 10):
+        batch = names[start : start + 10]
+        response = ssm.get_parameters(Names=batch, WithDecryption=False)
+        require(not response.get("InvalidParameters"))
+        missing = set(batch)
+        for row in response["Parameters"]:
+            require(row["Type"] == "SecureString" and type(row["Version"]) is int)
+            missing.remove(row["ARN"])
+            require(expected[row["ARN"]] == row["Version"])
+        require(not missing)
     return True
 
 
@@ -127,6 +149,7 @@ def credentials(record, args, client, account):
 OPERATIONS = {
     "reviewed": ((r"[a-f0-9]{40}",), reviewed),
     "allowances": ((), allowances),
+    "alert": ((HEX,), alert),
     "credentials": ((LABEL, HEX), credentials),
 }
 
@@ -161,7 +184,11 @@ def validate(event, context, env):
     require(operation == env["TEA_JOB_OPERATION"] and operation in OPERATIONS)
     patterns, read = OPERATIONS[operation]
     args = event["args"]
-    require(isinstance(args, list) and len(args) == len(patterns))
+    require(isinstance(args, list))
+    if operation != "reviewed":
+        require(args[-2:] == [env["TEA_REVISION"], env["TEA_CONFIGURATION_SHA256"]])
+        args = args[:-2]
+    require(len(args) == len(patterns))
     require(all(matches(pattern, value) for pattern, value in zip(patterns, args)))
     require(matches("[a-f0-9]{40}", env["TEA_REVISION"]))
     require(operation != "reviewed" or args[0] == env["TEA_REVISION"])
