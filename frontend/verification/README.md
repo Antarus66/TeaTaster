@@ -90,9 +90,11 @@ was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
 for that board. Combinations of partial matches are invalid. The new guest
-landing uses its own reviewed Linux reference. The recorded alternate pixels
-from the previous guest wheel have been retired. Keep the reference PNGs
-and checksums intact.
+landing uses its own reviewed Linux reference. Its alternate frame records
+two one-level blue channel differences on the Ripple pools wheel from
+[run 52627836654](https://github.com/Antarus66/TeaTaster/actions/runs/52627836654/job/162858606798).
+The alternate pixels from the previous guest wheel have been retired. Keep
+the reference PNGs and checksums intact.
 
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under
