@@ -63,12 +63,16 @@ const showCitrus: Story['play'] = async (context) => {
   const dialog = await within(document.body).findByRole('dialog');
   const tile = dialog.querySelector('[data-choose=citrus]');
   await expect(tile).toHaveAttribute('aria-pressed', 'true');
-  await expect(tile).toHaveTextContent('Citrus');
+  const { locale } = context.globals;
+  await expect(tile).toHaveTextContent(locale === 'ua' ? 'Цитрус' : 'Citrus');
+  const shino = locale === 'ua' ? 'Шіно' : locale === 'cs' ? 'Šino' : 'Shino';
+  await expect(dialog.querySelector('[data-choose=shino]')).toHaveTextContent(shino);
   await waitFor(async () => {
     await expect(tile?.querySelector('svg[data-artwork=citrus]')).toBeVisible();
   });
 };
 export const Citrus: Story = { args: { choices: citrusOptions }, play: showCitrus };
+export const CitrusCzech: Story = { ...Citrus, globals: { locale: 'cs' } };
 export const CitrusPhone: Story = {
   args: { choices: citrusOptions },
   globals: phone,
