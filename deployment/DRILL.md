@@ -60,8 +60,43 @@ controller or a worker continues. Before manual recovery, confirm the
 durable release state is unlocked. Verify no outstanding requests,
 workers or database writers remain. Keep the edge closed and reconcile
 any uncertain result with the operator. Do not clear the lock by age.
-Keep scheduled recovery disabled until the same exclusion is enforced
-and tested independently of GitHub cancellation.
+Use the same account, bucket and service for both controllers and both
+recovery environments. Configure `TEA_AWS_ACCOUNT`, `TEA_RELEASE_BUCKET`
+and `TEA_SERVICE` in the protected recovery environments. Compare each
+with the reviewed controller ARN and profile. Verify the private bucket
+has versioning, encryption and public access blocks. Do not expire current
+coordination records or allow deletion. Review retention of old versions.
+
+1. Render the [policy fragments](DELIVERY.md#offline-checks). Grant
+   `coordinate-initialize` only to setup. After verified closure and with
+   no running operations, use
+   `Coordination(s3, bucket, service, account).initialize()` from
+   [release_store.py](release_store.py) once. Remove setup access.
+   Independently verify all three records. Reconcile any partial setup
+   before continuing. Never recreate a missing record automatically.
+2. Attach `coordinate-release` to the two controllers only. Attach
+   `coordinate-backup` and `coordinate-drill` to their corresponding
+   recovery roles only. Each can read the three exact coordination keys
+   and conditionally replace its own. Recovery gets no release records.
+   Verify denial of peer writes, unconditional writes and other services.
+3. Before work, each operation claims its own record and reads both
+   peers in the same bucket. These checks rely on [S3 consistency](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#ConsistencyModel)
+   and [conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes-enforce.html).
+   The release holds its claim across the entire controller run, including
+   its own pre-change backup. A normal return frees only the held version.
+   Any failure after entry leaves the claim in place. This includes a
+   rejected admission even when the release state has been restored.
+   Alert the operator immediately. Reconcile before retrying and before
+   the 26-hour backup deadline.
+4. For a stranded claim, stop triggers and confirm closure. Reconcile
+   controller, worker, database, release and recovery records first.
+   Record the run, version and ETag. After operator review, use isolated
+   repair access for that exact key. Write a new free generation with
+   `If-Match` on the reviewed ETag. Stop on conflict, verify the new
+   version and revoke repair access. Do not reuse the interrupted run.
+
+Keep scheduled recovery disabled until cancellation in both directions
+has been tested independently of GitHub concurrency on the installed roles.
 
 ## Independent head
 

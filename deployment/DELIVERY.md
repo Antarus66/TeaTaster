@@ -96,9 +96,10 @@ credential or observation from a pull request or an image archive.
   requires a verified sole owner, enforceable workflow protection and the
   same independently pinned hashes. Any gap blocks activation.
 - Supply `storage` as a restricted S3 client. Use a separate private,
-  encrypted, versioned evidence bucket. Render the seven proposed policy
+  encrypted, versioned evidence bucket. Render the proposed policy
   fragments with `evidence_policy.py`. Initialize once under setup authority
-  with `Store.initialize()` after confirmed closure. Never initialize on a
+  with `Store.initialize()` and [the coordination records](DRILL.md#interrupted-preparation)
+  after confirmed closure. Never initialize on a
   failed read. Only conditional changes to the current lock are permitted.
   The two workflow roles can invoke their own controller only. They have
   no direct access to evidence or edge writes. Check effective permissions

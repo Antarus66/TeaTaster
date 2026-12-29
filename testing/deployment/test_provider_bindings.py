@@ -90,6 +90,10 @@ class ProviderBindings(unittest.TestCase):
         role = policies["monitor"]["Resources"]["MonitorRole"]
         policies["monitor"] = role["Properties"]
         expected = {
+            "coordinate-initialize": "449bf127de861186fc857321f7157498aa435aac32e9073485d04740ce91da6e",
+            "coordinate-release": "7779bcb0ba346482e014e85a1c384a0cc24c09025075b289320974555bbc3577",
+            "coordinate-backup": "4ee43d88235babfaef0a1c68320debfd05db159e495b02103ec67436584f4a1d",
+            "coordinate-drill": "e24a9dfc4d7ebe8862050f4f7d513abd7d34a10e03a85c3a6a4ca1943c77e4f7",
             "initialize": "38c01ac51454eedde90d4cdf021f9d1c2148157b30638af3776499d0dd7670be",
             "prepare": "35bc9aff9d4a7fb8a493b4e2965e8eca54d2bcc8e9fb208a3581a518626e614c",
             "admission": "4371f3f4ffc6c26778597207590ff21c1eb2362920a729993d84a848c3e9e496",
@@ -202,6 +206,7 @@ class ProviderBindings(unittest.TestCase):
             bound = layer.bindings.return_value
             bound.github_token.return_value = "synthetic-marker"
             s3 = bound.storage
+            bound.coordination_client = s3
             s3.get_bucket_versioning.return_value = {"Status": "Enabled"}
             s3.get_public_access_block.return_value = {
                 "PublicAccessBlockConfiguration": dict(
@@ -219,7 +224,10 @@ class ProviderBindings(unittest.TestCase):
             ) as launch:
                 result = release_runtime.handler(event, context)
                 self.assertTrue(result["run_url"].endswith("/runs/77"))
-                intent, environment, reader, store, site = launch.call_args.args
+                intent, environment, reader, store, site, coordination = launch.call_args.args
+                self.assertEqual(coordination.owner, {"ExpectedBucketOwner": ACCOUNT})
+                self.assertEqual(coordination.target, store.target)
+                self.assertEqual(coordination.bucket, store.bucket)
                 self.assertEqual((intent, environment), (event, env))
                 self.assertIs(site, bound.site)
                 self.assertIs(store.client, s3)

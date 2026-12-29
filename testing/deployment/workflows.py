@@ -140,6 +140,12 @@ def privileged(flows):
         != ["17 3 * * *", "17 4 1 * *"]
     ):
         raise ValueError("Unexpected recovery job")
+    check = worker["steps"][-2]
+    if check.get("run") != 'python3 -B deployment/recovery.py "$MODE"' or any(
+        check["env"].get(key) != "${{ vars." + key + " }}"
+        for key in ("TEA_SERVICE", "TEA_RELEASE_BUCKET", "TEA_AWS_ACCOUNT")
+    ):
+        raise ValueError("Missing recovery coordination target")
     # Match the full expression so a misplaced OR cannot bypass either switch.
     expected = (
         "github.repository == 'Antarus66/TeaTaster' && github.repository_id == '451509933' && "
@@ -321,6 +327,7 @@ if __name__ == "__main__":
         lambda d: d["prepare"]["jobs"]["prepare"].update(secrets="inherit"),
         lambda d: d["recovery"]["concurrency"].update({"cancel-in-progress": "true"}),
         lambda d: d["protected-recovery"]["jobs"]["recovery"].update({"if": "true"}),
+        lambda d: d["protected-recovery"]["jobs"]["recovery"]["steps"][-2]["env"].pop("TEA_SERVICE"),
         lambda d: d["protected-recovery"]["jobs"]["recovery"].update(
             {"if": condition.replace(schedule, "")}
         ),

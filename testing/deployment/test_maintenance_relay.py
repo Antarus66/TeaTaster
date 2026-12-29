@@ -38,6 +38,7 @@ class Maintenance(unittest.TestCase):
                 issued=datetime.fromtimestamp(self.now, timezone.utc).isoformat(),
             ),
         )
+        self.lease.consume()
         self.enterContext(self.lease.hold())
         self.gate = dict(
             host="www.teawheel.com", deployment="f" * 64, mode="closed", version=1

@@ -60,6 +60,15 @@ def render(bucket, service):
         result[key] = policy(
             metadata, deny, read(path), put(path), put(path, replace=True)
         )
+    slots = {
+        op: f"{arn}/coordination/{service}/{op}.json"
+        for op in ("release", "backup", "drill")
+    }
+    result["coordinate-initialize"] = policy(metadata, deny, put(*slots.values()))
+    for op, path in slots.items():
+        result["coordinate-" + op] = policy(
+            metadata, deny, read(*slots.values()), put(path, replace=True)
+        )
     return result
 
 
