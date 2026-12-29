@@ -196,6 +196,8 @@ class SiteChecks(unittest.TestCase):
         def invoke(**params):
             req = json.loads(params["Payload"])
             result = self.results.get(req["operation"], False)
+            if req["operation"] == "drain" and req["args"][0] == "submit":
+                result = "pending"
             data = dict(request=digest(req), observed=1000 + self.offset, result=result)
             return dict(
                 StatusCode=200,
@@ -290,11 +292,14 @@ class SiteChecks(unittest.TestCase):
         host = self.profile["config"]["host"]
         candidate = "a" * 64
         self.profile["config"]["deployment"] = candidate
-        self.site.manifest = self.row | dict(deployment=candidate, host=host)
+        self.site.manifest = self.row | dict(
+            deployment=candidate, host=host, database="f" * 64
+        )
         self.site.bind_decision(dict(revision=REV, action="prepare", run="12"))
         self.start = self.aws["lightsail"].create_container_service_deployment
         self.start.return_value = {"containerService": {"containerServiceName": "tea"}}
-        self.assertTrue(self.site.close_and_drain("tea"))
+        with patch("provider.tea_host.site.time.sleep"):
+            self.assertTrue(self.site.close_and_drain("tea"))
         env = dict(PUBLIC_HOST=host, TEA_DEPLOYMENT=candidate)
         return dict(serviceName="tea", containers=dict(gateway=dict(environment=env)))
 
@@ -347,6 +352,32 @@ class SiteChecks(unittest.TestCase):
             self.site.backup("13")
         with self.assertRaises(ValueError):
             self.site.bind_decision(dict(revision=REV, action="prepare", run="13"))
+
+    def test_uncertain_submission_cannot_release_the_lock_or_start_more_work(self):
+        self.prepare_closed()
+        self.results["backup"] = "pending"
+        with (
+            patch("provider.tea_host.site.time.monotonic", side_effect=[0, 181]),
+            self.assertRaises(ValueError),
+        ):
+            self.site.backup("12")
+        self.client.invoke.reset_mock()
+        self.assertFalse(self.site.close_and_drain("tea"))
+        with self.assertRaises(ValueError):
+            self.site.setup("migrate", "image", "digest", "12")
+        self.client.invoke.assert_not_called()
+
+    def test_repeat_drain_uses_a_fresh_challenge(self):
+        self.prepare_closed()
+        with patch("provider.tea_host.site.time.sleep"):
+            self.assertTrue(self.site.close_and_drain("tea"))
+        calls = [
+            json.loads(c.kwargs["Payload"]) for c in self.client.invoke.call_args_list
+        ]
+        args = [c["args"] for c in calls if c["operation"] == "drain"]
+        self.assertEqual([a[0] for a in args], ["submit", "poll"] * 2)
+        self.assertEqual(args[0][1:], args[1][1:])
+        self.assertNotEqual(args[0][4], args[2][4])
 
     def test_prepare_binds_closed_deployment_before_start_and_consumes_drain(self):
         desired = self.prepare_closed()

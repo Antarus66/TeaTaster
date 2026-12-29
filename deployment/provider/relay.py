@@ -77,7 +77,10 @@ def binding(record, run, account):
     require(re.fullmatch("[a-z][a-z0-9-]{0,50}", record["service"]))
     require(re.fullmatch("[0-9]{12}", account))
     relay = record["data"]["relay"]
-    require(set(relay) == {"bucket", "edge"})
+    fields = {"bucket", "edge"}
+    if record["operation"] in ("provision", "migrate"):
+        fields.add("registry_digest")
+    require(set(relay) == fields)
     require(re.fullmatch("[a-z0-9][a-z0-9-]{1,61}[a-z0-9]", relay["bucket"]))
     require(
         re.fullmatch(
@@ -125,7 +128,10 @@ def current(record, run, client, account):
         )
     )
     return dict(
-        lock=version, decision=decision_version, edge=tag, deployment=gate["deployment"]
+        lock=version,
+        decision=decision_version,
+        gate=digest((gate, tag)),
+        expires=int(issued.timestamp()) + 1500,
     )
 
 
@@ -139,6 +145,7 @@ def check_args(record, run, args):
         require(op in ("provision", "migrate") and len(args) == 3 and args[2] == run)
         require(re.fullmatch(":" + record["service"] + r"\.api\.[1-9][0-9]*", args[0]))
         require(re.fullmatch("sha256:" + HEX, args[1]))
+        require(args[1] == record["data"]["relay"]["registry_digest"])
 
 
 def verify(record, run, request, client, account):
@@ -153,7 +160,8 @@ def verify(record, run, request, client, account):
 
 
 def relay(record, args, client, account):
-    stage, run, *params = args
+    stage, run, gate, database, *params = args
+    require(database == record["data"]["database"] and re.fullmatch(HEX, database))
     check_args(record, run, params)
     target, path = binding(record, run, account)
     s3 = client("s3")
@@ -165,31 +173,75 @@ def relay(record, args, client, account):
             context=current(record, run, client, account),
             issued=int(time.time()),
         )
+        require(request["context"]["gate"] == gate)
         create(s3, target, path + "request.json", request)
         return "pending"
     require(stage == "poll")
     request, version = load(s3, target, path + "request.json")
-    require(request["args"] == params)
+    require(request["args"] == params and request["context"]["gate"] == gate)
     verify(record, run, request, client, account)
-    key = path + "result.json"
-    page = s3.list_objects_v2(**target, Prefix=key, MaxKeys=1)
-    require(page["IsTruncated"] is False)
-    if page["KeyCount"] == 0 and not page.get("Contents"):
+    pair = read_result(s3, target, path)
+    if pair is None:
         return "pending"
-    require(page["KeyCount"] == 1 and page["Contents"][0]["Key"] == key)
-    result, _ = load(s3, target, key)
+    result, _ = pair
     require(set(result) == {"request", "version", "completed", "result"})
     require(result["request"] == digest(request) and result["version"] == version)
     require(
         type(result["completed"]) is int
         and request["issued"] <= result["completed"] <= time.time()
     )
-    require(
-        result["result"] is True
-        if record["operation"] != "backup"
-        else isinstance(result["result"], dict)
-    )
+    validate_result(record, run, result["result"])
+    verify(record, run, request, client, account)
     return result["result"]
+
+
+def read_result(s3, target, path):
+    key = path + "result.json"
+    page = s3.list_objects_v2(**target, Prefix=key, MaxKeys=1)
+    require(page["IsTruncated"] is False)
+    if page["KeyCount"] == 0 and not page.get("Contents"):
+        return None
+    require(page["KeyCount"] == 1 and page["Contents"][0]["Key"] == key)
+    return load(s3, target, key)
+
+
+def validate_result(record, run, value):
+    if record["operation"] != "backup":
+        require(value is True)
+        return
+    require(isinstance(value, dict))
+    if record["data"]["mode"] == "initial":
+        require(set(value) == {"empty"} and value["empty"] is True)
+        return
+    require(record["data"]["mode"] == "snapshot")
+    require(
+        set(value)
+        == {
+            "database",
+            "decision",
+            "created",
+            "version",
+            "key",
+            "bytes",
+            "checksum",
+            "postgres",
+            "counts",
+            "migrations",
+            "tables",
+            "run",
+        }
+    )
+    require(
+        value["database"] == record["data"]["database"] and value["decision"] == run
+    )
+    require(
+        re.fullmatch("[a-f0-9]{32}", value["run"])
+        and value["key"] == f"archives/{value['run']}.dump"
+    )
+    require(
+        type(value["bytes"]) is int and value["bytes"] > 0 and value["postgres"] == 17
+    )
+    # verify_backup independently reads the archive and inventory before setup.
 
 
 def consume(record, run, client, account, execute):
@@ -203,10 +255,14 @@ def consume(record, run, client, account, execute):
     verify(record, run, request, client, account)
     params = record["data"].copy()
     del params["relay"]
-    result = execute(record | dict(data=params), request["args"], client, account)
-    require(
-        result is True if record["operation"] != "backup" else isinstance(result, dict)
+    deadline = min(
+        record["expires"], request["issued"] + LIFETIME, request["context"]["expires"]
     )
+    require(time.time() < deadline)
+    result = execute(
+        record | dict(data=params, expires=deadline), request["args"], client, account
+    )
+    validate_result(record, run, result)
     verify(record, run, request, client, account)
     require(load(s3, target, path + "request.json") == (request, version))
     create(
@@ -219,7 +275,8 @@ def consume(record, run, client, account, execute):
 
 def drain(record, args, client, account):
     """Require independent multi-site denial and writer quiescence for this lock."""
-    run, deployment = args
+    stage, run, gate, database, nonce = args
+    require(record["operation"] == "drain" and re.fullmatch("[a-f0-9]{32}", nonce))
     data = record["data"]
     require(set(data) == {"relay", "locations", "database"})
     sites = data["locations"]
@@ -227,37 +284,42 @@ def drain(record, args, client, account):
         isinstance(sites, list) and len(sites) >= 2 and len(set(sites)) == len(sites)
     )
     require(all(re.fullmatch("[a-z0-9-]{1,48}", s) for s in sites))
-    require(re.fullmatch(HEX, data["database"]))
+    require(re.fullmatch(HEX, database) and database == data["database"])
     target, path = binding(record, run, account)
-    expected = current(record, run, client, account)
-    require(expected["deployment"] == deployment)
-    key = path + digest(expected) + ".json"
+    path += nonce + "/"
+    context = current(record, run, client, account)
+    require(context["gate"] == gate)
+    expected = dict(context=context, run=run, source=digest(record), nonce=nonce)
     s3 = client("s3")
-    row, version = load(s3, target, key)
+    if stage == "submit":
+        create(
+            s3, target, path + "request.json", expected | dict(issued=int(time.time()))
+        )
+        return "pending"
+    require(stage == "poll")
+    request, version = load(s3, target, path + "request.json")
+    issued = request["issued"]
+    require(request == expected | dict(issued=issued))
+    require(type(issued) is int and 0 <= time.time() - issued < 60)
+    pair = read_result(s3, target, path)
+    if pair is None:
+        return "pending"
+    row, _ = pair
+    observed = row["observed"]
+    require(type(observed) is int and issued < observed <= time.time())
     require(
-        set(row)
-        == {
-            "source",
-            "context",
-            "run",
-            "locations",
-            "database",
-            "active_writers",
-            "running_jobs",
-            "observed",
-        }
+        row
+        == dict(
+            request=digest(request),
+            version=version,
+            observed=observed,
+            database=database,
+            locations=dict.fromkeys(sites, 503),
+            active_writers=[],
+            running_jobs=[],
+        )
     )
     require(
-        row["context"] == expected
-        and row["run"] == run
-        and row["source"] == digest(record)
+        current(record, run, client, account) == context and time.time() - issued < 60
     )
-    require(
-        row["database"] == data["database"]
-        and row["locations"] == dict.fromkeys(sites, 503)
-    )
-    require(row["active_writers"] == [] and row["running_jobs"] == [])
-    require(type(row["observed"]) is int and 0 <= time.time() - row["observed"] < 60)
-    require(current(record, run, client, account) == expected)
-    require(load(s3, target, key)[1] == version)
     return True

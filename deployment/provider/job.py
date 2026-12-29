@@ -206,14 +206,14 @@ def authority(record, args, client, account):
 
 # A job version has exactly one operation. Unknown operations have no fallback.
 RUN = r"[1-9][0-9]*"
-TASK = ("submit|poll", RUN)
+TASK = ("submit|poll", RUN, HEX, HEX)
 SETUP = (*TASK, r":[a-z][a-z0-9-]{0,50}\.api\.[1-9][0-9]*", "sha256:" + HEX, RUN)
 OPERATIONS = {
     "backup": ((*TASK, RUN), relay.relay),
     "empty": ((*TASK, HEX), relay.relay),
     "provision": (SETUP, relay.relay),
     "migrate": (SETUP, relay.relay),
-    "drain": ((RUN, HEX), relay.drain),
+    "drain": ((*TASK, r"[a-f0-9]{32}"), relay.drain),
     "reviewed": ((r"[a-f0-9]{40}",), reviewed),
     "allowances": ((), allowances),
     "alert": ((HEX,), alert),
@@ -392,6 +392,8 @@ def handler(event, context):
         request = digest(event)
         claim(client("s3"), event, account, env["TEA_RELEASE_BUCKET"], request)
         record = approved_record(client("ssm"), env)
+        if event["operation"] in relay.METHODS | {"drain"}:
+            require(record["data"]["relay"]["bucket"] == env["TEA_RELEASE_BUCKET"])
         args = event["args"] if event["operation"] == "reviewed" else event["args"][:-2]
         result = read(record, args, client, account)
         now = time.time()

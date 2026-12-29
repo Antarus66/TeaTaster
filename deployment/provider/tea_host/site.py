@@ -71,6 +71,7 @@ class Site:
         self.manifest = None
         self._worker = None
         self._drained = None
+        self._pending = False
         self.run = None
 
     @property
@@ -216,17 +217,26 @@ class Site:
 
     def _maintenance(self, operation, *args):
         require(self.run is not None and self.prepare)
+        require(not self._pending)
         self._require_drain()
-        deadline = time.monotonic() + 180
-        result = self._reviewed_job(operation, "submit", self.run, *args)
-        require(result == "pending")
+        # Even a failed submit may have reached durable storage. Keep the
+        # lease locked unless the claimed operation verifiably completed.
+        self._pending = True
+        result = self._exchange(operation, self._drained, 180, *args)
+        self._require_drain()
+        self._pending = False
+        return result
+
+    def _exchange(self, operation, gate, seconds, *args):
+        deadline = time.monotonic() + seconds
+        params = self.run, digest(gate), self.manifest["database"], *args
+        require(self._reviewed_job(operation, "submit", *params) == "pending")
         while time.monotonic() < deadline:
             time.sleep(3)
-            require(self.gate() == self._drained)
-            result = self._reviewed_job(operation, "poll", self.run, *args)
+            require(self.gate() == gate and time.monotonic() < deadline)
+            result = self._reviewed_job(operation, "poll", *params)
             if result != "pending":
-                require(time.monotonic() < deadline)
-                self._require_drain()
+                require(time.monotonic() < deadline and self.gate() == gate)
                 return result
         raise ValueError("Private operation timed out")
 
@@ -246,7 +256,10 @@ class Site:
             )
         )
         if (
-            self._reviewed_job("drain", self.run, closed["deployment"]) is not True
+            self._pending
+            or self.run is None
+            or self._exchange("drain", (closed, etag), 60, secrets.token_hex(16))
+            is not True
             or not self.fenced()
         ):
             return False
