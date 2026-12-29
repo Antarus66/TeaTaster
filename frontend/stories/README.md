@@ -330,6 +330,15 @@ for the [wheel](wheelCatalog/prints/cloudy-mountains-wheel.jpg),
 [profile](wheelCatalog/prints/cloudy-mountains-profile.jpg) and
 [tower](wheelCatalog/prints/cloudy-mountains-tower.jpg).
 
+### Square masonry
+
+Open **Organisms / History album / Square Masonry** for six saved tastings.
+Spring Mist has 40 aromas. At 880 px Jade Dew starts 16 px below Golden
+Yunnan on the right. At 758 px the cards follow one another in timeline
+order. Use **Pages / History / Square Masonry** to filter the same records,
+then clear the filter and check keyboard order. Switch languages and resize
+to check the footer of the last card in each column.
+
 ### Saved profiles in tasting history
 
 Use **Pages / History / Square Album** to check the six mixed publications in

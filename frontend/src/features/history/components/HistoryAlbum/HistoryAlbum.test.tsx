@@ -1,5 +1,5 @@
 import { cleanup, render, within } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import '@/shared/i18n';
 import { HistoryAlbum } from '@/features/history/components/HistoryAlbum/HistoryAlbum';
 import { spring } from '@stories/review/springMist';
@@ -38,4 +38,28 @@ it('keeps the same single action when a saved drawing is unavailable', () => {
   expect(view.container.querySelector('footer')?.textContent).not.toMatch(/infusion/i);
   expect(view.queryByRole('button')).toBeNull();
   expect(view.queryByRole('dialog')).toBeNull();
+});
+
+it('observes card sizes without feeding the resulting grid height back into placement', () => {
+  const targets = new Set<Element>();
+  class Watch {
+    observe(element: Element) {
+      targets.add(element);
+    }
+    disconnect() {
+      targets.clear();
+    }
+  }
+  vi.stubGlobal('ResizeObserver', Watch);
+  try {
+    const row = { ...spring, profile: { ...spring.profile, tree: null } };
+    const view = render(<HistoryAlbum results={[row]} />);
+    const card = view.getByRole('article');
+    expect(targets.has(card)).toBe(true);
+    expect([...targets]).not.toContain(card.parentElement);
+    view.rerender(<HistoryAlbum results={[]} />);
+    expect(targets.has(card)).toBe(false);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

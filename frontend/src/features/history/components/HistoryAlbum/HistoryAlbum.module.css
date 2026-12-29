@@ -111,3 +111,10 @@ article.square {
     margin-bottom: var(--tt-space-8);
   }
 }
+
+@container history (width > 758px) {
+  article.square {
+    grid-area: var(--album-slot, auto);
+    margin-top: var(--album-top, 0px);
+  }
+}
