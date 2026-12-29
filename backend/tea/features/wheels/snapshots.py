@@ -1,9 +1,11 @@
 """Build and read wheel snapshots without database access."""
 
 import json
+import re
 from collections import defaultdict
-from copy import copy, deepcopy
+from copy import deepcopy
 from hashlib import sha256
+from types import SimpleNamespace
 
 from django.core.exceptions import ValidationError
 
@@ -38,30 +40,68 @@ def build_snapshot(nodes, *, omit_empty=False):
     return {"color": "white", "children": branch(None)}
 
 
+def _group(row):
+    if hasattr(row, "composition_id"):
+        parent = row.parent.family_id if row.parent_id else None
+        return row.family, parent, row.position, "category", row.labels, row
+    source = getattr(row, "editor", row.family.node)
+    return source, row.parent_id, row.position, "category", {}
+
+
+def _choice(row):
+    if hasattr(row, "descriptor_id"):
+        return (
+            row.descriptor,
+            row.placement.family_id,
+            row.position,
+            "leaf",
+            row.labels,
+            row,
+        )
+    return row.aroma.node, row.family_id, row.position, "leaf", row.labels
+
+
+def _distinct_memberships(memberships):
+    seen = set()
+    for row in memberships:
+        if hasattr(row, "descriptor_id"):
+            if row.descriptor_id in seen:
+                raise ValidationError("Every family and aroma must occur exactly once.")
+            seen.add(row.descriptor_id)
+        yield row
+
+
 def build_composition(families, memberships):
     """Build a snapshot without modifying shared catalog rows."""
     nodes = {}
     slots = set()
 
-    def insert(source, parent, position, kind, labels):
-        if source.pk in nodes or source.kind != kind:
+    def insert(source, parent, position, kind, labels, context=None):
+        identity = getattr(context, "source_descriptor_id", None) or source.pk
+        if identity in nodes or source.kind != kind:
             raise ValidationError("Every family and aroma must occur exactly once.")
         if (parent, position) in slots:
             raise ValidationError("Choose distinct positions within each family.")
-        node = copy(source)
-        node.parent_id = parent
-        node.position = position
+        attributes = context or source
+        node = SimpleNamespace(
+            pk=identity,
+            kind=kind,
+            parent_id=parent,
+            position=position,
+            ring=attributes.ring,
+            color=attributes.color,
+        )
         for key in LANGUAGES:
-            label = labels.get(key, getattr(node, key))
+            label = labels.get(key, getattr(source, key))
             validate_label(label)
             setattr(node, key, label)
         slots.add((parent, position))
         nodes[node.pk] = node
 
     for row in families:
-        insert(row.family.node, row.parent_id, row.position, "category", {})
-    for row in memberships:
-        insert(row.aroma.node, row.family_id, row.position, "leaf", row.labels)
+        insert(*_group(row))
+    for row in _distinct_memberships(memberships):
+        insert(*_choice(row))
     root = build_snapshot(sorted(nodes.values(), key=lambda node: node.position))
     visible = list(named_nodes(root))
     if not visible or len(visible) != len(nodes):
@@ -128,3 +168,31 @@ def version_source(version):
             "root": version.root,
         }
     )
+
+
+def apply_overrides(root, overrides):
+    """Apply captions and pigments to a private copy."""
+    if not isinstance(overrides, dict):
+        raise ValidationError("Use node-specific display overrides.")
+    result = deepcopy(root)
+    remaining = set(overrides)
+    for node in named_nodes(result):
+        key = node["id"]
+        if key not in remaining:
+            continue
+        remaining.remove(key)
+        fields = overrides[key]
+        if not isinstance(fields, dict) or set(fields) - {*LANGUAGES, "color"}:
+            raise ValidationError("A display override cannot change membership.")
+        for language, value in fields.items():
+            if language == "color":
+                if not isinstance(value, str) or (
+                    value and not re.fullmatch(r"#[a-fA-F0-9]{6}", value)
+                ):
+                    raise ValidationError("Invalid wheel color.")
+            else:
+                validate_label(value)
+        node.update(fields)
+    if remaining:
+        raise ValidationError("Unknown display override target.")
+    return result

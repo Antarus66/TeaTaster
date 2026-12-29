@@ -1,16 +1,9 @@
-import { citrusPigment } from '@/design-system/profile/styles/citrus';
-import { shinoAngles, type FamilyDrawing } from '@/shared/models/wheel';
-import { glazeData } from '@/design-system/profile/glaze/contract';
+import type { FamilyDrawing } from '@/shared/models/wheel';
+import { glazeData } from '@/design-system/wheels/designs/GlazedCup/profile/contract';
 import { paint, type ProfileSurface } from '@/design-system/profile/projection/paint';
-import {
-  glazedCamera,
-  citrusCamera,
-  initialCamera,
-  projection,
-  stops,
-} from '@/design-system/profile/projection/projection';
+import { projection, stops } from '@/design-system/profile/projection/projection';
 import type { PremiumStyle, TastingStyle } from '@/design-system/profile/styles/catalog';
-import { profileGeometry } from '@/shared/models/profile';
+import { sceneGeometry, sceneLabels, sceneCamera } from '@/design-system/wheels/rendering/scene';
 import type { ProfileState } from '@/shared/types/profile';
 import {
   flowingTree,
@@ -28,21 +21,21 @@ export function presentation(key: PreviewKey): TastingStyle {
 }
 
 const spring = { tracking: true, groups: infusions };
-const standard = profileGeometry({ ...spring, tree: profileTree });
-const minimal = profileGeometry({ ...spring, tree: minimalTree });
+const standard = sceneGeometry({ data: { ...spring, tree: profileTree }, style: 'classic' });
+const minimal = sceneGeometry({ data: { ...spring, tree: minimalTree }, style: 'minimalist' });
 const shared = { ...spring, tree: flowingTree };
+const grouped = sceneGeometry({ data: shared, style: 'lotus' });
 const nested = {
-  flowing: profileGeometry(shared, 'flowing'),
-  citrus: profileGeometry(shared, 'citrus'),
-  'cloudy-mountains': profileGeometry(shared, 'cloudy-mountains'),
+  flowing: sceneGeometry({ data: shared, style: 'minimalist', face: 'flowing' }),
+  citrus: sceneGeometry({ data: shared, style: 'citrus', face: 'citrus' }),
+  'cloudy-mountains': sceneGeometry({
+    data: shared,
+    style: 'cloudy-mountains',
+    face: 'cloudy-mountains',
+  }),
 };
 
-const shino = profileGeometry(
-  { ...spring, tree: shinoTree },
-  undefined,
-  'raised',
-  shinoAngles(shinoTree),
-);
+const shino = sceneGeometry({ data: { ...spring, tree: shinoTree }, style: 'shino' });
 
 const view: ProfileState = {
   view: 'profile',
@@ -81,6 +74,7 @@ export function play(
   setFanOpening: (progress: number) => void,
   currentSurface: () => ProfileSurface | undefined,
   face?: FamilyDrawing,
+  teaWheel = false,
 ) {
   const flowing = face === 'flowing';
   const model = face
@@ -89,17 +83,14 @@ export function play(
       ? shino
       : key === 'minimal'
         ? minimal
-        : standard;
+        : teaWheel
+          ? grouped
+          : standard;
   const glaze = flowing ? glazeData(model, view.selection) : undefined;
-  const labels = new Map(
-    model.outer.map((leaf) => [
-      leaf.id,
-      { name: leaf.label('en'), color: key === 'citrus' ? citrusPigment(leaf) : leaf.getColor() },
-    ]),
-  );
+  const style = presentation(key);
+  const labels = sceneLabels(model, 'en', style);
   const bounds = { width: size, height: size, top: 0, left: 0 };
   const height = model.planes.at(-1)?.height ?? 0;
-  const style = presentation(key);
   const start = performance.now();
   const scale = canvas.width / size;
   let ctx: CanvasRenderingContext2D | null = null;
@@ -131,7 +122,7 @@ export function play(
     const frame = projection(
       bounds,
       bounds,
-      key === 'citrus' ? citrusCamera : flowing ? glazedCamera : initialCamera,
+      sceneCamera(style, face),
       time,
       view,
       height,

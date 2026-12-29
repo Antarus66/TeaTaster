@@ -42,10 +42,10 @@ fi
 
 # Only the second runner needs to repeat the style suite with flags enabled.
 if [[ "$shard" == 1/2 ]]; then exit 0; fi
-export FEATURE_FLAGS_FILE=tea/tests/flags.json TEA_TEST_FLAGS=on
+export FEATURE_FLAGS_FILE=tea/tests/flags.json TEA_TEST_FLAGS=on TEA_TEST_PROJECT="$project"
 "${stack[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 120 api
 "${stack[@]}" restart gateway
 # Docker can allocate a new host port when the gateway restarts.
 BASE_URL=$(origin)
 curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$BASE_URL/api/v1/ready/" >/dev/null
-(cd frontend && npx playwright test browser/profile/style-release.spec.js)
+(cd frontend && npx playwright test browser/profile/style-release.spec.js browser/profile/profile-{review,parity}.spec.js)

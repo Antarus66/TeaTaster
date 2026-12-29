@@ -22,40 +22,59 @@ This sample tasting follows Spring Mist oolong through six infusions.
 
 ## Choosing a tasting wheel
 
-New installations start on **Glazed Cup**. Its Flowing hues publication
-has 16 families, 44 subgroups and 136 aromas. Open a family or subgroup
-to inspect it. Select an aroma on the wheel or in Selections. On compact
-screens the list contains all the choices in the open family. Press Escape
-or choose All families to return to the swirl. Saved and shared reviews
-allow inspection and infusion filtering. They keep the recorded publication,
-including the original 144-aroma Minimalist for older tastings.
+New installations start on **Shino**. Eight of the nine stock wheels use
+**TeaWheel** with 16 families, 44 subgroups and 136 aromas. **Tea Room**
+uses **TeaRoom** with 120 outer aromas and 22 inner choices. Saved tastings
+and public links keep their original publication, including the earlier
+Lotus folio and the 144-aroma Minimalist.
 
-An administrator can open
-[Wheels → Wheel availability](http://127.0.0.1:8080/admin/tea/wheel/availability/)
-in Django admin. Access requires an active staff superuser. Production also
-requires staff admission at the gateway.
+Open the [Wheel picker](docs/feature-flags.md#tasting-wheel-picker) to
+refresh current offers. Choose a wheel by name. Undo restores observations
+removed by switching wheels. On Glazed Cup, open a family or subgroup to
+inspect it. Select an aroma on the wheel or in Selections. On compact
+screens the list contains the choices in the open family. Press Escape
+or choose All families to return to the swirl.
 
-Each switch saves immediately. Choose **Set as default** on an enabled free
-wheel before turning off the previous default. The new default applies to
-future tastings. The existing **Use as the default wheel** action follows
-the same rules. Premium switches only control which examples appear.
+### Managing named wheels
 
-The [Wheel action](docs/feature-flags.md#tasting-wheel-picker) refreshes the
-choices each time it opens. Locally, Glazed Cup, Tea Room and Lotus folio
-are initially available. Production excludes Tea Room from new offers and
-default selection, even if the local catalog was copied with it enabled.
-Previously saved versions keep their artwork and recordings.
-Undo restores observations removed by a switch. A draft can still
-be saved and reviewed on its original wheel after an administrator hides it.
+Active staff superusers can open **Profile → Administration** or
+[Wheels → Wheel availability](http://127.0.0.1:8080/admin/tea/wheel/availability/).
+Production also requires staff admission at the gateway.
 
-To build a new wheel, create standalone category and leaf entries under
-Catalog nodes or reuse existing entries. Order the aromas in Families,
-then order the families in Wheels. Choose a supported drawing and artwork
-version 1, save the composition and run **Publish selected wheel**. Existing
-Tea Room and Lotus folio publications follow the reference catalog editor.
-Premium options are examples only.
+1. Select a wheel by name. Change its design and collection, then choose
+   **Save changes**. Other pending rows keep their edits.
+2. To create another wheel, choose **New wheel**, enter a unique name and
+   select a [compatible pairing](backend/PRIVATE_API.md#named-wheel-administration).
+   Multiple names can share the same design and collection.
+3. New wheels start hidden. Enable and reorder each one independently.
+   Switches save immediately. Choose another enabled free default before
+   disabling the current default or moving it to a premium design.
+4. Choose **Back to tastings** to return to the site. Existing drafts and
+   saved results retain their wheel versions.
+
+Production excludes the reserved Tea Room wheel and its classic drawing
+from new offers. Other compatible designs can use the TeaRoom collection.
+Premium wheels require the release decision and an account grant for use.
+Locked users can inspect samples.
+
+To update the collection itself, edit TeaWheel placements and families,
+then use **Publish selected wheel** on a bound wheel. The reference catalog
+editor republishes TeaRoom changes. All wheels bound to a changed collection
+advance together, including hidden ones. See the [migration and recovery
+guide](testing/backend/README.md#minimalist-publications).
+
+The two collections share 48 descriptor IDs. Their 230 active choices and
+seven historical choices belong to one vocabulary. A local caption can
+differ between collections. See the [descriptor review guide](backend/DESCRIPTOR_REVIEW.md)
+for duplicate checks and the [wheel migration guide](testing/backend/README.md#install-or-upgrade-the-wheel-catalog)
+for new installations and upgrades.
 
 ## Design handoff
+
+Open [Pages → Wheel catalog → Reading pane](http://127.0.0.1:6024/?path=/story/pages-wheel-catalog--reading-pane)
+for one row per design. Select a name, then Wheel, 2D or 3D. Follow the
+original links for archived versions and studies. The [frontend registry](frontend/src/design-system/wheels/README.md)
+maps each production design to its drawing, projections and tests.
 
 For live comparisons, run `npm run storybook` from `frontend/` and open [Pages → Prototypes](http://127.0.0.1:6024/?path=/story/pages-prototypes-aroma-atlas--a). The [live index](frontend/stories/README.md#live-prototypes) links all 28 Aroma Atlas, design system and launch stories.
 

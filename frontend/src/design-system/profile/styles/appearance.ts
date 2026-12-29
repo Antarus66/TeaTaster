@@ -29,9 +29,9 @@ export function drawing(
 
   if (!face) return;
 
-  if (face === 'cloudy-mountains' || face === 'citrus') return face;
-
   if (face === 'flowing') return 'minimalist';
+
+  if (face !== 'legacy') return face;
 
   if (!edition) return 'classic';
 

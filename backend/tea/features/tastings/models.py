@@ -67,7 +67,7 @@ class Pick(models.Model):
     group = models.ForeignKey(
         ObservationGroup, on_delete=models.CASCADE, related_name="picks"
     )
-    node = models.ForeignKey("tea.CatalogNode", on_delete=models.PROTECT)
+    node = models.ForeignKey("tea.SensoryDescriptor", on_delete=models.PROTECT)
     intensity = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:

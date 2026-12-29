@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, expect, test, vi } from 'vitest';
 
 import '@/shared/i18n';
-import { ProfileHeaderScope } from '@/design-system/profile/header';
+import { WheelAccessScope } from '@/features/tasting/components/WheelAccessScope';
 import { LiveWorkspace } from '@/features/tasting/components/LiveWorkspace/LiveWorkspace';
 import { DraftContext } from '@/features/tasting/hooks/useDraft';
 import { fresh } from '@/features/tasting/services/drafts';
@@ -56,11 +56,11 @@ function Editor({ request }) {
 
   const refresh = vi.fn();
   return (
-    <ProfileHeaderScope access={{ granted: true, generation: 1 }}>
+    <WheelAccessScope access={{ granted: true, generation: 1 }}>
       <DraftContext.Provider value={{ draft, ready: true, edit }}>
         <LiveWorkspace owner="owner" refresh={refresh} request={request} />
       </DraftContext.Provider>
-    </ProfileHeaderScope>
+    </WheelAccessScope>
   );
 }
 

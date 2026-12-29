@@ -1,6 +1,6 @@
 import { useAppearance } from '@/design-system/profile/styles/appearance';
-import { surfaceOpacity } from '@/design-system/profile/glaze/draw';
-import { useTowerModule } from '@/design-system/profile/glaze/useTower';
+import { surfaceOpacity } from '@/design-system/wheels/designs/GlazedCup/profile/draw';
+import { useTowerModule } from '@/design-system/wheels/designs/GlazedCup/profile/useTower';
 import { memo, useCallback, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 

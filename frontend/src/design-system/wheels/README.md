@@ -1,0 +1,23 @@
+# Wheel design catalog
+
+Use [the registry](catalog.ts) to locate a design or open [Pages / Wheel catalog / Reading pane](../../../stories/WheelCatalog.stories.tsx) in Storybook. Each definition supplies a stable style, preview, artwork, projection settings and stock pairing. The application receives current names, access tiers, publication IDs, collections and order from the server. Multiple publications may use one rendering contract.
+
+| Design                                                    | Full wheel and assets                                                    | Profile and 3D                                                          | Retained variants                                    |
+| --------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| [Citrus](designs/Citrus/definition.ts)                    | [Plate, labels and print](designs/Citrus/wheel/Citrus/)                  | [Pigments and segments](designs/Citrus/profile/)                        | Citrus camera and projection radius                  |
+| [Cloudy Mountains](designs/CloudyMountains/definition.ts) | [Landscape and headings](designs/CloudyMountains/wheel/CloudyMountains/) | [Shared geometry and shading](rendering/scene.ts)                       | Compact group browser                                |
+| [Glazed Cup](designs/GlazedCup/definition.ts)             | [Flowing hues](designs/GlazedCup/Flowing/)                               | [Pearls and lazy ribbons](designs/GlazedCup/profile/)                   | [Original Minimalist](designs/GlazedCup/Minimalist/) |
+| [Ink currents](designs/InkCurrents/definition.ts)         | [Currents](designs/InkCurrents/wheel/Currents.tsx)                       | [Watercolor and Brush wakes](designs/InkCurrents/profile/watercolor.ts) | Reference rings and grouped leaves                   |
+| [Lotus folio](designs/LotusFolio/definition.ts)           | [Petals](designs/LotusFolio/wheel/Petals.tsx)                            | [Shared surfaces](../profile/styles/surfaces.ts)                        | Reference petals and grouped petals                  |
+| [Mountain fan](designs/MountainFan/definition.ts)         | [Fan](designs/MountainFan/wheel/Mountain.tsx)                            | [Unfolding and Paper folds](../profile/projection/projection.ts)        | Reference rings and grouped leaves                   |
+| [Ripple pools](designs/RipplePools/definition.ts)         | [Lake and rim](designs/RipplePools/wheel/)                               | [Pools, pigments and raised stones](designs/RipplePools/profile/)       | Reference rings and grouped leaves                   |
+| [Shino](designs/Shino/definition.ts)                      | [Clay, paintings and marks](designs/Shino/wheel/Shino/)                  | [Glaze and painted petals](designs/Shino/profile/)                      | Localized captions and compact inspection            |
+| [Tea Room](designs/TeaRoom/definition.ts)                 | [Reference wheel](designs/TeaRoom/wheel/TeaRoom.tsx)                     | [Shared projection](../profile/projection/paint.ts)                     | Unversioned drawing and historical labels            |
+
+## Extension points
+
+- [Publication resolver](../../shared/models/wheel/publication/edition.ts) checks modern and older descriptors. Public results resolve from their wire revision. Never infer artwork from a name or leaf count.
+- [Face adapters](rendering/faces.tsx) receive the common tree, geometry and events. [Interaction](interaction/) owns focus, touch and intensity. [Illustrated](rendering/Illustrated/) maps stable family keys to the shared plate.
+- [Scene adapters](rendering/scene.ts) choose geometry, pigment and camera settings for both [the live stage](../organisms/ProfileScene/useStage.ts) and [the preview](../organisms/StyleGallery/WheelPreview/journey.ts). Keep optional 3D dependencies behind their existing view loaders.
+- [Menu derivation](../profile/styles/menu.ts) groups enabled publications and resolves locked samples. [Tasting](../../features/tasting/hooks/wheels/) owns requests and draft edits.
+- [Component API](../Components.md) describes how to add a design. Run the independent registry guard, [contract tests](catalog.test.ts), [collection parity tests](rendering/Illustrated/collections.test.tsx) and [gateway journeys](../../../browser/profile/). Keep retired examples accessible from the Storybook library.

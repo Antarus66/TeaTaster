@@ -3,12 +3,15 @@ from unicodedata import normalize
 from django.core.exceptions import ValidationError
 
 from .types import (
+    ASSIGNMENTS,
     CITRUS,
     CITRUS_REVISION,
     CLOUDY,
     LANGUAGES,
     available_labels,
     edition_metadata,
+    shared_edition,
+    supported_assignment,
 )
 
 
@@ -17,6 +20,8 @@ def supports_artwork(edition, revision):
     if type(version) is not int or type(revision) is not int:
         return False
     key, style = edition.get("key"), edition.get("style")
+    if key == style == "lotus" and version == 2:
+        return revision == 6
     if CLOUDY in (key, style):
         return key == style == CLOUDY and version == 1 and revision == 4
     if CITRUS in (key, style):
@@ -32,6 +37,8 @@ def supports_artwork(edition, revision):
 
 
 def publication_revision(wheel):
+    if wheel.style == "lotus" and wheel.artwork_version == 2:
+        return 6
     if wheel.key == CLOUDY:
         return 4
     if wheel.key == CITRUS:
@@ -44,6 +51,13 @@ def publication_revision(wheel):
 
 
 def validate_artwork_version(wheel):
+    if wheel.key.startswith("wheel-") or (
+        wheel.current_id and getattr(wheel.current, "shared_id", None)
+    ):
+        spec = ASSIGNMENTS.get((wheel.style, wheel.composition_id))
+        if not spec or not supported_assignment(shared_edition(wheel), spec[0]):
+            raise ValidationError("Unsupported artwork version, access or collection.")
+        return
     if wheel.key == CLOUDY and wheel.premium:
         raise ValidationError("Cloudy Mountains requires a free wheel.")
     if wheel.key == CITRUS and wheel.premium:

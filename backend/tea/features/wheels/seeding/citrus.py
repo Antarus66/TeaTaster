@@ -7,7 +7,6 @@ from django.db.models import Q
 from ..models import (
     CatalogNode,
     Family,
-    FamilyAroma,
     Head,
     Wheel,
     WheelFamily,
@@ -17,7 +16,7 @@ from ..queries import read_seed
 from ..services import publish_wheel
 from ..snapshots import source_id
 from ..types import CITRUS, CITRUS_REVISION
-from .membership import membership
+from .membership import membership, stage_members
 
 # Frozen labels, colors, ordered group membership and leaf seed keys.
 PRINT = "941b766f74a28c8f12a823b8564c390065b4875f3635e19ff763292c14539663"
@@ -58,8 +57,7 @@ def initialize_citrus():
     groups, links = membership(
         wheel, rows, "Check the shared Citrus aroma identities.", create=True
     )
-    CatalogNode.objects.bulk_create([g.family.node for g in groups])
     Family.objects.bulk_create([g.family for g in groups])
-    FamilyAroma.objects.bulk_create(links)
+    stage_members(links)
     WheelFamily.objects.bulk_create(groups)
     publish_wheel(wheel.pk)

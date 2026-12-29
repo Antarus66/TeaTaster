@@ -42,10 +42,18 @@ class Constraints(TestCase):
             with self.assertRaises(IntegrityError), transaction.atomic():
                 ObservationGroup.objects.create(tasting=tasting, key=key)
         leaf = CatalogNode.objects.filter(kind="leaf").first()
-        pick = Pick.objects.create(group=group, node=leaf)
+        pick = Pick.objects.create(group=group, node_id=leaf.pk)
         self.assertIsNone(pick.intensity)
+        category = CatalogNode.objects.filter(kind="category").first()
+        from django.db import connection
+
+        for invalid in (category.pk, uuid.uuid4()):
+            with self.assertRaises(IntegrityError), transaction.atomic():
+                Pick.objects.create(group=group, node_id=invalid)
+                with connection.cursor() as cursor:
+                    cursor.execute("SET CONSTRAINTS pick_descriptor IMMEDIATE")
         for strength in (0, 6):
             with self.assertRaises(IntegrityError), transaction.atomic():
                 Pick.objects.filter(pk=pick.pk).update(intensity=strength)
         with self.assertRaises(IntegrityError), transaction.atomic():
-            Pick.objects.create(group=group, node=leaf)
+            Pick.objects.create(group=group, node_id=leaf.pk)

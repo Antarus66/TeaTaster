@@ -200,3 +200,65 @@ test('Citrus requires the pinned publication except on the public tree', () => {
     expect(() => reviewRoot({ ...publication, ...invalid })).toThrow();
   }
 });
+
+test('Lotus folio on TeaWheel has a distinct private and public contract', () => {
+  const edition = { key: 'lotus', name: 'Lotus folio', style: 'lotus', artwork_version: 2 };
+  const note = { ...leaf, cs: 'Bobule' };
+  const group = { ...note, kind: 'category', id: 'group', children: [note] };
+  const family = { ...group, id: 'family', children: [group] };
+  const tree = { ...root, children: [family] };
+  const publication = { ...source, root: tree, revision: 6, edition };
+  expect(publishedWheel(publication).root).toBe(tree);
+  expect(reviewRoot({ revision: 6, root: tree })).toBe(tree);
+  expect(resolveDrawing(edition)).toBe('lotus');
+  expect(resolveDrawing(undefined, 6)).toBe('lotus');
+  expect(resolveDrawing(undefined, 3)).toBe('flowing');
+  expect(resolveDrawing({ ...edition, artwork_version: 1 }, 2)).toBe('legacy');
+
+  for (const invalid of [
+    { edition: undefined },
+    { edition: { ...edition, key: 'minimal' } },
+    { edition: { ...edition, style: 'minimalist' } },
+    { edition: { ...edition, artwork_version: 1 } },
+    { revision: 2 },
+    { revision: 3 },
+    { revision: 7 },
+    { root },
+    { root: { ...tree, children: [{ ...family, ring: 'taste' }] } },
+  ]) {
+    expect(() => publishedWheel({ ...publication, ...invalid })).toThrow();
+    expect(() => reviewRoot({ ...publication, ...invalid })).toThrow();
+  }
+});
+
+test.each([
+  ['ink-currents', 'brush', 7],
+  ['ripple-pools', 'ripple', 8],
+  ['mountain-fan', 'folds', 9],
+] as const)(
+  '%s requires a registered publication or compatible named assignment',
+  (key, style, revision) => {
+    const edition = { key, name: key, style, artwork_version: 1 };
+    const note = { ...leaf, cs: 'Bobule' };
+    const group = { ...note, id: 'group', kind: 'category', children: [note] };
+    const tree = { ...root, children: [{ ...group, id: 'family', children: [group] }] };
+    const current = { ...source, edition, revision, root: tree };
+    expect(publishedWheel(current)).toEqual(current);
+    expect(reviewRoot({ root: tree, revision })).toBe(tree);
+    const named = { ...edition, key: 'seasonal', premium: true, composition: 'TeaWheel' };
+    expect(publishedWheel({ ...current, edition: named }).edition).toEqual(named);
+
+    for (const invalid of [
+      { ...edition, key: 'ad-hoc' },
+      { ...edition, artwork_version: 2 },
+      { ...edition, style: 'classic' },
+      { ...named, premium: false },
+      { ...named, composition: 'TeaRoom' },
+      { ...named, composition: undefined },
+    ]) {
+      expect(() => publishedWheel({ ...current, edition: invalid })).toThrow();
+    }
+
+    expect(() => reviewRoot({ revision: 999, root: tree })).toThrow();
+  },
+);

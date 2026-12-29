@@ -46,25 +46,61 @@ erDiagram
     TEA_TYPE ||--o{ TEA : classifies
     ACCOUNT ||--o{ TASTING : saves
     TEA ||--o{ TASTING : describes
-    WHEEL ||--o{ WHEEL_FAMILY : orders
-    FAMILY ||--o{ WHEEL_FAMILY : joins
-    FAMILY ||--o{ FAMILY_AROMA : orders
-    AROMA ||--o{ FAMILY_AROMA : joins
-    CATALOG_NODE ||--o| AROMA : identifies
-    CATALOG_NODE ||--o| FAMILY : identifies
+    COMPOSITION ||--o{ WHEEL : supplies
+    WHEEL o|--o{ WHEEL_VERSION : issues
+    COMPOSITION ||--o{ COMPOSITION_VERSION : freezes
+    COMPOSITION_VERSION o|--o{ WHEEL_VERSION : shares
+    COMPOSITION o|--o{ PLACEMENT : scopes
+    FAMILY o|--o{ PLACEMENT : identifies
+    PLACEMENT o|--o{ PLACEMENT : parents
+    PLACEMENT ||--o{ FAMILY_MEMBERSHIP : orders
+    SENSORY_DESCRIPTOR ||--o{ FAMILY_MEMBERSHIP : describes
+    SENSORY_DESCRIPTOR o|--o{ FAMILY_MEMBERSHIP : original
+    SENSORY_DESCRIPTOR o|--o{ SENSORY_DESCRIPTOR : canonical
+    DESCRIPTOR_DECISION {
+        uuid id PK
+        uuid batch_id
+        jsonb evidence
+        jsonb changes
+    }
+    MEMBERSHIP_ARCHIVE {
+        string key UK
+        jsonb payload
+        string digest
+    }
     WHEEL_VERSION ||--o{ TASTING : pins
     TASTING ||--|{ OBSERVATION_GROUP : contains
     OBSERVATION_GROUP ||--|{ PICK : includes
-    CATALOG_NODE ||--o{ PICK : identifies
+    SENSORY_DESCRIPTOR ||--o{ PICK : identifies
     TASTING ||--o| SHARE_LINK : exposes
 ```
 
 - **Catalog.** Administrators edit a relational tree with stable IDs. A transaction checks the expected head, validates the edit, writes the complete ordered active tree as an immutable JSONB snapshot and advances the head. Restore an existing identity for the same aroma. Allocate a new identity for a different aroma. Keep historical versions available for drafts that have never contacted the save API.
-- **Composition.** A wheel orders families and each family orders reusable aromas. Family and aroma records retain the UUID of their catalog node. The original editor publishes Tea Room and Lotus folio together. Other compositions publish explicitly. The head serializes publication, availability and selection of one enabled free default. It records hidden wheel IDs and built-in sample keys independently of immutable publications. A fresh seed starts on Glazed Cup. Its key remains `minimal` and its artwork version is 2. Version 1 retains the name Minimalist. Production excludes the `room` key from new offers and default selection.
+- **Composition.** `Composition` owns the current immutable `CompositionVersion` for TeaWheel or TeaRoom. Each `Placement` orders a family under a parent placement in one collection. An unassigned draft keeps its members. An internal TeaRoom root holder supports direct choices. Each `FamilyMembership` orders a descriptor in one placement. Each occurrence may specify local captions, color, ring and visibility. Family and descriptor UUIDs remain stable. Only verified historical groups go into `MembershipArchive`. The reference editor advances every TeaRoom consumer together. TeaWheel uses explicit publication. Each write locks the catalog head first. A failed consumer rolls back the complete publication.
+- **Named wheel.** A stable wheel ID and slug identify a row independently of name, design or collection. `WheelName` reserves the trimmed, normalized and case-folded name. A `WheelOperation` records the actor, payload fingerprint and resulting publication for safe retries. `Head` serializes writes and stores hidden wheel IDs, section order and one enabled free default. A fresh seed starts on Shino. Production excludes both key `room` and the classic drawing under any name.
+- **Publication.** `WheelVersion` pins the issuing wheel, descriptor, tier, renderer revision, sparse display overrides and shared revision. Legacy publications preserve the original inline tree. The reader projects local captions and colors and applies historical translations without changing stored data. The nine initial designs and verified pairings are listed in [the service contract](../backend/PRIVATE_API.md#named-wheel-administration). A new assignment reuses an existing rendering revision and shared tree. Earlier drafts, history and shares retain the exact publication.
 - **Version format.** Each version has an ID, publication time, data schema revision, nested root, edition and access class. Edition records a stable key, display name, renderer and artwork version. A node carries its ID, category or leaf kind, localized labels, color and ordered children where applicable. The synthetic root has no display name. An adapter translates older data revisions into the latest renderer. Stored content contains no markup or executable code.
 - **Tea.** Enforce matching owners between tea and tasting. Required fields are name and predefined type. Archiving hides a tea from active choices while preserving its historical references.
 - **Session.** Each tasting has a unique owner and draft ID pair, one tea, one wheel version and one tracking mode. A group holds a unique set of leaf IDs plus optional temperature (°C), water volume (ml), tea weight (g) and steeping duration (seconds). Tracked sessions have one group per used number from 1 through 20, allowing gaps. Untracked sessions have one unnumbered group. Scope aroma search by stable identity and resolve labels from each version.
 - **Sharing.** One optional current token per active tasting grants read-only access to the result. Revoke and trash permanently invalidate it. Restore leaves the tasting private. Reissue creates a fresh link with notes hidden by default.
+
+### Vocabulary identity
+
+SensoryDescriptor owns each selectable UUID, stable key, seed mapping, type,
+localized labels and retirement state. Family owns grouping identities.
+An approved equivalent points directly at a surviving descriptor. A
+membership keeps its original UUID when its target changes under a
+review. Existing picks, published IDs and access predicates keep using
+that original UUID. New assignments resolve the canonical key. The
+append-only DescriptorDecision ledger records the evidence and redirects.
+The ledger and archive store frozen identities in JSON so that subsequent
+edits to a placement cannot change the original evidence.
+See the [review and correction procedure](../backend/DESCRIPTOR_REVIEW.md).
+
+The admin and translation adapters read the same identities through a
+read-only projection. A Pick references a descriptor directly. Eligibility,
+wording and intensity still come from the pinned publication. See the
+[upgrade procedure](../testing/backend/README.md#install-or-upgrade-the-wheel-catalog).
 
 ## Draft and save protocol
 
@@ -88,7 +124,7 @@ defines the representations, conditional requests and recovery rules.
 | Resource under `/api/v2/` | Access and behavior |
 | --- | --- |
 | `session/` | GET discovers the guest or member and available controls. DELETE signs out the member with 204. |
-| `wheels/current/` and `wheels/{id}/` | GET reads the default with enabled free options and preview keys or a pinned publication without choices. |
+| `wheels/current/` and `wheels/{id}/` | GET reads the default with enabled free and premium publications or a pinned publication without choices. Modern catalogs return an empty preview list. |
 | `tea-types/`, `teas/` and `teas/{id}/` | Members GET types, pages and individual teas. POST creates a tea. PATCH edits, archives or reactivates it. |
 | `tastings/` and `tastings/{id}/` | Owners GET a filtered timeline or active detail. POST creates a result or replays its receipt. PATCH corrects metadata. |
 | `tastings/{id}/state/` | Owners GET or PATCH lifecycle state. Moving to trash revokes sharing. |
@@ -147,7 +183,7 @@ backend/
       retention/   models.py  services/  tests/
       collection/  models.py  admin.py  serializers.py  views.py  urls.py  tests/
       wheels/      models.py  admin.py  serializers.py  views.py  urls.py  tests/
-                   services.py  seeding.py  snapshots.py
+                   adapters.py  queries.py  services/  seeding/  snapshots.py
       tastings/    models.py  admin.py  views.py  urls.py  fields.py
                    services.py  queries.py  validators.py  exceptions.py  tests/
         serializers/  submission.py  metadata.py  detail.py  history.py
@@ -158,6 +194,7 @@ backend/
     tests/         fixtures.py  test_private_api.py  test_admin.py
                    test_registration.py  test_routes.py
     management/commands/seed_wheel.py, wheel_translations.py, wheel_czech.py (legacy command name)
+                        audit_memberships.py, review_descriptors.py
     migrations/
     seed/
   templates/admin/
@@ -170,7 +207,9 @@ backend/
 | Accounts / data | None | Private details, export snapshot and confirmed erasure |
 | Retention | RecoveryPosition, RemovalEvent | Fixed lifetimes, removal journal and replay |
 | Collection | Tea, TeaType | Owner access, edits and archiving |
-| Wheels | CatalogNode, Wheel, Family, Aroma, WheelFamily, FamilyAroma, Head, WheelVersion, WheelTranslation | Publication, seed data, snapshots and pinned versions |
+| Wheels / vocabulary | SensoryDescriptor, Family, DescriptorDecision, CatalogNode (read projection), Aroma (admin proxy) | Stable identities, review and editor compatibility |
+| Wheels / collections | Composition, CompositionVersion, Placement, FamilyMembership, MembershipArchive, FamilyAroma (proxy), WheelFamily (legacy adapter) | Ordered membership, reusable families, local labels and frozen source material |
+| Wheels / editions | Wheel, WheelName, WheelOperation, Head, WheelVersion, WheelTranslation | Named assignments, availability, publication, seed data and pinned versions |
 | Tastings | Tasting, ObservationGroup, Pick, PurgedReceipt | Submission, replay, history and corrections |
 | Tastings / trash | None | Move, restore and bounded purge |
 | Sharing | ShareLink | Consent, grant revisions, revocation and public reads |
@@ -219,7 +258,7 @@ and [deployment fixture](../testing/deployment/application.py) with each move of
 
 1. **Tea edit.** Follow the URL to the owner-scoped generic view. Check writable fields with the serializer. Check that the corrected tea appears in history and shared results.
 2. **History.** Check the filter serializer, then the owner query. Exclude trash. Resolve choices and colors from the owner's pinned versions. Apply local dates and filters. Check ordering, page size, query count and the private response.
-3. **Save.** Start one transaction. Lock the owner. Fingerprint the original request with sorted, compact JSON. Parse the draft ID. Check for an existing result or a purged receipt before full validation. Return the original receipt with 200 for a match. Return 409 for different content. Reject new premium submissions and check each new draft against its pinned wheel. Lock the active tea or create the inline tea. Save the tasting, groups and picks together. Return the receipt with 201. Check concurrent retries and rollback. Preserve immutable observations during corrections.
+3. **Save.** Start one transaction. Lock the owner. Fingerprint the original request with sorted, compact JSON. Parse the draft ID. Check for an existing result or a purged receipt before full validation. Return the original receipt with 200 for a match. Return 409 for different content. Check each new draft against its pinned wheel. A new premium submission requires an issued premium publication, the member grant and an affirmative premium release decision. Lock the active tea or create the inline tea. Save the tasting, groups and picks together. Return the receipt with 201. Check concurrent retries and rollback. Preserve immutable observations during corrections.
 4. **Trash.** Lock the owner's tasting. Call sharing to revoke the grant inside the same transaction. Keep a restored tasting private. On purge lock the owner first. Check each matched trash occurrence under row lock and store its minimal receipt in the same transaction. Check competing writes, grant revisions, note consent and the public field list.
 
 The [verification requirements](specs/backend-architecture-verification/spec.md) apply to all backend changes.

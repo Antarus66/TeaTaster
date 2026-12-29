@@ -73,22 +73,64 @@ Record only route templates and redacted outcomes.
 
 ### Picker order
 
-For both media types, use the order of `alternatives` within each of the
-free and premium groups. A customized premium group includes `premium_order`
-with the enabled public keys of both premium editions and styles in display
-order. When absent, show the premium editions followed by the styles.
-The first item need not be the default. The top-level publication remains
-the default. Use `previews` in the supplied order, including for sample
-navigation. An empty list means no previews. Disabled entries are omitted.
-Pinned reads omit both lists. All edition IDs in these responses identify
-publications.
+For both media types, use `alternatives` in order within the free and
+premium sections. A custom premium order supplies `premium_order` with
+the enabled public wheel keys. The first alternative can differ from
+the default. Modern catalogs publish the illustrated wheels and return
+`previews: []`. Older catalogs can still supply sample keys. Pinned
+responses omit all three menu fields. Each numeric option ID identifies
+one publication. A wheel slug stays fixed across publications.
 
-The CSRF-protected admin form at `/admin/tea/wheel/availability/` accepts
-`action=reorder`, one `section` of `free` or `premium` and repeated
-`before` and `order` fields. Include every row in that section once in each
-list, even disabled rows. Use the management row IDs (stable wheel IDs or
-preview keys). Only a 204 confirms the save. A 400 rejects invalid input
-and a 409 requires a fresh read of the page before another edit.
+### Named wheel administration
+
+The protected document at `/admin/tea/wheel/availability/` is available
+to active staff superusers. Its escaped `wheel-manager` JSON contains
+confirmed rows, the available designs, compatible collections, current
+composition versions and a catalog fingerprint. Each row has an admin
+wheel ID, a publication ID and one stable slug. A design may be reused
+with any listed collection as many times as needed.
+
+| Design | Style | Tier | TeaWheel revision / artwork | TeaRoom revision / artwork |
+| --- | --- | --- | --- | --- |
+| Citrus | citrus | Free | 5 / 1 | — |
+| Cloudy Mountains | cloudy-mountains | Free | 4 / 1 | — |
+| Glazed Cup | minimalist | Premium | 3 / 2 | — |
+| Ink currents | brush | Premium | 7 / 1 | 10 / 1 |
+| Lotus folio | lotus | Premium | 6 / 2 | 13 / 1 |
+| Mountain fan | folds | Premium | 9 / 1 | 12 / 1 |
+| Ripple pools | ripple | Premium | 8 / 1 | 11 / 1 |
+| Shino | shino | Free | 14 / 1 | — |
+| Tea Room | classic | Free | — | 2 / 1 |
+
+A dash means the renderer is unavailable for that structure. The
+classic drawing and reserved room wheel are excluded from production
+offers. Other supported TeaRoom assignments remain eligible. Only legacy
+publications omit both `composition` and `premium`. An optional
+`family_key` identifies grouped motifs across translations.
+
+Use same-origin POST with CSRF protection. Send one command per request.
+
+- Send `action=create`, `name`, `design` (style), `collection`,
+  `composition_version`, `catalog` and `operation` (a new UUID).
+  For `action=edit`, also send `choice` (wheel ID) and `publication`
+  (expected current publication ID). The server allocates the slug,
+  tier, artwork and revision. New wheels start hidden. An edit keeps
+  visibility and order unless the tier changes, which appends the wheel
+  to its new section. Choose another free default before changing the
+  active default to premium.
+- A 200 document confirms a successful assignment with the `selected`
+  wheel ID. A 400 carries a field or policy error. A 409 indicates stale
+  data or an operation conflict. Both include refreshed control data.
+  After an interrupted response retry the identical payload with the
+  same UUID and account. A successful replay selects the original row
+  even after another edit. Never infer success from a matching name.
+- Send `enable`, `disable` or `default` with `choice`. Check the
+  refreshed document after the redirect. A login redirect requires a
+  new authenticated read.
+- Send `action=reorder`, one `section` of `free` or `premium` and repeated
+  `before` and `order` fields. Include every row in that section once in
+  each list, including disabled rows. Only 204 confirms this operation.
+  A 400 rejects invalid input and a 409 requires a fresh read.
 
 ### Minimalist publications
 

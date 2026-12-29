@@ -7,8 +7,9 @@ import {
 } from '@/design-system/organisms/WheelAvailability/order';
 import { Button, Heading, Icon, Link } from '@/design-system';
 import { publicIdentity } from '@/shared/constants';
-import { familyDrawing, isPremiumEdition, resolveDrawing } from '@/shared/models/wheel';
+import { familyDrawing, isPaidWheel, resolveDrawing, usesTeaWheel } from '@/shared/models/wheel';
 import { languageFor } from '@/shared/i18n/format';
+import { Thumbnail } from '@/design-system/organisms/StyleGallery/Thumbnail';
 import { WheelPreview } from '@/design-system/organisms/StyleGallery/WheelPreview/WheelPreview';
 import {
   premiumName,
@@ -28,6 +29,9 @@ export type WheelRow = Readonly<{
   key?: string;
   name?: string;
   artwork_version?: number;
+  composition?: 'TeaWheel' | 'TeaRoom';
+  premium?: boolean;
+  publication?: number;
   primary: boolean;
   enabled: boolean;
 }>;
@@ -35,6 +39,7 @@ export type WheelAction = 'enable' | 'disable' | 'default';
 type Props = {
   rows: readonly WheelRow[];
   back?: string;
+  embedded?: boolean;
   conflict?: boolean;
   onReorder: SaveOrder;
   onRefresh: (conflict: boolean) => void;
@@ -43,10 +48,12 @@ type Props = {
 };
 
 function sectionOf(row: WheelRow): WheelSection {
-  return isPremium(row.style) || isPremiumEdition(row.key) ? 'premium' : 'free';
+  return isPremium(row.style) || isPaidWheel(row) ? 'premium' : 'free';
 }
 
 function supported(row: WheelRow) {
+  if (row.composition || row.premium !== undefined) return resolveDrawing(row) !== undefined;
+
   if (row.key === 'cloudy-mountains' || row.style === 'cloudy-mountains') {
     return resolveDrawing(row) === 'cloudy-mountains';
   }
@@ -75,12 +82,17 @@ function AvailabilityRow({ item, onChange, locked, handle, title }: RowProps) {
     <li className={s.item} data-id={id} data-on={enabled}>
       {handle}
       <span className={s.art} aria-hidden="true" inert>
-        <WheelPreview
-          wheel={preview ? style : previewDrawing[style]}
-          face={familyDrawing(item)}
-          open={false}
-          phone
-        />
+        {item.composition ? (
+          <Thumbnail style={style} view="wheel" teaWheel={usesTeaWheel(item)} />
+        ) : (
+          <WheelPreview
+            wheel={preview ? style : previewDrawing[style]}
+            face={familyDrawing(item)}
+            teaWheel={usesTeaWheel(item)}
+            open={false}
+            phone
+          />
+        )}
       </span>
       <div className={s.title}>
         <strong>{title}</strong>
@@ -92,7 +104,7 @@ function AvailabilityRow({ item, onChange, locked, handle, title }: RowProps) {
             {copy.current}
           </span>
         )}
-        {!primary && !preview && !isPremiumEdition(item.key) && enabled && (
+        {!primary && !preview && !isPaidWheel(item) && enabled && (
           <Button
             variant="quiet"
             className={s.make}
@@ -130,11 +142,12 @@ function visibleRank(rows: readonly WheelRow[], id: string) {
 
 type GroupProps = {
   section: WheelSection;
+  embedded?: boolean;
   rows: readonly WheelRow[];
   order: Omit<ReturnType<typeof useWheelOrder>, 'page'>;
   onChange: Props['onChange'];
 };
-function Group({ section, rows, order, onChange }: GroupProps) {
+function Group({ embedded, section, rows, order, onChange }: GroupProps) {
   const { t, i18n } = useTranslation();
   const copy = labels[languageFor(i18n.language).key];
   const choices = order.arrange(
@@ -148,6 +161,8 @@ function Group({ section, rows, order, onChange }: GroupProps) {
   const heading = section === 'premium' ? copy.samples : copy.free;
   const selecting = order.selected && ids.includes(order.selected);
   function name(row: WheelRow) {
+    if (row.composition && row.name) return row.name;
+
     return isPremium(row.style) ? premiumName(row.style, t) : (stockName(row, t) ?? row.id);
   }
   function move(id: string, next: readonly string[]) {
@@ -194,7 +209,7 @@ function Group({ section, rows, order, onChange }: GroupProps) {
   return (
     <section className={s.group} aria-label={heading}>
       <div className={s.heading}>
-        <Heading level={2}>{heading}</Heading>
+        <Heading level={embedded ? 3 : 2}>{heading}</Heading>
         {selecting && (
           <span className={s.note} aria-live="polite">
             {copy.picked}
@@ -209,6 +224,7 @@ function Group({ section, rows, order, onChange }: GroupProps) {
 export function WheelAvailability({
   rows,
   back,
+  embedded,
   error,
   onChange,
   onReorder,
@@ -228,21 +244,24 @@ export function WheelAvailability({
     onChange(id, action);
   }
   const refresh = () => onRefresh(false);
-  const group = { order, rows: available, onChange: change };
+  const Container = embedded ? 'section' : 'main';
+  const group = { embedded, order, rows: available, onChange: change };
   const failed = status === 'rejected' || status === 'unknown' || status === 'conflict';
   const notice =
     status === 'pending' || status === 'saved' ? description + ' · ' + copy[status] : copy.live;
   return (
-    <main className={s.page} ref={page}>
+    <Container data-embedded={embedded} className={s.page} ref={page}>
       <div className={s.content}>
-        <div className={s.trail}>
-          <Icon glyph="Leaf" />
-          <span>{publicIdentity.displayName}</span>
-          <span aria-hidden="true">/</span>
-          {back ? <Link href={back}>{copy.admin}</Link> : copy.admin}
-        </div>
+        {!embedded && (
+          <div className={s.trail}>
+            <Icon glyph="Leaf" />
+            <span>{publicIdentity.displayName}</span>
+            <span aria-hidden="true">/</span>
+            {back ? <Link href={back}>{copy.admin}</Link> : copy.admin}
+          </div>
+        )}
         <header className={s.header}>
-          <Heading level={1}>{copy.title}</Heading>
+          <Heading level={embedded ? 2 : 1}>{copy.title}</Heading>
           <span className={s.counter} role="status">
             {copy.visible}{' '}
             <strong>
@@ -267,6 +286,6 @@ export function WheelAvailability({
           {failed ? null : notice}
         </div>
       </div>
-    </main>
+    </Container>
   );
 }

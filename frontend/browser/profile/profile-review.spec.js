@@ -2,16 +2,19 @@ const { enableStyles } = require('#browser/profile/styleFlag.js');
 const { pattern, endpoint } = require('#browser/shared/api/protocol.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { fixture, write, issue, move } = require('#browser/shared/fixture.js');
+const { enabled, grant, revoke } = require('#browser/profile/premium.js');
 const { randomUUID } = require('node:crypto');
 
 test.skip(!process.env.MOCK_OAUTH);
+test.afterEach(revoke);
+const editionKey = enabled ? 'lotus' : 'citrus';
 
 test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
 
 async function record(page) {
-  const { get, id, wheel } = await fixture(page, 'github', true, 'lotus');
+  const { get, id, wheel } = await fixture(page, 'github', true, editionKey, grant);
   const { tea, groups } = await get('tastings/' + id + '/');
   const [lemon] = groups[0].picks;
   const result = await write(page, 'tastings/', {
@@ -58,8 +61,10 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   await table.getByRole('button', { name: 'Lemon', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('1, 3, 20');
   await expect(page.locator('[data-trigger=gallery]')).toHaveCount(0);
-  expect(before.wheel.edition.key).toBe('lotus');
-  await expect(page.locator('[data-ready="2d"] svg[data-artwork=lotus]')).toBeAttached();
+  expect(before.wheel.edition.key).toBe(editionKey);
+  await expect(
+    page.locator('[data-ready="2d"] svg[data-artwork=' + editionKey + ']'),
+  ).toBeAttached();
   await expect(page.getByRole('status')).toContainText('1, 3, 20');
   await table.getByRole('button', { name: /^Lemon · Infusion 1 · Intensity 4 of 5/ }).click();
   await expect(page.getByRole('status')).toContainText('Leading note');

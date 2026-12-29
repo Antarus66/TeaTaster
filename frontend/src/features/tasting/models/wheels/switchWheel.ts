@@ -7,13 +7,16 @@ export function switchWheel(
   draft: Draft,
   wheel: Wheel,
   choice: WheelOption,
-  alternatives: WheelOption[],
-  previews?: Wheel['previews'],
-  premiumOrder?: Wheel['premium_order'],
+  menu: Readonly<{
+    alternatives: WheelOption[];
+    previews?: Wheel['previews'];
+    premium_order?: Wheel['premium_order'];
+  }>,
 ): Draft {
   if (draft.pending || draft.wheel.id === choice.id) return draft;
 
   const { edition } = wheel;
+  const { alternatives, previews, premium_order: premiumOrder } = menu;
 
   if (
     !alternatives.includes(choice) ||
@@ -21,6 +24,8 @@ export function switchWheel(
     edition?.key !== choice.key ||
     edition.name !== choice.name ||
     edition.style !== choice.style ||
+    edition.composition !== choice.composition ||
+    edition.premium !== choice.premium ||
     edition.artwork_version !== choice.artwork_version
   ) {
     throw Error('Unexpected wheel edition');

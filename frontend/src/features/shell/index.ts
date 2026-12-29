@@ -3,3 +3,4 @@ export { default as LangControls } from '@/features/shell/components/LangControl
 export { default as Layout } from '@/features/shell/components/Layout';
 export { NoticePage } from '@/features/shell/components/Notices/NoticePage';
 export { SettingsPage } from '@/features/shell/components/SettingsPage';
+export { Navigation } from '@/features/shell/components/Navigation';

@@ -55,7 +55,12 @@ async function edition(page, key) {
 
   const { id } = current.alternatives.find((item) => item.key === key);
   const pinned = await read(page, 'wheels/' + id + '/');
-  return { ...pinned, alternatives: current.alternatives };
+  return {
+    ...pinned,
+    alternatives: current.alternatives,
+    previews: current.previews,
+    premium_order: current.premium_order,
+  };
 }
 
 async function wheelDefault(page, key) {
@@ -68,9 +73,12 @@ function roomDefault(page) {
   return wheelDefault(page, 'room');
 }
 
-async function fixture(page, provider = 'github', rated = false, wheelKey) {
+async function fixture(page, provider = 'github', rated = false, wheelKey, prepare) {
   await page.goto('/');
   await login(page, provider);
+
+  if (prepare) await prepare(page);
+
   const get = (path) => read(page, path);
   const wheel = await edition(page, wheelKey);
   const nodes = (parent) => parent.children.flatMap((n) => (n.children ? nodes(n) : [n]));

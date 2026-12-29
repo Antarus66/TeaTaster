@@ -119,7 +119,7 @@ class CzechTests(TestCase):
             call_command("seed_wheel")
         self.assertEqual(Head.objects.get().current_id, updated.pk)
         versions = WheelVersion.objects.all()
-        self.assertEqual(versions.filter(edition__key="room").count(), 3)
+        self.assertEqual(versions.filter(edition__key="room").count(), 4)
         self.assertEqual(versions.filter(edition__key="lotus").count(), 2)
         self.assertCountEqual(
             versions.filter(edition__key="minimal").values_list("revision", flat=True),

@@ -24,7 +24,7 @@ class TreeTests(TestCase):
     def test_immutable(self):
         version = WheelVersion.objects.create(root={})
         for operation in (
-            lambda: WheelVersion.objects.update(root={"new": 1}),
+            lambda: WheelVersion.objects.update(legacy_root={"new": 1}),
             version.delete,
         ):
             with self.assertRaises(DatabaseError), transaction.atomic():

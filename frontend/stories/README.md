@@ -27,10 +27,48 @@ editing token values and commit the regenerated stylesheet with its source.
 
 Use **Pages / Review / Saved Workspace** for Spring Mist with the live tasting wheel. Select infusion 2, reset to All infusions and switch Details on a phone. Compare Archived, Public, Untracked, Twenty Groups and Missing Wheel. In Correction Failure, open Edit metadata and apply to inspect the retained form. The catalog uses local fixtures. Real link creation, repeat tasting and trash are covered by browser journeys. **Foundations / Paper / Page Background** shows the shared canvas behind both surfaces.
 
+## Wheel catalog
+
+Open [Pages → Wheel catalog → Reading pane](http://127.0.0.1:6024/?path=/story/pages-wheel-catalog--reading-pane).
+This is the permanent entry for the selected B reading pane, formerly
+`pages-prototypes-wheel-catalog--b`. Search for a design, collection, old name,
+story or version. Pick one line, then Wheel, 2D or 3D. A link opens the original
+in another tab with the current language and view arguments. Clearing a filter
+restores the last design you chose.
+
+The catalog groups artwork by design. A named wheel in administration pairs a
+design with a compatible collection. Several named wheels can use one design
+without adding rows here. Eight stock examples use TeaWheel. Tea Room uses
+TeaRoom. See **Lotus folio → Other versions → TeaRoom · 120 + 22** for its
+earlier two-ring example. **Minimalist** keeps the archived 144-aroma design
+alongside its successor, **Glazed Cup**.
+
+1. For a published design, register the drawing in the
+   [design system](../src/design-system/wheels/catalog.ts) and supply its local
+   publication in [wheelCatalog.ts](tasting/wheelCatalog.ts). Add its three story
+   destinations by stable design ID in [editions.ts](wheelCatalog/data/editions.ts).
+   Promote a study by moving its references into the edition and keeping each
+   earlier example in the matching view.
+2. For a standalone study or archive, add a row in
+   [studies.ts](wheelCatalog/data/studies.ts) with only the views it supports.
+   For another version of an existing design, add a named `variants` entry under
+   that view. Preserve any arguments such as `&args=initial:profile`.
+3. Place local JPEGs in [prints](wheelCatalog/prints/) as
+   `lowercase-design-name-wheel.jpg`, `-profile.jpg` or `-tower.jpg`.
+   Every design needs a thumbnail. Interactive designs use a fixed local
+   reference for the large preview. A `print:a` destination opens `atlas-a.jpg`.
+4. Rebuild and run `npm run test:storybook`. To focus on this catalog, run
+   `npm run test:storybook -- wheels/`. The
+   [originals](../.storybook/wheels/originals.json) record preserves the reviewed
+   names, story IDs, exact arguments, variants and JPEG digests. Retain its
+   existing entries when adding new designs. Extend the independent checks and
+   [continuity inventory](../verification/architecture/continuity/expected.json)
+   with new coverage.
+
 ## Live prototypes
 
 Run `npm run storybook` from `frontend/` and open **Pages → Prototypes**. Keep
-these 28 stories and their fixtures available under their existing IDs, including
+the studies below and their fixtures available under their existing IDs, including
 after a design is selected or implemented. The [continuity inventory](../verification/architecture/continuity/expected.json)
 checks for missing entries. Each study uses local sample data. Reloading resets edits.
 
@@ -67,13 +105,29 @@ Use **Sign out** to try registration. All actions run in memory. The original la
 plan treated these files as temporary. Keep the Launch story and its fixtures
 available for comparison when the production account and legal stories ship.
 
+## Administer named wheels
+
+Open [Edit](http://127.0.0.1:6024/?path=/story/pages-administration-named-wheels--edit)
+to compare the nine stock names with Morning ink and Evening ink. Choose a design
+and collection on either row, then save or cancel that row. **New wheel** keeps
+the selected pairing and starts with a blank name. Visit
+[Create](http://127.0.0.1:6024/?path=/story/pages-administration-named-wheels--create)
+to start there. A new wheel starts hidden from the tasting picker.
+
+Use [Conflict](http://127.0.0.1:6024/?path=/story/pages-administration-named-wheels--conflict)
+and [Interrupted](http://127.0.0.1:6024/?path=/story/pages-administration-named-wheels--interrupted)
+to check recovery while keeping the entered name. **Back to tastings** returns
+to the local tasting shortcut. Storybook uses in-memory examples. Reload to reset.
+The website's protected administration page saves names and assignments in Django.
+Repeated design and collection pairs never duplicate the design catalog row.
+
 ## Tasting wheels
 
 Use [Wheel availability](http://127.0.0.1:6024/?path=/story/pages-administration-wheel-availability--desktop) to compare Desktop, Phone, Reordered, Saving, Failed Order, Unconfirmed, Conflict and Change Default. Drag Citrus first or tap its handle and then Shino. Move Ripple pools above Glazed Cup with the arrow keys. The two groups number visible rows independently. Open Reordered in both Style gallery and Tasting wheels to check a single premium sequence with Ripple pools first and Cloudy Mountains still active. Switch Tea Room off and on with Space, select it as default and check that its switch locks. The stories use local state. The gateway page posts to Django's protected form. Under Organisms / Style gallery, Without Tea Room keeps Glazed Cup and Lotus folio under Premium wheels. No Premium hides the entire group and Single Preview limits navigation to one sample.
 
 The Django page uses a separate entry built by `npm run admin:build` before development and production builds. After changing the entry in a running local container, run `docker compose exec web npm run admin:build` from the repository root and reload the page.
 
-Open the [desktop gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--desktop) or the [Ukrainian phone gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--phone). Hover over a wide-screen illustration to preview Taste profile and Taste evolution 3D. Move away to stop. Touch, narrow screens and reduced motion keep a still wheel. Premium cards open the fixed Spring Mist examples.
+Open the [desktop gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--desktop) or the [Ukrainian phone gallery](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--phone). Hover over a wide-screen illustration to preview Taste profile and Taste evolution 3D. Move away to stop. Touch, narrow screens and reduced motion keep a still wheel. Locked premium cards open the fixed Spring Mist examples. With access, selecting a card switches to that published wheel.
 
 [Removed aromas](http://127.0.0.1:6024/?path=/story/pages-live-tasting-wheel-switch--removed-aromas) opens a draft after a change from Tea Room to Glazed Cup. Undo restores the previous assignments. [Saved Lotus](http://127.0.0.1:6024/?path=/story/pages-review--saved-lotus) and [Former premium](http://127.0.0.1:6024/?path=/story/pages-review--former-premium) show read-only artwork when the picker is unavailable.
 
@@ -84,7 +138,7 @@ and [Watercolor Tower](http://127.0.0.1:6024/?path=/story/pages-review--watercol
 with all six Spring Mist infusions. Under Organisms / Profile scene, use
 Watercolor, Brush Wakes and Sparse Ink to inspect the washes and Ink Currents
 to check the unchanged Full wheel. [Brush Wakes](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--brush-wakes)
-selects the live style and visits both projections with infusion 3 selected.
+selects the published Ink currents wheel and visits both projections with infusion 3 selected.
 [Preview Only](http://127.0.0.1:6024/?path=/story/pages-tasting-wheels--preview-only)
 opens the fixed 3D sample first. Switch to Taste profile to see the companion
 print. Both prints use Spring Mist in English, Ukrainian and Czech.
@@ -158,7 +212,7 @@ For the full screens, open the following permanent Storybook IDs.
 - `pages-history--cloudy-mountains` shows the guest default. Append
   `-phone` to open Fresh fruit and inspect its 12 choices.
 - `pages-tasting-wheels--desktop` and `pages-tasting-wheels--phone` show the
-  five local offers. In `pages-tasting-wheels--cloudy-mountains` the taster
+  nine published examples. In `pages-tasting-wheels--cloudy-mountains` the taster
   switches from Glazed Cup and keeps every observation.
 - `pages-live-tasting--cloudy-mountains` has Orchid, Peach and Light honey
   selected in infusion 2. Compare `cloudy-guest`, `cloudy-phone`,

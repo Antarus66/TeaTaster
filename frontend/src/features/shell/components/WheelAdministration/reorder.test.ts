@@ -43,3 +43,12 @@ test('a redirect or loss of the response never confirms a save', async () => {
   expect(await saveOrder(form, move)).toBe('unknown');
   expect(send).toHaveBeenCalledTimes(2);
 });
+test('a late response from a previous administrator cannot confirm the order', async () => {
+  const controller = new AbortController();
+  const send = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal('fetch', send);
+  const result = saveOrder(document.createElement('form'), move, controller.signal);
+  controller.abort();
+  expect(send.mock.calls[0][1].signal).toBe(controller.signal);
+  expect(await result).toBe('unknown');
+});

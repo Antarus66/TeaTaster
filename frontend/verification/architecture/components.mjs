@@ -103,7 +103,8 @@ export function components(files, report, edges) {
     if (file.startsWith('src/pages/') || providers.has(file)) continue;
 
     const visualRole = file.startsWith('src/design-system/')
-      ? /\/(?:elements|molecules|organisms|templates)\//.test(file)
+      ? /\/(?:elements|molecules|organisms|templates)\//.test(file) ||
+        (file.startsWith('src/design-system/wheels/') && /\.[jt]sx$/.test(file))
       : /^src\/(?:features\/[^/]+|shared)\/components\//.test(file);
 
     if (!visualRole && !/\.[jt]sx$/.test(file)) continue;

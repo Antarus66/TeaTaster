@@ -1,9 +1,11 @@
-const { roomDefault } = require('#browser/shared/fixture.js');
+const { enabled, grant, revoke } = require('#browser/profile/premium.js');
+const { roomDefault, wheelDefault } = require('#browser/shared/fixture.js');
 const { endpoint } = require('#browser/shared/api/protocol.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
 
 test.skip(!process.env.MOCK_OAUTH);
+test.afterEach(revoke);
 
 test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
 
@@ -37,6 +39,11 @@ async function inspect(page, tracking, flowing, live = false) {
     }
 
     await expect(table.getByRole('button', { name: 'Infusion 2', exact: true })).toHaveCount(0);
+  }
+
+  if (flowing && !enabled) {
+    // The disabled release uses Shino, whose glaze is loaded after initial paint.
+    await expect(plan).toHaveAttribute('data-surface', 'painted-petals');
   }
 
   await page.evaluate(() => document.fonts.ready);
@@ -114,9 +121,13 @@ for (const { tracking, flowing } of [
       test.setTimeout(60000);
 
       if (!flowing) await roomDefault(page);
+      else if (enabled) await wheelDefault(page, 'minimal');
 
       await page.goto('/new-degustation');
       await login(page);
+
+      if (flowing) await grant(page);
+
       const toggle = page.getByLabel('Track infusions');
       await toggle.click();
       await expect(toggle).toBeChecked();
@@ -188,7 +199,13 @@ for (const { tracking, flowing } of [
       let expectedComposite = tracking ? before.composite : undefined;
       const compare = async (viewer) => {
         if (flowing) {
-          await expect(viewer.locator('svg[data-flowing=true] [data-ring]')).toHaveCount(136);
+          await expect(
+            viewer.locator(
+              enabled
+                ? 'svg[data-flowing=true] [data-ring]'
+                : 'svg[data-artwork=shino] [data-ring]',
+            ),
+          ).toHaveCount(136);
         }
 
         const views = await inspect(viewer, tracking, flowing);

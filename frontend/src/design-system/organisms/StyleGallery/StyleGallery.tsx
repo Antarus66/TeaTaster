@@ -1,20 +1,19 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { Button, Dialog, Icon, IconButton } from '@/design-system';
 import { SampleSheet } from '@/design-system/organisms/StyleGallery/SampleSheet';
 import { Thumbnail } from '@/design-system/organisms/StyleGallery/Thumbnail';
 import {
   artwork,
-  premiumName,
-  premium,
+  isPremium,
   previewDrawing,
-  isPublishedWheel,
   wheelName,
   type PublishedWheel,
   type PremiumStyle,
 } from '@/design-system/profile/styles/catalog';
+import { wheelMenu } from '@/design-system/profile/styles/menu';
 import { locale } from '@/shared/i18n/format';
 import { publicIdentity } from '@/shared/constants';
-import { familyDrawing, isPremiumEdition } from '@/shared/models/wheel';
+import { familyDrawing, isPaidWheel, usesTeaWheel } from '@/shared/models/wheel';
 import { useTranslation } from 'react-i18next';
 import type { WheelEdition } from '@/shared/types/wheel';
 import type { WheelPicker } from '@/design-system/profile/workspace';
@@ -34,18 +33,21 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
     ? t('styleGallery.' + liveStyle.current)
     : wheelName(edition, t);
   const triggerLabel = `${t('styleGallery.styles')}: ${current}`;
-  const options = picker.options.filter(isPublishedWheel);
-  const included = options.filter((option) => !isPremiumEdition(option.key));
-  const paid = options.filter((option) => isPremiumEdition(option.key));
+  const {
+    included,
+    paid,
+    previews,
+    samples,
+    order,
+    active: isActive,
+  } = wheelMenu(picker, edition, t);
   const id = useId();
   const [open, setOpen] = useState(false);
-  const previews = picker.previews ?? premium;
-  const [selected, select] = useState<PremiumStyle>();
-  const sample = selected && previews.includes(selected) ? selected : undefined;
+  const [selected, select] = useState<string>();
+  const sample = samples.find((item) => item.key === selected);
   const [loading, setLoading] = useState(false);
-  const [inspectId, inspectEdition] = useState<number>();
-  const detail = paid.find((option) => option.id === inspectId);
-  const origin = useRef<string>(undefined);
+  const detail = !sample && paid.find((option) => option.key === selected);
+  const [origin, setOrigin] = useState<string>();
   async function launch() {
     if (loading) return;
 
@@ -63,31 +65,27 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
   const dismiss = () => setOpen(false);
   const reset = () => {
     select(undefined);
-    inspectEdition(undefined);
   };
   const name = (key: PremiumStyle) => t('styleGallery.' + artwork[key]);
   const tower = (key: PremiumStyle) => t('styleGallery.' + key);
   function back() {
     reset();
-    requestAnimationFrame(() => document.getElementById(id + '-' + origin.current)?.focus());
+    requestAnimationFrame(() => document.getElementById(id + '-' + origin)?.focus());
   }
   function tile(option: PublishedWheel) {
-    const paidWheel = isPremiumEdition(option.key);
+    const paidWheel = isPaidWheel(option);
     const locked = paidWheel && !liveStyle;
     const key = previewDrawing[option.style];
     const face = familyDrawing(option);
-    const active =
-      !liveStyle?.current &&
-      option.key === (edition?.key ?? 'room') &&
-      (!edition ||
-        (option.style === edition.style && option.artwork_version === edition.artwork_version));
+    const active = !liveStyle?.current && isActive(option);
     const title = wheelName(option, t);
     const hint = face ? 'flowingHint' : key + 'Hint';
-    const description = option.key === key ? t('styleGallery.' + hint) : undefined;
+    const description =
+      !isPremium(option.style) && option.key === key ? t('styleGallery.' + hint) : undefined;
     function apply() {
       if (locked) {
-        origin.current = option.key;
-        inspectEdition(option.id);
+        setOrigin(option.key);
+        select(option.key);
         document.getElementById(id)?.focus();
         return;
       }
@@ -107,9 +105,9 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
         className={s.tile + ' ' + layout.card}
       >
         <span className={s.art + ' ' + layout.wheel} aria-hidden="true" inert>
-          <WheelPreview wheel={key} face={face} open={open} phone />
+          <WheelPreview wheel={key} teaWheel={usesTeaWheel(option)} face={face} open={open} phone />
         </span>
-        <WheelPreview wheel={key} face={face} open={open} />
+        <WheelPreview wheel={key} teaWheel={usesTeaWheel(option)} face={face} open={open} />
         <span className={s.caption + ' ' + layout.caption}>
           <span className={s.name}>{title}</span>
           <span>{description}</span>
@@ -137,7 +135,7 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
         return;
       }
 
-      origin.current = key;
+      setOrigin(key);
       select(key);
       document.getElementById(id)?.focus();
     }
@@ -170,14 +168,13 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
     );
   }
 
-  if (!options.length) return null;
+  if (!paid.length && !included.length) return null;
 
   const freeCards = included.map(tile);
   const premiumCards = new Map(paid.map((option) => [option.key, tile(option)]));
 
   for (const key of previews) premiumCards.set(key, preview(key));
 
-  const order = picker.premiumOrder ?? Array.from(premiumCards.keys());
   const cards = order.map((key) => premiumCards.get(key));
   const temporary =
     liveStyle && previews.length > 0
@@ -225,11 +222,7 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
               <span className={s.eyebrow}>{publicIdentity.displayName}</span>
             )}
             <h2 tabIndex={-1} id={id}>
-              {detail
-                ? wheelName(detail, t)
-                : sample
-                  ? premiumName(sample, t)
-                  : t('styleGallery.heading')}
+              {detail ? wheelName(detail, t) : sample ? sample.title : t('styleGallery.heading')}
             </h2>
           </div>
           <IconButton autoFocus glyph="X" aria-label={t('ui.close')} onClick={dismiss} />
@@ -239,12 +232,13 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
             <WheelPreview
               wheel={previewDrawing[detail.style]}
               face={familyDrawing(detail)}
+              teaWheel={usesTeaWheel(detail)}
               open={false}
               phone
             />
           </div>
         ) : sample ? (
-          <SampleSheet style={sample} allowed={previews} select={select} />
+          <SampleSheet sample={sample} allowed={samples} select={select} />
         ) : (
           <div className={s.content}>
             <p>{t('styleGallery.description')}</p>

@@ -66,7 +66,12 @@ test('Cloudy Mountains preserves compatible observations and phone inspection ac
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(strengths).toHaveText(['4', '2']);
   await choose(page, 'room');
-  await page.locator('[data-ring=taste]').first().press('Enter');
+  const taste = page.locator('[data-ring=taste]').first();
+  await taste.press('Enter');
+  await expect(taste).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /Remove Sweet · Infusion 2/ })).toBeVisible();
+  await expect(trigger(page)).toBeEnabled();
+  await expect(trigger(page)).toHaveAttribute('aria-busy', 'false');
   await choose(page, 'cloudy-mountains');
   await expect(page.locator('[data-missing]')).toBeVisible();
   await expect(strengths).toHaveText(['4', '2']);

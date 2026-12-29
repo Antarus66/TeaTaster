@@ -17,10 +17,11 @@ docker compose exec api python manage.py check_feature_flag tasting_styles
 Off, missing or unavailable decisions hide the picker. The draft keeps its
 selected version and all three views. Refocus the tab to refresh the session.
 
-With the flag on, the gallery fetches current choices on open. In Django
-admin, **Wheels → Wheel availability** controls each free wheel and locked
-sample separately. Turning off a sample also removes it from the preview
-viewer. [Premium wheels](https://app.launchdarkly.com/projects/default/flags/premium_wheels/targeting?env=test&selected-env=test)
+With the flag on, the gallery fetches current choices on open. In
+**Profile → Administration**, each named wheel has its own visibility and
+order. Hiding a name removes its live offer and locked sample. Other names
+using the same design and collection stay available.
+[Premium wheels](https://app.launchdarkly.com/projects/default/flags/premium_wheels/targeting?env=test&selected-env=test)
 uses the separate `premium_wheels` boolean. Enable it in Test and keep Production
 off. With both flags on, accounts with the `premium_styles` grant can apply
 enabled visuals while tasting. Saved editions stay unchanged. Missing or false

@@ -2,6 +2,7 @@ import type { WheelLabels } from '@/shared/i18n/format';
 
 export type RawAroma = WheelLabels & {
   id: string;
+  family_key?: string;
   ring?: 'taste' | 'character';
   color: string;
   kind: 'leaf' | 'category';
@@ -15,6 +16,8 @@ export type WheelEdition = Readonly<{
   name: string;
   style: string;
   artwork_version: number;
+  composition?: 'TeaWheel' | 'TeaRoom';
+  premium?: boolean;
 }>;
 
 export type WheelOption = WheelEdition & { readonly id: number };

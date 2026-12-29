@@ -22,7 +22,7 @@ def with_tasting_details(rows):
     # Match the saved pick order used by history across query plans.
     picks = Prefetch("groups__picks", queryset=Pick.objects.order_by("pk"))
     return (
-        rows.select_related("tea__type", "wheel")
+        rows.select_related("tea__type", "wheel__shared")
         .annotate(wheel_translations=translation_rows("wheel_id"))
         .prefetch_related(picks)
     )
@@ -116,3 +116,25 @@ def get_timeline(user, filters):
     page = list(rows[offset : offset + PAGE_SIZE])
     _attach_card_choices(page, colors)
     return {"aromas": aromas, "total": rows.count(), "results": page}
+
+
+def descriptor_usage():
+    """Aggregate pin coverage and pairs across all infusions."""
+    from django.db.models import Count, F
+
+    pins = (
+        Pick.objects.values("group__tasting__wheel_id", "node_id")
+        .annotate(uses=Count("group__tasting_id", distinct=True))
+        .order_by("group__tasting__wheel_id", "node_id")
+    )
+    pairs = (
+        Pick.objects.annotate(other=F("group__tasting__groups__picks__node_id"))
+        .filter(node_id__lt=F("other"))
+        .values("node_id", "other")
+        .annotate(uses=Count("group__tasting_id", distinct=True))
+        .order_by("node_id", "other")
+    )
+    return (
+        [(p["group__tasting__wheel_id"], str(p["node_id"]), p["uses"]) for p in pins],
+        {(str(p["node_id"]), str(p["other"])): p["uses"] for p in pairs},
+    )

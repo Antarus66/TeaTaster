@@ -343,10 +343,17 @@ test.describe('Watercolor', () => {
     await tab(page, 'Full wheel').click();
     await expect(page.getByLabel('Infusion number')).toHaveValue('3');
     await expect(page.locator('svg[data-artwork=ink]').first()).toBeVisible();
-    expect(await draft(page)).toEqual(before);
+    const pinned = await draft(page);
+    expect(pinned.wheel.edition.key).toBe('ink-currents');
+    expect(pinned.wheel.id).not.toEqual(before.wheel.id);
+    expect(pinned).toMatchObject({
+      picks: before.picks,
+      intensities: before.intensities,
+      current: before.current,
+    });
     await page.reload();
-    await expect(picker).toHaveAccessibleName(/Tea Room/);
-    expect(await draft(page)).toEqual(before);
+    await expect(picker).toHaveAccessibleName(/Brush wakes/);
+    expect(await draft(page)).toEqual(pinned);
   });
 });
 

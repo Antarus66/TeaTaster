@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,11 +16,13 @@ from config.views import V2APIView
 from .models import Head
 from .queries import (
     management_rows,
+    manager_data,
     picker_options,
     published_wheels,
 )
 from .serializers import WheelSerializer
 from .services import StaleOrderError, choose_default, reorder_choices, set_availability
+from .services.named import AssignmentError, assign_wheel
 
 
 def published_response(pk, request):
@@ -30,7 +34,7 @@ def published_response(pk, request):
             options, previews, premium_order = picker_options(head)
             pk = options.get(head.default_wheel_id, {}).get("id")
     version = get_object_or_404(published_wheels(), pk=pk)
-    if version.conflicting_citrus:
+    if version.conflicting_citrus or (version.shared_id and not version.issued):
         raise Http404
     if options is not None:
         version.alternatives = list(options.values())
@@ -86,22 +90,89 @@ def update_order(data):
     return HttpResponse(status=204)
 
 
+def checked_fields(data, required, *, repeated=()):
+    keys = set(data) - {"csrfmiddlewaretoken"}
+    if keys != required or any(
+        len(data.getlist(key)) != 1 for key in data if key not in repeated
+    ):
+        raise AssignmentError("invalid")
+
+
+def identifier(value):
+    if (
+        not value.isascii()
+        or not value.isdecimal()
+        or len(value) > 19
+        or not 0 < int(value) < 2**63
+    ):
+        raise AssignmentError("invalid")
+    return int(value)
+
+
+def save_assignment(request):
+    data = request.POST
+    editing = data.get("action") == "edit"
+    fields = {
+        "action",
+        "name",
+        "design",
+        "collection",
+        "composition_version",
+        "catalog",
+        "operation",
+    }
+    if editing:
+        fields.update({"choice", "publication"})
+    checked_fields(data, fields)
+    try:
+        operation = UUID(data["operation"])
+    except ValueError as error:
+        raise AssignmentError("invalid") from error
+    return assign_wheel(
+        actor=request.user.pk,
+        operation=operation,
+        choice=identifier(data["choice"]) if editing else None,
+        publication=identifier(data["publication"]) if editing else None,
+        name=data["name"],
+        design=data["design"],
+        collection=data["collection"],
+        composition_version=identifier(data["composition_version"]),
+        catalog=data["catalog"],
+    )
+
+
 @require_http_methods(["GET", "POST"])
 def availability(request):
-    error = False
+    outcome = {}
     if request.method == "POST":
-        if "reorder" in request.POST.getlist("action"):
-            return update_order(request.POST)
+        data = request.POST
         try:
-            update_choice(request.POST)
+            if request.FILES:
+                raise AssignmentError("invalid")
+            if "reorder" in data.getlist("action"):
+                checked_fields(
+                    data,
+                    {"action", "section", "before", "order"},
+                    repeated=("order", "before"),
+                )
+                return update_order(data)
+            if data.get("action") in ("create", "edit"):
+                publication = save_assignment(request)
+                outcome["selected"] = str(publication.issuer_id)
+            else:
+                checked_fields(data, {"choice", "action"})
+                update_choice(data)
+                return redirect("admin:tea_wheel_availability")
         except ValidationError:
-            error = True
-        else:
-            return redirect("admin:tea_wheel_availability")
+            outcome["error"] = "unsupported"
+        except AssignmentError as error:
+            outcome["error"] = str(error)
     head = get_object_or_404(Head, pk=1)
+    rows = management_rows(head)
+    error = outcome.get("error")
     return render(
         request,
         "admin/tea/wheel/availability.html",
-        {"rows": management_rows(head), "error": error},
-        status=400 if error else 200,
+        {"rows": rows, "manager": manager_data(rows) | outcome, "error": bool(error)},
+        status=409 if error == "conflict" else 400 if error else 200,
     )

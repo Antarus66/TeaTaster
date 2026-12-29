@@ -48,15 +48,25 @@ export async function checkOrder(project, call, initial) {
   const { alternatives, previews, ...primary } = initial;
   assert.deepEqual(
     alternatives.map((option) => option.key),
-    ['shino', 'minimal', 'room', 'lotus', 'cloudy-mountains', 'citrus'],
+    [
+      'shino',
+      'minimal',
+      'room',
+      'lotus',
+      'cloudy-mountains',
+      'citrus',
+      'ink-currents',
+      'ripple-pools',
+      'mountain-fan',
+    ],
   );
-  assert.deepEqual(previews, ['brush', 'ripple', 'folds']);
-  const [shino, cup, room, lotus, cloud, citrus] = alternatives;
+  assert.deepEqual(previews, []);
+  const [shino, cup, room, lotus, cloud, citrus, ink, ripple, fan] = alternatives;
   const reordered = {
     ...initial,
-    alternatives: [citrus, lotus, shino, cup, room, cloud],
-    previews: ['ripple', 'brush', 'folds'],
-    premium_order: ['ripple', 'lotus', 'brush', 'minimal', 'folds'],
+    alternatives: [citrus, ripple, shino, lotus, room, cloud, ink, cup, fan],
+    previews: [],
+    premium_order: ['ripple-pools', 'lotus', 'ink-currents', 'minimal', 'mountain-fan'],
   };
   assert.throws(() => publishedWheel({ ...initial, alternatives: [shino, shino] }), /wheel option/);
   assert.throws(
@@ -66,8 +76,8 @@ export async function checkOrder(project, call, initial) {
 
   for (const invalid of [
     ['lotus'],
-    ['brush', 'lotus', 'ripple', 'minimal', 'folds'],
-    ['ripple', 'lotus', 'brush', 'minimal', 'brush'],
+    ['ink-currents', 'lotus', 'ripple-pools', 'minimal', 'mountain-fan'],
+    ['ripple-pools', 'lotus', 'ink-currents', 'minimal', 'ink-currents'],
   ]) {
     assert.throws(
       () => publishedWheel({ ...reordered, premium_order: invalid }),
@@ -82,23 +92,33 @@ export async function checkOrder(project, call, initial) {
       'free = [ids[k] for k in ("shino","room","cloudy-mountains","citrus")]',
       'reorder_choices("free",free,[free[-1],*free[:-1]])',
       'cup, lotus = ids["minimal"], ids["lotus"]',
-      'reorder_choices("premium",[cup,lotus,"brush","ripple","folds"],["ripple",lotus,"brush",cup,"folds"])',
+      'ink,ripple,fan = [ids[k] for k in ("ink-currents","ripple-pools","mountain-fan")]',
+      'reorder_choices("premium",[cup,lotus,ink,ripple,fan],[ripple,lotus,ink,cup,fan])',
     );
     await current(call, 'Mixed', reordered);
     await configure(
       project,
       'set_availability(int(ids["room"]),False)',
-      'set_availability("ripple",False)',
+      'set_availability(int(ids["ripple-pools"]),False)',
     );
     const hidden = {
       ...reordered,
-      alternatives: [citrus, lotus, shino, cup, cloud],
-      previews: ['brush', 'folds'],
-      premium_order: ['lotus', 'brush', 'minimal', 'folds'],
+      alternatives: [citrus, lotus, shino, ink, cloud, cup, fan],
+      previews: [],
+      premium_order: ['lotus', 'ink-currents', 'minimal', 'mountain-fan'],
     };
     await current(call, 'Hidden', hidden);
-    await configure(project, 'set_availability("brush",False)', 'set_availability("folds",False)');
-    await current(call, 'Empty', { ...hidden, previews: [], premium_order: ['lotus', 'minimal'] });
+    await configure(
+      project,
+      'set_availability(int(ids["ink-currents"]),False)',
+      'set_availability(int(ids["mountain-fan"]),False)',
+    );
+    await current(call, 'Empty', {
+      ...hidden,
+      alternatives: [citrus, lotus, shino, cup, cloud],
+      previews: [],
+      premium_order: ['lotus', 'minimal'],
+    });
     const { id } = primary;
     const pinned = await call('orderPinned', { id, service: () => readPinnedWheelV2(api, id) });
     const negotiated = await call('vendor-orderPinned', {
@@ -110,7 +130,7 @@ export async function checkOrder(project, call, initial) {
     assert.deepEqual(publishedWheel(negotiated), primary);
     await configure(
       project,
-      'for key in [int(ids["room"]),"brush","ripple","folds"]: set_availability(key,True)',
+      'for key in ["room","ink-currents","ripple-pools","mountain-fan"]: set_availability(int(ids[key]),True)',
     );
     await current(call, 'Restored', reordered);
   } finally {

@@ -1,5 +1,7 @@
 const { test, expect } = require('#browser/shared/api/traffic.js');
-const { fixture } = require('#browser/shared/fixture.js');
+const { randomUUID } = require('node:crypto');
+const { enabled: premiumEnabled, grant, revoke } = require('#browser/profile/premium.js');
+const { fixture, issue, send } = require('#browser/shared/fixture.js');
 const { pattern, matches } = require('#browser/shared/api/protocol.js');
 const { session: memberSession } = require('#browser/shared/contracts.js');
 const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
@@ -117,7 +119,9 @@ test('live premium visuals require both the release decision and the account gra
   await expect(page.locator('svg[data-artwork=ink]').first()).toBeVisible();
   enabled = false;
   await refresh();
-  await expect(trigger).toHaveAccessibleName(/Shino/);
+  // Revocation blocks another premium selection but the draft keeps its pinned artwork.
+  await expect(trigger).toHaveAccessibleName(/Brush wakes/);
+  await expect(page.locator('svg[data-artwork=ink]').first()).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   enabled = true;
   granted = false;
@@ -125,4 +129,96 @@ test('live premium visuals require both the release decision and the account gra
   await trigger.click();
   await brush.click();
   await expect(page.locator('[data-print=brush]')).toBeVisible();
+});
+
+test('illustrated publications retain their measurements, artwork and sharing permissions', async ({
+  page,
+  newPage,
+}) => {
+  test.skip(!process.env.MOCK_OAUTH);
+  test.setTimeout(180000);
+  await page.setViewportSize({ width: 1440, height: 950 });
+  const { get, wheel } = await fixture(page);
+  const designs = [
+    ['ink-currents', 'ink', 7],
+    ['ripple-pools', 'ripple', 8],
+    ['mountain-fan', 'mountain', 9],
+  ];
+  const teaType = (await get('tea-types/'))[0].id;
+  const current = await get('wheels/current/');
+  expect(current.previews).toEqual([]);
+  const lemon = wheel.root.children
+    .flatMap((f) => f.children.flatMap((g) => g.children))
+    .find((n) => n.en === 'Lemon');
+
+  for (const [key, drawing, revision] of designs) {
+    const option = current.alternatives.find((o) => o.key === key);
+    expect(option).toMatchObject({ composition: 'TeaWheel', premium: true });
+    const denied = await send(page, 'tastings/', 'POST', {
+      wheel: option.id,
+      draft_id: randomUUID(),
+      inline: { name: 'Spring Mist', type: teaType },
+      started_at: new Date().toISOString(),
+      tracking: false,
+      groups: [{ picks: [lemon.id] }],
+    });
+    expect(denied.status()).toBe(400);
+
+    if (!premiumEnabled) continue;
+
+    try {
+      await grant(page);
+      await page.goto('/new-degustation');
+      await page.locator('[data-ring=outer][aria-label=Lemon]').press('4');
+      await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
+      await page.locator('[data-trigger=gallery]').click();
+      await page.locator('[data-choose="' + key + '"]').press('Enter');
+      const model = 'svg[data-artwork="' + drawing + '"] [data-ring=outer]';
+      // A closing gallery also has the same 136 preview marks.
+      await expect(page.getByRole('tabpanel').locator(model)).toHaveCount(136);
+      await page.reload();
+      await expect(page.locator(model)).toHaveCount(136);
+      await page.getByText('New tea', { exact: true }).click();
+      await page.getByLabel('Tea name').fill('Spring ' + key + ' ' + Date.now());
+      await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+      await page.getByText('Save tasting', { exact: true }).click();
+      await expect(page).toHaveURL(/saved=/);
+      const id = new URL(page.url()).searchParams.get('saved');
+      const path = 'tastings/' + id + '/';
+      const saved = await get(path);
+      expect(saved.wheel).toMatchObject({ revision, id: option.id, edition: { key } });
+      expect(saved.groups[0].intensities).toEqual({ [lemon.id]: 4 });
+      const shared = await issue(page, path);
+      revoke({ page });
+      await page.goto('/tastings/' + id);
+      const guest = await newPage({
+        viewport: { width: 1440, height: 950 },
+        reducedMotion: 'reduce',
+      });
+      try {
+        await guest.goto(shared.path);
+
+        for (const viewer of [page, guest]) {
+          await expect(viewer.locator(model)).toHaveCount(136);
+          await expect(viewer.locator('[data-trigger=gallery]')).toHaveCount(0);
+          await expect(viewer.locator('.tray [data-intensity]')).toHaveText('4');
+
+          for (const [title, view] of [
+            ['Taste profile', '2d'],
+            ['Taste evolution 3D', '3d'],
+          ]) {
+            await viewer.getByRole('tab', { name: title, exact: true }).click();
+            await expect(viewer.locator('[data-ready="' + view + '"]')).toHaveAttribute(
+              'data-points',
+              '1',
+            );
+          }
+        }
+      } finally {
+        await guest.close();
+      }
+    } finally {
+      revoke({ page });
+    }
+  }
 });

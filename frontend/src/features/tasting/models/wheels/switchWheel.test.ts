@@ -55,7 +55,7 @@ afterEach(() => localStorage.clear());
 
 test.each([true, false])('an edition survives recovery with tracking %s', (tracking) => {
   const draft = { ...source, tracking };
-  const replacement = switchWheel(draft, wheel, choice, alternatives);
+  const replacement = switchWheel(draft, wheel, choice, { alternatives });
   const expected = {
     ...draft,
     wheel: { ...wheel, alternatives },
@@ -110,22 +110,22 @@ test.each([true, false])(
     };
     const mountains = { ...wheel, id: to.id, root, revision: 4, edition: mist };
     const draft = { ...source, wheel: original, tracking };
-    const chosen = switchWheel(draft, mountains, to, offers);
+    const chosen = switchWheel(draft, mountains, to, { alternatives: offers });
     expect(chosen).toEqual({ ...draft, wheel: { ...mountains, alternatives: offers } });
     expect(submission(chosen)).toEqual({ ...submission(draft), wheel: to.id });
     write({ schema: 4, slots: { guest: [chosen] } });
     const [offline] = load(true).slots.guest;
     expect(offline).toEqual(chosen);
     const retry = { ...offline, pending: submission(offline) };
-    expect(switchWheel(retry, original, from, offers)).toBe(retry);
-    expect(switchWheel(offline, original, from, offers)).toEqual(draft);
+    expect(switchWheel(retry, original, from, { alternatives: offers })).toBe(retry);
+    expect(switchWheel(offline, original, from, { alternatives: offers })).toEqual(draft);
   },
 );
 
 test('new IDs with identical labels remove all selections even when tracking is off', () => {
   const draft = { ...source, tracking: false };
   const root = { ...wheel.root, children: [{ ...fruit, id: 'new' }] };
-  expect(switchWheel(draft, { ...wheel, root }, choice, alternatives)).toEqual({
+  expect(switchWheel(draft, { ...wheel, root }, choice, { alternatives })).toEqual({
     ...draft,
     wheel: { ...wheel, root, alternatives },
     picks: {},
@@ -135,7 +135,7 @@ test('new IDs with identical labels remove all selections even when tracking is 
 
 test('a move to an inner ring preserves assignments without invalid outer strengths', () => {
   const root: Wheel['root'] = { ...wheel.root, children: [{ ...family, ring: 'taste' }] };
-  const next = switchWheel(source, { ...wheel, root }, choice, alternatives);
+  const next = switchWheel(source, { ...wheel, root }, choice, { alternatives });
   expect(next.picks).toEqual({ fruit: [1, 5] });
   expect(next.intensities).toEqual({});
 });
@@ -143,7 +143,7 @@ test('a move to an inner ring preserves assignments without invalid outer streng
 test('a locked retry remains byte-for-byte unchanged', () => {
   const locked = { ...source, pending: submission(source) };
   const bytes = JSON.stringify(locked);
-  expect(switchWheel(locked, wheel, choice, alternatives)).toBe(locked);
+  expect(switchWheel(locked, wheel, choice, { alternatives })).toBe(locked);
   expect(JSON.stringify(locked)).toBe(bytes);
 });
 
@@ -155,6 +155,61 @@ test('a pinned response must identify the offered edition', () => {
     { ...wheel, edition: { ...minimal, artwork_version: 2 } },
     { ...wheel, edition: { ...minimal, style: 'brush' } },
   ]) {
-    expect(() => switchWheel(source, mismatch, choice, alternatives)).toThrow();
+    expect(() => switchWheel(source, mismatch, choice, { alternatives })).toThrow();
   }
 });
+
+test.each([
+  ['brush', 7],
+  ['ripple', 8],
+  ['folds', 9],
+] as const)(
+  'named %s assignment pins and recovers the exact version and all measurements',
+  (style, revision) => {
+    const group = {
+      ...family,
+      cs: 'Citrus',
+      children: [
+        { ...fruit, cs: 'Limetka' },
+        { ...flower, cs: 'Lípa' },
+      ],
+    };
+    const root = { ...wheel.root, children: [{ ...group, id: 'family', children: [group] }] };
+    const first = {
+      id: 77,
+      name: 'Dawn',
+      key: 'dawn',
+      style,
+      composition: 'TeaWheel',
+      premium: true,
+      artwork_version: 1,
+    } as const;
+    const second = { ...first, id: 78, name: 'Evening', key: 'evening' };
+    const menu = {
+      alternatives: [first, second],
+      previews: [],
+      premium_order: ['dawn', 'evening'],
+    };
+    const current = {
+      ...source,
+      wheel: { ...wheel, ...menu, id: first.id, edition: first, revision, root },
+    };
+    const target = { ...wheel, id: second.id, edition: second, revision, root };
+    const next = switchWheel(current, target, second, menu);
+    expect(next).toEqual({ ...current, wheel: { ...target, ...menu } });
+    write({ schema: 4, slots: { guest: [next] } });
+    const [offline] = load(true).slots.guest;
+    expect(offline).toEqual(next);
+    expect(submission(offline)).toEqual({ ...submission(current), wheel: second.id });
+
+    for (const change of [
+      { premium: false },
+      { composition: 'TeaRoom' as const },
+      { name: first.name },
+    ]) {
+      expect(() =>
+        switchWheel(current, { ...target, edition: { ...second, ...change } }, second, menu),
+      ).toThrow('Unexpected wheel edition');
+    }
+  },
+);

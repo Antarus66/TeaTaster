@@ -1,0 +1,146 @@
+import { designs, type DesignId } from '@/design-system/wheels';
+import { layout } from '@/shared/models/wheel';
+import { editionSample } from '@stories/tasting/wheelCatalog';
+import { ordered, type Examples, type Story, type Row } from '@stories/wheelCatalog/data/model';
+import { plates, studies } from '@stories/wheelCatalog/data/studies';
+
+function trio(wheel: Story, profile: Story, tower: Story) {
+  return { wheel, profile, tower };
+}
+
+const scene = 'organisms-profile-scene--';
+const shino = 'pages-prototypes-shino--';
+const live = 'pages-live-tasting--';
+
+function illustrated(
+  name: string,
+  original: ReturnType<typeof trio>,
+  variants: Examples['variants'],
+  historical?: ReturnType<typeof trio>,
+): Examples {
+  const current = `pages-review--current-${name}` as const;
+  function versions(view: keyof typeof original) {
+    const pinned: Record<string, Story> = {};
+
+    if (historical) pinned['TeaRoom · 120 + 22'] = historical[view];
+
+    return { ...pinned, ProfileScene: original[view], ...variants?.[view] };
+  }
+  return {
+    interactive: true,
+    stories: trio(current, `${current}-profile`, `${current}-tower`),
+    variants: { wheel: versions('wheel'), profile: versions('profile'), tower: versions('tower') },
+  };
+}
+
+const examples = {
+  brush: illustrated(
+    'ink',
+    trio(`${scene}ink-currents`, `${scene}watercolor`, `${scene}brush-wakes`),
+    plates('f', ['Brush wakes', 'Waterfall', 'Ripple pools'], 'print:f'),
+  ),
+  folds: illustrated(
+    'fan',
+    trio(`${scene}mountain-fan`, `${scene}mountain-fan-transition`, `${scene}paper-folds`),
+    plates('d', ['Paper folds', 'Painted peaks', 'Silk tassels'], 'print:d'),
+  ),
+  ripple: illustrated(
+    'ripple',
+    trio(`${scene}ripple-wheel`, `${scene}ripple-overlay`, `${scene}ripple-evolution`),
+    { tower: { 'Atlas III · F3': 'pages-prototypes-aroma-atlas--f-3' } },
+  ),
+  lotus: illustrated(
+    'lotus',
+    trio(`${scene}lotus-folio`, `${scene}petals`, `${scene}open-blooms`),
+    plates('a', ['Open blooms', 'Floating leaves', 'Silk lantern'], 'print:a'),
+    trio(
+      'pages-review--saved-lotus',
+      'pages-review--historical-lotus-profile',
+      'pages-review--historical-lotus-tower',
+    ),
+  ),
+  citrus: {
+    stories: trio(
+      `${live}citrus`,
+      'templates-citrus--orange-peel-profile',
+      'templates-citrus--orange-peel-3-d',
+    ),
+    variants: {
+      wheel: { 'TeaWheel · Spring Mist': 'pages-review--current-citrus' },
+      profile: { 'Orange peel': 'templates-citrus--individual-segments' },
+      tower: { 'Orange peel': 'templates-citrus--segment-mesh' },
+    },
+  },
+  'cloudy-mountains': {
+    variants: { wheel: { 'TeaWheel · Spring Mist': 'pages-review--current-cloudy' } },
+    stories: trio(
+      `${live}cloudy-mountains`,
+      `${scene}cloudy-mountains-profile`,
+      `${scene}cloudy-mountains-tower`,
+    ),
+  },
+  minimalist: {
+    aliases: ['Flowing hues', 'Minimalist'],
+    stories: trio(`${live}flowing-hues`, `${scene}pearl-trails`, `${scene}glaze-ribbons`),
+    variants: {
+      wheel: {
+        'TeaWheel · Spring Mist': 'pages-review--current-glaze',
+        'Flowing hues': 'organisms-aroma-circle-flowing-hues--overview',
+      },
+      profile: {
+        'Pearl trails': `${live}pearl-trails`,
+        'Flowing hues': `${scene}flowing-hues-profile`,
+      },
+      tower: {
+        'Glaze ribbons': `${live}glaze-ribbons`,
+        'Flowing hues': `${scene}flowing-hues-tower`,
+      },
+    },
+  },
+  shino: {
+    stories: trio(`${live}shino`, `${scene}shino-profile`, `${scene}shino-tower`),
+    variants: {
+      wheel: { 'TeaWheel · Spring Mist': 'pages-review--current-shino' },
+      profile: {
+        'Crackle glaze': `${shino}g`,
+        'Exposed clay': `${shino}c`,
+        'Iron bridge': `${shino}b`,
+        'Painted petals': `${shino}i`,
+        'Pooled glaze': `${shino}a`,
+      },
+      tower: {
+        'Crackle glaze': `${shino}h`,
+        'Exposed clay': `${shino}f`,
+        'Iron bridge': `${shino}e`,
+        'Painted petals': `${shino}j`,
+        'Pooled glaze': `${shino}d`,
+      },
+    },
+  },
+  classic: {
+    stories: trio(`${live}spring-wheel`, `${live}spring-profile`, `${live}spring-tower`),
+    variants: {
+      wheel: {
+        'Contemporary Tea House': 'pages-prototypes-design-system--c',
+        'Japanese Porcelain': 'pages-prototypes-design-system--b',
+        'Tea Journal I': 'pages-prototypes-design-system--a',
+        'Tea Journal II': 'pages-prototypes-tea-journal--tasting',
+      },
+      profile: { 'Tea Journal': 'pages-prototypes-tea-journal--profile' },
+    },
+  },
+} satisfies Readonly<Record<DesignId, Examples>>;
+
+const editions = designs.map(({ style, name }): Row => {
+  const { edition, tree } = editionSample(style);
+  const { outer, taste, character } = layout(tree);
+  const rings = taste.length + character.length;
+  const collection = edition.composition;
+  const source = collection + ' · ' + outer.length + (rings ? ' + ' + rings : '');
+  return { ...examples[style], id: style, name, stage: 'edition', collection, source };
+});
+
+export const library = ordered([
+  ...editions,
+  ...studies.map((row) => ({ ...row, id: 'study-' + row.name })),
+]);

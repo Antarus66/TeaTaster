@@ -66,6 +66,9 @@ class AvailabilityTests(TestCase):
                 "key": "cloudy-mountains",
                 "style": "cloudy-mountains",
                 "name": "Cloudy Mountains",
+                "publication": self.mountains.current_id,
+                "composition": "TeaWheel",
+                "premium": False,
                 "artwork_version": 1,
                 "enabled": True,
                 "primary": False,
@@ -108,7 +111,16 @@ class AvailabilityTests(TestCase):
         self.assertEqual(data["edition"]["key"], "room")
         self.assertEqual(
             [x["key"] for x in data["alternatives"]],
-            ["shino", "room", "lotus", "cloudy-mountains", "citrus"],
+            [
+                "shino",
+                "room",
+                "lotus",
+                "cloudy-mountains",
+                "citrus",
+                "ink-currents",
+                "ripple-pools",
+                "mountain-fan",
+            ],
         )
         self.assertEqual(self.client.get(pinned).json(), before)
         set_availability(self.minimal.pk, True)
@@ -116,7 +128,7 @@ class AvailabilityTests(TestCase):
         self.assertIn(new.pk, [x["id"] for x in options])
 
     def test_original_label_is_corrected_without_rewriting_history(self):
-        original = dict(self.room.current.edition, name="T room")
+        original = dict(key="room", name="T room", style="classic", artwork_version=1)
         version = WheelVersion.objects.create(
             revision=self.room.current.revision,
             root=self.room.current.root,
@@ -138,7 +150,17 @@ class AvailabilityTests(TestCase):
         self.assertEqual(names["room"], "Tea Room")
         self.assertEqual(
             set(names),
-            {"room", "minimal", "lotus", "shino", "cloudy-mountains", "citrus"},
+            {
+                "room",
+                "minimal",
+                "lotus",
+                "shino",
+                "cloudy-mountains",
+                "citrus",
+                "ink-currents",
+                "ripple-pools",
+                "mountain-fan",
+            },
         )
         saved = self.client.get(f"/api/v2/wheels/{version.pk}/").json()
         self.assertEqual(saved["edition"], dict(original, name="Tea Room"))
@@ -148,7 +170,9 @@ class AvailabilityTests(TestCase):
         prior = WheelVersion.objects.get(edition__key="minimal", revision=1)
         self.assertEqual(prior.display_edition["name"], "Glazed Cup")
         self.assertEqual(cup.edition["name"], "Glazed Cup")
-        older = dict(cup.edition, name="Minimalist")
+        older = dict(
+            key="minimal", name="Minimalist", style="minimalist", artwork_version=2
+        )
         stored = WheelVersion.objects.create(
             revision=cup.revision, root=cup.root, edition=older
         )
@@ -176,7 +200,16 @@ class AvailabilityTests(TestCase):
             self.assertEqual(data["edition"]["key"], "shino")
             self.assertEqual(
                 [o["key"] for o in data["alternatives"]],
-                ["shino", "minimal", "lotus", "cloudy-mountains", "citrus"],
+                [
+                    "shino",
+                    "minimal",
+                    "lotus",
+                    "cloudy-mountains",
+                    "citrus",
+                    "ink-currents",
+                    "ripple-pools",
+                    "mountain-fan",
+                ],
             )
             for action in ("enable", "default"):
                 response = self.client.post(
@@ -201,15 +234,25 @@ class AvailabilityTests(TestCase):
             response = self.client.post(ADMIN, {"choice": choice, "action": action})
             self.assertEqual(response.status_code, 400)
             self.assertEqual(Head.objects.get().hidden_choices, [])
-        for key in ["brush", "folds", "ripple"]:
+        for old in ("brush", "folds", "ripple"):
+            self.assertEqual(
+                self.client.post(
+                    ADMIN, {"action": "disable", "choice": old}
+                ).status_code,
+                400,
+            )
+        for key in Wheel.objects.filter(
+            style__in=["brush", "ripple", "folds"]
+        ).values_list("pk", flat=True):
             self.assertRedirects(
                 self.client.post(ADMIN, {"choice": key, "action": "disable"}), ADMIN
             )
         self.assertEqual(self.client.get(CURRENT).json()["previews"], [])
-        set_availability("folds", True)
+        set_availability(Wheel.objects.get(key="mountain-fan").pk, True)
         data = self.client.get(CURRENT).json()
-        self.assertEqual(data["previews"], ["folds"])
-        self.assertEqual(len(data["alternatives"]), 6)
+        self.assertEqual(data["previews"], [])
+        self.assertEqual(data["alternatives"][-1]["key"], "mountain-fan")
+        self.assertEqual(len(data["alternatives"]), 7)
 
 
 class AvailabilityConcurrencyTests(TransactionTestCase):

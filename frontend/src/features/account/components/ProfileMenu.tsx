@@ -10,6 +10,7 @@ import { useSession } from '@/features/account/hooks/useSession';
 import navigationStyles from '@/design-system/styles/layout/navigation.module.css';
 
 export interface ProfileNavigation {
+  nativeLinks?: boolean;
   currentPage: string;
   onNavigateSettings: React.MouseEventHandler<HTMLAnchorElement>;
 }
@@ -24,6 +25,7 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({
   anchorEl,
   onClose,
   UserCard,
+  nativeLinks,
   currentPage,
   onNavigateSettings,
 }) => {
@@ -71,7 +73,7 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({
         </MenuItem>
       )}
       <MenuItem
-        component={Link}
+        component={nativeLinks ? 'a' : Link}
         href="/account"
         aria-current={currentPage === '/account' ? 'page' : undefined}
         onClick={onClose}
@@ -79,7 +81,7 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({
         {t('memberAccount.title')}
       </MenuItem>
       <MenuItem
-        component={Link}
+        component={nativeLinks ? 'a' : Link}
         href="/settings"
         aria-current={currentPage === '/settings' ? 'page' : undefined}
         onClick={openSettings}

@@ -95,7 +95,8 @@ class CitrusTests(TestCase):
         group.en = "Unfinished"
         group.save()
         count = WheelVersion.objects.count()
-        call_command("seed_wheel")
+        with self.assertRaisesRegex(ValidationError, "unpublished"):
+            call_command("seed_wheel")
         group.refresh_from_db()
         self.assertEqual(group.en, "Unfinished")
         self.assertEqual(WheelVersion.objects.count(), count)
@@ -125,9 +126,7 @@ class CitrusTests(TestCase):
             self.assertEqual(
                 self.client.get(f"/api/v2/wheels/{wrong.pk}/").status_code, 404
             )
-        rows = WheelFamily.objects.filter(
-            wheel=wheel, family__node__seed="citrus-group-0-0"
-        )
+        rows = WheelFamily.objects.filter(wheel=wheel, family__seed="citrus-group-0-0")
         rows.update(parent=None, position=16)
         with self.assertRaisesRegex(ValidationError, "subgroups"):
             publish_wheel(wheel.pk)

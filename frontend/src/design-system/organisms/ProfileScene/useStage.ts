@@ -1,5 +1,8 @@
-import { glazeData, type CreateTower } from '@/design-system/profile/glaze/contract';
-import { useTowerLayer } from '@/design-system/profile/glaze/useTower';
+import {
+  glazeData,
+  type CreateTower,
+} from '@/design-system/wheels/designs/GlazedCup/profile/contract';
+import { useTowerLayer } from '@/design-system/wheels/designs/GlazedCup/profile/useTower';
 import {
   useEffect,
   useId,
@@ -12,21 +15,18 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { shinoAngles, type FamilyDrawing } from '@/shared/models/wheel';
-import { profileGeometry } from '@/shared/models/profile';
+import type { FamilyDrawing } from '@/shared/models/wheel';
+import { sceneGeometry, sceneLabels, sceneCamera } from '@/design-system/wheels/rendering/scene';
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
 import { levels } from '@/design-system/profile/projection/annotations';
-import { usePaintedPetals } from '@/design-system/profile/styles/shino/painted';
+import { usePaintedPetals } from '@/design-system/wheels/designs/Shino/profile/painted';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
-import { citrusPigment } from '@/design-system/profile/styles/citrus';
 import { paint } from '@/design-system/profile/projection/paint';
 import {
   clamp,
-  citrusCamera,
   hitTest,
-  initialCamera,
-  glazedCamera,
+  type initialCamera,
   matches,
   projection,
   type Mark,
@@ -100,27 +100,12 @@ function useStageModel(
   const placement = mode === 'live' ? 'wheel' : 'raised';
   const { style } = useAppearance();
   const model = useMemo(
-    () =>
-      profileGeometry(
-        data,
-        face,
-        placement,
-        style === 'shino' && data.tree ? shinoAngles(data.tree) : undefined,
-      ),
+    () => sceneGeometry({ data, style, face, placement }),
     [data, style, face, placement],
   );
   const labels = useMemo(
-    () =>
-      new Map(
-        model.outer.map((leaf) => [
-          leaf.id,
-          {
-            name: leaf.label(i18n.language),
-            color: face === 'citrus' ? citrusPigment(leaf) : leaf.getColor(),
-          },
-        ]),
-      ),
-    [model, i18n.language, face],
+    () => sceneLabels(model, i18n.language, style),
+    [model, i18n.language, style],
   );
 
   const selected = useMemo(
@@ -298,7 +283,7 @@ export function useStage({
     zoomTo,
     moving,
     show,
-    style === 'citrus' ? citrusCamera : flowing ? glazedCamera : initialCamera,
+    sceneCamera(style, face),
   );
   const frame =
     bounds &&

@@ -4,9 +4,16 @@ import { resolve, sep } from 'node:path';
 const root = resolve('storybook-static');
 
 export async function serveCatalog({ page }) {
-  await page.route('**/*', (route) => {
+  await mountCatalog(page, '/');
+}
+
+export async function mountCatalog(scope, base) {
+  await scope.route('**/*', (route) => {
     const url = new URL(route.request().url());
-    const path = resolve(root, '.' + decodeURIComponent(url.pathname));
+
+    if (!url.pathname.startsWith(base)) return route.abort();
+
+    const path = resolve(root, decodeURIComponent(url.pathname.slice(base.length)) || 'index.html');
 
     return url.origin === 'http://catalog.local' && path.startsWith(root + sep) && existsSync(path)
       ? route.fulfill({ path })

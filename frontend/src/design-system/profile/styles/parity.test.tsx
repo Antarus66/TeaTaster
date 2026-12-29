@@ -15,9 +15,10 @@ import {
 } from '@/design-system/profile/styles/catalog';
 import { initialCamera, projection, stops } from '@/design-system/profile/projection/projection';
 import { paint } from '@/design-system/profile/projection/paint';
-import { families } from '@/design-system/organisms/AromaCircle/Illustrated/families';
-import { gold, water } from '@/design-system/profile/styles/ripple/pigments';
+import { families } from '@/design-system/wheels/rendering/Illustrated/families';
+import { gold, water } from '@/design-system/wheels/designs/RipplePools/profile/pigments';
 import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { petals } from '@/design-system/wheels/designs/Shino/profile/petals';
 import { edge } from '@/design-system/profile/styles/surfaces';
 
 afterEach(() => {
@@ -291,4 +292,20 @@ test.each(['profile', 'tower'] as const)('Ripple pools outlines the stone itself
   expect(arcs).toHaveBeenCalledTimes(waves);
   expect(outlines).toHaveLength(1);
   expect(surfaces).toContain(outlines[0]);
+});
+
+test('Shino session texture stays in place on the plan when a saved view raises the tower', () => {
+  const bounds = { width: 832, height: 830, left: 0, top: 0 };
+  const frame = projection(bounds, bounds, initialCamera, stops.profile, profileState, 55, 0);
+  const surface = petals(true, true);
+  function texture(placement: 'wheel' | 'raised') {
+    const model = profileGeometry(profileFixtures.session, undefined, placement);
+    const labels = new Map(model.outer.map((l) => [l.id, { name: l.name, color: l.getColor() }]));
+    const arc = vi.fn();
+    const ctx = Object.assign(Object.create(CanvasRenderingContext2DMock.prototype), { arc });
+    surface(ctx, frame, model.planes[0], labels, 1);
+    expect(arc).toHaveBeenCalled();
+    return arc.mock.calls;
+  }
+  expect(texture('raised')).toEqual(texture('wheel'));
 });

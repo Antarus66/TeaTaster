@@ -27,7 +27,7 @@ async function example(page) {
   await expect(gallery.locator('canvas,input,[data-artwork]')).toHaveCount(0);
   const still = gallery.getByRole('img');
   await still.evaluate((image) => image.decode());
-  await expect(still).toHaveAttribute('src', /spring-mist-v1\/en\/tower\/brush.webp$/);
+  await expect(still).toHaveAttribute('src', /spring-mist-v3\/en\/tower\/brush.webp$/);
   await expect(gallery.locator('..')).toHaveCSS('opacity', '1');
   const image = await still.screenshot({ animations: 'disabled' });
   await page.keyboard.press('Escape');
@@ -77,11 +77,13 @@ test('the free gallery keeps the draft intact across editing, measured views and
   await tab(page, 'Taste profile').click();
   await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '1');
   await choose(page, 'shino');
+  await expect(trigger(page)).toHaveAccessibleName(/Shino/);
   await tab(page, 'Taste evolution 3D').click();
   const stage = page.locator('[data-ready="3d"]');
   await stage.locator('canvas[role=img]').press('ArrowRight');
   await stage.locator('canvas[role=img]').press('=');
   await choose(page, 'classic');
+  await expect(trigger(page)).toHaveAccessibleName(/Tea Room/);
   await expect(stage).toHaveAttribute('data-zoom', '1.18');
   await expect(stage).toHaveAttribute('data-angle', '-0.45');
   await expect(stage).toHaveAttribute('data-points', '1');

@@ -4,7 +4,7 @@ import { Tabs, TabPanel, ShinoShelf } from '@/design-system';
 import ProfileScene from '@/design-system/organisms/ProfileScene/ProfileScene';
 import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
-import { ShelfScope } from '@/design-system/organisms/AromaCircle/Shino/browser/ShelfScope';
+import { ShelfScope } from '@/design-system/wheels/designs/Shino/wheel/Shino/browser/ShelfScope';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { useSquare } from '@/shared/hooks';

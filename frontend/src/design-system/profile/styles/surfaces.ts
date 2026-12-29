@@ -2,7 +2,7 @@ import { polar, mix, turn, type Vertex } from '@/shared/models/profile';
 import type { ProfilePoint } from '@/shared/types/profile';
 import type { TastingStyle } from '@/design-system/profile/styles/catalog';
 import type { Projection } from '@/design-system/profile/projection/projection';
-import { blue, cream, lakeWash } from '@/design-system/profile/styles/ripple/pigments';
+import { blue, cream, lakeWash } from '@/design-system/wheels/designs/RipplePools/profile/pigments';
 import { tokens } from '@/design-system/tokens';
 
 type Style = Exclude<

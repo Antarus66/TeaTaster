@@ -8,10 +8,17 @@ STYLES = ("tea", "0015_identity_premium_styles")
 LAUNCH = ("tea", "0016_terms_receipt")
 MERGED = ("tea", "0017_merge_styles_and_terms")
 CATALOG = ("tea", "0018_wheel_catalog")
+SQUASH = ("tea", "0018_squashed_0031_wheel_catalog")
 DISMISSALS = ("tea", "0020_termsnoticedismissal")
 MOUNTAINS = ("tea", "0021_cloudy_mountains")
 COMBINED = ("tea", "0023_citrus_shino")
 CITRUS = ("tea", "0022_citrus")
+MEMBERSHIPS = ("tea", "0030_collection_memberships")
+DECISIONS = ("tea", "0031_descriptor_decisions")
+VOCABULARY = ("tea", "0029_sensory_vocabulary")
+NAMED = ("tea", "0028_named_wheels")
+ILLUSTRATED = ("tea", "0027_illustrated_editions")
+SHARED = ("tea", "0026_shared_compositions")
 PICKER_ORDER = ("tea", "0025_picker_order")
 FULL_CATALOG = ("tea", "0024_merge_citrus_mountains")
 AVAILABILITY = ("tea", "0019_wheel_availability")
@@ -60,10 +67,15 @@ def check_history(start):
     other = LAUNCH if start == STYLES else STYLES
     assert other not in executor.loader.applied_migrations
     assert not executor.loader.graph.nodes[MERGED].operations
+    assert executor.loader.graph.leaf_nodes("tea") == [SQUASH]
+    # Start on the retained graph. Django must then recognize a
+    # partially applied release and finish the original upgrades.
+    executor.loader.replace_migrations = False
+    executor.loader.build_graph()
     assert not executor.loader.graph.nodes[JOINED].operations
-    assert executor.loader.graph.leaf_nodes("tea") == [PICKER_ORDER]
     executor.migrate([CATALOG])
     executor = MigrationExecutor(connection)
+    assert executor.loader.graph.leaf_nodes("tea") == [DECISIONS]
     executor.migrate([AVAILABILITY])
     executor = MigrationExecutor(connection)
     assert not executor.migration_plan([AVAILABILITY])
@@ -72,10 +84,21 @@ def check_history(start):
     executor = MigrationExecutor(connection)
     assert not executor.migration_plan([branch])
     history = (JOINED, COMBINED) if start == STYLES else (MOUNTAINS, CATALOG_JOIN)
-    for step in (*history, FULL_CATALOG, PICKER_ORDER):
+    for step in (
+        *history,
+        FULL_CATALOG,
+        PICKER_ORDER,
+        SHARED,
+        ILLUSTRATED,
+        NAMED,
+        VOCABULARY,
+        MEMBERSHIPS,
+        DECISIONS,
+    ):
         executor.migrate([step])
         executor = MigrationExecutor(connection)
-        assert not executor.migration_plan([step])
+        target = SQUASH if step == DECISIONS else step
+        assert not executor.migration_plan([target])
     assert {
         STYLES,
         LAUNCH,
@@ -92,8 +115,15 @@ def check_history(start):
         COMBINED,
         FULL_CATALOG,
         PICKER_ORDER,
+        SHARED,
+        ILLUSTRATED,
+        NAMED,
+        VOCABULARY,
+        MEMBERSHIPS,
+        DECISIONS,
     } <= executor.loader.applied_migrations.keys()
-    models = executor.loader.project_state([PICKER_ORDER]).apps
+    assert executor.loader.graph.leaf_nodes("tea") == [SQUASH]
+    models = executor.loader.project_state([SQUASH]).apps
     styles = dict(models.get_model("tea", "Wheel")._meta.get_field("style").choices)
     assert styles["cloudy-mountains"] == "cloudy-mountains"
     assert styles["shino"] == "shino"
@@ -111,4 +141,4 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", PICKER_ORDER[1])
+    print("Verified", start[1], "through", DECISIONS[1])

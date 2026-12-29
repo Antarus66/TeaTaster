@@ -22,7 +22,9 @@ def validate_submission(data, raw_tracking, *, user=None):
     if ("tea" in data) == ("inline" in data):
         raise TastingInputError("Choose exactly one tea")
     try:
-        version = WheelVersion.objects.get(pk=data["wheel"])
+        version = WheelVersion.objects.select_related("shared", "issuer").get(
+            pk=data["wheel"]
+        )
     except WheelVersion.DoesNotExist as error:
         raise TastingInputError("Unknown version") from error
     if not version.selectable and not (

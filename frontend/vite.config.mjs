@@ -1,5 +1,5 @@
 // Bundle the same shared controls for the protected Django document.
-// This entry has no application router, sessions or private catalog data.
+// The shell discovers the current session at runtime and uses native navigation.
 import { defineConfig } from 'vite';
 import { publicBuildSnapshot } from '#identity-profile';
 import { aliases } from '#verification/aliases.mjs';

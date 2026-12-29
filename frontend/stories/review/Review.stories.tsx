@@ -23,6 +23,7 @@ import {
   teaCeremony,
 } from '@stories/tasting/LiveFixture';
 import { comparison } from '@stories/review/springMist';
+import { sharedEdition } from '@stories/review/editionResult';
 import { longProfile, profileResult } from '@stories/profile/profileFixtures';
 import { selected, historicalWheel as wheel } from '@stories/review/historicalWheel';
 
@@ -630,3 +631,78 @@ export const PublicGlazeRibbons: Story = {
   globals: { locale: 'ua', viewport: { value: 'phone' } },
   play: projection('3d'),
 };
+
+// Same six infusions, two separate immutable editions and no live catalog.
+const lotus = { ...springCup, wheel: catalog.editions.lotus };
+const originalLotus = {
+  ...profileResult,
+  wheel: {
+    ...profileResult.wheel,
+    id: 3,
+    revision: 2,
+    edition: { key: 'lotus', style: 'lotus', name: 'Lotus folio', artwork_version: 1 },
+  },
+};
+export const CurrentLotus: Story = {
+  args: { result: lotus },
+  play: async ({ canvasElement }) => {
+    const drawing = () => canvasElement.querySelector('[data-artwork=lotus]');
+    await waitFor(() => expect(drawing()).toBeVisible());
+    await expect(drawing()?.querySelectorAll('[data-ring=outer]')).toHaveLength(136);
+    await expect(drawing()?.querySelector('[data-ring=taste], [data-ring=character]')).toBeNull();
+  },
+};
+export const CurrentLotusProfile: Story = { args: { result: lotus }, play: projection('2d') };
+export const CurrentLotusTower: Story = { args: { result: lotus }, play: projection('3d') };
+export const PublicLotusTower: Story = {
+  args: {
+    shared: true,
+    result: sharedEdition(lotus.wheel),
+  },
+  play: projection('3d'),
+};
+export const HistoricalLotusProfile: Story = {
+  args: { result: originalLotus },
+  play: projection('2d'),
+};
+export const HistoricalLotusTower: Story = {
+  args: { result: originalLotus },
+  play: projection('3d'),
+};
+export const LotusUnavailable: Story = {
+  args: { result: { ...lotus, wheel: { ...lotus.wheel, revision: 3 } } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('alert')).toBeVisible();
+  },
+};
+
+// Keep one pinned publication through full wheel, profile and evolution.
+function illustrated(
+  style: Exclude<keyof typeof catalog.editions, 'classic' | 'lotus'>,
+  view?: '2d' | '3d',
+  shared = false,
+): Story {
+  const wheel = catalog.editions[style];
+  const result = shared ? sharedEdition(wheel) : { ...springCup, wheel };
+
+  return {
+    args: { result, shared, stylesEnabled: false },
+    play: view && projection(view),
+  };
+}
+export const CurrentInk: Story = illustrated('brush');
+export const CurrentInkProfile: Story = illustrated('brush', '2d');
+export const CurrentInkTower: Story = illustrated('brush', '3d');
+export const PublicInkTower: Story = illustrated('brush', '3d', true);
+export const CurrentRipple: Story = illustrated('ripple');
+export const CurrentRippleProfile: Story = illustrated('ripple', '2d');
+export const CurrentRippleTower: Story = illustrated('ripple', '3d');
+export const PublicRippleTower: Story = illustrated('ripple', '3d', true);
+export const CurrentFan: Story = illustrated('folds');
+export const CurrentFanProfile: Story = illustrated('folds', '2d');
+export const CurrentFanTower: Story = illustrated('folds', '3d');
+export const PublicFanTower: Story = illustrated('folds', '3d', true);
+export const CurrentShino: Story = illustrated('shino');
+export const CurrentCitrus: Story = illustrated('citrus');
+export const CurrentGlaze: Story = illustrated('minimalist');
+export const CurrentCloudy: Story = illustrated('cloudy-mountains');

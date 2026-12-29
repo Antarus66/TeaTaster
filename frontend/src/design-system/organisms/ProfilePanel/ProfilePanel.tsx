@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { useAppearance } from '@/design-system/profile/styles/appearance';
-import { citrusPigment } from '@/design-system/profile/styles/citrus';
+import { citrusPigment } from '@/design-system/wheels/designs/Citrus/profile';
 import { locale } from '@/shared/i18n/format';
 import { layout } from '@/shared/models/wheel';
 import type {

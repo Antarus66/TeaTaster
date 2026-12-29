@@ -259,7 +259,19 @@
   stroke-width: 4;
 }
 
-.chartAnchor[data-projection='true'] svg[data-artwork='shino'],
+.chartAnchor[data-projection='true'] [data-artwork='shino'] [data-bridge] {
+  opacity: calc(1 - var(--unfold));
+}
+
+/* Fade the inner lettering in place. The glazed clay stays underneath the petals. */
+.chartAnchor[data-projection='true'] [data-artwork='shino'] [data-sections] {
+  mask-image: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, currentColor calc(100% - 100% * var(--unfold)), transparent) 51%,
+    currentColor 53%
+  );
+}
+
 .chartAnchor[data-projection='true'] svg[data-artwork='minimalist'] {
   mask-image: radial-gradient(
     circle closest-side,

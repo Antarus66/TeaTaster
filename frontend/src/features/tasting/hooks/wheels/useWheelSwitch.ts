@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import { useStyleHeader } from '@/design-system/profile/header';
+import { useWheelAccess } from '@/features/tasting/components/WheelAccessScope';
 import { useDraft } from '@/features/tasting/hooks/useDraft';
 import { useWheelOptions } from '@/features/tasting/hooks/wheels/useWheelOptions';
 import type { Draft } from '@/features/tasting/models/draft';
 import { switchWheel } from '@/features/tasting/models/wheels/switchWheel';
 import { readPinnedWheel } from '@/features/tasting/services/api';
 import { api } from '@/shared/http';
-import { isPremiumEdition, publishedWheel } from '@/shared/models/wheel';
+import { isPaidWheel, publishedWheel } from '@/shared/models/wheel';
 import type { Wheel, WheelOption } from '@/shared/types/wheel';
 
 type SwitchResult = { previous: Draft; target: Wheel; labels?: Wheel } | { failed: Draft };
@@ -20,27 +20,35 @@ function visible(result: SwitchResult, draft?: Draft) {
 
 function useRequestSequence(
   source: Draft | undefined,
-  generation: number | undefined,
+  access: ReturnType<typeof useWheelAccess>,
   request: typeof api,
 ) {
+  const generation = access?.generation;
+  const granted = access?.granted;
   const active = useRef<{
     source?: Draft;
     generation?: number;
+    granted?: boolean;
     request: typeof api;
     sequence: number;
   }>(undefined);
 
   useLayoutEffect(() => {
-    active.current = { source, generation, request, sequence: 0 };
+    active.current = { source, generation, granted, request, sequence: 0 };
     return () => {
       active.current = undefined;
     };
-  }, [source, generation, request]);
+  }, [source, generation, granted, request]);
 
   return function beginRequest() {
     const scope = active.current;
 
-    if (scope?.request !== request || scope.source !== source || scope.generation !== generation) {
+    if (
+      scope?.request !== request ||
+      scope.source !== source ||
+      scope.generation !== generation ||
+      scope.granted !== granted
+    ) {
       return;
     }
 
@@ -50,7 +58,7 @@ function useRequestSequence(
 }
 
 export function useWheelSwitch(request = api, labels?: Wheel) {
-  const { access } = useStyleHeader();
+  const access = useWheelAccess();
   const { draft, ready, edit } = useDraft();
   const source = access && ready && !draft?.pending ? draft : undefined;
   const {
@@ -59,7 +67,7 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
     premiumOrder,
     refresh: refreshMenu,
   } = useWheelOptions(source, access?.generation, request);
-  const beginRequest = useRequestSequence(source, access?.generation, request);
+  const beginRequest = useRequestSequence(source, access, request);
   const [result, setResult] = useState<SwitchResult>();
   const dismiss = () => setResult(undefined);
 
@@ -83,7 +91,7 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
   async function choose(choice: WheelOption) {
     if (!source || !options?.includes(choice)) return;
 
-    if (isPremiumEdition(choice.key) && !access?.granted) return;
+    if (isPaidWheel(choice) && !access?.granted) return;
 
     const active = beginRequest();
 
@@ -94,7 +102,11 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
 
       if (!active()) return;
 
-      const next = switchWheel(source, target, choice, options, previews, premiumOrder);
+      const next = switchWheel(source, target, choice, {
+        alternatives: options,
+        previews,
+        premium_order: premiumOrder,
+      });
       const applied = await edit((current) => (current === source ? next : current), active);
 
       if (applied && Object.keys(source.picks).some((id) => !Object.hasOwn(next.picks, id))) {
@@ -114,7 +126,9 @@ export function useWheelSwitch(request = api, labels?: Wheel) {
   }
 
   const picker =
-    source && options?.length ? { options, previews, premiumOrder, refresh, choose } : undefined;
+    source && options?.length
+      ? { options, previews, premiumOrder, refresh, choose, activeId: source.wheel.id }
+      : undefined;
   const removed =
     result && 'previous' in result && source
       ? { previous: result.previous, labels: result.labels, current: source, undo }

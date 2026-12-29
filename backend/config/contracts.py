@@ -138,6 +138,7 @@ def http_contract(result, **kwargs):
             "kind": {"type": "string", "enum": ["leaf", "category"]},
             "color": text,
             "ring": text,
+            "family_key": {"type": "string", "pattern": "^flowing-family-[0-9]+$"},
             "children": children,
             **{code: {"type": "string", "minLength": 1} for code in ("en", "ua", "cs")},
         },

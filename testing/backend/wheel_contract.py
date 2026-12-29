@@ -8,6 +8,20 @@ from uuid import UUID
 from contracts import fingerprint
 
 MIGRATION = "0018_wheel_catalog"
+SQUASH = "0018_squashed_0031_wheel_catalog"
+SQUASH_DIGEST = "c01560f95e5c849b672e401880954a23712075e6f8afaea138cf2aa35e55278d"
+MEMBERSHIPS = "0030_collection_memberships"
+MEMBERSHIPS_DIGEST = "9f1b8ad2db133f4873789d9438c1e6a02e85ec96b549380d9f4dbcc1c80126cc"
+DECISIONS = "0031_descriptor_decisions"
+DECISIONS_DIGEST = "15011cc21204a5b64b71626dafac32a8963ab71f5f1c5f9b3eebdab2d66b6179"
+VOCABULARY = "0029_sensory_vocabulary"
+VOCABULARY_DIGEST = "343aaf8e17cbe0121b950bbf2be2dd099f4b033b5a38617497b0a9a6a73beb7e"
+NAMED = "0028_named_wheels"
+NAMED_DIGEST = "d742505b10357e1a0e50d0b2c92a9630eecc6f6837c2e3d5c6959ca1103dcafb"
+ILLUSTRATED = "0027_illustrated_editions"
+ILLUSTRATED_DIGEST = "260ca31e277c12d45a4271104679f0caeef0d77a2f166b9b17bb82e697c5fd2a"
+SHARED = "0026_shared_compositions"
+SHARED_DIGEST = "e784b27371b569ba98b6c7d8adc91e11f9572e5b5ab1b27f94b6b0546cb5da0c"
 PICKER_ORDER = "0025_picker_order"
 ORDER_DIGEST = "c6270f89633a7cdc763059668cc68e8a59ef37715ace05109adf81175239d32d"
 FULL_CATALOG = "0024_merge_citrus_mountains"
@@ -186,13 +200,27 @@ def extend_runtime(runtime):
     flowing_tree(collect)
     if len(keys) != 341:
         raise ValueError("Expected 16 family and 44 subgroup identifiers.")
+    current_keys = sorted(keys)
     shino_tree(keys.add)
     if len(keys) != 401:
         raise ValueError("Shino must reuse 136 existing aromas.")
     citrus_tree(collect)
     if len(keys) != 461:
         raise ValueError("Check Citrus family keys and shared leaf identities.")
-    runtime["seed"]["keys"] = sorted(keys)
+    runtime["seed"]["keys"] = current_keys
+    runtime["seed"]["published"] = [6, 2]
+    runtime["migrations"][SHARED + ".py"] = SHARED_DIGEST
+    runtime["seed"]["applied"].extend([SHARED, ILLUSTRATED, NAMED])
+    runtime["migrations"][VOCABULARY + ".py"] = VOCABULARY_DIGEST
+    runtime["seed"]["applied"].append(VOCABULARY)
+    runtime["migrations"][MEMBERSHIPS + ".py"] = MEMBERSHIPS_DIGEST
+    runtime["seed"]["applied"].append(MEMBERSHIPS)
+    runtime["migrations"][DECISIONS + ".py"] = DECISIONS_DIGEST
+    runtime["seed"]["applied"].append(DECISIONS)
+    runtime["migrations"][SQUASH + ".py"] = SQUASH_DIGEST
+    runtime["seed"]["applied"].append(SQUASH)
+    runtime["migrations"][NAMED + ".py"] = NAMED_DIGEST
+    runtime["migrations"][ILLUSTRATED + ".py"] = ILLUSTRATED_DIGEST
     runtime["migrations"][CITRUS_MIGRATION + ".py"] = CITRUS_DIGEST
     runtime["migrations"][COMBINED_MIGRATION + ".py"] = COMBINED_DIGEST
     runtime["migrations"][FULL_CATALOG + ".py"] = FULL_DIGEST
@@ -202,21 +230,44 @@ def extend_runtime(runtime):
     )
 
 
+def grouped_tree(identifier, *, shino=False):
+    """Use Shino captions on the shared categories."""
+
+    def resolve(key):
+        return identifier(key.replace("shino-", "flowing-", 1))
+
+    tree = shino_tree(resolve) if shino else flowing_tree(resolve)
+    for i, family in enumerate(tree["children"]):
+        family["family_key"] = f"flowing-family-{i}"
+    return tree
+
+
 def check_editions(wheels):
-    """Check all additional trees before the original two digests."""
-    first, room, lotus, minimal, flowing, shino, cloudy, citrus = wheels
-    if shino != {"id": 6, "revision": 1, "root": shino_tree(str)}:
-        raise ValueError("Shino differs from the selected design.")
+    """Verify each historical and shared publication."""
+    first, room, lotus, minimal, *shared = wheels
     if lotus != room | {"id": 3}:
-        raise ValueError("Lotus no longer matches the reference.")
+        raise ValueError("Historical Lotus differs from the original publication.")
     if minimal != {"id": 4, "revision": 1, "root": minimal_tree(str)}:
         raise ValueError("Minimalist differs from the selected design.")
-    if flowing != {"id": 5, "revision": 3, "root": flowing_tree(str)}:
-        raise ValueError("Flowing hues differs from the selected design.")
-    if cloudy != {"id": 7, "revision": 4, "root": flowing["root"]}:
-        raise ValueError("Cloudy Mountains differs from the verified Glazed Cup tree.")
-    if citrus != {"id": 8, "revision": 5, "root": citrus_tree(str)}:
-        raise ValueError("Citrus differs from the approved vocabulary.")
+    grouped = grouped_tree(str)
+    expected = [
+        (3, grouped),
+        (2, room["root"]),
+        (6, grouped),
+        (14, grouped_tree(str, shino=True)),
+        (4, grouped),
+        (5, grouped),
+        (7, grouped),
+        (8, grouped),
+        (9, grouped),
+    ]
+    for index, ((revision, root), value) in enumerate(
+        zip(expected, shared, strict=True), 5
+    ):
+        if value != {"id": index, "revision": revision, "root": root}:
+            raise ValueError(
+                f"Incorrect publication {index}, expected revision {revision}."
+            )
     return [first, room]
 
 
@@ -235,10 +286,23 @@ def extend_schema(schema):
             "properties": fields,
             "required": sorted(fields),
         }
+        fields.update(
+            composition={"$ref": "#/components/schemas/CompositionEnum"},
+            premium={"type": "boolean"},
+        )
+    models["CompositionEnum"] = {
+        "type": "string",
+        "enum": ["TeaWheel", "TeaRoom"],
+        "description": "* `TeaWheel` - TeaWheel\n* `TeaRoom` - TeaRoom",
+    }
     models["PreviewsEnum"] = {
         "type": "string",
         "enum": PREVIEWS,
         "description": "\n".join(f"* `{key}` - {key}" for key in PREVIEWS),
+    }
+    models["WheelNode"]["properties"]["family_key"] = {
+        "type": "string",
+        "pattern": "^flowing-family-[0-9]+$",
     }
     models["Wheel"]["properties"].update(
         premium_order={"type": "array", "items": {"type": "string", "maxLength": 50}},
@@ -286,7 +350,7 @@ def http_tree():
         for j in range(len(family["groups"])):
             identifier(f"shino-group-{i}-{j}")
 
-    return jsonb(shino_tree(identifier))
+    return jsonb(grouped_tree(identifier, shino=True))
 
 
 def extend_http(projected):
@@ -299,7 +363,7 @@ def extend_http(projected):
             name and name.replace("wheelversion", model),
             args,
         ]
-        for model in ("aroma", "family", "wheel")
+        for model in ("aroma", "family", "composition", "wheel")
         for path, name, args in original
     ]
     changelist = next(row for row in routes if row[0] == "admin/tea/wheel/")
@@ -307,25 +371,49 @@ def extend_http(projected):
         routes.index(changelist),
         ["admin/tea/wheel/availability/", "tea_wheel_availability", []],
     )
-    for path, read in projected["versioned"].items():
+    room = ROOM | {"composition": "TeaRoom", "premium": False}
+    shino = SHINO | {"composition": "TeaWheel", "premium": False}
+    free = {"composition": "TeaWheel", "premium": False}
+    paid = {"composition": "TeaWheel", "premium": True}
+    reads = projected["versioned"]
+    reads["/api/v2/wheels/6/"] = reads.pop("/api/v2/wheels/2/")
+    for path, read in reads.items():
         body = json.loads(read["body"])
         if path.endswith("/current/"):
             body.update(
-                id=6,
-                revision=1,
+                id=8,
+                revision=14,
                 root=http_tree(),
-                edition=SHINO,
+                edition=shino,
                 alternatives=[
-                    SHINO | {"id": 6},
-                    FLOWING | {"id": 5},
-                    ROOM | {"id": 2},
-                    LOTUS | {"id": 3},
-                    CLOUDY | {"id": 7},
-                    CITRUS | {"id": 8},
+                    shino | {"id": 8},
+                    FLOWING | paid | {"id": 5},
+                    room | {"id": 6},
+                    LOTUS | paid | {"artwork_version": 2, "id": 7},
+                    CLOUDY | free | {"id": 9},
+                    CITRUS | free | {"id": 10},
+                    *[
+                        dict(
+                            key=key,
+                            name=name,
+                            style=style,
+                            artwork_version=1,
+                            **paid,
+                            id=i,
+                        )
+                        for i, (key, name, style) in enumerate(
+                            [
+                                ("ink-currents", "Ink currents", "brush"),
+                                ("ripple-pools", "Ripple pools", "ripple"),
+                                ("mountain-fan", "Mountain fan", "folds"),
+                            ],
+                            11,
+                        )
+                    ],
                 ],
-                previews=PREVIEWS,
+                previews=[],
             )
         else:
-            body.update(edition=ROOM)
+            body.update(id=6, edition=room)
         read["body"] = json.dumps(body, separators=(",", ":"), ensure_ascii=False)
         read["head"][2] = str(len(read["body"].encode()))

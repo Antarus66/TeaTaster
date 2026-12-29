@@ -58,7 +58,10 @@ for (const story of entries) {
     // Scan the selected sample in its settled state, not the underlying wheel.
     if (story.id === 'pages-tasting-wheels--preview-only') {
       const dialog = page.getByRole('dialog');
-      await expect(dialog.locator('[data-sample=brush]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(dialog.locator('[data-sample=ink-currents]')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
       await expect(dialog.locator('..')).toHaveCSS('opacity', '1');
     }
 

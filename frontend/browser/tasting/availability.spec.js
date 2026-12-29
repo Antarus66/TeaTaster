@@ -20,9 +20,10 @@ async function openCatalog(page, newPage) {
   await admin.getByRole('button', { name: 'Log in' }).click();
   await admin.getByRole('link', { name: 'Wheel availability' }).click();
   await expect(admin.getByRole('switch')).toHaveCount(9);
-  await expect(admin.locator('svg[data-flowing=true]')).toBeVisible();
+  const image = admin.locator('li[data-id] [style*="minimalist.webp"]');
+  await expect(image).toBeVisible();
   await expect(shino).toBeDisabled();
-  await expect(admin.getByRole('status')).toContainText('9 / 9');
+  await expect(admin.getByRole('status').filter({ hasText: ' / ' })).toContainText('9 / 9');
 
   const trigger = page.locator('[data-trigger=gallery]');
   const gallery = page.getByRole('dialog');
@@ -100,13 +101,13 @@ test('administrator switches update the picker without replacing a tasting', asy
   const shino = admin.getByRole('switch', { name: 'Shino' });
   const room = admin.getByRole('switch', { name: 'Tea Room' });
   const ripple = admin.getByRole('switch', { name: /Ripple pools/ });
-  const brush = admin.getByRole('switch', { name: /Brush wakes/ });
-  const folds = admin.getByRole('switch', { name: /Paper folds/ });
+  const brush = admin.getByRole('switch', { name: /Ink currents/ });
+  const folds = admin.getByRole('switch', { name: /Mountain fan/ });
   try {
     await setEnabled(room, false);
     await setEnabled(ripple, false);
     await admin.reload();
-    await expect(admin.getByRole('status')).toContainText('7 / 9');
+    await expect(admin.getByRole('status').filter({ hasText: ' / ' })).toContainText('7 / 9');
     await trigger.click();
     await expect(gallery.locator('[data-choose]')).toHaveCount(3);
     await expect(gallery.locator('[data-choose=citrus]')).toBeVisible();
@@ -116,7 +117,7 @@ test('administrator switches update the picker without replacing a tasting', asy
     await expect(gallery).not.toContainText(/Tea Room|T room|Minimalist/i);
     await gallery.locator('[data-style=brush]').click();
     await expect(gallery.locator('[data-sample]')).toHaveCount(2);
-    await expect(gallery.locator('[data-sample=ripple]')).toHaveCount(0);
+    await expect(gallery.locator('[data-sample=ripple-pools]')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(gallery).toHaveCount(0);
 
@@ -165,6 +166,6 @@ test('administrator switches update the picker without replacing a tasting', asy
     await setEnabled(ripple, true);
     await setEnabled(brush, true);
     await setEnabled(folds, true);
-    await expect(admin.getByRole('status')).toContainText('9 / 9');
+    await expect(admin.getByRole('status').filter({ hasText: ' / ' })).toContainText('9 / 9');
   }
 });

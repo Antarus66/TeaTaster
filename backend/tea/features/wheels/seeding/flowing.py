@@ -15,8 +15,8 @@ from ..models import (
 from ..queries import read_seed
 from ..services import publish_wheel
 from ..snapshots import build_composition
-from ..types import GLAZED_CUP, display_edition
-from .membership import membership
+from ..types import GLAZED_CUP, catalog_labels, display_edition
+from .membership import membership, stage_members
 
 SKIPPED = "Skipped Flowing hues. Review local Glazed Cup edits before publishing."
 
@@ -65,12 +65,24 @@ def verified_stock_groups(wheel, version, *, active=True):
         )
         if set(actual) != {(g.family_id, g.parent_id, g.position) for g in groups}:
             raise ValidationError(SKIPPED)
-    memberships = FamilyAroma.objects.select_for_update().filter(
-        family_id__in=[g.family_id for g in groups]
+    memberships = (
+        FamilyAroma.objects.select_for_update()
+        .filter(placement__family_id__in=[g.family_id for g in groups])
+        .select_related("descriptor", "placement")
     )
-    if {(m.family_id, m.aroma_id): (m.position, m.labels) for m in memberships} != {
-        (m.family_id, m.aroma_id): (m.position, m.labels) for m in links
-    }:
+
+    def snapshot(rows):
+        # Translation review can make an explicit label redundant.
+        # Compare the effective language values, including all aliases.
+        return {
+            (m.family_id, m.aroma_id): (
+                m.position,
+                catalog_labels(m.aroma.node) | m.labels,
+            )
+            for m in rows
+        }
+
+    if snapshot(memberships) != snapshot(links):
         raise ValidationError(SKIPPED)
     return groups
 
@@ -119,7 +131,7 @@ def update_minimalist(*, restore=False):
     return _publish_stock(wheel)
 
 
-def _publish_stock(wheel):
+def stage_grouped_source(wheel):
     groups, links = membership(wheel, list(_categories(2)), SKIPPED, create=True)
     if len(groups) != 60 or len(links) != 136:
         raise ValidationError("Incomplete Flowing hues stock composition.")
@@ -127,9 +139,14 @@ def _publish_stock(wheel):
         seed__in=[g.family.node.seed for g in groups]
     ).exists():
         return SKIPPED
-    CatalogNode.objects.bulk_create([g.family.node for g in groups])
     Family.objects.bulk_create([g.family for g in groups])
-    FamilyAroma.objects.bulk_create(links)
+    stage_members(links)
     _replace_groups(wheel, groups, 2)
+    return None
+
+
+def _publish_stock(wheel):
+    if warning := stage_grouped_source(wheel):
+        return warning
     publish_wheel(wheel.pk)
     return None

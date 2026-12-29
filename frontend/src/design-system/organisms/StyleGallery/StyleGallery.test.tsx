@@ -184,3 +184,59 @@ test('omitted previews use the original samples while an empty list hides the se
   view.rerender(<StyleGallery picker={{ ...picker, previews: [] }} />);
   expect(screen.queryByText('Premium wheels')).toBeNull();
 });
+
+const ink: WheelOption = {
+  id: 71,
+  key: 'ink-currents',
+  name: 'Ink currents',
+  style: 'brush',
+  artwork_version: 1,
+  composition: 'TeaWheel',
+  premium: true,
+};
+const named = { ...ink, id: 72, key: 'evening', name: 'Evening' };
+const second = { ...named, id: 73, key: 'dawn', name: 'Dawn' };
+const roomPrint: WheelOption = {
+  ...named,
+  id: 74,
+  key: 'spring',
+  name: 'Spring',
+  composition: 'TeaRoom',
+};
+
+test('two names for the same design and collection select distinct publications', () => {
+  const choose = vi.fn();
+  const temporary = vi.fn();
+  render(
+    <StyleGallery
+      edition={named}
+      picker={{ options: [named, second], choose, activeId: second.id, previews: [] }}
+      liveStyle={{ choose: temporary }}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button'));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByRole('button', { pressed: true }).textContent).toContain('Dawn');
+  fireEvent.click(dialog.getByRole('button', { name: /Evening/ }));
+  expect(choose).toHaveBeenCalledExactlyOnceWith(named);
+  expect(temporary).not.toHaveBeenCalledWith('brush');
+});
+
+test('published locked sheets follow enabled names and collection with no temporary fallback', () => {
+  const choose = vi.fn();
+  render(<StyleGallery picker={{ options: [ink, named, roomPrint], choose }} />);
+  fireEvent.click(screen.getByRole('button'));
+  const dialog = screen.getByRole('dialog');
+  expect(dialog.querySelectorAll('[data-style]')).toHaveLength(3);
+  fireEvent.click(within(dialog).getByRole('button', { name: /Evening/ }));
+  expect(screen.getByRole('img').getAttribute('src')).toBe(
+    '/styles/spring-mist-v3/en/tower/brush.webp',
+  );
+  expect(dialog.querySelectorAll('[data-sample]')).toHaveLength(3);
+  fireEvent.click(screen.getByRole('button', { name: 'Spring' }));
+  expect(screen.getByRole('img').getAttribute('src')).toBe(
+    '/styles/spring-mist-v1/en/tower/brush.webp',
+  );
+  expect(screen.getByRole('heading').textContent).toBe('Spring');
+  expect(choose).not.toHaveBeenCalled();
+});

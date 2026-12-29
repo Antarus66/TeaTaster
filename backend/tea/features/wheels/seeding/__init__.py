@@ -1,5 +1,5 @@
 from django.apps import apps
-from django.db import transaction
+from django.db import connection, transaction
 
 from ..models import CatalogNode, Head, Wheel
 from ..queries import offered_editions, read_seed, seed_labels
@@ -29,6 +29,13 @@ def seed():
             insert(item, node)
 
     insert(read_seed("aroma-schema"))
+    # Before the first projection the planner can still see the
+    # empty tables. Refresh statistics once during installation.
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "ANALYZE tea_family, tea_sensorydescriptor, "
+            "tea_placement, tea_familymembership"
+        )
     return publish_snapshot(head)
 
 
@@ -103,11 +110,17 @@ def initialize_catalog(registry=apps, *, premium=False):
     head = heads.select_for_update().filter(pk=1).first()
     if not head or not head.current_id or head.default_wheel_id:
         return
+    if registry is apps:
+        collections = registry.get_model("tea", "Composition").objects
+        for name in ("TeaWheel", "TeaRoom"):
+            collections.get_or_create(name=name)
     wheels = registry.get_model("tea", "Wheel").objects
     minimal = wheels.create(
         key="minimal", name=GLAZED_CUP, style="minimalist", premium=premium
     )
-    wheels.create(**room_edition())
+    wheels.create(
+        **room_edition(), **({"composition_id": "TeaRoom"} if registry is apps else {})
+    )
     wheels.create(key="lotus", name="Lotus folio", style="lotus", premium=premium)
     refresh_reference(registry, head)
     _seed_minimalist(registry, minimal)
@@ -118,8 +131,9 @@ def initialize_catalog(registry=apps, *, premium=False):
 
 def refresh_labels():
     """Update stock names before creating any new publication."""
-    Wheel.objects.filter(key="room", name="T room").update(name=room_edition()["name"])
-    Wheel.objects.filter(key="minimal", name="Minimalist").update(name=GLAZED_CUP)
+    legacy = Wheel.objects.filter(current__shared=None)
+    legacy.filter(key="room", name="T room").update(name=room_edition()["name"])
+    legacy.filter(key="minimal", name="Minimalist").update(name=GLAZED_CUP)
 
 
 def refresh_offers():
@@ -146,7 +160,12 @@ def _seed_minimalist(registry, wheel):
     group = registry.get_model("tea", "WheelFamily")
     link = registry.get_model("tea", "FamilyAroma")
     versions = registry.get_model("tea", "WheelVersion")
-    shared = {item.node.seed: item for item in aroma.objects.select_related("node")}
+    items = aroma.objects.all()
+    if registry is not apps:
+        items = items.select_related("node")
+    shared = {
+        item.node.seed: item.resolved() if registry is apps else item for item in items
+    }
     additions = []
     groups = []
     links = []
@@ -183,13 +202,19 @@ def _seed_minimalist(registry, wheel):
                     labels=label_aliases(item.node, labels),
                 )
             )
-    nodes.objects.bulk_create(
-        [row.family.node for row in groups] + [item.node for item in additions]
-    )
+    if registry is not apps:
+        nodes.objects.bulk_create(
+            [row.family.node for row in groups] + [item.node for item in additions]
+        )
     family.objects.bulk_create([row.family for row in groups])
     aroma.objects.bulk_create(additions)
     group.objects.bulk_create(groups)
-    link.objects.bulk_create(links)
+    if registry is apps:
+        from .membership import stage_members
+
+        stage_members(links)
+    else:
+        link.objects.bulk_create(links)
     wheel.current = versions.objects.create(
         root=build_composition(groups, links),
         edition=edition_metadata(wheel),
@@ -244,10 +269,16 @@ def _shino_membership(registry, wheel, aromas):
             links.append(
                 link(family=category, aroma=aroma, position=position, labels=aliases)
             )
-    node.objects.bulk_create([item.node for item in categories.values()])
+    if registry is not apps:
+        node.objects.bulk_create([item.node for item in categories.values()])
     family.objects.bulk_create(categories.values())
     member.objects.bulk_create(groups)
-    link.objects.bulk_create(links)
+    if registry is apps:
+        from .membership import stage_members
+
+        stage_members(links)
+    else:
+        link.objects.bulk_create(links)
     return build_composition(groups, links)
 
 
@@ -258,13 +289,17 @@ def seed_shino(registry=apps):
     if not head or not head.default_wheel_id or wheels.filter(key="shino").exists():
         return
     seeds = [s for *_, row in _shino_categories() for s in row.get("aromas", [])]
-    items = (
-        registry.get_model("tea", "Aroma")
-        .objects.select_for_update()
-        .select_related("node")
-        .filter(node__seed__in=seeds, node__retired=False, node__ring="")
-    )
-    aromas = {item.node.seed: item for item in items}
+    items = registry.get_model("tea", "Aroma").objects.select_for_update()
+    if registry is apps:
+        eligible = CatalogNode.objects.filter(seed__in=seeds, retired=False, ring="")
+        items = items.filter(pk__in=list(eligible.values_list("pk", flat=True)))
+    else:
+        items = items.select_related("node").filter(
+            node__seed__in=seeds, node__retired=False, node__ring=""
+        )
+    aromas = {
+        item.node.seed: item.resolved() if registry is apps else item for item in items
+    }
     if len(aromas) != len(seeds):
         # A local retirement must not silently return as a new offer.
         return

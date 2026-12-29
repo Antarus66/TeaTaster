@@ -251,7 +251,7 @@ def metadata():
         if model._meta.app_label == "tea"
     ]
     inventory["admin"] = {
-        model._meta.label: reverse("admin:" + model._meta.db_table + "_changelist")
+        model._meta.label: reverse(f"admin:tea_{model._meta.model_name}_changelist")
         for model in admin.site._registry
         if model._meta.app_label == "tea"
     }
@@ -266,6 +266,52 @@ def metadata():
         ]
     }
     return inventory
+
+
+def records(cursor, table):
+    """Read the physical columns, independent of the installed ORM."""
+    cursor.execute(f"SELECT * FROM tea_{table} ORDER BY 1")
+    columns = [field.name for field in cursor.description]
+    rows = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+    for row in rows:
+        for field in ("root", "overrides", "labels", "payload", "editor_defaults"):
+            if isinstance(row.get(field), str):
+                row[field] = json.loads(row[field])
+    return rows
+
+
+def original_sources():
+    """Capture writable vocabulary before contraction."""
+    from django.db import connection, transaction
+
+    with transaction.atomic(), connection.cursor() as cursor:
+        cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        return {
+            table: records(cursor, table)
+            for table in (
+                "catalognode",
+                "family",
+                "sensorydescriptor",
+                "familyaroma",
+                "placement",
+                "wheelfamily",
+            )
+        }
+
+
+def separate_staging(catalog):
+    """Legacy wheel adapters and real placements share one table."""
+    rows = catalog["placement"]
+    catalog["placement"] = [row for row in rows if row["legacy_wheel_id"] is None]
+    catalog["wheelfamily"] = []
+    for row in rows:
+        if row["legacy_wheel_id"] is not None:
+            assert row["composition_id"] is None and row["parent_id"] is None
+            staged = row.copy()
+            del staged["composition_id"]
+            staged["wheel_id"] = staged.pop("legacy_wheel_id")
+            staged["parent_id"] = staged.pop("legacy_parent_id")
+            catalog["wheelfamily"].append(staged)
 
 
 def storage():
@@ -292,15 +338,22 @@ def storage():
         columns = [field.name for field in cursor.description]
         outbox = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
         catalog = {}
-        for table in ("wheel", "family", "aroma", "wheelfamily", "familyaroma"):
-            cursor.execute(f"SELECT * FROM tea_{table} ORDER BY 1")
-            columns = [field.name for field in cursor.description]
-            catalog[table] = [
-                dict(zip(columns, row, strict=True)) for row in cursor.fetchall()
-            ]
-        for row in catalog["familyaroma"]:
-            if isinstance(row["labels"], str):
-                row["labels"] = json.loads(row["labels"])
+        for table in (
+            "wheelname",
+            "wheeloperation",
+            "composition",
+            "compositionversion",
+            "placement",
+            "wheel",
+            "family",
+            "sensorydescriptor",
+            "catalognode",
+            "familymembership",
+            "membershiparchive",
+            "descriptordecision",
+        ):
+            catalog[table] = records(cursor, table)
+        separate_staging(catalog)
         cursor.execute("SELECT default_wheel_id FROM tea_head WHERE id = 1")
         catalog["default"] = cursor.fetchone()[0]
         cursor.execute("SELECT id FROM tea_catalognode WHERE standalone ORDER BY id")
@@ -376,8 +429,8 @@ def review_minimalist_upgrade():
     call_command("seed_wheel")
     call_command("seed_wheel")
     current = read(guest, "wheels/current/")
-    assert current["revision"] == 3 and current["edition"]["artwork_version"] == 2
-    assert WheelVersion.objects.count() == 8
+    assert current["revision"] == 14 and current["edition"]["style"] == "shino"
+    assert WheelVersion.objects.count() == 17
     citrus = Wheel.objects.get(key="citrus")
     assert Head.objects.get().hidden_choices == []
     assert Head.objects.get().picker_order == {}
@@ -388,6 +441,9 @@ def review_minimalist_upgrade():
         "lotus",
         "cloudy-mountains",
         "citrus",
+        "ink-currents",
+        "ripple-pools",
+        "mountain-fan",
     ]
     offered = read(guest, f"wheels/{citrus.current_id}/")
     assert offered["revision"] == 5 and offered["edition"]["style"] == "citrus"
@@ -409,29 +465,39 @@ def review_minimalist_upgrade():
     choose_default(mountains.pk)
     paper = read(guest, "wheels/current/")
     assert paper["revision"] == 4 and paper["id"] != current["id"]
-    assert paper["root"] == current["root"]
+    cup = read(guest, f"wheels/{Wheel.objects.get(key='minimal').current_id}/")
+    assert cup["revision"] == 3 and cup["edition"]["artwork_version"] == 2
+    assert paper["root"] == cup["root"]
     assert read(owner, new_path) == new_result
     assert read(guest, public) == shared
     next_draft = payload() | {"wheel": paper["id"]}
-    choose_default(Wheel.objects.get(key="minimal").pk)
+    choose_default(Wheel.objects.get(key="shino").pk)
     set_availability(mountains.pk, False)
     assert read(guest, f"wheels/{mountains.current_id}/")["root"] == paper["root"]
     finished = post(owner, "tastings/", data=next_draft)
     assert post(owner, "tastings/", 200, next_draft) == finished
     paper_path = f"tastings/{finished['id']}/"
     assert read(owner, paper_path)["wheel"]["revision"] == 4
-    call_command("seed_wheel", "--restore-minimalist-v1")
+    from django.core.management import CommandError
+
+    try:
+        call_command("seed_wheel", "--restore-minimalist-v1")
+    except CommandError as error:
+        assert "archived Minimalist" in str(error)
+    else:
+        raise AssertionError("Restored an archived composition")
     call_command("seed_wheel")
     restored = read(guest, "wheels/current/")
-    shino = next(row for row in current["alternatives"] if row["key"] == "shino")
-    added = next(row for row in current["alternatives"] if row["key"] == "citrus")
-    assert restored == original | {
-        "alternatives": [shino, *original["alternatives"], added]
+    assert restored == current | {
+        "alternatives": [
+            row for row in current["alternatives"] if row["key"] != "cloudy-mountains"
+        ]
     }
     assert read(owner, new_path) == new_result
+    assert read(guest, public) == shared
     assert read(guest, f"wheels/{citrus.current_id}/") == offered
     assert read(guest, public) == shared
-    assert WheelVersion.objects.count() == 8
+    assert WheelVersion.objects.count() == 17
     return True
 
 
@@ -442,6 +508,8 @@ def main(action, state):
         raise RuntimeError("Use only a disposable verification stack.")
     if action == "flowing":
         result = review_minimalist_upgrade()
+    elif action == "sources":
+        result = original_sources()
     elif action == "populate":
         result = populate()
     else:

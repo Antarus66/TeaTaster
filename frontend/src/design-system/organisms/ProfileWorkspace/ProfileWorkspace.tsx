@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 
 import type { View } from '@/shared/types/profile';
 
-import { ShelfScope } from '@/design-system/organisms/AromaCircle/Shino/browser/ShelfScope';
+import { ShelfScope } from '@/design-system/wheels/designs/Shino/wheel/Shino/browser/ShelfScope';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
 import {
   AppearanceContext,
   useEditionAppearance,
   useLiveStyle,
 } from '@/design-system/profile/styles/appearance';
+import { temporaryPreviews } from '@/design-system/profile/styles/menu';
 import { Alert, TabPanel, Tabs } from '@/design-system';
 import type { WorkspaceProps } from '@/design-system/profile/workspace';
 import { evolutionGuidance } from '@/design-system/labels/profile';
@@ -38,7 +39,7 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
   const liveStyle = useLiveStyle(
     scope,
     !!(data.tree && picker && access?.granted),
-    picker?.previews,
+    picker && temporaryPreviews(picker),
   );
   const appearance = liveStyle?.current
     ? {

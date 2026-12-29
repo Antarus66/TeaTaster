@@ -66,6 +66,9 @@ export const secondary = [
   'design-system/organisms/Result/Result.tsx',
   'design-system/organisms/TeaForm/TeaForm.tsx',
   'design-system/profile/header.tsx',
+  'design-system/wheels/index.ts',
+  'design-system/organisms/SiteHeader/SiteHeader.tsx',
+  'design-system/organisms/NamedWheels/NamedWheels.tsx',
 
   'design-system/labels/intensity.ts',
   'design-system/labels/profile.ts',

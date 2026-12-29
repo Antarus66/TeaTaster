@@ -13,7 +13,7 @@ import { ProfileHeaderScope } from '@/design-system/profile/header';
 
 import Header from '@/features/shell/components/Header';
 import { SettingsPage } from '@/features/shell/components/SettingsPage';
-import { useDraft } from '@/features/tasting';
+import { useDraft, WheelAccessScope } from '@/features/tasting';
 
 function TastingShell({ children }: { children: ReactNode }) {
   const { user, failed } = useSession();
@@ -27,9 +27,11 @@ function TastingShell({ children }: { children: ReactNode }) {
   const granted = premiumEnabled && !failed && user?.premium_styles === true;
   const access = stylesEnabled ? { granted, generation: owner.generation } : undefined;
   return (
-    <ProfileHeaderScope access={access}>
-      <Surface variant="paper">{children}</Surface>
-    </ProfileHeaderScope>
+    <WheelAccessScope access={access}>
+      <ProfileHeaderScope access={access}>
+        <Surface variant="paper">{children}</Surface>
+      </ProfileHeaderScope>
+    </WheelAccessScope>
   );
 }
 

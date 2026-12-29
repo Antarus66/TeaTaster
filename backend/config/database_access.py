@@ -4,6 +4,9 @@ from psycopg import sql
 
 READ_ONLY = {
     "django_migrations",
+    "tea_catalognode",
+    "tea_descriptordecision",
+    "tea_membershiparchive",
     "django_content_type",
     "auth_permission",
     "socialaccount_socialapp",

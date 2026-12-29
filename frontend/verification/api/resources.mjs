@@ -49,6 +49,7 @@ export const errors = {
   subgroup: [400, ['save']],
   premiumEdition: [400, ['save']],
   retiredFruit: [400, ['save']],
+  unpublishedCanonical: [400, ['save']],
   privateReview: [403, ['detail']],
   legacy: [400, ['change']],
   legacyOnly: [400, ['change']],

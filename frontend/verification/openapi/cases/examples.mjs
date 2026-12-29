@@ -27,6 +27,7 @@ const cloud = {
         id: '39fb2dee-2f2c-4214-94dc-f46187824f19',
         kind: 'category',
         color: '#ddb16d',
+        family_key: 'flowing-family-3',
         en: 'Fresh fruit',
         ua: 'Фрукти',
         cs: 'Ovoce',
@@ -126,6 +127,7 @@ const snapshot = {
   grants: [],
   purged: [],
 };
+const exportedPick = { group_id: 3, node_id: uuid, intensity: 4 };
 const successes = [
   example(
     'GET',
@@ -152,6 +154,7 @@ const successes = [
       snapshot,
       {
         ...snapshot,
+        picks: [exportedPick, { ...exportedPick, group_id: 4, intensity: null }],
         grants: [{ tasting_id: 4, include_notes: true }],
         purged: [{ draft_id: uuid, tasting_id: 7 }],
       },
@@ -159,10 +162,19 @@ const successes = [
     [
       { ...snapshot, schema_version: 2 },
       { ...snapshot, picks: [{}] },
+      { ...snapshot, picks: [{ ...exportedPick, node_id: 'invalid' }] },
+      { ...snapshot, picks: [{ ...exportedPick, canonical_id: uuid }] },
       { ...snapshot, grants: [{ tasting_id: 4, include_notes: false, token: 'x' }] },
       { ...snapshot, _actions: {} },
     ],
-    ['/schema_version', '/picks/0/group_id', '/grants/0/token', '/_actions'],
+    [
+      '/schema_version',
+      '/picks/0/group_id',
+      '/picks/0/node_id',
+      '/picks/0/canonical_id',
+      '/grants/0/token',
+      '/_actions',
+    ],
   ),
   ...['GET', 'POST'].map((method) =>
     example(
@@ -424,9 +436,32 @@ const successes = [
             ]
           : []),
         { ...wheel, previews: [] },
+        ...[
+          ['lotus', 6, 2],
+          ['brush', 7, 1],
+          ['ripple', 8, 1],
+          ['folds', 9, 1],
+        ].map(([style, revision, artwork_version]) => ({
+          ...cloud,
+          revision,
+          edition: {
+            key: 'evening',
+            name: 'Evening',
+            style,
+            artwork_version,
+            composition: 'TeaWheel',
+            premium: true,
+          },
+        })),
         { id: 1, published: date, revision: 1, root: wheel.root },
       ],
       [
+        {
+          ...cloud,
+          root: { ...cloud.root, children: [{ ...cloud.root.children[0], family_key: 'invalid' }] },
+        },
+        { ...wheel, edition: { ...edition, composition: 'unknown' } },
+        { ...wheel, edition: { ...edition, premium: 'yes' } },
         { ...wheel, edition: { ...edition, artwork_version: 0 } },
         { ...wheel, alternatives: [{ ...edition, id: 'one' }] },
         { ...wheel, previews: ['unlisted'] },
@@ -439,6 +474,9 @@ const successes = [
         { id: 1, published: date },
       ],
       [
+        '/root/children/0/family_key',
+        '/edition/composition',
+        '/edition/premium',
         '/edition/artwork_version',
         '/alternatives/0/id',
         '/previews/0',

@@ -28,86 +28,66 @@ Migration `0021_merge_shino_terms` joins both histories. Migration
 and preserves both style choices. Migration `0024_merge_citrus_mountains`
 joins that history with `0023_citrus_shino` and retains all six free styles.
 Migration `0025_picker_order` adds an empty order preference and keeps the existing publication IDs.
-The upgrade probe checks both paths to the new leaf and the rollback boundary. Keep the upgraded database for
-read-only code rollback. Reversing the catalog migration would discard
-wheel membership and artwork information and is deliberately blocked.
+Migration `0026_shared_compositions` validates the stock sources,
+consolidates duplicate family sets and preserves inline publications.
+Migration `0027_illustrated_editions` replaces legacy sample slots with
+premium wheel IDs. Migration `0028_named_wheels` reserves normalized
+names, enables compatible reassignment and records operation receipts.
+Each migration protects populated records against destructive reversal.
 
 ## Minimalist publications
 
-Run `python manage.py seed_wheel` in the API container after migrations.
-This preserves the original 144-aroma publication. For a stock catalog it
-publishes Flowing hues once, through the same command on a fresh install or
-an existing database. It leaves local publications and unfinished edits
-intact. A skip message means that an administrator must review those edits.
-Do not reset or overwrite them to force this update.
+Install compatible readers before applying the three migrations.
+Back up the database, test the restore in isolation and record the
+publication IDs, translation digests, selected default, hidden offers,
+section order, grants, shared results and pending drafts. Run
+`python manage.py migrate --noinput` followed by
+`python manage.py seed_wheel` in the API container. For a bilingual
+installation complete [translation review](../../backend/CZECH.md) and
+repeat initialization. A second seed must preserve existing assignments
+and all published IDs.
 
-To roll back the standard wheel, run
-`python manage.py seed_wheel --restore-minimalist-v1` in the API container
-with readers for both artworks still installed. This checks both published
-and editable trees and refuses to replace intervening edits. It restores
-the original Minimalist pointer and its editable family links under the
-catalog lock. It preserves the default selection, hidden choices, both
-publications and their shared aromas. A later ordinary seed respects this
-rollback. Check both pinned reads, the current offer if visible, and one
-saved result on each edition. No database downgrade is required.
+The old 144-aroma Minimalist and previous Lotus reference drawing stay
+available by pinned ID. Glazed Cup keeps key `minimal`, artwork 2 and
+revision 3. Its 136 outer aromas belong to the common TeaWheel source.
+The first installation binds eight designs to TeaWheel and the classic
+drawing to TeaRoom. The default is Shino. A subsequent seed preserves
+staff edits and independent names. Check [the design matrix and form
+contract](../../backend/PRIVATE_API.md#named-wheel-administration).
+For the current grouped tree test the 60 ordered placements, 136 aroma
+links and 48 shared UUIDs with the reference. Verify 120 outer and 22
+inner choices in TeaRoom.
 
-The [upgrade probe](upgrade_probe.py) saves a tasting with Lychee on the
-original Minimalist, keeps a pending draft and issues a share grant. After
-two seeds it compares the owner's history, detail, public result and grant,
-replays the original request and submits the draft. It verifies the new
-publication rejects Lychee. It saves a new tasting and checks that both
-versions survive the pointer rollback. [The HTTP and seed checks](wheel_contract.py)
-independently reconstruct the subgroup order, colors, trilingual labels
-and UUID reuse from the two reviewed fixtures. The legacy baseline and
-migration digests remain in place.
+The consolidation preflight compares ordered IDs, category boundaries,
+labels, colors, active status, editable relationships and pinned data.
+Its INFO log contains per-wheel digests. A missing source, ambiguous
+name, key or revision, pending edit or incompatible membership aborts
+the affected transaction. Review that discrepancy against the backup
+before retrying. Keep any local edits and seek a reviewed mapping for
+custom data. Do not repair by copying another composition or changing
+historical roots.
+
+The old `--restore-minimalist-v1` option now rejects an attempted
+replacement. Before new writes, a verified backup can restore the old
+catalog. After new publications exist, suspend management writes and
+retain compatible readers. Choose a different enabled free default and
+hide an affected offer if necessary. Repair forward with a new
+publication. Verify a pinned draft, exact save replay, owner history
+and existing public share before reopening writes.
 
 ## Cloudy Mountains
 
-Install revision 4 readers in the API and browser together before advertising
-this wheel. Apply all migrations through `0025_picker_order`.
-A clean seed publishes Glazed Cup before Shino. On a populated installation,
-migration `0020_shino` can publish Shino first. Use the actual publication
-IDs returned by the catalog. Both paths offer Shino, Cloudy Mountains and
-Citrus in that order. Existing pins stay unchanged when Citrus was installed
-before Cloudy Mountains.
-Run `python manage.py seed_wheel` after migration to create the separate
-free publication from verified Glazed Cup memberships. A conflict message
-requires review of local edits. Existing publications, hidden choices,
-memberships and the current default survive subsequent runs.
-
-For rollback, an active staff superuser can select another enabled free
-default at `/admin/tea/wheel/availability/` and disable Cloudy Mountains
-there. Keep the compatible readers, migration, relations and publications.
-Check a pinned draft, owner detail and public grant after disabling. To
-offer the latest publication again, use the same administration page.
+Cloudy Mountains uses free revision 4 and the same TeaWheel revision as
+Glazed Cup. Earlier publication IDs vary with migration order. Read
+them from the catalog. No design-specific membership copy is required.
 
 ## Citrus publication
 
-Migration `0022_citrus` adds Citrus to the editor. Migration
-`0023_citrus_shino` preserves both choices when joining the two histories.
-After publication, the guard on the final join stops a downgrade before either
-history is removed. An untouched catalog can still roll back to the
-`0018_wheel_catalog` boundary.
-
-Run `seed_wheel` after migration. The first publication offers Citrus
-at revision 5 as a free choice. It preserves the current default, other
-offers and premium previews. The picker follows its existing feature flag.
-An administrator can hide Citrus through the availability control. Running
-the command again preserves that decision and the same publication.
-
-The first publication uses `backend/tea/seed/citrus.json`. Its group keys
-belong to Citrus and its 136 aroma keys resolve to existing catalog UUIDs.
-The compatibility check derives a second, independent expected tree from
-the two reviewed Glazed Cup fixtures. It compares all labels, order, colors
-and relationships. If a key is already taken, a translation is missing,
-or a required aroma is unavailable, inspect the catalog and approved fixture
-before retrying. Keep historical versions and administrator edits intact.
-
-To withdraw a previously enabled wheel, choose another enabled free default
-if necessary, then hide Citrus. Retain the reader, memberships and published
-versions for saved tastings and drafts. The populated upgrade exercise checks
-both original migration branches, the hidden offer, exact older reads and
-a read-only code rollback.
+Citrus uses free revision 5. The previous installation's dedicated
+groups are compared with the ordered Glazed Cup source before removal.
+The historical tree stays frozen. Keep the approved Citrus fixture for
+checking the previous implementation. Reassigning its named wheel
+does not alter the previous drawing or grant status.
 
 ## Active and historical verification
 
@@ -281,16 +261,16 @@ fixture results separate from exercised production routes.
 The `tasting_styles` release flag controls picker visibility. When it is off,
 the picker stays hidden for every account, even with a grant.
 
-Active staff superusers can switch published free wheels and premium
-samples on or off at `/admin/tea/wheel/availability/`. The current catalog
-filters its alternatives and sample keys. Check both direct GET and POST
+Active staff superusers can switch published free and premium wheels
+on or off at `/admin/tea/wheel/availability/`. The current catalog
+filters its alternatives and returns an empty preview list after promotion. Check both direct GET and POST
 access, CSRF, default protection, publication and competing updates in
 `tea/features/wheels/tests/test_availability.py`.
 
 With both `tasting_styles` and `premium_wheels` enabled, a member with a
 `premium_styles` grant can apply an enabled premium drawing while tasting.
-Other users with picker access see the sample viewer. The live drawing
-does not change the saved edition. Private reviews retain their
+Other users with picker access see the sample viewer. An explicit
+switch pins the chosen publication to the draft. Private reviews retain their
 published artwork even after a grant is revoked. For compatibility tests,
 a trusted operator can set the historical grant flag for an existing
 identity. Confirm the account's exact UUID
@@ -309,3 +289,75 @@ Roles confer no grant. No operator endpoint, purchase or provider change is
 involved. Use the API and client together after migration 0018.
 For rollback keep the additive column and its database default, restore the
 compatible application pair, and verify the account and its saved results.
+
+## Install or upgrade the wheel catalog
+
+The Compose migration job runs the following commands in the Django image.
+For populated installations, stop writers and rehearse a restore of the
+matching database and code before running them.
+
+```sh
+python manage.py migrate --noinput
+python manage.py seed_wheel
+python manage.py showmigrations tea
+python manage.py review_descriptors audit > inventory.json
+```
+
+Keep the inventory private. After the merge at 0017, Django shows
+`0018_squashed_0031_wheel_catalog` for the 18 migrations across both
+branches. A fresh database creates the final catalog tables directly.
+The stock seed creates nine named wheels and two collections. Repeat
+the seed and compare IDs, current publications, order and availability.
+
+An existing catalog at 0017 runs the original conversions inside the
+replacement transaction. An installation partway through 0018–0031
+finishes the remaining original migrations. Django recognizes the
+completed history on the next load. Keep the replaced files with the
+replacement. They supply its frozen Django model state, guard SQL and
+conversion path. Never fake the replacement or delete migration records.
+For the optional 0029 preview, use a restore on the matching intermediate
+release. Do not target a replaced migration on an upgraded database.
+
+`python3 testing/backend/upgrade.py` compares Django state and PostgreSQL
+columns, indexes, constraints, triggers, functions and the catalog view
+across the direct and historical paths. It also checks a repeated migrate
+and refusal to downgrade through the replacement. For recovery, restore
+the matching code and database together and reconcile any later writes
+before resuming service.
+
+## Sensory vocabulary upgrade
+
+Keep an encrypted or access-restricted PostgreSQL backup and matching
+source before migration. Stop writers and rehearse a restore on an isolated
+database. Migration 0029 expands the existing UUID primary keys and checks
+role and pick consistency before dropping the mixed source. It leaves a
+read-only union for the old admin, translation commands and historical
+readers. The Aroma admin is a proxy. The physical foreign key on
+tea_pick.node_id now points to tea_sensorydescriptor.id.
+
+The stock mixed ring uses the reviewed source keys in print.json. Sweet,
+salty, sour, bitter and umami describe tastes. Astringent, viscous,
+buttery, velvety and rough describe mouthfeel in this branch. Their
+classification never determines intensity. Character has its own ring.
+For a legacy custom mixed-ring choice, resolve the reported identity and
+review its classification before cutover. New unknown mixed choices are
+provisional and excluded from merging.
+
+Run the populated upgrade and role rehearsal. Compare all IDs, aliases,
+timestamps, translations, memberships, retained picks, publication
+pointers and original HTTP results. A failed transactional step rolls
+back. After schema contraction restore the matched backup and source with
+writers stopped. Do not reverse through an applied publication migration.
+
+### Collection membership upgrade
+
+Stop the writers. Back up the matched source and database. On an installation at 0029, run `python manage.py audit_memberships` before advancing. Check the [provenance and archival controls](../../openspec/changes/normalize-collection-memberships/provenance.md). The migration compares the projected sources, including dormant memberships, before removing the old relations. An ambiguous source aborts the transaction. Resolve the conflicting source on the old version and repeat the dry run. The two legacy class names support existing admin permissions and unfinished seed workflows. They do not own any tables. The upgrade harness checks separate inventory, repeated installation, preserved receipts and a restored read-only database. After a successful cutover restore the original backup and matching code together if rollback is required.
+
+### Canonical descriptor upgrade
+
+Migration 0031 adds nullable references and an empty ledger. Run the
+[private review command](../../backend/DESCRIPTOR_REVIEW.md) with no
+manifest after upgrading. Compare physical rows, aliases, eligible IDs,
+original links, archive coverage and every version with the source. Normal
+setup never applies a review. Rehearse approved changes on a restored
+copy. Only apply a reviewed manifest against its exact inventory digest.

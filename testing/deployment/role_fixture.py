@@ -41,6 +41,43 @@ def provision(attempt):
             raise InterruptedError
 
 
+def verify_wheel_catalog(connection):
+    """Prove the new tables and current publications are readable."""
+    assert connection.execute("""
+        SELECT count(*), count(DISTINCT key)
+        FROM tea_sensorydescriptor
+    """).fetchone() == (237, 237)
+    assert connection.execute("""
+        SELECT count(*) FROM tea_pick p
+        LEFT JOIN tea_sensorydescriptor d ON p.node_id=d.id WHERE d.id IS NULL
+    """).fetchone() == (0,)
+    assert connection.execute("""
+        SELECT c.name, count(*)
+        FROM tea_composition c
+        JOIN tea_compositionversion v ON v.id=c.current_id AND v.composition_id=c.name
+        JOIN tea_wheel w ON w.composition_id=c.name
+        JOIN tea_wheelname n ON n.wheel_id=w.id
+        JOIN tea_wheelversion p ON p.issuer_id=w.id AND p.id=w.current_id
+        WHERE p.shared_id=v.id AND p.root IS NULL
+        GROUP BY c.name ORDER BY c.name
+    """).fetchall() == [("TeaRoom", 1), ("TeaWheel", 8)]
+    assert connection.execute("""
+        SELECT (SELECT count(*) FROM tea_placement WHERE composition_id='TeaWheel'),
+               (SELECT count(*) FROM tea_compositionversion),
+               (SELECT count(*) FROM tea_wheeloperation)
+    """).fetchone() == (60, 2, 0)
+    assert connection.execute("""
+        SELECT (SELECT count(*) FROM tea_placement WHERE composition_id='TeaRoom'),
+               (SELECT count(*) FROM tea_familymembership),
+               (SELECT count(*) FROM tea_membershiparchive)
+    """).fetchone() == (28, 278, 1)
+    assert connection.execute("""
+        SELECT (SELECT count(*) FROM tea_descriptordecision),
+               (SELECT count(*) FROM tea_sensorydescriptor WHERE canonical_id IS NOT NULL),
+               (SELECT count(*) FROM tea_familymembership WHERE source_descriptor_id IS NOT NULL)
+    """).fetchone() == (0, 0, 0)
+
+
 def exercise():
     # The wrapper initializes this marker only in its new unnetworked database.
     with connect("postgres") as connection:
@@ -63,7 +100,13 @@ def exercise():
     with ThreadPoolExecutor(2) as pool:
         list(pool.map(provision, ["first retry", "second retry"]))
     migrate()
+    catalog_counts = (
+        "SELECT standalone, count(*) FROM tea_catalognode GROUP BY standalone"
+    )
     with connect("tea_migrate") as connection:
+        expected = dict(connection.execute(catalog_counts).fetchall())
+        assert expected[False] == 170 and expected[True] > 0
+        verify_wheel_catalog(connection)
         with connection.cursor() as cursor:
             try:
                 with connection.transaction():
@@ -75,10 +118,8 @@ def exercise():
 
     with connect("tea_backup") as connection:
         assert connection.execute("SHOW transaction_read_only").fetchone() == ("on",)
-        assert (
-            connection.execute("SELECT COUNT(*) FROM tea_catalognode").fetchone()[0]
-            == 170
-        )
+        assert dict(connection.execute(catalog_counts).fetchall()) == expected
+        verify_wheel_catalog(connection)
         assert connection.execute("SELECT COUNT(*) FROM tea_tasting").fetchone() == (0,)
         assert connection.execute("""
             SELECT bool_and(has_sequence_privilege(oid, 'SELECT') AND
@@ -93,6 +134,8 @@ def exercise():
             "INSERT INTO tea_tasting DEFAULT VALUES",
             "CREATE TABLE public.extra_table(id integer)",
             "UPDATE django_migrations SET name=name",
+            "UPDATE tea_composition SET name=name",
+            "DELETE FROM tea_wheeloperation",
         ):
             try:
                 with connection.transaction():
@@ -104,6 +147,11 @@ def exercise():
     connections.close_all()
     connections["default"].settings_dict["USER"] = "tea_runtime"
     verify_runtime()
+    with connect("tea_runtime") as connection:
+        verify_wheel_catalog(connection)
+        for table in ("tea_membershiparchive", "tea_descriptordecision"):
+            query = "SELECT has_table_privilege(%s, 'INSERT,UPDATE,DELETE')"
+            assert connection.execute(query, (table,)).fetchone() == (False,)
 
     with connect("postgres") as connection:
         connection.execute("ALTER ROLE tea_backup CREATEDB")

@@ -43,8 +43,13 @@ const initial: WheelRow[] = [
   { id: 'ripple', style: 'ripple', enabled: false, primary: false },
   { id: 'folds', style: 'folds', enabled: true, primary: false },
 ];
-type Demo = { error?: boolean; result?: OrderResult | 'pending'; choices?: WheelRow[] };
-function Screen({ error = false, result = 'saved', choices = initial }: Demo) {
+type Demo = {
+  embedded?: boolean;
+  error?: boolean;
+  result?: OrderResult | 'pending';
+  choices?: WheelRow[];
+};
+function Screen({ embedded, error = false, result = 'saved', choices = initial }: Demo) {
   const [rows, setRows] = useState(choices);
   const [revision, reset] = useState(0);
   const save = async (): Promise<OrderResult> =>
@@ -67,6 +72,7 @@ function Screen({ error = false, result = 'saved', choices = initial }: Demo) {
   }
   return (
     <WheelAvailability
+      embedded={embedded}
       key={revision}
       conflict={revision > 0 && result === 'conflict'}
       onReorder={save}
@@ -159,3 +165,27 @@ export const Unconfirmed: Story = {
 };
 export const Single: Story = { args: { choices: [initial[0]] } };
 export const Empty: Story = { args: { choices: [] } };
+
+const named: WheelRow = {
+  id: '11',
+  key: 'spring',
+  name: 'Spring',
+  style: 'brush',
+  composition: 'TeaWheel',
+  artwork_version: 1,
+  premium: true,
+  enabled: true,
+  primary: false,
+};
+export const Named: Story = {
+  args: {
+    embedded: true,
+    choices: [initial[0], named, { ...named, id: '12', key: 'summer', name: 'Summer' }],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('main')).toBeNull();
+    await expect(canvas.getByRole('heading', { level: 2 })).toBeVisible();
+    await expect(canvas.getByRole('switch', { name: 'Summer' })).toBeChecked();
+    await expect(canvas.queryByRole('button', { name: /Set as default/ })).toBeNull();
+  },
+};

@@ -63,8 +63,19 @@ test('admin publication during a guest tasting preserves the historical public r
   let lemon;
   await setDefault('Tea Room');
   try {
-    const { alternatives, previews, ...before } = await current();
-    expect(previews).toEqual(['brush', 'ripple', 'folds']);
+    const { alternatives, previews, premium_order, ...before } = await current();
+
+    if (premium_order) {
+      expect(premium_order).toEqual([
+        'minimal',
+        'lotus',
+        'ink-currents',
+        'ripple-pools',
+        'mountain-fan',
+      ]);
+    }
+
+    expect(previews).toEqual([]);
     expect(alternatives.map((option) => option.key)).toEqual([
       'shino',
       'minimal',
@@ -72,6 +83,9 @@ test('admin publication during a guest tasting preserves the historical public r
       'lotus',
       'cloudy-mountains',
       'citrus',
+      'ink-currents',
+      'ripple-pools',
+      'mountain-fan',
     ]);
     expect(before.edition.key).toBe('room');
     lemon = before.root.children

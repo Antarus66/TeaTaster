@@ -6,6 +6,7 @@ import type { WheelEdition, WheelOption, WheelPreviewKey } from '@/shared/types/
 
 export type WheelPicker = Readonly<{
   options: readonly WheelOption[];
+  activeId?: number;
   previews?: readonly WheelPreviewKey[];
   premiumOrder?: readonly string[];
   refresh?: () => Promise<boolean>;

@@ -42,7 +42,7 @@ def tables():
         m._meta.db_table
         for m in apps.get_models(include_auto_created=True)
         if m._meta.managed and not m._meta.proxy
-    } | {"django_migrations"}
+    } | {"django_migrations", "tea_catalognode"}
 
 
 def migrate():

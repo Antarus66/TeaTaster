@@ -13,6 +13,7 @@ type LoginControlsProps = ProfileNavigation & { className: string };
 
 const LoginControls: React.FC<LoginControlsProps> = ({
   className,
+  nativeLinks,
   currentPage,
   onNavigateSettings,
 }) => {
@@ -59,6 +60,7 @@ const LoginControls: React.FC<LoginControlsProps> = ({
 
         <ProfileMenu
           anchorEl={menuAnchor}
+          nativeLinks={nativeLinks}
           currentPage={currentPage}
           onNavigateSettings={onNavigateSettings}
           onClose={closeMenu}

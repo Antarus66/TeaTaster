@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fireEvent, waitFor, within } from 'storybook/test';
 import { useState } from 'react';
+import { designs } from '@/design-system/wheels';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
 import type { WheelOption, WheelPreviewKey } from '@/shared/types/wheel';
 
@@ -42,7 +43,7 @@ function Gallery({ granted, previews, premiumOrder, choices = options, active }:
     <StyleGallery
       liveStyle={liveStyle}
       edition={edition}
-      picker={{ options: choices, choose, previews, premiumOrder }}
+      picker={{ activeId: edition.id, options: choices, choose, previews, premiumOrder }}
     />
   );
 }
@@ -231,3 +232,68 @@ export const Reordered: Story = {
   },
 };
 export const ReorderedPhone: Story = { ...Reordered, globals: phone };
+
+const lotus = { id: 8, name: 'Lotus folio', key: 'lotus', style: 'lotus', artwork_version: 2 };
+const groupedOptions = options.map((option) => (option.key === 'lotus' ? lotus : option));
+export const LotusOnTeaWheel: Story = {
+  args: { choices: groupedOptions, active: lotus, granted: true },
+  play: open,
+};
+export const LockedLotusOnTeaWheel: Story = {
+  args: { choices: groupedOptions },
+  play: async (context) => {
+    await open(context);
+    const tile = document.querySelector<HTMLButtonElement>('[data-style=lotus]');
+
+    if (!tile) throw Error('Missing Lotus folio');
+
+    await context.userEvent.click(tile);
+    await expect(document.querySelector('[data-back]')).toBeVisible();
+  },
+};
+export const HistoricalLotus: Story = { args: { active: options[3] }, play: open };
+
+const current: WheelOption[] = designs.map(
+  ({ style, name, stock, premium, key, artwork_version }, index) => ({
+    id: index + 100,
+    style,
+    name,
+    key,
+    artwork_version,
+    composition: stock,
+    premium,
+  }),
+);
+const named: WheelOption = {
+  id: 115,
+  name: 'Evening',
+  key: 'evening',
+  style: 'brush',
+  artwork_version: 1,
+  composition: 'TeaWheel',
+  premium: true,
+};
+const namedOptions = [...current, named, { ...named, id: 116, name: 'Dawn', key: 'dawn' }];
+
+export const Published: Story = {
+  args: { choices: current, previews: [], granted: true },
+  play: open,
+};
+export const PublishedPhone: Story = { ...Published, globals: phone };
+export const LockedPublications: Story = {
+  args: { choices: current, previews: [] },
+  play: preview,
+};
+export const LockedPhone: Story = { ...LockedPublications, globals: { ...phone, locale: 'cs' } };
+export const Named: Story = {
+  args: { choices: namedOptions, previews: [], granted: true, active: named },
+  play: async (context) => {
+    await open(context);
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(within(dialog).getByRole('button', { pressed: true })).toHaveTextContent(
+      'Evening',
+    );
+    await context.userEvent.click(within(dialog).getByRole('button', { name: /Dawn/ }));
+    await expect(await context.canvas.findByRole('button', { name: /Wheel: Dawn/ })).toBeVisible();
+  },
+};

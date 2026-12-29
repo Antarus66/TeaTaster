@@ -197,7 +197,7 @@ async function bin(read, id) {
   await read('purge', 'Confirmed', proof(replacement));
 }
 
-async function checkOriginal(read, original, wheel, tea, legacy, leaf) {
+async function checkOriginal(read, original, wheel, tea, { legacy, survivor }, leaf) {
   const fruit = original.root.children[3].children.find((note) => note.en === 'Lychee');
   const family = wheel.root.children[3];
   const draft = {
@@ -208,12 +208,13 @@ async function checkOriginal(read, original, wheel, tea, legacy, leaf) {
     wheel: wheel.id,
   };
 
-  for (const [variant, node] of [
-    ['retiredFruit', fruit],
-    ['family', family],
-    ['subgroup', family.children[0]],
+  for (const [variant, id] of [
+    ['retiredFruit', fruit.id],
+    ['family', family.id],
+    ['subgroup', family.children[0].id],
+    ['unpublishedCanonical', survivor],
   ]) {
-    await read('save', variant, { body: { ...draft, groups: [{ picks: [node.id] }] } });
+    await read('save', variant, { body: { ...draft, groups: [{ picks: [id] }] } });
   }
 
   await read('save', 'premiumEdition', {
@@ -229,6 +230,7 @@ async function checkOriginal(read, original, wheel, tea, legacy, leaf) {
   assert.deepEqual(review.groups[0].picks, groups[0].picks);
   assert.deepEqual(review.groups[0].intensities, groups[0].intensities);
   await read('detail', 'privateReview', { id: saved.id, anonymous: true });
+  return { tasting: saved.id, wheel: legacy.id, node: leaf, intensity: 3 };
 }
 
 export async function exerciseResources(read, login, wheel, leaf, retire, original, catalog) {
@@ -248,11 +250,11 @@ export async function exerciseResources(read, login, wheel, leaf, retire, origin
     groups: [{ number: 1, picks: [leaf], intensities: { [leaf]: 4 } }],
   };
   const { detail, receipt } = await submit(read, tea.data, body);
-  assert.equal(detail.wheel.revision, 1);
+  assert.equal(detail.wheel.revision, 14);
   assert.deepEqual(detail.wheel.edition, wheel.edition);
   assert.deepEqual(detail.wheel.root, wheel.root);
   assert.deepEqual(detail.groups[0].intensities, body.groups[0].intensities);
-  await checkOriginal(read, original, wheel, tea.data.id, catalog.legacy, leaf);
+  const originalPick = await checkOriginal(read, original, wheel, tea.data.id, catalog, leaf);
   await checkMountains({ ...catalog, read, login, owner: member.user.id, wheel, original, body });
 
   for (const key of ['session', 'types', 'teas', 'timeline', 'trash', 'purge']) {
@@ -278,5 +280,5 @@ export async function exerciseResources(read, login, wheel, leaf, retire, origin
   const guest = await read('session', 'Reconnect');
   assert.equal(guest.user, null);
   await login(guest.csrf);
-  return member;
+  return { member, originalPick };
 }

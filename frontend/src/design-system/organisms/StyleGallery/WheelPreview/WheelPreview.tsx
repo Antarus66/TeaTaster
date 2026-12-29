@@ -1,5 +1,5 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
-import { usePaintedPetals } from '@/design-system/profile/styles/shino/painted';
+import { usePaintedPetals } from '@/design-system/wheels/designs/Shino/profile/painted';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import type { FamilyDrawing } from '@/shared/models/wheel';
@@ -27,15 +27,16 @@ type DiskProps = {
   moving?: boolean;
   face?: FamilyDrawing;
   fanOpening?: number;
+  teaWheel?: boolean;
 };
 
-function Disk({ wheel, size, moving, face, fanOpening }: DiskProps) {
+function Disk({ wheel, size, moving, face, fanOpening, teaWheel }: DiskProps) {
   // Keep the full Cloudy Mountains wheel in place from the still through the hover animation.
   const projection = face === 'cloudy-mountains' || moving;
   const tree =
     wheel === 'shino'
       ? shinoTree
-      : face
+      : face || teaWheel
         ? flowingTree
         : wheel === 'minimal'
           ? minimalTree
@@ -54,9 +55,15 @@ function Disk({ wheel, size, moving, face, fanOpening }: DiskProps) {
   );
 }
 
-type Props = { wheel: PreviewKey; open: boolean; phone?: boolean; face?: FamilyDrawing };
+type Props = {
+  wheel: PreviewKey;
+  open: boolean;
+  phone?: boolean;
+  teaWheel?: boolean;
+  face?: FamilyDrawing;
+};
 
-export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) {
+export function WheelPreview({ wheel, open, phone, teaWheel, face: suppliedFace }: Props) {
   const face = wheel === 'cloudy-mountains' || wheel === 'citrus' ? wheel : suppliedFace;
   const { ref, size } = useSquare();
   const disk = useRef<HTMLSpanElement>(null);
@@ -95,6 +102,7 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
       setFanOpening,
       currentSurface,
       face,
+      teaWheel,
     );
     window.addEventListener('blur', stop);
     preference.addEventListener('change', stop);
@@ -103,12 +111,12 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
       preference.removeEventListener('change', stop);
       window.removeEventListener('blur', stop);
     };
-  }, [open, hovering, size, wheel, face]);
+  }, [open, hovering, size, wheel, face, teaWheel]);
 
   if (phone) {
     return (
       <span ref={ref} className={s.thumbnail}>
-        {size > 0 && <Disk wheel={wheel} size={size} face={face} />}
+        {size > 0 && <Disk teaWheel={teaWheel} wheel={wheel} size={size} face={face} />}
       </span>
     );
   }
@@ -133,6 +141,7 @@ export function WheelPreview({ wheel, open, phone, face: suppliedFace }: Props) 
           inert
         >
           <Disk
+            teaWheel={teaWheel}
             wheel={wheel}
             size={1060}
             moving={open && hovering}

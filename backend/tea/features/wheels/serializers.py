@@ -26,6 +26,10 @@ class WheelEditionSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100)
     style = serializers.CharField(max_length=20)
     artwork_version = serializers.IntegerField(min_value=1)
+    composition = serializers.ChoiceField(
+        choices=("TeaWheel", "TeaRoom"), required=False
+    )
+    premium = serializers.BooleanField(required=False)
 
 
 class WheelOptionSerializer(WheelEditionSerializer):

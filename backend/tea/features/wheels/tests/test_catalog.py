@@ -15,6 +15,7 @@ from ..models import (
     CatalogNode,
     FamilyAroma,
     Head,
+    Placement,
     Wheel,
     WheelFamily,
     WheelVersion,
@@ -62,6 +63,9 @@ class EditionTests(TestCase):
                     self.lotus,
                     self.mountains,
                     self.citrus,
+                    Wheel.objects.get(key="ink-currents"),
+                    Wheel.objects.get(key="ripple-pools"),
+                    Wheel.objects.get(key="mountain-fan"),
                 )
             ],
         )
@@ -69,7 +73,11 @@ class EditionTests(TestCase):
             data = self.client.get(f"/api/v2/wheels/{choice['id']}/").json()
             self.assertEqual(data["edition"] | {"id": data["id"]}, choice)
             self.assertNotIn("alternatives", data)
-        self.assertEqual(self.lotus.current.root, self.room.current.root)
+        self.assertEqual(self.lotus.current.root, self.minimal.current.root)
+        self.assertEqual(
+            WheelVersion.objects.get(edition__key="lotus", revision=2).root,
+            self.room.current.root,
+        )
         outer = dict(iter_leaf_eligibility(self.room.current.root))
         minimal = dict(iter_leaf_eligibility(current["root"]))
         self.assertEqual((len(outer), sum(outer.values())), (142, 120))
@@ -83,7 +91,7 @@ class EditionTests(TestCase):
         self.assertEqual(len(set(minimal).intersection(outer)), 48)
         self.assertTrue(minimal.keys() < earlier.keys())
         lime, fruit = [
-            str(Aroma.objects.get(node__seed=k).pk) for k in ("lime", "lime-fruit")
+            str(Aroma.objects.get(seed=k).pk) for k in ("lime", "lime-fruit")
         ]
         self.assertNotEqual(lime, fruit)
         self.assertIn(fruit, earlier)
@@ -97,7 +105,9 @@ class EditionTests(TestCase):
         user = accepted_member("premium")
         self.client.force_login(user)
         identity = user.identity
-        for wheel in (self.minimal, self.lotus):
+        premium = Wheel.objects.filter(premium=True).select_related("current")
+        self.assertEqual(premium.count(), 5)
+        for wheel in premium:
             self.assertTrue(wheel.premium and wheel.current.premium_option)
             body = payload() | {"wheel": wheel.current_id}
             for granted, released, status in (
@@ -150,52 +160,51 @@ class EditionTests(TestCase):
         call_command("seed_wheel")
         self.assertEqual(Head.objects.get().default_wheel, self.room)
         self.assertEqual(self.client.get(CURRENT).json()["id"], self.room.current_id)
-        self.assertEqual(WheelVersion.objects.count(), 8)
+        self.assertEqual(WheelVersion.objects.count(), 13)
         Head.objects.update(current=None)
         self.assertEqual(self.client.get(CURRENT).status_code, 404)
 
     def test_reject_premium_and_invalid_defaults(self):
-        hidden = Wheel.objects.create(
-            key="locked", name="Preview", style="brush", premium=True
-        )
+        hidden = Wheel.objects.get(key="ink-currents")
         empty = Wheel.objects.create(key="empty", name="Unpublished", style="lotus")
-        WheelFamily.objects.create(
-            wheel=hidden,
-            family=self.minimal.families.filter(aromas__isnull=False).first(),
-            position=0,
-        )
-        publish_wheel(hidden.pk)
         for key in [self.minimal.pk, self.lotus.pk, empty.pk, hidden.pk, 99999, None]:
             with self.assertRaises(ValidationError):
                 choose_default(key)
             self.assertEqual(Head.objects.get().default_wheel, self.shino)
-        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 6)
+        self.assertEqual(len(self.client.get(CURRENT).json()["alternatives"]), 9)
         self.shino.premium = True
         self.assertRaises(ValidationError, self.shino.full_clean)
 
     def test_add_and_reuse_family_without_changing_original_publications(self):
         family = component("category", "Fruit").family
         custom = component("leaf", "Rind").aroma
-        lemon = Aroma.objects.get(node__seed="lemon")
-        FamilyAroma.objects.create(family=family, aroma=custom, position=1)
-        FamilyAroma.objects.create(family=family, aroma=lemon, position=0)
-        wheel = Wheel.objects.create(key="fruit", name="Fruit", style="lotus")
-        WheelFamily.objects.create(wheel=wheel, family=family, position=0)
+        lemon = Aroma.objects.get(seed="lemon")
+        draft = Placement.objects.create(family=family)
+        FamilyAroma.objects.create(placement=draft, descriptor=custom, position=1)
+        original = FamilyAroma.objects.get(
+            placement__composition_id="TeaWheel", descriptor=lemon
+        )
+        parent = original.placement.parent
+        original.delete()
+        FamilyAroma.objects.create(placement=draft, descriptor=lemon, position=0)
+        Placement.objects.create(
+            composition_id="TeaWheel",
+            family=family,
+            parent=parent,
+            position=99,
+        )
+        wheel = self.citrus
         initial = publish_wheel(wheel.pk)
         choose_default(wheel.pk)
-        self.assertEqual(
-            list(iter_leaf_eligibility(initial.root)),
-            [(str(lemon.pk), True), (str(custom.pk), True)],
-        )
-        Wheel.objects.filter(pk=wheel.pk).update(name="Renamed", style="minimalist")
+        self.assertIn((str(custom.pk), True), list(iter_leaf_eligibility(initial.root)))
+        self.assertIn((str(lemon.pk), True), list(iter_leaf_eligibility(initial.root)))
         self.assertEqual(self.client.get(CURRENT).json()["edition"], initial.edition)
-        custom.node.retired = True
-        publish(custom.node, Head.objects.get().current_id)
+        FamilyAroma.objects.filter(descriptor=custom).delete()
         later = publish_wheel(wheel.pk)
         self.assertEqual(later.revision, initial.revision)
         self.assertEqual(later.edition["artwork_version"], 1)
-        self.assertEqual(later.edition["style"], "minimalist")
-        self.assertEqual(len(list(iter_leaf_eligibility(later.root))), 1)
+        self.assertEqual(later.edition["style"], "citrus")
+        self.assertEqual(len(list(iter_leaf_eligibility(later.root))), 136)
         self.assertEqual(self.client.get(CURRENT).json()["id"], later.pk)
         pinned = self.client.get(f"/api/v2/wheels/{initial.pk}/").json()
         self.assertEqual(pinned["root"], initial.root)
@@ -205,9 +214,33 @@ class EditionTests(TestCase):
         with self.assertRaises(DatabaseError), transaction.atomic():
             WheelVersion.objects.filter(pk=initial.pk).update(edition=later.edition)
 
+    def test_reference_parent_cannot_enter_grouped_wheel(self):
+        source = Placement.objects.get(
+            composition_id="TeaWheel", family__seed="flowing-group-0-0"
+        )
+        original_parent = source.parent
+        source.parent = Placement.objects.get(
+            composition_id="TeaRoom", family__seed="fruits"
+        )
+        with self.assertRaisesMessage(ValidationError, "from this composition"):
+            source.full_clean()
+        # A malformed direct write must also fail at publication.
+        source.save(update_fields=["parent"])
+        before = list(Wheel.objects.order_by("pk").values_list("current_id", flat=True))
+        with self.assertRaisesMessage(ValidationError, "complete hierarchy"):
+            publish_wheel(self.citrus.pk)
+        self.assertEqual(
+            list(Wheel.objects.order_by("pk").values_list("current_id", flat=True)),
+            before,
+        )
+
+        source.parent = original_parent
+        source.save()
+
     def test_reassigning_an_aroma_drops_the_old_aliases(self):
         old = FamilyAroma.objects.get(
-            family__wheelfamily__wheel=self.minimal, aroma__node__seed="mown-grass"
+            placement__composition=self.minimal.composition,
+            descriptor__seed="mown-grass",
         )
         self.assertIn("en", old.labels)
         original = self.minimal.current
@@ -215,6 +248,9 @@ class EditionTests(TestCase):
         self.client.force_login(User.objects.create_superuser("admin"))
         url = f"/admin/tea/family/{old.family_id}/change/"
         data = {
+            "revision": self.client.get(url)
+            .context["adminform"]
+            .form.initial["revision"],
             "familyaroma_set-INITIAL_FORMS": 1,
             "familyaroma_set-TOTAL_FORMS": 1,
             "familyaroma_set-0-id": old.pk,
@@ -225,6 +261,8 @@ class EditionTests(TestCase):
         old.refresh_from_db()
         self.assertEqual(old.aroma_id, new.pk)
         self.assertEqual(old.labels, {})
+        stale = self.client.post(url, data)
+        self.assertIn("revision", stale.context["adminform"].form.errors)
         later = publish_wheel(self.minimal.pk)
         note = next(n for n in named_nodes(later.root) if n["id"] == str(new.pk))
         self.assertEqual([note[k] for k in ("en", "ua", "cs")], ["Rind"] * 3)
@@ -246,7 +284,8 @@ class EditionTests(TestCase):
         pruned = publish(leaf, filled.pk)
         self.assertEqual(export_review()["head"], pruned.pk)
         self.lotus.refresh_from_db()
-        self.assertEqual(self.lotus.current.root, pruned.root)
+        self.assertEqual(self.lotus.current.root, self.minimal.current.root)
+        self.assertNotEqual(self.lotus.current.root, pruned.root)
         self.assertNotIn(str(parent.pk), {n["id"] for n in named_nodes(pruned.root)})
         self.assertFalse(WheelFamily.objects.filter(family_id=parent.pk).exists())
         self.assertTrue(CatalogNode.objects.filter(pk=parent.pk).exists())
@@ -278,7 +317,16 @@ class EditionTests(TestCase):
         self.assertEqual(current["id"], self.room.current_id)
         self.assertEqual(
             [option["key"] for option in current["alternatives"]],
-            ["shino", "room", "lotus", "cloudy-mountains", "citrus"],
+            [
+                "shino",
+                "room",
+                "lotus",
+                "cloudy-mountains",
+                "citrus",
+                "ink-currents",
+                "ripple-pools",
+                "mountain-fan",
+            ],
         )
         pinned = self.client.get(f"/api/v2/wheels/{historical.pk}/").json()
         self.assertEqual(pinned["edition"], historical.edition)
@@ -286,15 +334,19 @@ class EditionTests(TestCase):
     def test_invalid_publication_rolls_back(self):
         initial = self.minimal.current
         count = WheelVersion.objects.count()
+        CatalogNode.objects.filter(seed="flowing-group-0-0").update(en="Changed")
         with (
             patch.object(Wheel, "save", side_effect=RuntimeError),
             self.assertRaises(RuntimeError),
         ):
             publish_wheel(self.minimal.pk)
-        first = self.minimal.wheelfamily_set.first()
-        first.parent = first.family
+        first = Placement.objects.filter(composition=self.minimal.composition).first()
+        saved_parent = first.parent
+        first.parent = first
         first.save()
         self.assertRaises(ValidationError, publish_wheel, self.minimal.pk)
+        first.parent = saved_parent
+        first.save()
         self.assertEqual(WheelVersion.objects.count(), count)
         self.minimal.refresh_from_db()
         self.assertEqual(self.minimal.current, initial)
@@ -320,8 +372,12 @@ class UpgradeTests(TestCase):
         call_command("seed_wheel")
         call_command("seed_wheel")
         room = Wheel.objects.get(key="room")
-        self.assertEqual(room.current_id, published.pk)
-        self.assertEqual(Wheel.objects.get(key="lotus").current.root, published.root)
+        self.assertEqual(room.current.root, published.root)
+        self.assertEqual(WheelVersion.objects.get(pk=published.pk).root, published.root)
+        self.assertEqual(
+            Wheel.objects.get(key="lotus").current.root,
+            Wheel.objects.get(key="minimal").current.root,
+        )
         self.assertEqual(CatalogNode.objects.get(seed="lemon").pk, lemon.pk)
         labels = {n["id"]: n["en"] for n in named_nodes(published.root)}
         self.assertEqual(labels[str(lemon.pk)], "Lemon zest")

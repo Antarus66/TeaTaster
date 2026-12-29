@@ -2,7 +2,7 @@ import React from 'react';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { ProfileHeaderScope } from '@/design-system/profile/header';
+import { WheelAccessScope } from '@/features/tasting/components/WheelAccessScope';
 import { DraftContext, useDraft } from '@/features/tasting/hooks/useDraft';
 import { useDraftStorage } from '@/features/tasting/hooks/useDraftStorage';
 import { useWheelSwitch } from '@/features/tasting/hooks/wheels/useWheelSwitch';
@@ -56,9 +56,9 @@ async function openDraft(
     const storage = useDraftStorage('guest', vi.fn());
     const value = { draft: storage.records?.[0], edit: storage.edit, ready: !!storage.records };
     return (
-      <ProfileHeaderScope access={access}>
+      <WheelAccessScope access={access}>
         <DraftContext.Provider value={value}>{children}</DraftContext.Provider>
-      </ProfileHeaderScope>
+      </WheelAccessScope>
     );
   }
 
@@ -161,7 +161,7 @@ test('rejects unavailable options and leaves the original intact after failed or
   }
 });
 
-test.each(['edit', 'save', 'flag off', 'new session', 'unmount'])(
+test.each(['edit', 'save', 'flag off', 'grant revoked', 'new session', 'unmount'])(
   'ignores a stale read after %s',
   async (event) => {
     const pending = Promise.withResolvers();
@@ -178,6 +178,8 @@ test.each(['edit', 'save', 'flag off', 'new session', 'unmount'])(
     }
 
     if (event === 'flag off') session(undefined);
+
+    if (event === 'grant revoked') session({ generation: 1, granted: false });
 
     if (event === 'new session') session({ generation: 2, granted: false });
 

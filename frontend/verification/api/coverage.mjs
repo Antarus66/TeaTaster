@@ -27,6 +27,39 @@ export const citrusCases = {
 };
 
 // Reviewed behaviors are independent of generation. Two cases can share the same validator.
+function illustratedCases() {
+  const cases = {};
+
+  for (const name of [
+    'ink-currents',
+    'ripple-pools',
+    'mountain-fan',
+    'lotus',
+    'First',
+    'Second',
+    'Pools',
+    'Fan',
+    'Flowers',
+  ]) {
+    cases[name + 'Pinned'] = citrusCases.citrusPinned;
+    cases['vendor-' + name + 'Pinned'] = citrusCases['vendor-citrusPinned'];
+
+    if (process.env.TEA_TEST_FLAGS !== 'on') {
+      cases[name + 'Save'] = citrusCases.citrusForeign;
+      continue;
+    }
+
+    for (const key of ['Save', 'Owner', 'Grant', 'Issue', 'Public', 'Revoke', 'Revoked']) {
+      cases[name + key] = citrusCases['citrus' + key];
+    }
+
+    cases['vendor-' + name + 'Replay'] = citrusCases['vendor-citrusReplay'];
+    cases[name + 'Conflict'] = 'POST /api/v2/tastings/ 409 application/problem+json';
+  }
+
+  return cases;
+}
+
 function orderCases() {
   const cases = {
     'vendor-orderSession': 'GET /api/v2/session/ 200 ' + vendor,
@@ -99,6 +132,8 @@ const cases = {
   ...resourceCases(),
   ...negotiatedCases(),
   ...citrusCases,
+  ...illustratedCases(),
+  illustratedTeas: 'GET /api/v2/teas/ 200',
   plainTea: 'GET /api/v2/teas/{id}/ 200',
   plainWrongVariant: 'PATCH /api/v2/teas/{id}/ 412 application/problem+json',
   v2Current: 'GET /api/v2/wheels/current/ 200',

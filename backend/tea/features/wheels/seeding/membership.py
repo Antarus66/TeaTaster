@@ -17,15 +17,15 @@ def membership(wheel, rows, error, *, create=False):
     if not create:
         families = {
             family.node.seed: family
-            for family in Family.objects.select_for_update()
-            .select_related("node")
-            .filter(node__seed__in=[row[0] for row in rows])
+            for family in Family.objects.select_for_update().filter(
+                seed__in=[row[0] for row in rows]
+            )
         }
     aromas = {
-        item.node.seed: item
-        for item in Aroma.objects.select_for_update()
-        .select_related("node")
-        .filter(node__seed__in=[n["id"] for *_, notes in rows for n in notes])
+        item.seed: item.resolved()
+        for item in Aroma.objects.select_for_update(of=("self",))
+        .select_related("canonical")
+        .filter(seed__in=[n["id"] for *_, notes in rows for n in notes])
     }
     groups = []
     links = []
@@ -70,3 +70,18 @@ def membership(wheel, rows, error, *, create=False):
                 )
             )
     return groups, links
+
+
+def stage_members(links):
+    """Keep unpublished seed work in drafts."""
+    from ..models import Placement
+
+    sources = {link.family.pk: link.family for link in links}
+    placements = {
+        key: Placement(family=family, color=family.color, ring=family.ring)
+        for key, family in sources.items()
+    }
+    Placement.objects.bulk_create(placements.values())
+    for link in links:
+        link.placement = placements[link.family_id]
+    FamilyAroma.objects.bulk_create(links)

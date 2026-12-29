@@ -1,5 +1,10 @@
 import { languages, requiredLabels } from '@/shared/i18n/format';
-import { resolveDrawing, citrusRevision } from '@/shared/models/wheel/publication/edition';
+import {
+  resolveDrawing,
+  citrusRevision,
+  isGroupedRevision,
+  isPaidWheel,
+} from '@/shared/models/wheel/publication/edition';
 import {
   previewKeys,
   type RawAromaTree,
@@ -45,7 +50,7 @@ function countLabels(node: Record<string, unknown>, counts: Map<string, number>)
 // Existing persisted drafts can omit inherited colors. Only newly received trees
 // are narrowed to RawAromaTree, for which each color must be a string.
 function checkNodes(items: unknown, colors: boolean, revision: number, outer?: Set<string>) {
-  const nested = revision === 3 || revision === 4 || revision === citrusRevision;
+  const nested = isGroupedRevision(revision);
   const leaves = new Set<string>();
   const counts = new Map<string, number>();
   const ids = new Set<string>();
@@ -98,10 +103,6 @@ function checkNodes(items: unknown, colors: boolean, revision: number, outer?: S
   return leaves;
 }
 
-export function isPremiumEdition(key?: string) {
-  return key === 'minimal' || key === 'lotus';
-}
-
 const publishedStyles = new Set([
   'classic',
   'lotus',
@@ -134,7 +135,7 @@ function selectable(value: unknown): value is WheelOption {
     record(value) &&
     positive(value.id) &&
     edition(value) &&
-    publishedStyles.has(value.style) &&
+    (publishedStyles.has(value.style) || resolveDrawing(value) === value.style) &&
     resolveDrawing(value) !== undefined
   );
 }
@@ -146,6 +147,7 @@ export function isRetiredOffer(value: unknown, revision: number) {
     record(value) &&
     positive(value.id) &&
     edition(value) &&
+    value.composition === undefined &&
     ((value.key === 'cloudy-mountains' && revision !== 4) ||
       (value.key === 'citrus' && revision !== citrusRevision)) &&
     value.artwork_version === 1 &&
@@ -181,6 +183,7 @@ function checkEditions(
 
   const ids = new Set<number>();
   const keys = new Set<string>();
+  const editions: string[] = [];
 
   for (const option of wheel.alternatives) {
     if (!selectable(option) || ids.has(option.id) || keys.has(option.key)) {
@@ -189,11 +192,13 @@ function checkEditions(
 
     ids.add(option.id);
     keys.add(option.key);
+
+    if (isPaidWheel(option)) editions.push(option.key);
   }
 
   if (wheel.premium_order !== undefined) {
     const order = wheel.premium_order;
-    const editions = [...keys].filter(isPremiumEdition);
+    const paid = (key: string) => editions.includes(key);
 
     if (
       !Array.isArray(previews) ||
@@ -201,8 +206,8 @@ function checkEditions(
       order.length !== editions.length + previews.length ||
       new Set(order).size !== order.length ||
       order.some((key) => !editions.includes(key) && !previews.includes(key)) ||
-      order.filter(isPremiumEdition).some((key, index) => key !== editions[index]) ||
-      order.filter((key) => !isPremiumEdition(key)).some((key, index) => key !== previews[index])
+      order.filter(paid).some((key, index) => key !== editions[index]) ||
+      order.filter((key) => !paid(key)).some((key, index) => key !== previews[index])
     ) {
       throw Error('Invalid premium wheel order');
     }
@@ -259,7 +264,8 @@ function inheritedColors(node: unknown, fallback = ''): unknown {
 export function reviewRoot(wheel: TreeSource, owner = false): RawAromaTree {
   checkEditions(wheel);
   const requireId =
-    (wheel.revision === 4 || wheel.revision === citrusRevision) &&
+    wheel.revision !== undefined &&
+    wheel.revision >= 4 &&
     (owner || 'id' in wheel || 'edition' in wheel || 'published' in wheel);
   const revision = checkVersion(wheel, requireId);
   const root =

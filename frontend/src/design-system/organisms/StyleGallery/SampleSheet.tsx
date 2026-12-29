@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, TabPanel, Tabs } from '@/design-system';
 
-import { premiumName, type PremiumStyle } from '@/design-system/profile/styles/catalog';
+import type { Sample } from '@/design-system/profile/styles/menu';
 import type { View } from '@/shared/types/profile';
 import s from '@/design-system/organisms/StyleGallery/StyleGallery.module.css';
 
@@ -24,32 +24,34 @@ function Still({ src, alt }: { src: string; alt: string }) {
 
 // The only content source is the offline Spring Mist asset set.
 export function SampleSheet({
-  style,
+  sample,
   allowed,
   select,
 }: {
-  style: PremiumStyle;
-  allowed: readonly PremiumStyle[];
-  select: (style: PremiumStyle) => void;
+  sample: Sample;
+  allowed: readonly Sample[];
+  select: (key: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const [view, setView] = useState<View>('tower');
-  const src = samplePath(i18n.language, style, view);
+  const { style, title, teaWheel } = sample;
+  const src = samplePath(i18n.language, style, view, teaWheel);
   const label = t('profile.' + (view === 'profile' ? 'plan' : view));
-  const alt = [t('styleGallery.type'), premiumName(style, t), label].join(' · ');
-  const samples = allowed.map((key) => {
+  const alt = [t('styleGallery.type'), title, label].join(' · ');
+  const samples = allowed.map((item) => {
+    const { key } = item;
     const choose = () => select(key);
     return (
       <Button
         key={key}
         className={s.mini}
-        aria-pressed={key === style}
+        aria-pressed={key === sample.key}
         onClick={choose}
         data-sample={key}
       >
-        <Thumbnail style={key} view="tower" />
-        {t('styleGallery.' + key)}
+        <Thumbnail style={item.style} teaWheel={item.teaWheel} view="tower" />
+        {item.caption}
       </Button>
     );
   });

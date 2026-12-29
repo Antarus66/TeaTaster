@@ -30,7 +30,10 @@ def free_ids(keys):
 
 
 def premium_ids(keys):
-    return [keys["minimal"], keys["lotus"], "brush", "ripple", "folds"]
+    return [
+        keys[k]
+        for k in ("minimal", "lotus", "ink-currents", "ripple-pools", "mountain-fan")
+    ]
 
 
 class PickerOrderTests(TestCase):
@@ -41,7 +44,7 @@ class PickerOrderTests(TestCase):
         cls.free = free_ids(cls.keys)
         cls.premium = premium_ids(cls.keys)
         cls.moved = [cls.free[-1], *cls.free[:-1]]
-        cls.mixed = ["ripple", cls.keys["lotus"], "brush", cls.keys["minimal"], "folds"]
+        cls.mixed = [cls.premium[i] for i in [3, 1, 2, 0, 4]]
         cls.admin = User.objects.create_superuser("order-admin")
         cls.post = {
             "action": "reorder",
@@ -166,7 +169,7 @@ class PickerOrderTests(TestCase):
         pinned = f"/api/v2/wheels/{Wheel.objects.get(key='minimal').current_id}/"
         before = self.client.get(pinned, HTTP_ACCEPT=media).json()
         count = WheelVersion.objects.count()
-        set_availability("ripple", False)
+        set_availability(int(self.keys["ripple-pools"]), False)
         set_availability(int(self.keys["room"]), False)
         reorder_choices("free", self.free, self.moved)
         reorder_choices("premium", self.premium, self.mixed)
@@ -175,19 +178,29 @@ class PickerOrderTests(TestCase):
         self.assertFalse(rows[4]["enabled"])
         for enabled in (False, True):
             if enabled:
-                set_availability("ripple", True)
+                set_availability(int(self.keys["ripple-pools"]), True)
             with self.assertNumQueries(3):
                 result = self.client.get(CURRENT, HTTP_ACCEPT=media).json()
             data = result["data"] if media == VENDOR else result
-            prefix = ["ripple"] if enabled else []
+            prefix = ["ripple-pools"] if enabled else []
             self.assertEqual(data["edition"]["key"], "shino")
-            self.assertEqual(data["previews"], prefix + ["brush", "folds"])
+            self.assertEqual(data["previews"], [])
             self.assertEqual(
-                data["premium_order"], prefix + ["lotus", "brush", "minimal", "folds"]
+                data["premium_order"],
+                prefix + ["lotus", "ink-currents", "minimal", "mountain-fan"],
             )
             self.assertEqual(
                 [o["key"] for o in data["alternatives"]],
-                ["citrus", "lotus", "shino", "minimal", "cloudy-mountains"],
+                [
+                    "citrus",
+                    *(prefix or ["lotus"]),
+                    "shino",
+                    "lotus" if prefix else "ink-currents",
+                    "cloudy-mountains",
+                    *(["ink-currents"] if prefix else []),
+                    "minimal",
+                    "mountain-fan",
+                ],
             )
             for field in ("picker_order", "hidden_choices", "default_wheel_id"):
                 self.assertNotIn(field, data)
@@ -221,7 +234,7 @@ class OrderConcurrencyTests(TransactionTestCase):
             (reorder_choices, "free", free, moves[0]),
             (reorder_choices, "free", free, moves[1]),
             (reorder_choices, "premium", premium, premium[::-1]),
-            (set_availability, "brush", False),
+            (set_availability, int(keys["ink-currents"]), False),
             (choose_default, int(keys["room"])),
         ]
         with ThreadPoolExecutor(5) as pool:
@@ -231,5 +244,5 @@ class OrderConcurrencyTests(TransactionTestCase):
         head = Head.objects.get()
         self.assertEqual(head.picker_order["free"], moves[result.index(True)])
         self.assertEqual(head.picker_order["premium"], premium[::-1])
-        self.assertEqual(head.hidden_choices, ["brush"])
+        self.assertEqual(head.hidden_choices, [int(keys["ink-currents"])])
         self.assertEqual(head.default_wheel_id, int(keys["room"]))

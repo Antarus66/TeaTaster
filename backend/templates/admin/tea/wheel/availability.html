@@ -12,11 +12,12 @@
     {% csrf_token %}
     <input type="hidden" name="choice">
     <input type="hidden" name="action">
-    <div id="wheel-controls" data-back="{% url 'admin:tea_wheel_changelist' %}" data-error="{{ error|yesno:'true,false' }}">
-      <p>Loading wheel controls…</p>
-      <a href="{% url 'admin:tea_wheel_changelist' %}">Return to Wheels</a>
-    </div>
   </form>
+  <div id="wheel-controls" data-back="{% url 'admin:tea_wheel_changelist' %}" data-error="{{ error|yesno:'true,false' }}">
+    <a href="/">Back to tastings</a>
+    <a href="{% url 'admin:tea_wheel_changelist' %}">Return to Wheels</a>
+  </div>
+  {{ manager|json_script:"wheel-manager" }}
   {{ rows|json_script:"wheel-rows" }}
   <script type="module" src="/wheel-controls/admin.js"></script>
 </body>

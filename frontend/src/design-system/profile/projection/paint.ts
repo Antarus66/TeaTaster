@@ -1,15 +1,18 @@
-import { glazedLeaders } from '@/design-system/profile/glaze/leaders';
-import type { Glaze } from '@/design-system/profile/glaze/contract';
-import { paintBase } from '@/design-system/profile/glaze/draw';
-import { paintPearls } from '@/design-system/profile/glaze/pearl';
+import { glazedLeaders } from '@/design-system/wheels/designs/GlazedCup/profile/leaders';
+import type { Glaze } from '@/design-system/wheels/designs/GlazedCup/profile/contract';
+import { paintBase } from '@/design-system/wheels/designs/GlazedCup/profile/draw';
+import { paintPearls } from '@/design-system/wheels/designs/GlazedCup/profile/pearl';
 import { maxRadius, polar, turn, type Geometry, type Vertex } from '@/shared/models/profile';
 import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
 
 import type { TastingStyle } from '@/design-system/profile/styles/catalog';
-import { paintCitrus } from '@/design-system/profile/styles/citrus';
-import { paintFlatPools, paintRaisedStones } from '@/design-system/profile/styles/ripple/stones';
+import { paintCitrus } from '@/design-system/wheels/designs/Citrus/profile';
+import {
+  paintFlatPools,
+  paintRaisedStones,
+} from '@/design-system/wheels/designs/RipplePools/profile/stones';
 import { paintSurface } from '@/design-system/profile/styles/surfaces';
-import { paintWatercolor } from '@/design-system/profile/styles/watercolor';
+import { paintWatercolor } from '@/design-system/wheels/designs/InkCurrents/profile/watercolor';
 import { tokens } from '@/design-system/tokens';
 import {
   clamp,
@@ -283,7 +286,7 @@ export function paint(
   const group = 'number' in selection ? selection.number : undefined;
   const trace = 'id' in selection ? selection.id : undefined;
   const flat = (1 - lift) ** 3;
-  const reveal = clamp((unfold - 0.62) / 0.38);
+  const reveal = style === 'shino' ? unfold : clamp((unfold - 0.62) / 0.38);
   const marks: Mark[] = [];
   ctx.save();
   ctx.clearRect(0, 0, width, height);

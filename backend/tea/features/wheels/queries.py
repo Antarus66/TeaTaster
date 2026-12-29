@@ -10,11 +10,20 @@ from django.contrib.postgres.expressions import ArraySubquery
 from django.db.models import Case, OuterRef, When
 from django.db.models.functions import JSONObject
 
-from .models import CatalogNode, Head, Wheel, WheelTranslation, WheelVersion
+from .models import (
+    CatalogNode,
+    Composition,
+    Head,
+    Wheel,
+    WheelTranslation,
+    WheelVersion,
+)
 from .snapshots import build_snapshot, named_nodes, source_id, version_source
 from .types import (
+    ASSIGNMENTS,
     CITRUS,
     CLOUDY,
+    ILLUSTRATED,
     LANGUAGES,
     PREMIUM_STYLES,
     REVIEWED_SEEDS,
@@ -39,7 +48,9 @@ def translation_rows(version_field):
 
 
 def published_wheels():
-    return WheelVersion.objects.annotate(loaded_translations=translation_rows("pk"))
+    return WheelVersion.objects.select_related("shared", "issuer").annotate(
+        loaded_translations=translation_rows("pk")
+    )
 
 
 def eligible_editions():
@@ -47,11 +58,23 @@ def eligible_editions():
     rows = (
         Wheel.objects.filter(current__isnull=False)
         .exclude(key__in=settings.EXCLUDED_WHEEL_KEYS)
-        .select_related("current")
-        .only("pk", "current__edition", "current__premium", "current__revision")
+        .select_related("current__shared", "current__issuer")
+        .only(
+            "pk",
+            "current__edition",
+            "current__premium",
+            "current__revision",
+            "current__shared__composition",
+            "current__issuer__key",
+        )
         # Upgrades may create these wheels in a different order.
         .order_by(
-            Case(When(key=CLOUDY, then=1), When(key=CITRUS, then=2), default=0),
+            Case(
+                When(key=CLOUDY, then=1),
+                When(key=CITRUS, then=2),
+                When(key__in=[key for key, _, _ in ILLUSTRATED.values()], then=3),
+                default=0,
+            ),
             "pk",
         )
     )
@@ -60,7 +83,9 @@ def eligible_editions():
         for row in sorted(
             rows, key=lambda row: row.current.edition.get("key") != "shino"
         )
-        if row.current.selectable or row.current.premium_option
+        if (row.current.selectable or row.current.premium_option)
+        and not restricted_style(row.current.edition.get("style"))
+        and (not row.current.shared_id or row.current.issuer_id == row.pk)
     }
 
 
@@ -82,7 +107,9 @@ def section_ids(preferences, section, editions):
     available = [
         str(pk) for pk, version in editions.items() if section_of(version) == section
     ]
-    if section == "premium":
+    if section == "premium" and not any(
+        version.shared_id for version in editions.values()
+    ):
         available.extend(PREMIUM_STYLES)
     saved = [key for key in preferences.get(section, []) if key in available]
     return list(dict.fromkeys(saved + available))
@@ -93,11 +120,18 @@ def picker_options(head):
     free = section_ids(head.picker_order, "free", editions)
     premium = section_ids(head.picker_order, "premium", editions)
     # Preserve the API's historical interleaving of edition slots.
-    queues = {
-        "free": iter(free),
-        "premium": (key for key in premium if key not in PREMIUM_STYLES),
-    }
-    ids = [int(next(queues[section_of(version)])) for version in editions.values()]
+    hidden = {str(k) for k in head.hidden_choices}
+
+    def ordered(section, keys):
+        # A custom order fills its section's original slots with visible
+        # offers. Uncustomized groups retain the historical API order.
+        omitted = hidden if section in head.picker_order else set()
+        return iter(k for k in keys if k not in PREMIUM_STYLES and k not in omitted)
+
+    queues = {"free": ordered("free", free), "premium": ordered("premium", premium)}
+    ids = [
+        int(pk) for v in editions.values() if (pk := next(queues[section_of(v)], None))
+    ]
     options = {
         pk: dict(editions[pk].display_edition, id=editions[pk].pk)
         for pk in ids
@@ -137,6 +171,9 @@ def management_rows(head):
                         "style": option["style"],
                         "key": option["key"],
                         "artwork_version": option["artwork_version"],
+                        "publication": editions[pk].pk,
+                        "composition": option.get("composition"),
+                        "premium": editions[pk].premium,
                         "enabled": pk not in head.hidden_choices,
                         "primary": head.default_wheel_id == pk,
                     }
@@ -298,7 +335,11 @@ def export_review(*, stored_only=False):
         ]
     )
     versions = []
-    for version in WheelVersion.objects.prefetch_related("translations").order_by("pk"):
+    for version in (
+        WheelVersion.objects.select_related("shared")
+        .prefetch_related("translations")
+        .order_by("pk")
+    ):
         batch = version_review(version, catalog, stored_only)
         if version.pk == head and not stored_only:
             for entry in batch["entries"]:
@@ -318,4 +359,50 @@ def export_review(*, stored_only=False):
             "catalog" if ready else "",
             "Current entries" if ready else "",
         ),
+    }
+
+
+def restricted_style(style):
+    return style == "classic" and "room" in settings.EXCLUDED_WHEEL_KEYS
+
+
+DESIGN_NAMES = {
+    "classic": "Tea Room",
+    "lotus": "Lotus folio",
+    "shino": "Shino",
+    "minimalist": "Glazed Cup",
+    CITRUS: "Citrus",
+    CLOUDY: "Cloudy Mountains",
+    **{style: name for style, (_, name, _) in ILLUSTRATED.items()},
+}
+
+
+def design_catalog():
+    return [
+        dict(
+            name=name,
+            style=style,
+            premium=next(
+                spec[2] for (key, _), spec in ASSIGNMENTS.items() if key == style
+            ),
+            collections=[collection for key, collection in ASSIGNMENTS if key == style],
+        )
+        for style, name in sorted(
+            DESIGN_NAMES.items(), key=lambda item: item[1].casefold()
+        )
+        if not restricted_style(style)
+    ]
+
+
+def catalog_version():
+    pairs = [[*key, *value] for key, value in ASSIGNMENTS.items()]
+    return source_id([design_catalog(), pairs])
+
+
+def manager_data(rows):
+    return {
+        "rows": [row for row in rows if row.get("composition")],
+        "designs": design_catalog(),
+        "catalog": catalog_version(),
+        "collections": dict(Composition.objects.values_list("pk", "current_id")),
     }

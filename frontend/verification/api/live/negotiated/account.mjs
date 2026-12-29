@@ -56,7 +56,31 @@ export async function emptyAccount(call, login) {
   assert.ok(Number.isFinite(Date.parse(file.created_at)));
 }
 
-export async function populatedAccount(call, login, owner) {
+function checkExportedPicks(file, original) {
+  const tasting = file.tastings.find((row) => row.id === original.tasting);
+  assert.equal(tasting?.wheel_id, original.wheel);
+  const groups = file.observations.filter((row) => row.tasting_id === original.tasting);
+  assert.equal(groups.length, 1);
+  const [group] = groups;
+  const picks = file.picks.filter((row) => row.group_id === group.id);
+  assert.deepEqual(picks, [
+    { group_id: group.id, node_id: original.node, intensity: original.intensity },
+  ]);
+
+  for (const [index, pick] of file.picks.entries()) {
+    assert.deepEqual(Object.keys(pick).sort(), ['group_id', 'intensity', 'node_id']);
+    const prior = file.picks[index - 1];
+
+    if (prior) {
+      assert.ok(
+        prior.group_id < pick.group_id ||
+          (prior.group_id === pick.group_id && prior.node_id < pick.node_id),
+      );
+    }
+  }
+}
+
+export async function populatedAccount(call, login, owner, originalPick) {
   await login((await call('exportSession')).csrf, 'export');
   const offer = await call('exportOffer', { accept: vendor });
   envelope(
@@ -70,6 +94,7 @@ export async function populatedAccount(call, login, owner) {
   const negotiated = envelope(await call('exportNegotiated', { accept: vendor }), {});
   assert.deepEqual({ ...file, created_at: negotiated.created_at }, negotiated);
   assert.deepEqual(file.account, offer.data);
+  checkExportedPicks(file, originalPick);
   assert.ok(file.teas.length >= 100 && file.teas.some((row) => row.archived_at));
   assert.ok(file.purged.length >= 2);
   assert.ok(!JSON.stringify(file).includes('/share/'));

@@ -127,7 +127,7 @@ test('two picker groups persist across drag, touch, conflicting edits and indepe
     if (req.method() === 'POST') posts.push(req.method());
   });
   try {
-    await expect(admin.getByRole('region')).toHaveCount(2);
+    await expect(admin.getByRole('region', { name: /^(Free|Premium) wheels$/ })).toHaveCount(2);
     await citrus.dragTo(cup);
     await citrus.click();
     await citrus.press('Escape');
@@ -141,7 +141,7 @@ test('two picker groups persist across drag, touch, conflicting edits and indepe
     await expect(citrus).toHaveAccessibleName(/1\/4/);
     expect(await names(free)).toEqual(moved);
     await expect(toggle(admin, 'Shino')).toBeDisabled();
-    await expect(admin.getByRole('status')).toContainText('9 / 9');
+    await expect(admin.getByRole('status').filter({ hasText: ' / ' })).toContainText('9 / 9');
     const refreshed = stale.waitForResponse(
       (r) => r.request().method() === 'GET' && new URL(r.url()).pathname === catalog,
     );
@@ -199,7 +199,7 @@ test('two picker groups persist across drag, touch, conflicting edits and indepe
       await gallery.locator('[data-style=ripple]').click();
       await expect(gallery.locator('[data-sample]').first()).toHaveAttribute(
         'data-sample',
-        'ripple',
+        'ripple-pools',
       );
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();

@@ -2,8 +2,8 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/design-system/elements/actions/Button';
-import { useRememberFocus } from '@/design-system/organisms/AromaCircle/categories/useWheelFocus';
-import { useIntensity, type Editor } from '@/design-system/organisms/AromaCircle/useIntensity';
+import { useRememberFocus } from '@/design-system/wheels/interaction/useWheelFocus';
+import { useIntensity, type Editor } from '@/design-system/wheels/interaction/useIntensity';
 import { useFlowingInspection } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { AromaTree, type Aroma } from '@/shared/models/wheel';
 

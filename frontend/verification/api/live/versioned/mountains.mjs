@@ -64,7 +64,15 @@ export async function checkMountains({
   const option = wheel.alternatives.find((item) => item.key === key);
   const id = option.id;
   assert.notEqual(id, wheel.id);
-  assert.deepEqual(option, { id, key, style: key, name: 'Cloudy Mountains', artwork_version: 1 });
+  assert.deepEqual(option, {
+    id,
+    key,
+    style: key,
+    name: 'Cloudy Mountains',
+    artwork_version: 1,
+    composition: 'TeaWheel',
+    premium: false,
+  });
   const pinned = (name) => call(name, { id, service: () => readPinnedWheelV2(api, id) });
   const current = (name) => call(name, { service: readCurrentWheelV2 });
   const cloud = publishedWheel(await pinned('v2Mountains'));

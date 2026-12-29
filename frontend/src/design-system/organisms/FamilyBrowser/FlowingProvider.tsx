@@ -5,8 +5,8 @@ import {
   drawing,
   useAppearance,
 } from '@/design-system/profile/styles/appearance';
-import { wheelFocusContext } from '@/design-system/organisms/AromaCircle/categories/useWheelFocus';
-import { ShelfScope } from '@/design-system/organisms/AromaCircle/Shino/browser/ShelfScope';
+import { wheelFocusContext } from '@/design-system/wheels/interaction/useWheelFocus';
+import { ShelfScope } from '@/design-system/wheels/designs/Shino/wheel/Shino/browser/ShelfScope';
 import {
   wheelPresentation,
   type CategoryDestination,

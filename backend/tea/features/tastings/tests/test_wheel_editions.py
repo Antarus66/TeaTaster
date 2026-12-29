@@ -11,7 +11,7 @@ from rest_framework.test import APIClient
 from tea.features.accounts.models import Identity
 from tea.features.collection.models import Tea
 from tea.features.sharing.models import ShareLink
-from tea.features.wheels.models import CatalogNode, Wheel, WheelFamily, WheelVersion
+from tea.features.wheels.models import CatalogNode, Wheel, WheelVersion
 from tea.features.wheels.services import choose_default, publish_wheel, set_availability
 from tea.tests.fixtures import accepted_member, payload
 
@@ -27,15 +27,10 @@ class WheelAdmissionTests(TestCase):
         cls.owner = accepted_member("owner")
         cls.minimal = Wheel.objects.get(key="minimal")
         cls.lemon = CatalogNode.objects.get(seed="lemon")
-        cls.sample = Wheel.objects.create(
-            key="ink", name="Ink currents", style="brush", premium=True
+        cls.sample = Wheel(key="ink", name="Ink currents", style="brush", premium=True)
+        cls.premium = WheelVersion.objects.create(
+            edition=cls.sample.edition, root=cls.minimal.current.root, premium=True
         )
-        WheelFamily.objects.create(
-            wheel=cls.sample,
-            family=cls.minimal.families.get(aromas=cls.lemon.aroma),
-            position=0,
-        )
-        cls.premium = publish_wheel(cls.sample.pk)
 
     def setUp(self):
         self.client = APIClient()
@@ -77,7 +72,7 @@ class WheelAdmissionTests(TestCase):
             row = ObservationGroup.objects.create(
                 tasting=tasting, key=group["number"], temperature=group["temperature"]
             )
-            Pick.objects.create(group=row, node=self.lemon)
+            Pick.objects.create(group=row, node_id=self.lemon.pk)
         return tasting, body
 
     def test_unknown_artwork_preserves_private_history_and_exact_replay(self):
@@ -122,7 +117,7 @@ class WheelAdmissionTests(TestCase):
         choose_default(wheel.pk)
         old = wheel.current
         body = self.body | {"wheel": old.pk}
-        for seed in ("citrus-family-0", "citrus-group-0-0", "sample-3-17"):
+        for seed in ("flowing-family-0", "flowing-group-0-0", "sample-3-17"):
             invalid = CatalogNode.objects.get(seed=seed)
             groups = [{"number": 1, "picks": [str(invalid.pk)]}]
             self.assertEqual(self.send(body | {"groups": groups}).status_code, 400)
@@ -135,7 +130,7 @@ class WheelAdmissionTests(TestCase):
         link = ShareLink.objects.create(tasting=tasting)
         choose_default(Wheel.objects.get(key="shino").pk)
         set_availability(wheel.pk, False)
-        CatalogNode.objects.filter(seed="citrus-family-0").update(en="New greens")
+        CatalogNode.objects.filter(seed="flowing-family-0").update(en="New greens")
         changed = publish_wheel(wheel.pk)
         self.assertNotEqual(changed.root, old.root)
         retried = self.send(body)
@@ -165,7 +160,7 @@ class WheelAdmissionTests(TestCase):
         created = self.send(body)
         self.assertEqual(created.status_code, 201)
         Wheel.objects.filter(pk=shino.pk).update(
-            name="Renamed", style="lotus", artwork_version=1
+            name="Renamed", style="shino", artwork_version=1
         )
         publish_wheel(shino.pk)
         choose_default(Wheel.objects.get(key="room").pk)

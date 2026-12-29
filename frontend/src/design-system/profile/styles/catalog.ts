@@ -1,3 +1,4 @@
+import { wheelDesigns, designs, type DesignId } from '@/design-system/wheels';
 import type { TFunction } from 'i18next';
 import { resolveDrawing } from '@/shared/models/wheel';
 import { previewKeys, type WheelEdition, type WheelOption } from '@/shared/types/wheel';
@@ -12,19 +13,19 @@ export const included = [
 ] as const;
 export const premium = previewKeys;
 export type PremiumStyle = (typeof premium)[number];
-export type TastingStyle = (typeof included)[number] | PremiumStyle;
-export type PublishedWheel = WheelOption & { readonly style: (typeof included)[number] };
+export type TastingStyle = DesignId;
+export type PublishedWheel = WheelOption & { readonly style: DesignId };
 
 export const artwork = {
-  shino: 'shino',
-  citrus: 'citrus',
-  minimalist: 'minimalist',
-  classic: 'classic',
-  lotus: 'lotus',
-  'cloudy-mountains': 'cloudy-mountains',
-  brush: 'ink',
-  ripple: 'ripple',
-  folds: 'mountain',
+  classic: wheelDesigns['classic'].artwork,
+  lotus: wheelDesigns['lotus'].artwork,
+  minimalist: wheelDesigns['minimalist'].artwork,
+  shino: wheelDesigns['shino'].artwork,
+  'cloudy-mountains': wheelDesigns['cloudy-mountains'].artwork,
+  citrus: wheelDesigns['citrus'].artwork,
+  brush: wheelDesigns['brush'].artwork,
+  folds: wheelDesigns['folds'].artwork,
+  ripple: wheelDesigns['ripple'].artwork,
 } as const satisfies Record<TastingStyle, string>;
 
 export function isPremium(style: string): style is PremiumStyle {
@@ -32,16 +33,24 @@ export function isPremium(style: string): style is PremiumStyle {
 }
 
 export function isPublishedWheel(option: WheelOption): option is PublishedWheel {
-  return resolveDrawing(option) !== undefined && included.some((key) => key === option.style);
+  const design = resolveDrawing(option);
+  return (
+    design !== undefined &&
+    (included.some((key) => key === option.style) ||
+      (isPremium(option.style) && design === option.style))
+  );
 }
 
 export const previewDrawing = {
-  minimalist: 'minimal',
-  classic: 'room',
-  lotus: 'lotus',
-  shino: 'shino',
-  citrus: 'citrus',
-  'cloudy-mountains': 'cloudy-mountains',
+  brush: wheelDesigns.brush.preview,
+  folds: wheelDesigns.folds.preview,
+  ripple: wheelDesigns.ripple.preview,
+  classic: wheelDesigns['classic'].preview,
+  lotus: wheelDesigns['lotus'].preview,
+  minimalist: wheelDesigns['minimalist'].preview,
+  shino: wheelDesigns['shino'].preview,
+  'cloudy-mountains': wheelDesigns['cloudy-mountains'].preview,
+  citrus: wheelDesigns['citrus'].preview,
 } as const satisfies Record<PublishedWheel['style'], string>;
 
 export function stockName(edition: Partial<WheelEdition>, t: TFunction) {
@@ -60,11 +69,21 @@ export function premiumName(style: PremiumStyle, t: TFunction) {
 }
 
 export function wheelName(edition: WheelEdition | undefined, t: TFunction) {
-  if (!edition || (edition.key === 'room' && edition.name === 'T room')) return 'Tea Room';
+  if (!edition) return 'Tea Room';
+
+  if (edition.composition !== undefined) {
+    const design = designs.find((item) => item.style === edition.style);
+
+    if (!design || design.key !== edition.key || design.name !== edition.name) return edition.name;
+  }
+
+  if (edition.key === 'room' && edition.name === 'T room') return 'Tea Room';
 
   if (edition.key === 'minimal' && edition.name === 'Minimalist') return 'Glazed Cup';
 
-  if (isPremium(edition.style)) return premiumName(edition.style, t);
+  if (isPremium(edition.style)) {
+    return premiumName(edition.style, t);
+  }
 
   return stockName(edition, t) ?? edition.name;
 }

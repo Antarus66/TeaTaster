@@ -13,14 +13,11 @@ const problems = {
   503: ['unavailable', 'The service is temporarily unavailable.'],
 };
 
-export function checkProblem({ name, status }, data) {
-  const [kind, detail] = [
-    'resource-save-conflict',
-    'resource-save-cloudConflict',
-    'vendor-conflict',
-  ].includes(name)
-    ? ['draft-conflict', 'The draft was saved with different content.']
-    : problems[status];
+export function checkProblem({ method, path, status }, data) {
+  const [kind, detail] =
+    method === 'POST' && path === '/api/v2/tastings/' && status === 409
+      ? ['draft-conflict', 'The draft was saved with different content.']
+      : problems[status];
   const { errors, ...base } = data;
   assert.deepEqual(base, {
     type: 'urn:tea-taster:problem:' + kind,

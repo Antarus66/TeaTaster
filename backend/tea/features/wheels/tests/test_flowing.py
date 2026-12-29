@@ -17,6 +17,7 @@ from ..seeding import initialize_catalog, print_edition, seed
 from ..seeding.flowing import SKIPPED, update_minimalist
 from ..services import choose_default, publish_wheel, set_availability
 from ..snapshots import iter_leaf_eligibility
+from .legacy import seed_legacy
 
 
 def bootstrap():
@@ -31,7 +32,7 @@ class FlowingTests(TestCase):
     def setUpTestData(cls):
         cls.wheel = bootstrap()
         cls.first = cls.wheel.current
-        cls.family = cls.wheel.families.get(node__seed="minimal-family-0")
+        cls.family = cls.wheel.families.get(seed="minimal-family-0")
 
     def test_publication_preserves_default_hidden_state_and_shared_memberships(self):
         other = Wheel.objects.create(key="garden", name="Garden", style="lotus")
@@ -39,8 +40,10 @@ class FlowingTests(TestCase):
         fixed = publish_wheel(other.pk)
         choose_default(other.pk)
         set_availability(self.wheel.pk, False)
-        links = list(FamilyAroma.objects.filter(family=self.family).order_by("pk"))
-        call_command("seed_wheel")
+        links = list(
+            FamilyAroma.objects.filter(placement__family=self.family).order_by("pk")
+        )
+        seed_legacy()
         self.wheel.refresh_from_db()
         self.assertEqual(self.wheel.current.revision, 3)
         self.assertEqual(Head.objects.get().default_wheel, other)
@@ -49,7 +52,10 @@ class FlowingTests(TestCase):
             [self.wheel.pk],
         )
         self.assertEqual(
-            list(FamilyAroma.objects.filter(family=self.family).order_by("pk")), links
+            list(
+                FamilyAroma.objects.filter(placement__family=self.family).order_by("pk")
+            ),
+            links,
         )
         self.assertEqual(publish_wheel(other.pk).root, fixed.root)
         prior = WheelVersion.objects.get(pk=self.first.pk)
@@ -62,12 +68,12 @@ class FlowingTests(TestCase):
 
     def test_unpublished_local_alias_is_preserved(self):
         link = FamilyAroma.objects.get(
-            family=self.family, aroma__node__seed="mown-grass"
+            placement__family=self.family, descriptor__seed="mown-grass"
         )
         link.labels = {"en": "Fresh cuttings"}
         link.save()
         warning = StringIO()
-        call_command("seed_wheel", stderr=warning)
+        seed_legacy(stderr=warning)
         self.assertIn(SKIPPED, warning.getvalue())
         link.refresh_from_db()
         self.assertEqual(link.labels, {"en": "Fresh cuttings"})
@@ -126,14 +132,18 @@ class FlowingTests(TestCase):
         call_command("seed_wheel")
         self.wheel.refresh_from_db()
         successor = self.wheel.current
-        call_command("seed_wheel", "--restore-minimalist-v1")
+        with self.assertRaises(CommandError):
+            call_command("seed_wheel", "--restore-minimalist-v1")
         call_command("seed_wheel")
         self.wheel.refresh_from_db()
-        self.assertEqual(self.wheel.current, self.first)
-        self.assertEqual(self.wheel.artwork_version, 1)
-        self.assertEqual(self.wheel.families.count(), 16)
+        self.assertEqual(self.wheel.current, successor)
+        self.assertEqual(self.wheel.artwork_version, 2)
+        self.assertEqual(self.wheel.composition.families.count(), 60)
         self.assertEqual(WheelVersion.objects.get(pk=successor.pk).root, successor.root)
-        self.assertEqual(publish_wheel(self.wheel.pk).root, self.first.root)
+        self.assertEqual(publish_wheel(self.wheel.pk).root, successor.root)
+        self.assertEqual(
+            WheelVersion.objects.get(pk=self.first.pk).root, self.first.root
+        )
 
     def test_republish_keeps_artwork_and_protects_edits_from_rollback(self):
         call_command("seed_wheel")

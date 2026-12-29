@@ -27,7 +27,14 @@ function configure(project, ...changes) {
 }
 
 async function offer(project, call, initial) {
-  const edition = { key: 'citrus', name: 'Citrus', style: 'citrus', artwork_version: 1 };
+  const edition = {
+    key: 'citrus',
+    name: 'Citrus',
+    style: 'citrus',
+    artwork_version: 1,
+    composition: 'TeaWheel',
+    premium: false,
+  };
   assert.ok(initial.alternatives.some((item) => item.key === edition.key));
   const menu = publishedWheel(await call('citrusAlternative'));
   assert.equal(menu.id, initial.id);

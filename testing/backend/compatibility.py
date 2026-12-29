@@ -158,7 +158,10 @@ from django.db.migrations.recorder import MigrationRecorder
 from tea.models import CatalogNode, Head, TeaType, WheelVersion, share_token
 
 nodes = {str(n.pk): n.seed for n in CatalogNode.objects.all()}
-versions = list(WheelVersion.objects.order_by("pk").values("id", "revision", "root"))
+versions = [
+    dict(id=row.pk, revision=row.revision, root=row.root)
+    for row in WheelVersion.objects.order_by("pk")
+]
 head = Head.objects.get(pk=1).current
 
 def normalize(node):

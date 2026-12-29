@@ -3,7 +3,11 @@ import type {
   OrderResult,
 } from '@/design-system/organisms/WheelAvailability/WheelAvailability';
 
-export async function saveOrder(form: HTMLFormElement, move: WheelOrder): Promise<OrderResult> {
+export async function saveOrder(
+  form: HTMLFormElement,
+  move: WheelOrder,
+  signal?: AbortSignal,
+): Promise<OrderResult> {
   const data = new FormData(form);
   data.delete('choice');
   data.set('action', 'reorder');
@@ -19,10 +23,11 @@ export async function saveOrder(form: HTMLFormElement, move: WheelOrder): Promis
       mode: 'same-origin',
       credentials: 'same-origin',
       redirect: 'error',
+      signal,
       body: data,
     });
 
-    if (response.redirected) return 'unknown';
+    if (signal?.aborted || response.redirected) return 'unknown';
 
     if (response.status === 204 && (await response.text()) === '') return 'saved';
 

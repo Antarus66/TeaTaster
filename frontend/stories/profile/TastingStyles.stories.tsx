@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { isPremiumEdition } from '@/shared/models/wheel';
-import { premium } from '@/design-system/profile/styles/catalog';
-import { profileDraft } from '@stories/profile/profileFixtures';
+import { glazedCup } from '@stories/profile/glazedCup';
+import { profileDraft, profileResult } from '@stories/profile/profileFixtures';
 import {
   LiveFixture,
   catalog,
@@ -31,12 +30,10 @@ async function open(canvas: HTMLElement, granted = false) {
   });
   await userEvent.click(action);
   const dialog = await within(document.body).findByRole('dialog');
-  const choices = catalog.standard.wheel.alternatives ?? [];
-  const selectable = choices.filter((option) => granted || !isPremiumEdition(option.key));
+  const choices = Object.values(catalog.editions);
+  const selectable = choices.filter((option) => granted || !option.edition.premium);
   await expect(dialog.querySelectorAll('[data-choose]')).toHaveLength(selectable.length);
-  await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(
-    choices.length + premium.length,
-  );
+  await expect(dialog.querySelectorAll('[data-style]')).toHaveLength(choices.length);
   return dialog;
 }
 
@@ -136,13 +133,17 @@ export const CloudyMountainsLivePreview: Story = {
   },
 };
 
-const spring = profileDraft();
+const spring = profileDraft({ ...profileResult, groups: glazedCup.groups });
 export const BrushWakes: Story = {
   args: {
     granted: true,
     draft: {
       ...spring,
-      wheel: { ...spring.wheel, alternatives: catalog.room.wheel.alternatives },
+      wheel: {
+        ...catalog.editions.shino,
+        alternatives: catalog.room.wheel.alternatives,
+        previews: [],
+      },
     },
   },
   play: async (context) => {
@@ -203,4 +204,18 @@ export const Reordered: Story = {
 export const ReorderedPhone: Story = {
   ...Reordered,
   globals: { locale: 'ua', viewport: { value: 'phone' } },
+};
+
+export const LockedLotus: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    const dialog = await open(canvasElement);
+    const button = dialog.querySelector<HTMLButtonElement>('[data-style=lotus]');
+
+    if (!button) throw Error('Missing published Lotus sample');
+
+    await userEvent.click(button);
+    await waitFor(() => expect(dialog.querySelector('[data-artwork=lotus]')).toBeVisible());
+    await expect(dialog.querySelector('[data-choose]')).toBeNull();
+    await expect(dialog.querySelector('[data-ring=taste], [data-ring=character]')).toBeNull();
+  },
 };

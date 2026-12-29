@@ -212,10 +212,16 @@ button.tile.tile:hover {
   height: clamp(235px, calc(100dvh - 320px), 485px);
 }
 .samples {
+  flex-wrap: wrap;
   justify-content: center;
   width: 100%;
   border-top: 1px solid var(--tt-color-rule);
   padding-top: var(--tt-space-12);
+}
+button.mini.mini {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .mini .art {
   width: 56px;

@@ -259,30 +259,49 @@ off prompts the taster to enable it. One recorded group prompts a second.
 Use the complete profile before filtering. Reviews omit guidance and keep
 their existing unnumbered placement.
 
-Supply the pinned `edition` and `revision` to `ProfileWorkspace` for both live and saved
-tastings. Use `picker={{ options, previews, premiumOrder, refresh, choose }}` on editable drafts. The shell
-enables the header slot through `ProfileHeaderScope` when `tasting_styles` is
-on. Pending drafts, reviews and missing trees have no picker. This decision
-does not change the pinned drawing. Older records without an edition keep
-the Tea Room layout on the original tree.
+The `@/design-system/wheels` entry exports lightweight `designs` and
+`wheelDesigns` metadata. Each design owns its definition, drawing and
+specialized profile assets under `wheels/designs`. For example, to extend
+Citrus, start at `wheels/designs/Citrus/definition.ts`. Check its SVG in
+`wheel/Citrus`, profile pigment in `profile`, and camera and label adapters
+in `wheels/rendering/scene.ts`. To register a new design, extend `DesignId`,
+supply a definition satisfying `Design`, register it in `wheels/catalog.ts`
+and implement the matching `FaceProps` entry in `wheels/rendering/faces.tsx`.
+Keep specialized tower resources lazy. Register the immutable publication
+contract in the shared wheel model before enabling that design for a collection.
+Add an independent resolver test, a typed component story, all three catalog
+views and a keyboard and touch journey.
+
+Supply the pinned `edition` and `revision` to `ProfileWorkspace` for live and saved
+tastings. Use `picker={{ options, activeId, previews, premiumOrder, refresh, choose }}`
+on editable drafts. The shell enables the header slot through `ProfileHeaderScope`.
+The tasting feature owns session access through `WheelAccessScope`. Pending drafts,
+reviews and missing trees have no picker. The drawing remains pinned. Older records
+without an edition keep the Tea Room layout on the original tree.
 
 `StyleGallery` receives the current `edition` and `picker`. The trigger uses one
-system sans label such as “Wheel: Cloudy Mountains” for both visible text and
-its accessible name. At 370 px and below only the leaf is visible.
-The gallery displays enabled options in catalog order within Free wheels and
-Premium wheels. The default and active selections do not affect that order.
-Glazed Cup and Lotus folio are premium editions. A locked card shows a static
-wheel specimen. With the grant and premium flag, choosing either pins its
-published composition and artwork to the draft.
-All premium wheels share a single order. Use `premiumOrder` to mix editions and styles by public key when present. A missing `previews` list keeps the original examples for older responses.
-An empty list omits the visual styles. Hide the premium heading when no premium choices remain. Choosing a card passes the full
-edition to `choose`. Premium style samples open the local Spring Mist sample viewer,
-unless both the premium_wheels decision and account grant are present. In that case,
-a granted session supplies `liveStyle` to apply enabled visuals across the three
-live views until leaving the workspace, choosing a free edition or losing access.
-The draft and saved result keep their underlying edition. Only a hovered illustration
-above 740 px animates the sample. Phones, touch, keyboard focus and reduced
-motion keep previews still.
+system sans label such as “Wheel: Cloudy Mountains” for visible text and its
+accessible name. At 370 px and below only the leaf is visible.
+The pure `wheelMenu` adapter groups enabled publications in server order.
+Order by stable key and compare `activeId` to the publication ID. Two names
+may use the same style and composition. Neither the active wheel nor the default
+changes display order. A refresh updates the menu independently of the draft.
+
+Glazed Cup, Lotus folio, Ink currents, Ripple pools and Mountain fan are
+premium editions. With the grant and premium flag, choosing a card passes the
+full publication to `choose`. Locked Glazed Cup and Lotus folio cards show a
+static wheel specimen. The other three open local Spring Mist sample sheets.
+`samplePath(language, style, view, true)` selects the 136-aroma wheel prints
+and the three illustrated profile and tower samples. Generate them with
+`STORYBOOK_PORT=6024 node verification/visual/editionPrints.mjs` against
+Storybook running on that port. TeaRoom retains its original prints.
+Only a hovered illustration above 740 px animates the sample. Phones,
+touch, keyboard focus and reduced motion keep previews still.
+
+Modern menus send an empty `previews` list. Legacy cached menus can supply
+enabled temporary styles, or omit the list for all historical examples.
+These legacy choices leave the saved edition unchanged. Use `premiumOrder`
+when present. Hide the premium heading when no premium choices remain.
 
 For `brush`, the 2D taste profile and 3D Brush wakes use translucent Watercolor
 strokes in each aroma’s pinned color. Repeated tips at the same strength share
@@ -303,7 +322,25 @@ Ripple Phone, Ripple Empty, Ripple Pools, Ripple Evolution and Ripple Evolution
 Phone, and Pages / Tasting wheels /
 Ripple Pools for the live selection.
 
-`WheelAvailability` is the administration entry. Pass published rows, a
+`SiteHeader` owns the shared brand, drawer, focus and navigation states.
+The shell supplies language, account actions and the current path. Supply the
+Next link and draft actions on application routes. The administration document
+uses ordinary links and the same session discovery and sign-out services.
+See **Organisms / Site header** for member, guest and checking states.
+
+`NamedWheels` accepts confirmed rows, the available designs, a catalog token,
+current collection versions and an asynchronous save callback. Use a stable
+wheel ID for each row, even when two rows use identical artwork. Each dirty
+row retains the original publication and collection versions. New wheel starts
+with a blank name and the selected pairing. An unconfirmed write retains its
+operation ID until the server confirms the retry. Use **Organisms / Named
+wheels** for the empty state and **Pages / Administration / Named wheels**
+for editing, creation, conflicts and lost acknowledgments.
+
+`WheelAvailability` accepts `embedded` inside the named-wheel editor. It uses
+a section and second-level heading there. It remains a standalone main
+landmark when used on its own. Supply publication names, composition and tier
+for current assignments, including disabled ones. Pass published rows, a
 return URL, optional error, `onChange(id, action)`, `onReorder(move)` and
 `onRefresh(conflict)`. The shell submits the protected form and reloads
 authoritative rows on conflict or recovery. A move contains the section and
@@ -365,7 +402,8 @@ in the selection pane under `ProfileWorkspace` or the guest preview provider.
 At 620 px or less a family or subgroup opens the aroma list. Larger wheels
 offer direct picks and passive labels.
 Reviews use the same shelf in read-only mode. The shared profile renderer
-aligns measurements to the full Shino rim. Shino uses Painted Petals for both
+aligns measurements to the full Shino rim. Leave the clay layer visible as the bridge
+and inner labels fade into the profile. Shino uses Painted Petals for both
 Taste profile and Taste evolution 3D in live and saved tastings. The petals and
 brush marks remain visible while the crackle texture loads. See Organisms / Aroma circle /
 Shino for live, phone and review examples.
@@ -412,3 +450,11 @@ terms reader. Reading and dismissal are independent of agreement.
 Use `phoneRows(diameter, footer)` for the live and saved tasting grids.
 It preserves the normal wheel size when there is room. A wrapped notice
 can use some of that space to keep the selection controls within reach.
+
+### Lotus folio publications
+
+Use `resolveDrawing` for current Lotus (artwork 2, revision 6) with the grouped
+TeaWheel tree. Keep the historical edition (artwork 1) on its pinned tree.
+`Organisms/Style gallery` includes current, locked and historical Lotus examples.
+Both animated and stationary samples select the same membership. Illustrated
+motifs use stable `family_key` values independently of labels or order.

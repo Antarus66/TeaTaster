@@ -6,7 +6,6 @@ from threading import Barrier
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
-from django.core.management import call_command
 from django.db import connections
 from django.test import TestCase, TransactionTestCase
 
@@ -16,6 +15,7 @@ from ..seeding.citrus import initialize_citrus
 from ..seeding.flowing import update_minimalist
 from ..seeding.mountains import add_cloudy_mountains
 from ..services import choose_default, publish_wheel, set_availability
+from .legacy import seed_legacy
 
 KEY = "cloudy-mountains"
 EDITION = {
@@ -39,7 +39,7 @@ class MountainEditionTests(TestCase):
         stock()
         add_cloudy_mountains()
         original = Wheel.objects.get(key=KEY).current_id
-        call_command("seed_wheel")
+        seed_legacy()
         offers = self.client.get("/api/v2/wheels/current/").json()["alternatives"]
         self.assertEqual(offers[0]["key"], "shino")
         self.assertEqual([row["key"] for row in offers[-2:]], [KEY, "citrus"])
@@ -52,7 +52,7 @@ class MountainEditionTests(TestCase):
         initialize_citrus()
         citrus = Wheel.objects.get(key="citrus")
         choose_default(citrus.pk)
-        call_command("seed_wheel")
+        seed_legacy()
         current = self.client.get("/api/v2/wheels/current/").json()
         self.assertEqual(current["id"], citrus.current_id)
         offers = current["alternatives"]
@@ -115,13 +115,13 @@ class MountainSeedTests(TestCase):
 
     def test_share_exact_tree_and_preserve_local_settings_and_edits(self):
         other = Wheel.objects.create(key="garden", name="Garden", style="lotus")
-        group = self.source.families.get(node__seed="flowing-group-0-0")
+        group = self.source.families.get(seed="flowing-group-0-0")
         WheelFamily.objects.create(wheel=other, family=group, position=0)
         publish_wheel(other.pk)
         choose_default(other.pk)
         set_availability(self.source.pk, False)
         links = list(FamilyAroma.objects.order_by("pk").values())
-        call_command("seed_wheel")
+        seed_legacy()
         wheel = Wheel.objects.get(key=KEY)
         original = wheel.current
         self.assertNotEqual(original.pk, self.source.current_id)
@@ -132,7 +132,7 @@ class MountainSeedTests(TestCase):
         self.assertEqual(list(FamilyAroma.objects.order_by("pk").values()), links)
         set_availability(wheel.pk, False)
         wheel.wheelfamily_set.filter(family=group).update(position=10)
-        call_command("seed_wheel")
+        seed_legacy()
         wheel.refresh_from_db()
         self.assertEqual(wheel.current, original)
         self.assertEqual(wheel.wheelfamily_set.get(family=group).position, 10)
@@ -142,7 +142,7 @@ class MountainSeedTests(TestCase):
     def test_conflicting_key_keeps_draft(self):
         draft = Wheel.objects.create(key=KEY, name="Local", style="classic")
         warning = StringIO()
-        call_command("seed_wheel", stderr=warning)
+        seed_legacy(stderr=warning)
         self.assertIn("existing cloudy-mountains key", warning.getvalue())
         draft.refresh_from_db()
         self.assertEqual(draft.name, "Local")
@@ -161,7 +161,7 @@ class MountainSeedTests(TestCase):
         wheel.save(update_fields=["current"])
         Head.objects.update(default_wheel=wheel)
         warning = StringIO()
-        call_command("seed_wheel", stderr=warning)
+        seed_legacy(stderr=warning)
         self.assertIn(KEY, warning.getvalue())
         response = self.client.get("/api/v2/wheels/current/").json()
         self.assertEqual(response["edition"]["key"], "shino")
@@ -181,7 +181,7 @@ class MountainSeedTests(TestCase):
         for choice in hidden:
             set_availability(choice, False)
         with self.settings(EXCLUDED_WHEEL_KEYS=("room",)):
-            call_command("seed_wheel")
+            seed_legacy()
             current = self.client.get("/api/v2/wheels/current/").json()
         self.assertEqual(current["edition"]["key"], KEY)
         self.assertEqual(len(current["alternatives"]), 1)
@@ -189,12 +189,12 @@ class MountainSeedTests(TestCase):
 
     def test_preserve_local_membership_and_alias(self):
         link = FamilyAroma.objects.filter(
-            family__node__seed="flowing-group-0-0"
+            placement__family__seed="flowing-group-0-0"
         ).first()
         link.labels = {"en": "Local leaves"}
         link.save()
         warning = StringIO()
-        call_command("seed_wheel", stderr=warning)
+        seed_legacy(stderr=warning)
         self.assertIn("Review local Glazed Cup", warning.getvalue())
         link.refresh_from_db()
         self.assertEqual(link.labels, {"en": "Local leaves"})
@@ -218,7 +218,7 @@ class MountainSeedTests(TestCase):
         self.assertEqual(WheelVersion.objects.filter(revision=4).count(), 1)
 
     def test_independent_publication_and_disable_without_losing_pins(self):
-        call_command("seed_wheel")
+        seed_legacy()
         wheel = Wheel.objects.get(key=KEY)
         original = wheel.current
         pinned = f"/api/v2/wheels/{original.pk}/"
@@ -232,7 +232,7 @@ class MountainSeedTests(TestCase):
         self.assertRaises(ValidationError, choose_default, wheel.pk)
         CatalogNode.objects.filter(seed="flowing-group-0-0").update(en="Local")
         changed = publish_wheel(wheel.pk)
-        call_command("seed_wheel")
+        seed_legacy()
         self.source.refresh_from_db()
         self.assertEqual(self.source.current.root, original.root)
         self.assertNotEqual(changed.root, original.root)
@@ -252,7 +252,7 @@ class ConcurrentMountainTests(TransactionTestCase):
         def run():
             try:
                 ready.wait()
-                call_command("seed_wheel")
+                seed_legacy()
             finally:
                 connections.close_all()
 

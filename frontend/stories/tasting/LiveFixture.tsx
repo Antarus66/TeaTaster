@@ -157,12 +157,23 @@ async function reorderedMenu<T>(path: string): Promise<T> {
   if (path !== 'wheels/current/') return request<T>(path);
 
   const current = catalog.standard.wheel;
-  const [shino, cup, room, lotus, cloud, citrus] = current.alternatives;
+  const { citrus, ripple, shino, lotus, classic, brush, minimalist, folds } = catalog.editions;
+  const order = [
+    citrus,
+    ripple,
+    shino,
+    lotus,
+    classic,
+    brush,
+    minimalist,
+    catalog.editions['cloudy-mountains'],
+    folds,
+  ];
+
   return {
     ...current,
-    alternatives: [citrus, lotus, shino, cup, room, cloud],
-    previews: ['ripple', 'brush', 'folds'],
-    premium_order: ['ripple', 'lotus', 'brush', 'minimal', 'folds'],
+    alternatives: order.map(({ id, edition }) => ({ id, ...edition })),
+    premium_order: order.filter(({ edition }) => edition.premium).map(({ edition }) => edition.key),
   } as T;
 }
 
