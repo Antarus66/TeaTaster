@@ -21,6 +21,7 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
   const height = Math.max(a.info.height, b.info.height);
   const diff = Buffer.alloc(width * height * 3);
   let changed = 0;
+  const firstPixels = [];
   let rounding = 0;
 
   for (let y = 0; y < height; y++) {
@@ -61,6 +62,17 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
           continue;
         }
 
+        if (
+          firstPixels.length < 4 &&
+          x < a.info.width &&
+          x < b.info.width &&
+          y < a.info.height &&
+          y < b.info.height
+        ) {
+          const color = (data, offset) => data.subarray(offset, offset + 4).toString('hex');
+          firstPixels.push(`(${x}, ${y}) #${color(a.data, i)} to #${color(b.data, j)}`);
+        }
+
         diff[(y * width + x) * 3] = 255;
         changed++;
       }
@@ -77,7 +89,15 @@ export async function compare(expectedPath, actual, outputPath, desktopStepper =
   await sharp(diff, { raw: { width, height, channels: 3 } })
     .png()
     .toFile(outputPath('diff.png'));
+  const pixelDetails = firstPixels.length
+    ? ' First RGBA differences ' + firstPixels.join(', ')
+    : '';
   throw new Error(
-    changed + ' pixels differ from ' + expectedPath + ' — see ' + outputPath('diff.png'),
+    changed +
+      ' pixels differ from ' +
+      expectedPath +
+      ' — see ' +
+      outputPath('diff.png') +
+      pixelDetails,
   );
 }
