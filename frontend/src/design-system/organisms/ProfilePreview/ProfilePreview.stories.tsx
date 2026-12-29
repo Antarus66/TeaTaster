@@ -4,12 +4,15 @@ import { infusions } from '@/design-system/organisms/StyleGallery/WheelPreview/s
 import type { ProfileData } from '@/shared/types/profile';
 import { editionSample } from '@stories/tasting/wheelCatalog';
 
-const { edition, revision, tree } = editionSample('classic');
+const classic = editionSample('classic');
+const { tree } = classic;
+const lotus = editionSample('lotus');
 const mountain = editionSample('cloudy-mountains');
 const first = { tree, groups: [infusions[0], infusions[2]], tracking: true };
 const second = { tree, groups: [{ picks: ['lemon'], fields: [] }], tracking: false };
 const examples: Record<string, ProfileData[]> = {
   tracked: [first],
+  lotus: [{ ...first, tree: lotus.tree }],
   mist: [{ ...first, tree: mountain.tree }],
   untracked: [second],
   sameFace: [first, second],
@@ -25,12 +28,13 @@ const examples: Record<string, ProfileData[]> = {
 };
 
 function Example({ sample }: { sample: keyof typeof examples }) {
+  const { edition, revision } = sample === 'mist' ? mountain : sample === 'lotus' ? lotus : classic;
   const previews = examples[sample].map((data, index) => (
     <ProfilePreview
       key={index}
       data={data}
-      edition={sample === 'mist' ? mountain.edition : edition}
-      revision={sample === 'mist' ? mountain.revision : revision}
+      edition={edition}
+      revision={revision}
       title={index ? 'Golden Yunnan' : 'Spring Mist'}
     />
   ));
@@ -51,3 +55,4 @@ export const Empty: Story = { args: { sample: 'empty' } };
 export const Unavailable: Story = { args: { sample: 'unavailable' } };
 export const TwentyGroups: Story = { args: { sample: 'long' } };
 export const SeaOfMist: Story = { args: { sample: 'mist' } };
+export const VeinedPaper: Story = { args: { sample: 'lotus' } };

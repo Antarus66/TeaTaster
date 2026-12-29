@@ -77,7 +77,7 @@ function SceneExample({
     ? { tree: editionSample(style).tree, groups: traceGroups, tracking: true }
     : style === 'shino'
       ? shinoData
-      : face
+      : face || (style === 'lotus' && sample)
         ? cupData
         : style === 'minimalist'
           ? minimalData
@@ -132,6 +132,11 @@ function SceneExample({
     <AppearanceContext.Provider value={{ style, face }}>
       <main
         style={{
+          ...(style === 'lotus' &&
+            sample && {
+              backgroundImage: 'var(--tt-paper-texture)',
+              backgroundColor: 'var(--tt-color-paper)',
+            }),
           display: 'grid',
           gridTemplateRows: 'auto minmax(0,1fr)',
           gridTemplateColumns: 'minmax(0,1fr)',
@@ -279,6 +284,16 @@ export const Petals: Story = {
   args: { style: 'lotus', view: 'profile', selection: { kind: 'group', number: 3 } },
 };
 export const OpenBlooms: Story = { args: { style: 'lotus', names: false } };
+export const VeinedPaper: Story = {
+  args: { style: 'lotus', sample: 'reference', names: false },
+  play: async ({ canvasElement, args }) => {
+    if (args.view === 'wheel') return;
+
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-surface="veined-paper"]')).toBeVisible(),
+    );
+  },
+};
 export const InkCurrents: Story = { args: { style: 'brush', view: 'wheel' } };
 export const Watercolor: Story = { args: { style: 'brush', view: 'profile', names: false } };
 export const BrushWakes: Story = { args: { style: 'brush', names: false } };

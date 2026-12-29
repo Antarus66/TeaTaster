@@ -234,14 +234,17 @@
       },
       "versions": {
         "wheel": {
+          "Veined paper": "organisms-profile-scene--veined-paper&args=view:wheel",
           "Atlas II": "pages-prototypes-aroma-atlas--a",
           "Atlas I": "print:a",
           "Revised aromas · 128": "tea-views-revised-aromas--lotus-folio"
         },
         "profile": {
+          "Veined paper": "organisms-profile-scene--veined-paper&args=view:profile",
           "Atlas II": "pages-prototypes-aroma-atlas--a&args=initial:profile"
         },
         "tower": {
+          "Veined paper": "organisms-profile-scene--veined-paper&args=view:tower",
           "Atlas II": "pages-prototypes-aroma-atlas--a&args=initial:tower",
           "Open blooms": "pages-prototypes-aroma-atlas--a-1",
           "Floating leaves": "pages-prototypes-aroma-atlas--a-2",
