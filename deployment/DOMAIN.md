@@ -47,32 +47,42 @@ a fixture. Never use the preview as a production config or provider approval.
 **Hold delegation until key rotation is coordinated.** On 28 December
 2026 support confirmed that mail can continue with external DNS if the
 provider's records are copied. The [general DKIM guide](https://www.cesky-hosting.cz/napoveda/e-maily/dkim/)
-describes provider-managed DNS. Support offered to stop automatic key
-regeneration on request. Leave regeneration enabled pending a decision.
+describes provider-managed DNS. Leave automatic key regeneration
+enabled pending a decision.
 Copying the current keys alone cannot protect future replies.
 
-On 29 December support confirmed that it cannot rotate keys automatically
-with external DNS. It does not offer CNAME targets or delegation of
-`_domainkey`. Its manual replacement can interrupt outgoing authentication.
-The provider normally replaces keys every six months. This is not a
-guaranteed overlap window.
+On 29 December 2026 support confirmed that automatic replacement cannot
+continue with external DNS. The provider has no CNAME targets, delegation of
+`_domainkey` or option to receive replacement records in advance. The
+provider normally replaces keys every six months. Support can stop this
+on request and confirm completion in writing. The operator must approve
+that change separately. Do not request a new key during delegation.
 
-Before moving the domain, the operator must agree the procedure with
-support for both SMTP and webmail. Keep the current signing service active.
-Stopping automatic replacement requires a separate owner decision.
+Before switching, agree on the handling of both SMTP and webmail. Verify
+the active public TXT values against the panel and every server in both
+zones. Repeat this immediately before delegation. Stop on any mismatch.
+Keep incoming mail and monitoring active.
 
-- Confirm whether the provider can supply new selectors before activation.
-  If so, publish the public TXT records in both zones, verify every server
-  and allow cached negative responses to expire before changing signers.
-  Keep old selectors for the agreed delivery and cache window.
-- If overlap is unavailable, obtain a documented maintenance and recovery
-  procedure. Establish how to hold outbound mail and verify inbound delivery
-  during replacement. Do not rely on an estimated interruption or assume
-  that restoring an old TXT record restores the signing key.
-- Rehearse planned and emergency changes with the provider's instructions.
-  Verify both selectors and full TXT values against the provider panel,
-  test both routes above and record the next review. Stop on any mismatch.
-  Repeat the comparison immediately before switching nameservers.
+For a later planned or emergency replacement with external DNS, use the
+following procedure.
+
+- Arrange access to the provider and DNS with the operator. Record the
+  affected selectors, cached TTLs, contact route and the next review.
+  Hold outgoing messages, including scheduled replies, from both addresses.
+  Confirm the hold before a planned replacement.
+- On an authorized request, support changes the keys first and then sends
+  the new public records. Update the TXT values in all serving zones.
+  Check the full values on every authoritative server and independent
+  resolvers. Support estimates up to an hour after the update. Verify
+  actual answers before resuming mail.
+- Support expects incoming mail to continue. Test it separately for each
+  address. Send only controlled test replies until SPF, DKIM and DMARC
+  pass on both routes. If verification fails, keep the hold and reconcile
+  the active signer and records with support. Restoring an old TXT record
+  cannot restore the signing key.
+- Rehearse this procedure without changing the keys. Record the owner,
+  verification and recovery steps privately. Keep delegation pending if
+  a safe outbound hold or a tested recovery route is unavailable.
 
 1. Keep the existing delegation while preparing the public Route 53 zone.
    Request the CloudFront certificate for `teawheel.com` in `us-east-1`.

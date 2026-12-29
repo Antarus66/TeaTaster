@@ -214,11 +214,26 @@ identity providers.
 
 ## 29 December 2026 — mail and domain
 
-- 6.6. The privacy inbox passed inbound delivery, authenticated reply
-  and return delivery. Support verification and monitoring remain open.
-  The provider confirmed that external DNS precludes automatic DKIM
-  rotation. A request for the manual procedure is pending. See
-  [DOMAIN.md](../../../deployment/DOMAIN.md#first-dns-migration).
+- 6.6. Support passed on 28 December and privacy on 29 December.
+  Both routes passed inbound delivery, replies with SPF, DKIM and DMARC,
+  and return delivery. Sender and reply fields kept the private address
+  out of the public identity. The operator confirmed monitoring both inboxes
+  and spam. The support result uses the earlier complete round trip. A
+  later test without a reply did not count as evidence. These results
+  supply the contact checks for legal 1.2–1.3 and account 4.2.
+- The provider confirmed continued mail with external DNS and explained
+  the signing procedure. Automatic replacement must be stopped on request.
+  The provider replaces keys before releasing the new records. Inbound
+  mail continues. The [maintenance procedure](../../../deployment/DOMAIN.md#first-dns-migration)
+  holds outbound mail until the records and authenticated replies pass.
+  The operator must separately approve any change to key handling.
+  No keys or delegation changed. Repeat both delivery checks after the switch.
+- An offline rehearsal used the seven saved server answers and synthetic
+  replacement records. It detected 42 individual missing shared records
+  and refused to resume with partial replacement, stale resolver answers
+  or missing authenticated test receipts. Restoring old DNS alone failed
+  the simulated signer check. Verify the actual outbound hold and closed
+  distribution before switching. No test messages came from this rehearsal.
 - 6.7 and 6.10. All 49 answers and TTLs matched the saved baseline
   across three current and four proposed nameservers. The parent still
   delegates to the original three, with a 172800-second TTL and no DS.

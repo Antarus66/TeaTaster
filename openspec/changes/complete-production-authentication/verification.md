@@ -166,3 +166,104 @@ and erased fresh accounts through both selectors in all three languages.
 Each private note stayed out of the visitor response. Reopening the link
 after erasure returned 404. This closes local item 3.1. The live checks
 in 3.4 still require the intended domain and real provider configuration.
+
+## 29 December 2026 · first production provider profile
+
+**Release decision.** Only GitHub is enabled. Google and Facebook remain
+off. This supersedes the earlier two-provider plan. The checked-in profile
+controls the Django allowlist, production inputs and expected observations.
+Only the effective booleans and available sign-in actions reach a guest.
+No targeting rule can supply a missing credential or provide identity proof.
+A later activation needs a new revision, reviewed notices, registration,
+credentials and live checks. See [provider evidence](../../../testing/deployment/LAUNCH.md#provider-evidence).
+
+### Local verification
+
+- The configuration tests exercised all eight local combinations. The
+  production settings tests covered API and migration roles, separation
+  from local settings and rejection of extra managed credentials. The
+  backend run on `8daf0bc4` passed 116 harness, 459 application and 36
+  additional compatibility tests without skips. The provider tests deny
+  disabled callbacks, registration and stale proof. Existing account
+  records survive disabling a provider.
+- The GitHub-only rehearsal from `57f825a4` passed 146 deployment tests,
+  workflow and dependency checks and the tracked source scan. Mismatched
+  observation sets and missing rows blocked approval. Local HTTPS tests
+  checked the enabled and disabled routes. Recovery, interrupted restore,
+  rotation and rollback passed. Browser policy ran report-only, enforce
+  and report-only again, 30 documents per pass without application
+  violations or page errors.
+- On `dae5f4f6`, after integrating the history API, regenerated session
+  types, validators and flag constants from the development gateway.
+  Regeneration and `api:check` agreed. `api:test` covered 152 response
+  cases and 22 strict transport tests. The isolated strict runs with the
+  test flags on and off verified 520 and 448 responses respectively,
+  plus 210 retired route denials in each. Both match the same source
+  and schema below. Those test flags exercise the optional flag service.
+  The separate provider checks vary the available OAuth forms and routes.
+
+| Local evidence on `dae5f4f6` | SHA-256 |
+| --- | --- |
+| Source in API report | `f4c118ea4b0de3c93dc8b0392e7d457d845351c2e66c332c16d39e96529e0bf5` |
+| Generated input | `51bf6304ab2e8950858201ff9dd39e1b85ca66bd224518407d4f06774cc087b7` |
+| Controller | `4cf4edd64cc8f8d29d0f4139b16330bb040d8b1b9ad5f7994f049979995ac8b5` |
+| Layer | `2fd9e8e627ad177132da48fb9abc565a39ed82ac794b15b79dcbcfbb85e3b5ee` |
+| Worker | `0deb854aea641ff2a98ccfb200850646b0e541233b9912b801c2c8e84278fb89` |
+
+### Deletion instructions and remaining live checks
+
+[Meta’s settings guide](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/basic-settings)
+allows instructions in the privacy policy. The [deletion FAQ](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/data-deletion-callback#FAQs)
+allows an instructions link or a machine callback. The selected instructions
+URL is `https://teawheel.com/privacy#data-deletion`. It targets the last
+paragraph of the full notice. A dialog has no duplicate target.
+No GET grants proof or initiates deletion.
+
+The signed-out gateway returned 200 and the target in the original HTML.
+English, Ukrainian and Czech rendered the contact and erasure wording
+without an API request, cookie or identity handoff. The notice builder
+preserved all 60 historical documents and all 13 notice tests passed.
+A public translation missing the final contact fails validation.
+Review the exact deletion steps and the alternative for people without
+access before publishing any new version.
+
+The GitHub home and callback matched the registered application. Live
+authorization, denial for each disabled provider and the public deletion
+link remain unverified. Facebook requires a working instructions link
+and verification in the actual app dashboard before activation. Complete
+Google review separately. Rebuild and recheck all evidence against the
+protected release revision. A local digest or a preview cannot open access.
+
+### Backend review on `dae5f4f6`
+
+No backend design finding or exception remained. The review covered
+`backend/config/` and `backend/tea/features/accounts/`.
+
+- **Responsibility.** Configuration owns provider availability. The
+  accounts feature still checks the owner, session and action separately.
+- **Extension.** The configuration owner can change a reviewed decision
+  in `flag_keys.PRODUCTION_AUTH_FLAGS`. Verify credentials, registration,
+  notices and provider evidence before activating a new combination.
+- **Substitution.** The disabled path in `urls.provider_callback` denies
+  the exchange. A disabled provider also fails the pending registration
+  check in `terms/adapters.py` before deserialization. The enabled route
+  keeps its existing callback and error handling.
+- **Consumer scope.** The session in `views.py` exposes the available
+  actions and reviewed flag values. The proof check in `services._principal`
+  requires the enabled provider, linked owner and live session.
+- **Dependencies.** `config.social.PRODUCTION_PROVIDERS` needs no request
+  or vendor call. The HTTP adapter consumes the list. The flag check
+  adds no transaction or lock. Registration keeps its existing session
+  lock. Proof consumption keeps the existing single-use marker.
+- **Duplication.** Discovery, callbacks and proof use the configured list.
+  A direct URL or an old session cannot add a provider.
+- **Simplicity.** The session filters the existing owner query for linked
+  accounts. An extra lookup or separate table would repeat that work.
+
+The normal backend check passed 116 harness tests, 462 application tests
+and 36 repeats without the historical adapters. Neither suite reported a
+skip or a missing case. It verified 181 historical requests, 139 routes,
+17 v2 resources, 37 application migrations and 27 schema operations.
+The inventory lists 868 scenarios. It does not prove each behavior.
+The [gateway and accessibility record](../verify-public-launch-readiness/verification.md#verification-on-dae5f4f6)
+covers the local browser cases. The live checks in task 3.4 remain open.

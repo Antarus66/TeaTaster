@@ -65,7 +65,10 @@ installed packages before enabling a protected job.
 ### Live checks
 
 See [deployment checks](../deploy-lightsail-neon/verification.md#29-december-2026--mail-and-domain).
-These observations do not authorize a DNS switch or production use.
+Task 3.2 uses the authenticated round trips on 28 and 29 December 2026,
+the operator’s confirmation of inbox and spam monitoring and the provider’s
+written manual replacement procedure. Rehearse the hold and recovery before
+task 3.3. These observations do not authorize a DNS switch or production use.
 
 ### Local integration before push
 
@@ -189,3 +192,29 @@ tests, all 15 workflow denial cases, the source and dependency audits
 and 47 OpenSpec checks. Tasks 1.7, 5.1 and 5.2 record the initial
 verification. Run groups 5.1 and 5.2 again on the final revision with
 the approved inputs. Keep provider access and public traffic closed.
+
+### Integrating the GitHub-only release
+
+On `dae5f4f6`, [Actions run 52569236101](https://github.com/Antarus66/TeaTaster/actions/runs/52569236101)
+passed Frontend architecture, Browser, Live API contract, Containers and
+recovery and Workflow integrity. Backend failed on the populated upgrade
+after both backend verification modes passed. Tea Taster CI refused the
+revision. No permission, profile or deployment changed as a result.
+
+The backend harness owner corrected the comparison in `ca917db0`.
+The original check in `testing/backend/upgrade.py` compared the v2 timeline
+to a snapshot without profiles. Its first difference was
+`upgrade.http.timeline.profile_faces`. The caller `original_shape` now
+uses `check_room_profiles` only for the upgraded representation. It checks
+both publications, the edition, drawing slots and the exact groups on
+each result before comparing the historical fields. The check works on
+the test response. It changes no application queries, permissions, locks,
+transactions, migrations or snapshots.
+
+The local `python3 testing/backend/upgrade.py` retest passed both migration
+histories through `0031_descriptor_decisions`. It also verified the original
+records, the v2 cursor, receipt replay and read-only rollback. See the
+[account review](../complete-production-authentication/verification.md#backend-review-on-dae5f4f6)
+and [browser results](../verify-public-launch-readiness/verification.md#verification-on-dae5f4f6).
+Require a new green run on the combined head and repeat the checks on
+protected main. A passing local test cannot replace either run.

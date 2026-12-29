@@ -28,7 +28,7 @@ Read-only checks may start with group 1. One operator owns all writes under [dep
 The domain owner can verify mail and DNS in parallel with groups 1 and 2. Only that owner changes delegation under [DOMAIN.md](../../../deployment/DOMAIN.md).
 
 - [x] 3.1 Recheck certificate coverage and expiry, authoritative records, TTLs and DNSSEC for `teawheel.com`. Compare old and proposed records including MX, SPF, DMARC, both DKIM selectors and validation records. Save a private rollback copy.
-- [ ] 3.2 Complete deployment 6.6. Document how DKIM keys rotate under external DNS. Demonstrate inbound delivery, authenticated replies and monitoring for `support@teawheel.com` and `privacy@teawheel.com` using harmless messages.
+- [x] 3.2 Complete deployment 6.6. Document how DKIM keys rotate under external DNS. Demonstrate inbound delivery, authenticated replies and monitoring for `support@teawheel.com` and `privacy@teawheel.com` using harmless messages.
 - [ ] 3.3 After 2.4 and 3.1–3.2, complete authorized deployment 6.10. Verify the apex resolves only to the closed edge. Recheck TLS, website denial, DNSSEC, delivery and replies after delegation. Record rollback results or stop and restore on failure.
 
 ## 4. Production notices (2.4)
