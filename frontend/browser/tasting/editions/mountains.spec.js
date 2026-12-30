@@ -101,7 +101,10 @@ async function review(page) {
   await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: 'Taste profile', exact: true }).click();
   await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '2');
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'All', exact: true })
+    .and(page.locator('[aria-pressed]'))
+    .click();
   await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '3');
   await page.getByRole('tab', { name: 'Taste evolution 3D', exact: true }).click();
   const tower = page.locator('[data-ready="3d"]');

@@ -47,6 +47,7 @@ const List = memo(function List({ plate, family }: { plate: Plate; family: Famil
   return (
     <g>
       <text
+        data-family-label=""
         y="83"
         textAnchor="middle"
         fontSize="27"

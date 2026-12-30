@@ -234,10 +234,18 @@ export const ManualSelection: Story = { render: () => <Inspector /> };
 export const LongTrace: Story = { globals: phone, render: () => <Inspector long /> };
 export const Empty: Story = { render: () => <Inspector empty /> };
 
-function Camera({ tower, disabled }: { tower?: boolean; disabled?: boolean }) {
+function Camera({
+  tower,
+  disabled,
+  plan,
+}: {
+  tower?: boolean;
+  disabled?: boolean;
+  plan?: boolean;
+}) {
   const { t } = useTranslation();
   const [zoom, setZoom] = useState(100);
-  const [names, setNames] = useState(true);
+  const [names, setNames] = useState(!plan);
   const [infusions, setInfusions] = useState(true);
 
   const zoomIn = () => setZoom(zoom + 25);
@@ -257,8 +265,9 @@ function Camera({ tower, disabled }: { tower?: boolean; disabled?: boolean }) {
         zoomOutDisabled={zoom <= 50}
         onReset={resetZoom}
         summary={t('ui.allInfusions')}
-        names={tower ? { checked: names, onChange: setNames } : undefined}
-        infusions={tower ? { checked: infusions, onChange: setInfusions } : undefined}
+        plan={plan}
+        names={tower || plan ? { checked: names, onChange: setNames } : undefined}
+        infusions={tower || plan ? { checked: infusions, onChange: setInfusions } : undefined}
       />
       <output>{zoom}%</output>
     </>
@@ -280,4 +289,10 @@ export const PhoneCamera: Story = {
     await userEvent.tab();
     await expect(infusions).toHaveFocus();
   },
+};
+
+export const PlanLabels: Story = { render: () => <Camera plan /> };
+export const PhonePlanLabels: Story = {
+  globals: { ...phone, locale: 'ua' },
+  render: () => <Camera plan />,
 };
