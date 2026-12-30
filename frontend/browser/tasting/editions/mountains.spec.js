@@ -100,6 +100,8 @@ async function review(page) {
   await expect(page.getByRole('slider')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: 'Taste profile', exact: true }).click();
+  await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '3');
+  await page.getByRole('table').getByRole('button', { name: 'Infusion 3', exact: true }).click();
   await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '2');
   await page
     .getByRole('button', { name: 'All', exact: true })
