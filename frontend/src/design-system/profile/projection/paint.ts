@@ -9,6 +9,7 @@ import {
   paintMist,
   type CreateRelief,
 } from '@/design-system/wheels/designs/CloudyMountains/profile/draw';
+import { drawBeadedFall } from '@/design-system/wheels/designs/RipplePools/profile/beadedFall';
 import { paintTrace } from '@/design-system/profile/projection/trace';
 import type { AromaTrace } from '@/design-system/wheels/rendering/trace';
 import { glazedLeaders } from '@/design-system/wheels/designs/GlazedCup/profile/leaders';
@@ -357,7 +358,10 @@ export function paint(
   for (const plane of model.planes) {
     const pair = links?.pairs.find(({ to }) => to.number === plane.number);
 
-    if (links && pair) paintTrace(ctx, frame, pair, links.ink);
+    if (links && pair) {
+      if (stones) drawBeadedFall(ctx, frame, pair);
+      else paintTrace(ctx, frame, pair, links.ink);
+    }
 
     const strong = !!group && group === plane.number;
     const weight = !group || strong ? 1 : 0.15 * lift;
@@ -382,9 +386,10 @@ export function paint(
     } else if (contours) {
       drawSurface(canvas, plane, strong, emphasis, body);
     } else if (style !== 'brush' && style !== 'cloudy-mountains' && style !== 'lotus') {
-      const points = trace ? plane.points.filter((p) => p.id === trace) : plane.points;
+      const isolated = stones && state.view === 'tower' ? undefined : trace;
+      const points = isolated ? plane.points.filter((p) => p.id === isolated) : plane.points;
       const opacity = weight * reveal * (!group && model.planes.length > 1 ? 1 - 0.64 * flat : 1);
-      paintSurface(ctx, frame, style, points, trace ? [] : plane.outline, tint, opacity);
+      paintSurface(ctx, frame, style, points, isolated ? [] : plane.outline, tint, opacity);
     }
 
     if (stones && lift >= 0.5) paintRaisedStones(ctx, frame, plane, selection, tint, hover);

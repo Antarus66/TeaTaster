@@ -63,7 +63,7 @@ const examples = {
     {
       tower: {
         'Atlas III · F3': 'pages-prototypes-aroma-atlas--f-3',
-        'Beaded fall': 'tea-views-ripple-waterfalls--c',
+        'Beaded fall': 'organisms-profile-scene--beaded-fall',
       },
     },
   ),
