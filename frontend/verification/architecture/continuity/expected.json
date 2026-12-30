@@ -467,7 +467,8 @@
     "pages-administration-named-wheels--create",
     "pages-administration-named-wheels--conflict",
     "pages-administration-named-wheels--interrupted",
-    "tea-views-dian-hong--a"
+    "tea-views-dian-hong--a",
+    "tea-views-mist-rotation--a"
   ],
   "components": [
     "ActionRow",
@@ -1316,7 +1317,9 @@
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Edit",
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Create",
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Conflict",
-    ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Interrupted"
+    ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Interrupted",
+    ".storybook/catalog.spec.mjs | Tea views/Mist rotation / A · Ink rim",
+    ".storybook/wheels/mistRotation.spec.mjs | mist rotation keeps full detail through release · a"
   ],
   "verification": [
     "verification/boards.spec.mjs | 1 workspace en 1440 900",
