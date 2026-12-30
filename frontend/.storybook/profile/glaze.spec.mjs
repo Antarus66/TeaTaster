@@ -104,3 +104,146 @@ test('Shino keeps the selected ridge and table through context loss and retry', 
   await expect(level).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 });
   await expect(names).not.toBeChecked();
 });
+
+test('the directional Shino cup keeps its measured levels during orbit and zoom', async ({
+  page,
+}) => {
+  await open(page, 'shino-open-cup');
+  const cup = page.locator('[data-surface="kiln-freckles"]');
+  await expect(cup).toHaveAttribute('data-points', '19', { timeout: 15000 });
+  const canvas = cup.locator('canvas[role=img]');
+  await expect(cup.locator('[data-level]')).toHaveCount(5);
+  const third = cup.locator('[data-level="3"]');
+  await third.click();
+  await canvas.press('ArrowRight');
+  await expect(cup).toHaveAttribute('data-angle', '-0.45');
+  await canvas.press('ArrowUp');
+  await canvas.press('=');
+  await expect(cup).toHaveAttribute('data-zoom', '1.18');
+  await canvas.press('Home');
+  await expect(cup).toHaveAttribute('data-zoom', '1.00');
+  await expect(cup).toHaveAttribute('data-angle', '-0.66');
+  await expect(third).toHaveAttribute('aria-pressed', 'true');
+  await expect(cup).toHaveAttribute('data-points', '19');
+});
+
+test('Shino gallery keeps the stationary wheel for touch, focus, reduced motion and unavailable 3D', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === 'webgl2') {
+        document.body.dataset.attemptedKiln = 'true';
+        return null;
+      }
+
+      return original.call(this, type, ...args);
+    };
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(
+    'http://catalog.local/iframe.html?viewMode=story&id=organisms-style-gallery--free',
+  );
+  const card = page.locator('[data-choose=shino]');
+  const preview = card.locator('[data-preview=shino]');
+  const canvas = preview.locator('canvas');
+  await card.focus();
+  await expect(canvas).toHaveCount(0);
+  await preview.hover();
+  await expect(canvas).toHaveCount(0);
+  await page.mouse.move(0, 0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await preview.dispatchEvent('pointerover', { pointerType: 'touch' });
+  await expect(canvas).toHaveCount(0);
+  await preview.hover();
+  await expect(page.locator('body')).toHaveAttribute('data-attempted-kiln', 'true');
+  await expect(canvas).toHaveCount(0);
+  await expect(preview.locator('[data-names]')).toBeVisible();
+  await expect(card).toHaveAttribute('aria-pressed', 'true');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(card).toBeVisible();
+  await expect(preview).toBeHidden();
+  await expect(card.locator('svg[data-artwork=shino]:visible')).toHaveCount(1);
+});
+
+test('Shino uses the wheel glaze under the petals and uploads that same tile in 3D', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+      if (
+        this.canvas.matches('canvas[role=img]') &&
+        source instanceof HTMLCanvasElement &&
+        source.width === 432
+      ) {
+        window.ground = source;
+      }
+
+      return draw.call(this, source, ...args);
+    };
+    const gl = WebGL2RenderingContext.prototype;
+    const upload = gl.texSubImage2D;
+    gl.texSubImage2D = function (...args) {
+      if (window.ground && args.includes(window.ground)) window.sharedGlaze = true;
+
+      return upload.apply(this, args);
+    };
+  });
+  await open(page, 'shino-profile');
+  await expect(page.locator('[data-surface="painted-petals"]')).toHaveAttribute('data-points', '8');
+  const finish = await page
+    .locator('[data-artwork=shino]')
+    .first()
+    .evaluate(async (wheel) => {
+      const source = new Image();
+      source.src = wheel.querySelector('[data-bridge] image').href.baseVal;
+      await source.decode();
+      const ctx = document.createElement('canvas').getContext('2d');
+      // Compare an untouched square in the middle of the extended glaze with the original sky.
+      ctx.drawImage(source, 1084, 893, 48, 48, 0, 0, 48, 48);
+      const sky = ctx.getImageData(0, 0, 48, 48).data;
+      const floor = window.ground.getContext('2d').getImageData(192, 192, 48, 48).data;
+      const cracks = new Image();
+      cracks.src = wheel.querySelector('pattern image[href^="data:image/png"]').href.baseVal;
+      await cracks.decode();
+      ctx.clearRect(0, 0, 128, 128);
+      ctx.drawImage(cracks, 0, 0);
+      const detail = ctx.getImageData(0, 0, 128, 128).data;
+      let visible = 0;
+
+      for (let i = 0; i < detail.length; i += 4) {
+        if (detail[i] !== detail[i + 1] || detail[i] !== detail[i + 2]) {
+          throw Error('Coloured wheel overlay');
+        }
+
+        if (detail[i + 3]) visible++;
+      }
+
+      return { match: sky.every((value, i) => value === floor[i]), visible };
+    });
+  expect(finish.match).toBe(true);
+  expect(finish.visible).toBeGreaterThan(0);
+  expect(finish.visible).toBeLessThan(128 * 128);
+  await page.getByRole('tab').last().click();
+  await expect(page.locator('[data-surface="kiln-freckles"]')).toBeVisible({ timeout: 15000 });
+  expect(await page.evaluate(() => window.sharedGlaze)).toBe(true);
+});
+
+test('Shino keeps the petals and cup usable when the glaze cannot decode', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLImageElement.prototype.decode = async function () {
+      throw new Error('Failed to decode');
+    };
+  });
+  await open(page, 'shino-profile');
+  await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '8');
+  await page.getByRole('tab').last().click();
+  await expect(page.locator('[data-surface="kiln-freckles"]')).toHaveAttribute(
+    'data-points',
+    '43',
+    { timeout: 15000 },
+  );
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});

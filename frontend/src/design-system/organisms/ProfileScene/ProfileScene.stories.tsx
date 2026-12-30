@@ -22,7 +22,7 @@ import {
   minimalTree,
   infusions,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
-import { shinoData } from '@stories/profile/shino';
+import { openCupSamples, shinoData } from '@stories/profile/shino';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
 // Reference edit from the approved Sea of mist comparison.
@@ -46,6 +46,7 @@ const mistSamples = {
   single: { ...cupSamples.reference, groups: [{ ...cupSamples.reference.groups[2], number: 1 }] },
 };
 const shinoCases = {
+  ...openCupSamples,
   single: { ...shinoData, groups: shinoData.groups.slice(0, 1) },
   empty: { ...shinoData, groups: [] },
   session: {
@@ -126,6 +127,8 @@ function SceneExample({
   }, []);
 
   const dispatch = (event: ProfileEvent) => {
+    if (event.type === 'panel') set({ ...state, panel: event.panel });
+
     if (event.type === 'view') {
       setRest(undefined);
       set({ ...state, view: event.view });
@@ -444,6 +447,15 @@ export const ShinoTower: Story = {
 };
 const ceramic = { style: 'shino', view: 'tower' } as const;
 export const KilnFreckles: Story = { args: { ...ceramic, reviewPanel: true } };
+export const ShinoOpenCup: Story = {
+  args: { ...ceramic, reviewPanel: true, shinoCase: 'oneSide' },
+};
+export const ShinoTurning: Story = {
+  args: { ...ceramic, reviewPanel: true, shinoCase: 'turning' },
+};
+export const ShinoOneNote: Story = {
+  args: { ...ceramic, reviewPanel: true, shinoCase: 'oneNote' },
+};
 export const ShinoTowerPhone: Story = { args: ceramic, globals: phone };
 export const ShinoSingle: Story = { args: { ...ceramic, shinoCase: 'single', mode: 'live' } };
 export const ShinoUntracked: Story = { args: { ...ceramic, shinoCase: 'session', mode: 'live' } };

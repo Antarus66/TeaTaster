@@ -346,6 +346,8 @@ export function paint(
     paintFlatPools(ctx, frame, model.planes, selection, tint, hover);
   }
 
+  appearance.surface?.ground?.(ctx, frame);
+
   // Paint points with their plane. Later planes must occlude earlier points.
   for (const plane of model.planes) {
     const pair = links?.pairs.find(({ to }) => to.number === plane.number);
