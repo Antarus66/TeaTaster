@@ -22,6 +22,8 @@ import { aromaTrace } from '@/design-system/wheels/rendering/trace';
 import { sceneGeometry, sceneLabels, sceneCamera } from '@/design-system/wheels/rendering/scene';
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
+import { tokens } from '@/design-system/tokens';
+
 import { levels } from '@/design-system/profile/projection/annotations';
 import { useKiln } from '@/design-system/wheels/designs/Shino/profile/useKiln';
 import { usePaintedPetals } from '@/design-system/wheels/designs/Shino/profile/painted';
@@ -327,7 +329,9 @@ export function useStage({
   const showLayer = Boolean(factory && glaze && frame && (tower || frame.lift > 0));
   const layer = useTowerLayer(showLayer ? factory : undefined, frame, glaze, towerFailed);
   const slots =
-    frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
+    frame && tower && numbered && !moving
+      ? levels(frame, model.planes, state.names, parseFloat(tokens.size.target))
+      : [];
 
   useLayoutEffect(() => {
     const el = canvas.current!;
