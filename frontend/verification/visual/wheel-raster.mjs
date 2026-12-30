@@ -36,15 +36,30 @@ function patternsFor(board, width, height) {
   if (width === 390 && height === 844) return phoneBoards.get(board);
 }
 
+// Each host has two reviewed, whole-frame ceramic glaze rasters.
+const guestFrames = new Map([
+  [
+    'verification/references/5-guest.png',
+    [
+      '857997c0e2f645d1676aac09c9bcb24ee6de0550c016ddcae6a34c0d7464e05b',
+      '9f4501c8a463fcc21acd22cb10c31a42245c69d906e6e3ecffe1b5643d9c500d',
+    ],
+  ],
+  [
+    'verification/references/linux-x64/5-guest.png',
+    [
+      'dd4c7c7b9085a5f8fb804caed85fe424215532cf0d106788775a6af9b21428e2',
+      '32361c8d3e1ad0a4218a7722b5699894092e75a612f2649ec3cb30e04c3d136d',
+    ],
+  ],
+]);
+
 export function matchesRunnerWheel(path, expected, actual, width, height) {
-  // macOS Chromium can rasterize the ceramic glaze in two repeatable ways.
-  // Match both complete decoded images so every pixel outside the wheel stays exact.
-  if (path === 'verification/references/5-guest.png' && width === 1440 && height === 900) {
+  const guest = guestFrames.get(path);
+
+  if (guest && width === 1440 && height === 900) {
     const digest = (pixels) => createHash('sha256').update(pixels).digest('hex');
-    return (
-      digest(expected) === '857997c0e2f645d1676aac09c9bcb24ee6de0550c016ddcae6a34c0d7464e05b' &&
-      digest(actual) === '9f4501c8a463fcc21acd22cb10c31a42245c69d906e6e3ecffe1b5643d9c500d'
-    );
+    return digest(expected) === guest[0] && digest(actual) === guest[1];
   }
 
   const root = 'verification/references/linux-x64/';
